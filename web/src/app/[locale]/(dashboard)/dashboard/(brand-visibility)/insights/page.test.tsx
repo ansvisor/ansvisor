@@ -41,8 +41,9 @@ vi.mock('@/components/chat/panel/chat-panel-context', () => ({
     chatPage.last = page;
   },
 }));
+const plan = vi.hoisted(() => ({ isCloud: true }));
 vi.mock('@/components/providers/plan-provider', () => ({
-  usePlanContext: () => ({ isCloud: true }),
+  usePlanContext: () => ({ isCloud: plan.isCloud }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -90,6 +91,7 @@ vi.hoisted(() => {
 
 const { default: InsightsPage } = await import('./page');
 const { useBrandStore } = await import('@/stores/use-brand-store');
+const { useMenuStateStore } = await import('@/stores/use-menu-state-store');
 const { BrandVisibilityShellContext } = await import('@/components/brand-visibility/shell-context');
 const { createReadCache } = await import('@/components/brand-visibility/read-cache');
 type Shell = import('@/components/brand-visibility/shell-context').BrandVisibilityShell;
@@ -186,6 +188,8 @@ const retryButton = () =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
 
 beforeEach(() => {
+  plan.isCloud = true;
+  useMenuStateStore.setState({ read: null });
   actions.getInsightsData.mockReset();
   actions.getTopics.mockClear();
   actions.getBrandFilterOptions.mockClear();
@@ -262,6 +266,60 @@ describe('the Overview tab while it loads', () => {
     );
     await render();
     expect(container.textContent).toContain('No tracking data yet');
+  });
+});
+
+// UX-12: on the cloud the daily run asks the prompts, and there is no Run button.
+describe('the Overview tab with no data yet', () => {
+  const empty = () =>
+    insights({ hasAnyData: false, summary: { ...insights().summary, totalResults: 0 } });
+  const link = (text: string) =>
+    [...container.querySelectorAll('a')].find((a) => a.textContent === text);
+  const button = (text: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === text);
+
+  it('says on the cloud when answers arrive, and links to Tracked Prompts to add some', async () => {
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render(shellWith({ runAll: vi.fn() }));
+    expect(container.textContent).toContain(
+      'Your first answers arrive within a day of adding prompts.',
+    );
+    expect(container.textContent).not.toContain('Run your prompts');
+    expect(link('Add prompts')?.getAttribute('href')).toBe('/dashboard/prompts/tracked');
+    expect(button('Run Prompts Now')).toBeUndefined();
+  });
+
+  it('links to the prompts waiting for a spot when the brand has some', async () => {
+    useMenuStateStore.setState({
+      read: { key: 'k', brandId: 'b1', at: 0, state: { waitingPrompts: 2 } as never },
+    });
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render();
+    expect(container.textContent).toContain('2 prompts are waiting for a spot on your plan');
+    expect(link('See waiting prompts')?.getAttribute('href')).toBe(
+      '/dashboard/prompts/tracked?status=waiting',
+    );
+    expect(link('Add prompts')).toBeUndefined();
+  });
+
+  it('ignores another brand’s waiting prompts', async () => {
+    useMenuStateStore.setState({
+      read: { key: 'k', brandId: 'b2', at: 0, state: { waitingPrompts: 2 } as never },
+    });
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render();
+    expect(link('Add prompts')).toBeDefined();
+  });
+
+  it('keeps the Run button on a self-hosted install', async () => {
+    plan.isCloud = false;
+    const runAll = vi.fn();
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render(shellWith({ runAll }));
+    expect(container.textContent).toContain('Run your prompts');
+    expect(link('Add prompts')).toBeUndefined();
+    await act(async () => button('Run Prompts Now')!.click());
+    expect(runAll).toHaveBeenCalled();
   });
 });
 

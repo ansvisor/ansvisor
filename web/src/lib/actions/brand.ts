@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
-import { isWithinLimit } from '@/config/plans';
+import { isCloud, isWithinLimit } from '@/config/plans';
 import { slugify } from '@/lib/slug';
 import { API_BASE_URL } from '@/config/api';
 import type { Brand, BrandDomain, Industry } from '@/types';
@@ -13,6 +13,7 @@ import { isSiteType, type SiteType } from '@/lib/content/page-types';
 import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-tracking';
 import { assertWritable } from '@/lib/subscription-guard';
 import { countPlanBrands } from '@/lib/plan-brand-count';
+import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -118,6 +119,29 @@ function fireBrandAddedLater(brandId: string) {
       console.error('[brand] the brand-added triggers failed', err);
     }
   });
+}
+
+/**
+ * Whether the caller's organization has room for another brand, read when Add
+ * brand is clicked (UX-09): the count and plan createBrand checks, so the
+ * two can't disagree. Only reads; createBrand still enforces the limit. A
+ * person without an organization gets "not full", and the form says the rest.
+ */
+export async function getBrandRoom(): Promise<BrandRoom> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { full: false };
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('organization_id')
+    .eq('id', user.id)
+    .maybeSingle();
+  const orgId = profile?.organization_id as string | undefined;
+  if (!orgId) return { full: false };
+  const [plan, count] = await Promise.all([getOrgPlan(orgId), countPlanBrands(supabase, orgId)]);
+  return brandRoom(plan, count, isCloud());
 }
 
 /**

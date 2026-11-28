@@ -69736,10 +69736,34 @@ where kind in ('brand', 'ai_topup')
   and not ('enterprise' = any (plans));
 
 -- ─────────────────────────────────────────────────────────────────────────
--- migrations/00567_brand_data_health.sql
+-- migrations/00567_ai_bot_netlify_log_drain.sql
 -- ─────────────────────────────────────────────────────────────────────────
 -- ============================================================================
--- 00567: Data health on Brand Visibility
+-- 00567: Netlify log drain for AI bot traffic (#2167)
+-- ============================================================================
+-- A Netlify log drain (Enterprise plans) posts JSON or NDJSON request logs to
+-- /bots/ingest with the connection's Authorization bearer secret. Its records
+-- are read by server/src/lib/bot-log-formats.js; the existing verification
+-- pipeline still checks the user agent and published source IP ranges before
+-- storage.
+
+alter table public.ai_bot_connections
+  drop constraint if exists ai_bot_connections_kind_check;
+alter table public.ai_bot_connections
+  add constraint ai_bot_connections_kind_check check (
+    kind in (
+      'cloudflare_worker', 'cloudflare_logpush', 'vercel_drain',
+      'log_webhook', 'log_upload', 'fastly_log_stream', 'netlify_log_drain'
+    )
+  );
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00568_brand_data_health.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00568: Data health on Brand Visibility
 -- ============================================================================
 -- Insights gains a "Data health" card: per AI platform, how many answers the
 -- brand's tracked prompts should have brought in over the page's window, how
@@ -69873,7 +69897,7 @@ grant execute on function public.brand_data_health(uuid, date, date, text, uuid)
   to authenticated, service_role;
 
 comment on function public.brand_data_health(uuid, date, date, text, uuid) is
-  'Data health on Insights (00567): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
+  'Data health on Insights (00568): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
 
 notify pgrst, 'reload schema';
 

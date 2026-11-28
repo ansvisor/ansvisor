@@ -18,6 +18,8 @@
         "top actions",
         "run agent",
         "run with chat",
+        "runs on this action",
+        "agent run status",
         "stale actions",
         "still relevant",
         "replaced actions",
@@ -108,7 +110,7 @@
         },
         {
           "heading": "Inside an action",
-          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how sure the score is (low, medium or high confidence, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's demand.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?**, the **Goal**'s \"5 of 7 prompts\" and the AI searches a month all count the same prompts as the **Affected** tab, so the monthly searches are the sum of its rows."
+          "text": "An open action's tabs:\n\n- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.\n- **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's demand.\n- **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.\n- **Signals**: the evidence. Click one to open it on the Signals tab.\n- **History**: every change, from status and assignee changes to tasks updated or sent.\n\nThe title's count, **Why this action?**, the **Goal**'s \"5 of 7 prompts\" and the AI searches a month all count the same prompts as the **Affected** tab, so the monthly searches are the sum of its rows."
         },
         {
           "heading": "A goal date that has passed",
@@ -121,6 +123,10 @@
         {
           "heading": "Run an agent on an action",
           "text": "When Chat is on, Admins and Managers see **Run agent** on each open action: an agent button next to its title in the list, and in the **⋯** menu at the top of the open action.\n\nIt lists your agents that work on the action's brand, the ones used on this kind of action first. Pick one, and Chat starts a run on this action alone and opens it beside the action. **Run with Chat** does the same without an agent, in your default mode. **Create an agent for this kind of action** starts a new agent from a fitting skill.\n\nThe run drafts the work, but closing tasks stays your click. If the action is completed or dismissed, an agent's run stops; a **Run with Chat** run doesn't. The action's **History** shows when a run started and ended, and who started it."
+        },
+        {
+          "heading": "Find a run later",
+          "text": "A run stays on the action after its message goes away: the top of **Overview** lists **Runs on this action**, the newest five, each with the agent's name (or **Chat**), where it stands (such as **Queued · starts when its turn comes**, **Working**, **Needs you**, **Done** or **Failed**) and when it was asked for. **Open chat** opens the run's chat, when it is yours; a run waiting for its turn has none yet."
         },
         {
           "heading": "Assign work",
@@ -148,7 +154,10 @@
         "kpi status",
         "goal reached",
         "visibility score",
-        "out of 100"
+        "out of 100",
+        "ai conversions",
+        "ai revenue",
+        "key events"
       ],
       "synonyms": [
         "key metrics",
@@ -157,7 +166,7 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -165,7 +174,11 @@
         },
         {
           "heading": "KPIs you can track",
-          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change, here and in History results, is in points. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
+          "text": "AI Visibility, Citations, Mentions, Share of Voice, AI Referral Traffic, AI Conversions, AI Revenue and Positive Sentiment.\n\nAI Visibility is your Visibility score over the KPI period (Today shows it for the latest run): a score out of 100, such as \"29.9/100\", not a percentage of prompts. Its goal is out of 100 too, and its change, here and in History results, is in points. Share of Voice and Positive Sentiment are percentages.\n\nA brand that never had KPIs starts with a suggested set: AI Visibility, Citations, Mentions, Share of Voice and Positive Sentiment, plus AI Referral Traffic when Google Analytics is connected. Each aims 20% above its last 30 days, or starts from a default where there's no data yet. It is saved the first time an admin or manager opens KPIs."
+        },
+        {
+          "heading": "AI Conversions and AI Revenue",
+          "text": "Both come from Google Analytics, as on the AI Traffic page. **AI Conversions** counts the key events in sessions referred by AI platforms; **AI Revenue** is those sessions' purchase revenue. They show only when Google Analytics is connected, so they aren't in the suggested set: add them with **Edit KPIs**, where they're marked **Needs Google Analytics**.\n\nRevenue is in your Google Analytics property's own currency, shown as a whole number without a currency sign, and isn't converted. It needs e-commerce tracking: when Google Analytics reported no revenue in the period or the one before, the KPI says so instead of a status, and isn't counted as off track."
         },
         {
           "heading": "KPI status",
@@ -338,7 +351,9 @@
         "critical",
         "why this priority",
         "action ranking",
-        "low confidence"
+        "low confidence",
+        "single source",
+        "confirmed"
       ],
       "synonyms": [
         "action priority",
@@ -347,7 +362,7 @@
         "urgency"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -359,11 +374,11 @@
         },
         {
           "heading": "What goes into the score",
-          "text": "- **Impact**: the action's impact grade, high, medium or low.\n- **Demand**: how much its prompts, search queries or pages are searched or visited. Only the most demanded few count. A prompt's measured demand level raises it: High more, Medium a little.\n- **Severity**: a loss ranks above a sharp drop, a drop above a slip, and a slip above a gap or a site issue.\n- **Business value**: how commercial the searches are, or what a page is worth from Google Analytics.\n- **Confidence**: how many independent kinds of finding and data sources agree.\n- **Recoverability**: ground you held and lost is nearer at hand than ground you never held.\n- **Recency**: newer evidence counts more.\n\nDemand or business value that nothing measures neither raises nor lowers the score."
+          "text": "- **Impact**: the action's impact grade, high, medium or low.\n- **Demand**: how much its prompts, search queries or pages are searched or visited. Only the most demanded few count. A prompt's measured demand level raises it: High more, Medium a little.\n- **Severity**: a loss ranks above a sharp drop, a drop above a slip, and a slip above a gap or a site issue.\n- **Business value**: how commercial the searches are, or what a page is worth from Google Analytics.\n- **Confidence**: how many independent kinds of finding and data sources agree, how many nights in a row a finding has been seen, and how many prompts it covers.\n- **Recoverability**: ground you held and lost is nearer at hand than ground you never held.\n- **Recency**: newer evidence counts more.\n\nDemand or business value that nothing measures neither raises nor lowers the score."
         },
         {
           "heading": "Past success",
-          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as the History scorecard counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used."
+          "text": "On top of these, past success nudges the score: how this brand's own earlier actions of the same kind turned out over the last six months, as the History scorecard counts them. A kind that improved results here sits up to 10 points higher, one that rarely did up to 10 lower. A few results barely move it, and a kind with no results yet doesn't move at all. Other brands' results are never used.\n\nWith two results or more, the **Actions** list shows the track next to the score, for example **4 of 7 worked**; hover it for the full sentence. Today's focus cards say it too. It's a count of what happened, never a forecast."
         },
         {
           "heading": "When the score changes",
@@ -374,8 +389,8 @@
           "text": "The action's **Overview** tab starts with **Why this priority?**: one sentence written from the facts the score rests on. It says what changed, on what, how recently, and what makes it matter. When past success moves the score by a point or more, it says so too."
         },
         {
-          "heading": "Low confidence",
-          "text": "When an action's score rests on little evidence, such as one kind of finding from one source, a **Low confidence** tag sits next to its score in the **Actions** list and next to **Why this priority?** in the open action. Hover or focus the tag to see why.\n\nThe score itself doesn't change. Confidence is only one part of it, so an action with strong impact and demand can still rank high. Check what it found before you act on it."
+          "heading": "Single source",
+          "text": "Confidence says how much evidence agrees, not whether a finding is right. Most actions come from your tracked AI answers alone: one kind of finding from one source. They show a **Single source** tag next to the score in the **Actions** list and next to **Why this priority?** in the open action. Hover or focus it to see why.\n\nA finding that keeps showing up raises confidence: seen on 3 nights in a row or more, and more again from 7. So does a finding across 5 prompts or more. Seen for a week, or on 3 nights across 5 prompts, it reads as **Confirmed**. A second kind of evidence, such as Google Analytics, Search Console or a site audit, also makes it **Confirmed** or **Well confirmed**. Confidence is only one part of the score, so impact and demand still rank the action."
         },
         {
           "heading": "Not the Content Plan's score",
@@ -632,7 +647,7 @@
         },
         {
           "heading": "Chat",
-          "text": "**Chat** works the action's tasks with you in a chat, in your default mode, beside the action. Closing tasks stays your click. Until Chat is on for your workspace, the button shows **Soon** and does nothing. Admins and Managers start it."
+          "text": "**Chat** works the action's tasks with you in a chat, in your default mode, beside the action. Closing tasks stays your click. Until Chat is on for your workspace, there's no **Chat** button. Admins and Managers start it."
         },
         {
           "heading": "From the Actions list",
@@ -931,7 +946,7 @@
         "ai taking google clicks"
       ],
       "plan": "all",
-      "updated": "2026-10-31",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -959,7 +974,7 @@
         },
         {
           "heading": "Untracked Google queries",
-          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track all** adds the listed ones that your plan's prompt slots allow. Admins and managers can track queries."
+          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait for a spot when they don't all fit. Queries past the limit are still added, saved **Waiting for a spot**. Admins and managers can track queries."
         }
       ]
     },
@@ -1075,6 +1090,10 @@
         {
           "heading": "When the first numbers arrive",
           "text": "Google Analytics' first numbers arrive in about 15 minutes; up to 14 months of history can take up to 24 hours. Search Console's can take up to 48 hours, because Google reports about two days late."
+        },
+        {
+          "heading": "Connect Netlify AI bot logs",
+          "text": "Netlify log drains are available on Enterprise plans. On **AI Traffic Analytics**, open **Connect** on the **AI bots** card and choose **Netlify log drain**. Create the connection and copy its endpoint and bearer header. The secret is shown once.\n\nIn Netlify, open your site's **Log drains** and add a **General HTTP endpoint** drain. Use the endpoint from Ansvisor, keep the format Netlify suggests for HTTP endpoints, and add the **Authorization** header with the bearer value.\n\nNetlify sends every request log, including non-bot requests; all records count toward the monthly raw-log cap. Ansvisor stores only requests whose user agent and source IP match a known AI bot and its published ranges."
         }
       ]
     },
@@ -1242,7 +1261,7 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -1254,7 +1273,7 @@
         },
         {
           "heading": "Ready-to-use agents",
-          "text": "**Ready to use** shows agents set up for common jobs, such as **Visibility Watch**, **Citation Win-back**, **Weekly Report** and **Onboarding & Help**, and agents made for a kind of site or a team, such as **Product Answer Pages** for e-commerce or **CEO Brief** for founders. Each card says what the agent does, its skills, what starts it and its mode.\n\nAdmins and Managers click **Use this agent**. **New agent** opens with its skills, triggers, mode and connections filled in, for the brand you have open. Change what you like, then click **Save as draft** or **Turn on**. Nothing turns on by itself.\n\nIf your plan doesn't include an agent's mode, its card says which plan does, and the agent opens on **Auto, ask before changes**. Cards marked **Soon** say what they're waiting for and can't be used yet."
+          "text": "**Ready to use** shows agents set up for common jobs, such as **Visibility Watch**, **Citation Win-back**, **Weekly Report** and **Onboarding & Help**, and agents made for a kind of site or a team, such as **Product Answer Pages** for e-commerce or **CEO Brief** for founders. Each card says what the agent does, its skills, what starts it and its mode.\n\nAdmins and Managers click **Use this agent**. **New agent** opens with its skills, triggers, mode and connections filled in, for the brand you have open. Change what you like, then click **Save as draft** or **Turn on**. Nothing turns on by itself.\n\nIf your plan doesn't include an agent's mode, its card says which plan does, and the agent opens on **Auto, ask before changes**. Agents still to come aren't listed until you can use them."
         },
         {
           "heading": "Fan-out Gap Filler",
@@ -1266,7 +1285,7 @@
         },
         {
           "heading": "Agents for your site and your work",
-          "text": "Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use, and first among the **Soon** ones. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Account › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet."
+          "text": "Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Account › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet."
         },
         {
           "heading": "Onboarding & Help",
@@ -1334,7 +1353,7 @@
         },
         {
           "heading": "Run, pause and archive",
-          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** starts a run for each brand in its scope. A second click within a minute doesn't start another one.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
+          "text": "Admins and Managers see the buttons they may use:\n\n- **Run now** asks first: how many brands get a run, and whether your plan's AI usage or your own key pays. Its message opens the agent's runs. Clicking again within a minute starts nothing.\n- **Pause** stops its triggers until you click **Resume**. **Activate** turns on a draft.\n- Under **⋯**: **Duplicate** makes a copy as a draft. **Archive** turns it off; its triggers stop and runs waiting to start are cancelled. Admins can also **Take over** an agent, so its triggered runs act as them.\n- An archived agent has **Restore**, which brings it back paused.\n\nManagers change their own agents and can run agents shared with the workspace. Admins can do this for every agent.\n\nThe demo brand's sample agents show their runs, but running or changing one opens the plan dialog. Other agents can't call them."
         },
         {
           "heading": "Create an agent",
@@ -2109,7 +2128,7 @@
         },
         {
           "heading": "In the chat menu",
-          "text": "Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect, then the ones coming soon. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
+          "text": "Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
         },
         {
           "heading": "The Connections page",
@@ -2120,8 +2139,8 @@
           "text": "Only Admins connect tools. **Connect** opens the tool's card in Settings, Integrations, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.\n\n**Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.\n\nIf you're not an Admin, click **Ask your Admin to connect** to send them a request."
         },
         {
-          "heading": "Tools coming soon",
-          "text": "Cards marked **Soon**, such as Shopify or Zapier, can't be connected yet. To ask for a tool that isn't listed, click **Request a connection**.\n\nSlack can be connected: it receives the brand's Pulse and alerts. HubSpot (Growth and above) ties AI visits to deals and revenue: its card shows the connected HubSpot account, and **Connect** opens it in **Settings › Integrations** (see **Connect HubSpot**)."
+          "heading": "Tools that aren't listed",
+          "text": "Only tools you can connect today are listed; ones still to come, such as Shopify or Zapier, show once they're ready. To ask for a tool that isn't listed, click **Request a connection**.\n\nSlack can be connected: it receives the brand's Pulse and alerts. HubSpot (Growth and above) ties AI visits to deals and revenue: its card shows the connected HubSpot account, and **Connect** opens it in **Settings › Integrations** (see **Connect HubSpot**)."
         }
       ]
     },
@@ -3416,7 +3435,7 @@
         "rebuild brief"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -3440,7 +3459,7 @@
         },
         {
           "heading": "Send it to your workflow",
-          "text": "In the opportunity's **…** menu, click **Send to Workflow**. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The button then reads **Send Again**. To send several at once, tick them on the list and click **Send All**.\n\nThe webhook needs **Opportunity sent** ticked. An address that redirects isn't followed, so nothing is sent: use the address it redirects to."
+          "text": "Click **Send to Workflow** in a row's **…** menu on the list or in the opportunity's panel, and confirm: the question names your webhook's site. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The panel's button then reads **Send to Workflow again**. To send several at once, tick them on the list and click **Send N to Workflow**. With no webhook set up for opportunities, the list and its panel offer **Connect a workflow** instead.\n\nThe webhook needs **Opportunity sent** ticked. An address that redirects isn't followed, so nothing is sent: use the address it redirects to."
         },
         {
           "heading": "Set up your workflow once",
@@ -3662,7 +3681,7 @@
         "content suggestions"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -3682,19 +3701,19 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the top right, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the top right, downloads every opportunity that matches the filters and the search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",
-          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
+          "text": "Each row's **…** menu has the quick actions:\n\n- **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;\n- **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;\n- **Send to Workflow**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;\n- **Open in new tab**, which opens it as a page of its own;\n- **Dismiss**, for a new one. Undo it from the message that appears.\n\nSend to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions."
         },
         {
           "heading": "Work on many at once",
-          "text": "Admins and managers tick rows, or the box in the header for every row shown, then:\n\n- **Send All** sends each one to your workflow tool, which suits kicking off a content sprint.\n- **Done**, **Dismiss All** and **Delete** change them all at once.\n\n**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead."
+          "text": "Admins and managers tick rows, or the box in the header for every row shown, then:\n\n- **Send N to Workflow** sends each one to your workflow tool, which suits kicking off a content sprint. It asks first, with how many and the webhook's site, such as hooks.zapier.com. Without a webhook set up for opportunities, **Connect a workflow** takes its place.\n- **Done**, **Dismiss All** and **Delete** change them all at once.\n\n**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead."
         },
         {
           "heading": "Ask for new opportunities",
-          "text": "Admins and managers click **New** to get suggestions now, instead of waiting for the next automatic run. Pick a **Focus**: **Let Ansvisor choose**, a **Topic** or a **Prompt**. You can add your own idea, up to 500 characters, and set **How many**. New opportunities also follow the brand's rules from **Settings › Content › Brand rules**, such as topics to stay away from.\n\nOpportunities are written per group of prompts: prompts of one topic that a single page could answer, and that already have tracked answers. Each group gets one opportunity; only **Another angle** adds a second take on it.\n\nTitles leave years out unless the need is about one. A year that has passed in an opportunity's title or question shows as this year; your tracked prompts keep their own words."
+          "text": "Admins and managers click **New opportunities** to get suggestions now, instead of waiting for the next automatic run. Pick a **Focus**: **Let Ansvisor choose**, a **Topic** or a **Prompt**. You can add your own idea, up to 500 characters, and set **How many**. New opportunities also follow the brand's rules from **Settings › Content › Brand rules**, such as topics to stay away from.\n\nOpportunities are written per group of prompts: prompts of one topic that a single page could answer, and that already have tracked answers. Each group gets one opportunity; only **Another angle** adds a second take on it.\n\nTitles leave years out unless the need is about one. A year that has passed in an opportunity's title or question shows as this year; your tracked prompts keep their own words."
         },
         {
           "heading": "What each focus picks",
@@ -3710,7 +3729,7 @@
         },
         {
           "heading": "No duplicates",
-          "text": "Ansvisor never writes the same work twice. When a new opportunity would cover the same need as one you have, because their prompts and AI searches largely overlap, it's added to that one instead and skipped.\n\nA question also gets only one open opportunity. When a new one would answer the same question as an open one, in the same words (years aside) or from the same group of prompts, it's added to the open one. That holds for automatic suggestions, **New**, a prompt's suggestion and a task sent from the Action Center. Its prompts, AI searches and sources join the open one, which keeps the stronger score and counts what was added. The task's History says where it went.\n\nFor a second take on the same need, use **Another angle** on the opportunity."
+          "text": "Ansvisor never writes the same work twice. When a new opportunity would cover the same need as one you have, because their prompts and AI searches largely overlap, it's added to that one instead and skipped.\n\nA question also gets only one open opportunity. When a new one would answer the same question as an open one, in the same words (years aside) or from the same group of prompts, it's added to the open one. That holds for automatic suggestions, **New opportunities**, a prompt's suggestion and a task sent from the Action Center. Its prompts, AI searches and sources join the open one, which keeps the stronger score and counts what was added. The task's History says where it went.\n\nFor a second take on the same need, use **Another angle** on the opportunity."
         },
         {
           "heading": "Kept to what you track",
@@ -3909,7 +3928,7 @@
         "follow an opportunity"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -3933,7 +3952,7 @@
         },
         {
           "heading": "The … menu",
-          "text": "The panel's **…** menu holds the rest:\n\n- **Send to Plan**, for admins and managers: the opportunity goes to the top of the Content plan. Once it's a priority there, it reads **Open in Plan**.\n- **Another angle**, except on an opportunity sent from the Action Center.\n- **Send to Workflow**, which reads **Send Again** once it's sent.\n- **Copy All Data**.\n- **Mark as reviewed**, for a new opportunity: its status becomes Reviewed.\n- **Restore**, for an archived one: it comes back as New.\n- **Dismiss**."
+          "text": "The panel's **…** menu holds the rest:\n\n- **Send to Plan**, for admins and managers: the opportunity goes to the top of the Content plan. Once it's a priority there, it reads **Open in Plan**.\n- **Another angle**, except on an opportunity sent from the Action Center.\n- **Send to Workflow**, which reads **Send to Workflow again** once it's sent.\n- **Copy All Data**.\n- **Mark as reviewed**, for a new opportunity: its status becomes Reviewed.\n- **Restore**, for an archived one: it comes back as New.\n- **Dismiss**."
         },
         {
           "heading": "Another angle",
@@ -4186,10 +4205,12 @@
         "start the free trial",
         "explore the demo",
         "add the tracking snippet during setup",
-        "send the snippet to my developer"
+        "send the snippet to my developer",
+        "brand limit",
+        "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-11-25",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -4197,7 +4218,7 @@
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly**, **Yearly** or **Demo** instead.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends, and you can cancel any time. The trial comes with an organization's first subscription only.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nNot ready to add a card? Pick **Demo**, then **Explore the sample brand**, or select **Explore a sample brand first** under the plans. It's made up, with sample data: every page opens, but nothing runs or changes. When you pick a plan there, you set up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial, under four cards on why Ansvisor. You can pick **Monthly**, **Yearly** or **Demo** instead.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends; cancel any time. The trial comes with an organization's first subscription only.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nNot ready to add a card? Pick **Demo**, then **Explore the sample brand**, or select **Explore a sample brand first** under the plans. It's sample data: every page opens, but nothing runs or changes. When you pick a plan there, you set up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nA self-hosted install has no such screen."
         },
         {
           "heading": "Step 1: Brand basics",
@@ -4233,7 +4254,7 @@
         },
         {
           "heading": "Add another brand later",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**."
         }
       ]
     },
@@ -4327,7 +4348,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -4352,6 +4373,10 @@
         {
           "heading": "While the first tracking runs",
           "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
+        },
+        {
+          "heading": "Visibility says No tracking data yet",
+          "text": "On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait for a spot, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.\n\nA self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run."
         },
         {
           "heading": "My visibility score is 0",
@@ -4413,7 +4438,7 @@
         },
         {
           "heading": "Switch the mode",
-          "text": "Open the main menu: its sun or moon button sits beside the Ansvisor logo, at the top. When the menu is folded to icons, the button is hidden until you open it. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
+          "text": "Open the main menu: its sun or moon button sits beside the Ansvisor logo, at the top. When the menu is folded to icons, the button is hidden until you open it. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
         {
           "heading": "The account menu",
@@ -4806,7 +4831,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions, citations and per-platform results. When the prompt has a volume, an **AI searches a month** card shows its estimate. Below the figures, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
+          "text": "Click a prompt's text in **Tracked Prompts** to open its own page. It shows the prompt's visibility, mentions and citations, and right below them its AI answers on each platform (**Platform Results**). When the prompt has a volume, an **AI searches a month** card shows its estimate. **See AI answers**, in a prompt's row menu on Tracked Prompts or in its positions panel, opens the page on those answers. At the bottom, **Demand · is this asked for real?** shows measured signals of whether people really ask it."
         },
         {
           "heading": "The four demand signals",
@@ -4958,7 +4983,7 @@
         "prompts for a topic"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -4974,11 +4999,11 @@
         },
         {
           "heading": "A brand without topics",
-          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
+          "text": "Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New suggestions** ask you to add a topic first and open **Prompts › Topics**, without using any AI."
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions expire after 48 hours. Click **New** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions expire after 48 hours. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "New suggestions on their own",
@@ -4990,15 +5015,15 @@
         },
         {
           "heading": "Generate prompts by topic",
-          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
+          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. Beside the button, a line says how many of your prompt locations left it uses, and how many wait for a spot when they don't all fit. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
         },
         {
           "heading": "Add every suggestion at once",
-          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it acts on what's listed, so a source filter or a search narrows it. Each prompt passes the same plan check as a single **+**."
+          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for a spot\". On a plan with no limit, that line is left out."
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
         },
         {
           "heading": "How AI suggestions are written",
@@ -5029,7 +5054,7 @@
         "not shared"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -5053,7 +5078,7 @@
         },
         {
           "heading": "Track a search as a prompt",
-          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first."
+          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting for a spot**, and the line and the button's hover say so first."
         },
         {
           "heading": "Pick the date range",
@@ -5157,7 +5182,9 @@
         "tracking slots",
         "add a platform",
         "bulk platforms",
-        "waiting platform"
+        "waiting platform",
+        "bulk resume",
+        "resume prompts"
       ],
       "synonyms": [
         "prompt list",
@@ -5166,7 +5193,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-11-27",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -5202,7 +5229,7 @@
         },
         {
           "heading": "Filter by performance",
-          "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel."
+          "text": "The **Performance** filter groups prompts by where your brand is named in their AI answers over the selected range, across every platform the prompt tracks:\n\n- **Best**: named in the first third of the brands an answer lists.\n- **Good**: named in the middle third.\n- **Late**: named in the last third.\n- **Missing**: named in fewer than half the answers.\n\nLate and Missing list the furthest behind first. A prompt with no answers in the range, such as a new one, has no performance yet. The **Positions** column shows your average position and its change; hover it for each platform, or use its chart button to open the positions panel. The panel's **See AI answers** opens the prompt's answers; so does **See AI answers** in each row's menu."
         },
         {
           "heading": "Organize with tags",
@@ -5211,6 +5238,10 @@
         {
           "heading": "Tracking slots per platform",
           "text": "On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each platform's slots in use against the slots you have, amber near full and red when full. A slot is one prompt in one location on one platform. **Add slots** opens **Settings › Billing**.\n\nTo track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again."
+        },
+        {
+          "heading": "Pause or resume several prompts",
+          "text": "Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.\n\nBefore you click **Resume**, the bar says what it uses, such as \"Uses 3 of your 10 prompt locations left\". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit."
         },
         {
           "heading": "Open a prompt or act on it",
@@ -5765,6 +5796,37 @@
         {
           "heading": "Agents that publish on their own",
           "text": "Where your workspace has it, an Admin can let agents publish without a click. Turning it on opens a short dialog: tick that you understand and may decide this, then **Turn on**. Each agent then needs its own permission on its form, runs in **Full auto**, and goes live at most its daily limit. A page that fails Quality or your brand facts still waits for a click. It needs the Growth plan and Content Quality. Turning it off takes effect at once."
+        }
+      ]
+    },
+    {
+      "id": "settings/connect-bigcommerce",
+      "title": "Connect a BigCommerce catalog",
+      "route": "/dashboard/settings/integrations",
+      "keywords": [
+        "BigCommerce",
+        "product catalog",
+        "store hash",
+        "access token"
+      ],
+      "synonyms": [
+        "import store products",
+        "sync product variants"
+      ],
+      "plan": "all",
+      "updated": "2026-11-26",
+      "sections": [
+        {
+          "heading": null,
+          "text": "Connect a BigCommerce store to bring its visible products, variants, images and categories into a brand’s product catalog."
+        },
+        {
+          "heading": "Connect your store",
+          "text": "An Ansvisor admin or manager with access to the brand can connect its catalog. Create a store API account in BigCommerce with **Products** set to **read-only**. From its API path, copy the store hash between **/stores/** and the next slash. Keep the access token handy.\n\nIn **Settings › Integrations › Product catalog**, select the brand and choose **Connect BigCommerce**. Enter the public storefront address shoppers use, the store hash and the access token. If the sign-in is refused, check that the token belongs to that store and has permission to read products."
+        },
+        {
+          "heading": "Refresh the catalog",
+          "text": "Choose **Sync now** to read the store again. Changes appear on the matching products and variants. Products removed from the store leave the active catalog."
         }
       ]
     },
@@ -6737,7 +6799,9 @@
         "missing answers",
         "topics vs competitors",
         "opportunities",
-        "filters"
+        "filters",
+        "run all",
+        "run every prompt"
       ],
       "synonyms": [
         "visibility page",
@@ -6760,7 +6824,7 @@
         },
         {
           "heading": "The header",
-          "text": "The header is the same on every tab. It shows the brand's name, when the last run finished and when the next one is due. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand."
+          "text": "The header is the same on every tab. It shows the brand's name, when the last run finished and when the next one is due. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
         },
         {
           "heading": "The summary line",
@@ -6796,7 +6860,7 @@
         },
         {
           "heading": "Opportunities",
-          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Track N**, which tracks all its suggested prompts, and **Send action**, which opens a Growth action in the Action Center.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nTracking stops when your plan's prompt locations are full. **Track**, **Track N** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
+          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit wait for a spot. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
         },
         {
           "heading": "Volumes on Opportunities",

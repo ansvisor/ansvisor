@@ -1,5 +1,5 @@
 -- ============================================================================
--- 00567: Data health on Brand Visibility
+-- 00568: Data health on Brand Visibility
 -- ============================================================================
 -- Insights gains a "Data health" card: per AI platform, how many answers the
 -- brand's tracked prompts should have brought in over the page's window, how
@@ -133,6 +133,6 @@ grant execute on function public.brand_data_health(uuid, date, date, text, uuid)
   to authenticated, service_role;
 
 comment on function public.brand_data_health(uuid, date, date, text, uuid) is
-  'Data health on Insights (00567): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
+  'Data health on Insights (00568): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
 
 notify pgrst, 'reload schema';

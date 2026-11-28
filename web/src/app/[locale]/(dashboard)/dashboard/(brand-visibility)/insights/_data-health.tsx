@@ -31,7 +31,7 @@ function timeLabel(iso: string, locale: string): string {
 }
 
 /**
- * Data health (00567), under "By AI platform": per platform, the answers
+ * Data health (00568), under "By AI platform": per platform, the answers
  * the tracked prompts should have brought in over the page's window, region
  * and topic, how many came in, how many are missing and the last answer.
  * It shows buyers the data is complete, and says a day with no answer is a

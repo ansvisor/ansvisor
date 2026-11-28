@@ -7,6 +7,7 @@ import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error
 import { MetricBreakdownSheet, type BreakdownTab } from './_metric-breakdown-sheet';
 import { FormulaDialog } from './_formula-dialog';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -51,10 +52,11 @@ import {
   type DateRangePreset,
 } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   BarChart3,
   CalendarX2,
+  Plus,
   Play,
   Loader2,
   FlaskConical,
@@ -310,6 +312,9 @@ function FilterBar({
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
+const TRACKED_HREF = '/dashboard/prompts/tracked';
+const WAITING_HREF = '/dashboard/prompts/tracked?status=waiting';
+
 function EmptyState({
   onRunPrompts,
   isRunning,
@@ -321,11 +326,34 @@ function EmptyState({
   isCloud: boolean;
 }) {
   const t = useTranslations('insights');
+  // The menu's last read counts the brand's prompts waiting for room on the
+  // plan (asked for an admin or a manager): those, not new ones, are the way on.
+  const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  const waiting = useMenuStateStore((s) =>
+    s.read && s.read.brandId === activeBrandId ? (s.read.state?.waitingPrompts ?? 0) : 0,
+  );
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
       <BarChart3 className="h-12 w-12 text-muted-foreground/40 mb-4" />
       <h2 className="text-lg font-semibold">{t('page.noDataTitle')}</h2>
-      <p className="text-muted-foreground text-sm mt-1 max-w-md">{t('page.noDataBody')}</p>
+      {/* On the cloud the daily run asks the prompts; there is no Run button to press. */}
+      <p className="text-muted-foreground text-sm mt-1 max-w-md">
+        {isCloud ? t('page.noDataBodyCloud') : t('page.noDataBody')}
+      </p>
+      {isCloud && waiting > 0 && (
+        <p className="text-muted-foreground text-sm mt-2 max-w-md">
+          {t('page.noDataWaiting', { count: waiting })}
+        </p>
+      )}
+      {isCloud && (
+        <Link
+          href={waiting > 0 ? WAITING_HREF : TRACKED_HREF}
+          className={cn(buttonVariants(), 'mt-6 gap-2')}
+        >
+          {waiting > 0 ? <ArrowRight className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+          {waiting > 0 ? t('page.seeWaiting') : t('page.addPrompts')}
+        </Link>
+      )}
       {!isCloud && onRunPrompts && (
         <Button onClick={onRunPrompts} disabled={isRunning} className="mt-6 gap-2">
           {isRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
