@@ -6755,7 +6755,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-11-23",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -6799,7 +6799,7 @@
         },
         {
           "heading": "Opportunities",
-          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Track N**, which tracks all its suggested prompts, and **Send action**, which opens a Growth action in the Action Center.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nTracking stops when your plan's prompt locations are full. **Track**, **Track N** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
+          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit wait for a spot. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
         },
         {
           "heading": "Volumes on Opportunities",
