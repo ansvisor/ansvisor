@@ -22,6 +22,16 @@ export const SERVER_ERROR_CODES = [
   'demo_brand',
   // An Admin-only change by someone else (requireAdmin in the team and organization actions).
   'admin_required',
+  // The prompt actions' refusals (lib/actions/prompt.ts PromptErrorCode, UX-17).
+  'no_platform',
+  'no_location',
+  'unknown_location',
+  'no_prompt',
+  'no_tag',
+  'prompts_unavailable',
+  'text_required',
+  'limit_check_failed',
+  'too_many_prompts',
 ] as const;
 export type ServerErrorCode = (typeof SERVER_ERROR_CODES)[number];
 
@@ -54,6 +64,8 @@ export function serverErrorKey(body: unknown, status = 0): string | null {
   if (c === 'plan_limit' && limit === 'locations') return 'serverErrors.location_limit';
   // Every brand the plan includes is in use (createBrand).
   if (c === 'plan_limit' && limit === 'brands') return 'serverErrors.brand_limit';
+  // Platforms the plan has no slots for (bulkUpdatePromptPlatforms), named in `values`.
+  if (c === 'plan_limit' && limit === 'platforms') return 'serverErrors.platforms_not_in_plan';
   if (e === 'quota_exhausted' || (e === 'plan_limit' && status === 429)) return 'apiFailure.limit';
   if (e === 'plan_limit' || c === 'plan_limit') return 'apiFailure.plan';
 
@@ -67,6 +79,22 @@ export function serverErrorKey(body: unknown, status = 0): string | null {
   if (c === 'admin_only') return 'serverErrors.admin_required';
   if (isServerErrorCode(c)) return `serverErrors.${c}`;
   return null;
+}
+
+/**
+ * The names and figures a refusal's words need (`values` on the body, such
+ * as the location codes not known), for the message serverErrorKey names.
+ * Only strings and numbers are kept; anything else is no values.
+ */
+export function serverErrorValues(body: unknown): Record<string, string | number> | undefined {
+  if (typeof body !== 'object' || body === null) return undefined;
+  const values = (body as { values?: unknown }).values;
+  if (typeof values !== 'object' || values === null || Array.isArray(values)) return undefined;
+  const kept = Object.entries(values).filter(
+    (entry): entry is [string, string | number] =>
+      typeof entry[1] === 'string' || typeof entry[1] === 'number',
+  );
+  return kept.length > 0 ? Object.fromEntries(kept) : undefined;
 }
 
 /**

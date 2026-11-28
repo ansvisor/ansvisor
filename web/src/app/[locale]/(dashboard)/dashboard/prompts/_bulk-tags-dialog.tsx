@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -64,6 +65,7 @@ export function BulkTagsDialog({
 }) {
   const t = useTranslations('prompts.bulkTags');
   const tTags = useTranslations('prompts.tags');
+  const serverError = useServerErrorText();
   const [mode, setMode] = useState<Mode>('add');
   const [tags, setTags] = useState<string[]>([]);
   const [tagDraft, setTagDraft] = useState('');
@@ -106,7 +108,7 @@ export function BulkTagsDialog({
         tags,
       );
       if ('error' in result) {
-        setError(result.error);
+        setError(serverError(result, result.error));
         return;
       }
       toast.success(t(removing ? 'removed' : 'done', { count: result.updated }));

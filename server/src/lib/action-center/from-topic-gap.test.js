@@ -57,6 +57,9 @@ vi.mock('../../config/supabase.js', () => ({
 vi.mock('./sources.js', () => ({
   resolveBrandSources: async () => new Set(['tracking', 'competitors', 'topics']),
 }));
+// Scored as it is written (priorityOnCreate), not "—" until the nightly pass.
+const priorityOnCreate = vi.fn(async () => ({ priority_score: 64, priority_level: 'medium' }));
+vi.mock('./priority-data.js', () => ({ priorityOnCreate }));
 
 const { sendTopicGapToActionCenter, topicGapImpact, topicGapScores } =
   await import('./from-topic-gap.js');
@@ -82,6 +85,7 @@ const topicRow = (you, them) => ({
 });
 
 beforeEach(() => {
+  priorityOnCreate.mockClear();
   db = {
     inserts: [],
     rpcCalls: [],
@@ -170,6 +174,19 @@ describe('sendTopicGapToActionCenter', () => {
       promptIds: ['p1', 'p2'],
       targetEntity: 'prompts',
       targetCount: 2,
+    });
+  });
+
+  it('stores its priority as it is created, from the action it writes', async () => {
+    await send();
+    const action = db.inserts.find((i) => i.table === 'actions').row;
+    expect(action).toMatchObject({ priority_score: 64, priority_level: 'medium' });
+    expect(priorityOnCreate).toHaveBeenCalledExactlyOnceWith({
+      brand_id: 'b1',
+      kind: 'topic_competitor_gap',
+      category: 'compete',
+      impact: 'high',
+      payload: action.payload,
     });
   });
 

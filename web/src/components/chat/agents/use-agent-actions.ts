@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
+import { useRouter } from '@/i18n/navigation';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import type { AgentDetail } from '@/lib/chat/agents';
 import type { ChatDenialCard } from '@/lib/chat/events';
@@ -15,6 +16,10 @@ import {
   type AgentRefused,
 } from './agent-requests';
 import type { AgentWords } from './agent-words';
+import type { RunAsk } from './run-now-dialog';
+
+/** An agent's runs: the Runs section of its page. */
+export const agentRunsHref = (id: string) => `/dashboard/agents/${id}#runs`;
 
 /** What a button does to an agent. */
 export type AgentButton = AgentChange | 'run' | 'duplicate' | 'delete';
@@ -47,7 +52,9 @@ const ASKED: Record<AgentButton, string> = {
  * the out-of-permission card (CHAT-20 §4c) for a role, the plan or a
  * Settings › Chat switch, the upgrade dialog for a read-only workspace,
  * or its words in a toast. A read-only workspace gets the dialog before
- * anything is sent. One button at a time per agent.
+ * anything is sent. One button at a time per agent. Run now asks first
+ * (UX-03, RunNowDialog: `runAsk`, `confirmRun`, `cancelRun`), and its toast
+ * links to the agent's runs.
  */
 export function useAgentActions(
   words: AgentWords,
@@ -67,6 +74,9 @@ export function useAgentActions(
   const { isLocked, openUpgrade } = useUpgradeGate();
   const [busy, setBusy] = useState<{ id: string; button: AgentButton } | null>(null);
   const [denial, setDenial] = useState<ChatDenialCard | null>(null);
+  // Run now's question, open for this agent.
+  const [runAsk, setRunAsk] = useState<RunAsk | null>(null);
+  const router = useRouter();
   const { onChanged, onRan, onDuplicated, onDeleted } = handlers;
 
   const refused = useCallback(
@@ -79,11 +89,16 @@ export function useAgentActions(
   );
 
   const act = useCallback(
-    async (agent: { id: string; name: string }, button: AgentButton) => {
+    async (agent: RunAsk, button: AgentButton, options: { confirmed?: boolean } = {}) => {
       if (busy) return;
       setDenial(null);
       if (isLocked) {
         openUpgrade(t(`asked.${ASKED[button]}`));
+        return;
+      }
+      // Run now queues runs and spends AI usage: it asks first.
+      if (button === 'run' && !options.confirmed) {
+        setRunAsk(agent);
         return;
       }
       setBusy({ id: agent.id, button });
@@ -92,8 +107,17 @@ export function useAgentActions(
           const answer = await runAgentNow(agent.id);
           if (!answer.ok) return refused(button, answer);
           const fresh = answer.runs.filter((run) => !run.repeated);
-          if (fresh.length === 0) toast(t('toast.ranAgain'));
-          else toast(t('toast.ran', { count: fresh.length, brand: fresh[0].brand }));
+          // The way to the runs it queued: the agent's Runs.
+          const openRuns = {
+            label: t('toast.openRuns'),
+            onClick: () => router.push(agentRunsHref(agent.id)),
+          };
+          if (fresh.length === 0) toast(t('toast.ranAgain'), { action: openRuns });
+          else {
+            toast(t('toast.ran', { count: fresh.length, brand: fresh[0].brand }), {
+              action: openRuns,
+            });
+          }
           onRan?.(agent.id);
           return;
         }
@@ -130,11 +154,37 @@ export function useAgentActions(
         setBusy(null);
       }
     },
-    [busy, isLocked, openUpgrade, refused, t, words, onChanged, onRan, onDuplicated, onDeleted],
+    [
+      busy,
+      isLocked,
+      openUpgrade,
+      refused,
+      t,
+      words,
+      router,
+      onChanged,
+      onRan,
+      onDuplicated,
+      onDeleted,
+    ],
   );
+
+  const confirmRun = useCallback(() => {
+    const asked = runAsk;
+    setRunAsk(null);
+    if (asked) void act(asked, 'run', { confirmed: true });
+  }, [runAsk, act]);
 
   const isBusy = (id: string, button?: AgentButton) =>
     !!busy && busy.id === id && (!button || busy.button === button);
 
-  return { act, isBusy, denial, clearDenial: () => setDenial(null) };
+  return {
+    act,
+    isBusy,
+    denial,
+    clearDenial: () => setDenial(null),
+    runAsk,
+    confirmRun,
+    cancelRun: () => setRunAsk(null),
+  };
 }

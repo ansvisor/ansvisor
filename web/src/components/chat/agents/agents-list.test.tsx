@@ -333,13 +333,26 @@ describe('AgentsList (Agent Center › Your agents)', () => {
             { status: 202 },
           )
         : Response.json({ ok: true, ...page });
+    page.agents[0] = { ...page.agents[0], runBrands: 1 };
     await render();
     await click(cards()[0].querySelector<HTMLElement>('[data-action="agents.run"]')!);
+    // It asks first (UX-03): nothing is queued before the yes.
+    const dialog = document.body.querySelector('[data-slot="agent-run-dialog"]');
+    expect(dialog?.textContent).toContain('Runs on 1 brand');
+    expect(dialog?.textContent).toContain("Uses your plan's AI usage");
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      `/api/chat/agents/${AGENT_ID}/run`,
+      expect.anything(),
+    );
+    await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/chat/agents/${AGENT_ID}/run`,
       expect.objectContaining({ method: 'POST' }),
     );
-    expect(toast).toHaveBeenCalledWith('Run queued for Ansvisor');
+    expect(toast).toHaveBeenCalledWith(
+      'Run queued for Ansvisor',
+      expect.objectContaining({ action: expect.objectContaining({ label: 'Open runs' }) }),
+    );
     expect(listCalls()).toHaveLength(2);
   });
 

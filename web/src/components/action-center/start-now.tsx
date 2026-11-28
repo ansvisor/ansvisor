@@ -8,11 +8,10 @@ import { FilePen, Loader2, MessageSquare } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { WriteThisConfirm } from '@/components/content/write-this-dialog';
 import { runChatOnAction } from '@/components/chat/agents/agent-requests';
+import { announceActionRun } from './action-runs-section';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DisabledReason } from '@/components/ui/disabled-reason';
 import { useUserRole } from '@/hooks/use-user-role';
 import {
   startAgentWriting,
@@ -214,6 +213,7 @@ function useChatStart(action: StartNowAction) {
         else toast.error(serverError(answer, answer.message ?? tStart('chatFailed')));
         return;
       }
+      announceActionRun(action.id);
       const words = { no: actionCodeNo(action) };
       toast(
         answer.repeated
@@ -307,24 +307,8 @@ export function StartNowBlock({
               ? t('editorSeveral', { count: pages.length })
               : t('editor')}
         </Button>
-        {!chatOn ? (
-          <DisabledReason reason={t('chatSoonHint')}>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-8 gap-1.5 text-xs"
-              disabled
-              data-action="actionCenter.startNow.chat"
-            >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-              {t('chat')}
-              <Badge variant="outline" className="text-[10px]">
-                {t('soon')}
-              </Badge>
-            </Button>
-          </DisabledReason>
-        ) : canManage ? (
+        {/* Until Chat is on for the workspace there's no Chat button (UX-16: no Soon). */}
+        {!chatOn ? null : canManage ? (
           <Button
             type="button"
             size="sm"

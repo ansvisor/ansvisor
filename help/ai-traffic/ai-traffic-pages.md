@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [no ai traffic, cited not clicked, broken ai links, untracked google queries, pages]
 synonyms: [pages without ai visits, 404 from ai, redirect suggestions, ai taking google clicks]
 plan: all
-updated: 2026-10-31
-last_checked: 2026-10-31
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -43,4 +43,4 @@ With Search Console connected, **Is AI taking Google clicks?** lists pages whose
 
 ## Untracked Google queries
 
-**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track all** adds the listed ones that your plan's prompt slots allow. Admins and managers can track queries.
+**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait for a spot when they don't all fit. Queries past the limit are still added, saved **Waiting for a spot**. Admins and managers can track queries.

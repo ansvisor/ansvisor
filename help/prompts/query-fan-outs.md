@@ -4,8 +4,8 @@ route: /dashboard/prompts/fan-outs
 keywords: [query fan-out, fan-outs, searches behind answers, copilot, perplexity, by prompt, high frequency, times searched, track a sub-query]
 synonyms: [sub-queries, background searches, AI search queries, what the AI searched, not shared]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -50,6 +50,8 @@ Both views have a search box to narrow the list.
 ## Track a search as a prompt
 
 Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
+
+Each search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting for a spot**, and the line and the button's hover say so first.
 
 ## Pick the date range
 
