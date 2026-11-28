@@ -911,11 +911,16 @@ export interface LocationQuota {
   used: number;
   planId: PlanId;
   planName: string;
+  /**
+   * The location a new prompt of this brand starts at (its one location);
+   * set by getLocationQuota, absent where the quota comes from elsewhere.
+   */
+  region?: string;
 }
 
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
-  const { organizationId: orgId } = await getBrandContext(supabase, brandId);
+  const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
   const [plan, usage] = await Promise.all([
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
@@ -925,6 +930,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     used: usage.total,
     planId: plan.id,
     planName: plan.name,
+    region,
   };
 }
 
