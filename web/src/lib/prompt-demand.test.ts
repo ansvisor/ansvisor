@@ -3,6 +3,7 @@ import {
   formatChange,
   gscSignalState,
   paidSignalState,
+  shownPaidSignals,
   questionKey,
   type PromptDemand,
 } from './prompt-demand';
@@ -40,6 +41,20 @@ describe('paidSignalState', () => {
     expect(paidSignalState(demand({ hasKeyword: false }), 'trends')).toBe('noKeyword');
     expect(paidSignalState(demand({ paidSignals: false }), 'youtube')).toBe('off');
     expect(paidSignalState(demand(), 'youtube')).toBe('notRead');
+  });
+});
+
+describe('shownPaidSignals', () => {
+  it('leaves out a card that would only say the reads are off', () => {
+    expect(shownPaidSignals(demand())).toEqual(['trends', 'paa', 'youtube']);
+    expect(shownPaidSignals(demand({ paidSignals: false }))).toEqual([]);
+    const paa = { questions: [], at: '2026-10-27T12:00:00Z' };
+    expect(shownPaidSignals(demand({ paidSignals: false, paa }))).toEqual(['paa']);
+    expect(shownPaidSignals(demand({ paidSignals: false, hasKeyword: false }))).toEqual([
+      'trends',
+      'paa',
+      'youtube',
+    ]);
   });
 });
 
