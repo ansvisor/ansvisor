@@ -11176,6 +11176,10 @@
     "page": {
       "noDataTitle": "Noch keine Tracking-Daten",
       "noDataBody": "Lassen Sie Ihre Prompts über KI-Plattformen laufen, um zu sehen, wie Ihre Marke in KI-generierten Antworten erscheint.",
+      "noDataBodyCloud": "Ansvisor stellt Ihre Prompts einmal am Tag den KI-Plattformen. Ihre ersten Antworten kommen innerhalb eines Tages, nachdem Sie Prompts hinzugefügt haben.",
+      "noDataWaiting": "{count, plural, one {# Prompt wartet auf einen Platz in Ihrem Tarif und wird daher noch nicht gestellt.} other {# Prompts warten auf einen Platz in Ihrem Tarif und werden daher noch nicht gestellt.}}",
+      "addPrompts": "Prompts hinzufügen",
+      "seeWaiting": "Wartende Prompts ansehen",
       "testSingle": "Oder einen einzelnen Prompt testen",
       "noResults": "Keine Ergebnisse für {period, select, 24h {die letzten 24 Stunden} 7d {die letzten 7 Tage} 30d {die letzten 30 Tage} 90d {die letzten 90 Tage} other {den ausgewählten Zeitraum}}",
       "otherPeriods": "Für andere Zeiträume liegen Tracking-Daten vor. Versuchen Sie einen größeren Zeitraum oder wechseln Sie zu „Gesamter Zeitraum“.",

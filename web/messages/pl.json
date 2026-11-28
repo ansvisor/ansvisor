@@ -11166,6 +11166,10 @@
     "page": {
       "noDataTitle": "Brak danych śledzenia",
       "noDataBody": "Uruchom swoje Prompty na platformach AI, aby zobaczyć, jak Twoja marka pojawia się w odpowiedziach generowanych przez AI.",
+      "noDataBodyCloud": "Ansvisor zadaje Twoje Prompty platformom AI raz dziennie. Pierwsze odpowiedzi pojawią się w ciągu doby od dodania Promptów.",
+      "noDataWaiting": "{count, plural, one {# Prompt czeka na miejsce w Twoim planie, więc nie jest jeszcze zadawany.} few {# Prompty czekają na miejsce w Twoim planie, więc nie są jeszcze zadawane.} many {# Promptów czeka na miejsce w Twoim planie, więc nie są jeszcze zadawane.} other {# Promptu czeka na miejsce w Twoim planie, więc nie jest jeszcze zadawany.}}",
+      "addPrompts": "Dodaj Prompty",
+      "seeWaiting": "Zobacz oczekujące Prompty",
       "testSingle": "Lub przetestuj pojedynczy Prompt",
       "noResults": "Brak wyników dla okresu: {period, select, 24h {ostatnie 24 godziny} 7d {ostatnie 7 dni} 30d {ostatnie 30 dni} 90d {ostatnie 90 dni} other {wybrany okres}}",
       "otherPeriods": "Dane śledzenia są dostępne w innych okresach. Spróbuj szerszego zakresu lub wybierz „Cały okres”.",

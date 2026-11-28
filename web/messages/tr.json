@@ -11164,6 +11164,10 @@
     "page": {
       "noDataTitle": "Henüz takip verisi yok",
       "noDataBody": "Markanızın yapay zekâ yanıtlarında nasıl göründüğünü görmek için Prompt'larınızı AI platformlarında çalıştırın.",
+      "noDataBodyCloud": "Ansvisor, Prompt'larınızı her gün AI platformlarına sorar. İlk yanıtlarınız Prompt ekledikten sonra bir gün içinde gelir.",
+      "noDataWaiting": "{count, plural, one {# Prompt planınızda sıra bekliyor, bu yüzden henüz sorulmuyor.} other {# Prompt planınızda sıra bekliyor, bu yüzden henüz sorulmuyor.}}",
+      "addPrompts": "Prompt ekle",
+      "seeWaiting": "Sıra bekleyen Prompt'ları gör",
       "testSingle": "Veya tek bir Prompt'u test edin",
       "noResults": "{period, select, 24h {Son 24 saat} 7d {Son 7 gün} 30d {Son 30 gün} 90d {Son 90 gün} other {Seçilen dönem}} için sonuç yok",
       "otherPeriods": "Diğer zaman aralıklarında takip verisi mevcut. Daha geniş bir aralık deneyin veya \"Tüm zamanlar\"a geçin.",

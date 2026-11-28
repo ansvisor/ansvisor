@@ -4340,7 +4340,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -4365,6 +4365,10 @@
         {
           "heading": "While the first tracking runs",
           "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
+        },
+        {
+          "heading": "Visibility says No tracking data yet",
+          "text": "On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait for a spot, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.\n\nA self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run."
         },
         {
           "heading": "My visibility score is 0",

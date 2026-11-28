@@ -10807,6 +10807,10 @@
     "page": {
       "noDataTitle": "No tracking data yet",
       "noDataBody": "Run your prompts through AI platforms to see how your brand appears in AI-generated responses.",
+      "noDataBodyCloud": "Ansvisor asks AI platforms your prompts once a day. Your first answers arrive within a day of adding prompts.",
+      "noDataWaiting": "{count, plural, one {# prompt is waiting for a spot on your plan, so it isn't asked yet.} other {# prompts are waiting for a spot on your plan, so they aren't asked yet.}}",
+      "addPrompts": "Add prompts",
+      "seeWaiting": "See waiting prompts",
       "testSingle": "Or test a single prompt",
       "noResults": "No results for the {period, select, 24h {last 24 hours} 7d {last 7 days} 30d {last 30 days} 90d {last 90 days} other {selected period}}",
       "otherPeriods": "There is tracking data available in other time periods. Try a wider range or switch to \"All time\".",

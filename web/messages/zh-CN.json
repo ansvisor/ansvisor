@@ -11123,6 +11123,10 @@
     "page": {
       "noDataTitle": "暂无追踪数据",
       "noDataBody": "通过 AI 平台运行您的 Prompts，查看您的品牌在 AI 生成回答中的呈现情况。",
+      "noDataBodyCloud": "Ansvisor 每天向 AI 平台提问一次您的 Prompts。添加 Prompts 后一天内即可收到首批回答。",
+      "noDataWaiting": "{count, plural, other {有 # 个 Prompt 正在等待套餐空位，因此尚未提问。}}",
+      "addPrompts": "添加 Prompts",
+      "seeWaiting": "查看等待中的 Prompts",
       "testSingle": "或测试单个 Prompt",
       "noResults": "{period, select, 24h {过去 24 小时} 7d {过去 7 天} 30d {过去 30 天} 90d {过去 90 天} other {所选周期}}内没有结果",
       "otherPeriods": "其他时间段有可用的追踪数据。请尝试更宽的范围，或切换到“全部时间”。",
