@@ -10871,7 +10871,6 @@
       "trackedPartly": "已跟踪 {total} 个中的 {tracked} 个：您方案的 Prompt 位置已满。",
       "trackFailed": "无法跟踪这些建议。",
       "openPrompts": "打开",
-      "addingPrompts": "正在将 Prompt 添加到“已跟踪 Prompts”…",
       "empty": "暂无 Prompt 建议。生成灵感以查看接下来要跟踪的内容。",
       "unrated": "这些建议尚未评定契合度。新建议在刷新时进行评定，受您方案的每月额度限制。",
       "noneRelevant": "目前没有与您的品牌高度契合的建议。刷新以获取新灵感。",

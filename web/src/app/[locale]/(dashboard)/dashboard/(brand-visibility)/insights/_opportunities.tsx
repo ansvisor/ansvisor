@@ -19,7 +19,6 @@ import { trackSuggestions, type TrackSuggestionsResult } from '@/lib/actions/pro
 import { sendTopicOpportunityToActionCenter } from '@/lib/actions/topic';
 import { generateOpportunitiesOnDemand, getGenerationJobStatus } from '@/lib/actions/content';
 import { waitForContentJob } from '@/lib/content-job';
-import { openPendingTab } from '@/lib/pending-tab';
 import type { ContentUsage } from '@/lib/content-usage';
 import {
   contentLeft,
@@ -271,9 +270,8 @@ export function Opportunities({
 
   /** Tracks `ids` of the item: a topic's ticked suggestions, or a prompt's one. */
   const track = async (item: Opportunity, ids: string[] = item.suggestionIds) => {
-    // Tracked Prompts opens in a new tab, opened here in the click so it isn't
-    // blocked as a pop-up; it moves to the table once the prompts are added.
-    const tab = openPendingTab(t('addingPrompts'));
+    // The page stays where it is (no new tab): the toast says what was added
+    // and opens Tracked Prompts when asked.
     setBusy(item.key);
     try {
       // trackSuggestions takes 25 at a time: a bigger topic goes in batches,
@@ -303,14 +301,8 @@ export function Opportunities({
         setQuotaVersion((v) => v + 1);
         // Waiting prompts take no room on the plan.
         onTracked(done.length - waitingIds.length);
-        tab.go(TRACKED_HREF);
-      } else {
-        tab.close();
       }
-      // With the tab blocked, the toast's Open is the way there.
-      const open = tab.opened
-        ? undefined
-        : { label: t('openPrompts'), onClick: () => router.push(TRACKED_HREF) };
+      const open = { label: t('openPrompts'), onClick: () => router.push(TRACKED_HREF) };
       if (!error && done.length === 0) {
         toast.info(t('alreadyHandled'));
       } else if (!error && waitingIds.length > 0) {
@@ -323,6 +315,7 @@ export function Opportunities({
             label: t('sendAction'),
             onClick: () => sendAction({ ...item, suggestionIds: done }),
           },
+          cancel: open,
         });
       } else if (!error) {
         toast.success(t('tracked', { count: done.length }), { action: open });
@@ -338,7 +331,6 @@ export function Opportunities({
         toast.error(t('trackFailed'), { description: serverError({ code, error }, error) });
       }
     } catch (err) {
-      tab.close();
       toast.error(serverError(err, t('trackFailed')));
     } finally {
       setBusy(null);

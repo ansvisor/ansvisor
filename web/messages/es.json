@@ -10918,7 +10918,6 @@
       "trackedPartly": "Se rastrearon {tracked} de {total}: las ubicaciones de prompts de su plan están llenas.",
       "trackFailed": "No se han podido monitorizar las sugerencias.",
       "openPrompts": "Abrir",
-      "addingPrompts": "Añadiendo prompts a Prompts monitorizados…",
       "empty": "Aún no hay sugerencias de prompts. Genere ideas para ver qué monitorizar a continuación.",
       "unrated": "Estas sugerencias aún no están evaluadas para su ajuste. Las nuevas sugerencias se evalúan cuando se actualizan, dentro del límite mensual de su plan.",
       "noneRelevant": "Ninguna sugerencia se ajusta lo suficiente a su marca en este momento. Actualice para obtener nuevas ideas.",

@@ -10922,7 +10922,6 @@
       "trackedPartly": "Monitorados {tracked} de {total}: os locais de prompt do seu plano estão cheios.",
       "trackFailed": "Não foi possível monitorar as sugestões.",
       "openPrompts": "Abrir",
-      "addingPrompts": "Adicionando prompts aos Prompts monitorados…",
       "empty": "Nenhuma sugestão de prompt ainda. Gere ideias para ver o que monitorar a seguir.",
       "unrated": "Estas sugestões ainda não foram avaliadas quanto à adequação. Novas sugestões são avaliadas quando são atualizadas, dentro do limite mensal do seu plano.",
       "noneRelevant": "Nenhuma sugestão é relevante o suficiente para a sua marca no momento. Atualize para obter novas ideias.",

@@ -204,6 +204,8 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
     await act(async () => button('Track 2 prompts').click());
     expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2']);
     expect(openUpgrade).not.toHaveBeenCalled();
+    // No blank tab: the page stays, and the toast opens Tracked Prompts when asked.
+    expect(window.open).not.toHaveBeenCalled();
   });
 });
 

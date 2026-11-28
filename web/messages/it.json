@@ -10920,7 +10920,6 @@
       "trackedPartly": "Monitorati {tracked} su {total}: le posizioni dei prompt per il tuo piano sono esaurite.",
       "trackFailed": "Impossibile monitorare i suggerimenti.",
       "openPrompts": "Apri",
-      "addingPrompts": "Aggiunta dei prompt ai Prompt monitorati…",
       "empty": "Ancora nessun suggerimento per i prompt. Genera idee per scoprire cosa monitorare dopo.",
       "unrated": "Questi suggerimenti non sono ancora stati valutati per pertinenza. I nuovi suggerimenti vengono valutati al loro aggiornamento, nei limiti della quota mensile del tuo piano.",
       "noneRelevant": "Nessun suggerimento è attualmente abbastanza pertinente per il tuo brand. Aggiorna per nuove idee.",

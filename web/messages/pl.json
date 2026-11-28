@@ -10914,7 +10914,6 @@
       "trackedPartly": "Śledzone {tracked} z {total}: limit lokalizacji promptów w Twoim planie został wyczerpany.",
       "trackFailed": "Nie udało się dodać sugestii do śledzonych.",
       "openPrompts": "Otwórz",
-      "addingPrompts": "Dodawanie promptów do Śledzonych Promptów…",
       "empty": "Brak sugestii promptów. Wygeneruj pomysły, aby zobaczyć, co śledzić dalej.",
       "unrated": "Te sugestie nie zostały jeszcze ocenione pod kątem dopasowania. Nowe sugestie są oceniane podczas odświeżania, w ramach miesięcznego limitu w Twoim planie.",
       "noneRelevant": "Żadna sugestia nie pasuje obecnie wystarczająco do Twojej marki. Odśwież, aby uzyskać nowe pomysły.",

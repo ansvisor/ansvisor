@@ -10924,7 +10924,6 @@
       "trackedPartly": "{tracked} sur {total} suivis : les emplacements de prompts de votre forfait sont complets.",
       "trackFailed": "Impossible de suivre les suggestions.",
       "openPrompts": "Ouvrir",
-      "addingPrompts": "Ajout des prompts aux Prompts suivis…",
       "empty": "Aucune suggestion de prompt pour le moment. Générez des idées pour voir quoi suivre ensuite.",
       "unrated": "La pertinence de ces suggestions n'a pas encore été évaluée. Les nouvelles suggestions sont évaluées lors de leur actualisation, dans la limite du quota mensuel de votre forfait.",
       "noneRelevant": "Aucune suggestion ne correspond suffisamment à votre marque pour le moment. Actualisez pour obtenir de nouvelles idées.",

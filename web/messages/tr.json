@@ -10912,7 +10912,6 @@
       "trackedPartly": "{total} içerisinden {tracked} takip edildi: planınızın Prompt konumları dolu.",
       "trackFailed": "Öneriler takip edilemedi.",
       "openPrompts": "Aç",
-      "addingPrompts": "Prompt'lar Takip Edilen Prompt'lara ekleniyor…",
       "empty": "Henüz Prompt önerisi yok. Sırada neyi takip edeceğinizi görmek için fikirler üretin.",
       "unrated": "Bu öneriler henüz uygunluk açısından puanlanmadı. Yeni öneriler, planınızdaki aylık hak dahilinde yenilendiklerinde puanlanır.",
       "noneRelevant": "Şu anda markanıza yeterince uyan bir öneri yok. Yeni fikirler için yenileyin.",

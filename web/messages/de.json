@@ -10924,7 +10924,6 @@
       "trackedPartly": "{tracked} von {total} getrackt: Die Prompt-Standorte Ihres Tarifs sind voll.",
       "trackFailed": "Vorschläge konnten nicht getrackt werden.",
       "openPrompts": "Öffnen",
-      "addingPrompts": "Prompts werden zu „Getrackte Prompts“ hinzugefügt…",
       "empty": "Noch keine Prompt-Vorschläge vorhanden. Generieren Sie Ideen, um zu sehen, was als Nächstes getrackt werden soll.",
       "unrated": "Diese Vorschläge sind noch nicht auf ihre Eignung bewertet. Neue Vorschläge werden bei ihrer Aktualisierung bewertet, im Rahmen des monatlichen Kontingents Ihres Tarifs.",
       "noneRelevant": "Aktuell passt kein Vorschlag genau genug zu Ihrer Marke. Für neue Ideen aktualisieren.",
