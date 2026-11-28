@@ -125,7 +125,7 @@ describe("Opportunities' Track and Suggest content by role", () => {
     viewer.canManage = false;
     render(topic);
     expect(labels()).toContain('Send action');
-    expect(labels()).not.toContain('Track 2');
+    expect(labels()).not.toContain('Track 2 prompts');
     expect(container.textContent).toContain('Ask an admin or a manager to add prompts.');
   });
 });
@@ -172,7 +172,7 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
 
   it('opens the upgrade dialog from a topic’s Track and Send action, and runs neither', async () => {
     render(true);
-    await act(async () => button('Track 2').click());
+    await act(async () => button('Track 2 prompts').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Tracking prompts needs a plan');
     await act(async () => button('Send action').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending actions needs a plan');
@@ -185,7 +185,7 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
 
   it('tracks on an active plan', async () => {
     render(false);
-    await act(async () => button('Track 2').click());
+    await act(async () => button('Track 2 prompts').click());
     expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2']);
     expect(openUpgrade).not.toHaveBeenCalled();
   });
@@ -239,9 +239,9 @@ describe('Opportunities on a brand without topics', () => {
 
   it('asks for a topic first, with a way to the Topics tab, and keeps the topic on the card', async () => {
     render();
-    await act(async () => button('Track 2')!.click());
+    await act(async () => button('Track 2 prompts')!.click());
     expect(document.body.textContent).toContain('Add a topic first');
     expect(addTopicLink()?.getAttribute('href')).toBe('/dashboard/prompts/topics?new=1');
-    expect(button('Track 2')).toBeDefined();
+    expect(button('Track 2 prompts')).toBeDefined();
   });
 });
