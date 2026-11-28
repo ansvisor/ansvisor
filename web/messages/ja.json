@@ -83,7 +83,17 @@
     "location_limit": "プランのPromptロケーション枠が上限に達しています。各Promptは追跡するロケーションごとに1回カウントされ、一時停止中のPromptはカウントされません。いくつか削除または一時停止するか、プランをアップグレードしてください。",
     "brand_limit": "プランのブランド枠をすべて使用しています。追加するにはプランをアップグレードしてください。",
     "demo_brand": "これはデモブランドです。サンプルデータのため、変更や実行はできません。ご自身のブランドで変更を行ってください。",
-    "admin_required": "これを行うには管理者権限が必要です。ワークスペースの管理者にお問い合わせください。"
+    "admin_required": "これを行うには管理者権限が必要です。ワークスペースの管理者にお問い合わせください。",
+    "no_platform": "プラットフォームまたはモデルを 1 つ以上選択してください。",
+    "no_location": "地域を 1 つ以上選択してください。",
+    "unknown_location": "不明な地域コード: {codes}。",
+    "no_prompt": "Prompt を 1 つ以上選択してください。",
+    "no_tag": "タグを 1 つ以上入力してください。",
+    "prompts_unavailable": "選択した Prompt はどれも利用できなくなりました。ページを再読み込みしてもう一度お試しください。",
+    "text_required": "Prompt のテキストを入力してください。",
+    "limit_check_failed": "プランの Prompt 地域数を確認できませんでした。もう一度お試しください。",
+    "too_many_prompts": "一度にインポートできる Prompt は最大 {max, number} 件です。",
+    "platforms_not_in_plan": "{platforms} はご利用のプランに含まれていません。設定 › 請求 でプラットフォームの slot を追加してください。"
   },
   "aiUsage": {
     "meter": {
@@ -16955,6 +16965,55 @@
         "empty": "このPromptに未対応のオポチュニティはありません。",
         "briefReady": "ブリーフ準備完了",
         "viewAll": "すべて表示 ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "分析できる有効な Prompt がありません。先にブランドに Prompt を追加してください。",
+        "startFailed": "ボリューム分析を開始できませんでした。もう一度お試しください。",
+        "refreshFailed": "ボリュームを更新できませんでした。もう一度お試しください。",
+        "quotaExceeded": "今月のボリューム分析の上限に達しました。さらに使うにはプランをアップグレードしてください。",
+        "notInPlan": "ボリューム分析は現在のプランに含まれていません。",
+        "allHaveData": "有効な Prompt にはすべてボリュームデータがあります。",
+        "analyzing": "{count, plural, other {# 件の Prompt を分析中}}。バックグラウンドで続行します。",
+        "alreadyRunning": "このブランドのボリューム分析はすでに実行中です。",
+        "finished": "ボリューム分析が完了しました。",
+        "stillRunning": "バックグラウンドで分析を続けています。残りは後でこのページを開き直してください。",
+        "refreshed": "{count, plural, other {# 件の Prompt のボリュームを更新しました}}"
+      },
+      "suggest": {
+        "writing": "コンテンツ提案を作成中…",
+        "writingOf": "コンテンツ提案を作成中… {done}/{total}",
+        "created": "コンテンツ提案を作成しました",
+        "open": "開く",
+        "existing": "この Prompt にはすでにコンテンツ提案があります",
+        "openExisting": "既存の提案を開く",
+        "openContent": "コンテンツを開く",
+        "limited": "今月のコンテンツ上限に達しました。",
+        "nothing": "この Prompt の提案はまだ作成できませんでした",
+        "nothingWhy": "先に追跡済みの回答と Prompt グループが必要です。どちらも次回の追跡実行で用意されます。",
+        "quotaUntouched": "今月のコンテンツ枠は消費していません。",
+        "failed": "コンテンツ提案を作成できませんでした",
+        "timeout": "コンテンツ提案をまだ作成中です",
+        "timeoutWhy": "完成すると「コンテンツ」に表示されます。",
+        "limitResets": "上限に達しました · {date} にリセット",
+        "monthlyLimit": "今月の上限に達しました"
+      },
+      "bulk": {
+        "checkingQuota": "コンテンツ枠を確認しています…",
+        "limitReached": "今月の上限に達しました",
+        "selectUpTo": "コンテンツを提案するには最大 {max} 件まで選択してください",
+        "detailExisting": "{count} 件はすでにありました",
+        "detailNothing": "{count} 件は先に追跡済みの回答と Prompt グループが必要です",
+        "detailStillWriting": "{count} 件はまだ作成中",
+        "detailFailed": "{count} 件は失敗",
+        "detailLimited": "今月の上限に達しました",
+        "detailNotStarted": "{count} 件は未開始",
+        "created": "{count, plural, other {# 件のコンテンツ提案を作成しました}}",
+        "limited": "今月のコンテンツ上限に達しました。",
+        "allExisting": "{count, plural, other {これらの Prompt にはすでにコンテンツ提案があります}}",
+        "allFailed": "コンテンツ提案を作成できませんでした",
+        "none": "新しいコンテンツ提案はありません"
       }
     }
   },

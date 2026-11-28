@@ -83,7 +83,17 @@
     "location_limit": "Limit lokalizacji Prompts w Twoim planie został wyczerpany: każdy Prompt jest liczony raz dla każdej śledzonej lokalizacji, a wstrzymane Prompts nie są liczone. Usuń lub wstrzymaj część z nich albo przejdź na wyższy plan.",
     "brand_limit": "Wszystkie marki w Twoim planie są już wykorzystane. Przejdź na wyższy plan, aby dodać więcej.",
     "demo_brand": "To jest marka demonstracyjna: jej dane są przykładowe, więc nie można ich zmieniać ani uruchamiać. Wprowadź zmiany na własnej marce.",
-    "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego."
+    "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego.",
+    "no_platform": "Wybierz co najmniej jedną platformę lub model.",
+    "no_location": "Wybierz co najmniej jedną lokalizację.",
+    "unknown_location": "{count, plural, one {Nieznany kod lokalizacji} few {Nieznane kody lokalizacji} many {Nieznane kody lokalizacji} other {Nieznane kody lokalizacji}}: {codes}.",
+    "no_prompt": "Wybierz co najmniej jeden Prompt.",
+    "no_tag": "Wpisz co najmniej jeden tag.",
+    "prompts_unavailable": "Żaden z wybranych Promptów nie jest już dostępny. Odśwież stronę i spróbuj ponownie.",
+    "text_required": "Wpisz treść Promptu.",
+    "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
+    "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
+    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia."
   },
   "aiUsage": {
     "meter": {
@@ -16956,6 +16966,55 @@
         "empty": "Brak otwartych szans dla tego Promptu.",
         "briefReady": "Brief gotowy",
         "viewAll": "Zobacz wszystkie ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Brak aktywnych Promptów do analizy. Najpierw dodaj Prompty do marki.",
+        "startFailed": "Nie udało się uruchomić analizy wolumenu. Spróbuj ponownie.",
+        "refreshFailed": "Nie udało się odświeżyć wolumenów. Spróbuj ponownie.",
+        "quotaExceeded": "Osiągnięto miesięczny limit analiz wolumenu. Ulepsz plan, aby mieć więcej.",
+        "notInPlan": "Analiza wolumenu nie jest częścią Twojego obecnego planu.",
+        "allHaveData": "Każdy aktywny Prompt ma już dane o wolumenie.",
+        "analyzing": "{count, plural, one {Analiza # Promptu} few {Analiza # Promptów} many {Analiza # Promptów} other {Analiza # Promptu}} – działa dalej w tle.",
+        "alreadyRunning": "Analiza wolumenu dla tej marki już trwa.",
+        "finished": "Analiza wolumenu zakończona.",
+        "stillRunning": "Analiza trwa w tle – otwórz tę stronę później, aby zobaczyć resztę.",
+        "refreshed": "Odświeżono wolumeny dla {count, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptu}}"
+      },
+      "suggest": {
+        "writing": "Piszemy sugestię treści…",
+        "writingOf": "Piszemy sugestie treści… {done} z {total}",
+        "created": "Utworzono sugestię treści",
+        "open": "Otwórz",
+        "existing": "Ten Prompt ma już sugestię treści",
+        "openExisting": "Otwórz istniejącą",
+        "openContent": "Otwórz Treści",
+        "limited": "Osiągnięto miesięczny limit treści.",
+        "nothing": "Nie udało się jeszcze napisać sugestii dla tego Promptu",
+        "nothingWhy": "Najpierw potrzebuje śledzonych odpowiedzi i grupy Promptów; oba pojawią się przy następnym śledzeniu.",
+        "quotaUntouched": "Nic nie zostało zużyte z Twojego miesięcznego limitu treści.",
+        "failed": "Nie udało się napisać sugestii treści",
+        "timeout": "Sugestia treści jest nadal pisana",
+        "timeoutWhy": "Pojawi się w Treściach, gdy będzie gotowa.",
+        "limitResets": "Limit osiągnięty · odnowi się {date}",
+        "monthlyLimit": "Osiągnięto limit miesięczny"
+      },
+      "bulk": {
+        "checkingQuota": "Sprawdzamy Twój limit treści…",
+        "limitReached": "Osiągnięto limit miesięczny",
+        "selectUpTo": "Wybierz maksymalnie {max}, aby zasugerować treści",
+        "detailExisting": "{count} miało już sugestię",
+        "detailNothing": "{count, plural, one {# potrzebuje} few {# potrzebują} many {# potrzebuje} other {# potrzebuje}} najpierw śledzonych odpowiedzi i grupy Promptów",
+        "detailStillWriting": "{count} wciąż w trakcie pisania",
+        "detailFailed": "{count} nieudanych",
+        "detailLimited": "osiągnięto limit miesięczny",
+        "detailNotStarted": "{count} nierozpoczętych",
+        "created": "{count, plural, one {Utworzono # sugestię treści} few {Utworzono # sugestie treści} many {Utworzono # sugestii treści} other {Utworzono # sugestii treści}}",
+        "limited": "Osiągnięto miesięczny limit treści.",
+        "allExisting": "{count, plural, one {Ten Prompt ma już sugestię treści} few {Te Prompty mają już sugestie treści} many {Te Prompty mają już sugestie treści} other {Te Prompty mają już sugestie treści}}",
+        "allFailed": "Nie udało się napisać sugestii treści",
+        "none": "Brak nowych sugestii treści"
       }
     }
   },

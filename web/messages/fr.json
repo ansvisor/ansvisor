@@ -83,7 +83,17 @@
     "location_limit": "Les emplacements de Prompts de votre forfait sont complets : chaque Prompt compte une fois par emplacement suivi, et les Prompts en pause ne comptent pas. Supprimez-en ou mettez-en en pause, ou passez à un forfait supérieur.",
     "brand_limit": "Toutes les marques de votre forfait sont utilisées. Passez à un forfait supérieur pour en ajouter.",
     "demo_brand": "Il s'agit de la marque de démonstration : ses données sont des données d'exemple, elles ne peuvent donc pas être modifiées ni exécutées. Effectuez la modification sur votre propre marque.",
-    "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail."
+    "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail.",
+    "no_platform": "Sélectionnez au moins une plateforme ou un modèle.",
+    "no_location": "Sélectionnez au moins un lieu.",
+    "unknown_location": "{count, plural, one {Ce code de lieu est inconnu} other {Ces codes de lieu sont inconnus}} : {codes}.",
+    "no_prompt": "Sélectionnez au moins un Prompt.",
+    "no_tag": "Saisissez au moins une étiquette.",
+    "prompts_unavailable": "Aucun des Prompts sélectionnés n’est encore disponible. Rechargez la page et réessayez.",
+    "text_required": "Saisissez le texte du Prompt.",
+    "limit_check_failed": "Impossible de vérifier les lieux de Prompt de votre forfait. Réessayez.",
+    "too_many_prompts": "Importez au plus {max, number} Prompts à la fois.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {n’est pas} other {ne sont pas}} dans votre forfait. Ajoutez des slots de plateforme dans Paramètres › Facturation."
   },
   "aiUsage": {
     "meter": {
@@ -16966,6 +16976,55 @@
         "empty": "Aucune opportunité ouverte pour ce Prompt.",
         "briefReady": "Brief prêt",
         "viewAll": "Tout voir ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Aucun Prompt actif à analyser. Ajoutez d’abord des Prompts à une marque.",
+        "startFailed": "L’analyse de volume n’a pas pu démarrer. Réessayez.",
+        "refreshFailed": "Les volumes n’ont pas pu être actualisés. Réessayez.",
+        "quotaExceeded": "Limite mensuelle d’analyses de volume atteinte. Passez à un forfait supérieur pour en avoir plus.",
+        "notInPlan": "L’analyse de volume ne fait pas partie de votre forfait actuel.",
+        "allHaveData": "Chaque Prompt actif a déjà des données de volume.",
+        "analyzing": "{count, plural, one {Analyse de # Prompt} other {Analyse de # Prompts}} : elle continue en arrière-plan.",
+        "alreadyRunning": "L’analyse de volume est déjà en cours pour cette marque.",
+        "finished": "L’analyse de volume est terminée.",
+        "stillRunning": "L’analyse continue en arrière-plan : rouvrez cette page plus tard pour le reste.",
+        "refreshed": "Volumes actualisés pour {count, plural, one {# Prompt} other {# Prompts}}"
+      },
+      "suggest": {
+        "writing": "Rédaction d’une suggestion de contenu…",
+        "writingOf": "Rédaction des suggestions de contenu… {done} sur {total}",
+        "created": "Suggestion de contenu créée",
+        "open": "Ouvrir",
+        "existing": "Ce Prompt a déjà une suggestion de contenu",
+        "openExisting": "Ouvrir l’existante",
+        "openContent": "Ouvrir Contenu",
+        "limited": "Limite mensuelle de contenu atteinte.",
+        "nothing": "Impossible d’écrire une suggestion pour ce Prompt pour l’instant",
+        "nothingWhy": "Il lui faut d’abord des réponses suivies et un groupe de Prompts ; les deux arrivent avec son prochain suivi.",
+        "quotaUntouched": "Rien n’a été utilisé sur votre quota mensuel de contenu.",
+        "failed": "Impossible d’écrire une suggestion de contenu",
+        "timeout": "La suggestion de contenu est toujours en cours de rédaction",
+        "timeoutWhy": "Elle apparaîtra dans Contenu une fois terminée.",
+        "limitResets": "Limite atteinte · réinitialisée le {date}",
+        "monthlyLimit": "Limite mensuelle atteinte"
+      },
+      "bulk": {
+        "checkingQuota": "Vérification de votre quota de contenu…",
+        "limitReached": "Limite mensuelle atteinte",
+        "selectUpTo": "Sélectionnez jusqu’à {max} pour suggérer du contenu",
+        "detailExisting": "{count} en avaient déjà une",
+        "detailNothing": "{count, plural, one {# a besoin} other {# ont besoin}} d’abord de réponses suivies et d’un groupe de Prompts",
+        "detailStillWriting": "{count} encore en cours de rédaction",
+        "detailFailed": "{count} en échec",
+        "detailLimited": "limite mensuelle atteinte",
+        "detailNotStarted": "{count} non démarrées",
+        "created": "{count, plural, one {# suggestion de contenu créée} other {# suggestions de contenu créées}}",
+        "limited": "Limite mensuelle de contenu atteinte.",
+        "allExisting": "{count, plural, one {Ce Prompt a déjà une suggestion de contenu} other {Ces Prompts ont déjà des suggestions de contenu}}",
+        "allFailed": "Impossible d’écrire les suggestions de contenu",
+        "none": "Aucune nouvelle suggestion de contenu"
       }
     }
   },
