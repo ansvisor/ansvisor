@@ -14333,7 +14333,7 @@
       "prompt": "프롬프트 테이블의 Prompt에서 제안됨",
       "action": "액션 센터의 작업에서 전송됨"
     },
-    "new": "새로 만들기",
+    "new": "새 기회",
     "newDone": "{generated, plural, other {기회 #개 생성됨}}{duplicates, plural, =0 {} other { · 중복 #개 건너뜀(미차감)}}",
     "newNothing": "새로운 기회가 없습니다. 일치하는 모든 니즈에 이미 기회가 있습니다.",
     "newNone": "새로운 기회 없음",
@@ -16047,6 +16047,8 @@
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
       },
       "addAll": "모두 추가",
+      "newSuggestions": "새 제안",
+      "generatingSuggestions": "생성 중…",
       "addingAll": "추가 중…",
       "addAllTitle": "아래에 표시된 모든 추천을 추적 중인 Prompts에 추가합니다",
       "addAllDone": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",

@@ -14362,7 +14362,7 @@
       "prompt": "Vorgeschlagen aus einem Prompt in der Prompts-Tabelle",
       "action": "Gesendet von einer Aufgabe im Aktionszentrum"
     },
-    "new": "Neu",
+    "new": "Neue Chancen",
     "newDone": "{generated, plural, =0 {Keine neuen Chancen} one {1 Chance erstellt} other {# Chancen erstellt}}{duplicates, plural, =0 {} one { · 1 Duplikat übersprungen (nicht gezählt)} other { · # Duplikate übersprungen (nicht gezählt)}}",
     "newNothing": "Keine neuen Chancen: Jeder passende Bedarf hat bereits eine.",
     "newNone": "Keine neuen Chancen",
@@ -16076,6 +16076,8 @@
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
       },
       "addAll": "Alle hinzufügen",
+      "newSuggestions": "Neue Vorschläge",
+      "generatingSuggestions": "Wird erstellt…",
       "addingAll": "Wird hinzugefügt…",
       "addAllTitle": "Jeden unten aufgeführten Vorschlag zu Ihren getrackten Prompts hinzufügen",
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",

@@ -14309,7 +14309,7 @@
       "prompt": "根据 Prompts 表中的 Prompt 建议",
       "action": "从操作中心中的任务发送"
     },
-    "new": "新建",
+    "new": "新的机会",
     "newDone": "{generated, plural, =0 {没有新机会} other {已创建 # 个机会}}{duplicates, plural, =0 {} other { · 已跳过 # 个重复项（未计入）}}",
     "newNothing": "没有新机会：每个匹配的需求均已具备对应机会。",
     "newNone": "没有新机会",
@@ -16023,6 +16023,8 @@
         "categoryLabel": "目录分类：{category}"
       },
       "addAll": "全部添加",
+      "newSuggestions": "新的建议",
+      "generatingSuggestions": "正在生成…",
       "addingAll": "正在添加…",
       "addAllTitle": "将下方列出的所有建议添加到您跟踪的 Prompts 中",
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",

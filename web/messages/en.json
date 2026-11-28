@@ -13969,7 +13969,7 @@
       "prompt": "Suggested from a prompt in the prompts table",
       "action": "Sent from a task in the Action Center"
     },
-    "new": "New",
+    "new": "New opportunities",
     "newDone": "{generated, plural, =0 {No new opportunities} one {1 opportunity created} other {# opportunities created}}{duplicates, plural, =0 {} one { · 1 duplicate skipped (not counted)} other { · # duplicates skipped (not counted)}}",
     "newNothing": "No new opportunities: every matching need already has one.",
     "newNone": "No new opportunities",
@@ -15687,6 +15687,8 @@
         "categoryLabel": "Category from your catalog: {category}"
       },
       "addAll": "Add All",
+      "newSuggestions": "New suggestions",
+      "generatingSuggestions": "Generating…",
       "addingAll": "Adding…",
       "addAllTitle": "Add every suggestion listed below to your tracked prompts",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",

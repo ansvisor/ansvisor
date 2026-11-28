@@ -14358,7 +14358,7 @@
       "prompt": "Voorgesteld vanuit een prompt in de prompts-tabel",
       "action": "Verzonden vanuit een taak in het Actiecentrum"
     },
-    "new": "Nieuw",
+    "new": "Nieuwe kansen",
     "newDone": "{generated, plural, =0 {Geen nieuwe kansen} one {1 kans aangemaakt} other {# kansen aangemaakt}}{duplicates, plural, =0 {} one { · 1 duplicaat overgeslagen (niet meegeteld)} other { · # duplicaten overgeslagen (niet meegeteld)}}",
     "newNothing": "Geen nieuwe kansen: elke overeenkomende behoefte heeft er al een.",
     "newNone": "Geen nieuwe kansen",
@@ -16072,6 +16072,8 @@
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "addAll": "Alles toevoegen",
+      "newSuggestions": "Nieuwe suggesties",
+      "generatingSuggestions": "Bezig met genereren…",
       "addingAll": "Toevoegen…",
       "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",

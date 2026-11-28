@@ -14350,7 +14350,7 @@
       "prompt": "Prompts tablosundaki bir prompttan önerildi",
       "action": "Aksiyon Merkezi içindeki bir görevden gönderildi"
     },
-    "new": "Yeni",
+    "new": "Yeni fırsatlar",
     "newDone": "{generated, plural, =0 {Yeni fırsat yok} one {1 fırsat oluşturuldu} other {# fırsat oluşturuldu}}{duplicates, plural, =0 {} one { · 1 yinelenen atlandı (sayılmadı)} other { · # yinelenen atlandı (sayılmadı)}}",
     "newNothing": "Yeni fırsat yok: eşleşen her ihtiyacın zaten bir fırsatı var.",
     "newNone": "Yeni fırsat yok",
@@ -16064,6 +16064,8 @@
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "addAll": "Tümünü Ekle",
+      "newSuggestions": "Yeni öneriler",
+      "generatingSuggestions": "Oluşturuluyor…",
       "addingAll": "Ekleniyor…",
       "addAllTitle": "Aşağıda listelenen tüm önerileri takip edilen prompt'larınıza ekleyin",
       "addAllDone": "{count, plural, one {Takip listenize # prompt eklendi} other {Takip listenize # prompt eklendi}}",
