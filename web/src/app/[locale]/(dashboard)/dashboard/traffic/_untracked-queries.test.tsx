@@ -189,7 +189,8 @@ describe('UntrackedQueriesCard', () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 3 });
     await render(false);
     expect(button('Track')!.disabled).toBe(true);
-    expect(button('Track all (3)')!.parentElement!.getAttribute('title')).toBe(
+    const all = button('Track all (3)')!;
+    expect(document.getElementById(all.getAttribute('aria-describedby')!)!.textContent).toBe(
       'Only admins and managers can add prompts.',
     );
     expect(text()).not.toContain('slots left');

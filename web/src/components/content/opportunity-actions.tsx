@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import type { OpportunityExportFormat } from '@/lib/content/opportunity-export';
 import {
   DropdownMenu,
@@ -133,17 +134,18 @@ export function OpportunityActions({
         </Button>
       ) : (
         brief.onGenerate && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={brief.onGenerate}
-            disabled={brief.generating || brief.blockedReason !== null}
-            title={brief.blockedReason ?? undefined}
-            className="gap-2"
-          >
-            {brief.generating ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
-            {brief.generating ? t('generatingBrief') : t('generateBrief')}
-          </Button>
+          <DisabledReason reason={brief.blockedReason}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={brief.onGenerate}
+              disabled={brief.generating || brief.blockedReason !== null}
+              className="gap-2"
+            >
+              {brief.generating ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
+              {brief.generating ? t('generatingBrief') : t('generateBrief')}
+            </Button>
+          </DisabledReason>
         )
       )}
       {showContent &&

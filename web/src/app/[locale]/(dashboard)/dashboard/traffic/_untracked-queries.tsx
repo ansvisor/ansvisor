@@ -6,6 +6,7 @@ import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -196,8 +197,7 @@ export function UntrackedQueriesCard({
               {formatNumber(row.impressions)}
             </TableCell>
             <TableCell className="pe-6 text-end">
-              {/* A span carries the tooltip: a disabled button gets no hover. */}
-              <span title={trackTitle}>
+              <DisabledReason reason={trackTitle}>
                 <Button
                   size="sm"
                   variant="outline"
@@ -208,7 +208,7 @@ export function UntrackedQueriesCard({
                   {tracking.has(row.query) && <Loader2 className="h-3 w-3 animate-spin" />}
                   {t('track')}
                 </Button>
-              </span>
+              </DisabledReason>
             </TableCell>
           </TableRow>
         ))}
@@ -243,7 +243,7 @@ export function UntrackedQueriesCard({
                 count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
               })}
             </span>
-            <span title={trackTitle}>
+            <DisabledReason reason={trackTitle}>
               <Button
                 size="sm"
                 variant="outline"
@@ -254,7 +254,7 @@ export function UntrackedQueriesCard({
                 {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
                 {t('trackAll', { count: allCount })}
               </Button>
-            </span>
+            </DisabledReason>
           </div>
         )}
         <p className="px-6 py-3 text-xs text-muted-foreground">

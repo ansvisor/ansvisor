@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { ApprovalPill } from './approval-pill';
 import {
@@ -281,16 +282,17 @@ export function ApprovalCard({
                 {previewLabel ?? t('preview')}
               </Button>
             )}
-            <Button
-              data-action="exec.publish"
-              disabled={busy || !!disabledReason}
-              aria-busy={busy || undefined}
-              title={disabledReason}
-              onClick={() => approve({ dontAskAgain: false })}
-            >
-              {busy && spinner}
-              {busy ? (busyLabel ?? t('working')) : status === 'error' ? t('retry') : actionLabel}
-            </Button>
+            <DisabledReason reason={disabledReason}>
+              <Button
+                data-action="exec.publish"
+                disabled={busy || !!disabledReason}
+                aria-busy={busy || undefined}
+                onClick={() => approve({ dontAskAgain: false })}
+              >
+                {busy && spinner}
+                {busy ? (busyLabel ?? t('working')) : status === 'error' ? t('retry') : actionLabel}
+              </Button>
+            </DisabledReason>
           </>
         ) : editing ? (
           <>
