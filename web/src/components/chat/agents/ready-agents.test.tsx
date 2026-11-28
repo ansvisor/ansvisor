@@ -144,7 +144,7 @@ afterEach(() => {
 });
 
 describe('Ready to use', () => {
-  it('shows the eight launch agents first, then the ready packs, then the Soon ones', async () => {
+  it('shows the eight launch agents first, then the ready packs, and no Soon ones (UX-16)', async () => {
     await render();
     const shown = cards();
     expect(shown.slice(0, 8).map((c) => c.getAttribute('data-preset'))).toEqual([
@@ -163,10 +163,9 @@ describe('Ready to use', () => {
     expect(shown[8].getAttribute('data-preset')).toBe('fanout-gap-filler');
     expect(shown[9].getAttribute('data-preset')).toBe('prompt-portfolio');
     expect(shown[10].getAttribute('data-preset')).toBe('onboarding-help');
-    expect(shown.slice(8, 29).every((c) => c.getAttribute('data-status') === 'ready')).toBe(true);
-    expect(shown.slice(29).every((c) => c.getAttribute('data-status') === 'soon')).toBe(true);
+    expect(shown.every((c) => c.getAttribute('data-status') === 'ready')).toBe(true);
     // Not the AEO Operator: the browser reads CHAT_OPERATOR off, and the page hands it in when on.
-    expect(shown).toHaveLength(38);
+    expect(shown).toHaveLength(29);
     expect(ids()).not.toContain('aeo-operator');
     // No brand on screen and no work areas: nothing is marked.
     expect(all('[data-slot="preset-fit"]')).toHaveLength(0);
@@ -291,21 +290,15 @@ describe('Ready to use', () => {
     }
   });
 
-  it('says what a Soon card waits for, and opens nothing from it', async () => {
+  it('lists no agent still to come: a Soon preset stays in the catalog, off the list (UX-16)', async () => {
     await render();
-    const soon = card('ticket-loop');
-    expect(soon.querySelector('[data-slot="preset-soon"]')?.textContent).toBe(
-      'SoonNeeds Jira or Linear',
-    );
-    expect(soon.querySelector('a')).toBeNull();
-    expect(soon.querySelector('button')).toBeNull();
-    // The AEO Operator isn't a Soon card any more: it is ready, and shown only while it is on.
+    expect(container.querySelector('[data-preset="ticket-loop"]')).toBeNull();
+    expect(container.querySelector('[data-preset="revenue-attribution"]')).toBeNull();
+    expect(container.querySelector('[data-slot="preset-soon"]')).toBeNull();
+    expect(container.textContent).not.toContain('Soon');
+    expect(container.textContent).not.toContain('Needs HubSpot');
+    // The AEO Operator is ready, and shown only while it is on.
     expect(container.querySelector('[data-preset="aeo-operator"]')).toBeNull();
-    expect(container.textContent).not.toContain('Needs sub-agents');
-    expect(card('revenue-attribution').textContent).toContain('Needs HubSpot');
-    for (const soon of cards().filter((c) => c.getAttribute('data-status') === 'soon')) {
-      expect(soon.querySelector('[data-action="agents.usePreset"]')).toBeNull();
-    }
   });
 
   it('shows the plan a mode needs where the workspace’s plan keeps it closed', async () => {
@@ -386,20 +379,14 @@ describe('Ready to use', () => {
     expect(header('goal').getAttribute('aria-expanded')).toBe('false');
     expect(header('goal').textContent).toBe('Goal: Reporting');
     expect(header('goal').getAttribute('data-picked')).toBe('reporting');
-    expect(ids()).toEqual([
-      'weekly-report',
-      'agency-reporter',
-      'ceo-brief',
-      'ai-traffic-signups',
-      'revenue-attribution',
-    ]);
+    expect(ids()).toEqual(['weekly-report', 'agency-reporter', 'ceo-brief', 'ai-traffic-signups']);
 
     await click(header('goal'));
     expect(option('Reporting').getAttribute('aria-checked')).toBe('true');
     await click(option('All'));
     expect(header('goal').textContent).toBe('Goal');
     expect(header('goal').getAttribute('data-picked')).toBeNull();
-    expect(cards()).toHaveLength(38);
+    expect(cards()).toHaveLength(29);
   });
 
   it('opens one panel at a time, and closes it with Escape or a click outside', async () => {
@@ -426,7 +413,7 @@ describe('Ready to use', () => {
     expect(panels()).toHaveLength(0);
     expect(header('businessType').getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(header('businessType'));
-    expect(cards()).toHaveLength(38);
+    expect(cards()).toHaveLength(29);
 
     // A click outside closes it too.
     await click(header('role'));
@@ -439,7 +426,7 @@ describe('Ready to use', () => {
     await settle();
     expect(panels()).toHaveLength(0);
     expect(header('role').getAttribute('aria-expanded')).toBe('false');
-    expect(cards()).toHaveLength(38);
+    expect(cards()).toHaveLength(29);
   });
 
   it('works with the keyboard: the arrow keys open a header and move through its options', async () => {
@@ -475,10 +462,7 @@ describe('Ready to use', () => {
 
     await pick('businessType', 'B2C');
     expect(header('businessType').textContent).toBe('Business type: B2C');
-    expect(ids()).toEqual(['social-proof-pages', 'reviews-ugc-watch', 'local-store-locator']);
-    expect(card('reviews-ugc-watch').textContent).toContain(
-      'Needs review site data and Reddit and YouTube',
-    );
+    expect(ids()).toEqual(['social-proof-pages']);
     // Two filters at once keep what both match, and the row names both.
     await pick('goal', 'Content');
     expect(ids()).toEqual(['social-proof-pages']);
@@ -516,10 +500,7 @@ describe('Ready to use', () => {
     expect(fit('content-plan-builder')).toBe('For your role');
     expect(fit('visibility-watch')).toBeUndefined();
     expect(fit('product-answer-pages')).toBeUndefined();
-    // The Soon ones still come last, theirs first among them.
-    const soon = cards().filter((c) => c.getAttribute('data-status') === 'soon');
-    expect(soon[0].getAttribute('data-preset')).toBe('review-site-presence');
-    expect(cards()).toHaveLength(38);
+    expect(cards()).toHaveLength(29);
   });
 
   it('reads a brand without a site type as its guess, and an e-commerce brand gets its pack', async () => {

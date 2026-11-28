@@ -194,7 +194,13 @@ export function ChatConnections() {
                 className="h-8 ps-8 text-[13px]"
               />
             </div>
-            {(['all', ...CATEGORIES] as const).map((key) => (
+            {(
+              [
+                'all',
+                // A category with no tool listed (its tools are all to come) has no chip.
+                ...CATEGORIES.filter((key) => read.connections.some((row) => row.category === key)),
+              ] as const
+            ).map((key) => (
               <button
                 key={key}
                 type="button"
