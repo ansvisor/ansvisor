@@ -83,7 +83,17 @@
     "location_limit": "Le posizioni dei Prompt del Suo piano sono esaurite: ogni Prompt conta una volta per ogni posizione monitorata e i Prompt in pausa non contano. Ne rimuova o metta in pausa alcuni, oppure passi a un piano superiore.",
     "brand_limit": "I brand del Suo piano sono tutti in uso. Passi a un piano superiore per aggiungerne altri.",
     "demo_brand": "Questo è il brand dimostrativo: i suoi dati sono di esempio, quindi non possono essere modificati o eseguiti. Apporta la modifica sul tuo brand.",
-    "admin_required": "Solo un Amministratore può farlo. Rivolgiti a un Amministratore del tuo spazio di lavoro."
+    "admin_required": "Solo un Amministratore può farlo. Rivolgiti a un Amministratore del tuo spazio di lavoro.",
+    "no_platform": "Seleziona almeno una piattaforma o un modello.",
+    "no_location": "Seleziona almeno una località.",
+    "unknown_location": "{count, plural, one {Questo codice località non è riconosciuto} other {Questi codici località non sono riconosciuti}}: {codes}.",
+    "no_prompt": "Seleziona almeno un Prompt.",
+    "no_tag": "Inserisci almeno un tag.",
+    "prompts_unavailable": "Nessuno dei Prompt selezionati è più disponibile. Ricarica la pagina e riprova.",
+    "text_required": "Inserisci il testo del Prompt.",
+    "limit_check_failed": "Impossibile verificare le località dei Prompt del tuo piano. Riprova.",
+    "too_many_prompts": "Importa al massimo {max, number} Prompt alla volta.",
+    "platforms_not_in_plan": "{platforms} non {count, plural, one {è} other {sono}} nel tuo piano. Aggiungi slot di piattaforma in Impostazioni › Fatturazione."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "Report",
       "testSinglePrompt": "Testa singolo Prompt",
       "runAll": "Esegui tutti"
+    },
+    "runAllConfirm": {
+      "title": "Eseguire ora tutti i Prompt?",
+      "cost": "Ogni risposta è una richiesta a pagamento sulle chiavi AI e del provider di risposte usate da questa installazione.",
+      "counting": "Conteggio dei tuoi Prompt…",
+      "uncounted": "Esegue ora ogni Prompt attivo sulle sue piattaforme.",
+      "empty": "Non ci sono Prompt attivi. Aggiungi prima dei Prompt.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompt}} su {platforms, plural, one {# piattaforma} other {# piattaforme}}",
+      "answers": "Fino a {count, plural, one {# risposta} other {# risposte}}: una per Prompt, piattaforma e località",
+      "cancel": "Annulla",
+      "confirm": "Esegui tutto"
     },
     "readError": {
       "title": "Impossibile caricare questi dati",
@@ -2373,6 +2394,13 @@
         "goal": "Obiettivo",
         "doneWhen": "Completata quando",
         "whatHappened": "Cosa è successo",
+        "runs": {
+          "title": "Esecuzioni su questa azione",
+          "chat": "Chat",
+          "deletedAgent": "Un agente eliminato",
+          "status": "{status, select, queued {In coda · parte quando arriva il suo turno} running {In corso} needs_you {Serve il tuo intervento} done {Fatto} failed {Non riuscito} stopped {Interrotto} skipped {Saltato} paused_cap {In pausa al limite AI} started {Avviato} other {}}",
+          "open": "Apri la chat"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {Obiettivo settimanale del brand} quarterly {Obiettivo trimestrale del brand} other {Obiettivo mensile del brand}}: {target}",
         "noKpis": "Nessun KPI configurato è collegato a questa azione.",
@@ -8043,6 +8071,7 @@
     "toast": {
       "ran": "{count, plural, one {Esecuzione in coda per {brand}} other {# esecuzioni in coda, una per brand}}",
       "ranAgain": "Già avviato un minuto fa",
+      "openRuns": "Apri esecuzioni",
       "paused": "{name} in pausa · i suoi trigger sono interrotti finché non lo riprendi",
       "resumed": "{name} ripreso",
       "activated": "Agente attivo. Prossima esecuzione {when}",
@@ -8063,6 +8092,15 @@
       "body": "“{name}” verrà eliminato. Le esecuzioni passate e i file associati verranno conservati.",
       "cancel": "Annulla",
       "confirm": "Elimina"
+    },
+    "runConfirm": {
+      "title": "Eseguire {name} ora?",
+      "brands": "{count, plural, one {Viene eseguito su # brand} other {Viene eseguito su # brand, un'esecuzione ciascuno}}",
+      "usage": "Consuma l'utilizzo IA del tuo piano.",
+      "usageCap": "Consuma l'utilizzo IA del tuo piano: al massimo il {cap} del limite mensile IA per esecuzione.",
+      "usageAverage": "Le sue esecuzioni hanno usato circa il {average} ciascuna negli ultimi 30 giorni.",
+      "ownKey": "Fatturato sulla tua chiave {provider}, non sull'utilizzo IA del piano.",
+      "cancel": "Annulla"
     },
     "skills": {
       "winback": "Recupera le citazioni perse",
@@ -10903,15 +10941,23 @@
       "leaderScore": "in testa: {score}",
       "youLead": "sei in testa",
       "track": "Monitora",
-      "trackCount": "Monitora {count}",
+      "reviewTrack": "Rivedi e monitora",
       "trackHint": "Inizia a monitorare questo prompt",
-      "trackCountHint": "Inizia a monitorare i {count} prompt suggeriti per {topic}",
+      "reviewTrackHint": "Vedi i {count} prompt suggeriti per {topic} e scegli quali monitorare",
+      "reviewLabel": "Prompt suggeriti per {topic}",
+      "trackSelected": "Monitora {count, plural, one {# prompt} other {# prompt}}",
+      "room": "{used, number} di {max, number} posizioni dei prompt usate · {left, plural, one {# rimasta} other {# rimaste}}",
+      "uses": "Usa {count, plural, one {# posizione dei prompt} other {# posizioni dei prompt}}",
+      "usesOfLeft": "Usa {count, number} delle {left, plural, one {# posizione dei prompt rimasta} other {# posizioni dei prompt rimaste}}",
+      "inLocation": "Luogo: {location}",
+      "usesLocations": "usa {count, plural, one {# posizione dei prompt} other {# posizioni dei prompt}}",
+      "roomFor": "{count, plural, =0 {Nessun posto libero ora.} one {Posto per # ora.} other {Posto per # ora.}} Selezionane altri e attenderanno uno slot libero, oppure aggiungi slot.",
+      "addSlots": "Aggiungi slot",
       "planFull": "Le posizioni dei prompt per il tuo piano sono esaurite",
       "tracked": "Ora stai monitorando {count, plural, one {# prompt} other {# prompt}}",
       "trackedPartly": "Monitorati {tracked} su {total}: le posizioni dei prompt per il tuo piano sono esaurite.",
       "trackFailed": "Impossibile monitorare i suggerimenti.",
       "openPrompts": "Apri",
-      "addingPrompts": "Aggiunta dei prompt ai Prompt monitorati…",
       "empty": "Ancora nessun suggerimento per i prompt. Genera idee per scoprire cosa monitorare dopo.",
       "unrated": "Questi suggerimenti non sono ancora stati valutati per pertinenza. I nuovi suggerimenti vengono valutati al loro aggiornamento, nei limiti della quota mensile del tuo piano.",
       "noneRelevant": "Nessun suggerimento è attualmente abbastanza pertinente per il tuo brand. Aggiorna per nuove idee.",
@@ -11154,6 +11200,10 @@
     "page": {
       "noDataTitle": "Ancora nessun dato di monitoraggio",
       "noDataBody": "Esegui i tuoi Prompts sulle piattaforme IA per vedere come appare il tuo brand nelle risposte generate dall'IA.",
+      "noDataBodyCloud": "Ansvisor pone i tuoi Prompt alle piattaforme di IA una volta al giorno. Le prime risposte arrivano entro un giorno dall'aggiunta dei Prompt.",
+      "noDataWaiting": "{count, plural, one {# Prompt è in attesa di un posto nel tuo piano, quindi non viene ancora posto.} other {# Prompt sono in attesa di un posto nel tuo piano, quindi non vengono ancora posti.}}",
+      "addPrompts": "Aggiungi Prompt",
+      "seeWaiting": "Vedi i Prompt in attesa",
       "testSingle": "Oppure prova un singolo Prompt",
       "noResults": "Nessun risultato per {period, select, 24h {le ultime 24 ore} 7d {gli ultimi 7 giorni} 30d {gli ultimi 30 giorni} 90d {gli ultimi 90 giorni} other {il periodo selezionato}}",
       "otherPeriods": "Sono disponibili dati di monitoraggio in altri periodi. Prova un intervallo più ampio o passa a \"Tutto il periodo\".",
@@ -14178,7 +14228,6 @@
     },
     "generating": "Generazione in corso…",
     "sendToWorkflow": "Invia a Workflow",
-    "sendToWorkflowRow": "Invia al workflow (webhook)",
     "connectWorkflow": "Collega un workflow",
     "sendConfirm": {
       "title": "Inviare {count, plural, one {questa opportunità} other {# opportunità}} al tuo workflow?",
@@ -14231,7 +14280,7 @@
       "failed": "Impossibile esportare questa opportunità. Riprova."
     },
     "openInActions": "Apri nel Centro azioni",
-    "sendAgain": "Invia di nuovo",
+    "sendAgain": "Invia di nuovo a Workflow",
     "copyAllData": "Copia tutti i dati",
     "copiedToast": "Copiato negli appunti",
     "copyError": "Impossibile copiare negli appunti",
@@ -14337,7 +14386,7 @@
       "prompt": "Suggerito da un prompt nella tabella dei prompt",
       "action": "Inviato da un'attività nel Centro azioni"
     },
-    "new": "Nuovo",
+    "new": "Nuove opportunità",
     "newDone": "{generated, plural, =0 {Nessuna nuova opportunità} one {1 opportunità creata} other {# opportunità create}}{duplicates, plural, =0 {} one { · 1 duplicato saltato (non conteggiato)} other { · # duplicati saltati (non conteggiati)}}",
     "newNothing": "Nessuna nuova opportunità: ogni esigenza corrispondente ne ha già una.",
     "newNone": "Nessuna nuova opportunità",
@@ -14430,7 +14479,7 @@
     },
     "bulk": {
       "selected": "{count} selezionati",
-      "sendToWorkflow": "Invia {count} al workflow",
+      "sendToWorkflow": "Invia {count} a Workflow",
       "dismissAll": "Ignora tutti",
       "dismissAllTitle": "Ignorare le opportunità?",
       "dismissAllConfirm": "{count, plural, one {Verrà ignorata # opportunità.} other {Verranno ignorate # opportunità.}} L'operazione non può essere annullata.",
@@ -15846,6 +15895,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Usa {count} delle tue {left} combinazioni prompt/località rimaste",
+      "over": "Servono {count} combinazioni prompt/località · {left} rimaste nel tuo piano"
+    },
     "bulkPlatforms": {
       "bulkButton": "Piattaforme",
       "bulkAdd": "Aggiungi piattaforme",
@@ -16047,6 +16100,8 @@
         "categoryLabel": "Categoria dal tuo catalogo: {category}"
       },
       "addAll": "Aggiungi tutto",
+      "newSuggestions": "Nuovi suggerimenti",
+      "generatingSuggestions": "Generazione…",
       "addingAll": "Aggiunta in corso…",
       "addAllTitle": "Aggiungi ogni suggerimento elencato di seguito ai tuoi Prompt monitorati",
       "addAllDone": "{count, plural, one {# prompt aggiunto all'elenco dei monitorati} other {# prompt aggiunti all'elenco dei monitorati}}",
@@ -16925,6 +16980,55 @@
         "empty": "Nessuna opportunità aperta per questo Prompt.",
         "briefReady": "Brief pronto",
         "viewAll": "Vedi tutte ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Nessun Prompt attivo da analizzare. Aggiungi prima dei Prompt a un brand.",
+        "startFailed": "Impossibile avviare l’analisi dei volumi. Riprova.",
+        "refreshFailed": "Impossibile aggiornare i volumi. Riprova.",
+        "quotaExceeded": "Limite mensile di analisi dei volumi raggiunto. Passa a un piano superiore per averne di più.",
+        "notInPlan": "L’analisi dei volumi non fa parte del tuo piano attuale.",
+        "allHaveData": "Ogni Prompt attivo ha già i dati di volume.",
+        "analyzing": "{count, plural, one {Analisi di # Prompt} other {Analisi di # Prompt}}: continua in background.",
+        "alreadyRunning": "L’analisi dei volumi è già in corso per questo brand.",
+        "finished": "Analisi dei volumi completata.",
+        "stillRunning": "L’analisi continua in background: riapri questa pagina più tardi per il resto.",
+        "refreshed": "Volumi aggiornati per {count, plural, one {# Prompt} other {# Prompt}}"
+      },
+      "suggest": {
+        "writing": "Scrittura di un suggerimento di contenuto…",
+        "writingOf": "Scrittura dei suggerimenti di contenuto… {done} di {total}",
+        "created": "Suggerimento di contenuto creato",
+        "open": "Apri",
+        "existing": "Questo Prompt ha già un suggerimento di contenuto",
+        "openExisting": "Apri quello esistente",
+        "openContent": "Apri Contenuti",
+        "limited": "Limite mensile di contenuti raggiunto.",
+        "nothing": "Non è ancora stato possibile scrivere un suggerimento per questo Prompt",
+        "nothingWhy": "Servono prima risposte tracciate e un gruppo di Prompt; arrivano entrambi con il prossimo tracciamento.",
+        "quotaUntouched": "Non è stato usato nulla della tua quota mensile di contenuti.",
+        "failed": "Impossibile scrivere un suggerimento di contenuto",
+        "timeout": "Il suggerimento di contenuto è ancora in scrittura",
+        "timeoutWhy": "Apparirà in Contenuti quando sarà pronto.",
+        "limitResets": "Limite raggiunto · si azzera il {date}",
+        "monthlyLimit": "Limite mensile raggiunto"
+      },
+      "bulk": {
+        "checkingQuota": "Verifica della tua quota di contenuti…",
+        "limitReached": "Limite mensile raggiunto",
+        "selectUpTo": "Seleziona fino a {max} per suggerire contenuti",
+        "detailExisting": "{count} ne avevano già uno",
+        "detailNothing": "{count, plural, one {# ha bisogno} other {# hanno bisogno}} prima di risposte tracciate e di un gruppo di Prompt",
+        "detailStillWriting": "{count} ancora in scrittura",
+        "detailFailed": "{count} non riusciti",
+        "detailLimited": "limite mensile raggiunto",
+        "detailNotStarted": "{count} non avviati",
+        "created": "{count, plural, one {# suggerimento di contenuto creato} other {# suggerimenti di contenuto creati}}",
+        "limited": "Limite mensile di contenuti raggiunto.",
+        "allExisting": "{count, plural, one {Questo Prompt ha già un suggerimento di contenuto} other {Questi Prompt hanno già suggerimenti di contenuto}}",
+        "allFailed": "Impossibile scrivere i suggerimenti di contenuto",
+        "none": "Nessun nuovo suggerimento di contenuto"
       }
     }
   },
@@ -20458,6 +20562,11 @@
     "description": "Gestisci tutti i brand che monitori sulle piattaforme IA.",
     "addBrand": "Aggiungi brand",
     "addBrandAddOn": "Aggiungi un brand al tuo piano",
+    "limit": {
+      "title": "I brand del tuo piano sono esauriti",
+      "body": "Il tuo piano {plan} include {count, plural, one {# brand} other {# brand}} e sono tutti in uso. Fai spazio prima di configurare un nuovo brand.",
+      "upgrade": "Passa a un piano superiore"
+    },
     "showAllBrands": "Mostra tutti i miei brand",
     "visitBrandSettings": "Vai alle impostazioni del brand",
     "workspaceSettings": "Impostazioni area di lavoro",

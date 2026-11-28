@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting for a spot, free up a spot, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, skip a guide step, finish the guide]
+keywords: [tracked prompts, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting for a spot, free up a spot, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-11-28
@@ -95,6 +95,12 @@ The **Tags** filter beside the search box narrows the table to one or more tags.
 On Growth and Enterprise, **Show usage** also lists **Tracking slots**: each platform's slots in use against the slots you have, amber near full and red when full. A slot is one prompt in one location on one platform. **Add slots** opens **Settings › Billing**.
 
 To track prompts on another platform, tick their rows and open **Platforms** in the bar: **Add platforms** offers the platforms you have slots on, each with its free slots, and says if one has too few for the selection. **Remove platforms** takes a platform off, freeing its slots; a prompt it would leave with nothing to run is left alone. When a platform runs out of slots, the newest prompts wait on it; adding it again here runs it again.
+
+## Pause or resume several prompts
+
+Tick prompts in the table to open the bar of bulk actions. **Pause** stops tracking the selected prompts; paused prompts don't count against your plan. **Resume** starts them again, and each one counts once for every location it tracks.
+
+Before you click **Resume**, the bar says what it uses, such as "Uses 3 of your 10 prompt locations left". When the selected prompts need more prompt locations than you have left, the bar says how many they need, **Resume** stays off, and a button shows the way to more: see Growth on Starter, add tracking on Growth, or contact us on Enterprise. Nothing is resumed until all of them fit, so pick fewer prompts, pause others first, or raise your limit.
 
 ## Open a prompt or act on it
 

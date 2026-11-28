@@ -50,6 +50,9 @@ vi.mock('../../config/supabase.js', () => ({ default: { from: (name) => table(na
 vi.mock('./sources.js', () => ({
   resolveBrandSources: async () => new Set(['tracking', 'topics', 'site', 'content']),
 }));
+// Scored as it is written (priorityOnCreate), not "—" until the nightly pass.
+const priorityOnCreate = vi.fn(async () => ({ priority_score: 64, priority_level: 'medium' }));
+vi.mock('./priority-data.js', () => ({ priorityOnCreate }));
 
 const { sendTopicOpportunityToActionCenter, topicOpportunityImpact, topicOpportunityPlan } =
   await import('./from-topic-opportunity.js');
@@ -64,6 +67,7 @@ const suggestionRow = (id, volume, relevance = 0.8) => ({
 });
 
 beforeEach(() => {
+  priorityOnCreate.mockClear();
   db = {
     inserts: [],
     insertError: null,
@@ -134,6 +138,19 @@ describe('sendTopicOpportunityToActionCenter', () => {
       promptIds: [],
       targetEntity: 'prompts',
       targetCount: 2,
+    });
+  });
+
+  it('stores its priority as it is created, from the action it writes', async () => {
+    await send();
+    const action = db.inserts.find((i) => i.table === 'actions').row;
+    expect(action).toMatchObject({ priority_score: 64, priority_level: 'medium' });
+    expect(priorityOnCreate).toHaveBeenCalledExactlyOnceWith({
+      brand_id: 'b1',
+      kind: 'topic_opportunity',
+      category: 'growth',
+      impact: 'high',
+      payload: action.payload,
     });
   });
 

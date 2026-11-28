@@ -15,6 +15,7 @@ import { targetKeys } from '../target-ids.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandNoOf } from './action-code.js';
+import { priorityOnCreate } from './priority-data.js';
 
 export const TOPIC_GAP_ACTION_KIND = 'topic_competitor_gap';
 
@@ -166,6 +167,7 @@ export async function sendTopicGapToActionCenter(
     targets: (prompts || []).slice(0, 50).map((p) => p.text),
   };
 
+  const impact = topicGapImpact(gap);
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
@@ -173,11 +175,19 @@ export async function sendTopicGapToActionCenter(
       category: 'compete',
       kind: TOPIC_GAP_ACTION_KIND,
       definition_version: 1,
-      impact: topicGapImpact(gap),
+      impact,
       payload,
       kpi_keys: KPI_KEYS,
       baseline: { yourScore: you, competitorScore: them, gap },
       dedup_key: dedupKey,
+      // Scored as it is written, not "—" until the nightly pass.
+      ...(await priorityOnCreate({
+        brand_id: brandId,
+        kind: TOPIC_GAP_ACTION_KIND,
+        category: 'compete',
+        impact,
+        payload,
+      })),
     })
     .select('id, action_no, brand_no')
     .single();

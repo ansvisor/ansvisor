@@ -83,7 +83,17 @@
     "location_limit": "De Prompt-locaties van uw abonnement zijn vol: elke Prompt telt één keer per locatie die wordt gevolgd, en gepauzeerde Prompts tellen niet mee. Verwijder of pauzeer er een aantal, of upgrade uw abonnement.",
     "brand_limit": "De merken van uw abonnement zijn allemaal in gebruik. Upgrade uw abonnement om er meer toe te voegen.",
     "demo_brand": "Dit is het demomerk: de gegevens zijn voorbeeldgegevens en kunnen niet worden gewijzigd of uitgevoerd. Pas de wijziging toe op uw eigen merk.",
-    "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace."
+    "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace.",
+    "no_platform": "Kies minstens één platform of model.",
+    "no_location": "Kies minstens één locatie.",
+    "unknown_location": "{count, plural, one {Deze locatiecode is onbekend} other {Deze locatiecodes zijn onbekend}}: {codes}.",
+    "no_prompt": "Kies minstens één Prompt.",
+    "no_tag": "Voer minstens één tag in.",
+    "prompts_unavailable": "Geen van de gekozen Prompts is nog beschikbaar. Laad de pagina opnieuw en probeer het nog eens.",
+    "text_required": "Voer de tekst van de Prompt in.",
+    "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
+    "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "Rapporten",
       "testSinglePrompt": "Enkele Prompt testen",
       "runAll": "Alles uitvoeren"
+    },
+    "runAllConfirm": {
+      "title": "Nu alle Prompts uitvoeren?",
+      "cost": "Elk antwoord is een betaald verzoek op de AI- en antwoordprovider-sleutels die deze installatie gebruikt.",
+      "counting": "Uw Prompts worden geteld…",
+      "uncounted": "Voert nu elke actieve Prompt uit op zijn platforms.",
+      "empty": "Er zijn geen actieve Prompts. Voeg eerst Prompts toe.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} op {platforms, plural, one {# platform} other {# platforms}}",
+      "answers": "Tot {count, plural, one {# antwoord} other {# antwoorden}}: één per Prompt, platform en locatie",
+      "cancel": "Annuleren",
+      "confirm": "Alles uitvoeren"
     },
     "readError": {
       "title": "Kon deze gegevens niet laden",
@@ -2373,6 +2394,13 @@
         "goal": "Doel",
         "doneWhen": "Klaar wanneer",
         "whatHappened": "Wat er is gebeurd",
+        "runs": {
+          "title": "Runs op deze actie",
+          "chat": "Chat",
+          "deletedAgent": "Een verwijderde agent",
+          "status": "{status, select, queued {In de wachtrij · start als het zijn beurt is} running {Bezig} needs_you {Heeft u nodig} done {Klaar} failed {Mislukt} stopped {Gestopt} skipped {Overgeslagen} paused_cap {Gepauzeerd op zijn AI-limiet} started {Gestart} other {}}",
+          "open": "Chat openen"
+        },
         "kpis": "KPI's",
         "kpiBrandGoal": "{timeframe, select, weekly {Wekelijks merkdoel} quarterly {Kwartaaldoel van het merk} other {Maandelijks merkdoel}}: {target}",
         "noKpis": "Er zijn geen geconfigureerde KPI's gekoppeld aan deze actie.",
@@ -8043,6 +8071,7 @@
     "toast": {
       "ran": "{count, plural, one {Uitvoering in wachtrij voor {brand}} other {# uitvoeringen in wachtrij, één per merk}}",
       "ranAgain": "Een minuut geleden al gestart",
+      "openRuns": "Uitvoeringen openen",
       "paused": "{name} gepauzeerd · triggers stoppen totdat u deze hervat",
       "resumed": "{name} hervat",
       "activated": "Agent is ingeschakeld. Volgende uitvoering: {when}",
@@ -8063,6 +8092,15 @@
       "body": "“{name}” wordt verwijderd. Eerdere uitvoeringen en bestanden blijven bewaard.",
       "cancel": "Annuleren",
       "confirm": "Verwijderen"
+    },
+    "runConfirm": {
+      "title": "{name} nu uitvoeren?",
+      "brands": "{count, plural, one {Draait voor # merk} other {Draait voor # merken, één uitvoering per merk}}",
+      "usage": "Verbruikt het AI-gebruik van uw abonnement.",
+      "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
+      "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
+      "ownKey": "Gefactureerd via uw {provider}-sleutel, niet via het AI-gebruik van uw abonnement.",
+      "cancel": "Annuleren"
     },
     "skills": {
       "winback": "Verloren citaten herwinnen",
@@ -10903,15 +10941,23 @@
       "leaderScore": "leider {score}",
       "youLead": "u leidt",
       "track": "Volgen",
-      "trackCount": "{count} volgen",
+      "reviewTrack": "Bekijken en volgen",
       "trackHint": "Begin met het volgen van deze prompt",
-      "trackCountHint": "Begin met het volgen van de {count} voorgestelde prompts voor {topic}",
+      "reviewTrackHint": "Bekijk de {count} voorgestelde prompts voor {topic} en kies welke u volgt",
+      "reviewLabel": "Voorgestelde prompts voor {topic}",
+      "trackSelected": "{count, plural, one {# prompt volgen} other {# prompts volgen}}",
+      "room": "{used, number} van {max, number} promptlocaties gebruikt · {left, number} over",
+      "uses": "Gebruikt {count, plural, one {# promptlocatie} other {# promptlocaties}}",
+      "usesOfLeft": "Gebruikt {count, number} van uw {left, plural, one {# resterende promptlocatie} other {# resterende promptlocaties}}",
+      "inLocation": "in {location}",
+      "usesLocations": "gebruikt {count, plural, one {# promptlocatie} other {# promptlocaties}}",
+      "roomFor": "{count, plural, =0 {Nu geen ruimte.} one {Nu ruimte voor #.} other {Nu ruimte voor #.}} Vink er meer aan en ze wachten op een vrij slot, of voeg slots toe.",
+      "addSlots": "Slots toevoegen",
       "planFull": "De promptlocaties van uw abonnement zijn vol",
       "tracked": "Volgt nu {count, plural, one {# prompt} other {# prompts}}",
       "trackedPartly": "{tracked} van {total} gevolgd: de promptlocaties van uw abonnement zijn vol.",
       "trackFailed": "Kan de suggesties niet volgen.",
       "openPrompts": "Openen",
-      "addingPrompts": "Prompts toevoegen aan Gevolgde Prompts…",
       "empty": "Nog geen promptsuggesties. Genereer ideeën om te zien wat u als volgende kunt volgen.",
       "unrated": "Deze suggesties zijn nog niet beoordeeld op relevantie. Nieuwe suggesties worden beoordeeld wanneer ze worden vernieuwd, binnen de maandelijkse limiet van uw abonnement.",
       "noneRelevant": "Geen enkele suggestie sluit momenteel goed genoeg aan bij uw merk. Vernieuw voor nieuwe ideeën.",
@@ -11154,6 +11200,10 @@
     "page": {
       "noDataTitle": "Nog geen trackinggegevens",
       "noDataBody": "Voer uw Prompts uit via AI-platforms om te zien hoe uw merk voorkomt in door AI gegenereerde antwoorden.",
+      "noDataBodyCloud": "Ansvisor stelt uw Prompts één keer per dag aan AI-platforms. Uw eerste antwoorden komen binnen een dag nadat u Prompts hebt toegevoegd.",
+      "noDataWaiting": "{count, plural, one {# Prompt wacht op een plek in uw abonnement en wordt dus nog niet gesteld.} other {# Prompts wachten op een plek in uw abonnement en worden dus nog niet gesteld.}}",
+      "addPrompts": "Prompts toevoegen",
+      "seeWaiting": "Wachtende Prompts bekijken",
       "testSingle": "Of test een enkele Prompt",
       "noResults": "Geen resultaten voor {period, select, 24h {de afgelopen 24 uur} 7d {de afgelopen 7 dagen} 30d {de afgelopen 30 dagen} 90d {de afgelopen 90 dagen} other {de geselecteerde periode}}",
       "otherPeriods": "Er zijn trackinggegevens beschikbaar in andere periodes. Probeer een ruimer bereik of schakel over naar \"Alle tijd\".",
@@ -14178,7 +14228,6 @@
     },
     "generating": "Genereren…",
     "sendToWorkflow": "Versturen naar workflow",
-    "sendToWorkflowRow": "Versturen naar workflow (webhook)",
     "connectWorkflow": "Workflow koppelen",
     "sendConfirm": {
       "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
@@ -14231,7 +14280,7 @@
       "failed": "Kon deze kans niet exporteren. Probeer het opnieuw."
     },
     "openInActions": "Openen in Action Center",
-    "sendAgain": "Opnieuw verzenden",
+    "sendAgain": "Opnieuw versturen naar workflow",
     "copyAllData": "Alle gegevens kopiëren",
     "copiedToast": "Gekopieerd naar klembord",
     "copyError": "Kon niet kopiëren naar het klembord",
@@ -14337,7 +14386,7 @@
       "prompt": "Voorgesteld vanuit een prompt in de prompts-tabel",
       "action": "Verzonden vanuit een taak in het Actiecentrum"
     },
-    "new": "Nieuw",
+    "new": "Nieuwe kansen",
     "newDone": "{generated, plural, =0 {Geen nieuwe kansen} one {1 kans aangemaakt} other {# kansen aangemaakt}}{duplicates, plural, =0 {} one { · 1 duplicaat overgeslagen (niet meegeteld)} other { · # duplicaten overgeslagen (niet meegeteld)}}",
     "newNothing": "Geen nieuwe kansen: elke overeenkomende behoefte heeft er al een.",
     "newNone": "Geen nieuwe kansen",
@@ -15846,6 +15895,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Gebruikt {count} van je {left} resterende promptlocaties",
+      "over": "Vereist {count} promptlocaties · {left} over in je abonnement"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platforms",
       "bulkAdd": "Platforms toevoegen",
@@ -16047,6 +16100,8 @@
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "addAll": "Alles toevoegen",
+      "newSuggestions": "Nieuwe suggesties",
+      "generatingSuggestions": "Bezig met genereren…",
       "addingAll": "Toevoegen…",
       "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
@@ -16925,6 +16980,55 @@
         "empty": "Geen open kansen voor deze Prompt.",
         "briefReady": "Brief klaar",
         "viewAll": "Alle {total} bekijken"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Geen actieve Prompts om te analyseren. Voeg eerst Prompts toe aan een merk.",
+        "startFailed": "De volumeanalyse kon niet worden gestart. Probeer het opnieuw.",
+        "refreshFailed": "De volumes konden niet worden vernieuwd. Probeer het opnieuw.",
+        "quotaExceeded": "Maandelijkse limiet voor volumeanalyses bereikt. Upgrade uw abonnement voor meer.",
+        "notInPlan": "Volumeanalyse zit niet in uw huidige abonnement.",
+        "allHaveData": "Elke actieve Prompt heeft al volumegegevens.",
+        "analyzing": "{count, plural, one {# Prompt wordt geanalyseerd} other {# Prompts worden geanalyseerd}} – dit loopt op de achtergrond door.",
+        "alreadyRunning": "De volumeanalyse loopt al voor dit merk.",
+        "finished": "De volumeanalyse is klaar.",
+        "stillRunning": "Analyse loopt nog op de achtergrond – open deze pagina later opnieuw voor de rest.",
+        "refreshed": "Volumes vernieuwd voor {count, plural, one {# Prompt} other {# Prompts}}"
+      },
+      "suggest": {
+        "writing": "Contentsuggestie wordt geschreven…",
+        "writingOf": "Contentsuggesties worden geschreven… {done} van {total}",
+        "created": "Contentsuggestie gemaakt",
+        "open": "Openen",
+        "existing": "Deze Prompt heeft al een contentsuggestie",
+        "openExisting": "Bestaande openen",
+        "openContent": "Content openen",
+        "limited": "Maandelijkse contentlimiet bereikt.",
+        "nothing": "Voor deze Prompt kon nog geen suggestie worden geschreven",
+        "nothingWhy": "Hij heeft eerst gevolgde antwoorden en een Prompt-groep nodig; beide komen met de volgende trackingrun.",
+        "quotaUntouched": "Er is niets van uw maandelijkse contentquotum gebruikt.",
+        "failed": "De contentsuggestie kon niet worden geschreven",
+        "timeout": "De contentsuggestie wordt nog geschreven",
+        "timeoutWhy": "Hij verschijnt in Content zodra hij klaar is.",
+        "limitResets": "Limiet bereikt · wordt op {date} gereset",
+        "monthlyLimit": "Maandlimiet bereikt"
+      },
+      "bulk": {
+        "checkingQuota": "Uw contentquotum wordt gecontroleerd…",
+        "limitReached": "Maandlimiet bereikt",
+        "selectUpTo": "Kies er maximaal {max} om content voor te stellen",
+        "detailExisting": "{count} hadden er al een",
+        "detailNothing": "{count, plural, one {# heeft} other {# hebben}} eerst gevolgde antwoorden en een Prompt-groep nodig",
+        "detailStillWriting": "{count} worden nog geschreven",
+        "detailFailed": "{count} mislukt",
+        "detailLimited": "maandlimiet bereikt",
+        "detailNotStarted": "{count} niet gestart",
+        "created": "{count, plural, one {# contentsuggestie gemaakt} other {# contentsuggesties gemaakt}}",
+        "limited": "Maandelijkse contentlimiet bereikt.",
+        "allExisting": "{count, plural, one {Deze Prompt heeft al een contentsuggestie} other {Deze Prompts hebben al contentsuggesties}}",
+        "allFailed": "De contentsuggesties konden niet worden geschreven",
+        "none": "Geen nieuwe contentsuggesties"
       }
     }
   },
@@ -20458,6 +20562,11 @@
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",
     "addBrand": "Merk toevoegen",
     "addBrandAddOn": "Voeg een merk toe aan uw abonnement",
+    "limit": {
+      "title": "De merken van je abonnement zijn vol",
+      "body": "Je {plan}-abonnement bevat {count, plural, one {# merk} other {# merken}} en ze zijn allemaal in gebruik. Maak ruimte voordat je een nieuw merk instelt.",
+      "upgrade": "Abonnement upgraden"
+    },
     "showAllBrands": "Al mijn merken tonen",
     "visitBrandSettings": "Merkinstellingen openen",
     "workspaceSettings": "Werkruimte-instellingen",
