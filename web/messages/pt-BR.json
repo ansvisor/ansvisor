@@ -15870,6 +15870,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Usa {count} dos seus {left} locais de prompt restantes",
+      "over": "Precisa de {count} locais de prompt · restam {left} no seu plano"
+    },
     "bulkPlatforms": {
       "bulkButton": "Plataformas",
       "bulkAdd": "Adicionar plataformas",

@@ -15872,6 +15872,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Nutzt {count} deiner {left} verbleibenden Prompt-Standorte",
+      "over": "Braucht {count} Prompt-Standorte · {left} in deinem Plan übrig"
+    },
     "bulkPlatforms": {
       "bulkButton": "Plattformen",
       "bulkAdd": "Plattformen hinzufügen",

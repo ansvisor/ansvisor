@@ -15860,6 +15860,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Kalan {left} prompt konumunuzdan {count} tanesini kullanır",
+      "over": "{count} prompt konumu gerekiyor · planınızda {left} kaldı"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platformlar",
       "bulkAdd": "Platform ekle",

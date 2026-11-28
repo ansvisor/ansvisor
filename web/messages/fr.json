@@ -15872,6 +15872,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Utilise {count} de vos {left} emplacements de prompt restants",
+      "over": "Nécessite {count} emplacements de prompt · {left} restants dans votre forfait"
+    },
     "bulkPlatforms": {
       "bulkButton": "Plateformes",
       "bulkAdd": "Ajouter des plateformes",

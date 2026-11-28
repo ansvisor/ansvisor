@@ -15853,6 +15853,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "يستخدم {count} من أصل {left} من مواقع الـ prompts المتبقية لديك",
+      "over": "يحتاج إلى {count} من مواقع الـ prompts · المتبقي في خطتك {left}"
+    },
     "bulkPlatforms": {
       "bulkButton": "المنصات",
       "bulkAdd": "إضافة منصات",

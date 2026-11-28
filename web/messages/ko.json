@@ -15843,6 +15843,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "남은 프롬프트 위치 {left}개 중 {count}개를 사용합니다",
+      "over": "프롬프트 위치 {count}개 필요 · 플랜에 {left}개 남음"
+    },
     "bulkPlatforms": {
       "bulkButton": "플랫폼",
       "bulkAdd": "플랫폼 추가",

@@ -15819,6 +15819,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "使用剩余 {left} 个 Prompt 地区中的 {count} 个",
+      "over": "需要 {count} 个 Prompt 地区 · 套餐剩余 {left} 个"
+    },
     "bulkPlatforms": {
       "bulkButton": "平台",
       "bulkAdd": "添加平台",

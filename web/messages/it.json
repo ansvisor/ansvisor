@@ -15868,6 +15868,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Usa {count} delle tue {left} combinazioni prompt/località rimaste",
+      "over": "Servono {count} combinazioni prompt/località · {left} rimaste nel tuo piano"
+    },
     "bulkPlatforms": {
       "bulkButton": "Piattaforme",
       "bulkAdd": "Aggiungi piattaforme",
