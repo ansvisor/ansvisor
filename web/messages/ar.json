@@ -14340,7 +14340,7 @@
       "prompt": "مقترح من prompt في جدول Prompts",
       "action": "مُرسل من مهمة في مركز الإجراءات"
     },
-    "new": "جديد",
+    "new": "فرص جديدة",
     "newDone": "{generated, plural, =0 {لا توجد فرص جديدة} zero {لا توجد فرص جديدة} one {تم إنشاء فرصة واحدة} two {تم إنشاء فرصتين} few {تم إنشاء # فرص} many {تم إنشاء # فرصة} other {تم إنشاء # فرصة}}{duplicates, plural, =0 {} zero {} one { · تم تخطي تكرار واحد (لم يُحتسب)} two { · تم تخطي تكرارين (لم يُحتسبا)} few { · تم تخطي # تكرارات (لم تُحتسب)} many { · تم تخطي # تكرارًا (لم يُحتسب)} other { · تم تخطي # تكرار (لم يُحتسب)}}",
     "newNothing": "لا توجد فرص جديدة: كل احتياج مطابق لديه فرصة بالفعل.",
     "newNone": "لا توجد فرص جديدة",
@@ -16050,6 +16050,8 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
+      "newSuggestions": "اقتراحات جديدة",
+      "generatingSuggestions": "جارٍ الإنشاء…",
       "addingAll": "جارٍ الإضافة…",
       "addAllTitle": "إضافة كل اقتراح مدرج أدناه إلى قائمة Prompts التي تتبعها",
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",

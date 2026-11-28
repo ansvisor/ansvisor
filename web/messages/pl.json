@@ -14349,7 +14349,7 @@
       "prompt": "Sugerowane na podstawie promptu w tabeli promptów",
       "action": "Przesłane z zadania w Centrum działań"
     },
-    "new": "Nowa",
+    "new": "Nowe szanse",
     "newDone": "{generated, plural, =0 {Brak nowych szans} one {Utworzono 1 szansę} few {Utworzono # szanse} many {Utworzono # szans} other {Utworzono # szansy}}{duplicates, plural, =0 {} one { · Pominięto 1 duplikat (niewliczony)} few { · Pominięto # duplikaty (niewliczone)} many { · Pominięto # duplikatów (niewliczone)} other { · Pominięto # duplikatu (niewliczone)}}",
     "newNothing": "Brak nowych szans: każda pasująca potrzeba ma już przypisaną szansę.",
     "newNone": "Brak nowych szans",
@@ -16059,6 +16059,8 @@
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "addAll": "Dodaj wszystko",
+      "newSuggestions": "Nowe sugestie",
+      "generatingSuggestions": "Generowanie…",
       "addingAll": "Dodawanie…",
       "addAllTitle": "Dodaj wszystkie poniższe sugestie do śledzonych promptów",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",

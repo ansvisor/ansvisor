@@ -14359,7 +14359,7 @@
       "prompt": "Suggéré à partir d'un prompt dans le tableau des prompts",
       "action": "Envoyé depuis une tâche du Centre d'actions"
     },
-    "new": "Nouveau",
+    "new": "Nouvelles opportunités",
     "newDone": "{generated, plural, =0 {Aucune nouvelle opportunité} one {1 opportunité créée} other {# opportunités créées}}{duplicates, plural, =0 {} one { · 1 doublon ignoré (non comptabilisé)} other { · # doublons ignorés (non comptabilisés)}}",
     "newNothing": "Aucune nouvelle opportunité : chaque besoin correspondant en a déjà une.",
     "newNone": "Aucune nouvelle opportunité",
@@ -16069,6 +16069,8 @@
         "categoryLabel": "Catégorie de votre catalogue : {category}"
       },
       "addAll": "Tout ajouter",
+      "newSuggestions": "Nouvelles suggestions",
+      "generatingSuggestions": "Génération…",
       "addingAll": "Ajout en cours…",
       "addAllTitle": "Ajouter toutes les suggestions ci-dessous à vos Prompts suivis",
       "addAllDone": "{count, plural, one {# Prompt ajouté à votre liste de suivi} other {# Prompts ajoutés à votre liste de suivi}}",

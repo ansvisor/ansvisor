@@ -14348,7 +14348,7 @@
       "prompt": "プロンプト一覧のPromptから提案されました",
       "action": "アクションセンターのタスクから送信されました"
     },
-    "new": "新規",
+    "new": "新しい機会",
     "newDone": "{generated, plural, =0 {新しいオポチュニティはありません} other {# 件のオポチュニティを作成しました}}{duplicates, plural, =0 {} other { · # 件の重複をスキップしました（カウント対象外）}}",
     "newNothing": "新しいオポチュニティはありません: 一致するすべてのニーズにすでに作成されています。",
     "newNone": "新しいオポチュニティはありません",
@@ -16058,6 +16058,8 @@
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "addAll": "すべて追加",
+      "newSuggestions": "新しい提案",
+      "generatingSuggestions": "生成中…",
       "addingAll": "追加中…",
       "addAllTitle": "下に表示されているすべての提案を追跡対象の Prompt に追加します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",

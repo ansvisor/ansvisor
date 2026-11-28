@@ -14357,7 +14357,7 @@
       "prompt": "Sugerido a partir de um prompt na tabela de prompts",
       "action": "Enviado de uma tarefa na Central de ações"
     },
-    "new": "Novo",
+    "new": "Novas oportunidades",
     "newDone": "{generated, plural, =0 {Nenhuma nova oportunidade} one {1 oportunidade criada} other {# oportunidades criadas}}{duplicates, plural, =0 {} one { · 1 duplicata ignorada (não contabilizada)} other { · # duplicatas ignoradas (não contabilizadas)}}",
     "newNothing": "Nenhuma nova oportunidade: todas as necessidades correspondentes já possuem uma.",
     "newNone": "Nenhuma nova oportunidade",
@@ -16067,6 +16067,8 @@
         "categoryLabel": "Categoria do seu catálogo: {category}"
       },
       "addAll": "Adicionar tudo",
+      "newSuggestions": "Novas sugestões",
+      "generatingSuggestions": "Gerando…",
       "addingAll": "Adicionando…",
       "addAllTitle": "Adicione todas as sugestões listadas abaixo aos seus Prompts monitorados",
       "addAllDone": "{count, plural, one {# Prompt adicionado à sua lista de monitoramento} other {# Prompts adicionados à sua lista de monitoramento}}",

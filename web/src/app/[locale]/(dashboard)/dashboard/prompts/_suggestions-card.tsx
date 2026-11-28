@@ -779,7 +779,7 @@ export function SuggestionsCard({
                   ) : (
                     <RefreshCw className="h-3.5 w-3.5" />
                   )}
-                  {refreshing ? 'Generating…' : 'New'}
+                  {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
                 </Button>
               )}
 

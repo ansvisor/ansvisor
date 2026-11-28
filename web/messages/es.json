@@ -14353,7 +14353,7 @@
       "prompt": "Sugerido a partir de un prompt en la tabla de prompts",
       "action": "Enviado desde una tarea en el Centro de acciones"
     },
-    "new": "Nuevo",
+    "new": "Nuevas oportunidades",
     "newDone": "{generated, plural, =0 {No hay oportunidades nuevas} one {1 oportunidad creada} other {# oportunidades creadas}}{duplicates, plural, =0 {} one { · 1 duplicado omitido (no contabilizado)} other { · # duplicados omitidos (no contabilizados)}}",
     "newNothing": "No hay oportunidades nuevas: cada necesidad coincidente ya tiene una.",
     "newNone": "No hay oportunidades nuevas",
@@ -16063,6 +16063,8 @@
         "categoryLabel": "Categoría de su catálogo: {category}"
       },
       "addAll": "Añadir todas",
+      "newSuggestions": "Nuevas sugerencias",
+      "generatingSuggestions": "Generando…",
       "addingAll": "Añadiendo…",
       "addAllTitle": "Añada todas las sugerencias listadas a continuación a sus Prompts monitorizados",
       "addAllDone": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
