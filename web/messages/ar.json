@@ -4263,13 +4263,13 @@
     "stored": "أفكار لديك بالفعل لهذا الموضوع، الأكثر بحثاً أولاً. حدد ما تريد تتبعه.",
     "written": "كُتبت للتو لهذا الموضوع. حدد ما تريد تتبعه.",
     "noneNew": "أنت تتتبع بالفعل كل Prompt وجدناه له.",
-    "waits": "في انتظار مساحة",
+    "waits": "في الانتظار · الخطة ممتلئة",
     "track": "{count, plural, =0 {تتبع الـ Prompts} zero {تتبع الـ Prompts} one {تتبع Prompt واحد} two {تتبع اثنين من الـ Prompts} few {تتبع # Prompts} many {تتبع # Prompt} other {تتبع # Prompt}}",
     "trackFailed": "تعذر تتبعها. حاول مجدداً.",
     "done": {
       "tracked": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} إلى {topic}.",
-      "allWaiting": "تم حفظ {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} في {topic}، في انتظار مساحة في خطتك.",
-      "some": "تمت إضافة {added} إلى {topic}، و{waiting} في انتظار مساحة في خطتك."
+      "allWaiting": "تم حفظ {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} في {topic}، في الانتظار لأن خطتك ممتلئة.",
+      "some": "تمت إضافة {added} إلى {topic}، و{waiting} في الانتظار لأن خطتك ممتلئة."
     },
     "openTopic": "فتح الموضوع"
   },
@@ -15858,30 +15858,30 @@
     },
     "room": {
       "uses": "يستخدم {count, number} من {left, plural, zero {# موقع Prompt متبقٍ} one {موقع Prompt واحد متبقٍ} two {موقعَي Prompt متبقيين} few {# مواقع Prompt متبقية} many {# موقع Prompt متبقياً} other {# موقع Prompt متبقٍ}} لديك",
-      "split": "{now, number} تبدأ الآن · {wait, plural, zero {لا شيء ينتظر} one {واحد ينتظر} two {اثنان ينتظران} few {# تنتظر} many {# تنتظر} other {# تنتظر}} توفر مساحة",
-      "full": "لم يتبقَّ أي موقع Prompt في خطتك · {count, plural, zero {لا شيء ينتظر} one {سينتظر} two {سينتظر الاثنان} few {ستنتظر جميعها (#)} many {ستنتظر جميعها (#)} other {ستنتظر جميعها (#)}} توفر مساحة",
+      "split": "{now, number} تبدأ الآن · {wait, plural, zero {لا شيء ينتظر} one {واحد ينتظر} two {اثنان ينتظران} few {# تنتظر} many {# تنتظر} other {# تنتظر}}، الخطة ممتلئة",
+      "full": "لم يتبقَّ أي موقع Prompt في خطتك · {count, plural, zero {لا شيء ينتظر} one {سينتظر} two {سينتظر الاثنان} few {ستنتظر جميعها (#)} many {ستنتظر جميعها (#)} other {ستنتظر جميعها (#)}}",
       "eachUses": "كل ما تتتبعه يستخدم موقع Prompt واحداً · المتبقي في خطتك: {left, number}",
-      "fullEach": "جميع مواقع Prompt في خطتك قيد الاستخدام: ما تتتبعه الآن يُحفظ في انتظار مساحة.",
-      "savedWaiting": "جميع مواقع Prompt في خطتك قيد الاستخدام، لذا سيُحفظ هذا في انتظار مساحة."
+      "fullEach": "جميع مواقع Prompt في خطتك قيد الاستخدام: ما تتتبعه الآن يُحفظ بحالة الانتظار.",
+      "savedWaiting": "جميع مواقع Prompt في خطتك قيد الاستخدام، لذا سيُحفظ هذا بحالة الانتظار."
     },
     "waiting": {
-      "resultTitle": "تمت إضافة {added}، و{waiting} في انتظار مساحة",
+      "resultTitle": "تمت إضافة {added}، و{waiting} في الانتظار · الخطة ممتلئة",
       "savedTitle": "{count, plural, zero {تم الحفظ، ولكن لم يبدأ التتبع بعد} one {تم الحفظ، ولكن لم يبدأ التتبع بعد} two {تم حفظ طلبين (Prompts)، ولكن لم يبدأ التتبع بعد} few {تم حفظ # طلبات (Prompts)، ولكن لم يبدأ التتبع بعد} many {تم حفظ # طلباً (Prompts)، ولكن لم يبدأ التتبع بعد} other {تم حفظ # طلب (Prompts)، ولكن لم يبدأ التتبع بعد}}",
-      "body": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً، لذا {count, plural, one {هو في انتظار} other {هي في انتظار}} مساحة. لتتبّعها، أوقف مؤقتاً أحد طلبات البحث التي تقل حاجتك إليها في قسم Tracked Prompts، أو قم بزيادة حد خطتك.",
+      "body": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً، لذا {count, plural, zero {هي في الانتظار} one {هو في الانتظار} two {هما في الانتظار} few {هي في الانتظار} many {هي في الانتظار} other {هي في الانتظار}}. لتتبّعها، أوقف مؤقتاً أحد طلبات البحث التي تقل حاجتك إليها في قسم Tracked Prompts، أو قم بزيادة حد خطتك.",
       "open": "الانتقال إلى Tracked Prompts",
-      "full": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً. يتم حفظ طلبات البحث (Prompts) التي تضيفها الآن كطلبات في انتظار مساحة، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "overNote": "سيتم حفظ {count, plural, zero {# طلب (Prompt)} one {طلب (Prompt) واحد} two {طلبين (Prompts)} few {# طلبات (Prompts)} many {# طلباً (Prompts)} other {# طلب (Prompts)}} تجاوزت حد خطتك كطلبات في انتظار مساحة، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "brandNote": "تتسع خطتك لـ {room} طلبات بحث (Prompts) إضافية: سيتم حفظ الطلبات الـ {count} المتبقية كطلبات في انتظار مساحة، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "status": "في انتظار مساحة",
+      "full": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً. يتم حفظ طلبات البحث (Prompts) التي تضيفها الآن بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "overNote": "سيتم حفظ {count, plural, zero {# طلب (Prompt)} one {طلب (Prompt) واحد} two {طلبين (Prompts)} few {# طلبات (Prompts)} many {# طلباً (Prompts)} other {# طلب (Prompts)}} تجاوزت حد خطتك بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "brandNote": "يمكن لخطتك تتبع {room} طلبات بحث (Prompts) إضافية: سيتم حفظ الطلبات الـ {count} المتبقية بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "status": "في الانتظار · الخطة ممتلئة",
       "statusHint": "تم الحفظ، ولكن دون تتبع: جميع مواقع الـ Prompts في خطتك قيد الاستخدام حالياً",
-      "table": "‏Prompts في انتظار مساحة ({count})",
-      "none": "لا توجد Prompts مطابقة في انتظار مساحة.",
+      "table": "‏Prompts في الانتظار · الخطة ممتلئة ({count})",
+      "none": "لا توجد Prompts مطابقة في الانتظار.",
       "cell": "قيد الانتظار",
-      "cellTip": "ينتظر هذا الـ Prompt توفر مساحة في خطتك، لذا لن يُسأل عنه في أي مكان حتى تبدأ تتبعه.",
+      "cellTip": "هذا الـ Prompt في الانتظار لأن خطتك ممتلئة، لذا لن يُسأل عنه في أي مكان حتى تبدأ تتبعه.",
       "track": "تتبعه",
       "tracked": "بدأ التتبع",
       "banner": {
-        "title": "{count, plural, zero {لا توجد Prompts في انتظار مساحة} one {‏Prompt واحد في انتظار مساحة} two {‏Promptان في انتظار مساحة} few {# Prompts في انتظار مساحة} many {# Prompt في انتظار مساحة} other {# Prompt في انتظار مساحة}}",
+        "title": "{count, plural, zero {لا توجد Prompts في الانتظار · الخطة ممتلئة} one {‏Prompt واحد في الانتظار · الخطة ممتلئة} two {‏Promptان في الانتظار · الخطة ممتلئة} few {# Prompts في الانتظار · الخطة ممتلئة} many {# Prompt في الانتظار · الخطة ممتلئة} other {# Prompt في الانتظار · الخطة ممتلئة}}",
         "body": "تم الحفظ، ولكن دون تتبع: جميع مواقع الـ Prompts في خطتك قيد الاستخدام. لتتبع أحدها، أوقف مؤقتاً Prompt تحتاج إليه بدرجة أقل، أو ارفع الحد المسموح لك.",
         "bodyRoom": "{free, plural, zero {لا توجد مواقع Prompt شاغرة} one {يوجد موقع Prompt واحد شاغر} two {يوجد موقعا Prompt شاغران} few {توجد # مواقع Prompt شاغرة} many {يوجد # موقع Prompt شاغرًا} other {يوجد # موقع Prompt شاغر}} في خطتك. الـ Prompts المنتظرة لا تبدأ تلقائياً: اختر واحداً لتتبعه.",
         "bodyUnlimited": "خطتك تتسع لها. الـ Prompts المنتظرة لا تبدأ تلقائياً: اختر واحداً لتتبعه.",
@@ -15895,9 +15895,9 @@
       "dialog": {
         "pill": "تم الوصول إلى الحد الأقصى للـ Prompts · {used} من {max}",
         "title": "تم الحفظ، ولكن لم يتم التتبع بعد",
-        "titlePaused": "لا توجد مساحة لاستئنافه",
-        "titleRoom": "تتوفر مساحة له الآن",
-        "waitingIs": "\"‏{text}\" موجود في الـ Prompts المتتبعة بحالة \"في انتظار مساحة\".",
+        "titlePaused": "خطتك ممتلئة، لذا لا يمكن استئنافه",
+        "titleRoom": "يتوفر له الآن موقع Prompt شاغر",
+        "waitingIs": "\"‏{text}\" موجود في الـ Prompts المتتبعة بحالة \"في الانتظار · الخطة ممتلئة\".",
         "pausedIs": "\"‏{text}\" متوقف مؤقتاً.",
         "limit": "تتبع خطتك {plan} ما يصل إلى {max} من مواقع الـ Prompts، و{full, select, yes {جميع مواقع الـ {max}} other {{used}}} قيد الاستخدام.",
         "needs": "يتم تتبعه في {count} من المواقع، لذا يحتاج إلى {count} من مواقع Prompt.",
@@ -15935,7 +15935,7 @@
         "notRestored": "قد تظل بعض الـ Prompts التي اخترتها متوقفة مؤقتًا. تحقق من Tracked Prompts."
       },
       "today": {
-        "line": "{count, plural, zero {لا توجد Prompts تنتظر} one {هناك Prompt واحد ينتظر} two {هناك Prompt ينتظران} few {هناك # Prompts تنتظر} many {هناك # Prompt ينتظر} other {هناك # Prompt ينتظر}} توفر مساحة.",
+        "line": "{count, plural, zero {لا توجد Prompts تنتظر} one {هناك Prompt واحد ينتظر} two {هناك Prompt ينتظران} few {هناك # Prompts تنتظر} many {هناك # Prompt ينتظر} other {هناك # Prompt ينتظر}} · الخطة ممتلئة.",
         "freeUp": "إفساح مساحة",
         "seeGrowth": "عرض النمو",
         "room": "{free, plural, zero {لا توجد مواقع Prompt شاغرة} one {موقع Prompt واحد شاغر} two {موقعا Prompt شاغران} few {# مواقع Prompt شاغرة} many {# موقع Prompt شاغرًا} other {# موقع Prompt شاغر}} · {count, plural, zero {لا توجد Prompts تنتظر} one {Prompt واحد ينتظر} two {Prompt ينتظران} few {# Prompts تنتظر} many {# Prompt ينتظر} other {# Prompt ينتظر}} موقعًا منها.",

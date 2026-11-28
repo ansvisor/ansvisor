@@ -223,7 +223,7 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
 
     expect(dialogText()).toContain('Add 5 suggestions to your tracked prompts?');
     expect(dialogText()).toContain(
-      'Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for room',
+      'Uses 5 of your 3 prompt locations left · 3 go now · 2 wait, plan full',
     );
     expect(actions.trackSuggestions).not.toHaveBeenCalled();
 
@@ -250,7 +250,7 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
     quota.getLocationQuota.mockResolvedValue(quotaOf(50, 50));
     await render(2);
     await clickAddAll({ confirm: false });
-    expect(dialogText()).toContain('No prompt locations left on your plan · all 2 wait for room');
+    expect(dialogText()).toContain('No prompt locations left on your plan · all 2 wait');
   });
 
   it('leaves the line out on an unlimited plan or an unread quota', async () => {
@@ -287,7 +287,7 @@ describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', ()
       '[aria-label="Add to tracked prompts"]',
     )!;
     expect(plus.title).toBe(
-      "Your plan's prompt locations are all in use, so this is saved waiting for room.",
+      "Your plan's prompt locations are all in use, so this is saved as waiting.",
     );
 
     quota.getLocationQuota.mockResolvedValue(quotaOf(50, 10));

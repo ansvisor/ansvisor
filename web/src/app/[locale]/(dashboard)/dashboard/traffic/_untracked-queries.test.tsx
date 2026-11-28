@@ -180,10 +180,10 @@ describe('UntrackedQueriesCard', () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 50 });
     await render();
     expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
-      'No prompt locations left on your plan · all 3 wait for room',
+      'No prompt locations left on your plan · all 3 wait',
     );
     expect(button('Track')!.parentElement!.getAttribute('title')).toBe(
-      "Your plan's prompt locations are all in use, so this is saved waiting for room.",
+      "Your plan's prompt locations are all in use, so this is saved as waiting.",
     );
     const all = button('Track these 3');
     expect(all).toBeTruthy();
@@ -211,7 +211,7 @@ describe('UntrackedQueriesCard', () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 49 });
     await render();
     expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
-      'Uses 3 of your 1 prompt location left · 1 go now · 2 wait for room',
+      'Uses 3 of your 1 prompt location left · 1 go now · 2 wait, plan full',
     );
   });
 

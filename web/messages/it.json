@@ -4278,13 +4278,13 @@
     "stored": "Idee già disponibili per questo argomento, con le più cercate in cima. Seleziona quelle da monitorare.",
     "written": "Scritti poco fa per questo argomento. Seleziona quelli da monitorare.",
     "noneNew": "Tutti i prompt trovati sono già monitorati.",
-    "waits": "In attesa di spazio",
+    "waits": "In attesa · piano pieno",
     "track": "{count, plural, =0 {Monitora prompt} one {Monitora # prompt} other {Monitora # prompt}}",
     "trackFailed": "Impossibile monitorarli. Riprova.",
     "done": {
       "tracked": "{count, plural, one {# prompt} other {# prompt}} aggiunti a {topic}.",
-      "allWaiting": "{count, plural, one {# prompt salvato} other {# prompt salvati}} in {topic}, in attesa di spazio nel tuo piano.",
-      "some": "{added} aggiunti a {topic}, {waiting} in attesa di spazio nel tuo piano."
+      "allWaiting": "{count, plural, one {# prompt salvato} other {# prompt salvati}} in {topic}, in attesa perché il tuo piano è pieno.",
+      "some": "{added} aggiunti a {topic}, {waiting} in attesa perché il tuo piano è pieno."
     },
     "openTopic": "Apri l'argomento"
   },
@@ -15873,30 +15873,30 @@
     },
     "room": {
       "uses": "Usa {count, number} delle tue {left, plural, one {# posizione dei prompt rimasta} other {# posizioni dei prompt rimaste}}",
-      "split": "{now, number} partono ora · {wait, plural, one {# resta} other {# restano}} in attesa di spazio",
-      "full": "Nessuna posizione dei prompt rimasta nel piano · {count, plural, one {resta} other {tutti i # restano}} in attesa di spazio",
+      "split": "{now, number} partono ora · {wait, plural, one {# resta in attesa} other {# restano in attesa}}, piano pieno",
+      "full": "Nessuna posizione dei prompt rimasta nel piano · {count, plural, one {resta in attesa} other {tutti i # restano in attesa}}",
       "eachUses": "Ognuna che monitori usa una posizione dei prompt · {left, number} rimaste nel piano",
-      "fullEach": "Le posizioni dei prompt del tuo piano sono tutte in uso: ciò che monitori ora viene salvato in attesa di spazio.",
-      "savedWaiting": "Le posizioni dei prompt del tuo piano sono tutte in uso, quindi verrà salvato in attesa di spazio."
+      "fullEach": "Le posizioni dei prompt del tuo piano sono tutte in uso: ciò che monitori ora viene salvato come in attesa.",
+      "savedWaiting": "Le posizioni dei prompt del tuo piano sono tutte in uso, quindi verrà salvato come in attesa."
     },
     "waiting": {
-      "resultTitle": "{added} aggiunti, {waiting} in attesa di spazio",
+      "resultTitle": "{added} aggiunti, {waiting} in attesa · piano pieno",
       "savedTitle": "{count, plural, one {Salvato, ma non ancora monitorato} other {# Prompt salvati, ma non ancora monitorati}}",
-      "body": "Le posizioni dei prompt del tuo piano sono tutte in uso, quindi {count, plural, one {è in attesa} other {sono in attesa}} di spazio. Per {count, plural, one {monitorarlo} other {monitorarli}}, metti in pausa un Prompt meno prioritario in Prompt monitorati oppure aumenta il limite del piano.",
+      "body": "Le posizioni dei prompt del tuo piano sono tutte in uso, quindi {count, plural, one {è in attesa} other {sono in attesa}}. Per {count, plural, one {monitorarlo} other {monitorarli}}, metti in pausa un Prompt meno prioritario in Prompt monitorati oppure aumenta il limite del piano.",
       "open": "Vai a Prompt monitorati",
-      "full": "Le posizioni dei prompt del tuo piano sono tutte in uso. I Prompt aggiunti ora vengono salvati in attesa di spazio e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
-      "overNote": "{count, plural, one {# Prompt oltre il limite del piano verrà salvato} other {# Prompt oltre il limite del piano verranno salvati}} in attesa di spazio e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
-      "brandNote": "Il tuo piano ha spazio per altri {room} Prompt: gli altri {count} verranno salvati in attesa di spazio e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
-      "status": "In attesa di spazio",
+      "full": "Le posizioni dei prompt del tuo piano sono tutte in uso. I Prompt aggiunti ora vengono salvati come in attesa e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
+      "overNote": "{count, plural, one {# Prompt oltre il limite del piano verrà salvato} other {# Prompt oltre il limite del piano verranno salvati}} come in attesa e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
+      "brandNote": "Il tuo piano può monitorare altri {room} Prompt: gli altri {count} verranno salvati come in attesa e non saranno monitorati finché non ne metti in pausa un altro o aumenti il limite.",
+      "status": "In attesa · piano pieno",
       "statusHint": "Salvato, ma non monitorato: le posizioni dei prompt previste dal tuo piano erano tutte occupate",
-      "table": "Prompts in attesa di spazio ({count})",
-      "none": "Nessun prompt in attesa di spazio corrispondente.",
+      "table": "Prompts in attesa · piano pieno ({count})",
+      "none": "Nessun prompt in attesa corrispondente.",
       "cell": "In attesa",
-      "cellTip": "Questo prompt è in attesa di spazio nel tuo piano, quindi non verrà inviato da nessuna parte finché non lo monitori.",
+      "cellTip": "Questo prompt è in attesa perché il tuo piano è pieno, quindi non verrà inviato da nessuna parte finché non lo monitori.",
       "track": "Monitora",
       "tracked": "Monitoraggio avviato",
       "banner": {
-        "title": "{count, plural, one {# prompt in attesa di spazio} other {# prompts in attesa di spazio}}",
+        "title": "{count, plural, one {# prompt in attesa · piano pieno} other {# prompts in attesa · piano pieno}}",
         "body": "Salvato, ma non monitorato: le posizioni dei prompt previste dal tuo piano sono tutte occupate. Per monitorarne uno, metti in pausa un prompt meno prioritario o aumenta il tuo limite.",
         "bodyRoom": "{free, plural, one {# posizione dei prompt disponibile} other {# posizioni dei prompt disponibili}} nel tuo piano. I prompt in attesa non si avviano automaticamente: scegline uno da monitorare.",
         "bodyUnlimited": "C'è spazio nel tuo piano. I prompt in attesa non si avviano automaticamente: scegline uno da monitorare.",
@@ -15910,9 +15910,9 @@
       "dialog": {
         "pill": "Limite prompt raggiunto · {used} di {max}",
         "title": "Salvato, ma non ancora monitorato",
-        "titlePaused": "Non c'è spazio per riattivarlo",
-        "titleRoom": "Ora c'è spazio",
-        "waitingIs": "“{text}” si trova in Prompts monitorati come In attesa di spazio.",
+        "titlePaused": "Il tuo piano è pieno, quindi non può essere riattivato",
+        "titleRoom": "Ora c'è una posizione dei prompt libera",
+        "waitingIs": "“{text}” si trova in Prompts monitorati come In attesa · piano pieno.",
         "pausedIs": "“{text}” è in pausa.",
         "limit": "Il tuo piano {plan} monitora fino a {max} posizioni dei prompt, e {full, select, yes {tutte le {max}} other {{used}}} sono in uso.",
         "needs": "È monitorato in {count} località, quindi richiede {count} posizioni dei prompt.",
@@ -15950,7 +15950,7 @@
         "notRestored": "Alcuni prompt selezionati potrebbero essere ancora in pausa. Controlla i Prompt monitorati."
       },
       "today": {
-        "line": "{count, plural, one {# prompt è} other {# prompt sono}} in attesa di spazio.",
+        "line": "{count, plural, one {# prompt è} other {# prompt sono}} in attesa · piano pieno.",
         "freeUp": "Fai spazio",
         "seeGrowth": "Vedi la crescita",
         "room": "{free, plural, one {# posizione dei prompt libera} other {# posizioni dei prompt libere}} · {count, plural, one {# prompt ne attende una} other {# prompt ne attendono una}}.",

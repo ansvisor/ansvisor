@@ -4280,13 +4280,13 @@
     "stored": "Ideias que você já tem para este tópico, as mais pesquisadas primeiro. Marque as que deseja monitorar.",
     "written": "Escritas agora para este tópico. Marque as que deseja monitorar.",
     "noneNew": "Você já monitora todos os prompts que encontramos para isso.",
-    "waits": "Aguardando espaço",
+    "waits": "Aguardando · plano cheio",
     "track": "{count, plural, =0 {Monitorar prompts} one {Monitorar # prompt} other {Monitorar # prompts}}",
     "trackFailed": "Não foi possível monitorá-los. Tente novamente.",
     "done": {
       "tracked": "{count, plural, one {# prompt adicionado} other {# prompts adicionados}} a {topic}.",
-      "allWaiting": "{count, plural, one {# prompt salvo} other {# prompts salvos}} em {topic}, aguardando espaço no seu plano.",
-      "some": "{added} adicionados a {topic}, {waiting} aguardando espaço no seu plano."
+      "allWaiting": "{count, plural, one {# prompt salvo} other {# prompts salvos}} em {topic}, aguardando porque seu plano está cheio.",
+      "some": "{added} adicionados a {topic}, {waiting} aguardando porque seu plano está cheio."
     },
     "openTopic": "Abrir o tópico"
   },
@@ -15875,30 +15875,30 @@
     },
     "room": {
       "uses": "Usa {count, number} dos seus {left, plural, one {# local de prompt restante} other {# locais de prompt restantes}}",
-      "split": "{now, number} começam agora · {wait, plural, one {# aguarda} other {# aguardam}} espaço",
-      "full": "Não há locais de prompt livres no seu plano · {count, plural, one {ele aguarda} other {todos os # aguardam}} espaço",
+      "split": "{now, number} começam agora · {wait, plural, one {# aguarda} other {# aguardam}}, plano cheio",
+      "full": "Não há locais de prompt livres no seu plano · {count, plural, one {ele aguarda} other {todos os # aguardam}}",
       "eachUses": "Cada uma que você monitorar usa um local de prompt · restam {left, number} no seu plano",
-      "fullEach": "Os locais de prompt do seu plano estão todos em uso: o que você monitorar agora será salvo como aguardando espaço.",
-      "savedWaiting": "Os locais de prompt do seu plano estão todos em uso, então isto será salvo como aguardando espaço."
+      "fullEach": "Os locais de prompt do seu plano estão todos em uso: o que você monitorar agora será salvo como aguardando.",
+      "savedWaiting": "Os locais de prompt do seu plano estão todos em uso, então isto será salvo como aguardando."
     },
     "waiting": {
-      "resultTitle": "{added} adicionados, {waiting} aguardando espaço",
+      "resultTitle": "{added} adicionados, {waiting} aguardando · plano cheio",
       "savedTitle": "{count, plural, one {Salvo, mas ainda não monitorado} other {# prompts salvos, mas ainda não monitorados}}",
-      "body": "Os locais de prompt do seu plano estão todos em uso, por isso {count, plural, one {ele aguarda} other {eles aguardam}} espaço. Para monitorar {count, plural, one {este prompt} other {estes prompts}}, pause um prompt menos necessário em Prompts Monitorados ou aumente o limite do seu plano.",
+      "body": "Os locais de prompt do seu plano estão todos em uso, por isso {count, plural, one {ele aguarda} other {eles aguardam}}. Para monitorar {count, plural, one {este prompt} other {estes prompts}}, pause um prompt menos necessário em Prompts Monitorados ou aumente o limite do seu plano.",
       "open": "Ir para Prompts Monitorados",
-      "full": "Os locais de prompt do seu plano estão todos em uso. Os prompts que você adicionar agora serão salvos como aguardando espaço e não serão monitorados até que pause outro ou aumente seu limite.",
-      "overNote": "{count, plural, one {# prompt} other {# prompts}} acima do limite do seu plano {count, plural, one {será salvo} other {serão salvos}} como aguardando espaço, não sendo monitorados até que você pause outro ou aumente seu limite.",
-      "brandNote": "Seu plano tem espaço para mais {room} prompts: os outros {count} serão salvos como aguardando espaço, não sendo monitorados até que você pause outro ou aumente seu limite.",
-      "status": "Aguardando espaço",
+      "full": "Os locais de prompt do seu plano estão todos em uso. Os prompts que você adicionar agora serão salvos como aguardando e não serão monitorados até que pause outro ou aumente seu limite.",
+      "overNote": "{count, plural, one {# prompt} other {# prompts}} acima do limite do seu plano {count, plural, one {será salvo} other {serão salvos}} como aguardando, não sendo monitorados até que você pause outro ou aumente seu limite.",
+      "brandNote": "Seu plano pode monitorar mais {room} prompts: os outros {count} serão salvos como aguardando, não sendo monitorados até que você pause outro ou aumente seu limite.",
+      "status": "Aguardando · plano cheio",
       "statusHint": "Salvo, mas não monitorado: todos os locais de prompt do seu plano estavam em uso",
-      "table": "Prompts aguardando espaço ({count})",
-      "none": "Nenhum prompt aguardando espaço corresponde aos critérios.",
+      "table": "Prompts aguardando · plano cheio ({count})",
+      "none": "Nenhum prompt aguardando corresponde aos critérios.",
       "cell": "Aguardando",
-      "cellTip": "Este prompt aguarda espaço no seu plano, portanto não é consultado em lugar nenhum até que você o monitore.",
+      "cellTip": "Este prompt aguarda porque seu plano está cheio, portanto não é consultado em lugar nenhum até que você o monitore.",
       "track": "Monitorar",
       "tracked": "Monitoramento iniciado",
       "banner": {
-        "title": "{count, plural, one {# prompt aguardando espaço} other {# prompts aguardando espaço}}",
+        "title": "{count, plural, one {# prompt aguardando · plano cheio} other {# prompts aguardando · plano cheio}}",
         "body": "Salvo, mas não monitorado: todos os locais de prompt do seu plano estão em uso. Para monitorar um, pause um prompt menos necessário ou aumente seu limite.",
         "bodyRoom": "{free, plural, one {# local de prompt está livre} other {# locais de prompt estão livres}} no seu plano. Prompts em espera não são iniciados sozinhos: escolha um para monitorar.",
         "bodyUnlimited": "Seu plano tem espaço para eles. Prompts em espera não são iniciados sozinhos: escolha um para monitorar.",
@@ -15912,9 +15912,9 @@
       "dialog": {
         "pill": "Limite de prompts atingido · {used} de {max}",
         "title": "Salvo, mas ainda não monitorado",
-        "titlePaused": "Não há espaço para retomá-lo",
-        "titleRoom": "Agora há espaço para ele",
-        "waitingIs": "“{text}” está em Prompts monitorados como Aguardando espaço.",
+        "titlePaused": "Seu plano está cheio, então não é possível retomá-lo",
+        "titleRoom": "Agora há um local de prompt livre para ele",
+        "waitingIs": "“{text}” está em Prompts monitorados como Aguardando · plano cheio.",
         "pausedIs": "“{text}” está pausado.",
         "limit": "Seu plano {plan} monitora até {max} locais de prompt, e {full, select, yes {todos os {max}} other {{used}}} estão em uso.",
         "needs": "Ele é monitorado em {count} locais, então precisa de {count} locais de prompt.",
@@ -15952,7 +15952,7 @@
         "notRestored": "Alguns prompts selecionados ainda podem estar pausados. Verifique Prompts monitorados."
       },
       "today": {
-        "line": "{count, plural, one {# Prompt está} other {# Prompts estão}} aguardando espaço.",
+        "line": "{count, plural, one {# Prompt está} other {# Prompts estão}} aguardando · plano cheio.",
         "freeUp": "Abrir espaço",
         "seeGrowth": "Ver Growth",
         "room": "{free, plural, one {# local de prompt livre} other {# locais de prompt livres}} · {count, plural, one {# Prompt aguarda} other {# Prompts aguardam}} por um.",

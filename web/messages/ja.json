@@ -4271,13 +4271,13 @@
     "stored": "このトピックに関してすでにあるアイデア（検索数順）。追跡する項目にチェックを入れてください。",
     "written": "このトピック向けに先ほど生成されました。追跡する項目にチェックを入れてください。",
     "noneNew": "見つかったすべてのPromptはすでに追跡されています。",
-    "waits": "空き待ち",
+    "waits": "待機中 · プラン上限",
     "track": "{count, plural, other {#件のPromptを追跡}}",
     "trackFailed": "追跡できませんでした。もう一度お試しください。",
     "done": {
       "tracked": "{count, plural, other {#件のPrompt}}を{topic}に追加しました。",
-      "allWaiting": "{count, plural, other {#件のPrompt}}を{topic}に保存しました。プランの空き待ちです。",
-      "some": "{added}件を{topic}に追加しました。{waiting}件がプランの空き待ちです。"
+      "allWaiting": "{count, plural, other {#件のPrompt}}を{topic}に保存しました。プランが上限に達しているため待機中です。",
+      "some": "{added}件を{topic}に追加しました。プランが上限に達しているため、{waiting}件は待機中です。"
     },
     "openTopic": "トピックを開く"
   },
@@ -15866,30 +15866,30 @@
     },
     "room": {
       "uses": "残り{left, plural, other {#か所のPromptロケーション}}のうち{count, number}か所を使用",
-      "split": "{now, number}件は今すぐ追跡 · {wait, plural, other {#件}}は空き待ち",
-      "full": "プランにPromptロケーションの空きがありません · {count, plural, other {#件すべて}}が空き待ちになります",
+      "split": "{now, number}件は今すぐ追跡 · {wait, plural, other {#件}}は待機、プラン上限",
+      "full": "プランにPromptロケーションの残りがありません · {count, plural, other {#件すべて}}が待機中になります",
       "eachUses": "追跡するごとにPromptロケーションを1か所使用 · プランの残り{left, number}か所",
-      "fullEach": "プランのPromptロケーションをすべて使用中です。今追跡するものは空き待ちとして保存されます。",
-      "savedWaiting": "プランのPromptロケーションをすべて使用中のため、空き待ちとして保存されます。"
+      "fullEach": "プランのPromptロケーションをすべて使用中です。今追跡するものは待機中として保存されます。",
+      "savedWaiting": "プランのPromptロケーションをすべて使用中のため、待機中として保存されます。"
     },
     "waiting": {
-      "resultTitle": "{added}件を追加、{waiting}件が空き待ちです",
+      "resultTitle": "{added}件を追加、{waiting}件が待機中 · プラン上限",
       "savedTitle": "{count, plural, other {#件のPromptを保存しましたが、まだ追跡されていません}}",
-      "body": "ご利用プランのPromptロケーションがすべて使用中のため、{count, plural, other {空きができるまで待機しています}}。トラッキングを開始するには、「トラッキング中のプロンプト」で優先度の低いプロンプトを一時停止するか、プランの制限を引き上げてください。",
+      "body": "ご利用プランのPromptロケーションがすべて使用中のため、{count, plural, other {待機しています}}。トラッキングを開始するには、「トラッキング中のプロンプト」で優先度の低いプロンプトを一時停止するか、プランの制限を引き上げてください。",
       "open": "「追跡中のPrompts」へ移動",
-      "full": "プランのPromptロケーションをすべて使用しています。現在追加したPromptは空き待ちとして保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
-      "overNote": "プランの上限を超える{count, plural, other {#件のPrompt}}は空き待ちとして保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
-      "brandNote": "ご利用中のプランにはあと{room}件のPromptを追加できます。残りの{count}件は空き待ちとして保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
-      "status": "空き待ち",
+      "full": "プランのPromptロケーションをすべて使用しています。現在追加したPromptは待機中として保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
+      "overNote": "プランの上限を超える{count, plural, other {#件のPrompt}}は待機中として保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
+      "brandNote": "ご利用中のプランではあと{room}件のPromptを追跡できます。残りの{count}件は待機中として保存され、別のPromptを一時停止するか上限を引き上げるまで追跡されません。",
+      "status": "待機中 · プラン上限",
       "statusHint": "保存されましたが追跡されていません: プランのPromptロケーションの上限に達しています",
-      "table": "空き待ちのPrompts（{count}）",
-      "none": "一致する空き待ちのPromptはありません。",
+      "table": "待機中のPrompts · プラン上限（{count}）",
+      "none": "一致する待機中のPromptはありません。",
       "cell": "待機中",
-      "cellTip": "このPromptはプランの空きを待っているため、追跡を開始するまでどこにも送信されません。",
+      "cellTip": "このPromptはプランが上限に達しているため待機中です。追跡を開始するまでどこにも送信されません。",
       "track": "追跡する",
       "tracked": "追跡を開始しました",
       "banner": {
-        "title": "{count, plural, other {# 件のPromptが空き待ちです}}",
+        "title": "{count, plural, other {# 件のPromptが待機中 · プラン上限}}",
         "body": "保存されましたが追跡されていません: プランのPromptロケーションの上限に達しています。追跡するには、優先度の低いPromptを一時停止するか、上限を引き上げてください。",
         "bodyRoom": "プランに{free, plural, other {# 件のPromptロケーションの空きがあります}}。空き待ちのPromptは自動では開始されません。追跡するものを選択してください。",
         "bodyUnlimited": "プランに空きがあります。枠待ちのPromptは自動では開始されません。追跡するものを選択してください。",
@@ -15903,9 +15903,9 @@
       "dialog": {
         "pill": "Promptの上限に達しました · {max} 件中 {used} 件",
         "title": "保存されましたが、まだ追跡されていません",
-        "titlePaused": "再開するための空きがありません",
-        "titleRoom": "空きができました",
-        "waitingIs": "“{text}”は追跡中のPromptsで空き待ちとなっています。",
+        "titlePaused": "プランが上限に達しているため再開できません",
+        "titleRoom": "Promptロケーションが1つ使用可能になりました",
+        "waitingIs": "“{text}”は追跡中のPromptsで「待機中 · プラン上限」となっています。",
         "pausedIs": "「{text}」は一時停止中です。",
         "limit": "{plan}プランでは最大 {max} か所のPromptロケーションを追跡でき、現在は{full, select, yes {{max} か所すべて} other {{used} か所}}が使用中です。",
         "needs": "{count} か所のロケーションで追跡されるため、{count} 件のPromptロケーションが必要です。",
@@ -15943,7 +15943,7 @@
         "notRestored": "選択した一部のPromptsがまだ一時停止されている可能性があります。追跡中のPromptsを確認してください。"
       },
       "today": {
-        "line": "{count, plural, other {# 件の Prompt が空き待ちです。}}",
+        "line": "{count, plural, other {# 件の Prompt が待機中 · プラン上限。}}",
         "freeUp": "空きを作る",
         "seeGrowth": "Growth プランを見る",
         "room": "{free, plural, other {Promptロケーションの空き # 件}} · {count, plural, other {# 件の Prompt が空き待ち}}",

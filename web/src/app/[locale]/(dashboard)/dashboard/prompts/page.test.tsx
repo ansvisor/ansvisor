@@ -401,7 +401,7 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
   });
 });
 
-describe('prompts waiting for room', () => {
+describe('prompts waiting (plan full)', () => {
   // Saved past the plan's limit (PR 15): inactive, waiting since yesterday.
   const waiting: Prompt = {
     ...prompt,
@@ -429,14 +429,14 @@ describe('prompts waiting for room', () => {
   it('says how many wait in a yellow banner, and shows them with their own pill and filter', async () => {
     withWaiting(waiting, older);
     await render(false);
-    expect(banner()?.textContent).toContain('2 prompts waiting for room');
+    expect(banner()?.textContent).toContain('2 prompts waiting · plan full');
     // Tracked opens without them.
     expect(container.textContent).not.toContain('Best cold brew concentrate?');
     await act(async () => button('Show them')!.click());
-    expect(container.textContent).toContain('Prompts waiting for room (2)');
+    expect(container.textContent).toContain('Prompts waiting · plan full (2)');
     expect(container.textContent).toContain('Best cold brew concentrate?');
     const pills = [...container.querySelectorAll('[title]')].filter(
-      (el) => el.textContent === 'Waiting for room',
+      (el) => el.textContent === 'Waiting · plan full',
     );
     expect(pills).toHaveLength(2);
     expect(container.textContent).not.toContain('Best coffee subscription?');
@@ -472,7 +472,7 @@ describe('prompts waiting for room', () => {
     withWaiting(waiting, older);
     query.search = 'status=waiting&swap=1';
     await render(false);
-    expect(container.textContent).toContain('Prompts waiting for room (2)');
+    expect(container.textContent).toContain('Prompts waiting · plan full (2)');
     expect(swap.getSwapOptions).toHaveBeenCalledWith('p3');
   });
 
@@ -481,10 +481,10 @@ describe('prompts waiting for room', () => {
     role.canManage = false;
     query.search = 'status=waiting&swap=1';
     await render(false);
-    expect(banner()?.textContent).toContain('1 prompt waiting for room');
+    expect(banner()?.textContent).toContain('1 prompt waiting · plan full');
     expect(button('Show them')).toBeDefined();
     expect(button('Make room')).toBeUndefined();
-    expect(container.textContent).toContain('Waiting for room');
+    expect(container.textContent).toContain('Waiting · plan full');
     expect(swap.getSwapOptions).not.toHaveBeenCalled();
 
     role.canManage = true;

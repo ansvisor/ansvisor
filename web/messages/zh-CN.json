@@ -4229,13 +4229,13 @@
     "stored": "您已为此主题积累的灵感，按搜索量从高到低排序。勾选要跟踪的项。",
     "written": "刚才为此主题编写的内容。勾选要跟踪的项。",
     "noneNew": "我们找到的所有相关 Prompt 您都已在跟踪。",
-    "waits": "等待额度",
+    "waits": "等待中 · 套餐已满",
     "track": "{count, plural, =0 {跟踪 Prompt} other {跟踪 # 个 Prompt}}",
     "trackFailed": "无法跟踪，请重试。",
     "done": {
       "tracked": "已将 {count, plural, other {# 个 Prompt}} 添加至 {topic}。",
-      "allWaiting": "已将 {count, plural, other {# 个 Prompt}} 保存至 {topic}，正在等待套餐额度。",
-      "some": "已添加 {added} 个至 {topic}，{waiting} 个正在等待套餐额度。"
+      "allWaiting": "已将 {count, plural, other {# 个 Prompt}} 保存至 {topic}，因您的套餐已满而处于等待状态。",
+      "some": "已添加 {added} 个至 {topic}，{waiting} 个因您的套餐已满而处于等待状态。"
     },
     "openTopic": "打开主题"
   },
@@ -15824,30 +15824,30 @@
     },
     "room": {
       "uses": "使用剩余 {left, plural, other {# 个 Prompt 监测位置}}中的 {count, number} 个",
-      "split": "{now, number} 个立即追踪 · {wait, plural, other {# 个}}等待额度",
-      "full": "您的套餐已没有剩余的 Prompt 监测位置 · {count, plural, other {全部 # 个}}将等待额度",
+      "split": "{now, number} 个立即追踪 · {wait, plural, other {# 个}}等待中，套餐已满",
+      "full": "您的套餐已没有剩余的 Prompt 监测位置 · {count, plural, other {全部 # 个}}将处于等待状态",
       "eachUses": "每跟踪一项占用 1 个 Prompt 监测位置 · 套餐剩余 {left, number} 个",
-      "fullEach": "您套餐中的 Prompt 监测位置已全部占用：现在跟踪的内容将保存为等待额度。",
-      "savedWaiting": "您套餐中的 Prompt 监测位置已全部占用，因此将保存为等待额度。"
+      "fullEach": "您套餐中的 Prompt 监测位置已全部占用：现在跟踪的内容将保存为等待状态。",
+      "savedWaiting": "您套餐中的 Prompt 监测位置已全部占用，因此将保存为等待状态。"
     },
     "waiting": {
-      "resultTitle": "已添加 {added} 个，{waiting} 个正在等待额度",
+      "resultTitle": "已添加 {added} 个，{waiting} 个等待中 · 套餐已满",
       "savedTitle": "{count, plural, other {已保存，但尚未追踪（共 # 个 Prompt）}}",
-      "body": "您套餐中的 Prompt 监测位置已全部占用，因此{count, plural, other {它们正在等待}}额度。若要进行跟踪，请在“已跟踪的 Prompts”中暂停不太需要的 Prompt，或提高套餐上限。",
+      "body": "您套餐中的 Prompt 监测位置已全部占用，因此{count, plural, other {它们正在等待}}。若要进行跟踪，请在“已跟踪的 Prompts”中暂停不太需要的 Prompt，或提高套餐上限。",
       "open": "前往“已追踪 Prompts”",
-      "full": "您套餐中的 Prompt 监测位置已全部占用。现在添加的 Prompts 将保存为等待额度，在您暂停其他 Prompt 或提高上限前不会被追踪。",
-      "overNote": "超出套餐上限的 {count, plural, other {# 个 Prompt}}将保存为等待额度，在您暂停其他 Prompt 或提高上限前不会被追踪。",
-      "brandNote": "您的套餐还可容纳 {room} 个 Prompt：其余 {count} 个将保存为等待额度，在您暂停其他 Prompt 或提高上限前不会被追踪。",
-      "status": "等待额度",
+      "full": "您套餐中的 Prompt 监测位置已全部占用。现在添加的 Prompts 将保存为等待状态，在您暂停其他 Prompt 或提高上限前不会被追踪。",
+      "overNote": "超出套餐上限的 {count, plural, other {# 个 Prompt}}将保存为等待状态，在您暂停其他 Prompt 或提高上限前不会被追踪。",
+      "brandNote": "您的套餐还可追踪 {room} 个 Prompt：其余 {count} 个将保存为等待状态，在您暂停其他 Prompt 或提高上限前不会被追踪。",
+      "status": "等待中 · 套餐已满",
       "statusHint": "已保存但未追踪：套餐中的 Prompt 配额已用尽",
-      "table": "等待额度的 Prompts ({count})",
-      "none": "没有符合条件的等待额度的 Prompt。",
+      "table": "等待中的 Prompts · 套餐已满 ({count})",
+      "none": "没有符合条件的等待中 Prompt。",
       "cell": "候补中",
-      "cellTip": "此 Prompt 正在等待套餐额度，在您开始追踪之前不会向任何模型查询。",
+      "cellTip": "此 Prompt 因您的套餐已满而处于等待状态，在您开始追踪之前不会向任何模型查询。",
       "track": "开始追踪",
       "tracked": "已开始追踪",
       "banner": {
-        "title": "{count, plural, other {# 个 Prompt 正在等待额度}}",
+        "title": "{count, plural, other {# 个 Prompt 等待中 · 套餐已满}}",
         "body": "已保存但未追踪：套餐中的 Prompt 配额已用尽。如需追踪，请暂停不太需要的 Prompt，或提高套餐上限。",
         "bodyRoom": "您的套餐还有 {free, plural, other {# 个空闲的 Prompt 监测位置}}。等待中的 Prompt 不会自动开始追踪：请选择一个开始追踪。",
         "bodyUnlimited": "您的套餐尚有余量。候补中的 Prompt 不会自动开始追踪：请选择一个开始追踪。",
@@ -15861,9 +15861,9 @@
       "dialog": {
         "pill": "已达 Prompt 上限 · {used} / {max}",
         "title": "已保存，但尚未追踪",
-        "titlePaused": "没有额度来恢复追踪",
-        "titleRoom": "现在有额度了",
-        "waitingIs": "“{text}”已在已跟踪的 Prompts 中，状态为“等待额度”。",
+        "titlePaused": "您的套餐已满，因此无法恢复追踪",
+        "titleRoom": "现在有一个空闲的 Prompt 监测位置",
+        "waitingIs": "“{text}”已在已跟踪的 Prompts 中，状态为“等待中 · 套餐已满”。",
         "pausedIs": "“{text}”已暂停。",
         "limit": "您的 {plan} 方案最多可跟踪 {max} 个 Prompt 监测位置，目前已使用 {full, select, yes {全部 {max} 个} other {{used} 个}}。",
         "needs": "该 Prompt 在 {count} 个位置被跟踪，因此需要 {count} 个 Prompt 监测位置。",
@@ -15901,7 +15901,7 @@
         "notRestored": "您选择的部分 Prompt 可能仍处于暂停状态。请检查“已跟踪的 Prompts”。"
       },
       "today": {
-        "line": "{count, plural, other {# 个 Prompt 正在等待额度。}}",
+        "line": "{count, plural, other {# 个 Prompt 等待中 · 套餐已满。}}",
         "freeUp": "腾出额度",
         "seeGrowth": "查看增长情况",
         "room": "{free, plural, other {空闲 Prompt 监测位置 # 个}} · {count, plural, other {# 个 Prompt 正在等待。}}",

@@ -4282,13 +4282,13 @@
     "stored": "Idées déjà enregistrées pour ce sujet, les plus recherchées en premier. Cochez celles à suivre.",
     "written": "Rédigés à l'instant pour ce sujet. Cochez ceux à suivre.",
     "noneNew": "Vous suivez déjà tous les Prompts que nous avons trouvés pour ce sujet.",
-    "waits": "En attente de place",
+    "waits": "En attente · forfait plein",
     "track": "{count, plural, =0 {Suivre les Prompts} one {Suivre # Prompt} other {Suivre # Prompts}}",
     "trackFailed": "Impossible de les suivre. Réessayez.",
     "done": {
       "tracked": "{count, plural, one {# Prompt} other {# Prompts}} ajouté à {topic}.",
-      "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} enregistré dans {topic}, en attente de place sur votre forfait.",
-      "some": "{added} ajouté à {topic}, {waiting} en attente de place sur votre forfait."
+      "allWaiting": "{count, plural, one {# Prompt enregistré} other {# Prompts enregistrés}} dans {topic}, en attente car votre forfait est plein.",
+      "some": "{added} ajouté(s) à {topic}, {waiting} en attente car votre forfait est plein."
     },
     "openTopic": "Ouvrir le sujet"
   },
@@ -15877,30 +15877,30 @@
     },
     "room": {
       "uses": "Utilise {count, number} de vos {left, plural, one {# emplacement de Prompts restant} other {# emplacements de Prompts restants}}",
-      "split": "{now, number} suivis maintenant · {wait, plural, one {# attend} other {# attendent}} de la place",
-      "full": "Plus aucun emplacement de Prompts sur votre forfait · {count, plural, one {il attend} other {les # attendent}} de la place",
+      "split": "{now, number} suivis maintenant · {wait, plural, one {# en attente} other {# en attente}}, forfait plein",
+      "full": "Plus aucun emplacement de Prompts sur votre forfait · {count, plural, one {il est en attente} other {les # sont en attente}}",
       "eachUses": "Chaque requête suivie utilise un emplacement de Prompts · il en reste {left, number} sur votre forfait",
-      "fullEach": "Les emplacements de Prompts de votre forfait sont tous utilisés : ce que vous suivez maintenant est enregistré en attente de place.",
-      "savedWaiting": "Les emplacements de Prompts de votre forfait sont tous utilisés : celui-ci sera enregistré en attente de place."
+      "fullEach": "Les emplacements de Prompts de votre forfait sont tous utilisés : ce que vous suivez maintenant est enregistré comme en attente.",
+      "savedWaiting": "Les emplacements de Prompts de votre forfait sont tous utilisés : celui-ci sera enregistré comme en attente."
     },
     "waiting": {
-      "resultTitle": "{added} ajoutés, {waiting} en attente de place",
+      "resultTitle": "{added} ajoutés, {waiting} en attente · forfait plein",
       "savedTitle": "{count, plural, one {Enregistré, mais pas encore suivi} other {# Prompts enregistrés, mais pas encore suivis}}",
-      "body": "Les emplacements de Prompts de votre forfait sont tous utilisés, {count, plural, one {il attend} other {ils attendent}} donc de la place. Pour {count, plural, one {le suivre} other {les suivre}}, mettez en pause un Prompt dont vous avez moins besoin dans Prompts suivis, ou augmentez la limite de votre forfait.",
+      "body": "Les emplacements de Prompts de votre forfait sont tous utilisés, {count, plural, one {il est} other {ils sont}} donc en attente. Pour {count, plural, one {le suivre} other {les suivre}}, mettez en pause un Prompt dont vous avez moins besoin dans Prompts suivis, ou augmentez la limite de votre forfait.",
       "open": "Aller aux Prompts suivis",
-      "full": "Les emplacements de Prompts de votre forfait sont tous utilisés. Les Prompts que vous ajoutez maintenant sont enregistrés en attente de place et ne seront pas suivis tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
-      "overNote": "{count, plural, one {# Prompt dépassant} other {# Prompts dépassant}} la limite de votre forfait {count, plural, one {sera enregistré} other {seront enregistrés}} en attente de place, non {count, plural, one {suivi} other {suivis}} tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
-      "brandNote": "Votre forfait permet d'accueillir {room} Prompts supplémentaires : les {count} autres seront enregistrés en attente de place, non suivis tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
-      "status": "En attente de place",
+      "full": "Les emplacements de Prompts de votre forfait sont tous utilisés. Les Prompts que vous ajoutez maintenant sont enregistrés comme en attente et ne seront pas suivis tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
+      "overNote": "{count, plural, one {# Prompt dépassant} other {# Prompts dépassant}} la limite de votre forfait {count, plural, one {sera enregistré} other {seront enregistrés}} comme en attente, non {count, plural, one {suivi} other {suivis}} tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
+      "brandNote": "Votre forfait peut suivre {room} Prompts supplémentaires : les {count} autres seront enregistrés comme en attente, non suivis tant que vous n'en mettrez pas un autre en pause ou n'augmenterez pas votre limite.",
+      "status": "En attente · forfait plein",
       "statusHint": "Enregistré, mais non suivi : tous les emplacements de Prompts de votre forfait étaient utilisés",
-      "table": "Prompts en attente de place ({count})",
-      "none": "Aucun Prompt en attente de place ne correspond.",
+      "table": "Prompts en attente · forfait plein ({count})",
+      "none": "Aucun Prompt en attente ne correspond.",
       "cell": "En attente",
-      "cellTip": "Ce Prompt attend de la place sur votre forfait, il n'est donc interrogé nulle part tant que vous ne le suivez pas.",
+      "cellTip": "Ce Prompt est en attente car votre forfait est plein, il n'est donc interrogé nulle part tant que vous ne le suivez pas.",
       "track": "Le suivre",
       "tracked": "Suivi commencé",
       "banner": {
-        "title": "{count, plural, one {# Prompt en attente de place} other {# Prompts en attente de place}}",
+        "title": "{count, plural, one {# Prompt en attente · forfait plein} other {# Prompts en attente · forfait plein}}",
         "body": "Enregistré, mais non suivi : tous les emplacements de Prompts de votre forfait sont utilisés. Pour en suivre un, mettez en pause un Prompt dont vous avez moins besoin ou augmentez votre limite.",
         "bodyRoom": "{free, plural, one {# emplacement de Prompt est disponible} other {# emplacements de Prompts sont disponibles}} sur votre forfait. Les Prompts en attente ne démarrent pas tout seuls : choisissez-en un à suivre.",
         "bodyUnlimited": "Votre forfait a de la place pour eux. Les Prompts en attente ne démarrent pas tout seuls : choisissez-en un à suivre.",
@@ -15914,9 +15914,9 @@
       "dialog": {
         "pill": "Limite de Prompts atteinte · {used} sur {max}",
         "title": "Enregistré, mais pas encore suivi",
-        "titlePaused": "Pas de place pour le réactiver",
-        "titleRoom": "Il y a désormais de la place",
-        "waitingIs": "« {text} » est dans les Prompts suivis avec le statut En attente de place.",
+        "titlePaused": "Votre forfait est plein, il ne peut donc pas être réactivé",
+        "titleRoom": "Un emplacement de Prompt est désormais libre pour lui",
+        "waitingIs": "« {text} » est dans les Prompts suivis avec le statut En attente · forfait plein.",
         "pausedIs": "« {text} » est en pause.",
         "limit": "Votre forfait {plan} suit jusqu'à {max} emplacements de Prompts, et {full, select, yes {la totalité des {max}} other {{used}}} sont utilisés.",
         "needs": "Il est suivi dans {count} lieux, il nécessite donc {count} emplacements de Prompts.",
@@ -15954,7 +15954,7 @@
         "notRestored": "Certains prompts choisis sont peut-être encore en pause. Vérifiez les Prompts suivis."
       },
       "today": {
-        "line": "{count, plural, one {# Prompt est} other {# Prompts sont}} en attente de place.",
+        "line": "{count, plural, one {# Prompt est} other {# Prompts sont}} en attente · forfait plein.",
         "freeUp": "Faire de la place",
         "seeGrowth": "Voir Growth",
         "room": "{free, plural, one {# emplacement de Prompt libre} other {# emplacements de Prompts libres}} · {count, plural, one {# Prompt en attend un} other {# Prompts en attendent un}}.",

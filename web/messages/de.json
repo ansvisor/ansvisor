@@ -4282,13 +4282,13 @@
     "stored": "Bestehende Ideen zu diesem Thema, die meistgesuchten zuerst. Wählen Sie aus, welche getrackt werden sollen.",
     "written": "Gerade für dieses Thema verfasst. Wählen Sie aus, welche getrackt werden sollen.",
     "noneNew": "Sie tracken bereits jeden Prompt, den wir dazu gefunden haben.",
-    "waits": "Wartet auf Platz",
+    "waits": "Wartet · Tarif voll",
     "track": "{count, plural, =0 {Prompts tracken} one {# Prompt tracken} other {# Prompts tracken}}",
     "trackFailed": "Konnten nicht getrackt werden. Erneut versuchen.",
     "done": {
       "tracked": "{count, plural, one {# Prompt} other {# Prompts}} zu {topic} hinzugefügt.",
-      "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} in {topic} gespeichert, wartet auf Platz in Ihrem Tarif.",
-      "some": "{added} zu {topic} hinzugefügt, {waiting} warten auf Platz in Ihrem Tarif."
+      "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} in {topic} gespeichert, wartend, weil Ihr Tarif voll ist.",
+      "some": "{added} zu {topic} hinzugefügt, {waiting} warten, weil Ihr Tarif voll ist."
     },
     "openTopic": "Thema öffnen"
   },
@@ -15877,30 +15877,30 @@
     },
     "room": {
       "uses": "Verbraucht {count, number} von {left, plural, one {# verbleibenden Prompt-Standort} other {# verbleibenden Prompt-Standorten}}",
-      "split": "{now, number} starten jetzt · {wait, plural, one {# wartet} other {# warten}} auf Platz",
-      "full": "Keine Prompt-Standorte mehr frei in Ihrem Tarif · {count, plural, one {er wartet} other {alle # warten}} auf Platz",
+      "split": "{now, number} starten jetzt · {wait, plural, one {# wartet} other {# warten}}, Tarif voll",
+      "full": "Keine Prompt-Standorte mehr frei in Ihrem Tarif · {count, plural, one {er wartet} other {alle # warten}}",
       "eachUses": "Jede, die Sie tracken, verbraucht einen Prompt-Standort · {left, number} in Ihrem Tarif frei",
-      "fullEach": "Die Prompt-Standorte Ihres Tarifs sind voll belegt: Was Sie jetzt tracken, wird als wartend auf Platz gespeichert.",
-      "savedWaiting": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher wird dies als wartend auf Platz gespeichert."
+      "fullEach": "Die Prompt-Standorte Ihres Tarifs sind voll belegt: Was Sie jetzt tracken, wird als wartend gespeichert.",
+      "savedWaiting": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher wird dies als wartend gespeichert."
     },
     "waiting": {
-      "resultTitle": "{added} hinzugefügt, {waiting} warten auf Platz",
+      "resultTitle": "{added} hinzugefügt, {waiting} wartend · Tarif voll",
       "savedTitle": "{count, plural, one {Gespeichert, aber noch nicht getrackt} other {# Prompts gespeichert, aber noch nicht getrackt}}",
-      "body": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher {count, plural, one {wartet er} other {warten sie}} auf Platz. Um {count, plural, one {ihn} other {sie}} zu tracken, pausieren Sie unter „Getrackte Prompts“ einen weniger benötigten Prompt oder erhöhen Sie das Limit Ihres Tarifs.",
+      "body": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher {count, plural, one {wartet er} other {warten sie}}. Um {count, plural, one {ihn} other {sie}} zu tracken, pausieren Sie unter „Getrackte Prompts“ einen weniger benötigten Prompt oder erhöhen Sie das Limit Ihres Tarifs.",
       "open": "Zu „Getrackte Prompts“ gehen",
-      "full": "Die Prompt-Standorte Ihres Tarifs sind voll belegt. Prompts, die Sie jetzt hinzufügen, werden als wartend auf Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "overNote": "{count, plural, one {# Prompt} other {# Prompts}} über dem Limit Ihres Tarifs {count, plural, one {wird} other {werden}} als wartend auf Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "brandNote": "Ihr Tarif bietet noch Platz für {room} weitere Prompts: Die anderen {count} werden als wartend auf Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "status": "Wartet auf Platz",
+      "full": "Die Prompt-Standorte Ihres Tarifs sind voll belegt. Prompts, die Sie jetzt hinzufügen, werden als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "overNote": "{count, plural, one {# Prompt} other {# Prompts}} über dem Limit Ihres Tarifs {count, plural, one {wird} other {werden}} als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "brandNote": "Ihr Tarif kann noch {room} weitere Prompts tracken: Die anderen {count} werden als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "status": "Wartet · Tarif voll",
       "statusHint": "Gespeichert, aber nicht getrackt: Die Prompt-Standorte Ihres Tarifs waren alle belegt",
-      "table": "Prompts, die auf Platz warten ({count})",
-      "none": "Keine passenden Prompts, die auf Platz warten.",
+      "table": "Wartende Prompts · Tarif voll ({count})",
+      "none": "Keine passenden wartenden Prompts.",
       "cell": "Wartend",
-      "cellTip": "Dieser Prompt wartet auf Platz in Ihrem Tarif und wird daher nirgendwo abgefragt, bis Sie ihn tracken.",
+      "cellTip": "Dieser Prompt wartet, weil Ihr Tarif voll ist, und wird daher nirgendwo abgefragt, bis Sie ihn tracken.",
       "track": "Tracken",
       "tracked": "Tracking gestartet",
       "banner": {
-        "title": "{count, plural, one {# Prompt wartet auf Platz} other {# Prompts warten auf Platz}}",
+        "title": "{count, plural, one {# Prompt wartet · Tarif voll} other {# Prompts warten · Tarif voll}}",
         "body": "Gespeichert, aber nicht getrackt: Die Prompt-Standorte Ihres Tarifs sind alle belegt. Um einen zu tracken, pausieren Sie einen weniger benötigten Prompt oder erhöhen Sie Ihr Limit.",
         "bodyRoom": "{free, plural, one {# Prompt-Standort ist frei} other {# Prompt-Standorte sind frei}} in Ihrem Tarif. Wartende Prompts starten nicht automatisch: Wählen Sie einen zum Tracken aus.",
         "bodyUnlimited": "Ihr Tarif bietet Platz dafür. Wartende Prompts starten nicht automatisch: Wählen Sie einen zum Tracken aus.",
@@ -15914,9 +15914,9 @@
       "dialog": {
         "pill": "Prompt-Limit erreicht · {used} von {max}",
         "title": "Gespeichert, aber noch nicht getrackt",
-        "titlePaused": "Kein Platz zum Fortsetzen",
-        "titleRoom": "Jetzt ist Platz dafür",
-        "waitingIs": "„{text}“ befindet sich in „Getrackte Prompts“ mit dem Status „Wartet auf Platz“.",
+        "titlePaused": "Ihr Tarif ist voll, daher kann er nicht fortgesetzt werden",
+        "titleRoom": "Jetzt ist ein Prompt-Standort für ihn frei",
+        "waitingIs": "„{text}“ befindet sich in „Getrackte Prompts“ mit dem Status „Wartet · Tarif voll“.",
         "pausedIs": "„{text}“ ist pausiert.",
         "limit": "Ihr Tarif {plan} trackt bis zu {max} Prompt-Standorte, und {full, select, yes {alle {max}} other {{used}}} sind belegt.",
         "needs": "Er wird an {count} Standorten getrackt und benötigt daher {count} Prompt-Standorte.",
@@ -15954,7 +15954,7 @@
         "notRestored": "Einige der ausgewählten Prompts sind möglicherweise noch pausiert. Überprüfen Sie Getrackte Prompts."
       },
       "today": {
-        "line": "{count, plural, one {# Prompt wartet} other {# Prompts warten}} auf Platz.",
+        "line": "{count, plural, one {# Prompt wartet} other {# Prompts warten}} · Tarif voll.",
         "freeUp": "Platz schaffen",
         "seeGrowth": "Wachstum ansehen",
         "room": "{free, plural, one {# Prompt-Standort frei} other {# Prompt-Standorte frei}} · {count, plural, one {# Prompt wartet} other {# Prompts warten}} darauf.",

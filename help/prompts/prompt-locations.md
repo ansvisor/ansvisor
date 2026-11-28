@@ -33,7 +33,7 @@ Open **Track in more locations** from **+ Add location** in the Locations view, 
 
 ## When locations would pass your plan's limit
 
-If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait for room; locations added to prompts you track don't.
+If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait because the plan is full; locations added to prompts you track don't.
 
 ## Which engines answer from a state or city
 

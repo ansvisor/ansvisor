@@ -4272,13 +4272,13 @@
     "stored": "Pomysły, które już masz dla tego tematu – od najczęściej wyszukiwanych. Zaznacz te do monitorowania.",
     "written": "Właśnie napisane dla tego tematu. Zaznacz te do monitorowania.",
     "noneNew": "Monitorujesz już każdy Prompt, który dla niego znaleźliśmy.",
-    "waits": "Czeka na miejsce",
+    "waits": "Czeka · plan pełny",
     "track": "{count, plural, =0 {Monitoruj Prompty} one {Monitoruj # prompt} few {Monitoruj # prompty} many {Monitoruj # promptów} other {Monitoruj # prompta}}",
     "trackFailed": "Nie udało się ich dodać do monitorowania. Spróbuj ponownie.",
     "done": {
       "tracked": "{count, plural, one {Dodano # prompt} few {Dodano # prompty} many {Dodano # promptów} other {Dodano # prompta}} do {topic}.",
-      "allWaiting": "{count, plural, one {Zapisano # prompt} few {Zapisano # prompty} many {Zapisano # promptów} other {Zapisano # prompta}} do {topic}, oczekuje na miejsce w Twoim planie.",
-      "some": "Dodano {added} do {topic}, {waiting} oczekuje na miejsce w Twoim planie."
+      "allWaiting": "{count, plural, one {Zapisano # prompt} few {Zapisano # prompty} many {Zapisano # promptów} other {Zapisano # prompta}} do {topic}, oczekuje, bo Twój plan jest pełny.",
+      "some": "Dodano {added} do {topic}, {waiting} oczekuje, bo Twój plan jest pełny."
     },
     "openTopic": "Otwórz temat"
   },
@@ -15867,30 +15867,30 @@
     },
     "room": {
       "uses": "Wykorzystuje {count, number} z {left, plural, one {# pozostałej lokalizacji promptów} few {# pozostałych lokalizacji promptów} many {# pozostałych lokalizacji promptów} other {# pozostałych lokalizacji promptów}}",
-      "split": "{now, number} teraz · {wait, plural, one {# oczekuje} few {# oczekują} many {# oczekuje} other {# oczekuje}} na miejsce",
-      "full": "Brak wolnych lokalizacji promptów w Twoim planie · {count, plural, one {oczekuje} few {wszystkie # oczekują} many {wszystkie # oczekują} other {wszystkie # oczekują}} na miejsce",
+      "split": "{now, number} teraz · {wait, plural, one {# oczekuje} few {# oczekują} many {# oczekuje} other {# oczekuje}}, plan pełny",
+      "full": "Brak wolnych lokalizacji promptów w Twoim planie · {count, plural, one {oczekuje} few {wszystkie # oczekują} many {wszystkie # oczekują} other {wszystkie # oczekują}}",
       "eachUses": "Każde śledzone zapytanie zajmuje jedną lokalizację promptów · w planie zostało: {left, number}",
-      "fullEach": "Wszystkie lokalizacje promptów w Twoim planie są zajęte: to, co teraz zaczniesz śledzić, zostanie zapisane jako oczekujące na miejsce.",
-      "savedWaiting": "Wszystkie lokalizacje promptów w Twoim planie są zajęte, więc zostanie to zapisane jako oczekujące na miejsce."
+      "fullEach": "Wszystkie lokalizacje promptów w Twoim planie są zajęte: to, co teraz zaczniesz śledzić, zostanie zapisane jako oczekujące.",
+      "savedWaiting": "Wszystkie lokalizacje promptów w Twoim planie są zajęte, więc zostanie to zapisane jako oczekujące."
     },
     "waiting": {
-      "resultTitle": "Dodano: {added}, czeka na miejsce: {waiting}",
+      "resultTitle": "Dodano: {added}, oczekuje: {waiting} · plan pełny",
       "savedTitle": "{count, plural, one {Zapisano, ale jeszcze nie jest monitorowany} few {Zapisano # Prompty, ale jeszcze nie są monitorowane} many {Zapisano # Promptów, ale jeszcze nie są monitorowane} other {Zapisano # Promptów, ale jeszcze nie są monitorowane}}",
-      "body": "Wszystkie lokalizacje promptów w Twoim planie są zajęte, więc {count, plural, one {czeka} few {czekają} many {czekają} other {czekają}} na miejsce. Aby {count, plural, one {go monitorować} few {je monitorować} many {je monitorować} other {je monitorować}}, wstrzymaj mniej potrzebny Prompt w sekcji Monitorowane Prompty lub zwiększ limit w planie.",
+      "body": "Wszystkie lokalizacje promptów w Twoim planie są zajęte, więc {count, plural, one {czeka} few {czekają} many {czekają} other {czekają}}. Aby {count, plural, one {go monitorować} few {je monitorować} many {je monitorować} other {je monitorować}}, wstrzymaj mniej potrzebny Prompt w sekcji Monitorowane Prompty lub zwiększ limit w planie.",
       "open": "Przejdź do: Monitorowane Prompty",
-      "full": "Wszystkie lokalizacje promptów w Twoim planie są zajęte. Nowo dodane Prompty zostaną zapisane jako oczekujące na miejsce i nie będą monitorowane, dopóki nie wstrzymasz innego Promptu lub nie zwiększysz limitu.",
-      "overNote": "{count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptów}} powyżej limitu Twojego planu zostanie zapisanych jako oczekujące na miejsce i nie będzie monitorowanych, dopóki nie wstrzymasz innego Promptu lub nie zwiększysz limitu.",
-      "brandNote": "Twój plan pomieści jeszcze tyle Promptów: {room}. Pozostałe ({count}) zostaną zapisane jako oczekujące na miejsce i nie będą śledzone, dopóki nie wstrzymasz innych lub nie zwiększysz limitu.",
-      "status": "Czeka na miejsce",
+      "full": "Wszystkie lokalizacje promptów w Twoim planie są zajęte. Nowo dodane Prompty zostaną zapisane jako oczekujące i nie będą monitorowane, dopóki nie wstrzymasz innego Promptu lub nie zwiększysz limitu.",
+      "overNote": "{count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptów}} powyżej limitu Twojego planu zostanie zapisanych jako oczekujące i nie będzie monitorowanych, dopóki nie wstrzymasz innego Promptu lub nie zwiększysz limitu.",
+      "brandNote": "Twój plan może śledzić jeszcze tyle Promptów: {room}. Pozostałe ({count}) zostaną zapisane jako oczekujące i nie będą śledzone, dopóki nie wstrzymasz innych lub nie zwiększysz limitu.",
+      "status": "Czeka · plan pełny",
       "statusHint": "Zapisano, ale nie jest śledzony: wszystkie lokalizacje promptów w Twoim planie były wykorzystane",
-      "table": "Prompty czekające na miejsce ({count})",
-      "none": "Brak pasujących promptów czekających na miejsce.",
+      "table": "Prompty oczekujące · plan pełny ({count})",
+      "none": "Brak pasujących oczekujących promptów.",
       "cell": "Oczekuje",
-      "cellTip": "Ten prompt czeka na miejsce w Twoim planie, więc nie jest nigdzie odpytywany, dopóki go nie zaczniesz śledzić.",
+      "cellTip": "Ten prompt czeka, bo Twój plan jest pełny, więc nie jest nigdzie odpytywany, dopóki go nie zaczniesz śledzić.",
       "track": "Śledź go",
       "tracked": "Rozpoczęto śledzenie",
       "banner": {
-        "title": "{count, plural, one {# prompt czeka na miejsce} few {# prompty czekają na miejsce} many {# promptów czeka na miejsce} other {# prompta czeka na miejsce}}",
+        "title": "{count, plural, one {# prompt czeka · plan pełny} few {# prompty czekają · plan pełny} many {# promptów czeka · plan pełny} other {# prompta czeka · plan pełny}}",
         "body": "Zapisano, ale nie jest śledzony: wszystkie lokalizacje promptów w Twoim planie są wykorzystane. Aby zacząć go śledzić, wstrzymaj mniej potrzebny prompt lub zwiększ swój limit.",
         "bodyRoom": "W Twoim planie {free, plural, one {jest wolna # lokalizacja promptów} few {są wolne # lokalizacje promptów} many {jest wolnych # lokalizacji promptów} other {jest wolnej # lokalizacji promptów}}. Oczekujące prompty nie uruchamiają się same: wybierz jeden do śledzenia.",
         "bodyUnlimited": "Twój plan ma na nie miejsce. Oczekujące prompty nie uruchamiają się same: wybierz jeden do śledzenia.",
@@ -15904,9 +15904,9 @@
       "dialog": {
         "pill": "Osiągnięto limit promptów · {used} z {max}",
         "title": "Zapisano, ale jeszcze nie jest śledzony",
-        "titlePaused": "Brak miejsca, aby go wznowić",
-        "titleRoom": "Jest już na to miejsce",
-        "waitingIs": "„{text}” znajduje się w Śledzonych Promptach jako Czeka na miejsce.",
+        "titlePaused": "Twój plan jest pełny, więc nie można go wznowić",
+        "titleRoom": "Jest już dla niego wolna lokalizacja promptu",
+        "waitingIs": "„{text}” znajduje się w Śledzonych Promptach jako Czeka · plan pełny.",
         "pausedIs": "„{text}” jest wstrzymany.",
         "limit": "Twój plan {plan} śledzi do {max} lokalizacji promptów, a {full, select, yes {wszystkie {max}} other {{used}}} są w użyciu.",
         "needs": "Jest śledzony w tylu lokalizacjach: {count}, więc potrzebuje tylu lokalizacji promptów: {count}.",
@@ -15944,7 +15944,7 @@
         "notRestored": "Niektóre z wybranych promptów mogą nadal być wstrzymane. Sprawdź Monitorowane Prompty."
       },
       "today": {
-        "line": "{count, plural, one {# prompt czeka} few {# prompty czekają} many {# promptów czeka} other {# prompta czeka}} na miejsce.",
+        "line": "{count, plural, one {# prompt czeka} few {# prompty czekają} many {# promptów czeka} other {# prompta czeka}} · plan pełny.",
         "freeUp": "Zrób miejsce",
         "seeGrowth": "Zobacz wzrost",
         "room": "{free, plural, one {# wolna lokalizacja promptów} few {# wolne lokalizacje promptów} many {# wolnych lokalizacji promptów} other {# wolnej lokalizacji promptów}} · {count, plural, one {# prompt czeka} few {# prompty czekają} many {# promptów czeka} other {# prompta czeka}} na nią.",

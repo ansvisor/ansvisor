@@ -838,7 +838,7 @@ describe('Action Center › Today', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
-  it('says prompts wait for room, with Make room and, on Starter, See Growth', async () => {
+  it('says prompts wait (plan full), with Make room and, on Starter, See Growth', async () => {
     reads.getTodayWaiting.mockResolvedValue({
       ...waiting,
       prompts: { count: 3, free: 0, fits: false, plan: 'starter' },
@@ -849,7 +849,7 @@ describe('Action Center › Today', () => {
     );
     expect(types).toEqual(['agent', 'drafts', 'due', 'review', 'prompts', 'ideas']);
     const row = container.querySelector('[data-waiting="prompts"]')!;
-    expect(row.textContent).toContain('3 prompts are waiting for room.');
+    expect(row.textContent).toContain('3 prompts are waiting · plan full.');
     const links = [...row.querySelectorAll('a')];
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Make room', '/dashboard/prompts/tracked?status=waiting&swap=1'],
@@ -1453,7 +1453,7 @@ describe('Action Center › Today', () => {
       ]);
       expect(waits()).toEqual([false, false, false, true]);
       expect(card()!.textContent).toContain(
-        "1 prompt past your plan's limit will be saved as waiting for room",
+        "1 prompt past your plan's limit will be saved as waiting",
       );
       // One unticked: the rest fit in the 3 spots.
       await act(async () => boxes()[1].click());
@@ -1467,12 +1467,15 @@ describe('Action Center › Today', () => {
         ideas.map((idea) => ({ ideaId: idea.id, text: idea.text })),
       );
       expect(card()!.textContent).toContain(
-        '3 added to Cold brew, 1 waiting for room on your plan.',
+        '3 added to Cold brew, 1 waiting because your plan is full.',
       );
       expect(card()!.querySelector('a')?.getAttribute('href')).toBe(
         '/dashboard/prompts/topics/topic-9',
       );
-      expect(toast.warning).toHaveBeenCalledWith('3 added, 1 waiting for room', expect.anything());
+      expect(toast.warning).toHaveBeenCalledWith(
+        '3 added, 1 waiting · plan full',
+        expect.anything(),
+      );
       expect(track).toHaveBeenCalledWith('prompt_saved_waiting', { path: 'topic_card', count: 1 });
     });
 

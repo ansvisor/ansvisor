@@ -4276,13 +4276,13 @@
     "stored": "Ideas que ya tiene para este tema, las más buscadas primero. Marque las que desee monitorizar.",
     "written": "Escritos ahora mismo para este tema. Marque los que desee monitorizar.",
     "noneNew": "Ya monitoriza todos los prompts que encontramos para esto.",
-    "waits": "En espera de espacio",
+    "waits": "En espera · plan completo",
     "track": "{count, plural, =0 {Monitorizar prompts} one {Monitorizar # prompt} other {Monitorizar # prompts}}",
     "trackFailed": "No se pudieron monitorizar. Inténtelo de nuevo.",
     "done": {
       "tracked": "{count, plural, one {# prompt añadido} other {# prompts añadidos}} a {topic}.",
-      "allWaiting": "{count, plural, one {# prompt guardado} other {# prompts guardados}} en {topic}, en espera de espacio en su plan.",
-      "some": "{added} añadidos a {topic}, {waiting} en espera de espacio en su plan."
+      "allWaiting": "{count, plural, one {# prompt guardado} other {# prompts guardados}} en {topic}, en espera porque su plan está completo.",
+      "some": "{added} añadidos a {topic}, {waiting} en espera porque su plan está completo."
     },
     "openTopic": "Abrir el tema"
   },
@@ -15871,30 +15871,30 @@
     },
     "room": {
       "uses": "Usa {count, number} de sus {left, plural, one {# ubicación de prompts restante} other {# ubicaciones de prompts restantes}}",
-      "split": "{now, number} empiezan ahora · {wait, plural, one {# queda} other {# quedan}} en espera de espacio",
-      "full": "No quedan ubicaciones de prompts en su plan · {count, plural, one {queda} other {los # quedan}} en espera de espacio",
+      "split": "{now, number} empiezan ahora · {wait, plural, one {# queda en espera} other {# quedan en espera}}, plan completo",
+      "full": "No quedan ubicaciones de prompts en su plan · {count, plural, one {queda en espera} other {los # quedan en espera}}",
       "eachUses": "Cada una que monitorice usa una ubicación de prompts · quedan {left, number} en su plan",
-      "fullEach": "Las ubicaciones de prompts de su plan están todas en uso: lo que monitorice ahora se guarda en espera de espacio.",
-      "savedWaiting": "Las ubicaciones de prompts de su plan están todas en uso, así que se guardará en espera de espacio."
+      "fullEach": "Las ubicaciones de prompts de su plan están todas en uso: lo que monitorice ahora se guarda como en espera.",
+      "savedWaiting": "Las ubicaciones de prompts de su plan están todas en uso, así que se guardará como en espera."
     },
     "waiting": {
-      "resultTitle": "{added} añadidos, {waiting} en espera de espacio",
+      "resultTitle": "{added} añadidos, {waiting} en espera · plan completo",
       "savedTitle": "{count, plural, one {Guardado, pero aún no monitorizado} other {# Prompts guardados, pero aún no monitorizados}}",
-      "body": "Las ubicaciones de prompts de su plan están todas en uso, por lo que {count, plural, one {está en espera} other {están en espera}} de espacio. Para {count, plural, one {monitorizarlo} other {monitorizarlos}}, pause un Prompt que necesite menos en Prompts monitorizados o aumente el límite de su plan.",
+      "body": "Las ubicaciones de prompts de su plan están todas en uso, por lo que {count, plural, one {está en espera} other {están en espera}}. Para {count, plural, one {monitorizarlo} other {monitorizarlos}}, pause un Prompt que necesite menos en Prompts monitorizados o aumente el límite de su plan.",
       "open": "Ir a Prompts monitorizados",
-      "full": "Las ubicaciones de prompts de su plan están todas en uso. Los Prompts que añada ahora se guardarán en espera de espacio y no se monitorizarán hasta que pause otro o aumente su límite.",
-      "overNote": "{count, plural, one {# Prompt que supera} other {# Prompts que superan}} el límite de su plan se {count, plural, one {guardará} other {guardarán}} en espera de espacio y no se {count, plural, one {monitorizará} other {monitorizarán}} hasta que pause otro o aumente su límite.",
-      "brandNote": "Su plan tiene espacio para {room} Prompts más: los otros {count} se guardarán en espera de espacio y no se monitorizarán hasta que pause otro o aumente su límite.",
-      "status": "En espera de espacio",
+      "full": "Las ubicaciones de prompts de su plan están todas en uso. Los Prompts que añada ahora se guardarán como en espera y no se monitorizarán hasta que pause otro o aumente su límite.",
+      "overNote": "{count, plural, one {# Prompt que supera} other {# Prompts que superan}} el límite de su plan se {count, plural, one {guardará} other {guardarán}} como en espera y no se {count, plural, one {monitorizará} other {monitorizarán}} hasta que pause otro o aumente su límite.",
+      "brandNote": "Su plan puede monitorizar {room} Prompts más: los otros {count} se guardarán como en espera y no se monitorizarán hasta que pause otro o aumente su límite.",
+      "status": "En espera · plan completo",
       "statusHint": "Guardado, pero sin seguimiento: todas las ubicaciones de prompts de su plan estaban en uso",
-      "table": "Prompts en espera de espacio ({count})",
-      "none": "Ningún prompt en espera de espacio coincide.",
+      "table": "Prompts en espera · plan completo ({count})",
+      "none": "Ningún prompt en espera coincide.",
       "cell": "En espera",
-      "cellTip": "Este prompt está en espera de espacio en su plan, por lo que no se consultará en ningún sitio hasta que lo rastree.",
+      "cellTip": "Este prompt está en espera porque su plan está completo, por lo que no se consultará en ningún sitio hasta que lo rastree.",
       "track": "Rastrear",
       "tracked": "Seguimiento iniciado",
       "banner": {
-        "title": "{count, plural, one {# prompt en espera de espacio} other {# prompts en espera de espacio}}",
+        "title": "{count, plural, one {# prompt en espera · plan completo} other {# prompts en espera · plan completo}}",
         "body": "Guardados, pero sin seguimiento: todas las ubicaciones de prompts de su plan están en uso. Para rastrear uno, pause un prompt que necesite menos o aumente su límite.",
         "bodyRoom": "{free, plural, one {# ubicación de prompt libre} other {# ubicaciones de prompts libres}} en su plan. Los prompts en espera no se inician automáticamente: elija uno para rastrear.",
         "bodyUnlimited": "Su plan tiene espacio para ellos. Los prompts en espera no se inician automáticamente: elija uno para rastrear.",
@@ -15908,9 +15908,9 @@
       "dialog": {
         "pill": "Límite de prompts alcanzado · {used} de {max}",
         "title": "Guardado, pero aún sin seguimiento",
-        "titlePaused": "No hay espacio para reanudarlo",
-        "titleRoom": "Ahora hay espacio para él",
-        "waitingIs": "«{text}» está en Prompts rastreados como En espera de espacio.",
+        "titlePaused": "Su plan está completo, así que no se puede reanudar",
+        "titleRoom": "Ahora hay una ubicación de prompt libre para él",
+        "waitingIs": "«{text}» está en Prompts rastreados como En espera · plan completo.",
         "pausedIs": "«{text}» está en pausa.",
         "limit": "Su plan {plan} rastrea hasta {max} ubicaciones de prompts, y {full, select, yes {las {max}} other {{used}}} están en uso.",
         "needs": "Se rastrea en {count} ubicaciones, por lo que necesita {count} ubicaciones de prompts.",
@@ -15948,7 +15948,7 @@
         "notRestored": "Es posible que algunos prompts que eligió sigan pausados. Compruebe Prompts monitorizados."
       },
       "today": {
-        "line": "{count, plural, one {# prompt está} other {# prompts están}} en espera de espacio.",
+        "line": "{count, plural, one {# prompt está} other {# prompts están}} en espera · plan completo.",
         "freeUp": "Hacer espacio",
         "seeGrowth": "Ver Growth",
         "room": "{free, plural, one {# ubicación de prompt libre} other {# ubicaciones de prompts libres}} · {count, plural, one {# prompt espera} other {# prompts esperan}} una.",

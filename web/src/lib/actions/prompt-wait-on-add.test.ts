@@ -164,7 +164,7 @@ describe('addPromptToSet (Add prompt, suggestions, Track N, traffic, page prompt
     expect(added()?.waiting_since).toBeUndefined();
   });
 
-  it('saves it waiting for room at the limit', async () => {
+  it('saves it waiting (plan full) at the limit', async () => {
     prompts().push(tracked('set-1'), tracked('set-1'), tracked('set-1'));
 
     const result = await add();

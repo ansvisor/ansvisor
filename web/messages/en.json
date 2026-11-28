@@ -4257,13 +4257,13 @@
     "stored": "Ideas you already have for this topic, the most searched first. Tick the ones to track.",
     "written": "Written just now for this topic. Tick the ones to track.",
     "noneNew": "You track every prompt we found for it already.",
-    "waits": "Waits for room",
+    "waits": "Waits · plan full",
     "track": "{count, plural, =0 {Track prompts} one {Track # prompt} other {Track # prompts}}",
     "trackFailed": "Couldn't track them. Try again.",
     "done": {
       "tracked": "{count, plural, one {# prompt} other {# prompts}} added to {topic}.",
-      "allWaiting": "{count, plural, one {# prompt} other {# prompts}} saved to {topic}, waiting for room on your plan.",
-      "some": "{added} added to {topic}, {waiting} waiting for room on your plan."
+      "allWaiting": "{count, plural, one {# prompt} other {# prompts}} saved to {topic}, waiting because your plan is full.",
+      "some": "{added} added to {topic}, {waiting} waiting because your plan is full."
     },
     "openTopic": "Open the topic"
   },
@@ -15488,30 +15488,30 @@
     },
     "room": {
       "uses": "Uses {count, number} of your {left, plural, one {# prompt location} other {# prompt locations}} left",
-      "split": "{now, number} go now · {wait, plural, one {# waits} other {# wait}} for room",
-      "full": "No prompt locations left on your plan · {count, plural, one {it waits} other {all # wait}} for room",
+      "split": "{now, number} go now · {wait, plural, one {# waits} other {# wait}}, plan full",
+      "full": "No prompt locations left on your plan · {count, plural, one {it waits} other {all # wait}}",
       "eachUses": "Each one you track uses a prompt location · {left, number} left on your plan",
-      "fullEach": "Your plan's prompt locations are all in use: what you track now is saved waiting for room.",
-      "savedWaiting": "Your plan's prompt locations are all in use, so this is saved waiting for room."
+      "fullEach": "Your plan's prompt locations are all in use: what you track now is saved as waiting.",
+      "savedWaiting": "Your plan's prompt locations are all in use, so this is saved as waiting."
     },
     "waiting": {
-      "resultTitle": "{added} added, {waiting} waiting for room",
+      "resultTitle": "{added} added, {waiting} waiting · plan full",
       "savedTitle": "{count, plural, one {Saved, but not tracked yet} other {# prompts saved, but not tracked yet}}",
-      "body": "Your plan's prompt locations are all in use, so {count, plural, one {it waits} other {they wait}} for room. To track {count, plural, one {it} other {them}}, pause a prompt you need less in Tracked Prompts, or raise your plan's limit.",
+      "body": "Your plan's prompt locations are all in use, so {count, plural, one {it waits} other {they wait}}. To track {count, plural, one {it} other {them}}, pause a prompt you need less in Tracked Prompts, or raise your plan's limit.",
       "open": "Go to Tracked Prompts",
-      "full": "Your plan's prompt locations are all in use. Prompts you add now are saved as waiting for room and aren't tracked until you pause another or raise your limit.",
-      "overNote": "{count, plural, one {# prompt} other {# prompts}} past your plan's limit will be saved as waiting for room, not tracked until you pause another or raise your limit.",
-      "brandNote": "Your plan has room for {room} more prompts: the other {count} will be saved as waiting for room, not tracked until you pause another or raise your limit.",
-      "status": "Waiting for room",
+      "full": "Your plan's prompt locations are all in use. Prompts you add now are saved as waiting and aren't tracked until you pause another or raise your limit.",
+      "overNote": "{count, plural, one {# prompt} other {# prompts}} past your plan's limit will be saved as waiting, not tracked until you pause another or raise your limit.",
+      "brandNote": "Your plan can track {room} more prompts: the other {count} will be saved as waiting, not tracked until you pause another or raise your limit.",
+      "status": "Waiting · plan full",
       "statusHint": "Saved, but not tracked: your plan's prompt locations were all in use",
-      "table": "Prompts waiting for room ({count})",
-      "none": "No prompts waiting for room match.",
+      "table": "Prompts waiting · plan full ({count})",
+      "none": "No waiting prompts match.",
       "cell": "Waiting",
-      "cellTip": "This prompt waits for room on your plan, so it isn't asked anywhere until you track it.",
+      "cellTip": "This prompt waits because your plan is full, so it isn't asked anywhere until you track it.",
       "track": "Track it",
       "tracked": "Tracking started",
       "banner": {
-        "title": "{count, plural, one {# prompt waiting for room} other {# prompts waiting for room}}",
+        "title": "{count, plural, one {# prompt waiting · plan full} other {# prompts waiting · plan full}}",
         "body": "Saved, but not tracked: your plan's prompt locations are all in use. To track one, pause a prompt you need less, or raise your limit.",
         "bodyRoom": "{free, plural, one {# prompt location is free} other {# prompt locations are free}} on your plan. Waiting prompts don't start by themselves: pick one to track.",
         "bodyUnlimited": "Your plan has room for them. Waiting prompts don't start by themselves: pick one to track.",
@@ -15525,9 +15525,9 @@
       "dialog": {
         "pill": "Prompt limit reached · {used} of {max}",
         "title": "Saved, but not tracked yet",
-        "titlePaused": "No room to resume it",
-        "titleRoom": "There's room for it now",
-        "waitingIs": "“{text}” is in Tracked Prompts as Waiting for room.",
+        "titlePaused": "Your plan is full, so it can't resume",
+        "titleRoom": "A prompt location is free for it now",
+        "waitingIs": "“{text}” is in Tracked Prompts as Waiting · plan full.",
         "pausedIs": "“{text}” is paused.",
         "limit": "Your {plan} plan tracks up to {max} prompt locations, and {full, select, yes {all {max}} other {{used}}} are in use.",
         "needs": "It's tracked in {count} locations, so it needs {count} prompt locations.",
@@ -15565,7 +15565,7 @@
         "notRestored": "Some prompts you picked may still be paused. Check Tracked Prompts."
       },
       "today": {
-        "line": "{count, plural, one {# prompt is} other {# prompts are}} waiting for room.",
+        "line": "{count, plural, one {# prompt is} other {# prompts are}} waiting · plan full.",
         "freeUp": "Make room",
         "seeGrowth": "See Growth",
         "room": "{free, plural, one {# prompt location free} other {# prompt locations free}} · {count, plural, one {# prompt waits} other {# prompts wait}} for one.",

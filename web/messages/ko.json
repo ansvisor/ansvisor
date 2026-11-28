@@ -4253,13 +4253,13 @@
     "stored": "이 토픽에 대해 이미 보유한 아이디어이며 검색량이 많은 순으로 정렬되었습니다. 추적할 항목을 선택하세요.",
     "written": "이 토픽을 위해 방금 작성되었습니다. 추적할 항목을 선택하세요.",
     "noneNew": "발견된 모든 Prompt를 이미 추적하고 있습니다.",
-    "waits": "여유 공간 대기 중",
+    "waits": "대기 중 · 플랜 한도 초과",
     "track": "{count, plural, =0 {Prompt 추적} other {Prompt #개 추적}}",
     "trackFailed": "추적하지 못했습니다. 다시 시도해 주세요.",
     "done": {
       "tracked": "{topic}에 {count, plural, other {#개 Prompt}}가 추가되었습니다.",
-      "allWaiting": "{topic}에 {count, plural, other {#개 Prompt}}가 저장되었으며 플랜의 여유 공간을 대기 중입니다.",
-      "some": "{topic}에 {added}개가 추가되었으며, {waiting}개가 플랜의 여유 공간을 대기 중입니다."
+      "allWaiting": "{topic}에 {count, plural, other {#개 Prompt}}가 저장되었으며, 플랜 한도가 다 차서 대기 중입니다.",
+      "some": "{topic}에 {added}개가 추가되었으며, 플랜 한도가 다 차서 {waiting}개는 대기 중입니다."
     },
     "openTopic": "토픽 열기"
   },
@@ -15848,30 +15848,30 @@
     },
     "room": {
       "uses": "남은 {left, plural, other {Prompt 위치 #개}} 중 {count, number}개 사용",
-      "split": "{now, number}개는 바로 추적 · {wait, plural, other {#개}}는 여유 공간 대기",
-      "full": "플랜에 남은 Prompt 위치가 없습니다 · {count, plural, other {#개 모두}} 여유 공간을 대기합니다",
+      "split": "{now, number}개는 바로 추적 · {wait, plural, other {#개}}는 대기, 플랜 한도 초과",
+      "full": "플랜에 남은 Prompt 위치가 없습니다 · {count, plural, other {#개 모두}} 대기합니다",
       "eachUses": "추적할 때마다 Prompt 위치 1개 사용 · 플랜에 {left, number}개 남음",
-      "fullEach": "플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추적하는 항목은 여유 공간 대기 상태로 저장됩니다.",
-      "savedWaiting": "플랜의 Prompt 위치를 모두 사용 중이므로 여유 공간 대기 상태로 저장됩니다."
+      "fullEach": "플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추적하는 항목은 대기 상태로 저장됩니다.",
+      "savedWaiting": "플랜의 Prompt 위치를 모두 사용 중이므로 대기 상태로 저장됩니다."
     },
     "waiting": {
-      "resultTitle": "{added}개 추가됨, {waiting}개 여유 공간 대기 중",
+      "resultTitle": "{added}개 추가됨, {waiting}개 대기 중 · 플랜 한도 초과",
       "savedTitle": "{count, plural, other {#개의 Prompts가 저장되었지만 아직 추적되지 않음}}",
-      "body": "현재 플랜의 Prompt 위치를 모두 사용 중이어서 {count, plural, other {여유 공간을 대기하고 있습니다}}. 추적하려면 '추적 중인 Prompts'에서 우선순위가 낮은 Prompt를 일시 중지하거나 플랜 한도를 늘리세요.",
+      "body": "현재 플랜의 Prompt 위치를 모두 사용 중이어서 {count, plural, other {대기하고 있습니다}}. 추적하려면 '추적 중인 Prompts'에서 우선순위가 낮은 Prompt를 일시 중지하거나 플랜 한도를 늘리세요.",
       "open": "추적 중인 Prompts로 이동",
-      "full": "현재 플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추가하는 Prompts는 여유 공간 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
-      "overNote": "플랜 한도를 초과한 {count, plural, other {#개의 Prompts}}는 여유 공간 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
-      "brandNote": "현재 플랜에 {room}개의 Prompts를 더 추가할 수 있습니다. 나머지 {count}개는 여유 공간 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
-      "status": "여유 공간 대기 중",
+      "full": "현재 플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추가하는 Prompts는 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
+      "overNote": "플랜 한도를 초과한 {count, plural, other {#개의 Prompts}}는 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
+      "brandNote": "현재 플랜으로 {room}개의 Prompts를 더 추적할 수 있습니다. 나머지 {count}개는 대기 상태로 저장되며, 다른 항목을 일시중지하거나 한도를 늘리기 전까지는 추적되지 않습니다.",
+      "status": "대기 중 · 플랜 한도 초과",
       "statusHint": "저장되었으나 추적되지 않음: 요금제의 Prompt 위치를 모두 사용 중입니다",
-      "table": "여유 공간을 대기 중인 Prompts ({count})",
-      "none": "여유 공간을 대기 중인 Prompt 중 일치하는 항목이 없습니다.",
+      "table": "대기 중인 Prompts · 플랜 한도 초과 ({count})",
+      "none": "대기 중인 Prompt 중 일치하는 항목이 없습니다.",
       "cell": "대기 중",
-      "cellTip": "이 Prompt는 플랜의 여유 공간을 대기 중이므로 추적하기 전까지는 어디에도 질문되지 않습니다.",
+      "cellTip": "플랜 한도가 다 차서 이 Prompt는 대기 중이므로, 추적하기 전까지는 어디에도 질문되지 않습니다.",
       "track": "추적하기",
       "tracked": "추적 시작됨",
       "banner": {
-        "title": "{count, plural, other {#개의 Prompt가 여유 공간을 대기 중}}",
+        "title": "{count, plural, other {#개의 Prompt가 대기 중 · 플랜 한도 초과}}",
         "body": "저장되었으나 추적되지 않음: 요금제의 Prompt 위치를 모두 사용 중입니다. 추적하려면 덜 필요한 Prompt를 일시중지하거나 한도를 늘리세요.",
         "bodyRoom": "플랜에 {free, plural, other {#개의 Prompt 위치가 비어 있습니다}}. 대기 중인 Prompt는 자동으로 시작되지 않으므로, 추적할 항목을 직접 선택하세요.",
         "bodyUnlimited": "요금제에 여유 공간이 있습니다. 대기 중인 Prompt는 자동으로 시작되지 않으므로, 추적할 항목을 직접 선택하세요.",
@@ -15885,9 +15885,9 @@
       "dialog": {
         "pill": "Prompt 한도 도달 · {max}개 중 {used}개 사용",
         "title": "저장되었으나 아직 추적되지 않음",
-        "titlePaused": "다시 시작할 여유 공간이 없습니다",
-        "titleRoom": "이제 여유 공간이 있습니다",
-        "waitingIs": "“{text}” 항목이 추적 중인 Prompts 목록에 '여유 공간 대기 중' 상태로 등록되어 있습니다.",
+        "titlePaused": "플랜 한도가 다 차서 다시 시작할 수 없습니다",
+        "titleRoom": "이제 사용할 수 있는 Prompt 위치가 있습니다",
+        "waitingIs": "“{text}” 항목이 추적 중인 Prompts 목록에 '대기 중 · 플랜 한도 초과' 상태로 등록되어 있습니다.",
         "pausedIs": "“{text}”이(가) 일시중지되었습니다.",
         "limit": "현재 {plan} 요금제는 최대 {max}개의 Prompt 위치를 추적할 수 있으며, {full, select, yes {{max}개를 모두} other {{used}개를}} 사용 중입니다.",
         "needs": "{count}개 위치에서 추적되므로 {count}개의 Prompt 위치가 필요합니다.",
@@ -15925,7 +15925,7 @@
         "notRestored": "선택한 일부 Prompts가 계속 일시 중지 상태일 수 있습니다. 추적 중인 Prompts를 확인하세요."
       },
       "today": {
-        "line": "{count, plural, other {#개의 Prompt가}} 여유 공간을 기다리고 있습니다.",
+        "line": "{count, plural, other {#개의 Prompt가}} 대기 중입니다 · 플랜 한도 초과.",
         "freeUp": "공간 확보하기",
         "seeGrowth": "Growth 플랜 보기",
         "room": "비어 있는 Prompt 위치 {free, plural, other {#개}} · {count, plural, other {#개의 Prompt가}} 대기 중입니다.",

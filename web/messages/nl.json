@@ -4278,13 +4278,13 @@
     "stored": "Ideeën die u al heeft voor dit onderwerp, de meest gezochte eerst. Vink aan welke u wilt volgen.",
     "written": "Zojuist geschreven voor dit onderwerp. Vink aan welke u wilt volgen.",
     "noneNew": "U volgt elke prompt die we ervoor hebben gevonden al.",
-    "waits": "Wacht op ruimte",
+    "waits": "Wacht · abonnement vol",
     "track": "{count, plural, =0 {Prompts volgen} one {# prompt volgen} other {# prompts volgen}}",
     "trackFailed": "Kon ze niet volgen. Probeer het opnieuw.",
     "done": {
       "tracked": "{count, plural, one {# prompt} other {# prompts}} toegevoegd aan {topic}.",
-      "allWaiting": "{count, plural, one {# prompt} other {# prompts}} opgeslagen in {topic}, wachtend op ruimte in uw abonnement.",
-      "some": "{added} toegevoegd aan {topic}, {waiting} wachtend op ruimte in uw abonnement."
+      "allWaiting": "{count, plural, one {# prompt} other {# prompts}} opgeslagen in {topic}, wachtend omdat uw abonnement vol is.",
+      "some": "{added} toegevoegd aan {topic}, {waiting} wachtend omdat uw abonnement vol is."
     },
     "openTopic": "Onderwerp openen"
   },
@@ -15873,30 +15873,30 @@
     },
     "room": {
       "uses": "Gebruikt {count, number} van uw {left, plural, one {# resterende promptlocatie} other {# resterende promptlocaties}}",
-      "split": "{now, number} starten nu · {wait, plural, one {# wacht} other {# wachten}} op ruimte",
-      "full": "Geen promptlocaties meer over in uw abonnement · {count, plural, one {hij wacht} other {alle # wachten}} op ruimte",
+      "split": "{now, number} starten nu · {wait, plural, one {# wacht} other {# wachten}}, abonnement vol",
+      "full": "Geen promptlocaties meer over in uw abonnement · {count, plural, one {hij wacht} other {alle # wachten}}",
       "eachUses": "Elke die u volgt gebruikt een promptlocatie · nog {left, number} over in uw abonnement",
-      "fullEach": "De promptlocaties van uw abonnement zijn allemaal in gebruik: wat u nu volgt, wordt opgeslagen als wachtend op ruimte.",
-      "savedWaiting": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus dit wordt opgeslagen als wachtend op ruimte."
+      "fullEach": "De promptlocaties van uw abonnement zijn allemaal in gebruik: wat u nu volgt, wordt opgeslagen als wachtend.",
+      "savedWaiting": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus dit wordt opgeslagen als wachtend."
     },
     "waiting": {
-      "resultTitle": "{added} toegevoegd, {waiting} wachtend op ruimte",
+      "resultTitle": "{added} toegevoegd, {waiting} wachtend · abonnement vol",
       "savedTitle": "{count, plural, one {Opgeslagen, maar nog niet gevolgd} other {# prompts opgeslagen, maar nog niet gevolgd}}",
-      "body": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus {count, plural, one {wacht deze} other {wachten deze}} op ruimte. Als u {count, plural, one {deze} other {ze}} wilt volgen, pauzeert u een prompt die u minder nodig hebt in Gevolgde prompts, of verhoogt u de limiet van uw abonnement.",
+      "body": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus {count, plural, one {wacht deze} other {wachten deze}}. Als u {count, plural, one {deze} other {ze}} wilt volgen, pauzeert u een prompt die u minder nodig hebt in Gevolgde prompts, of verhoogt u de limiet van uw abonnement.",
       "open": "Ga naar Gevolgde prompts",
-      "full": "De promptlocaties van uw abonnement zijn allemaal in gebruik. Prompts die u nu toevoegt, worden opgeslagen als wachtend op ruimte en worden pas gevolgd wanneer u een andere pauzeert of uw limiet verhoogt.",
-      "overNote": "{count, plural, one {# prompt} other {# prompts}} boven de limiet van uw abonnement {count, plural, one {wordt} other {worden}} opgeslagen als wachtend op ruimte en niet gevolgd totdat u een andere pauzeert of uw limiet verhoogt.",
-      "brandNote": "Uw abonnement heeft nog ruimte voor {room} extra prompts: de overige {count} worden opgeslagen als wachtend op ruimte en niet gevolgd totdat u een andere pauzeert of uw limiet verhoogt.",
-      "status": "Wacht op ruimte",
+      "full": "De promptlocaties van uw abonnement zijn allemaal in gebruik. Prompts die u nu toevoegt, worden opgeslagen als wachtend en worden pas gevolgd wanneer u een andere pauzeert of uw limiet verhoogt.",
+      "overNote": "{count, plural, one {# prompt} other {# prompts}} boven de limiet van uw abonnement {count, plural, one {wordt} other {worden}} opgeslagen als wachtend en niet gevolgd totdat u een andere pauzeert of uw limiet verhoogt.",
+      "brandNote": "Uw abonnement kan nog {room} extra prompts volgen: de overige {count} worden opgeslagen als wachtend en niet gevolgd totdat u een andere pauzeert of uw limiet verhoogt.",
+      "status": "Wacht · abonnement vol",
       "statusHint": "Opgeslagen, maar niet gevolgd: de promptlocaties van uw abonnement waren allemaal in gebruik",
-      "table": "Prompts die wachten op ruimte ({count})",
-      "none": "Geen overeenkomende prompts die wachten op ruimte.",
+      "table": "Wachtende prompts · abonnement vol ({count})",
+      "none": "Geen overeenkomende wachtende prompts.",
       "cell": "Wachtend",
-      "cellTip": "Deze prompt wacht op ruimte binnen uw abonnement, dus deze wordt nergens gesteld totdat u deze volgt.",
+      "cellTip": "Deze prompt wacht omdat uw abonnement vol is, dus deze wordt nergens gesteld totdat u deze volgt.",
       "track": "Volgen",
       "tracked": "Volgen gestart",
       "banner": {
-        "title": "{count, plural, one {# prompt wacht op ruimte} other {# prompts wachten op ruimte}}",
+        "title": "{count, plural, one {# prompt wacht · abonnement vol} other {# prompts wachten · abonnement vol}}",
         "body": "Opgeslagen, maar niet gevolgd: de promptlocaties van uw abonnement zijn allemaal in gebruik. Om er een te volgen, pauzeert u een prompt die u minder nodig hebt, of verhoogt u uw limiet.",
         "bodyRoom": "Er {free, plural, one {is # promptlocatie vrij} other {zijn # promptlocaties vrij}} binnen uw abonnement. Wachtende prompts starten niet vanzelf: kies er een om te volgen.",
         "bodyUnlimited": "Uw abonnement heeft hier ruimte voor. Wachtende prompts starten niet vanzelf: kies er een om te volgen.",
@@ -15910,9 +15910,9 @@
       "dialog": {
         "pill": "Promptlimiet bereikt · {used} van {max}",
         "title": "Opgeslagen, maar nog niet gevolgd",
-        "titlePaused": "Geen ruimte om te hervatten",
-        "titleRoom": "Er is nu ruimte voor",
-        "waitingIs": "“{text}” staat in Gevolgde Prompts als Wacht op ruimte.",
+        "titlePaused": "Uw abonnement is vol, dus deze kan niet worden hervat",
+        "titleRoom": "Er is nu een promptlocatie vrij voor deze prompt",
+        "waitingIs": "“{text}” staat in Gevolgde Prompts als Wacht · abonnement vol.",
         "pausedIs": "“{text}” is gepauzeerd.",
         "limit": "Uw {plan}-abonnement volgt maximaal {max} promptlocaties, en {full, select, yes {alle {max}} other {{used}}} zijn in gebruik.",
         "needs": "Deze wordt gevolgd op {count} locaties, dus er zijn {count} promptlocaties nodig.",
@@ -15950,7 +15950,7 @@
         "notRestored": "Sommige gekozen prompts zijn mogelijk nog gepauzeerd. Controleer Gevolgde Prompts."
       },
       "today": {
-        "line": "{count, plural, one {# prompt wacht} other {# prompts wachten}} op ruimte.",
+        "line": "{count, plural, one {# prompt wacht} other {# prompts wachten}} · abonnement vol.",
         "freeUp": "Ruimte maken",
         "seeGrowth": "Bekijk groei",
         "room": "{free, plural, one {# promptlocatie vrij} other {# promptlocaties vrij}} · {count, plural, one {# prompt wacht} other {# prompts wachten}} erop.",
