@@ -4250,6 +4250,8 @@
         }
       },
       "outcomeSoFar": "hasta ahora: día {day} de {final}",
+      "firstReading": "primera medición el {date}",
+      "measureLate": "medición retrasada: lo estamos revisando",
       "outcomeHint": {
         "pending_measurement": "ningún resultado registrado",
         "improved": "vs. antes",
@@ -4268,7 +4270,7 @@
       },
       "dismissedResult": {
         "label": "No medido",
-        "hint": "descartada",
+        "hint": "las acciones descartadas no se miden",
         "explain": "No medido: se descartó, y solo se miden las acciones completadas."
       }
     },

@@ -4237,6 +4237,8 @@
         }
       },
       "outcomeSoFar": "حتى الآن: اليوم {day} من {final}",
+      "firstReading": "أول قياس في {date}",
+      "measureLate": "القياس متأخر: نتحقق من ذلك",
       "outcomeHint": {
         "pending_measurement": "لم تُسجَّل أي نتيجة",
         "improved": "مقارنةً بما قبل",
@@ -4255,7 +4257,7 @@
       },
       "dismissedResult": {
         "label": "لم يُقس",
-        "hint": "مُستبعَد",
+        "hint": "الإجراءات المرفوضة لا تُقاس",
         "explain": "لم يُقس: تم استبعاده، ويُقاس الإجراء المكتمل فقط."
       }
     },

@@ -4256,6 +4256,8 @@
         }
       },
       "outcomeSoFar": "jusqu'ici : jour {day} sur {final}",
+      "firstReading": "première mesure le {date}",
+      "measureLate": "mesure en retard : nous vérifions",
       "outcomeHint": {
         "pending_measurement": "aucun résultat enregistré",
         "improved": "par rapport à avant",
@@ -4274,7 +4276,7 @@
       },
       "dismissedResult": {
         "label": "Non mesuré",
-        "hint": "ignorée",
+        "hint": "les actions écartées ne sont pas mesurées",
         "explain": "Non mesuré : elle a été ignorée, et seule une action terminée est mesurée."
       }
     },

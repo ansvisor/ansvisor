@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -11,7 +11,11 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { actionTexts } from '@/lib/action-center/display';
-import { FINAL_READING_DAY, type ActionHistoryItem } from '@/lib/action-center/history';
+import {
+  FINAL_READING_DAY,
+  firstReadingState,
+  type ActionHistoryItem,
+} from '@/lib/action-center/history';
 import type { ActionStatus } from '@/lib/action-center/registry';
 import { ActionIcon, PriorityBadge } from './action-table';
 import { cn } from '@/lib/utils';
@@ -56,6 +60,7 @@ function ResultCell({ item }: { item: ActionHistoryItem }) {
   const t = useTranslations('actionCenter.historyPage');
   const tOutcome = useTranslations('actionCenter.actionOutcome');
   const tRegistry = useTranslations('actionCenter.registry');
+  const format = useFormatter();
 
   // An Improve action's 30-day position result (PROMPT-008) leads the cell.
   const outcome = item.positionOutcome?.final ? item.positionOutcome : null;
@@ -108,6 +113,25 @@ function ResultCell({ item }: { item: ActionHistoryItem }) {
       <div className="space-y-0.5">
         <p className="text-xs text-muted-foreground">{t('dismissedResult.label')}</p>
         <p className="text-[11px] text-muted-foreground/70">{t('dismissedResult.hint')}</p>
+      </div>
+    );
+  }
+
+  // Not measured yet: when the first reading comes, or that it's late.
+  const first = firstReadingState(item);
+  if (first) {
+    return (
+      <div className="space-y-0.5">
+        <p className="text-xs text-muted-foreground">{tOutcome(item.outcome)}</p>
+        {first.kind === 'due' ? (
+          <p className="text-[11px] text-muted-foreground/70">
+            {t('firstReading', {
+              date: format.dateTime(first.on, { month: 'short', day: 'numeric' }),
+            })}
+          </p>
+        ) : (
+          <p className="text-[11px] text-amber-700 dark:text-amber-400">{t('measureLate')}</p>
+        )}
       </div>
     );
   }

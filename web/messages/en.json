@@ -4231,6 +4231,8 @@
         }
       },
       "outcomeSoFar": "so far: day {day} of {final}",
+      "firstReading": "first reading {date}",
+      "measureLate": "measurement is late: we're checking it",
       "outcomeHint": {
         "pending_measurement": "no result recorded",
         "improved": "vs before",
@@ -4249,7 +4251,7 @@
       },
       "dismissedResult": {
         "label": "Not measured",
-        "hint": "dismissed",
+        "hint": "dismissed actions aren't measured",
         "explain": "Not measured: it was dismissed, and only a completed action is measured."
       }
     },
