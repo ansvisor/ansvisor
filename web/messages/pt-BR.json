@@ -14180,7 +14180,6 @@
     },
     "generating": "Gerando…",
     "sendToWorkflow": "Enviar para o Fluxo de Trabalho",
-    "sendToWorkflowRow": "Enviar para o fluxo de trabalho (webhook)",
     "connectWorkflow": "Conectar um fluxo de trabalho",
     "sendConfirm": {
       "title": "Enviar {count, plural, one {esta oportunidade} other {# oportunidades}} para o seu fluxo de trabalho?",
@@ -14233,7 +14232,7 @@
       "failed": "Não foi possível exportar esta oportunidade. Tente novamente."
     },
     "openInActions": "Abrir na Central de ações",
-    "sendAgain": "Enviar novamente",
+    "sendAgain": "Enviar novamente para o Fluxo de Trabalho",
     "copyAllData": "Copiar todos os dados",
     "copiedToast": "Copiado para a área de transferência",
     "copyError": "Não foi possível copiar para a área de transferência",
@@ -14432,7 +14431,7 @@
     },
     "bulk": {
       "selected": "{count} selecionados",
-      "sendToWorkflow": "Enviar {count} para o fluxo de trabalho",
+      "sendToWorkflow": "Enviar {count} para o Fluxo de Trabalho",
       "dismissAll": "Descartar tudo",
       "dismissAllTitle": "Descartar oportunidades?",
       "dismissAllConfirm": "{count, plural, one {Isso descartará # oportunidade.} other {Isso descartará # oportunidades.}} Esta ação não pode ser desfeita.",

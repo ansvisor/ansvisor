@@ -14170,7 +14170,6 @@
     },
     "generating": "Oluşturuluyor…",
     "sendToWorkflow": "İş Akışına Gönder",
-    "sendToWorkflowRow": "İş akışına gönder (webhook)",
     "connectWorkflow": "İş akışı bağla",
     "sendConfirm": {
       "title": "{count, plural, one {Bu fırsat} other {# fırsat}} iş akışınıza gönderilsin mi?",
@@ -14223,7 +14222,7 @@
       "failed": "Bu fırsat dışa aktarılamadı. Lütfen tekrar deneyin."
     },
     "openInActions": "Aksiyon Merkezi'nde aç",
-    "sendAgain": "Tekrar Gönder",
+    "sendAgain": "İş Akışına Tekrar Gönder",
     "copyAllData": "Tüm Verileri Kopyala",
     "copiedToast": "Panoya kopyalandı",
     "copyError": "Panoya kopyalanamadı",
@@ -14422,7 +14421,7 @@
     },
     "bulk": {
       "selected": "{count} seçildi",
-      "sendToWorkflow": "{count} fırsatı iş akışına gönder",
+      "sendToWorkflow": "{count} fırsatı İş Akışına Gönder",
       "dismissAll": "Tümünü Yoksay",
       "dismissAllTitle": "Fırsatlar yoksayılsın mı?",
       "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak.} other {Bu işlem # fırsatı yoksayacak.}} Bu işlem geri alınamaz.",

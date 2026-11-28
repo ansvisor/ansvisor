@@ -14182,7 +14182,6 @@
     },
     "generating": "Wird generiert…",
     "sendToWorkflow": "An Workflow senden",
-    "sendToWorkflowRow": "An Workflow senden (Webhook)",
     "connectWorkflow": "Workflow verbinden",
     "sendConfirm": {
       "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
@@ -14235,7 +14234,7 @@
       "failed": "Diese Opportunity konnte nicht exportiert werden. Bitte versuchen Sie es erneut."
     },
     "openInActions": "Im Aktionszentrum öffnen",
-    "sendAgain": "Erneut senden",
+    "sendAgain": "Erneut an Workflow senden",
     "copyAllData": "Alle Daten kopieren",
     "copiedToast": "In die Zwischenablage kopiert",
     "copyError": "Konnte nicht in die Zwischenablage kopiert werden",

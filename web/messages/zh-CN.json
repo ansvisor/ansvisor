@@ -14129,7 +14129,6 @@
     },
     "generating": "正在生成…",
     "sendToWorkflow": "发送到工作流",
-    "sendToWorkflowRow": "发送到工作流（Webhook）",
     "connectWorkflow": "连接工作流",
     "sendConfirm": {
       "title": "要将 {count, plural, other {# 个机会}}发送到您的工作流吗？",
@@ -14182,7 +14181,7 @@
       "failed": "无法导出此商机。请重试。"
     },
     "openInActions": "在行动中心打开",
-    "sendAgain": "重新发送",
+    "sendAgain": "重新发送到工作流",
     "copyAllData": "复制全部数据",
     "copiedToast": "已复制到剪贴板",
     "copyError": "无法复制到剪贴板",

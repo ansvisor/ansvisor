@@ -14178,7 +14178,6 @@
     },
     "generating": "Genereren…",
     "sendToWorkflow": "Versturen naar workflow",
-    "sendToWorkflowRow": "Versturen naar workflow (webhook)",
     "connectWorkflow": "Workflow koppelen",
     "sendConfirm": {
       "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
@@ -14231,7 +14230,7 @@
       "failed": "Kon deze kans niet exporteren. Probeer het opnieuw."
     },
     "openInActions": "Openen in Action Center",
-    "sendAgain": "Opnieuw verzenden",
+    "sendAgain": "Opnieuw versturen naar workflow",
     "copyAllData": "Alle gegevens kopiëren",
     "copiedToast": "Gekopieerd naar klembord",
     "copyError": "Kon niet kopiëren naar het klembord",

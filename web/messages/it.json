@@ -14178,7 +14178,6 @@
     },
     "generating": "Generazione in corso…",
     "sendToWorkflow": "Invia a Workflow",
-    "sendToWorkflowRow": "Invia al workflow (webhook)",
     "connectWorkflow": "Collega un workflow",
     "sendConfirm": {
       "title": "Inviare {count, plural, one {questa opportunità} other {# opportunità}} al tuo workflow?",
@@ -14231,7 +14230,7 @@
       "failed": "Impossibile esportare questa opportunità. Riprova."
     },
     "openInActions": "Apri nel Centro azioni",
-    "sendAgain": "Invia di nuovo",
+    "sendAgain": "Invia di nuovo a Workflow",
     "copyAllData": "Copia tutti i dati",
     "copiedToast": "Copiato negli appunti",
     "copyError": "Impossibile copiare negli appunti",
@@ -14430,7 +14429,7 @@
     },
     "bulk": {
       "selected": "{count} selezionati",
-      "sendToWorkflow": "Invia {count} al workflow",
+      "sendToWorkflow": "Invia {count} a Workflow",
       "dismissAll": "Ignora tutti",
       "dismissAllTitle": "Ignorare le opportunità?",
       "dismissAllConfirm": "{count, plural, one {Verrà ignorata # opportunità.} other {Verranno ignorate # opportunità.}} L'operazione non può essere annullata.",

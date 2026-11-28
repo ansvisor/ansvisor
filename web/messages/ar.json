@@ -14163,7 +14163,6 @@
     },
     "generating": "جارٍ الإنشاء…",
     "sendToWorkflow": "إرسال إلى سير العمل",
-    "sendToWorkflowRow": "إرسال إلى سير العمل (Webhook)",
     "connectWorkflow": "ربط سير عمل",
     "sendConfirm": {
       "title": "إرسال {count, plural, zero {# فرصة} one {هذه الفرصة} two {فرصتين} few {# فرص} many {# فرصة} other {# فرصة}} إلى سير العمل؟",
@@ -14216,7 +14215,7 @@
       "failed": "تعذر تصدير هذه الفرصة. يُرجى إعادة المحاولة."
     },
     "openInActions": "فتح في مركز الإجراءات",
-    "sendAgain": "إعادة الإرسال",
+    "sendAgain": "إعادة الإرسال إلى سير العمل",
     "copyAllData": "نسخ جميع البيانات",
     "copiedToast": "تم النسخ إلى الحافظة",
     "copyError": "تعذر النسخ إلى الحافظة",
