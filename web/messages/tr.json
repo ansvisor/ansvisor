@@ -886,6 +886,17 @@
       "testSinglePrompt": "Tek Bir Prompt'u Test Et",
       "runAll": "Tümünü Çalıştır"
     },
+    "runAllConfirm": {
+      "title": "Tüm Prompt'lar şimdi çalıştırılsın mı?",
+      "cost": "Her yanıt, bu kurulumun kullandığı AI ve yanıt sağlayıcı anahtarlarında ücretli bir istektir.",
+      "counting": "Prompt'larınız sayılıyor…",
+      "uncounted": "Tüm aktif Prompt'ları kendi platformlarında şimdi çalıştırır.",
+      "empty": "Çalıştırılacak aktif Prompt yok. Önce Prompt ekleyin.",
+      "scope": "{platforms, plural, one {# platformda} other {# platformda}} {prompts, plural, one {# Prompt} other {# Prompt}}",
+      "answers": "En fazla {count, plural, one {# yanıt} other {# yanıt}}: Prompt, platform ve konum başına bir",
+      "cancel": "İptal",
+      "confirm": "Tümünü Çalıştır"
+    },
     "readError": {
       "title": "Bu veri yüklenemedi",
       "body": "Okuma başarısız oldu veya çok uzun sürdü. Hiçbir veri kaybolmadı: tekrar deneyin.",

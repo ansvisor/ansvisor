@@ -886,6 +886,17 @@
       "testSinglePrompt": "测试单个 Prompt",
       "runAll": "全部运行"
     },
+    "runAllConfirm": {
+      "title": "现在运行所有 Prompt？",
+      "cost": "每个回答都是对本安装所用 AI 和回答提供方密钥的一次付费请求。",
+      "counting": "正在统计你的 Prompt…",
+      "uncounted": "现在在各自平台上运行每个启用的 Prompt。",
+      "empty": "没有可运行的启用 Prompt。请先添加 Prompt。",
+      "scope": "{prompts, plural, other {# 个 Prompt}}，{platforms, plural, other {# 个平台}}",
+      "answers": "最多 {count, plural, other {# 个回答}}：每个 Prompt、平台和地区各一个",
+      "cancel": "取消",
+      "confirm": "全部运行"
+    },
     "readError": {
       "title": "无法加载此数据",
       "body": "读取失败或超时。数据未丢失，请重试。",

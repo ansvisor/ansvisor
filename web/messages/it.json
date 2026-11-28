@@ -886,6 +886,17 @@
       "testSinglePrompt": "Testa singolo Prompt",
       "runAll": "Esegui tutti"
     },
+    "runAllConfirm": {
+      "title": "Eseguire ora tutti i Prompt?",
+      "cost": "Ogni risposta è una richiesta a pagamento sulle chiavi AI e del provider di risposte usate da questa installazione.",
+      "counting": "Conteggio dei tuoi Prompt…",
+      "uncounted": "Esegue ora ogni Prompt attivo sulle sue piattaforme.",
+      "empty": "Non ci sono Prompt attivi. Aggiungi prima dei Prompt.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompt}} su {platforms, plural, one {# piattaforma} other {# piattaforme}}",
+      "answers": "Fino a {count, plural, one {# risposta} other {# risposte}}: una per Prompt, piattaforma e località",
+      "cancel": "Annulla",
+      "confirm": "Esegui tutto"
+    },
     "readError": {
       "title": "Impossibile caricare questi dati",
       "body": "La lettura non è riuscita o ha richiesto troppo tempo. Non è andato perso nulla: riprova.",

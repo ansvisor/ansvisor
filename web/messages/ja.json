@@ -886,6 +886,17 @@
       "testSinglePrompt": "単一Promptをテスト",
       "runAll": "すべて実行"
     },
+    "runAllConfirm": {
+      "title": "すべての Prompt を今すぐ実行しますか？",
+      "cost": "各回答は、このインストールが使う AI と回答プロバイダーのキーによる有料リクエストです。",
+      "counting": "Prompt を数えています…",
+      "uncounted": "有効な Prompt をそれぞれのプラットフォームで今すぐ実行します。",
+      "empty": "実行できる有効な Prompt がありません。先に Prompt を追加してください。",
+      "scope": "{prompts, plural, other {# 件の Prompt}} · {platforms, plural, other {# プラットフォーム}}",
+      "answers": "最大 {count, plural, other {# 件の回答}}（Prompt・プラットフォーム・地域ごとに 1 件）",
+      "cancel": "キャンセル",
+      "confirm": "すべて実行"
+    },
     "readError": {
       "title": "このデータを読み込めませんでした",
       "body": "読み込みに失敗したか、時間がかかりすぎました。データは失われていません。もう一度お試しください。",

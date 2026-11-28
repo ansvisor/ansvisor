@@ -886,6 +886,17 @@
       "testSinglePrompt": "اختبار Prompt فردي",
       "runAll": "تشغيل الكل"
     },
+    "runAllConfirm": {
+      "title": "تشغيل كل الـ Prompts الآن؟",
+      "cost": "كل إجابة هي طلب مدفوع على مفاتيح الذكاء الاصطناعي ومزوّد الإجابات التي يستخدمها هذا التثبيت.",
+      "counting": "جارٍ عدّ الـ Prompts…",
+      "uncounted": "يشغّل كل Prompt نشط على منصاته الآن.",
+      "empty": "لا توجد Prompts نشطة للتشغيل. أضف Prompts أولًا.",
+      "scope": "{prompts, plural, one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} على {platforms, plural, one {منصة واحدة} two {منصتين} few {# منصات} many {# منصة} other {# منصة}}",
+      "answers": "حتى {count, plural, one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}: واحدة لكل Prompt ومنصة وموقع",
+      "cancel": "إلغاء",
+      "confirm": "تشغيل الكل"
+    },
     "readError": {
       "title": "تعذر تحميل هذه البيانات",
       "body": "فشلت القراءة أو استغرقت وقتًا أطول من اللازم. لم يُفقد أي شيء: حاول مجددًا.",
