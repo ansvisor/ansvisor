@@ -14171,6 +14171,14 @@
     },
     "generating": "生成中…",
     "sendToWorkflow": "Workflowへ送信",
+    "sendToWorkflowRow": "ワークフローへ送信（Webhook）",
+    "connectWorkflow": "ワークフローを接続",
+    "sendConfirm": {
+      "title": "{count, plural, other {#件のオポチュニティ}}をワークフローへ送信しますか？",
+      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。",
+      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。",
+      "send": "送信"
+    },
     "generateBrief": "ブリーフを作成",
     "generatingBrief": "ブリーフを作成中…",
     "briefGenerated": "ブリーフを作成しました",
@@ -14415,7 +14423,7 @@
     },
     "bulk": {
       "selected": "{count} 件選択中",
-      "sendAll": "すべて送信",
+      "sendToWorkflow": "{count}件をワークフローへ送信",
       "dismissAll": "すべて非表示",
       "dismissAllTitle": "オポチュニティを非表示にしますか？",
       "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。}}この操作は取り消せません。",

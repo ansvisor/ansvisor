@@ -14163,6 +14163,14 @@
     },
     "generating": "جارٍ الإنشاء…",
     "sendToWorkflow": "إرسال إلى سير العمل",
+    "sendToWorkflowRow": "إرسال إلى سير العمل (Webhook)",
+    "connectWorkflow": "ربط سير عمل",
+    "sendConfirm": {
+      "title": "إرسال {count, plural, zero {# فرصة} one {هذه الفرصة} two {فرصتين} few {# فرص} many {# فرصة} other {# فرصة}} إلى سير العمل؟",
+      "body": "{count, plural, zero {تُرسل} one {تُرسل} two {تُرسلان} few {تُرسل} many {تُرسل} other {تُرسل}} إلى الـ Webhook لديك على {host}، ويمكن لسير العمل التعامل معها فوراً.",
+      "bodyNoHost": "{count, plural, zero {تُرسل} one {تُرسل} two {تُرسلان} few {تُرسل} many {تُرسل} other {تُرسل}} إلى الـ Webhook المتصل لديك، ويمكن لسير العمل التعامل معها فوراً.",
+      "send": "إرسال"
+    },
     "generateBrief": "إنشاء الملخص",
     "generatingBrief": "جارٍ إنشاء الملخص…",
     "briefGenerated": "تم إنشاء الملخص",
@@ -14407,7 +14415,7 @@
     },
     "bulk": {
       "selected": "تم تحديد {count}",
-      "sendAll": "إرسال الكل",
+      "sendToWorkflow": "إرسال {count} إلى سير العمل",
       "dismissAll": "تجاهل الكل",
       "dismissAllTitle": "تجاهل الفرص؟",
       "dismissAllConfirm": "{count, plural, zero {سيؤدي هذا إلى تجاهل # فرصة.} one {سيؤدي هذا إلى تجاهل فرصة واحدة.} two {سيؤدي هذا إلى تجاهل فرصتين.} few {سيؤدي هذا إلى تجاهل # فرص.} many {سيؤدي هذا إلى تجاهل # فرصة.} other {سيؤدي هذا إلى تجاهل # فرصة.}} لا يمكن التراجع عن هذا الإجراء.",

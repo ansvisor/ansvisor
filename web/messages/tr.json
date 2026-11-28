@@ -14170,6 +14170,14 @@
     },
     "generating": "Oluşturuluyor…",
     "sendToWorkflow": "İş Akışına Gönder",
+    "sendToWorkflowRow": "İş akışına gönder (webhook)",
+    "connectWorkflow": "İş akışı bağla",
+    "sendConfirm": {
+      "title": "{count, plural, one {Bu fırsat} other {# fırsat}} iş akışınıza gönderilsin mi?",
+      "body": "{count, plural, one {Fırsat} other {Fırsatlar}} {host} adresindeki webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
+      "bodyNoHost": "{count, plural, one {Fırsat} other {Fırsatlar}} bağlı webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
+      "send": "Gönder"
+    },
     "generateBrief": "Brief oluştur",
     "generatingBrief": "Brief oluşturuluyor…",
     "briefGenerated": "Brief oluşturuldu",
@@ -14414,7 +14422,7 @@
     },
     "bulk": {
       "selected": "{count} seçildi",
-      "sendAll": "Tümünü Gönder",
+      "sendToWorkflow": "{count} fırsatı iş akışına gönder",
       "dismissAll": "Tümünü Yoksay",
       "dismissAllTitle": "Fırsatlar yoksayılsın mı?",
       "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak.} other {Bu işlem # fırsatı yoksayacak.}} Bu işlem geri alınamaz.",

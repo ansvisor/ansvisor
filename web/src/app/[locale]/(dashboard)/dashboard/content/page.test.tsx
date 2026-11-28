@@ -26,6 +26,7 @@ const content = vi.hoisted(() => ({
   bulkUpdateStatus: vi.fn(),
   bulkDeleteOpportunities: vi.fn(),
   getWebhookConfig: vi.fn(),
+  getWorkflowDestination: vi.fn(),
   saveWebhookConfig: vi.fn(),
   testWebhook: vi.fn(),
 }));
@@ -74,10 +75,19 @@ vi.mock('@/components/content/new-content-dialog', () => ({
     return null;
   },
 }));
-const detail = vi.hoisted(() => ({ id: null as string | null }));
+type PanelWorkflow = {
+  missing: boolean;
+  ask: (send: () => void) => void;
+  connect: () => void;
+} | null;
+const detail = vi.hoisted(() => ({
+  id: null as string | null,
+  workflowSend: undefined as unknown,
+}));
 vi.mock('@/components/content/opportunity-detail', () => ({
-  OpportunityDetail: ({ id }: { id: string }) => {
+  OpportunityDetail: ({ id, workflowSend }: { id: string; workflowSend?: unknown }) => {
     detail.id = id;
+    detail.workflowSend = workflowSend;
     return null;
   },
 }));
@@ -184,6 +194,7 @@ beforeEach(() => {
     promptOpportunity: {},
   });
   content.bulkUpdateStatus.mockResolvedValue({ updated: 1 });
+  content.getWorkflowDestination.mockResolvedValue({ ready: true, host: 'hooks.example' });
   content.getWebhookConfig.mockResolvedValue({
     webhookUrl: 'https://hooks.example/acme',
     webhookSecret: '',
@@ -245,7 +256,7 @@ describe('Content Opportunities on a read-only workspace', () => {
   it('opens the upgrade dialog from the bulk bar, without asking first', async () => {
     await render(true);
     await pickRow();
-    await act(async () => buttonNamed('Send All').click());
+    await act(async () => buttonNamed('Send 1 to workflow').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending to your workflow needs a plan');
     await act(async () => buttonNamed('Done').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Marking opportunities done needs a plan');
@@ -267,7 +278,7 @@ describe('Content Opportunities on a read-only workspace', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Creating content needs a plan');
     await rowItem('Send to Plan');
     expect(openUpgrade).toHaveBeenLastCalledWith('Marking priorities needs a plan');
-    await rowItem('Send to Workflow');
+    await rowItem('Send to workflow (webhook)');
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending to your workflow needs a plan');
     await rowItem('Dismiss');
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing opportunities needs a plan');
@@ -288,6 +299,97 @@ describe('Content Opportunities on a read-only workspace', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Testing the workflow needs a plan');
     expect(content.saveWebhookConfig).not.toHaveBeenCalled();
     expect(content.testWebhook).not.toHaveBeenCalled();
+  });
+});
+
+describe('Send to workflow asks first, naming where it goes (UX-02)', () => {
+  // Every dialog open, the opportunity drawer's too.
+  const dialogText = () =>
+    [...document.body.querySelectorAll('[role="dialog"]')].map((d) => d.textContent).join(' ');
+  const dialogButton = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+
+  it('sends the selected ones only once confirmed, naming the webhook’s host and the count', async () => {
+    content.bulkSendToWebhook.mockResolvedValue({ success: true, sent: 1, failed: 0 });
+    await render(false);
+    expect(content.getWorkflowDestination).toHaveBeenCalledWith('b1');
+    await pickRow();
+    await act(async () => buttonNamed('Send 1 to workflow').click());
+    expect(dialogText()).toContain('Send this opportunity to your workflow?');
+    expect(dialogText()).toContain('It goes to your webhook at hooks.example');
+    expect(dialogText()).not.toContain('https://');
+    expect(content.bulkSendToWebhook).not.toHaveBeenCalled();
+
+    await act(async () => dialogButton('Send').click());
+    expect(content.bulkSendToWebhook).toHaveBeenCalledExactlyOnceWith(['o1']);
+  });
+
+  it('asks from the row’s menu too, and Cancel sends nothing', async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await rowItem('Send to workflow (webhook)');
+    expect(dialogText()).toContain('hooks.example');
+    await act(async () => dialogButton('Cancel').click());
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+
+    await rowItem('Send to workflow (webhook)');
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+  });
+
+  it('offers Connect a workflow instead while no webhook takes opportunities', async () => {
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: null });
+    await render(false);
+    await pickRow();
+    expect(buttonNamed('Send 1 to workflow')).toBeUndefined();
+    await act(async () => buttonNamed('Connect a workflow').click());
+    // The webhook settings, where it is set up.
+    expect(content.getWebhookConfig).toHaveBeenCalledWith('b1');
+    expect(dialogText()).toContain('Webhook Settings');
+    expect(content.bulkSendToWebhook).not.toHaveBeenCalled();
+  });
+
+  it('offers Connect a workflow in the row’s menu as well', async () => {
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: 'hooks.example' });
+    await render(false);
+    await rowItem('Connect a workflow');
+    expect(dialogText()).toContain('Webhook Settings');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+  });
+
+  it("hands the drawer's panel the same question and Connect a workflow", async () => {
+    window.history.replaceState(null, '', '/dashboard/content?opportunity=o1');
+    await render(false);
+    expect(detail.id).toBe('o1');
+    const panel = detail.workflowSend as PanelWorkflow;
+    expect(panel?.missing).toBe(false);
+    const send = vi.fn();
+    await act(async () => panel!.ask(send));
+    expect(dialogText()).toContain('It goes to your webhook at hooks.example');
+    expect(send).not.toHaveBeenCalled();
+    await act(async () => dialogButton('Send').click());
+    expect(send).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: null });
+    await render(false);
+    const missing = detail.workflowSend as PanelWorkflow;
+    expect(missing?.missing).toBe(true);
+    await act(async () => missing!.connect());
+    expect(dialogText()).toContain('Webhook Settings');
+  });
+
+  it('still sends after the question when the webhook can’t be read, without a host', async () => {
+    content.getWorkflowDestination.mockRejectedValue(new Error('down'));
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await rowItem('Send to workflow (webhook)');
+    expect(dialogText()).toContain('It goes to your connected webhook');
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
   });
 });
 
@@ -426,7 +528,7 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     await render(false);
     expect(container.querySelector('tbody [role="checkbox"]')).toBeNull();
     expect(container.querySelector('thead [role="checkbox"]')).toBeNull();
-    for (const label of ['Send All', 'Done', 'Dismiss All', 'Delete']) {
+    for (const label of ['Send 1 to workflow', 'Done', 'Dismiss All', 'Delete']) {
       expect(labels(), label).not.toContain(label);
     }
   });
@@ -438,7 +540,7 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     expect(container.textContent).toContain('Ask an admin or a manager to generate opportunities.');
   });
 
-  it("leaves Send to Workflow and Dismiss out of the row's menu", async () => {
+  it("leaves Send to workflow and Dismiss out of the row's menu", async () => {
     viewer.canManage = false;
     await render(false);
     const trigger = container.querySelector<HTMLElement>(
@@ -446,9 +548,11 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     )!;
     await act(async () => trigger.click());
     expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
-    for (const label of ['Send to Workflow', 'Dismiss']) {
+    for (const label of ['Send to workflow (webhook)', 'Connect a workflow', 'Dismiss']) {
       expect(labels(), label).not.toContain(label);
     }
+    // The webhook isn't read for them.
+    expect(content.getWorkflowDestination).not.toHaveBeenCalled();
   });
 });
 

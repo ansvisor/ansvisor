@@ -14178,6 +14178,14 @@
     },
     "generating": "Generazione in corso…",
     "sendToWorkflow": "Invia a Workflow",
+    "sendToWorkflowRow": "Invia al workflow (webhook)",
+    "connectWorkflow": "Collega un workflow",
+    "sendConfirm": {
+      "title": "Inviare {count, plural, one {questa opportunità} other {# opportunità}} al tuo workflow?",
+      "body": "{count, plural, one {Va} other {Vanno}} al tuo webhook su {host}, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
+      "bodyNoHost": "{count, plural, one {Va} other {Vanno}} al tuo webhook collegato, e il tuo workflow può {count, plural, one {usarla} other {usarle}} subito.",
+      "send": "Invia"
+    },
     "generateBrief": "Crea brief",
     "generatingBrief": "Creazione del brief in corso…",
     "briefGenerated": "Brief creato",
@@ -14422,7 +14430,7 @@
     },
     "bulk": {
       "selected": "{count} selezionati",
-      "sendAll": "Invia tutti",
+      "sendToWorkflow": "Invia {count} al workflow",
       "dismissAll": "Ignora tutti",
       "dismissAllTitle": "Ignorare le opportunità?",
       "dismissAllConfirm": "{count, plural, one {Verrà ignorata # opportunità.} other {Verranno ignorate # opportunità.}} L'operazione non può essere annullata.",

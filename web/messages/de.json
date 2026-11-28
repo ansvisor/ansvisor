@@ -14182,6 +14182,14 @@
     },
     "generating": "Wird generiert…",
     "sendToWorkflow": "An Workflow senden",
+    "sendToWorkflowRow": "An Workflow senden (Webhook)",
+    "connectWorkflow": "Workflow verbinden",
+    "sendConfirm": {
+      "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
+      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten.",
+      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten.",
+      "send": "Senden"
+    },
     "generateBrief": "Briefing erstellen",
     "generatingBrief": "Briefing wird erstellt…",
     "briefGenerated": "Briefing erstellt",
@@ -14426,7 +14434,7 @@
     },
     "bulk": {
       "selected": "{count} ausgewählt",
-      "sendAll": "Alle senden",
+      "sendToWorkflow": "{count} an Workflow senden",
       "dismissAll": "Alle verwerfen",
       "dismissAllTitle": "Chancen verwerfen?",
       "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen.} other {Dadurch werden # Chancen verworfen.}} Dies kann nicht rückgängig gemacht werden.",

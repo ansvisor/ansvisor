@@ -14180,6 +14180,14 @@
     },
     "generating": "Gerando…",
     "sendToWorkflow": "Enviar para o Fluxo de Trabalho",
+    "sendToWorkflowRow": "Enviar para o fluxo de trabalho (webhook)",
+    "connectWorkflow": "Conectar um fluxo de trabalho",
+    "sendConfirm": {
+      "title": "Enviar {count, plural, one {esta oportunidade} other {# oportunidades}} para o seu fluxo de trabalho?",
+      "body": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook em {host}, e seu fluxo de trabalho pode agir na hora.",
+      "bodyNoHost": "{count, plural, one {Ela vai} other {Elas vão}} para o seu webhook conectado, e seu fluxo de trabalho pode agir na hora.",
+      "send": "Enviar"
+    },
     "generateBrief": "Criar briefing",
     "generatingBrief": "Criando briefing…",
     "briefGenerated": "Briefing criado",
@@ -14424,7 +14432,7 @@
     },
     "bulk": {
       "selected": "{count} selecionados",
-      "sendAll": "Enviar tudo",
+      "sendToWorkflow": "Enviar {count} para o fluxo de trabalho",
       "dismissAll": "Descartar tudo",
       "dismissAllTitle": "Descartar oportunidades?",
       "dismissAllConfirm": "{count, plural, one {Isso descartará # oportunidade.} other {Isso descartará # oportunidades.}} Esta ação não pode ser desfeita.",

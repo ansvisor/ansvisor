@@ -14176,6 +14176,14 @@
     },
     "generating": "Generando…",
     "sendToWorkflow": "Enviar al flujo de trabajo",
+    "sendToWorkflowRow": "Enviar al flujo de trabajo (webhook)",
+    "connectWorkflow": "Conectar un flujo de trabajo",
+    "sendConfirm": {
+      "title": "¿Enviar {count, plural, one {esta oportunidad} other {# oportunidades}} a su flujo de trabajo?",
+      "body": "{count, plural, one {Se envía} other {Se envían}} a su webhook en {host}, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
+      "bodyNoHost": "{count, plural, one {Se envía} other {Se envían}} a su webhook conectado, y su flujo de trabajo puede procesar{count, plural, one {la} other {las}} de inmediato.",
+      "send": "Enviar"
+    },
     "generateBrief": "Crear brief",
     "generatingBrief": "Creando brief…",
     "briefGenerated": "Brief creado",
@@ -14420,7 +14428,7 @@
     },
     "bulk": {
       "selected": "{count} seleccionados",
-      "sendAll": "Enviar todo",
+      "sendToWorkflow": "Enviar {count} al flujo de trabajo",
       "dismissAll": "Descartar todo",
       "dismissAllTitle": "¿Descartar oportunidades?",
       "dismissAllConfirm": "{count, plural, one {Esto descartará # oportunidad.} other {Esto descartará # oportunidades.}} Esta acción no se puede deshacer.",

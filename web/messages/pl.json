@@ -14172,6 +14172,14 @@
     },
     "generating": "Generowanie…",
     "sendToWorkflow": "Wyślij do przepływu pracy",
+    "sendToWorkflowRow": "Wyślij do przepływu pracy (webhook)",
+    "connectWorkflow": "Połącz przepływ pracy",
+    "sendConfirm": {
+      "title": "Wysłać {count, plural, one {tę szansę} few {# szanse} many {# szans} other {# szans}} do przepływu pracy?",
+      "body": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do Twojego webhooka pod adresem {host}, a przepływ pracy może od razu na nie zareagować.",
+      "bodyNoHost": "{count, plural, one {Trafi} few {Trafią} many {Trafią} other {Trafią}} do połączonego webhooka, a przepływ pracy może od razu na nie zareagować.",
+      "send": "Wyślij"
+    },
     "generateBrief": "Utwórz brief",
     "generatingBrief": "Tworzenie briefu…",
     "briefGenerated": "Brief utworzony",
@@ -14416,7 +14424,7 @@
     },
     "bulk": {
       "selected": "Wybrano: {count}",
-      "sendAll": "Wyślij wszystkie",
+      "sendToWorkflow": "Wyślij {count} do przepływu pracy",
       "dismissAll": "Odrzuć wszystkie",
       "dismissAllTitle": "Odrzucić szanse?",
       "dismissAllConfirm": "{count, plural, one {Spowoduje to odrzucenie # szansy.} few {Spowoduje to odrzucenie # szans.} many {Spowoduje to odrzucenie # szans.} other {Spowoduje to odrzucenie # szans.}} Tej operacji nie można cofnąć.",
