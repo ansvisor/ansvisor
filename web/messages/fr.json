@@ -14204,7 +14204,6 @@
     },
     "generating": "Génération en cours…",
     "sendToWorkflow": "Envoyer vers le Workflow",
-    "sendToWorkflowRow": "Envoyer vers le workflow (webhook)",
     "connectWorkflow": "Connecter un workflow",
     "sendConfirm": {
       "title": "Envoyer {count, plural, one {cette opportunité} other {# opportunités}} vers votre workflow ?",
@@ -14257,7 +14256,7 @@
       "failed": "Impossible d'exporter cette opportunité. Veuillez réessayer."
     },
     "openInActions": "Ouvrir dans le Centre d'actions",
-    "sendAgain": "Renvoyer",
+    "sendAgain": "Renvoyer vers le Workflow",
     "copyAllData": "Copier toutes les données",
     "copiedToast": "Copié dans le presse-papiers",
     "copyError": "Impossible de copier dans le presse-papiers",
@@ -14456,7 +14455,7 @@
     },
     "bulk": {
       "selected": "{count} sélectionné(s)",
-      "sendToWorkflow": "Envoyer {count} vers le workflow",
+      "sendToWorkflow": "Envoyer {count} vers le Workflow",
       "dismissAll": "Tout ignorer",
       "dismissAllTitle": "Ignorer les opportunités ?",
       "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité.} other {Cette action ignorera # opportunités.}} Cette action est irréversible.",

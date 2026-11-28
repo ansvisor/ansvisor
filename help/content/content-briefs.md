@@ -43,7 +43,7 @@ An opportunity's brief is written once and stays as it is. Once the page is in t
 
 ## Send it to your workflow
 
-Click **Send to workflow (webhook)** in a row's **…** menu on the list, or **Send to Workflow** in the opportunity's panel, and confirm: the question names your webhook's site. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The button then reads **Send Again**. To send several at once, tick them on the list and click **Send N to workflow**. With no webhook set up for opportunities, the list and its panel offer **Connect a workflow** instead.
+Click **Send to Workflow** in a row's **…** menu on the list or in the opportunity's panel, and confirm: the question names your webhook's site. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The panel's button then reads **Send to Workflow again**. To send several at once, tick them on the list and click **Send N to Workflow**. With no webhook set up for opportunities, the list and its panel offer **Connect a workflow** instead.
 
 The webhook needs **Opportunity sent** ticked. An address that redirects isn't followed, so nothing is sent: use the address it redirects to.
 

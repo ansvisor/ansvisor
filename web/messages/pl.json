@@ -14194,7 +14194,6 @@
     },
     "generating": "Generowanie…",
     "sendToWorkflow": "Wyślij do przepływu pracy",
-    "sendToWorkflowRow": "Wyślij do przepływu pracy (webhook)",
     "connectWorkflow": "Połącz przepływ pracy",
     "sendConfirm": {
       "title": "Wysłać {count, plural, one {tę szansę} few {# szanse} many {# szans} other {# szans}} do przepływu pracy?",
@@ -14247,7 +14246,7 @@
       "failed": "Nie udało się wyeksportować tej szansy. Spróbuj ponownie."
     },
     "openInActions": "Otwórz w Centrum działań",
-    "sendAgain": "Wyślij ponownie",
+    "sendAgain": "Wyślij ponownie do przepływu pracy",
     "copyAllData": "Kopiuj wszystkie dane",
     "copiedToast": "Skopiowano do schowka",
     "copyError": "Nie udało się skopiować do schowka",

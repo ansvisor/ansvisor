@@ -14193,7 +14193,6 @@
     },
     "generating": "生成中…",
     "sendToWorkflow": "Workflowへ送信",
-    "sendToWorkflowRow": "ワークフローへ送信（Webhook）",
     "connectWorkflow": "ワークフローを接続",
     "sendConfirm": {
       "title": "{count, plural, other {#件のオポチュニティ}}をワークフローへ送信しますか？",
@@ -14246,7 +14245,7 @@
       "failed": "この機会をエクスポートできませんでした。もう一度お試しください。"
     },
     "openInActions": "アクションセンターで開く",
-    "sendAgain": "再送信",
+    "sendAgain": "Workflowへ再送信",
     "copyAllData": "すべてのデータをコピー",
     "copiedToast": "クリップボードにコピーしました",
     "copyError": "クリップボードにコピーできませんでした",
@@ -14445,7 +14444,7 @@
     },
     "bulk": {
       "selected": "{count} 件選択中",
-      "sendToWorkflow": "{count}件をワークフローへ送信",
+      "sendToWorkflow": "{count}件をWorkflowへ送信",
       "dismissAll": "すべて非表示",
       "dismissAllTitle": "オポチュニティを非表示にしますか？",
       "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。}}この操作は取り消せません。",

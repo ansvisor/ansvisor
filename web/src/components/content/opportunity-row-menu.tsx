@@ -28,7 +28,7 @@ import { LoadingDots } from '@/components/ui/loading-dots';
  * An Opportunities list row's actions, in one "…" menu as the panel keeps
  * its own (the user's spec): Write this and Send to Editor (Open draft once
  * one is being written), Send to Plan (Open in Plan once it is a priority
- * there), Send to workflow (webhook) — or Connect a workflow while no webhook
+ * there), Send to Workflow — or Connect a workflow while no webhook
  * takes opportunities (UX-02) — the full page in a new tab, and Dismiss.
  */
 export function OpportunityRowMenu({
@@ -154,7 +154,7 @@ export function OpportunityRowMenu({
               disabled={workflow.sending}
             >
               {workflow.sending ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
-              {t('sendToWorkflowRow')}
+              {t('sendToWorkflow')}
             </DropdownMenuItem>
           ))}
         {/* The full page, in a new tab so the list stays put. */}

@@ -13811,7 +13811,6 @@
     },
     "generating": "Generating…",
     "sendToWorkflow": "Send to Workflow",
-    "sendToWorkflowRow": "Send to workflow (webhook)",
     "connectWorkflow": "Connect a workflow",
     "sendConfirm": {
       "title": "Send {count, plural, one {this opportunity} other {# opportunities}} to your workflow?",
@@ -13864,7 +13863,7 @@
       "failed": "Couldn't export this opportunity. Please try again."
     },
     "openInActions": "Open in Action Center",
-    "sendAgain": "Send Again",
+    "sendAgain": "Send to Workflow again",
     "copyAllData": "Copy All Data",
     "copiedToast": "Copied to clipboard",
     "copyError": "Could not copy to the clipboard",
@@ -14063,7 +14062,7 @@
     },
     "bulk": {
       "selected": "{count} selected",
-      "sendToWorkflow": "Send {count} to workflow",
+      "sendToWorkflow": "Send {count} to Workflow",
       "dismissAll": "Dismiss All",
       "dismissAllTitle": "Dismiss opportunities?",
       "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity.} other {This will dismiss # opportunities.}} This can't be undone.",

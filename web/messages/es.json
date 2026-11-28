@@ -14198,7 +14198,6 @@
     },
     "generating": "Generando…",
     "sendToWorkflow": "Enviar al flujo de trabajo",
-    "sendToWorkflowRow": "Enviar al flujo de trabajo (webhook)",
     "connectWorkflow": "Conectar un flujo de trabajo",
     "sendConfirm": {
       "title": "¿Enviar {count, plural, one {esta oportunidad} other {# oportunidades}} a su flujo de trabajo?",
@@ -14251,7 +14250,7 @@
       "failed": "No se pudo exportar esta oportunidad. Vuelva a intentarlo."
     },
     "openInActions": "Abrir en el Centro de acciones",
-    "sendAgain": "Enviar de nuevo",
+    "sendAgain": "Enviar de nuevo al flujo de trabajo",
     "copyAllData": "Copiar todos los datos",
     "copiedToast": "Copiado al portapapeles",
     "copyError": "No se pudo copiar al portapapeles",

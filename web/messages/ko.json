@@ -14175,7 +14175,6 @@
     },
     "generating": "생성 중…",
     "sendToWorkflow": "Workflow로 보내기",
-    "sendToWorkflowRow": "워크플로로 보내기(웹훅)",
     "connectWorkflow": "워크플로 연결",
     "sendConfirm": {
       "title": "{count, plural, other {기회 #개}}를 워크플로로 보낼까요?",
@@ -14228,7 +14227,7 @@
       "failed": "이 기회를 내보내지 못했습니다. 다시 시도해 주세요."
     },
     "openInActions": "Action Center에서 열기",
-    "sendAgain": "다시 보내기",
+    "sendAgain": "Workflow로 다시 보내기",
     "copyAllData": "모든 데이터 복사",
     "copiedToast": "클립보드에 복사되었습니다",
     "copyError": "클립보드에 복사할 수 없습니다",
@@ -14427,7 +14426,7 @@
     },
     "bulk": {
       "selected": "{count}개 선택됨",
-      "sendToWorkflow": "{count}개를 워크플로로 보내기",
+      "sendToWorkflow": "{count}개를 Workflow로 보내기",
       "dismissAll": "모두 닫기",
       "dismissAllTitle": "기회를 모두 닫으시겠습니까?",
       "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다.}} 이 작업은 취소할 수 없습니다.",
