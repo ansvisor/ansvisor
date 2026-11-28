@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions]
 synonyms: [content optimization, content gaps, what to write, content suggestions]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-21
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,17 +45,17 @@ Each row's **…** menu has the quick actions:
 
 - **Write this**, which has the Content Agent brief and write the page in one go for you to review, and **Send to Editor**; **Open draft** takes their place once a draft is being written for it;
 - **Send to Plan**, or **Open in Plan** once it's a priority there, for owned opportunities still open;
-- **Send to Workflow**, for a new opportunity;
+- **Send to workflow (webhook)**, for a new opportunity. It asks first, naming the webhook's site; with no webhook set up for opportunities, **Connect a workflow** opens **Webhook Settings** instead;
 - **Open in new tab**, which opens it as a page of its own;
 - **Dismiss**, for a new one. Undo it from the message that appears.
 
-Send to Plan, Send to Workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions.
+Send to Plan, Send to workflow and Dismiss are for admins and managers. Click an opportunity's title to open it in a panel beside the list, with all its data and the rest of its actions.
 
 ## Work on many at once
 
 Admins and managers tick rows, or the box in the header for every row shown, then:
 
-- **Send All** sends each one to your workflow tool, which suits kicking off a content sprint.
+- **Send N to workflow** sends each one to your workflow tool, which suits kicking off a content sprint. It asks first, with how many and the webhook's site, such as hooks.zapier.com. Without a webhook set up for opportunities, **Connect a workflow** takes its place.
 - **Done**, **Dismiss All** and **Delete** change them all at once.
 
 **Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead.

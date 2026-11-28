@@ -14129,6 +14129,14 @@
     },
     "generating": "正在生成…",
     "sendToWorkflow": "发送到工作流",
+    "sendToWorkflowRow": "发送到工作流（Webhook）",
+    "connectWorkflow": "连接工作流",
+    "sendConfirm": {
+      "title": "要将 {count, plural, other {# 个机会}}发送到您的工作流吗？",
+      "body": "将发送到您位于 {host} 的 Webhook，您的工作流可立即处理。",
+      "bodyNoHost": "将发送到您已连接的 Webhook，您的工作流可立即处理。",
+      "send": "发送"
+    },
     "generateBrief": "生成简报",
     "generatingBrief": "正在生成简报…",
     "briefGenerated": "简报已生成",
@@ -14373,7 +14381,7 @@
     },
     "bulk": {
       "selected": "已选择 {count} 项",
-      "sendAll": "全部发送",
+      "sendToWorkflow": "将 {count} 个发送到工作流",
       "dismissAll": "全部忽略",
       "dismissAllTitle": "忽略机会？",
       "dismissAllConfirm": "{count, plural, other {这将忽略 # 个机会。}}此操作无法撤销。",

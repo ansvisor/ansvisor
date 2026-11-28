@@ -58,6 +58,7 @@ import {
   Lightbulb,
   Zap,
   Send,
+  PlugZap,
   Check,
   BarChart3,
   Search,
@@ -88,6 +89,7 @@ import {
   updateOpportunityStatus,
   sendToWebhook,
   bulkSendToWebhook,
+  getWorkflowDestination,
   bulkUpdateStatus,
   bulkDeleteOpportunities,
 } from '@/lib/actions/content';
@@ -107,6 +109,7 @@ import { contentEditorPath } from '@/lib/content/drafts';
 import { canWriteOpportunity, opportunityStart } from '@/lib/content/opportunity-start';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { WebhookSettingsDialog } from './_webhook-settings';
+import type { WorkflowDestination } from '@/lib/content/workflow-destination';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
   DropdownMenu,
@@ -537,6 +540,16 @@ export default function ContentPage() {
   const [bulkSending, setBulkSending] = useState(false);
 
   const [webhookOpen, setWebhookOpen] = useState(false);
+  // Where Send to workflow posts, for admins and managers (UX-02): read for
+  // the brand, and again when the webhook settings close. Unread (null)
+  // hides the action; a failed read still sends, after the same question.
+  const [workflow, setWorkflow] = useState<{
+    brandId: string;
+    destination: WorkflowDestination | 'unknown';
+  } | null>(null);
+  const [workflowReads, setWorkflowReads] = useState(0);
+  // Send to workflow asks first, naming the webhook's host and the count.
+  const [sendConfirm, setSendConfirm] = useState<{ id: string } | { bulk: true } | null>(null);
   // This billing period's content usage (CONTENT-001); null hides the card.
   const [contentUsage, setContentUsage] = useState<ContentUsage | null>(null);
   // Bumped after a "+ New" run, which may use quota without changing the total.
@@ -1087,6 +1100,33 @@ export default function ContentPage() {
   ) : (
     <span className="text-xs text-muted-foreground">{tManagers('generateOpportunities')}</span>
   );
+
+  useEffect(() => {
+    if (!activeBrandId || !canManage) return;
+    let cancelled = false;
+    getWorkflowDestination(activeBrandId)
+      .then((destination): WorkflowDestination | 'unknown' => destination)
+      .catch(() => 'unknown' as const)
+      .then((destination) => {
+        if (!cancelled) setWorkflow({ brandId: activeBrandId, destination });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeBrandId, canManage, workflowReads]);
+  const destination = workflow?.brandId === activeBrandId ? workflow.destination : null;
+  // No webhook takes opportunities: Connect a workflow opens its settings.
+  const workflowMissing = destination !== null && destination !== 'unknown' && !destination.ready;
+  const workflowHost = destination && destination !== 'unknown' ? destination.host : null;
+  const sendCount = sendConfirm ? ('bulk' in sendConfirm ? selectedIds.size : 1) : 0;
+
+  const confirmSend = () => {
+    const asked = sendConfirm;
+    setSendConfirm(null);
+    if (!asked) return;
+    if ('bulk' in asked) void handleBulkSend();
+    else void handleSendWebhook(asked.id);
+  };
 
   const handleSendWebhook = async (id: string) => {
     setSendingId(id);
@@ -1691,16 +1731,32 @@ export default function ContentPage() {
                       for admins and managers, as the server and the database allow them. */}
                   {canManage && (
                     <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs gap-1.5"
-                        onClick={guard(handleBulkSend, { action: tActions('sendToWorkflow') })}
-                        disabled={bulkSending}
-                      >
-                        {bulkSending ? <LoadingDots /> : <Send className="h-3 w-3" />}
-                        {t('bulk.sendAll')}
-                      </Button>
+                      {workflowMissing ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs gap-1.5"
+                          onClick={() => setWebhookOpen(true)}
+                        >
+                          <PlugZap className="h-3 w-3" />
+                          {t('connectWorkflow')}
+                        </Button>
+                      ) : (
+                        destination !== null && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs gap-1.5"
+                            onClick={guard(() => setSendConfirm({ bulk: true }), {
+                              action: tActions('sendToWorkflow'),
+                            })}
+                            disabled={bulkSending}
+                          >
+                            {bulkSending ? <LoadingDots /> : <Send className="h-3 w-3" />}
+                            {t('bulk.sendToWorkflow', { count: selectedIds.size })}
+                          </Button>
+                        )
+                      )}
 
                       <Button
                         variant="outline"
@@ -1974,13 +2030,15 @@ export default function ContentPage() {
                               : null
                           }
                           workflow={
-                            canManage && opp.status === 'new'
-                              ? {
-                                  sending: sendingId === opp.id,
-                                  onSend: guard(() => void handleSendWebhook(opp.id), {
-                                    action: tActions('sendToWorkflow'),
-                                  }),
-                                }
+                            canManage && opp.status === 'new' && destination !== null
+                              ? workflowMissing
+                                ? { onConnect: () => setWebhookOpen(true) }
+                                : {
+                                    sending: sendingId === opp.id,
+                                    onSend: guard(() => setSendConfirm({ id: opp.id }), {
+                                      action: tActions('sendToWorkflow'),
+                                    }),
+                                  }
                               : null
                           }
                           pageHref={`/dashboard/content/${opp.id}`}
@@ -2060,9 +2118,34 @@ export default function ContentPage() {
 
       <WebhookSettingsDialog
         open={webhookOpen}
-        onOpenChange={setWebhookOpen}
+        onOpenChange={(open) => {
+          setWebhookOpen(open);
+          // A webhook saved or turned off there changes what Send to workflow does.
+          if (!open) setWorkflowReads((n) => n + 1);
+        }}
         brandId={activeBrandId}
       />
+      <Dialog open={sendConfirm !== null} onOpenChange={(open) => !open && setSendConfirm(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('sendConfirm.title', { count: sendCount })}</DialogTitle>
+            <DialogDescription>
+              {workflowHost
+                ? t('sendConfirm.body', { count: sendCount, host: workflowHost })
+                : t('sendConfirm.bodyNoHost', { count: sendCount })}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSendConfirm(null)}>
+              {t('cancel')}
+            </Button>
+            <Button onClick={confirmSend}>
+              <Send className="h-3.5 w-3.5" />
+              {t('sendConfirm.send')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <NewOpportunitiesDialog
         open={newOpen}
         onOpenChange={setNewOpen}

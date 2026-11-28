@@ -14178,6 +14178,14 @@
     },
     "generating": "Genereren…",
     "sendToWorkflow": "Versturen naar workflow",
+    "sendToWorkflowRow": "Versturen naar workflow (webhook)",
+    "connectWorkflow": "Workflow koppelen",
+    "sendConfirm": {
+      "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
+      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag.",
+      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag.",
+      "send": "Versturen"
+    },
     "generateBrief": "Brief opstellen",
     "generatingBrief": "Brief opstellen…",
     "briefGenerated": "Brief opgesteld",
@@ -14422,7 +14430,7 @@
     },
     "bulk": {
       "selected": "{count} geselecteerd",
-      "sendAll": "Alles verzenden",
+      "sendToWorkflow": "{count} versturen naar workflow",
       "dismissAll": "Alles negeren",
       "dismissAllTitle": "Kansen negeren?",
       "dismissAllConfirm": "{count, plural, one {Hiermee negeert u # kans.} other {Hiermee negeert u # kansen.}} Dit kan niet ongedaan worden gemaakt.",

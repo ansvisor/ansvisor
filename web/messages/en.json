@@ -13789,6 +13789,14 @@
     },
     "generating": "Generating…",
     "sendToWorkflow": "Send to Workflow",
+    "sendToWorkflowRow": "Send to workflow (webhook)",
+    "connectWorkflow": "Connect a workflow",
+    "sendConfirm": {
+      "title": "Send {count, plural, one {this opportunity} other {# opportunities}} to your workflow?",
+      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "send": "Send"
+    },
     "generateBrief": "Build brief",
     "generatingBrief": "Building brief…",
     "briefGenerated": "Brief built",
@@ -14033,7 +14041,7 @@
     },
     "bulk": {
       "selected": "{count} selected",
-      "sendAll": "Send All",
+      "sendToWorkflow": "Send {count} to workflow",
       "dismissAll": "Dismiss All",
       "dismissAllTitle": "Dismiss opportunities?",
       "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity.} other {This will dismiss # opportunities.}} This can't be undone.",

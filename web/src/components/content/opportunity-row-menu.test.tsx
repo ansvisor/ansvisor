@@ -77,12 +77,29 @@ afterEach(() => {
 });
 
 describe('OpportunityRowMenu', () => {
+  it('names the webhook on Send to workflow, or offers Connect a workflow without one (UX-02)', async () => {
+    let items = await open(props());
+    const send = items.find((i) => i.textContent === 'Send to workflow (webhook)')!;
+    await act(async () => send.click());
+    expect(handlers.workflow).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    document.querySelectorAll('[role="menu"]').forEach((m) => m.remove());
+    const connect = vi.fn();
+    items = await open(props({ workflow: { onConnect: connect } }));
+    expect(labels(items)).toContain('Connect a workflow');
+    expect(labels(items)).not.toContain('Send to workflow (webhook)');
+    await act(async () => items.find((i) => i.textContent === 'Connect a workflow')!.click());
+    expect(connect).toHaveBeenCalledTimes(1);
+  });
+
   it("keeps a row's actions in one menu, with Send to Editor and Send to Plan", async () => {
     const items = await open(props());
     expect(labels(items)).toEqual([
       'Send to Editor',
       'Send to Plan',
-      'Send to Workflow',
+      'Send to workflow (webhook)',
       'Open in new tab',
       'Dismiss',
     ]);

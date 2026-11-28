@@ -14182,6 +14182,14 @@
     },
     "generating": "Génération en cours…",
     "sendToWorkflow": "Envoyer vers le Workflow",
+    "sendToWorkflowRow": "Envoyer vers le workflow (webhook)",
+    "connectWorkflow": "Connecter un workflow",
+    "sendConfirm": {
+      "title": "Envoyer {count, plural, one {cette opportunité} other {# opportunités}} vers votre workflow ?",
+      "body": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook sur {host}, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt.",
+      "bodyNoHost": "{count, plural, one {Elle part} other {Elles partent}} vers votre webhook connecté, et votre workflow peut {count, plural, one {la} other {les}} traiter aussitôt.",
+      "send": "Envoyer"
+    },
     "generateBrief": "Créer le brief",
     "generatingBrief": "Création du brief…",
     "briefGenerated": "Brief créé",
@@ -14426,7 +14434,7 @@
     },
     "bulk": {
       "selected": "{count} sélectionné(s)",
-      "sendAll": "Tout envoyer",
+      "sendToWorkflow": "Envoyer {count} vers le workflow",
       "dismissAll": "Tout ignorer",
       "dismissAllTitle": "Ignorer les opportunités ?",
       "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité.} other {Cette action ignorera # opportunités.}} Cette action est irréversible.",
