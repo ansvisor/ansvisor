@@ -1,7 +1,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { toast } from 'sonner';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { trackSuggestions } from '@/lib/actions/prompt-suggestions';
@@ -32,7 +33,7 @@ vi.mock('@/hooks/use-user-role', () => ({
 let container: HTMLDivElement;
 let root: Root;
 
-// The plan's prompt locations: still loading unless a test says otherwise.
+// The plan's prompt locations: unlimited unless a test says otherwise.
 const unlimited = {
   maxPrompts: -1,
   used: 12,
@@ -43,9 +44,7 @@ const unlimited = {
 
 beforeEach(() => {
   viewer.canManage = true;
-  vi.mocked(getLocationQuota)
-    .mockReset()
-    .mockReturnValue(new Promise(() => {}));
+  vi.mocked(getLocationQuota).mockReset().mockResolvedValue(unlimited);
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -66,8 +65,8 @@ const suggestion = (id: string, topic: string | null, estVolume: number) => ({
 });
 
 describe('Opportunities — estimated volume (PROMPT-013)', () => {
-  it("shows the suggestions' AI-guessed volume as a grey range, never a bare number", () => {
-    act(() =>
+  it("shows the suggestions' AI-guessed volume as a grey range, never a bare number", async () => {
+    await act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <Opportunities
@@ -99,7 +98,7 @@ describe('Opportunities — estimated volume (PROMPT-013)', () => {
 
 describe("Opportunities' Track and Suggest content by role", () => {
   const render = (suggestions: ReturnType<typeof suggestion>[]) =>
-    act(() =>
+    act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <Opportunities
@@ -118,16 +117,16 @@ describe("Opportunities' Track and Suggest content by role", () => {
   const prompt = [suggestion('s3', null, 350)];
   const topic = [suggestion('s1', 'Espresso', 800), suggestion('s2', 'Espresso', 400)];
 
-  it('offers an admin or a manager Track and Suggest content', () => {
-    render(prompt);
+  it('offers an admin or a manager Track and Suggest content', async () => {
+    await render(prompt);
     expect(labels()).toContain('Track');
     expect(labels()).toContain('Suggest content');
     expect(container.textContent).not.toContain('Ask an admin or a manager');
   });
 
-  it('leaves both out for an analyst or an agency partner, who read who can', () => {
+  it('leaves both out for an analyst or an agency partner, who read who can', async () => {
     viewer.canManage = false;
-    render(prompt);
+    await render(prompt);
     expect(labels()).not.toContain('Track');
     expect(labels()).not.toContain('Suggest content');
     expect(container.textContent).toContain(
@@ -135,9 +134,9 @@ describe("Opportunities' Track and Suggest content by role", () => {
     );
   });
 
-  it("keeps a topic's Send action for an analyst, without Track", () => {
+  it("keeps a topic's Send action for an analyst, without Track", async () => {
     viewer.canManage = false;
-    render(topic);
+    await render(topic);
     expect(labels()).toContain('Send action');
     expect(labels()).not.toContain('Review & track');
     expect(container.textContent).toContain('Ask an admin or a manager to add prompts.');
@@ -147,7 +146,7 @@ describe("Opportunities' Track and Suggest content by role", () => {
 describe('Opportunities on a read-only workspace (plan not active)', () => {
   const openUpgrade = vi.fn();
   const render = (isLocked: boolean) =>
-    act(() =>
+    act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <UpgradeDialogContext.Provider
@@ -185,7 +184,7 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
   });
 
   it('opens the upgrade dialog from a topic’s Review & track and Send action, and runs neither', async () => {
-    render(true);
+    await render(true);
     await act(async () => button('Review & track').click());
     // Nothing opens to review: the plan comes first.
     expect(button('Track 2 prompts')).toBeUndefined();
@@ -200,7 +199,7 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
   });
 
   it('tracks on an active plan', async () => {
-    render(false);
+    await render(false);
     await act(async () => button('Review & track').click());
     await act(async () => button('Track 2 prompts').click());
     expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2']);
@@ -214,7 +213,7 @@ describe('Opportunities on a read-only workspace (plan not active)', () => {
  */
 describe('Opportunities on a brand without topics', () => {
   const render = () =>
-    act(() =>
+    act(async () =>
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
           <Opportunities
@@ -255,7 +254,7 @@ describe('Opportunities on a brand without topics', () => {
   });
 
   it('asks for a topic first, with a way to the Topics tab, and keeps the topic on the card', async () => {
-    render();
+    await render();
     await act(async () => button('Review & track')!.click());
     await act(async () => button('Track 2 prompts')!.click());
     expect(document.body.textContent).toContain('Add a topic first');
@@ -416,5 +415,125 @@ describe('Opportunities — review a topic before tracking it', () => {
     await act(async () => button('Track')!.click());
     expect(trackSuggestions).toHaveBeenCalledWith(['s9']);
     expect(boxes()).toHaveLength(0);
+  });
+});
+
+describe('Opportunities — Review & track waits for the room', () => {
+  it('stays off while the prompt locations load, then opens with the ones that fit ticked', async () => {
+    let resolve!: (q: Awaited<ReturnType<typeof getLocationQuota>>) => void;
+    vi.mocked(getLocationQuota).mockReturnValue(new Promise((r) => (resolve = r)));
+    await act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Opportunities
+            brandId="b1"
+            suggestions={[suggestion('s1', 'Espresso', 800), suggestion('s2', 'Espresso', 400)]}
+            trackedTopicIds={[]}
+            topics={null}
+            entities={null}
+            contentUsage={null}
+            onTracked={() => {}}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const review = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.textContent === 'Review & track',
+      )!;
+    const title = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+        b.textContent?.startsWith('Espresso'),
+      )!;
+    expect(review().disabled).toBe(true);
+    expect(title().disabled).toBe(true);
+    await act(async () =>
+      resolve({ maxPrompts: 50, used: 49, planId: 'starter', planName: 'Starter', region: 'US' }),
+    );
+    expect(review().disabled).toBe(false);
+    await act(async () => review().click());
+    const ticked = [
+      ...container.querySelectorAll<HTMLButtonElement>('button[role="checkbox"]'),
+    ].filter((b) => b.getAttribute('aria-checked') === 'true');
+    expect(ticked).toHaveLength(1);
+  });
+});
+
+/** trackSuggestions takes at most 25 ids a call: a bigger topic goes in batches. */
+describe('Opportunities — a topic of more than 25 prompts', () => {
+  const many = Array.from({ length: 30 }, (_, i) => suggestion(`s${i + 1}`, 'Espresso', 1000 - i));
+  const ids = many.map((s) => s.id);
+  const render = (onTracked = vi.fn()) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Opportunities
+            brandId="b1"
+            suggestions={many}
+            trackedTopicIds={[]}
+            topics={null}
+            entities={null}
+            contentUsage={null}
+            onTracked={onTracked}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+  const button = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  let warning: MockInstance<typeof toast.warning>;
+
+  beforeEach(() => {
+    warning = vi.spyOn(toast, 'warning');
+    vi.mocked(trackSuggestions).mockReset();
+    vi.stubGlobal(
+      'open',
+      vi.fn(() => null),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('sends the ticked ids 25 at a time and counts the batches together', async () => {
+    vi.mocked(trackSuggestions)
+      .mockResolvedValueOnce({ trackedIds: ids.slice(0, 25), skippedIds: [] })
+      .mockResolvedValueOnce({
+        trackedIds: ids.slice(25, 29),
+        waitingIds: ids.slice(27, 29),
+        skippedIds: ids.slice(29),
+      });
+    const onTracked = vi.fn();
+    await render(onTracked);
+    await act(async () => button('Review & track').click());
+    await act(async () => button('Track 30 prompts').click());
+    expect(trackSuggestions).toHaveBeenNthCalledWith(1, ids.slice(0, 25));
+    expect(trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
+    // 29 added, 2 of them waiting: 27 are tracked and take room on the plan.
+    expect(onTracked).toHaveBeenCalledWith(27);
+    expect(warning).toHaveBeenCalledWith('27 added, 2 waiting for a spot', expect.anything());
+  });
+
+  it('stops at a batch that fails and reports what the earlier ones did', async () => {
+    vi.mocked(trackSuggestions).mockResolvedValueOnce({
+      trackedIds: ids.slice(0, 10),
+      skippedIds: [],
+      error: 'full',
+      code: 'plan_limit',
+    });
+    const onTracked = vi.fn();
+    await render(onTracked);
+    await act(async () => button('Review & track').click());
+    await act(async () => button('Track 30 prompts').click());
+    expect(trackSuggestions).toHaveBeenCalledTimes(1);
+    expect(onTracked).toHaveBeenCalledWith(10);
+    expect(warning).toHaveBeenCalledWith(
+      "Tracked 10 of 30: your plan's prompt locations are full.",
+      expect.anything(),
+    );
   });
 });

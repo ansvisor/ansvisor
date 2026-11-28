@@ -15,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { formatRegionDisplay } from '@/lib/region';
 import { ADD_ONS_HREF } from '@/lib/billing/add-on-links';
 import { getLocationQuota, type LocationQuota } from '@/lib/actions/prompt';
-import { trackSuggestions } from '@/lib/actions/prompt-suggestions';
+import { trackSuggestions, type TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { sendTopicOpportunityToActionCenter } from '@/lib/actions/topic';
 import { generateOpportunitiesOnDemand, getGenerationJobStatus } from '@/lib/actions/content';
 import { waitForContentJob } from '@/lib/content-job';
@@ -23,6 +23,7 @@ import { openPendingTab } from '@/lib/pending-tab';
 import type { ContentUsage } from '@/lib/content-usage';
 import {
   contentLeft,
+  inBatches,
   LOCATIONS_PER_SUGGESTION,
   locationRoom,
   opportunities,
@@ -275,13 +276,23 @@ export function Opportunities({
     const tab = openPendingTab(t('addingPrompts'));
     setBusy(item.key);
     try {
-      const {
-        trackedIds: done,
-        waitingIds = [],
-        skippedIds,
-        error,
-        code,
-      } = await trackSuggestions(ids);
+      // trackSuggestions takes 25 at a time: a bigger topic goes in batches,
+      // combined into one result, stopping at the first batch that fails.
+      const done: string[] = [];
+      const waitingIds: string[] = [];
+      const skippedIds: string[] = [];
+      let error: string | undefined;
+      let code: TrackSuggestionsResult['code'];
+      for (const batch of inBatches(ids)) {
+        const r = await trackSuggestions(batch);
+        done.push(...r.trackedIds);
+        waitingIds.push(...(r.waitingIds ?? []));
+        skippedIds.push(...r.skippedIds);
+        if (r.error) {
+          ({ error, code } = r);
+          break;
+        }
+      }
       // Skipped ones were accepted or dismissed elsewhere: they leave the list too.
       if (done.length + skippedIds.length > 0) {
         setTrackedIds((prev) => new Set([...prev, ...done, ...skippedIds]));
@@ -491,6 +502,8 @@ export function Opportunities({
                 const open = reviewable && reviewing === item.key;
                 const panelId = `${panelPrefix}-panel-${index}`;
                 const onReview = guard(() => review(item), { action: tActions('trackPrompts') });
+                // The room decides what starts ticked: wait for it to be read.
+                const roomLoading = quota === undefined;
                 return (
                   <li key={item.key} className="py-2.5 first:pt-0 last:pb-0">
                     <div className="flex items-center gap-2.5">
@@ -508,6 +521,7 @@ export function Opportunities({
                             aria-expanded={open}
                             aria-controls={panelId}
                             title={item.title}
+                            disabled={roomLoading}
                             onClick={onReview}
                           >
                             <span className="truncate">{item.title}</span>
@@ -559,8 +573,12 @@ export function Opportunities({
                                 className="h-7 gap-1.5 px-2.5 text-xs"
                                 aria-expanded={open}
                                 aria-controls={panelId}
+                                disabled={roomLoading}
                                 onClick={onReview}
                               >
+                                {roomLoading && (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                )}
                                 {t('reviewTrack')}
                               </Button>
                             ) : (

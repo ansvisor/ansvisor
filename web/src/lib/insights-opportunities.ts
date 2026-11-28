@@ -211,3 +211,13 @@ export function preselected(suggestionIds: readonly string[], left: number | nul
   if (left === null) return [...suggestionIds];
   return suggestionIds.slice(0, Math.floor(left / LOCATIONS_PER_SUGGESTION));
 }
+
+/** The most suggestions trackSuggestions takes in one call; more go in batches. */
+export const TRACK_BATCH = 25;
+
+/** `ids` in batches of `size`, in order. */
+export function inBatches<T>(ids: readonly T[], size: number = TRACK_BATCH): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < ids.length; i += size) out.push(ids.slice(i, i + size));
+  return out;
+}

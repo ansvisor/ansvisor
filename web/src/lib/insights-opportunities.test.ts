@@ -3,6 +3,7 @@ import type { TopicCompetitors } from './insights-topics';
 import {
   contentLeft,
   gapWeight,
+  inBatches,
   locationRoom,
   opportunities,
   preselected,
@@ -260,5 +261,14 @@ describe('preselected', () => {
   it('ticks the first (highest-volume) ones up to the room left', () => {
     expect(preselected(ids, 2)).toEqual(['a', 'b']);
     expect(preselected(ids, 0)).toEqual([]);
+  });
+});
+
+describe('inBatches', () => {
+  it('splits ids into batches of 25, in order', () => {
+    const ids = Array.from({ length: 53 }, (_, i) => i);
+    expect(inBatches(ids).map((b) => b.length)).toEqual([25, 25, 3]);
+    expect(inBatches(ids).flat()).toEqual(ids);
+    expect(inBatches([])).toEqual([]);
   });
 });
