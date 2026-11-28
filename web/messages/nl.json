@@ -20421,6 +20421,11 @@
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",
     "addBrand": "Merk toevoegen",
     "addBrandAddOn": "Voeg een merk toe aan uw abonnement",
+    "limit": {
+      "title": "De merken van je abonnement zijn vol",
+      "body": "Je {plan}-abonnement bevat {count, plural, one {# merk} other {# merken}} en ze zijn allemaal in gebruik. Maak ruimte voordat je een nieuw merk instelt.",
+      "upgrade": "Abonnement upgraden"
+    },
     "showAllBrands": "Al mijn merken tonen",
     "visitBrandSettings": "Merkinstellingen openen",
     "workspaceSettings": "Werkruimte-instellingen",

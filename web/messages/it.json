@@ -20421,6 +20421,11 @@
     "description": "Gestisci tutti i brand che monitori sulle piattaforme IA.",
     "addBrand": "Aggiungi brand",
     "addBrandAddOn": "Aggiungi un brand al tuo piano",
+    "limit": {
+      "title": "I brand del tuo piano sono esauriti",
+      "body": "Il tuo piano {plan} include {count, plural, one {# brand} other {# brand}} e sono tutti in uso. Fai spazio prima di configurare un nuovo brand.",
+      "upgrade": "Passa a un piano superiore"
+    },
     "showAllBrands": "Mostra tutti i miei brand",
     "visitBrandSettings": "Vai alle impostazioni del brand",
     "workspaceSettings": "Impostazioni area di lavoro",

@@ -20362,6 +20362,11 @@
     "description": "管理您在各 AI 平台上追踪的所有品牌。",
     "addBrand": "添加品牌",
     "addBrandAddOn": "为您的套餐添加品牌",
+    "limit": {
+      "title": "您套餐的品牌名额已满",
+      "body": "您的 {plan} 套餐包含 {count} 个品牌，且已全部使用。请先腾出名额，再设置新品牌。",
+      "upgrade": "升级套餐"
+    },
     "showAllBrands": "显示我的所有品牌",
     "visitBrandSettings": "访问品牌设置",
     "workspaceSettings": "工作区设置",

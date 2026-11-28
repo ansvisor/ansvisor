@@ -20419,6 +20419,11 @@
     "description": "Gestione todas las marcas a las que hace seguimiento en las plataformas de IA.",
     "addBrand": "Añadir marca",
     "addBrandAddOn": "Añadir una marca a su plan",
+    "limit": {
+      "title": "Las marcas de tu plan están completas",
+      "body": "Tu plan {plan} incluye {count, plural, one {# marca} other {# marcas}} y todas están en uso. Haz sitio antes de configurar una nueva marca.",
+      "upgrade": "Mejorar plan"
+    },
     "showAllBrands": "Mostrar todas mis marcas",
     "visitBrandSettings": "Ir a la configuración de la marca",
     "workspaceSettings": "Configuración del espacio de trabajo",

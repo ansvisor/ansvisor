@@ -20412,6 +20412,11 @@
     "description": "Zarządzaj wszystkimi markami monitorowanymi na platformach AI.",
     "addBrand": "Dodaj markę",
     "addBrandAddOn": "Dodaj markę do swojego planu",
+    "limit": {
+      "title": "Limit marek w Twoim planie został wyczerpany",
+      "body": "Twój plan {plan} obejmuje {count, plural, one {# markę} few {# marki} many {# marek} other {# marki}} i wszystkie są w użyciu. Zwolnij miejsce, zanim skonfigurujesz nową markę.",
+      "upgrade": "Zmień plan"
+    },
     "showAllBrands": "Pokaż wszystkie moje marki",
     "visitBrandSettings": "Przejdź do ustawień marki",
     "workspaceSettings": "Ustawienia przestrzeni roboczej",

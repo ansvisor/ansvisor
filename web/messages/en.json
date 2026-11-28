@@ -20026,6 +20026,11 @@
     "description": "Manage all the brands you track across AI platforms.",
     "addBrand": "Add Brand",
     "addBrandAddOn": "Add a brand to your plan",
+    "limit": {
+      "title": "Your plan's brands are full",
+      "body": "Your {plan} plan includes {count, plural, one {# brand} other {# brands}}, and all of them are in use. Make room for a new brand before you set it up.",
+      "upgrade": "Upgrade plan"
+    },
     "showAllBrands": "Show My All Brands",
     "visitBrandSettings": "Visit Brand Setting",
     "workspaceSettings": "Workspace Settings",
