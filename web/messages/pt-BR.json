@@ -2384,6 +2384,13 @@
         "goal": "Meta",
         "doneWhen": "Concluído quando",
         "whatHappened": "O que aconteceu",
+        "runs": {
+          "title": "Execuções nesta ação",
+          "chat": "Chat",
+          "deletedAgent": "Um agente excluído",
+          "status": "{status, select, queued {Na fila · começa quando chegar a vez} running {Em andamento} needs_you {Precisa de você} done {Concluído} failed {Falhou} stopped {Parado} skipped {Ignorado} paused_cap {Pausado no limite de IA} started {Iniciado} other {}}",
+          "open": "Abrir chat"
+        },
         "kpis": "KPIs",
         "kpiBrandGoal": "{timeframe, select, weekly {Meta semanal da marca} quarterly {Meta trimestral da marca} other {Meta mensal da marca}}: {target}",
         "noKpis": "Nenhum KPI configurado está vinculado a esta ação.",

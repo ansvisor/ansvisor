@@ -19,6 +19,7 @@ import type { CompatibleAgents } from '@/lib/chat/agent-action';
 import type { ChatDenialCard } from '@/lib/chat/events';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { PickerLoading } from './run-agent-button';
+import { announceActionRun } from './action-runs-section';
 import { useShowChat } from './use-show-chat';
 
 /**
@@ -109,6 +110,7 @@ export function RunAgentPicker({
         const answer = await runAgentOnAction(agent.id, action.id);
         if (!answer.ok) return refused(answer);
         onClose();
+        announceActionRun(action.id);
         const run = answer.runs[0];
         const words = { agent: agent.name, no };
         // Ended before it started (the action closed meanwhile): say why, not "queued".
@@ -139,6 +141,7 @@ export function RunAgentPicker({
       const answer = await runChatOnAction(action.id, timezone);
       if (!answer.ok) return refused(answer);
       onClose();
+      announceActionRun(action.id);
       const words = { no };
       toast(
         answer.repeated

@@ -2384,6 +2384,13 @@
         "goal": "目標",
         "doneWhen": "完了条件",
         "whatHappened": "発生した事象",
+        "runs": {
+          "title": "このアクションの実行",
+          "chat": "Chat",
+          "deletedAgent": "削除されたエージェント",
+          "status": "{status, select, queued {待機中 · 順番が来たら開始} running {実行中} needs_you {対応が必要} done {完了} failed {失敗} stopped {停止} skipped {スキップ} paused_cap {AI上限で一時停止} started {開始} other {}}",
+          "open": "チャットを開く"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {ブランドの週間目標} quarterly {ブランドの四半期目標} other {ブランドの月間目標}}:{target}",
         "noKpis": "このアクションにリンクされた設定済みKPIはありません。",

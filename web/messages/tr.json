@@ -2384,6 +2384,13 @@
         "goal": "Hedef",
         "doneWhen": "Tamamlanma kriteri",
         "whatHappened": "Ne oldu",
+        "runs": {
+          "title": "Bu aksiyondaki çalıştırmalar",
+          "chat": "Chat",
+          "deletedAgent": "Silinmiş bir agent",
+          "status": "{status, select, queued {Sırada · sırası gelince başlar} running {Çalışıyor} needs_you {Sizi bekliyor} done {Tamamlandı} failed {Başarısız} stopped {Durduruldu} skipped {Atlandı} paused_cap {AI limitinde duraklatıldı} started {Başladı} other {}}",
+          "open": "Sohbeti aç"
+        },
         "kpis": "KPI'lar",
         "kpiBrandGoal": "{timeframe, select, weekly {Marka haftalık hedefi} quarterly {Marka üç aylık hedefi} other {Marka aylık hedefi}}: {target}",
         "noKpis": "Bu aksiyona bağlı yapılandırılmış KPI yok.",

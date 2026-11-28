@@ -2384,6 +2384,13 @@
         "goal": "목표",
         "doneWhen": "완료 조건",
         "whatHappened": "발생 내역",
+        "runs": {
+          "title": "이 액션의 실행",
+          "chat": "Chat",
+          "deletedAgent": "삭제된 에이전트",
+          "status": "{status, select, queued {대기 중 · 차례가 오면 시작} running {실행 중} needs_you {확인 필요} done {완료} failed {실패} stopped {중지됨} skipped {건너뜀} paused_cap {AI 한도에서 일시 중지} started {시작됨} other {}}",
+          "open": "채팅 열기"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {브랜드 주간 목표} quarterly {브랜드 분기 목표} other {브랜드 월간 목표}}: {target}",
         "noKpis": "이 액션에 연결된 설정된 KPI가 없습니다.",

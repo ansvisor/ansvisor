@@ -2384,6 +2384,13 @@
         "goal": "Doel",
         "doneWhen": "Klaar wanneer",
         "whatHappened": "Wat er is gebeurd",
+        "runs": {
+          "title": "Runs op deze actie",
+          "chat": "Chat",
+          "deletedAgent": "Een verwijderde agent",
+          "status": "{status, select, queued {In de wachtrij · start als het zijn beurt is} running {Bezig} needs_you {Heeft u nodig} done {Klaar} failed {Mislukt} stopped {Gestopt} skipped {Overgeslagen} paused_cap {Gepauzeerd op zijn AI-limiet} started {Gestart} other {}}",
+          "open": "Chat openen"
+        },
         "kpis": "KPI's",
         "kpiBrandGoal": "{timeframe, select, weekly {Wekelijks merkdoel} quarterly {Kwartaaldoel van het merk} other {Maandelijks merkdoel}}: {target}",
         "noKpis": "Er zijn geen geconfigureerde KPI's gekoppeld aan deze actie.",

@@ -2384,6 +2384,13 @@
         "goal": "Cel",
         "doneWhen": "Warunek ukończenia",
         "whatHappened": "Co się stało",
+        "runs": {
+          "title": "Uruchomienia w tej akcji",
+          "chat": "Chat",
+          "deletedAgent": "Usunięty agent",
+          "status": "{status, select, queued {W kolejce · rusza, gdy przyjdzie jego kolej} running {W toku} needs_you {Czeka na Ciebie} done {Gotowe} failed {Nie powiodło się} stopped {Zatrzymane} skipped {Pominięte} paused_cap {Wstrzymane na limicie AI} started {Rozpoczęte} other {}}",
+          "open": "Otwórz czat"
+        },
         "kpis": "Wskaźniki KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {Tygodniowy cel marki} quarterly {Kwartalny cel marki} other {Miesięczny cel marki}}: {target}",
         "noKpis": "Brak skonfigurowanych wskaźników KPI powiązanych z tym działaniem.",
