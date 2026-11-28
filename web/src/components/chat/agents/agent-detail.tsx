@@ -50,6 +50,7 @@ import {
 import { readAgent, readAgentRuns } from './agent-requests';
 import { useAgentWords, type AgentWords } from './agent-words';
 import { useAgentActions, type AgentButton } from './use-agent-actions';
+import { RunNowDialog } from './run-now-dialog';
 
 /**
  * An agent's detail (CHAT-21 §C; governance mockup `#g-agent`; CHAT-27 item
@@ -870,6 +871,11 @@ export function AgentDetail({
   return (
     <div className="max-w-[1100px]">
       {actions.denial && <AgentDenial denial={actions.denial} onClose={actions.clearDenial} />}
+      <RunNowDialog
+        ask={actions.runAsk}
+        onConfirm={actions.confirmRun}
+        onCancel={actions.cancelRun}
+      />
 
       <Link
         href="/dashboard/agents?tab=yours"
@@ -1236,6 +1242,7 @@ export function AgentDetail({
             </div>
           </div>
           <div
+            id="runs"
             data-slot="agent-runs"
             className="overflow-hidden rounded-[14px] border bg-card shadow-[0_1px_2px_rgba(10,10,10,.04)]"
           >

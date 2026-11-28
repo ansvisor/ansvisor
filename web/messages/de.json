@@ -8047,6 +8047,7 @@
     "toast": {
       "ran": "{count, plural, one {Durchlauf für {brand} eingereiht} other {# Durchläufe eingereiht, einer pro Marke}}",
       "ranAgain": "Wurde bereits vor einer Minute gestartet",
+      "openRuns": "Durchläufe öffnen",
       "paused": "{name} pausiert · Trigger werden angehalten, bis Sie ihn fortsetzen",
       "resumed": "{name} fortgesetzt",
       "activated": "Agent ist aktiv. Nächster Durchlauf {when}",
@@ -8067,6 +8068,15 @@
       "body": "„{name}“ wird gelöscht. Bisherige Durchläufe und Dateien bleiben erhalten.",
       "cancel": "Abbrechen",
       "confirm": "Löschen"
+    },
+    "runConfirm": {
+      "title": "{name} jetzt ausführen?",
+      "brands": "{count, plural, one {Läuft für # Marke} other {Läuft für # Marken, ein Durchlauf pro Marke}}",
+      "usage": "Verbraucht die KI-Nutzung Ihres Tarifs.",
+      "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
+      "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
+      "ownKey": "Wird über Ihren {provider}-Schlüssel abgerechnet, nicht über die KI-Nutzung Ihres Tarifs.",
+      "cancel": "Abbrechen"
     },
     "skills": {
       "winback": "Verlorene Zitierungen zurückgewinnen",

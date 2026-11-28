@@ -8041,6 +8041,7 @@
     "toast": {
       "ran": "{count, plural, one {Ejecución en cola para {brand}} other {# ejecuciones en cola, una por marca}}",
       "ranAgain": "Ya se inició hace un minuto",
+      "openRuns": "Abrir ejecuciones",
       "paused": "{name} en pausa · sus activadores se detienen hasta que lo reanude",
       "resumed": "{name} reanudado",
       "activated": "El agente está activo. Próxima ejecución: {when}",
@@ -8061,6 +8062,15 @@
       "body": "Se eliminará «{name}». Se conservarán sus ejecuciones y archivos anteriores.",
       "cancel": "Cancelar",
       "confirm": "Eliminar"
+    },
+    "runConfirm": {
+      "title": "¿Ejecutar {name} ahora?",
+      "brands": "{count, plural, one {Se ejecuta en # marca} other {Se ejecuta en # marcas, una ejecución por marca}}",
+      "usage": "Consume el uso de IA de su plan.",
+      "usageCap": "Consume el uso de IA de su plan: como máximo el {cap} de su límite mensual de IA por ejecución.",
+      "usageAverage": "Sus ejecuciones usaron alrededor del {average} cada una en los últimos 30 días.",
+      "ownKey": "Se factura a su clave de {provider}, no al uso de IA de su plan.",
+      "cancel": "Cancelar"
     },
     "skills": {
       "winback": "Recuperar Citas perdidas",

@@ -8018,6 +8018,7 @@
     "toast": {
       "ran": "{count, plural, other {{brand}에 대해 실행이 대기열에 추가되었습니다}}",
       "ranAgain": "1분 전에 이미 시작되었습니다",
+      "openRuns": "실행 열기",
       "paused": "{name} 일시 정지됨 · 다시 시작할 때까지 트리거가 중지됩니다",
       "resumed": "{name} 재개됨",
       "activated": "에이전트가 켜졌습니다. 다음 실행: {when}",
@@ -8038,6 +8039,15 @@
       "body": "“{name}”이(가) 삭제됩니다. 이전 실행 기록과 파일은 유지됩니다.",
       "cancel": "취소",
       "confirm": "삭제"
+    },
+    "runConfirm": {
+      "title": "{name}을(를) 지금 실행할까요?",
+      "brands": "{count, plural, other {브랜드 #개에서 실행(브랜드마다 1회)}}",
+      "usage": "플랜의 AI 사용량을 사용합니다.",
+      "usageCap": "플랜의 AI 사용량을 사용합니다. 실행당 월간 AI 한도의 최대 {cap}입니다.",
+      "usageAverage": "최근 30일 동안 실행당 약 {average}를 사용했습니다.",
+      "ownKey": "플랜의 AI 사용량이 아니라 회원님의 {provider} 키로 청구됩니다.",
+      "cancel": "취소"
     },
     "skills": {
       "winback": "손실된 인용 되찾기",

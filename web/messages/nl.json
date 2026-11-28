@@ -8043,6 +8043,7 @@
     "toast": {
       "ran": "{count, plural, one {Uitvoering in wachtrij voor {brand}} other {# uitvoeringen in wachtrij, één per merk}}",
       "ranAgain": "Een minuut geleden al gestart",
+      "openRuns": "Uitvoeringen openen",
       "paused": "{name} gepauzeerd · triggers stoppen totdat u deze hervat",
       "resumed": "{name} hervat",
       "activated": "Agent is ingeschakeld. Volgende uitvoering: {when}",
@@ -8063,6 +8064,15 @@
       "body": "“{name}” wordt verwijderd. Eerdere uitvoeringen en bestanden blijven bewaard.",
       "cancel": "Annuleren",
       "confirm": "Verwijderen"
+    },
+    "runConfirm": {
+      "title": "{name} nu uitvoeren?",
+      "brands": "{count, plural, one {Draait voor # merk} other {Draait voor # merken, één uitvoering per merk}}",
+      "usage": "Verbruikt het AI-gebruik van uw abonnement.",
+      "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
+      "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
+      "ownKey": "Gefactureerd via uw {provider}-sleutel, niet via het AI-gebruik van uw abonnement.",
+      "cancel": "Annuleren"
     },
     "skills": {
       "winback": "Verloren citaten herwinnen",

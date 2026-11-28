@@ -7994,6 +7994,7 @@
     "toast": {
       "ran": "{count, plural, other {已为 {brand} 排队 # 次运行}}",
       "ranAgain": "一分钟前已启动",
+      "openRuns": "打开运行记录",
       "paused": "{name} 已暂停 · 其触发器已停止，直至您恢复它",
       "resumed": "{name} 已恢复",
       "activated": "智能体已开启。下次运行时间：{when}",
@@ -8014,6 +8015,15 @@
       "body": "“{name}”将被删除。其历史运行记录和文件将保留。",
       "cancel": "取消",
       "confirm": "删除"
+    },
+    "runConfirm": {
+      "title": "现在运行 {name} 吗？",
+      "brands": "{count, plural, other {在 # 个品牌上运行，每个品牌一次}}",
+      "usage": "消耗您套餐的 AI 用量。",
+      "usageCap": "消耗您套餐的 AI 用量：每次运行最多占每月 AI 额度的 {cap}。",
+      "usageAverage": "过去 30 天内，每次运行约消耗 {average}。",
+      "ownKey": "费用计入您的 {provider} 密钥，而非套餐的 AI 用量。",
+      "cancel": "取消"
     },
     "skills": {
       "winback": "赢回丢失的引用",
