@@ -219,7 +219,7 @@ describe('connectionRecords', () => {
       account: 'catalog.acme.com',
       access: 'read_only',
       settingsHref: '/dashboard/settings/integrations#product-catalog',
-      uses: ['/shopping'],
+      uses: ['/shopping', '/feed-advisor'],
     });
     expect(connectionToolName('bigcommerce')).toBe('BigCommerce');
     // A failed sign-in counts as connected nowhere: Merchant Center shows once the brand has it.
