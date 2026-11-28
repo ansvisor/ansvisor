@@ -8,6 +8,7 @@ import {
   ListChecks,
   ListPlus,
   MoreHorizontal,
+  PlugZap,
   RotateCcw,
   Send,
   Sparkles,
@@ -27,7 +28,8 @@ import { LoadingDots } from '@/components/ui/loading-dots';
  * An Opportunities list row's actions, in one "…" menu as the panel keeps
  * its own (the user's spec): Write this and Send to Editor (Open draft once
  * one is being written), Send to Plan (Open in Plan once it is a priority
- * there), Send to Workflow, the full page in a new tab, and Dismiss.
+ * there), Send to Workflow — or Connect a workflow while no webhook
+ * takes opportunities (UX-02) — the full page in a new tab, and Dismiss.
  */
 export function OpportunityRowMenu({
   title,
@@ -56,8 +58,12 @@ export function OpportunityRowMenu({
   };
   /** Its Plan row's priority mark (undefined while looked up); null when not offered. */
   plan: { prioritized: boolean | undefined; onSend: () => void; onOpen: () => void } | null;
-  /** The CMS webhook; null when not offered. */
-  workflow: { sending: boolean; onSend: () => void } | null;
+  /**
+   * The workflow webhook (n8n, Make, Zapier): Send, which asks first, or
+   * Connect a workflow, which opens its settings, when none takes
+   * opportunities; null when not offered (or not known yet).
+   */
+  workflow: { sending: boolean; onSend: () => void } | { onConnect: () => void } | null;
   pageHref: string;
   onDismiss?: () => void;
 }) {
@@ -135,12 +141,22 @@ export function OpportunityRowMenu({
             {plan.prioritized ? t('openInPlan') : t('sendToPlan')}
           </DropdownMenuItem>
         )}
-        {workflow && (
-          <DropdownMenuItem className="gap-2" onClick={workflow.onSend} disabled={workflow.sending}>
-            {workflow.sending ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
-            {t('sendToWorkflow')}
-          </DropdownMenuItem>
-        )}
+        {workflow &&
+          ('onConnect' in workflow ? (
+            <DropdownMenuItem className="gap-2" onClick={workflow.onConnect}>
+              <PlugZap className="h-3.5 w-3.5" />
+              {t('connectWorkflow')}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem
+              className="gap-2"
+              onClick={workflow.onSend}
+              disabled={workflow.sending}
+            >
+              {workflow.sending ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
+              {t('sendToWorkflow')}
+            </DropdownMenuItem>
+          ))}
         {/* The full page, in a new tab so the list stays put. */}
         <DropdownMenuItem
           className="gap-2"

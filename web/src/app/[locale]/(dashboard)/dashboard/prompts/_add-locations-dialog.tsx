@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -78,6 +79,7 @@ export function AddLocationsDialog({
   onDone: () => void;
 }) {
   const t = useTranslations('prompts.addLocations');
+  const serverError = useServerErrorText();
   const [mode, setMode] = useState<Mode>('add');
   const [locations, setLocations] = useState<string[]>([]);
   const [scope, setScope] = useState<Scope>('all');
@@ -166,7 +168,7 @@ export function AddLocationsDialog({
         locations,
       );
       if ('error' in result) {
-        setError(result.error);
+        setError(serverError(result, result.error));
         return;
       }
       toast.success(t(removing ? 'removed' : 'done', { count: result.updated }));
