@@ -83,7 +83,17 @@
     "location_limit": "Planınızdaki Prompt konum hakkı doldu: her Prompt, takip ettiği her konum için bir kez sayılır ve duraklatılan Prompt'lar sayılmaz. Bazılarını kaldırın veya duraklatın ya da planınızı yükseltin.",
     "brand_limit": "Planınızdaki tüm marka hakları kullanımda. Daha fazla eklemek için planınızı yükseltin.",
     "demo_brand": "Bu demo markasıdır: verileri örnek veridir, bu nedenle değiştirilemez veya çalıştırılamaz. Değişikliği kendi markanızda yapın.",
-    "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin."
+    "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin.",
+    "no_platform": "En az bir platform veya model seçin.",
+    "no_location": "En az bir konum seçin.",
+    "unknown_location": "{count, plural, one {Bu konum kodu tanınmıyor} other {Bu konum kodları tanınmıyor}}: {codes}.",
+    "no_prompt": "En az bir Prompt seçin.",
+    "no_tag": "En az bir etiket girin.",
+    "prompts_unavailable": "Seçilen Prompt'ların hiçbiri artık kullanılamıyor. Sayfayı yenileyip tekrar deneyin.",
+    "text_required": "Prompt metnini girin.",
+    "limit_check_failed": "Planınızdaki Prompt konumları kontrol edilemedi. Tekrar deneyin.",
+    "too_many_prompts": "Tek seferde en fazla {max, number} Prompt içe aktarın.",
+    "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin."
   },
   "aiUsage": {
     "meter": {
@@ -16927,6 +16937,55 @@
         "empty": "Bu Prompt için açık fırsat yok.",
         "briefReady": "Brief hazır",
         "viewAll": "Tümünü gör ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Analiz edilecek aktif Prompt yok. Önce bir markaya Prompt ekleyin.",
+        "startFailed": "Hacim analizi başlatılamadı. Lütfen tekrar deneyin.",
+        "refreshFailed": "Hacimler yenilenemedi. Lütfen tekrar deneyin.",
+        "quotaExceeded": "Aylık hacim analizi limitine ulaşıldı. Daha fazlası için planınızı yükseltin.",
+        "notInPlan": "Hacim analizi mevcut planınıza dahil değil.",
+        "allHaveData": "Her aktif Prompt'un zaten hacim verisi var.",
+        "analyzing": "{count, plural, one {# Prompt analiz ediliyor} other {# Prompt analiz ediliyor}}; arka planda devam eder.",
+        "alreadyRunning": "Bu marka için hacim analizi zaten çalışıyor.",
+        "finished": "Hacim analizi tamamlandı.",
+        "stillRunning": "Arka planda analiz sürüyor; kalanlar için bu sayfayı daha sonra yeniden açın.",
+        "refreshed": "{count, plural, one {# Prompt için hacimler yenilendi} other {# Prompt için hacimler yenilendi}}"
+      },
+      "suggest": {
+        "writing": "İçerik önerisi yazılıyor…",
+        "writingOf": "İçerik önerileri yazılıyor… {done}/{total}",
+        "created": "İçerik önerisi oluşturuldu",
+        "open": "Aç",
+        "existing": "Bu Prompt'un zaten bir içerik önerisi var",
+        "openExisting": "Mevcut olanı aç",
+        "openContent": "İçerik'i aç",
+        "limited": "Aylık içerik limitine ulaşıldı.",
+        "nothing": "Bu Prompt için henüz öneri yazılamadı",
+        "nothingWhy": "Önce takip edilen yanıtlara ve bir Prompt grubuna ihtiyacı var; ikisi de bir sonraki takip çalıştırmasıyla gelir.",
+        "quotaUntouched": "Aylık içerik kotanızdan hiçbir şey kullanılmadı.",
+        "failed": "İçerik önerisi yazılamadı",
+        "timeout": "İçerik önerisi hâlâ yazılıyor",
+        "timeoutWhy": "Bittiğinde İçerik'te görünecek.",
+        "limitResets": "Limite ulaşıldı · {date} tarihinde sıfırlanır",
+        "monthlyLimit": "Aylık limite ulaşıldı"
+      },
+      "bulk": {
+        "checkingQuota": "İçerik kotanız kontrol ediliyor…",
+        "limitReached": "Aylık limite ulaşıldı",
+        "selectUpTo": "İçerik önermek için en fazla {max} seçin",
+        "detailExisting": "{count} tanesinin zaten vardı",
+        "detailNothing": "{count} tanesi önce takip edilen yanıtlara ve bir Prompt grubuna ihtiyaç duyuyor",
+        "detailStillWriting": "{count} tanesi hâlâ yazılıyor",
+        "detailFailed": "{count} tanesi başarısız oldu",
+        "detailLimited": "aylık limite ulaşıldı",
+        "detailNotStarted": "{count} tanesi başlatılmadı",
+        "created": "{count, plural, one {# içerik önerisi oluşturuldu} other {# içerik önerisi oluşturuldu}}",
+        "limited": "Aylık içerik limitine ulaşıldı.",
+        "allExisting": "{count, plural, one {Bu Prompt'un zaten bir içerik önerisi var} other {Bu Prompt'ların zaten içerik önerileri var}}",
+        "allFailed": "İçerik önerileri yazılamadı",
+        "none": "Yeni içerik önerisi yok"
       }
     }
   },

@@ -23,6 +23,13 @@ export function toggleAll(pageIds: string[], selected: ReadonlySet<string>): Set
   return allSelected(pageIds, selected) ? new Set() : new Set(pageIds);
 }
 
+/**
+ * The bar's words (prompts.outcomes.bulk), as next-intl's `t` gives them:
+ * the page hands its translator in, so these lines are in the person's
+ * language (UX-17).
+ */
+export type BulkWords = (key: string, values?: Record<string, string | number>) => string;
+
 /** The smallest plan's per-request cap, for when the quota can't be read. */
 export const FALLBACK_PER_REQUEST = 3;
 
@@ -38,13 +45,14 @@ export const FALLBACK_PER_REQUEST = 3;
 export function bulkSuggestBlock(
   count: number,
   usage: ContentUsage | null,
-  { unavailable = false, isLocked = false }: { unavailable?: boolean; isLocked?: boolean } = {},
+  { unavailable = false, isLocked = false }: { unavailable?: boolean; isLocked?: boolean },
+  t: BulkWords,
 ): string | null {
   if (isNoPlan(usage, isLocked)) return null;
-  if (!usage && !unavailable) return 'Checking your content quota…';
+  if (!usage && !unavailable) return t('checkingQuota');
   const max = usage ? onDemandMax(usage) : FALLBACK_PER_REQUEST;
-  if (max === 0) return 'Monthly limit reached';
-  return count > max ? `Select up to ${max} to suggest content` : null;
+  if (max === 0) return t('limitReached');
+  return count > max ? t('selectUpTo', { max }) : null;
 }
 
 /** How a run of suggestions went, prompt by prompt. */
@@ -167,54 +175,53 @@ export async function runInTurn<T>(
   return tally;
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 /**
  * The toast at the end of a run: what was written as the title, the rest as
- * one line. The tone follows what the user got out of it.
+ * one line, in the person's language (`words`). The tone follows what the
+ * user got out of it.
  */
-export function bulkSuggestSummary(t: BulkSuggestTally): {
+export function bulkSuggestSummary(
+  tally: BulkSuggestTally,
+  words: BulkWords,
+): {
   tone: 'success' | 'info' | 'error';
   title: string;
   description: string | undefined;
 } {
+  const t = tally;
   const handled = t.created.length + t.existing.length + t.nothing + t.failed + t.stillWriting;
   const notStarted = t.asked - t.attempted;
   const details = [
-    t.existing.length > 0 && `${t.existing.length} already had one`,
-    t.nothing > 0 &&
-      `${plural(t.nothing, 'needs', 'need')} tracked answers and a prompt group first`,
-    t.stillWriting > 0 && `${t.stillWriting} still being written`,
-    t.failed > 0 && `${t.failed} failed`,
-    t.limited && 'monthly limit reached',
-    notStarted > 0 && `${notStarted} not started`,
+    t.existing.length > 0 && words('detailExisting', { count: t.existing.length }),
+    t.nothing > 0 && words('detailNothing', { count: t.nothing }),
+    t.stillWriting > 0 && words('detailStillWriting', { count: t.stillWriting }),
+    t.failed > 0 && words('detailFailed', { count: t.failed }),
+    t.limited && words('detailLimited'),
+    notStarted > 0 && words('detailNotStarted', { count: notStarted }),
   ].filter((d): d is string => Boolean(d));
   const description = details.length ? capitalize(details.join(' · ')) : undefined;
 
   if (t.created.length > 0) {
     return {
       tone: 'success',
-      title: `${plural(t.created.length, 'content suggestion', 'content suggestions')} created`,
+      title: words('created', { count: t.created.length }),
       description,
     };
   }
   if (t.limited && handled === 0) {
-    return { tone: 'error', title: 'Monthly content limit reached.', description: undefined };
+    return { tone: 'error', title: words('limited'), description: undefined };
   }
   if (t.existing.length > 0 && handled === t.existing.length && !t.limited) {
     return {
       tone: 'info',
-      title:
-        t.existing.length === 1
-          ? 'This prompt already has a content suggestion'
-          : 'These prompts already have content suggestions',
+      title: words('allExisting', { count: t.existing.length }),
       description: undefined,
     };
   }
   if (t.failed > 0 && t.failed === handled) {
-    return { tone: 'error', title: "Couldn't write content suggestions", description };
+    return { tone: 'error', title: words('allFailed'), description };
   }
-  return { tone: 'info', title: 'No new content suggestions', description };
+  return { tone: 'info', title: words('none'), description };
 }
 
 function capitalize(text: string): string {

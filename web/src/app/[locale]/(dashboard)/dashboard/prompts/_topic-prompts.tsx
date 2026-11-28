@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2, Plus, RefreshCw, Sparkles, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -88,6 +89,7 @@ export function GenerateByTopic({
 }) {
   const t = useTranslations('prompts.suggestions.byTopic');
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const { guard } = useUpgradeGate();
   const { canManage } = useUserRole();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === brandId) ?? null);
@@ -185,7 +187,7 @@ export function GenerateByTopic({
       );
       if ('error' in result) {
         if (isNoTopics(result)) onNoTopics();
-        else toast.error(result.error);
+        else toast.error(serverError(result, result.error));
         return;
       }
       const added = result.importedIdx.length;

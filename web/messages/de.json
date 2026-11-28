@@ -83,7 +83,17 @@
     "location_limit": "Die Prompt-Standorte Ihres Tarifs sind ausgeschöpft: Jeder Prompt zählt einmal pro verfolgtem Standort, pausierte Prompts zählen nicht. Entfernen oder pausieren Sie einige oder wechseln Sie auf einen höheren Tarif.",
     "brand_limit": "Die Marken Ihres Tarifs sind alle belegt. Wechseln Sie auf einen höheren Tarif, um weitere hinzuzufügen.",
     "demo_brand": "Dies ist die Demo-Marke: Ihre Daten sind Beispieldaten und können nicht geändert oder ausgeführt werden. Nehmen Sie die Änderung an Ihrer eigenen Marke vor.",
-    "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace."
+    "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace.",
+    "no_platform": "Wählen Sie mindestens eine Plattform oder ein Modell.",
+    "no_location": "Wählen Sie mindestens einen Standort.",
+    "unknown_location": "{count, plural, one {Dieser Standortcode ist unbekannt} other {Diese Standortcodes sind unbekannt}}: {codes}.",
+    "no_prompt": "Wählen Sie mindestens einen Prompt.",
+    "no_tag": "Geben Sie mindestens ein Tag ein.",
+    "prompts_unavailable": "Keiner der ausgewählten Prompts ist mehr verfügbar. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "text_required": "Geben Sie den Text des Prompts ein.",
+    "limit_check_failed": "Die Prompt-Standorte Ihres Plans konnten nicht geprüft werden. Versuchen Sie es erneut.",
+    "too_many_prompts": "Importieren Sie höchstens {max, number} Prompts auf einmal.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {ist} other {sind}} nicht in Ihrem Plan. Fügen Sie Plattform-Slots unter Einstellungen › Abrechnung hinzu."
   },
   "aiUsage": {
     "meter": {
@@ -16939,6 +16949,55 @@
         "empty": "Keine offenen Potenziale für diesen Prompt.",
         "briefReady": "Brief fertig",
         "viewAll": "Alle {total} anzeigen"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Keine aktiven Prompts zum Analysieren. Fügen Sie zuerst einer Marke Prompts hinzu.",
+        "startFailed": "Die Volumenanalyse konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+        "refreshFailed": "Die Volumen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "quotaExceeded": "Das monatliche Limit für Volumenanalysen ist erreicht. Upgraden Sie Ihren Plan für mehr.",
+        "notInPlan": "Die Volumenanalyse ist nicht Teil Ihres aktuellen Plans.",
+        "allHaveData": "Jeder aktive Prompt hat bereits Volumendaten.",
+        "analyzing": "{count, plural, one {# Prompt wird analysiert} other {# Prompts werden analysiert}} – das läuft im Hintergrund weiter.",
+        "alreadyRunning": "Die Volumenanalyse läuft für diese Marke bereits.",
+        "finished": "Die Volumenanalyse ist fertig.",
+        "stillRunning": "Die Analyse läuft im Hintergrund weiter – öffnen Sie diese Seite später erneut für den Rest.",
+        "refreshed": "Volumen für {count, plural, one {# Prompt} other {# Prompts}} aktualisiert"
+      },
+      "suggest": {
+        "writing": "Inhaltsvorschlag wird geschrieben…",
+        "writingOf": "Inhaltsvorschläge werden geschrieben… {done} von {total}",
+        "created": "Inhaltsvorschlag erstellt",
+        "open": "Öffnen",
+        "existing": "Dieser Prompt hat bereits einen Inhaltsvorschlag",
+        "openExisting": "Vorhandenen öffnen",
+        "openContent": "Inhalte öffnen",
+        "limited": "Monatliches Inhaltslimit erreicht.",
+        "nothing": "Für diesen Prompt konnte noch kein Vorschlag geschrieben werden",
+        "nothingWhy": "Er braucht zuerst erfasste Antworten und eine Prompt-Gruppe; beides kommt mit seinem nächsten Tracking-Lauf.",
+        "quotaUntouched": "Von Ihrem monatlichen Inhaltskontingent wurde nichts verbraucht.",
+        "failed": "Der Inhaltsvorschlag konnte nicht geschrieben werden",
+        "timeout": "Der Inhaltsvorschlag wird noch geschrieben",
+        "timeoutWhy": "Er erscheint unter Inhalte, sobald er fertig ist.",
+        "limitResets": "Limit erreicht · wird am {date} zurückgesetzt",
+        "monthlyLimit": "Monatslimit erreicht"
+      },
+      "bulk": {
+        "checkingQuota": "Ihr Inhaltskontingent wird geprüft…",
+        "limitReached": "Monatslimit erreicht",
+        "selectUpTo": "Wählen Sie bis zu {max} aus, um Inhalte vorzuschlagen",
+        "detailExisting": "{count} hatten bereits einen",
+        "detailNothing": "{count, plural, one {# braucht} other {# brauchen}} zuerst erfasste Antworten und eine Prompt-Gruppe",
+        "detailStillWriting": "{count} werden noch geschrieben",
+        "detailFailed": "{count} fehlgeschlagen",
+        "detailLimited": "Monatslimit erreicht",
+        "detailNotStarted": "{count} nicht gestartet",
+        "created": "{count, plural, one {# Inhaltsvorschlag erstellt} other {# Inhaltsvorschläge erstellt}}",
+        "limited": "Monatliches Inhaltslimit erreicht.",
+        "allExisting": "{count, plural, one {Dieser Prompt hat bereits einen Inhaltsvorschlag} other {Diese Prompts haben bereits Inhaltsvorschläge}}",
+        "allFailed": "Die Inhaltsvorschläge konnten nicht geschrieben werden",
+        "none": "Keine neuen Inhaltsvorschläge"
       }
     }
   },
