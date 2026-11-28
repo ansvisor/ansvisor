@@ -8,7 +8,7 @@ updated: 2026-11-26
 last_checked: 2026-11-26
 owner: Cihan
 app_version: 0.3.0
-approved: false
+approved: true
 sources: [CONNECTORS.md, server/src/connectors/bigcommerce/index.js]
 ---
 

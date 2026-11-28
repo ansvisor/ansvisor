@@ -119,7 +119,11 @@ function appendProduct(product, categories, origin, items, errors) {
   const link = path?.startsWith('/') && !path.startsWith('//') ? `${origin}${path}` : undefined;
   for (const variant of product.variants) {
     const options = Object.fromEntries(
-      (variant.option_values ?? []).map((o) => [o.option_display_name.toLowerCase(), o.label]),
+      (variant.option_values ?? []).flatMap((option) =>
+        typeof option?.option_display_name === 'string'
+          ? [[option.option_display_name.toLowerCase(), option.label]]
+          : [],
+      ),
     );
     const image = variant.image_url || images[0];
     const sale = variant.sale_price ?? product.sale_price;
