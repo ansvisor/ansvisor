@@ -8035,6 +8035,7 @@
     "toast": {
       "ran": "{count, plural, one {{brand} için çalıştırma sıraya alındı} other {Marka başına bir olmak üzere # çalıştırma sıraya alındı}}",
       "ranAgain": "Zaten bir dakika önce başlatıldı",
+      "openRuns": "Çalıştırmaları aç",
       "paused": "{name} duraklatıldı · siz devam ettirene kadar tetikleyicileri durur",
       "resumed": "{name} devam ettirildi",
       "activated": "Ajan açık. Sonraki çalıştırma: {when}",
@@ -8055,6 +8056,15 @@
       "body": "“{name}” silinecek. Geçmiş çalıştırmaları ve dosyaları kalır.",
       "cancel": "İptal",
       "confirm": "Sil"
+    },
+    "runConfirm": {
+      "title": "{name} şimdi çalıştırılsın mı?",
+      "brands": "{count, plural, one {# markada çalışır} other {# markada, her birinde bir kez çalışır}}",
+      "usage": "Planınızın AI kullanımını harcar.",
+      "usageCap": "Planınızın AI kullanımını harcar: çalıştırma başına aylık AI sınırınızın en fazla {cap} kadarı.",
+      "usageAverage": "Son 30 günde her çalıştırması yaklaşık {average} kullandı.",
+      "ownKey": "Planınızın AI kullanımına değil, {provider} anahtarınıza faturalandırılır.",
+      "cancel": "İptal"
     },
     "skills": {
       "winback": "Kaybedilen Atıfları geri kazan",

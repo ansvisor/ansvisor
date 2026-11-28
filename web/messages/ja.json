@@ -8036,6 +8036,7 @@
     "toast": {
       "ran": "{count, plural, other {{brand} の実行がキューに追加されました}}",
       "ranAgain": "1分前に既に開始されました",
+      "openRuns": "実行を開く",
       "paused": "{name} を一時停止しました · 再開するまでトリガーは停止します",
       "resumed": "{name} を再開しました",
       "activated": "エージェントが有効になりました。次回の実行: {when}",
@@ -8056,6 +8057,15 @@
       "body": "「{name}」は削除されます。過去の実行履歴とファイルは保持されます。",
       "cancel": "キャンセル",
       "confirm": "削除"
+    },
+    "runConfirm": {
+      "title": "{name}を今すぐ実行しますか？",
+      "brands": "{count, plural, other {#件のブランドで実行（ブランドごとに1回）}}",
+      "usage": "プランのAI利用枠を使用します。",
+      "usageCap": "プランのAI利用枠を使用します。1回の実行で月間AI利用枠の最大{cap}です。",
+      "usageAverage": "過去30日間、1回の実行あたり約{average}を使用しました。",
+      "ownKey": "プランのAI利用枠ではなく、お客様の{provider}キーに請求されます。",
+      "cancel": "キャンセル"
     },
     "skills": {
       "winback": "失われた引用を取り戻す",

@@ -7682,6 +7682,7 @@
     "toast": {
       "ran": "{count, plural, one {Run queued for {brand}} other {# runs queued, one a brand}}",
       "ranAgain": "Already started a minute ago",
+      "openRuns": "Open runs",
       "paused": "{name} paused · its triggers stop until you resume it",
       "resumed": "{name} resumed",
       "activated": "Agent is on. Next run {when}",
@@ -7702,6 +7703,15 @@
       "body": "“{name}” will be deleted. Its past runs and files stay.",
       "cancel": "Cancel",
       "confirm": "Delete"
+    },
+    "runConfirm": {
+      "title": "Run {name} now?",
+      "brands": "{count, plural, one {Runs on # brand} other {Runs on # brands, one run each}}",
+      "usage": "Uses your plan's AI usage.",
+      "usageCap": "Uses your plan's AI usage: at most {cap} of your monthly AI limit a run.",
+      "usageAverage": "Its runs used about {average} each over the last 30 days.",
+      "ownKey": "Billed to your {provider} key, not your plan's AI usage.",
+      "cancel": "Cancel"
     },
     "skills": {
       "winback": "Win back lost citations",

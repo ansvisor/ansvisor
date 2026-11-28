@@ -8037,6 +8037,7 @@
     "toast": {
       "ran": "{count, plural, one {Uruchomienie dodane do kolejki dla {brand}} few {# uruchomienia dodane do kolejki, po jednym na markę} many {# uruchomień dodanych do kolejki, po jednym na markę} other {# uruchomienia dodane do kolejki, po jednym na markę}}",
       "ranAgain": "Uruchomiono już minutę temu",
+      "openRuns": "Otwórz uruchomienia",
       "paused": "Wstrzymano {name} · wyzwalacze są nieaktywne do czasu wznowienia",
       "resumed": "Wznowiono {name}",
       "activated": "Agent jest włączony. Następne uruchomienie: {when}",
@@ -8057,6 +8058,15 @@
       "body": "Agent „{name}” zostanie usunięty. Jego wcześniejsze uruchomienia i pliki pozostaną.",
       "cancel": "Anuluj",
       "confirm": "Usuń"
+    },
+    "runConfirm": {
+      "title": "Uruchomić {name} teraz?",
+      "brands": "{count, plural, one {Uruchamia się dla # marki} few {Uruchamia się dla # marek, po jednym uruchomieniu na markę} many {Uruchamia się dla # marek, po jednym uruchomieniu na markę} other {Uruchamia się dla # marki, po jednym uruchomieniu na markę}}",
+      "usage": "Zużywa limit AI Twojego planu.",
+      "usageCap": "Zużywa limit AI Twojego planu: maksymalnie {cap} miesięcznego limitu AI na uruchomienie.",
+      "usageAverage": "W ciągu ostatnich 30 dni każde jego uruchomienie zużyło około {average}.",
+      "ownKey": "Rozliczane na Twoim kluczu {provider}, a nie z limitu AI Twojego planu.",
+      "cancel": "Anuluj"
     },
     "skills": {
       "winback": "Odzyskaj utracone cytowania",
