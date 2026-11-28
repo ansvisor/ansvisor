@@ -138,8 +138,10 @@ describe('NotificationsSection', () => {
     // Approvals and scheduled jobs link to where they're set.
     const links = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['/dashboard/chat/settings', '/dashboard/chat/scheduled']);
-    // E-mails with no sender yet say so.
-    expect(container.textContent).toContain('Coming soon');
+    // Nothing still to come is listed (UX-16): no Coming soon, and no delivery choice
+    // while "all brands in one e-mail" isn't there yet.
+    expect(container.textContent).not.toContain('Coming soon');
+    expect(container.textContent).not.toContain('One e-mail per brand');
   });
 
   it('shows a Member neither the Account e-mails nor the outside recipients', async () => {
