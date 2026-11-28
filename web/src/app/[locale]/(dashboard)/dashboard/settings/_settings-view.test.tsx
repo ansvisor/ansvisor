@@ -8,6 +8,14 @@ import type { SettingsState } from '@/lib/settings-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useSettingsStateStore } from '@/stores/use-settings-state-store';
 
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
+
 /**
  * Settings' list of sections: Menu access is listed for admins and the
  * managers they let change menus, and nobody else. Account has the
