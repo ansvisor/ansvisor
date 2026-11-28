@@ -1,15 +1,15 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, stale actions, still relevant, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, deleted actions, missing actions]
+keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions]
 synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-19
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/action-center.mdx]
+sources: [docs/guides/action-center.mdx, server/src/lib/action-center/generate.js]
 ---
 An action is one piece of work with an outcome, built from the evidence behind it. Ansvisor groups many signals into one action: six valuable pages with no AI traffic become one "Capture AI traffic" action with six linked signals, not six rows. New actions are added after the daily tracking run, on the **Actions** tab.
 
@@ -59,10 +59,11 @@ Below them, filter by category, **Priority**, **Status** (including **Open** and
 
 ## New and closed actions
 
-Above the list, a short line reads like "55 open · 12 closed this week · 3 new since your last visit". The open count doesn't always grow: a new finding on a subject with an open action joins that action, and completed or dismissed actions leave the count.
+Above the list, a line reads like "55 open · 12 closed this week · 3 new since your last visit · 5 refreshed this week". The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.
 
-- **New**: a mark beside the title of each action created since your last visit to the list, on this browser. It shows for the whole visit and is gone on the next one. An older action that a new signal updated moves to the top without it.
-- **Closed this week**: actions completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.
+- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.
+- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.
+- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.
 
 Actions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**.
 
@@ -94,6 +95,10 @@ If it still matters, click **Keep** in the open action, or **Still relevant** in
 
 An open action whose signals have all resolved shows **Signal resolved, review** instead of a signal count. It stays open: check whether the work is done, then complete or dismiss it.
 
+## Replaced actions
+
+If a stale action's kind still finds something, the nightly run replaces it: it closes the old one and opens a new action of the same kind from the latest findings, the old one's open signals included. History shows the old one as **Replaced by a newer action**, not as dismissed by you. An action someone is working on, or kept with **Still relevant**, is never replaced.
+
 ## The top of an action
 
 Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.
@@ -102,7 +107,7 @@ Click a row to open the action. Its top line shows the priority and the action's
 
 An open action's tabs:
 
-- **Overview**: **Why this priority?**, with how sure the score is (low, medium or high confidence, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.
+- **Overview**: **Why this priority?**, with how many kinds of evidence agree (Single source, Confirmed or Well confirmed, and why, such as one kind of finding from one source), **Why this action?** with the signals behind it, the **Goal**, with **Done when** (what done looks like, with a date) and the linked **KPIs**.
 - **Affected**: the prompts, pages, topics, competitors or platforms it is about, with each prompt's demand.
 - **Tasks**: the work, step by step, with how many are done, such as **Tasks 2/5**.
 - **Signals**: the evidence. Click one to open it on the Signals tab.

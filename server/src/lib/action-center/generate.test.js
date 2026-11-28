@@ -11,7 +11,13 @@ vi.mock('../logger.js', () => ({
 const categoryPageFor = vi.hoisted(() => vi.fn());
 vi.mock('./category-play.js', () => ({ categoryPageFor: (...a) => categoryPageFor(...a) }));
 
-import { generateActionsForBrand } from './generate.js';
+import {
+  generateActionsForBrand,
+  isReplaceable,
+  nextSlotKey,
+  opensExtraCycle,
+  slotDefinition,
+} from './generate.js';
 import { ENGINE_THRESHOLDS } from '../../config/action-engine.js';
 
 const { maxNewActionsPerDay } = ENGINE_THRESHOLDS.noise;
@@ -38,6 +44,8 @@ function mockDb({
   promptVolumes = [],
   failActionUpdates = false,
   brand = null,
+  // Someone acted on the stale action before tonight's pass replaced it.
+  staleKept = false,
 } = {}) {
   // `log` keeps the order of the writes across tables.
   const writes = { inserted: [], updated: [], upserted: [], log: [] };
@@ -90,6 +98,9 @@ function mockDb({
       if (state.op === 'insert') return { data: { id: `new-${table}` }, error: null };
       if (state.op === 'upsert') return { data: null, error: null };
       if (state.op === 'update') {
+        if (table === 'actions' && state.payload.dismiss_reason === 'replaced') {
+          return { data: staleKept ? [] : [{ id: 'stale' }], error: null };
+        }
         const failed =
           failActionUpdates && table === 'actions' && 'priority_score' in state.payload;
         return { data: null, error: failed ? { message: 'column does not exist' } : null };
@@ -181,7 +192,7 @@ describe('generateActionsForBrand', () => {
    */
   it('never rewrites an active action’s scope', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 's2' })],
+      signals: [signal({ id: 's2', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'in_progress' }],
     });
 
@@ -201,7 +212,7 @@ describe('generateActionsForBrand', () => {
 
   it('links new signals to the active action as evidence', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 's3' })],
+      signals: [signal({ id: 's3', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'new' }],
     });
 
@@ -357,6 +368,7 @@ describe('generateActionsForBrand', () => {
 
     expect(summary).toEqual({
       created: 0,
+      replaced: 0,
       rescored: 0,
       refreshed: 0,
       resting: 0,
@@ -375,6 +387,122 @@ describe('generateActionsForBrand', () => {
  * tested here is the part it still owns — whether a brand may have this
  * definition at all, and how many it may have in one day.
  */
+describe('a stale action', () => {
+  const stale = (over = {}) => ({
+    id: 'a1',
+    dedup_key: 'recover_visibility',
+    status: 'new',
+    created_at: daysAgo(45),
+    stale_at: daysAgo(10),
+    baseline: { signals: [{ id: 's1' }] },
+    ...over,
+  });
+  const events = (writes) =>
+    writes.inserted
+      .filter((w) => w.table === 'action_events')
+      .map((w) => [w.rows[0].action_id, w.rows[0].event, w.rows[0].data]);
+
+  it('is replaced by a new action of its kind, its still-open signals included', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's1', action_id: 'a1' }), signal({ id: 's2' })],
+      activeActions: [stale()],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 1, replaced: 1, refreshed: 0 });
+    const retired = writes.updated.find(
+      (w) => w.table === 'actions' && w.patch.dismiss_reason === 'replaced',
+    );
+    expect(retired.patch).toMatchObject({ status: 'dismissed', completed_at: null });
+    const opened = writes.inserted.find((w) => w.table === 'actions');
+    expect(opened).toBeDefined();
+    // Both signals: the old scope and the newcomer.
+    const links = writes.upserted.filter((w) => w.table === 'action_signals');
+    expect(links.flatMap((w) => w.rows.map((r) => r.signal_id)).sort()).toEqual(['s1', 's2']);
+    expect(events(writes)).toEqual(
+      expect.arrayContaining([
+        ['a1', 'replaced', { by: 'new-actions' }],
+        ['new-actions', 'replaces', { action: 'a1' }],
+      ]),
+    );
+    // Its evidence went to the new action, not onto the old one.
+    expect(events(writes).some(([id, event]) => id === 'a1' && event === 'signals_linked')).toBe(
+      false,
+    );
+  });
+
+  it('closes before the new one opens: one active action per kind', async () => {
+    const writes = mockDb({ signals: [signal({ id: 's2' })], activeActions: [stale()] });
+
+    await generateActionsForBrand(BRAND, { now: NOW });
+
+    const retiredAt = writes.log.indexOf('update actions');
+    const linkedAt = writes.log.indexOf('upsert action_signals');
+    expect(retiredAt).toBeGreaterThanOrEqual(0);
+    expect(retiredAt).toBeLessThan(linkedAt);
+  });
+
+  it('is replaced even when the kind closed a cycle recently: nobody closed this one', async () => {
+    mockDb({
+      signals: [signal({ id: 's2' })],
+      activeActions: [stale()],
+      closedActions: [
+        { dedup_key: 'recover_visibility', completed_at: daysAgo(3), updated_at: daysAgo(3) },
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 1, replaced: 1, resting: 0 });
+  });
+
+  it('is kept when someone is working on it', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2', impact: 'medium' })],
+      activeActions: [stale({ status: 'in_progress' })],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0, refreshed: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+
+  it('is kept when it is not stale', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2', impact: 'medium' })],
+      activeActions: [stale({ stale_at: null })],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0, refreshed: 1 });
+    expect(writes.updated.some((w) => w.patch.dismiss_reason === 'replaced')).toBe(false);
+  });
+
+  it('opens nothing when someone acted on it before the pass closed it', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 's2' })],
+      activeActions: [stale()],
+      staleKept: true,
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary).toMatchObject({ created: 0, replaced: 0 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+});
+
+describe('isReplaceable', () => {
+  it('takes a stale action still New, and nothing else', () => {
+    expect(isReplaceable({ status: 'new', stale_at: daysAgo(1) })).toBe(true);
+    expect(isReplaceable({ status: 'new', stale_at: null })).toBe(false);
+    expect(isReplaceable({ status: 'on_hold', stale_at: daysAgo(1) })).toBe(false);
+  });
+});
+
 describe('eligibility', () => {
   it('does not raise a definition the brand has no data for', async () => {
     const writes = mockDb({ signals: [signal({ kind: 'page_opportunity', impact: 'medium' })] });
@@ -913,7 +1041,7 @@ describe('the candidate queue', () => {
 
   it('queues a finding it cannot act on, instead of only logging it as evidence', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 'newcomer' })],
+      signals: [signal({ id: 'newcomer', impact: 'medium' })],
       activeActions: [{ id: 'a1', dedup_key: 'recover_visibility', status: 'in_progress' }],
     });
 
@@ -1001,7 +1129,7 @@ describe('the candidate queue', () => {
    */
   it('keeps a newcomer queued on the nights after it was linked', async () => {
     const writes = mockDb({
-      signals: [signal({ id: 'newcomer', action_id: 'a1' })],
+      signals: [signal({ id: 'newcomer', action_id: 'a1', impact: 'medium' })],
       activeActions: [
         {
           id: 'a1',
@@ -1184,6 +1312,8 @@ describe('the priority score', () => {
           category: 'recover',
           impact: 'high',
           payload: {},
+          // Its own scope: the signal is its evidence, not a new subject.
+          baseline: { signals: [{ id: 's9' }] },
         },
       ],
       promptVolumes: VOLUMES,
@@ -1221,5 +1351,110 @@ describe('the priority score', () => {
 
     const summary = await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
     expect(summary.rescored).toBe(0);
+  });
+});
+
+describe('a new subject beside an open action of its kind', () => {
+  const open = (over = {}) => ({
+    id: 'a1',
+    dedup_key: 'recover_visibility',
+    kind: 'recover_visibility',
+    status: 'in_progress',
+    created_at: daysAgo(10),
+    baseline: { signals: [{ id: 'old' }] },
+    ...over,
+  });
+
+  it('opens an action of its own, keyed #2, leaving the open one as it is', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'old', action_id: 'a1' }), signal({ id: 'n1' }), signal({ id: 'n2' })],
+      activeActions: [open()],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary.created).toBe(1);
+    const action = writes.inserted.find((w) => w.table === 'actions').rows[0];
+    expect(action.dedup_key).toBe('recover_visibility#2');
+    // Its scope is the new subject only, never the open action's.
+    expect(action.baseline.signals.map((s) => s.id)).toEqual(['n1', 'n2']);
+    expect(writes.updated.some((w) => w.patch.dismiss_reason)).toBe(false);
+  });
+
+  it('opens one for a lone signal of high impact, not for a lone lower one', async () => {
+    let writes = mockDb({ signals: [signal({ id: 'n1' })], activeActions: [open()] });
+    expect((await generateActionsForBrand(BRAND, { now: NOW })).created).toBe(1);
+
+    writes = mockDb({
+      signals: [signal({ id: 'n1', impact: 'medium' })],
+      activeActions: [open()],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary).toMatchObject({ created: 0, refreshed: 1 });
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+  });
+
+  it('stops at the open actions a kind may have, linking newcomers as evidence', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'n1' }), signal({ id: 'n2' })],
+      activeActions: [
+        open(),
+        open({ id: 'a2', dedup_key: 'recover_visibility#2', baseline: { signals: [] } }),
+        open({ id: 'a3', dedup_key: 'recover_visibility#3', baseline: { signals: [] } }),
+      ],
+    });
+
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+
+    expect(summary.created).toBe(0);
+    expect(writes.inserted.find((w) => w.table === 'actions')).toBeUndefined();
+    expect(
+      writes.inserted.some(
+        (w) => w.table === 'action_events' && w.rows[0].event === 'signals_linked',
+      ),
+    ).toBe(true);
+  });
+
+  it('ignores the rest window of a closed cycle while one of its kind is open', async () => {
+    const writes = mockDb({
+      signals: [signal({ id: 'n1' })],
+      activeActions: [open()],
+      closedActions: [
+        { dedup_key: 'recover_visibility#2', completed_at: daysAgo(1), created_at: daysAgo(9) },
+      ],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary.created).toBe(1);
+    expect(writes.inserted.find((w) => w.table === 'actions').rows[0].dedup_key).toBe(
+      'recover_visibility#2',
+    );
+  });
+
+  it('rests the kind after a closed #2 cycle when none is open', async () => {
+    mockDb({
+      signals: [signal({ id: 'n1' })],
+      closedActions: [
+        { dedup_key: 'recover_visibility#2', completed_at: daysAgo(1), created_at: daysAgo(9) },
+      ],
+    });
+    const summary = await generateActionsForBrand(BRAND, { now: NOW });
+    expect(summary).toMatchObject({ created: 0, resting: 1 });
+  });
+});
+
+describe('slot keys', () => {
+  it('numbers further open cycles of a definition', () => {
+    expect(nextSlotKey('k', [])).toBe('k');
+    expect(nextSlotKey('k', [{ dedup_key: 'k' }])).toBe('k#2');
+    expect(nextSlotKey('k', [{ dedup_key: 'k' }, { dedup_key: 'k#2' }])).toBe('k#3');
+    expect(nextSlotKey('k', [{ dedup_key: 'k#2' }])).toBe('k');
+    expect(slotDefinition('k#3')).toBe('k');
+    expect(slotDefinition('k')).toBe('k');
+  });
+
+  it('opens an extra cycle for enough newcomers, or one of high impact', () => {
+    expect(opensExtraCycle([{ impact: 'low' }, { impact: 'low' }])).toBe(true);
+    expect(opensExtraCycle([{ impact: 'high' }])).toBe(true);
+    expect(opensExtraCycle([{ impact: 'medium' }])).toBe(false);
   });
 });

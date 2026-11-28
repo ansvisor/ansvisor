@@ -114,6 +114,7 @@ import {
   FilePlus,
   FileText,
   RotateCw,
+  MessageSquareText,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
@@ -163,8 +164,8 @@ import { isNoPlan } from '@/lib/billing/no-plan';
 import {
   MODEL_GROUPS,
   ALL_MODELS,
-  SCRAPER_GROUPS,
-  ALL_SCRAPERS,
+  PROMPT_SCRAPER_GROUPS,
+  PROMPT_SCRAPERS,
   PROMPT_RANGE_PRESETS,
   DEFAULT_PROMPT_RANGE_PRESET,
   isPromptRangePreset,
@@ -234,6 +235,8 @@ import {
 } from './_location-matrix';
 import { AddLocationsDialog, type AddLocationsPreset } from './_add-locations-dialog';
 import { BulkTagsDialog, type BulkTagsPreset } from './_bulk-tags-dialog';
+import { BulkPlatformsDialog, type BulkPlatformsPreset } from './_bulk-platforms-dialog';
+import type { SlotMeter } from '@/lib/prompt-usage-summary';
 import type { PromptTableViews } from '@/lib/actions/prompt-table-views';
 import type { ImprovingAction } from '@/lib/improve-outcome';
 import {
@@ -267,6 +270,7 @@ import {
 } from '@/components/prompts/volume-estimate';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
+import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import {
   ClampedText,
   ClampedTextPreview,
@@ -506,7 +510,7 @@ function PromptFormFields({
   models: string[];
   setScrapers: React.Dispatch<React.SetStateAction<string[]>>;
   setModels: React.Dispatch<React.SetStateAction<string[]>>;
-  visibleScrapers: typeof ALL_SCRAPERS;
+  visibleScrapers: typeof PROMPT_SCRAPERS;
   visibleModels: typeof ALL_MODELS;
   saving: boolean;
   autoFocus?: boolean;
@@ -572,7 +576,7 @@ function PromptFormFields({
             </span>
           </SelectTrigger>
           <SelectContent>
-            {SCRAPER_GROUPS.map((group) => {
+            {PROMPT_SCRAPER_GROUPS.map((group) => {
               const groupScrapers = group.scrapers.filter((s) =>
                 visibleScrapers.some((vs) => vs.id === s.id),
               );
@@ -619,7 +623,7 @@ function PromptFormFields({
         {(models.length > 0 || scrapers.length > 0) && (
           <div className="mt-1.5 flex flex-wrap gap-1">
             {scrapers.map((id) => {
-              const s = ALL_SCRAPERS.find((as_) => as_.id === id);
+              const s = PROMPT_SCRAPERS.find((as_) => as_.id === id);
               return (
                 <Badge key={id} variant="outline" className="gap-1 text-xs">
                   {s?.label ?? id}
@@ -2364,6 +2368,7 @@ export default function PromptsPage() {
               {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
               <AllPromptsTab
                 exportRows={currentPromptRows}
+                slots={usage?.slots}
                 loading={loading}
                 failed={loadFailed}
                 onRetry={() => void loadData()}
@@ -3018,6 +3023,7 @@ function RowActionsMenu({
 }) {
   const t = useTranslations('prompts.content');
   const tWaiting = useTranslations('prompts.waiting');
+  const tSheet = useTranslations('prompts.positionsSheet');
   const router = useRouter();
   // With the month's quota used up, or without an active plan, a prompt that
   // already has a suggestion can still open it, which costs nothing; the menu
@@ -3046,6 +3052,14 @@ function RowActionsMenu({
         <MoreHorizontal className="h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem
+          className="gap-2"
+          onClick={() => router.push(promptAnswersHref(prompt.id))}
+        >
+          <MessageSquareText className="h-3.5 w-3.5" />
+          {tSheet('seeAnswers')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem className="gap-2" onClick={onEdit}>
           <Pencil className="h-3.5 w-3.5" />
           Edit
@@ -3220,6 +3234,7 @@ function AllPromptsTab({
   onEditPrompt,
   onChanged,
   onChatView,
+  slots,
 }: {
   exportRows: React.RefObject<Prompt[] | null>;
   loading: boolean;
@@ -3277,6 +3292,11 @@ function AllPromptsTab({
    * tracking a waiting one or resuming a paused one past the limit. Undefined
    * keeps the refusal's toast (flag off, members, a plan that ended).
    */
+  /**
+   * Tracking slots per platform (00564), from the usage cards: the bulk bar
+   * offers Platforms only where the plan has them.
+   */
+  slots?: SlotMeter[];
   onSwap?: (prompt: Prompt) => void;
   /** Opens the Add Prompt dialog; undefined when the user can't write (member role). */
   onAddPrompt?: () => void;
@@ -3820,6 +3840,13 @@ function AllPromptsTab({
     open: boolean;
     preset: BulkTagsPreset | null;
   }>({ open: false, preset: null });
+  // Add or remove platforms on the selected prompts (00564), where the plan
+  // has tracking slots.
+  const [bulkPlatforms, setBulkPlatforms] = useState<{
+    open: boolean;
+    preset: BulkPlatformsPreset | null;
+  }>({ open: false, preset: null });
+  const { visibleScrapers: platformChoices } = useAllowedEngines(false);
   // A Locations view cell opens the panel on its location (PROMPT-015b).
   const [panelRegion, setPanelRegion] = useState<string | null>(null);
   const openPositionsPanel = useCallback(
@@ -4489,6 +4516,20 @@ function AllPromptsTab({
             onRemoveTags={guard(() => setBulkTags({ open: true, preset: { mode: 'remove' } }), {
               action: tActions('removeTags'),
             })}
+            onAddPlatforms={
+              slots
+                ? guard(() => setBulkPlatforms({ open: true, preset: { mode: 'add' } }), {
+                    action: tActions('changePlatforms'),
+                  })
+                : undefined
+            }
+            onRemovePlatforms={
+              slots
+                ? guard(() => setBulkPlatforms({ open: true, preset: { mode: 'remove' } }), {
+                    action: tActions('changePlatforms'),
+                  })
+                : undefined
+            }
             onDelete={guard(() => setConfirmDelete(selectedPrompts), {
               action: tActions('deletePrompts'),
             })}
@@ -4979,6 +5020,18 @@ function AllPromptsTab({
             preset={bulkTags.preset}
             onDone={onChanged}
           />
+          {slots && (
+            <BulkPlatformsDialog
+              open={bulkPlatforms.open}
+              onOpenChange={(open) => setBulkPlatforms((prev) => ({ ...prev, open }))}
+              prompts={filtered}
+              selectedIds={selectedIds}
+              preset={bulkPlatforms.preset}
+              platforms={platformChoices}
+              slots={slots}
+              onDone={onChanged}
+            />
+          )}
         </>
       )}
       <PromptPositionsSheet
