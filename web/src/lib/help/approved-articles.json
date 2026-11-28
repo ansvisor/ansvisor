@@ -4199,10 +4199,12 @@
         "start the free trial",
         "explore the demo",
         "add the tracking snippet during setup",
-        "send the snippet to my developer"
+        "send the snippet to my developer",
+        "brand limit",
+        "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-11-25",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -4246,7 +4248,7 @@
         },
         {
           "heading": "Add another brand later",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**."
         }
       ]
     },

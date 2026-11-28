@@ -20465,6 +20465,11 @@
     "description": "Yapay zeka platformlarında takip ettiğiniz tüm markaları yönetin.",
     "addBrand": "Marka Ekle",
     "addBrandAddOn": "Planınıza marka ekleyin",
+    "limit": {
+      "title": "Planınızdaki marka hakkı doldu",
+      "body": "{plan} planınız {count, plural, one {# marka} other {# marka}} içeriyor ve hepsi kullanımda. Yeni bir markayı kurmadan önce ona yer açın.",
+      "upgrade": "Planı yükselt"
+    },
     "showAllBrands": "Tüm Markalarımı Göster",
     "visitBrandSettings": "Marka Ayarlarına Git",
     "workspaceSettings": "Çalışma Alanı Ayarları",

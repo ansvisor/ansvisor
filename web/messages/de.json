@@ -20480,6 +20480,11 @@
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",
     "addBrand": "Marke hinzufügen",
     "addBrandAddOn": "Marke zu Ihrem Tarif hinzufügen",
+    "limit": {
+      "title": "Die Marken Ihres Tarifs sind ausgeschöpft",
+      "body": "Ihr {plan}-Tarif umfasst {count, plural, one {# Marke} other {# Marken}}, und alle sind in Gebrauch. Schaffen Sie Platz, bevor Sie eine neue Marke einrichten.",
+      "upgrade": "Tarif upgraden"
+    },
     "showAllBrands": "Alle meine Marken anzeigen",
     "visitBrandSettings": "Markeneinstellungen aufrufen",
     "workspaceSettings": "Workspace-Einstellungen",

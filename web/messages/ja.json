@@ -20462,6 +20462,11 @@
     "description": "AIプラットフォーム全体で追跡するすべてのブランドを管理します。",
     "addBrand": "ブランドを追加",
     "addBrandAddOn": "プランにブランドを追加",
+    "limit": {
+      "title": "プランのブランド枠が上限に達しています",
+      "body": "{plan}プランには{count}件のブランドが含まれ、すべて使用中です。新しいブランドを設定する前に枠を空けてください。",
+      "upgrade": "プランをアップグレード"
+    },
     "showAllBrands": "すべてのブランドを表示",
     "visitBrandSettings": "ブランド設定に移動",
     "workspaceSettings": "ワークスペース設定",

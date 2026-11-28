@@ -20441,6 +20441,11 @@
     "description": "AI 플랫폼 전반에서 추적하는 모든 브랜드를 관리하세요.",
     "addBrand": "브랜드 추가",
     "addBrandAddOn": "플랜에 브랜드 추가",
+    "limit": {
+      "title": "플랜의 브랜드가 가득 찼습니다",
+      "body": "{plan} 플랜에는 브랜드 {count}개가 포함되어 있으며 모두 사용 중입니다. 새 브랜드를 설정하기 전에 자리를 확보하세요.",
+      "upgrade": "플랜 업그레이드"
+    },
     "showAllBrands": "내 모든 브랜드 보기",
     "visitBrandSettings": "브랜드 설정으로 이동",
     "workspaceSettings": "워크스페이스 설정",

@@ -20476,6 +20476,11 @@
     "description": "Gérez toutes les marques que vous suivez sur les plateformes d'IA.",
     "addBrand": "Ajouter une marque",
     "addBrandAddOn": "Ajouter une marque à votre forfait",
+    "limit": {
+      "title": "Les marques de votre forfait sont toutes utilisées",
+      "body": "Votre forfait {plan} inclut {count, plural, one {# marque} other {# marques}}, toutes déjà utilisées. Libérez de la place avant de configurer une nouvelle marque.",
+      "upgrade": "Changer de forfait"
+    },
     "showAllBrands": "Afficher toutes mes marques",
     "visitBrandSettings": "Accéder aux paramètres de la marque",
     "workspaceSettings": "Paramètres de l'espace de travail",
