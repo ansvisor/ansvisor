@@ -889,9 +889,9 @@
     "runAllConfirm": {
       "title": "Jetzt alle Prompts ausführen?",
       "cost": "Jede Antwort ist eine kostenpflichtige Anfrage über die KI- und Antwortanbieter-Schlüssel dieser Installation.",
-      "counting": "Deine Prompts werden gezählt…",
+      "counting": "Ihre Prompts werden gezählt…",
       "uncounted": "Führt jetzt jeden aktiven Prompt auf seinen Plattformen aus.",
-      "empty": "Es gibt keine aktiven Prompts. Füge zuerst Prompts hinzu.",
+      "empty": "Es gibt keine aktiven Prompts. Fügen Sie zuerst Prompts hinzu.",
       "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# Plattform} other {# Plattformen}}",
       "answers": "Bis zu {count, plural, one {# Antwort} other {# Antworten}}: eine pro Prompt, Plattform und Standort",
       "cancel": "Abbrechen",

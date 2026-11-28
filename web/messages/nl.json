@@ -889,7 +889,7 @@
     "runAllConfirm": {
       "title": "Nu alle Prompts uitvoeren?",
       "cost": "Elk antwoord is een betaald verzoek op de AI- en antwoordprovider-sleutels die deze installatie gebruikt.",
-      "counting": "Je Prompts worden geteld…",
+      "counting": "Uw Prompts worden geteld…",
       "uncounted": "Voert nu elke actieve Prompt uit op zijn platforms.",
       "empty": "Er zijn geen actieve Prompts. Voeg eerst Prompts toe.",
       "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} op {platforms, plural, one {# platform} other {# platforms}}",
