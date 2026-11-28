@@ -24,7 +24,19 @@
  *    one execution cycle;
  *  - closing frees the definition's slot. Once the rest window has passed, a
  *    still firing condition opens a NEW action beside the old one, with its
- *    own baseline, tasks and outcome.
+ *    own baseline, tasks and outcome;
+ *  - a NEW SUBJECT gets its own action: a still open action keeps its scope,
+ *    and signals of its kind outside it (other prompts, another platform)
+ *    open another action of that kind beside it, up to
+ *    noise.maxActivePerKind open at once and when they are enough
+ *    (noise.minSignalsForExtraCycle, or one of high impact). Its dedup key
+ *    is the definition's with `#2`, `#3`; past the cap, or for a lone low
+ *    signal, newcomers are linked as the newest action's evidence;
+ *  - a STALE action (stale.js: still New, nobody's event for staleAfterDays)
+ *    gives way: when its definition still matches tonight, it is dismissed
+ *    as `replaced` and a new action opens from tonight's signals, the old
+ *    one's still-open signals included (00563). Nobody
+ *    was executing against it, so nothing is taken from anyone.
  *
  * Two questions, answered in that order (#818 phase 6). *What did we find?*
  * writes a candidate for every definition that matched, every night, whether
@@ -68,6 +80,35 @@ const CATEGORY_PLAY_DEFINITION = 'create_content_for_topics';
 const { noise } = resolve();
 
 const IMPACT_RANK = { high: 3, medium: 2, low: 1 };
+
+/** Between a definition's id and a further open cycle's number in its dedup key. */
+export const CYCLE_SEPARATOR = '#';
+
+/** Whether an active action holds one of a definition's slots (its own key, or `#n`). */
+export function holdsSlot(row, definitionId) {
+  const key = row.dedup_key ?? '';
+  return key === definitionId || key.startsWith(`${definitionId}${CYCLE_SEPARATOR}`);
+}
+
+/** The definition a dedup key belongs to: the part before `#n`. */
+export function slotDefinition(key) {
+  return String(key ?? '').split(CYCLE_SEPARATOR)[0];
+}
+
+/** The first free dedup key of a definition, beside the open actions' keys. */
+export function nextSlotKey(definitionId, openRows) {
+  const used = new Set(openRows.map((row) => row.dedup_key));
+  if (!used.has(definitionId)) return definitionId;
+  for (let n = 2; ; n += 1) {
+    const key = `${definitionId}${CYCLE_SEPARATOR}${n}`;
+    if (!used.has(key)) return key;
+  }
+}
+
+/** Whether newcomers are enough to open another action of their kind beside an open one. */
+export function opensExtraCycle(signals, minSignals = noise.minSignalsForExtraCycle) {
+  return signals.length >= minSignals || signals.some((signal) => signal.impact === 'high');
+}
 
 function buildBaseline(signals) {
   return {
@@ -123,6 +164,46 @@ async function linkSignals(actionId, signals, linkedAt) {
   if (error) throw new Error(error.message);
   for (const signal of signals) signal.action_id = actionId;
   return signals.length;
+}
+
+/**
+ * Whether an active action gives way to a new one of its kind: stale
+ * (stale.js marks only an action still New that nobody had an event on for
+ * staleAfterDays, and clears the mark when someone acts) and still New.
+ */
+export function isReplaceable(action) {
+  return action.status === 'new' && Boolean(action.stale_at);
+}
+
+/**
+ * Dismisses a stale action as replaced. Only while it is still New and
+ * stale: someone who acted on it since keeps it, and the replacement waits.
+ * True when it was closed.
+ */
+async function retireStale(actionId, nowIso) {
+  const { data, error } = await supabaseAdmin
+    .from('actions')
+    .update({
+      status: 'dismissed',
+      dismiss_reason: 'replaced',
+      completed_at: null,
+      updated_at: nowIso,
+    })
+    .eq('id', actionId)
+    .eq('status', 'new')
+    .not('stale_at', 'is', null)
+    .select('id');
+  if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
+}
+
+/** Puts back a stale action whose replacement could not be opened. */
+async function restoreStale(actionId) {
+  const { error } = await supabaseAdmin
+    .from('actions')
+    .update({ status: 'new', dismiss_reason: null })
+    .eq('id', actionId);
+  if (error) logger.warn({ actionId, err: error.message }, '[actions] stale action not restored');
 }
 
 function startOfUtcDay(now) {
@@ -235,6 +316,7 @@ async function openCycle({
   payload: found,
   priority,
   now,
+  dedupKey = definition.id,
 }) {
   const payload = await playedPayload(
     brandId,
@@ -252,7 +334,7 @@ async function openCycle({
       payload,
       kpi_keys: [...new Set(signals.flatMap((signal) => signal.kpi_keys ?? []))],
       baseline: buildBaseline(signals),
-      dedup_key: definition.id,
+      dedup_key: dedupKey,
       ...priorityColumns(priority, now),
     })
     .select('id')
@@ -301,7 +383,7 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   const { data: openSignals, error: signalsErr } = await supabaseAdmin
     .from('signals')
     .select(
-      'id, kind, impact, kpi_keys, payload, previous_value, current_value, change_value, action_id, source, detected_at',
+      'id, kind, impact, kpi_keys, payload, previous_value, current_value, change_value, action_id, source, detected_at, last_detected_at',
     )
     .eq('brand_id', brandId)
     .in('status', ['new', 'acknowledged'])
@@ -313,12 +395,13 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // has no bearing on what happens tonight beyond the rest window below.
   const { data: activeRows, error: actionsErr } = await supabaseAdmin
     .from('actions')
-    .select('id, dedup_key, status, created_at, kind, category, impact, payload, baseline')
+    .select(
+      'id, dedup_key, status, created_at, stale_at, kind, category, impact, payload, baseline',
+    )
     .eq('brand_id', brandId)
     .not('status', 'in', '("completed","dismissed")')
     .limit(1000);
   if (actionsErr) throw new Error(actionsErr.message);
-  const active = new Map((activeRows ?? []).map((row) => [row.dedup_key, row]));
   // A signal is taken while an active action holds it. One whose action has
   // closed is free again: if it is still open, the condition is still firing,
   // and it is evidence for the definition's next cycle (AC-007). Before,
@@ -328,9 +411,8 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // What active actions cover: the signals each was created from. A signal
   // linked to one later is its evidence, not its scope, so it is still what
   // the next cycle is for (#818 phase 6).
-  const inScope = new Set(
-    (activeRows ?? []).flatMap((row) => (row.baseline?.signals ?? []).map((s) => s.id)),
-  );
+  const scopeOf = (row) => (row.baseline?.signals ?? []).map((s) => s.id);
+  const inScope = new Set((activeRows ?? []).flatMap(scopeOf));
 
   // How recently each definition was closed, so a condition that is still
   // firing does not reopen as a fresh action the very next night.
@@ -345,9 +427,9 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   const lastClosedAt = new Map();
   for (const row of closedRows ?? []) {
     const closed = Date.parse(row.completed_at ?? row.updated_at ?? '') || 0;
-    if (closed > (lastClosedAt.get(row.dedup_key) ?? 0)) {
-      lastClosedAt.set(row.dedup_key, closed);
-    }
+    // By definition: a closed `#2` cycle rests its kind like the first.
+    const slot = slotDefinition(row.dedup_key);
+    if (closed > (lastClosedAt.get(slot) ?? 0)) lastClosedAt.set(slot, closed);
   }
 
   // The day's budget, counted from rows already fetched rather than asked
@@ -405,8 +487,26 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     );
     if (matched.length === 0) continue;
 
-    const current = active.get(definition.id);
-    if (current) {
+    // The definition's open actions, oldest first.
+    const actives = (activeRows ?? [])
+      .filter((row) => holdsSlot(row, definition.id))
+      .sort(
+        (a, b) => (Date.parse(a.created_at ?? '') || 0) - (Date.parse(b.created_at ?? '') || 0),
+      );
+    // Stale and untouched: tonight's signals go to the action replacing it.
+    const replacing = actives.find(isReplaceable) ?? null;
+    // The newest one still being kept: where evidence goes.
+    const current = actives.filter((row) => row !== replacing).at(-1) ?? null;
+    // Outside every open action's scope: a new subject.
+    const outside = matched.filter((signal) => !inScope.has(signal.id));
+    // A new subject beside open actions of its kind gets an action of its own.
+    const extraCycle =
+      !replacing &&
+      actives.length > 0 &&
+      actives.length < noise.maxActivePerKind &&
+      outside.length > 0 &&
+      opensExtraCycle(outside);
+    if (current && !replacing && !extraCycle) {
       // An active action keeps the scope it was created with. Signals that
       // arrived since are linked as evidence — they are why this action
       // exists — but `payload` is the work package someone may already be
@@ -433,7 +533,11 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     // already accounted for. The queue therefore cannot drift out of step
     // with what is actually true tonight — and a newcomer stays in it on the
     // nights after it was linked, not only the first.
-    const unclaimed = matched.filter((signal) => !inScope.has(signal.id));
+    // A replacement covers everything that still fires, its old scope too.
+    // A replacement covers what still fires in its own scope and outside any
+    // other open action's: never another action's work.
+    const othersScope = new Set(actives.filter((row) => row !== replacing).flatMap(scopeOf));
+    const unclaimed = replacing ? matched.filter((signal) => !othersScope.has(signal.id)) : outside;
     if (unclaimed.length === 0) continue;
 
     const impact = unclaimed
@@ -493,14 +597,16 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
     // Whether it can be promoted tonight is a separate question from whether
     // it is real, and it is asked after the queue is written — so a finding
     // that cannot be acted on now is still recorded as found.
-    if (current) continue;
+    if (current && !replacing && !extraCycle) continue;
 
     if (!isEligible(definition, available)) {
       ineligible += 1;
       continue;
     }
 
-    const closedAt = lastClosedAt.get(definition.id) ?? 0;
+    // The rest window is for a cycle someone closed with none of its kind
+    // left open; a replacement or a new subject beside an open one has none.
+    const closedAt = replacing || extraCycle ? 0 : (lastClosedAt.get(definition.id) ?? 0);
     if (closedAt && now.getTime() - closedAt < noise.restAfterCloseDays * DAY_MS) {
       resting += 1;
       continue;
@@ -517,6 +623,9 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
       // What the queue's order reads, beside the time waited.
       priorityScore: priority.score,
       firstSeenAt,
+      replaces: replacing?.id ?? null,
+      // The replaced action's key, else the definition's first free one.
+      dedupKey: replacing ? replacing.dedup_key : nextSlotKey(definition.id, actives),
     });
   }
 
@@ -540,8 +649,24 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   const ordered = orderByPriority(ready, now);
   const opening = ordered.slice(0, room);
 
+  const replaced = new Set();
+  let opened = 0;
   for (const candidate of opening) {
-    const actionId = await openCycle({ brandId, available, now, ...candidate });
+    // The stale action steps aside first: its key is the new one's.
+    if (candidate.replaces && !(await retireStale(candidate.replaces, nowIso))) continue;
+    let actionId;
+    try {
+      actionId = await openCycle({ brandId, available, now, ...candidate });
+    } catch (err) {
+      if (candidate.replaces) await restoreStale(candidate.replaces);
+      throw err;
+    }
+    opened += 1;
+    if (candidate.replaces) {
+      replaced.add(candidate.replaces);
+      await logEvent(candidate.replaces, 'replaced', { by: actionId });
+      await logEvent(actionId, 'replaces', { action: candidate.replaces });
+    }
     const { error } = await supabaseAdmin
       .from('action_candidates')
       .update({
@@ -560,6 +685,8 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   // that cannot be written is logged, never a reason to fail the night.
   let rescored = 0;
   for (const row of activeRows ?? []) {
+    // Replaced tonight: closed, no longer ranked.
+    if (replaced.has(row.id)) continue;
     // Including the signals linked to it tonight: the rows in hand say so.
     const evidence = (openSignals ?? []).filter((signal) => signal.action_id === row.id);
     const priority = scorePriority({ action: row, signals: evidence, prompts: demand, track }, now);
@@ -578,14 +705,15 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
   }
 
   const summary = {
-    created: opening.length,
+    created: opened,
+    replaced: replaced.size,
     rescored,
     refreshed,
     resting,
     ineligible,
     capped: ordered.length - opening.length,
     queued,
-    waiting: (waitingRows ?? []).length - gone.length + queued - opening.length,
+    waiting: (waitingRows ?? []).length - gone.length + queued - opened,
     stale: gone.length,
   };
   logger.info({ brandId, ...summary }, '[actions] generated');
