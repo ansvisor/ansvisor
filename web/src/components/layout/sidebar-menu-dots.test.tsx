@@ -196,7 +196,7 @@ describe('the dots after a nightly run', () => {
     });
   });
 
-  it('turns Tracked Prompts yellow while prompts wait for a spot (PR 16)', async () => {
+  it('turns Tracked Prompts yellow while prompts wait for room (PR 16)', async () => {
     menu.state = { ...afterNight(), waitingPrompts: 2 };
     await render();
     expect(dotted()['/dashboard/prompts/tracked']).toBe('yellow');

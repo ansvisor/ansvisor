@@ -390,7 +390,7 @@ describe('the prompts step', () => {
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
       '10 of 20 prompts ticked',
     );
-    expect(text()).not.toContain('waiting for a spot');
+    expect(text()).not.toContain('waiting for room');
     const unticked = container.querySelector<HTMLButtonElement>(
       '[role="checkbox"][aria-checked="false"]',
     )!;

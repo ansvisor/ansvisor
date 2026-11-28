@@ -273,10 +273,10 @@ describe('Generate by topic — reviewing what was written', () => {
     roomLeft = 10;
     await generate();
     const line = () => review()!.querySelector('[data-prompt-room]')?.textContent;
-    expect(line()).toBe('Uses 15 of your 10 prompt locations left · 10 go now · 5 wait for a spot');
+    expect(line()).toBe('Uses 15 of your 10 prompt locations left · 10 go now · 5 wait for room');
 
     await act(async () => reviewBoxes()[0].click());
-    expect(line()).toBe('Uses 14 of your 10 prompt locations left · 10 go now · 4 wait for a spot');
+    expect(line()).toBe('Uses 14 of your 10 prompt locations left · 10 go now · 4 wait for room');
   });
 
   it('says only what it uses when the ticked ones fit, and nothing on an unlimited plan', async () => {
@@ -375,7 +375,7 @@ describe('Generate by topic — reviewing what was written', () => {
     expect(reviewTexts()[0]).toBe('best coffee idea 1');
   });
 
-  it('says which were already tracked, and those waiting for a spot', async () => {
+  it('says which were already tracked, and those waiting for room', async () => {
     promptActions.importPrompts.mockResolvedValue({
       importedIdx: [0, 1, 2],
       promptIds: ['p0', 'p1', 'p2'],
@@ -385,7 +385,7 @@ describe('Generate by topic — reviewing what was written', () => {
     await generate();
     await act(async () => button('Add selected (15)')!.click());
     // Past the plan's limit: the waiting toast, as every other add says it.
-    expect(toast.warning).toHaveBeenCalledWith('2 added, 1 waiting for a spot', expect.anything());
+    expect(toast.warning).toHaveBeenCalledWith('2 added, 1 waiting for room', expect.anything());
     expect(toast.success).not.toHaveBeenCalledWith(
       expect.stringContaining('added'),
       expect.anything(),

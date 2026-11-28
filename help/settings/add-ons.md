@@ -1,5 +1,5 @@
 ---
-title: Add-ons: tracking slots, brands, AI top-ups and packs
+title: Add-ons: slots, brands, AI top-ups and packs
 route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
 synonyms: [buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
@@ -12,11 +12,11 @@ approved: true
 sources: [web/src/components/settings/plan-add-ons-card.tsx, web/src/components/settings/plan-slots-section.tsx, web/src/lib/billing/slot-discount.ts, web/src/lib/actions/plan-add-ons.ts, web/src/components/settings/add-ons-card.tsx, web/src/components/ai-usage/get-more.tsx, web/src/lib/actions/add-ons.ts]
 ---
 
-**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds tracking slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same tracking slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
+**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice.
 
-## Tracking slots
+## Slots
 
-A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Tracking slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.
+A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.
 
 Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
 
@@ -28,7 +28,7 @@ The more slots you add, the less each costs: 5% off the part of your monthly slo
 
 ## Add more to your plan (Growth)
 
-- **Extra tracking:** no longer sold; tracking slots replace it. A workspace that has a tier keeps it, and can remove it.
+- **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.
 - **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.
 - **AI usage top-up:** one payment that adds AI usage, briefs and opportunities until your plan renews. It doesn't renew, and you can buy another any time.
 

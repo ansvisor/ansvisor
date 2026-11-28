@@ -661,7 +661,7 @@
   },
   "firstRun": {
     "arriving": "İlk yanıtlarınız geliyor",
-    "queued": "İlk takibiniz uygun bir yer açılır açılmaz başlayacak",
+    "queued": "İlk takibiniz sırası gelince hemen başlayacak",
     "count": "({current} / {total})",
     "minutesLeft": "~{minutes} dk.",
     "hoursLeft": "{hours, plural, one {~# saat} other {~# saat}}",
@@ -725,7 +725,7 @@
     "noPromptsMatch": "Eşleşen prompt bulunamadı.",
     "sources": "Kaynaklar",
     "sourceAll": "Tümü",
-    "sourceBrand": "Marka",
+    "sourceBrand": "Siz",
     "sourceCompetitors": "Rakipler",
     "sourceThirdParty": "Üçüncü Taraf",
     "all": "Tümü",
@@ -1133,7 +1133,7 @@
         "worth": {
           "title": "İzlemeye de değer",
           "body": "Web sitenizden.",
-          "spots": "Web sitenizden. {plan} planında {limit} yerden {left} kaldı.",
+          "spots": "Web sitenizden. {plan} planında {limit} prompt konumundan {left} kaldı.",
           "track": "İzle",
           "failed": "İzlenemedi. Tekrar deneyin."
         },
@@ -1219,7 +1219,7 @@
       "hoursLeft": "{hours, plural, one {~# saat kaldı} other {~# saat kaldı}}",
       "details": "Ayrıntılar",
       "runningBody": "AI asistanları promptlarınızı ilk kez yanıtlıyor. Tamamlandığında aksiyonlar, sinyaller ve KPI'lar doldurulur: yoğun zamanlarda birkaç dakika veya bir iki saat sürebilir. Bu sayfadan ayrılabilirsiniz.",
-      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki bir yer açıldığı anda başlar ve arka planda devam eder.",
+      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki sırası gelince hemen başlar ve arka planda devam eder.",
       "link": "Görünürlük üzerinden takip edin"
     },
     "pages": {
@@ -2940,11 +2940,11 @@
         "createAgent": "Bu tür aksiyonlar için bir ajan oluşturun",
         "toast": {
           "started": "{agent}, AC-{no} üzerinde çalışıyor",
-          "queued": "{agent}, AC-{no} için sıraya alındı. Boş bir çalıştırma alanı açıldığında başlar.",
+          "queued": "{agent}, AC-{no} için sıraya alındı. Sırası gelince başlar.",
           "repeated": "Bir dakika önce zaten istendi · ikinci kez çalıştırılmaz",
           "coalesced": "Bu markada {agent} için zaten üç çalıştırma bekliyor · bu çalıştırma sonuncusuna katılır",
           "chatStarted": "Chat, AC-{no} üzerinde çalışıyor",
-          "chatQueued": "Chat, AC-{no} için sıraya alındı. Boş bir çalıştırma alanı açıldığında başlar.",
+          "chatQueued": "Chat, AC-{no} için sıraya alındı. Sırası gelince başlar.",
           "didntStart": "{reason, select, action_closed {Aksiyon kapatıldığı için çalıştırma başlamadı.} brand_gone {Aksiyonun markası artık ajanın kapsamında olmadığı için çalıştırma başlamadı.} other {Çalıştırma başlamadı. Nedenini ajanın Çalıştırmalar sekmesinde görebilirsiniz.}}",
           "failed": "Çalıştırma başlatılamadı. Tekrar deneyin."
         }
@@ -4257,8 +4257,8 @@
       "llm": "Ayrıca konu fikirleriniz arasında da yer alıyor.",
       "competitors": "AI yanıtlarında burada {names} isimleri geçiyor."
     },
-    "spots": "{count} prompt alanı gerekiyor · {plan} planında {left} kaldı",
-    "spotsOpen": "{count} prompt alanı gerekiyor",
+    "spots": "{count} prompt konumu gerekiyor · {plan} planında {left} kaldı",
+    "spotsOpen": "{count} prompt konumu gerekiyor",
     "suggest": "{count} prompt öner",
     "opening": "Konu ekleniyor…",
     "notNow": "Şimdi değil",
@@ -4270,13 +4270,13 @@
     "stored": "Bu konu için zaten sahip olduğunuz fikirler; en çok arananlar başta. Takip etmek istediklerinizi işaretleyin.",
     "written": "Bu konu için az önce yazıldı. Takip etmek istediklerinizi işaretleyin.",
     "noneNew": "Bunun için bulduğumuz tüm prompt'ları zaten takip ediyorsunuz.",
-    "waits": "Yer açılmasını bekliyor",
+    "waits": "Yer bekliyor",
     "track": "{count, plural, =0 {Prompt'ları takip et} one {# prompt'u takip et} other {# prompt'u takip et}}",
     "trackFailed": "Takip edilemedi. Tekrar deneyin.",
     "done": {
       "tracked": "{topic} konusuna {count, plural, one {# prompt} other {# prompt}} eklendi.",
-      "allWaiting": "{count, plural, one {# prompt} other {# prompt}} {topic} konusuna kaydedildi, yer açılmasını bekliyor.",
-      "some": "{topic} konusuna {added} eklendi, {waiting} yer açılmasını bekliyor."
+      "allWaiting": "{count, plural, one {# prompt} other {# prompt}} {topic} konusuna kaydedildi, planınızda yer bekliyor.",
+      "some": "{topic} konusuna {added} eklendi, {waiting} planınızda yer bekliyor."
     },
     "openTopic": "Konuyu aç"
   },
@@ -6403,7 +6403,7 @@
         "greetingNoName": "Hoş geldiniz",
         "onTheirWay": "İlk sonuçlarınız yolda.",
         "preparing": "Verileriniz hazırlanıyor",
-        "queued": "uygun bir yer açılır açılmaz başlar",
+        "queued": "sırası gelince hemen başlar",
         "etaMinutes": "ilk sonuçlar yaklaşık {minutes} dk. içinde",
         "etaHours": "{hours, plural, one {ilk sonuçlar yaklaşık # saat içinde} other {ilk sonuçlar yaklaşık # saat içinde}}",
         "progress": "{total} denetimden {current} tamamlandı",
@@ -9617,7 +9617,7 @@
       "loadFailed": "Zamanlanmış işleriniz yüklenemedi.",
       "retry": "Yeniden dene",
       "running": "Şimdi çalışıyor · sonuç Gelen Kutunuzda görünecek",
-      "busy": "Tüm çalıştırma yuvaları meşgul. Bir dakika sonra tekrar deneyin.",
+      "busy": "Şu anda çok fazla çalıştırma sürüyor. Bir dakika sonra tekrar deneyin.",
       "deleted": "Zamanlama silindi. Geçmiş sonuçlar Dosyalar'da kalır.",
       "takenOver": "Artık sizin ve tekrar etkin.",
       "saved": "Kaydedildi",
@@ -10679,7 +10679,7 @@
       "queued": "Sıraya alındı — otomatik olarak başlıyor",
       "analyzing": "Prompt'lar analiz ediliyor...",
       "stop": "Durdur",
-      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki uygun bir yer açılır açılmaz başlayacak — burada beklemenize gerek yok, arka planda çalışmaya devam edecek.",
+      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki sırası gelince hemen başlayacak — burada beklemenize gerek yok, arka planda çalışmaya devam edecek.",
       "activeBody": "Bu işlem yoğun zamanlarda birkaç dakikadan 1–2 saate kadar sürebilir. Bu sayfadan ayrılabilirsiniz — arka planda çalışmaya devam eder.",
       "activeBodyMinutes": "Mevcut hızda yaklaşık {minutes} dk kaldı. Bu sayfadan ayrılabilirsiniz; işlem arka planda çalışmaya devam eder.",
       "activeBodyHours": "{hours, plural, one {Mevcut hızda yaklaşık # saat kaldı} other {Mevcut hızda yaklaşık # saat kaldı}}. Bu sayfadan ayrılabilirsiniz; işlem arka planda çalışmaya devam eder.",
@@ -15847,10 +15847,10 @@
       "modeRemove": "Kaldır",
       "platforms": "Platformlar",
       "title": "Platform ekle",
-      "lead": "Seçili {count} Prompt'u daha fazla platformda takip edin. Her Prompt konumu, her platformda bir takip slot'u kullanır. Bir Prompt'un beklediği platform yeniden çalışır.",
+      "lead": "Seçili {count} Prompt'u daha fazla platformda takip edin. Her prompt konumu, her platformda bir slot kullanır. Bir Prompt'un beklediği platform yeniden çalışır.",
       "removeTitle": "Platformları kaldır",
       "removeLead": "Seçili {count} Prompt'un bazı platformlardaki takibini durdurun. Slot'ları yeniden boşa çıkar.",
-      "none": "Eklenecek platform yok. Daha fazla platformda takip etmek için Ayarlar › Faturalama bölümünden takip slot'u ekleyin.",
+      "none": "Eklenecek platform yok. Daha fazla platformda takip etmek için Ayarlar › Faturalama bölümünden slot ekleyin.",
       "removeNone": "Seçili Prompt'lar, kaldırabileceğiniz hiçbir platformda çalışmıyor.",
       "free": "{count} boş",
       "previewAdd": "{count, plural, one {# Prompt değişecek} other {# Prompt değişecek}} · {unchanged} zaten sahip",
@@ -15865,32 +15865,32 @@
     },
     "room": {
       "uses": "Kalan {left, plural, one {# prompt konumunuzdan} other {# prompt konumunuzdan}} {count, number} tanesini kullanır",
-      "split": "{now, number} tanesi şimdi takip edilir · {wait, number} tanesi sıra bekler",
-      "full": "Planınızda prompt konumu kalmadı · {count, plural, one {sıra bekler} other {# tanesinin tümü sıra bekler}}",
+      "split": "{now, number} tanesi şimdi takip edilir · {wait, plural, one {# tanesi} other {# tanesi}} yer bekler",
+      "full": "Planınızda prompt konumu kalmadı · {count, plural, one {yer bekler} other {# tanesinin tümü yer bekler}}",
       "eachUses": "Takip ettiğiniz her biri bir prompt konumu kullanır · planınızda {left, number} kaldı",
-      "fullEach": "Planınızdaki prompt konumlarının tümü kullanımda: şimdi takip ettikleriniz sıra bekliyor olarak kaydedilir.",
-      "savedWaiting": "Planınızdaki prompt konumlarının tümü kullanımda, bu yüzden bu sıra bekliyor olarak kaydedilir."
+      "fullEach": "Planınızdaki prompt konumlarının tümü kullanımda: şimdi takip ettikleriniz yer bekliyor olarak kaydedilir.",
+      "savedWaiting": "Planınızdaki prompt konumlarının tümü kullanımda, bu yüzden bu yer bekliyor olarak kaydedilir."
     },
     "waiting": {
-      "resultTitle": "{added} eklendi, {waiting} sıra bekliyor",
+      "resultTitle": "{added} eklendi, {waiting} yer bekliyor",
       "savedTitle": "{count, plural, one {Kaydedildi, ancak henüz takip edilmiyor} other {# Prompt kaydedildi, ancak henüz takip edilmiyor}}",
-      "body": "Planınızdaki Prompt kontenjanlarının tümü kullanımda olduğundan {count, plural, one {sıra bekliyor} other {sıra bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompts bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
+      "body": "Planınızdaki prompt konumlarının tümü kullanımda olduğundan {count, plural, one {yer bekliyor} other {yer bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompts bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
       "open": "Takip Edilen Prompts'a Git",
-      "full": "Planınızdaki Prompt kontenjanlarının tümü kullanımda. Şimdi ekleyeceğiniz Prompts sıra bekliyor olarak kaydedilir ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmez.",
-      "overNote": "Plan limitinizi aşan {count, plural, one {# Prompt} other {# Prompt}}, sıra bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
-      "brandNote": "Planınızda {room} Prompt daha için yer var: Diğer {count} tanesi sıra bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
-      "status": "Sıra bekliyor",
+      "full": "Planınızdaki prompt konumlarının tümü kullanımda. Şimdi ekleyeceğiniz Prompts yer bekliyor olarak kaydedilir ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmez.",
+      "overNote": "Plan limitinizi aşan {count, plural, one {# Prompt} other {# Prompt}}, yer bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
+      "brandNote": "Planınızda {room} Prompt daha için yer var: Diğer {count} tanesi yer bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
+      "status": "Yer bekliyor",
       "statusHint": "Kaydedildi ancak takip edilmiyor: Planınızdaki Prompt kontenjanlarının tümü doluydu",
-      "table": "Sıra bekleyen Prompts ({count})",
-      "none": "Eşleşen sıra bekleyen Prompt yok.",
+      "table": "Yer bekleyen Prompts ({count})",
+      "none": "Eşleşen yer bekleyen Prompt yok.",
       "cell": "Bekliyor",
-      "cellTip": "Bu Prompt planınızda yer açılmasını bekliyor, bu nedenle siz takip edene kadar hiçbir yerde sorulmaz.",
+      "cellTip": "Bu Prompt planınızda yer bekliyor, bu nedenle siz takip edene kadar hiçbir yerde sorulmaz.",
       "track": "Takip et",
       "tracked": "Takip başlatıldı",
       "banner": {
         "title": "{count, plural, one {# prompt yer bekliyor} other {# prompt yer bekliyor}}",
         "body": "Kaydedildi ancak takip edilmiyor: Planınızın prompt konumlarının tümü kullanımda. Birini takip etmek için daha az ihtiyaç duyduğunuz bir prompt'u duraklatın veya limitinizi yükseltin.",
-        "bodyRoom": "{free, plural, one {Planınızda # yer boş} other {Planınızda # yer boş}}. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
+        "bodyRoom": "{free, plural, one {Planınızda # prompt konumu boş} other {Planınızda # prompt konumu boş}}. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
         "bodyUnlimited": "Planınızda bunlar için yer var. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
         "show": "Onları göster",
         "freeUp": "Yer aç",
@@ -15902,18 +15902,18 @@
       "dialog": {
         "pill": "Prompt limitine ulaşıldı · {used} / {max}",
         "title": "Kaydedildi ancak henüz takip edilmiyor",
-        "titlePaused": "Devam ettirmek için boş yer yok",
+        "titlePaused": "Devam ettirmek için yer yok",
         "titleRoom": "Artık bunun için yer var",
-        "waitingIs": "“{text}”, Takip Edilen Prompts içinde Yer Bekliyor olarak görünüyor.",
+        "waitingIs": "“{text}”, Takip Edilen Prompts içinde Yer bekliyor olarak görünüyor.",
         "pausedIs": "“{text}” duraklatıldı.",
         "limit": "{plan} planınız en fazla {max} prompt konumunu takip eder ve {full, select, yes {{max} konumun tümü} other {{used} tanesi}} kullanımda.",
-        "needs": "{count} konumda takip ediliyor, bu nedenle {count} yere ihtiyacı var.",
+        "needs": "{count} konumda takip ediliyor, bu nedenle {count} prompt konumuna ihtiyacı var.",
         "howStarter": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya daha üst bir plana geçin.",
         "howContact": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya limitinizi artırmak için bizimle iletişime geçin.",
         "howGrowth": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya planınıza daha fazla takip ekleyin.",
         "room": "Planınızda bunun için yer var. Bekleyen Prompts kendiliğinden başlamaz, bu yüzden takip etmenizi bekliyor.",
         "candidates": "Duraklatabileceğiniz Prompts",
-        "candidatesMany": "Duraklatabileceğiniz Prompts: {count} yer açmaya yetecek kadar seçin",
+        "candidatesMany": "Duraklatabileceğiniz Prompts: {count} prompt konumu boşaltmaya yetecek kadar seçin",
         "order": "Önce en az faydalı olanlar: talep düşük ve yapay zeka adınızı burada nadiren anıyor. Duraklatılan Prompts geçmişini korur ve limitinize dahil edilmez.",
         "noCandidates": "Duraklatabileceğiniz takip edilen bir Prompt yok. Daha üst bir plana geçin veya bekletmeye devam edin.",
         "demand": {
@@ -15936,16 +15936,16 @@
         "loadFailed": "Prompts okunamadı.",
         "retry": "Yeniden deneyin",
         "swapped": "{count, plural, =0 {Şimdi “{text}” takip ediliyor} one {1 Prompt duraklatıldı. Şimdi “{text}” takip ediliyor} other {# Prompt duraklatıldı. Şimdi “{text}” takip ediliyor}}",
-        "notEnough": "Yeterli boş yer yok",
+        "notEnough": "Yeterli boş prompt konumu yok",
         "failed": "Takip edilemedi",
         "restored": "Seçtiğiniz Prompts tekrar takip ediliyor.",
         "notRestored": "Seçtiğiniz bazı Prompts hâlâ duraklatılmış olabilir. Takip Edilen Prompts bölümünü kontrol edin."
       },
       "today": {
         "line": "{count, plural, one {# Prompt yer bekliyor.} other {# Prompt yer bekliyor.}}",
-        "freeUp": "Yer açın",
+        "freeUp": "Yer aç",
         "seeGrowth": "Growth planına bakın",
-        "room": "{free, plural, one {# yer boş} other {# yer boş}} · {count, plural, one {# Prompt yer bekliyor} other {# Prompt yer bekliyor}}.",
+        "room": "{free, plural, one {# prompt konumu boş} other {# prompt konumu boş}} · {count, plural, one {# Prompt bir konum bekliyor} other {# Prompt bir konum bekliyor}}.",
         "roomUnlimited": "Planınızda yer var · {count, plural, one {# Prompt sizi bekliyor} other {# Prompt sizi bekliyor}}.",
         "track": "Bekleyen bir Prompt'u takip et"
       }
@@ -15965,7 +15965,7 @@
     "visibilityDegraded": "Görünürlük verileri geçici olarak kullanılamıyor; Promptlar bunlar olmadan gösteriliyor.",
     "positions": {
       "slots": {
-        "note": "Henüz planınızda yok · {platform} sonuçlarını ve konumlarını takip etmek için takip slot'ları ekleyin.",
+        "note": "Henüz planınızda yok · {platform} sonuçlarını ve konumlarını takip etmek için slot ekleyin.",
         "add": "Slot ekle"
       },
       "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
@@ -16268,7 +16268,7 @@
     },
     "usage": {
       "slots": {
-        "title": "Takip slot'ları",
+        "title": "Slot'lar",
         "add": "Slot ekle",
         "usage": "{used} / {limit}",
         "unlimited": "{used} · sınırsız",
@@ -16532,10 +16532,10 @@
       "allShown": "Gösterilen tüm ({count, plural, one {# Prompt} other {# Prompt}})",
       "promptsCount": "{count, plural, one {# Prompt} other {# Prompt}}",
       "usage": "Plan kullanımı",
-      "usageLine": "{used} → {after} / {max} takip edilen konum",
-      "unlimited": "{used} → {after} takip edilen konum · planınızda sınır yok",
-      "usageHint": "Her konumdaki her Prompt, planınızda her gün kontrol edilen bir takip edilen konum sayılır. Duraklatılan Prompt'lar sayılmaz.",
-      "over": "Bunun için {adding, plural, one {# takip edilen konum daha gerekiyor} other {# takip edilen konum daha gerekiyor}}; {plan} planınızda {left, plural, =0 {hiç kalmadı} one {# adet kaldı} other {# adet kaldı}}.",
+      "usageLine": "{used} → {after} / {max} prompt konumu",
+      "unlimited": "{used} → {after} prompt konumu · planınızda sınır yok",
+      "usageHint": "Her konumdaki her Prompt, planınızda her gün kontrol edilen bir prompt konumu sayılır. Duraklatılan Prompt'lar sayılmaz.",
+      "over": "Bunun için {adding, plural, one {# prompt konumu daha gerekiyor} other {# prompt konumu daha gerekiyor}}; {plan} planınızda {left, plural, =0 {hiç kalmadı} one {# adet kaldı} other {# adet kaldı}}.",
       "overHint": "Daha az Prompt veya konum seçin. {plan, select, starter {Ya da planınızı yükseltin veya özel bir plan için bizimle iletişime geçin.} growth {Ya da planınıza daha fazla takip ekleyin.} other {Ya da limitinizi artırmak için bizimle iletişime geçin.}}",
       "nothing": "Bu Prompt'lar zaten bu konumlarda takip ediliyor.",
       "cityBlocked": "Bu Prompt'ların hiçbiri bir şehirden yanıt veren bir motor (Google AI Mode, AI Overviews veya bir API modeli) çalıştırmıyor. Önce Prompt'lara bu motorlardan birini ekleyin.",
@@ -16544,7 +16544,7 @@
       "cancel": "İptal",
       "submit": "{count, plural, =0 {Bu konumlarda} one {# konumda} other {# konumda}} takip et",
       "done": "{count, plural, one {# Prompt} other {# Prompt}} artık yeni konumlarda takip ediliyor. İlk sonuçlar 24 saat içinde, bir sonraki günlük çalıştırmayla gelir.",
-      "removePreview": "{count, plural, one {# Prompt'tan} other {# Prompt'tan}} {removed, plural, one {# takip edilen konumu} other {# takip edilen konumu}} kaldırır · {freed, plural, one {# plan konumunu} other {# plan konumunu}} serbest bırakır",
+      "removePreview": "{count, plural, one {# Prompt'tan} other {# Prompt'tan}} {removed, plural, one {# prompt konumunu} other {# prompt konumunu}} kaldırır · planınızda {freed, number} yer açar",
       "removeBlocked": "{count, plural, one {# Prompt} other {# Prompt}} yalnızca bu konumlarda takip edildiğinden {count, plural, one {bunları korur} other {bunları korur}}: bir Prompt için en az bir konum gerekir.",
       "removeNothing": "Bu Prompt'ların hiçbiri bu konumlarda takip edilmiyor.",
       "removeNoPrompts": "Bu konumlarda takibi durdurulacak Prompt'ları seçin.",
@@ -19072,7 +19072,7 @@
     "planAddOns": {
       "title": "Planınıza daha fazlasını ekleyin",
       "slots": {
-        "title": "Ek takip kredisi satın alın",
+        "title": "Ek slot satın alın",
         "description": "{plan}, her standart platformda {included} slot içerir. Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "descriptionNone": "Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "discount": {

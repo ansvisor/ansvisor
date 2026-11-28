@@ -401,7 +401,7 @@ describe("the Work cell's Improve link (PROMPT-008)", () => {
   });
 });
 
-describe('prompts waiting for a spot', () => {
+describe('prompts waiting for room', () => {
   // Saved past the plan's limit (PR 15): inactive, waiting since yesterday.
   const waiting: Prompt = {
     ...prompt,
@@ -429,23 +429,23 @@ describe('prompts waiting for a spot', () => {
   it('says how many wait in a yellow banner, and shows them with their own pill and filter', async () => {
     withWaiting(waiting, older);
     await render(false);
-    expect(banner()?.textContent).toContain('2 prompts waiting for a spot');
+    expect(banner()?.textContent).toContain('2 prompts waiting for room');
     // Tracked opens without them.
     expect(container.textContent).not.toContain('Best cold brew concentrate?');
     await act(async () => button('Show them')!.click());
-    expect(container.textContent).toContain('Prompts waiting for a spot (2)');
+    expect(container.textContent).toContain('Prompts waiting for room (2)');
     expect(container.textContent).toContain('Best cold brew concentrate?');
     const pills = [...container.querySelectorAll('[title]')].filter(
-      (el) => el.textContent === 'Waiting for a spot',
+      (el) => el.textContent === 'Waiting for room',
     );
     expect(pills).toHaveLength(2);
     expect(container.textContent).not.toContain('Best coffee subscription?');
   });
 
-  it('opens the swap dialog for the prompt waiting longest from Free up a spot', async () => {
+  it('opens the swap dialog for the prompt waiting longest from Make room', async () => {
     withWaiting(waiting, older);
     await render(false);
-    await act(async () => button('Free up a spot')!.click());
+    await act(async () => button('Make room')!.click());
     expect(swap.getSwapOptions).toHaveBeenCalledWith('p3');
     expect(dialog()).not.toBeNull();
   });
@@ -472,7 +472,7 @@ describe('prompts waiting for a spot', () => {
     withWaiting(waiting, older);
     query.search = 'status=waiting&swap=1';
     await render(false);
-    expect(container.textContent).toContain('Prompts waiting for a spot (2)');
+    expect(container.textContent).toContain('Prompts waiting for room (2)');
     expect(swap.getSwapOptions).toHaveBeenCalledWith('p3');
   });
 
@@ -481,16 +481,16 @@ describe('prompts waiting for a spot', () => {
     role.canManage = false;
     query.search = 'status=waiting&swap=1';
     await render(false);
-    expect(banner()?.textContent).toContain('1 prompt waiting for a spot');
+    expect(banner()?.textContent).toContain('1 prompt waiting for room');
     expect(button('Show them')).toBeDefined();
-    expect(button('Free up a spot')).toBeUndefined();
-    expect(container.textContent).toContain('Waiting for a spot');
+    expect(button('Make room')).toBeUndefined();
+    expect(container.textContent).toContain('Waiting for room');
     expect(swap.getSwapOptions).not.toHaveBeenCalled();
 
     role.canManage = true;
     await render(true);
     expect(banner()).not.toBeNull();
-    expect(button('Free up a spot')).toBeUndefined();
+    expect(button('Make room')).toBeUndefined();
   });
 });
 

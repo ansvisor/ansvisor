@@ -114,7 +114,7 @@ describe('PromptLimitDialog', () => {
     expect(dialog().textContent).toContain('Prompt limit reached · 50 of 50');
     expect(dialog().textContent).toContain('Saved, but not tracked yet');
     expect(dialog().textContent).toContain(
-      '“Best cold brew concentrate for home” is in Tracked Prompts as Waiting for a spot. Your Starter plan tracks up to 50 prompt locations, and all 50 are in use. To track it, pause a prompt you need less, or move to a bigger plan.',
+      '“Best cold brew concentrate for home” is in Tracked Prompts as Waiting for room. Your Starter plan tracks up to 50 prompt locations, and all 50 are in use. To track it, pause a prompt you need less, or move to a bigger plan.',
     );
     expect(analytics.track).toHaveBeenCalledWith('upgrade_wall_shown', {
       feature: 'max_prompts',
@@ -239,7 +239,7 @@ describe('PromptLimitDialog', () => {
     );
     swap.swapPrompts.mockResolvedValue({ ok: true, prompt: { id: 'w' }, paused: 0 });
     await open();
-    expect(dialog().textContent).toContain("There's a spot for it now");
+    expect(dialog().textContent).toContain("There's room for it now");
     expect(rows()).toHaveLength(0);
     await act(async () => button('Track it')!.click());
     expect(swap.swapPrompts).toHaveBeenCalledWith('w', []);
@@ -251,7 +251,7 @@ describe('PromptLimitDialog', () => {
       options({ prompt: { ...options().prompt, waiting: false } }),
     );
     await open();
-    expect(dialog().textContent).toContain('No spot free to resume it');
+    expect(dialog().textContent).toContain('No room to resume it');
     expect(dialog().textContent).toContain('“Best cold brew concentrate for home” is paused.');
     expect(button('Keep it paused')).toBeDefined();
   });
