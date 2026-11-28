@@ -15110,18 +15110,18 @@
       "untracked": {
         "title": "未跟踪的 Google 查询",
         "untilDay": "截至 {day}",
-        "legend": "带来点击但尚未被任何已跟踪 Prompt 覆盖的 Google 查询。跟踪其中某项可查看 AI 回答是否提及您；每项都会占用一个 Prompt 额度。",
-        "slotsLeft": "{count, plural, other {您的套餐还剩 # 个 Prompt 额度。}}",
+        "legend": "带来点击但尚未被任何已跟踪 Prompt 覆盖的 Google 查询。跟踪其中某项可查看 AI 回答是否提及您；每项都会占用一个 Prompt 监测位置。",
+        "locationsLeft": "{count, plural, =0 {您的套餐已没有剩余的 Prompt 监测位置。} other {您的套餐还剩 # 个 Prompt 监测位置。}}",
         "columns": {
           "query": "查询",
           "clicks": "点击次数",
           "impressions": "展示次数"
         },
         "track": "跟踪",
-        "trackAll": "全部跟踪 ({count})",
+        "trackThese": "跟踪这 {count} 项",
         "count": "显示 {count} 个查询中的 {shown} 个 · 导出文件中包含全部",
         "tracked": "{count, plural, other {正在将 # 个查询作为 Prompt 进行跟踪}}",
-        "planLimit": "{count, plural, other {# 个查询需要更多 Prompt 额度}}：您的套餐额度已用尽。",
+        "planLimit": "{count, plural, other {# 个查询需要更多 Prompt 监测位置}}：您套餐的监测位置已用尽。",
         "trackNotAllowed": "仅管理员和经理可以添加 Prompt。",
         "failed": "无法加载这些查询。",
         "noData": "Google Search Console 中暂无该品牌的查询。",
@@ -15814,6 +15814,14 @@
       "removed": "{count, plural, other {已从 # 个 Prompt 中移除平台}}",
       "saveFailed": "无法更改平台。请重试。"
     },
+    "room": {
+      "uses": "使用剩余 {left, plural, other {# 个 Prompt 监测位置}}中的 {count, number} 个",
+      "split": "{now, number} 个立即追踪 · {wait, plural, other {# 个}}排队等待名额",
+      "full": "您的套餐已没有剩余的 Prompt 监测位置 · {count, plural, other {全部 # 个}}将排队等待名额",
+      "eachUses": "每跟踪一项占用 1 个 Prompt 监测位置 · 套餐剩余 {left, number} 个",
+      "fullEach": "您套餐中的 Prompt 监测位置已全部占用：现在跟踪的内容将保存为排队等待名额。",
+      "savedWaiting": "您套餐中的 Prompt 监测位置已全部占用，因此将保存为排队等待名额。"
+    },
     "waiting": {
       "resultTitle": "已添加 {added} 个，{waiting} 个正在排队等待名额",
       "savedTitle": "{count, plural, other {已保存，但尚未追踪（共 # 个 Prompt）}}",
@@ -15964,6 +15972,12 @@
         "confirm": "全部清除",
         "cancel": "取消"
       },
+      "addAllConfirm": {
+        "title": "要将 {count, plural, other {# 条建议}}添加到已跟踪的 Prompt 吗？",
+        "body": "每条都会在您品牌所在的位置跟踪，因此各占用套餐中的 1 个 Prompt 监测位置。",
+        "confirm": "添加 {count, number} 条",
+        "cancel": "取消"
+      },
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
       "catalog": {
@@ -15981,6 +15995,9 @@
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",
       "addAllHandled": "这些建议之前已被添加或忽略",
       "addAllFailed": "无法添加这些建议",
+      "addOne": "添加到已跟踪的 Prompt",
+      "addOneDone": "已将 Prompt 添加到跟踪列表",
+      "addOneFailed": "无法添加 Prompt",
       "openTracked": "前往已跟踪 Prompts",
       "closeLimitNote": "关闭",
       "include": "包含此 Prompt",
@@ -16293,7 +16310,11 @@
       "sourceNote": "Perplexity 已不再追踪,Bing AI Mode 也不公开其搜索,因此这些数据仅来自 ChatGPT,而它只在部分日期提供。数量比以前少。",
       "emptyTitle": "尚未捕获到 fan-out",
       "emptyBody": "ChatGPT 的搜索仅在某些日期进行抽样，而 ChatGPT API 在执行搜索时会共享这些搜索。Google AI Overviews、AI Mode 和 Gemini 不会共享。一旦这些引擎为您的 Prompts 运行，搜索将显示在此处。",
-      "coverageTooltip": "在此时间范围内追踪的 {total} 个回答中，有 {withFanout} 个包含引擎运行的搜索。ChatGPT 的搜索仅在某些日期抽样，而 ChatGPT API 在执行搜索时会共享这些搜索。"
+      "coverageTooltip": "在此时间范围内追踪的 {total} 个回答中，有 {withFanout} 个包含引擎运行的搜索。ChatGPT 的搜索仅在某些日期抽样，而 ChatGPT API 在执行搜索时会共享这些搜索。",
+      "tracked": "已添加为跟踪的 Prompt",
+      "trackFailed": "无法跟踪此查询，请重试。",
+      "trackedBadge": "已跟踪",
+      "trackQuery": "将“{query}”作为 Prompt 跟踪"
     },
     "bulkTags": {
       "bulkButton": "标签",

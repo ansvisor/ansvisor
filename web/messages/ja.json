@@ -15152,18 +15152,18 @@
       "untracked": {
         "title": "未追跡のGoogleクエリ",
         "untilDay": "{day} まで",
-        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogleクエリ。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptスロットを1つ消費します）。",
-        "slotsLeft": "{count, plural, other {プランのPromptスロットの残り: #個。}}",
+        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogleクエリ。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptロケーションを1か所消費します）。",
+        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません。} other {プランのPromptロケーションは残り#か所です。}}",
         "columns": {
           "query": "クエリ",
           "clicks": "クリック数",
           "impressions": "表示回数"
         },
         "track": "追跡",
-        "trackAll": "すべて追跡 ({count})",
+        "trackThese": "この{count}件を追跡",
         "count": "{shown} / {count} 件のクエリを表示中 · エクスポートにはすべて含まれます",
         "tracked": "{count, plural, other {# 件のクエリを Prompt として追跡中}}",
-        "planLimit": "{count, plural, other {# 件のクエリにはさらに Prompt スロットが必要です}}。プランのスロットを使い切りました。",
+        "planLimit": "{count, plural, other {# 件のクエリにはさらに Promptロケーションが必要です}}。プランのPromptロケーションを使い切りました。",
         "trackNotAllowed": "Prompt を追加できるのは管理者とマネージャーのみです。",
         "failed": "これらのクエリを読み込めませんでした。",
         "noData": "Google Search Console にはこのブランドのクエリがまだありません。",
@@ -15856,6 +15856,14 @@
       "removed": "{count, plural, other {#件のPromptからプラットフォームを削除しました}}",
       "saveFailed": "プラットフォームを変更できませんでした。もう一度お試しください。"
     },
+    "room": {
+      "uses": "残り{left, plural, other {#か所のPromptロケーション}}のうち{count, number}か所を使用",
+      "split": "{now, number}件は今すぐ追跡 · {wait, plural, other {#件}}は空き枠待ち",
+      "full": "プランにPromptロケーションの空きがありません · {count, plural, other {#件すべて}}が空き枠待ちになります",
+      "eachUses": "追跡するごとにPromptロケーションを1か所使用 · プランの残り{left, number}か所",
+      "fullEach": "プランのPromptロケーションをすべて使用中です。今追跡するものは空き枠待ちとして保存されます。",
+      "savedWaiting": "プランのPromptロケーションをすべて使用中のため、空き枠待ちとして保存されます。"
+    },
     "waiting": {
       "resultTitle": "{added}件を追加、{waiting}件が空き枠待ちです",
       "savedTitle": "{count, plural, other {#件のPromptを保存しましたが、まだ追跡されていません}}",
@@ -16006,6 +16014,12 @@
         "confirm": "すべて消去",
         "cancel": "キャンセル"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, other {#件の提案}}を追跡中のPromptに追加しますか？",
+        "body": "それぞれブランドの所在地で追跡されるため、プランのPromptロケーションを1か所ずつ使用します。",
+        "confirm": "{count, number}件を追加",
+        "cancel": "キャンセル"
+      },
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
@@ -16023,6 +16037,9 @@
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
+      "addOne": "追跡中のPromptに追加",
+      "addOneDone": "Promptを追跡リストに追加しました",
+      "addOneFailed": "Promptを追加できませんでした",
       "openTracked": "追跡中Promptsへ移動",
       "closeLimitNote": "閉じる",
       "include": "このPromptを含める",
@@ -16335,7 +16352,11 @@
       "sourceNote": "Perplexityは追跡対象外となり、Bing AI Modeは検索内容を共有しないため、これらはChatGPTのみから取得されます。ChatGPTが共有するのも一部の日のみです。以前より件数は少なくなっています。",
       "emptyTitle": "キャプチャされたfan-outはまだありません",
       "emptyBody": "ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。Google AI Overviews、AI Mode、Geminiは検索を共有しません。対象のエンジンがお客様のPromptで実行されると、検索がここに表示されます。",
-      "coverageTooltip": "この期間内に追跡された{total}件の回答のうち、{withFanout}件でエンジンが実行した検索が含まれていました。ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。"
+      "coverageTooltip": "この期間内に追跡された{total}件の回答のうち、{withFanout}件でエンジンが実行した検索が含まれていました。ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。",
+      "tracked": "追跡中のPromptとして追加しました",
+      "trackFailed": "このクエリを追跡できませんでした。もう一度お試しください。",
+      "trackedBadge": "追跡中",
+      "trackQuery": "「{query}」をPromptとして追跡"
     },
     "bulkTags": {
       "bulkButton": "タグ",

@@ -15134,18 +15134,18 @@
       "untracked": {
         "title": "추적되지 않은 Google 검색어",
         "untilDay": "{day}까지",
-        "legend": "추적 중인 Prompt가 다루지 않는 클릭이 발생한 Google 검색어입니다. AI 답변에서 언급되는지 확인하려면 추적해 보세요. 각각 1개의 Prompt 슬롯을 사용합니다.",
-        "slotsLeft": "{count, plural, other {요금제에 남은 Prompt 슬롯이 #개 있습니다.}}",
+        "legend": "추적 중인 Prompt가 다루지 않는 클릭이 발생한 Google 검색어입니다. AI 답변에서 언급되는지 확인하려면 추적해 보세요. 각각 1개의 Prompt 위치를 사용합니다.",
+        "locationsLeft": "{count, plural, =0 {플랜에 남은 Prompt 위치가 없습니다.} other {플랜에 Prompt 위치가 #개 남았습니다.}}",
         "columns": {
           "query": "검색어",
           "clicks": "클릭수",
           "impressions": "노출수"
         },
         "track": "추적",
-        "trackAll": "모두 추적 ({count}개)",
+        "trackThese": "이 {count}개 추적",
         "count": "검색어 {count}개 중 {shown}개 · 내보내기 파일에 모두 포함되어 있습니다",
         "tracked": "{count, plural, other {검색어 #개를 Prompt로 추적 중}}",
-        "planLimit": "{count, plural, other {검색어 #개에 추가 Prompt 슬롯이 필요합니다}}: 요금제의 슬롯을 모두 사용했습니다.",
+        "planLimit": "{count, plural, other {검색어 #개에 추가 Prompt 위치가 필요합니다}}: 요금제의 Prompt 위치를 모두 사용했습니다.",
         "trackNotAllowed": "관리자 및 매니저만 Prompt를 추가할 수 있습니다.",
         "failed": "이러한 검색어를 불러올 수 없습니다.",
         "noData": "Google Search Console에 이 브랜드의 검색어가 아직 없습니다.",
@@ -15838,6 +15838,14 @@
       "removed": "{count, plural, other {Prompt #개에서 플랫폼을 제거했습니다}}",
       "saveFailed": "플랫폼을 변경하지 못했습니다. 다시 시도해 주세요."
     },
+    "room": {
+      "uses": "남은 {left, plural, other {Prompt 위치 #개}} 중 {count, number}개 사용",
+      "split": "{now, number}개는 바로 추적 · {wait, plural, other {#개}}는 대기",
+      "full": "플랜에 남은 Prompt 위치가 없습니다 · {count, plural, other {#개 모두}} 대기합니다",
+      "eachUses": "추적할 때마다 Prompt 위치 1개 사용 · 플랜에 {left, number}개 남음",
+      "fullEach": "플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추적하는 항목은 대기 상태로 저장됩니다.",
+      "savedWaiting": "플랜의 Prompt 위치를 모두 사용 중이므로 대기 상태로 저장됩니다."
+    },
     "waiting": {
       "resultTitle": "{added}개 추가됨, {waiting}개 대기 중",
       "savedTitle": "{count, plural, other {#개의 Prompts가 저장되었지만 아직 추적되지 않음}}",
@@ -15988,6 +15996,12 @@
         "confirm": "모두 지우기",
         "cancel": "취소"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, other {제안 #개}}를 추적 중인 Prompt에 추가할까요?",
+        "body": "각각 브랜드 위치에서 추적되므로 플랜의 Prompt 위치를 1개씩 사용합니다.",
+        "confirm": "{count, number}개 추가",
+        "cancel": "취소"
+      },
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
       "catalog": {
@@ -16005,6 +16019,9 @@
       "addAllDone": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",
       "addAllHandled": "이미 추가되었거나 삭제된 추천입니다",
       "addAllFailed": "추천을 추가할 수 없습니다",
+      "addOne": "추적 중인 Prompt에 추가",
+      "addOneDone": "Prompt가 추적 목록에 추가되었습니다",
+      "addOneFailed": "Prompt를 추가하지 못했습니다",
       "openTracked": "추적 중인 Prompts로 이동",
       "closeLimitNote": "닫기",
       "include": "이 Prompt 포함",
@@ -16317,7 +16334,11 @@
       "sourceNote": "Perplexity는 더 이상 추적되지 않으며 Bing AI Mode는 검색어를 공유하지 않으므로, 이 검색어는 ChatGPT에서만 가져옵니다. ChatGPT도 일부 날짜에만 공유합니다. 이전보다 수가 적습니다.",
       "emptyTitle": "아직 수집된 fan-out이 없습니다",
       "emptyBody": "ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다. Google AI Overviews, AI Mode 및 Gemini는 이를 공유하지 않습니다. 해당 엔진이 내 Prompt에 대해 실행되면 검색어가 여기에 표시됩니다.",
-      "coverageTooltip": "이 기간 동안 추적된 {total}개의 답변 중 {withFanout}개에 엔진이 실행한 검색어가 포함되어 있습니다. ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다."
+      "coverageTooltip": "이 기간 동안 추적된 {total}개의 답변 중 {withFanout}개에 엔진이 실행한 검색어가 포함되어 있습니다. ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다.",
+      "tracked": "추적 Prompt로 추가되었습니다",
+      "trackFailed": "이 검색어를 추적하지 못했습니다. 다시 시도하세요.",
+      "trackedBadge": "추적 중",
+      "trackQuery": "“{query}”을(를) Prompt로 추적"
     },
     "bulkTags": {
       "bulkButton": "태그",

@@ -15151,18 +15151,18 @@
       "untracked": {
         "title": "Takip edilmeyen Google sorguları",
         "untilDay": "{day} tarihine kadar",
-        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google sorguları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir Prompt hakkı kullanır.",
-        "slotsLeft": "{count, plural, =0 {Planınızda hiç Prompt hakkı kalmadı.} other {Planınızda # Prompt hakkı kaldı.}}",
+        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google sorguları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir prompt konumu kullanır.",
+        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı.} one {Planınızda # prompt konumu kaldı.} other {Planınızda # prompt konumu kaldı.}}",
         "columns": {
           "query": "Sorgu",
           "clicks": "Tıklamalar",
           "impressions": "Gösterim"
         },
         "track": "Takip et",
-        "trackAll": "Tümünü takip et ({count})",
+        "trackThese": "Bu {count} sorguyu takip et",
         "count": "{shown} / {count} sorgu gösteriliyor · dışa aktarma tümünü içerir",
         "tracked": "{count, plural, other {# sorgu Prompt olarak takip ediliyor}}",
-        "planLimit": "{count, plural, one {# sorgu için başka bir prompt yuvası gerekiyor} other {# sorgu için daha fazla prompt yuvası gerekiyor}}: planınızdakiler tükendi.",
+        "planLimit": "{count, plural, one {# sorgu için başka bir prompt konumu gerekiyor} other {# sorgu için daha fazla prompt konumu gerekiyor}}: planınızdakiler tükendi.",
         "trackNotAllowed": "Yalnızca adminler ve yöneticiler prompt ekleyebilir.",
         "failed": "Bu sorgular yüklenemedi.",
         "noData": "Google Search Console'da bu marka için henüz sorgu bulunmuyor.",
@@ -15855,6 +15855,14 @@
       "removed": "{count, plural, one {# Prompt'tan platform kaldırıldı} other {# Prompt'tan platform kaldırıldı}}",
       "saveFailed": "Platformlar değiştirilemedi. Lütfen tekrar deneyin."
     },
+    "room": {
+      "uses": "Kalan {left, plural, one {# prompt konumunuzdan} other {# prompt konumunuzdan}} {count, number} tanesini kullanır",
+      "split": "{now, number} tanesi şimdi takip edilir · {wait, number} tanesi sıra bekler",
+      "full": "Planınızda prompt konumu kalmadı · {count, plural, one {sıra bekler} other {# tanesinin tümü sıra bekler}}",
+      "eachUses": "Takip ettiğiniz her biri bir prompt konumu kullanır · planınızda {left, number} kaldı",
+      "fullEach": "Planınızdaki prompt konumlarının tümü kullanımda: şimdi takip ettikleriniz sıra bekliyor olarak kaydedilir.",
+      "savedWaiting": "Planınızdaki prompt konumlarının tümü kullanımda, bu yüzden bu sıra bekliyor olarak kaydedilir."
+    },
     "waiting": {
       "resultTitle": "{added} eklendi, {waiting} sıra bekliyor",
       "savedTitle": "{count, plural, one {Kaydedildi, ancak henüz takip edilmiyor} other {# Prompt kaydedildi, ancak henüz takip edilmiyor}}",
@@ -16005,6 +16013,12 @@
         "confirm": "Tümünü temizle",
         "cancel": "İptal"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# öneri} other {# öneri}} takip edilen Prompt'larınıza eklensin mi?",
+        "body": "Her biri markanızın konumunda takip edilir, bu yüzden planınızın prompt konumlarından birini kullanır.",
+        "confirm": "{count, number} tanesini ekle",
+        "cancel": "İptal"
+      },
       "clearAllPartial": "{count, plural, one {# öneri} other {# öneri}} kapatılamadı. Tekrar deneyin.",
       "clearAllFailed": "Öneriler temizlenemedi. Tekrar deneyin.",
       "catalog": {
@@ -16022,6 +16036,9 @@
       "addAllDone": "{count, plural, one {Takip listenize # prompt eklendi} other {Takip listenize # prompt eklendi}}",
       "addAllHandled": "Bu öneriler zaten eklendi veya kapatıldı",
       "addAllFailed": "Öneriler eklenemedi",
+      "addOne": "Takip edilen Prompt'lara ekle",
+      "addOneDone": "Prompt takip listenize eklendi",
+      "addOneFailed": "Prompt eklenemedi",
       "openTracked": "Takip Edilen Prompts'a Git",
       "closeLimitNote": "Kapat",
       "include": "Bu prompt'u dahil et",
@@ -16334,7 +16351,11 @@
       "sourceNote": "Perplexity artık takip edilmiyor ve Bing AI Mode aramalarını paylaşmıyor; bu yüzden bunlar yalnızca bazı günlerde paylaşan ChatGPT'den gelir. Öncekine göre daha az sayıdalar.",
       "emptyTitle": "Henüz yakalanan fan-out yok",
       "emptyBody": "ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır. Google AI Overviews, AI Mode ve Gemini bunları paylaşmaz. Bu motorlar Prompt'larınız için çalıştığında aramalar burada görünecektir.",
-      "coverageTooltip": "Bu aralıktaki izlenen {total} yanıttan {withFanout} tanesi motorun yaptığı aramalarla birlikte geldi. ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır."
+      "coverageTooltip": "Bu aralıktaki izlenen {total} yanıttan {withFanout} tanesi motorun yaptığı aramalarla birlikte geldi. ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır.",
+      "tracked": "Takip edilen Prompt olarak eklendi",
+      "trackFailed": "Bu sorgu takip edilemedi. Tekrar deneyin.",
+      "trackedBadge": "Takipte",
+      "trackQuery": "“{query}” sorgusunu Prompt olarak takip et"
     },
     "bulkTags": {
       "bulkButton": "Etiketler",

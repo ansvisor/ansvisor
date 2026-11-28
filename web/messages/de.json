@@ -15163,18 +15163,18 @@
       "untracked": {
         "title": "Nicht getrackte Google-Suchanfragen",
         "untilDay": "bis {day}",
-        "legend": "Google-Suchanfragen mit Klicks, die von keinem getrackten Prompt abgedeckt werden. Tracken Sie eine Anfrage, um zu sehen, ob KI-Antworten Sie dafür nennen; jede verbraucht einen Prompt-Slot.",
-        "slotsLeft": "{count, plural, =0 {Keine Prompt-Slots mehr in Ihrem Tarif verfügbar.} one {Noch # Prompt-Slot in Ihrem Tarif verfügbar.} other {Noch # Prompt-Slots in Ihrem Tarif verfügbar.}}",
+        "legend": "Google-Suchanfragen mit Klicks, die von keinem getrackten Prompt abgedeckt werden. Tracken Sie eine Anfrage, um zu sehen, ob KI-Antworten Sie dafür nennen; jede verbraucht einen Prompt-Standort.",
+        "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei.} one {# Prompt-Standort in Ihrem Tarif frei.} other {# Prompt-Standorte in Ihrem Tarif frei.}}",
         "columns": {
           "query": "Suchanfrage",
           "clicks": "Klicks",
           "impressions": "Impr."
         },
         "track": "Tracken",
-        "trackAll": "Alle tracken ({count})",
+        "trackThese": "Diese {count} tracken",
         "count": "{shown} von {count} Suchanfragen · im Export sind alle enthalten",
         "tracked": "{count, plural, one {# Suchanfrage wird als Prompt getrackt} other {# Suchanfragen werden als Prompts getrackt}}",
-        "planLimit": "{count, plural, one {# Suchanfrage benötigt einen weiteren Prompt-Slot} other {# Suchanfragen benötigen weitere Prompt-Slots}}: Das Kontingent Ihres Tarifs ist aufgebraucht.",
+        "planLimit": "{count, plural, one {# Suchanfrage benötigt einen weiteren Prompt-Standort} other {# Suchanfragen benötigen weitere Prompt-Standorte}}: Das Kontingent Ihres Tarifs ist aufgebraucht.",
         "trackNotAllowed": "Nur Administratoren und Manager können Prompts hinzufügen.",
         "failed": "Diese Suchanfragen konnten nicht geladen werden.",
         "noData": "Google Search Console hat noch keine Suchanfragen für diese Marke.",
@@ -15867,6 +15867,14 @@
       "removed": "{count, plural, one {Plattformen von # Prompt entfernt} other {Plattformen von # Prompts entfernt}}",
       "saveFailed": "Die Plattformen konnten nicht geändert werden. Bitte versuchen Sie es erneut."
     },
+    "room": {
+      "uses": "Verbraucht {count, number} von {left, plural, one {# verbleibenden Prompt-Standort} other {# verbleibenden Prompt-Standorten}}",
+      "split": "{now, number} starten jetzt · {wait, plural, one {# wartet} other {# warten}} auf einen Platz",
+      "full": "Keine Prompt-Standorte mehr frei · {count, plural, one {er wartet} other {alle # warten}} auf einen Platz",
+      "eachUses": "Jede, die Sie tracken, verbraucht einen Prompt-Standort · {left, number} in Ihrem Tarif frei",
+      "fullEach": "Die Prompt-Standorte Ihres Tarifs sind voll belegt: Was Sie jetzt tracken, wird als wartend auf einen Platz gespeichert.",
+      "savedWaiting": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher wird dies als wartend auf einen Platz gespeichert."
+    },
     "waiting": {
       "resultTitle": "{added} hinzugefügt, {waiting} warten auf einen Platz",
       "savedTitle": "{count, plural, one {Gespeichert, aber noch nicht getrackt} other {# Prompts gespeichert, aber noch nicht getrackt}}",
@@ -16017,6 +16025,12 @@
         "confirm": "Alle verwerfen",
         "cancel": "Abbrechen"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# Vorschlag} other {# Vorschläge}} zu Ihren getrackten Prompts hinzufügen?",
+        "body": "Jeder wird am Standort Ihrer Marke getrackt und verbraucht so einen der Prompt-Standorte Ihres Tarifs.",
+        "confirm": "{count, number} hinzufügen",
+        "cancel": "Abbrechen"
+      },
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
@@ -16034,6 +16048,9 @@
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",
       "addAllHandled": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen",
       "addAllFailed": "Vorschläge konnten nicht hinzugefügt werden",
+      "addOne": "Zu getrackten Prompts hinzufügen",
+      "addOneDone": "Prompt zu Ihrer Tracking-Liste hinzugefügt",
+      "addOneFailed": "Prompt konnte nicht hinzugefügt werden",
       "openTracked": "Zu verfolgten Prompts",
       "closeLimitNote": "Schließen",
       "include": "Diesen Prompt einschließen",
@@ -16346,7 +16363,11 @@
       "sourceNote": "Perplexity wird nicht mehr verfolgt und Bing AI Mode gibt seine Suchanfragen nicht preis. Daher stammen diese nur von ChatGPT, das sie an einigen Tagen bereitstellt. Es sind weniger als zuvor.",
       "emptyTitle": "Noch kein fan-out erfasst",
       "emptyBody": "Die Suchanfragen von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen. Google AI Overviews, AI Mode und Gemini teilen sie nicht. Sobald diese Engines für Ihre Prompts ausgeführt werden, erscheinen die Suchanfragen hier.",
-      "coverageTooltip": "Von {total} erfassten Antworten in diesem Zeitraum enthielten {withFanout} die von der Engine durchgeführten Suchanfragen. Die von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen."
+      "coverageTooltip": "Von {total} erfassten Antworten in diesem Zeitraum enthielten {withFanout} die von der Engine durchgeführten Suchanfragen. Die von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen.",
+      "tracked": "Als getrackter Prompt hinzugefügt",
+      "trackFailed": "Diese Anfrage konnte nicht getrackt werden. Versuchen Sie es erneut.",
+      "trackedBadge": "Getrackt",
+      "trackQuery": "„{query}“ als Prompt tracken"
     },
     "bulkTags": {
       "bulkButton": "Tags",

@@ -14780,18 +14780,18 @@
       "untracked": {
         "title": "Untracked Google queries",
         "untilDay": "until {day}",
-        "legend": "Google queries with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt slot.",
-        "slotsLeft": "{count, plural, =0 {No prompt slots left on your plan.} one {# prompt slot left on your plan.} other {# prompt slots left on your plan.}}",
+        "legend": "Google queries with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt location.",
+        "locationsLeft": "{count, plural, =0 {No prompt locations left on your plan.} one {# prompt location left on your plan.} other {# prompt locations left on your plan.}}",
         "columns": {
           "query": "Query",
           "clicks": "Clicks",
           "impressions": "Impr."
         },
         "track": "Track",
-        "trackAll": "Track all ({count})",
+        "trackThese": "Track these {count}",
         "count": "{shown} of {count} queries · the export has them all",
         "tracked": "{count, plural, one {Tracking # query as a prompt} other {Tracking # queries as prompts}}",
-        "planLimit": "{count, plural, one {# query needs another prompt slot} other {# queries need more prompt slots}}: your plan's are used up.",
+        "planLimit": "{count, plural, one {# query needs another prompt location} other {# queries need more prompt locations}}: your plan's are used up.",
         "trackNotAllowed": "Only admins and managers can add prompts.",
         "failed": "Couldn't load these queries.",
         "noData": "Google Search Console has no queries for this brand yet.",
@@ -15478,6 +15478,14 @@
       "removed": "{count, plural, one {Platforms removed from # prompt} other {Platforms removed from # prompts}}",
       "saveFailed": "Couldn't change the platforms. Try again."
     },
+    "room": {
+      "uses": "Uses {count, number} of your {left, plural, one {# prompt location} other {# prompt locations}} left",
+      "split": "{now, number} go now · {wait, plural, one {# waits} other {# wait}} for a spot",
+      "full": "No prompt locations left on your plan · {count, plural, one {it waits} other {all # wait}} for a spot",
+      "eachUses": "Each one you track uses a prompt location · {left, number} left on your plan",
+      "fullEach": "Your plan's prompt locations are all in use: what you track now is saved waiting for a spot.",
+      "savedWaiting": "Your plan's prompt locations are all in use, so this is saved waiting for a spot."
+    },
     "waiting": {
       "resultTitle": "{added} added, {waiting} waiting for a spot",
       "savedTitle": "{count, plural, one {Saved, but not tracked yet} other {# prompts saved, but not tracked yet}}",
@@ -15628,6 +15636,12 @@
         "confirm": "Clear all",
         "cancel": "Cancel"
       },
+      "addAllConfirm": {
+        "title": "Add {count, plural, one {# suggestion} other {# suggestions}} to your tracked prompts?",
+        "body": "Each one is tracked at your brand's location, so it uses one of your plan's prompt locations.",
+        "confirm": "Add {count, number}",
+        "cancel": "Cancel"
+      },
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
@@ -15645,6 +15659,9 @@
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",
+      "addOne": "Add to tracked prompts",
+      "addOneDone": "Prompt added to your tracked list",
+      "addOneFailed": "Couldn't add the prompt",
       "openTracked": "Go to Tracked Prompts",
       "closeLimitNote": "Close",
       "include": "Include this prompt",
@@ -15957,7 +15974,11 @@
       "sourceNote": "Perplexity is no longer tracked and Bing AI Mode doesn't share its searches, so these come from ChatGPT only, which shares them on some days. There are fewer of them than before.",
       "emptyTitle": "No fan-out captured yet",
       "emptyBody": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode and Gemini don't share them. Once those engines run for your prompts, the searches will appear here.",
-      "coverageTooltip": "Of {total} tracked answers in this window, {withFanout} came with the searches the engine ran. ChatGPT's are sampled on some days, and the ChatGPT API shares them when it searches."
+      "coverageTooltip": "Of {total} tracked answers in this window, {withFanout} came with the searches the engine ran. ChatGPT's are sampled on some days, and the ChatGPT API shares them when it searches.",
+      "tracked": "Added as a tracked prompt",
+      "trackFailed": "Couldn't track this query. Try again.",
+      "trackedBadge": "Tracked",
+      "trackQuery": "Track “{query}” as a prompt"
     },
     "bulkTags": {
       "bulkButton": "Tags",

@@ -15163,18 +15163,18 @@
       "untracked": {
         "title": "Requêtes Google non suivies",
         "untilDay": "jusqu'au {day}",
-        "legend": "Requêtes Google générant des clics qu'aucun prompt suivi ne couvre. Suivez-en une pour voir si les réponses de l'IA vous mentionnent ; chacune utilise un emplacement de prompt.",
-        "slotsLeft": "{count, plural, =0 {Plus aucun emplacement de prompt disponible sur votre forfait.} one {# emplacement de prompt restant sur votre forfait.} other {# emplacements de prompt restants sur votre forfait.}}",
+        "legend": "Requêtes Google générant des clics qu'aucun prompt suivi ne couvre. Suivez-en une pour voir si les réponses de l'IA vous mentionnent ; chacune utilise un emplacement de Prompts.",
+        "locationsLeft": "{count, plural, =0 {Plus aucun emplacement de Prompts sur votre forfait.} one {# emplacement de Prompts restant sur votre forfait.} other {# emplacements de Prompts restants sur votre forfait.}}",
         "columns": {
           "query": "Requête",
           "clicks": "Clics",
           "impressions": "Impr."
         },
         "track": "Suivre",
-        "trackAll": "Tout suivre ({count})",
+        "trackThese": "Suivre ces {count}",
         "count": "{shown} sur {count} requêtes · l'export les contient toutes",
         "tracked": "{count, plural, one {Suivi de # requête comme prompt} other {Suivi de # requêtes comme prompts}}",
-        "planLimit": "{count, plural, one {# requête nécessite un emplacement de prompt supplémentaire} other {# requêtes nécessitent plus d'emplacements de prompts}} : ceux de votre forfait sont épuisés.",
+        "planLimit": "{count, plural, one {# requête nécessite un emplacement de Prompts supplémentaire} other {# requêtes nécessitent plus d'emplacements de Prompts}} : ceux de votre forfait sont épuisés.",
         "trackNotAllowed": "Seuls les administrateurs et les gestionnaires peuvent ajouter des prompts.",
         "failed": "Impossible de charger ces requêtes.",
         "noData": "Google Search Console n'a pas encore de requêtes pour cette marque.",
@@ -15867,6 +15867,14 @@
       "removed": "{count, plural, one {Plateformes retirées de # Prompt} other {Plateformes retirées de # Prompts}}",
       "saveFailed": "Impossible de modifier les plateformes. Veuillez réessayer."
     },
+    "room": {
+      "uses": "Utilise {count, number} de vos {left, plural, one {# emplacement de Prompts restant} other {# emplacements de Prompts restants}}",
+      "split": "{now, number} suivis maintenant · {wait, number} en attente d'une place",
+      "full": "Plus aucun emplacement de Prompts sur votre forfait · {count, plural, one {il attend} other {les # attendent}} une place",
+      "eachUses": "Chaque requête suivie utilise un emplacement de Prompts · il en reste {left, number} sur votre forfait",
+      "fullEach": "Les emplacements de Prompts de votre forfait sont tous utilisés : ce que vous suivez maintenant est enregistré en attente d'une place.",
+      "savedWaiting": "Les emplacements de Prompts de votre forfait sont tous utilisés : celui-ci sera enregistré en attente d'une place."
+    },
     "waiting": {
       "resultTitle": "{added} ajoutés, {waiting} en attente d'une place",
       "savedTitle": "{count, plural, one {Enregistré, mais pas encore suivi} other {# Prompts enregistrés, mais pas encore suivis}}",
@@ -16017,6 +16025,12 @@
         "confirm": "Tout effacer",
         "cancel": "Annuler"
       },
+      "addAllConfirm": {
+        "title": "Ajouter {count, plural, one {# suggestion} other {# suggestions}} à vos Prompts suivis ?",
+        "body": "Chacune est suivie à l'emplacement de votre marque et utilise donc un des emplacements de Prompts de votre forfait.",
+        "confirm": "Ajouter {count, number}",
+        "cancel": "Annuler"
+      },
       "clearAllPartial": "{count, plural, one {# suggestion n'a pas pu être masquée.} other {# suggestions n'ont pas pu être masquées.}} Réessayez.",
       "clearAllFailed": "Impossible d'effacer les suggestions. Réessayez.",
       "catalog": {
@@ -16034,6 +16048,9 @@
       "addAllDone": "{count, plural, one {# Prompt ajouté à votre liste de suivi} other {# Prompts ajoutés à votre liste de suivi}}",
       "addAllHandled": "Ces suggestions ont déjà été ajoutées ou masquées",
       "addAllFailed": "Impossible d'ajouter les suggestions",
+      "addOne": "Ajouter aux Prompts suivis",
+      "addOneDone": "Prompt ajouté à votre liste de suivi",
+      "addOneFailed": "Impossible d'ajouter le Prompt",
       "openTracked": "Accéder aux Prompts suivis",
       "closeLimitNote": "Fermer",
       "include": "Inclure ce prompt",
@@ -16346,7 +16363,11 @@
       "sourceNote": "Perplexity n'est plus suivi et Bing AI Mode ne partage pas ses recherches ; elles proviennent donc uniquement de ChatGPT, qui les partage certains jours. Elles sont moins nombreuses qu'avant.",
       "emptyTitle": "Aucun fan-out enregistré pour le moment",
       "emptyBody": "Les recherches de ChatGPT sont échantillonnées certains jours, et l'API ChatGPT les partage lorsqu'elle effectue une recherche. Les AI Overviews de Google, AI Mode et Gemini ne les partagent pas. Dès que ces moteurs s'exécuteront pour vos prompts, les recherches apparaîtront ici.",
-      "coverageTooltip": "Sur {total} réponses suivies sur cette période, {withFanout} incluaient les recherches effectuées par le moteur. Celles de ChatGPT sont échantillonnées certains jours, et l'API ChatGPT les partage lorsqu'elle effectue une recherche."
+      "coverageTooltip": "Sur {total} réponses suivies sur cette période, {withFanout} incluaient les recherches effectuées par le moteur. Celles de ChatGPT sont échantillonnées certains jours, et l'API ChatGPT les partage lorsqu'elle effectue une recherche.",
+      "tracked": "Ajouté comme Prompt suivi",
+      "trackFailed": "Impossible de suivre cette requête. Réessayez.",
+      "trackedBadge": "Suivi",
+      "trackQuery": "Suivre « {query} » comme Prompt"
     },
     "bulkTags": {
       "bulkButton": "Tags",

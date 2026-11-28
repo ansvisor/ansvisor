@@ -104,10 +104,22 @@ const addAllButton = () =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === 'Add All');
 const rows = () => container.querySelectorAll('li');
 
-async function clickAddAll() {
+// Add All asks first (UX-01): the dialog's Add N button confirms it.
+const confirmAddButton = () =>
+  [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((b) =>
+    /^Add \d+$/.test(b.textContent ?? ''),
+  );
+
+async function clickAddAll({ confirm = true }: { confirm?: boolean } = {}) {
   await act(async () => {
     addAllButton()!.click();
   });
+  const add = confirm ? confirmAddButton() : undefined;
+  if (add) {
+    await act(async () => {
+      add.click();
+    });
+  }
 }
 
 beforeEach(() => {
@@ -192,6 +204,99 @@ describe('SuggestionsCard — Add All', () => {
     expect(rows()).toHaveLength(0);
     expect(onAccepted).not.toHaveBeenCalled();
     expect(toast.info).toHaveBeenCalledWith('These suggestions were already added or dismissed');
+  });
+});
+
+describe('SuggestionsCard — Add All asks first, with what it uses (UX-01)', () => {
+  const dialogText = () => document.body.querySelector('[role="dialog"]')?.textContent ?? '';
+  const quotaOf = (maxPrompts: number, used: number) => ({
+    maxPrompts,
+    used,
+    planId: 'starter',
+    planName: 'Starter',
+  });
+
+  it('lists the count and how many go now and wait, and adds nothing until confirmed', async () => {
+    quota.getLocationQuota.mockResolvedValue(quotaOf(50, 47));
+    await render(5);
+    await clickAddAll({ confirm: false });
+
+    expect(dialogText()).toContain('Add 5 suggestions to your tracked prompts?');
+    expect(dialogText()).toContain(
+      'Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for a spot',
+    );
+    expect(actions.trackSuggestions).not.toHaveBeenCalled();
+
+    actions.trackSuggestions.mockResolvedValue({
+      trackedIds: ids(1, 5),
+      skippedIds: [],
+      waitingIds: ids(4, 5),
+    } satisfies TrackSuggestionsResult);
+    await act(async () => confirmAddButton()!.click());
+    expect(actions.trackSuggestions).toHaveBeenCalledExactlyOnceWith(ids(1, 5));
+    // The room is read again after the add.
+    expect(quota.getLocationQuota).toHaveBeenCalledTimes(2);
+  });
+
+  it('says what it uses when everything fits', async () => {
+    quota.getLocationQuota.mockResolvedValue(quotaOf(50, 10));
+    await render(3);
+    await clickAddAll({ confirm: false });
+    expect(dialogText()).toContain('Uses 3 of your 40 prompt locations left');
+    expect(dialogText()).not.toContain('go now');
+  });
+
+  it('says every one waits when the plan is full', async () => {
+    quota.getLocationQuota.mockResolvedValue(quotaOf(50, 50));
+    await render(2);
+    await clickAddAll({ confirm: false });
+    expect(dialogText()).toContain('No prompt locations left on your plan · all 2 wait for a spot');
+  });
+
+  it('leaves the line out on an unlimited plan or an unread quota', async () => {
+    quota.getLocationQuota.mockResolvedValue(quotaOf(-1, 900));
+    await render(2);
+    await clickAddAll({ confirm: false });
+    expect(dialogText()).toContain('Add 2 suggestions');
+    expect(document.body.querySelector('[data-prompt-room]')).toBeNull();
+
+    quota.getLocationQuota.mockRejectedValue(new Error('down'));
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(2);
+    await clickAddAll({ confirm: false });
+    expect(dialogText()).toContain('Add 2 suggestions');
+    expect(document.body.querySelector('[data-prompt-room]')).toBeNull();
+  });
+
+  it('changes nothing when cancelled', async () => {
+    await render(2);
+    await clickAddAll({ confirm: false });
+    const cancel = [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')]
+      .filter((b) => b.textContent === 'Cancel')
+      .at(-1)!;
+    await act(async () => cancel.click());
+    expect(actions.trackSuggestions).not.toHaveBeenCalled();
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('says on + before the click that a full plan saves it waiting', async () => {
+    quota.getLocationQuota.mockResolvedValue(quotaOf(50, 50));
+    await render(1);
+    const plus = container.querySelector<HTMLButtonElement>(
+      '[aria-label="Add to tracked prompts"]',
+    )!;
+    expect(plus.title).toBe(
+      "Your plan's prompt locations are all in use, so this is saved waiting for a spot.",
+    );
+
+    quota.getLocationQuota.mockResolvedValue(quotaOf(50, 10));
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(1);
+    expect(
+      container.querySelector<HTMLButtonElement>('[aria-label="Add to tracked prompts"]')!.title,
+    ).toBe('Add to tracked prompts');
   });
 });
 

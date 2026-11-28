@@ -15159,18 +15159,18 @@
       "untracked": {
         "title": "Niet-gevolgde Google-zoekopdrachten",
         "untilDay": "tot {day}",
-        "legend": "Google-zoekopdrachten met klikken die door geen enkele gevolgde Prompt worden gedekt. Volg er een om te zien of AI-antwoorden u daarin noemen; elk verbruikt één Prompt-plek.",
-        "slotsLeft": "{count, plural, =0 {Geen Prompt-plekken meer over in uw abonnement.} one {Nog # Prompt-plek over in uw abonnement.} other {Nog # Prompt-plekken over in uw abonnement.}}",
+        "legend": "Google-zoekopdrachten met klikken die door geen enkele gevolgde Prompt worden gedekt. Volg er een om te zien of AI-antwoorden u daarin noemen; elk verbruikt één promptlocatie.",
+        "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement.} one {Nog # promptlocatie over in uw abonnement.} other {Nog # promptlocaties over in uw abonnement.}}",
         "columns": {
           "query": "Zoekopdracht",
           "clicks": "Klikken",
           "impressions": "Impr."
         },
         "track": "Volgen",
-        "trackAll": "Alles volgen ({count})",
+        "trackThese": "Deze {count} volgen",
         "count": "{shown} van {count} zoekopdrachten · de export bevat ze allemaal",
         "tracked": "{count, plural, one {# zoekopdracht wordt gevolgd als prompt} other {# zoekopdrachten worden gevolgd als prompts}}",
-        "planLimit": "{count, plural, one {# zoekopdracht heeft een extra prompt-slot nodig} other {# zoekopdrachten hebben meer prompt-slots nodig}}: die van uw abonnement zijn opgebruikt.",
+        "planLimit": "{count, plural, one {# zoekopdracht heeft een extra promptlocatie nodig} other {# zoekopdrachten hebben meer promptlocaties nodig}}: die van uw abonnement zijn opgebruikt.",
         "trackNotAllowed": "Alleen beheerders en managers kunnen prompts toevoegen.",
         "failed": "Kon deze zoekopdrachten niet laden.",
         "noData": "Google Search Console heeft nog geen zoekopdrachten voor dit merk.",
@@ -15863,6 +15863,14 @@
       "removed": "{count, plural, one {Platforms verwijderd van # Prompt} other {Platforms verwijderd van # Prompts}}",
       "saveFailed": "De platforms konden niet worden gewijzigd. Probeer het opnieuw."
     },
+    "room": {
+      "uses": "Gebruikt {count, number} van uw {left, plural, one {# resterende promptlocatie} other {# resterende promptlocaties}}",
+      "split": "{now, number} starten nu · {wait, plural, one {# wacht} other {# wachten}} op een plek",
+      "full": "Geen promptlocaties meer over in uw abonnement · {count, plural, one {hij wacht} other {alle # wachten}} op een plek",
+      "eachUses": "Elke die u volgt gebruikt een promptlocatie · nog {left, number} over in uw abonnement",
+      "fullEach": "De promptlocaties van uw abonnement zijn allemaal in gebruik: wat u nu volgt, wordt opgeslagen in de wachtrij voor een plek.",
+      "savedWaiting": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus dit wordt opgeslagen in de wachtrij voor een plek."
+    },
     "waiting": {
       "resultTitle": "{added} toegevoegd, {waiting} in de wachtrij voor een plek",
       "savedTitle": "{count, plural, one {Opgeslagen, maar nog niet gevolgd} other {# prompts opgeslagen, maar nog niet gevolgd}}",
@@ -16013,6 +16021,12 @@
         "confirm": "Alles wissen",
         "cancel": "Annuleren"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# suggestie} other {# suggesties}} toevoegen aan uw gevolgde prompts?",
+        "body": "Elke suggestie wordt gevolgd op de locatie van uw merk en gebruikt dus een van de promptlocaties van uw abonnement.",
+        "confirm": "{count, number} toevoegen",
+        "cancel": "Annuleren"
+      },
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
@@ -16030,6 +16044,9 @@
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",
+      "addOne": "Toevoegen aan gevolgde prompts",
+      "addOneDone": "Prompt toegevoegd aan uw gevolgde lijst",
+      "addOneFailed": "Kan de prompt niet toevoegen",
       "openTracked": "Ga naar Gevolgde Prompts",
       "closeLimitNote": "Sluiten",
       "include": "Deze prompt opnemen",
@@ -16342,7 +16359,11 @@
       "sourceNote": "Perplexity wordt niet meer gevolgd en Bing AI Mode deelt zijn zoekopdrachten niet, dus deze komen alleen van ChatGPT, dat ze op sommige dagen deelt. Het zijn er minder dan voorheen.",
       "emptyTitle": "Nog geen fan-out vastgelegd",
       "emptyBody": "De zoekopdrachten van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt. Google AI Overviews, AI Mode en Gemini delen ze niet. Zodra die zoekmachines voor uw prompts worden uitgevoerd, verschijnen de zoekopdrachten hier.",
-      "coverageTooltip": "Van de {total} bijgehouden antwoorden in dit venster bevatten er {withFanout} de zoekopdrachten die de zoekmachine heeft uitgevoerd. Die van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt."
+      "coverageTooltip": "Van de {total} bijgehouden antwoorden in dit venster bevatten er {withFanout} de zoekopdrachten die de zoekmachine heeft uitgevoerd. Die van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt.",
+      "tracked": "Toegevoegd als gevolgde prompt",
+      "trackFailed": "Kan deze zoekopdracht niet volgen. Probeer het opnieuw.",
+      "trackedBadge": "Gevolgd",
+      "trackQuery": "“{query}” volgen als prompt"
     },
     "bulkTags": {
       "bulkButton": "Tags",

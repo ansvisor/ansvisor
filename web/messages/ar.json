@@ -15144,18 +15144,18 @@
       "untracked": {
         "title": "استعلامات Google غير المتتبعة",
         "untilDay": "حتى {day}",
-        "legend": "استعلامات Google التي حصدت نقرات ولا يغطيها أي Prompt متتبع. تتبّع استعلاماً لمعرفة ما إذا كانت إجابات الذكاء الاصطناعي تذكرك فيه؛ يستهلك كل استعلام خانة Prompt.",
-        "slotsLeft": "{count, plural, =0 {لم يتبق أي خانات Prompt في خطتك.} zero {لم يتبق أي خانات Prompt في خطتك.} one {تبقى خانة Prompt واحدة في خطتك.} two {تبقت خانتا Prompt في خطتك.} few {تبقت # خانات Prompt في خطتك.} many {تبقت # خانة Prompt في خطتك.} other {تبقت # خانة Prompt في خطتك.}}",
+        "legend": "استعلامات Google التي حصدت نقرات ولا يغطيها أي Prompt متتبع. تتبّع استعلاماً لمعرفة ما إذا كانت إجابات الذكاء الاصطناعي تذكرك فيه؛ يستهلك كل استعلام موقع Prompt واحداً.",
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك.} zero {لم يتبقَّ أي موقع Prompt في خطتك.} one {تبقّى موقع Prompt واحد في خطتك.} two {تبقّى موقعا Prompt في خطتك.} few {تبقّت # مواقع Prompt في خطتك.} many {تبقّى # موقع Prompt في خطتك.} other {تبقّى # موقع Prompt في خطتك.}}",
         "columns": {
           "query": "طلب البحث",
           "clicks": "النقرات",
           "impressions": "مرات الظهور"
         },
         "track": "تتبع",
-        "trackAll": "تتبع الكل ({count})",
+        "trackThese": "تتبّع هذه الـ {count}",
         "count": "{shown} من أصل {count} من طلبات البحث · يحتوي التصدير عليها جميعًا",
         "tracked": "{count, plural, zero {تتبع # طلب بحث كـ Prompts} one {تتبع طلب بحث واحد كـ Prompt} two {تتبع طلبي بحث كـ Prompts} few {تتبع # طلبات بحث كـ Prompts} many {تتبع # طلب بحث كـ Prompts} other {تتبع # طلب بحث كـ Prompts}}",
-        "planLimit": "{count, plural, zero {# طلب بحث يحتاج إلى المزيد من خانات Prompts} one {طلب بحث واحد يحتاج إلى خانة Prompt إضافية} two {طلبا بحث يحتاجان إلى خانتي Prompt إضافيتين} few {# طلبات بحث تحتاج إلى المزيد من خانات Prompts} many {# طلب بحث يحتاج إلى المزيد من خانات Prompts} other {# طلب بحث يحتاج إلى المزيد من خانات Prompts}}: لقد استُنفدت خانات خطتك.",
+        "planLimit": "{count, plural, zero {# طلب بحث يحتاج إلى المزيد من مواقع Prompts} one {طلب بحث واحد يحتاج إلى موقع Prompt إضافي} two {طلبا بحث يحتاجان إلى موقعَي Prompt إضافيين} few {# طلبات بحث تحتاج إلى المزيد من مواقع Prompts} many {# طلب بحث يحتاج إلى المزيد من مواقع Prompts} other {# طلب بحث يحتاج إلى المزيد من مواقع Prompts}}: لقد استُنفدت مواقع خطتك.",
         "trackNotAllowed": "يمكن للمسؤولين والمديرين فقط إضافة Prompts.",
         "failed": "تعذر تحميل طلبات البحث هذه.",
         "noData": "لا يحتوي Google Search Console على أي طلبات بحث لهذه العلامة التجارية بعد.",
@@ -15848,6 +15848,14 @@
       "removed": "{count, plural, zero {لم تُزل منصات} one {تمت إزالة المنصات من Prompt واحد} two {تمت إزالة المنصات من Promptين} few {تمت إزالة المنصات من # Prompts} many {تمت إزالة المنصات من # Prompt} other {تمت إزالة المنصات من # Prompt}}",
       "saveFailed": "تعذر تغيير المنصات. حاول مرة أخرى."
     },
+    "room": {
+      "uses": "يستخدم {count, number} من {left, plural, zero {# موقع Prompt متبقٍ} one {موقع Prompt واحد متبقٍ} two {موقعَي Prompt متبقيين} few {# مواقع Prompt متبقية} many {# موقع Prompt متبقياً} other {# موقع Prompt متبقٍ}} لديك",
+      "split": "{now, number} تبدأ الآن · {wait, plural, zero {لا شيء ينتظر} one {واحد ينتظر} two {اثنان ينتظران} few {# تنتظر} many {# تنتظر} other {# تنتظر}} توفر مكان",
+      "full": "لم يتبقَّ أي موقع Prompt في خطتك · {count, plural, zero {لا شيء ينتظر} one {سينتظر} two {سينتظر الاثنان} few {ستنتظر جميعها (#)} many {ستنتظر جميعها (#)} other {ستنتظر جميعها (#)}} توفر مكان",
+      "eachUses": "كل ما تتتبعه يستخدم موقع Prompt واحداً · المتبقي في خطتك: {left, number}",
+      "fullEach": "جميع مواقع الـ Prompts في خطتك قيد الاستخدام: ما تتتبعه الآن يُحفظ في انتظار توفر مكان.",
+      "savedWaiting": "جميع مواقع الـ Prompts في خطتك قيد الاستخدام، لذا سيُحفظ هذا في انتظار توفر مكان."
+    },
     "waiting": {
       "resultTitle": "تمت إضافة {added}، و{waiting} في انتظار توفر مكان",
       "savedTitle": "{count, plural, zero {تم الحفظ، ولكن لم يبدأ التتبع بعد} one {تم الحفظ، ولكن لم يبدأ التتبع بعد} two {تم حفظ طلبين (Prompts)، ولكن لم يبدأ التتبع بعد} few {تم حفظ # طلبات (Prompts)، ولكن لم يبدأ التتبع بعد} many {تم حفظ # طلباً (Prompts)، ولكن لم يبدأ التتبع بعد} other {تم حفظ # طلب (Prompts)، ولكن لم يبدأ التتبع بعد}}",
@@ -15998,6 +16006,12 @@
         "confirm": "مسح الكل",
         "cancel": "إلغاء"
       },
+      "addAllConfirm": {
+        "title": "إضافة {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحاً} other {# اقتراح}} إلى الـ Prompts المتتبَّعة؟",
+        "body": "يُتتبَّع كل منها في موقع علامتك التجارية، لذا يستخدم موقع Prompt واحداً من خطتك.",
+        "confirm": "إضافة {count, number}",
+        "cancel": "إلغاء"
+      },
       "clearAllPartial": "تعذر تجاهل {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}. يُرجى المحاولة مرة أخرى.",
       "clearAllFailed": "تعذر مسح الاقتراحات. يُرجى المحاولة مرة أخرى.",
       "catalog": {
@@ -16015,6 +16029,9 @@
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",
       "addAllHandled": "تمت إضافة هذه الاقتراحات بالفعل أو تم تجاهلها",
       "addAllFailed": "تعذر إضافة الاقتراحات",
+      "addOne": "إضافة إلى الـ Prompts المتتبَّعة",
+      "addOneDone": "تمت إضافة الـ Prompt إلى قائمة التتبع",
+      "addOneFailed": "تعذّرت إضافة الـ Prompt",
       "openTracked": "الانتقال إلى Prompts المتابعة",
       "closeLimitNote": "إغلاق",
       "include": "تضمين هذا الـ Prompt",
@@ -16327,7 +16344,11 @@
       "sourceNote": "لم يعد Perplexity قيد التتبع ولا يشارك Bing AI Mode عمليات البحث الخاصة به، لذا تأتي هذه من ChatGPT فقط، الذي يشاركها في بعض الأيام. وعددها أقل من السابق.",
       "emptyTitle": "لم يتم تسجيل أي fan-out بعد",
       "emptyBody": "تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً. بينما لا تشاركها Google AI Overviews وAI Mode وGemini. بمجرد تشغيل تلك المحركات للـ Prompts الخاصة بك، ستظهر عمليات البحث هنا.",
-      "coverageTooltip": "من أصل {total} من الإجابات المتبعة في هذه الفترة، جاءت {withFanout} مصحوبة بعمليات البحث التي أجراها المحرك. تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً."
+      "coverageTooltip": "من أصل {total} من الإجابات المتبعة في هذه الفترة، جاءت {withFanout} مصحوبة بعمليات البحث التي أجراها المحرك. تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً.",
+      "tracked": "تمت الإضافة كـ Prompt متتبَّع",
+      "trackFailed": "تعذّر تتبع هذا الاستعلام. حاول مرة أخرى.",
+      "trackedBadge": "متتبَّع",
+      "trackQuery": "تتبّع “{query}” كـ Prompt"
     },
     "bulkTags": {
       "bulkButton": "الوسوم",

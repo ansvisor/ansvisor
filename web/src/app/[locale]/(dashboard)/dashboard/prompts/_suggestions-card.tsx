@@ -88,6 +88,7 @@ import {
   useWaitingForSpotToast,
   waitingTitle,
 } from '@/components/prompts/waiting-for-spot';
+import { PromptRoomLine, usePromptRoom } from '@/components/prompts/prompt-room';
 import {
   Dialog,
   DialogContent,
@@ -421,7 +422,13 @@ export function SuggestionsCard({
   // Clear All asks first: how many it dismisses, and how many of them come
   // from Search Console or Analytics (hidden for 30 days once dismissed).
   const [confirmClear, setConfirmClear] = useState(false);
+  // Add All asks first too: how many it adds, and how many of them the
+  // plan's prompt locations track now or leave waiting for a spot (UX-01).
+  const [confirmAdd, setConfirmAdd] = useState(false);
   const [adding, setAdding] = useState(false);
+  // The plan's prompt locations left, read once for the card and again after an add.
+  const room = usePromptRoom(brandId);
+  const tRoom = useTranslations('prompts.room');
   // Add All saved some waiting for a spot, the plan's prompt locations full.
   const [limitNote, setLimitNote] = useState<{ added: number; waiting: number } | null>(null);
   const tWaiting = useTranslations('prompts.waiting');
@@ -582,6 +589,7 @@ export function SuggestionsCard({
    * rest stay and the note says how to make room for them.
    */
   const handleAddAll = async () => {
+    setConfirmAdd(false);
     const ids = visible.map((s) => s.id);
     if (ids.length === 0) return;
     // The texts edited before adding; the rest keep the suggestion's own.
@@ -616,7 +624,10 @@ export function SuggestionsCard({
 
     const leaving = new Set([...added, ...gone]);
     if (leaving.size > 0) setSuggestions((prev) => prev.filter((x) => !leaving.has(x.id)));
-    if (added.length > 0) onAccepted?.();
+    if (added.length > 0) {
+      onAccepted?.();
+      room.reload();
+    }
     if (waiting > 0) {
       // "N added, M waiting for a spot" in the note, in place of the success toast.
       trackSavedWaiting('add_all', waiting);
@@ -650,11 +661,12 @@ export function SuggestionsCard({
         }
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
+        room.reload();
         if (!showWaiting('suggestion', 0, result.waiting ? 1 : 0)) {
-          toast.success('Prompt added to your tracked list');
+          toast.success(t('addOneDone'));
         }
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to add');
+        toast.error(err instanceof Error ? err.message : t('addOneFailed'));
       } finally {
         setPendingId(null);
       }
@@ -773,7 +785,7 @@ export function SuggestionsCard({
 
               {canManage && (
                 <Button
-                  onClick={guard(handleAddAll, { action: tActions('addPrompts') })}
+                  onClick={guard(() => setConfirmAdd(true), { action: tActions('addPrompts') })}
                   disabled={adding || clearing || visible.length === 0}
                   size="sm"
                   variant="outline"
@@ -812,6 +824,23 @@ export function SuggestionsCard({
           )}
         </div>
       </CardHeader>
+      <Dialog open={confirmAdd} onOpenChange={setConfirmAdd}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t('addAllConfirm.title', { count: visible.length })}</DialogTitle>
+            <DialogDescription>{t('addAllConfirm.body')}</DialogDescription>
+          </DialogHeader>
+          <PromptRoomLine count={visible.length} left={room.left} className="text-sm" />
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmAdd(false)}>
+              {t('addAllConfirm.cancel')}
+            </Button>
+            <Button onClick={() => void handleAddAll()}>
+              {t('addAllConfirm.confirm', { count: visible.length })}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={confirmClear} onOpenChange={setConfirmClear}>
         <DialogContent>
           <DialogHeader>
@@ -838,7 +867,11 @@ export function SuggestionsCard({
           brandId={brandId}
           open={byTopicOpen}
           onOpenChange={setByTopicOpen}
-          onAdded={onAccepted}
+          roomLeft={room.left}
+          onAdded={() => {
+            onAccepted?.();
+            room.reload();
+          }}
           onAddTopic={onAddTopic}
           onNoTopics={topicFirst.show}
         />
@@ -1119,8 +1152,9 @@ export function SuggestionsCard({
                               action: tActions('addPrompts'),
                             })}
                             disabled={busy}
-                            title="Add to tracked prompts"
-                            aria-label="Add to tracked prompts"
+                            // A full plan: said before the click that it's saved waiting.
+                            title={room.left === 0 ? tRoom('savedWaiting') : t('addOne')}
+                            aria-label={t('addOne')}
                           >
                             {busy ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
