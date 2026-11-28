@@ -8,6 +8,7 @@ import { FilePen, Loader2, MessageSquare } from 'lucide-react';
 import { useRouter } from '@/i18n/navigation';
 import { WriteThisConfirm } from '@/components/content/write-this-dialog';
 import { runChatOnAction } from '@/components/chat/agents/agent-requests';
+import { announceActionRun } from './action-runs-section';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
@@ -213,6 +214,7 @@ function useChatStart(action: StartNowAction) {
         else toast.error(serverError(answer, answer.message ?? tStart('chatFailed')));
         return;
       }
+      announceActionRun(action.id);
       const words = { no: actionCodeNo(action) };
       toast(
         answer.repeated

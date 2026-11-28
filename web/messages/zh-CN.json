@@ -2373,6 +2373,13 @@
         "goal": "目标",
         "doneWhen": "完成标准",
         "whatHappened": "发生了什么",
+        "runs": {
+          "title": "此操作的运行",
+          "chat": "Chat",
+          "deletedAgent": "已删除的智能体",
+          "status": "{status, select, queued {排队中 · 轮到时开始} running {运行中} needs_you {需要你处理} done {已完成} failed {失败} stopped {已停止} skipped {已跳过} paused_cap {已在 AI 上限处暂停} started {已开始} other {}}",
+          "open": "打开聊天"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {品牌每周目标} quarterly {品牌季度目标} other {品牌每月目标}}:{target}",
         "noKpis": "未关联任何已配置的 KPI 至此操作。",

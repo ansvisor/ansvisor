@@ -2373,6 +2373,13 @@
         "goal": "Ziel",
         "doneWhen": "Erledigt, wenn",
         "whatHappened": "Was ist passiert",
+        "runs": {
+          "title": "Läufe für diese Aktion",
+          "chat": "Chat",
+          "deletedAgent": "Ein gelöschter Agent",
+          "status": "{status, select, queued {In der Warteschlange · startet, wenn er an der Reihe ist} running {Läuft} needs_you {Braucht dich} done {Fertig} failed {Fehlgeschlagen} stopped {Gestoppt} skipped {Übersprungen} paused_cap {An seinem KI-Limit pausiert} started {Gestartet} other {}}",
+          "open": "Chat öffnen"
+        },
         "kpis": "KPIs",
         "kpiBrandGoal": "{timeframe, select, weekly {Wochenziel der Marke} quarterly {Quartalsziel der Marke} other {Monatsziel der Marke}}: {target}",
         "noKpis": "Mit dieser Aktion sind keine konfigurierten KPIs verknüpft.",

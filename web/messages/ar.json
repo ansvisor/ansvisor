@@ -2373,6 +2373,13 @@
         "goal": "الهدف",
         "doneWhen": "تكتمل عند",
         "whatHappened": "ماذا حدث",
+        "runs": {
+          "title": "عمليات التشغيل على هذا الإجراء",
+          "chat": "Chat",
+          "deletedAgent": "وكيل محذوف",
+          "status": "{status, select, queued {في الانتظار · يبدأ عندما يحين دوره} running {قيد التشغيل} needs_you {بحاجة إليك} done {تم} failed {فشل} stopped {متوقف} skipped {تم تخطيه} paused_cap {متوقف مؤقتًا عند حد الذكاء الاصطناعي} started {بدأ} other {}}",
+          "open": "فتح المحادثة"
+        },
         "kpis": "مؤشرات الأداء الرئيسية",
         "kpiBrandGoal": "{timeframe, select, weekly {الهدف الأسبوعي للعلامة التجارية} quarterly {الهدف الفصلي للعلامة التجارية} other {الهدف الشهري للعلامة التجارية}}: {target}",
         "noKpis": "لا توجد مؤشرات أداء رئيسية مهيأة مرتبطة بهذا الإجراء.",
