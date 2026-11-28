@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions]
+keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions]
 synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-11-29
@@ -130,6 +130,10 @@ When Chat is on, Admins and Managers see **Run agent** on each open action: an a
 It lists your agents that work on the action's brand, the ones used on this kind of action first. Pick one, and Chat starts a run on this action alone and opens it beside the action. **Run with Chat** does the same without an agent, in your default mode. **Create an agent for this kind of action** starts a new agent from a fitting skill.
 
 The run drafts the work, but closing tasks stays your click. If the action is completed or dismissed, an agent's run stops; a **Run with Chat** run doesn't. The action's **History** shows when a run started and ended, and who started it.
+
+## Find a run later
+
+A run stays on the action after its message goes away: the top of **Overview** lists **Runs on this action**, the newest five, each with the agent's name (or **Chat**), where it stands (such as **Queued · starts when its turn comes**, **Working**, **Needs you**, **Done** or **Failed**) and when it was asked for. **Open chat** opens the run's chat, when it is yours; a run waiting for its turn has none yet.
 
 ## Assign work
 

@@ -17,6 +17,7 @@ import supabaseAdmin from '../../config/supabase.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandNoOf } from './action-code.js';
+import { priorityOnCreate } from './priority-data.js';
 
 export const MENTION_ACTION_KIND = 'mention_review';
 
@@ -182,6 +183,14 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
       kpi_keys: mentionKpiKeys(negative),
       baseline: mentionBaseline(answers),
       dedup_key: dedupKey,
+      // Scored as it is written, not "—" until the nightly pass.
+      ...(await priorityOnCreate({
+        brand_id: brandId,
+        kind: MENTION_ACTION_KIND,
+        category,
+        impact,
+        payload,
+      })),
     })
     .select('id, action_no, brand_no')
     .single();

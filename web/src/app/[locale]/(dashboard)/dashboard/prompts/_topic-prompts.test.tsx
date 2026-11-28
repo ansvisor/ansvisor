@@ -92,6 +92,8 @@ let isLocked = false;
 const openUpgrade = vi.fn();
 const onAdded = vi.fn();
 const onNoTopics = vi.fn();
+// The plan's prompt locations left, as the Suggestions card reads them.
+let roomLeft: number | null = null;
 
 /** The card's opener, as the Suggestions card has it. */
 function Harness() {
@@ -105,6 +107,7 @@ function Harness() {
         brandId="b1"
         open={open}
         onOpenChange={setOpen}
+        roomLeft={roomLeft}
         onAdded={onAdded}
         onNoTopics={onNoTopics}
       />
@@ -150,6 +153,7 @@ async function generate() {
 beforeEach(() => {
   vi.clearAllMocks();
   isLocked = false;
+  roomLeft = null;
   viewer.canManage = true;
   topicActions.getTopics.mockResolvedValue(TOPICS);
   setup.generatePromptsFromTopics.mockImplementation(written());
@@ -263,6 +267,30 @@ describe('Generate by topic — reviewing what was written', () => {
     expect(reviewBoxes().every((b) => b.getAttribute('aria-checked') === 'true')).toBe(true);
     expect(reviewBoxes()[0].getAttribute('aria-label')).toBe('Include “best coffee idea 1”');
     expect(button('Add selected (15)')).toBeDefined();
+  });
+
+  it('says what Add selected uses of the prompt locations left, and what waits (UX-01)', async () => {
+    roomLeft = 10;
+    await generate();
+    const line = () => review()!.querySelector('[data-prompt-room]')?.textContent;
+    expect(line()).toBe('Uses 15 of your 10 prompt locations left · 10 go now · 5 wait for a spot');
+
+    await act(async () => reviewBoxes()[0].click());
+    expect(line()).toBe('Uses 14 of your 10 prompt locations left · 10 go now · 4 wait for a spot');
+  });
+
+  it('says only what it uses when the ticked ones fit, and nothing on an unlimited plan', async () => {
+    roomLeft = 40;
+    await generate();
+    expect(review()!.querySelector('[data-prompt-room]')?.textContent).toBe(
+      'Uses 15 of your 40 prompt locations left',
+    );
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    roomLeft = null;
+    await generate();
+    expect(review()!.querySelector('[data-prompt-room]')).toBeNull();
   });
 
   it('adds the ticked ones, as edited, under their topic with the plan’s engines and the brand’s location', async () => {

@@ -33,6 +33,7 @@ import { usePagination, TablePager } from '@/components/table-pager';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
+import { PromptRoomLeft, usePromptRoom } from '@/components/prompts/prompt-room';
 import { isNoTopics } from '@/lib/topics-required';
 import {
   FanoutEngineNotices,
@@ -126,6 +127,9 @@ export function QueryFanoutTab({
   // A brand with no topic yet: Track asks for one first.
   const topicFirst = useTopicFirstDialog({ onAddTopic });
   const showWaiting = useWaitingForSpotToast();
+  // The plan's prompt locations left, read once for the tab and again after a
+  // Track: each + uses one, past them it's saved waiting (UX-01).
+  const room = usePromptRoom(brandId);
 
   // Mirror of `intents` for the async classification chain (avoids stale
   // closures), plus a run counter so a reload/brand switch/unmount cancels
@@ -335,8 +339,9 @@ export function QueryFanoutTab({
         return;
       }
       if (!showWaiting('fanout', 0, result.waiting ? 1 : 0)) {
-        toast.success('Added as a tracked prompt');
+        toast.success(t('tracked'));
       }
+      room.reload();
       setData((prev) => {
         if (!prev) return prev;
         return {
@@ -357,7 +362,7 @@ export function QueryFanoutTab({
       await onTracked?.();
     } catch (err) {
       console.error('[fanout] track failed', err);
-      toast.error(userErrorMessage(err, 'Failed to track this query — please retry.'));
+      toast.error(userErrorMessage(err, t('trackFailed')));
     } finally {
       setAddingKey(null);
     }
@@ -410,6 +415,7 @@ export function QueryFanoutTab({
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           {t('sourceNote')}
         </p>
+        {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
       </CardHeader>
       <CardContent>
         {!loading && data && data.engines.length > 0 && (
@@ -436,6 +442,7 @@ export function QueryFanoutTab({
             subQueries={filteredSubQueries}
             intents={intents}
             addingKey={addingKey}
+            full={room.left === 0}
             pager={pager}
             rangeLabel={rangeLabel}
             engine={engine}
@@ -449,6 +456,7 @@ export function QueryFanoutTab({
             intents={intents}
             onOpen={isLocked ? undefined : (queries) => void classifyOpened(queries)}
             addingKey={addingKey}
+            full={room.left === 0}
             pager={byPromptPager}
             rangeLabel={rangeLabel}
             engine={engine}
@@ -511,6 +519,7 @@ function HighFrequencyView({
   subQueries,
   intents,
   addingKey,
+  full,
   pager,
   rangeLabel,
   engine,
@@ -521,6 +530,8 @@ function HighFrequencyView({
   subQueries: FanoutSubQuery[];
   intents: Record<string, string>;
   addingKey: string | null;
+  /** The plan's prompt locations are all in use: a + saves it waiting. */
+  full: boolean;
   pager: ReturnType<typeof usePagination>;
   rangeLabel: string;
   engine: string | null;
@@ -577,7 +588,7 @@ function HighFrequencyView({
                       <IntentBadge intent={intents[intentKey(sq.query)]} />
                     </TableCell>
                     <TableCell className="text-end">
-                      <TrackCell sq={sq} adding={addingKey === key} onTrack={onTrack} />
+                      <TrackCell sq={sq} adding={addingKey === key} full={full} onTrack={onTrack} />
                     </TableCell>
                   </TableRow>
                 );
@@ -624,6 +635,7 @@ function ByPromptView({
   groups,
   intents,
   addingKey,
+  full,
   pager,
   rangeLabel,
   engine,
@@ -637,6 +649,8 @@ function ByPromptView({
   /** A prompt opened: its sub-queries' intents are asked first. */
   onOpen?: (queries: string[]) => void;
   addingKey: string | null;
+  /** The plan's prompt locations are all in use: a + saves it waiting. */
+  full: boolean;
   pager: ReturnType<typeof usePagination>;
   rangeLabel: string;
   engine: string | null;
@@ -786,6 +800,7 @@ function ByPromptView({
                                           <TrackCell
                                             sq={sq}
                                             adding={addingKey === key}
+                                            full={full}
                                             onTrack={onTrack}
                                           />
                                         </TableCell>
@@ -821,12 +836,16 @@ function ByPromptView({
 function TrackCell({
   sq,
   adding,
+  full,
   onTrack,
 }: {
   sq: FanoutSubQuery;
   adding: boolean;
+  full: boolean;
   onTrack: (query: string) => void;
 }) {
+  const t = useTranslations('prompts.fanout');
+  const tRoom = useTranslations('prompts.room');
   if (sq.tracked) {
     return (
       <Badge
@@ -839,7 +858,7 @@ function TrackCell({
         }
       >
         <Check className="h-3 w-3" />
-        Tracked
+        {t('trackedBadge')}
       </Badge>
     );
   }
@@ -854,7 +873,9 @@ function TrackCell({
         e.stopPropagation();
         onTrack(sq.query);
       }}
-      aria-label={`Track "${sq.query}" as a prompt`}
+      aria-label={t('trackQuery', { query: sq.query })}
+      // A full plan: said before the click that it's saved waiting.
+      title={full ? tRoom('savedWaiting') : undefined}
     >
       {adding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
     </Button>

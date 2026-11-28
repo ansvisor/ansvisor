@@ -2456,12 +2456,22 @@ export async function getPromptVisibilitySummaries(
   return result;
 }
 
+/** A brand's active prompt, with where Run All asks it (UX-14). */
+export interface BrandPrompt {
+  id: string;
+  text: string;
+  category?: string;
+  platforms: string[];
+  /** The API models it is asked on. */
+  models: string[];
+  /** Its tracked locations; none is one untargeted answer per platform. */
+  regions: string[];
+}
+
 /**
- * Fetch active prompts for a brand (for the prompt selector).
+ * Fetch active prompts for a brand (for the prompt selector, and Run All's confirm).
  */
-export async function getBrandPrompts(
-  brandId: string,
-): Promise<{ id: string; text: string; category?: string; platforms: string[] }[]> {
+export async function getBrandPrompts(brandId: string): Promise<BrandPrompt[]> {
   const supabase = await dbClient();
 
   const { data: promptSets } = await supabase
@@ -2475,7 +2485,7 @@ export async function getBrandPrompts(
 
   const { data: prompts, error } = await supabase
     .from('prompts')
-    .select('id, text, category, platforms')
+    .select('id, text, category, platforms, models, regions')
     .in('prompt_set_id', setIds)
     .eq('is_active', true)
     .order('created_at', { ascending: false });
@@ -2487,6 +2497,8 @@ export async function getBrandPrompts(
     text: p.text as string,
     category: (p.category as string | null) ?? undefined,
     platforms: (p.platforms as string[]) ?? [],
+    models: (p.models as string[] | null) ?? [],
+    regions: (p.regions as string[] | null) ?? [],
   }));
 }
 

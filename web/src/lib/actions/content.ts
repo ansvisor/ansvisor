@@ -8,6 +8,7 @@ import type { ContentUsage } from '@/lib/content-usage';
 import { assertWritable } from '@/lib/subscription-guard';
 import type { NoPlanMark } from '@/lib/billing/no-plan';
 import type { QuestionVolume } from '@/lib/content/question-volume';
+import { workflowDestination, type WorkflowDestination } from '@/lib/content/workflow-destination';
 
 const AEO_SERVER_URL = API_BASE_URL;
 
@@ -718,6 +719,22 @@ export async function getWebhookConfig(brandId: string): Promise<WebhookConfig |
     createdAt: data.created_at ?? new Date().toISOString(),
     updatedAt: data.updated_at ?? new Date().toISOString(),
   };
+}
+
+/**
+ * Whether Send to workflow can send for the brand, and where to (UX-02): the
+ * webhook's state and its host only, never its full address or secret. Read
+ * as the person (RLS), so another workspace's brand reads as no workflow.
+ */
+export async function getWorkflowDestination(brandId: string): Promise<WorkflowDestination> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from('webhook_configs')
+    .select('webhook_url, is_active, events')
+    .eq('brand_id', brandId)
+    .limit(1)
+    .maybeSingle();
+  return workflowDestination(data ?? null);
 }
 
 export async function saveWebhookConfig(

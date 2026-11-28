@@ -83,7 +83,17 @@
     "location_limit": "요금제의 Prompt 위치가 가득 찼습니다. 각 Prompt는 추적하는 위치마다 한 번씩 계산되며, 일시중지된 Prompt는 계산되지 않습니다. 일부를 삭제하거나 일시중지하거나 요금제를 업그레이드해 주세요.",
     "brand_limit": "요금제의 브랜드 한도를 모두 사용했습니다. 더 추가하려면 요금제를 업그레이드해 주세요.",
     "demo_brand": "샘플 데이터가 포함된 데모 브랜드이므로 변경하거나 실행할 수 없습니다. 직접 등록한 브랜드에서 변경해 주세요.",
-    "admin_required": "관리자만 수행할 수 있습니다. 워크스페이스 관리자에게 문의하세요."
+    "admin_required": "관리자만 수행할 수 있습니다. 워크스페이스 관리자에게 문의하세요.",
+    "no_platform": "플랫폼이나 모델을 하나 이상 선택하세요.",
+    "no_location": "위치를 하나 이상 선택하세요.",
+    "unknown_location": "알 수 없는 위치 코드: {codes}.",
+    "no_prompt": "Prompt를 하나 이상 선택하세요.",
+    "no_tag": "태그를 하나 이상 입력하세요.",
+    "prompts_unavailable": "선택한 Prompt를 더 이상 사용할 수 없습니다. 페이지를 새로 고친 뒤 다시 시도하세요.",
+    "text_required": "Prompt 텍스트를 입력하세요.",
+    "limit_check_failed": "요금제의 Prompt 위치를 확인하지 못했습니다. 다시 시도하세요.",
+    "too_many_prompts": "한 번에 최대 {max, number}개의 Prompt를 가져오세요.",
+    "platforms_not_in_plan": "{platforms}은(는) 요금제에 포함되어 있지 않습니다. 설정 › 결제에서 플랫폼 slot을 추가하세요."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "보고서",
       "testSinglePrompt": "단일 Prompt 테스트",
       "runAll": "모두 실행"
+    },
+    "runAllConfirm": {
+      "title": "지금 모든 Prompt를 실행할까요?",
+      "cost": "각 답변은 이 설치가 사용하는 AI 및 답변 제공자 키로 보내는 유료 요청입니다.",
+      "counting": "Prompt 수를 세는 중…",
+      "uncounted": "활성 Prompt를 각 플랫폼에서 지금 실행합니다.",
+      "empty": "실행할 활성 Prompt가 없습니다. 먼저 Prompt를 추가하세요.",
+      "scope": "{prompts, plural, other {Prompt #개}} · {platforms, plural, other {플랫폼 #개}}",
+      "answers": "최대 {count, plural, other {답변 #개}}: Prompt, 플랫폼, 위치마다 1개",
+      "cancel": "취소",
+      "confirm": "모두 실행"
     },
     "readError": {
       "title": "이 데이터를 불러올 수 없습니다",
@@ -2373,6 +2394,13 @@
         "goal": "목표",
         "doneWhen": "완료 조건",
         "whatHappened": "발생 내역",
+        "runs": {
+          "title": "이 액션의 실행",
+          "chat": "Chat",
+          "deletedAgent": "삭제된 에이전트",
+          "status": "{status, select, queued {대기 중 · 차례가 오면 시작} running {실행 중} needs_you {확인 필요} done {완료} failed {실패} stopped {중지됨} skipped {건너뜀} paused_cap {AI 한도에서 일시 중지} started {시작됨} other {}}",
+          "open": "채팅 열기"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {브랜드 주간 목표} quarterly {브랜드 분기 목표} other {브랜드 월간 목표}}: {target}",
         "noKpis": "이 액션에 연결된 설정된 KPI가 없습니다.",
@@ -8018,6 +8046,7 @@
     "toast": {
       "ran": "{count, plural, other {{brand}에 대해 실행이 대기열에 추가되었습니다}}",
       "ranAgain": "1분 전에 이미 시작되었습니다",
+      "openRuns": "실행 열기",
       "paused": "{name} 일시 정지됨 · 다시 시작할 때까지 트리거가 중지됩니다",
       "resumed": "{name} 재개됨",
       "activated": "에이전트가 켜졌습니다. 다음 실행: {when}",
@@ -8038,6 +8067,15 @@
       "body": "“{name}”이(가) 삭제됩니다. 이전 실행 기록과 파일은 유지됩니다.",
       "cancel": "취소",
       "confirm": "삭제"
+    },
+    "runConfirm": {
+      "title": "{name}을(를) 지금 실행할까요?",
+      "brands": "{count, plural, other {브랜드 #개에서 실행(브랜드마다 1회)}}",
+      "usage": "플랜의 AI 사용량을 사용합니다.",
+      "usageCap": "플랜의 AI 사용량을 사용합니다. 실행당 월간 AI 한도의 최대 {cap}입니다.",
+      "usageAverage": "최근 30일 동안 실행당 약 {average}를 사용했습니다.",
+      "ownKey": "플랜의 AI 사용량이 아니라 회원님의 {provider} 키로 청구됩니다.",
+      "cancel": "취소"
     },
     "skills": {
       "winback": "손실된 인용 되찾기",
@@ -10878,15 +10916,23 @@
       "leaderScore": "선두 {score}",
       "youLead": "내가 선두",
       "track": "추적하기",
-      "trackCount": "{count}개 추적하기",
+      "reviewTrack": "검토 후 추적",
       "trackHint": "이 Prompt 추적 시작",
-      "trackCountHint": "{topic}에 제안된 Prompt {count}개 추적 시작",
+      "reviewTrackHint": "{topic}에 제안된 Prompt {count}개를 보고 추적할 항목을 고르세요",
+      "reviewLabel": "{topic}에 제안된 Prompt",
+      "trackSelected": "{count, plural, other {Prompt #개 추적}}",
+      "room": "Prompt 위치 {max, number}개 중 {used, number}개 사용 · {left, number}개 남음",
+      "uses": "{count, plural, other {Prompt 위치 #개 사용}}",
+      "usesOfLeft": "남은 Prompt 위치 {left, plural, other {#개}} 중 {count, number}개 사용",
+      "inLocation": "위치: {location}",
+      "usesLocations": "{count, plural, other {Prompt 위치 #개 사용}}",
+      "roomFor": "{count, plural, =0 {지금은 남은 자리가 없습니다.} other {지금 #개를 추가할 수 있습니다.}} 더 선택하면 빈 slot을 기다리며, slot을 추가할 수도 있습니다.",
+      "addSlots": "slot 추가",
       "planFull": "현재 요금제의 Prompt 위치 한도가 가득 찼습니다",
       "tracked": "현재 {count, plural, other {Prompt #개}} 추적 중",
       "trackedPartly": "{total}개 중 {tracked}개 추적됨: 현재 요금제의 Prompt 위치 한도가 가득 찼습니다.",
       "trackFailed": "제안을 추적하지 못했습니다.",
       "openPrompts": "열기",
-      "addingPrompts": "추적 대상 Prompts에 프롬프트 추가 중…",
       "empty": "아직 프롬프트 제안이 없습니다. 아이디어를 생성하여 다음에 추적할 대상을 확인해 보세요.",
       "unrated": "이 제안들은 아직 적합도 평가가 완료되지 않았습니다. 새 제안은 새로고침 시 요금제의 월별 한도 내에서 평가됩니다.",
       "noneRelevant": "현재 브랜드에 충분히 부합하는 제안이 없습니다. 새로고침하여 새로운 아이디어를 확인해 보세요.",
@@ -11129,6 +11175,10 @@
     "page": {
       "noDataTitle": "아직 트래킹 데이터가 없습니다",
       "noDataBody": "Prompt를 AI 플랫폼에서 실행하여 AI 생성 응답에 브랜드가 어떻게 표시되는지 확인하세요.",
+      "noDataBodyCloud": "Ansvisor는 하루에 한 번 AI 플랫폼에 Prompt를 질문합니다. 첫 답변은 Prompt를 추가한 후 하루 이내에 도착합니다.",
+      "noDataWaiting": "{count, plural, other {#개의 Prompt가 플랜의 빈자리를 기다리고 있어 아직 질문되지 않습니다.}}",
+      "addPrompts": "Prompt 추가",
+      "seeWaiting": "대기 중인 Prompt 보기",
       "testSingle": "또는 단일 Prompt 테스트하기",
       "noResults": "{period, select, 24h {최근 24시간} 7d {최근 7일} 30d {최근 30일} 90d {최근 90일} other {선택한 기간}}에 대한 결과가 없습니다",
       "otherPeriods": "다른 기간에 트래킹 데이터가 있습니다. 더 넓은 범위를 선택하거나 \"전체 기간\"으로 전환해 보세요.",
@@ -14153,6 +14203,13 @@
     },
     "generating": "생성 중…",
     "sendToWorkflow": "Workflow로 보내기",
+    "connectWorkflow": "워크플로 연결",
+    "sendConfirm": {
+      "title": "{count, plural, other {기회 #개}}를 워크플로로 보낼까요?",
+      "body": "{host}의 웹훅으로 전송되며, 워크플로에서 바로 처리할 수 있습니다.",
+      "bodyNoHost": "연결된 웹훅으로 전송되며, 워크플로에서 바로 처리할 수 있습니다.",
+      "send": "보내기"
+    },
     "generateBrief": "브리프 만들기",
     "generatingBrief": "브리프 만드는 중…",
     "briefGenerated": "브리프가 만들어졌습니다",
@@ -14198,7 +14255,7 @@
       "failed": "이 기회를 내보내지 못했습니다. 다시 시도해 주세요."
     },
     "openInActions": "Action Center에서 열기",
-    "sendAgain": "다시 보내기",
+    "sendAgain": "Workflow로 다시 보내기",
     "copyAllData": "모든 데이터 복사",
     "copiedToast": "클립보드에 복사되었습니다",
     "copyError": "클립보드에 복사할 수 없습니다",
@@ -14304,7 +14361,7 @@
       "prompt": "프롬프트 테이블의 Prompt에서 제안됨",
       "action": "액션 센터의 작업에서 전송됨"
     },
-    "new": "새로 만들기",
+    "new": "새 기회",
     "newDone": "{generated, plural, other {기회 #개 생성됨}}{duplicates, plural, =0 {} other { · 중복 #개 건너뜀(미차감)}}",
     "newNothing": "새로운 기회가 없습니다. 일치하는 모든 니즈에 이미 기회가 있습니다.",
     "newNone": "새로운 기회 없음",
@@ -14397,7 +14454,7 @@
     },
     "bulk": {
       "selected": "{count}개 선택됨",
-      "sendAll": "모두 보내기",
+      "sendToWorkflow": "{count}개를 Workflow로 보내기",
       "dismissSelected": "{count}개 닫기",
       "dismissAllTitle": "기회를 모두 닫으시겠습니까?",
       "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다. 상태 필터의 '닫음'에서 언제든지 복원할 수 있습니다.}}",
@@ -15134,18 +15191,18 @@
       "untracked": {
         "title": "추적되지 않은 Google 검색어",
         "untilDay": "{day}까지",
-        "legend": "추적 중인 Prompt가 다루지 않는 클릭이 발생한 Google 검색어입니다. AI 답변에서 언급되는지 확인하려면 추적해 보세요. 각각 1개의 Prompt 슬롯을 사용합니다.",
-        "slotsLeft": "{count, plural, other {요금제에 남은 Prompt 슬롯이 #개 있습니다.}}",
+        "legend": "추적 중인 Prompt가 다루지 않는 클릭이 발생한 Google 검색어입니다. AI 답변에서 언급되는지 확인하려면 추적해 보세요. 각각 1개의 Prompt 위치를 사용합니다.",
+        "locationsLeft": "{count, plural, =0 {플랜에 남은 Prompt 위치가 없습니다.} other {플랜에 Prompt 위치가 #개 남았습니다.}}",
         "columns": {
           "query": "검색어",
           "clicks": "클릭수",
           "impressions": "노출수"
         },
         "track": "추적",
-        "trackAll": "모두 추적 ({count}개)",
+        "trackThese": "이 {count}개 추적",
         "count": "검색어 {count}개 중 {shown}개 · 내보내기 파일에 모두 포함되어 있습니다",
         "tracked": "{count, plural, other {검색어 #개를 Prompt로 추적 중}}",
-        "planLimit": "{count, plural, other {검색어 #개에 추가 Prompt 슬롯이 필요합니다}}: 요금제의 슬롯을 모두 사용했습니다.",
+        "planLimit": "{count, plural, other {검색어 #개에 추가 Prompt 위치가 필요합니다}}: 요금제의 Prompt 위치를 모두 사용했습니다.",
         "trackNotAllowed": "관리자 및 매니저만 Prompt를 추가할 수 있습니다.",
         "failed": "이러한 검색어를 불러올 수 없습니다.",
         "noData": "Google Search Console에 이 브랜드의 검색어가 아직 없습니다.",
@@ -15813,6 +15870,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "남은 프롬프트 위치 {left}개 중 {count}개를 사용합니다",
+      "over": "프롬프트 위치 {count}개 필요 · 플랜에 {left}개 남음"
+    },
     "bulkPlatforms": {
       "bulkButton": "플랫폼",
       "bulkAdd": "플랫폼 추가",
@@ -15837,6 +15898,14 @@
       "done": "{count, plural, other {Prompt #개에 플랫폼을 추가했습니다}}",
       "removed": "{count, plural, other {Prompt #개에서 플랫폼을 제거했습니다}}",
       "saveFailed": "플랫폼을 변경하지 못했습니다. 다시 시도해 주세요."
+    },
+    "room": {
+      "uses": "남은 {left, plural, other {Prompt 위치 #개}} 중 {count, number}개 사용",
+      "split": "{now, number}개는 바로 추적 · {wait, plural, other {#개}}는 대기",
+      "full": "플랜에 남은 Prompt 위치가 없습니다 · {count, plural, other {#개 모두}} 대기합니다",
+      "eachUses": "추적할 때마다 Prompt 위치 1개 사용 · 플랜에 {left, number}개 남음",
+      "fullEach": "플랜의 Prompt 위치를 모두 사용 중입니다. 지금 추적하는 항목은 대기 상태로 저장됩니다.",
+      "savedWaiting": "플랜의 Prompt 위치를 모두 사용 중이므로 대기 상태로 저장됩니다."
     },
     "waiting": {
       "resultTitle": "{added}개 추가됨, {waiting}개 대기 중",
@@ -15988,6 +16057,12 @@
         "confirm": "모두 지우기",
         "cancel": "취소"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, other {제안 #개}}를 추적 중인 Prompt에 추가할까요?",
+        "body": "각각 브랜드 위치에서 추적되므로 플랜의 Prompt 위치를 1개씩 사용합니다.",
+        "confirm": "{count, number}개 추가",
+        "cancel": "취소"
+      },
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
       "catalog": {
@@ -16000,11 +16075,16 @@
         "categoryLabel": "내 카탈로그의 카테고리: {category}"
       },
       "addAll": "모두 추가",
+      "newSuggestions": "새 제안",
+      "generatingSuggestions": "생성 중…",
       "addingAll": "추가 중…",
       "addAllTitle": "아래에 표시된 모든 추천을 추적 중인 Prompts에 추가합니다",
       "addAllDone": "{count, plural, other {#개의 Prompt가 추적 목록에 추가되었습니다}}",
       "addAllHandled": "이미 추가되었거나 삭제된 추천입니다",
       "addAllFailed": "추천을 추가할 수 없습니다",
+      "addOne": "추적 중인 Prompt에 추가",
+      "addOneDone": "Prompt가 추적 목록에 추가되었습니다",
+      "addOneFailed": "Prompt를 추가하지 못했습니다",
       "openTracked": "추적 중인 Prompts로 이동",
       "closeLimitNote": "닫기",
       "include": "이 Prompt 포함",
@@ -16317,7 +16397,11 @@
       "sourceNote": "Perplexity는 더 이상 추적되지 않으며 Bing AI Mode는 검색어를 공유하지 않으므로, 이 검색어는 ChatGPT에서만 가져옵니다. ChatGPT도 일부 날짜에만 공유합니다. 이전보다 수가 적습니다.",
       "emptyTitle": "아직 수집된 fan-out이 없습니다",
       "emptyBody": "ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다. Google AI Overviews, AI Mode 및 Gemini는 이를 공유하지 않습니다. 해당 엔진이 내 Prompt에 대해 실행되면 검색어가 여기에 표시됩니다.",
-      "coverageTooltip": "이 기간 동안 추적된 {total}개의 답변 중 {withFanout}개에 엔진이 실행한 검색어가 포함되어 있습니다. ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다."
+      "coverageTooltip": "이 기간 동안 추적된 {total}개의 답변 중 {withFanout}개에 엔진이 실행한 검색어가 포함되어 있습니다. ChatGPT의 검색어는 일부 날짜에만 샘플링되며, ChatGPT API는 검색을 수행할 때 이를 공유합니다.",
+      "tracked": "추적 Prompt로 추가되었습니다",
+      "trackFailed": "이 검색어를 추적하지 못했습니다. 다시 시도하세요.",
+      "trackedBadge": "추적 중",
+      "trackQuery": "“{query}”을(를) Prompt로 추적"
     },
     "bulkTags": {
       "bulkButton": "태그",
@@ -16863,6 +16947,55 @@
         "empty": "이 Prompt에 열린 기회가 없습니다.",
         "briefReady": "브리프 준비됨",
         "viewAll": "모두 보기 ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "분석할 활성 Prompt가 없습니다. 먼저 브랜드에 Prompt를 추가하세요.",
+        "startFailed": "볼륨 분석을 시작하지 못했습니다. 다시 시도하세요.",
+        "refreshFailed": "볼륨을 새로 고치지 못했습니다. 다시 시도하세요.",
+        "quotaExceeded": "월간 볼륨 분석 한도에 도달했습니다. 더 사용하려면 요금제를 업그레이드하세요.",
+        "notInPlan": "볼륨 분석은 현재 요금제에 포함되어 있지 않습니다.",
+        "allHaveData": "모든 활성 Prompt에 이미 볼륨 데이터가 있습니다.",
+        "analyzing": "{count, plural, other {Prompt #개 분석 중}}. 백그라운드에서 계속 실행됩니다.",
+        "alreadyRunning": "이 브랜드의 볼륨 분석이 이미 실행 중입니다.",
+        "finished": "볼륨 분석이 완료되었습니다.",
+        "stillRunning": "백그라운드에서 계속 분석 중입니다. 나머지는 나중에 이 페이지를 다시 여세요.",
+        "refreshed": "{count, plural, other {Prompt #개의 볼륨을 새로 고쳤습니다}}"
+      },
+      "suggest": {
+        "writing": "콘텐츠 제안 작성 중…",
+        "writingOf": "콘텐츠 제안 작성 중… {done}/{total}",
+        "created": "콘텐츠 제안이 생성되었습니다",
+        "open": "열기",
+        "existing": "이 Prompt에는 이미 콘텐츠 제안이 있습니다",
+        "openExisting": "기존 제안 열기",
+        "openContent": "콘텐츠 열기",
+        "limited": "월간 콘텐츠 한도에 도달했습니다.",
+        "nothing": "이 Prompt에 대한 제안을 아직 작성하지 못했습니다",
+        "nothingWhy": "먼저 추적된 답변과 Prompt 그룹이 필요합니다. 둘 다 다음 추적 실행 때 생깁니다.",
+        "quotaUntouched": "월간 콘텐츠 할당량은 사용되지 않았습니다.",
+        "failed": "콘텐츠 제안을 작성하지 못했습니다",
+        "timeout": "콘텐츠 제안을 아직 작성 중입니다",
+        "timeoutWhy": "완료되면 콘텐츠에 표시됩니다.",
+        "limitResets": "한도 도달 · {date}에 초기화",
+        "monthlyLimit": "월간 한도 도달"
+      },
+      "bulk": {
+        "checkingQuota": "콘텐츠 할당량 확인 중…",
+        "limitReached": "월간 한도 도달",
+        "selectUpTo": "콘텐츠를 제안하려면 최대 {max}개까지 선택하세요",
+        "detailExisting": "{count}개는 이미 있었습니다",
+        "detailNothing": "{count}개는 먼저 추적된 답변과 Prompt 그룹이 필요합니다",
+        "detailStillWriting": "{count}개는 아직 작성 중",
+        "detailFailed": "{count}개 실패",
+        "detailLimited": "월간 한도 도달",
+        "detailNotStarted": "{count}개 시작 안 됨",
+        "created": "{count, plural, other {콘텐츠 제안 #개가 생성되었습니다}}",
+        "limited": "월간 콘텐츠 한도에 도달했습니다.",
+        "allExisting": "{count, plural, other {이 Prompt에는 이미 콘텐츠 제안이 있습니다}}",
+        "allFailed": "콘텐츠 제안을 작성하지 못했습니다",
+        "none": "새 콘텐츠 제안이 없습니다"
       }
     }
   },
@@ -20386,6 +20519,11 @@
     "description": "AI 플랫폼 전반에서 추적하는 모든 브랜드를 관리하세요.",
     "addBrand": "브랜드 추가",
     "addBrandAddOn": "플랜에 브랜드 추가",
+    "limit": {
+      "title": "플랜의 브랜드가 가득 찼습니다",
+      "body": "{plan} 플랜에는 브랜드 {count}개가 포함되어 있으며 모두 사용 중입니다. 새 브랜드를 설정하기 전에 자리를 확보하세요.",
+      "upgrade": "플랜 업그레이드"
+    },
     "showAllBrands": "내 모든 브랜드 보기",
     "visitBrandSettings": "브랜드 설정으로 이동",
     "workspaceSettings": "워크스페이스 설정",

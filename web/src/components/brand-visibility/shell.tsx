@@ -41,6 +41,7 @@ import { cn } from '@/lib/utils';
 import { getTrackingWindow } from '@/lib/visibility-reads';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { createReadCache } from './read-cache';
+import { RunAllDialog } from './run-all-dialog';
 import { RunLine } from './run-line';
 import { RunSinglePromptDialog, ServerRunBanner, TrackingProgressBanner } from './run-controls';
 import { BrandVisibilityShellContext, type BrandVisibilityShell } from './shell-context';
@@ -295,7 +296,9 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   };
 
   const canRun = !isCloud && canManage;
-  const runAll = guard(handleRunPrompts, { action: tActions('runPrompts') });
+  // Run All asks first, wherever it is clicked (UX-14).
+  const [confirmRunAll, setConfirmRunAll] = useState(false);
+  const runAll = guard(() => setConfirmRunAll(true), { action: tActions('runPrompts') });
   const openSinglePrompt = guard(() => setShowSinglePrompt(true), {
     action: tActions('testPrompt'),
   });
@@ -389,6 +392,18 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
             </div>
           </div>
         </HeaderWithAiUsage>
+
+        {canRun && brandId && (
+          <RunAllDialog
+            brandId={brandId}
+            open={confirmRunAll}
+            onCancel={() => setConfirmRunAll(false)}
+            onConfirm={() => {
+              setConfirmRunAll(false);
+              void handleRunPrompts();
+            }}
+          />
+        )}
 
         <BrandVisibilityTabs current={tab} prefetch={warm} />
 

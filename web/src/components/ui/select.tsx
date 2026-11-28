@@ -91,7 +91,10 @@ function SelectContent({
   sideOffset = 4,
   align = 'center',
   alignOffset = 0,
-  alignItemWithTrigger = true,
+  // Always open below the trigger (flipping up only when there's no room),
+  // not over it with the chosen item aligned: a filter whose chosen item is
+  // low in its list opened upwards, over the page header.
+  alignItemWithTrigger = false,
   ...props
 }: SelectPrimitive.Popup.Props &
   Pick<
