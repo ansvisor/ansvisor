@@ -740,6 +740,17 @@ export function AgentDetail({
     void load();
   }, [load]);
 
+  // Run now's "Open runs" (#runs) lands on the Runs block (UX-03): it shows
+  // only once the agent and its runs are read, after the browser looked for
+  // it. Once per visit, so a later read doesn't pull the page back.
+  const scrolledToRuns = useRef(false);
+  const runsShown = state.status === 'ready' && runs !== 'loading';
+  useEffect(() => {
+    if (!runsShown || scrolledToRuns.current || window.location.hash !== '#runs') return;
+    scrolledToRuns.current = true;
+    document.getElementById('runs')?.scrollIntoView({ block: 'start' });
+  }, [runsShown]);
+
   // A fresh clock with every read, so "Today" and "Next run" stay right.
   const now = useMemo(() => nowProp ?? new Date(), [nowProp, state]); // eslint-disable-line react-hooks/exhaustive-deps
   const words = useAgentWords(now, timeZone);

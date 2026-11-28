@@ -430,6 +430,36 @@ describe('AgentDetail', () => {
       expect(posts()).toEqual([]);
     });
 
+    it('lands on the Runs block when the page opens at #runs, once the runs are read', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      window.history.replaceState(null, '', `/dashboard/agents/${AGENT_ID}#runs`);
+      agent = detail({ can: { ...ADMIN_CAN } });
+      try {
+        await render();
+        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(scroll.mock.instances[0]).toBe(one('#runs'));
+        // A later read of the agent doesn't pull the page back.
+        await click(action('agent.pause')[0]);
+        expect(scroll).toHaveBeenCalledTimes(1);
+      } finally {
+        window.history.replaceState(null, '', '/');
+        // jsdom has no scrollIntoView of its own.
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('doesn’t scroll without #runs', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      try {
+        await render();
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
     it('links its toast to the agent’s runs', async () => {
       agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2 });
       answer = ran;
