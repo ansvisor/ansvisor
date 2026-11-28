@@ -15453,6 +15453,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Uses {count} of your {left} prompt locations left",
+      "over": "Needs {count} prompt locations · {left} left on your plan"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platforms",
       "bulkAdd": "Add platforms",

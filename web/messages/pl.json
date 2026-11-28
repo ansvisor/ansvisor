@@ -15832,6 +15832,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Wykorzystuje {count} z pozostałych {left} lokalizacji Promptów",
+      "over": "Potrzeba {count} lokalizacji Promptów · w planie zostało {left}"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platformy",
       "bulkAdd": "Dodaj platformy",

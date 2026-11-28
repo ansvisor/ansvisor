@@ -15838,6 +15838,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Gebruikt {count} van je {left} resterende promptlocaties",
+      "over": "Vereist {count} promptlocaties · {left} over in je abonnement"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platforms",
       "bulkAdd": "Platforms toevoegen",

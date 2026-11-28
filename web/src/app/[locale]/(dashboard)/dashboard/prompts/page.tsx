@@ -220,6 +220,7 @@ import {
   type SortDir,
 } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
+import { resumeQuota } from './_resume-quota';
 import { TagFilter } from './_tag-filter';
 import { ColumnsPanel } from './_columns-panel';
 import { PlanLimitButtons } from './_plan-limit-buttons';
@@ -2351,6 +2352,7 @@ export default function PromptsPage() {
               {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
               <AllPromptsTab
                 slots={usage?.slots}
+                locationQuota={locationQuota}
                 loading={loading}
                 failed={loadFailed}
                 onRetry={() => void loadData()}
@@ -3216,6 +3218,7 @@ function AllPromptsTab({
   onChanged,
   onChatView,
   slots,
+  locationQuota = null,
 }: {
   loading: boolean;
   /** The last read failed: say so and offer to read again, never "No prompts yet". */
@@ -3277,6 +3280,8 @@ function AllPromptsTab({
    * offers Platforms only where the plan has them.
    */
   slots?: SlotMeter[];
+  /** The plan's prompt locations, for the bulk bar's Resume line (UX-04). */
+  locationQuota?: LocationQuota | null;
   onSwap?: (prompt: Prompt) => void;
   /** Opens the Add Prompt dialog; undefined when the user can't write (member role). */
   onAddPrompt?: () => void;
@@ -4174,6 +4179,7 @@ function AllPromptsTab({
   const pageRows = filtered.slice(promptsPager.start, promptsPager.end);
   const pageIds = pageRows.map((p) => p.id);
   const selectedPrompts = pageRows.filter((p) => selectedIds.has(p.id));
+  const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
   // The selected prompts Track now can start: active, with no answers yet.
   const trackable = trackNow ? selectedPrompts.filter((p) => trackNow.noAnswers.has(p.id)) : [];
   // A delete that fits in one call is over before the bar could say so.
@@ -4473,6 +4479,12 @@ function AllPromptsTab({
             onResume={guard(() => void setActiveFor(selectedPrompts, true), {
               action: tActions('resumePrompts'),
             })}
+            resumeQuota={bulkResumeQuota}
+            resumeUpgrade={
+              locationQuota ? (
+                <PlanLimitButtons planId={locationQuota.planId} source="resume" size="sm" />
+              ) : undefined
+            }
             onSuggestContent={guard(() => void suggestFor(selectedPrompts), {
               action: tActions('suggestContent'),
             })}
