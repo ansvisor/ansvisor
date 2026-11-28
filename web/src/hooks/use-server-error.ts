@@ -2,7 +2,7 @@
 
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
-import { caughtErrorText, serverErrorKey } from '@/lib/server-error';
+import { caughtErrorText, serverErrorKey, serverErrorValues } from '@/lib/server-error';
 
 /**
  * What to tell the person about a failed call (LOC-008): the refusal's words
@@ -15,7 +15,7 @@ export function useServerErrorText() {
   return useCallback(
     (body: unknown, fallback: string, status = 0): string => {
       const key = serverErrorKey(body, status);
-      return key ? t(key) : fallback;
+      return key ? t(key, serverErrorValues(body)) : fallback;
     },
     [t],
   );

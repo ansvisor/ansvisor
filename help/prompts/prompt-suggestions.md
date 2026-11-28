@@ -35,13 +35,13 @@ Each row names the category or the product it's about; hover **Your catalog** fo
 
 ## A brand without topics
 
-Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
+Suggestions are written for a brand's topics. If the brand has none, **Generate Suggestions** and **New suggestions** ask you to add a topic first and open **Prompts › Topics**, without using any AI.
 
 ## Add, dismiss or refresh suggestions
 
-Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
+Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.
 
-Suggestions expire after 48 hours. Click **New** for fresh ideas, for example after you change your content.
+Suggestions expire after 48 hours. Click **New suggestions** for fresh ideas, for example after you change your content.
 
 A prompt added from suggestions gets its first results with the next daily run.
 

@@ -38,8 +38,12 @@ vi.mock('./own-key-cap', () => ({
   readOwnKeyCap: vi.fn(async () => keyCap.read),
 }));
 vi.mock('./key', () => ({
-  resolveChatModelKey: vi.fn(async () => ({ source: usage.own ? 'own' : 'ansvisor' })),
+  resolveChatModelKey: vi.fn(async () => ({
+    source: usage.own ? 'own' : 'ansvisor',
+    config: { provider: 'anthropic' },
+  })),
   failingOwnKey: vi.fn(async () => usage.keyFailing ?? null),
+  ownChatKeyProviders: vi.fn(async () => []),
 }));
 vi.mock('./agent-shares', () => ({ readAgentShares: vi.fn(async () => usage.shares) }));
 
@@ -1075,6 +1079,29 @@ describe('duplicating what the plan or the workspace no longer allows', () => {
 });
 
 describe('reading', () => {
+  it('says for Run now on how many brands it queues runs, never the demo, and whose key pays (UX-03)', async () => {
+    const everywhere = await create(PEOPLE.manager, {
+      name: 'Every brand',
+      scope: { all_brands: true },
+    });
+    await create(PEOPLE.manager, { name: 'Brand B only', scope: { brand_ids: [BRAND_2] } });
+    const manager = await ctxOf(PEOPLE.manager);
+    const byName = async () =>
+      new Map(
+        (await agents.listAgents(manager, { view: 'mine' }, NOW)).agents.map((a) => [a.name, a]),
+      );
+    let list = await byName();
+    expect(list.get('Every brand')).toMatchObject({ runBrands: 2, keyProvider: null });
+    expect(list.get('Brand B only')).toMatchObject({ runBrands: 1, keyProvider: null });
+
+    // On the workspace's own key, Auto runs there: its provider, on the list and the detail.
+    usage.own = true;
+    list = await byName();
+    expect(list.get('Every brand')?.keyProvider).toBe('anthropic');
+    const detail = await agents.readAgent(manager, everywhere.id, NOW);
+    expect(detail).toMatchObject({ runBrands: 2, keyProvider: 'anthropic' });
+  });
+
   it('lists what the person may see, by tab, with counts, and searches by name or skill', async () => {
     const mine = await create(PEOPLE.manager, { name: 'Mine private' });
     await create(PEOPLE.otherManager, { name: 'Their private' });

@@ -4,8 +4,12 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { BulkActionBar } from './_bulk-action-bar';
+import type { ResumeQuota } from './_resume-quota';
 
-/** The prompts table's bulk action bar: its Locations menu (PROMPT-015), and Track now. */
+/**
+ * The prompts table's bulk action bar: its Locations menu (PROMPT-015), Track
+ * now, and what Resume uses of the plan's prompt locations (UX-04).
+ */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -20,13 +24,14 @@ const onRemoveTags = vi.fn();
 async function render(
   busy = false,
   track: { count?: number; busy?: boolean; onTrackNow?: () => void } = {},
+  resume: { activeCount?: number; quota?: ResumeQuota | null; onResume?: () => void } = {},
 ) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <BulkActionBar
           count={2}
-          activeCount={2}
+          activeCount={resume.activeCount ?? 2}
           busy={busy}
           suggesting={false}
           suggestBlockedReason={null}
@@ -35,7 +40,9 @@ async function render(
           trackNowBusy={track.busy}
           onTrackNow={track.onTrackNow}
           onPause={() => {}}
-          onResume={() => {}}
+          onResume={resume.onResume ?? (() => {})}
+          resumeQuota={resume.quota}
+          resumeUpgrade={<span data-upgrade>Upgrade</span>}
           onSuggestContent={() => {}}
           onAddLocations={onAddLocations}
           onRemoveLocations={onRemoveLocations}
@@ -111,6 +118,46 @@ describe('BulkActionBar', () => {
     expect(trackNow()?.textContent).toBe('Track 1 now');
     await render(false, { count: 1, busy: true, onTrackNow });
     expect(trackNow()?.disabled).toBe(true);
+  });
+
+  it('says what Resume uses of the prompt locations left before it runs', async () => {
+    const onResume = vi.fn();
+    const resumeButton = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+        b.textContent?.startsWith('Resume'),
+      )!;
+    const line = () => container.querySelector('[data-resume-quota]')?.textContent;
+    const upgrade = () => container.querySelector('[data-upgrade]');
+
+    // No quota to show (unlimited plan, or still loading): Resume as before.
+    await render(false, {}, { activeCount: 0, quota: null, onResume });
+    expect(line()).toBeUndefined();
+    expect(resumeButton().disabled).toBe(false);
+
+    // It fits: how many it uses, and Resume runs.
+    await render(
+      false,
+      {},
+      { activeCount: 0, quota: { adding: 3, left: 10, fits: true }, onResume },
+    );
+    expect(line()).toBe('Uses 3 of your 10 prompt locations left');
+    expect(upgrade()).toBeNull();
+    await act(async () => resumeButton().click());
+    expect(onResume).toHaveBeenCalledOnce();
+
+    // It doesn't fit: nothing would resume, so the button waits and the way to more shows.
+    await render(
+      false,
+      {},
+      { activeCount: 0, quota: { adding: 12, left: 4, fits: false }, onResume },
+    );
+    expect(line()).toBe('Needs 12 prompt locations · 4 left on your plan');
+    expect(upgrade()).not.toBeNull();
+    expect(resumeButton().disabled).toBe(true);
+
+    // Nothing paused in the selection: no Resume and no line.
+    await render(false, {}, { activeCount: 2, quota: { adding: 3, left: 10, fits: true } });
+    expect(line()).toBeUndefined();
   });
 
   it('waits while another bulk action runs', async () => {

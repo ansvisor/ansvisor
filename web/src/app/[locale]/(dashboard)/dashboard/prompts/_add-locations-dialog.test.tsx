@@ -188,14 +188,17 @@ describe('AddLocationsDialog', () => {
     prompts[0] = prompt('p1', ['US']);
   });
 
-  it("says what the server refused, and changes nothing it didn't save", async () => {
+  it("says what the server refused, in the UI's words, and changes nothing it didn't save", async () => {
     actions.bulkUpdatePromptLocations.mockResolvedValue({
       error: 'Your Growth plan allows up to 200 active prompt locations',
       code: 'plan_limit',
+      limit: 'locations',
     });
     await render({ promptId: 'p1', locations: ['TR'] });
     await act(async () => submit().click());
-    expect(document.body.textContent).toContain('Your Growth plan allows up to 200');
+    // From the messages (UX-17), not the server's English sentence.
+    expect(document.body.textContent).toContain("Your plan's prompt locations are full");
+    expect(document.body.textContent).not.toContain('Your Growth plan allows up to 200');
     expect(onDone).not.toHaveBeenCalled();
   });
 
