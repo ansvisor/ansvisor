@@ -15159,18 +15159,18 @@
       "untracked": {
         "title": "Query di Google non monitorate",
         "untilDay": "fino al {day}",
-        "legend": "Query di Google con clic non coperte da alcun prompt monitorato. Monitorane una per scoprire se le risposte dell'IA ti citano; ognuna consuma uno slot prompt.",
-        "slotsLeft": "{count, plural, =0 {Nessuno slot prompt rimasto nel tuo piano.} one {# slot prompt rimasto nel tuo piano.} other {# slot prompt rimasti nel tuo piano.}}",
+        "legend": "Query di Google con clic non coperte da alcun prompt monitorato. Monitorane una per scoprire se le risposte dell'IA ti citano; ognuna consuma una posizione dei prompt.",
+        "locationsLeft": "{count, plural, =0 {Nessuna posizione dei prompt rimasta nel piano.} one {# posizione dei prompt rimasta nel piano.} other {# posizioni dei prompt rimaste nel piano.}}",
         "columns": {
           "query": "Query",
           "clicks": "Clic",
           "impressions": "Impr."
         },
         "track": "Monitora",
-        "trackAll": "Monitora tutte ({count})",
+        "trackThese": "Monitora queste {count}",
         "count": "{shown} su {count} query · l'esportazione le include tutte",
         "tracked": "{count, plural, one {Monitoraggio di # query come prompt} other {Monitoraggio di # query come prompt}}",
-        "planLimit": "{count, plural, one {# query richiede un altro slot per prompt} other {# query richiedono più slot per prompt}}: quelli del tuo piano sono esauriti.",
+        "planLimit": "{count, plural, one {# query richiede un'altra posizione dei prompt} other {# query richiedono più posizioni dei prompt}}: quelle del tuo piano sono esaurite.",
         "trackNotAllowed": "Solo gli amministratori e i gestori possono aggiungere prompt.",
         "failed": "Impossibile caricare queste query.",
         "noData": "Google Search Console non ha ancora query per questo brand.",
@@ -15863,6 +15863,14 @@
       "removed": "{count, plural, one {Piattaforme rimosse da # Prompt} other {Piattaforme rimosse da # Prompt}}",
       "saveFailed": "Impossibile modificare le piattaforme. Riprova."
     },
+    "room": {
+      "uses": "Usa {count, number} delle tue {left, plural, one {# posizione dei prompt rimasta} other {# posizioni dei prompt rimaste}}",
+      "split": "{now, number} partono ora · {wait, plural, one {# resta} other {# restano}} in attesa di un posto",
+      "full": "Nessuna posizione dei prompt rimasta nel piano · {count, plural, one {resta} other {tutti i # restano}} in attesa di un posto",
+      "eachUses": "Ognuna che monitori usa una posizione dei prompt · {left, number} rimaste nel piano",
+      "fullEach": "Le posizioni dei prompt del tuo piano sono tutte in uso: ciò che monitori ora viene salvato in attesa di un posto.",
+      "savedWaiting": "Le posizioni dei prompt del tuo piano sono tutte in uso, quindi verrà salvato in attesa di un posto."
+    },
     "waiting": {
       "resultTitle": "{added} aggiunti, {waiting} in attesa di un posto",
       "savedTitle": "{count, plural, one {Salvato, ma non ancora monitorato} other {# Prompt salvati, ma non ancora monitorati}}",
@@ -16013,6 +16021,12 @@
         "confirm": "Cancella tutto",
         "cancel": "Annulla"
       },
+      "addAllConfirm": {
+        "title": "Aggiungere {count, plural, one {# suggerimento} other {# suggerimenti}} ai prompt monitorati?",
+        "body": "Ognuno viene monitorato nella posizione del tuo brand, quindi usa una delle posizioni dei prompt del piano.",
+        "confirm": "Aggiungi {count, number}",
+        "cancel": "Annulla"
+      },
       "clearAllPartial": "Impossibile rimuovere {count, plural, one {# suggerimento} other {# suggerimenti}}. Riprova.",
       "clearAllFailed": "Impossibile cancellare i suggerimenti. Riprova.",
       "catalog": {
@@ -16030,6 +16044,9 @@
       "addAllDone": "{count, plural, one {# prompt aggiunto all'elenco dei monitorati} other {# prompt aggiunti all'elenco dei monitorati}}",
       "addAllHandled": "Questi suggerimenti sono già stati aggiunti o rimossi",
       "addAllFailed": "Impossibile aggiungere i suggerimenti",
+      "addOne": "Aggiungi ai prompt monitorati",
+      "addOneDone": "Prompt aggiunto alla lista monitorata",
+      "addOneFailed": "Impossibile aggiungere il prompt",
       "openTracked": "Vai ai Prompt monitorati",
       "closeLimitNote": "Chiudi",
       "include": "Includi questo prompt",
@@ -16342,7 +16359,11 @@
       "sourceNote": "Perplexity non è più monitorato e Bing AI Mode non condivide le sue ricerche, quindi queste provengono solo da ChatGPT, che le condivide in alcuni giorni. Sono meno di prima.",
       "emptyTitle": "Nessun fan-out ancora rilevato",
       "emptyBody": "Le ricerche di ChatGPT vengono campionate in alcuni giorni e l'API di ChatGPT le condivide quando effettua ricerche. Google AI Overviews, AI Mode e Gemini non le condividono. Una volta eseguiti questi motori per i tuoi prompt, le ricerche appariranno qui.",
-      "coverageTooltip": "Su {total} risposte monitorate in questo intervallo, {withFanout} includevano le ricerche effettuate dal motore. Quelle di ChatGPT vengono campionate in alcuni giorni e l'API di ChatGPT le condivide quando effettua ricerche."
+      "coverageTooltip": "Su {total} risposte monitorate in questo intervallo, {withFanout} includevano le ricerche effettuate dal motore. Quelle di ChatGPT vengono campionate in alcuni giorni e l'API di ChatGPT le condivide quando effettua ricerche.",
+      "tracked": "Aggiunto come prompt monitorato",
+      "trackFailed": "Impossibile monitorare questa query. Riprova.",
+      "trackedBadge": "Monitorato",
+      "trackQuery": "Monitora “{query}” come prompt"
     },
     "bulkTags": {
       "bulkButton": "Tag",

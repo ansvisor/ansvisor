@@ -4,8 +4,8 @@ route: /dashboard/prompts/suggestions
 keywords: [prompt suggestions, add all, clear all, suggested prompts, source filter, product prompts, catalog suggestions, generate by topic, edit suggestion, regenerate prompts]
 synonyms: [prompt ideas, recommended prompts, new prompt ideas, suggest queries, ai generate prompts, prompts for a topic]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-21
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -55,15 +55,17 @@ Admins and managers can change a suggestion's words before adding it. Click the 
 
 ## Generate prompts by topic
 
-**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them.
+**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. Beside the button, a line says how many of your prompt locations left it uses, and how many wait for a spot when they don't all fit. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them.
 
 ## Add every suggestion at once
 
-**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it acts on what's listed, so a source filter or a search narrows it. Each prompt passes the same plan check as a single **+**.
+**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.
+
+The question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, "Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for a spot". On a plan with no limit, that line is left out.
 
 ## When your plan's prompts are full
 
-When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. An amber note above the list says how many were added and how many wait.
+When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.
 
 A waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us.
 

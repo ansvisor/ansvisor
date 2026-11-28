@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/dialog';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
+import { PromptRoomLine } from '@/components/prompts/prompt-room';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getTopics } from '@/lib/actions/topic';
@@ -63,6 +64,7 @@ export function GenerateByTopic({
   brandId,
   open,
   onOpenChange,
+  roomLeft = null,
   onAdded,
   onAddTopic,
   onNoTopics,
@@ -71,6 +73,12 @@ export function GenerateByTopic({
   /** The topic picker. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * The plan's prompt locations left, read by the suggestions card: Add
+   * selected says what it uses of them first. null on an unlimited plan or
+   * an unread quota, and the line is left out.
+   */
+  roomLeft?: number | null;
   /** Prompts were added: the page reads its prompts and usage again. */
   onAdded?: () => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
@@ -401,6 +409,8 @@ export function GenerateByTopic({
             <Button size="sm" variant="ghost" disabled={adding} onClick={() => setGenerated(null)}>
               {t('dismiss')}
             </Button>
+            {/* Each prompt is tracked at the brand's location: one prompt location. */}
+            <PromptRoomLine count={selected.length} left={roomLeft} />
           </div>
         </section>
       )}

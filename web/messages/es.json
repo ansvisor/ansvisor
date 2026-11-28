@@ -15157,18 +15157,18 @@
       "untracked": {
         "title": "Consultas de Google sin monitorizar",
         "untilDay": "hasta el {day}",
-        "legend": "Consultas de Google con clics que ningún prompt monitorizado cubre. Monitorice una para ver si las respuestas de IA le mencionan en ella; cada una utiliza un espacio para prompts.",
-        "slotsLeft": "{count, plural, =0 {No quedan espacios para prompts en su plan.} one {Queda # espacio para prompts en su plan.} other {Quedan # espacios para prompts en su plan.}}",
+        "legend": "Consultas de Google con clics que ningún prompt monitorizado cubre. Monitorice una para ver si las respuestas de IA le mencionan en ella; cada una utiliza una ubicación de prompts.",
+        "locationsLeft": "{count, plural, =0 {No quedan ubicaciones de prompts en su plan.} one {Queda # ubicación de prompts en su plan.} other {Quedan # ubicaciones de prompts en su plan.}}",
         "columns": {
           "query": "Consulta",
           "clicks": "Clics",
           "impressions": "Impr."
         },
         "track": "Monitorizar",
-        "trackAll": "Monitorizar todo ({count})",
+        "trackThese": "Monitorizar estas {count}",
         "count": "{shown} de {count} consultas · la exportación las incluye todas",
         "tracked": "{count, plural, one {Monitorizando # consulta como prompt} other {Monitorizando # consultas como prompts}}",
-        "planLimit": "{count, plural, one {# consulta necesita otro espacio para prompts} other {# consultas necesitan más espacios para prompts}}: se han agotado los de su plan.",
+        "planLimit": "{count, plural, one {# consulta necesita otra ubicación de prompts} other {# consultas necesitan más ubicaciones de prompts}}: se han agotado las de su plan.",
         "trackNotAllowed": "Solo los Administradores y los Gestores pueden añadir prompts.",
         "failed": "No se han podido cargar estas consultas.",
         "noData": "Google Search Console aún no tiene consultas para esta marca.",
@@ -15861,6 +15861,14 @@
       "removed": "{count, plural, one {Plataformas quitadas de # Prompt} other {Plataformas quitadas de # Prompts}}",
       "saveFailed": "No se pudieron cambiar las plataformas. Inténtelo de nuevo."
     },
+    "room": {
+      "uses": "Usa {count, number} de sus {left, plural, one {# ubicación de prompts restante} other {# ubicaciones de prompts restantes}}",
+      "split": "{now, number} empiezan ahora · {wait, plural, one {# queda} other {# quedan}} en espera de hueco",
+      "full": "No quedan ubicaciones de prompts en su plan · {count, plural, one {queda} other {los # quedan}} en espera de hueco",
+      "eachUses": "Cada una que monitorice usa una ubicación de prompts · quedan {left, number} en su plan",
+      "fullEach": "Las ubicaciones de prompts de su plan están todas en uso: lo que monitorice ahora se guarda en espera de hueco.",
+      "savedWaiting": "Las ubicaciones de prompts de su plan están todas en uso, así que se guardará en espera de hueco."
+    },
     "waiting": {
       "resultTitle": "{added} añadidos, {waiting} en espera de hueco",
       "savedTitle": "{count, plural, one {Guardado, pero aún no monitorizado} other {# Prompts guardados, pero aún no monitorizados}}",
@@ -16011,6 +16019,12 @@
         "confirm": "Borrar todas",
         "cancel": "Cancelar"
       },
+      "addAllConfirm": {
+        "title": "¿Añadir {count, plural, one {# sugerencia} other {# sugerencias}} a sus prompts monitorizados?",
+        "body": "Cada una se monitoriza en la ubicación de su marca, así que usa una de las ubicaciones de prompts de su plan.",
+        "confirm": "Añadir {count, number}",
+        "cancel": "Cancelar"
+      },
       "clearAllPartial": "No se {count, plural, one {pudo descartar # sugerencia} other {pudieron descartar # sugerencias}}. Inténtelo de nuevo.",
       "clearAllFailed": "No se pudieron borrar las sugerencias. Inténtelo de nuevo.",
       "catalog": {
@@ -16028,6 +16042,9 @@
       "addAllDone": "{count, plural, one {# Prompt añadido a su lista de seguimiento} other {# Prompts añadidos a su lista de seguimiento}}",
       "addAllHandled": "Estas sugerencias ya se habían añadido o descartado",
       "addAllFailed": "No se pudieron añadir las sugerencias",
+      "addOne": "Añadir a los prompts monitorizados",
+      "addOneDone": "Prompt añadido a su lista monitorizada",
+      "addOneFailed": "No se pudo añadir el prompt",
       "openTracked": "Ir a Prompts monitorizados",
       "closeLimitNote": "Cerrar",
       "include": "Incluir este prompt",
@@ -16340,7 +16357,11 @@
       "sourceNote": "Perplexity ya no se rastrea y Bing AI Mode no comparte sus búsquedas, así que estas provienen solo de ChatGPT, que las comparte algunos días. Hay menos que antes.",
       "emptyTitle": "Aún no se ha registrado ningún fan-out",
       "emptyBody": "Las búsquedas de ChatGPT se muestrean algunos días, y la API de ChatGPT las comparte cuando realiza búsquedas. Google AI Overviews, AI Mode y Gemini no las comparten. Una vez que esos motores se ejecuten para sus prompts, las búsquedas aparecerán aquí.",
-      "coverageTooltip": "De {total} respuestas rastreadas en este periodo, {withFanout} incluyeron las búsquedas que ejecutó el motor. Las de ChatGPT se muestrean algunos días, y la API de ChatGPT las comparte cuando realiza búsquedas."
+      "coverageTooltip": "De {total} respuestas rastreadas en este periodo, {withFanout} incluyeron las búsquedas que ejecutó el motor. Las de ChatGPT se muestrean algunos días, y la API de ChatGPT las comparte cuando realiza búsquedas.",
+      "tracked": "Añadido como prompt monitorizado",
+      "trackFailed": "No se pudo monitorizar esta consulta. Inténtelo de nuevo.",
+      "trackedBadge": "Monitorizado",
+      "trackQuery": "Monitorizar «{query}» como prompt"
     },
     "bulkTags": {
       "bulkButton": "Etiquetas",

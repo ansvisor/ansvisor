@@ -940,7 +940,7 @@
         "ai taking google clicks"
       ],
       "plan": "all",
-      "updated": "2026-10-31",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -968,7 +968,7 @@
         },
         {
           "heading": "Untracked Google queries",
-          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track all** adds the listed ones that your plan's prompt slots allow. Admins and managers can track queries."
+          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait for a spot when they don't all fit. Queries past the limit are still added, saved **Waiting for a spot**. Admins and managers can track queries."
         }
       ]
     },
@@ -4971,7 +4971,7 @@
         "prompts for a topic"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -5003,15 +5003,15 @@
         },
         {
           "heading": "Generate prompts by topic",
-          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
+          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. Beside the button, a line says how many of your prompt locations left it uses, and how many wait for a spot when they don't all fit. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
         },
         {
           "heading": "Add every suggestion at once",
-          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it acts on what's listed, so a source filter or a search narrows it. Each prompt passes the same plan check as a single **+**."
+          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for a spot\". On a plan with no limit, that line is left out."
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
         },
         {
           "heading": "How AI suggestions are written",
@@ -5042,7 +5042,7 @@
         "not shared"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -5066,7 +5066,7 @@
         },
         {
           "heading": "Track a search as a prompt",
-          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first."
+          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting for a spot**, and the line and the button's hover say so first."
         },
         {
           "heading": "Pick the date range",

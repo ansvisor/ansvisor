@@ -15153,18 +15153,18 @@
       "untracked": {
         "title": "Niemonitorowane zapytania z Google",
         "untilDay": "do {day}",
-        "legend": "Zapytania z Google z kliknięciami, których nie obejmuje żaden monitorowany Prompt. Zacznij monitorować zapytanie, aby sprawdzić, czy odpowiedzi AI wymieniają w nich Twoją markę; każde zajmuje jedno miejsce na Prompt.",
-        "slotsLeft": "{count, plural, =0 {Brak wolnych miejsc na Prompty w Twoim planie.} one {Zostało # wolne miejsce na Prompt w Twoim planie.} few {Zostały # wolne miejsca na Prompty w Twoim planie.} many {Zostało # wolnych miejsc na Prompty w Twoim planie.} other {Zostało # wolnych miejsc na Prompty w Twoim planie.}}",
+        "legend": "Zapytania z Google z kliknięciami, których nie obejmuje żaden monitorowany Prompt. Zacznij monitorować zapytanie, aby sprawdzić, czy odpowiedzi AI wymieniają w nich Twoją markę; każde zajmuje jedną lokalizację promptów.",
+        "locationsLeft": "{count, plural, =0 {W Twoim planie nie ma wolnych lokalizacji promptów.} one {W Twoim planie została # lokalizacja promptów.} few {W Twoim planie zostały # lokalizacje promptów.} many {W Twoim planie zostało # lokalizacji promptów.} other {W Twoim planie zostało # lokalizacji promptów.}}",
         "columns": {
           "query": "Zapytanie",
           "clicks": "Kliknięcia",
           "impressions": "Wyśw."
         },
         "track": "Śledź",
-        "trackAll": "Śledź wszystkie ({count})",
+        "trackThese": "Śledź te {count}",
         "count": "{shown} z {count} zapytań · eksport zawiera wszystkie",
         "tracked": "{count, plural, one {Śledzenie # zapytania jako Prompt} few {Śledzenie # zapytań jako Prompty} many {Śledzenie # zapytań jako Prompty} other {Śledzenie # zapytania jako Prompty}}",
-        "planLimit": "{count, plural, one {# zapytanie wymaga kolejnego miejsca na Prompt} few {# zapytania wymagają więcej miejsc na Prompty} many {# zapytań wymaga więcej miejsc na Prompty} other {# zapytania wymaga więcej miejsc na Prompty}}: limit Twojego planu został wyczerpany.",
+        "planLimit": "{count, plural, one {# zapytanie wymaga kolejnej lokalizacji promptów} few {# zapytania wymagają więcej lokalizacji promptów} many {# zapytań wymaga więcej lokalizacji promptów} other {# zapytania wymaga więcej lokalizacji promptów}}: limit Twojego planu został wyczerpany.",
         "trackNotAllowed": "Tylko Administratorzy i Menedżerowie mogą dodawać Prompty.",
         "failed": "Nie udało się załadować tych zapytań.",
         "noData": "Google Search Console nie ma jeszcze żadnych zapytań dla tej marki.",
@@ -15857,6 +15857,14 @@
       "removed": "{count, plural, one {Usunięto platformy z # Prompta} few {Usunięto platformy z # Prompts} many {Usunięto platformy z # Prompts} other {Usunięto platformy z # Prompts}}",
       "saveFailed": "Nie udało się zmienić platform. Spróbuj ponownie."
     },
+    "room": {
+      "uses": "Wykorzystuje {count, number} z {left, plural, one {# pozostałej lokalizacji promptów} few {# pozostałych lokalizacji promptów} many {# pozostałych lokalizacji promptów} other {# pozostałych lokalizacji promptów}}",
+      "split": "{now, number} teraz · {wait, plural, one {# oczekuje} few {# oczekują} many {# oczekuje} other {# oczekuje}} na miejsce",
+      "full": "Brak wolnych lokalizacji promptów w Twoim planie · {count, plural, one {oczekuje} few {wszystkie # oczekują} many {wszystkie # oczekują} other {wszystkie # oczekują}} na miejsce",
+      "eachUses": "Każde śledzone zapytanie zajmuje jedną lokalizację promptów · w planie zostało: {left, number}",
+      "fullEach": "Wszystkie lokalizacje promptów w Twoim planie są zajęte: to, co teraz zaczniesz śledzić, zostanie zapisane jako oczekujące na miejsce.",
+      "savedWaiting": "Wszystkie lokalizacje promptów w Twoim planie są zajęte, więc zostanie to zapisane jako oczekujące na miejsce."
+    },
     "waiting": {
       "resultTitle": "Dodano: {added}, oczekuje na miejsce: {waiting}",
       "savedTitle": "{count, plural, one {Zapisano, ale jeszcze nie jest monitorowany} few {Zapisano # Prompty, ale jeszcze nie są monitorowane} many {Zapisano # Promptów, ale jeszcze nie są monitorowane} other {Zapisano # Promptów, ale jeszcze nie są monitorowane}}",
@@ -16007,6 +16015,12 @@
         "confirm": "Wyczyść wszystko",
         "cancel": "Anuluj"
       },
+      "addAllConfirm": {
+        "title": "Dodać {count, plural, one {# sugestię} few {# sugestie} many {# sugestii} other {# sugestii}} do monitorowanych Promptów?",
+        "body": "Każda jest śledzona w lokalizacji Twojej marki, więc zajmuje jedną z lokalizacji promptów w Twoim planie.",
+        "confirm": "Dodaj {count, number}",
+        "cancel": "Anuluj"
+      },
       "clearAllPartial": "{count, plural, one {# sugestia nie mogła zostać odrzucona} few {# sugestie nie mogły zostać odrzucone} many {# sugestii nie mogło zostać odrzuconych} other {# sugestii nie mogło zostać odrzuconych}}. Spróbuj ponownie.",
       "clearAllFailed": "Nie udało się wyczyścić sugestii. Spróbuj ponownie.",
       "catalog": {
@@ -16024,6 +16038,9 @@
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
       "addAllHandled": "Te sugestie zostały już dodane lub odrzucone",
       "addAllFailed": "Nie udało się dodać sugestii",
+      "addOne": "Dodaj do monitorowanych Promptów",
+      "addOneDone": "Prompt dodany do listy monitorowanych",
+      "addOneFailed": "Nie udało się dodać Promptu",
       "openTracked": "Przejdź do śledzonych Promptów",
       "closeLimitNote": "Zamknij",
       "include": "Uwzględnij ten Prompt",
@@ -16336,7 +16353,11 @@
       "sourceNote": "Perplexity nie jest już śledzone, a Bing AI Mode nie udostępnia swoich wyszukiwań, więc pochodzą one tylko z ChatGPT, który udostępnia je w niektóre dni. Jest ich mniej niż wcześniej.",
       "emptyTitle": "Nie zarejestrowano jeszcze fan-out",
       "emptyBody": "Wyszukiwania z ChatGPT są próbkowane w wybrane dni, a ChatGPT API udostępnia je, gdy wykonuje wyszukiwanie. Google AI Overviews, AI Mode i Gemini ich nie udostępniają. Gdy te silniki uruchomią się dla Twoich promptów, wyszukiwania pojawią się tutaj.",
-      "coverageTooltip": "Spośród {total} monitorowanych odpowiedzi w tym okresie, {withFanout} zawierało wyszukiwania wykonane przez silnik. Wyszukiwania z ChatGPT są próbkowane w wybrane dni, a ChatGPT API udostępnia je, gdy wykonuje wyszukiwanie."
+      "coverageTooltip": "Spośród {total} monitorowanych odpowiedzi w tym okresie, {withFanout} zawierało wyszukiwania wykonane przez silnik. Wyszukiwania z ChatGPT są próbkowane w wybrane dni, a ChatGPT API udostępnia je, gdy wykonuje wyszukiwanie.",
+      "tracked": "Dodano jako monitorowany Prompt",
+      "trackFailed": "Nie udało się śledzić tego zapytania. Spróbuj ponownie.",
+      "trackedBadge": "Monitorowany",
+      "trackQuery": "Śledź „{query}” jako Prompt"
     },
     "bulkTags": {
       "bulkButton": "Tagi",
