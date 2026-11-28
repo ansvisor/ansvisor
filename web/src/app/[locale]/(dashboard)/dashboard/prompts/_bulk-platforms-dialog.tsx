@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +61,7 @@ export function BulkPlatformsDialog({
   onDone: () => void;
 }) {
   const t = useTranslations('prompts.bulkPlatforms');
+  const serverError = useServerErrorText();
   const format = useFormatter();
   const [mode, setMode] = useState<Mode>('add');
   const [picked, setPicked] = useState<string[]>([]);
@@ -123,7 +125,7 @@ export function BulkPlatformsDialog({
         picked,
       );
       if ('error' in result) {
-        setError(result.error);
+        setError(serverError(result, result.error));
         return;
       }
       toast.success(t(removing ? 'removed' : 'done', { count: result.updated }));

@@ -248,7 +248,7 @@ describe('Content Opportunities counters (Content test 2026-11-19, item 10)', ()
 describe('Content Opportunities on a read-only workspace', () => {
   it('asks the AI for nothing: New opens the upgrade dialog, not its own', async () => {
     await render(true);
-    await act(async () => buttonNamed('New').click());
+    await act(async () => buttonNamed('New opportunities').click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Generating opportunities needs a plan');
     expect(opened.newOpportunities).toBe(false);
   });
@@ -423,8 +423,8 @@ describe('the usage card and New without an active plan', () => {
     const hint = card.querySelector('[title]')!.getAttribute('title');
     expect(hint).toContain('Every new opportunity counts once');
     expect(hint).not.toContain('when your subscription renews');
-    expect(buttonNamed('New').disabled).toBe(false);
-    await act(async () => buttonNamed('New').click());
+    expect(buttonNamed('New opportunities').disabled).toBe(false);
+    await act(async () => buttonNamed('New opportunities').click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Generating opportunities needs a plan');
   });
 
@@ -445,7 +445,7 @@ describe('the usage card and New without an active plan', () => {
     expect(card.querySelector('[title]')!.getAttribute('title')).toContain(
       "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
-    expect(buttonNamed('New').disabled).toBe(true);
+    expect(buttonNamed('New opportunities').disabled).toBe(true);
     // The note says nightly runs stop too, until the renewal.
     expect(container.querySelector('[role="status"]')?.textContent).toContain(
       "This month's new opportunities are used up. Nightly runs add more again from Nov 1.",
@@ -479,7 +479,7 @@ describe('Content Opportunities note on why none arrive overnight', () => {
 describe('Content Opportunities on an active plan', () => {
   it('runs the actions', async () => {
     await render(false);
-    await act(async () => buttonNamed('New').click());
+    await act(async () => buttonNamed('New opportunities').click());
     expect(opened.newOpportunities).toBe(true);
     await pickRow();
     await act(async () => buttonNamed('Done').click());
@@ -533,10 +533,10 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     }
   });
 
-  it('leaves New out, and says who generates opportunities', async () => {
+  it('leaves New opportunities out, and says who generates opportunities', async () => {
     viewer.canManage = false;
     await render(false);
-    expect(labels()).not.toContain('New');
+    expect(labels()).not.toContain('New opportunities');
     expect(container.textContent).toContain('Ask an admin or a manager to generate opportunities.');
   });
 

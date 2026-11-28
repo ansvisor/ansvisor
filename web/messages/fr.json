@@ -83,7 +83,17 @@
     "location_limit": "Les emplacements de Prompts de votre forfait sont complets : chaque Prompt compte une fois par emplacement suivi, et les Prompts en pause ne comptent pas. Supprimez-en ou mettez-en en pause, ou passez à un forfait supérieur.",
     "brand_limit": "Toutes les marques de votre forfait sont utilisées. Passez à un forfait supérieur pour en ajouter.",
     "demo_brand": "Il s'agit de la marque de démonstration : ses données sont des données d'exemple, elles ne peuvent donc pas être modifiées ni exécutées. Effectuez la modification sur votre propre marque.",
-    "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail."
+    "admin_required": "Seul un Administrateur peut faire cela. Demandez à un Administrateur de votre espace de travail.",
+    "no_platform": "Sélectionnez au moins une plateforme ou un modèle.",
+    "no_location": "Sélectionnez au moins un lieu.",
+    "unknown_location": "{count, plural, one {Ce code de lieu est inconnu} other {Ces codes de lieu sont inconnus}} : {codes}.",
+    "no_prompt": "Sélectionnez au moins un Prompt.",
+    "no_tag": "Saisissez au moins une étiquette.",
+    "prompts_unavailable": "Aucun des Prompts sélectionnés n’est encore disponible. Rechargez la page et réessayez.",
+    "text_required": "Saisissez le texte du Prompt.",
+    "limit_check_failed": "Impossible de vérifier les lieux de Prompt de votre forfait. Réessayez.",
+    "too_many_prompts": "Importez au plus {max, number} Prompts à la fois.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {n’est pas} other {ne sont pas}} dans votre forfait. Ajoutez des slots de plateforme dans Paramètres › Facturation."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "Rapports",
       "testSinglePrompt": "Tester un seul Prompt",
       "runAll": "Tout exécuter"
+    },
+    "runAllConfirm": {
+      "title": "Exécuter tous les Prompts maintenant ?",
+      "cost": "Chaque réponse est une requête payante sur les clés d’IA et du fournisseur de réponses de cette installation.",
+      "counting": "Comptage de vos Prompts…",
+      "uncounted": "Exécute maintenant chaque Prompt actif sur ses plateformes.",
+      "empty": "Aucun Prompt actif à exécuter. Ajoutez d’abord des Prompts.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} sur {platforms, plural, one {# plateforme} other {# plateformes}}",
+      "answers": "Jusqu’à {count, plural, one {# réponse} other {# réponses}} : une par Prompt, plateforme et lieu",
+      "cancel": "Annuler",
+      "confirm": "Tout exécuter"
     },
     "readError": {
       "title": "Impossible de charger ces données",
@@ -2373,6 +2394,13 @@
         "goal": "Objectif",
         "doneWhen": "Terminé quand",
         "whatHappened": "Ce qui s'est passé",
+        "runs": {
+          "title": "Exécutions sur cette action",
+          "chat": "Chat",
+          "deletedAgent": "Un agent supprimé",
+          "status": "{status, select, queued {En file · démarre quand vient son tour} running {En cours} needs_you {Vous attend} done {Terminé} failed {Échec} stopped {Arrêté} skipped {Ignoré} paused_cap {En pause à sa limite d’IA} started {Démarré} other {}}",
+          "open": "Ouvrir le chat"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {Objectif hebdomadaire de la marque} quarterly {Objectif trimestriel de la marque} other {Objectif mensuel de la marque}} : {target}",
         "noKpis": "Aucun KPI configuré n'est lié à cette action.",
@@ -14362,7 +14390,7 @@
       "prompt": "Suggéré à partir d'un prompt dans le tableau des prompts",
       "action": "Envoyé depuis une tâche du Centre d'actions"
     },
-    "new": "Nouveau",
+    "new": "Nouvelles opportunités",
     "newDone": "{generated, plural, =0 {Aucune nouvelle opportunité} one {1 opportunité créée} other {# opportunités créées}}{duplicates, plural, =0 {} one { · 1 doublon ignoré (non comptabilisé)} other { · # doublons ignorés (non comptabilisés)}}",
     "newNothing": "Aucune nouvelle opportunité : chaque besoin correspondant en a déjà une.",
     "newNone": "Aucune nouvelle opportunité",
@@ -16076,6 +16104,8 @@
         "categoryLabel": "Catégorie de votre catalogue : {category}"
       },
       "addAll": "Tout ajouter",
+      "newSuggestions": "Nouvelles suggestions",
+      "generatingSuggestions": "Génération…",
       "addingAll": "Ajout en cours…",
       "addAllTitle": "Ajouter toutes les suggestions ci-dessous à vos Prompts suivis",
       "addAllDone": "{count, plural, one {# Prompt ajouté à votre liste de suivi} other {# Prompts ajoutés à votre liste de suivi}}",
@@ -16946,6 +16976,55 @@
         "empty": "Aucune opportunité ouverte pour ce Prompt.",
         "briefReady": "Brief prêt",
         "viewAll": "Tout voir ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Aucun Prompt actif à analyser. Ajoutez d’abord des Prompts à une marque.",
+        "startFailed": "L’analyse de volume n’a pas pu démarrer. Réessayez.",
+        "refreshFailed": "Les volumes n’ont pas pu être actualisés. Réessayez.",
+        "quotaExceeded": "Limite mensuelle d’analyses de volume atteinte. Passez à un forfait supérieur pour en avoir plus.",
+        "notInPlan": "L’analyse de volume ne fait pas partie de votre forfait actuel.",
+        "allHaveData": "Chaque Prompt actif a déjà des données de volume.",
+        "analyzing": "{count, plural, one {Analyse de # Prompt} other {Analyse de # Prompts}} : elle continue en arrière-plan.",
+        "alreadyRunning": "L’analyse de volume est déjà en cours pour cette marque.",
+        "finished": "L’analyse de volume est terminée.",
+        "stillRunning": "L’analyse continue en arrière-plan : rouvrez cette page plus tard pour le reste.",
+        "refreshed": "Volumes actualisés pour {count, plural, one {# Prompt} other {# Prompts}}"
+      },
+      "suggest": {
+        "writing": "Rédaction d’une suggestion de contenu…",
+        "writingOf": "Rédaction des suggestions de contenu… {done} sur {total}",
+        "created": "Suggestion de contenu créée",
+        "open": "Ouvrir",
+        "existing": "Ce Prompt a déjà une suggestion de contenu",
+        "openExisting": "Ouvrir l’existante",
+        "openContent": "Ouvrir Contenu",
+        "limited": "Limite mensuelle de contenu atteinte.",
+        "nothing": "Impossible d’écrire une suggestion pour ce Prompt pour l’instant",
+        "nothingWhy": "Il lui faut d’abord des réponses suivies et un groupe de Prompts ; les deux arrivent avec son prochain suivi.",
+        "quotaUntouched": "Rien n’a été utilisé sur votre quota mensuel de contenu.",
+        "failed": "Impossible d’écrire une suggestion de contenu",
+        "timeout": "La suggestion de contenu est toujours en cours de rédaction",
+        "timeoutWhy": "Elle apparaîtra dans Contenu une fois terminée.",
+        "limitResets": "Limite atteinte · réinitialisée le {date}",
+        "monthlyLimit": "Limite mensuelle atteinte"
+      },
+      "bulk": {
+        "checkingQuota": "Vérification de votre quota de contenu…",
+        "limitReached": "Limite mensuelle atteinte",
+        "selectUpTo": "Sélectionnez jusqu’à {max} pour suggérer du contenu",
+        "detailExisting": "{count} en avaient déjà une",
+        "detailNothing": "{count, plural, one {# a besoin} other {# ont besoin}} d’abord de réponses suivies et d’un groupe de Prompts",
+        "detailStillWriting": "{count} encore en cours de rédaction",
+        "detailFailed": "{count} en échec",
+        "detailLimited": "limite mensuelle atteinte",
+        "detailNotStarted": "{count} non démarrées",
+        "created": "{count, plural, one {# suggestion de contenu créée} other {# suggestions de contenu créées}}",
+        "limited": "Limite mensuelle de contenu atteinte.",
+        "allExisting": "{count, plural, one {Ce Prompt a déjà une suggestion de contenu} other {Ces Prompts ont déjà des suggestions de contenu}}",
+        "allFailed": "Impossible d’écrire les suggestions de contenu",
+        "none": "Aucune nouvelle suggestion de contenu"
       }
     }
   },

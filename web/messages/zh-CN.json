@@ -83,7 +83,17 @@
     "location_limit": "您套餐的 Prompt 位置额度已满:每个 Prompt 在其跟踪的每个位置各计一次,已暂停的 Prompt 不计入。请删除或暂停部分 Prompt,或升级套餐。",
     "brand_limit": "您套餐的品牌额度已全部用完。请升级套餐以添加更多。",
     "demo_brand": "这是演示品牌：其数据为示例数据，因此无法更改或运行。请在您自己的品牌上进行更改。",
-    "admin_required": "只有管理员才能执行此操作。请联系您工作区的管理员。"
+    "admin_required": "只有管理员才能执行此操作。请联系您工作区的管理员。",
+    "no_platform": "请至少选择一个平台或模型。",
+    "no_location": "请至少选择一个地区。",
+    "unknown_location": "无法识别的地区代码：{codes}。",
+    "no_prompt": "请至少选择一个 Prompt。",
+    "no_tag": "请至少输入一个标签。",
+    "prompts_unavailable": "所选的 Prompt 都已不可用。请刷新页面后重试。",
+    "text_required": "请输入 Prompt 的文本。",
+    "limit_check_failed": "无法检查你套餐的 Prompt 地区数。请重试。",
+    "too_many_prompts": "每次最多导入 {max, number} 个 Prompt。",
+    "platforms_not_in_plan": "{platforms} 不在你的套餐中。请在 设置 › 账单 中添加平台 slot。"
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "报告",
       "testSinglePrompt": "测试单个 Prompt",
       "runAll": "全部运行"
+    },
+    "runAllConfirm": {
+      "title": "现在运行所有 Prompt？",
+      "cost": "每个回答都是对本安装所用 AI 和回答提供方密钥的一次付费请求。",
+      "counting": "正在统计你的 Prompt…",
+      "uncounted": "现在在各自平台上运行每个启用的 Prompt。",
+      "empty": "没有可运行的启用 Prompt。请先添加 Prompt。",
+      "scope": "{prompts, plural, other {# 个 Prompt}}，{platforms, plural, other {# 个平台}}",
+      "answers": "最多 {count, plural, other {# 个回答}}：每个 Prompt、平台和地区各一个",
+      "cancel": "取消",
+      "confirm": "全部运行"
     },
     "readError": {
       "title": "无法加载此数据",
@@ -2373,6 +2394,13 @@
         "goal": "目标",
         "doneWhen": "完成标准",
         "whatHappened": "发生了什么",
+        "runs": {
+          "title": "此操作的运行",
+          "chat": "Chat",
+          "deletedAgent": "已删除的智能体",
+          "status": "{status, select, queued {排队中 · 轮到时开始} running {运行中} needs_you {需要你处理} done {已完成} failed {失败} stopped {已停止} skipped {已跳过} paused_cap {已在 AI 上限处暂停} started {已开始} other {}}",
+          "open": "打开聊天"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {品牌每周目标} quarterly {品牌季度目标} other {品牌每月目标}}:{target}",
         "noKpis": "未关联任何已配置的 KPI 至此操作。",
@@ -14309,7 +14337,7 @@
       "prompt": "根据 Prompts 表中的 Prompt 建议",
       "action": "从操作中心中的任务发送"
     },
-    "new": "新建",
+    "new": "新的机会",
     "newDone": "{generated, plural, =0 {没有新机会} other {已创建 # 个机会}}{duplicates, plural, =0 {} other { · 已跳过 # 个重复项（未计入）}}",
     "newNothing": "没有新机会：每个匹配的需求均已具备对应机会。",
     "newNone": "没有新机会",
@@ -16023,6 +16051,8 @@
         "categoryLabel": "目录分类：{category}"
       },
       "addAll": "全部添加",
+      "newSuggestions": "新的建议",
+      "generatingSuggestions": "正在生成…",
       "addingAll": "正在添加…",
       "addAllTitle": "将下方列出的所有建议添加到您跟踪的 Prompts 中",
       "addAllDone": "{count, plural, other {已将 # 个 Prompt 添加到您的跟踪列表}}",
@@ -16893,6 +16923,55 @@
         "empty": "此 Prompt 没有待处理的机会。",
         "briefReady": "简报已就绪",
         "viewAll": "查看全部 {total} 个"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "没有可分析的启用 Prompt。请先为品牌添加 Prompt。",
+        "startFailed": "无法开始搜索量分析。请重试。",
+        "refreshFailed": "无法刷新搜索量。请重试。",
+        "quotaExceeded": "已达到每月搜索量分析上限。升级套餐即可获得更多。",
+        "notInPlan": "你当前的套餐不包含搜索量分析。",
+        "allHaveData": "所有启用的 Prompt 都已有搜索量数据。",
+        "analyzing": "{count, plural, other {正在分析 # 个 Prompt}}，会在后台继续运行。",
+        "alreadyRunning": "该品牌的搜索量分析已在运行。",
+        "finished": "搜索量分析已完成。",
+        "stillRunning": "仍在后台分析，请稍后重新打开此页面查看其余结果。",
+        "refreshed": "已刷新 {count, plural, other {# 个 Prompt}} 的搜索量"
+      },
+      "suggest": {
+        "writing": "正在撰写内容建议…",
+        "writingOf": "正在撰写内容建议… 第 {done}/{total} 个",
+        "created": "已创建内容建议",
+        "open": "打开",
+        "existing": "此 Prompt 已有内容建议",
+        "openExisting": "打开现有建议",
+        "openContent": "打开内容",
+        "limited": "已达到每月内容上限。",
+        "nothing": "暂时无法为此 Prompt 撰写建议",
+        "nothingWhy": "它需要先有已跟踪的回答和一个 Prompt 分组，两者都会在下一次跟踪运行时生成。",
+        "quotaUntouched": "没有消耗你每月的内容额度。",
+        "failed": "无法撰写内容建议",
+        "timeout": "内容建议仍在撰写中",
+        "timeoutWhy": "完成后会显示在“内容”中。",
+        "limitResets": "已达上限 · {date} 重置",
+        "monthlyLimit": "已达到每月上限"
+      },
+      "bulk": {
+        "checkingQuota": "正在检查你的内容额度…",
+        "limitReached": "已达到每月上限",
+        "selectUpTo": "最多选择 {max} 个以建议内容",
+        "detailExisting": "{count} 个已有建议",
+        "detailNothing": "{count} 个需要先有已跟踪的回答和 Prompt 分组",
+        "detailStillWriting": "{count} 个仍在撰写",
+        "detailFailed": "{count} 个失败",
+        "detailLimited": "已达到每月上限",
+        "detailNotStarted": "{count} 个未开始",
+        "created": "{count, plural, other {已创建 # 条内容建议}}",
+        "limited": "已达到每月内容上限。",
+        "allExisting": "{count, plural, other {这些 Prompt 已有内容建议}}",
+        "allFailed": "无法撰写内容建议",
+        "none": "没有新的内容建议"
       }
     }
   },

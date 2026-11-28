@@ -83,7 +83,17 @@
     "location_limit": "Limit lokalizacji Prompts w Twoim planie został wyczerpany: każdy Prompt jest liczony raz dla każdej śledzonej lokalizacji, a wstrzymane Prompts nie są liczone. Usuń lub wstrzymaj część z nich albo przejdź na wyższy plan.",
     "brand_limit": "Wszystkie marki w Twoim planie są już wykorzystane. Przejdź na wyższy plan, aby dodać więcej.",
     "demo_brand": "To jest marka demonstracyjna: jej dane są przykładowe, więc nie można ich zmieniać ani uruchamiać. Wprowadź zmiany na własnej marce.",
-    "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego."
+    "admin_required": "Tylko Administrator może to zrobić. Poproś Administratora swojego obszaru roboczego.",
+    "no_platform": "Wybierz co najmniej jedną platformę lub model.",
+    "no_location": "Wybierz co najmniej jedną lokalizację.",
+    "unknown_location": "{count, plural, one {Nieznany kod lokalizacji} few {Nieznane kody lokalizacji} many {Nieznane kody lokalizacji} other {Nieznane kody lokalizacji}}: {codes}.",
+    "no_prompt": "Wybierz co najmniej jeden Prompt.",
+    "no_tag": "Wpisz co najmniej jeden tag.",
+    "prompts_unavailable": "Żaden z wybranych Promptów nie jest już dostępny. Odśwież stronę i spróbuj ponownie.",
+    "text_required": "Wpisz treść Promptu.",
+    "limit_check_failed": "Nie udało się sprawdzić lokalizacji Promptów w Twoim planie. Spróbuj ponownie.",
+    "too_many_prompts": "Importuj najwyżej {max, number} Promptów naraz.",
+    "platforms_not_in_plan": "{platforms} nie {count, plural, one {jest} few {są} many {są} other {są}} w Twoim planie. Dodaj slot platformy w Ustawienia › Rozliczenia."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "Raporty",
       "testSinglePrompt": "Przetestuj pojedynczy Prompt",
       "runAll": "Uruchom wszystko"
+    },
+    "runAllConfirm": {
+      "title": "Uruchomić teraz wszystkie Prompty?",
+      "cost": "Każda odpowiedź to płatne zapytanie na kluczach AI i dostawcy odpowiedzi, których używa ta instalacja.",
+      "counting": "Liczenie Promptów…",
+      "uncounted": "Uruchamia teraz każdy aktywny Prompt na jego platformach.",
+      "empty": "Brak aktywnych Promptów. Najpierw dodaj Prompty.",
+      "scope": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} na {platforms, plural, one {# platformie} other {# platformach}}",
+      "answers": "Do {count, plural, one {# odpowiedzi} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}: jedna na Prompt, platformę i lokalizację",
+      "cancel": "Anuluj",
+      "confirm": "Uruchom wszystko"
     },
     "readError": {
       "title": "Nie udało się załadować tych danych",
@@ -2373,6 +2394,13 @@
         "goal": "Cel",
         "doneWhen": "Warunek ukończenia",
         "whatHappened": "Co się stało",
+        "runs": {
+          "title": "Uruchomienia w tej akcji",
+          "chat": "Chat",
+          "deletedAgent": "Usunięty agent",
+          "status": "{status, select, queued {W kolejce · rusza, gdy przyjdzie jego kolej} running {W toku} needs_you {Czeka na Ciebie} done {Gotowe} failed {Nie powiodło się} stopped {Zatrzymane} skipped {Pominięte} paused_cap {Wstrzymane na limicie AI} started {Rozpoczęte} other {}}",
+          "open": "Otwórz czat"
+        },
         "kpis": "Wskaźniki KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {Tygodniowy cel marki} quarterly {Kwartalny cel marki} other {Miesięczny cel marki}}: {target}",
         "noKpis": "Brak skonfigurowanych wskaźników KPI powiązanych z tym działaniem.",
@@ -14352,7 +14380,7 @@
       "prompt": "Sugerowane na podstawie promptu w tabeli promptów",
       "action": "Przesłane z zadania w Centrum działań"
     },
-    "new": "Nowa",
+    "new": "Nowe szanse",
     "newDone": "{generated, plural, =0 {Brak nowych szans} one {Utworzono 1 szansę} few {Utworzono # szanse} many {Utworzono # szans} other {Utworzono # szansy}}{duplicates, plural, =0 {} one { · Pominięto 1 duplikat (niewliczony)} few { · Pominięto # duplikaty (niewliczone)} many { · Pominięto # duplikatów (niewliczone)} other { · Pominięto # duplikatu (niewliczone)}}",
     "newNothing": "Brak nowych szans: każda pasująca potrzeba ma już przypisaną szansę.",
     "newNone": "Brak nowych szans",
@@ -16066,6 +16094,8 @@
         "categoryLabel": "Kategoria z Twojego katalogu: {category}"
       },
       "addAll": "Dodaj wszystko",
+      "newSuggestions": "Nowe sugestie",
+      "generatingSuggestions": "Generowanie…",
       "addingAll": "Dodawanie…",
       "addAllTitle": "Dodaj wszystkie poniższe sugestie do śledzonych promptów",
       "addAllDone": "{count, plural, one {Dodano # prompt do listy śledzonych} few {Dodano # prompty do listy śledzonych} many {Dodano # promptów do listy śledzonych} other {Dodano # promptu do listy śledzonych}}",
@@ -16936,6 +16966,55 @@
         "empty": "Brak otwartych szans dla tego Promptu.",
         "briefReady": "Brief gotowy",
         "viewAll": "Zobacz wszystkie ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Brak aktywnych Promptów do analizy. Najpierw dodaj Prompty do marki.",
+        "startFailed": "Nie udało się uruchomić analizy wolumenu. Spróbuj ponownie.",
+        "refreshFailed": "Nie udało się odświeżyć wolumenów. Spróbuj ponownie.",
+        "quotaExceeded": "Osiągnięto miesięczny limit analiz wolumenu. Ulepsz plan, aby mieć więcej.",
+        "notInPlan": "Analiza wolumenu nie jest częścią Twojego obecnego planu.",
+        "allHaveData": "Każdy aktywny Prompt ma już dane o wolumenie.",
+        "analyzing": "{count, plural, one {Analiza # Promptu} few {Analiza # Promptów} many {Analiza # Promptów} other {Analiza # Promptu}} – działa dalej w tle.",
+        "alreadyRunning": "Analiza wolumenu dla tej marki już trwa.",
+        "finished": "Analiza wolumenu zakończona.",
+        "stillRunning": "Analiza trwa w tle – otwórz tę stronę później, aby zobaczyć resztę.",
+        "refreshed": "Odświeżono wolumeny dla {count, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptu}}"
+      },
+      "suggest": {
+        "writing": "Piszemy sugestię treści…",
+        "writingOf": "Piszemy sugestie treści… {done} z {total}",
+        "created": "Utworzono sugestię treści",
+        "open": "Otwórz",
+        "existing": "Ten Prompt ma już sugestię treści",
+        "openExisting": "Otwórz istniejącą",
+        "openContent": "Otwórz Treści",
+        "limited": "Osiągnięto miesięczny limit treści.",
+        "nothing": "Nie udało się jeszcze napisać sugestii dla tego Promptu",
+        "nothingWhy": "Najpierw potrzebuje śledzonych odpowiedzi i grupy Promptów; oba pojawią się przy następnym śledzeniu.",
+        "quotaUntouched": "Nic nie zostało zużyte z Twojego miesięcznego limitu treści.",
+        "failed": "Nie udało się napisać sugestii treści",
+        "timeout": "Sugestia treści jest nadal pisana",
+        "timeoutWhy": "Pojawi się w Treściach, gdy będzie gotowa.",
+        "limitResets": "Limit osiągnięty · odnowi się {date}",
+        "monthlyLimit": "Osiągnięto limit miesięczny"
+      },
+      "bulk": {
+        "checkingQuota": "Sprawdzamy Twój limit treści…",
+        "limitReached": "Osiągnięto limit miesięczny",
+        "selectUpTo": "Wybierz maksymalnie {max}, aby zasugerować treści",
+        "detailExisting": "{count} miało już sugestię",
+        "detailNothing": "{count, plural, one {# potrzebuje} few {# potrzebują} many {# potrzebuje} other {# potrzebuje}} najpierw śledzonych odpowiedzi i grupy Promptów",
+        "detailStillWriting": "{count} wciąż w trakcie pisania",
+        "detailFailed": "{count} nieudanych",
+        "detailLimited": "osiągnięto limit miesięczny",
+        "detailNotStarted": "{count} nierozpoczętych",
+        "created": "{count, plural, one {Utworzono # sugestię treści} few {Utworzono # sugestie treści} many {Utworzono # sugestii treści} other {Utworzono # sugestii treści}}",
+        "limited": "Osiągnięto miesięczny limit treści.",
+        "allExisting": "{count, plural, one {Ten Prompt ma już sugestię treści} few {Te Prompty mają już sugestie treści} many {Te Prompty mają już sugestie treści} other {Te Prompty mają już sugestie treści}}",
+        "allFailed": "Nie udało się napisać sugestii treści",
+        "none": "Brak nowych sugestii treści"
       }
     }
   },

@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo, useTransition, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { Link } from '@/i18n/navigation';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -383,6 +384,7 @@ export function SuggestionsCard({
   limitActions,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
+  const serverError = useServerErrorText();
   // A read-only workspace (plan not active): generating, adding and
   // dismissing open the upgrade dialog instead.
   const { guard } = useUpgradeGate();
@@ -638,7 +640,7 @@ export function SuggestionsCard({
     if (isNoTopics(failure)) {
       topicFirst.show();
     } else if (failure) {
-      toast.error(failure.error);
+      toast.error(serverError(failure, failure.error));
     } else if (added.length === 0) {
       toast.info(t('addAllHandled'));
     }
@@ -656,7 +658,7 @@ export function SuggestionsCard({
             : await acceptSuggestion(s.id, { text: edited });
         if ('error' in result) {
           if (isNoTopics(result)) topicFirst.show();
-          else toast.error(result.error);
+          else toast.error(serverError(result, result.error));
           return;
         }
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
@@ -779,7 +781,7 @@ export function SuggestionsCard({
                   ) : (
                     <RefreshCw className="h-3.5 w-3.5" />
                   )}
-                  {refreshing ? 'Generating…' : 'New'}
+                  {refreshing ? t('generatingSuggestions') : t('newSuggestions')}
                 </Button>
               )}
 

@@ -226,6 +226,68 @@ describe('Visibility’s header and tabs', () => {
   });
 });
 
+describe('Run All', () => {
+  afterEach(() => tracking.getBrandPrompts.mockReset().mockResolvedValue([]));
+
+  const button = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  it('asks first, saying what it runs, and starts only on Run All in the question', async () => {
+    tracking.getBrandPrompts.mockResolvedValue([
+      {
+        id: 'p1',
+        text: 'a',
+        platforms: ['chatgpt-web', 'perplexity-web'],
+        models: [],
+        regions: ['US', 'TR'],
+      },
+      { id: 'p2', text: 'b', platforms: ['chatgpt-web'], models: [], regions: [] },
+    ] as never);
+    tracking.triggerTrackingCheck.mockReset().mockResolvedValue({ jobId: 'j1' });
+    // The started job's progress isn't this test's: it never answers.
+    tracking.getJobStatus.mockReset().mockReturnValue(new Promise(() => {}));
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    const dialog = document.body.querySelector('[data-slot="run-all-dialog"]')!;
+    expect(dialog.textContent).toContain('Run every prompt now?');
+    expect(dialog.textContent).toContain('2 prompts on 2 platforms');
+    expect(dialog.textContent).toContain('ChatGPT, Perplexity');
+    expect(dialog.textContent).toContain('Up to 5 answers');
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+
+    await act(async () =>
+      dialog.querySelector<HTMLButtonElement>('[data-action="runAll.confirm"]')!.click(),
+    );
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+    // The job this browser saved is gone before the next test.
+    window.localStorage.clear();
+  });
+
+  it('starts nothing when the question is cancelled', async () => {
+    tracking.triggerTrackingCheck.mockReset();
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    await act(async () =>
+      document.body.querySelector<HTMLButtonElement>('[data-action="runAll.cancel"]')!.click(),
+    );
+    expect(document.body.querySelector('[data-slot="run-all-dialog"]')).toBeNull();
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+  });
+
+  it('can’t start with no active prompt', async () => {
+    tracking.getBrandPrompts.mockResolvedValue([]);
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    const dialog = document.body.querySelector('[data-slot="run-all-dialog"]')!;
+    expect(dialog.textContent).toContain('There are no active prompts to run.');
+    expect(
+      dialog.querySelector<HTMLButtonElement>('[data-action="runAll.confirm"]')!.disabled,
+    ).toBe(true);
+  });
+});
+
 describe('the old addresses', () => {
   it('open their tab, and keep their query as it is', async () => {
     for (const [path, tab] of [

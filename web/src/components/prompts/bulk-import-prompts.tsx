@@ -11,6 +11,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Download, FileSpreadsheet, Info, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -104,6 +105,7 @@ export function BulkImportPrompts({
   // spot, so the preview holds none back.
   const tWaiting = useTranslations('prompts.waiting');
   const t = useTranslations('prompts.bulkImport');
+  const serverError = useServerErrorText();
   const showWaiting = useWaitingForSpotToast();
 
   const preview = useMemo(
@@ -157,7 +159,7 @@ export function BulkImportPrompts({
         })),
       );
       if ('error' in result) {
-        toast.error(result.error);
+        toast.error(serverError(result, result.error));
         return;
       }
       const imported = result.importedIdx.length;

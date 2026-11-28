@@ -137,12 +137,12 @@ afterEach(() => {
 });
 
 describe('SuggestionsCard — Add All', () => {
-  it('sits between New and Clear All', async () => {
+  it('sits between New suggestions and Clear All', async () => {
     await render(3);
     const labels = [...container.querySelectorAll('button')].map((b) => b.textContent);
     const at = (label: string) => labels.indexOf(label);
-    expect(at('New')).toBeGreaterThan(-1);
-    expect(at('Add All')).toBe(at('New') + 1);
+    expect(at('New suggestions')).toBeGreaterThan(-1);
+    expect(at('Add All')).toBe(at('New suggestions') + 1);
     expect(at('Clear All')).toBe(at('Add All') + 1);
   });
 
@@ -420,7 +420,7 @@ describe('SuggestionsCard on a read-only workspace (plan not active)', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Adding prompts needs a plan');
     await act(async () => button('Dismiss suggestion').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing suggestions needs a plan');
-    await act(async () => button('New').click());
+    await act(async () => button('New suggestions').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Suggesting prompts needs a plan');
 
     expect(openUpgrade).toHaveBeenCalledTimes(4);
@@ -480,10 +480,10 @@ describe('SuggestionsCard on a brand without topics', () => {
     expect(addTopicHref()).toBe('/dashboard/prompts/topics?new=1');
   });
 
-  it('asks for a topic first when New finds none, and keeps the list', async () => {
+  it('asks for a topic first when New suggestions finds none, and keeps the list', async () => {
     actions.refreshPromptSuggestions.mockResolvedValue({ ok: false, failure: 'no_topics' });
     await render(2);
-    await act(async () => button('New').click());
+    await act(async () => button('New suggestions').click());
     expect(askedForTopic()).toBe(true);
     expect(rows()).toHaveLength(2);
   });
@@ -581,7 +581,7 @@ describe('SuggestionsCard by role', () => {
   it('shows an analyst Dismiss and Clear All, but no way to add a prompt', async () => {
     viewer.role = 'analyst';
     await render(2);
-    expect(labels()).not.toContain('New');
+    expect(labels()).not.toContain('New suggestions');
     expect(labels()).not.toContain('Add All');
     expect(labels()).not.toContain('Add to tracked prompts');
     expect(labels()).toContain('Clear All');
@@ -616,7 +616,7 @@ describe('SuggestionsCard by role', () => {
     viewer.role = 'manager';
     await render(1);
     for (const label of [
-      'New',
+      'New suggestions',
       'Add All',
       'Clear All',
       'Add to tracked prompts',

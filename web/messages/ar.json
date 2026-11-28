@@ -83,7 +83,17 @@
     "location_limit": "مواقع Prompts في خطتك ممتلئة: يُحتسب كل Prompt مرة واحدة لكل موقع يتتبعه، ولا تُحتسب الـ Prompts المتوقفة مؤقتًا. أزل بعضها أو أوقفها مؤقتًا، أو قم بترقية خطتك.",
     "brand_limit": "جميع العلامات التجارية في خطتك قيد الاستخدام. قم بترقية خطتك لإضافة المزيد.",
     "demo_brand": "هذه هي العلامة التجارية التجريبية: بياناتها تجريبية، لذا لا يمكن تعديلها أو تشغيلها. قم بإجراء التغيير على علامتك التجارية الخاصة.",
-    "admin_required": "يمكن لـ مسؤول فقط القيام بذلك. اطلب من مسؤول في مساحة العمل الخاصة بك."
+    "admin_required": "يمكن لـ مسؤول فقط القيام بذلك. اطلب من مسؤول في مساحة العمل الخاصة بك.",
+    "no_platform": "اختر منصة أو نموذجًا واحدًا على الأقل.",
+    "no_location": "اختر موقعًا واحدًا على الأقل.",
+    "unknown_location": "رموز مواقع غير معروفة: {codes}.",
+    "no_prompt": "اختر Prompt واحدًا على الأقل.",
+    "no_tag": "أدخل وسمًا واحدًا على الأقل.",
+    "prompts_unavailable": "لم يعد أي من الـ Prompts المحددة متاحًا. أعد تحميل الصفحة وحاول مرة أخرى.",
+    "text_required": "أدخل نص الـ Prompt.",
+    "limit_check_failed": "تعذّر التحقق من مواقع الـ Prompts في خطتك. حاول مرة أخرى.",
+    "too_many_prompts": "استورد {max, number} Prompt على الأكثر في كل مرة.",
+    "platforms_not_in_plan": "{platforms} غير مشمولة في خطتك. أضف slots للمنصات من الإعدادات › الفوترة."
   },
   "aiUsage": {
     "meter": {
@@ -885,6 +895,17 @@
       "reports": "التقارير",
       "testSinglePrompt": "اختبار Prompt فردي",
       "runAll": "تشغيل الكل"
+    },
+    "runAllConfirm": {
+      "title": "تشغيل كل الـ Prompts الآن؟",
+      "cost": "كل إجابة هي طلب مدفوع على مفاتيح الذكاء الاصطناعي ومزوّد الإجابات التي يستخدمها هذا التثبيت.",
+      "counting": "جارٍ عدّ الـ Prompts…",
+      "uncounted": "يشغّل كل Prompt نشط على منصاته الآن.",
+      "empty": "لا توجد Prompts نشطة للتشغيل. أضف Prompts أولًا.",
+      "scope": "{prompts, plural, one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} على {platforms, plural, one {منصة واحدة} two {منصتين} few {# منصات} many {# منصة} other {# منصة}}",
+      "answers": "حتى {count, plural, one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}: واحدة لكل Prompt ومنصة وموقع",
+      "cancel": "إلغاء",
+      "confirm": "تشغيل الكل"
     },
     "readError": {
       "title": "تعذر تحميل هذه البيانات",
@@ -2373,6 +2394,13 @@
         "goal": "الهدف",
         "doneWhen": "تكتمل عند",
         "whatHappened": "ماذا حدث",
+        "runs": {
+          "title": "عمليات التشغيل على هذا الإجراء",
+          "chat": "Chat",
+          "deletedAgent": "وكيل محذوف",
+          "status": "{status, select, queued {في الانتظار · يبدأ عندما يحين دوره} running {قيد التشغيل} needs_you {بحاجة إليك} done {تم} failed {فشل} stopped {متوقف} skipped {تم تخطيه} paused_cap {متوقف مؤقتًا عند حد الذكاء الاصطناعي} started {بدأ} other {}}",
+          "open": "فتح المحادثة"
+        },
         "kpis": "مؤشرات الأداء الرئيسية",
         "kpiBrandGoal": "{timeframe, select, weekly {الهدف الأسبوعي للعلامة التجارية} quarterly {الهدف الفصلي للعلامة التجارية} other {الهدف الشهري للعلامة التجارية}}: {target}",
         "noKpis": "لا توجد مؤشرات أداء رئيسية مهيأة مرتبطة بهذا الإجراء.",
@@ -14343,7 +14371,7 @@
       "prompt": "مقترح من prompt في جدول Prompts",
       "action": "مُرسل من مهمة في مركز الإجراءات"
     },
-    "new": "جديد",
+    "new": "فرص جديدة",
     "newDone": "{generated, plural, =0 {لا توجد فرص جديدة} zero {لا توجد فرص جديدة} one {تم إنشاء فرصة واحدة} two {تم إنشاء فرصتين} few {تم إنشاء # فرص} many {تم إنشاء # فرصة} other {تم إنشاء # فرصة}}{duplicates, plural, =0 {} zero {} one { · تم تخطي تكرار واحد (لم يُحتسب)} two { · تم تخطي تكرارين (لم يُحتسبا)} few { · تم تخطي # تكرارات (لم تُحتسب)} many { · تم تخطي # تكرارًا (لم يُحتسب)} other { · تم تخطي # تكرار (لم يُحتسب)}}",
     "newNothing": "لا توجد فرص جديدة: كل احتياج مطابق لديه فرصة بالفعل.",
     "newNone": "لا توجد فرص جديدة",
@@ -16057,6 +16085,8 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
+      "newSuggestions": "اقتراحات جديدة",
+      "generatingSuggestions": "جارٍ الإنشاء…",
       "addingAll": "جارٍ الإضافة…",
       "addAllTitle": "إضافة كل اقتراح مدرج أدناه إلى قائمة Prompts التي تتبعها",
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",
@@ -16927,6 +16957,55 @@
         "empty": "لا توجد فرص مفتوحة لهذا الـ Prompt.",
         "briefReady": "الملخص جاهز",
         "viewAll": "عرض الكل ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "لا توجد Prompts نشطة لتحليلها. أضف Prompts إلى علامة تجارية أولًا.",
+        "startFailed": "تعذّر بدء تحليل الحجم. حاول مرة أخرى.",
+        "refreshFailed": "تعذّر تحديث الأحجام. حاول مرة أخرى.",
+        "quotaExceeded": "تم بلوغ الحد الشهري لتحليل الأحجام. رقِّ خطتك للمزيد.",
+        "notInPlan": "تحليل الحجم ليس ضمن خطتك الحالية.",
+        "allHaveData": "كل Prompt نشط لديه بيانات حجم بالفعل.",
+        "analyzing": "{count, plural, one {جارٍ تحليل Prompt واحد} two {جارٍ تحليل Promptين} few {جارٍ تحليل # Prompts} many {جارٍ تحليل # Prompt} other {جارٍ تحليل # Prompt}}، ويستمر في الخلفية.",
+        "alreadyRunning": "تحليل الحجم قيد التشغيل بالفعل لهذه العلامة التجارية.",
+        "finished": "اكتمل تحليل الحجم.",
+        "stillRunning": "لا يزال التحليل جاريًا في الخلفية؛ أعد فتح هذه الصفحة لاحقًا لرؤية الباقي.",
+        "refreshed": "تم تحديث الأحجام لـ {count, plural, one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}"
+      },
+      "suggest": {
+        "writing": "جارٍ كتابة اقتراح محتوى…",
+        "writingOf": "جارٍ كتابة اقتراحات المحتوى… {done} من {total}",
+        "created": "تم إنشاء اقتراح المحتوى",
+        "open": "فتح",
+        "existing": "لدى هذا الـ Prompt اقتراح محتوى بالفعل",
+        "openExisting": "فتح الموجود",
+        "openContent": "فتح المحتوى",
+        "limited": "تم بلوغ حد المحتوى الشهري.",
+        "nothing": "تعذّر كتابة اقتراح لهذا الـ Prompt حتى الآن",
+        "nothingWhy": "يحتاج أولًا إلى إجابات متتبَّعة ومجموعة Prompts؛ وكلاهما يأتي مع تشغيل التتبع التالي.",
+        "quotaUntouched": "لم يُستخدم شيء من حصة المحتوى الشهرية.",
+        "failed": "تعذّرت كتابة اقتراح المحتوى",
+        "timeout": "لا تزال كتابة اقتراح المحتوى جارية",
+        "timeoutWhy": "سيظهر في المحتوى عند اكتماله.",
+        "limitResets": "تم بلوغ الحد · يُعاد ضبطه في {date}",
+        "monthlyLimit": "تم بلوغ الحد الشهري"
+      },
+      "bulk": {
+        "checkingQuota": "جارٍ التحقق من حصة المحتوى…",
+        "limitReached": "تم بلوغ الحد الشهري",
+        "selectUpTo": "اختر حتى {max} لاقتراح محتوى",
+        "detailExisting": "{count} لديها اقتراح بالفعل",
+        "detailNothing": "{count} تحتاج أولًا إلى إجابات متتبَّعة ومجموعة Prompts",
+        "detailStillWriting": "{count} لا تزال قيد الكتابة",
+        "detailFailed": "{count} فشلت",
+        "detailLimited": "تم بلوغ الحد الشهري",
+        "detailNotStarted": "{count} لم تبدأ",
+        "created": "{count, plural, one {تم إنشاء اقتراح محتوى واحد} two {تم إنشاء اقتراحَي محتوى} few {تم إنشاء # اقتراحات محتوى} many {تم إنشاء # اقتراح محتوى} other {تم إنشاء # اقتراح محتوى}}",
+        "limited": "تم بلوغ حد المحتوى الشهري.",
+        "allExisting": "{count, plural, one {لدى هذا الـ Prompt اقتراح محتوى بالفعل} other {لدى هذه الـ Prompts اقتراحات محتوى بالفعل}}",
+        "allFailed": "تعذّرت كتابة اقتراحات المحتوى",
+        "none": "لا توجد اقتراحات محتوى جديدة"
       }
     }
   },
