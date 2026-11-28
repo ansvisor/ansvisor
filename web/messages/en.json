@@ -886,6 +886,17 @@
       "testSinglePrompt": "Test Single Prompt",
       "runAll": "Run All"
     },
+    "runAllConfirm": {
+      "title": "Run every prompt now?",
+      "cost": "Each answer is a paid request on the AI and answer provider keys this install uses.",
+      "counting": "Counting your prompts…",
+      "uncounted": "It runs every active prompt on its platforms now.",
+      "empty": "There are no active prompts to run. Add prompts first.",
+      "scope": "{prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# platform} other {# platforms}}",
+      "answers": "Up to {count, plural, one {# answer} other {# answers}}: one per prompt, platform and location",
+      "cancel": "Cancel",
+      "confirm": "Run All"
+    },
     "readError": {
       "title": "Couldn't load this data",
       "body": "The read failed or took too long. Nothing is lost: try again.",

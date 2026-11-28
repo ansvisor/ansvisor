@@ -886,6 +886,17 @@
       "testSinglePrompt": "Przetestuj pojedynczy Prompt",
       "runAll": "Uruchom wszystko"
     },
+    "runAllConfirm": {
+      "title": "Uruchomić teraz wszystkie Prompty?",
+      "cost": "Każda odpowiedź to płatne zapytanie na kluczach AI i dostawcy odpowiedzi, których używa ta instalacja.",
+      "counting": "Liczenie Promptów…",
+      "uncounted": "Uruchamia teraz każdy aktywny Prompt na jego platformach.",
+      "empty": "Brak aktywnych Promptów. Najpierw dodaj Prompty.",
+      "scope": "{prompts, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}} na {platforms, plural, one {# platformie} other {# platformach}}",
+      "answers": "Do {count, plural, one {# odpowiedzi} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}: jedna na Prompt, platformę i lokalizację",
+      "cancel": "Anuluj",
+      "confirm": "Uruchom wszystko"
+    },
     "readError": {
       "title": "Nie udało się załadować tych danych",
       "body": "Odczyt nie powiódł się lub trwał zbyt długo. Nic nie zostało utracone: spróbuj ponownie.",

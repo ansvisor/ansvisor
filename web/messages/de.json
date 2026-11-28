@@ -886,6 +886,17 @@
       "testSinglePrompt": "Einzelnen Prompt testen",
       "runAll": "Alle ausführen"
     },
+    "runAllConfirm": {
+      "title": "Jetzt alle Prompts ausführen?",
+      "cost": "Jede Antwort ist eine kostenpflichtige Anfrage über die KI- und Antwortanbieter-Schlüssel dieser Installation.",
+      "counting": "Ihre Prompts werden gezählt…",
+      "uncounted": "Führt jetzt jeden aktiven Prompt auf seinen Plattformen aus.",
+      "empty": "Es gibt keine aktiven Prompts. Fügen Sie zuerst Prompts hinzu.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# Plattform} other {# Plattformen}}",
+      "answers": "Bis zu {count, plural, one {# Antwort} other {# Antworten}}: eine pro Prompt, Plattform und Standort",
+      "cancel": "Abbrechen",
+      "confirm": "Alle ausführen"
+    },
     "readError": {
       "title": "Diese Daten konnten nicht geladen werden",
       "body": "Der Abruf ist fehlgeschlagen oder hat zu lange gedauert. Es ist nichts verloren gegangen: Versuchen Sie es erneut.",
