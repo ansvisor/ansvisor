@@ -75,10 +75,19 @@ vi.mock('@/components/content/new-content-dialog', () => ({
     return null;
   },
 }));
-const detail = vi.hoisted(() => ({ id: null as string | null }));
+type PanelWorkflow = {
+  missing: boolean;
+  ask: (send: () => void) => void;
+  connect: () => void;
+} | null;
+const detail = vi.hoisted(() => ({
+  id: null as string | null,
+  workflowSend: undefined as unknown,
+}));
 vi.mock('@/components/content/opportunity-detail', () => ({
-  OpportunityDetail: ({ id }: { id: string }) => {
+  OpportunityDetail: ({ id, workflowSend }: { id: string; workflowSend?: unknown }) => {
     detail.id = id;
+    detail.workflowSend = workflowSend;
     return null;
   },
 }));
@@ -294,7 +303,9 @@ describe('Content Opportunities on a read-only workspace', () => {
 });
 
 describe('Send to workflow asks first, naming where it goes (UX-02)', () => {
-  const dialogText = () => document.body.querySelector('[role="dialog"]')?.textContent ?? '';
+  // Every dialog open, the opportunity drawer's too.
+  const dialogText = () =>
+    [...document.body.querySelectorAll('[role="dialog"]')].map((d) => d.textContent).join(' ');
   const dialogButton = (name: string) =>
     [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
       (b) => b.textContent?.trim() === name,
@@ -346,6 +357,29 @@ describe('Send to workflow asks first, naming where it goes (UX-02)', () => {
     await rowItem('Connect a workflow');
     expect(dialogText()).toContain('Webhook Settings');
     expect(content.sendToWebhook).not.toHaveBeenCalled();
+  });
+
+  it("hands the drawer's panel the same question and Connect a workflow", async () => {
+    window.history.replaceState(null, '', '/dashboard/content?opportunity=o1');
+    await render(false);
+    expect(detail.id).toBe('o1');
+    const panel = detail.workflowSend as PanelWorkflow;
+    expect(panel?.missing).toBe(false);
+    const send = vi.fn();
+    await act(async () => panel!.ask(send));
+    expect(dialogText()).toContain('It goes to your webhook at hooks.example');
+    expect(send).not.toHaveBeenCalled();
+    await act(async () => dialogButton('Send').click());
+    expect(send).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: null });
+    await render(false);
+    const missing = detail.workflowSend as PanelWorkflow;
+    expect(missing?.missing).toBe(true);
+    await act(async () => missing!.connect());
+    expect(dialogText()).toContain('Webhook Settings');
   });
 
   it('still sends after the question when the webhook can’t be read, without a host', async () => {
