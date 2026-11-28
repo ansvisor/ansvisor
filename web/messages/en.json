@@ -20449,6 +20449,10 @@
         "name": "WooCommerce",
         "description": "Your store’s products, read with its own sign-in."
       },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "Your store’s products, read with its own sign-in."
+      },
       "product_feed": {
         "name": "Product feed or file",
         "description": "A product feed read every day, or a file you upload."
