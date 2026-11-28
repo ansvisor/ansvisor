@@ -2377,7 +2377,7 @@
           "title": "Läufe für diese Aktion",
           "chat": "Chat",
           "deletedAgent": "Ein gelöschter Agent",
-          "status": "{status, select, queued {In der Warteschlange · startet, wenn er an der Reihe ist} running {Läuft} needs_you {Braucht dich} done {Fertig} failed {Fehlgeschlagen} stopped {Gestoppt} skipped {Übersprungen} paused_cap {An seinem KI-Limit pausiert} started {Gestartet} other {}}",
+          "status": "{status, select, queued {In der Warteschlange · startet, wenn er an der Reihe ist} running {Läuft} needs_you {Braucht Sie} done {Fertig} failed {Fehlgeschlagen} stopped {Gestoppt} skipped {Übersprungen} paused_cap {An seinem KI-Limit pausiert} started {Gestartet} other {}}",
           "open": "Chat öffnen"
         },
         "kpis": "KPIs",
