@@ -14374,9 +14374,9 @@
     "bulk": {
       "selected": "已选择 {count} 项",
       "sendAll": "全部发送",
-      "dismissAll": "全部忽略",
+      "dismissSelected": "忽略 {count} 个",
       "dismissAllTitle": "忽略机会？",
-      "dismissAllConfirm": "{count, plural, other {这将忽略 # 个机会。}}此操作无法撤销。",
+      "dismissAllConfirm": "{count, plural, other {这将忽略 # 个机会。您可以在状态筛选中选择“已忽略”来恢复它们。}}",
       "deleteAll": "删除",
       "deleteAllTitle": "删除机会？",
       "deleteAllConfirm": "{count, plural, other {这将永久删除 # 个机会。}}这不会返还本月的机会额度。选择忽略可以将其移出视线，而无需删除。",

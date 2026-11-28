@@ -1727,7 +1727,7 @@ export default function ContentPage() {
                           }
                         >
                           <X className="h-3 w-3" />
-                          {t('bulk.dismissAll')}
+                          {t('bulk.dismissSelected', { count: selectedIds.size })}
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-sm">
                           <DialogHeader>
@@ -1743,7 +1743,7 @@ export default function ContentPage() {
                             <DialogClose
                               render={<Button variant="destructive" onClick={handleBulkDismiss} />}
                             >
-                              {t('bulk.dismissAll')}
+                              {t('bulk.dismissSelected', { count: selectedIds.size })}
                             </DialogClose>
                           </DialogFooter>
                         </DialogContent>

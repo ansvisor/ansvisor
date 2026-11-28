@@ -703,8 +703,10 @@ export function OpportunityDetail({
               ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
               : undefined
           }
+          // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
+          // and bringing it back is for admins and managers, as the server allows it.
           onRestore={
-            opportunity.status === 'archived'
+            opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
               ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
               : undefined
           }

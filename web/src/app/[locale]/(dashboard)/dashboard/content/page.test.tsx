@@ -249,7 +249,7 @@ describe('Content Opportunities on a read-only workspace', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending to your workflow needs a plan');
     await act(async () => buttonNamed('Done').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Marking opportunities done needs a plan');
-    await act(async () => buttonNamed('Dismiss All').click());
+    await act(async () => buttonNamed('Dismiss 1').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing opportunities needs a plan');
     await act(async () => buttonNamed('Delete').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Deleting opportunities needs a plan');
@@ -383,10 +383,14 @@ describe('Content Opportunities on an active plan', () => {
     await act(async () => buttonNamed('Done').click());
     expect(content.bulkUpdateStatus).toHaveBeenCalledWith(['o1'], 'done');
     await pickRow();
-    await act(async () => buttonNamed('Dismiss All').click());
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Dismiss opportunities?',
+    // Named by the rows it dismisses, which can be restored (UX-08).
+    await act(async () => buttonNamed('Dismiss 1').click());
+    const dialog = document.querySelector('[role="dialog"]')?.textContent;
+    expect(dialog).toContain('Dismiss opportunities?');
+    expect(dialog).toContain(
+      'This will dismiss 1 opportunity. You can restore it from the Dismissed status filter.',
     );
+    expect(dialog).not.toContain("can't be undone");
     expect(openUpgrade).not.toHaveBeenCalled();
   });
 });
@@ -426,9 +430,10 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     await render(false);
     expect(container.querySelector('tbody [role="checkbox"]')).toBeNull();
     expect(container.querySelector('thead [role="checkbox"]')).toBeNull();
-    for (const label of ['Send All', 'Done', 'Dismiss All', 'Delete']) {
+    for (const label of ['Send All', 'Done', 'Delete']) {
       expect(labels(), label).not.toContain(label);
     }
+    expect(labels().some((label) => /^Dismiss \d/.test(label ?? ''))).toBe(false);
   });
 
   it('leaves New out, and says who generates opportunities', async () => {

@@ -14427,9 +14427,9 @@
     "bulk": {
       "selected": "{count} sélectionné(s)",
       "sendAll": "Tout envoyer",
-      "dismissAll": "Tout ignorer",
+      "dismissSelected": "Ignorer {count}",
       "dismissAllTitle": "Ignorer les opportunités ?",
-      "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité.} other {Cette action ignorera # opportunités.}} Cette action est irréversible.",
+      "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité. Vous pourrez la rétablir depuis le filtre de statut « Ignoré ».} other {Cette action ignorera # opportunités. Vous pourrez les rétablir depuis le filtre de statut « Ignoré ».}}",
       "deleteAll": "Supprimer",
       "deleteAllTitle": "Supprimer les opportunités ?",
       "deleteAllConfirm": "{count, plural, one {Cette action supprime définitivement # opportunité.} other {Cette action supprime définitivement # opportunités.}} Votre quota mensuel d'opportunités ne sera pas restitué. Si vous choisissez plutôt de les ignorer, elles ne vous encombreront plus sans être supprimées.",

@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions]
 synonyms: [content optimization, content gaps, what to write, content suggestions]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-21
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -56,9 +56,9 @@ Send to Plan, Send to Workflow and Dismiss are for admins and managers. Click an
 Admins and managers tick rows, or the box in the header for every row shown, then:
 
 - **Send All** sends each one to your workflow tool, which suits kicking off a content sprint.
-- **Done**, **Dismiss All** and **Delete** change them all at once.
+- **Done**, **Dismiss** and **Delete** change the ticked ones at once. Dismiss shows how many it dismisses, for example **Dismiss 3**.
 
-**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead.
+**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead: pick **Dismissed** in the status filter, open one and **Restore** it to bring it back as New.
 
 ## Ask for new opportunities
 
