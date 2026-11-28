@@ -10867,7 +10867,7 @@
       "leaderScore": "المتصدر {score}",
       "youLead": "أنت تتصدر",
       "track": "تتبع",
-      "trackCount": "تتبع {count}",
+      "trackCount": "{count, plural, one {تتبع Prompt واحد} two {تتبع Promptين} other {تتبع # Prompts}}",
       "trackHint": "بدء تتبع هذا الـ Prompt",
       "trackCountHint": "بدء تتبع الـ {count} Prompts المقترحة لـ {topic}",
       "planFull": "مواقع الـ Prompt في خطتك ممتلئة",

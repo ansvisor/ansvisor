@@ -10876,7 +10876,7 @@
       "leaderScore": "lider {score}",
       "youLead": "prowadzisz",
       "track": "Śledź",
-      "trackCount": "Śledź {count}",
+      "trackCount": "{count, plural, one {Śledź # prompt} few {Śledź # prompty} many {Śledź # promptów} other {Śledź # prompta}}",
       "trackHint": "Zacznij śledzić ten prompt",
       "trackCountHint": "Zacznij śledzić {count} promptów sugerowanych dla tematu {topic}",
       "planFull": "Limit lokalizacji promptów w Twoim planie został wyczerpany",

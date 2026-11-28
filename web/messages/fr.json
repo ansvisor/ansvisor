@@ -10886,7 +10886,7 @@
       "leaderScore": "leader {score}",
       "youLead": "vous êtes en tête",
       "track": "Suivre",
-      "trackCount": "Suivre {count}",
+      "trackCount": "{count, plural, one {Suivre # prompt} other {Suivre # prompts}}",
       "trackHint": "Commencer à suivre ce prompt",
       "trackCountHint": "Commencer à suivre les {count} prompts suggérés pour {topic}",
       "planFull": "Les emplacements de prompts de votre forfait sont complets",

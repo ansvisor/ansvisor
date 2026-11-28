@@ -10884,7 +10884,7 @@
       "leaderScore": "líder {score}",
       "youLead": "você lidera",
       "track": "Monitorar",
-      "trackCount": "Monitorar {count}",
+      "trackCount": "{count, plural, one {Monitorar # prompt} other {Monitorar # prompts}}",
       "trackHint": "Começar a monitorar este prompt",
       "trackCountHint": "Começar a monitorar os {count} prompts sugeridos para {topic}",
       "planFull": "Os locais de prompt do seu plano estão cheios",

@@ -10880,7 +10880,7 @@
       "leaderScore": "líder {score}",
       "youLead": "usted lidera",
       "track": "Rastrear",
-      "trackCount": "Rastrear {count}",
+      "trackCount": "{count, plural, one {Rastrear # prompt} other {Rastrear # prompts}}",
       "trackHint": "Comenzar a rastrear este prompt",
       "trackCountHint": "Comenzar a rastrear los {count} prompts sugeridos para {topic}",
       "planFull": "Las ubicaciones de prompts de su plan están llenas",

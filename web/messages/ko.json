@@ -10857,7 +10857,7 @@
       "leaderScore": "선두 {score}",
       "youLead": "내가 선두",
       "track": "추적하기",
-      "trackCount": "{count}개 추적하기",
+      "trackCount": "Prompt {count}개 추적하기",
       "trackHint": "이 Prompt 추적 시작",
       "trackCountHint": "{topic}에 제안된 Prompt {count}개 추적 시작",
       "planFull": "현재 요금제의 Prompt 위치 한도가 가득 찼습니다",

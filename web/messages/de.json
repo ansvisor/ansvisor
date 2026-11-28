@@ -10886,7 +10886,7 @@
       "leaderScore": "Führend: {score}",
       "youLead": "Sie führen",
       "track": "Tracken",
-      "trackCount": "{count} tracken",
+      "trackCount": "{count, plural, one {# Prompt tracken} other {# Prompts tracken}}",
       "trackHint": "Diesen Prompt tracken",
       "trackCountHint": "Die {count} für {topic} vorgeschlagenen Prompts tracken",
       "planFull": "Die Prompt-Plätze Ihres Tarifs sind voll",

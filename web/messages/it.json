@@ -10882,7 +10882,7 @@
       "leaderScore": "in testa: {score}",
       "youLead": "sei in testa",
       "track": "Monitora",
-      "trackCount": "Monitora {count}",
+      "trackCount": "{count, plural, one {Monitora # prompt} other {Monitora # prompt}}",
       "trackHint": "Inizia a monitorare questo prompt",
       "trackCountHint": "Inizia a monitorare i {count} prompt suggeriti per {topic}",
       "planFull": "Le posizioni dei prompt per il tuo piano sono esaurite",

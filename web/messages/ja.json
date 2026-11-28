@@ -10875,7 +10875,7 @@
       "leaderScore": "トップスコア: {score}",
       "youLead": "あなたがリード",
       "track": "追跡",
-      "trackCount": "{count}件を追跡",
+      "trackCount": "{count}件のPromptを追跡",
       "trackHint": "このPromptの追跡を開始",
       "trackCountHint": "{topic}に提案された{count}件のPromptの追跡を開始",
       "planFull": "プランのPrompt枠の上限に達しました",

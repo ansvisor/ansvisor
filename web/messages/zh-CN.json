@@ -10833,7 +10833,7 @@
       "leaderScore": "领先者 {score}",
       "youLead": "您处于领先",
       "track": "跟踪",
-      "trackCount": "跟踪 {count} 个",
+      "trackCount": "跟踪 {count} 个 Prompt",
       "trackHint": "开始跟踪此 Prompt",
       "trackCountHint": "开始跟踪针对 {topic} 建议的 {count} 个 Prompt",
       "planFull": "您方案的 Prompt 位置已满",

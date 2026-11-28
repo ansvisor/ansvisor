@@ -10874,7 +10874,7 @@
       "leaderScore": "lider {score}",
       "youLead": "öndesiniz",
       "track": "Takip et",
-      "trackCount": "{count} tanesini takip et",
+      "trackCount": "{count} Prompt'u takip et",
       "trackHint": "Bu Prompt'u takip etmeye başlayın",
       "trackCountHint": "{topic} için önerilen {count} Prompt'u takip etmeye başlayın",
       "planFull": "Planınızın Prompt konumları dolu",

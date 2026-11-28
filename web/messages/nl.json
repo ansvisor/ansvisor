@@ -10882,7 +10882,7 @@
       "leaderScore": "leider {score}",
       "youLead": "u leidt",
       "track": "Volgen",
-      "trackCount": "{count} volgen",
+      "trackCount": "{count, plural, one {# prompt volgen} other {# prompts volgen}}",
       "trackHint": "Begin met het volgen van deze prompt",
       "trackCountHint": "Begin met het volgen van de {count} voorgestelde prompts voor {topic}",
       "planFull": "De promptlocaties van uw abonnement zijn vol",

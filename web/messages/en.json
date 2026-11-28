@@ -10517,7 +10517,7 @@
       "leaderScore": "leader {score}",
       "youLead": "you lead",
       "track": "Track",
-      "trackCount": "Track {count}",
+      "trackCount": "{count, plural, one {Track # prompt} other {Track # prompts}}",
       "trackHint": "Start tracking this prompt",
       "trackCountHint": "Start tracking the {count} prompts suggested for {topic}",
       "planFull": "Your plan's prompt locations are full",
