@@ -51,7 +51,7 @@ When an action works on several pages, **Content Editor** writes one draft for e
 
 ## Chat
 
-**Chat** works the action's tasks with you in a chat, in your default mode, beside the action. Closing tasks stays your click. Until Chat is on for your workspace, the button shows **Soon** and does nothing. Admins and Managers start it.
+**Chat** works the action's tasks with you in a chat, in your default mode, beside the action. Closing tasks stays your click. Until Chat is on for your workspace, there's no **Chat** button. Admins and Managers start it.
 
 ## From the Actions list
 

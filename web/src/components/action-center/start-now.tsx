@@ -10,7 +10,6 @@ import { WriteThisConfirm } from '@/components/content/write-this-dialog';
 import { runChatOnAction } from '@/components/chat/agents/agent-requests';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
 import {
@@ -306,23 +305,8 @@ export function StartNowBlock({
               ? t('editorSeveral', { count: pages.length })
               : t('editor')}
         </Button>
-        {!chatOn ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 gap-1.5 text-xs"
-            disabled
-            title={t('chatSoonHint')}
-            data-action="actionCenter.startNow.chat"
-          >
-            <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-            {t('chat')}
-            <Badge variant="outline" className="text-[10px]">
-              {t('soon')}
-            </Badge>
-          </Button>
-        ) : canManage ? (
+        {/* Until Chat is on for the workspace there's no Chat button (UX-16: no Soon). */}
+        {!chatOn ? null : canManage ? (
           <Button
             type="button"
             size="sm"
