@@ -11154,6 +11154,10 @@
     "page": {
       "noDataTitle": "Nog geen trackinggegevens",
       "noDataBody": "Voer uw Prompts uit via AI-platforms om te zien hoe uw merk voorkomt in door AI gegenereerde antwoorden.",
+      "noDataBodyCloud": "Ansvisor stelt uw Prompts één keer per dag aan AI-platforms. Uw eerste antwoorden komen binnen een dag nadat u Prompts hebt toegevoegd.",
+      "noDataWaiting": "{count, plural, one {# Prompt wacht op een plek in uw abonnement en wordt dus nog niet gesteld.} other {# Prompts wachten op een plek in uw abonnement en worden dus nog niet gesteld.}}",
+      "addPrompts": "Prompts toevoegen",
+      "seeWaiting": "Wachtende Prompts bekijken",
       "testSingle": "Of test een enkele Prompt",
       "noResults": "Geen resultaten voor {period, select, 24h {de afgelopen 24 uur} 7d {de afgelopen 7 dagen} 30d {de afgelopen 30 dagen} 90d {de afgelopen 90 dagen} other {de geselecteerde periode}}",
       "otherPeriods": "Er zijn trackinggegevens beschikbaar in andere periodes. Probeer een ruimer bereik of schakel over naar \"Alle tijd\".",

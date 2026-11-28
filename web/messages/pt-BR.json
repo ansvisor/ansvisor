@@ -11156,6 +11156,10 @@
     "page": {
       "noDataTitle": "Ainda não há dados de monitoramento",
       "noDataBody": "Execute seus Prompts nas plataformas de IA para ver como sua marca aparece nas respostas geradas por IA.",
+      "noDataBodyCloud": "O Ansvisor faz seus Prompts às plataformas de IA uma vez por dia. Suas primeiras respostas chegam em até um dia depois de adicionar Prompts.",
+      "noDataWaiting": "{count, plural, one {# Prompt está aguardando uma vaga no seu plano, então ainda não é perguntado.} other {# Prompts estão aguardando uma vaga no seu plano, então ainda não são perguntados.}}",
+      "addPrompts": "Adicionar Prompts",
+      "seeWaiting": "Ver Prompts em espera",
       "testSingle": "Ou teste um único Prompt",
       "noResults": "Nenhum resultado para {period, select, 24h {as últimas 24 horas} 7d {os últimos 7 dias} 30d {os últimos 30 dias} 90d {os últimos 90 dias} other {o período selecionado}}",
       "otherPeriods": "Há dados de monitoramento em outros períodos. Tente um intervalo maior ou mude para \"Todo o período\".",

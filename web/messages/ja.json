@@ -11147,6 +11147,10 @@
     "page": {
       "noDataTitle": "トラッキングデータはまだありません",
       "noDataBody": "AIプラットフォームでPromptsを実行して、AIが生成する回答にブランドがどのように表示されるかを確認しましょう。",
+      "noDataBodyCloud": "Ansvisor は 1 日 1 回、Prompt を AI プラットフォームに質問します。最初の回答は Prompt を追加してから 1 日以内に届きます。",
+      "noDataWaiting": "{count, plural, other {# 件の Prompt がプランの空き枠待ちのため、まだ質問されていません。}}",
+      "addPrompts": "Prompt を追加",
+      "seeWaiting": "空き枠待ちの Prompt を見る",
       "testSingle": "または単一のPromptをテスト",
       "noResults": "{period, select, 24h {過去24時間} 7d {過去7日間} 30d {過去30日間} 90d {過去90日間} other {選択した期間}}の結果はありません",
       "otherPeriods": "他の期間にはトラッキングデータがあります。より広い範囲を選択するか、「全期間」に切り替えてください。",
