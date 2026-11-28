@@ -16206,12 +16206,20 @@
     },
     "guide": {
       "title": "So finden Sie die besten Prompts und werden in deren Antworten platziert",
-      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich in einem neuen Tab, damit diese Anleitung erhalten bleibt.",
+      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich im selben Tab neben diesem, damit diese Anleitung erhalten bleibt. Überspringen Sie Schritte, die nicht passen.",
       "progress": "{done} von {total} erledigt",
       "progressLabel": "Erledigte Schritte",
       "done": "Erledigt",
       "comingSoon": "Demnächst verfügbar",
       "footer": "Bitten Sie den Chat, einen Schritt für Sie zu erledigen: „Verbinde meine Search Console“.",
+      "skip": "Überspringen",
+      "markDone": "Als erledigt markieren",
+      "skipped": "Übersprungen",
+      "saveFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "finishedTitle": "Sie haben die Anleitung abgeschlossen",
+      "finishedText": "Prüfen Sie weiterhin täglich die Vorschläge auf neue Prompts.",
+      "finish": "Abschließen",
+      "close": "Anleitung schließen",
       "steps": {
         "gsc": {
           "title": "Google Search Console verbinden",

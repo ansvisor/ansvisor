@@ -16204,12 +16204,20 @@
     },
     "guide": {
       "title": "Como encontrar os melhores Prompts e se posicionar nas respostas",
-      "description": "Faça isto uma vez e depois confira as Sugestões diariamente. Cada etapa abre em uma nova aba, então este guia permanece aqui.",
+      "description": "Faça isto uma vez e depois confira as Sugestões diariamente. Cada etapa abre em uma mesma aba ao lado desta, então este guia permanece aqui. Pule uma etapa que não se aplica.",
       "progress": "{done} de {total} concluídas",
       "progressLabel": "Etapas concluídas",
       "done": "Concluído",
       "comingSoon": "Em breve",
       "footer": "Peça ao Chat para fazer uma etapa por você: “Conectar meu Search Console”.",
+      "skip": "Pular",
+      "markDone": "Marcar como concluído",
+      "skipped": "Pulada",
+      "saveFailed": "Não foi possível salvar. Tente novamente.",
+      "finishedTitle": "Você concluiu o guia",
+      "finishedText": "Continue conferindo as Sugestões todos os dias para novos prompts.",
+      "finish": "Concluir",
+      "close": "Fechar guia",
       "steps": {
         "gsc": {
           "title": "Conectar o Google Search Console",

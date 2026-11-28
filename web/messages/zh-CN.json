@@ -16153,12 +16153,20 @@
     },
     "guide": {
       "title": "如何找到最佳 Prompts 并在其回答中获得推荐位置",
-      "description": "这些步骤只需完成一次,之后每天查看建议即可。每个步骤都会在新标签页中打开,本指南会保留在此处。",
+      "description": "这些步骤只需完成一次,之后每天查看建议即可。每个步骤都会在本页旁边的同一个标签页中打开,本指南会保留在此处。不适用的步骤可以跳过。",
       "progress": "已完成 {done}/{total}",
       "progressLabel": "已完成的步骤",
       "done": "已完成",
       "comingSoon": "即将推出",
       "footer": "让 Chat 帮您完成某一步,例如:“连接我的 Search Console”。",
+      "skip": "跳过",
+      "markDone": "标记为完成",
+      "skipped": "已跳过",
+      "saveFailed": "无法保存,请重试。",
+      "finishedTitle": "您已完成本指南",
+      "finishedText": "请继续每天查看建议,发现新的 Prompt。",
+      "finish": "完成",
+      "close": "关闭指南",
       "steps": {
         "gsc": {
           "title": "连接 Google Search Console",

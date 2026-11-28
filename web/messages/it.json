@@ -16202,12 +16202,20 @@
     },
     "guide": {
       "title": "Come trovare i Prompt migliori e posizionarti nelle loro risposte",
-      "description": "Completa questi passaggi una volta, poi controlla i Suggerimenti ogni giorno. Ogni passaggio si apre in una nuova scheda, così questa guida resta qui.",
+      "description": "Completa questi passaggi una volta, poi controlla i Suggerimenti ogni giorno. Ogni passaggio si apre in un'unica scheda accanto a questa, così questa guida resta qui. Salta un passaggio che non fa per te.",
       "progress": "{done} di {total} completati",
       "progressLabel": "Passaggi completati",
       "done": "Fatto",
       "comingSoon": "In arrivo",
       "footer": "Chiedi alla Chat di eseguire un passaggio per te: “Collega la mia Search Console”.",
+      "skip": "Salta",
+      "markDone": "Segna come fatto",
+      "skipped": "Saltato",
+      "saveFailed": "Impossibile salvare. Riprova.",
+      "finishedTitle": "Hai completato la guida",
+      "finishedText": "Continua a controllare i Suggerimenti ogni giorno per nuovi prompt.",
+      "finish": "Fine",
+      "close": "Chiudi guida",
       "steps": {
         "gsc": {
           "title": "Collega Google Search Console",

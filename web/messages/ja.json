@@ -16195,12 +16195,20 @@
     },
     "guide": {
       "title": "最適なPromptを見つけて回答内で上位に表示される方法",
-      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップは新しいタブで開くので、このガイドはそのまま残ります。",
+      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップはこのタブの隣にある1つのタブで開くので、このガイドはそのまま残ります。合わないステップはスキップできます。",
       "progress": "{total}件中{done}件完了",
       "progressLabel": "完了したステップ",
       "done": "完了",
       "comingSoon": "近日公開",
       "footer": "Chatにステップの実行を依頼できます:「Search Consoleを接続して」。",
+      "skip": "スキップ",
+      "markDone": "完了にする",
+      "skipped": "スキップ済み",
+      "saveFailed": "保存できませんでした。もう一度お試しください。",
+      "finishedTitle": "ガイドを完了しました",
+      "finishedText": "新しいPromptを見つけるため、引き続き毎日Suggestionsを確認してください。",
+      "finish": "完了",
+      "close": "ガイドを閉じる",
       "steps": {
         "gsc": {
           "title": "Google Search Consoleを接続",

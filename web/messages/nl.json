@@ -16202,12 +16202,20 @@
     },
     "guide": {
       "title": "Hoe vindt u de beste Prompts en komt u terecht in hun antwoorden",
-      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in een nieuw tabblad, zodat deze handleiding blijft staan.",
+      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in één tabblad naast dit tabblad, zodat deze handleiding blijft staan. Sla een stap over die niet past.",
       "progress": "{done} van {total} voltooid",
       "progressLabel": "Voltooide stappen",
       "done": "Klaar",
       "comingSoon": "Binnenkort beschikbaar",
       "footer": "Vraag Chat om een stap voor u uit te voeren: “Koppel mijn Search Console”.",
+      "skip": "Overslaan",
+      "markDone": "Markeren als klaar",
+      "skipped": "Overgeslagen",
+      "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+      "finishedTitle": "Je hebt de handleiding afgerond",
+      "finishedText": "Blijf dagelijks de suggesties bekijken voor nieuwe prompts.",
+      "finish": "Afronden",
+      "close": "Handleiding sluiten",
       "steps": {
         "gsc": {
           "title": "Google Search Console koppelen",

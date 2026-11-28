@@ -16194,12 +16194,20 @@
     },
     "guide": {
       "title": "En iyi Prompt'lar nasıl bulunur ve yanıtlarda nasıl konumlanılır",
-      "description": "Bunları bir kez yapın, sonra Önerileri her gün kontrol edin. Her adım yeni sekmede açılır, böylece bu rehber burada kalır.",
+      "description": "Bunları bir kez yapın, sonra Önerileri her gün kontrol edin. Her adım bunun yanındaki tek bir sekmede açılır, böylece rehber burada kalır. Size uymayan bir adımı atlayın.",
       "progress": "{done}/{total} tamamlandı",
       "progressLabel": "Tamamlanan adımlar",
       "done": "Tamamlandı",
       "comingSoon": "Yakında",
       "footer": "Chat'ten bir adımı sizin yerinize yapmasını isteyin: “Search Console'umu bağla”.",
+      "skip": "Atla",
+      "markDone": "Tamamlandı olarak işaretle",
+      "skipped": "Atlandı",
+      "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+      "finishedTitle": "Rehberi tamamladınız",
+      "finishedText": "Yeni Prompt'lar için Önerileri her gün kontrol etmeye devam edin.",
+      "finish": "Bitir",
+      "close": "Rehberi kapat",
       "steps": {
         "gsc": {
           "title": "Google Search Console'u bağlayın",

@@ -15817,12 +15817,20 @@
     },
     "guide": {
       "title": "How to find the best prompts and get positioned in their answers",
-      "description": "Do these once, then check Suggestions daily. Each step opens in a new tab, so this guide stays here.",
+      "description": "Do these once, then check Suggestions daily. Every step opens in one tab beside this one, so the guide stays here. Skip a step that doesn't fit.",
       "progress": "{done} of {total} done",
       "progressLabel": "Steps done",
       "done": "Done",
       "comingSoon": "Coming soon",
       "footer": "Ask Chat to do a step for you: “Connect my Search Console”.",
+      "skip": "Skip",
+      "markDone": "Mark done",
+      "skipped": "Skipped",
+      "saveFailed": "Couldn't save that. Try again.",
+      "finishedTitle": "You've finished the guide",
+      "finishedText": "Keep checking Suggestions every day for new prompts.",
+      "finish": "Finish",
+      "close": "Close guide",
       "steps": {
         "gsc": {
           "title": "Connect Google Search Console",
