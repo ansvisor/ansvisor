@@ -1288,6 +1288,7 @@
       "noResults": "Brak wskaźników KPI pasujących do tego filtra.",
       "clearFilter": "Wyczyść filtr",
       "removeFailed": "Nie udało się usunąć wskaźnika KPI. Tylko Administratorzy i Menedżerowie mogą modyfikować wskaźniki KPI.",
+      "unread": "Tym razem nie udało się odczytać {count, plural, one {tego KPI} few {tych KPI} many {tych KPI} other {tych KPI}}: {names}. Pozostałe są aktualne.",
       "error": {
         "title": "Nie udało się załadować Twoich wskaźników KPI.",
         "retry": "Spróbuj ponownie"

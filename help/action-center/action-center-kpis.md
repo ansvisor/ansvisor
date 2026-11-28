@@ -34,6 +34,8 @@ Revenue is in your Google Analytics property's own currency, shown as a whole nu
 - **At Risk**: 40 to 69%, or moving the wrong way before the goal is reached.
 - **Off Track**: under 40%.
 
+If a KPI's data can't be read this time, the other KPIs still show, and an amber note names the ones missing, with **Try again**.
+
 ## Set a new goal
 
 When a KPI passes its goal, **Goal passed · Set a new goal** shows under its status. Click it to see the next goal, 20% above where the KPI is now; change it if you like and click **Save goal**. Nothing changes until you save. Point at a goal to see its exact number, such as 21,356 behind "21.4K".

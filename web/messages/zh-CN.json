@@ -1288,6 +1288,7 @@
       "noResults": "没有符合此筛选条件的 KPI。",
       "clearFilter": "清除筛选",
       "removeFailed": "无法移除该 KPI。只有管理员和经理可以更改 KPI。",
+      "unread": "本次未能读取以下 KPI：{names}。其他 KPI 已是最新。",
       "error": {
         "title": "无法加载您的 KPI。",
         "retry": "重试"

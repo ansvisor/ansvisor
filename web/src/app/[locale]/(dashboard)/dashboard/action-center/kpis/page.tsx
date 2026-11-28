@@ -320,6 +320,23 @@ function KpisContent({ brand }: { brand: Brand }) {
           )}
         </div>
       )}
+      {result?.unread && result.unread.length > 0 && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden />
+          <p className="flex-1">
+            {t('unread', {
+              names: result.unread.map((key) => tRegistry(`${key}.name`)).join(', '),
+              count: result.unread.length,
+            })}
+          </p>
+          <Button variant="outline" size="sm" onClick={() => void load()}>
+            {t('error.retry')}
+          </Button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <CategoryPill

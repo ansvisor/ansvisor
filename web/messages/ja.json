@@ -1288,6 +1288,7 @@
       "noResults": "このフィルターに一致するKPIはありません。",
       "clearFilter": "フィルターをクリア",
       "removeFailed": "KPIを削除できませんでした。KPIを変更できるのは管理者とマネージャーのみです。",
+      "unread": "今回は次のKPIを読み込めませんでした: {names}。ほかのKPIは最新です。",
       "error": {
         "title": "KPIを読み込めませんでした。",
         "retry": "再試行"

@@ -1288,6 +1288,7 @@
       "noResults": "Keine KPIs entsprechen diesem Filter.",
       "clearFilter": "Filter zurücksetzen",
       "removeFailed": "KPI konnte nicht entfernt werden. Nur Administratoren und Manager können KPIs ändern.",
+      "unread": "{count, plural, one {Dieser KPI konnte} other {Diese KPIs konnten}} diesmal nicht gelesen werden: {names}. Die anderen sind aktuell.",
       "error": {
         "title": "Ihre KPIs konnten nicht geladen werden.",
         "retry": "Erneut versuchen"

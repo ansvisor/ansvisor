@@ -1288,6 +1288,7 @@
       "noResults": "Geen KPI's die overeenkomen met dit filter.",
       "clearFilter": "Filter wissen",
       "removeFailed": "Kon de KPI niet verwijderen. Alleen beheerders en managers kunnen KPI's wijzigen.",
+      "unread": "{count, plural, one {Deze KPI kon} other {Deze KPI's konden}} deze keer niet worden gelezen: {names}. De andere zijn bijgewerkt.",
       "error": {
         "title": "We konden uw KPI's niet laden.",
         "retry": "Opnieuw proberen"
