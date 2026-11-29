@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   assetTypes,
+  PAGE_NOTE_MAX,
   buildAssets,
   candidatePages,
+  consideredPages,
+  markChosen,
+  noteReason,
   resolveDecision,
   tokens,
 } from './page-matching.js';
@@ -153,5 +157,145 @@ describe('buildAssets', () => {
       assetTypes('ecommerce'),
     );
     expect(primary.type).toBe('blog_post');
+  });
+});
+
+describe('noteReason', () => {
+  it('trims, strips markup and collapses whitespace', () => {
+    expect(noteReason('  <b>A pricing</b> page:\n\n **never** compares `trackers`.  ')).toBe(
+      'A pricing page: never compares trackers.',
+    );
+    expect(noteReason('See [the guide](https://example.com/x) instead')).toBe(
+      'See the guide instead',
+    );
+    expect(noteReason('<script>alert(1)</script>')).toBe('alert(1)');
+    expect(noteReason('# Heading\n- list item')).toBe('Heading list item');
+  });
+
+  it(`caps a long reason at ${PAGE_NOTE_MAX} characters, cut at a word`, () => {
+    const long =
+      'This page covers an older version of the product and a different audience '.repeat(5);
+    const reason = noteReason(long);
+    expect(reason.length).toBeLessThanOrEqual(PAGE_NOTE_MAX);
+    expect(reason.endsWith('…')).toBe(true);
+    expect(long.startsWith(reason.slice(0, -1))).toBe(true);
+    expect(noteReason('x'.repeat(400))).toHaveLength(PAGE_NOTE_MAX);
+  });
+
+  it('reads anything but a non-empty string as no reason', () => {
+    expect(noteReason('   ')).toBeNull();
+    expect(noteReason('<br/>')).toBeNull();
+    expect(noteReason(null)).toBeNull();
+    expect(noteReason(42)).toBeNull();
+  });
+});
+
+describe('consideredPages (#2394)', () => {
+  const candidates = [
+    { url: 'https://example.com/pricing', title: 'Pricing', ai_citations: 2, ga_sessions: 40 },
+    { url: 'https://example.com/vs', h1: 'A vs B', ai_citations: 0, ga_sessions: 3 },
+    { url: 'https://example.com/old', title: null, ai_citations: 1, ga_sessions: 0, lastmod: 'x' },
+  ];
+
+  it('keeps every candidate in the stored page shape, with its reason', () => {
+    const pages = consideredPages(candidates, [
+      { pageIndex: 0, reason: 'A pricing page: it never compares trackers.' },
+      { pageIndex: 2, reason: 'Out of date and about another product.' },
+    ]);
+    expect(pages).toEqual([
+      {
+        url: 'https://example.com/pricing',
+        title: 'Pricing',
+        aiCitations: 2,
+        gaSessions: 40,
+        lastmod: undefined,
+        reason: 'A pricing page: it never compares trackers.',
+      },
+      {
+        url: 'https://example.com/vs',
+        title: 'A vs B',
+        aiCitations: 0,
+        gaSessions: 3,
+        lastmod: undefined,
+        reason: null,
+      },
+      {
+        url: 'https://example.com/old',
+        title: null,
+        aiCitations: 1,
+        gaSessions: 0,
+        lastmod: 'x',
+        reason: 'Out of date and about another product.',
+      },
+    ]);
+  });
+
+  it('drops notes on an index out of range, not an integer, or repeated', () => {
+    const pages = consideredPages(candidates, [
+      { pageIndex: 3, reason: 'no such page' },
+      { pageIndex: -1, reason: 'no such page' },
+      { pageIndex: 1.5, reason: 'no such page' },
+      { pageIndex: 1, reason: 'First note.' },
+      { pageIndex: 1, reason: 'Second note.' },
+      { pageIndex: 0, reason: '' },
+      null,
+      { pageIndex: 2 },
+    ]);
+    expect(pages.map((p) => p.reason)).toEqual([null, 'First note.', null]);
+  });
+
+  it('reads missing or malformed notes as none, never failing', () => {
+    for (const notes of [undefined, null, 'notes', { pageIndex: 0, reason: 'x' }, []]) {
+      expect(consideredPages(candidates, notes).map((p) => p.reason)).toEqual([null, null, null]);
+    }
+    expect(consideredPages([], [{ pageIndex: 0, reason: 'x' }])).toEqual([]);
+  });
+
+  it('cleans each reason, then sanitizes and caps it', () => {
+    const [first] = consideredPages(
+      candidates,
+      [{ pageIndex: 0, reason: '[P1] covers it **better**' }],
+      (text) => text.replace('[P1]', 'A vs B'),
+    );
+    expect(first.reason).toBe('A vs B covers it better');
+  });
+
+  it('keeps the trail for create, and when an unusable decision falls back to create', () => {
+    const notes = [{ pageIndex: 0, reason: 'Pricing, not a comparison.' }];
+    const types = assetTypes('b2b');
+    for (const [decision, pageIndexes] of [
+      ['create', []],
+      // Every index out of range: resolveDecision makes it a create with no pages.
+      ['optimize', [7, 9]],
+    ]) {
+      const considered = consideredPages(candidates, notes);
+      const [primary] = buildAssets(
+        { type: 'blog_post', channel: 'owned', decision, pageIndexes, title: 'T' },
+        [],
+        candidates,
+        types,
+      );
+      expect(primary.decision).toBe('create');
+      expect(primary.pages).toEqual([]);
+      const stored = markChosen(considered, primary.pages);
+      expect(stored.map((p) => p.url)).toEqual(candidates.map((p) => p.url));
+      expect(stored[0].reason).toBe('Pricing, not a comparison.');
+      expect(stored.some((p) => p.chosen)).toBe(false);
+    }
+  });
+
+  it('marks the pages an optimize acts on as chosen', () => {
+    const considered = consideredPages(candidates, [{ pageIndex: 0, reason: 'Pricing.' }]);
+    const [primary] = buildAssets(
+      { type: 'comparison', channel: 'owned', decision: 'optimize', pageIndexes: [1], title: 'T' },
+      [],
+      candidates,
+      assetTypes('b2b'),
+    );
+    const stored = markChosen(considered, primary.pages);
+    expect(stored.map((p) => p.chosen ?? false)).toEqual([false, true, false]);
+    expect(stored[0].reason).toBe('Pricing.');
+    // The considered list itself is left as it was.
+    expect(considered.some((p) => p.chosen)).toBe(false);
   });
 });
