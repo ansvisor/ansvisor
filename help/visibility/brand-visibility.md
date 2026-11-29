@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [brand visibility, overview tab, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -46,6 +46,10 @@ A rate based on fewer than 20 answers says **Low sample** and shows no change.
 The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.
 
 The trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
+
+## Rolling and Daily trend
+
+**Rolling**, the default, plots each day as your score over the window of the selected length ending that day, so the last point equals the headline; its tooltip names the window and its answer count. **Daily** scores each day on that day's answers alone, with the count in the tooltip; a hollow dot marks a day with fewer than 20 answers (**Low sample**). Daily moves can come from a different mix of prompts or platforms, or from runs that didn't finish, so they aren't a like-for-like change. The headline stays the score for the whole period, shown as a dotted line in Daily. Your choice is remembered in this browser.
 
 ## Leaderboard
 

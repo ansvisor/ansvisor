@@ -51,6 +51,7 @@ import type { ContentUsage } from '@/lib/content-usage';
 import { percentageChange } from '@/lib/metrics';
 import { parseChangeDrivers, whyChanged, type WhyChanged } from '@/lib/insights-drivers';
 import { parseTrendMarkers, type TrendMarkerData } from '@/lib/insights-trend';
+import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import type { OpportunitySuggestion } from '@/lib/insights-opportunities';
 import {
@@ -3412,6 +3413,12 @@ export interface VisibilityRateTrendData {
    * expands cumulatively from the first row).
    */
   windowDays: number | null;
+  /**
+   * The Daily view (#2371): each day scored on its own answers, from the
+   * same rollup rows, over the same days as `points` (days in between
+   * without answers left empty).
+   */
+  daily: DailyTrendPoint[];
 }
 
 interface VisibilityRateTrendRow {
@@ -3667,7 +3674,14 @@ export async function getVisibilityRateTrend(
   const competitorIds = new Set((competitors ?? []).map((c) => c.id));
   const pinned = (pins?.insights_pinned_competitors ?? []).filter((id) => competitorIds.has(id));
 
-  return { entities, points, summary, pinned, windowDays };
+  return {
+    entities,
+    points,
+    summary,
+    pinned,
+    windowDays,
+    daily: dailyTrendPoints(rows, entityKeys, boundedFrom),
+  };
 }
 
 // ─── Head-to-Head Competitor Comparison ─────────────────────────────────────
