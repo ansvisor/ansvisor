@@ -15,6 +15,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -1091,15 +1092,16 @@ export default function ContentPage() {
   // Generating opportunities costs AI: admins and managers start it, and
   // anyone else reads who can.
   const newButton = canManage ? (
-    <Button
-      onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
-      disabled={generating || loading || limitReached}
-      className="gap-2"
-      title={limitReached ? t('newLimitTooltip', { date: resetsOn }) : undefined}
-    >
-      {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
-      {generating ? t('generating') : t('new')}
-    </Button>
+    <DisabledReason reason={limitReached ? t('newLimitTooltip', { date: resetsOn }) : null}>
+      <Button
+        onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
+        disabled={generating || loading || limitReached}
+        className="gap-2"
+      >
+        {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
+        {generating ? t('generating') : t('new')}
+      </Button>
+    </DisabledReason>
   ) : (
     <span className="text-xs text-muted-foreground">{tManagers('generateOpportunities')}</span>
   );
