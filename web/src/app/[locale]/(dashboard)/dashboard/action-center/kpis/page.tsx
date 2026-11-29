@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
@@ -45,6 +45,9 @@ import { viewRows } from '@/lib/chat/page-view';
 type KpiDatePreset = '7d' | '30d' | '90d';
 const KPI_DATE_PRESETS: readonly KpiDatePreset[] = ['7d', '30d', '90d'];
 const PRESET_DAYS: Record<KpiDatePreset, number> = { '7d': 7, '30d': 30, '90d': 90 };
+
+/** How long a failed KPI read waits before it's read once more. */
+const RETRY_AFTER_MS = 800;
 const KPI_STATUSES: readonly KpiStatus[] = ['on_track', 'at_risk', 'off_track', 'goal_reached'];
 const DAY_MS = 86_400_000;
 
@@ -119,11 +122,26 @@ function KpisContent({ brand }: { brand: Brand }) {
     { action: tActions('editKpis') },
   );
 
+  // Each load has its number: only the latest one's result or failure is
+  // shown, so a range picked while another was loading can't be overwritten
+  // by the older one coming back late (or failing).
+  const loadSeq = useRef(0);
   const load = useCallback(async () => {
+    const seq = ++loadSeq.current;
+    const current = () => seq === loadSeq.current;
     setIsLoading(true);
     setLoadFailed(false);
+    // One read failing at random (a slow query on a busy database) is read
+    // once more before the page says it couldn't load.
+    const read = () =>
+      getKpiSnapshots(brand.id, window).catch(async () => {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_AFTER_MS));
+        if (!current()) throw new Error('stale');
+        return getKpiSnapshots(brand.id, window);
+      });
     try {
-      let next = await getKpiSnapshots(brand.id, window);
+      let next = await read();
+      if (!current()) return;
       let unsaved: KpiSnapshot[] | null = null;
       if (!next.configured && next.everSetUp === false) {
         if (canManage && !isLocked) {
@@ -133,17 +151,18 @@ function KpisContent({ brand }: { brand: Brand }) {
           // React's development double run does) must not hide the note.
           const seeded = await seedKpiPresets(brand.id).catch(() => false);
           if (seeded) setJustSetUp(true);
-          next = await getKpiSnapshots(brand.id, window);
+          next = await read();
         } else {
           unsaved = await getKpiPresetPreview(brand.id, window).catch(() => null);
         }
+        if (!current()) return;
       }
       setPreview(unsaved);
       setResult(next);
     } catch {
-      setLoadFailed(true);
+      if (current()) setLoadFailed(true);
     } finally {
-      setIsLoading(false);
+      if (current()) setIsLoading(false);
     }
   }, [brand.id, window, canManage, isLocked]);
 
@@ -164,7 +183,8 @@ function KpisContent({ brand }: { brand: Brand }) {
   const visible = kpis.filter(
     (k) =>
       (category === 'all' || k.category === category) &&
-      (statusFilter.size === 0 || statusFilter.has(k.status)),
+      // A row with a note (AI Revenue without e-commerce) has no status to match.
+      (statusFilter.size === 0 || (!k.note && statusFilter.has(k.status))),
   );
 
   const toggleStatus = (status: KpiStatus) => {
@@ -321,6 +341,29 @@ function KpisContent({ brand }: { brand: Brand }) {
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
+          {/* The date range first, where History's other tabs have it. */}
+          <div
+            className="flex h-8 overflow-hidden rounded-md border"
+            role="group"
+            aria-label={t('dateRangeAria')}
+          >
+            {KPI_DATE_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setDatePreset(preset)}
+                aria-pressed={datePreset === preset}
+                className={cn(
+                  'px-3 text-xs font-medium transition-colors',
+                  datePreset === preset
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card text-foreground hover:bg-muted',
+                )}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
           <CategoryPill
             label={t('allKpis')}
             count={kpis.length}
@@ -367,28 +410,6 @@ function KpisContent({ brand }: { brand: Brand }) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <div
-            className="flex h-8 overflow-hidden rounded-md border"
-            role="group"
-            aria-label={t('dateRangeAria')}
-          >
-            {KPI_DATE_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setDatePreset(preset)}
-                aria-pressed={datePreset === preset}
-                className={cn(
-                  'px-3 text-xs font-medium transition-colors',
-                  datePreset === preset
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-foreground hover:bg-muted',
-                )}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
           {!previewing && (
             <>
               <Button variant="outline" size="sm" className="text-xs" onClick={() => openDrawer()}>

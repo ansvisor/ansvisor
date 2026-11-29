@@ -78,6 +78,12 @@ import { isNoPlan } from '@/lib/billing/no-plan';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAiText } from '@/hooks/use-ai-text';
 import { OpportunityActions } from '@/components/content/opportunity-actions';
+import {
+  WorkflowSendDialog,
+  useWorkflowDestination,
+  workflowHost,
+  workflowMissing,
+} from '@/components/content/workflow-send';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { WriteThisDialog } from '@/components/content/write-this-dialog';
 import { useAssetTypeLabel } from '@/hooks/use-asset-type-label';
@@ -183,6 +189,7 @@ export function OpportunityDetail({
   onChanged,
   onPrioritized,
   onOpportunity,
+  workflowSend,
 }: {
   id: string;
   /** In the list's drawer: no back link, and the layout follows the drawer's width. */
@@ -196,6 +203,17 @@ export function OpportunityDetail({
   onPrioritized?: (id: string) => void;
   /** Its own page: the opportunity as read, for Chat's side panel (the page sends it). */
   onOpportunity?: (opportunity: ContentOpportunity) => void;
+  /**
+   * In the list's drawer, the list's Send to workflow (UX-02): its question
+   * (`ask` runs the send once confirmed) and, while no webhook takes
+   * opportunities, Connect a workflow. null while the list hasn't read the
+   * webhook. Left out on its own page, which asks with its own read.
+   */
+  workflowSend?: {
+    missing: boolean;
+    ask: (send: () => void) => void;
+    connect: () => void;
+  } | null;
 }) {
   const t = useTranslations('content');
   const failureToast = useFailureToast();
@@ -273,6 +291,10 @@ export function OpportunityDetail({
       cancelled = true;
     };
   }, [brandId, id, canManage]);
+  // Send to workflow on its own page asks with its own read (UX-02); in the
+  // list's drawer the list's question and read are used instead.
+  const ownWorkflow = useWorkflowDestination(brandId, canManage && workflowSend === undefined);
+  const [askSend, setAskSend] = useState(false);
   const handleSendToPlan = async () => {
     if (!brandId) return;
     try {
@@ -511,6 +533,25 @@ export function OpportunityDetail({
   // Sending to the webhook is for admins and managers, as the server allows it.
   const canSendToWorkflow = canManage && !['dismissed', 'archived'].includes(opportunity.status);
 
+  // Send to workflow asks first (UX-02): the list's question in its drawer,
+  // its own here; with no webhook for opportunities, the drawer offers
+  // Connect a workflow and its own page leaves Send out.
+  const sendItem = (ask: () => void) => ({
+    sending,
+    sentBefore: !!opportunity.webhookSentAt,
+    onSend: guard(ask, { action: tActions('sendToWorkflow') }),
+  });
+  const workflowItem =
+    workflowSend !== undefined
+      ? workflowSend === null
+        ? null
+        : workflowSend.missing
+          ? { onConnect: workflowSend.connect }
+          : sendItem(() => workflowSend.ask(() => void handleSend()))
+      : ownWorkflow === null || workflowMissing(ownWorkflow)
+        ? null
+        : sendItem(() => setAskSend(true));
+
   // Export (the user's spec): what Copy All Data copies, as a file.
   const handleExport = async (format: OpportunityExportFormat) => {
     const doc = opportunityDocument(opportunity, brief, fanoutQueries, assetTypeLabel, volume);
@@ -687,15 +728,7 @@ export function OpportunityDetail({
                 }
               : null
           }
-          workflow={
-            canSendToWorkflow
-              ? {
-                  sending,
-                  sentBefore: !!opportunity.webhookSentAt,
-                  onSend: guard(() => void handleSend(), { action: tActions('sendToWorkflow') }),
-                }
-              : null
-          }
+          workflow={canSendToWorkflow ? workflowItem : null}
           onCopy={() => void handleCopy()}
           onExport={(format) => void handleExport(format)}
           onReviewed={
@@ -703,8 +736,10 @@ export function OpportunityDetail({
               ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
               : undefined
           }
+          // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
+          // and bringing it back is for admins and managers, as the server allows it.
           onRestore={
-            opportunity.status === 'archived'
+            opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
               ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
               : undefined
           }
@@ -1093,6 +1128,17 @@ export function OpportunityDetail({
         onOpenChange={setWriteThisOpen}
         siteType={siteTypeOf(opportunityBrand ?? {})}
       />
+      {workflowSend === undefined && (
+        <WorkflowSendDialog
+          count={askSend ? 1 : null}
+          host={workflowHost(ownWorkflow)}
+          onConfirm={() => {
+            setAskSend(false);
+            void handleSend();
+          }}
+          onCancel={() => setAskSend(false)}
+        />
+      )}
     </div>
   );
 }

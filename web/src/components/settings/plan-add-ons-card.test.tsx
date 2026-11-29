@@ -131,6 +131,35 @@ describe('the add-ons card', () => {
     expect(text).toContain('10x AI usage');
   });
 
+  it('says what is due today on the button, and marks the plan as already paid', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 5 },
+      dueTodayCents: 4688,
+      totalCents: 27400,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    await render();
+    expect(container.textContent).toContain('Already in your subscription · no change');
+    await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
+    // Before Stripe answers, the button doesn't guess an amount.
+    expect(byText('Review and pay')?.textContent).toBe('Review and pay');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    });
+    expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
+    expect(byText('Review and pay')?.textContent).toBe('Review and pay $46.88');
+    expect(container.textContent).toContain(
+      'Due today: $46.88, only for the days left until Nov 29, 2026. From Nov 29, 2026, you pay the monthly total above.',
+    );
+  });
+
   it('reviews the whole cart with Stripe’s figures, then pays it once', async () => {
     api.preview.mockResolvedValue({
       ok: true,
@@ -224,6 +253,8 @@ describe('the add-ons card', () => {
     expect(text()).toContain('Buy extra tracking credits');
     expect(text()).toContain('Growth includes 250 slots on each standard platform.');
     expect(text()).toContain('In your plan');
+    // The Extra slots header explains a slot on hover, from an (i) button.
+    expect(document.querySelector('th button[aria-label="What is a slot?"]')).not.toBeNull();
     expect(text()).toContain('Extra tracking: $0 a month. Add $500 more a month for 5% off');
 
     const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
@@ -233,7 +264,7 @@ describe('the add-ons card', () => {
     expect(text()).toContain('Add $460 more a month for 10% off the part above $1,000.');
     // The cart: what the plan will have, and the monthly total.
     const cart = document.querySelector('[data-slot="add-ons-cart"]')!.textContent ?? '';
-    expect(cart).toContain('Growth plan$249/mo');
+    expect(cart).toContain('Growth planAlready in your subscription · no change$249/mo');
     expect(cart).toContain('Claude extra tracking900 slots');
     expect(cart).toContain('$538/mo');
     expect(cart).toContain('Monthly total from the next renewal $787/mo');
@@ -261,6 +292,27 @@ describe('the add-ons card', () => {
     const dialog = document.body.textContent ?? '';
     expect(dialog).toContain('Claude slots900 (+900 added)');
     expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
+  });
+
+  it('shows the answers a month and price per 1,000 the picked slots give', async () => {
+    await render({ slots: SLOTS });
+    expect(container.textContent).not.toContain('answers a month');
+    await click(document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!);
+    // 250 + 100 slots a day × 30 days; $249 + $60 over 10,500 answers.
+    expect(container.textContent).toContain('Up to 10,500 answers a month · $29.43 per 1,000');
+  });
+
+  it('tells the page what it read', async () => {
+    const onRead = vi.fn();
+    api.read.mockResolvedValue({ ok: true, addOns: { ...VIEW, slots: SLOTS } });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <PlanAddOnsCard onRead={onRead} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(onRead).toHaveBeenCalledWith(expect.objectContaining({ slots: SLOTS }));
   });
 
   it('takes a platform out of the cart with ×, and undoes everything', async () => {

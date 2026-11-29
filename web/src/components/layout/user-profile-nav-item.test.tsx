@@ -9,6 +9,14 @@ import { useAuthStore } from '@/stores/use-auth-store';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useSettingsStateStore } from '@/stores/use-settings-state-store';
 
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
+
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push, refresh: vi.fn() }),

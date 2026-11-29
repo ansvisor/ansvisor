@@ -16,7 +16,7 @@ sources: [web/src/components/settings/plan-add-ons-card.tsx, web/src/components/
 
 ## Tracking slots
 
-A slot tracks one prompt in one location on one platform, every day. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Tracking slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.
+A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Tracking slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.
 
 Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
 
@@ -36,7 +36,7 @@ On a yearly plan, slots and brands show yearly prices, with 2 months free.
 
 ## Review and pay
 
-Pick what you want, then click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.
+Pick what you want. The cart then shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.
 
 Only admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if your plan is set to end, keep it first.
 

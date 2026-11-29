@@ -6,6 +6,7 @@ import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -28,22 +29,15 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
-
-/**
- * Prompt slots left on the plan: null when the plan has no cap, or it
- * couldn't be read (the server still checks each prompt).
- */
-function slotsLeftOf(quota: { maxPrompts: number; used: number } | null): number | null {
-  if (!quota || quota.maxPrompts === -1) return null;
-  return Math.max(0, quota.maxPrompts - quota.used);
-}
+import { PromptRoomLine, roomLeftOf } from '@/components/prompts/prompt-room';
 
 /**
  * Google queries you don't track yet (AT-009, spec §3.6), beside "Is AI
  * taking Google clicks?" in the Google Search Console section: the top
  * Search Console queries by clicks that no tracked prompt covers. Track adds
- * a query as a prompt; Track all adds the listed ones, as many as the plan's
- * prompt slots allow (PROMPT-012). A tracked query leaves the list.
+ * a query as a prompt; Track these N adds the listed ones. Each uses one of
+ * the plan's prompt locations, and past what's left the rest wait for a spot
+ * (PROMPT-012): the button says so first (UX-01). A tracked query leaves the list.
  */
 export function UntrackedQueriesCard({
   brandId,
@@ -66,6 +60,7 @@ export function UntrackedQueriesCard({
   // upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tRoom = useTranslations('prompts.room');
   const caughtError = useCaughtErrorText();
   const serverError = useServerErrorText();
   // A brand with no topic yet: Track asks for one first.
@@ -77,10 +72,10 @@ export function UntrackedQueriesCard({
     key: string;
     result: TrafficUntrackedQueries | null;
   } | null>(null);
-  // The prompt slots left don't depend on the range: read again only after
-  // a Track.
+  // The prompt locations left don't depend on the range: read again only
+  // after a Track.
   const quotaKey = `${brandId}|${reloads}`;
-  const [quota, setQuota] = useState<{ key: string; slotsLeft: number | null } | null>(null);
+  const [quota, setQuota] = useState<{ key: string; left: number | null } | null>(null);
   const [tracking, setTracking] = useState<Set<string>>(new Set());
 
   useEffect(() => {
@@ -104,7 +99,7 @@ export function UntrackedQueriesCard({
     getLocationQuota(brandId)
       .catch(() => null)
       .then((q) => {
-        if (!cancelled) setQuota({ key: quotaKey, slotsLeft: slotsLeftOf(q) });
+        if (!cancelled) setQuota({ key: quotaKey, left: roomLeftOf(q) });
       });
     return () => {
       cancelled = true;
@@ -114,9 +109,9 @@ export function UntrackedQueriesCard({
   useRangeReady('untrackedQueries', loaded?.key === key && quota?.key === quotaKey);
   const current = loaded?.key === key && quota?.key === quotaKey ? loaded : null;
   const result = current?.result ?? null;
-  const slotsLeft = current ? (quota?.slotsLeft ?? null) : null;
+  const left = current ? (quota?.left ?? null) : null;
   const busy = tracking.size > 0;
-  // No free slot doesn't stop Track; the prompts wait for a spot.
+  // No free prompt location doesn't stop Track; the prompts wait for a spot.
   const showWaiting = useWaitingForSpotToast();
 
   const track = guard(
@@ -154,7 +149,10 @@ export function UntrackedQueriesCard({
     { action: tActions('trackPrompts') },
   );
 
-  const trackTitle = !canTrack ? t('trackNotAllowed') : undefined;
+  // Why Track is off; DisabledReason shows it, as a disabled button gets no hover.
+  const trackReason = !canTrack ? t('trackNotAllowed') : undefined;
+  // A full plan: said before the click that a Track saves it waiting.
+  const trackHint = canTrack && left === 0 ? tRoom('savedWaiting') : undefined;
   const trackable = canTrack && !busy;
   const allCount = result ? result.rows.length : 0;
 
@@ -196,19 +194,19 @@ export function UntrackedQueriesCard({
               {formatNumber(row.impressions)}
             </TableCell>
             <TableCell className="pe-6 text-end">
-              {/* A span carries the tooltip: a disabled button gets no hover. */}
-              <span title={trackTitle}>
+              <DisabledReason reason={trackReason}>
                 <Button
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
                   disabled={!trackable}
                   onClick={() => void track([row.query])}
                 >
                   {tracking.has(row.query) && <Loader2 className="h-3 w-3 animate-spin" />}
                   {t('track')}
                 </Button>
-              </span>
+              </DisabledReason>
             </TableCell>
           </TableRow>
         ))}
@@ -243,23 +241,28 @@ export function UntrackedQueriesCard({
                 count: `${formatNumber(result.count)}${result.capped ? '+' : ''}`,
               })}
             </span>
-            <span title={trackTitle}>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-7 gap-1.5 text-xs"
-                disabled={!trackable || allCount === 0}
-                onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
-              >
-                {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
-                {t('trackAll', { count: allCount })}
-              </Button>
-            </span>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {canTrack && <PromptRoomLine count={allCount} left={left} />}
+              <DisabledReason reason={trackReason}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
+                  disabled={!trackable || allCount === 0}
+                  onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
+                >
+                  {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
+                  {t('trackThese', { count: allCount })}
+                </Button>
+              </DisabledReason>
+            </div>
           </div>
         )}
         <p className="px-6 py-3 text-xs text-muted-foreground">
-          {slotsLeft !== null
-            ? `${t('legend')} ${t('slotsLeft', { count: slotsLeft })}`
+          {/* The count left, unless the line beside Track these N already says it. */}
+          {left !== null && !(canTrack && allCount > 0)
+            ? `${t('legend')} ${t('locationsLeft', { count: left })}`
             : t('legend')}
         </p>
         {topicFirst.dialog}

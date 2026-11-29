@@ -16,6 +16,7 @@ import {
   ListChecks,
   ListPlus,
   MoreHorizontal,
+  PlugZap,
   RefreshCw,
   RotateCcw,
   Send,
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import type { OpportunityExportFormat } from '@/lib/content/opportunity-export';
 import {
   DropdownMenu,
@@ -90,8 +92,14 @@ export function OpportunityActions({
   plan: { prioritized: boolean | undefined; onSend: () => void; onOpen: () => void } | null;
   /** Another angle (CONTENT-006); null when it isn't offered. */
   alternative: { running: boolean; onOpen: () => void } | null;
-  /** The CMS webhook; null when it isn't offered. */
-  workflow: { sending: boolean; sentBefore: boolean; onSend: () => void } | null;
+  /**
+   * The workflow webhook: Send (it asks first), or Connect a workflow while
+   * none takes opportunities (UX-02); null when it isn't offered.
+   */
+  workflow:
+    | { sending: boolean; sentBefore: boolean; onSend: () => void }
+    | { onConnect: () => void }
+    | null;
   onCopy: () => void;
   /** Export (the user's spec): the write-up as CSV, Excel or Word. */
   onExport: (format: OpportunityExportFormat) => void;
@@ -133,17 +141,18 @@ export function OpportunityActions({
         </Button>
       ) : (
         brief.onGenerate && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={brief.onGenerate}
-            disabled={brief.generating || brief.blockedReason !== null}
-            title={brief.blockedReason ?? undefined}
-            className="gap-2"
-          >
-            {brief.generating ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
-            {brief.generating ? t('generatingBrief') : t('generateBrief')}
-          </Button>
+          <DisabledReason reason={brief.blockedReason}>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={brief.onGenerate}
+              disabled={brief.generating || brief.blockedReason !== null}
+              className="gap-2"
+            >
+              {brief.generating ? <LoadingDots /> : <Sparkles className="h-4 w-4" />}
+              {brief.generating ? t('generatingBrief') : t('generateBrief')}
+            </Button>
+          </DisabledReason>
         )
       )}
       {showContent &&
@@ -242,20 +251,26 @@ export function OpportunityActions({
               {alternative.running ? t('alternative.running') : t('alternative.button')}
             </DropdownMenuItem>
           )}
-          {workflow && (
-            <DropdownMenuItem
-              className="gap-2"
-              onClick={workflow.onSend}
-              disabled={workflow.sending}
-            >
-              {workflow.sending ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
-              {workflow.sending
-                ? t('sending')
-                : workflow.sentBefore
-                  ? t('sendAgain')
-                  : t('sendToWorkflow')}
-            </DropdownMenuItem>
-          )}
+          {workflow &&
+            ('onConnect' in workflow ? (
+              <DropdownMenuItem className="gap-2" onClick={workflow.onConnect}>
+                <PlugZap className="h-3.5 w-3.5" />
+                {t('connectWorkflow')}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                className="gap-2"
+                onClick={workflow.onSend}
+                disabled={workflow.sending}
+              >
+                {workflow.sending ? <LoadingDots /> : <Send className="h-3.5 w-3.5" />}
+                {workflow.sending
+                  ? t('sending')
+                  : workflow.sentBefore
+                    ? t('sendAgain')
+                    : t('sendToWorkflow')}
+              </DropdownMenuItem>
+            ))}
           <DropdownMenuItem className="gap-2" onClick={onCopy}>
             <Copy className="h-3.5 w-3.5" />
             {t('copyAllData')}

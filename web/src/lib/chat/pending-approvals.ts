@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import messages from '../../../messages/en.json';
 import type { ChatActor } from './engine';
 import type { PendingCalls } from './engine-store';
-import { chatTool } from './registry/tools';
+import { chatToolFor } from './registry/extension-tools';
 import { inRunLocale } from './run-locale';
 
 /**
@@ -106,10 +106,11 @@ export const togetherOf = (items: PendingApproval[]) =>
 /** The draft a waiting card changes, for a change a card asks for (never a go-live click). */
 function draftOfCard(
   pending: PendingCalls,
+  organizationId: string,
 ): { draftId: string; toolKey: string; rewritesPage: boolean } | null {
   if (pending.kind !== 'ask') return null;
   const call = pending.calls[pending.index];
-  const tool = call ? chatTool(call.toolName) : undefined;
+  const tool = call ? chatToolFor(call.toolName, organizationId) : undefined;
   const brandOf = tool?.brandOf;
   if (!tool || tool.class !== 'write' || tool.flags.goLiveOnOwn || tool.flags.costCard) return null;
   if (!brandOf || !('lookup' in brandOf) || brandOf.lookup !== 'content_drafts') return null;
@@ -163,7 +164,7 @@ export async function readPendingApprovals(
   const cards = states.flatMap((state) => {
     if (!state.pending || state.progress?.brandId !== brandId) return [];
     const pending = state.pending as PendingCalls;
-    const card = draftOfCard(pending);
+    const card = draftOfCard(pending, actor.organizationId);
     return card ? [{ runId: state.run_id, pending, ...card }] : [];
   });
   if (cards.length === 0) return [];

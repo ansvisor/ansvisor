@@ -83,7 +83,17 @@
     "location_limit": "Your plan's prompt locations are full: each prompt counts once per location it tracks, and paused prompts don't count. Remove or pause some, or upgrade your plan.",
     "brand_limit": "Your plan's brands are all in use. Upgrade your plan to add more.",
     "demo_brand": "This is the demo brand: its data is sample data, so it can't be changed or run. Make the change on your own brand.",
-    "admin_required": "Only an Admin can do this. Ask an Admin of your workspace."
+    "admin_required": "Only an Admin can do this. Ask an Admin of your workspace.",
+    "no_platform": "Select at least one platform or model.",
+    "no_location": "Select at least one location.",
+    "unknown_location": "{count, plural, one {This location code isn't known} other {These location codes aren't known}}: {codes}.",
+    "no_prompt": "Select at least one prompt.",
+    "no_tag": "Enter at least one tag.",
+    "prompts_unavailable": "None of the selected prompts are available any more. Reload the page and try again.",
+    "text_required": "Enter the prompt's text.",
+    "limit_check_failed": "Couldn't check your plan's prompt locations. Try again.",
+    "too_many_prompts": "Import at most {max, number} prompts at a time.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {isn't} other {aren't}} in your plan. Add platform slots in Settings › Billing."
   },
   "aiUsage": {
     "meter": {
@@ -467,6 +477,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "hint": "Change it any time with ☀︎/☾ next to the logo in the menu."
+    },
     "setup": {
       "brandTitle": "Set up your brand",
       "brandIntro": "See how AI platforms talk about you. Add your first brand to get started.",
@@ -553,6 +569,25 @@
     }
   },
   "planOffer": {
+    "why": {
+      "label": "Why Ansvisor",
+      "answers": {
+        "title": "Real answers, not guesses",
+        "body": "See the AI answers behind each number, and how it's calculated. Open source."
+      },
+      "actions": {
+        "title": "Actions, not only reports",
+        "body": "Each finding becomes a task. Agents can do many of them for you."
+      },
+      "price": {
+        "title": "Clear price",
+        "body": "Pay for the prompts you track on each platform. Add more when you need it."
+      },
+      "results": {
+        "title": "Results you can show",
+        "body": "Visibility and AI visits over time, in reports you can share."
+      }
+    },
     "checkoutCanceled": {
       "title": "Your payment wasn’t completed, so nothing was charged.",
       "body": "You can try again whenever you’re ready.",
@@ -754,6 +789,61 @@
     "collapseRail": "Collapse the Ansvisor menu",
     "railTip": "Ansvisor · hover or click to expand"
   },
+  "connectAiApps": {
+    "menuLabel": "Connect AI apps",
+    "mcpTag": "MCP",
+    "title": "Connect AI apps",
+    "intro": "Ask about your brand's AI visibility from the app you already use. It acts as you, with your role and your brands.",
+    "back": "Back to apps",
+    "groupChat": "Chat apps · sign in, no key",
+    "groupChatKey": "Chat apps",
+    "groupEditors": "Code editors",
+    "groupMore": "More apps",
+    "pillSignIn": "Sign in",
+    "pillApiKey": "API key",
+    "claudeSub": "Web, desktop, mobile and Claude Code",
+    "chatgptSub": "As a custom connector, where your plan allows",
+    "otherName": "Other MCP clients",
+    "otherSub": "Codex, Gemini CLI, Windsurf, Zed and more",
+    "serverAddress": "Server address",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Select the text and copy it instead.",
+    "manageInSettings": "Manage in Settings",
+    "guide": "MCP guide",
+    "connectApp": "Connect {app}",
+    "claudeTabApp": "Claude app",
+    "claudeTabCode": "Claude Code",
+    "stepCopyAddress": "Copy the server address.",
+    "claudeStep2": "In Claude, open <b>Settings › Connectors</b> and choose <b>Add custom connector</b>. Name it <b>Ansvisor</b> and paste the address. Leave the key and header fields empty.",
+    "claudeTeamNote": "On Claude Team or Enterprise, an owner adds the connector under Organization settings › Connectors first.",
+    "claudeStep3": "Click <b>Connect</b> in Claude. Ansvisor opens: sign in and click <b>Allow</b>.",
+    "chooseAccess": "You choose there whether {app} may only read, or also make the changes you ask for.",
+    "claudeCodeStep1": "Run this in your terminal:",
+    "claudeCodeStep2": "In Claude Code, run <b>/mcp</b>, pick <b>ansvisor</b> and sign in in your browser.",
+    "chatgptStep2": "In ChatGPT's settings, add a <b>custom connector</b> named <b>Ansvisor</b> with this address. If ChatGPT asks how it signs in, choose <b>OAuth</b>.",
+    "chatgptPlanNote": "Which ChatGPT plans and workspaces can add a custom connector is up to ChatGPT, not Ansvisor. A workspace admin may need to allow it.",
+    "chatgptStep3": "ChatGPT opens Ansvisor: sign in and click <b>Allow</b>.",
+    "chatgptNeedsSignIn": "ChatGPT connects only by signing in, which isn't available on this Ansvisor. Use another app with an API key.",
+    "keyIntro": "{app} connects with an API key. The key acts as you, with your role and your brands.",
+    "keyStep1": "Create an API key in Settings. It's shown only once, so keep it somewhere safe.",
+    "createKey": "Create an API key",
+    "cursorStep2": "Paste this into <b>~/.cursor/mcp.json</b> (all projects) or <b>.cursor/mcp.json</b> (one project), and set <b>ANSVISOR_TOKEN</b> to your key:",
+    "vscodeStep2": "Paste this into <b>.vscode/mcp.json</b>, or run <b>MCP: Open User Configuration</b> for every workspace. VS Code asks for the key the first time it connects:",
+    "checkStep": "Check it: ask your app <b>“List my Ansvisor brands”</b>.",
+    "keyOnlyNote": "Signing in from apps isn't available on this Ansvisor. Connect with an API key instead.",
+    "trialNote": "Signing in from an app needs a paid plan. In the free trial, connect with an API key: it reads your data.",
+    "endedNote": "Your workspace's plan has ended. Apps that sign in work again once an admin chooses a plan. An API key can still read.",
+    "choosePlan": "Choose a plan",
+    "askAdmin": "Ask an admin to choose a plan.",
+    "chatgptNeedsPlan": "ChatGPT connects only by signing in, which needs a paid plan.",
+    "keySetupInSettings": "The key's window has a ready-to-paste setup for Claude Code and Claude Desktop under Connect a client.",
+    "otherIntro": "Ansvisor works with any app that speaks MCP over HTTP. The MCP guide has the setup for each one.",
+    "otherSignInTitle": "Sign in",
+    "otherSignInBody": "If your app supports MCP sign-in, give it this address with no key or header. It opens Ansvisor: sign in and click <b>Allow</b>.",
+    "otherKeyTitle": "API key",
+    "otherKeyBody": "For apps that can't sign in. Create a key in Settings to get a ready-to-paste setup for your app."
+  },
   "accountMenu": {
     "open": "Account menu",
     "openFor": "{name}, account menu",
@@ -861,6 +951,17 @@
       "testSinglePrompt": "Test Single Prompt",
       "runAll": "Run All"
     },
+    "runAllConfirm": {
+      "title": "Run every prompt now?",
+      "cost": "Each answer is a paid request on the AI and answer provider keys this install uses.",
+      "counting": "Counting your prompts…",
+      "uncounted": "It runs every active prompt on its platforms now.",
+      "empty": "There are no active prompts to run. Add prompts first.",
+      "scope": "{prompts, plural, one {# prompt} other {# prompts}} on {platforms, plural, one {# platform} other {# platforms}}",
+      "answers": "Up to {count, plural, one {# answer} other {# answers}}: one per prompt, platform and location",
+      "cancel": "Cancel",
+      "confirm": "Run All"
+    },
     "readError": {
       "title": "Couldn't load this data",
       "body": "The read failed or took too long. Nothing is lost: try again.",
@@ -948,6 +1049,7 @@
         "impact": "{level} impact",
         "effort": "about {effort}",
         "steps": "{done} of {total} steps done",
+        "past": "Before: {improved} of {results} similar actions improved results",
         "firstStep": "First step: {step}",
         "start": "Start",
         "continue": "Continue",
@@ -1241,6 +1343,9 @@
         "goal_reached": "Goal Reached"
       },
       "pointsChange": "{value} pts",
+      "notes": {
+        "no_revenue": "No revenue reported by Google Analytics; it needs e-commerce tracking"
+      },
       "score": "{value}/100",
       "vsGoalAria": "{progress}% of goal",
       "editKpis": "Edit KPIs",
@@ -1316,6 +1421,7 @@
       "targetAria": "Target for {name}",
       "invalidTarget": "Targets must be positive; percent and score targets can't exceed 100.",
       "scoreSuffix": "/100",
+      "needsGa": "Needs Google Analytics",
       "callout": {
         "title": "This KPI framework will drive your Action Center.",
         "description": "Actions and recommendations are prioritized based on your KPI goals."
@@ -1346,6 +1452,14 @@
       "ai_referral_traffic": {
         "name": "AI Referral Traffic",
         "description": "Visits arriving from AI platforms"
+      },
+      "ai_conversions": {
+        "name": "AI Conversions",
+        "description": "Key events from AI-referred sessions (Google Analytics)"
+      },
+      "ai_revenue": {
+        "name": "AI Revenue",
+        "description": "Revenue from AI-referred sessions (Google Analytics)"
       },
       "positive_sentiment": {
         "name": "Positive Sentiment",
@@ -2157,9 +2271,10 @@
         },
         "notScored": "Not scored yet",
         "why": "Why this priority?",
+        "pastTag": "{improved} of {results} worked",
         "lowConfidence": {
-          "tip": "Based on {why}. Confidence is only one part of the score, so impact and demand can still rank it high. Check it before acting.",
-          "sentTip": "Rated from what it was sent with, not from detected findings. Check it before acting."
+          "tip": "Based on {why}. Google Analytics, Search Console or a site audit can add a second kind of evidence. This is one part of the score; impact and demand still rank it.",
+          "sentTip": "Rated from what it was sent with, not from detected findings."
         },
         "reason": {
           "change": {
@@ -2215,10 +2330,11 @@
           "sources": "confirmed by {count} sources",
           "confidence": {
             "line": "{level} — {why}.",
-            "low": "Low confidence",
-            "medium": "Medium confidence",
-            "high": "High confidence",
+            "low": "Single source",
+            "medium": "Confirmed",
+            "high": "Well confirmed",
             "found": "{kinds, plural, one {one kind of finding} other {# kinds of finding}}{sources, plural, =0 {} one { from one source} other { from # sources}}",
+            "held": "{found}{nights, plural, =0 {} one {, seen on # night} other {, seen on # nights in a row}}{prompts, plural, =0 {} one { on # prompt} other { across # prompts}}",
             "sent": "rated from what it was sent with, not from detected findings"
           },
           "sentence": {
@@ -2333,6 +2449,13 @@
         "goal": "Goal",
         "doneWhen": "Done when",
         "whatHappened": "What happened",
+        "runs": {
+          "title": "Runs on this action",
+          "chat": "Chat",
+          "deletedAgent": "A deleted agent",
+          "status": "{status, select, queued {Queued · starts when its turn comes} running {Working} needs_you {Needs you} done {Done} failed {Failed} stopped {Stopped} skipped {Skipped} paused_cap {Paused at its AI limit} started {Started} other {}}",
+          "open": "Open chat"
+        },
         "kpis": "KPIs",
         "kpiBrandGoal": "{timeframe, select, weekly {Brand weekly goal} quarterly {Brand quarterly goal} other {Brand monthly goal}}: {target}",
         "noKpis": "No configured KPIs are linked to this action.",
@@ -7642,6 +7765,7 @@
     "toast": {
       "ran": "{count, plural, one {Run queued for {brand}} other {# runs queued, one a brand}}",
       "ranAgain": "Already started a minute ago",
+      "openRuns": "Open runs",
       "paused": "{name} paused · its triggers stop until you resume it",
       "resumed": "{name} resumed",
       "activated": "Agent is on. Next run {when}",
@@ -7662,6 +7786,15 @@
       "body": "“{name}” will be deleted. Its past runs and files stay.",
       "cancel": "Cancel",
       "confirm": "Delete"
+    },
+    "runConfirm": {
+      "title": "Run {name} now?",
+      "brands": "{count, plural, one {Runs on # brand} other {Runs on # brands, one run each}}",
+      "usage": "Uses your plan's AI usage.",
+      "usageCap": "Uses your plan's AI usage: at most {cap} of your monthly AI limit a run.",
+      "usageAverage": "Its runs used about {average} each over the last 30 days.",
+      "ownKey": "Billed to your {provider} key, not your plan's AI usage.",
+      "cancel": "Cancel"
     },
     "skills": {
       "winback": "Win back lost citations",
@@ -10502,15 +10635,23 @@
       "leaderScore": "leader {score}",
       "youLead": "you lead",
       "track": "Track",
-      "trackCount": "Track {count}",
+      "reviewTrack": "Review & track",
       "trackHint": "Start tracking this prompt",
-      "trackCountHint": "Start tracking the {count} prompts suggested for {topic}",
+      "reviewTrackHint": "See the {count} prompts suggested for {topic} and pick which to track",
+      "reviewLabel": "Prompts suggested for {topic}",
+      "trackSelected": "Track {count, plural, one {# prompt} other {# prompts}}",
+      "room": "{used, number} of {max, number} prompt locations used · {left, number} left",
+      "uses": "Uses {count, plural, one {# prompt location} other {# prompt locations}}",
+      "usesOfLeft": "Uses {count, number} of your {left, plural, one {# prompt location} other {# prompt locations}} left",
+      "inLocation": "in {location}",
+      "usesLocations": "uses {count, plural, one {# prompt location} other {# prompt locations}}",
+      "roomFor": "{count, plural, =0 {No room now.} one {Room for # now.} other {Room for # now.}} Tick more and they wait for a free slot, or add slots.",
+      "addSlots": "Add slots",
       "planFull": "Your plan's prompt locations are full",
       "tracked": "Now tracking {count, plural, one {# prompt} other {# prompts}}",
       "trackedPartly": "Tracked {tracked} of {total}: your plan's prompt locations are full.",
       "trackFailed": "Couldn't track the suggestions.",
       "openPrompts": "Open",
-      "addingPrompts": "Adding prompts to Tracked Prompts…",
       "empty": "No prompt suggestions yet. Generate ideas to see what to track next.",
       "unrated": "These suggestions aren't rated for fit yet. New suggestions are rated when they refresh, within a monthly allowance on your plan.",
       "noneRelevant": "No suggestion fits your brand closely enough right now. Refresh for new ideas.",
@@ -10773,6 +10914,10 @@
     "page": {
       "noDataTitle": "No tracking data yet",
       "noDataBody": "Run your prompts through AI platforms to see how your brand appears in AI-generated responses.",
+      "noDataBodyCloud": "Ansvisor asks AI platforms your prompts once a day. Your first answers arrive within a day of adding prompts.",
+      "noDataWaiting": "{count, plural, one {# prompt is waiting for a spot on your plan, so it isn't asked yet.} other {# prompts are waiting for a spot on your plan, so they aren't asked yet.}}",
+      "addPrompts": "Add prompts",
+      "seeWaiting": "See waiting prompts",
       "testSingle": "Or test a single prompt",
       "noResults": "No results for the {period, select, 24h {last 24 hours} 7d {last 7 days} 30d {last 30 days} 90d {last 90 days} other {selected period}}",
       "otherPeriods": "There is tracking data available in other time periods. Try a wider range or switch to \"All time\".",
@@ -13773,6 +13918,13 @@
     },
     "generating": "Generating…",
     "sendToWorkflow": "Send to Workflow",
+    "connectWorkflow": "Connect a workflow",
+    "sendConfirm": {
+      "title": "Send {count, plural, one {this opportunity} other {# opportunities}} to your workflow?",
+      "body": "{count, plural, one {It goes} other {They go}} to your webhook at {host}, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "bodyNoHost": "{count, plural, one {It goes} other {They go}} to your connected webhook, and your workflow can act on {count, plural, one {it} other {them}} right away.",
+      "send": "Send"
+    },
     "generateBrief": "Build brief",
     "generatingBrief": "Building brief…",
     "briefGenerated": "Brief built",
@@ -13818,7 +13970,7 @@
       "failed": "Couldn't export this opportunity. Please try again."
     },
     "openInActions": "Open in Action Center",
-    "sendAgain": "Send Again",
+    "sendAgain": "Send to Workflow again",
     "copyAllData": "Copy All Data",
     "copiedToast": "Copied to clipboard",
     "copyError": "Could not copy to the clipboard",
@@ -13924,7 +14076,7 @@
       "prompt": "Suggested from a prompt in the prompts table",
       "action": "Sent from a task in the Action Center"
     },
-    "new": "New",
+    "new": "New opportunities",
     "newDone": "{generated, plural, =0 {No new opportunities} one {1 opportunity created} other {# opportunities created}}{duplicates, plural, =0 {} one { · 1 duplicate skipped (not counted)} other { · # duplicates skipped (not counted)}}",
     "newNothing": "No new opportunities: every matching need already has one.",
     "newNone": "No new opportunities",
@@ -14017,10 +14169,10 @@
     },
     "bulk": {
       "selected": "{count} selected",
-      "sendAll": "Send All",
-      "dismissAll": "Dismiss All",
+      "sendToWorkflow": "Send {count} to Workflow",
+      "dismissSelected": "Dismiss {count}",
       "dismissAllTitle": "Dismiss opportunities?",
-      "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity.} other {This will dismiss # opportunities.}} This can't be undone.",
+      "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity. You can restore it from the Dismissed status filter.} other {This will dismiss # opportunities. You can restore them from the Dismissed status filter.}}",
       "deleteAll": "Delete",
       "deleteAllTitle": "Delete opportunities?",
       "deleteAllConfirm": "{count, plural, one {This permanently deletes # opportunity.} other {This permanently deletes # opportunities.}} It doesn't give back this month's opportunity allowance. Dismissing instead keeps them out of your way without removing them.",
@@ -14600,6 +14752,11 @@
           "what": "Fastly sends request logs to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
           "cost": "All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
         },
+        "netlify_log_drain": {
+          "name": "Netlify log drain",
+          "what": "Netlify sends your site's request logs to Ansvisor over HTTPS; only AI bots with a verified user agent and source IP are counted.",
+          "cost": "Netlify log drains are on Enterprise plans. All incoming log records count toward the monthly raw-log cap, including requests that are not AI bots."
+        },
         "log_webhook": {
           "name": "Any server (webhook)",
           "what": "Any server or CDN: your log shipper posts your access log as JSON lines; Ansvisor keeps the AI bots and drops the rest.",
@@ -14627,6 +14784,11 @@
           "In Fastly, open your service and add an HTTPS logging endpoint.",
           "Set the endpoint URL below, use POST, set Content-Type to application/json, and add the custom header below (Authorization with the Bearer value).",
           "Choose JSON log entries with Newline delimited output and a custom log line format. Paste the format below, then activate the service configuration. Ansvisor automatically answers Fastly's domain-control challenge for its API endpoint; you do not need to add a DNS record."
+        ],
+        "netlify_log_drain": [
+          "In Netlify, open your site's Log drains (Enterprise plans) and add a General HTTP endpoint drain.",
+          "Set the endpoint URL below and choose JSON as the format, then add the custom Authorization header below.",
+          "Ansvisor reads each record's user_agent, client_ip, url, status_code, timestamp and country, and keeps only the AI bots."
         ],
         "log_webhook": [
           "In your log shipper (Vector, Fluent Bit, Logstash or your own script), add an HTTP output that POSTs to the endpoint below.",
@@ -14754,18 +14916,18 @@
       "untracked": {
         "title": "Untracked Google queries",
         "untilDay": "until {day}",
-        "legend": "Google queries with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt slot.",
-        "slotsLeft": "{count, plural, =0 {No prompt slots left on your plan.} one {# prompt slot left on your plan.} other {# prompt slots left on your plan.}}",
+        "legend": "Google queries with clicks that no tracked prompt covers. Track one to see whether AI answers name you for it; each uses a prompt location.",
+        "locationsLeft": "{count, plural, =0 {No prompt locations left on your plan.} one {# prompt location left on your plan.} other {# prompt locations left on your plan.}}",
         "columns": {
           "query": "Query",
           "clicks": "Clicks",
           "impressions": "Impr."
         },
         "track": "Track",
-        "trackAll": "Track all ({count})",
+        "trackThese": "Track these {count}",
         "count": "{shown} of {count} queries · the export has them all",
         "tracked": "{count, plural, one {Tracking # query as a prompt} other {Tracking # queries as prompts}}",
-        "planLimit": "{count, plural, one {# query needs another prompt slot} other {# queries need more prompt slots}}: your plan's are used up.",
+        "planLimit": "{count, plural, one {# query needs another prompt location} other {# queries need more prompt locations}}: your plan's are used up.",
         "trackNotAllowed": "Only admins and managers can add prompts.",
         "failed": "Couldn't load these queries.",
         "noData": "Google Search Console has no queries for this brand yet.",
@@ -15427,6 +15589,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Uses {count} of your {left} prompt locations left",
+      "over": "Needs {count} prompt locations · {left} left on your plan"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platforms",
       "bulkAdd": "Add platforms",
@@ -15451,6 +15617,14 @@
       "done": "{count, plural, one {Platforms added to # prompt} other {Platforms added to # prompts}}",
       "removed": "{count, plural, one {Platforms removed from # prompt} other {Platforms removed from # prompts}}",
       "saveFailed": "Couldn't change the platforms. Try again."
+    },
+    "room": {
+      "uses": "Uses {count, number} of your {left, plural, one {# prompt location} other {# prompt locations}} left",
+      "split": "{now, number} go now · {wait, plural, one {# waits} other {# wait}} for a spot",
+      "full": "No prompt locations left on your plan · {count, plural, one {it waits} other {all # wait}} for a spot",
+      "eachUses": "Each one you track uses a prompt location · {left, number} left on your plan",
+      "fullEach": "Your plan's prompt locations are all in use: what you track now is saved waiting for a spot.",
+      "savedWaiting": "Your plan's prompt locations are all in use, so this is saved waiting for a spot."
     },
     "waiting": {
       "resultTitle": "{added} added, {waiting} waiting for a spot",
@@ -15602,6 +15776,12 @@
         "confirm": "Clear all",
         "cancel": "Cancel"
       },
+      "addAllConfirm": {
+        "title": "Add {count, plural, one {# suggestion} other {# suggestions}} to your tracked prompts?",
+        "body": "Each one is tracked at your brand's location, so it uses one of your plan's prompt locations.",
+        "confirm": "Add {count, number}",
+        "cancel": "Cancel"
+      },
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
@@ -15614,11 +15794,16 @@
         "categoryLabel": "Category from your catalog: {category}"
       },
       "addAll": "Add All",
+      "newSuggestions": "New suggestions",
+      "generatingSuggestions": "Generating…",
       "addingAll": "Adding…",
       "addAllTitle": "Add every suggestion listed below to your tracked prompts",
       "addAllDone": "{count, plural, one {# prompt added to your tracked list} other {# prompts added to your tracked list}}",
       "addAllHandled": "These suggestions were already added or dismissed",
       "addAllFailed": "Couldn't add the suggestions",
+      "addOne": "Add to tracked prompts",
+      "addOneDone": "Prompt added to your tracked list",
+      "addOneFailed": "Couldn't add the prompt",
       "openTracked": "Go to Tracked Prompts",
       "closeLimitNote": "Close",
       "include": "Include this prompt",
@@ -15766,12 +15951,20 @@
     },
     "guide": {
       "title": "How to find the best prompts and get positioned in their answers",
-      "description": "Do these once, then check Suggestions daily. Each step opens in a new tab, so this guide stays here.",
+      "description": "Do these once, then check Suggestions daily. Every step opens in one tab beside this one, so the guide stays here. Skip a step that doesn't fit.",
       "progress": "{done} of {total} done",
       "progressLabel": "Steps done",
       "done": "Done",
       "comingSoon": "Coming soon",
       "footer": "Ask Chat to do a step for you: “Connect my Search Console”.",
+      "skip": "Skip",
+      "markDone": "Mark done",
+      "skipped": "Skipped",
+      "saveFailed": "Couldn't save that. Try again.",
+      "finishedTitle": "You've finished the guide",
+      "finishedText": "Keep checking Suggestions every day for new prompts.",
+      "finish": "Finish",
+      "close": "Close guide",
       "steps": {
         "gsc": {
           "title": "Connect Google Search Console",
@@ -15931,7 +16124,11 @@
       "sourceNote": "Perplexity is no longer tracked and Bing AI Mode doesn't share its searches, so these come from ChatGPT only, which shares them on some days. There are fewer of them than before.",
       "emptyTitle": "No fan-out captured yet",
       "emptyBody": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode and Gemini don't share them. Once those engines run for your prompts, the searches will appear here.",
-      "coverageTooltip": "Of {total} tracked answers in this window, {withFanout} came with the searches the engine ran. ChatGPT's are sampled on some days, and the ChatGPT API shares them when it searches."
+      "coverageTooltip": "Of {total} tracked answers in this window, {withFanout} came with the searches the engine ran. ChatGPT's are sampled on some days, and the ChatGPT API shares them when it searches.",
+      "tracked": "Added as a tracked prompt",
+      "trackFailed": "Couldn't track this query. Try again.",
+      "trackedBadge": "Tracked",
+      "trackQuery": "Track “{query}” as a prompt"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -16228,6 +16425,305 @@
       "noRoomToResume": "Not enough room to resume",
       "bulkFailed": "{action, select, resume {Failed to resume the prompts.} other {Failed to pause the prompts.}}",
       "bulkPartial": "{action, select, resume {{failed} of {total} couldn't be resumed.} other {{failed} of {total} couldn't be paused.}}"
+    },
+    "positionsSheet": {
+      "tracked": "Tracked prompt",
+      "paused": "Paused",
+      "improvingTitle": "Open the action and its Outcome",
+      "improving": "Improving · {code}",
+      "window": "{preset, select, custom {Custom range} other {Last {preset}}}",
+      "lastRun": "Last run: {at}",
+      "runs": "{count, plural, one {# run} other {# runs}}",
+      "period": "Period",
+      "discardNote": "Changing the period discards your unsent Improve edits.",
+      "keepEditing": "Keep editing",
+      "discard": "Discard & change",
+      "seeAnswers": "See AI answers",
+      "back": "Back to prompts",
+      "loading": "Loading positions",
+      "loadError": "Couldn't load positions: {message}",
+      "retry": "Retry",
+      "noLongerAvailable": "This prompt is no longer available.",
+      "loadFailed": "Failed to load positions.",
+      "sentimentUnavailable": "Sentiment unavailable",
+      "sentiment": {
+        "positive": "positive",
+        "neutral": "neutral",
+        "negative": "negative"
+      },
+      "notMentioned": "Not mentioned",
+      "mentioned": "Mentioned",
+      "positionUnavailable": "Position unavailable",
+      "notCited": "Not cited",
+      "cited": "Cited",
+      "locked": {
+        "growth": "Available on Growth",
+        "notEnabled": "Not enabled for this workspace",
+        "enterprise": "Available on Enterprise",
+        "line": "{note} · {growth, select, yes {Upgrade} other {Contact us}} to track {platform} results and positions."
+      },
+      "upgrade": "Upgrade",
+      "contactUs": "Contact us",
+      "improve": "Improve",
+      "stat": {
+        "platformsAnswered": "Platforms answered",
+        "inLatestRun": "in their latest run",
+        "mentionedOn": "Mentioned on",
+        "citedOn": "Cited on",
+        "platforms": "platforms",
+        "avgPosition": "Avg. position",
+        "whenMentioned": "when mentioned",
+        "whenMentionedSources": "when mentioned · {avg} in sources",
+        "runs": "Runs",
+        "trackedOf": "{tracked} of {count, plural, one {# day} other {# days}} tracked",
+        "mentioned": "Mentioned",
+        "cited": "Cited",
+        "ofDays": "{n} / {count, plural, one {# day} other {# days}}",
+        "notMentionedCount": "{count} not mentioned",
+        "notCitedCount": "{count} not cited"
+      },
+      "tabs": {
+        "platforms": "Platform results",
+        "history": "Daily history ({count})"
+      },
+      "runAt": "Run at {at}",
+      "noRuns": "No completed tracking runs in this period",
+      "noRunsDot": "No completed tracking runs in this period.",
+      "mention": "Mention",
+      "citation": "Citation",
+      "detectedEarlier": "Detected earlier in this period",
+      "untracked": "{count, plural, one {# day} other {# days}} without a completed run. Untracked days don't count as not mentioned or not cited.",
+      "blocksNote": "Each block is one day in the selected range, in your time zone. Hover a block for that day's positions; open a platform for every run.",
+      "legend": {
+        "Early": "Mentioned early",
+        "Mid": "Mid",
+        "Late": "Late",
+        "cited": "Cited only",
+        "none": "No result",
+        "untracked": "Not tracked"
+      },
+      "tone": {
+        "Early": "Early",
+        "Mid": "Mid",
+        "Late": "Late"
+      },
+      "tip": {
+        "share": " in {n} of {runs} runs",
+        "rankOf": "#{rank} of {total}"
+      },
+      "heatmapLabel": "{platform}: mentioned on {mentioned} and cited on {cited} of {count, plural, one {# tracked day} other {# tracked days}}",
+      "trio": {
+        "best": "Best",
+        "worst": "Worst",
+        "avg": "Avg.",
+        "none": "No mention position",
+        "title": "Position when mentioned"
+      },
+      "runsNote": "{runs} runs · mentioned in {mentioned} · cited in {cited}",
+      "noData": "No tracking data for this period",
+      "toggle": "{open, select, yes {Hide} other {Show}} daily {platform} results",
+      "runsOnDays": "{runs, plural, one {# run} other {# runs}} on {days, plural, one {# day} other {# days}}",
+      "sentimentLine": " · sentiment in mentioning answers: {positive} positive, {neutral} neutral, {negative} negative",
+      "sentimentUnavailableTail": ", {count} unavailable",
+      "moreDays": "Show {count} more days",
+      "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
+    },
+    "bulkImport": {
+      "intro": "Put your prompts in <b>one column</b>, one prompt per row, going down. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single and the brand's location; set each one's topic and location afterwards with Edit in All Prompts.",
+      "drop": "Drop an .xlsx or .csv file, or click to browse",
+      "perRow": "One prompt per row · up to {max} rows",
+      "template": "Download template",
+      "chooseFile": "Choose an .xlsx or .csv file.",
+      "unreadable": "This file could not be read. Check that it is a valid .xlsx or .csv file.",
+      "counts": "<b>{valid} valid</b> · {duplicates, plural, one {# duplicate} other {# duplicates}} · {errors, plural, one {# error} other {# errors}}",
+      "inUse": "· {used} / {max} prompt locations in use",
+      "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
+      "extraColumns": "Only the prompt column is read; the file's other columns were ignored.",
+      "noneImportable": "No prompts can be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use.",
+      "someImportable": "Only {valid} of {total} prompts will be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use. The remaining {count, plural, one {# prompt} other {# prompts}} (from row {row}) won't be imported.",
+      "toAddMore": "To add more prompts, {starter, select, yes {upgrade your plan} other {contact us}}.",
+      "head": {
+        "row": "Row",
+        "prompt": "Prompt",
+        "status": "Status"
+      },
+      "status": {
+        "valid": "Valid",
+        "duplicate": "Duplicate",
+        "error": "Error",
+        "over_limit": "Over plan limit"
+      },
+      "reason": {
+        "empty": "Empty prompt",
+        "tooLong": "Longer than {max} characters",
+        "duplicate": "Already tracked or repeated in the file"
+      },
+      "downloadNotImported": "Download not-imported prompts (.csv)",
+      "downloadErrors": "Download errors (.csv)",
+      "importButton": "Import {count, plural, one {# prompt} other {# prompts}}",
+      "importedSome": "{imported} imported · {notImported} not imported due to plan limit",
+      "importedAll": "{count, plural, one {# prompt imported} other {# prompts imported}}",
+      "analyzing": "Analyzing them now. Set topics and locations with Edit in All Prompts.",
+      "nextRun": "They will be picked up by the next tracking run.",
+      "failed": "Import failed. Please try again."
+    },
+    "workStatus": {
+      "todo": "To do",
+      "in_progress": "In progress",
+      "done": "Done",
+      "set": "Set status",
+      "setLabel": "Set work status",
+      "none": "No status"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24h",
+        "7d": "7d",
+        "30d": "30d",
+        "90d": "90d"
+      },
+      "unknownModel": "Unknown",
+      "sentiment": {
+        "positive": "positive",
+        "neutral": "neutral",
+        "negative": "negative"
+      },
+      "active": "Active",
+      "paused": "Paused",
+      "lastRun": "Last run: {time}",
+      "loadFailed": "Failed to load prompt detail",
+      "errorTitle": "Couldn't load this prompt",
+      "retry": "Retry",
+      "notFoundTitle": "Prompt not found",
+      "notFoundBody": "This prompt may have been deleted or does not exist.",
+      "goBack": "Go back",
+      "statusUpdateFailed": "Failed to update status",
+      "opportunitiesLoadFailed": "Failed to load content opportunities",
+      "kpi": {
+        "visibility": "Visibility — mentioned in {mentioned} of {total, plural, one {# answer} other {# answers}}, cited in {cited}",
+        "mentions": "Mentions",
+        "citations": "Citations"
+      },
+      "results": {
+        "title": "Platform Results",
+        "summary": "{count, plural, one {# result} other {# results}} grouped by platform and model.",
+        "empty": "No tracking results yet for this prompt.",
+        "emptyRange": "No results in the selected date range.",
+        "showAll": "Show all data"
+      },
+      "group": {
+        "runs": "{count, plural, one {# run} other {# runs}}",
+        "mentions": "Mentions",
+        "citations": "Citations",
+        "runsHeading": "Runs",
+        "mentionCount": "{count, plural, one {<n>#</n><l> mention</l>} other {<n>#</n><l> mentions</l>}}",
+        "citationCount": "{count, plural, one {<n>#</n><l> citation</l>} other {<n>#</n><l> citations</l>}}",
+        "showResponse": "Show response",
+        "hideResponse": "Hide response",
+        "openFullPage": "Open full page",
+        "showingLatest": "Showing latest {shown} of {total, plural, one {# run} other {# runs}} for this platform."
+      },
+      "sources": {
+        "title": "Top Sources",
+        "description": "Sources AI platforms cite when answering this prompt.",
+        "filterPlaceholder": "Filter by domain, URL or title...",
+        "domainsTab": "Domains ({count})",
+        "urlsTab": "URLs ({count})",
+        "rank": "Rank",
+        "domain": "Domain",
+        "url": "URL",
+        "platforms": "Platforms",
+        "usage": "Usage",
+        "citations": "Citations",
+        "openDomain": "Open {domain} in a new tab",
+        "openCitedPage": "Open cited page in a new tab",
+        "openCitedPageTitle": "Open cited page"
+      },
+      "notes": {
+        "title": "Notes",
+        "description": "Keep track of the work behind this prompt — what was published, planned or decided.",
+        "placeholder": "e.g. Published a comparison blog post targeting this prompt…",
+        "add": "Add note",
+        "empty": "No notes yet — add the first one above.",
+        "emptyReadOnly": "No notes yet.",
+        "unknownAuthor": "Unknown",
+        "delete": "Delete note",
+        "addFailed": "Failed to add note",
+        "deleteFailed": "Failed to delete note"
+      },
+      "targets": {
+        "title": "Target URLs",
+        "description": "Pages you want AI answers to cite for this prompt. Citation status updates automatically as new tracking results arrive.",
+        "add": "Add",
+        "empty": "No target URLs yet — add the pages you want cited.",
+        "emptyReadOnly": "No target URLs yet.",
+        "remove": "Remove target URL",
+        "addFailed": "Failed to add URL",
+        "removeFailed": "Failed to remove URL",
+        "notCited": "Not cited yet",
+        "cited": "Cited ×{count}",
+        "citedIn": "{count, plural, one {Cited in # answer} other {Cited in # answers}}",
+        "first": "first {date}",
+        "last": "last {date}",
+        "alreadyCited": "was already cited before targeting"
+      },
+      "opportunities": {
+        "title": "Content opportunities",
+        "description": "Opportunities identified for this prompt that are waiting for action.",
+        "loadFailed": "Content opportunities couldn't be loaded.",
+        "empty": "No open opportunities for this prompt.",
+        "briefReady": "Brief ready",
+        "viewAll": "View all {total}"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "No active prompts to analyze. Add prompts to a brand first.",
+        "startFailed": "Volume analysis could not be started. Please try again.",
+        "refreshFailed": "Volumes could not be refreshed. Please try again.",
+        "quotaExceeded": "Monthly volume analysis limit reached. Upgrade your plan for more.",
+        "notInPlan": "Volume analysis is not part of your current plan.",
+        "allHaveData": "Every active prompt already has volume data.",
+        "analyzing": "{count, plural, one {Analyzing # prompt} other {Analyzing # prompts}} — this keeps running in the background.",
+        "alreadyRunning": "Volume analysis is already running for this brand.",
+        "finished": "Volume analysis finished.",
+        "stillRunning": "Still analyzing in the background — reopen this page later for the rest.",
+        "refreshed": "Refreshed volumes for {count, plural, one {# prompt} other {# prompts}}"
+      },
+      "suggest": {
+        "writing": "Writing a content suggestion…",
+        "writingOf": "Writing content suggestions… {done} of {total}",
+        "created": "Content suggestion created",
+        "open": "Open",
+        "existing": "This prompt already has a content suggestion",
+        "openExisting": "Open existing",
+        "openContent": "Open Content",
+        "limited": "Monthly content limit reached.",
+        "nothing": "Couldn't write a suggestion for this prompt yet",
+        "nothingWhy": "It needs tracked answers and a prompt group first; both come with its next tracking run.",
+        "quotaUntouched": "Nothing was used from your monthly content quota.",
+        "failed": "Couldn't write a content suggestion",
+        "timeout": "Still writing the content suggestion",
+        "timeoutWhy": "It will appear in Content when it is done.",
+        "limitResets": "Limit reached · resets {date}",
+        "monthlyLimit": "Monthly limit reached"
+      },
+      "bulk": {
+        "checkingQuota": "Checking your content quota…",
+        "limitReached": "Monthly limit reached",
+        "selectUpTo": "Select up to {max} to suggest content",
+        "detailExisting": "{count} already had one",
+        "detailNothing": "{count, plural, one {# needs} other {# need}} tracked answers and a prompt group first",
+        "detailStillWriting": "{count} still being written",
+        "detailFailed": "{count} failed",
+        "detailLimited": "monthly limit reached",
+        "detailNotStarted": "{count} not started",
+        "created": "{count, plural, one {# content suggestion created} other {# content suggestions created}}",
+        "limited": "Monthly content limit reached.",
+        "allExisting": "{count, plural, one {This prompt already has a content suggestion} other {These prompts already have content suggestions}}",
+        "allFailed": "Couldn't write content suggestions",
+        "none": "No new content suggestions"
+      }
     }
   },
   "volumeEstimate": {
@@ -18406,6 +18902,7 @@
           "nextTag": "· next"
         },
         "unit": "<b>1 slot</b> = 1 prompt tracked in 1 location on that platform, every day.",
+        "unitInfo": "What is a slot?",
         "columns": {
           "platform": "Platform",
           "included": "In your plan",
@@ -18452,7 +18949,13 @@
       },
       "summary": "{prompts} prompt locations · {brands} brands",
       "review": "Review and pay",
+      "reviewPrice": "Review and pay {price}",
       "reviewing": "Checking the price…",
+      "value": {
+        "line": "Up to <b>{answers} answers a month</b> · <b>{price} per 1,000</b>",
+        "note": "{slots} slots a day × 30 days",
+        "cart": "Up to {answers} answers a month · {price} per 1,000"
+      },
       "dialog": {
         "title": "Review your add-ons",
         "newLimits": "New limits",
@@ -18503,6 +19006,7 @@
         "title": "Your add-ons",
         "onePayment": "One payment",
         "plan": "{plan} plan",
+        "planSub": "Already in your subscription · no change",
         "slots": "{platform} extra tracking",
         "slotsCount": "{slots} slots",
         "remove": "Remove {item}",
@@ -18512,7 +19016,9 @@
         "topUp": "{multiplier}x AI usage · until {date}",
         "total": "{interval, select, year {Yearly} other {Monthly}} total from the next renewal <b>{price}</b>",
         "undoAll": "Undo all changes",
-        "dueToday": "Due today: the added items for the rest of this period, shown on Review and pay."
+        "dueToday": "Due today: the added items for the rest of this period, shown on Review and pay.",
+        "dueTodayAmount": "Due today: <b>{price}</b> for the added items, for the rest of this period.",
+        "dueTodayUntil": "Due today: <b>{price}</b>, only for the days left until {date}. From {date}, you pay the {interval, select, year {yearly} other {monthly}} total above."
       }
     },
     "cancelsOn": "Subscription ends on {date}",
@@ -19746,6 +20252,11 @@
     "description": "Manage all the brands you track across AI platforms.",
     "addBrand": "Add Brand",
     "addBrandAddOn": "Add a brand to your plan",
+    "limit": {
+      "title": "Your plan's brands are full",
+      "body": "Your {plan} plan includes {count, plural, one {# brand} other {# brands}}, and all of them are in use. Make room for a new brand before you set it up.",
+      "upgrade": "Upgrade plan"
+    },
     "showAllBrands": "Show My All Brands",
     "visitBrandSettings": "Visit Brand Setting",
     "workspaceSettings": "Workspace Settings",
@@ -20177,6 +20688,10 @@
       },
       "woocommerce": {
         "name": "WooCommerce",
+        "description": "Your store’s products, read with its own sign-in."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
         "description": "Your store’s products, read with its own sign-in."
       },
       "product_feed": {
