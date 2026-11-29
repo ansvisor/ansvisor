@@ -268,6 +268,38 @@ describe('the add-ons card', () => {
     expect(api.read).toHaveBeenCalledTimes(1);
   });
 
+  it('never says nothing was charged when Pay couldn’t be confirmed, and reads again', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 5 },
+      dueTodayCents: 2500,
+      totalCents: 27400,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    api.apply.mockResolvedValue({ ok: false, failure: 'unconfirmed' });
+    await render();
+    await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
+    await click(byText('Review and pay'));
+    await click(
+      [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+        b.textContent?.startsWith('Pay'),
+      ),
+    );
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Payment not confirmed');
+    expect(notice.textContent).toContain('Check your invoices on Billing before you try again');
+    expect(notice.textContent).not.toContain('nothing was changed or charged');
+    // It may have gone through: the add-ons are read again, the notice stays.
+    expect(api.read).toHaveBeenCalledTimes(2);
+  });
+
   it('says why a change is refused, with the numbers when it is below use', async () => {
     api.preview.mockResolvedValue({
       ok: false,

@@ -19287,6 +19287,7 @@
       "done": "I tuoi add-on sono aggiornati. Una ricarica viene conteggiata non appena il pagamento è confermato.",
       "notice": {
         "failedTitle": "Non completato: niente è stato modificato o addebitato",
+        "unconfirmedTitle": "Pagamento non confermato",
         "paidTitle": "Pagamento completato",
         "savedTitle": "Modifica salvata",
         "added": "Aggiunto: {items}.",
@@ -19317,6 +19318,7 @@
         "unavailable": "Questo add-on non può essere acquistato al momento.",
         "below_usage": "Utilizzi {prompts} posizioni di Prompt e {brands} brand; i nuovi limiti sono {limitPrompts} e {limitBrands}. Metti prima in pausa i Prompt o rimuovi dei brand.",
         "payment_failed": "Il pagamento non è andato a buon fine.",
+        "unconfirmed": "Non siamo riusciti a confermare il pagamento. Controlla le fatture in Fatturazione prima di riprovare: un nuovo tentativo è un nuovo acquisto e potrebbe essere addebitato due volte.",
         "failed": "Impossibile modificare i tuoi add-on. Riprova."
       },
       "readFailed": "Impossibile leggere i tuoi add-on. Riprova più tardi.",

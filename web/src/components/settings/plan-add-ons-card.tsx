@@ -229,8 +229,14 @@ function PlanAddOnsBody({
   }, [inputKey, canPreview]);
   const dueToday = canPreview && due?.key === inputKey ? due.cents : null;
 
-  const failed = (text: string) => {
-    const next: AddOnsNotice = { kind: 'error', title: t('notice.failedTitle'), lines: [text] };
+  // "Nothing was changed or charged" holds for every refusal but one:
+  // unconfirmed, where Pay reached Stripe and its answer was lost, so it may
+  // have charged. That one says so and sends to Billing before a retry.
+  const failed = (answer: AddOnChangeRefusal) => {
+    const text = refusal(answer);
+    const title =
+      answer.failure === 'unconfirmed' ? t('notice.unconfirmedTitle') : t('notice.failedTitle');
+    const next: AddOnsNotice = { kind: 'error', title, lines: [text] };
     onNotice(next);
     toast.error(next.title, { description: text });
   };
@@ -241,7 +247,7 @@ function PlanAddOnsBody({
     const answer = await previewAddOnChange(input);
     setBusy(null);
     if (answer.ok) setPreview(answer);
-    else failed(refusal(answer));
+    else failed(answer);
   }
 
   /** What this cart adds and removes, in words, before it's paid. */
@@ -286,7 +292,13 @@ function PlanAddOnsBody({
     setBusy(null);
     setPreview(null);
     if (!answer.ok) {
-      failed(refusal(answer));
+      failed(answer);
+      // It may have gone through: read the add-ons and invoices again, so
+      // what Stripe did shows (the notice stays across the reload).
+      if (answer.failure === 'unconfirmed') {
+        router.refresh();
+        onChange();
+      }
       return;
     }
     onNotice(done);

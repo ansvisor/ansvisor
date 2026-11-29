@@ -19281,6 +19281,7 @@
       "done": "Twoje dodatki zostały zaktualizowane. Doładowanie zostanie naliczone zaraz po potwierdzeniu płatności.",
       "notice": {
         "failedTitle": "Nie ukończono: nic nie zmieniono ani nie pobrano",
+        "unconfirmedTitle": "Płatność niepotwierdzona",
         "paidTitle": "Płatność zakończona",
         "savedTitle": "Zmiana zapisana",
         "added": "Dodano: {items}.",
@@ -19311,6 +19312,7 @@
         "unavailable": "Tego dodatku nie można teraz kupić.",
         "below_usage": "Używasz {prompts} lokalizacji Prompts i {brands} marek; nowe limity to {limitPrompts} i {limitBrands}. Najpierw wstrzymaj Prompts lub usuń marki.",
         "payment_failed": "Płatność nie powiodła się.",
+        "unconfirmed": "Nie udało się potwierdzić płatności. Sprawdź faktury w sekcji Rozliczenia, zanim spróbujesz ponownie: ponowna próba to nowy zakup i może zostać obciążona dwukrotnie.",
         "failed": "Nie udało się zmienić dodatków. Spróbuj ponownie."
       },
       "readFailed": "Nie udało się odczytać dodatków. Spróbuj ponownie później.",

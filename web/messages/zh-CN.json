@@ -19238,6 +19238,7 @@
       "done": "您的附加项已更新。充值将在付款确认后立即生效。",
       "notice": {
         "failedTitle": "未完成：没有任何更改，也未收费",
+        "unconfirmedTitle": "付款未确认",
         "paidTitle": "付款完成",
         "savedTitle": "更改已保存",
         "added": "已添加：{items}。",
@@ -19268,6 +19269,7 @@
         "unavailable": "此附加项目前无法购买。",
         "below_usage": "您正在使用 {prompts} 个 Prompt 位置和 {brands} 个品牌;新的限额为 {limitPrompts} 和 {limitBrands}。请先暂停 Prompts 或移除品牌。",
         "payment_failed": "付款未成功。",
+        "unconfirmed": "我们无法确认这笔付款。请先在“账单”中查看您的发票再重试：重试会产生新的购买，可能导致重复扣款。",
         "failed": "无法更改您的附加项。请重试。"
       },
       "readFailed": "无法读取您的附加项。请稍后重试。",

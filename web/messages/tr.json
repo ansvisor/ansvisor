@@ -19279,6 +19279,7 @@
       "done": "Eklentileriniz güncellendi. Yükleme, ödeme onaylanır onaylanmaz hesaba katılır.",
       "notice": {
         "failedTitle": "Tamamlanmadı: hiçbir şey değişmedi, ücret alınmadı",
+        "unconfirmedTitle": "Ödeme doğrulanamadı",
         "paidTitle": "Ödeme tamamlandı",
         "savedTitle": "Değişiklik kaydedildi",
         "added": "Eklendi: {items}.",
@@ -19309,6 +19310,7 @@
         "unavailable": "Bu eklenti şu anda satın alınamıyor.",
         "below_usage": "{prompts} Prompt konumu ve {brands} marka kullanıyorsunuz; yeni limitler {limitPrompts} ve {limitBrands}. Önce Prompt'ları duraklatın veya markaları kaldırın.",
         "payment_failed": "Ödeme gerçekleşmedi.",
+        "unconfirmed": "Ödemeyi doğrulayamadık. Tekrar denemeden önce Faturalandırma'daki faturalarınızı kontrol edin: yeniden denemek yeni bir satın alma olur ve iki kez ücret alınabilir.",
         "failed": "Eklentileriniz değiştirilemedi. Tekrar deneyin."
       },
       "readFailed": "Eklentileriniz okunamadı. Daha sonra tekrar deneyin.",

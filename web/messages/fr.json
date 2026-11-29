@@ -19291,6 +19291,7 @@
       "done": "Vos modules complémentaires sont mis à jour. Une recharge est prise en compte dès que le paiement est confirmé.",
       "notice": {
         "failedTitle": "Non terminé : rien n'a été modifié ni facturé",
+        "unconfirmedTitle": "Paiement non confirmé",
         "paidTitle": "Paiement effectué",
         "savedTitle": "Modification enregistrée",
         "added": "Ajouté : {items}.",
@@ -19321,6 +19322,7 @@
         "unavailable": "Ce module complémentaire ne peut pas être acheté pour le moment.",
         "below_usage": "Vous utilisez {prompts} emplacements de Prompts et {brands} marques ; les nouvelles limites sont de {limitPrompts} et {limitBrands}. Mettez d'abord des Prompts en pause ou supprimez des marques.",
         "payment_failed": "Le paiement n'a pas abouti.",
+        "unconfirmed": "Nous n'avons pas pu confirmer le paiement. Vérifiez vos factures dans Facturation avant de réessayer : un nouvel essai est un nouvel achat et pourrait vous être facturé deux fois.",
         "failed": "Impossible de modifier vos modules complémentaires. Réessayez."
       },
       "readFailed": "Impossible de lire vos modules complémentaires. Réessayez plus tard.",

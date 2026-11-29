@@ -19285,6 +19285,7 @@
       "done": "Sus complementos se han actualizado. Una recarga cuenta en cuanto se confirma el pago.",
       "notice": {
         "failedTitle": "No completado: no se cambió ni se cobró nada",
+        "unconfirmedTitle": "Pago no confirmado",
         "paidTitle": "Pago completado",
         "savedTitle": "Cambio guardado",
         "added": "Añadido: {items}.",
@@ -19315,6 +19316,7 @@
         "unavailable": "Este complemento no se puede comprar en este momento.",
         "below_usage": "Usa {prompts} ubicaciones de Prompts y {brands} marcas; los nuevos límites son {limitPrompts} y {limitBrands}. Pause Prompts o elimine marcas primero.",
         "payment_failed": "No se pudo completar el pago.",
+        "unconfirmed": "No pudimos confirmar el pago. Revise sus facturas en Facturación antes de volver a intentarlo: un nuevo intento es una compra nueva y podría cobrarse dos veces.",
         "failed": "No se pudieron cambiar sus complementos. Inténtelo de nuevo."
       },
       "readFailed": "No se pudieron leer sus complementos. Inténtelo de nuevo más tarde.",

@@ -19262,6 +19262,7 @@
       "done": "애드온이 업데이트되었습니다. 충전분은 결제가 확인되는 즉시 반영됩니다.",
       "notice": {
         "failedTitle": "완료되지 않음: 변경되거나 청구된 것이 없습니다",
+        "unconfirmedTitle": "결제가 확인되지 않음",
         "paidTitle": "결제 완료",
         "savedTitle": "변경 사항 저장됨",
         "added": "추가됨: {items}.",
@@ -19292,6 +19293,7 @@
         "unavailable": "지금은 이 애드온을 구매할 수 없습니다.",
         "below_usage": "현재 Prompt 위치 {prompts}개와 브랜드 {brands}개를 사용 중이며, 새 한도는 각각 {limitPrompts}개와 {limitBrands}개입니다. 먼저 Prompts를 일시중지하거나 브랜드를 삭제해 주세요.",
         "payment_failed": "결제가 완료되지 않았습니다.",
+        "unconfirmed": "결제를 확인할 수 없습니다. 다시 시도하기 전에 결제 페이지에서 인보이스를 확인하세요. 다시 시도하면 새 구매가 되어 두 번 청구될 수 있습니다.",
         "failed": "애드온을 변경하지 못했습니다. 다시 시도해 주세요."
       },
       "readFailed": "애드온을 불러오지 못했습니다. 나중에 다시 시도해 주세요.",

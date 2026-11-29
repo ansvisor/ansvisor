@@ -19291,6 +19291,7 @@
       "done": "Ihre Add-ons wurden aktualisiert. Eine Aufladung gilt, sobald die Zahlung bestätigt ist.",
       "notice": {
         "failedTitle": "Nicht abgeschlossen: nichts wurde geändert oder berechnet",
+        "unconfirmedTitle": "Zahlung nicht bestätigt",
         "paidTitle": "Zahlung abgeschlossen",
         "savedTitle": "Änderung gespeichert",
         "added": "Hinzugefügt: {items}.",
@@ -19321,6 +19322,7 @@
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",
+        "unconfirmed": "Wir konnten die Zahlung nicht bestätigen. Prüfen Sie Ihre Rechnungen unter Abrechnung, bevor Sie es erneut versuchen: Ein neuer Versuch ist ein neuer Kauf und könnte doppelt berechnet werden.",
         "failed": "Ihre Add-ons konnten nicht geändert werden. Versuchen Sie es erneut."
       },
       "readFailed": "Ihre Add-ons konnten nicht gelesen werden. Versuchen Sie es später erneut.",
