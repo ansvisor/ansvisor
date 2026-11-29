@@ -307,10 +307,14 @@ export async function getCitationsOverview(
       : { ...rawArgs!, p_limit: CITATIONS_URL_LIMIT, ...extra };
     return readCitationList<UrlAggRow>({
       jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
-      json: () => supabase.rpc(daily ? 'citations_urls_daily_json' : 'citations_urls_json', args),
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
       page: (from, to) =>
-        supabase
-          .rpc(daily ? 'citations_urls_daily' : 'citations_urls', args)
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
           .order('total_citations', { ascending: false })
           .order('url', { ascending: true })
           .range(from, to),
