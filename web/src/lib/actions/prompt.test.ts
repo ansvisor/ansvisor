@@ -234,11 +234,11 @@ describe('setPromptActive', () => {
     const result = await setPromptActive('p1', true);
 
     expect(result).toMatchObject({ prompt: { id: 'p1', isActive: true } });
-    // Resuming also ends any wait for a spot (00535's check refuses an active waiting prompt).
+    // Resuming also ends any wait (plan full) (00535's check refuses an active waiting prompt).
     expect(writes).toEqual([{ is_active: true, waiting_since: null }]);
   });
 
-  it('tracks a prompt waiting for a spot once there is room, ending its wait', async () => {
+  it('tracks a prompt waiting (plan full) once there is room, ending its wait', async () => {
     promptRow = { regions: ['US'], is_active: false };
     usedLocations = 49;
 

@@ -163,10 +163,10 @@ describe('What a Track uses on the Query Fan-out tab (UX-01)', () => {
     quota.getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 50 });
     await render(false);
     expect(room()).toBe(
-      "Your plan's prompt locations are all in use: what you track now is saved waiting for a spot.",
+      "Your plan's prompt locations are all in use: what you track now is saved as waiting.",
     );
     expect(track().title).toBe(
-      "Your plan's prompt locations are all in use, so this is saved waiting for a spot.",
+      "Your plan's prompt locations are all in use, so this is saved as waiting.",
     );
     await act(async () => track().click());
     expect(actions.trackFanoutQuery).toHaveBeenCalledWith('b1', 'best coffee beans');

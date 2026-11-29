@@ -165,6 +165,23 @@ describe('refreshForCompletedRun', () => {
     expect(refreshPerceptionSnapshots).toHaveBeenCalledWith('brand-1');
   });
 
+  it('says whether every rollup refreshed, and hands over the Perception refresh', async () => {
+    rpc.mockResolvedValue({ error: null });
+    refreshCitationsDaily.mockResolvedValue(true);
+    refreshMentionsDaily.mockResolvedValue(true);
+    refreshPerceptionSnapshots.mockResolvedValue(true);
+    const done = await refreshForCompletedRun('brand-1', '2026-08-21T03:10:00Z');
+    expect(done).toMatchObject({ ok: true, rollups: true });
+    await expect(done.perception).resolves.toBe(true);
+
+    refreshCitationsDaily.mockResolvedValue(false);
+    refreshPerceptionSnapshots.mockRejectedValue(new Error('boom'));
+    const partly = await refreshForCompletedRun('brand-1', '2026-08-21T03:10:00Z');
+    expect(partly).toMatchObject({ ok: true, rollups: false });
+    // Never rejects: a failed refresh is "not fresh".
+    await expect(partly.perception).resolves.toBe(false);
+  });
+
   it('refreshes the Perception view as the rollups now are, even after a failure', async () => {
     rpc.mockResolvedValue({ error: null });
     refreshMentionsDaily.mockResolvedValue(false);

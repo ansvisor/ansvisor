@@ -107,6 +107,15 @@ export function MobileNav() {
           <nav className="space-y-0.5 p-3">
             {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
+            {/* A menu whose first group has a title (no untitled Chat group
+                first): Connect AI apps still leads it, as the sidebar has it. */}
+            {nav[0]?.title ? (
+              <ConnectAiAppsItem
+                key="connect-ai-apps"
+                onOpen={() => setOpen(false)}
+                className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+              />
+            ) : null}
             {nav.flatMap((group, groupIndex) => [
               ...group.items.map((item) => {
                 if (

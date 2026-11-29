@@ -1,6 +1,5 @@
 'use server';
 
-import { readAllRpcRowsParallel } from '@/lib/supabase/rpc-pages';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { expandDateToEndOfDay } from '@/lib/dates';
@@ -11,6 +10,7 @@ import {
   type SourceCategory,
   SOURCE_CATEGORIES,
 } from '@/lib/citations/classify';
+import { readCitationList } from '@/lib/citations/aggregate-reads';
 import { classifyArticleType } from '@/lib/citations/article-type';
 import { scopeDomainArgs, type CitationsSourceScope } from '@/lib/citations/scope';
 import { citationUrlMatchKey, normalizeCitationUrl } from '@/lib/citations/normalize';
@@ -248,7 +248,9 @@ export async function getCitationsOverview(
   brandId: string,
   filters: CitationsFilters,
 ): Promise<CitationsOverview> {
-  const supabase = await createClient();
+  // dbClient: the person's own client; the Visibility result cache runs it
+  // with the service role, after its own brand check (lib/visibility-cache).
+  const supabase = await dbClient();
 
   const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
     supabase.from('brand_domains').select('domain').eq('brand_id', brandId),
@@ -273,18 +275,26 @@ export async function getCitationsOverview(
   const daily = window ? dailyArgs(brandId, filters, window) : null;
   // Every domain: PostgREST answers at most 1000 rows, and a page past the
   // largest brands' top 1000 used to vanish, capping Unique domains, the
-  // citations total and Source types at that slice. Ordered to the last key,
-  // so a page never repeats or skips a domain.
+  // citations total and Source types at that slice. The *_json functions
+  // (00569) return the whole list as one value, so the aggregate runs once;
+  // before 00569 is applied, the rows are read page by page, ordered to the
+  // last key so a page never repeats or skips a domain.
   const readDomains = () =>
-    readAllRpcRowsParallel<DomainAggRow>((from, to) =>
-      (daily
-        ? supabase.rpc('citations_domains_daily', daily)
-        : supabase.rpc('citations_domains', rawArgs!)
-      )
-        .order('total_citations', { ascending: false })
-        .order('domain', { ascending: true })
-        .range(from, to),
-    ).then(
+    readCitationList<DomainAggRow>({
+      jsonFunction: daily ? 'citations_domains_daily_json' : 'citations_domains_json',
+      json: () =>
+        daily
+          ? supabase.rpc('citations_domains_daily_json', daily)
+          : supabase.rpc('citations_domains_json', rawArgs!),
+      page: (from, to) =>
+        (daily
+          ? supabase.rpc('citations_domains_daily', daily)
+          : supabase.rpc('citations_domains', rawArgs!)
+        )
+          .order('total_citations', { ascending: false })
+          .order('domain', { ascending: true })
+          .range(from, to),
+    }).then(
       (data) => ({ data, error: null }),
       (err: Error) => ({ data: null, error: { message: err.message } }),
     );
@@ -293,25 +303,29 @@ export async function getCitationsOverview(
       ? supabase.rpc('citations_window_stats_daily', daily)
       : supabase.rpc('citations_window_stats', rawArgs!);
   // The top CITATIONS_URL_LIMIT URLs, which PostgREST would cut to 1000.
-  const readUrls = (extra: { p_domains?: string[]; p_exclude_domains?: string[] } = {}) =>
-    readAllRpcRowsParallel<UrlAggRow>(
-      (from, to) =>
-        (daily
-          ? supabase.rpc('citations_urls_daily', {
-              ...daily,
-              p_limit: CITATIONS_URL_LIMIT,
-              ...extra,
-            })
-          : supabase.rpc('citations_urls', { ...rawArgs!, p_limit: CITATIONS_URL_LIMIT, ...extra })
-        )
+  const readUrls = (extra: { p_domains?: string[]; p_exclude_domains?: string[] } = {}) => {
+    const args = daily
+      ? { ...daily, p_limit: CITATIONS_URL_LIMIT, ...extra }
+      : { ...rawArgs!, p_limit: CITATIONS_URL_LIMIT, ...extra };
+    return readCitationList<UrlAggRow>({
+      jsonFunction: daily ? 'citations_urls_daily_json' : 'citations_urls_json',
+      // Literal names in each branch: the subscription guard's scan reads the
+      // function name to tell a read from a write.
+      json: () =>
+        daily
+          ? supabase.rpc('citations_urls_daily_json', args)
+          : supabase.rpc('citations_urls_json', args),
+      page: (from, to) =>
+        (daily ? supabase.rpc('citations_urls_daily', args) : supabase.rpc('citations_urls', args))
           .order('total_citations', { ascending: false })
           .order('url', { ascending: true })
           .range(from, to),
-      { maxRows: CITATIONS_URL_LIMIT },
-    ).then(
+      maxRows: CITATIONS_URL_LIMIT,
+    }).then(
       (data) => ({ data, error: null }),
       (err: Error) => ({ data: null, error: { message: err.message } }),
     );
+  };
   const scoped = Boolean(filters.sourceScope && filters.sourceScope !== 'all');
 
   // A scope is resolved from the classified domain list, so a scoped URL query

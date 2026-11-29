@@ -4,8 +4,8 @@ route: /dashboard/prompts/fan-outs
 keywords: [query fan-out, fan-outs, searches behind answers, copilot, perplexity, by prompt, high frequency, times searched, track a sub-query]
 synonyms: [sub-queries, background searches, AI search queries, what the AI searched, not shared]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ Behind an answer, an AI engine can run searches of its own. The **Query Fan-out*
 
 ## Which engines share their searches
 
-ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.
+ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.
 
 New searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so.
 
@@ -51,7 +51,7 @@ Both views have a search box to narrow the list.
 
 Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.
 
-Each search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting for a spot**, and the line and the button's hover say so first.
+Each search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first.
 
 ## Pick the date range
 

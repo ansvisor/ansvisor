@@ -412,3 +412,37 @@ describe('AI Conversions and AI Revenue', () => {
     expect(kpis[0].note).toBeUndefined();
   });
 });
+
+describe('a source that fails to read', () => {
+  it('leaves out only its KPIs, says which, and shows the rest', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    definitions = [
+      { kpi_key: 'ai_visibility', target: 50, timeframe: 'monthly', is_active: true },
+      { kpi_key: 'share_of_voice', target: 50, timeframe: 'monthly', is_active: true },
+    ];
+    getVisibilityRateTrend.mockRejectedValue(
+      new Error('canceling statement due to statement timeout'),
+    );
+    getShareOfVoiceData.mockResolvedValue({ overallSov: 40, overallSovChange: 2, trend: [] });
+
+    const result = await getKpiSnapshots('b1');
+
+    expect(result.configured).toBe(true);
+    expect(result.kpis.map((k) => k.key)).toEqual(['share_of_voice']);
+    expect(result.unread).toEqual(['ai_visibility']);
+    expect(spy).toHaveBeenCalledWith(
+      "[kpis] couldn't read visibility for brand b1:",
+      'canceling statement due to statement timeout',
+    );
+    spy.mockRestore();
+  });
+
+  it('says nothing is unread when every source answers', async () => {
+    definitions = [
+      { kpi_key: 'share_of_voice', target: 50, timeframe: 'monthly', is_active: true },
+    ];
+    getShareOfVoiceData.mockResolvedValue({ overallSov: 40, overallSovChange: 2, trend: [] });
+    const result = await getKpiSnapshots('b1');
+    expect(result.unread).toBeUndefined();
+  });
+});

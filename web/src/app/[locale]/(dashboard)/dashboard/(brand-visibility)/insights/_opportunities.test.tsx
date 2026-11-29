@@ -403,7 +403,7 @@ describe('Opportunities — review a topic before tracking it', () => {
     );
     expect(addSlots?.getAttribute('href')).toBe('/dashboard/settings/billing#plan-add-ons');
 
-    // The rest can still be ticked: they wait for a spot.
+    // The rest can still be ticked: they wait, the plan full.
     await act(async () => boxes()[2].click());
     await act(async () => button('Track 3 prompts')!.click());
     expect(trackSuggestions).toHaveBeenCalledWith(['s1', 's2', 's3']);
@@ -517,7 +517,7 @@ describe('Opportunities — a topic of more than 25 prompts', () => {
     expect(trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
     // 29 added, 2 of them waiting: 27 are tracked and take room on the plan.
     expect(onTracked).toHaveBeenCalledWith(27);
-    expect(warning).toHaveBeenCalledWith('27 added, 2 waiting for a spot', expect.anything());
+    expect(warning).toHaveBeenCalledWith('27 added, 2 waiting · plan full', expect.anything());
   });
 
   it('stops at a batch that fails and reports what the earlier ones did', async () => {

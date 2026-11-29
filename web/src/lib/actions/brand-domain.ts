@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server';
 import { revalidatePath } from 'next/cache';
+import { invalidateVisibilityCache } from '@/lib/visibility-cache/invalidate';
 import { after } from 'next/server';
 import type { BrandDomain } from '@/types';
 import { API_BASE_URL } from '@/config/api';
@@ -66,6 +67,7 @@ export async function addDomain(
 
   scheduleCitationRecount(brandId);
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return mapDomainRow(domain as Record<string, unknown>);
 }
 
@@ -95,6 +97,7 @@ export async function updateDomain(
     scheduleCitationRecount((domain as Record<string, unknown>).brand_id as string);
   }
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache((domain as Record<string, unknown>).brand_id as string);
   return mapDomainRow(domain as Record<string, unknown>);
 }
 
@@ -112,6 +115,7 @@ export async function removeDomain(id: string): Promise<void> {
   if (error) throw new Error(error.message);
   if (removed?.brand_id) scheduleCitationRecount(removed.brand_id as string);
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(removed?.brand_id as string | undefined);
 }
 
 /**
@@ -130,6 +134,7 @@ export async function syncDomains(
   if (domains.length === 0) {
     scheduleCitationRecount(brandId);
     revalidatePath('/dashboard/brands');
+    await invalidateVisibilityCache(brandId);
     return [];
   }
 
@@ -149,5 +154,6 @@ export async function syncDomains(
 
   scheduleCitationRecount(brandId);
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return ((inserted as Record<string, unknown>[]) ?? []).map(mapDomainRow);
 }

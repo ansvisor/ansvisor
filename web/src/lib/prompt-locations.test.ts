@@ -231,7 +231,7 @@ describe('planBulkLocationChange on paused prompts', () => {
   });
 });
 
-describe('waiting for a spot (Simplify PR 15)', () => {
+describe('waiting (plan full) (Simplify PR 15)', () => {
   it('tracks every prompt that fits, landing exactly on the cap included', () => {
     expect(promptsThatFit(starter, 47, [1, 1, 1])).toBe(3);
     expect(placeNewPrompt(starter, 49, 1)).toBe('track');
