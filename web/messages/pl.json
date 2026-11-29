@@ -16251,12 +16251,20 @@
     },
     "guide": {
       "title": "Jak znaleźć najlepsze Prompty i znaleźć się w ich odpowiedziach",
-      "description": "Zrób to raz, a potem codziennie sprawdzaj Sugestie. Każdy krok otwiera się w nowej karcie, więc ten przewodnik pozostaje tutaj.",
+      "description": "Zrób to raz, a potem codziennie sprawdzaj Sugestie. Każdy krok otwiera się w jednej karcie obok tej, więc ten przewodnik pozostaje tutaj. Pomiń krok, który do Ciebie nie pasuje.",
       "progress": "Ukończono {done} z {total}",
       "progressLabel": "Ukończone kroki",
       "done": "Gotowe",
       "comingSoon": "Wkrótce",
       "footer": "Poproś Chat o wykonanie kroku za Ciebie: „Połącz moją Search Console”.",
+      "skip": "Pomiń",
+      "markDone": "Oznacz jako gotowe",
+      "skipped": "Pominięto",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "finishedTitle": "Przewodnik ukończony",
+      "finishedText": "Nadal codziennie sprawdzaj Sugestie, aby znaleźć nowe Prompty.",
+      "finish": "Zakończ",
+      "close": "Zamknij przewodnik",
       "steps": {
         "gsc": {
           "title": "Połącz Google Search Console",
