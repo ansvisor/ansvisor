@@ -4301,6 +4301,8 @@
         }
       },
       "outcomeSoFar": "do tej pory: dzień {day} z {final}",
+      "firstReading": "pierwszy pomiar {date}",
+      "measureLate": "pomiar się opóźnia: sprawdzamy to",
       "outcomeHint": {
         "pending_measurement": "brak zarejestrowanego wyniku",
         "improved": "w porównaniu z okresem wcześniejszym",
@@ -4319,7 +4321,7 @@
       },
       "dismissedResult": {
         "label": "Niezmierzone",
-        "hint": "odrzucono",
+        "hint": "odrzucone działania nie są mierzone",
         "explain": "Niezmierzone: działanie zostało odrzucone, a pomiarowi podlegają tylko działania ukończone."
       }
     },

@@ -4299,6 +4299,8 @@
         }
       },
       "outcomeSoFar": "şu ana kadar: {final} günün {day}. günü",
+      "firstReading": "ilk ölçüm {date}",
+      "measureLate": "ölçüm gecikti: kontrol ediyoruz",
       "outcomeHint": {
         "pending_measurement": "sonuç kaydedilmedi",
         "improved": "önceye kıyasla",
@@ -4317,7 +4319,7 @@
       },
       "dismissedResult": {
         "label": "Ölçülmedi",
-        "hint": "yoksayıldı",
+        "hint": "kapatılan action'lar ölçülmez",
         "explain": "Ölçülmedi: Yoksayıldı ve yalnızca tamamlanan aksiyonlar ölçülür."
       }
     },

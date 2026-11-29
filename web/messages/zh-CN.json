@@ -4258,6 +4258,8 @@
         }
       },
       "outcomeSoFar": "截至目前：第 {day} 天（共 {final} 天）",
+      "firstReading": "首次测量 {date}",
+      "measureLate": "测量已延迟：我们正在核查",
       "outcomeHint": {
         "pending_measurement": "未记录结果",
         "improved": "较之前",
@@ -4276,7 +4278,7 @@
       },
       "dismissedResult": {
         "label": "未测量",
-        "hint": "已忽略",
+        "hint": "已忽略的操作不会被测量",
         "explain": "未测量：该项已被忽略，仅对已完成的操作进行测量。"
       }
     },

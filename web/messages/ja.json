@@ -4300,6 +4300,8 @@
         }
       },
       "outcomeSoFar": "現在：{final}日中{day}日目",
+      "firstReading": "初回測定 {date}",
+      "measureLate": "測定が遅れています: 確認中です",
       "outcomeHint": {
         "pending_measurement": "記録された結果はありません",
         "improved": "以前との比較",
@@ -4318,7 +4320,7 @@
       },
       "dismissedResult": {
         "label": "未測定",
-        "hint": "却下済み",
+        "hint": "却下したアクションは測定されません",
         "explain": "未測定：却下されたためです。測定されるのは完了したアクションのみです。"
       }
     },

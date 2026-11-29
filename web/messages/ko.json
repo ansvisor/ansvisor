@@ -4282,6 +4282,8 @@
         }
       },
       "outcomeSoFar": "현재 진행 상황: {final}일 중 {day}일차",
+      "firstReading": "첫 측정 {date}",
+      "measureLate": "측정이 지연되고 있습니다: 확인 중입니다",
       "outcomeHint": {
         "pending_measurement": "기록된 결과 없음",
         "improved": "이전 대비",
@@ -4300,7 +4302,7 @@
       },
       "dismissedResult": {
         "label": "측정되지 않음",
-        "hint": "닫힘",
+        "hint": "닫은 액션은 측정되지 않습니다",
         "explain": "측정되지 않음: 닫힌 작업이며, 완료된 작업만 측정됩니다."
       }
     },

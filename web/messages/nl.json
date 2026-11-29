@@ -4307,6 +4307,8 @@
         }
       },
       "outcomeSoFar": "tot nu toe: dag {day} van {final}",
+      "firstReading": "eerste meting op {date}",
+      "measureLate": "meting is laat: we kijken ernaar",
       "outcomeHint": {
         "pending_measurement": "geen resultaat vastgelegd",
         "improved": "vs. voorheen",
@@ -4325,7 +4327,7 @@
       },
       "dismissedResult": {
         "label": "Niet gemeten",
-        "hint": "genegeerd",
+        "hint": "afgewezen acties worden niet gemeten",
         "explain": "Niet gemeten: de actie is genegeerd en alleen voltooide acties worden gemeten."
       }
     },

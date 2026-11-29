@@ -4311,6 +4311,8 @@
         }
       },
       "outcomeSoFar": "bisher: Tag {day} von {final}",
+      "firstReading": "erste Messung am {date}",
+      "measureLate": "Messung verspätet: wir prüfen das",
       "outcomeHint": {
         "pending_measurement": "kein Ergebnis erfasst",
         "improved": "im Vergleich zu vorher",
@@ -4329,7 +4331,7 @@
       },
       "dismissedResult": {
         "label": "Nicht gemessen",
-        "hint": "verworfen",
+        "hint": "verworfene Aktionen werden nicht gemessen",
         "explain": "Nicht gemessen: Die Aktion wurde verworfen, und nur abgeschlossene Aktionen werden gemessen."
       }
     },
