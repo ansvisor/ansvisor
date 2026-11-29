@@ -38,6 +38,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ExtensionTabContents, ExtensionTabTriggers } from '@/components/extensions/extension-slot';
+import type { PromptPanelContext } from '@/lib/extensions/types';
 import {
   Tooltip,
   TooltipContent,
@@ -345,6 +346,7 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ) : (
               <PeriodView
@@ -352,6 +354,7 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ))}
         </div>
@@ -631,12 +634,15 @@ function LatestView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const included = data.platforms.filter((p) => p.access.state === 'included');
   const answered = included.filter((p) => p.latest);
@@ -700,7 +706,12 @@ function LatestView({
         </TabsContent>
         <ExtensionTabContents
           name="prompts.positions.tabs"
-          props={{ promptId: data.prompt.id, from: data.window.from, to: data.window.to }}
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
           className="mt-3"
         />
       </Tabs>
@@ -761,12 +772,15 @@ function PeriodView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const s = data.summary;
   const details = useAnswerDetails(data, { latest: false });
@@ -838,7 +852,12 @@ function PeriodView({
         </TabsContent>
         <ExtensionTabContents
           name="prompts.positions.tabs"
-          props={{ promptId: data.prompt.id, from: data.window.from, to: data.window.to }}
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
           className="mt-3"
         />
       </Tabs>

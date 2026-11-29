@@ -1991,7 +1991,15 @@ export default function ContentPage() {
                       <TableCell className="text-end pe-6">
                         <OpportunityRowMenu
                           title={opp.title}
-                          opportunityId={opp.id}
+                          extension={{
+                            brandId: opp.brandId,
+                            opportunityId: opp.id,
+                            title: opp.title,
+                            type: opp.type,
+                            status: opp.status,
+                            promptId: opp.promptId ?? null,
+                            topicName: opp.sourceData?.topicName ?? null,
+                          }}
                           editor={{
                             draftId:
                               draftsShown && !draftsShown.failed

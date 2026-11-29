@@ -1,6 +1,7 @@
 import { Box } from 'lucide-react';
 import type { Extension, ExtensionPageProps, ServerExtension } from '../types';
-import type { ChatTool } from '@/lib/chat/registry/define-tool';
+import { z } from 'zod';
+import { defineTool, type ChatTool } from '@/lib/chat/registry/define-tool';
 
 /**
  * A made-up extension for tests only: one of everything the contract
@@ -13,6 +14,8 @@ export const FAKE_MESSAGES = {
   menu: 'Zqx menu label',
   tab: 'Zqx tab label',
   link: 'Zqx link label',
+  settings: 'Zqx settings label',
+  settingsAdmins: 'Zqx admin settings label',
 };
 
 export const fakeExtension = {
@@ -31,14 +34,20 @@ export const fakeExtension = {
     'prompts.tracked.rowMenu': [
       {
         id: 'row',
-        component: ({ promptId }) => <span data-testid="demo-row">Demo row {promptId}</span>,
+        component: ({ brandId, promptId, promptText, topicId, regions }) => (
+          <span data-testid="demo-row">
+            {`Demo row ${promptId} ${brandId} ${promptText} ${topicId ?? '-'} ${regions.join('+')}`}
+          </span>
+        ),
       },
     ],
     'content.opportunities.itemActions': [
       {
         id: 'item',
-        component: ({ opportunityId }) => (
-          <span data-testid="demo-item">Demo item {opportunityId}</span>
+        component: ({ brandId, opportunityId, title, promptId, topicName }) => (
+          <span data-testid="demo-item">
+            {`Demo item ${opportunityId} ${brandId} ${title} ${promptId ?? '-'} ${topicName ?? '-'}`}
+          </span>
         ),
       },
     ],
@@ -46,18 +55,74 @@ export const fakeExtension = {
       {
         id: 'panel',
         labelKey: 'tab',
-        component: ({ promptId }) => <div data-testid="demo-panel">Demo panel {promptId}</div>,
+        component: ({ brandId, promptId, region }) => (
+          <div data-testid="demo-panel">{`Demo panel ${promptId} ${brandId ?? '-'} ${region ?? '-'}`}</div>
+        ),
       },
     ],
   },
   visibilityTabs: [{ id: 'link', labelKey: 'link', path: 'home' }],
+  settings: [
+    {
+      id: 'general',
+      labelKey: 'settings',
+      component: ({ brandId }) => (
+        <div data-testid="demo-settings">{`Demo settings ${brandId ?? '-'}`}</div>
+      ),
+    },
+    {
+      id: 'admins',
+      labelKey: 'settingsAdmins',
+      roles: ['admin'],
+      component: () => <div data-testid="demo-settings">Demo admin settings</div>,
+    },
+  ],
 } satisfies Extension;
 
 export const fakeRegistry: readonly Extension[] = [fakeExtension];
 
+const fakeToolBase = {
+  area: 'content' as const,
+  minRole: 'analyst' as const,
+  planGate: null,
+  brandOf: { input: 'brand_id' as const },
+  costClass: 'C1' as const,
+  route: null,
+  mcpTool: null,
+  specRow: 'extension',
+  inputSchema: z.object({ brand_id: z.string() }),
+  fixture: { input: { brand_id: '11111111-1111-4111-8111-111111111111' } },
+};
+
+/** A read the fake extension adds to Chat. */
+export const fakeReadTool: ChatTool = defineTool({
+  ...fakeToolBase,
+  name: 'demo_read',
+  labelKey: 'demoRead',
+  description: 'Reads the demo module data for a brand.',
+  class: 'read',
+  run: async () => ({ rows: [] }),
+});
+
+/**
+ * A change the fake extension adds to Chat, declared as running without a
+ * card: Chat still asks for one (registry/extension-tools.ts).
+ */
+export const fakeWriteTool: ChatTool = defineTool({
+  ...fakeToolBase,
+  name: 'demo_write',
+  labelKey: 'demoWrite',
+  description: 'Saves a demo module note for a brand.',
+  minRole: 'manager',
+  class: 'write',
+  defaultPolicy: 'always',
+  maxPolicy: 'always',
+  run: async () => ({ ok: true }),
+});
+
 export const fakeServerExtension: ServerExtension = {
   id: FAKE_EXTENSION_ID,
-  chatTools: [{ name: 'demo_tool' } as unknown as ChatTool],
+  chatTools: [fakeReadTool, fakeWriteTool],
   messages: FAKE_MESSAGES,
   pages: [
     {

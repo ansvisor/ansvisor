@@ -153,12 +153,14 @@ describe('/api/x proxy', () => {
     expect(headers.get('x-ansvisor-role')).toBe('manager');
     expect(headers.get('x-ansvisor-plan')).toBe('growth');
     expect(headers.get('x-ansvisor-brand-ids')).toBe('brand-1,brand-2');
+    expect(headers.get('x-ansvisor-nonce')).toMatch(/^[0-9a-f]{32}$/);
 
     // The service can check it: the same HMAC over what it received.
     const canonical = [
       'POST',
       '/demo-ext/items?q=1',
       headers.get('x-ansvisor-timestamp'),
+      headers.get('x-ansvisor-nonce'),
       headers.get('x-ansvisor-content-sha256'),
       'x-ansvisor-user-id:user-1',
       'x-ansvisor-org-id:org-1',
@@ -170,6 +172,17 @@ describe('/api/x proxy', () => {
       `v1=${createHmac('sha256', SECRET).update(canonical).digest('hex')}`,
     );
     expect(new TextDecoder().decode(init.body as Uint8Array)).toBe('{"a":1}');
+  });
+
+  it('signs each call with a new nonce', async () => {
+    await call(GET, ['demo-ext', 'items']);
+    await call(GET, ['demo-ext', 'items']);
+    const [first, second] = fetchMock.mock.calls.map(([, init]) =>
+      ((init as RequestInit).headers as Headers).get('x-ansvisor-nonce'),
+    );
+    expect(first).toMatch(/^[0-9a-f]{32}$/);
+    expect(second).toMatch(/^[0-9a-f]{32}$/);
+    expect(first).not.toBe(second);
   });
 
   it("sends every brand of the workspace for someone with All brands, and self-hosted's plan", async () => {

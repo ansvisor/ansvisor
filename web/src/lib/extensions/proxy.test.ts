@@ -7,6 +7,7 @@ import {
   extensionServiceConfig,
   identityHeaders,
   readLimitedBody,
+  requestNonce,
   signRequest,
   upstreamPath,
 } from './proxy';
@@ -32,7 +33,7 @@ describe('extensionServiceConfig', () => {
 });
 
 describe('the signature', () => {
-  it('is an HMAC-SHA256 over method, path, timestamp, body hash and identity', () => {
+  it('is an HMAC-SHA256 over method, path, timestamp, nonce, body hash and identity', () => {
     const identity = identityHeaders({
       userId: 'u1',
       organizationId: 'o1',
@@ -46,14 +47,38 @@ describe('the signature', () => {
       method: 'post',
       pathWithQuery: '/ext/items?x=1',
       timestamp: '1700000000',
+      nonce: '00112233445566778899aabbccddeeff',
       bodySha256: bodyHash(body),
       identity,
     });
-    expect(canonical.split('\n').slice(0, 3)).toEqual(['POST', '/ext/items?x=1', '1700000000']);
+    expect(canonical).toBe(
+      [
+        'POST',
+        '/ext/items?x=1',
+        '1700000000',
+        '00112233445566778899aabbccddeeff',
+        bodyHash(body),
+        'x-ansvisor-user-id:u1',
+        'x-ansvisor-org-id:o1',
+        'x-ansvisor-role:admin',
+        'x-ansvisor-plan:growth',
+        'x-ansvisor-brand-ids:b1,b2',
+      ].join('\n'),
+    );
     const expected = createHmac('sha256', 's3cret').update(canonical).digest('hex');
     expect(signRequest('s3cret', canonical)).toBe(`v1=${expected}`);
     expect(signRequest('other', canonical)).not.toBe(`v1=${expected}`);
     expect(bodyHash(null)).toBe('e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+  });
+});
+
+describe('requestNonce', () => {
+  it('is 16 random bytes in hex, new for every request', () => {
+    const a = requestNonce();
+    const b = requestNonce();
+    expect(a).toMatch(/^[0-9a-f]{32}$/);
+    expect(b).toMatch(/^[0-9a-f]{32}$/);
+    expect(a).not.toBe(b);
   });
 });
 

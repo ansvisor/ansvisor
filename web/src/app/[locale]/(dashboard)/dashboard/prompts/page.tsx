@@ -3105,7 +3105,16 @@ function RowActionsMenu({
             {t('create')}
           </DropdownMenuItem>
         )}
-        <ExtensionSlot name="prompts.tracked.rowMenu" props={{ brandId, promptId: prompt.id }} />
+        <ExtensionSlot
+          name="prompts.tracked.rowMenu"
+          props={{
+            brandId,
+            promptId: prompt.id,
+            promptText: prompt.text,
+            topicId: prompt.topicId ?? null,
+            regions: prompt.regions,
+          }}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="gap-2 text-red-600 focus:text-red-600 dark:text-red-400"

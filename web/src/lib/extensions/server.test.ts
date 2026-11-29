@@ -98,7 +98,8 @@ describe('with an extension listed', () => {
     expect(extensionChatTools('org-1', [fakeServerExtension])).toEqual([]);
     on('org-1');
     expect(extensionChatTools('org-1', [fakeServerExtension]).map((t) => t.name)).toEqual([
-      'demo_tool',
+      'demo_read',
+      'demo_write',
     ]);
     expect(extensionChatTools('org-2', [fakeServerExtension])).toEqual([]);
   });

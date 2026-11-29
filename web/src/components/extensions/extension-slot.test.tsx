@@ -77,12 +77,26 @@ function AllSlots({ list }: { list: readonly Extension[] }) {
     <>
       <ExtensionSlot
         name="prompts.tracked.rowMenu"
-        props={{ brandId: 'b1', promptId: 'p1' }}
+        props={{
+          brandId: 'b1',
+          promptId: 'p1',
+          promptText: 'best office coffee',
+          topicId: 't1',
+          regions: ['us', 'gb'],
+        }}
         list={list}
       />
       <ExtensionSlot
         name="content.opportunities.itemActions"
-        props={{ opportunityId: 'o1' }}
+        props={{
+          brandId: 'b1',
+          opportunityId: 'o1',
+          title: 'Coffee guide',
+          type: 'owned',
+          status: 'new',
+          promptId: null,
+          topicName: 'Coffee',
+        }}
         list={list}
       />
       <Tabs defaultValue="x-demo-ext-panel">
@@ -91,7 +105,13 @@ function AllSlots({ list }: { list: readonly Extension[] }) {
         </TabsList>
         <ExtensionTabContents
           name="prompts.positions.tabs"
-          props={{ promptId: 'p1', from: '2026-11-01', to: '2026-11-29' }}
+          props={{
+            brandId: 'b1',
+            promptId: 'p1',
+            from: '2026-11-01',
+            to: '2026-11-29',
+            region: null,
+          }}
           list={list}
         />
       </Tabs>
@@ -147,10 +167,10 @@ describe('extension slots with the public, empty registry', () => {
 describe('extension slots with an extension listed', () => {
   it('render it in each slot while it is on for the workspace', async () => {
     await render(<AllSlots list={fakeRegistry} />);
-    expect(q('demo-row')!.textContent).toBe('Demo row p1');
-    expect(q('demo-item')!.textContent).toBe('Demo item o1');
+    expect(q('demo-row')!.textContent).toBe('Demo row p1 b1 best office coffee t1 us+gb');
+    expect(q('demo-item')!.textContent).toBe('Demo item o1 b1 Coffee guide - Coffee');
     expect(container.querySelector('[role="tab"]')!.textContent).toBe('Zqx tab label');
-    expect(q('demo-panel')!.textContent).toBe('Demo panel p1');
+    expect(q('demo-panel')!.textContent).toBe('Demo panel p1 b1 -');
     expect(q('links')!.textContent).toBe('Zqx link label');
     expect(q('links')!.querySelector('li')!.dataset.href).toBe('/dashboard/x/demo-ext/home');
     expect(q('nav-same')!.textContent).toBe('false');
@@ -178,5 +198,34 @@ describe('extension slots with an extension listed', () => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', '');
     await render(<AllSlots list={fakeRegistry} />, { plan: 'starter' });
     expect(navItem()).not.toBeNull();
+  });
+});
+
+describe("Visibility's extension link tabs", () => {
+  function Links({ path }: { path: string | null }) {
+    const links = useExtensionLinkTabs(fakeRegistry, path);
+    return (
+      <ul data-testid="links">
+        {links.map((l) => (
+          <li key={l.key} data-active={String(l.active)}>
+            {l.label}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  const active = () => (q('links')!.querySelector('li') as HTMLElement).dataset.active;
+
+  it("show the open extension page's tab as selected, and only that one", async () => {
+    await render(<Links path="/dashboard/x/demo-ext/home" />);
+    expect(active()).toBe('true');
+    await render(<Links path="/dashboard/x/demo-ext/home/items/1?tab=a" />);
+    expect(active()).toBe('true');
+    await render(<Links path="/dashboard/x/demo-ext/homes" />);
+    expect(active()).toBe('false');
+    await render(<Links path="/dashboard/insights" />);
+    expect(active()).toBe('false');
+    await render(<Links path={null} />);
+    expect(active()).toBe('false');
   });
 });

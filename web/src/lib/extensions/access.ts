@@ -34,10 +34,38 @@ export function activeOf(registry: readonly Extension[], ids: readonly string[])
   return registry.filter((ext) => ids.includes(ext.id));
 }
 
+/** A Settings section's address part: /dashboard/settings/x-<extension id>-<section id>. */
+export type ExtensionSettingsKey = `x-${string}`;
+
+/** The address part of an extension's Settings section. */
+export function extensionSettingsKey(id: string, sectionId: string): ExtensionSettingsKey {
+  return `x-${id}-${sectionId}`;
+}
+
+/** Whether a Settings address part names an extension's section (it may name none on). */
+export function isExtensionSettingsKey(
+  value: string | null | undefined,
+): value is ExtensionSettingsKey {
+  return !!value && /^x-[a-z0-9][a-z0-9-]*$/.test(value);
+}
+
 /** An extension's path under the reserved route: /dashboard/x/<id>/<path>. */
 export function extensionHref(id: string, path: string): string {
   const tail = path.replace(/^\/+/, '');
   return tail ? `/dashboard/x/${id}/${tail}` : `/dashboard/x/${id}`;
+}
+
+/**
+ * Whether an address is on an extension page or under it: the page's own
+ * path, or one with more segments after it. A query or a trailing slash
+ * doesn't matter.
+ */
+export function onExtensionPath(href: string, path: string | null | undefined): boolean {
+  if (!path) return false;
+  const clean = (p: string) => p.split(/[?#]/)[0].replace(/\/+$/, '');
+  const at = clean(path);
+  const page = clean(href);
+  return at === page || at.startsWith(`${page}/`);
 }
 
 /** An extension's string by key (dots for nesting) from its own messages; the key when missing. */

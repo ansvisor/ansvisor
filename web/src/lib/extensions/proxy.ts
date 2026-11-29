@@ -1,4 +1,4 @@
-import { createHash, createHmac } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 
 /**
  * The pieces of the extension service proxy (app/api/x/[...path]/route.ts)
@@ -73,16 +73,30 @@ export function bodyHash(body: Uint8Array | null): string {
     .digest('hex');
 }
 
+/** The bytes of a request's nonce: 16, sent as 32 lower-case hex characters. */
+export const EXTENSION_NONCE_BYTES = 16;
+
+/**
+ * A new nonce for one request (x-ansvisor-nonce): random, hex. Signed with
+ * the request, so the service can refuse a request it has seen before
+ * within the timestamp's window.
+ */
+export function requestNonce(): string {
+  return randomBytes(EXTENSION_NONCE_BYTES).toString('hex');
+}
+
 /**
  * The string a request's signature covers, one part per line: the method,
- * the path with its query, the timestamp (Unix seconds), the body's hash and
- * each identity header as `name:value`. The service rebuilds it from what it
- * received and compares (and refuses an old timestamp).
+ * the path with its query, the timestamp (Unix seconds), the nonce, the
+ * body's hash and each identity header as `name:value`. The service rebuilds
+ * it from what it received and compares (and refuses an old timestamp or a
+ * nonce it has seen).
  */
 export function canonicalRequest(parts: {
   method: string;
   pathWithQuery: string;
   timestamp: string;
+  nonce: string;
   bodySha256: string;
   identity: [string, string][];
 }): string {
@@ -90,6 +104,7 @@ export function canonicalRequest(parts: {
     parts.method.toUpperCase(),
     parts.pathWithQuery,
     parts.timestamp,
+    parts.nonce,
     parts.bodySha256,
     ...parts.identity.map(([name, value]) => `${name}:${value}`),
   ].join('\n');
