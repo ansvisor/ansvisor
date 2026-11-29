@@ -152,31 +152,58 @@ describe('POST /api/visibility/read', () => {
     expect(shopping.getShoppingShelf).toHaveBeenCalledWith(BRAND, filters);
   });
 
-  it('logs each read with how long it took, and a slow one as a warning', async () => {
-    reads.getTopics.mockResolvedValue([]);
-    await post({ read: 'topics', args: [BRAND] });
-    expect(console.info).toHaveBeenCalledWith(
-      expect.stringMatching(/^\[visibility\/read\] topics \d+ms$/),
-    );
-
+  it('logs a slow read with its sections, and answers a Server-Timing header', async () => {
     vi.useFakeTimers({ toFake: ['performance'] });
     try {
-      shopping.getShoppingProducts.mockImplementation(async () => {
-        vi.advanceTimersByTime(2500);
-        return null;
+      const { timed } = await import('@/lib/perf/read-timing');
+      reads.getInsightsData.mockImplementation(async () => {
+        await timed('summary', async () => vi.advanceTimersByTime(2500));
+        await timed('trend', async () => {
+          vi.advanceTimersByTime(40);
+          throw new Error('down');
+        }).catch(() => null);
+        return { summary: {} };
       });
-      await post({ read: 'shoppingProducts', args: [BRAND, { datePreset: '30d' }] });
-      expect(console.warn).toHaveBeenCalledWith('[visibility/read] shoppingProducts 2500ms (slow)');
+      const res = await post({ read: 'insights', args: [BRAND, { anchor24h: true }] });
+      expect(res.status).toBe(200);
+      expect(res.headers.get('Server-Timing')).toBe(
+        'total;dur=2540, summary;dur=2500, trend;dur=40',
+      );
+      expect(await res.json()).toEqual({ data: { summary: {} } });
+      expect(console.warn).toHaveBeenCalledWith('[visibility/timing]', expect.any(String));
+      const line = JSON.parse(vi.mocked(console.warn).mock.calls[0][1] as string);
+      expect(line).toEqual({
+        view: 'overview',
+        read: 'insights',
+        range: '24h',
+        brandId: BRAND,
+        status: 200,
+        totalMs: 2540,
+        sections: { summary: 2500, trend: 40 },
+        failed: ['trend'],
+        slow: true,
+        sample: 1,
+      });
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('times a read with no sections of its own as a whole, and a failed one too', async () => {
+    reads.getTopics.mockResolvedValue([]);
+    const ok = await post({ read: 'topics', args: [BRAND] });
+    expect(ok.headers.get('Server-Timing')).toMatch(/^total;dur=\d+$/);
 
     reads.getCitationsOverview.mockRejectedValue(new Error('down'));
-    await post({ read: 'citationsOverview', args: [BRAND, {}] });
+    const failed = await post({ read: 'citationsOverview', args: [BRAND, { datePreset: '30d' }] });
+    expect(failed.status).toBe(500);
+    expect(failed.headers.get('Server-Timing')).toMatch(/^total;dur=\d+$/);
     expect(console.error).toHaveBeenCalledWith(
       expect.stringMatching(/^\[visibility\/read\] citationsOverview failed after \d+ms:$/),
       expect.any(Error),
     );
+    const line = JSON.parse(vi.mocked(console.warn).mock.calls.at(-1)![1] as string);
+    expect(line).toMatchObject({ view: 'citations', range: '30d', status: 500, sample: 1 });
   });
 
   it('reads where AI sends shoppers in one read, a part that fails coming back empty', async () => {
