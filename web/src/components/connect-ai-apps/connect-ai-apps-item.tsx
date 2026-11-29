@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { Plug } from 'lucide-react';
 import { NavIcon } from '@/components/layout/nav-icon';
@@ -12,6 +13,8 @@ import { cn } from '@/lib/utils';
  * phone's menu. Not a page: it opens the Connect AI apps window over the page
  * the person is on. It looks and hovers like the menu's links (today's gray,
  * the owner's call of 29 Nov), and the arrow keys reach it as one of them.
+ * With apps connected it says how many ("2 connected") in place of its MCP
+ * tag, read when the menu mounts and again whenever the window closes.
  */
 export function ConnectAiAppsItem({
   compact = false,
@@ -26,15 +29,22 @@ export function ConnectAiAppsItem({
 }) {
   const t = useTranslations('connectAiApps');
   const setOpen = useConnectAiAppsStore((s) => s.setOpen);
+  const open = useConnectAiAppsStore((s) => s.open);
+  const connected = useConnectAiAppsStore((s) => s.connected);
+  const refreshConnected = useConnectAiAppsStore((s) => s.refreshConnected);
+  useEffect(() => {
+    if (!open) void refreshConnected();
+  }, [open, refreshConnected]);
   const name = t('menuLabel');
+  const count = connected ? t('connectedCount', { count: connected }) : null;
   return (
     <button
       type="button"
       data-nav-item="link"
       data-action="connect-ai-apps.open"
       aria-haspopup="dialog"
-      aria-label={compact ? `${name} (${t('mcpTag')})` : undefined}
-      title={compact ? `${name} · ${t('mcpTag')}` : undefined}
+      aria-label={compact ? `${name} (${count ?? t('mcpTag')})` : undefined}
+      title={compact ? `${name} · ${count ?? t('mcpTag')}` : undefined}
       onClick={() => {
         onOpen?.();
         setOpen(true);
@@ -49,7 +59,7 @@ export function ConnectAiAppsItem({
       {!compact && (
         <>
           <span className="flex-1 truncate">{name}</span>
-          <McpTag />
+          {count ? <span className="shrink-0 text-xs">{count}</span> : <McpTag />}
         </>
       )}
     </button>

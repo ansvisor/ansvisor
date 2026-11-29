@@ -12,7 +12,11 @@ import messages from '../../../messages/en.json';
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+const nav = vi.hoisted(() => ({ search: '', replace: vi.fn() }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams(nav.search) }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/prompts/tracked',
+  useRouter: () => ({ replace: nav.replace }),
   Link: ({
     href,
     children,
@@ -66,9 +70,11 @@ async function openWith(status: number, body: object = { connections: [], access
 }
 
 beforeEach(() => {
+  nav.search = '';
+  nav.replace.mockClear();
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockReset();
-  useConnectAiAppsStore.setState({ open: false });
+  useConnectAiAppsStore.setState({ open: false, startApp: null, connected: null });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -168,5 +174,68 @@ describe('ConnectAiAppsDialog', () => {
     expect(text()).toContain('plan has ended');
     expect(text()).toContain('Ask an admin to choose a plan.');
     expect(page().querySelector('a[href="/dashboard/settings/billing"]')).toBeNull();
+  });
+
+  const claudeApp = {
+    id: 'g1',
+    name: 'Claude',
+    host: 'claude.ai',
+    recognised: true,
+    loopback: false,
+    scopes: ['mcp:read', 'mcp:write'],
+    created_at: '2026-11-29T10:00:00Z',
+    last_used_at: null,
+  };
+
+  it('waits on the sign-in steps, then shows the app it sees connect', async () => {
+    vi.useFakeTimers();
+    try {
+      await openWith(200);
+      await act(async () => app('claude')!.click());
+      expect(text()).toContain('Waiting for you to allow access in Ansvisor…');
+      fetchMock.mockResolvedValue(
+        new Response(JSON.stringify({ connections: [claudeApp], access: 'ok' }), { status: 200 }),
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(3000);
+      });
+      expect(text()).toContain('Claude is connected');
+      expect(text()).toContain('Read and changes');
+      expect(text()).toContain('Which of my tracked prompts lost visibility this week?');
+      expect(useConnectAiAppsStore.getState().connected).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('offers tips after two minutes without the app', async () => {
+    vi.useFakeTimers();
+    try {
+      await openWith(200);
+      await act(async () => app('chatgpt')!.click());
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(120_000);
+      });
+      expect(text()).toContain('Not seeing it yet?');
+      expect(text()).toContain('Keep waiting');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('never waits on the key setups', async () => {
+    await openWith(200);
+    await act(async () => app('cursor')!.click());
+    expect(text()).not.toContain('Waiting for you');
+  });
+
+  it('opens from a link with ?connect on that app, and drops it from the address', async () => {
+    nav.search = 'connect=chatgpt&range=30d';
+    await openWith(200);
+    expect(useConnectAiAppsStore.getState().open).toBe(true);
+    expect(text()).toContain('Connect ChatGPT');
+    expect(nav.replace).toHaveBeenCalledWith('/dashboard/prompts/tracked?range=30d', {
+      scroll: false,
+    });
   });
 });
