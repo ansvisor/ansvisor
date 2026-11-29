@@ -1,6 +1,13 @@
 'use client';
 
-import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  type ComponentType,
+  type ReactNode,
+} from 'react';
 import registry from '@/extensions';
 import type { NavGroup, NavItem } from '@/config/dashboard';
 import { RoleContext } from '@/components/providers/role-provider';
@@ -10,13 +17,17 @@ import {
   activeOf,
   extensionAccessAllowed,
   extensionHref,
+  extensionSettingsKey,
   extensionText,
+  onExtensionPath,
+  type ExtensionSettingsKey,
   type ExtensionViewer,
 } from '@/lib/extensions/access';
 import type { Messages } from '@/i18n/messages';
 import type {
   Extension,
   ExtensionMenuSection,
+  ExtensionSettingsProps,
   ExtensionSlotEntry,
   ExtensionSlotName,
   ExtensionSlotProps,
@@ -171,21 +182,64 @@ export function ExtensionTabContents<N extends 'prompts.positions.tabs'>({
   );
 }
 
-/** Visibility's extra link tabs the viewer may see: label and address. */
+/**
+ * Visibility's extra link tabs the viewer may see: label, address, and
+ * whether `currentPath` (the address open now, without its locale) is that
+ * tab's page or under it, so the tab bar shows it selected.
+ */
 export function useExtensionLinkTabs(
   list: readonly Extension[] = registry,
-): { key: string; label: string; href: string }[] {
+  currentPath?: string | null,
+): { key: string; label: string; href: string; active: boolean }[] {
   const text = useExtensionText();
   const active = useActiveExtensions(list);
   const viewer = useViewer();
   return active.flatMap((ext) =>
     (ext.visibilityTabs ?? [])
       .filter((tab) => extensionAccessAllowed(tab, viewer))
-      .map((tab) => ({
-        key: tabValue(ext.id, tab.id),
-        label: text(ext.id, tab.labelKey),
-        href: extensionHref(ext.id, tab.path),
-      })),
+      .map((tab) => {
+        const href = extensionHref(ext.id, tab.path);
+        return {
+          key: tabValue(ext.id, tab.id),
+          label: text(ext.id, tab.labelKey),
+          href,
+          active: onExtensionPath(href, currentPath),
+        };
+      }),
+  );
+}
+
+/** An extension's Settings section the viewer may see, ready for Settings' list. */
+export interface ExtensionSettingsEntry {
+  /** Its address part and list key (extensionSettingsKey). */
+  key: ExtensionSettingsKey;
+  label: string;
+  component: ComponentType<ExtensionSettingsProps>;
+}
+
+/**
+ * The Settings sections of the extensions on for this workspace that the
+ * viewer's plan and role allow, labelled, as listed; none with an empty
+ * registry or the flag off.
+ */
+export function useExtensionSettingsSections(
+  list: readonly Extension[] = registry,
+): ExtensionSettingsEntry[] {
+  const text = useExtensionText();
+  const active = useActiveExtensions(list);
+  const { plan, role } = useViewer();
+  return useMemo(
+    () =>
+      active.flatMap((ext) =>
+        (ext.settings ?? [])
+          .filter((section) => extensionAccessAllowed(section, { plan, role }))
+          .map((section) => ({
+            key: extensionSettingsKey(ext.id, section.id),
+            label: text(ext.id, section.labelKey),
+            component: section.component,
+          })),
+      ),
+    [active, plan, role, text],
   );
 }
 

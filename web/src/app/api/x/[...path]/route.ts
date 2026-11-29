@@ -15,6 +15,7 @@ import {
   extensionServiceConfig,
   identityHeaders,
   readLimitedBody,
+  requestNonce,
   signRequest,
   upstreamPath,
   type ExtensionIdentity,
@@ -29,7 +30,7 @@ import {
  * other header but a short allowlist is forwarded. Instead the request
  * carries who it is for — the person, the workspace, their role, the plan
  * and the brands they may use, read here on the server — and an HMAC of
- * the method, path, timestamp, body hash and those headers under
+ * the method, path, timestamp, a one-time nonce, body hash and those headers under
  * EXTENSIONS_SERVICE_SECRET, which the service checks.
  *
  * Not configured (no service address or secret), or with no listed
@@ -132,6 +133,7 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
 
   const pathWithQuery = `${pathname}${request.nextUrl.search}`;
   const timestamp = String(Math.floor(Date.now() / 1000));
+  const nonce = requestNonce();
   const signedIdentity = identityHeaders(read.identity);
   const bodySha256 = bodyHash(body);
 
@@ -142,6 +144,7 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
   }
   for (const [name, value] of signedIdentity) headers.set(name, value);
   headers.set('x-ansvisor-timestamp', timestamp);
+  headers.set('x-ansvisor-nonce', nonce);
   headers.set('x-ansvisor-content-sha256', bodySha256);
   headers.set(
     'x-ansvisor-signature',
@@ -151,6 +154,7 @@ async function forward(request: NextRequest, params: Promise<{ path: string[] }>
         method: request.method,
         pathWithQuery,
         timestamp,
+        nonce,
         bodySha256,
         identity: signedIdentity,
       }),

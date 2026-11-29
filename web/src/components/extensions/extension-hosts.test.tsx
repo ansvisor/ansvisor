@@ -47,7 +47,15 @@ async function openMenu(ids: string[]) {
         <ExtensionsProvider ids={ids} messages={ids.length ? FAKE_PROVIDED_MESSAGES : {}}>
           <OpportunityRowMenu
             title="Office coffee page"
-            opportunityId="o1"
+            extension={{
+              brandId: 'b1',
+              opportunityId: 'o1',
+              title: 'Office coffee page',
+              type: 'owned',
+              status: 'new',
+              promptId: 'p1',
+              topicName: null,
+            }}
             editor={{ draftId: null, canStart: true, onStart: () => {}, onOpenDraft: () => {} }}
             plan={null}
             workflow={null}
@@ -69,7 +77,9 @@ async function openMenu(ids: string[]) {
 describe('the Opportunities row menu slot', () => {
   it("shows an active extension's action", async () => {
     await openMenu([FAKE_EXTENSION_ID]);
-    expect(document.querySelector('[data-testid="demo-item"]')?.textContent).toBe('Demo item o1');
+    expect(document.querySelector('[data-testid="demo-item"]')?.textContent).toBe(
+      'Demo item o1 b1 Office coffee page p1 -',
+    );
   });
 
   it('shows nothing extra while the extension is off', async () => {

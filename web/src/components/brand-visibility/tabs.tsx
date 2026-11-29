@@ -77,15 +77,22 @@ export function BrandVisibilityTabLink({
 export function BrandVisibilityTabs({
   current,
   prefetch = false,
+  extensionPath,
 }: {
   current: BrandVisibilityTab | null;
   prefetch?: boolean;
+  /**
+   * The extension page open now (/dashboard/x/<id>/<path>/…): its link tab
+   * shows selected. Unset, the address open now is used.
+   */
+  extensionPath?: string | null;
 }) {
   const t = useTranslations('brandVisibility.tabs');
   const products = useProductVisibilityTab();
   const hiddenSections = useHiddenMenuSections();
+  const pathname = usePathname();
   // An active extension's link tabs, after Visibility's own (none in the public build).
-  const extensionTabs = useExtensionLinkTabs();
+  const extensionTabs = useExtensionLinkTabs(undefined, extensionPath ?? pathname);
   const tabs = BRAND_VISIBILITY_TABS.filter(({ id, href }) => {
     if (id === 'products' && !products) return false;
     const section = menuSectionOf(href);
@@ -112,12 +119,19 @@ export function BrandVisibilityTabs({
           </BrandVisibilityTabLink>
         );
       })}
-      {extensionTabs.map(({ key, label, href }) => (
+      {extensionTabs.map(({ key, label, href, active }) => (
         <Link
           key={key}
           href={href}
           prefetch={false}
-          className="-mb-px shrink-0 pb-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+          aria-current={active ? 'page' : undefined}
+          // The same height and underline as Visibility's own tabs, drawn under the label.
+          className={cn(
+            'relative -mb-px shrink-0 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+            active
+              ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
         >
           {label}
         </Link>
