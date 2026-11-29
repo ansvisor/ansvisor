@@ -34,8 +34,10 @@ export function ConnectAiAppsItem({
   useEffect(() => {
     if (!open) void refreshConnected();
   }, [open, refreshConnected]);
-  // "MCP", as people call it (the owner's call); what it does is its tooltip,
-  // its accessible name and the window's own title, "Connect AI apps".
+  // "MCP", as people call it (the owner's call). What it does, "Connect AI
+  // apps", is in its accessible name and the window's title, not a tooltip:
+  // like the menu's links it has one only when collapsed to its icon, since a
+  // tooltip over the full menu covers it (the owner's call of 29 Nov).
   const name = t('menuLabel');
   const hint = t('title');
   const count = connected ? t('connectedCount', { count: connected }) : null;
@@ -47,7 +49,7 @@ export function ConnectAiAppsItem({
       data-action="connect-ai-apps.open"
       aria-haspopup="dialog"
       aria-label={described}
-      title={count ? `${hint} · ${count}` : hint}
+      title={compact ? (count ? `${name} (${count})` : name) : undefined}
       onClick={() => {
         onOpen?.();
         setOpen(true);
