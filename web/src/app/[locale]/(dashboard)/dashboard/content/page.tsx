@@ -15,6 +15,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -1091,15 +1092,16 @@ export default function ContentPage() {
   // Generating opportunities costs AI: admins and managers start it, and
   // anyone else reads who can.
   const newButton = canManage ? (
-    <Button
-      onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
-      disabled={generating || loading || limitReached}
-      className="gap-2"
-      title={limitReached ? t('newLimitTooltip', { date: resetsOn }) : undefined}
-    >
-      {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
-      {generating ? t('generating') : t('new')}
-    </Button>
+    <DisabledReason reason={limitReached ? t('newLimitTooltip', { date: resetsOn }) : null}>
+      <Button
+        onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
+        disabled={generating || loading || limitReached}
+        className="gap-2"
+      >
+        {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
+        {generating ? t('generating') : t('new')}
+      </Button>
+    </DisabledReason>
   ) : (
     <span className="text-xs text-muted-foreground">{tManagers('generateOpportunities')}</span>
   );
@@ -1774,7 +1776,7 @@ export default function ContentPage() {
                           }
                         >
                           <X className="h-3 w-3" />
-                          {t('bulk.dismissAll')}
+                          {t('bulk.dismissSelected', { count: selectedIds.size })}
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-sm">
                           <DialogHeader>
@@ -1790,7 +1792,7 @@ export default function ContentPage() {
                             <DialogClose
                               render={<Button variant="destructive" onClick={handleBulkDismiss} />}
                             >
-                              {t('bulk.dismissAll')}
+                              {t('bulk.dismissSelected', { count: selectedIds.size })}
                             </DialogClose>
                           </DialogFooter>
                         </DialogContent>
@@ -1989,6 +1991,15 @@ export default function ContentPage() {
                       <TableCell className="text-end pe-6">
                         <OpportunityRowMenu
                           title={opp.title}
+                          extension={{
+                            brandId: opp.brandId,
+                            opportunityId: opp.id,
+                            title: opp.title,
+                            type: opp.type,
+                            status: opp.status,
+                            promptId: opp.promptId ?? null,
+                            topicName: opp.sourceData?.topicName ?? null,
+                          }}
                           editor={{
                             draftId:
                               draftsShown && !draftsShown.failed

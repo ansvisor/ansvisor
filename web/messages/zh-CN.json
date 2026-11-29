@@ -14433,9 +14433,9 @@
     "bulk": {
       "selected": "已选择 {count} 项",
       "sendToWorkflow": "将 {count} 个发送到工作流",
-      "dismissAll": "全部忽略",
+      "dismissSelected": "忽略 {count} 个",
       "dismissAllTitle": "忽略机会？",
-      "dismissAllConfirm": "{count, plural, other {这将忽略 # 个机会。}}此操作无法撤销。",
+      "dismissAllConfirm": "{count, plural, other {这将忽略 # 个机会。您可以在状态筛选中选择“已忽略”来恢复它们。}}",
       "deleteAll": "删除",
       "deleteAllTitle": "删除机会？",
       "deleteAllConfirm": "{count, plural, other {这将永久删除 # 个机会。}}这不会返还本月的机会额度。选择忽略可以将其移出视线，而无需删除。",
@@ -16210,12 +16210,20 @@
     },
     "guide": {
       "title": "如何找到最佳 Prompts 并在其回答中获得推荐位置",
-      "description": "这些步骤只需完成一次,之后每天查看建议即可。每个步骤都会在新标签页中打开,本指南会保留在此处。",
+      "description": "这些步骤只需完成一次,之后每天查看建议即可。每个步骤都会在本页旁边的同一个标签页中打开,本指南会保留在此处。不适用的步骤可以跳过。",
       "progress": "已完成 {done}/{total}",
       "progressLabel": "已完成的步骤",
       "done": "已完成",
       "comingSoon": "即将推出",
       "footer": "让 Chat 帮您完成某一步,例如:“连接我的 Search Console”。",
+      "skip": "跳过",
+      "markDone": "标记为完成",
+      "skipped": "已跳过",
+      "saveFailed": "无法保存,请重试。",
+      "finishedTitle": "您已完成本指南",
+      "finishedText": "请继续每天查看建议,发现新的 Prompt。",
+      "finish": "完成",
+      "close": "关闭指南",
       "steps": {
         "gsc": {
           "title": "连接 Google Search Console",
@@ -19202,6 +19210,11 @@
       "review": "查看并付款",
       "reviewPrice": "查看并支付 {price}",
       "reviewing": "正在核对价格…",
+      "value": {
+        "line": "<b>每月最多 {answers} 条回答</b> · <b>每 1,000 条 {price}</b>",
+        "note": "每天 {slots} 个 slot × 30 天",
+        "cart": "每月最多 {answers} 条回答 · 每 1,000 条 {price}"
+      },
       "dialog": {
         "title": "查看您的加购项",
         "newLimits": "新的限额",
@@ -19263,7 +19276,8 @@
         "total": "{interval, select, year {年度} other {月度}}总计（自下次续订起）<b>{price}</b>",
         "undoAll": "撤销所有更改",
         "dueToday": "今日应付：本周期剩余时间内新增项目的费用，详见“核对并支付”。",
-        "dueTodayAmount": "今日应付：新增项目本周期剩余部分 <b>{price}</b>。"
+        "dueTodayAmount": "今日应付：新增项目本周期剩余部分 <b>{price}</b>。",
+        "dueTodayUntil": "今日应付：<b>{price}</b>，仅为到 {date} 为止的剩余天数。从 {date} 起，您按上方的{interval, select, year {年度} other {月度}}合计付款。"
       }
     },
     "cancelsOn": "订阅将于 {date} 结束",

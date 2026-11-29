@@ -56,9 +56,9 @@ Send to Plan, Send to Workflow and Dismiss are for admins and managers. Click an
 Admins and managers tick rows, or the box in the header for every row shown, then:
 
 - **Send N to Workflow** sends each one to your workflow tool, which suits kicking off a content sprint. It asks first, with how many and the webhook's site, such as hooks.zapier.com. Without a webhook set up for opportunities, **Connect a workflow** takes its place.
-- **Done**, **Dismiss All** and **Delete** change them all at once.
+- **Done**, **Dismiss** and **Delete** change the ticked ones at once. Dismiss shows how many it dismisses, for example **Dismiss 3**.
 
-**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead.
+**Delete** removes the opportunities for good, with any brief they have, and doesn't give back the month's opportunities or briefs. Dismissing keeps them out of your way instead: pick **Dismissed** in the status filter, open one and **Restore** it to bring it back as New.
 
 ## Ask for new opportunities
 

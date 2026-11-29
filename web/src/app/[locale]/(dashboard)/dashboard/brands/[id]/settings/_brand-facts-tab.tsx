@@ -5,6 +5,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { LoadingDots } from '@/components/ui/loading-dots';
@@ -364,16 +365,17 @@ export function BrandFactsTab({ brandId }: { brandId: string }) {
                 </ul>
               </div>
               {canManage && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!canReadAgain}
-                  title={canReadAgain ? undefined : t('readAgainSoon')}
-                  onClick={guard(() => void readAgain(), { action: tActions('readBrandFacts') })}
-                >
-                  {reading && <LoadingDots />}
-                  {t('readAgain')}
-                </Button>
+                <DisabledReason reason={canReadAgain ? null : t('readAgainSoon')}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!canReadAgain}
+                    onClick={guard(() => void readAgain(), { action: tActions('readBrandFacts') })}
+                  >
+                    {reading && <LoadingDots />}
+                    {t('readAgain')}
+                  </Button>
+                </DisabledReason>
               )}
             </div>
 

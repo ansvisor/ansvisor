@@ -547,7 +547,7 @@ describe('SiteAuditPage bulk audit progress', () => {
 // notice, each pushing the lists down. Both reads now go out together and
 // the page shows once both are in, in its final layout.
 describe('SiteAuditPage opening', () => {
-  it('reads the hub and the inbox together, and shows them at once', async () => {
+  it('shows the page once the hub is in, and fills the lists when the inbox follows', async () => {
     audits.getAuditHub.mockResolvedValue({
       pages: { pages: [], total: 0, primaryHost: 'acme.com' },
       quota: { used: 0, limit: 10, remaining: 10 },
@@ -556,6 +556,7 @@ describe('SiteAuditPage opening', () => {
         points: [{ createdAt: new Date().toISOString(), totalScore: 0.7, categoryScores: {} }],
       },
       overview: null,
+      latestRun: null,
     });
     let resolveExtras!: (value: unknown) => void;
     audits.getAuditHubExtras.mockReturnValue(new Promise((resolve) => (resolveExtras = resolve)));
@@ -563,9 +564,9 @@ describe('SiteAuditPage opening', () => {
 
     expect(audits.getAuditHub).toHaveBeenCalledOnce();
     expect(audits.getAuditHubExtras).toHaveBeenCalledOnce();
-    // The hub is in, the inbox isn't: its places hold, nothing fills in yet.
-    expect(container.querySelector('[data-testid="audit-trend-skeleton"]')).not.toBeNull();
-    expect(container.textContent).not.toContain('Score over time');
+    // The hub is in, the inbox isn't: the trend shows, the lists hold their place.
+    expect(container.querySelector('[data-testid="audit-trend-skeleton"]')).toBeNull();
+    expect(container.textContent).toContain('Score over time');
     expect(container.querySelector('[role="tablist"]')).toBeNull();
 
     await act(async () =>
@@ -574,8 +575,6 @@ describe('SiteAuditPage opening', () => {
         latestRun: null,
       }),
     );
-    expect(container.querySelector('[data-testid="audit-trend-skeleton"]')).toBeNull();
-    expect(container.textContent).toContain('Score over time');
     expect(container.querySelector('[role="tablist"]')).not.toBeNull();
   });
 });

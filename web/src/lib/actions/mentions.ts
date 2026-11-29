@@ -3,6 +3,7 @@
 import { API_BASE_URL } from '@/config/api';
 import { createClient } from '@/lib/supabase/server';
 import { mentionExcerpt } from '@/lib/mention-match';
+import { timed } from '@/lib/perf/read-timing';
 import { MENTIONS_EXPORT_CAP } from '@/lib/mentions-export';
 import type { MentionsQuery } from '@/lib/mentions-filters';
 import {
@@ -63,8 +64,8 @@ export async function listMentions(
 ): Promise<MentionsList | null> {
   const supabase = await createClient();
   const [list, brandTerms] = await Promise.all([
-    readMentionsPage(supabase, brandId, query, table, page),
-    readBrandTerms(supabase, brandId),
+    timed('page', () => readMentionsPage(supabase, brandId, query, table, page)),
+    timed('brandTerms', () => readBrandTerms(supabase, brandId)),
   ]);
   if (list.error?.code === 'PGRST202') return null;
   if (list.error) throw new Error(list.error.message);

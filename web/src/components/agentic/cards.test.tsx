@@ -335,7 +335,12 @@ describe('ApprovalCard', () => {
     };
     await render(<ApprovalCard {...props} disabledReason="After the draft is approved" />);
     expect(action('exec.publish')!.disabled).toBe(true);
-    expect(action('exec.publish')!.title).toBe('After the draft is approved');
+    // The reason shows on hover and focus of the span around it (UX-07).
+    const publish = action('exec.publish')!;
+    expect(publish.closest('[data-slot="disabled-reason"]')).not.toBeNull();
+    expect(document.getElementById(publish.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'After the draft is approved',
+    );
     expect(container.textContent).toContain('After the draft is approved');
     await render(<ApprovalCard {...props} status="saving" />);
     expect(action('exec.publish')!.textContent).toBe('Publishing…');

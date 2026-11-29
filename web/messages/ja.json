@@ -14475,9 +14475,9 @@
     "bulk": {
       "selected": "{count} 件選択中",
       "sendToWorkflow": "{count}件をWorkflowへ送信",
-      "dismissAll": "すべて非表示",
+      "dismissSelected": "{count} 件を非表示",
       "dismissAllTitle": "オポチュニティを非表示にしますか？",
-      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。}}この操作は取り消せません。",
+      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。ステータスフィルターの「却下済み」からいつでも復元できます。}}",
       "deleteAll": "削除",
       "deleteAllTitle": "オポチュニティを削除しますか？",
       "deleteAllConfirm": "{count, plural, other {オポチュニティ # 件を完全に削除します。}}今月のオポチュニティ枠は回復しません。削除する代わりに非表示にすることで、枠を消費せずにリストから除外できます。",
@@ -16252,12 +16252,20 @@
     },
     "guide": {
       "title": "最適なPromptを見つけて回答内で上位に表示される方法",
-      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップは新しいタブで開くので、このガイドはそのまま残ります。",
+      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップはこのタブの隣にある1つのタブで開くので、このガイドはそのまま残ります。合わないステップはスキップできます。",
       "progress": "{total}件中{done}件完了",
       "progressLabel": "完了したステップ",
       "done": "完了",
       "comingSoon": "近日公開",
       "footer": "Chatにステップの実行を依頼できます:「Search Consoleを接続して」。",
+      "skip": "スキップ",
+      "markDone": "完了にする",
+      "skipped": "スキップ済み",
+      "saveFailed": "保存できませんでした。もう一度お試しください。",
+      "finishedTitle": "ガイドを完了しました",
+      "finishedText": "新しいPromptを見つけるため、引き続き毎日Suggestionsを確認してください。",
+      "finish": "完了",
+      "close": "ガイドを閉じる",
       "steps": {
         "gsc": {
           "title": "Google Search Consoleを接続",
@@ -19244,6 +19252,11 @@
       "review": "確認して支払う",
       "reviewPrice": "確認して支払う {price}",
       "reviewing": "料金を確認中…",
+      "value": {
+        "line": "<b>月最大{answers}件の回答</b> · <b>1,000件あたり{price}</b>",
+        "note": "1日{slots} slot × 30日",
+        "cart": "月最大{answers}件の回答 · 1,000件あたり{price}"
+      },
       "dialog": {
         "title": "オプションの確認",
         "newLimits": "新しい上限",
@@ -19305,7 +19318,8 @@
         "total": "次回更新からの{interval, select, year {年額} other {月額}}合計 <b>{price}</b>",
         "undoAll": "すべての変更を元に戻す",
         "dueToday": "本日のお支払い:今期の残り期間に追加された項目の料金です。「確認してお支払い」に表示されます。",
-        "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。"
+        "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。",
+        "dueTodayUntil": "本日のお支払い: <b>{price}</b>({date}までの残り日数分のみ)。{date}からは上記の{interval, select, year {年間} other {月額}}合計をお支払いいただきます。"
       }
     },
     "cancelsOn": "サブスクリプションは {date} に終了します",
