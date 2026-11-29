@@ -11204,7 +11204,7 @@
         "sources": "{count, plural, =0 {Keine Quellen} one {# Quelle} other {# Quellen}}",
         "ownSources": "{count, plural, other {# davon Ihre}}",
         "open": "Ganze Antwort öffnen",
-        "range": "{from}–{to} von {total}",
+        "range": "{from}–{to}",
         "previous": "Zurück",
         "next": "Weiter",
         "detailTitle": "Ganze Antwort",

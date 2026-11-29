@@ -10890,7 +10890,7 @@
         "sources": "{count, plural, =0 {No sources} one {# source} other {# sources}}",
         "ownSources": "{count, plural, other {# yours}}",
         "open": "Open full answer",
-        "range": "{from}–{to} of {total}",
+        "range": "{from}–{to}",
         "previous": "Previous",
         "next": "Next",
         "detailTitle": "Full answer",

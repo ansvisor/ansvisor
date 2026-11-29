@@ -11175,7 +11175,7 @@
         "sources": "{count, plural, =0 {출처 없음} other {출처 #개}}",
         "ownSources": "{count, plural, other {그중 #개는 자사}}",
         "open": "전체 답변 열기",
-        "range": "{total}개 중 {from}–{to}",
+        "range": "{from}–{to}",
         "previous": "이전",
         "next": "다음",
         "detailTitle": "전체 답변",

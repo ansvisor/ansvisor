@@ -67,8 +67,8 @@ const answer = (over: Partial<InsightsAnswer> = {}): InsightsAnswer => ({
   ...over,
 });
 
-const pageOf = (answers: InsightsAnswer[], total = answers.length, page = 1) =>
-  ({ answers, total, page, pageSize: 25 }) satisfies InsightsAnswersPage;
+const pageOf = (answers: InsightsAnswer[], nextCursor: string | null = null) =>
+  ({ answers, nextCursor, pageSize: 25 }) satisfies InsightsAnswersPage;
 
 const filters = { days: { dayFrom: '2026-11-01', dayTo: '2026-11-28' }, region: 'US' };
 
@@ -119,7 +119,7 @@ describe('the Answers tab', () => {
     expect(sheet().querySelector('[role="tab"][aria-selected="true"]')?.textContent).toBe(
       'Answers',
     );
-    expect(actions.getInsightsAnswers).toHaveBeenCalledWith('b1', 'visibility', filters, 1);
+    expect(actions.getInsightsAnswers).toHaveBeenCalledWith('b1', 'visibility', filters, null);
     expect(rows()).toHaveLength(1);
     const text = rows()[0].textContent ?? '';
     expect(text).toContain('best coffee brand');
@@ -161,14 +161,34 @@ describe('the Answers tab', () => {
     expect(miss.textContent).not.toContain('yours');
   });
 
-  it('pages through the answers 25 at a time', async () => {
-    actions.getInsightsAnswers.mockResolvedValue(pageOf([answer()], 30));
+  it('pages through the answers 25 at a time, by cursor and with no total', async () => {
+    const full = Array.from({ length: 25 }, (_, i) => answer({ id: `r${i + 1}` }));
+    actions.getInsightsAnswers.mockResolvedValue(pageOf(full, 'c25'));
     await openSheet('mentions');
-    expect(sheet().textContent).toContain('1–25 of 30');
-    actions.getInsightsAnswers.mockResolvedValue(pageOf([answer({ id: 'r26' })], 30, 2));
+    expect(actions.getInsightsAnswers).toHaveBeenLastCalledWith('b1', 'mentions', filters, null);
+    expect(sheet().textContent).toContain('1–25');
+    expect(sheet().textContent).not.toContain(' of ');
+    expect(button('Previous').disabled).toBe(true);
+
+    actions.getInsightsAnswers.mockResolvedValue(pageOf([answer({ id: 'r26' })]));
     await act(async () => button('Next').click());
-    expect(actions.getInsightsAnswers).toHaveBeenLastCalledWith('b1', 'mentions', filters, 2);
-    expect(sheet().textContent).toContain('26–30 of 30');
+    expect(actions.getInsightsAnswers).toHaveBeenLastCalledWith('b1', 'mentions', filters, 'c25');
+    expect(sheet().textContent).toContain('26–26');
+    expect(button('Next').disabled).toBe(true);
+
+    actions.getInsightsAnswers.mockResolvedValue(pageOf(full, 'c25'));
+    await act(async () => button('Previous').click());
+    expect(actions.getInsightsAnswers).toHaveBeenLastCalledWith('b1', 'mentions', filters, null);
+    expect(sheet().textContent).toContain('1–25');
+  });
+
+  it('shows no pager when one page holds every answer', async () => {
+    actions.getInsightsAnswers.mockResolvedValue(pageOf([answer()]));
+    await openSheet('mentions');
+    expect(sheet().textContent).not.toContain('1–1');
+    expect([...document.querySelectorAll('button')].some((b) => b.textContent === 'Next')).toBe(
+      false,
+    );
   });
 
   it('opens an answer in full', async () => {

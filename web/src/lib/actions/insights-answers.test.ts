@@ -3,14 +3,27 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /** The answers behind an Insights card: window, filters, paging and scoping. */
 
-let tables: Record<string, { data: unknown; error: { message: string } | null; count?: number }>;
+let tables: Record<string, { data: unknown; error: { message: string } | null }>;
 let queries: { table: string; calls: unknown[][] }[];
 
 function fakeQuery(table: string) {
   const query = { table, calls: [] as unknown[][] };
   queries.push(query);
   const builder: Record<string, unknown> = {};
-  for (const method of ['select', 'eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'in', 'order', 'range']) {
+  for (const method of [
+    'select',
+    'eq',
+    'neq',
+    'gt',
+    'gte',
+    'lt',
+    'lte',
+    'in',
+    'or',
+    'order',
+    'limit',
+    'range',
+  ]) {
     builder[method] = (...args: unknown[]) => {
       query.calls.push([method, ...args]);
       return builder;
@@ -56,22 +69,17 @@ beforeEach(() => {
       data: { id: 'b1', name: 'Acme Coffee', brand_domains: [{ domain: 'acme.example' }] },
       error: null,
     },
-    prompt_results: { data: [row()], error: null, count: 61 },
+    prompt_results: { data: [row()], error: null },
   };
 });
 
 describe('getInsightsAnswers', () => {
   it("reads the card's whole-day window and filters, newest first", async () => {
-    const page = await getInsightsAnswers(
-      'b1',
-      'visibility',
-      {
-        model: 'gpt-5, gpt-5-mini',
-        region: 'US',
-        days: { dayFrom: '2026-11-01', dayTo: '2026-11-28' },
-      },
-      1,
-    );
+    const page = await getInsightsAnswers('b1', 'visibility', {
+      model: 'gpt-5, gpt-5-mini',
+      region: 'US',
+      days: { dayFrom: '2026-11-01', dayTo: '2026-11-28' },
+    });
     expect(call('prompt_results', 'eq')).toEqual([
       ['brand_id', 'b1'],
       ['region', 'US'],
@@ -86,8 +94,9 @@ describe('getInsightsAnswers', () => {
       ['created_at', { ascending: false }],
       ['id', { ascending: false }],
     ]);
-    expect(call('prompt_results', 'select')[0][1]).toEqual({ count: 'exact' });
-    expect(page.total).toBe(61);
+    // No count: an exact one over a big topic's All time ran past the timeout.
+    expect(call('prompt_results', 'select')[0]).toHaveLength(1);
+    expect(page.nextCursor).toBeNull();
     expect(page.answers[0]).toMatchObject({
       id: 'r1',
       promptText: 'best coffee brand',
@@ -127,20 +136,53 @@ describe('getInsightsAnswers', () => {
     expect(call('prompt_results', 'gt')).toEqual([['mention_count', 0]]);
   });
 
-  it('pages 25 at a time from page 1', async () => {
-    const third = await getInsightsAnswers('b1', 'visibility', undefined, 3);
-    expect(call('prompt_results', 'range')).toEqual([[50, 74]]);
-    expect(third).toMatchObject({ page: 3, pageSize: 25 });
+  it('reads 26 to show 25 and says where the next page starts', async () => {
+    const ids = Array.from(
+      { length: 26 },
+      (_, i) => `00000000-0000-4000-8000-${String(100 - i).padStart(12, '0')}`,
+    );
+    tables.prompt_results = {
+      data: ids.map((id, i) =>
+        row({ id, created_at: `2026-11-20T10:00:${String(59 - i).padStart(2, '0')}.123456+00:00` }),
+      ),
+      error: null,
+    };
+    const first = await getInsightsAnswers('b1', 'visibility');
+    expect(call('prompt_results', 'limit')).toEqual([[26]]);
+    expect(call('prompt_results', 'range')).toEqual([]);
+    expect(call('prompt_results', 'or')).toEqual([]);
+    expect(first.answers).toHaveLength(25);
+    expect(first.nextCursor).toBe(`2026-11-20T10:00:35.123456+00:00|${ids[24]}`);
+
+    // The next page starts after the last answer shown: keyset, no OFFSET.
     queries = [];
-    const bad = await getInsightsAnswers('b1', 'visibility', undefined, 0);
-    expect(call('prompt_results', 'range')).toEqual([[0, 24]]);
-    expect(bad.page).toBe(1);
+    tables.prompt_results = { data: [row({ id: ids[25] })], error: null };
+    const second = await getInsightsAnswers('b1', 'visibility', undefined, first.nextCursor);
+    expect(call('prompt_results', 'or')).toEqual([
+      [
+        `created_at.lt."2026-11-20T10:00:35.123456+00:00",and(created_at.eq."2026-11-20T10:00:35.123456+00:00",id.lt.${ids[24]})`,
+      ],
+    ]);
+    expect(call('prompt_results', 'range')).toEqual([]);
+    expect(second).toMatchObject({ nextCursor: null, pageSize: 25 });
+  });
+
+  it('reads the first page for a cursor it can’t read, never passing it on', async () => {
+    for (const bad of [
+      'nope',
+      '2026-11-20T10:00:00Z|r1',
+      'x),id.gt.0|00000000-0000-4000-8000-000000000001',
+    ]) {
+      queries = [];
+      await getInsightsAnswers('b1', 'visibility', undefined, bad);
+      expect(call('prompt_results', 'or')).toEqual([]);
+    }
   });
 
   it("reads nothing for a brand outside the caller's organization", async () => {
     tables.brands = { data: null, error: null };
     const page = await getInsightsAnswers('other-org-brand', 'visibility');
-    expect(page).toEqual({ answers: [], total: 0, page: 1, pageSize: 25 });
+    expect(page).toEqual({ answers: [], nextCursor: null, pageSize: 25 });
     expect(queries.map((q) => q.table)).toEqual(['brands']);
   });
 
@@ -151,7 +193,6 @@ describe('getInsightsAnswers', () => {
         row({ id: 'miss', response: 'Try Other Beans.', mention_count: 0, mention_position: null }),
       ],
       error: null,
-      count: 2,
     };
     const { answers } = await getInsightsAnswers('b1', 'visibility');
     expect(answers.map((a) => [a.id, a.status, a.excerpt])).toEqual([

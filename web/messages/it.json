@@ -11200,7 +11200,7 @@
         "sources": "{count, plural, =0 {Nessuna fonte} one {# fonte} other {# fonti}}",
         "ownSources": "{count, plural, one {# tua} other {# tue}}",
         "open": "Apri la risposta completa",
-        "range": "{from}–{to} di {total}",
+        "range": "{from}–{to}",
         "previous": "Precedente",
         "next": "Successiva",
         "detailTitle": "Risposta completa",

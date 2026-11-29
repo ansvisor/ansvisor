@@ -11193,7 +11193,7 @@
         "sources": "{count, plural, =0 {ソースなし} other {#件のソース}}",
         "ownSources": "{count, plural, other {うち#件が自社}}",
         "open": "回答全文を開く",
-        "range": "{total}件中 {from}–{to}",
+        "range": "{from}–{to}",
         "previous": "前へ",
         "next": "次へ",
         "detailTitle": "回答全文",

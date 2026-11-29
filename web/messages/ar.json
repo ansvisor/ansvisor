@@ -11185,7 +11185,7 @@
         "sources": "{count, plural, =0 {لا مصادر} one {مصدر واحد} other {# مصدر}}",
         "ownSources": "{count, plural, other {# منها لك}}",
         "open": "فتح الإجابة كاملة",
-        "range": "{from}–{to} من {total}",
+        "range": "{from}–{to}",
         "previous": "السابق",
         "next": "التالي",
         "detailTitle": "الإجابة كاملة",

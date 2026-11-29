@@ -20,7 +20,9 @@ import type { InsightsAnswer, InsightsAnswersPage } from '@/lib/insights-answers
 /**
  * The breakdown panel's Answers tab: the answers behind the card's number,
  * for the same window and filters, 25 a page, newest first. Each opens in
- * full as on the prompt's page (ResponseDetail).
+ * full as on the prompt's page (ResponseDetail). Pages go by cursor (the
+ * last answer of the page before), with no total: Previous goes back
+ * through the cursors already read.
  */
 export function AnswersTab({
   brandId,
@@ -34,18 +36,28 @@ export function AnswersTab({
   const t = useTranslations('insights.breakdownSheet.answers');
   const caughtError = useCaughtErrorText();
   const f = numberFormat(useLocale());
-  const [page, setPage] = useState(1);
+  // The cursor each page read so far starts at; the first page has none.
+  const [cursors, setCursors] = useState<(string | null)[]>([null]);
+  const page = cursors.length - 1;
+  const cursor = cursors[page];
   const [data, setData] = useState<InsightsAnswersPage | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const filtersKey = useMemo(() => JSON.stringify(filters ?? {}), [filters]);
+  // Other filters, another list: start again from its first page.
+  const listKey = `${brandId}|${metric}|${filtersKey}`;
+  const [pagedFor, setPagedFor] = useState(listKey);
+  if (pagedFor !== listKey) {
+    setPagedFor(listKey);
+    setCursors([null]);
+  }
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    getInsightsAnswers(brandId, metric, filters, page)
+    getInsightsAnswers(brandId, metric, filters, cursor)
       .then((res) => {
         if (!cancelled) setData(res);
       })
@@ -60,9 +72,10 @@ export function AnswersTab({
     };
     // filtersKey is the stable dependency; `filters` is intentionally omitted.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brandId, metric, filtersKey, page, caughtError, t]);
+  }, [brandId, metric, filtersKey, cursor, page, caughtError, t]);
 
-  const totalPages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const nextCursor = data?.nextCursor ?? null;
+  const paged = page > 0 || nextCursor !== null;
 
   return (
     <div className="space-y-3">
@@ -94,13 +107,12 @@ export function AnswersTab({
               <AnswerItem key={a.id} answer={a} onOpen={() => setOpenId(a.id)} />
             ))}
           </ul>
-          {totalPages > 1 && (
+          {paged && (
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs tabular-nums text-muted-foreground">
                 {t('range', {
-                  from: f.number((data.page - 1) * data.pageSize + 1),
-                  to: f.number(Math.min(data.page * data.pageSize, data.total)),
-                  total: f.number(data.total),
+                  from: f.number(page * data.pageSize + 1),
+                  to: f.number(page * data.pageSize + data.answers.length),
                 })}
               </span>
               <div className="flex items-center gap-2">
@@ -108,8 +120,8 @@ export function AnswersTab({
                   variant="outline"
                   size="sm"
                   className="h-7 px-3 text-xs"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => p - 1)}
+                  disabled={page < 1}
+                  onClick={() => setCursors((c) => c.slice(0, -1))}
                 >
                   {t('previous')}
                 </Button>
@@ -117,8 +129,8 @@ export function AnswersTab({
                   variant="outline"
                   size="sm"
                   className="h-7 px-3 text-xs"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
+                  disabled={nextCursor === null}
+                  onClick={() => nextCursor && setCursors((c) => [...c, nextCursor])}
                 >
                   {t('next')}
                 </Button>

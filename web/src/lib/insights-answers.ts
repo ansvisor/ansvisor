@@ -5,7 +5,7 @@ import type { MetricWindow } from '@/lib/insights-windows';
 /**
  * The answers behind an Insights card (the breakdown panel's Answers tab):
  * the prompt_results the card's number is read from, for the same window and
- * filters, a page at a time. Shared by the server action and its tests; the
+ * filters, a page at a time (keyset, no total). Shared by the server action and its tests; the
  * action file only exports async functions ('use server').
  */
 
@@ -37,32 +37,55 @@ export interface InsightsAnswer {
   ownSources: number;
 }
 
+/**
+ * One page, newest first. There is no total: counting every answer of a big
+ * brand's topic over All time walks all of them, past the statement timeout
+ * (review on #2737), so a page reads one answer more than it shows and says
+ * whether there is a next one.
+ */
 export interface InsightsAnswersPage {
   answers: InsightsAnswer[];
-  /** Every answer matching the window and filters, across all pages. */
-  total: number;
-  /** 1-based. */
-  page: number;
+  /** Where the next page starts (the last answer shown), or null on the last page. */
+  nextCursor: string | null;
   pageSize: number;
 }
 
-export const emptyAnswersPage = (page: number): InsightsAnswersPage => ({
+export const emptyAnswersPage = (): InsightsAnswersPage => ({
   answers: [],
-  total: 0,
-  page,
+  nextCursor: null,
   pageSize: ANSWERS_PAGE_SIZE,
 });
 
-/** A page number from the caller: a whole number from 1. */
-export function answersPage(page: unknown): number {
-  const n = Math.floor(Number(page));
-  return Number.isFinite(n) && n >= 1 ? n : 1;
+/**
+ * Keyset paging over (created_at, id), the order the answers are listed in:
+ * a page starts after the last answer of the one before, so a later page is
+ * as cheap as the first (no OFFSET over prompt_results).
+ */
+export interface AnswersCursor {
+  createdAt: string;
+  id: string;
 }
 
-/** The `.range()` of a 1-based page. */
-export function answersRange(page: number): { from: number; to: number } {
-  const from = (page - 1) * ANSWERS_PAGE_SIZE;
-  return { from, to: from + ANSWERS_PAGE_SIZE - 1 };
+export function encodeAnswersCursor(row: { created_at: string; id: string }): string {
+  return `${row.created_at}|${row.id}`;
+}
+
+const CURSOR_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CURSOR_AT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}(:?\d{2})?)?$/;
+
+/** A cursor from the caller, or null (the first page) when it is absent or malformed. */
+export function parseAnswersCursor(cursor: unknown): AnswersCursor | null {
+  if (typeof cursor !== 'string' || cursor.length > 80) return null;
+  const at = cursor.lastIndexOf('|');
+  if (at < 0) return null;
+  const createdAt = cursor.slice(0, at);
+  const id = cursor.slice(at + 1);
+  return CURSOR_AT.test(createdAt) && CURSOR_ID.test(id) ? { createdAt, id } : null;
+}
+
+/** The PostgREST `or` filter for "listed after the cursor", newest first. */
+export function afterCursorFilter(c: AnswersCursor): string {
+  return `created_at.lt."${c.createdAt}",and(created_at.eq."${c.createdAt}",id.lt.${c.id})`;
 }
 
 /**

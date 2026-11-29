@@ -11151,7 +11151,7 @@
         "sources": "{count, plural, =0 {无来源} other {# 个来源}}",
         "ownSources": "{count, plural, other {其中 # 个是您的}}",
         "open": "打开完整回答",
-        "range": "{from}–{to}，共 {total}",
+        "range": "{from}–{to}",
         "previous": "上一页",
         "next": "下一页",
         "detailTitle": "完整回答",

@@ -11200,7 +11200,7 @@
         "sources": "{count, plural, =0 {Geen bronnen} one {# bron} other {# bronnen}}",
         "ownSources": "{count, plural, other {# van jou}}",
         "open": "Volledig antwoord openen",
-        "range": "{from}–{to} van {total}",
+        "range": "{from}–{to}",
         "previous": "Vorige",
         "next": "Volgende",
         "detailTitle": "Volledig antwoord",

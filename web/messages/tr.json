@@ -11192,7 +11192,7 @@
         "sources": "{count, plural, =0 {Kaynak yok} one {# kaynak} other {# kaynak}}",
         "ownSources": "{count, plural, other {# tanesi sizin}}",
         "open": "Yanıtın tamamını aç",
-        "range": "{from}–{to} / {total}",
+        "range": "{from}–{to}",
         "previous": "Önceki",
         "next": "Sonraki",
         "detailTitle": "Yanıtın tamamı",
