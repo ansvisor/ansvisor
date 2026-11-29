@@ -14502,9 +14502,9 @@
     "bulk": {
       "selected": "{count} seleccionados",
       "sendToWorkflow": "Enviar {count} al flujo de trabajo",
-      "dismissAll": "Descartar todo",
+      "dismissSelected": "Descartar {count}",
       "dismissAllTitle": "¿Descartar oportunidades?",
-      "dismissAllConfirm": "{count, plural, one {Esto descartará # oportunidad.} other {Esto descartará # oportunidades.}} Esta acción no se puede deshacer.",
+      "dismissAllConfirm": "{count, plural, one {Esto descartará # oportunidad. Puede restaurarla desde el filtro de estado «Descartado».} other {Esto descartará # oportunidades. Puede restaurarlas desde el filtro de estado «Descartado».}}",
       "deleteAll": "Eliminar",
       "deleteAllTitle": "¿Eliminar oportunidades?",
       "deleteAllConfirm": "{count, plural, one {Esto eliminará permanentemente # oportunidad.} other {Esto eliminará permanentemente # oportunidades.}} No recuperará el límite de oportunidades de este mes. Descartarlas las mantendrá fuera de su vista sin eliminarlas.",
@@ -16279,12 +16279,20 @@
     },
     "guide": {
       "title": "Cómo encontrar los mejores Prompts y posicionarse en sus respuestas",
-      "description": "Haga esto una sola vez y después revise las Sugerencias a diario. Cada paso se abre en una pestaña nueva, así que esta guía se queda aquí.",
+      "description": "Haga esto una sola vez y después revise las Sugerencias a diario. Cada paso se abre en una misma pestaña junto a esta, así que esta guía se queda aquí. Omita un paso que no le sirva.",
       "progress": "{done} de {total} completados",
       "progressLabel": "Pasos completados",
       "done": "Hecho",
       "comingSoon": "Próximamente",
       "footer": "Pida al Chat que haga un paso por usted: “Conecta mi Search Console”.",
+      "skip": "Omitir",
+      "markDone": "Marcar como hecho",
+      "skipped": "Omitido",
+      "saveFailed": "No se pudo guardar. Inténtelo de nuevo.",
+      "finishedTitle": "Ha terminado la guía",
+      "finishedText": "Siga revisando las Sugerencias cada día para encontrar nuevos prompts.",
+      "finish": "Terminar",
+      "close": "Cerrar guía",
       "steps": {
         "gsc": {
           "title": "Conectar Google Search Console",
@@ -19271,6 +19279,11 @@
       "review": "Revisar y pagar",
       "reviewPrice": "Revisar y pagar {price}",
       "reviewing": "Comprobando el precio…",
+      "value": {
+        "line": "Hasta <b>{answers} respuestas al mes</b> · <b>{price} por cada 1.000</b>",
+        "note": "{slots} slots al día × 30 días",
+        "cart": "Hasta {answers} respuestas al mes · {price} por cada 1.000"
+      },
       "dialog": {
         "title": "Revise sus complementos",
         "newLimits": "Nuevos límites",
@@ -19332,7 +19345,8 @@
         "total": "Total {interval, select, year {anual} other {mensual}} a partir de la próxima renovación: <b>{price}</b>",
         "undoAll": "Deshacer todos los cambios",
         "dueToday": "A pagar hoy: los elementos añadidos durante el resto de este periodo, que se muestran en Revisar y pagar.",
-        "dueTodayAmount": "A pagar hoy: <b>{price}</b> por lo añadido, por el resto de este periodo."
+        "dueTodayAmount": "A pagar hoy: <b>{price}</b> por lo añadido, por el resto de este periodo.",
+        "dueTodayUntil": "A pagar hoy: <b>{price}</b>, solo por los días que quedan hasta el {date}. Desde el {date}, pagas el total {interval, select, year {anual} other {mensual}} de arriba."
       }
     },
     "cancelsOn": "La suscripción finaliza el {date}",

@@ -94,6 +94,9 @@ async function render() {
   });
 }
 
+/** On the menu, Connect AI apps (a window, not a page of the menu's config) follows Chat. */
+const ON_MENU = [MAIN_ITEMS[0][1], 'plug', ...MAIN_ITEMS.slice(1).map(([, motion]) => motion)];
+
 /** Each main item's icon's motion, in menu order (null: an icon with none). */
 const mainMotions = () =>
   [...container.querySelectorAll('[data-nav-item]:not([data-nav-item="child"])')].map((item) =>
@@ -133,12 +136,12 @@ describe('the main items’ icon motions', () => {
 
   it('draws each main item’s icon with its motion, open and as icons alone', async () => {
     await render();
-    expect(mainMotions()).toEqual(MAIN_ITEMS.map(([, motion]) => motion));
+    expect(mainMotions()).toEqual(ON_MENU);
     expect(container.querySelector('aside')!.hasAttribute('data-icons-only')).toBe(false);
     act(() => useSidebarStore.setState({ isCollapsed: true }));
     // Icons alone, the motions wait for the menu to open over the page.
     expect(container.querySelector('aside')!.hasAttribute('data-icons-only')).toBe(true);
-    expect(mainMotions()).toEqual(MAIN_ITEMS.map(([, motion]) => motion));
+    expect(mainMotions()).toEqual(ON_MENU);
   });
 
   it('moves the active item’s icon too', async () => {

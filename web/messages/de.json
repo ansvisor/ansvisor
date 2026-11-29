@@ -14508,9 +14508,9 @@
     "bulk": {
       "selected": "{count} ausgewählt",
       "sendToWorkflow": "{count} an Workflow senden",
-      "dismissAll": "Alle verwerfen",
+      "dismissSelected": "{count} verwerfen",
       "dismissAllTitle": "Chancen verwerfen?",
-      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen.} other {Dadurch werden # Chancen verworfen.}} Dies kann nicht rückgängig gemacht werden.",
+      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.} other {Dadurch werden # Chancen verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.}}",
       "deleteAll": "Löschen",
       "deleteAllTitle": "Chancen löschen?",
       "deleteAllConfirm": "{count, plural, one {Dadurch wird # Chance dauerhaft gelöscht.} other {Dadurch werden # Chancen dauerhaft gelöscht.}} Das Kontingent an Chancen für diesen Monat wird dadurch nicht zurückerstattet. Wenn Sie sie stattdessen verwerfen, bleiben sie ausgeblendet, ohne gelöscht zu werden.",
@@ -16285,12 +16285,20 @@
     },
     "guide": {
       "title": "So finden Sie die besten Prompts und werden in deren Antworten platziert",
-      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich in einem neuen Tab, damit diese Anleitung erhalten bleibt.",
+      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich im selben Tab neben diesem, damit diese Anleitung erhalten bleibt. Überspringen Sie Schritte, die nicht passen.",
       "progress": "{done} von {total} erledigt",
       "progressLabel": "Erledigte Schritte",
       "done": "Erledigt",
       "comingSoon": "Demnächst verfügbar",
       "footer": "Bitten Sie den Chat, einen Schritt für Sie zu erledigen: „Verbinde meine Search Console“.",
+      "skip": "Überspringen",
+      "markDone": "Als erledigt markieren",
+      "skipped": "Übersprungen",
+      "saveFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "finishedTitle": "Sie haben die Anleitung abgeschlossen",
+      "finishedText": "Prüfen Sie weiterhin täglich die Vorschläge auf neue Prompts.",
+      "finish": "Abschließen",
+      "close": "Anleitung schließen",
       "steps": {
         "gsc": {
           "title": "Google Search Console verbinden",
@@ -19277,6 +19285,11 @@
       "review": "Prüfen und bezahlen",
       "reviewPrice": "Prüfen und zahlen {price}",
       "reviewing": "Preis wird geprüft…",
+      "value": {
+        "line": "Bis zu <b>{answers} Antworten im Monat</b> · <b>{price} pro 1.000</b>",
+        "note": "{slots} Slots am Tag × 30 Tage",
+        "cart": "Bis zu {answers} Antworten im Monat · {price} pro 1.000"
+      },
       "dialog": {
         "title": "Ihre Zusatzoptionen prüfen",
         "newLimits": "Neue Limits",
@@ -19338,7 +19351,8 @@
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",
-        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums."
+        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
+        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben."
       }
     },
     "cancelsOn": "Abonnement endet am {date}",

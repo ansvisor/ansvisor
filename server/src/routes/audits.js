@@ -893,10 +893,12 @@ router.get('/overview', async (req, res) => {
 const OPPORTUNITY_VISITS_DAYS = 30;
 
 /**
- * Pages closest to the prompts a competitor is cited on and the brand never
- * is, over the last 30 days (empty without competitor domains).
+ * The prompts a competitor is cited on and the brand never is, over the last
+ * 30 days, with their target URLs: what competitorGapPages turns into the
+ * site's closest pages. Read beside the site's pages, which it doesn't need.
+ * Null without competitor domains, or when there is no such prompt.
  */
-async function competitorOpportunityPages(brandId, sitePages) {
+async function competitorGapPrompts(brandId) {
   const [{ data: competitors, error: compErr }, { data: domains, error: domErr }] =
     await Promise.all([
       supabaseAdmin.from('competitors').select('name, domain').eq('brand_id', brandId),
@@ -911,7 +913,7 @@ async function competitorOpportunityPages(brandId, sitePages) {
     if (host) competitorNames.set(host, c.name);
   }
   const ownHosts = (domains ?? []).map((d) => normStoredDomain(d.domain)).filter(Boolean);
-  if (competitorNames.size === 0 || ownHosts.length === 0) return [];
+  if (competitorNames.size === 0 || ownHosts.length === 0) return null;
 
   const { data: prompts, error } = await supabaseAdmin.rpc('audit_competitor_cited_prompts', {
     p_brand_id: brandId,
@@ -920,11 +922,11 @@ async function competitorOpportunityPages(brandId, sitePages) {
     p_competitor_domains: [...competitorNames.keys()],
   });
   // A server deployed before migration 00166 lists the other sources without this one.
-  if (error?.code === 'PGRST202') return [];
+  if (error?.code === 'PGRST202') return null;
   if (error) throw error;
 
   const gaps = (prompts ?? []).filter((p) => Number(p.own_results) === 0);
-  if (gaps.length === 0) return [];
+  if (gaps.length === 0) return null;
   const { data: targetUrls, error: targetErr } = await supabaseAdmin
     .from('prompt_target_urls')
     .select('prompt_id, url')
@@ -934,27 +936,27 @@ async function competitorOpportunityPages(brandId, sitePages) {
     );
   if (targetErr) throw targetErr;
 
-  return competitorGapPages({
-    prompts: gaps,
-    targetUrls: targetUrls ?? [],
-    sitePages,
-    competitorNames,
-  });
+  return { prompts: gaps, targetUrls: targetUrls ?? [], competitorNames };
 }
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** Whether the brand has Google Analytics or the tracking snippet: AI visits can be read. */
+async function hasAiVisitSource(brandId) {
+  const [{ data: brand }, { data: logs }] = await Promise.all([
+    supabaseAdmin.from('brands').select('ga_property_id').eq('id', brandId).maybeSingle(),
+    supabaseAdmin.from('ai_traffic_logs').select('id').eq('brand_id', brandId).limit(1),
+  ]);
+  return Boolean(brand?.ga_property_id) || (logs ?? []).length > 0;
+}
 
 /**
  * AI visits per page over the last 30 days (null when the brand has neither
  * Google Analytics nor the tracking snippet, so 0 would be a guess).
  */
-async function opportunityAiVisits(brandId, urls) {
+async function opportunityAiVisits(brandId, urls, { measured } = {}) {
   if (urls.length === 0) return new Map();
-  const [{ data: brand }, { data: logs }] = await Promise.all([
-    supabaseAdmin.from('brands').select('ga_property_id').eq('id', brandId).maybeSingle(),
-    supabaseAdmin.from('ai_traffic_logs').select('id').eq('brand_id', brandId).limit(1),
-  ]);
-  if (!brand?.ga_property_id && (logs ?? []).length === 0) return null;
+  if (!(await (measured ?? hasAiVisitSource(brandId)))) return null;
 
   const now = Date.now();
   const from = isoDay(now - OPPORTUNITY_VISITS_DAYS * 24 * 60 * 60 * 1000);
@@ -1013,6 +1015,14 @@ const SLOW_INBOX_MS = 2000;
 
 export async function readOpportunityInbox(brandId) {
   const startedAt = Date.now();
+  // Read beside the brand's own rows, as they don't need them: the prompts
+  // a competitor is cited on (a slow read over the answers) and whether AI
+  // visits can be read at all.
+  const competitorGaps = competitorGapPrompts(brandId);
+  const measured = hasAiVisitSource(brandId);
+  // Settled here so a failure surfaces where it's awaited, not as unhandled.
+  competitorGaps.catch(() => {});
+  measured.catch(() => {});
   const [primary, gaPages, sitePages, audits, prefs, excludePatterns] = await Promise.all([
     primaryDomainOf(brandId),
     // Up to 30% of GA's 5,000 pages a day: past PostgREST's 1000-row page.
@@ -1042,10 +1052,18 @@ export async function readOpportunityInbox(brandId) {
 
   const primaryHost = normStoredDomain(primary);
   const auditPages = buildAuditPages(audits.data);
-  const [competitorPages, templates] = await Promise.all([
-    competitorOpportunityPages(brandId, sitePages.data ?? []),
-    readTemplateGroups({ primaryHost, sitePages: sitePages.data ?? [], auditPages }),
-  ]);
+  // The template groups are read while the rows' AI visits are: the rows
+  // don't need them, and only a template's own pages wait for its visits.
+  const templatesRead = readTemplateGroups({
+    primaryHost,
+    sitePages: sitePages.data ?? [],
+    auditPages,
+  });
+  templatesRead.catch(() => {});
+  const gaps = await competitorGaps;
+  const competitorPages = gaps
+    ? competitorGapPages({ ...gaps, sitePages: sitePages.data ?? [] })
+    : [];
   const sourcesDoneAt = Date.now();
   const { rows, excluded } = buildOpportunities({
     primaryHost,
@@ -1067,12 +1085,24 @@ export async function readOpportunityInbox(brandId) {
   });
   // Templates whose pages share gaps are rows too (SA-007, the mockup's
   // "/blog/* · 38 pages"), with their pages' AI visits added up.
+  const rowUrls = [...new Set(rows.map((r) => r.url))];
+  const [templates, rowVisits] = await Promise.all([
+    templatesRead,
+    opportunityAiVisits(brandId, rowUrls, { measured }),
+  ]);
   const shared = templates.filter((t) => t.sharedGaps.length > 0);
   const templateRows = templateOpportunities(shared, excludePatternMatcher(excludePatterns));
   const urlsOf = new Map(shared.map((t) => [`template:${t.template}`, t.urls]));
-  const visits = await opportunityAiVisits(brandId, [
-    ...new Set([...rows.map((r) => r.url), ...templateRows.flatMap((r) => urlsOf.get(r.key))]),
-  ]);
+  // A template's pages not among the rows are asked for after, once each.
+  const asked = new Set(rowUrls);
+  const templateUrls = [
+    ...new Set(templateRows.flatMap((r) => urlsOf.get(r.key)).filter((url) => !asked.has(url))),
+  ];
+  const templateVisits =
+    templateUrls.length > 0 ? await opportunityAiVisits(brandId, templateUrls, { measured }) : null;
+  // Null without a source to read them from, as before: 0 would be a guess.
+  const unmeasured = rowVisits === null || (templateUrls.length > 0 && templateVisits === null);
+  const visits = unmeasured ? null : new Map([...rowVisits, ...(templateVisits ?? [])]);
   const visitsOf = (urls) =>
     visits === null ? null : urls.reduce((sum, url) => sum + (visits.get(url) ?? 0), 0);
 

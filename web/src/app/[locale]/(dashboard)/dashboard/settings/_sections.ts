@@ -1,3 +1,4 @@
+import type { ExtensionSettingsKey } from '@/lib/extensions/access';
 import { qualityPhase } from '@/lib/content/quality';
 import { whiteLabelOffered } from '@/lib/white-label/kit';
 
@@ -76,7 +77,10 @@ export function hasSettingsSection(section: SettingsSection, { isCloud }: { isCl
  * The address of a section, from the current path: the locale prefix it may
  * carry is kept.
  */
-export function settingsSectionPath(pathname: string, section: SettingsSection): string {
+export function settingsSectionPath(
+  pathname: string,
+  section: SettingsSection | ExtensionSettingsKey,
+): string {
   const base = pathname.replace(/\/dashboard\/settings(\/.*)?$/, '/dashboard/settings');
   return `${base}/${section}`;
 }

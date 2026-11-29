@@ -24,6 +24,8 @@ import type * as shoppingPage from '@/lib/shopping/page-reads';
 
 export const VISIBILITY_READS = [
   'insights',
+  // Overview's retry of the sections whose read failed.
+  'insightsSections',
   'insightsOpportunities',
   'dataHealth',
   'filterOptions',
@@ -76,6 +78,7 @@ const via =
     read<Awaited<ReturnType<F>>>(name, args);
 
 export const getInsightsData = via<typeof tracking.getInsightsData>('insights');
+export const getInsightsSections = via<typeof tracking.getInsightsSections>('insightsSections');
 export const getInsightsOpportunities =
   via<typeof tracking.getInsightsOpportunities>('insightsOpportunities');
 export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');

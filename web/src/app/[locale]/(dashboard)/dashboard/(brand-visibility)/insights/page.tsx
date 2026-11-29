@@ -39,8 +39,10 @@ import {
   getBrandFilterOptions,
   getInsightsData,
   getInsightsOpportunities,
+  getInsightsSections,
   getTopics,
 } from '@/lib/visibility-reads';
+import { autoRetryDelay, mergeInsightsSections } from '@/lib/insights-sections';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
@@ -111,9 +113,6 @@ interface InsightsFilters {
   topic: string;
 }
 
-/** How long the page waits before reading a failed section again by itself. */
-const AUTO_RETRY_MS = 2_000;
-
 const DEFAULT_FILTERS: InsightsFilters = {
   // The last 24 hours: what the latest run found. Longer ranges are one
   // click away.
@@ -168,6 +167,14 @@ interface OverviewRead {
   insights: InsightsData;
   /** The window and filters the figures were read with (the breakdown panel explains those). */
   loadedFilters: BreakdownFilters;
+}
+
+/** The read on screen, with what it was read with: its failed sections are read again with the same. */
+interface ShownRead {
+  key: string;
+  filters: InsightsFilters;
+  opts: Parameters<typeof getInsightsData>[1];
+  read: OverviewRead;
 }
 
 const INSIGHT_EXPORT_HEADERS = [
@@ -449,11 +456,15 @@ export default function InsightsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   // Sections whose own read failed, standing in empty: said, not shown as "none".
   const [failedSections, setFailedSections] = useState<InsightsSection[]>([]);
-  // A section failed and the page is reading again by itself (AUTO_RETRY_MS):
-  // those sections show as loading, and say they failed only if it fails too.
+  // The failed sections are being read again (by themselves a moment after
+  // they failed, or on Retry): they show as loading, and say they failed only
+  // if that read fails too.
   const [retrying, setRetrying] = useState(false);
   const retryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => clearTimeout(retryTimer.current ?? undefined), []);
+  const shownRead = useRef<ShownRead | null>(null);
+  // retrySections, for the timer loadData sets (it is declared below loadData).
+  const retrySectionsRef = useRef<() => Promise<void>>(async () => {});
   const [filters, setFilters] = useState<InsightsFilters>(DEFAULT_FILTERS);
   const [hasAnyData, setHasAnyData] = useState<boolean | null>(null);
   const [competitorData, setCompetitorData] = useState<CompetitorComparisonData | null>(null);
@@ -537,15 +548,13 @@ export default function InsightsPage() {
   // sent (new filters, Retry) is not shown over it.
   const loadGen = useRef(0);
   const loadData = useCallback(
-    async (overrideFilters?: InsightsFilters, { silent = false, auto = false } = {}) => {
+    async (overrideFilters?: InsightsFilters, { silent = false } = {}) => {
       if (!brandId) return;
       const gen = ++loadGen.current;
       const stale = () => gen !== loadGen.current;
-      // A newer read than the automatic one: it decides what failed.
-      if (!auto) {
-        clearTimeout(retryTimer.current ?? undefined);
-        setRetrying(false);
-      }
+      // A newer read than a pending read of the failed sections: it decides what failed.
+      clearTimeout(retryTimer.current ?? undefined);
+      setRetrying(false);
       if (!silent) {
         setIsLoading(true);
         // Retry, or new filters: loading again, not failed.
@@ -599,7 +608,13 @@ export default function InsightsPage() {
         // a range picked again): on screen at once, read again quietly.
         const key = readKey('overview', brandId, f);
         const kept = cache.get<OverviewRead>(key);
+        const opts = {
+          ...filterOpts,
+          checkUnfiltered: hasFilters,
+          anchor24h: f.datePreset === '24h',
+        };
         if (kept) {
+          shownRead.current = { key, filters: f, opts, read: kept };
           show(kept, { fresh: false });
           setIsLoading(false);
           quiet = true;
@@ -614,11 +629,7 @@ export default function InsightsPage() {
         // (00044) so the morning refresh can't flash "no results" while
         // today's run streams in; the action resolves that window itself.
         // The trend chart follows the same window as every other number.
-        const insights = await getInsightsData(brandId, {
-          ...filterOpts,
-          checkUnfiltered: hasFilters,
-          anchor24h: f.datePreset === '24h',
-        });
+        const insights = await getInsightsData(brandId, opts);
         if (stale()) return;
         const anchored = insights.trackingWindow?.anchored;
         const read: OverviewRead = {
@@ -630,15 +641,18 @@ export default function InsightsPage() {
           },
         };
         cache.set(key, read);
+        shownRead.current = { key, filters: f, opts, read };
         show(read, { fresh: true });
         // A section whose read failed (most often a read that took too long)
         // is read once more by itself, a moment later, before the page says
-        // so: a customer rarely presses Retry.
-        if (!auto && (insights.failedSections?.length ?? 0) > 0) {
+        // so: a customer rarely presses Retry. Only the failed sections are
+        // read, and after 2 to 3.5 seconds, so a busy database isn't asked
+        // for the whole page again by every open tab at once.
+        if ((insights.failedSections?.length ?? 0) > 0) {
           setRetrying(true);
           retryTimer.current = setTimeout(() => {
-            if (!stale()) void loadData(f, { silent: true, auto: true });
-          }, AUTO_RETRY_MS);
+            if (!stale()) void retrySectionsRef.current();
+          }, autoRetryDelay());
         }
       } catch (err) {
         if (stale()) return;
@@ -657,15 +671,49 @@ export default function InsightsPage() {
           console.warn('[insights] silent refresh failed', err);
         }
       } finally {
-        if (!stale()) {
-          setIsLoading(false);
-          // The automatic read is done: what still failed now says so.
-          if (auto) setRetrying(false);
-        }
+        if (!stale()) setIsLoading(false);
       }
     },
     [brandId, cache, show, serverError, t],
   );
+
+  // Read the sections on screen that failed again, by themselves, with the
+  // read's own filters; the rest stay as they are. A newer read (new filters,
+  // Retry of the tab, a run's refresh) supersedes it.
+  const retrySections = useCallback(async () => {
+    const last = shownRead.current;
+    const asked = last?.read.insights.failedSections ?? [];
+    if (!brandId || !last || asked.length === 0) return;
+    const gen = ++loadGen.current;
+    const stale = () => gen !== loadGen.current;
+    clearTimeout(retryTimer.current ?? undefined);
+    setRetrying(true);
+    try {
+      const sections = await getInsightsSections(brandId, last.opts, asked);
+      if (stale()) return;
+      // A run finished in between: the 24h window moved, so the page is read again.
+      const ranBefore = last.read.insights.trackingWindow?.lastRunAt ?? null;
+      if ((sections.trackingWindow?.lastRunAt ?? null) !== ranBefore) {
+        void loadData(last.filters, { silent: true });
+        return;
+      }
+      const read: OverviewRead = {
+        ...last.read,
+        insights: mergeInsightsSections(last.read.insights, asked, sections, {
+          samePrompts: last.opts.samePrompts !== false,
+        }),
+      };
+      cache.set(last.key, read);
+      shownRead.current = { ...last, read };
+      show(read, { fresh: false });
+    } catch (err) {
+      // They stay as they were: failed, with Retry.
+      if (!stale()) console.warn('[insights] reading the failed sections again failed', err);
+    } finally {
+      if (!stale()) setRetrying(false);
+    }
+  }, [brandId, cache, show, loadData]);
+  retrySectionsRef.current = retrySections;
 
   // The brand's filter choices, topics and Opportunities card: their own
   // reads, sent beside the figures' and kept for the brand, so a filter
@@ -719,7 +767,10 @@ export default function InsightsPage() {
     loadData(newFilters);
   };
 
+  // The tab's read failed: read it all again.
   const retry = () => loadData();
+  // Some sections' reads failed: read only those again, as the page does by itself.
+  const retryFailedSections = () => void retrySections();
 
   const handleExportCsv = useCallback(async () => {
     if (!brand) return;
@@ -986,7 +1037,12 @@ export default function InsightsPage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
                 >
                   <span>{tBrandVisibility('readError.sections')}</span>
-                  <Button variant="outline" size="sm" className="gap-2" onClick={retry}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-2"
+                    onClick={retryFailedSections}
+                  >
                     <RotateCw className="h-3.5 w-3.5" aria-hidden />
                     {tBrandVisibility('readError.retry')}
                   </Button>
@@ -1039,7 +1095,7 @@ export default function InsightsPage() {
                 <ReadError
                   compact
                   title={tBrandVisibility('readError.competitors')}
-                  onRetry={retry}
+                  onRetry={retryFailedSections}
                 />
               ) : competitorData ? (
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
@@ -1053,7 +1109,7 @@ export default function InsightsPage() {
                       compact
                       className="lg:col-span-3"
                       title={tBrandVisibility('readError.trend')}
-                      onRetry={retry}
+                      onRetry={retryFailedSections}
                     />
                   ) : (
                     <TrendCard

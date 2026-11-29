@@ -14504,9 +14504,9 @@
     "bulk": {
       "selected": "{count} geselecteerd",
       "sendToWorkflow": "{count} versturen naar workflow",
-      "dismissAll": "Alles negeren",
+      "dismissSelected": "{count} negeren",
       "dismissAllTitle": "Kansen negeren?",
-      "dismissAllConfirm": "{count, plural, one {Hiermee negeert u # kans.} other {Hiermee negeert u # kansen.}} Dit kan niet ongedaan worden gemaakt.",
+      "dismissAllConfirm": "{count, plural, one {Hiermee negeert u # kans. U kunt deze herstellen via het statusfilter 'Genegeerd'.} other {Hiermee negeert u # kansen. U kunt ze herstellen via het statusfilter 'Genegeerd'.}}",
       "deleteAll": "Verwijderen",
       "deleteAllTitle": "Kansen verwijderen?",
       "deleteAllConfirm": "{count, plural, one {Hiermee verwijdert u definitief # kans.} other {Hiermee verwijdert u definitief # kansen.}} Dit herstelt het tegoed voor kansen van deze maand niet. Door ze te negeren verbergt u ze zonder ze te verwijderen.",
@@ -16281,12 +16281,20 @@
     },
     "guide": {
       "title": "Hoe vindt u de beste Prompts en komt u terecht in hun antwoorden",
-      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in een nieuw tabblad, zodat deze handleiding blijft staan.",
+      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in één tabblad naast dit tabblad, zodat deze handleiding blijft staan. Sla een stap over die niet past.",
       "progress": "{done} van {total} voltooid",
       "progressLabel": "Voltooide stappen",
       "done": "Klaar",
       "comingSoon": "Binnenkort beschikbaar",
       "footer": "Vraag Chat om een stap voor u uit te voeren: “Koppel mijn Search Console”.",
+      "skip": "Overslaan",
+      "markDone": "Markeren als klaar",
+      "skipped": "Overgeslagen",
+      "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+      "finishedTitle": "Je hebt de handleiding afgerond",
+      "finishedText": "Blijf dagelijks de suggesties bekijken voor nieuwe prompts.",
+      "finish": "Afronden",
+      "close": "Handleiding sluiten",
       "steps": {
         "gsc": {
           "title": "Google Search Console koppelen",
@@ -19273,6 +19281,11 @@
       "review": "Controleren en betalen",
       "reviewPrice": "Controleren en betalen {price}",
       "reviewing": "Prijs controleren…",
+      "value": {
+        "line": "Tot <b>{answers} antwoorden per maand</b> · <b>{price} per 1.000</b>",
+        "note": "{slots} slots per dag × 30 dagen",
+        "cart": "Tot {answers} antwoorden per maand · {price} per 1.000"
+      },
       "dialog": {
         "title": "Controleer uw add-ons",
         "newLimits": "Nieuwe limieten",
@@ -19334,7 +19347,8 @@
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",
         "undoAll": "Alle wijzigingen ongedaan maken",
         "dueToday": "Vandaag verschuldigd: de toegevoegde items voor de rest van deze periode, weergegeven bij Controleren en betalen.",
-        "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode."
+        "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode.",
+        "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven."
       }
     },
     "cancelsOn": "Abonnement eindigt op {date}",

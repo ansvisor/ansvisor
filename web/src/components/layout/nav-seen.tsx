@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { markSeen } from '@/lib/actions/user-brand-state';
+import { whenIdle } from '@/lib/when-idle';
 import { dotAreaOfPath } from '@/lib/menu-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
@@ -24,8 +25,11 @@ export function NavSeen() {
     const area = dotAreaOfPath(pathname);
     if (!area) return;
     useMenuStateStore.getState().markOpened(brandId, area, new Date().toISOString());
-    markSeen(brandId, area).catch(() => {
-      // Offline: the dot is cleared here; the next visit keeps it.
+    // Saved after the page's own reads (whenIdle): server actions run one at a time.
+    return whenIdle(() => {
+      markSeen(brandId, area).catch(() => {
+        // Offline: the dot is cleared here; the next visit keeps it.
+      });
     });
   }, [pathname, brandId]);
 

@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowRight, Check, Info, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
+import { ArrowRight, Check, Info, PartyPopper, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
@@ -14,10 +15,15 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { getGettingStartedFacts } from '@/lib/actions/getting-started';
+import { getGettingStartedFacts, setPromptsGuideStep } from '@/lib/actions/getting-started';
 import {
+  GUIDE_STEP_TARGET,
+  PROMPTS_GUIDE_COUNTED,
+  PROMPTS_GUIDE_MARKED,
   PROMPTS_GUIDE_STEPS,
   promptsGuideDone,
+  promptsGuideProgress,
+  promptsGuideSkipped,
   type PromptsGuideStepKey,
 } from '@/lib/prompts-guide';
 import { cn } from '@/lib/utils';
@@ -32,8 +38,9 @@ const NUM_CLASS =
  * The (i) beside the Prompts page's title: "What's a prompt?" and how
  * Ansvisor works, with a button to the guide, "How to find the best
  * prompts" (lib/prompts-guide.ts), a side sheet of ten steps. Each step's
- * button opens where it's done and closes the sheet; a step the brand's data
- * shows as done is ticked.
+ * button opens where it's done in one tab beside this one; a step the brand's
+ * data shows as done is ticked, and any other can be skipped, so the guide
+ * ends with Finish.
  */
 export function PromptsInfo({ brandId }: { brandId: string | null }) {
   const t = useTranslations('prompts.info');
@@ -100,17 +107,26 @@ export function PromptsInfo({ brandId }: { brandId: string | null }) {
   );
 }
 
-/** The brand's done steps, read while the guide is open; none until read, or when it can't be. */
-function useGuideDone(brandId: string | null, open: boolean) {
-  const [read, setRead] = useState<{ brandId: string; done: Set<PromptsGuideStepKey> } | null>(
-    null,
-  );
+type GuideRead = {
+  brandId: string;
+  done: Set<PromptsGuideStepKey>;
+  skipped: Set<PromptsGuideStepKey>;
+};
+
+/**
+ * The brand's done and skipped steps, read while the guide is open; none
+ * until read, or when it can't be. `keep` adds a skip or a mark made here.
+ */
+function useGuideState(brandId: string | null, open: boolean) {
+  const [read, setRead] = useState<GuideRead | null>(null);
   useEffect(() => {
     if (!open || !brandId) return;
     let cancelled = false;
     getGettingStartedFacts(brandId)
       .then((facts) => {
-        if (!cancelled) setRead({ brandId, done: promptsGuideDone(facts) });
+        if (!cancelled) {
+          setRead({ brandId, done: promptsGuideDone(facts), skipped: promptsGuideSkipped(facts) });
+        }
       })
       .catch(() => {
         // Nothing ticked: the steps still open where they're done.
@@ -119,7 +135,20 @@ function useGuideDone(brandId: string | null, open: boolean) {
       cancelled = true;
     };
   }, [brandId, open]);
-  return read && read.brandId === brandId ? read.done : null;
+  const current = read && read.brandId === brandId ? read : null;
+  const keep = (key: PromptsGuideStepKey, state: 'skipped' | 'done') =>
+    setRead((prev): GuideRead | null => {
+      if (!brandId) return prev;
+      const base = prev && prev.brandId === brandId ? prev : null;
+      const next: GuideRead = {
+        brandId,
+        done: new Set(base?.done),
+        skipped: new Set(base?.skipped),
+      };
+      next[state].add(key);
+      return next;
+    });
+  return { done: current?.done ?? null, skipped: current?.skipped ?? null, keep };
 }
 
 export function PromptsGuide({
@@ -132,9 +161,23 @@ export function PromptsGuide({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations('prompts.guide');
-  const done = useGuideDone(brandId, open);
-  const total = PROMPTS_GUIDE_STEPS.length;
-  const doneCount = done?.size ?? 0;
+  const { done, skipped, keep } = useGuideState(brandId, open);
+  const progress = promptsGuideProgress(done ?? new Set(), skipped ?? new Set());
+  const { total } = progress;
+  const doneCount = progress.complete;
+  const [saving, setSaving] = useState<PromptsGuideStepKey | null>(null);
+  const save = async (key: PromptsGuideStepKey, state: 'skipped' | 'done') => {
+    if (!brandId || saving) return;
+    setSaving(key);
+    const result = await setPromptsGuideStep(brandId, key, state).catch(() => ({
+      ok: false as const,
+    }));
+    setSaving(null);
+    if (result.ok) keep(key, state);
+    else toast.error(t('saveFailed'));
+  };
+  const counted = PROMPTS_GUIDE_COUNTED;
+  const soonSteps = PROMPTS_GUIDE_STEPS.filter((step) => step.href === null);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -161,55 +204,124 @@ export function PromptsGuide({
             </span>
           </div>
         </SheetHeader>
-        <ol className="flex-1 space-y-2 overflow-y-auto p-5 text-sm">
-          {PROMPTS_GUIDE_STEPS.map(({ key, href }, i) => {
-            const isDone = Boolean(done?.has(key));
-            const soon = href === null;
-            return (
-              <li
-                key={key}
-                data-guide-step={key}
-                data-done={isDone || undefined}
-                className={cn('flex items-start gap-3 rounded-xl border p-3', soon && 'opacity-60')}
-              >
-                <span
-                  className={cn(NUM_CLASS, isDone && 'bg-primary text-primary-foreground')}
-                  aria-hidden
+        <div className="flex-1 space-y-4 overflow-y-auto p-5 text-sm">
+          {progress.finished && (
+            <div
+              data-guide-finished
+              className="flex items-start gap-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 dark:border-emerald-400/30 dark:bg-emerald-400/10"
+            >
+              <PartyPopper
+                className="mt-0.5 size-4 flex-none text-emerald-700 dark:text-emerald-400"
+                aria-hidden
+              />
+              <div className="min-w-0 flex-1">
+                <p className="font-medium">{t('finishedTitle')}</p>
+                <p className="text-xs text-muted-foreground">{t('finishedText')}</p>
+              </div>
+              <Button size="sm" className="h-8 flex-none" onClick={() => onOpenChange(false)}>
+                {t('finish')}
+              </Button>
+            </div>
+          )}
+          <ol className="space-y-2">
+            {counted.map(({ key, href }, i) => {
+              const isDone = Boolean(done?.has(key));
+              const isSkipped = !isDone && Boolean(skipped?.has(key));
+              const marks = PROMPTS_GUIDE_MARKED.has(key);
+              return (
+                <li
+                  key={key}
+                  data-guide-step={key}
+                  data-done={isDone || undefined}
+                  data-skipped={isSkipped || undefined}
+                  className="flex items-start gap-3 rounded-xl border p-3"
                 >
-                  {isDone ? <Check className="size-3.5" /> : i + 1}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={cn('font-medium', isDone && 'text-muted-foreground line-through')}>
-                    {t(`steps.${key}.title`)}
-                  </p>
-                  <p className="text-xs text-muted-foreground">{t(`steps.${key}.text`)}</p>
-                </div>
-                {isDone ? (
-                  <span className="flex-none text-xs text-muted-foreground">{t('done')}</span>
-                ) : soon ? (
-                  <span className="flex-none rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {t('comingSoon')}
-                  </span>
-                ) : (
-                  // Opens in a new tab, so the guide stays open here to come back to.
-                  <a
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'sm' }),
-                      'h-8 flex-none px-2.5 text-xs',
-                    )}
+                  <span
+                    className={cn(NUM_CLASS, isDone && 'bg-primary text-primary-foreground')}
+                    aria-hidden
                   >
-                    {t(`steps.${key}.cta`)}
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-        <SheetFooter className="mt-0 border-t p-4 text-xs text-muted-foreground">
-          {t('footer')}
+                    {isDone ? <Check className="size-3.5" /> : i + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={cn(
+                        'font-medium',
+                        (isDone || isSkipped) && 'text-muted-foreground',
+                        isDone && 'line-through',
+                      )}
+                    >
+                      {t(`steps.${key}.title`)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{t(`steps.${key}.text`)}</p>
+                  </div>
+                  {isDone ? (
+                    <span className="flex-none text-xs text-muted-foreground">{t('done')}</span>
+                  ) : (
+                    <div className="flex flex-none flex-col items-end gap-1">
+                      {/* Every step opens in the same tab beside this one, so the guide stays open here. */}
+                      <a
+                        href={href ?? undefined}
+                        target={GUIDE_STEP_TARGET}
+                        className={cn(
+                          buttonVariants({ variant: 'outline', size: 'sm' }),
+                          'h-8 px-2.5 text-xs',
+                        )}
+                      >
+                        {t(`steps.${key}.cta`)}
+                      </a>
+                      {isSkipped ? (
+                        <span className="text-[11px] text-muted-foreground">{t('skipped')}</span>
+                      ) : (
+                        <button
+                          type="button"
+                          data-guide-skip={key}
+                          disabled={!brandId || saving !== null}
+                          onClick={() => void save(key, marks ? 'done' : 'skipped')}
+                          className="text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+                        >
+                          {marks ? t('markDone') : t('skip')}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          {soonSteps.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">{t('comingSoon')}</p>
+              <ul className="space-y-2">
+                {soonSteps.map(({ key }) => (
+                  <li
+                    key={key}
+                    data-guide-step={key}
+                    className="flex items-start gap-3 rounded-xl border p-3 opacity-60"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{t(`steps.${key}.title`)}</p>
+                      <p className="text-xs text-muted-foreground">{t(`steps.${key}.text`)}</p>
+                    </div>
+                    <span className="flex-none rounded-full border px-2 py-0.5 text-[11px] text-muted-foreground">
+                      {t('comingSoon')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+        <SheetFooter className="mt-0 flex-row items-center justify-between gap-3 border-t p-4 text-xs text-muted-foreground">
+          <span>{t('footer')}</span>
+          <Button
+            variant="outline"
+            size="sm"
+            className="h-8 flex-none"
+            data-action="prompts.closeGuide"
+            onClick={() => onOpenChange(false)}
+          >
+            {progress.finished ? t('finish') : t('close')}
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

@@ -306,6 +306,31 @@ describe("the opportunity panel's Send to Workflow and Dismiss", () => {
   });
 });
 
+// The bulk Dismiss says dismissed ones can be restored (UX-08).
+describe("a dismissed opportunity's Restore", () => {
+  const menuItems = async () => {
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    return [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent);
+  };
+
+  it('brings it back as New for an admin or a manager', async () => {
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    content.updateOpportunityStatus.mockResolvedValue({ ...OPPORTUNITY, status: 'new' });
+    await render(false);
+    await moreItem('Restore');
+    expect(content.updateOpportunityStatus).toHaveBeenCalledWith('o1', 'new');
+  });
+
+  it('is left out for an analyst or an agency partner', async () => {
+    viewer.canManage = false;
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    await render(false);
+    expect(await menuItems()).not.toContain('Restore');
+  });
+});
+
 describe("the panel's Send to Workflow asks first (UX-02)", () => {
   const dialogText = () => document.body.querySelector('[role="dialog"]')?.textContent ?? '';
   const dialogButton = (name: string) =>
