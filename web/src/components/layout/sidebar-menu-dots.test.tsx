@@ -5,6 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { MenuState } from '@/lib/menu-dots';
 
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
+
 /**
  * The simplified menu's dots (SIMPLE_NAV, PR 13), on the real menus: green "New results" and yellow "Needs you" on
  * the entries, on a closed submenu's or an icon's item, on a folded group's

@@ -1,4 +1,4 @@
-import { act, type ReactNode } from 'react';
+import { act, type ComponentProps, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,6 +18,12 @@ const content = vi.hoisted(() => ({
   generateBrief: vi.fn(),
   updateOpportunityStatus: vi.fn(),
   sendToWebhook: vi.fn(),
+  getWorkflowDestination: vi.fn(
+    async (): Promise<{ ready: boolean; host: string | null }> => ({
+      ready: true,
+      host: 'hooks.example',
+    }),
+  ),
   sendOpportunityToActionCenter: vi.fn(),
   suggestAlternative: vi.fn(),
   getGenerationJobStatus: vi.fn(),
@@ -95,14 +101,17 @@ let container: HTMLDivElement;
 let root: Root;
 const openUpgrade = vi.fn();
 
-async function render(isLocked: boolean) {
+async function render(
+  isLocked: boolean,
+  props: Partial<ComponentProps<typeof OpportunityDetail>> = {},
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <OpportunityDetail id="o1" inDrawer />
+          <OpportunityDetail id="o1" inDrawer {...props} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -294,6 +303,81 @@ describe("the opportunity panel's Send to Workflow and Dismiss", () => {
     expect(items).toContain('Mark as reviewed');
     expect(items).not.toContain('Send to Workflow');
     expect(items).not.toContain('Dismiss');
+  });
+});
+
+// The bulk Dismiss says dismissed ones can be restored (UX-08).
+describe("a dismissed opportunity's Restore", () => {
+  const menuItems = async () => {
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    return [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent);
+  };
+
+  it('brings it back as New for an admin or a manager', async () => {
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    content.updateOpportunityStatus.mockResolvedValue({ ...OPPORTUNITY, status: 'new' });
+    await render(false);
+    await moreItem('Restore');
+    expect(content.updateOpportunityStatus).toHaveBeenCalledWith('o1', 'new');
+  });
+
+  it('is left out for an analyst or an agency partner', async () => {
+    viewer.canManage = false;
+    content.getOpportunity.mockResolvedValue({ ...OPPORTUNITY, status: 'dismissed' });
+    await render(false);
+    expect(await menuItems()).not.toContain('Restore');
+  });
+});
+
+describe("the panel's Send to Workflow asks first (UX-02)", () => {
+  const dialogText = () => document.body.querySelector('[role="dialog"]')?.textContent ?? '';
+  const dialogButton = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+  const items = () =>
+    [...document.body.querySelectorAll('[role="menuitem"]')].map((el) => el.textContent);
+
+  it('on its own page: names the host and sends only once confirmed', async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await moreItem('Send to Workflow');
+    expect(dialogText()).toContain('Send this opportunity to your workflow?');
+    expect(dialogText()).toContain('hooks.example');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+  });
+
+  it('on its own page: leaves Send out while no webhook takes opportunities', async () => {
+    content.getWorkflowDestination.mockResolvedValueOnce({ ready: false, host: null });
+    await render(false);
+    await act(async () =>
+      container.querySelector<HTMLElement>('[aria-label="More actions"]')!.click(),
+    );
+    expect(items()).not.toContain('Send to Workflow');
+  });
+
+  it("in the list's drawer: asks with the list's question, and offers Connect a workflow", async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    const ask = vi.fn();
+    const connect = vi.fn();
+    await render(false, { workflowSend: { missing: false, ask, connect } });
+    // The list reads the webhook: the panel doesn't.
+    expect(content.getWorkflowDestination).not.toHaveBeenCalled();
+    await moreItem('Send to Workflow');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+    expect(ask).toHaveBeenCalledTimes(1);
+    await act(async () => ask.mock.calls[0][0]());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(false, { workflowSend: { missing: true, ask, connect } });
+    await moreItem('Connect a workflow');
+    expect(connect).toHaveBeenCalledTimes(1);
   });
 });
 

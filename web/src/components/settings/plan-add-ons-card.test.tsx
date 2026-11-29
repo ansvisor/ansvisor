@@ -155,7 +155,9 @@ describe('the add-ons card', () => {
     });
     expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
     expect(byText('Review and pay')?.textContent).toBe('Review and pay $46.88');
-    expect(container.textContent).toContain('Due today: $46.88 for the added items');
+    expect(container.textContent).toContain(
+      'Due today: $46.88, only for the days left until Nov 29, 2026. From Nov 29, 2026, you pay the monthly total above.',
+    );
   });
 
   it('reviews the whole cart with Stripe’s figures, then pays it once', async () => {
@@ -359,6 +361,27 @@ describe('the add-ons card', () => {
     const dialog = document.body.textContent ?? '';
     expect(dialog).toContain('Claude slots900 (+900 added)');
     expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
+  });
+
+  it('shows the answers a month and price per 1,000 the picked slots give', async () => {
+    await render({ slots: SLOTS });
+    expect(container.textContent).not.toContain('answers a month');
+    await click(document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!);
+    // 250 + 100 slots a day × 30 days; $249 + $60 over 10,500 answers.
+    expect(container.textContent).toContain('Up to 10,500 answers a month · $29.43 per 1,000');
+  });
+
+  it('tells the page what it read', async () => {
+    const onRead = vi.fn();
+    api.read.mockResolvedValue({ ok: true, addOns: { ...VIEW, slots: SLOTS } });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <PlanAddOnsCard onRead={onRead} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(onRead).toHaveBeenCalledWith(expect.objectContaining({ slots: SLOTS }));
   });
 
   it('takes a platform out of the cart with ×, and undoes everything', async () => {

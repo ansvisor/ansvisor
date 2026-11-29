@@ -11,7 +11,9 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { usePlanContext } from '@/components/providers/plan-provider';
-import { getBrandById } from '@/lib/actions/brand';
+import { getBrandById, getBrandRoom } from '@/lib/actions/brand';
+import type { BrandRoom } from '@/lib/brand-room';
+import { AddBrandLimitDialog } from './add-brand-limit-dialog';
 import { setDemoHidden } from '@/lib/demo/demo-client';
 import {
   DropdownMenu,
@@ -65,17 +67,33 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
   };
   // A read-only workspace (plan not active): Add brand opens the upgrade
   // dialog instead of the new brand's page, the mobile menu closed first so
-  // the dialog isn't left behind it.
+  // the dialog isn't left behind it. A plan whose brands are full says so
+  // before the form (UX-09), with the way to more; when the check itself
+  // fails, the form opens and createBrand still enforces the limit.
   const { isLocked, openUpgrade } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
-  const addBrand = () => {
+  const [checkingRoom, setCheckingRoom] = useState(false);
+  const [fullRoom, setFullRoom] = useState<Extract<BrandRoom, { full: true }> | null>(null);
+  const addBrand = async () => {
     if (isLocked) {
       onNavigate?.();
       openUpgrade(tActions('addBrands'));
-    } else {
-      go('/dashboard/brands/new');
+      return;
     }
+    if (checkingRoom) return;
+    setCheckingRoom(true);
+    const room = await getBrandRoom().catch((): BrandRoom => ({ full: false }));
+    setCheckingRoom(false);
+    if (room.full) setFullRoom(room);
+    else go('/dashboard/brands/new');
   };
+  const limitDialog = (
+    <AddBrandLimitDialog
+      room={fullRoom}
+      onClose={() => setFullRoom(null)}
+      onNavigate={onNavigate}
+    />
+  );
   // The demo brand, hidden from the list or shown in it again: never deleted.
   const tDemo = useTranslations('demo.switcher');
   const { demoBrand } = useDemoBrand();
@@ -111,18 +129,23 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
   if (brands.length === 0) {
     // Before the brands are loaded, none listed isn't none at all.
     if (!loaded || !canManage) return null;
+    // A person who sees no brand may still be at the organization's limit.
     return (
-      <button
-        onClick={addBrand}
-        className={cn(
-          'flex w-full items-center gap-2 rounded-md border border-dashed px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary',
-          collapsed && 'justify-center px-0',
-        )}
-        title={collapsed ? t('addBrand') : undefined}
-      >
-        <Plus className="h-4 w-4 shrink-0" />
-        {!collapsed && <span className="truncate text-xs">{t('addBrand')}</span>}
-      </button>
+      <>
+        <button
+          onClick={() => void addBrand()}
+          disabled={checkingRoom}
+          className={cn(
+            'flex w-full items-center gap-2 rounded-md border border-dashed px-2 py-2 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-primary',
+            collapsed && 'justify-center px-0',
+          )}
+          title={collapsed ? t('addBrand') : undefined}
+        >
+          <Plus className="h-4 w-4 shrink-0" />
+          {!collapsed && <span className="truncate text-xs">{t('addBrand')}</span>}
+        </button>
+        {limitDialog}
+      </>
     );
   }
 
@@ -182,7 +205,8 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           </DropdownMenuItem>
           {canManage && (
             <DropdownMenuItem
-              onClick={addBrand}
+              onClick={() => void addBrand()}
+              disabled={checkingRoom}
               className="flex items-center gap-2 text-muted-foreground"
             >
               <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
@@ -205,6 +229,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+      {limitDialog}
       {/* The selected brand's settings; too narrow beside the logo when collapsed. */}
       {activeBrand && !collapsed && (
         <Tooltip>

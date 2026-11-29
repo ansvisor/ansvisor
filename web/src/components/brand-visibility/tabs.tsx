@@ -15,6 +15,7 @@ import {
 import { menuSectionOf } from '@/lib/menu-access';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useExtensionLinkTabs } from '@/components/extensions/extension-slot';
 
 /** Whether the active brand has Product Visibility as Visibility's fourth tab (hasProductVisibilityTab). */
 export function useProductVisibilityTab(): boolean {
@@ -76,13 +77,22 @@ export function BrandVisibilityTabLink({
 export function BrandVisibilityTabs({
   current,
   prefetch = false,
+  extensionPath,
 }: {
   current: BrandVisibilityTab | null;
   prefetch?: boolean;
+  /**
+   * The extension page open now (/dashboard/x/<id>/<path>/…): its link tab
+   * shows selected. Unset, the address open now is used.
+   */
+  extensionPath?: string | null;
 }) {
   const t = useTranslations('brandVisibility.tabs');
   const products = useProductVisibilityTab();
   const hiddenSections = useHiddenMenuSections();
+  const pathname = usePathname();
+  // An active extension's link tabs, after Visibility's own (none in the public build).
+  const extensionTabs = useExtensionLinkTabs(undefined, extensionPath ?? pathname);
   const tabs = BRAND_VISIBILITY_TABS.filter(({ id, href }) => {
     if (id === 'products' && !products) return false;
     const section = menuSectionOf(href);
@@ -109,6 +119,23 @@ export function BrandVisibilityTabs({
           </BrandVisibilityTabLink>
         );
       })}
+      {extensionTabs.map(({ key, label, href, active }) => (
+        <Link
+          key={key}
+          href={href}
+          prefetch={false}
+          aria-current={active ? 'page' : undefined}
+          // The same height and underline as Visibility's own tabs, drawn under the label.
+          className={cn(
+            'relative -mb-px shrink-0 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
+            active
+              ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground'
+              : 'text-muted-foreground hover:text-foreground',
+          )}
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }

@@ -37,6 +37,8 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExtensionTabContents, ExtensionTabTriggers } from '@/components/extensions/extension-slot';
+import type { PromptPanelContext } from '@/lib/extensions/types';
 import {
   Tooltip,
   TooltipContent,
@@ -66,6 +68,7 @@ import type {
 } from '@/lib/prompt-positions';
 import type { Sentiment } from '@/types';
 import { actionCenterLink } from '@/lib/prompt-improve';
+import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import { actionCode } from '@/lib/action-center/action-ref';
 
 export type { PositionsRange } from '@/lib/positions-range';
@@ -269,6 +272,16 @@ export function PromptPositionsSheet({
               )}
             </div>
           )}
+          {prompt && (
+            // The answers behind these positions, one click away.
+            <Link
+              href={promptAnswersHref(prompt.id)}
+              className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-fit')}
+            >
+              <MessageSquareText />
+              {t('seeAnswers')}
+            </Link>
+          )}
           <SheetDescription className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
             <CalendarDays className="h-3.5 w-3.5" />
             <span className="font-medium text-foreground">{windowTitle(preset, t)}</span>
@@ -333,6 +346,7 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ) : (
               <PeriodView
@@ -340,22 +354,12 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ))}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t px-5 py-3">
-          {prompt ? (
-            <Link
-              href={`/dashboard/prompts/${prompt.id}`}
-              className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-            >
-              <MessageSquareText />
-              {t('aiAnswers')}
-            </Link>
-          ) : (
-            <span />
-          )}
+        <div className="flex items-center justify-end gap-2 border-t px-5 py-3">
           <SheetClose render={<Button variant="outline" size="sm" />}>{t('back')}</SheetClose>
         </div>
       </SheetContent>
@@ -630,12 +634,15 @@ function LatestView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const included = data.platforms.filter((p) => p.access.state === 'included');
   const answered = included.filter((p) => p.latest);
@@ -680,6 +687,7 @@ function LatestView({
         <TabsList>
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3">
           <div className="divide-y rounded-lg border">
@@ -696,6 +704,16 @@ function LatestView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );
@@ -754,12 +772,15 @@ function PeriodView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const s = data.summary;
   const details = useAnswerDetails(data, { latest: false });
@@ -807,6 +828,7 @@ function PeriodView({
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <TabsTrigger value="history">{t('tabs.history', { count: s.trackedDays })}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3 space-y-3">
           <HeatmapLegend />
@@ -828,6 +850,16 @@ function PeriodView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );

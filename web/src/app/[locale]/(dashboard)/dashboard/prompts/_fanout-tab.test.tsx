@@ -18,6 +18,9 @@ const actions = vi.hoisted(() => ({
   classifyFanoutIntents: vi.fn(async () => ({})),
 }));
 vi.mock('@/lib/actions/fanout', () => actions);
+// The plan's prompt locations left, read once for the tab (UX-01).
+const quota = vi.hoisted(() => ({ getLocationQuota: vi.fn() }));
+vi.mock('@/lib/actions/prompt', () => quota);
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
     <a href={href}>{children}</a>
@@ -90,13 +93,14 @@ async function render(isLocked: boolean) {
 
 const track = () =>
   container.querySelector<HTMLButtonElement>(
-    '[aria-label=\'Track "best coffee beans" as a prompt\']',
+    '[aria-label="Track “best coffee beans” as a prompt"]',
   )!;
 
 beforeEach(() => {
   vi.clearAllMocks();
   actions.getQueryFanout.mockResolvedValue(data);
   actions.trackFanoutQuery.mockResolvedValue({ promptId: 'p2' });
+  quota.getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 40 });
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -141,6 +145,43 @@ describe('Track on the Query Fan-out tab', () => {
     await act(async () => addTopic.click());
     expect(onAddTopic).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).not.toContain('Add a topic first');
+  });
+});
+
+describe('What a Track uses on the Query Fan-out tab (UX-01)', () => {
+  const room = () => container.querySelector('[data-prompt-room]')?.textContent;
+
+  it('says each one uses a prompt location and how many are left, read once for the tab', async () => {
+    await render(false);
+    expect(room()).toBe('Each one you track uses a prompt location · 10 left on your plan');
+    expect(track().title).toBe('');
+    expect(quota.getLocationQuota).toHaveBeenCalledTimes(1);
+    expect(quota.getLocationQuota).toHaveBeenCalledWith('b1');
+  });
+
+  it('says before the click that a full plan saves it waiting, and still tracks it', async () => {
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 50 });
+    await render(false);
+    expect(room()).toBe(
+      "Your plan's prompt locations are all in use: what you track now is saved waiting for a spot.",
+    );
+    expect(track().title).toBe(
+      "Your plan's prompt locations are all in use, so this is saved waiting for a spot.",
+    );
+    await act(async () => track().click());
+    expect(actions.trackFanoutQuery).toHaveBeenCalledWith('b1', 'best coffee beans');
+  });
+
+  it('leaves the line out on an unlimited plan or an unread quota', async () => {
+    quota.getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 900 });
+    await render(false);
+    expect(room()).toBeUndefined();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    quota.getLocationQuota.mockRejectedValue(new Error('down'));
+    await render(false);
+    expect(room()).toBeUndefined();
   });
 });
 

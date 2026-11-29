@@ -81,6 +81,7 @@ import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { promptKey } from '@/lib/prompt-import';
+import { ExtensionSlot } from '@/components/extensions/extension-slot';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -114,6 +115,7 @@ import {
   FilePlus,
   FileText,
   RotateCw,
+  MessageSquareText,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
@@ -219,6 +221,7 @@ import {
   type SortDir,
 } from './prompt-sort';
 import { BulkActionBar } from './_bulk-action-bar';
+import { resumeQuota } from './_resume-quota';
 import { TagFilter } from './_tag-filter';
 import { ColumnsPanel } from './_columns-panel';
 import { PlanLimitButtons } from './_plan-limit-buttons';
@@ -268,6 +271,7 @@ import {
 } from '@/components/prompts/volume-estimate';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { PromptPositionsSheet } from '@/components/prompts/prompt-positions-sheet';
+import { promptAnswersHref } from '@/lib/prompt-answers-link';
 import {
   ClampedText,
   ClampedTextPreview,
@@ -1334,12 +1338,16 @@ const VOLUME_WATCH_MS = 30 * 60_000;
  * customer: it names batch sizes, upstream APIs and Postgres columns, none of
  * which mean anything to the person reading the toast.
  */
-function volumeErrorMessage(code: VolumeErrorCode, fallback: string): string {
+function volumeErrorMessage(
+  code: VolumeErrorCode,
+  fallback: string,
+  t: (key: 'quotaExceeded' | 'notInPlan') => string,
+): string {
   switch (code) {
     case 'quota_exceeded':
-      return 'Monthly volume analysis limit reached. Upgrade your plan for more.';
+      return t('quotaExceeded');
     case 'plan_limit':
-      return 'Volume analysis is not part of your current plan.';
+      return t('notInPlan');
     default:
       return fallback;
   }
@@ -1405,6 +1413,7 @@ export default function PromptsPage() {
   const { state: usageState, retry: retryUsage } = usePromptUsage(activeBrandId, usageVersion);
   const usage = usageState.status === 'ready' ? usageState.usage : null;
   const tHeader = useTranslations('prompts.header');
+  const tVolumeOutcome = useTranslations('prompts.outcomes.volumes');
   const now = useNow({ updateInterval: 60_000 });
   const locationQuota = useMemo(() => (usage ? locationQuotaFromUsage(usage) : null), [usage]);
   const searchParams = useSearchParams();
@@ -1885,7 +1894,7 @@ export default function PromptsPage() {
       setAnalysisProgress(null);
       if (finished) {
         await loadVolumesRef.current();
-        toast.success('Volume analysis finished.');
+        toast.success(tVolumeOutcome('finished'));
       }
     })();
 
@@ -1894,7 +1903,7 @@ export default function PromptsPage() {
       setAnalyzing(false);
       setAnalysisProgress(null);
     };
-  }, [arrival, watchVolumeAnalysis]);
+  }, [arrival, watchVolumeAnalysis, tVolumeOutcome]);
 
   // Another brand ends any watch of this one's run, the page's own included.
   useEffect(
@@ -1922,7 +1931,7 @@ export default function PromptsPage() {
     if (!activeBrandId) return;
 
     if (!allPrompts.some((p) => p.isActive)) {
-      toast.error('No active prompts to analyze. Add prompts to a brand first.');
+      toast.error(tVolumeOutcome('noActive'));
       return;
     }
 
@@ -1939,17 +1948,14 @@ export default function PromptsPage() {
           failureToast('subscription');
         } else {
           toast.error(
-            volumeErrorMessage(
-              started.code,
-              'Volume analysis could not be started. Please try again.',
-            ),
+            volumeErrorMessage(started.code, tVolumeOutcome('startFailed'), tVolumeOutcome),
           );
         }
         return;
       }
 
       if (!started.running && started.started === 0) {
-        toast.success('Every active prompt already has volume data.');
+        toast.success(tVolumeOutcome('allHaveData'));
         return;
       }
 
@@ -1963,8 +1969,8 @@ export default function PromptsPage() {
 
       toast.success(
         started.started > 0
-          ? `Analyzing ${started.started} prompt${started.started === 1 ? '' : 's'} — this keeps running in the background.`
-          : 'Volume analysis is already running for this brand.',
+          ? tVolumeOutcome('analyzing', { count: started.started })
+          : tVolumeOutcome('alreadyRunning'),
       );
 
       const { finished, superseded } = await watchVolumeAnalysis(activeBrandId, gen);
@@ -1972,15 +1978,11 @@ export default function PromptsPage() {
 
       await loadVolumes();
       if (analysisGenRef.current === gen) {
-        toast.success(
-          finished
-            ? 'Volume analysis finished.'
-            : 'Still analyzing in the background — reopen this page later for the rest.',
-        );
+        toast.success(finished ? tVolumeOutcome('finished') : tVolumeOutcome('stillRunning'));
       }
     } catch (err) {
       console.error('Volume analysis failed:', err);
-      toast.error('Volume analysis could not be started. Please try again.');
+      toast.error(tVolumeOutcome('startFailed'));
     } finally {
       if (analysisGenRef.current === gen) {
         setAnalyzing(false);
@@ -2004,7 +2006,7 @@ export default function PromptsPage() {
           failureToast('subscription');
         } else {
           toast.error(
-            volumeErrorMessage(result.code, 'Volumes could not be refreshed. Please try again.'),
+            volumeErrorMessage(result.code, tVolumeOutcome('refreshFailed'), tVolumeOutcome),
           );
         }
         return;
@@ -2016,11 +2018,11 @@ export default function PromptsPage() {
           used: quota.limit === -1 ? 0 : quota.limit - result.remaining,
         });
       }
-      toast.success(`Refreshed volumes for ${result.refreshed} prompts`);
+      toast.success(tVolumeOutcome('refreshed', { count: result.refreshed }));
       await loadVolumes();
     } catch (err: unknown) {
       console.error('Volume refresh failed:', err);
-      toast.error('Volumes could not be refreshed. Please try again.');
+      toast.error(tVolumeOutcome('refreshFailed'));
     } finally {
       setRefreshing(false);
     }
@@ -2349,6 +2351,7 @@ export default function PromptsPage() {
               {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
               <AllPromptsTab
                 slots={usage?.slots}
+                locationQuota={locationQuota}
                 loading={loading}
                 failed={loadFailed}
                 onRetry={() => void loadData()}
@@ -3003,6 +3006,7 @@ function RowActionsMenu({
 }) {
   const t = useTranslations('prompts.content');
   const tWaiting = useTranslations('prompts.waiting');
+  const tSheet = useTranslations('prompts.positionsSheet');
   const router = useRouter();
   // With the month's quota used up, or without an active plan, a prompt that
   // already has a suggestion can still open it, which costs nothing; the menu
@@ -3031,6 +3035,14 @@ function RowActionsMenu({
         <MoreHorizontal className="h-4 w-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuItem
+          className="gap-2"
+          onClick={() => router.push(promptAnswersHref(prompt.id))}
+        >
+          <MessageSquareText className="h-3.5 w-3.5" />
+          {tSheet('seeAnswers')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem className="gap-2" onClick={onEdit}>
           <Pencil className="h-3.5 w-3.5" />
           Edit
@@ -3093,6 +3105,16 @@ function RowActionsMenu({
             {t('create')}
           </DropdownMenuItem>
         )}
+        <ExtensionSlot
+          name="prompts.tracked.rowMenu"
+          props={{
+            brandId,
+            promptId: prompt.id,
+            promptText: prompt.text,
+            topicId: prompt.topicId ?? null,
+            regions: prompt.regions,
+          }}
+        />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="gap-2 text-red-600 focus:text-red-600 dark:text-red-400"
@@ -3205,6 +3227,7 @@ function AllPromptsTab({
   onChanged,
   onChatView,
   slots,
+  locationQuota = null,
 }: {
   loading: boolean;
   /** The last read failed: say so and offer to read again, never "No prompts yet". */
@@ -3266,6 +3289,8 @@ function AllPromptsTab({
    * offers Platforms only where the plan has them.
    */
   slots?: SlotMeter[];
+  /** The plan's prompt locations, for the bulk bar's Resume line (UX-04). */
+  locationQuota?: LocationQuota | null;
   onSwap?: (prompt: Prompt) => void;
   /** Opens the Add Prompt dialog; undefined when the user can't write (member role). */
   onAddPrompt?: () => void;
@@ -3285,6 +3310,8 @@ function AllPromptsTab({
   const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
   const tUsage = useTranslations('prompts.usage');
   const format = useFormatter();
+  const tSuggest = useTranslations('prompts.outcomes.suggest');
+  const tBulk = useTranslations('prompts.outcomes.bulk');
   const tDelete = useTranslations('prompts.bulkDelete');
   const tErrors = useTranslations('prompts.errors');
   const serverError = useServerErrorText();
@@ -3603,12 +3630,14 @@ function AllPromptsTab({
   const suggestDisabledReason =
     hasOpportunityLimit && !contentNoPlan && contentUsage.opportunities.remaining <= 0
       ? contentUsage.periodEnd
-        ? `Limit reached · resets ${new Date(contentUsage.periodEnd).toLocaleDateString('en-US', {
-            month: 'short',
-            day: 'numeric',
-            timeZone: 'UTC',
-          })}`
-        : 'Monthly limit reached'
+        ? tSuggest('limitResets', {
+            date: format.dateTime(new Date(contentUsage.periodEnd), {
+              month: 'short',
+              day: 'numeric',
+              timeZone: 'UTC',
+            }),
+          })
+        : tSuggest('monthlyLimit')
       : null;
 
   const openOpportunity = useCallback(
@@ -3629,11 +3658,9 @@ function AllPromptsTab({
   const suggestContent = useCallback(
     async (prompt: Prompt) => {
       // Only a plan with a monthly limit has a quota to say was left alone.
-      const quotaUntouched = hasOpportunityLimit
-        ? 'Nothing was used from your monthly content quota.'
-        : undefined;
+      const quotaUntouched = hasOpportunityLimit ? tSuggest('quotaUntouched') : undefined;
       markSuggesting([prompt.id], true);
-      const toastId = toast.loading('Writing a content suggestion…', {
+      const toastId = toast.loading(tSuggest('writing'), {
         description: prompt.text,
       });
       const outcome = await suggestForPrompt(prompt.id, SUGGEST_CALLS);
@@ -3641,38 +3668,36 @@ function AllPromptsTab({
       setUsageVersion((v) => v + 1);
       switch (outcome.kind) {
         case 'created':
-          toast.success('Content suggestion created', {
-            id: toastId,
-            description: prompt.text,
-            duration: 10_000,
-            action: { label: 'Open', onClick: () => openOpportunity(outcome.opportunityId) },
-          });
-          break;
-        case 'existing':
-          // CONTENT-004: an open suggestion already answers this prompt.
-          toast.info('This prompt already has a content suggestion', {
+          toast.success(tSuggest('created'), {
             id: toastId,
             description: prompt.text,
             duration: 10_000,
             action: {
-              label: 'Open existing',
+              label: tSuggest('open'),
+              onClick: () => openOpportunity(outcome.opportunityId),
+            },
+          });
+          break;
+        case 'existing':
+          // CONTENT-004: an open suggestion already answers this prompt.
+          toast.info(tSuggest('existing'), {
+            id: toastId,
+            description: prompt.text,
+            duration: 10_000,
+            action: {
+              label: tSuggest('openExisting'),
               onClick: () => openOpportunity(outcome.opportunityId),
             },
           });
           break;
         case 'limited':
-          toast.error('Monthly content limit reached.', { id: toastId, description: prompt.text });
+          toast.error(tSuggest('limited'), { id: toastId, description: prompt.text });
           break;
         case 'nothing':
-          toast.info("Couldn't write a suggestion for this prompt yet", {
+          toast.info(tSuggest('nothing'), {
             id: toastId,
             // Not grouped with other prompts yet, or no answers to go on.
-            description: [
-              'It needs tracked answers and a prompt group first; both come with its next tracking run.',
-              quotaUntouched,
-            ]
-              .filter(Boolean)
-              .join(' '),
+            description: [tSuggest('nothingWhy'), quotaUntouched].filter(Boolean).join(' '),
           });
           break;
         case 'failed':
@@ -3681,20 +3706,20 @@ function AllPromptsTab({
             failureToast(outcome.failure, { id: toastId, description: prompt.text });
             break;
           }
-          toast.error("Couldn't write a content suggestion", {
+          toast.error(tSuggest('failed'), {
             id: toastId,
             description: [outcome.message, quotaUntouched].filter(Boolean).join(' ') || undefined,
           });
           break;
         case 'timeout':
-          toast.info('Still writing the content suggestion', {
+          toast.info(tSuggest('timeout'), {
             id: toastId,
-            description: 'It will appear in Content when it is done.',
+            description: tSuggest('timeoutWhy'),
           });
           break;
       }
     },
-    [failureToast, hasOpportunityLimit, markSuggesting, openOpportunity],
+    [failureToast, hasOpportunityLimit, markSuggesting, openOpportunity, tSuggest],
   );
 
   // Bulk "Suggest content": one prompt after another (runInTurn), so a
@@ -3709,12 +3734,12 @@ function AllPromptsTab({
         list.map((p) => p.id),
         true,
       );
-      const toastId = toast.loading(`Writing content suggestions… 1 of ${list.length}`, {
+      const toastId = toast.loading(tSuggest('writingOf', { done: 1, total: list.length }), {
         description: list[0].text,
       });
       const tally = await runInTurn(list, async (prompt, i) => {
         if (i > 0) {
-          toast.loading(`Writing content suggestions… ${i + 1} of ${list.length}`, {
+          toast.loading(tSuggest('writingOf', { done: i + 1, total: list.length }), {
             id: toastId,
             description: prompt.text,
           });
@@ -3730,7 +3755,7 @@ function AllPromptsTab({
       setBulkSuggesting(false);
       setUsageVersion((v) => v + 1);
 
-      const summary = bulkSuggestSummary(tally);
+      const summary = bulkSuggestSummary(tally, (key, values) => tBulk(key, values));
       const opened = tally.created.length > 0 ? tally.created : tally.existing;
       toast[summary.tone](summary.title, {
         id: toastId,
@@ -3739,15 +3764,18 @@ function AllPromptsTab({
         action:
           opened.length === 1
             ? {
-                label: tally.created.length > 0 ? 'Open' : 'Open existing',
+                label: tally.created.length > 0 ? tSuggest('open') : tSuggest('openExisting'),
                 onClick: () => openOpportunity(opened[0]),
               }
             : opened.length > 1
-              ? { label: 'Open Content', onClick: () => router.push('/dashboard/content') }
+              ? {
+                  label: tSuggest('openContent'),
+                  onClick: () => router.push('/dashboard/content'),
+                }
               : undefined,
       });
     },
-    [markSuggesting, openOpportunity, router],
+    [markSuggesting, openOpportunity, router, tSuggest, tBulk],
   );
   const [search, setSearch] = useState('');
   const [workFilter, setWorkFilter] = useState<'all' | 'none' | PromptWorkStatus>('all');
@@ -4163,6 +4191,7 @@ function AllPromptsTab({
   const pageRows = filtered.slice(promptsPager.start, promptsPager.end);
   const pageIds = pageRows.map((p) => p.id);
   const selectedPrompts = pageRows.filter((p) => selectedIds.has(p.id));
+  const bulkResumeQuota = resumeQuota(selectedPrompts, locationQuota);
   // The selected prompts Track now can start: active, with no answers yet.
   const trackable = trackNow ? selectedPrompts.filter((p) => trackNow.noAnswers.has(p.id)) : [];
   // A delete that fits in one call is over before the bar could say so.
@@ -4447,10 +4476,12 @@ function AllPromptsTab({
               suggestDisabledReason ??
               (!bulkSuggesting && suggestingIds.size > 0
                 ? 'Wait for the suggestion being written'
-                : bulkSuggestBlock(selectedPrompts.length, contentUsage, {
-                    unavailable: contentUsageFailed,
-                    isLocked,
-                  }))
+                : bulkSuggestBlock(
+                    selectedPrompts.length,
+                    contentUsage,
+                    { unavailable: contentUsageFailed, isLocked },
+                    (key, values) => tBulk(key, values),
+                  ))
             }
             deleting={showDeleteProgress ? deleteProgress : null}
             trackNowCount={trackable.length}
@@ -4462,6 +4493,12 @@ function AllPromptsTab({
             onResume={guard(() => void setActiveFor(selectedPrompts, true), {
               action: tActions('resumePrompts'),
             })}
+            resumeQuota={bulkResumeQuota}
+            resumeUpgrade={
+              locationQuota ? (
+                <PlanLimitButtons planId={locationQuota.planId} source="resume" size="sm" />
+              ) : undefined
+            }
             onSuggestContent={guard(() => void suggestFor(selectedPrompts), {
               action: tActions('suggestContent'),
             })}

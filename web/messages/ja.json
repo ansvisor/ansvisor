@@ -83,7 +83,17 @@
     "location_limit": "プランのPromptロケーション枠が上限に達しています。各Promptは追跡するロケーションごとに1回カウントされ、一時停止中のPromptはカウントされません。いくつか削除または一時停止するか、プランをアップグレードしてください。",
     "brand_limit": "プランのブランド枠をすべて使用しています。追加するにはプランをアップグレードしてください。",
     "demo_brand": "これはデモブランドです。サンプルデータのため、変更や実行はできません。ご自身のブランドで変更を行ってください。",
-    "admin_required": "これを行うには管理者権限が必要です。ワークスペースの管理者にお問い合わせください。"
+    "admin_required": "これを行うには管理者権限が必要です。ワークスペースの管理者にお問い合わせください。",
+    "no_platform": "プラットフォームまたはモデルを 1 つ以上選択してください。",
+    "no_location": "地域を 1 つ以上選択してください。",
+    "unknown_location": "不明な地域コード: {codes}。",
+    "no_prompt": "Prompt を 1 つ以上選択してください。",
+    "no_tag": "タグを 1 つ以上入力してください。",
+    "prompts_unavailable": "選択した Prompt はどれも利用できなくなりました。ページを再読み込みしてもう一度お試しください。",
+    "text_required": "Prompt のテキストを入力してください。",
+    "limit_check_failed": "プランの Prompt 地域数を確認できませんでした。もう一度お試しください。",
+    "too_many_prompts": "一度にインポートできる Prompt は最大 {max, number} 件です。",
+    "platforms_not_in_plan": "{platforms} はご利用のプランに含まれていません。設定 › 請求 でプラットフォームの slot を追加してください。"
   },
   "aiUsage": {
     "meter": {
@@ -467,6 +477,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "テーマ",
+      "light": "ライト",
+      "dark": "ダーク",
+      "hint": "メニューのロゴ横にある ☀︎/☾ でいつでも変更できます。"
+    },
     "setup": {
       "brandTitle": "ブランドの設定",
       "brandIntro": "AIプラットフォームでどのように言及されているか確認しましょう。まずは最初のブランドを追加してください。",
@@ -553,6 +569,25 @@
     }
   },
   "planOffer": {
+    "why": {
+      "label": "Ansvisor が選ばれる理由",
+      "answers": {
+        "title": "推測ではなく実際の回答",
+        "body": "各数値の元になった AI の回答と計算方法を確認できます。オープンソース。"
+      },
+      "actions": {
+        "title": "レポートだけでなくアクションも",
+        "body": "発見はすべてタスクになります。多くはエージェントが代わりに実行します。"
+      },
+      "price": {
+        "title": "明確な料金",
+        "body": "各プラットフォームで追跡する Prompts の分だけお支払い。必要に応じて追加できます。"
+      },
+      "results": {
+        "title": "示せる成果",
+        "body": "可視性と AI 経由の訪問の推移を、共有できるレポートで。"
+      }
+    },
     "checkoutCanceled": {
       "title": "お支払いが完了しなかったため、請求は発生していません。",
       "body": "準備ができましたら、いつでもやり直せます。",
@@ -861,6 +896,17 @@
       "testSinglePrompt": "単一Promptをテスト",
       "runAll": "すべて実行"
     },
+    "runAllConfirm": {
+      "title": "すべての Prompt を今すぐ実行しますか？",
+      "cost": "各回答は、このインストールが使う AI と回答プロバイダーのキーによる有料リクエストです。",
+      "counting": "Prompt を数えています…",
+      "uncounted": "有効な Prompt をそれぞれのプラットフォームで今すぐ実行します。",
+      "empty": "実行できる有効な Prompt がありません。先に Prompt を追加してください。",
+      "scope": "{prompts, plural, other {# 件の Prompt}} · {platforms, plural, other {# プラットフォーム}}",
+      "answers": "最大 {count, plural, other {# 件の回答}}（Prompt・プラットフォーム・地域ごとに 1 件）",
+      "cancel": "キャンセル",
+      "confirm": "すべて実行"
+    },
     "readError": {
       "title": "このデータを読み込めませんでした",
       "body": "読み込みに失敗したか、時間がかかりすぎました。データは失われていません。もう一度お試しください。",
@@ -948,6 +994,7 @@
         "impact": "影響度: {level}",
         "effort": "所要時間: 約{effort}",
         "steps": "{total}ステップ中{done}ステップ完了",
+        "past": "過去: 類似アクション {results} 件中 {improved} 件で結果が改善",
         "firstStep": "最初のステップ: {step}",
         "start": "開始",
         "continue": "続ける",
@@ -1241,6 +1288,9 @@
         "goal_reached": "目標達成"
       },
       "pointsChange": "{value} pt",
+      "notes": {
+        "no_revenue": "Google Analyticsで収益がレポートされていません。eコマース測定が必要です"
+      },
       "score": "{value}/100",
       "vsGoalAria": "目標の{progress}%",
       "editKpis": "KPIを編集",
@@ -1316,6 +1366,7 @@
       "targetAria": "{name}の目標値",
       "invalidTarget": "目標値は正の数にしてください。パーセントとスコアの目標値は100を超えられません。",
       "scoreSuffix": "/100",
+      "needsGa": "Google Analyticsが必要",
       "callout": {
         "title": "このKPIフレームワークに基づいてアクションセンターが運用されます。",
         "description": "アクションや提案は、KPI目標に基づいて優先順位が付けられます。"
@@ -1346,6 +1397,14 @@
       "ai_referral_traffic": {
         "name": "AI参照トラフィック",
         "description": "AIプラットフォームからの訪問数"
+      },
+      "ai_conversions": {
+        "name": "AIコンバージョン",
+        "description": "AI経由のセッションでのキーイベント（Google Analytics）"
+      },
+      "ai_revenue": {
+        "name": "AI収益",
+        "description": "AI経由のセッションからの収益（Google Analytics）"
       },
       "positive_sentiment": {
         "name": "ポジティブセンチメント",
@@ -2157,9 +2216,10 @@
         },
         "notScored": "未スコア",
         "why": "この優先度の理由",
+        "pastTag": "{results} 件中 {improved} 件が効果あり",
         "lowConfidence": {
-          "tip": "{why}に基づいています。信頼度はスコアの一部にすぎないため、影響度や需要によっては上位に表示されることもあります。対応する前に確認してください。",
-          "sentTip": "検出された結果ではなく、送信時の内容から評価されています。対応する前に確認してください。"
+          "tip": "{why}に基づいています。Google Analytics、Search Console、サイト監査で2つ目の種類の根拠を追加できます。これはスコアの一部にすぎず、影響度と需要も順位に反映されます。",
+          "sentTip": "検出された結果ではなく、送信時の内容から評価されています。"
         },
         "reason": {
           "change": {
@@ -2215,10 +2275,11 @@
           "sources": "{count}件のソースで確認済み",
           "confidence": {
             "line": "{level} — {why}。",
-            "low": "低い確信度",
-            "medium": "中程度の確信度",
-            "high": "高い確信度",
+            "low": "単一ソース",
+            "medium": "確認済み",
+            "high": "十分に確認済み",
             "found": "{sources, plural, =0 {{kinds, plural, other {#種類の検出事項}}} other {{sources, plural, other {#件の情報源}}から{kinds, plural, other {#種類の検出事項}}}}",
+            "held": "{prompts, plural, =0 {} other {#件のPromptsで}}{nights, plural, =0 {} other {#夜連続で}}確認された{found}",
             "sent": "検出された事項ではなく、送信された内容から評価されました"
           },
           "sentence": {
@@ -2333,6 +2394,13 @@
         "goal": "目標",
         "doneWhen": "完了条件",
         "whatHappened": "発生した事象",
+        "runs": {
+          "title": "このアクションの実行",
+          "chat": "Chat",
+          "deletedAgent": "削除されたエージェント",
+          "status": "{status, select, queued {待機中 · 順番が来たら開始} running {実行中} needs_you {対応が必要} done {完了} failed {失敗} stopped {停止} skipped {スキップ} paused_cap {AI上限で一時停止} started {開始} other {}}",
+          "open": "チャットを開く"
+        },
         "kpis": "KPI",
         "kpiBrandGoal": "{timeframe, select, weekly {ブランドの週間目標} quarterly {ブランドの四半期目標} other {ブランドの月間目標}}:{target}",
         "noKpis": "このアクションにリンクされた設定済みKPIはありません。",
@@ -7996,6 +8064,7 @@
     "toast": {
       "ran": "{count, plural, other {{brand} の実行がキューに追加されました}}",
       "ranAgain": "1分前に既に開始されました",
+      "openRuns": "実行を開く",
       "paused": "{name} を一時停止しました · 再開するまでトリガーは停止します",
       "resumed": "{name} を再開しました",
       "activated": "エージェントが有効になりました。次回の実行: {when}",
@@ -8016,6 +8085,15 @@
       "body": "「{name}」は削除されます。過去の実行履歴とファイルは保持されます。",
       "cancel": "キャンセル",
       "confirm": "削除"
+    },
+    "runConfirm": {
+      "title": "{name}を今すぐ実行しますか？",
+      "brands": "{count, plural, other {#件のブランドで実行（ブランドごとに1回）}}",
+      "usage": "プランのAI利用枠を使用します。",
+      "usageCap": "プランのAI利用枠を使用します。1回の実行で月間AI利用枠の最大{cap}です。",
+      "usageAverage": "過去30日間、1回の実行あたり約{average}を使用しました。",
+      "ownKey": "プランのAI利用枠ではなく、お客様の{provider}キーに請求されます。",
+      "cancel": "キャンセル"
     },
     "skills": {
       "winback": "失われた引用を取り戻す",
@@ -10856,15 +10934,23 @@
       "leaderScore": "トップスコア: {score}",
       "youLead": "あなたがリード",
       "track": "追跡",
-      "trackCount": "{count}件を追跡",
+      "reviewTrack": "確認して追跡",
       "trackHint": "このPromptの追跡を開始",
-      "trackCountHint": "{topic}に提案された{count}件のPromptの追跡を開始",
+      "reviewTrackHint": "{topic}に提案された{count}件のPromptを確認し、追跡するものを選びます",
+      "reviewLabel": "{topic}に提案されたPrompt",
+      "trackSelected": "{count, plural, other {#件のPromptを追跡}}",
+      "room": "Prompt枠 {max, number}件中{used, number}件を使用 · 残り{left, number}件",
+      "uses": "{count, plural, other {Prompt枠を#件使用}}",
+      "usesOfLeft": "残りのPrompt枠{left, plural, other {#件}}のうち{count, number}件を使用",
+      "inLocation": "地域: {location}",
+      "usesLocations": "{count, plural, other {Prompt枠を#件使用}}",
+      "roomFor": "{count, plural, =0 {現在空きはありません。} other {現在#件分の空きがあります。}}さらに選ぶと空きslotを待ちます。slotを追加することもできます。",
+      "addSlots": "slotを追加",
       "planFull": "プランのPrompt枠の上限に達しました",
       "tracked": "{count, plural, other {#件のPromptを追跡中}}",
       "trackedPartly": "{total}件中{tracked}件を追跡しました: プランのPrompt枠の上限に達しました。",
       "trackFailed": "提案を追跡できませんでした。",
       "openPrompts": "開く",
-      "addingPrompts": "追跡中プロンプトにプロンプトを追加しています…",
       "empty": "プロンプトの提案はまだありません。アイデアを生成して、次に追跡する対象を確認しましょう。",
       "unrated": "これらの提案は適合度をまだ評価されていません。新しい提案は更新時にプランの月間利用枠内で評価されます。",
       "noneRelevant": "現時点でお客様のブランドに十分に適合する提案はありません。更新して新しいアイデアを取得してください。",
@@ -11107,6 +11193,10 @@
     "page": {
       "noDataTitle": "トラッキングデータはまだありません",
       "noDataBody": "AIプラットフォームでPromptsを実行して、AIが生成する回答にブランドがどのように表示されるかを確認しましょう。",
+      "noDataBodyCloud": "Ansvisor は 1 日 1 回、Prompt を AI プラットフォームに質問します。最初の回答は Prompt を追加してから 1 日以内に届きます。",
+      "noDataWaiting": "{count, plural, other {# 件の Prompt がプランの空き枠待ちのため、まだ質問されていません。}}",
+      "addPrompts": "Prompt を追加",
+      "seeWaiting": "空き枠待ちの Prompt を見る",
       "testSingle": "または単一のPromptをテスト",
       "noResults": "{period, select, 24h {過去24時間} 7d {過去7日間} 30d {過去30日間} 90d {過去90日間} other {選択した期間}}の結果はありません",
       "otherPeriods": "他の期間にはトラッキングデータがあります。より広い範囲を選択するか、「全期間」に切り替えてください。",
@@ -14131,6 +14221,13 @@
     },
     "generating": "生成中…",
     "sendToWorkflow": "Workflowへ送信",
+    "connectWorkflow": "ワークフローを接続",
+    "sendConfirm": {
+      "title": "{count, plural, other {#件のオポチュニティ}}をワークフローへ送信しますか？",
+      "body": "{host} のWebhookに送信され、ワークフローですぐに処理できます。",
+      "bodyNoHost": "接続中のWebhookに送信され、ワークフローですぐに処理できます。",
+      "send": "送信"
+    },
     "generateBrief": "ブリーフを作成",
     "generatingBrief": "ブリーフを作成中…",
     "briefGenerated": "ブリーフを作成しました",
@@ -14176,7 +14273,7 @@
       "failed": "この機会をエクスポートできませんでした。もう一度お試しください。"
     },
     "openInActions": "アクションセンターで開く",
-    "sendAgain": "再送信",
+    "sendAgain": "Workflowへ再送信",
     "copyAllData": "すべてのデータをコピー",
     "copiedToast": "クリップボードにコピーしました",
     "copyError": "クリップボードにコピーできませんでした",
@@ -14282,7 +14379,7 @@
       "prompt": "プロンプト一覧のPromptから提案されました",
       "action": "アクションセンターのタスクから送信されました"
     },
-    "new": "新規",
+    "new": "新しい機会",
     "newDone": "{generated, plural, =0 {新しいオポチュニティはありません} other {# 件のオポチュニティを作成しました}}{duplicates, plural, =0 {} other { · # 件の重複をスキップしました（カウント対象外）}}",
     "newNothing": "新しいオポチュニティはありません: 一致するすべてのニーズにすでに作成されています。",
     "newNone": "新しいオポチュニティはありません",
@@ -14375,10 +14472,10 @@
     },
     "bulk": {
       "selected": "{count} 件選択中",
-      "sendAll": "すべて送信",
-      "dismissAll": "すべて非表示",
+      "sendToWorkflow": "{count}件をWorkflowへ送信",
+      "dismissSelected": "{count} 件を非表示",
       "dismissAllTitle": "オポチュニティを非表示にしますか？",
-      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。}}この操作は取り消せません。",
+      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。ステータスフィルターの「却下済み」からいつでも復元できます。}}",
       "deleteAll": "削除",
       "deleteAllTitle": "オポチュニティを削除しますか？",
       "deleteAllConfirm": "{count, plural, other {オポチュニティ # 件を完全に削除します。}}今月のオポチュニティ枠は回復しません。削除する代わりに非表示にすることで、枠を消費せずにリストから除外できます。",
@@ -15112,18 +15209,18 @@
       "untracked": {
         "title": "未追跡のGoogleクエリ",
         "untilDay": "{day} まで",
-        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogleクエリ。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptスロットを1つ消費します）。",
-        "slotsLeft": "{count, plural, other {プランのPromptスロットの残り: #個。}}",
+        "legend": "追跡中のPromptに含まれていない、クリックが発生しているGoogleクエリ。追跡を開始してAIの回答で名前が挙げられているか確認しましょう（Promptロケーションを1か所消費します）。",
+        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません。} other {プランのPromptロケーションは残り#か所です。}}",
         "columns": {
           "query": "クエリ",
           "clicks": "クリック数",
           "impressions": "表示回数"
         },
         "track": "追跡",
-        "trackAll": "すべて追跡 ({count})",
+        "trackThese": "この{count}件を追跡",
         "count": "{shown} / {count} 件のクエリを表示中 · エクスポートにはすべて含まれます",
         "tracked": "{count, plural, other {# 件のクエリを Prompt として追跡中}}",
-        "planLimit": "{count, plural, other {# 件のクエリにはさらに Prompt スロットが必要です}}。プランのスロットを使い切りました。",
+        "planLimit": "{count, plural, other {# 件のクエリにはさらに Promptロケーションが必要です}}。プランのPromptロケーションを使い切りました。",
         "trackNotAllowed": "Prompt を追加できるのは管理者とマネージャーのみです。",
         "failed": "これらのクエリを読み込めませんでした。",
         "noData": "Google Search Console にはこのブランドのクエリがまだありません。",
@@ -15791,6 +15888,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "残り{left}件のPromptロケーションのうち{count}件を使用します",
+      "over": "{count}件のPromptロケーションが必要です · プランの残りは{left}件"
+    },
     "bulkPlatforms": {
       "bulkButton": "プラットフォーム",
       "bulkAdd": "プラットフォームを追加",
@@ -15815,6 +15916,14 @@
       "done": "{count, plural, other {#件のPromptにプラットフォームを追加しました}}",
       "removed": "{count, plural, other {#件のPromptからプラットフォームを削除しました}}",
       "saveFailed": "プラットフォームを変更できませんでした。もう一度お試しください。"
+    },
+    "room": {
+      "uses": "残り{left, plural, other {#か所のPromptロケーション}}のうち{count, number}か所を使用",
+      "split": "{now, number}件は今すぐ追跡 · {wait, plural, other {#件}}は空き枠待ち",
+      "full": "プランにPromptロケーションの空きがありません · {count, plural, other {#件すべて}}が空き枠待ちになります",
+      "eachUses": "追跡するごとにPromptロケーションを1か所使用 · プランの残り{left, number}か所",
+      "fullEach": "プランのPromptロケーションをすべて使用中です。今追跡するものは空き枠待ちとして保存されます。",
+      "savedWaiting": "プランのPromptロケーションをすべて使用中のため、空き枠待ちとして保存されます。"
     },
     "waiting": {
       "resultTitle": "{added}件を追加、{waiting}件が空き枠待ちです",
@@ -15966,6 +16075,12 @@
         "confirm": "すべて消去",
         "cancel": "キャンセル"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, other {#件の提案}}を追跡中のPromptに追加しますか？",
+        "body": "それぞれブランドの所在地で追跡されるため、プランのPromptロケーションを1か所ずつ使用します。",
+        "confirm": "{count, number}件を追加",
+        "cancel": "キャンセル"
+      },
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
@@ -15978,11 +16093,16 @@
         "categoryLabel": "カタログのカテゴリー: {category}"
       },
       "addAll": "すべて追加",
+      "newSuggestions": "新しい提案",
+      "generatingSuggestions": "生成中…",
       "addingAll": "追加中…",
       "addAllTitle": "下に表示されているすべての提案を追跡対象の Prompt に追加します",
       "addAllDone": "{count, plural, other {# 件の Prompt を追跡リストに追加しました}}",
       "addAllHandled": "これらの提案は既に追加されているか、非表示になっています",
       "addAllFailed": "提案を追加できませんでした",
+      "addOne": "追跡中のPromptに追加",
+      "addOneDone": "Promptを追跡リストに追加しました",
+      "addOneFailed": "Promptを追加できませんでした",
       "openTracked": "追跡中Promptsへ移動",
       "closeLimitNote": "閉じる",
       "include": "このPromptを含める",
@@ -16130,12 +16250,20 @@
     },
     "guide": {
       "title": "最適なPromptを見つけて回答内で上位に表示される方法",
-      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップは新しいタブで開くので、このガイドはそのまま残ります。",
+      "description": "これらを一度実施し、その後は毎日Suggestionsを確認してください。各ステップはこのタブの隣にある1つのタブで開くので、このガイドはそのまま残ります。合わないステップはスキップできます。",
       "progress": "{total}件中{done}件完了",
       "progressLabel": "完了したステップ",
       "done": "完了",
       "comingSoon": "近日公開",
       "footer": "Chatにステップの実行を依頼できます:「Search Consoleを接続して」。",
+      "skip": "スキップ",
+      "markDone": "完了にする",
+      "skipped": "スキップ済み",
+      "saveFailed": "保存できませんでした。もう一度お試しください。",
+      "finishedTitle": "ガイドを完了しました",
+      "finishedText": "新しいPromptを見つけるため、引き続き毎日Suggestionsを確認してください。",
+      "finish": "完了",
+      "close": "ガイドを閉じる",
       "steps": {
         "gsc": {
           "title": "Google Search Consoleを接続",
@@ -16295,7 +16423,11 @@
       "sourceNote": "Perplexityは追跡対象外となり、Bing AI Modeは検索内容を共有しないため、これらはChatGPTのみから取得されます。ChatGPTが共有するのも一部の日のみです。以前より件数は少なくなっています。",
       "emptyTitle": "キャプチャされたfan-outはまだありません",
       "emptyBody": "ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。Google AI Overviews、AI Mode、Geminiは検索を共有しません。対象のエンジンがお客様のPromptで実行されると、検索がここに表示されます。",
-      "coverageTooltip": "この期間内に追跡された{total}件の回答のうち、{withFanout}件でエンジンが実行した検索が含まれていました。ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。"
+      "coverageTooltip": "この期間内に追跡された{total}件の回答のうち、{withFanout}件でエンジンが実行した検索が含まれていました。ChatGPTの検索は一部の日程でサンプリングされ、ChatGPT APIは検索実行時に共有します。",
+      "tracked": "追跡中のPromptとして追加しました",
+      "trackFailed": "このクエリを追跡できませんでした。もう一度お試しください。",
+      "trackedBadge": "追跡中",
+      "trackQuery": "「{query}」をPromptとして追跡"
     },
     "bulkTags": {
       "bulkButton": "タグ",
@@ -16605,7 +16737,7 @@
       "discardNote": "期間を変更すると、未送信の改善の編集内容は破棄されます。",
       "keepEditing": "編集を続ける",
       "discard": "破棄して変更",
-      "aiAnswers": "AIの回答",
+      "seeAnswers": "AI の回答を見る",
       "back": "Promptに戻る",
       "loading": "順位を読み込み中",
       "loadError": "順位を読み込めませんでした: {message}",
@@ -16741,6 +16873,156 @@
       "set": "ステータスを設定",
       "setLabel": "作業ステータスを設定",
       "none": "ステータスなし"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24時間",
+        "7d": "7日間",
+        "30d": "30日間",
+        "90d": "90日間"
+      },
+      "unknownModel": "不明",
+      "sentiment": {
+        "positive": "ポジティブ",
+        "neutral": "ニュートラル",
+        "negative": "ネガティブ"
+      },
+      "active": "アクティブ",
+      "paused": "一時停止中",
+      "lastRun": "前回実行: {time}",
+      "loadFailed": "Promptの詳細を読み込めませんでした",
+      "errorTitle": "このPromptを読み込めませんでした",
+      "retry": "再試行",
+      "notFoundTitle": "Promptが見つかりません",
+      "notFoundBody": "このPromptは削除されたか、存在しない可能性があります。",
+      "goBack": "戻る",
+      "statusUpdateFailed": "ステータスを更新できませんでした",
+      "opportunitiesLoadFailed": "コンテンツのオポチュニティを読み込めませんでした",
+      "kpi": {
+        "visibility": "可視性 — {total, plural, one {#件} other {#件}}の回答のうち{mentioned}件で言及、{cited}件で引用",
+        "mentions": "メンション",
+        "citations": "引用"
+      },
+      "results": {
+        "title": "プラットフォーム別の結果",
+        "summary": "プラットフォームとモデル別にグループ化した{count, plural, one {#件} other {#件}}の結果。",
+        "empty": "このPromptのトラッキング結果はまだありません。",
+        "emptyRange": "選択した期間に結果はありません。",
+        "showAll": "すべてのデータを表示"
+      },
+      "group": {
+        "runs": "{count, plural, one {#回の実行} other {#回の実行}}",
+        "mentions": "メンション",
+        "citations": "引用",
+        "runsHeading": "実行",
+        "mentionCount": "{count, plural, one {<n>#</n><l>件のメンション</l>} other {<n>#</n><l>件のメンション</l>}}",
+        "citationCount": "{count, plural, one {<n>#</n><l>件の引用</l>} other {<n>#</n><l>件の引用</l>}}",
+        "showResponse": "回答を表示",
+        "hideResponse": "回答を非表示",
+        "openFullPage": "ページ全体で開く",
+        "showingLatest": "このプラットフォームの{total, plural, one {#回} other {#回}}の実行のうち、最新の{shown}回を表示しています。"
+      },
+      "sources": {
+        "title": "上位の参照元",
+        "description": "AIプラットフォームがこのPromptに回答する際に引用する参照元。",
+        "filterPlaceholder": "ドメイン、URL、タイトルで絞り込み...",
+        "domainsTab": "ドメイン ({count})",
+        "urlsTab": "URL ({count})",
+        "rank": "順位",
+        "domain": "ドメイン",
+        "url": "URL",
+        "platforms": "プラットフォーム",
+        "usage": "使用状況",
+        "citations": "引用",
+        "openDomain": "{domain} を新しいタブで開く",
+        "openCitedPage": "引用されたページを新しいタブで開く",
+        "openCitedPageTitle": "引用されたページを開く"
+      },
+      "notes": {
+        "title": "メモ",
+        "description": "このPromptに関する作業を記録します — 公開したもの、計画したもの、決めたこと。",
+        "placeholder": "例: このPromptを狙った比較ブログ記事を公開した…",
+        "add": "メモを追加",
+        "empty": "メモはまだありません — 上から最初のメモを追加してください。",
+        "emptyReadOnly": "メモはまだありません。",
+        "unknownAuthor": "不明",
+        "delete": "メモを削除",
+        "addFailed": "メモを追加できませんでした",
+        "deleteFailed": "メモを削除できませんでした"
+      },
+      "targets": {
+        "title": "ターゲットURL",
+        "description": "このPromptでAIの回答に引用してほしいページ。新しいトラッキング結果が届くと、引用ステータスは自動で更新されます。",
+        "add": "追加",
+        "empty": "ターゲットURLはまだありません — 引用してほしいページを追加してください。",
+        "emptyReadOnly": "ターゲットURLはまだありません。",
+        "remove": "ターゲットURLを削除",
+        "addFailed": "URLを追加できませんでした",
+        "removeFailed": "URLを削除できませんでした",
+        "notCited": "未引用",
+        "cited": "引用 ×{count}",
+        "citedIn": "{count, plural, one {#件の回答で引用} other {#件の回答で引用}}",
+        "first": "初回 {date}",
+        "last": "最終 {date}",
+        "alreadyCited": "ターゲットにする前から引用されていました"
+      },
+      "opportunities": {
+        "title": "コンテンツのオポチュニティ",
+        "description": "このPromptで見つかった、対応待ちのオポチュニティ。",
+        "loadFailed": "コンテンツのオポチュニティを読み込めませんでした。",
+        "empty": "このPromptに未対応のオポチュニティはありません。",
+        "briefReady": "ブリーフ準備完了",
+        "viewAll": "すべて表示 ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "分析できる有効な Prompt がありません。先にブランドに Prompt を追加してください。",
+        "startFailed": "ボリューム分析を開始できませんでした。もう一度お試しください。",
+        "refreshFailed": "ボリュームを更新できませんでした。もう一度お試しください。",
+        "quotaExceeded": "今月のボリューム分析の上限に達しました。さらに使うにはプランをアップグレードしてください。",
+        "notInPlan": "ボリューム分析は現在のプランに含まれていません。",
+        "allHaveData": "有効な Prompt にはすべてボリュームデータがあります。",
+        "analyzing": "{count, plural, other {# 件の Prompt を分析中}}。バックグラウンドで続行します。",
+        "alreadyRunning": "このブランドのボリューム分析はすでに実行中です。",
+        "finished": "ボリューム分析が完了しました。",
+        "stillRunning": "バックグラウンドで分析を続けています。残りは後でこのページを開き直してください。",
+        "refreshed": "{count, plural, other {# 件の Prompt のボリュームを更新しました}}"
+      },
+      "suggest": {
+        "writing": "コンテンツ提案を作成中…",
+        "writingOf": "コンテンツ提案を作成中… {done}/{total}",
+        "created": "コンテンツ提案を作成しました",
+        "open": "開く",
+        "existing": "この Prompt にはすでにコンテンツ提案があります",
+        "openExisting": "既存の提案を開く",
+        "openContent": "コンテンツを開く",
+        "limited": "今月のコンテンツ上限に達しました。",
+        "nothing": "この Prompt の提案はまだ作成できませんでした",
+        "nothingWhy": "先に追跡済みの回答と Prompt グループが必要です。どちらも次回の追跡実行で用意されます。",
+        "quotaUntouched": "今月のコンテンツ枠は消費していません。",
+        "failed": "コンテンツ提案を作成できませんでした",
+        "timeout": "コンテンツ提案をまだ作成中です",
+        "timeoutWhy": "完成すると「コンテンツ」に表示されます。",
+        "limitResets": "上限に達しました · {date} にリセット",
+        "monthlyLimit": "今月の上限に達しました"
+      },
+      "bulk": {
+        "checkingQuota": "コンテンツ枠を確認しています…",
+        "limitReached": "今月の上限に達しました",
+        "selectUpTo": "コンテンツを提案するには最大 {max} 件まで選択してください",
+        "detailExisting": "{count} 件はすでにありました",
+        "detailNothing": "{count} 件は先に追跡済みの回答と Prompt グループが必要です",
+        "detailStillWriting": "{count} 件はまだ作成中",
+        "detailFailed": "{count} 件は失敗",
+        "detailLimited": "今月の上限に達しました",
+        "detailNotStarted": "{count} 件は未開始",
+        "created": "{count, plural, other {# 件のコンテンツ提案を作成しました}}",
+        "limited": "今月のコンテンツ上限に達しました。",
+        "allExisting": "{count, plural, other {これらの Prompt にはすでにコンテンツ提案があります}}",
+        "allFailed": "コンテンツ提案を作成できませんでした",
+        "none": "新しいコンテンツ提案はありません"
+      }
     }
   },
   "volumeEstimate": {
@@ -18968,6 +19250,11 @@
       "review": "確認して支払う",
       "reviewPrice": "確認して支払う {price}",
       "reviewing": "料金を確認中…",
+      "value": {
+        "line": "<b>月最大{answers}件の回答</b> · <b>1,000件あたり{price}</b>",
+        "note": "1日{slots} slot × 30日",
+        "cart": "月最大{answers}件の回答 · 1,000件あたり{price}"
+      },
       "dialog": {
         "title": "オプションの確認",
         "newLimits": "新しい上限",
@@ -19042,7 +19329,8 @@
         "total": "次回更新からの{interval, select, year {年額} other {月額}}合計 <b>{price}</b>",
         "undoAll": "すべての変更を元に戻す",
         "dueToday": "本日のお支払い:今期の残り期間に追加された項目の料金です。「確認してお支払い」に表示されます。",
-        "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。"
+        "dueTodayAmount": "本日のお支払い: 追加分の今期残り期間として <b>{price}</b>。",
+        "dueTodayUntil": "本日のお支払い: <b>{price}</b>({date}までの残り日数分のみ)。{date}からは上記の{interval, select, year {年間} other {月額}}合計をお支払いいただきます。"
       }
     },
     "cancelsOn": "サブスクリプションは {date} に終了します",
@@ -20279,6 +20567,11 @@
     "description": "AIプラットフォーム全体で追跡するすべてのブランドを管理します。",
     "addBrand": "ブランドを追加",
     "addBrandAddOn": "プランにブランドを追加",
+    "limit": {
+      "title": "プランのブランド枠が上限に達しています",
+      "body": "{plan}プランには{count}件のブランドが含まれ、すべて使用中です。新しいブランドを設定する前に枠を空けてください。",
+      "upgrade": "プランをアップグレード"
+    },
     "showAllBrands": "すべてのブランドを表示",
     "visitBrandSettings": "ブランド設定に移動",
     "workspaceSettings": "ワークスペース設定",

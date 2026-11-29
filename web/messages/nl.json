@@ -83,7 +83,17 @@
     "location_limit": "De Prompt-locaties van uw abonnement zijn vol: elke Prompt telt één keer per locatie die wordt gevolgd, en gepauzeerde Prompts tellen niet mee. Verwijder of pauzeer er een aantal, of upgrade uw abonnement.",
     "brand_limit": "De merken van uw abonnement zijn allemaal in gebruik. Upgrade uw abonnement om er meer toe te voegen.",
     "demo_brand": "Dit is het demomerk: de gegevens zijn voorbeeldgegevens en kunnen niet worden gewijzigd of uitgevoerd. Pas de wijziging toe op uw eigen merk.",
-    "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace."
+    "admin_required": "Alleen een Beheerder kan dit doen. Vraag een Beheerder van uw workspace.",
+    "no_platform": "Kies minstens één platform of model.",
+    "no_location": "Kies minstens één locatie.",
+    "unknown_location": "{count, plural, one {Deze locatiecode is onbekend} other {Deze locatiecodes zijn onbekend}}: {codes}.",
+    "no_prompt": "Kies minstens één Prompt.",
+    "no_tag": "Voer minstens één tag in.",
+    "prompts_unavailable": "Geen van de gekozen Prompts is nog beschikbaar. Laad de pagina opnieuw en probeer het nog eens.",
+    "text_required": "Voer de tekst van de Prompt in.",
+    "limit_check_failed": "De Prompt-locaties van uw abonnement konden niet worden gecontroleerd. Probeer het opnieuw.",
+    "too_many_prompts": "Importeer maximaal {max, number} Prompts tegelijk.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {zit} other {zitten}} niet in uw abonnement. Voeg platform-slots toe via Instellingen › Facturatie."
   },
   "aiUsage": {
     "meter": {
@@ -467,6 +477,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "Thema",
+      "light": "Licht",
+      "dark": "Donker",
+      "hint": "Wijzig het altijd met ☀︎/☾ naast het logo in het menu."
+    },
     "setup": {
       "brandTitle": "Stel uw merk in",
       "brandIntro": "Ontdek hoe AI-platforms over u praten. Voeg uw eerste merk toe om aan de slag te gaan.",
@@ -553,6 +569,25 @@
     }
   },
   "planOffer": {
+    "why": {
+      "label": "Waarom Ansvisor",
+      "answers": {
+        "title": "Echte antwoorden, geen schattingen",
+        "body": "Zie de AI-antwoorden achter elk getal en hoe het berekend wordt. Open source."
+      },
+      "actions": {
+        "title": "Acties, niet alleen rapporten",
+        "body": "Elke bevinding wordt een taak. Veel daarvan doen agents voor je."
+      },
+      "price": {
+        "title": "Duidelijke prijs",
+        "body": "Je betaalt voor de Prompts die je per platform volgt. Meer wanneer je het nodig hebt."
+      },
+      "results": {
+        "title": "Resultaten om te laten zien",
+        "body": "Zichtbaarheid en AI-bezoeken door de tijd, in rapporten om te delen."
+      }
+    },
     "checkoutCanceled": {
       "title": "Uw betaling is niet voltooid, dus er is niets in rekening gebracht.",
       "body": "U kunt het opnieuw proberen wanneer u er klaar voor bent.",
@@ -861,6 +896,17 @@
       "testSinglePrompt": "Enkele Prompt testen",
       "runAll": "Alles uitvoeren"
     },
+    "runAllConfirm": {
+      "title": "Nu alle Prompts uitvoeren?",
+      "cost": "Elk antwoord is een betaald verzoek op de AI- en antwoordprovider-sleutels die deze installatie gebruikt.",
+      "counting": "Uw Prompts worden geteld…",
+      "uncounted": "Voert nu elke actieve Prompt uit op zijn platforms.",
+      "empty": "Er zijn geen actieve Prompts. Voeg eerst Prompts toe.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} op {platforms, plural, one {# platform} other {# platforms}}",
+      "answers": "Tot {count, plural, one {# antwoord} other {# antwoorden}}: één per Prompt, platform en locatie",
+      "cancel": "Annuleren",
+      "confirm": "Alles uitvoeren"
+    },
     "readError": {
       "title": "Kon deze gegevens niet laden",
       "body": "Het laden is mislukt of duurde te lang. Er is niets verloren gegaan: probeer het opnieuw.",
@@ -948,6 +994,7 @@
         "impact": "{level} impact",
         "effort": "ongeveer {effort}",
         "steps": "{done} van {total} stappen voltooid",
+        "past": "Eerder: {improved} van {results} vergelijkbare acties verbeterden de resultaten",
         "firstStep": "Eerste stap: {step}",
         "start": "Starten",
         "continue": "Doorgaan",
@@ -1241,6 +1288,9 @@
         "goal_reached": "Doel bereikt"
       },
       "pointsChange": "{value} pt.",
+      "notes": {
+        "no_revenue": "Google Analytics rapporteert geen omzet; hiervoor is e-commercetracking nodig"
+      },
       "score": "{value}/100",
       "vsGoalAria": "{progress}% van doel",
       "editKpis": "KPI's bewerken",
@@ -1316,6 +1366,7 @@
       "targetAria": "Streefwaarde voor {name}",
       "invalidTarget": "Doelen moeten positief zijn; doelen in procenten en scores mogen niet hoger zijn dan 100.",
       "scoreSuffix": "/100",
+      "needsGa": "Vereist Google Analytics",
       "callout": {
         "title": "Dit KPI-framework stuurt uw Action Center aan.",
         "description": "Acties en aanbevelingen worden geprioriteerd op basis van uw KPI-doelen."
@@ -1346,6 +1397,14 @@
       "ai_referral_traffic": {
         "name": "AI-verwijzingsverkeer",
         "description": "Bezoeken afkomstig van AI-platformen"
+      },
+      "ai_conversions": {
+        "name": "AI-conversies",
+        "description": "Belangrijke gebeurtenissen uit AI-verwezen sessies (Google Analytics)"
+      },
+      "ai_revenue": {
+        "name": "AI-omzet",
+        "description": "Omzet uit AI-verwezen sessies (Google Analytics)"
       },
       "positive_sentiment": {
         "name": "Positief sentiment",
@@ -2157,9 +2216,10 @@
         },
         "notScored": "Nog niet beoordeeld",
         "why": "Waarom deze prioriteit?",
+        "pastTag": "{improved} van {results} werkten",
         "lowConfidence": {
-          "tip": "Gebaseerd op {why}. Betrouwbaarheid is slechts één onderdeel van de score, dus impact en vraag kunnen deze nog steeds hoog laten scoren. Controleer dit voordat u actie onderneemt.",
-          "sentTip": "Beoordeeld op basis van wat is meegestuurd, niet op basis van gedetecteerde bevindingen. Controleer dit voordat u actie onderneemt."
+          "tip": "Gebaseerd op {why}. Google Analytics, Search Console of een site-audit kan een tweede soort bewijs toevoegen. Dit is maar één deel van de score; impact en vraag tellen ook mee.",
+          "sentTip": "Beoordeeld op wat ermee werd meegestuurd, niet op gevonden bevindingen."
         },
         "reason": {
           "change": {
@@ -2215,10 +2275,11 @@
           "sources": "bevestigd door {count} bronnen",
           "confidence": {
             "line": "{level} — {why}.",
-            "low": "Lage betrouwbaarheid",
-            "medium": "Gemiddelde betrouwbaarheid",
-            "high": "Hoge betrouwbaarheid",
+            "low": "Eén bron",
+            "medium": "Bevestigd",
+            "high": "Goed bevestigd",
             "found": "{kinds, plural, one {één type bevinding} other {# typen bevindingen}}{sources, plural, =0 {} one { uit één bron} other { uit # bronnen}}",
+            "held": "{found}{nights, plural, =0 {} one {, # nacht gezien} other {, # nachten op rij gezien}}{prompts, plural, =0 {} one { bij # Prompt} other { over # Prompts}}",
             "sent": "beoordeeld op basis van waarmee het is verzonden, niet op basis van gedetecteerde bevindingen"
           },
           "sentence": {
@@ -2333,6 +2394,13 @@
         "goal": "Doel",
         "doneWhen": "Klaar wanneer",
         "whatHappened": "Wat er is gebeurd",
+        "runs": {
+          "title": "Runs op deze actie",
+          "chat": "Chat",
+          "deletedAgent": "Een verwijderde agent",
+          "status": "{status, select, queued {In de wachtrij · start als het zijn beurt is} running {Bezig} needs_you {Heeft u nodig} done {Klaar} failed {Mislukt} stopped {Gestopt} skipped {Overgeslagen} paused_cap {Gepauzeerd op zijn AI-limiet} started {Gestart} other {}}",
+          "open": "Chat openen"
+        },
         "kpis": "KPI's",
         "kpiBrandGoal": "{timeframe, select, weekly {Wekelijks merkdoel} quarterly {Kwartaaldoel van het merk} other {Maandelijks merkdoel}}: {target}",
         "noKpis": "Er zijn geen geconfigureerde KPI's gekoppeld aan deze actie.",
@@ -8003,6 +8071,7 @@
     "toast": {
       "ran": "{count, plural, one {Uitvoering in wachtrij voor {brand}} other {# uitvoeringen in wachtrij, één per merk}}",
       "ranAgain": "Een minuut geleden al gestart",
+      "openRuns": "Uitvoeringen openen",
       "paused": "{name} gepauzeerd · triggers stoppen totdat u deze hervat",
       "resumed": "{name} hervat",
       "activated": "Agent is ingeschakeld. Volgende uitvoering: {when}",
@@ -8023,6 +8092,15 @@
       "body": "“{name}” wordt verwijderd. Eerdere uitvoeringen en bestanden blijven bewaard.",
       "cancel": "Annuleren",
       "confirm": "Verwijderen"
+    },
+    "runConfirm": {
+      "title": "{name} nu uitvoeren?",
+      "brands": "{count, plural, one {Draait voor # merk} other {Draait voor # merken, één uitvoering per merk}}",
+      "usage": "Verbruikt het AI-gebruik van uw abonnement.",
+      "usageCap": "Verbruikt het AI-gebruik van uw abonnement: hoogstens {cap} van uw maandelijkse AI-limiet per uitvoering.",
+      "usageAverage": "Zijn uitvoeringen gebruikten de afgelopen 30 dagen elk ongeveer {average}.",
+      "ownKey": "Gefactureerd via uw {provider}-sleutel, niet via het AI-gebruik van uw abonnement.",
+      "cancel": "Annuleren"
     },
     "skills": {
       "winback": "Verloren citaten herwinnen",
@@ -10863,15 +10941,23 @@
       "leaderScore": "leider {score}",
       "youLead": "u leidt",
       "track": "Volgen",
-      "trackCount": "{count} volgen",
+      "reviewTrack": "Bekijken en volgen",
       "trackHint": "Begin met het volgen van deze prompt",
-      "trackCountHint": "Begin met het volgen van de {count} voorgestelde prompts voor {topic}",
+      "reviewTrackHint": "Bekijk de {count} voorgestelde prompts voor {topic} en kies welke u volgt",
+      "reviewLabel": "Voorgestelde prompts voor {topic}",
+      "trackSelected": "{count, plural, one {# prompt volgen} other {# prompts volgen}}",
+      "room": "{used, number} van {max, number} promptlocaties gebruikt · {left, number} over",
+      "uses": "Gebruikt {count, plural, one {# promptlocatie} other {# promptlocaties}}",
+      "usesOfLeft": "Gebruikt {count, number} van uw {left, plural, one {# resterende promptlocatie} other {# resterende promptlocaties}}",
+      "inLocation": "in {location}",
+      "usesLocations": "gebruikt {count, plural, one {# promptlocatie} other {# promptlocaties}}",
+      "roomFor": "{count, plural, =0 {Nu geen ruimte.} one {Nu ruimte voor #.} other {Nu ruimte voor #.}} Vink er meer aan en ze wachten op een vrij slot, of voeg slots toe.",
+      "addSlots": "Slots toevoegen",
       "planFull": "De promptlocaties van uw abonnement zijn vol",
       "tracked": "Volgt nu {count, plural, one {# prompt} other {# prompts}}",
       "trackedPartly": "{tracked} van {total} gevolgd: de promptlocaties van uw abonnement zijn vol.",
       "trackFailed": "Kan de suggesties niet volgen.",
       "openPrompts": "Openen",
-      "addingPrompts": "Prompts toevoegen aan Gevolgde Prompts…",
       "empty": "Nog geen promptsuggesties. Genereer ideeën om te zien wat u als volgende kunt volgen.",
       "unrated": "Deze suggesties zijn nog niet beoordeeld op relevantie. Nieuwe suggesties worden beoordeeld wanneer ze worden vernieuwd, binnen de maandelijkse limiet van uw abonnement.",
       "noneRelevant": "Geen enkele suggestie sluit momenteel goed genoeg aan bij uw merk. Vernieuw voor nieuwe ideeën.",
@@ -11114,6 +11200,10 @@
     "page": {
       "noDataTitle": "Nog geen trackinggegevens",
       "noDataBody": "Voer uw Prompts uit via AI-platforms om te zien hoe uw merk voorkomt in door AI gegenereerde antwoorden.",
+      "noDataBodyCloud": "Ansvisor stelt uw Prompts één keer per dag aan AI-platforms. Uw eerste antwoorden komen binnen een dag nadat u Prompts hebt toegevoegd.",
+      "noDataWaiting": "{count, plural, one {# Prompt wacht op een plek in uw abonnement en wordt dus nog niet gesteld.} other {# Prompts wachten op een plek in uw abonnement en worden dus nog niet gesteld.}}",
+      "addPrompts": "Prompts toevoegen",
+      "seeWaiting": "Wachtende Prompts bekijken",
       "testSingle": "Of test een enkele Prompt",
       "noResults": "Geen resultaten voor {period, select, 24h {de afgelopen 24 uur} 7d {de afgelopen 7 dagen} 30d {de afgelopen 30 dagen} 90d {de afgelopen 90 dagen} other {de geselecteerde periode}}",
       "otherPeriods": "Er zijn trackinggegevens beschikbaar in andere periodes. Probeer een ruimer bereik of schakel over naar \"Alle tijd\".",
@@ -14138,6 +14228,13 @@
     },
     "generating": "Genereren…",
     "sendToWorkflow": "Versturen naar workflow",
+    "connectWorkflow": "Workflow koppelen",
+    "sendConfirm": {
+      "title": "{count, plural, one {Deze kans} other {# kansen}} naar uw workflow versturen?",
+      "body": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw webhook op {host}, en uw workflow kan er meteen mee aan de slag.",
+      "bodyNoHost": "{count, plural, one {Hij gaat} other {Ze gaan}} naar uw gekoppelde webhook, en uw workflow kan er meteen mee aan de slag.",
+      "send": "Versturen"
+    },
     "generateBrief": "Brief opstellen",
     "generatingBrief": "Brief opstellen…",
     "briefGenerated": "Brief opgesteld",
@@ -14183,7 +14280,7 @@
       "failed": "Kon deze kans niet exporteren. Probeer het opnieuw."
     },
     "openInActions": "Openen in Action Center",
-    "sendAgain": "Opnieuw verzenden",
+    "sendAgain": "Opnieuw versturen naar workflow",
     "copyAllData": "Alle gegevens kopiëren",
     "copiedToast": "Gekopieerd naar klembord",
     "copyError": "Kon niet kopiëren naar het klembord",
@@ -14289,7 +14386,7 @@
       "prompt": "Voorgesteld vanuit een prompt in de prompts-tabel",
       "action": "Verzonden vanuit een taak in het Actiecentrum"
     },
-    "new": "Nieuw",
+    "new": "Nieuwe kansen",
     "newDone": "{generated, plural, =0 {Geen nieuwe kansen} one {1 kans aangemaakt} other {# kansen aangemaakt}}{duplicates, plural, =0 {} one { · 1 duplicaat overgeslagen (niet meegeteld)} other { · # duplicaten overgeslagen (niet meegeteld)}}",
     "newNothing": "Geen nieuwe kansen: elke overeenkomende behoefte heeft er al een.",
     "newNone": "Geen nieuwe kansen",
@@ -14382,10 +14479,10 @@
     },
     "bulk": {
       "selected": "{count} geselecteerd",
-      "sendAll": "Alles verzenden",
-      "dismissAll": "Alles negeren",
+      "sendToWorkflow": "{count} versturen naar workflow",
+      "dismissSelected": "{count} negeren",
       "dismissAllTitle": "Kansen negeren?",
-      "dismissAllConfirm": "{count, plural, one {Hiermee negeert u # kans.} other {Hiermee negeert u # kansen.}} Dit kan niet ongedaan worden gemaakt.",
+      "dismissAllConfirm": "{count, plural, one {Hiermee negeert u # kans. U kunt deze herstellen via het statusfilter 'Genegeerd'.} other {Hiermee negeert u # kansen. U kunt ze herstellen via het statusfilter 'Genegeerd'.}}",
       "deleteAll": "Verwijderen",
       "deleteAllTitle": "Kansen verwijderen?",
       "deleteAllConfirm": "{count, plural, one {Hiermee verwijdert u definitief # kans.} other {Hiermee verwijdert u definitief # kansen.}} Dit herstelt het tegoed voor kansen van deze maand niet. Door ze te negeren verbergt u ze zonder ze te verwijderen.",
@@ -15119,18 +15216,18 @@
       "untracked": {
         "title": "Niet-gevolgde Google-zoekopdrachten",
         "untilDay": "tot {day}",
-        "legend": "Google-zoekopdrachten met klikken die door geen enkele gevolgde Prompt worden gedekt. Volg er een om te zien of AI-antwoorden u daarin noemen; elk verbruikt één Prompt-plek.",
-        "slotsLeft": "{count, plural, =0 {Geen Prompt-plekken meer over in uw abonnement.} one {Nog # Prompt-plek over in uw abonnement.} other {Nog # Prompt-plekken over in uw abonnement.}}",
+        "legend": "Google-zoekopdrachten met klikken die door geen enkele gevolgde Prompt worden gedekt. Volg er een om te zien of AI-antwoorden u daarin noemen; elk verbruikt één promptlocatie.",
+        "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement.} one {Nog # promptlocatie over in uw abonnement.} other {Nog # promptlocaties over in uw abonnement.}}",
         "columns": {
           "query": "Zoekopdracht",
           "clicks": "Klikken",
           "impressions": "Impr."
         },
         "track": "Volgen",
-        "trackAll": "Alles volgen ({count})",
+        "trackThese": "Deze {count} volgen",
         "count": "{shown} van {count} zoekopdrachten · de export bevat ze allemaal",
         "tracked": "{count, plural, one {# zoekopdracht wordt gevolgd als prompt} other {# zoekopdrachten worden gevolgd als prompts}}",
-        "planLimit": "{count, plural, one {# zoekopdracht heeft een extra prompt-slot nodig} other {# zoekopdrachten hebben meer prompt-slots nodig}}: die van uw abonnement zijn opgebruikt.",
+        "planLimit": "{count, plural, one {# zoekopdracht heeft een extra promptlocatie nodig} other {# zoekopdrachten hebben meer promptlocaties nodig}}: die van uw abonnement zijn opgebruikt.",
         "trackNotAllowed": "Alleen beheerders en managers kunnen prompts toevoegen.",
         "failed": "Kon deze zoekopdrachten niet laden.",
         "noData": "Google Search Console heeft nog geen zoekopdrachten voor dit merk.",
@@ -15798,6 +15895,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Gebruikt {count} van je {left} resterende promptlocaties",
+      "over": "Vereist {count} promptlocaties · {left} over in je abonnement"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platforms",
       "bulkAdd": "Platforms toevoegen",
@@ -15822,6 +15923,14 @@
       "done": "{count, plural, one {Platforms toegevoegd aan # Prompt} other {Platforms toegevoegd aan # Prompts}}",
       "removed": "{count, plural, one {Platforms verwijderd van # Prompt} other {Platforms verwijderd van # Prompts}}",
       "saveFailed": "De platforms konden niet worden gewijzigd. Probeer het opnieuw."
+    },
+    "room": {
+      "uses": "Gebruikt {count, number} van uw {left, plural, one {# resterende promptlocatie} other {# resterende promptlocaties}}",
+      "split": "{now, number} starten nu · {wait, plural, one {# wacht} other {# wachten}} op een plek",
+      "full": "Geen promptlocaties meer over in uw abonnement · {count, plural, one {hij wacht} other {alle # wachten}} op een plek",
+      "eachUses": "Elke die u volgt gebruikt een promptlocatie · nog {left, number} over in uw abonnement",
+      "fullEach": "De promptlocaties van uw abonnement zijn allemaal in gebruik: wat u nu volgt, wordt opgeslagen in de wachtrij voor een plek.",
+      "savedWaiting": "De promptlocaties van uw abonnement zijn allemaal in gebruik, dus dit wordt opgeslagen in de wachtrij voor een plek."
     },
     "waiting": {
       "resultTitle": "{added} toegevoegd, {waiting} in de wachtrij voor een plek",
@@ -15973,6 +16082,12 @@
         "confirm": "Alles wissen",
         "cancel": "Annuleren"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# suggestie} other {# suggesties}} toevoegen aan uw gevolgde prompts?",
+        "body": "Elke suggestie wordt gevolgd op de locatie van uw merk en gebruikt dus een van de promptlocaties van uw abonnement.",
+        "confirm": "{count, number} toevoegen",
+        "cancel": "Annuleren"
+      },
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
@@ -15985,11 +16100,16 @@
         "categoryLabel": "Categorie uit uw catalogus: {category}"
       },
       "addAll": "Alles toevoegen",
+      "newSuggestions": "Nieuwe suggesties",
+      "generatingSuggestions": "Bezig met genereren…",
       "addingAll": "Toevoegen…",
       "addAllTitle": "Voeg elke hieronder getoonde suggestie toe aan uw gevolgde prompts",
       "addAllDone": "{count, plural, one {# prompt toegevoegd aan uw gevolgde lijst} other {# prompts toegevoegd aan uw gevolgde lijst}}",
       "addAllHandled": "Deze suggesties waren al toegevoegd of verwijderd",
       "addAllFailed": "Kon de suggesties niet toevoegen",
+      "addOne": "Toevoegen aan gevolgde prompts",
+      "addOneDone": "Prompt toegevoegd aan uw gevolgde lijst",
+      "addOneFailed": "Kan de prompt niet toevoegen",
       "openTracked": "Ga naar Gevolgde Prompts",
       "closeLimitNote": "Sluiten",
       "include": "Deze prompt opnemen",
@@ -16137,12 +16257,20 @@
     },
     "guide": {
       "title": "Hoe vindt u de beste Prompts en komt u terecht in hun antwoorden",
-      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in een nieuw tabblad, zodat deze handleiding blijft staan.",
+      "description": "Doe dit één keer en bekijk daarna dagelijks de suggesties. Elke stap opent in één tabblad naast dit tabblad, zodat deze handleiding blijft staan. Sla een stap over die niet past.",
       "progress": "{done} van {total} voltooid",
       "progressLabel": "Voltooide stappen",
       "done": "Klaar",
       "comingSoon": "Binnenkort beschikbaar",
       "footer": "Vraag Chat om een stap voor u uit te voeren: “Koppel mijn Search Console”.",
+      "skip": "Overslaan",
+      "markDone": "Markeren als klaar",
+      "skipped": "Overgeslagen",
+      "saveFailed": "Opslaan mislukt. Probeer het opnieuw.",
+      "finishedTitle": "Je hebt de handleiding afgerond",
+      "finishedText": "Blijf dagelijks de suggesties bekijken voor nieuwe prompts.",
+      "finish": "Afronden",
+      "close": "Handleiding sluiten",
       "steps": {
         "gsc": {
           "title": "Google Search Console koppelen",
@@ -16302,7 +16430,11 @@
       "sourceNote": "Perplexity wordt niet meer gevolgd en Bing AI Mode deelt zijn zoekopdrachten niet, dus deze komen alleen van ChatGPT, dat ze op sommige dagen deelt. Het zijn er minder dan voorheen.",
       "emptyTitle": "Nog geen fan-out vastgelegd",
       "emptyBody": "De zoekopdrachten van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt. Google AI Overviews, AI Mode en Gemini delen ze niet. Zodra die zoekmachines voor uw prompts worden uitgevoerd, verschijnen de zoekopdrachten hier.",
-      "coverageTooltip": "Van de {total} bijgehouden antwoorden in dit venster bevatten er {withFanout} de zoekopdrachten die de zoekmachine heeft uitgevoerd. Die van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt."
+      "coverageTooltip": "Van de {total} bijgehouden antwoorden in dit venster bevatten er {withFanout} de zoekopdrachten die de zoekmachine heeft uitgevoerd. Die van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt.",
+      "tracked": "Toegevoegd als gevolgde prompt",
+      "trackFailed": "Kan deze zoekopdracht niet volgen. Probeer het opnieuw.",
+      "trackedBadge": "Gevolgd",
+      "trackQuery": "“{query}” volgen als prompt"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -16612,7 +16744,7 @@
       "discardNote": "Als u de periode wijzigt, gaan uw niet-verzonden Improve-wijzigingen verloren.",
       "keepEditing": "Doorgaan met bewerken",
       "discard": "Verwerpen en wijzigen",
-      "aiAnswers": "AI-antwoorden",
+      "seeAnswers": "AI-antwoorden bekijken",
       "back": "Terug naar prompts",
       "loading": "Posities laden",
       "loadError": "Posities laden mislukt: {message}",
@@ -16748,6 +16880,156 @@
       "set": "Status instellen",
       "setLabel": "Werkstatus instellen",
       "none": "Geen status"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24u",
+        "7d": "7d",
+        "30d": "30d",
+        "90d": "90d"
+      },
+      "unknownModel": "Onbekend",
+      "sentiment": {
+        "positive": "positief",
+        "neutral": "neutraal",
+        "negative": "negatief"
+      },
+      "active": "Actief",
+      "paused": "Gepauzeerd",
+      "lastRun": "Laatste uitvoering: {time}",
+      "loadFailed": "Prompt-details konden niet worden geladen",
+      "errorTitle": "Deze Prompt kon niet worden geladen",
+      "retry": "Opnieuw proberen",
+      "notFoundTitle": "Prompt niet gevonden",
+      "notFoundBody": "Deze Prompt is mogelijk verwijderd of bestaat niet.",
+      "goBack": "Teruggaan",
+      "statusUpdateFailed": "Status kon niet worden bijgewerkt",
+      "opportunitiesLoadFailed": "Contentkansen konden niet worden geladen",
+      "kpi": {
+        "visibility": "Zichtbaarheid — vermeld in {mentioned} van {total, plural, one {# antwoord} other {# antwoorden}}, geciteerd in {cited}",
+        "mentions": "Vermeldingen",
+        "citations": "Citaten"
+      },
+      "results": {
+        "title": "Platformresultaten",
+        "summary": "{count, plural, one {# resultaat} other {# resultaten}}, gegroepeerd per platform en model.",
+        "empty": "Nog geen trackingresultaten voor deze Prompt.",
+        "emptyRange": "Geen resultaten in de gekozen periode.",
+        "showAll": "Alle gegevens tonen"
+      },
+      "group": {
+        "runs": "{count, plural, one {# uitvoering} other {# uitvoeringen}}",
+        "mentions": "Vermeldingen",
+        "citations": "Citaten",
+        "runsHeading": "Uitvoeringen",
+        "mentionCount": "{count, plural, one {<n>#</n><l> vermelding</l>} other {<n>#</n><l> vermeldingen</l>}}",
+        "citationCount": "{count, plural, one {<n>#</n><l> citaat</l>} other {<n>#</n><l> citaten</l>}}",
+        "showResponse": "Antwoord tonen",
+        "hideResponse": "Antwoord verbergen",
+        "openFullPage": "Volledige pagina openen",
+        "showingLatest": "De laatste {shown} van {total, plural, one {# uitvoering} other {# uitvoeringen}} voor dit platform."
+      },
+      "sources": {
+        "title": "Belangrijkste bronnen",
+        "description": "Bronnen die AI-platforms citeren bij het beantwoorden van deze Prompt.",
+        "filterPlaceholder": "Filteren op domein, URL of titel...",
+        "domainsTab": "Domeinen ({count})",
+        "urlsTab": "URL's ({count})",
+        "rank": "Positie",
+        "domain": "Domein",
+        "url": "URL",
+        "platforms": "Platforms",
+        "usage": "Gebruik",
+        "citations": "Citaten",
+        "openDomain": "{domain} openen in een nieuw tabblad",
+        "openCitedPage": "Geciteerde pagina openen in een nieuw tabblad",
+        "openCitedPageTitle": "Geciteerde pagina openen"
+      },
+      "notes": {
+        "title": "Notities",
+        "description": "Houd het werk achter deze Prompt bij — wat is gepubliceerd, gepland of besloten.",
+        "placeholder": "bijv. Een vergelijkend blogartikel gepubliceerd dat op deze Prompt mikt…",
+        "add": "Notitie toevoegen",
+        "empty": "Nog geen notities — voeg hierboven de eerste toe.",
+        "emptyReadOnly": "Nog geen notities.",
+        "unknownAuthor": "Onbekend",
+        "delete": "Notitie verwijderen",
+        "addFailed": "Notitie kon niet worden toegevoegd",
+        "deleteFailed": "Notitie kon niet worden verwijderd"
+      },
+      "targets": {
+        "title": "Doel-URL's",
+        "description": "Pagina's die AI-antwoorden voor deze Prompt moeten citeren. De citatiestatus wordt automatisch bijgewerkt zodra er nieuwe trackingresultaten binnenkomen.",
+        "add": "Toevoegen",
+        "empty": "Nog geen doel-URL's — voeg de pagina's toe die je geciteerd wilt zien.",
+        "emptyReadOnly": "Nog geen doel-URL's.",
+        "remove": "Doel-URL verwijderen",
+        "addFailed": "URL kon niet worden toegevoegd",
+        "removeFailed": "URL kon niet worden verwijderd",
+        "notCited": "Nog niet geciteerd",
+        "cited": "Geciteerd ×{count}",
+        "citedIn": "{count, plural, one {Geciteerd in # antwoord} other {Geciteerd in # antwoorden}}",
+        "first": "eerst {date}",
+        "last": "laatst {date}",
+        "alreadyCited": "werd al geciteerd voordat je erop mikte"
+      },
+      "opportunities": {
+        "title": "Contentkansen",
+        "description": "Kansen die voor deze Prompt zijn gevonden en op actie wachten.",
+        "loadFailed": "Contentkansen konden niet worden geladen.",
+        "empty": "Geen open kansen voor deze Prompt.",
+        "briefReady": "Brief klaar",
+        "viewAll": "Alle {total} bekijken"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Geen actieve Prompts om te analyseren. Voeg eerst Prompts toe aan een merk.",
+        "startFailed": "De volumeanalyse kon niet worden gestart. Probeer het opnieuw.",
+        "refreshFailed": "De volumes konden niet worden vernieuwd. Probeer het opnieuw.",
+        "quotaExceeded": "Maandelijkse limiet voor volumeanalyses bereikt. Upgrade uw abonnement voor meer.",
+        "notInPlan": "Volumeanalyse zit niet in uw huidige abonnement.",
+        "allHaveData": "Elke actieve Prompt heeft al volumegegevens.",
+        "analyzing": "{count, plural, one {# Prompt wordt geanalyseerd} other {# Prompts worden geanalyseerd}} – dit loopt op de achtergrond door.",
+        "alreadyRunning": "De volumeanalyse loopt al voor dit merk.",
+        "finished": "De volumeanalyse is klaar.",
+        "stillRunning": "Analyse loopt nog op de achtergrond – open deze pagina later opnieuw voor de rest.",
+        "refreshed": "Volumes vernieuwd voor {count, plural, one {# Prompt} other {# Prompts}}"
+      },
+      "suggest": {
+        "writing": "Contentsuggestie wordt geschreven…",
+        "writingOf": "Contentsuggesties worden geschreven… {done} van {total}",
+        "created": "Contentsuggestie gemaakt",
+        "open": "Openen",
+        "existing": "Deze Prompt heeft al een contentsuggestie",
+        "openExisting": "Bestaande openen",
+        "openContent": "Content openen",
+        "limited": "Maandelijkse contentlimiet bereikt.",
+        "nothing": "Voor deze Prompt kon nog geen suggestie worden geschreven",
+        "nothingWhy": "Hij heeft eerst gevolgde antwoorden en een Prompt-groep nodig; beide komen met de volgende trackingrun.",
+        "quotaUntouched": "Er is niets van uw maandelijkse contentquotum gebruikt.",
+        "failed": "De contentsuggestie kon niet worden geschreven",
+        "timeout": "De contentsuggestie wordt nog geschreven",
+        "timeoutWhy": "Hij verschijnt in Content zodra hij klaar is.",
+        "limitResets": "Limiet bereikt · wordt op {date} gereset",
+        "monthlyLimit": "Maandlimiet bereikt"
+      },
+      "bulk": {
+        "checkingQuota": "Uw contentquotum wordt gecontroleerd…",
+        "limitReached": "Maandlimiet bereikt",
+        "selectUpTo": "Kies er maximaal {max} om content voor te stellen",
+        "detailExisting": "{count} hadden er al een",
+        "detailNothing": "{count, plural, one {# heeft} other {# hebben}} eerst gevolgde antwoorden en een Prompt-groep nodig",
+        "detailStillWriting": "{count} worden nog geschreven",
+        "detailFailed": "{count} mislukt",
+        "detailLimited": "maandlimiet bereikt",
+        "detailNotStarted": "{count} niet gestart",
+        "created": "{count, plural, one {# contentsuggestie gemaakt} other {# contentsuggesties gemaakt}}",
+        "limited": "Maandelijkse contentlimiet bereikt.",
+        "allExisting": "{count, plural, one {Deze Prompt heeft al een contentsuggestie} other {Deze Prompts hebben al contentsuggesties}}",
+        "allFailed": "De contentsuggesties konden niet worden geschreven",
+        "none": "Geen nieuwe contentsuggesties"
+      }
     }
   },
   "volumeEstimate": {
@@ -18975,6 +19257,11 @@
       "review": "Controleren en betalen",
       "reviewPrice": "Controleren en betalen {price}",
       "reviewing": "Prijs controleren…",
+      "value": {
+        "line": "Tot <b>{answers} antwoorden per maand</b> · <b>{price} per 1.000</b>",
+        "note": "{slots} slots per dag × 30 dagen",
+        "cart": "Tot {answers} antwoorden per maand · {price} per 1.000"
+      },
       "dialog": {
         "title": "Controleer uw add-ons",
         "newLimits": "Nieuwe limieten",
@@ -19049,7 +19336,8 @@
         "total": "{interval, select, year {Jaarlijks} other {Maandelijks}} totaal vanaf de volgende verlenging <b>{price}</b>",
         "undoAll": "Alle wijzigingen ongedaan maken",
         "dueToday": "Vandaag verschuldigd: de toegevoegde items voor de rest van deze periode, weergegeven bij Controleren en betalen.",
-        "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode."
+        "dueTodayAmount": "Vandaag te betalen: <b>{price}</b> voor de toevoegingen, voor de rest van deze periode.",
+        "dueTodayUntil": "Vandaag te betalen: <b>{price}</b>, alleen voor de dagen tot {date}. Vanaf {date} betaal je het {interval, select, year {jaarlijkse} other {maandelijkse}} totaal hierboven."
       }
     },
     "cancelsOn": "Abonnement eindigt op {date}",
@@ -20293,6 +20581,11 @@
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",
     "addBrand": "Merk toevoegen",
     "addBrandAddOn": "Voeg een merk toe aan uw abonnement",
+    "limit": {
+      "title": "De merken van je abonnement zijn vol",
+      "body": "Je {plan}-abonnement bevat {count, plural, one {# merk} other {# merken}} en ze zijn allemaal in gebruik. Maak ruimte voordat je een nieuw merk instelt.",
+      "upgrade": "Abonnement upgraden"
+    },
     "showAllBrands": "Al mijn merken tonen",
     "visitBrandSettings": "Merkinstellingen openen",
     "workspaceSettings": "Werkruimte-instellingen",

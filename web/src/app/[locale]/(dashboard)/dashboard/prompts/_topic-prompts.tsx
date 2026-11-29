@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2, Plus, RefreshCw, Sparkles, Tag } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -17,6 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
+import { PromptRoomLine } from '@/components/prompts/prompt-room';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
 import { getTopics } from '@/lib/actions/topic';
@@ -63,6 +65,7 @@ export function GenerateByTopic({
   brandId,
   open,
   onOpenChange,
+  roomLeft = null,
   onAdded,
   onAddTopic,
   onNoTopics,
@@ -71,6 +74,12 @@ export function GenerateByTopic({
   /** The topic picker. */
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /**
+   * The plan's prompt locations left, read by the suggestions card: Add
+   * selected says what it uses of them first. null on an unlimited plan or
+   * an unread quota, and the line is left out.
+   */
+  roomLeft?: number | null;
   /** Prompts were added: the page reads its prompts and usage again. */
   onAdded?: () => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
@@ -80,6 +89,7 @@ export function GenerateByTopic({
 }) {
   const t = useTranslations('prompts.suggestions.byTopic');
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   const { guard } = useUpgradeGate();
   const { canManage } = useUserRole();
   const brand = useBrandStore((s) => s.brands.find((b) => b.id === brandId) ?? null);
@@ -177,7 +187,7 @@ export function GenerateByTopic({
       );
       if ('error' in result) {
         if (isNoTopics(result)) onNoTopics();
-        else toast.error(result.error);
+        else toast.error(serverError(result, result.error));
         return;
       }
       const added = result.importedIdx.length;
@@ -401,6 +411,8 @@ export function GenerateByTopic({
             <Button size="sm" variant="ghost" disabled={adding} onClick={() => setGenerated(null)}>
               {t('dismiss')}
             </Button>
+            {/* Each prompt is tracked at the brand's location: one prompt location. */}
+            <PromptRoomLine count={selected.length} left={roomLeft} />
           </div>
         </section>
       )}
