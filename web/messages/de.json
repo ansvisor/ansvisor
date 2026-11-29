@@ -19261,6 +19261,11 @@
       "review": "Prüfen und bezahlen",
       "reviewPrice": "Prüfen und zahlen {price}",
       "reviewing": "Preis wird geprüft…",
+      "value": {
+        "line": "Bis zu <b>{answers} Antworten im Monat</b> · <b>{price} pro 1.000</b>",
+        "note": "{slots} Slots am Tag × 30 Tage",
+        "cart": "Bis zu {answers} Antworten im Monat · {price} pro 1.000"
+      },
       "dialog": {
         "title": "Ihre Zusatzoptionen prüfen",
         "newLimits": "Neue Limits",
@@ -19322,7 +19327,8 @@
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",
-        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums."
+        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
+        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben."
       }
     },
     "cancelsOn": "Abonnement endet am {date}",

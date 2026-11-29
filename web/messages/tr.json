@@ -19249,6 +19249,11 @@
       "review": "İncele ve öde",
       "reviewPrice": "İncele ve öde {price}",
       "reviewing": "Fiyat kontrol ediliyor…",
+      "value": {
+        "line": "Ayda <b>{answers} yanıta kadar</b> · <b>1.000 yanıt başına {price}</b>",
+        "note": "Günde {slots} slot × 30 gün",
+        "cart": "Ayda {answers} yanıta kadar · 1.000 yanıt başına {price}"
+      },
       "dialog": {
         "title": "Eklentilerinizi inceleyin",
         "newLimits": "Yeni limitler",
@@ -19310,7 +19315,8 @@
         "total": "Bir sonraki yenilemeden itibaren {interval, select, year {yıllık} other {aylık}} toplam: <b>{price}</b>",
         "undoAll": "Tüm değişiklikleri geri al",
         "dueToday": "Bugün ödenecek tutar: bu dönemin kalan süresi için eklenen öğeler, Gözden geçir ve öde adımında gösterilir.",
-        "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>."
+        "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
+        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz."
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",

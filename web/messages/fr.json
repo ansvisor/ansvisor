@@ -19261,6 +19261,11 @@
       "review": "Vérifier et payer",
       "reviewPrice": "Vérifier et payer {price}",
       "reviewing": "Vérification du prix…",
+      "value": {
+        "line": "Jusqu'à <b>{answers} réponses par mois</b> · <b>{price} les 1 000</b>",
+        "note": "{slots} slots par jour × 30 jours",
+        "cart": "Jusqu'à {answers} réponses par mois · {price} les 1 000"
+      },
       "dialog": {
         "title": "Vérifiez vos options",
         "newLimits": "Nouvelles limites",
@@ -19322,7 +19327,8 @@
         "total": "Total {interval, select, year {annuel} other {mensuel}} à partir du prochain renouvellement : <b>{price}</b>",
         "undoAll": "Annuler toutes les modifications",
         "dueToday": "À payer aujourd'hui : les éléments ajoutés pour le reste de cette période, affichés dans Vérifier et payer.",
-        "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période."
+        "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période.",
+        "dueTodayUntil": "À payer aujourd'hui : <b>{price}</b>, uniquement pour les jours restants jusqu'au {date}. À partir du {date}, vous payez le total {interval, select, year {annuel} other {mensuel}} ci-dessus."
       }
     },
     "cancelsOn": "L'abonnement prend fin le {date}",
