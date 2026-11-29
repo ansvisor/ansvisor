@@ -162,7 +162,14 @@ export function createFakeSupabase(): FakeSupabase {
         // As PostgREST answers a function it doesn't know (a migration not applied yet).
         if (!fn) return { data: null, error: { code: 'PGRST202', message: `No function ${name}` } };
         const data = await fn(args);
-        if (!Array.isArray(data) || (sorts.length === 0 && !slice && fake.maxRows === undefined)) {
+        // A function returning one jsonb value (the *_json ones, e.g. 00153,
+        // 00569) is a scalar to PostgREST: max_rows doesn't cut its array.
+        const scalar = name.endsWith('_json');
+        if (
+          scalar ||
+          !Array.isArray(data) ||
+          (sorts.length === 0 && !slice && fake.maxRows === undefined)
+        ) {
           return { data, error: null } as Result;
         }
         let rows = [...(data as Row[])];
