@@ -41,6 +41,10 @@ Nine cards follow. Most show their change **vs previous period** and a small dai
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
+## The answers behind a card
+
+Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there.
+
 ## Visibility trend
 
 The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.
