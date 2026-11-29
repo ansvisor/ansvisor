@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * The anchored 24h view is computed in strict mode and cached until the next
@@ -121,6 +121,7 @@ vi.mock('next/cache', () => ({
 }));
 
 const { getInsightsData } = await import('./tracking');
+const { resetDataVersionMemo } = await import('@/lib/visibility-cache/version');
 
 describe('the cached 24h Insights view (VIS-002)', () => {
   beforeEach(() => {
@@ -153,5 +154,47 @@ describe('the cached 24h Insights view (VIS-002)', () => {
 
     expect(second.comparison).toEqual(first.comparison);
     expect(second.comparison?.samePrompts).toBe(200);
+  });
+});
+
+describe('the Overview through the Visibility result cache (VISIBILITY_CACHE_ENABLED)', () => {
+  beforeEach(() => {
+    cache.clear();
+    sameError = null;
+    resetDataVersionMemo();
+    process.env.VISIBILITY_CACHE_ENABLED = 'true';
+  });
+  afterEach(() => {
+    delete process.env.VISIBILITY_CACHE_ENABLED;
+  });
+
+  it('returns a result with a failed section without storing it, then stores the whole one', async () => {
+    const errorLog = vi.spyOn(console, 'error').mockImplementation(() => {});
+    sameError = { message: 'canceling statement due to statement timeout' };
+
+    const degraded = await getInsightsData('b1', { anchor24h: true });
+    expect(degraded.comparison).toBeNull();
+    expect(degraded.failedSections).toEqual(['comparison']);
+    expect(cache.size).toBe(0);
+    errorLog.mockRestore();
+
+    sameError = null;
+    const fresh = await getInsightsData('b1', { anchor24h: true });
+    expect(fresh.comparison).toMatchObject({ basis: 'same', newPrompts: 509 });
+    expect([...cache.keys()]).toEqual([
+      expect.stringMatching(/^visibility\|v1\|[^|]+\|insights\|b1\|/),
+    ]);
+
+    // Served from the cache: the comparison's failure now doesn't reach it.
+    sameError = { message: 'canceling statement due to statement timeout' };
+    const served = await getInsightsData('b1', { anchor24h: true });
+    expect(served.comparison).toEqual(fresh.comparison);
+    expect(served.failedSections).toEqual([]);
+  });
+
+  it('keeps the old 24h cache path with the flag off', async () => {
+    delete process.env.VISIBILITY_CACHE_ENABLED;
+    await getInsightsData('b1', { anchor24h: true });
+    expect([...cache.keys()]).toEqual([expect.stringMatching(/^insights-24h\|b1\|/)]);
   });
 });

@@ -248,7 +248,9 @@ export async function getCitationsOverview(
   brandId: string,
   filters: CitationsFilters,
 ): Promise<CitationsOverview> {
-  const supabase = await createClient();
+  // dbClient: the person's own client; the Visibility result cache runs it
+  // with the service role, after its own brand check (lib/visibility-cache).
+  const supabase = await dbClient();
 
   const [{ data: brandDomainRows }, { data: competitorRows }, window] = await Promise.all([
     supabase.from('brand_domains').select('domain').eq('brand_id', brandId),

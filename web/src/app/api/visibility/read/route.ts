@@ -31,6 +31,8 @@ import {
 import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
 import { logVisibilityTiming } from '@/lib/perf/visibility-timing';
 import { getProductSources, getShoppingDestinations } from '@/lib/shopping/page-reads';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { CACHED_VISIBILITY_READS } from '@/lib/visibility-cache/keys';
 import { VISIBILITY_READS, type VisibilityRead } from '@/lib/visibility-reads';
 
 /**
@@ -113,7 +115,16 @@ export async function POST(req: Request) {
     return serverTiming(totalMs, timing);
   };
   try {
-    const data = await withReadTiming(timing, () => READS[name](brandId, ...args));
+    // Mentions' and Citations' reads (and the filters' choices) go through the
+    // result cache (lib/visibility-cache) when it is on; the Overview's
+    // figures are cached inside getInsightsData.
+    const keyOf = CACHED_VISIBILITY_READS[name];
+    const run = () => READS[name](brandId, ...args);
+    const data = await withReadTiming(timing, () =>
+      keyOf
+        ? cachedVisibilityRead({ read: name, brandId, key: keyOf(args, Date.now()), compute: run })
+        : run(),
+    );
     return Response.json(
       { data },
       { headers: { 'Cache-Control': 'private, no-store', 'Server-Timing': done(200) } },

@@ -1,5 +1,5 @@
 import type { VisibilityRead } from '@/lib/visibility-reads';
-import { isSlow, type ReadTiming } from './read-timing';
+import { isSlow, type ReadCache, type ReadTiming } from './read-timing';
 
 /**
  * The Visibility reads' timing log (/api/visibility/read): one structured line
@@ -74,6 +74,12 @@ export interface VisibilityTimingLine {
   totalMs: number;
   sections: Record<string, number>;
   failed: string[];
+  /** The result cache's outcome (lib/visibility-cache); null when the read doesn't use it. */
+  cache: ReadCache['status'] | null;
+  /** Why the cache was skipped, and the payload's sizes when it was computed for the cache. */
+  cacheReason?: string;
+  jsonBytes?: number;
+  storedBytes?: number;
   slow: boolean;
   sample: number;
 }
@@ -104,6 +110,14 @@ export function logVisibilityTiming(
       totalMs,
       sections: entry.timing.sections,
       failed: entry.timing.failed,
+      cache: entry.timing.cache?.status ?? null,
+      ...(entry.timing.cache?.reason ? { cacheReason: entry.timing.cache.reason } : {}),
+      ...(entry.timing.cache?.jsonBytes !== undefined
+        ? { jsonBytes: entry.timing.cache.jsonBytes }
+        : {}),
+      ...(entry.timing.cache?.storedBytes !== undefined
+        ? { storedBytes: entry.timing.cache.storedBytes }
+        : {}),
       slow,
       sample: keep ? 1 : FAST_SAMPLE_RATE,
     };

@@ -82,6 +82,8 @@ import {
 import { competitorDomainRows } from '@/lib/competitor-merge';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { timed } from '@/lib/perf/read-timing';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { insightsWindowKey } from '@/lib/visibility-cache/keys';
 import {
   answerScore,
   competitorScoreIn,
@@ -1614,7 +1616,7 @@ export async function getInsightsData(
   // path until the rollup path's latency has been measured.
   // Timed whole ("windowed"), beside its parts: on a cache hit the parts
   // don't run, so "windowed" alone shows what the cache saved.
-  const windowedRead = timed('windowed', () =>
+  const liveWindowed = () =>
     rollup24h
       ? loadWindowedInsights(brandId, filterOpts, { strict: false })
       : anchored
@@ -1622,7 +1624,21 @@ export async function getInsightsData(
             console.error('[insights] cached 24h read failed, reading live', err);
             return loadWindowedInsights(brandId, filterOpts, { strict: false });
           })
-        : loadWindowedInsights(brandId, filterOpts, { strict: false }),
+        : loadWindowedInsights(brandId, filterOpts, { strict: false });
+  // With VISIBILITY_CACHE_ENABLED, every window's figures go through the
+  // Visibility result cache (lib/visibility-cache), keyed to the brand's data
+  // version; off, or for a workspace it isn't on for, the reads above run as
+  // before. Read leniently there too: a failed section costs only its card,
+  // and a result with one is returned but never stored.
+  const windowedRead = timed('windowed', () =>
+    cachedVisibilityRead({
+      read: 'insights',
+      brandId,
+      key: insightsWindowKey(filterOpts, Boolean(anchored) && !rollup24h),
+      compute: () => loadWindowedInsights(brandId, filterOpts, { strict: false }),
+      live: liveWindowed,
+      storable: (windowed) => (windowed.failedSections ?? []).length === 0,
+    }),
   );
 
   // Quota (tracked prompts) and the unfiltered check depend on the caller's
