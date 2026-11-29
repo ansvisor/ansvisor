@@ -64,7 +64,7 @@ On **Choose your prompts**, Ansvisor writes five starter prompts for each topic 
 - remove a whole topic from its **…** menu with **Remove topic**;
 - add your own under each topic; they come ticked.
 
-Tick more than your plan has room for, and the rest are saved as waiting for a spot: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
+Tick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
 

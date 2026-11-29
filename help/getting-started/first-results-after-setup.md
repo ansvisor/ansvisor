@@ -47,7 +47,7 @@ The **Visibility** page says **First tracking in progress** at the top until its
 
 ## Visibility says No tracking data yet
 
-On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait for a spot, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.
+On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait because the plan is full, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.
 
 A self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run.
 

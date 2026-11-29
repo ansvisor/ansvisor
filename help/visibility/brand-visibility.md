@@ -86,7 +86,7 @@ Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 - A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.
 - A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.
 
-Each tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit wait for a spot. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**.
+Each tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit show **Waiting · plan full**. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**.
 
 ## Volumes on Opportunities
 

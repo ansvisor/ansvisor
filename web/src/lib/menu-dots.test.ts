@@ -134,7 +134,7 @@ describe('the dots, row by row', () => {
     expect(menuDots(night({ traffic: undefined }), manager, ALL).traffic).toBeUndefined();
   });
 
-  it('turns Tracked Prompts yellow while prompts wait for a spot, over green', () => {
+  it('turns Tracked Prompts yellow while prompts wait (plan full), over green', () => {
     const dots = menuDots(night({ waitingPrompts: 2 }), manager, ALL);
     expect(dots['prompts/tracked']).toBe('yellow');
     expect(menuDots(night({ waitingPrompts: 0 }), manager, ALL)['prompts/tracked']).toBe('green');

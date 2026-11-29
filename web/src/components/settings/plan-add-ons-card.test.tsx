@@ -351,7 +351,7 @@ describe('the add-ons card', () => {
   it('sells tracking slots in a table, with the volume discount worked out as you pick', async () => {
     await render({ slots: SLOTS });
     const text = () => container.textContent ?? '';
-    expect(text()).toContain('Buy extra tracking credits');
+    expect(text()).toContain('Buy extra slots');
     expect(text()).toContain('Growth includes 250 slots on each standard platform.');
     expect(text()).toContain('In your plan');
     // The Extra slots header explains a slot on hover, from an (i) button.
@@ -442,7 +442,7 @@ describe('the add-ons card', () => {
   it('lets Enterprise buy slots, extra brands and top-ups, not the retired tiers', async () => {
     await render({ state: 'enterprise', planId: 'enterprise', slots: SLOTS, tiers: [] });
     const text = container.textContent ?? '';
-    expect(text).toContain('Buy extra tracking credits');
+    expect(text).toContain('Buy extra slots');
     expect(text).toContain('Enterprise plan');
     expect(text).toContain('Extra brands');
     expect(text).toContain('AI usage top-up');

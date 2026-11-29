@@ -309,7 +309,7 @@ describe('getMenuState', () => {
     expect(state?.newActionAt).toBe('2026-11-11T04:00:00.000Z');
   });
 
-  it('counts the prompts waiting for a spot with one head count, only when asked', async () => {
+  it('counts the prompts waiting (plan full) with one head count, only when asked', async () => {
     db.answers.prompts = { data: null, error: null, count: 2 } as Answer;
     expect(await getMenuState(BRAND, everything)).not.toHaveProperty('waitingPrompts');
     expect(db.calls.prompts).toBeUndefined();

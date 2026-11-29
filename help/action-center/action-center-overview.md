@@ -29,7 +29,7 @@ Signals are detected after your daily tracking run. Ansvisor groups related sign
 
 ## While the first tracking runs
 
-While a new brand's first tracking runs, one thin line sits under the tabs: **First tracking running**, how many of its checks are done and about how long is left. If another analysis is running, the line says **First tracking queued** until a slot opens. Click **Details** to read what it means and follow the run on Visibility. Actions, signals and KPIs fill in once it finishes, and the line goes away. Meanwhile, Today asks you to check the prompts we track and lists the set-up steps left.
+While a new brand's first tracking runs, one thin line sits under the tabs: **First tracking running**, how many of its checks are done and about how long is left. If another analysis is running, the line says **First tracking queued** until its turn comes. Click **Details** to read what it means and follow the run on Visibility. Actions, signals and KPIs fill in once it finishes, and the line goes away. Meanwhile, Today asks you to check the prompts we track and lists the set-up steps left.
 
 ## A weekly routine
 
