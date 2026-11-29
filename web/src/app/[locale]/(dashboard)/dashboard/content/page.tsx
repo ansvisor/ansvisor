@@ -1991,6 +1991,7 @@ export default function ContentPage() {
                       <TableCell className="text-end pe-6">
                         <OpportunityRowMenu
                           title={opp.title}
+                          opportunityId={opp.id}
                           editor={{
                             draftId:
                               draftsShown && !draftsShown.failed

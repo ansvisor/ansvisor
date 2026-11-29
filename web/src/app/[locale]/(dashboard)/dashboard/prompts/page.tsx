@@ -81,6 +81,7 @@ import { BulkImportPrompts } from '@/components/prompts/bulk-import-prompts';
 import { AddTopicLink, TopicFirstNotice } from '@/components/prompts/topic-first';
 import { isNoTopics } from '@/lib/topics-required';
 import { promptKey } from '@/lib/prompt-import';
+import { ExtensionSlot } from '@/components/extensions/extension-slot';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -3104,6 +3105,7 @@ function RowActionsMenu({
             {t('create')}
           </DropdownMenuItem>
         )}
+        <ExtensionSlot name="prompts.tracked.rowMenu" props={{ brandId, promptId: prompt.id }} />
         <DropdownMenuSeparator />
         <DropdownMenuItem
           className="gap-2 text-red-600 focus:text-red-600 dark:text-red-400"
