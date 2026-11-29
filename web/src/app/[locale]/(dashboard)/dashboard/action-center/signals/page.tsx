@@ -579,6 +579,10 @@ function SignalsContent({ brand }: { brand: Brand }) {
             </span>
           )}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        {/* The date range first, on the left, as on Visibility and History. */}
         <div
           className="flex h-8 overflow-hidden rounded-md border"
           role="group"
@@ -601,9 +605,6 @@ function SignalsContent({ brand }: { brand: Brand }) {
             </button>
           ))}
         </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
         <FilterSelect
           label={t('filters.impact')}
           value={impact}
