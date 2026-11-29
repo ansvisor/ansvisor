@@ -322,6 +322,29 @@ function KpisContent({ brand }: { brand: Brand }) {
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
+          {/* The date range first, where History's other tabs have it. */}
+          <div
+            className="flex h-8 overflow-hidden rounded-md border"
+            role="group"
+            aria-label={t('dateRangeAria')}
+          >
+            {KPI_DATE_PRESETS.map((preset) => (
+              <button
+                key={preset}
+                type="button"
+                onClick={() => setDatePreset(preset)}
+                aria-pressed={datePreset === preset}
+                className={cn(
+                  'px-3 text-xs font-medium transition-colors',
+                  datePreset === preset
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-card text-foreground hover:bg-muted',
+                )}
+              >
+                {preset}
+              </button>
+            ))}
+          </div>
           <CategoryPill
             label={t('allKpis')}
             count={kpis.length}
@@ -368,28 +391,6 @@ function KpisContent({ brand }: { brand: Brand }) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          <div
-            className="flex h-8 overflow-hidden rounded-md border"
-            role="group"
-            aria-label={t('dateRangeAria')}
-          >
-            {KPI_DATE_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setDatePreset(preset)}
-                aria-pressed={datePreset === preset}
-                className={cn(
-                  'px-3 text-xs font-medium transition-colors',
-                  datePreset === preset
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-foreground hover:bg-muted',
-                )}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
           {!previewing && (
             <>
               <Button variant="outline" size="sm" className="text-xs" onClick={() => openDrawer()}>
