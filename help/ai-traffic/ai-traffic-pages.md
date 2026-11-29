@@ -29,7 +29,7 @@ On **No AI traffic** and **Cited, not clicked**, each row's **…** menu also ha
 
 ## Add prompts for a page
 
-**Add prompts** suggests questions people ask AI assistants that the page answers, including ones from its Search Console queries, and lets you add your own. The prompts you track from it point to the page, so their answers show whether AI cites it. Each one uses a prompt slot on your plan.
+**Add prompts** suggests questions people ask AI assistants that the page answers, including ones from its Search Console queries, and lets you add your own. The prompts you track from it point to the page, so their answers show whether AI cites it. Each one uses one of your plan's prompt locations.
 
 ## Fix broken AI links
 
@@ -43,4 +43,4 @@ With Search Console connected, **Is AI taking Google clicks?** lists pages whose
 
 ## Untracked Google queries
 
-**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait for a spot when they don't all fit. Queries past the limit are still added, saved **Waiting for a spot**. Admins and managers can track queries.
+**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait because the plan is full when they don't all fit. Queries past the limit are still added, saved **Waiting · plan full**. Admins and managers can track queries.

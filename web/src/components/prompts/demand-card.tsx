@@ -22,6 +22,7 @@ import {
   formatChange,
   gscSignalState,
   paidSignalState,
+  shownPaidSignals,
   type PaidDemandSignal,
   type PromptDemand,
 } from '@/lib/prompt-demand';
@@ -427,7 +428,8 @@ function YoutubeCard({ demand }: { demand: PromptDemand }) {
 
 /**
  * "Demand · is this asked for real?" (PROMPT-014, mockup screen 2): the
- * prompt's four demand signals in a 2×2 grid, each with its source and the
+ * prompt's demand signals in a 2×2 grid (Search Console alone while this
+ * server doesn't read the other three), each with its source and the
  * day it was read, or what to do to get it, and what the level does to the
  * prompt's Priority Score. A People Also Ask question is tracked in one click.
  */
@@ -453,6 +455,8 @@ export function DemandSection({
   onGscConnected: () => void;
 }) {
   const t = useTranslations('promptDemand');
+  // Cards that would only say "not read on this server" are left out.
+  const paid = demand ? shownPaidSignals(demand) : [];
   return (
     <section className="space-y-3" aria-label={t('title')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -475,16 +479,18 @@ export function DemandSection({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={cn('grid gap-4', paid.length > 0 && 'md:grid-cols-2')}>
             <GscCard
               demand={demand}
               gscStatus={gscStatus}
               canManage={canManage}
               onConnected={onGscConnected}
             />
-            <TrendsCard demand={demand} />
-            <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
-            <YoutubeCard demand={demand} />
+            {paid.includes('trends') && <TrendsCard demand={demand} />}
+            {paid.includes('paa') && (
+              <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
+            )}
+            {paid.includes('youtube') && <YoutubeCard demand={demand} />}
           </div>
           <p className="text-xs text-muted-foreground">
             {demand.level ? t.rich(`note.${demand.level}`, { b: bold }) : t('note.none')}

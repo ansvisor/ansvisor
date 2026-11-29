@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [locations, add location, remove location, locations view, countries, us states, cities]
 synonyms: [track in another country, regional tracking, geo tracking, stop tracking a location]
 plan: all
-updated: 2026-11-25
-last_checked: 2026-11-11
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -33,13 +33,13 @@ Open **Track in more locations** from **+ Add location** in the Locations view, 
 
 ## When locations would pass your plan's limit
 
-If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait for a spot; locations added to prompts you track don't.
+If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait because the plan is full; locations added to prompts you track don't.
 
 ## Which engines answer from a state or city
 
 **US states** are asked by every engine from the state itself; Gemini may answer from the whole US instead. Google's engines asked a state country-wide until October 2026, so their answers from before then stay in the country's column.
 
-**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini and Grok answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country.
+**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini, Grok and Meta AI answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country.
 
 ## What a new location shows
 
@@ -64,4 +64,4 @@ Pick the locations and the prompts. A prompt needs at least one location, so one
 
 ## What happens to past results
 
-Past results stay. The prompt is no longer asked there from the next daily run, and the answers already collected there aren't deleted. The dialog shows how many tracked locations it removes and how many it frees on your plan; a paused prompt's locations go too, but free nothing. When no prompt shown is tracked in a location any more, its column leaves the Locations view.
+Past results stay. The prompt is no longer asked there from the next daily run, and the answers already collected there aren't deleted. The dialog shows how many prompt locations it removes and how many it frees on your plan; a paused prompt's locations go too, but free nothing. When no prompt shown is tracked in a location any more, its column leaves the Locations view.

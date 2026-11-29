@@ -15,6 +15,8 @@ import { getBrandById, getBrandRoom } from '@/lib/actions/brand';
 import type { BrandRoom } from '@/lib/brand-room';
 import { AddBrandLimitDialog } from './add-brand-limit-dialog';
 import { setDemoHidden } from '@/lib/demo/demo-client';
+import { useExploreDemo } from '@/hooks/use-explore-demo';
+import { DemoSetupDialog } from '@/components/demo/demo-setup-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,7 +44,9 @@ interface BrandSwitcherProps {
  * the chevron); in the list, every brand to switch to, then all brands and a
  * new one. The brands page has no menu item of its own: this is its way in.
  * The demo brand (sample data) is listed as one; once an admin or a manager
- * hides it (after buying a plan), the menu's last item shows it again.
+ * hides it (after buying a plan), the menu's last item shows it again. A
+ * workspace without one (set up before it, or never chose it) gets the same
+ * item, which makes the demo brand and opens it.
  */
 export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: BrandSwitcherProps) {
   const t = useTranslations('brands');
@@ -117,6 +121,13 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
       setActiveBrand(shown.id);
     }
     router.refresh();
+  };
+  // No demo brand yet: the same item makes it and opens it, with the setup
+  // screen onboarding uses while it's being built.
+  const { explore, opening: openingDemo, setupDialog } = useExploreDemo();
+  const openNewDemo = () => {
+    onNavigate?.();
+    void explore();
   };
   // On a brand's own page (its settings, prompts or topics), the same page
   // of the brand picked; elsewhere the page stays.
@@ -227,9 +238,22 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
               <span className="text-sm">{demoBrand.hidden ? tDemo('show') : tDemo('hide')}</span>
             </DropdownMenuItem>
           )}
+          {canManage && !demoBrand && (
+            <DropdownMenuItem
+              onClick={openNewDemo}
+              disabled={openingDemo}
+              className="flex items-center gap-2 text-muted-foreground"
+            >
+              <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
+                <Eye className="h-3 w-3" />
+              </div>
+              <span className="text-sm">{tDemo('show')}</span>
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       {limitDialog}
+      <DemoSetupDialog {...setupDialog} />
       {/* The selected brand's settings; too narrow beside the logo when collapsed. */}
       {activeBrand && !collapsed && (
         <Tooltip>

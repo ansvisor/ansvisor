@@ -40,7 +40,7 @@ When your brand appears in fewer than one answer in ten in the window, a note sa
 
 ## Filters and export
 
-Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **Brand**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.
+Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.
 
 **Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength.
 

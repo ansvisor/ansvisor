@@ -668,6 +668,8 @@ describe('cited domains and pages by their address', () => {
         }))
         .sort((a, b) => b.total_citations - a.total_citations);
     };
+    // The same rows as one jsonb value (00569), whatever citations_domains_daily is set to.
+    db.rpcs.citations_domains_daily_json = (args) => db.rpcs.citations_domains_daily(args);
   });
 
   const window = { brandId: BRAND, dateFrom: '2026-10-01', dateTo: '2026-10-31' };
@@ -704,9 +706,9 @@ describe('cited domains and pages by their address', () => {
     // The domains from the page's rollups, the pages and prompts from one read of the answers.
     expect(answerReads()).toBe(2);
     expect(db.log.filter(([, kind]) => kind === 'rpc').map(([fn]) => fn)).toEqual([
-      'citations_domains_daily',
+      'citations_domains_daily_json',
       'citations_window_stats_daily',
-      'citations_domains_daily',
+      'citations_domains_daily_json',
       'citations_window_stats_daily',
     ]);
     expect(found!.period).toEqual({ date_from: '2026-10-01', date_to: '2026-10-31' });
@@ -730,8 +732,44 @@ describe('cited domains and pages by their address', () => {
       expect(page!.totals.domains).toBe(2345);
       const all = many.reduce((sum, d) => sum + d.total_citations, 0);
       expect(page!.totals.citations).toBe(all);
+      // One value, so one aggregation: no page of the row function.
+      const rpcs = db.log.filter(([, kind]) => kind === 'rpc').map(([fn]) => fn);
+      expect(rpcs.filter((fn) => fn === 'citations_domains_daily_json')).toHaveLength(1);
+      expect(rpcs).not.toContain('citations_domains_daily');
     } finally {
       db.maxRows = undefined;
+    }
+  });
+
+  it('reads the domains page by page, all of them, before 00569 is applied', async () => {
+    const many = Array.from({ length: 2345 }, (_, i) => ({
+      domain: `site-${String(i).padStart(4, '0')}.example`,
+      total_citations: 1 + (i % 3),
+      results_citing: 1,
+      models: ['gpt-5'],
+    }));
+    db.rpcs.citations_domains_daily = () => many;
+    // As PostgREST answers a function it doesn't have yet (PGRST202).
+    delete db.rpcs.citations_domains_daily_json;
+    db.maxRows = 1000;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const page = await data.listCitationsFor(ALL, { ...window, limit: 50 });
+      expect(page!.totals.domains).toBe(2345);
+      expect(page!.totals.citations).toBe(many.reduce((sum, d) => sum + d.total_citations, 0));
+      const rpcs = db.log.filter(([, kind]) => kind === 'rpc').map(([fn]) => fn);
+      expect(rpcs.filter((fn) => fn === 'citations_domains_daily').length).toBeGreaterThanOrEqual(
+        3,
+      );
+      // Said once, however many reads find it missing.
+      await data.listCitationsFor(ALL, { ...window, limit: 50 });
+      const said = warn.mock.calls.filter(([line]) =>
+        String(line).includes('citations_domains_daily_json'),
+      );
+      expect(said.length).toBeLessThanOrEqual(1);
+    } finally {
+      db.maxRows = undefined;
+      warn.mockRestore();
     }
   });
 

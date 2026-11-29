@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import { TrendWindowNote } from './_charts';
+import { TrendDailyNote, TrendWindowNote } from './_charts';
 
 /**
  * The visibility trend tooltip's window note (#2371): each point is the
@@ -50,5 +50,30 @@ describe('TrendWindowNote', () => {
 
   it('All time has no rolling window: the point covers everything up to the day', () => {
     expect(note(null, 1200)).toBe('All answers up to Oct 14 · 1,200 answers');
+  });
+});
+
+const dailyNote = (answers: number, lowSample: boolean) => {
+  act(() =>
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <TrendDailyNote answers={answers} lowSample={lowSample} />
+      </NextIntlClientProvider>,
+    ),
+  );
+  return container.textContent ?? '';
+};
+
+describe('TrendDailyNote (Daily view)', () => {
+  it("says the point is that day's answers only, with their count", () => {
+    expect(dailyNote(42, false)).toBe("That day's answers only · 42 answers");
+  });
+
+  it('flags a low sample', () => {
+    expect(dailyNote(7, true)).toBe("That day's answers only · 7 answers · Low sample");
+  });
+
+  it('a day without answers says so instead of a score', () => {
+    expect(dailyNote(0, false)).toBe('No answers this day');
   });
 });

@@ -561,7 +561,7 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
       title: 'Accept a prompt suggestion',
       description:
         "Accept one pending prompt suggestion by creating a tracked prompt with the brand's default platform/model settings and marking the suggestion added. This consumes one active prompt location and respects the organization's plan limit and allowed engines. " +
-        "When the plan's prompt locations are all in use, the prompt is saved waiting for a spot instead (waiting_for_spot: true): it isn't tracked and doesn't start by itself; the person frees a spot or upgrades, then tracks it in Ansvisor. " +
+        "When the plan's prompt locations are all in use, the prompt is saved as waiting instead (waiting_for_spot: true): it isn't tracked and doesn't start by itself; the person makes room or upgrades, then tracks it in Ansvisor. " +
         'Prompts are grouped under topics: a brand with no topic yet is refused until one is added (accept_topic_suggestion). Only fire on explicit user intent for a specific suggestion from list_prompt_suggestions, never as part of an exploratory query. Accepting the same suggestion twice does not create a duplicate prompt. Needs an admin or a manager (get_me returns the role).',
       inputSchema: {
         suggestion_id: relaxedUuid.describe(
@@ -1760,7 +1760,7 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
               platform: z
                 .string()
                 .describe(
-                  'Platform id: chatgpt-web, google-aio, google-aimode, gemini-web, grok-web or claude.',
+                  'Platform id: chatgpt-web, google-aio, google-aimode, gemini-web, copilot-web, grok-web, meta-ai-web or claude.',
                 ),
               title: z.string().min(1).max(200).describe('Task title.'),
               body: z.string().max(1000).optional().describe('What to do, in a sentence or two.'),

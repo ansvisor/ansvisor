@@ -105,6 +105,8 @@ vi.mock('../lib/target-url-stats.js', () => ({ updateTargetUrlStats: vi.fn() }))
 vi.mock('../lib/citation-rows.js', () => ({ persistCitationRows: vi.fn() }));
 
 const { processTrackingJob } = await import('./tracking-worker.js');
+const scraper = await import('../lib/cloro-scraper.js');
+const { default: logger } = await import('../lib/logger.js');
 
 beforeEach(() => {
   vi.unstubAllEnvs();
@@ -161,5 +163,35 @@ describe('processTrackingJob, polling (no webhook)', () => {
         search_queries: [{ query: 'best x', source_platform: 'chatgpt' }],
       }),
     ]);
+  });
+
+  // Logged out, Meta AI ends some "best X" prompts without an answer, and a
+  // retry doesn't help (#2779): the prompt's no answer for the day.
+  it("stores nothing for a platform's no answer, asks once, and logs it as no answer", async () => {
+    const error = vi.spyOn(logger, 'error');
+    const info = vi.spyOn(logger, 'info');
+    scraper.pollScraperResult.mockClear();
+    scraper.submitPromptTask.mockClear();
+    scraper.pollScraperResult.mockRejectedValueOnce(
+      Object.assign(new Error('Cloro task t1: no answer (no answer generated)'), {
+        noAnswer: true,
+        taskFailed: true,
+      }),
+    );
+    try {
+      await processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} } });
+
+      expect(db.inserted).toHaveLength(0);
+      expect(scraper.pollScraperResult).toHaveBeenCalledTimes(1);
+      expect(scraper.submitPromptTask).toHaveBeenCalledTimes(1);
+      expect(error).not.toHaveBeenCalledWith(expect.anything(), 'scraper task failed');
+      expect(info).toHaveBeenCalledWith(
+        expect.objectContaining({ taskId: 't1', scraperId: 'chatgpt-web' }),
+        'scraper task: no answer',
+      );
+    } finally {
+      error.mockRestore();
+      info.mockRestore();
+    }
   });
 });

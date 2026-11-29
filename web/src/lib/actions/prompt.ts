@@ -487,7 +487,7 @@ export async function updatePrompt(
           const full = added.find((p) => freeSlots(plan.slots!, used, p) < need);
           if (full) {
             throw new Error(
-              `${platformLabel(full)} has no free tracking slots. Add slots in Settings › Billing, or remove ${platformLabel(full)} from another prompt.`,
+              `${platformLabel(full)} has no free slots. Add slots in Settings › Billing, or remove ${platformLabel(full)} from another prompt.`,
             );
           }
         }
@@ -887,7 +887,7 @@ export async function bulkUpdatePromptPlatforms(
     const outside = allowed ? platforms.filter((p) => !allowed.has(p)) : [];
     if (outside.length) {
       return {
-        error: `${outside.map(platformLabel).join(', ')} ${outside.length === 1 ? "isn't" : "aren't"} in your plan. Add tracking slots in Settings › Billing.`,
+        error: `${outside.map(platformLabel).join(', ')} ${outside.length === 1 ? "isn't" : "aren't"} in your plan. Add slots in Settings › Billing.`,
         code: 'plan_limit',
         limit: 'platforms',
         values: { platforms: outside.map(platformLabel).join(', '), count: outside.length },

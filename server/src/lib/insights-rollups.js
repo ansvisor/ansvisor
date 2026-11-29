@@ -63,22 +63,40 @@ export async function refreshInsightsDaily(brandId, dayFrom, dayTo) {
  * Resolves to whether the Insights refresh succeeded; never throws.
  */
 export async function refreshRunDays(brandId, runStartedAtIso) {
-  const dayFrom = utcDay(runStartedAtIso);
-  const dayTo = utcDay();
-  const ok = await refreshInsightsDaily(brandId, dayFrom, dayTo);
-  await refreshCitationsDaily(brandId, dayFrom, dayTo);
-  await refreshMentionsDaily(brandId, dayFrom, dayTo);
-  return ok;
+  return (await refreshEachRunDays(brandId, runStartedAtIso)).insights;
 }
 
-/** refreshRunDays for a run that has just stamped, then the Perception views. */
+/** refreshRunDays, with whether each of the three rollups refreshed. Never throws. */
+async function refreshEachRunDays(brandId, runStartedAtIso) {
+  const dayFrom = utcDay(runStartedAtIso);
+  const dayTo = utcDay();
+  const insights = await refreshInsightsDaily(brandId, dayFrom, dayTo);
+  const citations = await refreshCitationsDaily(brandId, dayFrom, dayTo);
+  const mentions = await refreshMentionsDaily(brandId, dayFrom, dayTo);
+  return { insights, citations: citations === true, mentions: mentions === true };
+}
+
+/**
+ * refreshRunDays for a run that has just stamped, then the Perception views.
+ * Resolves once the rollups are refreshed (never throws), to
+ *   - `ok`: the Insights refresh succeeded
+ *   - `rollups`: all three (Insights, Citations, Mentions) did, so the
+ *     brand's rollups now hold the run: what the Visibility pre-warm
+ *     (visibility-prewarm.js) waits for
+ *   - `perception`: the Perception snapshots' refresh, still running;
+ *     resolves to whether every window was written, never rejects
+ */
 export async function refreshForCompletedRun(brandId, runStartedAtIso) {
-  const ok = await refreshRunDays(brandId, runStartedAtIso);
+  const each = await refreshEachRunDays(brandId, runStartedAtIso);
   // The Perception tab's default view (00241) follows the rollups as they
-  // now are. Not waited for: it never throws, and the run's stamp shouldn't
-  // wait on three more reads.
-  void refreshPerceptionSnapshots(brandId);
-  return ok;
+  // now are. Not waited for here: it never throws, and the run's stamp
+  // shouldn't wait on three more reads.
+  const perception = Promise.resolve(refreshPerceptionSnapshots(brandId)).catch(() => false);
+  return {
+    ok: each.insights,
+    rollups: each.insights && each.citations && each.mentions,
+    perception,
+  };
 }
 
 /** Days refreshed per call when a queued range is rebuilt, as the backfill chunks them. */
