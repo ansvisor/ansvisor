@@ -388,7 +388,7 @@ export function VisibilityRateTrendChart({
   onHover: (key: string | null) => void;
 }) {
   const daily = view === 'daily';
-  const points = daily ? data.daily : data.points;
+  const points = daily ? (data.daily ?? []) : data.points;
   const locale = useLocale();
   const f = numberFormat(locale);
   // The points' `date` stays the key markers are placed by; what the axis and

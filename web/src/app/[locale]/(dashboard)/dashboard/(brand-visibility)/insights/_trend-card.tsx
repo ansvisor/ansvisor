@@ -162,7 +162,8 @@ export function TrendCard({
     t('promptsAdded', { count: m.count, date: dayLabel(m.day, locale) });
   // Every marker is listed below the chart; only those with a point are drawn on it.
   const daily = view === 'daily';
-  const shownPoints = daily ? data.daily : data.points;
+  // `?? []`: a trend read cached before Daily existed has no `daily`.
+  const shownPoints = daily ? (data.daily ?? []) : data.points;
   const placed = markers
     ? trendMarkers(markers, shownPoints).map((m) => ({
         ...m,
@@ -273,7 +274,7 @@ export function TrendCard({
         />
         {daily && (
           <div className="space-y-1 text-[11.5px] text-muted-foreground" data-slot="daily-caveat">
-            {data.daily.some((p) => p.lowSample) && (
+            {shownPoints.some((p) => 'lowSample' in p && p.lowSample) && (
               <p className="flex items-center gap-1.5">
                 <span
                   className="inline-block h-2 w-2 shrink-0 rounded-full border-[1.5px] border-muted-foreground"
