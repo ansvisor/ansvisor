@@ -19352,6 +19352,20 @@
         "slotsWaiting": "{platform}: le {count} località di Prompt più recenti attenderanno uno slot. Nulla viene eliminato; aggiungi di nuovo slot per monitorarle."
       },
       "done": "I tuoi add-on sono aggiornati. Una ricarica viene conteggiata non appena il pagamento è confermato.",
+      "notice": {
+        "failedTitle": "Non completato: niente è stato modificato o addebitato",
+        "unconfirmedTitle": "Pagamento non confermato",
+        "paidTitle": "Pagamento completato",
+        "savedTitle": "Modifica salvata",
+        "added": "Aggiunto: {items}.",
+        "removed": "Rimosso: {items}. Il tempo non usato è accreditato sulle prossime fatture.",
+        "charged": "Addebitato oggi: {price}.",
+        "slots": "{slots} slot {platform}",
+        "brands": "{count, plural, one {# brand} other {# brand}}",
+        "topUp": "Ricarica uso AI {multiplier}x",
+        "topUpNote": "La ricarica vale appena il pagamento è confermato.",
+        "dismiss": "Chiudi"
+      },
       "states": {
         "not_admin": "Solo gli amministratori possono modificare gli add-on. Rivolgiti a un amministratore del tuo workspace.",
         "starter": "Gli add-on sono inclusi nel piano Growth. Passa a Growth per aggiungere monitoraggio, brand e utilizzo IA.",
@@ -19371,6 +19385,7 @@
         "unavailable": "Questo add-on non può essere acquistato al momento.",
         "below_usage": "Utilizzi {prompts} posizioni di Prompt e {brands} brand; i nuovi limiti sono {limitPrompts} e {limitBrands}. Metti prima in pausa i Prompt o rimuovi dei brand.",
         "payment_failed": "Il pagamento non è andato a buon fine.",
+        "unconfirmed": "Non siamo riusciti a confermare il pagamento. Controlla le fatture in Fatturazione prima di riprovare: un nuovo tentativo è un nuovo acquisto e potrebbe essere addebitato due volte.",
         "failed": "Impossibile modificare i tuoi add-on. Riprova."
       },
       "readFailed": "Impossibile leggere i tuoi add-on. Riprova più tardi.",

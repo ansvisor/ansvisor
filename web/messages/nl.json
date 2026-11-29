@@ -19352,6 +19352,20 @@
         "slotsWaiting": "{platform}: de nieuwste {count} Prompt-locaties wachten op een slot. Er wordt niets verwijderd; voeg opnieuw slots toe om ze te volgen."
       },
       "done": "Uw add-ons zijn bijgewerkt. Een opwaardering telt mee zodra de betaling is bevestigd.",
+      "notice": {
+        "failedTitle": "Niet voltooid: er is niets gewijzigd of in rekening gebracht",
+        "unconfirmedTitle": "Betaling niet bevestigd",
+        "paidTitle": "Betaling voltooid",
+        "savedTitle": "Wijziging opgeslagen",
+        "added": "Toegevoegd: {items}.",
+        "removed": "Verwijderd: {items}. De ongebruikte tijd wordt verrekend met je volgende facturen.",
+        "charged": "Vandaag afgeschreven: {price}.",
+        "slots": "{slots} {platform}-slots",
+        "brands": "{count, plural, one {# merk} other {# merken}}",
+        "topUp": "{multiplier}x AI-gebruik als opwaardering",
+        "topUpNote": "De opwaardering telt zodra de betaling is bevestigd.",
+        "dismiss": "Sluiten"
+      },
       "states": {
         "not_admin": "Alleen beheerders kunnen add-ons wijzigen. Vraag het aan een beheerder van uw werkruimte.",
         "starter": "Add-ons zijn beschikbaar bij het Growth-abonnement. Upgrade naar Growth om tracking, merken en AI-gebruik toe te voegen.",
@@ -19371,6 +19385,7 @@
         "unavailable": "Deze add-on kan momenteel niet worden gekocht.",
         "below_usage": "U gebruikt {prompts} Prompt-locaties en {brands} merken; de nieuwe limieten zijn {limitPrompts} en {limitBrands}. Pauzeer eerst Prompts of verwijder merken.",
         "payment_failed": "De betaling is niet gelukt.",
+        "unconfirmed": "We konden de betaling niet bevestigen. Controleer uw facturen onder Facturering voordat u het opnieuw probeert: opnieuw proberen is een nieuwe aankoop en kan dubbel in rekening worden gebracht.",
         "failed": "Uw add-ons konden niet worden gewijzigd. Probeer het opnieuw."
       },
       "readFailed": "Uw add-ons konden niet worden gelezen. Probeer het later opnieuw.",

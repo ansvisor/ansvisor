@@ -19356,6 +19356,20 @@
         "slotsWaiting": "{platform}: Die neuesten {count} Prompt-Standorte warten auf einen slot. Nichts wird gelöscht; fügen Sie wieder slots hinzu, um sie zu tracken."
       },
       "done": "Ihre Add-ons wurden aktualisiert. Eine Aufladung gilt, sobald die Zahlung bestätigt ist.",
+      "notice": {
+        "failedTitle": "Nicht abgeschlossen: nichts wurde geändert oder berechnet",
+        "unconfirmedTitle": "Zahlung nicht bestätigt",
+        "paidTitle": "Zahlung abgeschlossen",
+        "savedTitle": "Änderung gespeichert",
+        "added": "Hinzugefügt: {items}.",
+        "removed": "Entfernt: {items}. Die ungenutzte Zeit wird Ihren nächsten Rechnungen gutgeschrieben.",
+        "charged": "Heute berechnet: {price}.",
+        "slots": "{slots} {platform}-Slots",
+        "brands": "{count, plural, one {# Marke} other {# Marken}}",
+        "topUp": "{multiplier}x KI-Nutzung als Aufladung",
+        "topUpNote": "Die Aufladung zählt, sobald die Zahlung bestätigt ist.",
+        "dismiss": "Schließen"
+      },
       "states": {
         "not_admin": "Nur Admins können Add-ons ändern. Wenden Sie sich an einen Admin Ihres Workspace.",
         "starter": "Add-ons sind im Growth-Tarif enthalten. Wechseln Sie zu Growth, um Tracking, Marken und KI-Nutzung hinzuzufügen.",
@@ -19375,6 +19389,7 @@
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",
+        "unconfirmed": "Wir konnten die Zahlung nicht bestätigen. Prüfen Sie Ihre Rechnungen unter Abrechnung, bevor Sie es erneut versuchen: Ein neuer Versuch ist ein neuer Kauf und könnte doppelt berechnet werden.",
         "failed": "Ihre Add-ons konnten nicht geändert werden. Versuchen Sie es erneut."
       },
       "readFailed": "Ihre Add-ons konnten nicht gelesen werden. Versuchen Sie es später erneut.",

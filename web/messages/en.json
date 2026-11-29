@@ -18986,6 +18986,20 @@
         "slotsWaiting": "{platform}: the newest {count} prompt locations will wait for a slot. Nothing is deleted; add slots again to track them."
       },
       "done": "Your add-ons are updated. A top-up counts as soon as the payment is confirmed.",
+      "notice": {
+        "failedTitle": "Not completed: nothing was changed or charged",
+        "unconfirmedTitle": "Payment not confirmed",
+        "paidTitle": "Payment complete",
+        "savedTitle": "Change saved",
+        "added": "Added: {items}.",
+        "removed": "Removed: {items}. The unused time is credited to your next invoices.",
+        "charged": "Charged today: {price}.",
+        "slots": "{slots} {platform} slots",
+        "brands": "{count, plural, one {# brand} other {# brands}}",
+        "topUp": "{multiplier}x AI usage top-up",
+        "topUpNote": "The top-up counts as soon as the payment is confirmed.",
+        "dismiss": "Dismiss"
+      },
       "states": {
         "not_admin": "Only admins change add-ons. Ask an admin of your workspace.",
         "starter": "Add-ons come with the Growth plan. Upgrade to Growth to add tracking, brands and AI usage.",
@@ -19005,6 +19019,7 @@
         "unavailable": "This add-on can't be bought right now.",
         "below_usage": "You use {prompts} prompt locations and {brands} brands; the new limits are {limitPrompts} and {limitBrands}. Pause prompts or remove brands first.",
         "payment_failed": "The payment didn't go through.",
+        "unconfirmed": "We couldn't confirm the payment. Check your invoices on Billing before you try again: trying again is a new purchase and could charge you twice.",
         "failed": "Couldn't change your add-ons. Try again."
       },
       "readFailed": "Couldn't read your add-ons. Try again later.",

@@ -19354,6 +19354,20 @@
         "slotsWaiting": "{platform}: as {count} localizações de prompts mais recentes aguardarão um slot. Nada é excluído; adicione slots novamente para monitorá-las."
       },
       "done": "Seus complementos foram atualizados. Uma recarga é contabilizada assim que o pagamento é confirmado.",
+      "notice": {
+        "failedTitle": "Não concluído: nada foi alterado nem cobrado",
+        "unconfirmedTitle": "Pagamento não confirmado",
+        "paidTitle": "Pagamento concluído",
+        "savedTitle": "Alteração salva",
+        "added": "Adicionado: {items}.",
+        "removed": "Removido: {items}. O tempo não usado vira crédito nas próximas faturas.",
+        "charged": "Cobrado hoje: {price}.",
+        "slots": "{slots} slots de {platform}",
+        "brands": "{count, plural, one {# marca} other {# marcas}}",
+        "topUp": "Recarga de uso de IA {multiplier}x",
+        "topUpNote": "A recarga vale assim que o pagamento for confirmado.",
+        "dismiss": "Fechar"
+      },
       "states": {
         "not_admin": "Somente administradores alteram os complementos. Fale com um administrador do seu workspace.",
         "starter": "Os complementos acompanham o plano Growth. Faça upgrade para o Growth para adicionar rastreamento, marcas e uso de IA.",
@@ -19373,6 +19387,7 @@
         "unavailable": "Este complemento não pode ser comprado no momento.",
         "below_usage": "Você usa {prompts} locais de Prompts e {brands} marcas; os novos limites são {limitPrompts} e {limitBrands}. Pause Prompts ou remova marcas primeiro.",
         "payment_failed": "O pagamento não foi concluído.",
+        "unconfirmed": "Não conseguimos confirmar o pagamento. Verifique suas faturas em Faturamento antes de tentar de novo: uma nova tentativa é uma nova compra e pode ser cobrada duas vezes.",
         "failed": "Não foi possível alterar seus complementos. Tente novamente."
       },
       "readFailed": "Não foi possível ler seus complementos. Tente novamente mais tarde.",

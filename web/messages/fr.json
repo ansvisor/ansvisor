@@ -19356,6 +19356,20 @@
         "slotsWaiting": "{platform} : les {count} localisations de Prompts les plus récentes attendront un slot. Rien n'est supprimé ; ajoutez à nouveau des slots pour les suivre."
       },
       "done": "Vos modules complémentaires sont mis à jour. Une recharge est prise en compte dès que le paiement est confirmé.",
+      "notice": {
+        "failedTitle": "Non terminé : rien n'a été modifié ni facturé",
+        "unconfirmedTitle": "Paiement non confirmé",
+        "paidTitle": "Paiement effectué",
+        "savedTitle": "Modification enregistrée",
+        "added": "Ajouté : {items}.",
+        "removed": "Retiré : {items}. Le temps non utilisé est crédité sur vos prochaines factures.",
+        "charged": "Facturé aujourd'hui : {price}.",
+        "slots": "{slots} slots {platform}",
+        "brands": "{count, plural, one {# marque} other {# marques}}",
+        "topUp": "Recharge d'usage IA {multiplier}x",
+        "topUpNote": "La recharge compte dès que le paiement est confirmé.",
+        "dismiss": "Fermer"
+      },
       "states": {
         "not_admin": "Seuls les administrateurs peuvent modifier les modules complémentaires. Contactez un administrateur de votre espace de travail.",
         "starter": "Les modules complémentaires sont inclus avec le plan Growth. Passez au plan Growth pour ajouter du suivi, des marques et de l'usage IA.",
@@ -19375,6 +19389,7 @@
         "unavailable": "Ce module complémentaire ne peut pas être acheté pour le moment.",
         "below_usage": "Vous utilisez {prompts} emplacements de Prompts et {brands} marques ; les nouvelles limites sont de {limitPrompts} et {limitBrands}. Mettez d'abord des Prompts en pause ou supprimez des marques.",
         "payment_failed": "Le paiement n'a pas abouti.",
+        "unconfirmed": "Nous n'avons pas pu confirmer le paiement. Vérifiez vos factures dans Facturation avant de réessayer : un nouvel essai est un nouvel achat et pourrait vous être facturé deux fois.",
         "failed": "Impossible de modifier vos modules complémentaires. Réessayez."
       },
       "readFailed": "Impossible de lire vos modules complémentaires. Réessayez plus tard.",
