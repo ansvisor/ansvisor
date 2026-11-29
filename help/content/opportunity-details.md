@@ -59,7 +59,7 @@ The panel's **…** menu holds the rest:
 - **Send to Workflow**, which reads **Send to Workflow again** once it's sent.
 - **Copy All Data**.
 - **Mark as reviewed**, for a new opportunity: its status becomes Reviewed.
-- **Restore**, for an archived one: it comes back as New.
+- **Restore**, for an archived or a dismissed one: it comes back as New. Admins and managers restore a dismissed one.
 - **Dismiss**.
 
 ## Another angle

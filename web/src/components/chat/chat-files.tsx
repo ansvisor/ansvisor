@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { Copy, Download, FileText, PenLine } from 'lucide-react';
 import { useGetMore } from '@/components/ai-usage/get-more-context';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -276,15 +277,16 @@ export function ChatFiles() {
         </div>
         <div className="ms-auto flex items-center gap-3">
           {list.storage && <StorageMeter storage={list.storage} />}
-          <Button
-            variant="outline"
-            data-action="files.downloadSelected"
-            disabled={selected.size === 0 || zipping}
-            title={selected.size === 0 ? t('selectFirst') : undefined}
-            onClick={() => void downloadSelected()}
-          >
-            {t('downloadSelected')}
-          </Button>
+          <DisabledReason reason={selected.size === 0 ? t('selectFirst') : null}>
+            <Button
+              variant="outline"
+              data-action="files.downloadSelected"
+              disabled={selected.size === 0 || zipping}
+              onClick={() => void downloadSelected()}
+            >
+              {t('downloadSelected')}
+            </Button>
+          </DisabledReason>
         </div>
       </div>
 

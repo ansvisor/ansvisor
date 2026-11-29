@@ -37,6 +37,8 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExtensionTabContents, ExtensionTabTriggers } from '@/components/extensions/extension-slot';
+import type { PromptPanelContext } from '@/lib/extensions/types';
 import {
   Tooltip,
   TooltipContent,
@@ -344,6 +346,7 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ) : (
               <PeriodView
@@ -351,6 +354,7 @@ export function PromptPositionsSheet({
                 improve={improve}
                 initialTab={initialTab}
                 content={contentStepFor(data)}
+                panel={{ brandId: brandId ?? null, region: region || null }}
               />
             ))}
         </div>
@@ -630,12 +634,15 @@ function LatestView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const included = data.platforms.filter((p) => p.access.state === 'included');
   const answered = included.filter((p) => p.latest);
@@ -680,6 +687,7 @@ function LatestView({
         <TabsList>
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3">
           <div className="divide-y rounded-lg border">
@@ -696,6 +704,16 @@ function LatestView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );
@@ -754,12 +772,15 @@ function PeriodView({
   improve,
   initialTab,
   content,
+  panel,
 }: {
   data: PromptPositionsData;
   improve: ImproveController;
   /** The Improve tab's content step, first in the tab. */
   content: React.ReactNode;
   initialTab: 'platforms' | 'improve';
+  /** The panel's brand and location, for an extension's tab. */
+  panel: Pick<PromptPanelContext, 'brandId' | 'region'>;
 }) {
   const s = data.summary;
   const details = useAnswerDetails(data, { latest: false });
@@ -807,6 +828,7 @@ function PeriodView({
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <TabsTrigger value="history">{t('tabs.history', { count: s.trackedDays })}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3 space-y-3">
           <HeatmapLegend />
@@ -828,6 +850,16 @@ function PeriodView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{
+            ...panel,
+            promptId: data.prompt.id,
+            from: data.window.from,
+            to: data.window.to,
+          }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );

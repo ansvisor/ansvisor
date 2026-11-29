@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { InsightsData } from '@/lib/actions/tracking';
+import type { InsightsData, InsightsSection, InsightsSectionsData } from '@/lib/actions/tracking';
 
 /**
  * Brand Visibility's Overview tab while its data loads, and when a read
@@ -15,6 +15,7 @@ import type { InsightsData } from '@/lib/actions/tracking';
 
 const actions = vi.hoisted(() => ({
   getInsightsData: vi.fn(),
+  getInsightsSections: vi.fn(),
   getBrandFilterOptions: vi.fn(async () => ({ regions: [], models: [] })),
   getInsightsOpportunities: vi.fn(async () => ({
     suggestions: [],
@@ -26,6 +27,7 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/visibility-reads', () => ({
   getInsightsData: actions.getInsightsData,
+  getInsightsSections: actions.getInsightsSections,
   getBrandFilterOptions: actions.getBrandFilterOptions,
   getInsightsOpportunities: actions.getInsightsOpportunities,
   getTopics: actions.getTopics,
@@ -189,6 +191,11 @@ beforeEach(() => {
   plan.isCloud = true;
   useMenuStateStore.setState({ read: null });
   actions.getInsightsData.mockReset();
+  // By default a section read again fails again.
+  actions.getInsightsSections.mockReset();
+  actions.getInsightsSections.mockImplementation(
+    async (_brand: string, _opts: unknown, asked: InsightsSection[]) => sectionsRead({}, asked),
+  );
   actions.getTopics.mockClear();
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
@@ -337,13 +344,27 @@ describe('the ChatGPT Business Hub card', () => {
   });
 });
 
-/** Lets the page's own second read of a failed section run (AUTO_RETRY_MS). */
+/** Lets the page's own second read of the failed sections run (at most 3.5 s later). */
 async function afterAutoRetry() {
   await act(async () => {
-    vi.advanceTimersByTime(2_000);
+    vi.advanceTimersByTime(3_500);
   });
   await act(async () => {});
 }
+
+/** What reading some sections again gives: these fields, and these sections failed again. */
+function sectionsRead(
+  sections: InsightsSectionsData['sections'],
+  failedSections: InsightsSection[] = [],
+  over: Partial<InsightsSectionsData> = {},
+): InsightsSectionsData {
+  return { sections, failedSections, samePromptComparison: null, trackingWindow: null, ...over };
+}
+
+const twoBrands = {
+  brands: [{ name: 'Brewline' }, { name: 'Crema Club' }],
+  providerRows: [],
+} as unknown as InsightsData['competitors'];
 
 describe('a failed read', () => {
   it('says so with Retry, not "No tracking data yet", and Retry reads again', async () => {
@@ -376,7 +397,14 @@ describe('a failed read', () => {
     expect(container.textContent).not.toContain("Some sections couldn't load");
     await afterAutoRetry();
     vi.useRealTimers();
-    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    // Only the failed sections were read again, not the whole page.
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ anchor24h: true, samePrompts: true }),
+      ['competitors', 'platforms'],
+    );
     expect(container.textContent).toContain("Couldn't load the competitor comparison");
     expect(container.textContent).not.toContain('No competitors tracked yet');
     // The rest of the tab is there, and says some of it couldn't load.
@@ -396,21 +424,50 @@ describe('a failed read', () => {
     expect(container.textContent).toContain('LEADERBOARD');
   });
 
-  it('reads a failed section again by itself, and says nothing when that read works', async () => {
-    actions.getInsightsData
-      .mockResolvedValueOnce(insights({ failedSections: ['trend', 'platforms'] }))
-      .mockResolvedValueOnce(insights());
+  it('reads only the failed sections again by itself, keeps the rest, and says nothing when that read works', async () => {
+    actions.getInsightsData.mockResolvedValueOnce(
+      insights({
+        competitors: { brands: [], providerRows: [] } as unknown as InsightsData['competitors'],
+        whyChanged: { status: 'steady' } as unknown as InsightsData['whyChanged'],
+        failedSections: ['competitors', 'trend'],
+      }),
+    );
+    actions.getInsightsSections.mockResolvedValueOnce(
+      sectionsRead({ competitors: twoBrands, trend: null }),
+    );
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await render();
     expect(container.querySelector('[data-slot="insights-section-retrying"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Couldn't load");
     await afterAutoRetry();
     vi.useRealTimers();
-    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledWith('b1', expect.anything(), [
+      'competitors',
+      'trend',
+    ]);
     expect(container.querySelector('[data-slot="insights-section-retrying"]')).toBeNull();
     expect(container.textContent).not.toContain("Couldn't load");
     expect(container.textContent).not.toContain("Some sections couldn't load");
+    // The section read again is in, and what had worked is still there.
+    expect(container.textContent).toContain('LEADERBOARD');
+    expect(container.textContent).toContain('WHY');
     expect(container.textContent).toContain('KPI CARDS');
+  });
+
+  it('waits 2 to 3.5 seconds before reading again, so open tabs don’t read in step', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(1);
+    actions.getInsightsData.mockResolvedValue(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await act(async () => {
+      vi.advanceTimersByTime(3_400);
+    });
+    expect(actions.getInsightsSections).not.toHaveBeenCalled();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    random.mockRestore();
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
   });
 
   it('reads again by itself only once', async () => {
@@ -420,7 +477,69 @@ describe('a failed read', () => {
     await afterAutoRetry();
     await afterAutoRetry();
     vi.useRealTimers();
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads only the failed sections again on Retry, too', async () => {
+    actions.getInsightsData.mockResolvedValue(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    expect(container.textContent).toContain("Couldn't load the visibility trend");
+
+    let answer: (read: InsightsSectionsData) => void = () => {};
+    actions.getInsightsSections.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await act(async () => retryButton()!.click());
+    // Loading while it reads.
+    expect(container.querySelector('[data-slot="insights-section-retrying"]')).not.toBeNull();
+    await act(async () => answer(sectionsRead({ trend: null })));
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsSections).toHaveBeenLastCalledWith('b1', expect.anything(), [
+      'trend',
+    ]);
+    expect(container.textContent).not.toContain("Couldn't load");
+  });
+
+  it('doesn’t read the failed sections again once a newer read is sent', async () => {
+    const shell = shellWith();
+    actions.getInsightsData.mockResolvedValueOnce(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render(shell);
+    // A run's refresh: the page is read again before the timer fires.
+    actions.getInsightsData.mockResolvedValueOnce(insights());
+    await render({ ...shell, refreshes: 1 });
+    await afterAutoRetry();
+    vi.useRealTimers();
     expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsSections).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Couldn't load");
+  });
+
+  it('reads the whole page again when a run finished in between (a new 24h window)', async () => {
+    const window = (lastRunAt: string) =>
+      ({
+        anchored: null,
+        activeRun: null,
+        lastRunAt,
+        nextRunAt: null,
+      }) as InsightsData['trackingWindow'];
+    actions.getInsightsData
+      .mockResolvedValueOnce(
+        insights({ failedSections: ['trend'], trackingWindow: window('2026-11-04T08:00:00Z') }),
+      )
+      .mockResolvedValueOnce(insights({ trackingWindow: window('2026-11-05T08:00:00Z') }));
+    actions.getInsightsSections.mockResolvedValueOnce(
+      sectionsRead({ trend: null }, [], { trackingWindow: window('2026-11-05T08:00:00Z') }),
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(container.textContent).not.toContain("Couldn't load");
   });
 });
 
@@ -443,7 +562,6 @@ describe('opened again under the same layout', () => {
     expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    actions.getInsightsData.mockResolvedValueOnce(insights({ failedSections: ['trend'] }));
     await act(async () => answer(insights({ failedSections: ['trend'] })));
     await afterAutoRetry();
     vi.useRealTimers();

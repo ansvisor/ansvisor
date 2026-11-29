@@ -805,6 +805,11 @@ export interface AuditHub {
   trend: AuditTrend;
   /** The KPI cards; null when they can't be read (the cards are left out). */
   overview: AuditOverview | null;
+  /**
+   * The latest auto-audit run; null for none, or when it can't be read. Read
+   * here, with the page, so its notice shows in place from the start.
+   */
+  latestRun: AutoAuditRun | null;
 }
 
 /**
@@ -817,7 +822,7 @@ export async function getAuditHub(
   pageLimit = 50,
   since?: string,
 ): Promise<AuditHub> {
-  const [pages, quota, trend, overview] = await Promise.all([
+  const [pages, quota, trend, overview, latestRun] = await Promise.all([
     getAuditPages(brandId, 0, pageLimit, since),
     getAuditQuota(),
     getAuditTrend(brandId),
@@ -825,8 +830,12 @@ export async function getAuditHub(
       console.error('Failed to load the Site Audit overview:', err);
       return null;
     }),
+    getLatestAutoRun(brandId).catch((err) => {
+      console.error('Failed to load the latest auto-audit run:', err);
+      return null;
+    }),
   ]);
-  return { pages, quota, trend, overview };
+  return { pages, quota, trend, overview, latestRun };
 }
 
 /** The hub's slower reads, which fill in after the page shows. */
