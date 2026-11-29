@@ -21,7 +21,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
  * run's while its answers land), so for SETTLE_MS after the latest answer or
  * stamp the brand is "settling": reads go live and nothing is stored, so a
  * result read before the rollups caught up is never kept under the new
- * version.
+ * version. A pre-warm the API server asks for once those rollups are
+ * refreshed carries its word for it (settle-signal.ts) and may store sooner.
  *
  * Read with the service role, only after the caller's access check.
  */
@@ -39,6 +40,9 @@ export interface DataVersion {
   perception: string;
   /** False while the rollups may still be catching up (SETTLE_MS). */
   settled: boolean;
+  /** The brand's latest answer and latest run stamp, for a pre-warm's settle signal (settle-signal.ts). */
+  resultAt: string | null;
+  completedAt: string | null;
 }
 
 interface Markers {
@@ -53,6 +57,11 @@ const memo = new Map<string, { at: number; markers: Promise<Markers> }>();
 /** For tests: forget every memoized version. */
 export function resetDataVersionMemo(): void {
   memo.clear();
+}
+
+/** Forget one brand's memoized version, so the next read looks again (a pre-warm after a stamp). */
+export function forgetDataVersion(brandId: string): void {
+  memo.delete(brandId);
 }
 
 async function latest(
@@ -128,5 +137,7 @@ export async function readDataVersion(
     version: [m.resultAt, m.completedAt, m.overrideAt].map((v) => v ?? '-').join('|'),
     perception: m.perceptionAt ?? '-',
     settled: settledSince(m.resultAt, now) && settledSince(m.completedAt, now),
+    resultAt: m.resultAt,
+    completedAt: m.completedAt,
   };
 }
