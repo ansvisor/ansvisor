@@ -14,6 +14,7 @@ vi.mock('@/lib/supabase/server', () => ({
 
 const reads = vi.hoisted(() => ({
   getInsightsData: vi.fn(),
+  getInsightsSections: vi.fn(),
   getMentionsOverview: vi.fn(),
   listMentions: vi.fn(),
   getCitationsOverview: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('@/lib/actions/tracking', () => ({
   getBrandPrompts: vi.fn(),
   getInsightsData: reads.getInsightsData,
   getInsightsOpportunities: vi.fn(),
+  getInsightsSections: reads.getInsightsSections,
   getTrackingWindow: vi.fn(),
 }));
 vi.mock('@/lib/actions/mentions', () => ({
@@ -96,6 +98,20 @@ describe('POST /api/visibility/read', () => {
     const table = { sentiment: '', competitor: '', group: '', sort: 'newest' };
     await post({ read: 'mentionsList', args: [BRAND, WEEK, table, 2] });
     expect(reads.listMentions).toHaveBeenCalledWith(BRAND, WEEK, table, 2);
+  });
+
+  it("reads only the Overview's failed sections again, signed in", async () => {
+    reads.getInsightsSections.mockResolvedValue({ sections: {}, failedSections: [] });
+    const opts = { anchor24h: true, samePrompts: true };
+    const res = await post({ read: 'insightsSections', args: [BRAND, opts, ['trend']] });
+    expect(res.status).toBe(200);
+    expect(reads.getInsightsSections).toHaveBeenCalledWith(BRAND, opts, ['trend']);
+    expect(reads.getInsightsData).not.toHaveBeenCalled();
+    user = null;
+    expect((await post({ read: 'insightsSections', args: [BRAND, opts, ['trend']] })).status).toBe(
+      401,
+    );
+    expect(reads.getInsightsSections).toHaveBeenCalledTimes(1);
   });
 
   it('passes an argument the browser left out as undefined, not null', async () => {

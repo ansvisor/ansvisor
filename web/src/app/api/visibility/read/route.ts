@@ -25,6 +25,7 @@ import {
   getBrandPrompts,
   getInsightsData,
   getInsightsOpportunities,
+  getInsightsSections,
   getTrackingWindow,
 } from '@/lib/actions/tracking';
 import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
@@ -48,6 +49,7 @@ export const runtime = 'nodejs';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise<unknown>> = {
   insights: getInsightsData,
+  insightsSections: getInsightsSections,
   insightsOpportunities: getInsightsOpportunities,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
