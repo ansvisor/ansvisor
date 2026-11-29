@@ -53,13 +53,24 @@ import { SETTINGS_SEEN_KEYS, type SettingsState } from '@/lib/settings-dots';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { UserPlus } from 'lucide-react';
+import { useExtensionSettingsSections } from '@/components/extensions/extension-slot';
+import type { ExtensionSettingsKey } from '@/lib/extensions/access';
 
 /**
  * Settings, opened on `section`: from its own address (/dashboard/settings/
  * ai-providers) or the older ?tab= one, which e-mails and the integrations'
  * OAuth return still use. Picking a section moves the address to it.
+ * `extensionSection`: the address named an extension's section
+ * (/dashboard/settings/x-<id>-<section>); it opens when that extension is on
+ * for the workspace and the viewer may see it, else `section` does.
  */
-export function SettingsView({ section }: { section: SettingsSection }) {
+export function SettingsView({
+  section,
+  extensionSection,
+}: {
+  section: SettingsSection;
+  extensionSection?: ExtensionSettingsKey;
+}) {
   const t = useTranslations('settings');
   const tAuth = useTranslations('auth');
   const { isCloud } = usePlanContext();
@@ -89,13 +100,20 @@ export function SettingsView({ section }: { section: SettingsSection }) {
       : section === 'team'
         ? teamSection(chatAgentic)
         : section;
-  const [active, setActive] = useState<SettingsSection>(opened);
-  // An old link to Team: the address names the section it opened.
+  // An active extension's sections, after the app's own (none in the public build).
+  const extensionSections = useExtensionSettingsSections();
+  const openedExtension = extensionSections.find((x) => x.key === extensionSection)?.key;
+  const [active, setActive] = useState<SettingsSection | ExtensionSettingsKey>(
+    openedExtension ?? opened,
+  );
+  // An old link to Team, or an extension section that isn't there: the address names the
+  // section it opened.
   useEffect(() => {
-    if (opened !== section) {
+    if (opened !== section || (extensionSection && !openedExtension)) {
       window.history.replaceState(null, '', settingsSectionPath(window.location.pathname, opened));
     }
-  }, [opened, section]);
+  }, [opened, section, extensionSection, openedExtension]);
+  const activeExtension = extensionSections.find((x) => x.key === active);
 
   // Settings' dots on the tabs (admins and managers); opening a tab clears its green.
   const { dots, state: dotState } = useSettingsDots();
@@ -116,7 +134,7 @@ export function SettingsView({ section }: { section: SettingsSection }) {
   const membersRef = useRef<HTMLDivElement>(null);
   const tDots = useTranslations('settingsDots');
 
-  const show = (next: SettingsSection) => {
+  const show = (next: SettingsSection | ExtensionSettingsKey) => {
     setActive(next);
     window.history.replaceState(null, '', settingsSectionPath(window.location.pathname, next));
   };
@@ -185,6 +203,7 @@ export function SettingsView({ section }: { section: SettingsSection }) {
     const at = settingsPlaceOf(id);
     return { id, label: labels[id], dot: at ? (dots[at] ?? null) : null };
   });
+  const extensionItems = extensionSections.map((x) => ({ id: x.key, label: x.label }));
 
   return (
     <div className="space-y-6">
@@ -223,6 +242,21 @@ export function SettingsView({ section }: { section: SettingsSection }) {
                   {t('menuAccess.new')}
                 </Badge>
               )}
+            </button>
+          ))}
+          {extensionItems.map((item) => (
+            <button
+              key={item.id}
+              onClick={() => show(item.id)}
+              aria-current={active === item.id ? 'page' : undefined}
+              className={cn(
+                'w-full text-start rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                active === item.id
+                  ? 'bg-accent text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+              )}
+            >
+              {item.label}
             </button>
           ))}
         </nav>
@@ -367,6 +401,9 @@ export function SettingsView({ section }: { section: SettingsSection }) {
 
           {/* Billing */}
           {active === 'billing' && isCloud && <BillingSection />}
+
+          {/* An extension's section, while it is on for the workspace. */}
+          {activeExtension && <activeExtension.component brandId={brandId ?? null} />}
         </div>
       </div>
     </div>

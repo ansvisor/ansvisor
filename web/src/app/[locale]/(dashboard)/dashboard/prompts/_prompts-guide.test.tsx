@@ -8,11 +8,15 @@ import type { GettingStartedFacts } from '@/lib/getting-started/steps';
 /**
  * The (i) beside the Prompts title: the popover's "How Ansvisor works" steps,
  * its button to the guide, and the guide's ten steps, ticked from the
- * brand's facts, each opening where it's done.
+ * brand's facts, each opening where it's done in one shared tab; any step can
+ * be skipped, so the guide can be finished (UX-11).
  */
 
 const getGettingStartedFacts = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/getting-started', () => ({ getGettingStartedFacts }));
+const setPromptsGuideStep = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/getting-started', () => ({ getGettingStartedFacts, setPromptsGuideStep }));
+const toastError = vi.hoisted(() => vi.fn());
+vi.mock('sonner', () => ({ toast: { error: toastError } }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({
     href,
@@ -65,6 +69,9 @@ let root: Root;
 beforeEach(() => {
   getGettingStartedFacts.mockReset();
   getGettingStartedFacts.mockResolvedValue(FACTS);
+  setPromptsGuideStep.mockReset();
+  setPromptsGuideStep.mockResolvedValue({ ok: true });
+  toastError.mockReset();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -145,7 +152,7 @@ describe('PromptsInfo', () => {
       'How to find the best prompts and get positioned in their answers',
     );
     expect(guideSteps()).toHaveLength(10);
-    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('0 of 10 done');
+    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('0 of 8 done');
     for (const key of ['mentions', 'ads']) {
       expect(step(key)?.querySelector('a')).toBeNull();
       expect(step(key)?.textContent).toContain('Coming soon');
@@ -165,13 +172,18 @@ describe('PromptsInfo', () => {
     expect(getGettingStartedFacts).toHaveBeenCalledWith('b1');
   });
 
-  it("opens a step's page in a new tab and keeps the guide open", async () => {
+  it("opens every step's page in the same one tab and keeps the guide open", async () => {
     await render();
     await openGuide();
     const link = step('audit')?.querySelector('a');
     expect(link?.getAttribute('href')).toBe('/dashboard/audit');
-    expect(link?.getAttribute('target')).toBe('_blank');
-    expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    // One named tab for all of them: a step replaces the last one there.
+    const targets = new Set(
+      Array.from(document.querySelectorAll('[data-guide-step] a')).map((a) =>
+        a.getAttribute('target'),
+      ),
+    );
+    expect([...targets]).toEqual(['ansvisor-prompts-guide']);
     link?.addEventListener('click', (e) => e.preventDefault());
 
     await click(link);
@@ -208,7 +220,72 @@ describe('PromptsInfo', () => {
     expect(step('gsc')?.textContent).toContain('Done');
     expect(step('gsc')?.querySelector('a')).toBeNull();
     expect(step('ga')?.querySelector('a')).not.toBeNull();
-    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('4 of 10 done');
+    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('4 of 8 done');
+  });
+
+  it("skips a step, or marks done the one the data can't show, and counts both", async () => {
+    await render();
+    await openGuide();
+    expect(step('moreTracking')?.querySelector('[data-guide-skip]')?.textContent).toBe('Mark done');
+
+    await click(step('ga')?.querySelector('[data-guide-skip]'));
+    expect(setPromptsGuideStep).toHaveBeenCalledWith('b1', 'ga', 'skipped');
+    expect(step('ga')?.hasAttribute('data-skipped')).toBe(true);
+    expect(step('ga')?.textContent).toContain('Skipped');
+    // A skipped step can still be done: its button stays.
+    expect(step('ga')?.querySelector('a')).not.toBeNull();
+
+    await click(step('moreTracking')?.querySelector('[data-guide-skip]'));
+    expect(setPromptsGuideStep).toHaveBeenLastCalledWith('b1', 'moreTracking', 'done');
+    expect(step('moreTracking')?.hasAttribute('data-done')).toBe(true);
+    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('2 of 8 done');
+  });
+
+  it('says so when a skip is not saved', async () => {
+    setPromptsGuideStep.mockResolvedValue({ ok: false });
+    await render();
+    await openGuide();
+    await click(step('ga')?.querySelector('[data-guide-skip]'));
+    expect(toastError).toHaveBeenCalledWith("Couldn't save that. Try again.");
+    expect(step('ga')?.hasAttribute('data-skipped')).toBe(false);
+  });
+
+  it('reads skipped steps back, and ends with Finish once every step is done or skipped', async () => {
+    getGettingStartedFacts.mockResolvedValue({
+      ...FACTS,
+      gsc: true,
+      ga: true,
+      firstVisit: true,
+      topicPrompts: [3],
+      contentCreated: 1,
+      audits: 1,
+      records: {
+        prompts_guide_optimize: 'skipped',
+        prompts_guide_more_tracking: 'done',
+      },
+    });
+    await render();
+    await openGuide();
+    expect(step('optimize')?.hasAttribute('data-skipped')).toBe(true);
+    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('8 of 8 done');
+    const finished = document.querySelector('[data-guide-finished]');
+    expect(finished?.textContent).toContain("You've finished the guide");
+    expect(document.querySelector('[data-action="prompts.closeGuide"]')?.textContent).toBe(
+      'Finish',
+    );
+
+    await click(finished?.querySelector('button'));
+    expect(document.querySelector('[data-slot="sheet-title"]')).toBeNull();
+  });
+
+  it('can always be closed from its footer', async () => {
+    await render();
+    await openGuide();
+    const close = document.querySelector('[data-action="prompts.closeGuide"]');
+    expect(close?.textContent).toBe('Close guide');
+    expect(document.querySelector('[data-guide-finished]')).toBeNull();
+    await click(close);
+    expect(document.querySelector('[data-slot="sheet-title"]')).toBeNull();
   });
 
   it('ticks nothing when the read fails', async () => {
@@ -216,6 +293,6 @@ describe('PromptsInfo', () => {
     await render();
     await openGuide();
     expect(guideSteps().filter((li) => li.hasAttribute('data-done'))).toHaveLength(0);
-    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('0 of 10 done');
+    expect(document.querySelector('[data-guide-progress]')?.textContent).toBe('0 of 8 done');
   });
 });

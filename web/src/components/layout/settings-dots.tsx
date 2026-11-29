@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import { getSettingsState } from '@/lib/actions/settings-state';
 import { markSeen } from '@/lib/actions/user-brand-state';
+import { whenIdle } from '@/lib/when-idle';
 import {
   SETTINGS_SEEN_KEYS,
   settingsDots,
@@ -60,8 +61,10 @@ export function useSettingsDots(): SettingsDotsView {
   const { canManage } = useUserRole();
   const { isCloud, subscriptionStatus, trialEndsAt } = usePlanContext();
 
+  // After the page's own reads (whenIdle): server actions run one at a time.
   useEffect(() => {
-    if (canManage) readSettingsState(brandId);
+    if (!canManage) return;
+    return whenIdle(() => readSettingsState(brandId));
   }, [canManage, brandId, pathname]);
 
   const read = useSettingsStateStore((s) => s.read);
