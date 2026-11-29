@@ -1364,6 +1364,7 @@
       "noResults": "Bu filtreyle eşleşen KPI yok.",
       "clearFilter": "Filtreyi temizle",
       "removeFailed": "KPI kaldırılamadı. Yalnızca yöneticiler KPI'ları değiştirebilir.",
+      "unread": "{count, plural, one {Bu KPI} other {Bu KPI'lar}} bu sefer okunamadı: {names}. Diğerleri güncel.",
       "error": {
         "title": "KPI'larınız yüklenemedi.",
         "retry": "Tekrar dene"

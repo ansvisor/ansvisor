@@ -182,7 +182,7 @@
         },
         {
           "heading": "KPI status",
-          "text": "- **Goal Reached**: 100% of the goal or more.\n- **On Track**: 70% or more, and not moving the wrong way.\n- **At Risk**: 40 to 69%, or moving the wrong way before the goal is reached.\n- **Off Track**: under 40%."
+          "text": "- **Goal Reached**: 100% of the goal or more.\n- **On Track**: 70% or more, and not moving the wrong way.\n- **At Risk**: 40 to 69%, or moving the wrong way before the goal is reached.\n- **Off Track**: under 40%.\n\nIf a KPI's data can't be read this time, the other KPIs still show, and an amber note names the ones missing, with **Try again**."
         },
         {
           "heading": "Set a new goal",

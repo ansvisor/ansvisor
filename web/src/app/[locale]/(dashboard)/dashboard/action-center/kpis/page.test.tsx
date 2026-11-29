@@ -326,6 +326,29 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
   });
 });
 
+describe('a KPI whose source could not be read', () => {
+  it('shows the rest and says which could not be read, with Try again', async () => {
+    getKpiSnapshots.mockResolvedValue({
+      configured: true,
+      kpis: [snapshot('mentions')],
+      unread: ['ai_visibility'],
+    });
+    const { container, root } = await renderPage();
+    const note = container.querySelector('[role="status"]');
+    expect(note?.textContent).toContain('unread');
+    const props = KpiTable.mock.calls.at(-1)?.[0] as { kpis: unknown[] };
+    expect(props.kpis).toHaveLength(1);
+
+    getKpiSnapshots.mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
+    const retry = [...(note?.querySelectorAll('button') ?? [])].find(
+      (b) => b.textContent === 'error.retry',
+    ) as HTMLElement;
+    await act(async () => retry.click());
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    await act(async () => root.unmount());
+  });
+});
+
 describe('a KPI read that fails or comes back late', () => {
   it('reads once more before saying it could not load', async () => {
     getKpiSnapshots

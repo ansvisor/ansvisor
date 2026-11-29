@@ -1364,6 +1364,7 @@
       "noResults": "이 필터와 일치하는 KPI가 없습니다.",
       "clearFilter": "필터 초기화",
       "removeFailed": "KPI를 삭제할 수 없습니다. 관리자와 매니저만 KPI를 변경할 수 있습니다.",
+      "unread": "이번에는 다음 KPI를 읽지 못했습니다: {names}. 나머지는 최신 상태입니다.",
       "error": {
         "title": "KPI를 불러올 수 없습니다.",
         "retry": "다시 시도"
