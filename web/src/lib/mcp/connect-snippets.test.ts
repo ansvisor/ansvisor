@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { claudeCodeSignInCommand, cursorKeySnippet, vscodeKeySnippet } from './connect-snippets';
+import {
+  claudeCodeSignInCommand,
+  cursorKeySnippet,
+  vscodeInstallLink,
+  vscodeKeySnippet,
+  vscodeSignInSnippet,
+} from './connect-snippets';
 
 /**
  * The Connect AI apps window's setups hold no key: Claude Code signs in,
@@ -37,5 +43,19 @@ describe('connect snippets', () => {
       url: URL,
       headers: { Authorization: 'Bearer ${input:ansvisor-token}' },
     });
+  });
+
+  it('has VS Code sign in: no header, and a one-click install link with the server', () => {
+    expect(JSON.parse(vscodeSignInSnippet(URL))).toEqual({
+      servers: { ansvisor: { type: 'http', url: URL } },
+    });
+    const link = vscodeInstallLink(URL);
+    expect(link.startsWith('vscode:mcp/install?')).toBe(true);
+    expect(JSON.parse(decodeURIComponent(link.split('?')[1]))).toEqual({
+      name: 'ansvisor',
+      type: 'http',
+      url: URL,
+    });
+    expect(vscodeInstallLink(URL, true).startsWith('vscode-insiders:mcp/install?')).toBe(true);
   });
 });
