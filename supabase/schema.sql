@@ -69781,6 +69781,21 @@ notify pgrst, 'reload schema';
 --     counts only on Google's engines, the only ones the worker asks from a
 --     city (CITY_SCRAPERS in server/src/lib/locations.js). ChatGPT Shopping
 --     is left out, as Insights leaves it out.
+--   * Only cells the worker actually asks count (tracking-worker.js skips
+--     the rest, so they could never be answered):
+--       - not an engine in a country it doesn't answer from: read here from
+--         cloro_countries (00364), the same lists the worker reads before a
+--         run, with the caller's engine → provider list map
+--         (p_platform_models, the web's PLATFORM_MODELS, which mirrors the
+--         API's CLORO_COUNTRY_MODELS). As in the worker, an engine with no
+--         map entry or no list read, and an untargeted run, are never
+--         skipped;
+--       - not a city no city list names (isUnknownCity): the caller passes
+--         the city codes it knows (p_known_cities, web/src/config/cities.ts,
+--         kept in step with server/src/lib/cities.js). Null skips neither
+--         check, so an older caller only over-counts.
+--     Today's lists decide every day of the window, so a country an engine
+--     dropped reads as never asked there.
 --   * Received: the expected prompt × platform × location × day cells that
 --     have at least one answer, from the Insights rollup
 --     (insights_prompt_daily). The unit is the expected one, so a run that
@@ -69792,14 +69807,20 @@ notify pgrst, 'reload schema';
 --
 -- Security invoker, like the Insights reads beside it: RLS on prompts,
 -- prompt_sets and the rollup decides whose brand this is. It reads the
--- rollup through its (brand_id, day) index.
+-- rollup through its (brand_id, day) index; cloro_countries is a few
+-- hundred rows every member may read.
+
+-- The first draft of this function took five arguments; never keep both.
+drop function if exists public.brand_data_health(uuid, date, date, text, uuid);
 
 create or replace function public.brand_data_health(
   p_brand_id uuid,
   p_day_from date default null,
   p_day_to date default null,
   p_region text default null,
-  p_topic_id uuid default null
+  p_topic_id uuid default null,
+  p_platform_models jsonb default null,
+  p_known_cities text[] default null
 )
 returns table (
   platform text,
@@ -69829,6 +69850,12 @@ as $$
            least(coalesce(p_day_to, today), today - 1) as complete_to
     from (select (now() at time zone 'utc')::date as today) t
   ),
+  listed as (
+    -- The countries each provider list names (the worker's supportsCountry).
+    select c.model, array_agg(c.country) as countries
+    from public.cloro_countries c
+    group by c.model
+  ),
   cells as (
     -- One per prompt × platform × location, as the worker runs them.
     select a.id as prompt_id, pl.platform, loc.region,
@@ -69841,9 +69868,16 @@ as $$
       union all
       select null::text where coalesce(cardinality(a.regions), 0) = 0
     ) as loc(region)
+    left join listed l on l.model = p_platform_models ->> pl.platform
     where pl.platform <> 'chatgpt-shopping'
       and (loc.region is null or strpos(loc.region, '~') = 0
            or pl.platform in ('google-aio', 'google-aimode'))
+      -- A city no list names is asked by no engine.
+      and (loc.region is null or strpos(loc.region, '~') = 0
+           or p_known_cities is null or upper(loc.region) = any (p_known_cities))
+      -- Nor is an engine in a country its list leaves out.
+      and (loc.region is null or l.model is null
+           or upper(split_part(split_part(loc.region, '~', 1), '-', 1)) = any (l.countries))
       and (p_region is null or loc.region = p_region)
       and a.added_day <= b.day_to
   ),
@@ -69892,12 +69926,12 @@ as $$
   order by d.platform;
 $$;
 
-revoke all on function public.brand_data_health(uuid, date, date, text, uuid) from public, anon;
-grant execute on function public.brand_data_health(uuid, date, date, text, uuid)
+revoke all on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[]) from public, anon;
+grant execute on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[])
   to authenticated, service_role;
 
-comment on function public.brand_data_health(uuid, date, date, text, uuid) is
-  'Data health on Insights (00568): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
+comment on function public.brand_data_health(uuid, date, date, text, uuid, jsonb, text[]) is
+  'Data health on Insights (00568): per platform, the answers the active prompts should have brought in over the window (prompt × platform × location × UTC day on or after the day the prompt was added, less the engine × country pairs and unknown cities the worker skips; today only once answered), how many of those cells were answered, and the last answer. Security invoker: RLS decides the brand.';
 
 notify pgrst, 'reload schema';
 

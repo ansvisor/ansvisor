@@ -9121,6 +9121,8 @@ export type Database = {
           p_brand_id: string
           p_day_from?: string
           p_day_to?: string
+          p_known_cities?: string[]
+          p_platform_models?: Json
           p_region?: string
           p_topic_id?: string
         }

@@ -35,6 +35,8 @@ describe('getDataHealth', () => {
       p_day_to: '2026-11-28',
       p_region: 'US',
       p_topic_id: TOPIC,
+      p_platform_models: expect.any(Object),
+      p_known_cities: expect.any(Array),
     });
     expect(health.rows[0]).toMatchObject({ platform: 'chatgpt-web', missing: 2, percent: 98 });
     expect(health.percent).toBe(98);
@@ -48,7 +50,30 @@ describe('getDataHealth', () => {
       p_day_to: undefined,
       p_region: undefined,
       p_topic_id: undefined,
+      p_platform_models: expect.any(Object),
+      p_known_cities: expect.any(Array),
     });
+  });
+
+  it('hands over what the run skips by: the engine → country list map and the known cities', async () => {
+    await getDataHealth(BRAND);
+    const sent = db.rpc.mock.calls[0][1] as {
+      p_platform_models: Record<string, string>;
+      p_known_cities: string[];
+    };
+    // The same map the API's CLORO_COUNTRY_MODELS keys the country lists by.
+    expect(sent.p_platform_models).toMatchObject({
+      'chatgpt-web': 'chatgpt',
+      'gemini-web': 'gemini',
+      'google-aimode': 'aimode',
+      'google-aio': 'aioverview',
+      'copilot-web': 'bing_aimode',
+    });
+    // City codes as prompts store them; an unknown one is not among them.
+    expect(sent.p_known_cities).toContain('TR~ISTANBUL');
+    expect(sent.p_known_cities).toContain('US~NEW_YORK');
+    expect(sent.p_known_cities).not.toContain('TR~NOWHERE');
+    expect(sent.p_known_cities.every((c) => c === c.toUpperCase())).toBe(true);
   });
 
   it('refuses a bad brand id or day without reading', async () => {

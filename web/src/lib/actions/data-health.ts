@@ -1,7 +1,10 @@
 'use server';
 
 import { z } from 'zod';
+import { CITIES } from '@/config/cities';
 import { dbClient } from '@/lib/supabase/scoped';
+import { cityCode } from '@/lib/region';
+import { PLATFORM_MODELS } from '@/lib/tracking-countries';
 import { parseDataHealth, type DataHealth, type DataHealthArgs } from '@/lib/data-health';
 
 /**
@@ -10,6 +13,12 @@ import { parseDataHealth, type DataHealth, type DataHealthArgs } from '@/lib/dat
  * region and topic. A read through the member's session: RLS on the prompts
  * and the rollup decides whose brand this is, as for the other Insights
  * reads, so it takes no subscription check.
+ *
+ * Expected leaves out what the tracking run never asks: an engine in a
+ * country its provider list leaves out (the lists themselves are read in
+ * SQL, from the same cloro_countries the run reads) and a city no city list
+ * names. The function is handed the engine → provider list map and the known
+ * city codes from the web's own copies, rather than a third copy in SQL.
  */
 
 const day = z.iso.date();
@@ -34,6 +43,8 @@ export async function getDataHealth(
     p_day_to: dayTo,
     p_region: region,
     p_topic_id: topicId,
+    p_platform_models: PLATFORM_MODELS,
+    p_known_cities: CITIES.map((c) => cityCode(c.country, c.id)),
   });
   if (error) throw new Error(error.message);
   return parseDataHealth(data);
