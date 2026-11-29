@@ -790,7 +790,7 @@
     "railTip": "Ansvisor · hover or click to expand"
   },
   "connectAiApps": {
-    "menuLabel": "Connect AI apps",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "Connect AI apps",
     "intro": "Ask about your brand's AI visibility from the app you already use. It acts as you, with your role and your brands.",

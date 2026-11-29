@@ -597,12 +597,13 @@ describe('Sidebar', () => {
 
     beforeEach(() => useConnectAiAppsStore.setState({ open: false }));
 
-    it('comes right after Chat, with its MCP tag, and opens the window', async () => {
+    it('comes right after Chat as MCP, says what it does on hover, and opens the window', async () => {
       await renderWith();
       const order = items();
       const chat = order.findIndex((el) => el.getAttribute('href') === '/dashboard/agent');
       expect(order[chat + 1]).toBe(connect());
-      expect(connect()!.textContent).toBe('Connect AI appsMCP');
+      expect(connect()!.textContent).toBe('MCP');
+      expect(connect()!.getAttribute('title')).toBe('Connect AI apps');
       expect(connect()!.getAttribute('aria-haspopup')).toBe('dialog');
       act(() => connect()!.click());
       expect(useConnectAiAppsStore.getState().open).toBe(true);
@@ -618,7 +619,7 @@ describe('Sidebar', () => {
       useSidebarStore.setState({ isCollapsed: true });
       await renderWith();
       expect(connect()!.textContent).toBe('');
-      expect(connect()!.getAttribute('aria-label')).toBe('Connect AI apps (MCP)');
+      expect(connect()!.getAttribute('aria-label')).toBe('MCP, Connect AI apps');
     });
   });
 });
