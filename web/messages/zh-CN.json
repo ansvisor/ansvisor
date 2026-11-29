@@ -790,7 +790,7 @@
     "railTip": "Ansvisor · 悬停或点击以展开"
   },
   "connectAiApps": {
-    "menuLabel": "连接 AI 应用",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "连接 AI 应用",
     "intro": "在您常用的应用中直接询问品牌的 AI 可见度。它将以您的身份运作，拥有您的角色权限和品牌访问权限。",

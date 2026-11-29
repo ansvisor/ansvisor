@@ -790,7 +790,7 @@
     "railTip": "Ansvisor · survoler ou cliquer pour développer"
   },
   "connectAiApps": {
-    "menuLabel": "Connecter des applications IA",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "Connecter des applications IA",
     "intro": "Interrogez la visibilité IA de votre marque depuis l'application que vous utilisez déjà. Elle agit en votre nom, avec votre rôle et vos marques.",
