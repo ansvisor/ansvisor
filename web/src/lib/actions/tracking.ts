@@ -81,6 +81,7 @@ import {
 } from '@/lib/insights-breakdown';
 import { competitorDomainRows } from '@/lib/competitor-merge';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
+import { timed } from '@/lib/perf/read-timing';
 import {
   answerScore,
   competitorScoreIn,
@@ -673,7 +674,7 @@ const TRACKED_TOPIC_ROWS = 1000;
  */
 export async function getInsightsOpportunities(brandId: string): Promise<InsightsOpportunities> {
   try {
-    const read = await getPromptSuggestions(brandId);
+    const read = await timed('suggestions', () => getPromptSuggestions(brandId));
     if (!read.ok) return { suggestions: [], trackedTopicIds: [], contentUsage: null };
     // ChatGPT Business Hub's (00527) aren't rated for fit, which the card
     // ranks by: they stay in Prompts › Suggestions, and the card's states
@@ -695,7 +696,7 @@ export async function getInsightsOpportunities(brandId: string): Promise<Insight
         : [...new Set((data ?? []).map((r) => r.topic_id as string))];
     };
     const [trackedTopicIds, contentUsage] = await Promise.all([
-      readTrackedTopics(),
+      timed('trackedTopics', readTrackedTopics),
       // Only Suggest content uses it. The server still enforces the quota; an
       // unread one only leaves the button enabled.
       suggestions.length > 0 ? getContentUsage().catch(() => null) : Promise.resolve(null),
@@ -1005,34 +1006,64 @@ async function loadWindowedInsights(
     trendMarkers,
     topicCompetitors,
   ] = await Promise.all([
-    getInsightsSummary(brandId, filterOpts),
+    timed('summary', () => getInsightsSummary(brandId, filterOpts)),
     lenient(
-      getCompetitorComparison(brandId, filterOpts),
+      timed('competitors', () => getCompetitorComparison(brandId, filterOpts)),
       EMPTY_COMPETITORS,
       'competitor comparison',
       'competitors',
     ),
-    lenient(getShareOfVoiceData(brandId, filterOpts), EMPTY_SOV, 'share of voice', 'sov'),
+    lenient(
+      timed('sov', () => getShareOfVoiceData(brandId, filterOpts)),
+      EMPTY_SOV,
+      'share of voice',
+      'sov',
+    ),
     // The chart follows the same window as every other number on the page.
     lenient<VisibilityRateTrendData | null>(
-      getVisibilityRateTrend(brandId, filterOpts),
+      timed('trend', () => getVisibilityRateTrend(brandId, filterOpts)),
       null,
       'visibility trend',
       'trend',
     ),
     lenient(
-      getSamePromptComparison(brandId, filterOpts),
+      timed('comparison', () => getSamePromptComparison(brandId, filterOpts)),
       null,
       'same-prompt comparison',
       'comparison',
     ),
-    lenient(getCoverageKpi(brandId, filterOpts), null, 'coverage', 'coverage'),
-    lenient(getKpiSeries(brandId, filterOpts), null, 'KPI sparklines', 'kpiSeries'),
-    lenient(getPlatformData(brandId, filterOpts), null, 'platforms', 'platforms'),
-    lenient(getChangeDrivers(brandId, filterOpts), null, 'why it changed', 'whyChanged'),
-    lenient(getTrendMarkers(brandId, filterOpts), null, 'trend markers', 'trendMarkers'),
     lenient(
-      getTopicCompetitors(brandId, filterOpts),
+      timed('coverage', () => getCoverageKpi(brandId, filterOpts)),
+      null,
+      'coverage',
+      'coverage',
+    ),
+    lenient(
+      timed('kpiSeries', () => getKpiSeries(brandId, filterOpts)),
+      null,
+      'KPI sparklines',
+      'kpiSeries',
+    ),
+    lenient(
+      timed('platforms', () => getPlatformData(brandId, filterOpts)),
+      null,
+      'platforms',
+      'platforms',
+    ),
+    lenient(
+      timed('whyChanged', () => getChangeDrivers(brandId, filterOpts)),
+      null,
+      'why it changed',
+      'whyChanged',
+    ),
+    lenient(
+      timed('trendMarkers', () => getTrendMarkers(brandId, filterOpts)),
+      null,
+      'trend markers',
+      'trendMarkers',
+    ),
+    lenient(
+      timed('topicCompetitors', () => getTopicCompetitors(brandId, filterOpts)),
       null,
       'topics vs competitors',
       'topicCompetitors',
@@ -1434,7 +1465,9 @@ export async function getInsightsData(
     anchor24h?: boolean;
   },
 ): Promise<InsightsData> {
-  const trackingWindow = opts.anchor24h ? await getTrackingWindow(brandId).catch(() => null) : null;
+  const trackingWindow = opts.anchor24h
+    ? await timed('trackingWindow', () => getTrackingWindow(brandId)).catch(() => null)
+    : null;
   const anchored = trackingWindow?.anchored ?? null;
   const rollup24h = Boolean(opts.anchor24h && trackingWindow?.runDays);
 
@@ -1453,14 +1486,18 @@ export async function getInsightsData(
   // p_topic_id passed through when a topic is selected. Without a completed
   // run-day window, retain the existing raw, anchored fallback. Keep the cached
   // path until the rollup path's latency has been measured.
-  const windowedRead = rollup24h
-    ? loadWindowedInsights(brandId, filterOpts, { strict: false })
-    : anchored
-      ? cachedAnchoredInsights(brandId, filterOpts, anchored).catch((err) => {
-          console.error('[insights] cached 24h read failed, reading live', err);
-          return loadWindowedInsights(brandId, filterOpts, { strict: false });
-        })
-      : loadWindowedInsights(brandId, filterOpts, { strict: false });
+  // Timed whole ("windowed"), beside its parts: on a cache hit the parts
+  // don't run, so "windowed" alone shows what the cache saved.
+  const windowedRead = timed('windowed', () =>
+    rollup24h
+      ? loadWindowedInsights(brandId, filterOpts, { strict: false })
+      : anchored
+        ? cachedAnchoredInsights(brandId, filterOpts, anchored).catch((err) => {
+            console.error('[insights] cached 24h read failed, reading live', err);
+            return loadWindowedInsights(brandId, filterOpts, { strict: false });
+          })
+        : loadWindowedInsights(brandId, filterOpts, { strict: false }),
+  );
 
   // Quota (tracked prompts) and the unfiltered check depend on the caller's
   // org and session, so they are read live on every open. The filters'
@@ -1469,8 +1506,10 @@ export async function getInsightsData(
   // beside this one, so the figures wait for neither.
   const [windowed, trackedPrompts, unfilteredHasData] = await Promise.all([
     windowedRead,
-    getTrackedPromptsKpi(brandId, filterOpts),
-    opts.checkUnfiltered ? brandHasResults(brandId) : Promise.resolve(null),
+    timed('trackedPrompts', () => getTrackedPromptsKpi(brandId, filterOpts)),
+    opts.checkUnfiltered
+      ? timed('hasResults', () => brandHasResults(brandId))
+      : Promise.resolve(null),
   ]);
 
   // insights_aggregates counts the same filtered set the summary shows, so it
