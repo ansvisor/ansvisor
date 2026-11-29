@@ -35,6 +35,7 @@ import { BrandLoader } from '@/components/providers/brand-loader';
 import { BrandGuard } from '@/components/providers/brand-guard';
 import { GettingStartedPageOpened } from '@/components/getting-started/page-opened';
 import { NavSeen } from '@/components/layout/nav-seen';
+import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
 import { getPlan, isCloud, toPlanId } from '@/config/plans';
@@ -369,6 +370,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                   <GettingStartedPageOpened />
                   {/* A menu dot's page opened: its dot clears. */}
                   <NavSeen />
+                  {/* Connect AI apps' window, opened from the menu item under Chat. */}
+                  <ConnectAiAppsDialog />
                   <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>
                     <AiUsageProvider>
                       {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}

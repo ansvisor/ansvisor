@@ -36,6 +36,7 @@ import {
   mcpClientSnippet,
   type McpClient,
 } from '@/lib/mcp/client-setup';
+import { getMcpEndpoint } from '@/lib/mcp/endpoint';
 
 interface ApiKey {
   id: string;
@@ -44,13 +45,6 @@ interface ApiKey {
   last_used_at: string | null;
   revoked_at: string | null;
   created_at: string;
-}
-
-const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') ?? '';
-
-function getMcpEndpoint(): string {
-  const appUrl = configuredAppUrl || (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${appUrl}/api/mcp`;
 }
 
 const MCP_GUIDE_URL = `${siteConfig.links.docs}/guides/mcp-server`;

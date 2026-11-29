@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
+import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import {
   activeChildHref,
@@ -106,8 +107,8 @@ export function MobileNav() {
           <nav className="space-y-0.5 p-3">
             {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
-            {nav.flatMap((group) =>
-              group.items.map((item) => {
+            {nav.flatMap((group, groupIndex) => [
+              ...group.items.map((item) => {
                 if (
                   !shouldShowDashboardNavItem(
                     item,
@@ -255,7 +256,16 @@ export function MobileNav() {
                   </div>
                 );
               }),
-            )}
+              // Connect AI apps, right under Chat (the untitled first group):
+              // it opens its window, and this menu closes behind it.
+              groupIndex === 0 && !group.title ? (
+                <ConnectAiAppsItem
+                  key="connect-ai-apps"
+                  onOpen={() => setOpen(false)}
+                  className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+                />
+              ) : null,
+            ])}
           </nav>
         </div>
         <div className="border-t p-2">
