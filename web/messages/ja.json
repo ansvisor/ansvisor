@@ -870,7 +870,13 @@
     "vscodeByHand": "これを <b>.vscode/mcp.json</b> に貼り付けるか、すべてのワークスペースで使う場合は <b>MCP: Open User Configuration</b> を実行します:",
     "vscodeSignInStep": "VS Codeがサーバーを起動すると、サインインを求められます。Ansvisorが開いたら、サインインして <b>許可</b> をクリックします。",
     "vscodeAgentNote": "Copilot Chatの <b>Agent</b> モードでAnsvisorのツールを使えます。",
-    "useKeyInstead": "代わりにAPIキーを使う"
+    "useKeyInstead": "代わりにAPIキーを使う",
+    "connectedNow": "接続中",
+    "manage": "管理",
+    "lastUsed": "最終使用日: {date}",
+    "notUsed": "未使用",
+    "pillConnected": "接続済み",
+    "alreadyConnected": "{app}はすでに接続されています（{access}）。別のデバイスやアカウントで接続する場合のみ、この手順に従ってください。"
   },
   "accountMenu": {
     "open": "アカウントメニュー",

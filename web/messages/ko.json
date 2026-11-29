@@ -870,7 +870,13 @@
     "vscodeByHand": "이 내용을 <b>.vscode/mcp.json</b>에 붙여넣거나, 모든 워크스페이스에 적용하려면 <b>MCP: Open User Configuration</b>을 실행하세요:",
     "vscodeSignInStep": "VS Code가 서버를 시작하면 로그인을 요청합니다. Ansvisor가 열리면 로그인하고 <b>허용</b>을 클릭하세요.",
     "vscodeAgentNote": "Copilot Chat의 <b>Agent</b> 모드에서 Ansvisor 도구를 사용하세요.",
-    "useKeyInstead": "대신 API 키 사용"
+    "useKeyInstead": "대신 API 키 사용",
+    "connectedNow": "현재 연결됨",
+    "manage": "관리",
+    "lastUsed": "최근 사용: {date}",
+    "notUsed": "아직 사용되지 않음",
+    "pillConnected": "연결됨",
+    "alreadyConnected": "{app}은(는) 이미 연결되어 있습니다({access}). 다른 기기나 계정에서 연결할 때만 이 단계를 따르세요."
   },
   "accountMenu": {
     "open": "계정 메뉴",

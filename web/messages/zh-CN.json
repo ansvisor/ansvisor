@@ -870,7 +870,13 @@
     "vscodeByHand": "将以下内容粘贴到 <b>.vscode/mcp.json</b>，或运行 <b>MCP: Open User Configuration</b> 以用于所有工作区：",
     "vscodeSignInStep": "VS Code 启动服务器时会要求您登录。Ansvisor 打开后，登录并点击<b>允许</b>。",
     "vscodeAgentNote": "在 Copilot Chat 的 <b>Agent</b> 模式下使用 Ansvisor 的工具。",
-    "useKeyInstead": "改用 API 密钥"
+    "useKeyInstead": "改用 API 密钥",
+    "connectedNow": "当前已连接",
+    "manage": "管理",
+    "lastUsed": "上次使用于 {date}",
+    "notUsed": "尚未使用",
+    "pillConnected": "已连接",
+    "alreadyConnected": "{app} 已连接（{access}）。仅在其他设备或账户上连接时才需按以下步骤操作。"
   },
   "accountMenu": {
     "open": "账户菜单",

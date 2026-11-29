@@ -870,7 +870,13 @@
     "vscodeByHand": "الصق هذا في <b>.vscode/mcp.json</b>، أو شغّل <b>MCP: Open User Configuration</b> لكل مساحات العمل:",
     "vscodeSignInStep": "عندما يشغّل VS Code الخادم، سيطلب منك تسجيل الدخول. سيُفتح Ansvisor: سجّل الدخول وانقر على <b>سماح</b>.",
     "vscodeAgentNote": "استخدم أدوات Ansvisor من Copilot Chat في وضع <b>Agent</b>.",
-    "useKeyInstead": "استخدام مفتاح API بدلاً من ذلك"
+    "useKeyInstead": "استخدام مفتاح API بدلاً من ذلك",
+    "connectedNow": "المتصلة الآن",
+    "manage": "إدارة",
+    "lastUsed": "آخر استخدام في {date}",
+    "notUsed": "لم يُستخدم بعد",
+    "pillConnected": "متصل",
+    "alreadyConnected": "تم ربط {app} بالفعل ({access}). اتبع هذه الخطوات فقط لربطه على جهاز أو حساب آخر."
   },
   "accountMenu": {
     "open": "قائمة الحساب",

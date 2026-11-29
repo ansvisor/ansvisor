@@ -870,7 +870,13 @@
     "vscodeByHand": "Collez ceci dans <b>.vscode/mcp.json</b>, ou exécutez <b>MCP: Open User Configuration</b> pour tous les espaces de travail :",
     "vscodeSignInStep": "Quand VS Code démarre le serveur, il vous demande de vous connecter. Ansvisor s'ouvre : connectez-vous et cliquez sur <b>Autoriser</b>.",
     "vscodeAgentNote": "Utilisez les outils d'Ansvisor depuis Copilot Chat en mode <b>Agent</b>.",
-    "useKeyInstead": "Utiliser plutôt une clé API"
+    "useKeyInstead": "Utiliser plutôt une clé API",
+    "connectedNow": "Connectées actuellement",
+    "manage": "Gérer",
+    "lastUsed": "Dernière utilisation le {date}",
+    "notUsed": "Pas encore utilisée",
+    "pillConnected": "Connectée",
+    "alreadyConnected": "{app} est déjà connectée ({access}). Suivez ces étapes uniquement pour la connecter sur un autre appareil ou compte."
   },
   "accountMenu": {
     "open": "Menu du compte",
