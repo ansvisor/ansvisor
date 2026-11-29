@@ -11,9 +11,9 @@ import type { Messages } from '@/i18n/messages';
  * renders or runs there.
  *
  * An extension is active for a workspace only when it is listed and the
- * server's flags allow it (lib/extensions/flag.ts). Its strings live under
- * `extensions.<id>.` in the message bundle, and every label key below is
- * read from there.
+ * server's flags allow it (lib/extensions/flag.ts). Its strings are its
+ * server part's `messages` (ServerExtension), handed only to a workspace it
+ * is on for; every label key below is read from there.
  */
 
 /** Who may see a part of an extension. Self-hosted passes every plan requirement. */
@@ -29,7 +29,7 @@ export type ExtensionMenuSection = 'analytics' | 'execution';
 
 /** An item on the main menu, linking to one of the extension's pages. */
 export interface ExtensionMenuItem extends ExtensionAccess {
-  /** Its label, a key under `extensions.<id>.`. */
+  /** Its label, a key of the extension's messages. */
   labelKey: string;
   icon: ComponentType<{ className?: string }>;
   /** The page it opens: a path under the reserved route, e.g. `overview` for /dashboard/x/<id>/overview. */
@@ -70,7 +70,7 @@ export type ExtensionSlotName = keyof ExtensionSlotProps;
 export interface ExtensionSlotEntry<P> extends ExtensionAccess {
   /** Unique within the extension; a tab's value. */
   id: string;
-  /** A tab's label, a key under `extensions.<id>.`; unused by menu places. */
+  /** A tab's label, a key of the extension's messages; unused by menu places. */
   labelKey?: string;
   component: ComponentType<P>;
 }
@@ -87,12 +87,9 @@ export interface Extension {
   /** Lower-case letters, digits and dashes: the flag allowlist and the address use it. */
   id: string;
   menu?: readonly ExtensionMenuItem[];
-  pages?: readonly ExtensionPage[];
   slots?: { [K in ExtensionSlotName]?: readonly ExtensionSlotEntry<ExtensionSlotProps[K]>[] };
   /** Link tabs on Visibility's tab bar. */
   visibilityTabs?: readonly ExtensionLinkTab[];
-  /** English strings, merged into the bundle under `extensions.<id>`. */
-  messages?: Messages;
 }
 
 /**
@@ -104,4 +101,14 @@ export interface ServerExtension {
   id: string;
   /** Chat tools, as rows of Chat's own registry (lib/chat/registry/define-tool.ts). */
   chatTools?: readonly ChatTool[];
+  /**
+   * Its strings, by key (useExtensionText). Never in the app's message
+   * bundle: the layout hands them only to a workspace the extension is on for.
+   */
+  messages?: Messages;
+  /**
+   * Pages on the reserved route. Server side, so a page's code is sent only
+   * where it renders: to a workspace the extension is on for.
+   */
+  pages?: readonly ExtensionPage[];
 }

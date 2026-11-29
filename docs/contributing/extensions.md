@@ -5,10 +5,10 @@ The web app has a small, generic hook for extra modules that a build may include
 ## The registry
 
 - `web/src/extensions/index.ts` lists the build's extensions. In this repo it exports an empty list.
-- `web/src/extensions/server.ts` lists their server-only parts (Chat tools). In this repo it is empty too.
+- `web/src/extensions/server.ts` lists their server-only parts under the same ids: strings, pages and Chat tool rows. In this repo it is empty too. The browser's code never imports it.
 - A hosted build may replace both files at build time. Self-host leaves them empty.
 
-The contract is `web/src/lib/extensions/types.ts`. An extension may declare menu items, pages, additions to a few named slots, link tabs, strings and server-only Chat tool rows. Each part can require a plan (`minPlan`) or roles (`roles`). Self-hosted passes every plan requirement.
+The contract is `web/src/lib/extensions/types.ts`. An extension may declare menu items, additions to a few named slots and link tabs (client side), plus strings, pages and Chat tool rows (server side). Each part can require a plan (`minPlan`) or roles (`roles`). Self-hosted passes every plan requirement.
 
 ## Where extensions show
 
@@ -23,7 +23,9 @@ The contract is `web/src/lib/extensions/types.ts`. An extension may declare menu
 
 With the registry empty, every place renders nothing, the menu is the same object, and the reserved route answers 404.
 
-Strings go in the extension's `messages` and are merged into the bundle under `extensions.<id>` while `EXTENSIONS_ENABLED` is on.
+Strings go in the server part's `messages`. They are never merged into the app's message bundle. The dashboard layout hands `ExtensionsProvider` only the ids and strings of the extensions on for the viewer's organization. Slots read them with `useExtensionText()`, and so can an extension's own components. A workspace an extension is off for gets none of its strings, labels or page code in props or the page payload.
+
+The client-side part (menu entries, slot components and link tabs) is in the browser's code of a build that lists it. Keep it to label keys, generic icons and small components, and load anything larger with `next/dynamic`. Pick neutral extension ids, because ids appear in addresses.
 
 Chat tool rows are listed for the server by `extensionChatTools(organizationId)` in `web/src/lib/extensions/server.ts`. Chat's run loop doesn't read them yet.
 

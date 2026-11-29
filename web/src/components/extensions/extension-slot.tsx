@@ -1,7 +1,6 @@
 'use client';
 
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react';
 import registry from '@/extensions';
 import type { NavGroup, NavItem } from '@/config/dashboard';
 import { RoleContext } from '@/components/providers/role-provider';
@@ -11,9 +10,10 @@ import {
   activeOf,
   extensionAccessAllowed,
   extensionHref,
-  extensionMessageKey,
+  extensionText,
   type ExtensionViewer,
 } from '@/lib/extensions/access';
+import type { Messages } from '@/i18n/messages';
 import type {
   Extension,
   ExtensionMenuSection,
@@ -28,18 +28,44 @@ import type {
  * extensions are on for the workspace (lib/extensions/server.ts) and hands
  * their ids down; each place then shows only the parts the viewer's plan
  * and role allow. With none listed, or none on, every place renders nothing.
+ *
+ * An extension's strings come the same way, and only for the extensions on
+ * for the workspace (extensionMessagesFor): they are never in the app's
+ * message bundle, so a workspace an extension is off for never gets them.
  */
 
-const ExtensionsContext = createContext<readonly string[]>([]);
+interface ExtensionsState {
+  ids: readonly string[];
+  messages: Readonly<Record<string, Messages>>;
+}
+
+const NONE: ExtensionsState = { ids: [], messages: {} };
+const ExtensionsContext = createContext<ExtensionsState>(NONE);
 
 export function ExtensionsProvider({
   ids,
+  messages,
   children,
 }: {
   ids: readonly string[];
+  /** The strings of the extensions in `ids`, by id; none of any other. */
+  messages: Readonly<Record<string, Messages>>;
   children: ReactNode;
 }) {
-  return <ExtensionsContext.Provider value={ids}>{children}</ExtensionsContext.Provider>;
+  const value = useMemo(() => ({ ids, messages }), [ids, messages]);
+  return <ExtensionsContext.Provider value={value}>{children}</ExtensionsContext.Provider>;
+}
+
+/**
+ * An active extension's string by key (dots for nesting), for the slots and
+ * the extension's own components; the key itself when it has none.
+ */
+export function useExtensionText(): (extensionId: string, key: string) => string {
+  const { messages } = useContext(ExtensionsContext);
+  return useCallback(
+    (extensionId: string, key: string) => extensionText(messages, extensionId, key),
+    [messages],
+  );
 }
 
 /** The viewer as the parts' plan and role requirements read it. */
@@ -51,7 +77,7 @@ function useViewer(): ExtensionViewer {
 
 /** The extensions on for this workspace, as listed; none with an empty registry. */
 export function useActiveExtensions(list: readonly Extension[] = registry): Extension[] {
-  const ids = useContext(ExtensionsContext);
+  const { ids } = useContext(ExtensionsContext);
   return useMemo(() => activeOf(list, ids), [list, ids]);
 }
 
@@ -102,14 +128,14 @@ export function ExtensionTabTriggers({
   name: 'prompts.positions.tabs';
   list?: readonly Extension[];
 }) {
-  const t = useTranslations();
+  const text = useExtensionText();
   const entries = useSlotEntries(name, list);
   if (entries.length === 0) return null;
   return (
     <>
       {entries.map(({ extensionId, entry }) => (
         <TabsTrigger key={tabValue(extensionId, entry.id)} value={tabValue(extensionId, entry.id)}>
-          {t(extensionMessageKey(extensionId, entry.labelKey ?? entry.id))}
+          {text(extensionId, entry.labelKey ?? entry.id)}
         </TabsTrigger>
       ))}
     </>
@@ -149,7 +175,7 @@ export function ExtensionTabContents<N extends 'prompts.positions.tabs'>({
 export function useExtensionLinkTabs(
   list: readonly Extension[] = registry,
 ): { key: string; label: string; href: string }[] {
-  const t = useTranslations();
+  const text = useExtensionText();
   const active = useActiveExtensions(list);
   const viewer = useViewer();
   return active.flatMap((ext) =>
@@ -157,7 +183,7 @@ export function useExtensionLinkTabs(
       .filter((tab) => extensionAccessAllowed(tab, viewer))
       .map((tab) => ({
         key: tabValue(ext.id, tab.id),
-        label: t(extensionMessageKey(ext.id, tab.labelKey)),
+        label: text(ext.id, tab.labelKey),
         href: extensionHref(ext.id, tab.path),
       })),
   );
@@ -178,7 +204,7 @@ export function useExtensionNav(
   nav: NavGroup[],
   list: readonly Extension[] = registry,
 ): NavGroup[] {
-  const t = useTranslations();
+  const text = useExtensionText();
   const active = useActiveExtensions(list);
   const { plan, role } = useViewer();
   return useMemo(() => {
@@ -188,7 +214,7 @@ export function useExtensionNav(
         .map((item) => ({
           group: SECTION_GROUPS[item.section],
           item: {
-            title: t(extensionMessageKey(ext.id, item.labelKey)),
+            title: text(ext.id, item.labelKey),
             href: extensionHref(ext.id, item.path),
             icon: item.icon,
           } satisfies NavItem,
@@ -199,5 +225,5 @@ export function useExtensionNav(
       const extra = items.filter((x) => x.group === group.title).map((x) => x.item);
       return extra.length ? { ...group, items: [...group.items, ...extra] } : group;
     });
-  }, [nav, active, plan, role, t]);
+  }, [nav, active, plan, role, text]);
 }

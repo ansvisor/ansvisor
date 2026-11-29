@@ -1,5 +1,6 @@
 import type { TeamRole } from '@/components/providers/role-provider';
 import type { PlanId } from '@/config/plans';
+import type { Messages } from '@/i18n/messages';
 import type { Extension, ExtensionAccess } from './types';
 
 /** The paid plans from lowest up; self-hosted passes every requirement. */
@@ -39,7 +40,15 @@ export function extensionHref(id: string, path: string): string {
   return tail ? `/dashboard/x/${id}/${tail}` : `/dashboard/x/${id}`;
 }
 
-/** An extension's label key, read from the bundle's root: `extensions.<id>.<key>`. */
-export function extensionMessageKey(id: string, key: string): string {
-  return `extensions.${id}.${key}`;
+/** An extension's string by key (dots for nesting) from its own messages; the key when missing. */
+export function extensionText(
+  messages: Readonly<Record<string, Messages>>,
+  id: string,
+  key: string,
+): string {
+  let at: Messages | string | undefined = Object.hasOwn(messages, id) ? messages[id] : undefined;
+  for (const part of key.split('.')) {
+    at = typeof at === 'object' && Object.hasOwn(at, part) ? at[part] : undefined;
+  }
+  return typeof at === 'string' ? at : key;
 }

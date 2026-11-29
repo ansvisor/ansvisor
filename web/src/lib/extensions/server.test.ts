@@ -8,13 +8,14 @@ import {
   extensionChatTools,
   extensionsAvailable,
   resolveExtensionPage,
-  withExtensionMessages,
+  extensionMessagesFor,
 } from './server';
 import {
   FAKE_EXTENSION_ID,
   FAKE_MESSAGES,
   fakeRegistry,
   fakeServerExtension,
+  fakeServerRegistry,
 } from './testing/fake-extension';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -34,8 +35,7 @@ describe('the public registry', () => {
     expect(activeExtensionIds('org-1')).toEqual([]);
     expect(resolveExtensionPage([FAKE_EXTENSION_ID, 'home'], 'org-1', admin)).toBeNull();
     expect(extensionChatTools('org-1')).toEqual([]);
-    const messages = { a: 'b' };
-    expect(withExtensionMessages(messages)).toBe(messages);
+    expect(extensionMessagesFor(activeExtensionIds('org-1'))).toEqual({});
   });
 });
 
@@ -58,22 +58,39 @@ describe('with an extension listed', () => {
       'org-1',
       admin,
       fakeRegistry,
+      fakeServerRegistry,
     );
     expect(found?.page.path).toBe('home');
     expect(found?.rest).toEqual(['a', 'b']);
     expect(
-      resolveExtensionPage([FAKE_EXTENSION_ID, 'nope'], 'org-1', admin, fakeRegistry),
+      resolveExtensionPage(
+        [FAKE_EXTENSION_ID, 'nope'],
+        'org-1',
+        admin,
+        fakeRegistry,
+        fakeServerRegistry,
+      ),
     ).toBeNull();
-    expect(resolveExtensionPage(['other', 'home'], 'org-1', admin, fakeRegistry)).toBeNull();
-    expect(resolveExtensionPage([], 'org-1', admin, fakeRegistry)).toBeNull();
+    expect(
+      resolveExtensionPage(['other', 'home'], 'org-1', admin, fakeRegistry, fakeServerRegistry),
+    ).toBeNull();
+    expect(resolveExtensionPage([], 'org-1', admin, fakeRegistry, fakeServerRegistry)).toBeNull();
   });
 
   it("keeps a page from a role it doesn't list", () => {
     on();
     const slug = [FAKE_EXTENSION_ID, 'admins'];
-    expect(resolveExtensionPage(slug, 'org-1', admin, fakeRegistry)).not.toBeNull();
     expect(
-      resolveExtensionPage(slug, 'org-1', { plan: 'growth', role: 'analyst' }, fakeRegistry),
+      resolveExtensionPage(slug, 'org-1', admin, fakeRegistry, fakeServerRegistry),
+    ).not.toBeNull();
+    expect(
+      resolveExtensionPage(
+        slug,
+        'org-1',
+        { plan: 'growth', role: 'analyst' },
+        fakeRegistry,
+        fakeServerRegistry,
+      ),
     ).toBeNull();
   });
 
@@ -86,14 +103,18 @@ describe('with an extension listed', () => {
     expect(extensionChatTools('org-2', [fakeServerExtension])).toEqual([]);
   });
 
-  it('merges its strings under extensions.<id> while the flag is on', () => {
-    const messages = { a: 'b' };
-    expect(withExtensionMessages(messages, fakeRegistry)).toBe(messages);
+  it('hands its strings only to a workspace it is on for', () => {
     on('org-1');
-    expect(withExtensionMessages(messages, fakeRegistry)).toEqual({
-      a: 'b',
-      extensions: { [FAKE_EXTENSION_ID]: FAKE_MESSAGES },
-    });
+    const forOrg = (org: string) =>
+      extensionMessagesFor(activeExtensionIds(org, fakeRegistry), fakeServerRegistry);
+    expect(forOrg('org-1')).toEqual({ [FAKE_EXTENSION_ID]: FAKE_MESSAGES });
+    const other = forOrg('org-2');
+    expect(other).toEqual({});
+    for (const text of Object.values(FAKE_MESSAGES)) {
+      expect(JSON.stringify(other)).not.toContain(text);
+    }
+    vi.stubEnv('EXTENSIONS_IDS', 'something-else');
+    expect(forOrg('org-1')).toEqual({});
   });
 });
 

@@ -1,5 +1,5 @@
 import { Box } from 'lucide-react';
-import type { Extension, ServerExtension } from '../types';
+import type { Extension, ExtensionPageProps, ServerExtension } from '../types';
 import type { ChatTool } from '@/lib/chat/registry/define-tool';
 
 /**
@@ -10,14 +10,13 @@ import type { ChatTool } from '@/lib/chat/registry/define-tool';
 export const FAKE_EXTENSION_ID = 'demo-ext';
 
 export const FAKE_MESSAGES = {
-  menu: 'Demo item',
-  tab: 'Demo tab',
-  link: 'Demo link',
+  menu: 'Zqx menu label',
+  tab: 'Zqx tab label',
+  link: 'Zqx link label',
 };
 
 export const fakeExtension = {
   id: FAKE_EXTENSION_ID,
-  messages: FAKE_MESSAGES,
   menu: [
     {
       labelKey: 'menu',
@@ -26,17 +25,6 @@ export const fakeExtension = {
       section: 'analytics',
       minPlan: 'growth',
       roles: ['admin', 'manager'],
-    },
-  ],
-  pages: [
-    {
-      path: 'home',
-      component: ({ rest }) => <p data-testid="demo-page">Demo page {rest.join('/')}</p>,
-    },
-    {
-      path: 'admins',
-      roles: ['admin'],
-      component: () => <p data-testid="demo-page">Demo admins page</p>,
     },
   ],
   slots: {
@@ -70,9 +58,23 @@ export const fakeRegistry: readonly Extension[] = [fakeExtension];
 export const fakeServerExtension: ServerExtension = {
   id: FAKE_EXTENSION_ID,
   chatTools: [{ name: 'demo_tool' } as unknown as ChatTool],
+  messages: FAKE_MESSAGES,
+  pages: [
+    {
+      path: 'home',
+      component: ({ rest }: ExtensionPageProps) => (
+        <p data-testid="demo-page">Demo page {rest.join('/')}</p>
+      ),
+    },
+    {
+      path: 'admins',
+      roles: ['admin'],
+      component: () => <p data-testid="demo-page">Demo admins page</p>,
+    },
+  ],
 };
 
-/** The bundle a client test renders with: the app's, plus the fake's strings. */
-export function withFakeMessages<M extends object>(messages: M): M & { extensions: object } {
-  return { ...messages, extensions: { [FAKE_EXTENSION_ID]: FAKE_MESSAGES } };
-}
+export const fakeServerRegistry: readonly ServerExtension[] = [fakeServerExtension];
+
+/** What the layout hands ExtensionsProvider for a workspace the fake is on for. */
+export const FAKE_PROVIDED_MESSAGES = { [FAKE_EXTENSION_ID]: FAKE_MESSAGES };

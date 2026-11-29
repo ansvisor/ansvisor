@@ -16,7 +16,7 @@ import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
 import { adsEnabled } from '@/lib/ads/flag';
 import { ExtensionsProvider } from '@/components/extensions/extension-slot';
-import { activeExtensionIds } from '@/lib/extensions/server';
+import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
 import { readTourPrefs } from '@/lib/chat/tour-prefs';
 import { firstNameOf } from '@/lib/chat/home';
@@ -130,8 +130,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
   // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
-  // menus and the page get their ids (ExtensionsProvider).
+  // menus and the page get the ids of those on for this workspace, and their
+  // strings only (ExtensionsProvider): nothing of an extension that is off.
   const extensionIds = activeExtensionIds(profile.organization_id);
+  const extensionMessages = extensionMessagesFor(extensionIds);
 
   const [
     { data: org, error: orgError },
@@ -383,7 +385,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                             {/* Desktop sidebar */}
                             <div className="relative hidden md:flex md:flex-shrink-0">
                               <SidebarErrorBoundary>
-                                <ExtensionsProvider ids={extensionIds}>
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
                                   <Sidebar />
                                 </ExtensionsProvider>
                               </SidebarErrorBoundary>
@@ -392,7 +394,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                             {/* Main area, beside Chat's side panel when it is open */}
                             <ChatPanelPage className="flex flex-1 flex-col overflow-hidden">
                               <div className="flex h-16 items-center border-b bg-card px-4 gap-3 md:hidden">
-                                <ExtensionsProvider ids={extensionIds}>
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
                                   <MobileNav />
                                 </ExtensionsProvider>
                               </div>
@@ -408,7 +410,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                 data-slot="dashboard-main"
                                 className="relative flex-1 overflow-y-auto bg-background p-6"
                               >
-                                <ExtensionsProvider ids={extensionIds}>
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
                                   <BrandGuard>{children}</BrandGuard>
                                 </ExtensionsProvider>
                               </main>

@@ -2,15 +2,16 @@ import registry from '@/extensions';
 import serverRegistry from '@/extensions/server';
 import type { Messages } from '@/i18n/messages';
 import type { ChatTool } from '@/lib/chat/registry/define-tool';
-import { activeOf, extensionAccessAllowed, type ExtensionViewer } from './access';
+import { extensionAccessAllowed, type ExtensionViewer } from './access';
 import { extensionEnabled, extensionsOn } from './flag';
 import type { Extension, ExtensionPage, ServerExtension } from './types';
 
 /**
  * Server code only (pages, layouts, route handlers): it reads the server
- * registry and the flags. The server's side of extensions: which listed ones are on for a
- * workspace, the page a reserved address names, their Chat tools and their
- * strings. With nothing listed every answer is empty, whatever the flags.
+ * registry and the flags. The server's side of extensions: which listed
+ * ones are on for a workspace, the page a reserved address names, their
+ * Chat tools and the strings of those on for a workspace. With nothing
+ * listed every answer is empty, whatever the flags.
  */
 
 /** Whether this build lists any extension and EXTENSIONS_ENABLED is on: else none is on anywhere. */
@@ -37,15 +38,13 @@ export function resolveExtensionPage(
   organizationId: string | null | undefined,
   viewer: ExtensionViewer,
   list: readonly Extension[] = registry,
-): { extension: Extension; page: ExtensionPage; rest: string[] } | null {
+  serverList: readonly ServerExtension[] = serverRegistry,
+): { page: ExtensionPage; rest: string[] } | null {
   const [id, path = '', ...rest] = slug;
-  if (!id) return null;
-  const [extension] = activeOf(list, activeExtensionIds(organizationId, list)).filter(
-    (ext) => ext.id === id,
-  );
-  const page = extension?.pages?.find((p) => p.path === path);
-  if (!extension || !page || !extensionAccessAllowed(page, viewer)) return null;
-  return { extension, page, rest };
+  if (!id || !activeExtensionIds(organizationId, list).includes(id)) return null;
+  const page = serverList.find((ext) => ext.id === id)?.pages?.find((p) => p.path === path);
+  if (!page || !extensionAccessAllowed(page, viewer)) return null;
+  return { page, rest };
 }
 
 /** The Chat tools of the extensions on for a workspace. */
@@ -60,17 +59,17 @@ export function extensionChatTools(
 }
 
 /**
- * The bundle with the listed extensions' strings under `extensions.<id>`,
- * while extensions are on for any workspace (the request config has no
- * workspace to ask about). Unchanged with none listed or the flag off.
+ * The strings of these extensions (the ones on for a workspace,
+ * activeExtensionIds), by id, for the layout to hand down; none of any
+ * other extension. Extension strings are never merged into the app's
+ * message bundle, which every workspace gets.
  */
-export function withExtensionMessages(
-  messages: Messages,
-  list: readonly Extension[] = registry,
-): Messages {
-  if (list.length === 0 || !extensionsOn()) return messages;
-  const own: Messages = {};
-  for (const ext of list) if (ext.messages) own[ext.id] = ext.messages;
-  if (Object.keys(own).length === 0) return messages;
-  return { ...messages, extensions: own };
+export function extensionMessagesFor(
+  ids: readonly string[],
+  list: readonly ServerExtension[] = serverRegistry,
+): Record<string, Messages> {
+  const out: Record<string, Messages> = {};
+  if (ids.length === 0 || list.length === 0) return out;
+  for (const ext of list) if (ext.messages && ids.includes(ext.id)) out[ext.id] = ext.messages;
+  return out;
 }

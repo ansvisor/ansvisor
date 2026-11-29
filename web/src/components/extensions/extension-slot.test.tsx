@@ -11,7 +11,7 @@ import { Tabs, TabsList } from '@/components/ui/tabs';
 import {
   FAKE_EXTENSION_ID,
   fakeRegistry,
-  withFakeMessages,
+  FAKE_PROVIDED_MESSAGES,
 } from '@/lib/extensions/testing/fake-extension';
 import type { Extension } from '@/lib/extensions/types';
 import {
@@ -56,10 +56,12 @@ async function render(
 ) {
   await act(async () =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={withFakeMessages(messages)}>
+      <NextIntlClientProvider locale="en" messages={messages}>
         <PlanProvider planId={plan}>
           <RoleProvider role={role}>
-            <ExtensionsProvider ids={ids}>{node}</ExtensionsProvider>
+            <ExtensionsProvider ids={ids} messages={ids.length ? FAKE_PROVIDED_MESSAGES : {}}>
+              {node}
+            </ExtensionsProvider>
           </RoleProvider>
         </PlanProvider>
       </NextIntlClientProvider>,
@@ -132,7 +134,7 @@ describe('extension slots with the public, empty registry', () => {
   it('render nothing without the provider, as outside the dashboard', async () => {
     await act(async () =>
       root.render(
-        <NextIntlClientProvider locale="en" messages={withFakeMessages(messages)}>
+        <NextIntlClientProvider locale="en" messages={messages}>
           <AllSlots list={fakeRegistry} />
         </NextIntlClientProvider>,
       ),
@@ -147,12 +149,12 @@ describe('extension slots with an extension listed', () => {
     await render(<AllSlots list={fakeRegistry} />);
     expect(q('demo-row')!.textContent).toBe('Demo row p1');
     expect(q('demo-item')!.textContent).toBe('Demo item o1');
-    expect(container.querySelector('[role="tab"]')!.textContent).toBe('Demo tab');
+    expect(container.querySelector('[role="tab"]')!.textContent).toBe('Zqx tab label');
     expect(q('demo-panel')!.textContent).toBe('Demo panel p1');
-    expect(q('links')!.textContent).toBe('Demo link');
+    expect(q('links')!.textContent).toBe('Zqx link label');
     expect(q('links')!.querySelector('li')!.dataset.href).toBe('/dashboard/x/demo-ext/home');
     expect(q('nav-same')!.textContent).toBe('false');
-    expect(navItem()!.textContent).toBe('Demo item');
+    expect(navItem()!.textContent).toBe('Zqx menu label');
     expect((navItem() as HTMLElement).dataset.group).toBe('Analytics');
   });
 

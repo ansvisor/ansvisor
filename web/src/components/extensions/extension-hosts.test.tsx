@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
-import { FAKE_EXTENSION_ID, withFakeMessages } from '@/lib/extensions/testing/fake-extension';
+import { FAKE_EXTENSION_ID, FAKE_PROVIDED_MESSAGES } from '@/lib/extensions/testing/fake-extension';
 import { OpportunityRowMenu } from '@/components/content/opportunity-row-menu';
 import { ExtensionsProvider } from './extension-slot';
 
@@ -43,8 +43,8 @@ afterEach(() => {
 async function openMenu(ids: string[]) {
   await act(async () =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={withFakeMessages(messages)}>
-        <ExtensionsProvider ids={ids}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <ExtensionsProvider ids={ids} messages={ids.length ? FAKE_PROVIDED_MESSAGES : {}}>
           <OpportunityRowMenu
             title="Office coffee page"
             opportunityId="o1"

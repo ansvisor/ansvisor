@@ -3,7 +3,6 @@ import { getRequestConfig } from 'next-intl/server';
 import { canPreviewLocales } from '@/lib/i18n/preview';
 import { chooseLocale } from '@/lib/i18n/resolve-locale';
 import { UI_LOCALE_COOKIE, parseUiLocaleCookie } from '@/lib/i18n/ui-locale-cookie';
-import { withExtensionMessages } from '@/lib/extensions/server';
 import { loadMessages } from './messages';
 
 /**
@@ -20,6 +19,5 @@ export default getRequestConfig(async () => {
     canPreview: canPreviewLocales,
   });
 
-  // Any listed extension's strings, under `extensions.<id>` (none in the public build).
-  return { locale, messages: withExtensionMessages(await loadMessages(locale)) };
+  return { locale, messages: await loadMessages(locale) };
 });
