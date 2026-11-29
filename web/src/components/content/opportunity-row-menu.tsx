@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { LoadingDots } from '@/components/ui/loading-dots';
+import { ExtensionSlot } from '@/components/extensions/extension-slot';
 
 /**
  * An Opportunities list row's actions, in one "…" menu as the panel keeps
@@ -33,6 +34,7 @@ import { LoadingDots } from '@/components/ui/loading-dots';
  */
 export function OpportunityRowMenu({
   title,
+  opportunityId,
   editor,
   plan,
   workflow,
@@ -41,6 +43,8 @@ export function OpportunityRowMenu({
 }: {
   /** The opportunity's title, naming the menu for screen readers. */
   title: string;
+  /** Its id, for what an extension adds to the menu (none in the public build). */
+  opportunityId?: string;
   /**
    * The draft written for it (undefined while looked up), or Start for one
    * when `canStart`. A lookup that failed offers to check again instead of
@@ -157,6 +161,9 @@ export function OpportunityRowMenu({
               {t('sendToWorkflow')}
             </DropdownMenuItem>
           ))}
+        {opportunityId && (
+          <ExtensionSlot name="content.opportunities.itemActions" props={{ opportunityId }} />
+        )}
         {/* The full page, in a new tab so the list stays put. */}
         <DropdownMenuItem
           className="gap-2"

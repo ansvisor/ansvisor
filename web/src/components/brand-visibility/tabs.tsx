@@ -15,6 +15,7 @@ import {
 import { menuSectionOf } from '@/lib/menu-access';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useExtensionLinkTabs } from '@/components/extensions/extension-slot';
 
 /** Whether the active brand has Product Visibility as Visibility's fourth tab (hasProductVisibilityTab). */
 export function useProductVisibilityTab(): boolean {
@@ -83,6 +84,8 @@ export function BrandVisibilityTabs({
   const t = useTranslations('brandVisibility.tabs');
   const products = useProductVisibilityTab();
   const hiddenSections = useHiddenMenuSections();
+  // An active extension's link tabs, after Visibility's own (none in the public build).
+  const extensionTabs = useExtensionLinkTabs();
   const tabs = BRAND_VISIBILITY_TABS.filter(({ id, href }) => {
     if (id === 'products' && !products) return false;
     const section = menuSectionOf(href);
@@ -109,6 +112,16 @@ export function BrandVisibilityTabs({
           </BrandVisibilityTabLink>
         );
       })}
+      {extensionTabs.map(({ key, label, href }) => (
+        <Link
+          key={key}
+          href={href}
+          prefetch={false}
+          className="-mb-px shrink-0 pb-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }

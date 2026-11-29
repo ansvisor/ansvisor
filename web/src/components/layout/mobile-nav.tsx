@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, Link } from '@/i18n/navigation';
+import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import {
@@ -46,7 +47,8 @@ export function MobileNav() {
   const chatAgentic = useChatAgentic();
   // Ads only with Ads on (ADS_ENABLED), as the sidebar has it.
   const ads = useAdsEnabled();
-  const nav = dashboardNav;
+  // The menu, with any active extension's items (none in the public build).
+  const nav = useExtensionNav(dashboardNav);
   // Probe once per session — shares the module-level cache with sidebar.tsx
   // so at most one network request is made even when both components mount.
   // None with the new Chat on: that one runs on the plan's AI limit.

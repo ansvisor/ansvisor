@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
 import { carriedParams, PROMPTS_BASE } from '@/lib/prompts-routes';
+import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav, type NavGroup } from '@/config/dashboard';
 import { saveChatRailOpen } from '@/lib/actions/chat-prefs';
 import {
@@ -167,7 +168,8 @@ export function Sidebar() {
   // person expanded it with the logo, a choice kept on them for every device
   // (CHAT-01 item 4f); elsewhere it keeps its own pinned state.
   const chatAgentic = useChatAgentic();
-  const nav = dashboardNav;
+  // The menu, with any active extension's items (none in the public build).
+  const nav = useExtensionNav(dashboardNav);
   const onChat =
     chatAgentic && (pathname === CHAT_AGENTIC_HREF || pathname.startsWith(`${CHAT_AGENTIC_HREF}/`));
   const railOpen = useChatRailStore((s) => s.open);

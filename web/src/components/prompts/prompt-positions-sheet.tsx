@@ -37,6 +37,7 @@ import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ExtensionTabContents, ExtensionTabTriggers } from '@/components/extensions/extension-slot';
 import {
   Tooltip,
   TooltipContent,
@@ -680,6 +681,7 @@ function LatestView({
         <TabsList>
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3">
           <div className="divide-y rounded-lg border">
@@ -696,6 +698,11 @@ function LatestView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{ promptId: data.prompt.id, from: data.window.from, to: data.window.to }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );
@@ -807,6 +814,7 @@ function PeriodView({
           <TabsTrigger value="platforms">{t('tabs.platforms')}</TabsTrigger>
           <TabsTrigger value="history">{t('tabs.history', { count: s.trackedDays })}</TabsTrigger>
           <ImproveTrigger improve={improve} />
+          <ExtensionTabTriggers name="prompts.positions.tabs" />
         </TabsList>
         <TabsContent value="platforms" className="mt-3 space-y-3">
           <HeatmapLegend />
@@ -828,6 +836,11 @@ function PeriodView({
           {content}
           <ImproveTab improve={improve} />
         </TabsContent>
+        <ExtensionTabContents
+          name="prompts.positions.tabs"
+          props={{ promptId: data.prompt.id, from: data.window.from, to: data.window.to }}
+          className="mt-3"
+        />
       </Tabs>
     </div>
   );
