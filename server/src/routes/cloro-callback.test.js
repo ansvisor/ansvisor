@@ -57,6 +57,7 @@ vi.mock('../config/supabase.js', () => ({
 }));
 const submitPromptTask = vi.fn();
 vi.mock('../lib/cloro-scraper.js', async (importOriginal) => ({
+  failureIsNoAnswer: (await importOriginal()).failureIsNoAnswer,
   isLegacyChatgptTask: (await importOriginal()).isLegacyChatgptTask,
   parseScraperResponse: () => ({ text: 'Acme is good.', citations: [], model: 'gpt' }),
   submitPromptTask: (...a) => submitPromptTask(...a),
@@ -260,6 +261,26 @@ describe('POST /cloro/callback for a failed task', () => {
       ]);
     }
     expect(submitPromptTask).not.toHaveBeenCalled();
+  });
+
+  // Logged out, Meta AI ends some "best X" prompts without an answer and
+  // Cloro fails the task; asking again doesn't help (#2779).
+  it("reads a failed Meta AI task as that prompt's no answer: dropped, not an error, not asked again", async () => {
+    pending = { ...PENDING, scraper_id: 'meta-ai-web' };
+
+    await deliver('FAILED');
+    await settled();
+
+    expect(events.filter(([kind]) => kind !== 'read')).toEqual([
+      ['delete', 'cloro_pending_tasks', 'task-1'],
+    ]);
+    expect(submitPromptTask).not.toHaveBeenCalled();
+    expect(handleScraperResult).not.toHaveBeenCalled();
+    expect(log.error).not.toHaveBeenCalled();
+    expect(log.info).toHaveBeenCalledWith(
+      expect.objectContaining({ taskId: 'task-1', scraperId: 'meta-ai-web' }),
+      'cloro callback: no answer for this prompt',
+    );
   });
 
   it('spends nothing more once the plan has ended', async () => {

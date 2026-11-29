@@ -4918,7 +4918,7 @@
         "stop tracking a location"
       ],
       "plan": "all",
-      "updated": "2026-11-25",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -4942,7 +4942,7 @@
         },
         {
           "heading": "Which engines answer from a state or city",
-          "text": "**US states** are asked by every engine from the state itself; Gemini may answer from the whole US instead. Google's engines asked a state country-wide until October 2026, so their answers from before then stay in the country's column.\n\n**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini and Grok answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country."
+          "text": "**US states** are asked by every engine from the state itself; Gemini may answer from the whole US instead. Google's engines asked a state country-wide until October 2026, so their answers from before then stay in the country's column.\n\n**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini, Grok and Meta AI answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country."
         },
         {
           "heading": "What a new location shows",
@@ -5054,7 +5054,7 @@
         "not shared"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -5062,7 +5062,7 @@
         },
         {
           "heading": "Which engines share their searches",
-          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so."
+          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so."
         },
         {
           "heading": "Engines",
@@ -5589,7 +5589,7 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -5598,6 +5598,10 @@
         {
           "heading": "Tracking slots",
           "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Tracking slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+        },
+        {
+          "heading": "Meta AI slots",
+          "text": "Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts, such as \"best running shoes\": those show no Meta AI answer that day, and it isn't asked again."
         },
         {
           "heading": "Volume discount",

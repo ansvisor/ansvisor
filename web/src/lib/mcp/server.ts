@@ -1760,7 +1760,7 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
               platform: z
                 .string()
                 .describe(
-                  'Platform id: chatgpt-web, google-aio, google-aimode, gemini-web, grok-web or claude.',
+                  'Platform id: chatgpt-web, google-aio, google-aimode, gemini-web, copilot-web, grok-web, meta-ai-web or claude.',
                 ),
               title: z.string().min(1).max(200).describe('Task title.'),
               body: z.string().max(1000).optional().describe('What to do, in a sentence or two.'),
