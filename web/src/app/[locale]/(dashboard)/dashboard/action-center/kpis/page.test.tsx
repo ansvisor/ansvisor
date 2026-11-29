@@ -206,7 +206,7 @@ describe('the ready-made KPIs', () => {
     await act(async () => root.unmount());
   });
 
-  it("keeps the note when a second read races the setup, as React's development double run does", async () => {
+  it("sets up once and keeps the note when React's development double run loads twice", async () => {
     getKpiSnapshots
       .mockResolvedValueOnce({ configured: false, kpis: [], everSetUp: false })
       .mockResolvedValueOnce({ configured: false, kpis: [], everSetUp: false })
@@ -223,7 +223,8 @@ describe('the ready-made KPIs', () => {
       );
     });
 
-    expect(seedKpiPresets).toHaveBeenCalledTimes(2);
+    // The first run's load is stale once the second starts: it sets up nothing.
+    expect(seedKpiPresets).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain('presets.setUp');
     await act(async () => root.unmount());
   });
@@ -322,5 +323,30 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
     getKpiSnapshots.mockReturnValue(new Promise(() => {}));
     await renderPage();
     expect(chatPage.mock.lastCall![0].view).toEqual({});
+  });
+});
+
+describe('a KPI read that fails or comes back late', () => {
+  it('reads once more before saying it could not load', async () => {
+    getKpiSnapshots
+      .mockRejectedValueOnce(new Error('canceling statement due to statement timeout'))
+      .mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
+    const { container, root } = await renderPage();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    expect(getKpiSnapshots).toHaveBeenCalledTimes(2);
+    expect(container.textContent).not.toContain('error.title');
+    await act(async () => root.unmount());
+  });
+
+  it('says it could not load when the second read fails too', async () => {
+    getKpiSnapshots.mockRejectedValue(new Error('down'));
+    const { container, root } = await renderPage();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
+    expect(container.textContent).toContain('error.title');
+    await act(async () => root.unmount());
   });
 });
