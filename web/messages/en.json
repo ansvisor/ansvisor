@@ -842,7 +842,26 @@
     "otherSignInTitle": "Sign in",
     "otherSignInBody": "If your app supports MCP sign-in, give it this address with no key or header. It opens Ansvisor: sign in and click <b>Allow</b>.",
     "otherKeyTitle": "API key",
-    "otherKeyBody": "For apps that can't sign in. Create a key in Settings to get a ready-to-paste setup for your app."
+    "otherKeyBody": "For apps that can't sign in. Create a key in Settings to get a ready-to-paste setup for your app.",
+    "waiting": "Waiting for you to allow access in Ansvisor…",
+    "tipsTitle": "Not seeing it yet?",
+    "tipAllow": "Check that you clicked <b>Allow</b> on Ansvisor's page, not Cancel.",
+    "tipWorkspace": "Make sure you're signed in to this workspace in that browser.",
+    "tipUseTool": "Some apps connect only when you first use a tool: ask it something about your brand.",
+    "keepWaiting": "Keep waiting",
+    "anApp": "An app",
+    "connectedTitle": "{app} is connected",
+    "connectedBody": "It acts as you, with your role and your brands.",
+    "connectedVia": "Connected just now · via {host}",
+    "readWrite": "Read and changes",
+    "readOnly": "Read only",
+    "tryAsking": "Try asking",
+    "firstQuestion1": "Which of my tracked prompts lost visibility this week?",
+    "firstQuestion2": "Compare my brand with my top competitor in AI answers.",
+    "firstQuestion3": "What should I create or update next, from my Content plan?",
+    "connectAnother": "Connect another app",
+    "done": "Done",
+    "connectedCount": "{count} connected"
   },
   "accountMenu": {
     "open": "Account menu",
@@ -19147,6 +19166,7 @@
     "apiKeys_connectHint": "The setup includes this key, so copy it now. The <link>MCP guide</link> shows how to keep the key in an environment variable instead.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude and ChatGPT:</b> add this address as a connector and sign in. <b>Other clients:</b> create a key to get a ready-to-paste setup. See the <link>MCP guide</link>.",
     "apiKeys_planNoteSignIn": "Signing in from an app needs a paid plan.",
+    "apiKeys_setupSteps": "Step-by-step setup for your app",
     "apiKeys_connectWhereClaudeDesktopSignIn": "In Claude, open Settings → Connectors → Add custom connector and fill in these fields. Or enter only the name and URL, and sign in to Ansvisor instead of using a key.",
     "connectedApps": {
       "title": "Connected apps",
@@ -19168,12 +19188,13 @@
       "disconnected": "{app} disconnected",
       "disconnectFailed": "Could not disconnect, try again",
       "empty": "No connected apps.",
-      "emptyHint": "In Claude or ChatGPT, add <b>{url}</b> as a connector and sign in.",
       "idleNote": "An app you haven't used for 30 days is disconnected on its own.",
       "trialNote": "Signing in from an app needs a paid plan. In the free trial, use an API key below: it reads your data.",
       "endedNote": "Your workspace's plan has ended. Connected apps work again once an admin chooses a plan.",
       "askAdmin": "Ask an admin to choose a plan.",
-      "choosePlan": "Choose a plan"
+      "choosePlan": "Choose a plan",
+      "connectApp": "Connect an app",
+      "emptyHintConnect": "Use Claude, ChatGPT or another AI app? <link>Connect it in a few steps</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Run in your terminal.",

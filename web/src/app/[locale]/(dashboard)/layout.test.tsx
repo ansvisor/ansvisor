@@ -108,7 +108,11 @@ vi.mock('next/headers', async (original) => ({
 const redirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT ${url}`);
 });
-vi.mock('next/navigation', () => ({ redirect: (url: string) => redirect(url) }));
+vi.mock('next/navigation', () => ({
+  redirect: (url: string) => redirect(url),
+  // The Connect AI apps window reads ?connect.
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -117,7 +121,7 @@ vi.mock('@/i18n/navigation', () => ({
     </a>
   ),
   usePathname: () => '/dashboard/insights',
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock('@/lib/demo/demo-client', () => ({
   ensureDemoBrand: vi.fn(),
