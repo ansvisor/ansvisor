@@ -842,7 +842,26 @@
     "otherSignInTitle": "로그인",
     "otherSignInBody": "앱이 MCP 로그인을 지원한다면 키나 헤더 없이 이 주소를 입력하세요. Ansvisor가 열리면 로그인하고 <b>허용</b>을 클릭하세요.",
     "otherKeyTitle": "API 키",
-    "otherKeyBody": "로그인할 수 없는 앱용입니다. 설정에서 키를 만들면 앱에 바로 붙여넣을 수 있는 설정이 제공됩니다."
+    "otherKeyBody": "로그인할 수 없는 앱용입니다. 설정에서 키를 만들면 앱에 바로 붙여넣을 수 있는 설정이 제공됩니다.",
+    "waiting": "Ansvisor에서 액세스를 허용하기를 기다리는 중…",
+    "tipsTitle": "아직 표시되지 않나요?",
+    "tipAllow": "Ansvisor 페이지에서 취소가 아닌 <b>허용</b>을 클릭했는지 확인하세요.",
+    "tipWorkspace": "해당 브라우저에서 이 워크스페이스에 로그인되어 있는지 확인하세요.",
+    "tipUseTool": "일부 앱은 도구를 처음 사용할 때 연결됩니다. 브랜드에 대해 무엇이든 물어보세요.",
+    "keepWaiting": "계속 기다리기",
+    "anApp": "앱",
+    "connectedTitle": "{app}이(가) 연결되었습니다",
+    "connectedBody": "회원님의 역할과 브랜드 권한으로 회원님을 대신해 작동합니다.",
+    "connectedVia": "방금 연결됨 · {host} 경유",
+    "readWrite": "읽기 및 수정",
+    "readOnly": "읽기 전용",
+    "tryAsking": "이렇게 물어보세요",
+    "firstQuestion1": "이번 주에 가시성이 떨어진 추적 중인 Prompt는 무엇인가요?",
+    "firstQuestion2": "AI 답변에서 내 브랜드와 최대 경쟁사를 비교해 주세요.",
+    "firstQuestion3": "콘텐츠 플랜을 바탕으로 다음에 무엇을 만들거나 업데이트해야 하나요?",
+    "connectAnother": "다른 앱 연결",
+    "done": "완료",
+    "connectedCount": "연결됨: {count}"
   },
   "accountMenu": {
     "open": "계정 메뉴",
@@ -19561,6 +19580,7 @@
     "apiKeys_connectHint": "설정에 이 키가 포함되어 있으므로 지금 복사하세요. 키를 환경 변수에 보관하는 방법은 <link>MCP 가이드</link>를 참조하세요.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude 및 ChatGPT:</b> 이 주소를 커넥터로 추가하고 로그인하세요. <b>기타 클라이언트:</b> 바로 붙여넣을 수 있는 설정을 가져오려면 키를 생성하세요. 자세한 내용은 <link>MCP 가이드</link>를 참조하세요.",
     "apiKeys_planNoteSignIn": "앱에서 로그인하려면 유료 요금제가 필요합니다.",
+    "apiKeys_setupSteps": "앱별 단계별 설정 방법",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Claude에서 설정 → 커넥터 → 커스텀 커넥터 추가를 열고 다음 필드를 입력하세요. 또는 이름과 URL만 입력하고 키를 사용하는 대신 Ansvisor에 로그인할 수도 있습니다.",
     "connectedApps": {
       "title": "연결된 앱",
@@ -19582,12 +19602,13 @@
       "disconnected": "{app} 연결이 해제되었습니다",
       "disconnectFailed": "연결을 해제하지 못했습니다. 다시 시도해 주세요",
       "empty": "연결된 앱이 없습니다.",
-      "emptyHint": "Claude 또는 ChatGPT에서 <b>{url}</b>을(를) 커넥터로 추가하고 로그인하세요.",
       "idleNote": "30일 동안 사용하지 않은 앱은 자동으로 연결이 해제됩니다.",
       "trialNote": "앱에서 로그인하려면 유료 요금제가 필요합니다. 무료 체험 기간에는 아래의 API 키를 사용하여 데이터를 읽을 수 있습니다.",
       "endedNote": "워크스페이스 요금제가 종료되었습니다. 관리자가 요금제를 선택하면 연결된 앱이 다시 작동합니다.",
       "askAdmin": "관리자에게 플랜 선택을 요청하세요.",
-      "choosePlan": "플랜 선택"
+      "choosePlan": "플랜 선택",
+      "connectApp": "앱 연결",
+      "emptyHintConnect": "Claude, ChatGPT 또는 다른 AI 앱을 사용하시나요? <link>몇 단계만으로 연결하세요</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "터미널에서 실행하세요.",

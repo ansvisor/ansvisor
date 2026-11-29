@@ -842,7 +842,26 @@
     "otherSignInTitle": "Anmelden",
     "otherSignInBody": "Wenn Ihre App die MCP-Anmeldung unterstützt, geben Sie ihr diese Adresse ohne Schlüssel oder Header. Ansvisor öffnet sich: Melden Sie sich an und klicken Sie auf <b>Zulassen</b>.",
     "otherKeyTitle": "API-Schlüssel",
-    "otherKeyBody": "Für Apps, die keine Anmeldung unterstützen. Erstellen Sie in den Einstellungen einen Schlüssel, um eine sofort einsetzbare Konfiguration für Ihre App zu erhalten."
+    "otherKeyBody": "Für Apps, die keine Anmeldung unterstützen. Erstellen Sie in den Einstellungen einen Schlüssel, um eine sofort einsetzbare Konfiguration für Ihre App zu erhalten.",
+    "waiting": "Warten, bis Sie den Zugriff in Ansvisor zulassen…",
+    "tipsTitle": "Noch nicht zu sehen?",
+    "tipAllow": "Prüfen Sie, ob Sie auf der Seite von Ansvisor auf <b>Zulassen</b> geklickt haben, nicht auf Abbrechen.",
+    "tipWorkspace": "Stellen Sie sicher, dass Sie in diesem Browser bei diesem Workspace angemeldet sind.",
+    "tipUseTool": "Manche Apps verbinden sich erst, wenn Sie zum ersten Mal ein Tool nutzen: Fragen Sie die App etwas zu Ihrer Marke.",
+    "keepWaiting": "Weiter warten",
+    "anApp": "Eine App",
+    "connectedTitle": "{app} ist verbunden",
+    "connectedBody": "Die App agiert in Ihrem Namen, mit Ihrer Rolle und Ihren Marken.",
+    "connectedVia": "Gerade verbunden · über {host}",
+    "readWrite": "Lesen und Ändern",
+    "readOnly": "Nur Lesen",
+    "tryAsking": "Fragen Sie zum Beispiel",
+    "firstQuestion1": "Welche meiner getrackten Prompts haben diese Woche an Sichtbarkeit verloren?",
+    "firstQuestion2": "Vergleiche meine Marke in KI-Antworten mit meinem stärksten Mitbewerber.",
+    "firstQuestion3": "Was sollte ich laut meinem Inhalte-Plan als Nächstes erstellen oder aktualisieren?",
+    "connectAnother": "Weitere App verbinden",
+    "done": "Fertig",
+    "connectedCount": "Verbunden: {count}"
   },
   "accountMenu": {
     "open": "Konto-Menü",
@@ -19600,6 +19619,7 @@
     "apiKeys_connectHint": "Die Konfiguration enthält diesen Schlüssel, kopieren Sie ihn also jetzt. Der <link>MCP-Leitfaden</link> zeigt, wie Sie den Schlüssel stattdessen in einer Umgebungsvariable speichern.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude und ChatGPT:</b> Fügen Sie diese Adresse als Connector hinzu und melden Sie sich an. <b>Andere Clients:</b> Erstellen Sie einen Schlüssel, um eine sofort einsetzbare Konfiguration zu erhalten. Siehe <link>MCP-Leitfaden</link>.",
     "apiKeys_planNoteSignIn": "Die Anmeldung über eine App erfordert einen kostenpflichtigen Plan.",
+    "apiKeys_setupSteps": "Schritt-für-Schritt-Einrichtung für Ihre App",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Öffnen Sie in Claude Settings → Connectors → Add custom connector und füllen Sie diese Felder aus. Oder geben Sie nur den Namen und die URL ein und melden Sie sich bei Ansvisor an, anstatt einen Schlüssel zu verwenden.",
     "connectedApps": {
       "title": "Verbundene Apps",
@@ -19621,12 +19641,13 @@
       "disconnected": "{app} getrennt",
       "disconnectFailed": "Trennen fehlgeschlagen, bitte erneut versuchen",
       "empty": "Keine verbundenen Apps.",
-      "emptyHint": "Fügen Sie in Claude oder ChatGPT <b>{url}</b> als Connector hinzu und melden Sie sich an.",
       "idleNote": "Eine App, die Sie 30 Tage lang nicht verwendet haben, wird automatisch getrennt.",
       "trialNote": "Die Anmeldung über eine App erfordert einen kostenpflichtigen Plan. Nutzen Sie im kostenlosen Testzeitraum einen API-Schlüssel unten: Er liest Ihre Daten.",
       "endedNote": "Der Plan Ihres Workspaces ist abgelaufen. Verbundene Apps funktionieren wieder, sobald ein Administrator einen Plan auswählt.",
       "askAdmin": "Bitten Sie einen Administrator, einen Tarif auszuwählen.",
-      "choosePlan": "Tarif auswählen"
+      "choosePlan": "Tarif auswählen",
+      "connectApp": "App verbinden",
+      "emptyHintConnect": "Sie nutzen Claude, ChatGPT oder eine andere KI-App? <link>In wenigen Schritten verbinden</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "In Ihrem Terminal ausführen.",

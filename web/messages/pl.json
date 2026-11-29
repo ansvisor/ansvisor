@@ -842,7 +842,26 @@
     "otherSignInTitle": "Logowanie",
     "otherSignInBody": "Jeśli Twoja aplikacja obsługuje logowanie przez MCP, podaj jej ten adres bez klucza i nagłówka. Otworzy się Ansvisor: zaloguj się i kliknij <b>Zezwól</b>.",
     "otherKeyTitle": "Klucz API",
-    "otherKeyBody": "Dla aplikacji, które nie obsługują logowania. Utwórz klucz w Ustawieniach, aby uzyskać gotową do wklejenia konfigurację dla swojej aplikacji."
+    "otherKeyBody": "Dla aplikacji, które nie obsługują logowania. Utwórz klucz w Ustawieniach, aby uzyskać gotową do wklejenia konfigurację dla swojej aplikacji.",
+    "waiting": "Czekamy, aż zezwolisz na dostęp w Ansvisor…",
+    "tipsTitle": "Nadal nic nie widać?",
+    "tipAllow": "Sprawdź, czy na stronie Ansvisor kliknięto <b>Zezwól</b>, a nie Anuluj.",
+    "tipWorkspace": "Upewnij się, że w tej przeglądarce zalogowano Cię do tego obszaru roboczego.",
+    "tipUseTool": "Niektóre aplikacje łączą się dopiero przy pierwszym użyciu narzędzia: zapytaj o coś na temat swojej marki.",
+    "keepWaiting": "Czekaj dalej",
+    "anApp": "Aplikacja",
+    "connectedTitle": "Połączono: {app}",
+    "connectedBody": "Działa w Twoim imieniu, z Twoją rolą i Twoimi markami.",
+    "connectedVia": "Połączono przed chwilą · przez {host}",
+    "readWrite": "Odczyt i zmiany",
+    "readOnly": "Tylko do odczytu",
+    "tryAsking": "Zapytaj na przykład",
+    "firstQuestion1": "Które z moich śledzonych Promptów straciły widoczność w tym tygodniu?",
+    "firstQuestion2": "Porównaj moją markę z moim największym konkurentem w odpowiedziach AI.",
+    "firstQuestion3": "Co warto teraz utworzyć lub zaktualizować według mojego Planu treści?",
+    "connectAnother": "Połącz kolejną aplikację",
+    "done": "Gotowe",
+    "connectedCount": "połączone: {count}"
   },
   "accountMenu": {
     "open": "Menu konta",
@@ -19587,6 +19606,7 @@
     "apiKeys_connectHint": "Konfiguracja zawiera ten klucz, więc skopiuj go teraz. W <link>przewodniku po MCP</link> dowiesz się, jak zamiast tego przechowywać klucz w zmiennej środowiskowej.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude i ChatGPT:</b> dodaj ten adres jako łącznik i zaloguj się. <b>Inni klienci:</b> utwórz klucz, aby uzyskać gotową do wklejenia konfigurację. Zobacz <link>przewodnik po MCP</link>.",
     "apiKeys_planNoteSignIn": "Logowanie z aplikacji wymaga płatnego planu.",
+    "apiKeys_setupSteps": "Konfiguracja krok po kroku dla Twojej aplikacji",
     "apiKeys_connectWhereClaudeDesktopSignIn": "W Claude otwórz Ustawienia → Łączniki → Dodaj własny łącznik i wypełnij te pola. Możesz też podać tylko nazwę i adres URL oraz zalogować się do Ansvisor zamiast używać klucza.",
     "connectedApps": {
       "title": "Połączone aplikacje",
@@ -19608,12 +19628,13 @@
       "disconnected": "Rozłączono aplikację {app}",
       "disconnectFailed": "Nie udało się rozłączyć, spróbuj ponownie",
       "empty": "Brak połączonych aplikacji.",
-      "emptyHint": "W Claude lub ChatGPT dodaj <b>{url}</b> jako łącznik i zaloguj się.",
       "idleNote": "Aplikacja nieużywana przez 30 dni zostanie rozłączona automatycznie.",
       "trialNote": "Logowanie z aplikacji wymaga płatnego planu. W bezpłatnym okresie próbnym użyj klucza API poniżej: odczytuje Twoje dane.",
       "endedNote": "Plan Twojego obszaru roboczego dobiegł końca. Połączone aplikacje zaczną działać ponownie, gdy Administrator wybierze plan.",
       "askAdmin": "Poproś Administratora o wybranie planu.",
-      "choosePlan": "Wybierz plan"
+      "choosePlan": "Wybierz plan",
+      "connectApp": "Połącz aplikację",
+      "emptyHintConnect": "Używasz Claude, ChatGPT lub innej aplikacji AI? <link>Połącz ją w kilku krokach</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Uruchom w swoim terminalu.",

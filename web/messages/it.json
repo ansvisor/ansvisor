@@ -842,7 +842,26 @@
     "otherSignInTitle": "Accedi",
     "otherSignInBody": "Se la tua app supporta l'accesso MCP, indicale questo indirizzo senza chiave né header. Si apre Ansvisor: accedi e fai clic su <b>Consenti</b>.",
     "otherKeyTitle": "Chiave API",
-    "otherKeyBody": "Per le app che non possono accedere. Crea una chiave in Impostazioni per ottenere una configurazione pronta da incollare per la tua app."
+    "otherKeyBody": "Per le app che non possono accedere. Crea una chiave in Impostazioni per ottenere una configurazione pronta da incollare per la tua app.",
+    "waiting": "In attesa che tu consenta l'accesso in Ansvisor…",
+    "tipsTitle": "Non lo vedi ancora?",
+    "tipAllow": "Verifica di aver fatto clic su <b>Consenti</b> nella pagina di Ansvisor, non su Annulla.",
+    "tipWorkspace": "Assicurati di aver effettuato l'accesso a questo spazio di lavoro in quel browser.",
+    "tipUseTool": "Alcune app si connettono solo al primo utilizzo di uno strumento: chiedile qualcosa sul tuo brand.",
+    "keepWaiting": "Continua ad attendere",
+    "anApp": "Un'app",
+    "connectedTitle": "{app} è connessa",
+    "connectedBody": "Agisce a tuo nome, con il tuo ruolo e i tuoi brand.",
+    "connectedVia": "Connessa ora · tramite {host}",
+    "readWrite": "Lettura e modifiche",
+    "readOnly": "Sola lettura",
+    "tryAsking": "Prova a chiedere",
+    "firstQuestion1": "Quali dei miei Prompt monitorati hanno perso visibilità questa settimana?",
+    "firstQuestion2": "Confronta il mio brand con il mio principale concorrente nelle risposte dell'IA.",
+    "firstQuestion3": "Cosa dovrei creare o aggiornare adesso, in base al mio Piano dei contenuti?",
+    "connectAnother": "Connetti un'altra app",
+    "done": "Fine",
+    "connectedCount": "Connesse: {count}"
   },
   "accountMenu": {
     "open": "Menu account",
@@ -19596,6 +19615,7 @@
     "apiKeys_connectHint": "La configurazione include questa chiave, quindi copiala ora. La <link>guida a MCP</link> mostra come salvare invece la chiave in una variabile di ambiente.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude e ChatGPT:</b> aggiungi questo indirizzo come connettore ed esegui l'accesso. <b>Altri client:</b> crea una chiave per ottenere una configurazione pronta da incollare. Consulta la <link>guida a MCP</link>.",
     "apiKeys_planNoteSignIn": "L'accesso da un'app richiede un piano a pagamento.",
+    "apiKeys_setupSteps": "Configurazione passo passo per la tua app",
     "apiKeys_connectWhereClaudeDesktopSignIn": "In Claude, apri Impostazioni → Connettori → Aggiungi connettore personalizzato e compila questi campi. Oppure inserisci solo il nome e l'URL, ed esegui l'accesso ad Ansvisor invece di usare una chiave.",
     "connectedApps": {
       "title": "App connesse",
@@ -19617,12 +19637,13 @@
       "disconnected": "{app} disconnessa",
       "disconnectFailed": "Impossibile disconnettere, riprova",
       "empty": "Nessuna app connessa.",
-      "emptyHint": "In Claude o ChatGPT, aggiungi <b>{url}</b> come connettore ed effettua l'accesso.",
       "idleNote": "Un'app non utilizzata per 30 giorni viene disconnessa automaticamente.",
       "trialNote": "L'accesso da un'app richiede un piano a pagamento. Durante la prova gratuita, usa una chiave API qui sotto: consente di leggere i tuoi dati.",
       "endedNote": "Il piano del tuo spazio di lavoro è terminato. Le app connesse riprenderanno a funzionare non appena un Amministratore sceglierà un piano.",
       "askAdmin": "Chieda a un Amministratore di scegliere un piano.",
-      "choosePlan": "Scegli un piano"
+      "choosePlan": "Scegli un piano",
+      "connectApp": "Connetti un'app",
+      "emptyHintConnect": "Usi Claude, ChatGPT o un'altra app IA? <link>Connettila in pochi passaggi</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Esegui nel tuo terminale.",
