@@ -215,6 +215,9 @@ const OPEN_ROUTES: Record<string, string> = {
   // Its Approve and Reject (internal/chat/slack/decide) check the plan.
   'internal/chat/slack/card:POST':
     "reads the card an agent run waits on for the API server's Slack message; nothing written",
+  // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
+  'internal/visibility-prewarm:POST':
+    "warms the Visibility cache with reads after the server's run stamp; no table written",
 };
 
 /** What checks a route's plan before it writes. */

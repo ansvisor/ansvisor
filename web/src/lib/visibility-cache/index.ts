@@ -7,6 +7,7 @@ import { recordCache, type ReadCache } from '@/lib/perf/read-timing';
 import { dbClient, withDbClient } from '@/lib/supabase/scoped';
 import { visibilityCacheEnabled, visibilityCacheOn } from './flag';
 import { visibilityCacheTag } from './invalidate';
+import { settledBySignal } from './settle-signal';
 import { readDataVersion } from './version';
 
 /**
@@ -23,8 +24,10 @@ import { readDataVersion } from './version';
  *      read with the service role and the cache is never read ("skip", access).
  *      Then the brand's data version, with the service role.
  *   3. VISIBILITY_CACHE_ORGS without the brand's workspace: live ("off").
- *   4. No stable key (keys.ts), the brand settling after new answers, or
- *      within minutes of UTC midnight: live, nothing stored ("skip").
+ *   4. No stable key (keys.ts), the brand settling after new answers (unless
+ *      a pre-warm carries the server's word that its rollups are refreshed,
+ *      settle-signal.ts), or within minutes of UTC midnight: live, nothing
+ *      stored ("skip").
  *   5. The cache: a stored entry is served ("hit"); otherwise the read runs
  *      with the service role (the cache can't read the caller's cookies;
  *      every loader scopes its reads by brand, and access was checked in 2)
@@ -118,6 +121,12 @@ function adminClient(): Promise<SupabaseClient> {
   return adminImport;
 }
 
+/** Whether `now` is too close to UTC midnight for anything to be stored. */
+export function nearUtcMidnight(now: number): boolean {
+  const intoDay = now % DAY_MS;
+  return intoDay < MIDNIGHT_MARGIN_MS || intoDay > DAY_MS - MIDNIGHT_MARGIN_MS;
+}
+
 async function readAccess(
   brandId: string,
 ): Promise<{ id: string; organization_id: string | null } | null> {
@@ -169,11 +178,8 @@ export async function cachedVisibilityRead<T>(options: CachedReadOptions<T>): Pr
     return live();
   }
   if (decision !== 'cache' || !version) return skip(decision);
-  if (!version.settled) return skip('settling');
-  const intoDay = now % DAY_MS;
-  if (intoDay < MIDNIGHT_MARGIN_MS || intoDay > DAY_MS - MIDNIGHT_MARGIN_MS) {
-    return skip('window');
-  }
+  if (!version.settled && !settledBySignal(brandId, version)) return skip('settling');
+  if (nearUtcMidnight(now)) return skip('window');
 
   const keyHash = createHash('sha256').update(JSON.stringify(key)).digest('hex').slice(0, 40);
   const today = new Date(now).toISOString().slice(0, 10);
