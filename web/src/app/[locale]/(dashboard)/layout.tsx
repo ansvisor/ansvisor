@@ -15,6 +15,8 @@ import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provide
 import { chatAgenticEnabled } from '@/lib/chat/flag';
 import { AdsProvider } from '@/components/providers/ads-provider';
 import { adsEnabled } from '@/lib/ads/flag';
+import { ExtensionsProvider } from '@/components/extensions/extension-slot';
+import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
 import { readTourPrefs } from '@/lib/chat/tour-prefs';
 import { firstNameOf } from '@/lib/chat/home';
@@ -33,6 +35,7 @@ import { BrandLoader } from '@/components/providers/brand-loader';
 import { BrandGuard } from '@/components/providers/brand-guard';
 import { GettingStartedPageOpened } from '@/components/getting-started/page-opened';
 import { NavSeen } from '@/components/layout/nav-seen';
+import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
 import { getPlan, isCloud, toPlanId } from '@/config/plans';
@@ -127,6 +130,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const chatOn = chatAgenticEnabled(profile.organization_id);
   // Ads (ADS_ENABLED): in development, off in production; the same for every workspace.
   const adsOn = adsEnabled();
+  // Extensions (src/extensions, EXTENSIONS_ENABLED): none listed, none on. The
+  // menus and the page get the ids of those on for this workspace, and their
+  // strings only (ExtensionsProvider): nothing of an extension that is off.
+  const extensionIds = activeExtensionIds(profile.organization_id);
+  const extensionMessages = extensionMessagesFor(extensionIds);
 
   const [
     { data: org, error: orgError },
@@ -362,6 +370,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                   <GettingStartedPageOpened />
                   {/* A menu dot's page opened: its dot clears. */}
                   <NavSeen />
+                  {/* Connect AI apps' window, opened from the menu item under Chat. */}
+                  <ConnectAiAppsDialog />
                   <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>
                     <AiUsageProvider>
                       {/* The Get more window, for every limit on the page (CHAT-18 §B item 6). */}
@@ -378,14 +388,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
                             {/* Desktop sidebar */}
                             <div className="relative hidden md:flex md:flex-shrink-0">
                               <SidebarErrorBoundary>
-                                <Sidebar />
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
+                                  <Sidebar />
+                                </ExtensionsProvider>
                               </SidebarErrorBoundary>
                             </div>
 
                             {/* Main area, beside Chat's side panel when it is open */}
                             <ChatPanelPage className="flex flex-1 flex-col overflow-hidden">
                               <div className="flex h-16 items-center border-b bg-card px-4 gap-3 md:hidden">
-                                <MobileNav />
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
+                                  <MobileNav />
+                                </ExtensionsProvider>
                               </div>
                               <ReadOnlyBanner />
                               <PlanEndsBanner />
@@ -399,7 +413,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
                                 data-slot="dashboard-main"
                                 className="relative flex-1 overflow-y-auto bg-background p-6"
                               >
-                                <BrandGuard>{children}</BrandGuard>
+                                <ExtensionsProvider ids={extensionIds} messages={extensionMessages}>
+                                  <BrandGuard>{children}</BrandGuard>
+                                </ExtensionsProvider>
                               </main>
                               <TrackingJobHandoff />
                               <FirstRunReady />

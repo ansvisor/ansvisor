@@ -6,6 +6,7 @@ import { Loader2, Plug } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -325,23 +326,29 @@ function PaaCard({
               return (
                 <li key={question} className="flex items-start justify-between gap-2">
                   <span className="min-w-0 break-words text-sm">{question}</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 shrink-0 px-2 text-xs"
-                    disabled={!canManage || done || tracking !== null}
-                    title={canManage ? undefined : t('paa.trackNotAllowed')}
-                    aria-label={
-                      done ? t('paa.trackedLabel', { question }) : t('paa.trackLabel', { question })
-                    }
-                    onClick={() => void track(question)}
+                  <DisabledReason
+                    reason={canManage ? null : t('paa.trackNotAllowed')}
+                    className="shrink-0"
                   >
-                    {tracking === question
-                      ? t('paa.tracking')
-                      : done
-                        ? t('paa.tracked')
-                        : t('paa.track')}
-                  </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-6 shrink-0 px-2 text-xs"
+                      disabled={!canManage || done || tracking !== null}
+                      aria-label={
+                        done
+                          ? t('paa.trackedLabel', { question })
+                          : t('paa.trackLabel', { question })
+                      }
+                      onClick={() => void track(question)}
+                    >
+                      {tracking === question
+                        ? t('paa.tracking')
+                        : done
+                          ? t('paa.tracked')
+                          : t('paa.track')}
+                    </Button>
+                  </DisabledReason>
                 </li>
               );
             })}

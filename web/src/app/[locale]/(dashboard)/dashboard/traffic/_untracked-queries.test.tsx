@@ -182,7 +182,7 @@ describe('UntrackedQueriesCard', () => {
     expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
       'No prompt locations left on your plan · all 3 wait for a spot',
     );
-    expect(button('Track')!.parentElement!.getAttribute('title')).toBe(
+    expect(button('Track')!.getAttribute('title')).toBe(
       "Your plan's prompt locations are all in use, so this is saved waiting for a spot.",
     );
     const all = button('Track these 3');
@@ -200,7 +200,8 @@ describe('UntrackedQueriesCard', () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 3 });
     await render(false);
     expect(button('Track')!.disabled).toBe(true);
-    expect(button('Track these 3')!.parentElement!.getAttribute('title')).toBe(
+    const all = button('Track these 3')!;
+    expect(document.getElementById(all.getAttribute('aria-describedby')!)!.textContent).toBe(
       'Only admins and managers can add prompts.',
     );
     expect(text()).not.toContain('left on your plan');

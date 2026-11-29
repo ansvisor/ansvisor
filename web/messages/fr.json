@@ -14484,9 +14484,9 @@
     "bulk": {
       "selected": "{count} sélectionné(s)",
       "sendToWorkflow": "Envoyer {count} vers le Workflow",
-      "dismissAll": "Tout ignorer",
+      "dismissSelected": "Ignorer {count}",
       "dismissAllTitle": "Ignorer les opportunités ?",
-      "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité.} other {Cette action ignorera # opportunités.}} Cette action est irréversible.",
+      "dismissAllConfirm": "{count, plural, one {Cette action ignorera # opportunité. Vous pourrez la rétablir depuis le filtre de statut « Ignoré ».} other {Cette action ignorera # opportunités. Vous pourrez les rétablir depuis le filtre de statut « Ignoré ».}}",
       "deleteAll": "Supprimer",
       "deleteAllTitle": "Supprimer les opportunités ?",
       "deleteAllConfirm": "{count, plural, one {Cette action supprime définitivement # opportunité.} other {Cette action supprime définitivement # opportunités.}} Votre quota mensuel d'opportunités ne sera pas restitué. Si vous choisissez plutôt de les ignorer, elles ne vous encombreront plus sans être supprimées.",
@@ -16261,12 +16261,20 @@
     },
     "guide": {
       "title": "Comment trouver les meilleurs Prompts et être bien positionné dans leurs réponses",
-      "description": "Faites cela une fois, puis consultez les Suggestions chaque jour. Chaque étape s'ouvre dans un nouvel onglet, ce guide reste donc ici.",
+      "description": "Faites cela une fois, puis consultez les Suggestions chaque jour. Chaque étape s'ouvre dans un même onglet à côté de celui-ci, ce guide reste donc ici. Passez une étape qui ne vous concerne pas.",
       "progress": "{done} sur {total} terminées",
       "progressLabel": "Étapes terminées",
       "done": "Terminé",
       "comingSoon": "Bientôt disponible",
       "footer": "Demandez au Chat de réaliser une étape pour vous : « Connecte ma Search Console ».",
+      "skip": "Passer",
+      "markDone": "Marquer comme fait",
+      "skipped": "Passée",
+      "saveFailed": "Impossible d'enregistrer. Réessayez.",
+      "finishedTitle": "Vous avez terminé le guide",
+      "finishedText": "Continuez à consulter les Suggestions chaque jour pour de nouveaux prompts.",
+      "finish": "Terminer",
+      "close": "Fermer le guide",
       "steps": {
         "gsc": {
           "title": "Connecter Google Search Console",
@@ -19253,6 +19261,11 @@
       "review": "Vérifier et payer",
       "reviewPrice": "Vérifier et payer {price}",
       "reviewing": "Vérification du prix…",
+      "value": {
+        "line": "Jusqu'à <b>{answers} réponses par mois</b> · <b>{price} les 1 000</b>",
+        "note": "{slots} slots par jour × 30 jours",
+        "cart": "Jusqu'à {answers} réponses par mois · {price} les 1 000"
+      },
       "dialog": {
         "title": "Vérifiez vos options",
         "newLimits": "Nouvelles limites",
@@ -19314,7 +19327,8 @@
         "total": "Total {interval, select, year {annuel} other {mensuel}} à partir du prochain renouvellement : <b>{price}</b>",
         "undoAll": "Annuler toutes les modifications",
         "dueToday": "À payer aujourd'hui : les éléments ajoutés pour le reste de cette période, affichés dans Vérifier et payer.",
-        "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période."
+        "dueTodayAmount": "À payer aujourd'hui : <b>{price}</b> pour les ajouts, pour le reste de cette période.",
+        "dueTodayUntil": "À payer aujourd'hui : <b>{price}</b>, uniquement pour les jours restants jusqu'au {date}. À partir du {date}, vous payez le total {interval, select, year {annuel} other {mensuel}} ci-dessus."
       }
     },
     "cancelsOn": "L'abonnement prend fin le {date}",

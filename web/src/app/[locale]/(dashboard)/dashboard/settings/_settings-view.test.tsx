@@ -8,6 +8,14 @@ import type { SettingsState } from '@/lib/settings-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useSettingsStateStore } from '@/stores/use-settings-state-store';
 
+// Background reads run at once here; in the browser they wait for idle (lib/when-idle).
+vi.mock('@/lib/when-idle', () => ({
+  whenIdle: (run: () => void) => {
+    run();
+    return () => {};
+  },
+}));
+
 /**
  * Settings' list of sections: Menu access is listed for admins and the
  * managers they let change menus, and nobody else. Account has the
@@ -29,8 +37,13 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({ auth: { getUser: async () => ({ data: { user: null } }) } }),
 }));
 let isCloud = false;
+let ownPlanId = 'growth';
 vi.mock('@/components/providers/plan-provider', () => ({
-  usePlanContext: () => ({ isCloud }),
+  usePlanContext: () => ({ isCloud, ownPlanId }),
+}));
+// A build that lists an extension: it shows only while the layout hands down its id.
+vi.mock('@/extensions', async () => ({
+  default: (await import('@/lib/extensions/testing/fake-extension')).fakeRegistry,
 }));
 let canManageMenus = false;
 vi.mock('@/components/providers/menu-access-provider', () => ({
@@ -70,6 +83,9 @@ for (const [path, name] of [
 }
 
 const { SettingsView } = await import('./_settings-view');
+const { ExtensionsProvider } = await import('@/components/extensions/extension-slot');
+const { FAKE_EXTENSION_ID, FAKE_PROVIDED_MESSAGES } =
+  await import('@/lib/extensions/testing/fake-extension');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -228,5 +244,68 @@ describe('SettingsView', () => {
     expect(await sections()).toContain('Team, roles & access2');
     chatAgentic = false;
     pendingRequests = 0;
+  });
+
+  describe("an extension's sections", () => {
+    async function open(
+      props: { section?: 'account'; extensionSection?: `x-${string}` } = {},
+      { ids = [FAKE_EXTENSION_ID], role = 'admin' as 'admin' | 'analyst' } = {},
+    ) {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages}>
+            <RoleProvider role={role}>
+              <ExtensionsProvider ids={ids} messages={ids.length ? FAKE_PROVIDED_MESSAGES : {}}>
+                <SettingsView section={props.section ?? 'account'} {...props} />
+              </ExtensionsProvider>
+            </RoleProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+      return [...container.querySelectorAll('nav button')].map((b) => b.textContent);
+    }
+    const shown = () => container.querySelector('[data-testid="demo-settings"]')?.textContent;
+
+    afterEach(() => {
+      ownPlanId = 'growth';
+      useBrandStore.setState({ activeBrandId: null });
+    });
+
+    it('are listed after the app’s own, and open at their own address', async () => {
+      useBrandStore.setState({ activeBrandId: 'b1' });
+      const list = await open();
+      expect(list.slice(-2)).toEqual(['Zqx settings label', 'Zqx admin settings label']);
+      expect(shown()).toBeUndefined();
+      const entry = [...container.querySelectorAll<HTMLButtonElement>('nav button')].find(
+        (b) => b.textContent === 'Zqx settings label',
+      )!;
+      await act(async () => entry.click());
+      expect(shown()).toBe('Demo settings b1');
+      expect(entry.getAttribute('aria-current')).toBe('page');
+      expect(window.location.pathname).toBe('/dashboard/settings/x-demo-ext-general');
+    });
+
+    it('open from their address while the extension is on', async () => {
+      await open({ extensionSection: 'x-demo-ext-general' });
+      expect(shown()).toBe('Demo settings -');
+      expect(container.querySelector('#name')).toBeNull();
+    });
+
+    it('keep to the roles they name', async () => {
+      const list = await open({ extensionSection: 'x-demo-ext-admins' }, { role: 'analyst' });
+      expect(list).toContain('Zqx settings label');
+      expect(list).not.toContain('Zqx admin settings label');
+      // Not theirs to see: Account opens, and the address says so.
+      expect(shown()).toBeUndefined();
+      expect(container.querySelector('#name')).not.toBeNull();
+      expect(window.location.pathname).toBe('/dashboard/settings/account');
+    });
+
+    it('are neither listed nor opened while the extension is off for the workspace', async () => {
+      const list = await open({ extensionSection: 'x-demo-ext-general' }, { ids: [] });
+      expect(list.some((label) => label?.startsWith('Zqx'))).toBe(false);
+      expect(shown()).toBeUndefined();
+      expect(container.querySelector('#name')).not.toBeNull();
+    });
   });
 });

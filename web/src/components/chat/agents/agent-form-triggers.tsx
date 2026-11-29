@@ -5,6 +5,7 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChevronDown, Plus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Textarea } from '@/components/ui/textarea';
 import { ACTION_CATEGORIES } from '@/lib/action-center/registry';
@@ -401,17 +402,18 @@ export function TriggerStep({
         title={t('trigger.list')}
         count={t('trigger.count', { count: state.triggers.length })}
       >
-        <Button
-          size="sm"
-          variant="outline"
-          data-action="agentNew.addTrigger"
-          disabled={full}
-          title={full ? t('trigger.max') : undefined}
-          onClick={onAdd}
-        >
-          <Plus aria-hidden />
-          {t('trigger.add')}
-        </Button>
+        <DisabledReason reason={full ? t('trigger.max') : null}>
+          <Button
+            size="sm"
+            variant="outline"
+            data-action="agentNew.addTrigger"
+            disabled={full}
+            onClick={onAdd}
+          >
+            <Plus aria-hidden />
+            {t('trigger.add')}
+          </Button>
+        </DisabledReason>
       </SectionTitle>
 
       <div data-slot="agent-form-triggers" className={BOX}>

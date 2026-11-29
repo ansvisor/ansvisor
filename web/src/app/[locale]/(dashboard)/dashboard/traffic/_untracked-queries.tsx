@@ -6,6 +6,7 @@ import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -148,12 +149,10 @@ export function UntrackedQueriesCard({
     { action: tActions('trackPrompts') },
   );
 
+  // Why Track is off; DisabledReason shows it, as a disabled button gets no hover.
+  const trackReason = !canTrack ? t('trackNotAllowed') : undefined;
   // A full plan: said before the click that a Track saves it waiting.
-  const trackTitle = !canTrack
-    ? t('trackNotAllowed')
-    : left === 0
-      ? tRoom('savedWaiting')
-      : undefined;
+  const trackHint = canTrack && left === 0 ? tRoom('savedWaiting') : undefined;
   const trackable = canTrack && !busy;
   const allCount = result ? result.rows.length : 0;
 
@@ -195,19 +194,19 @@ export function UntrackedQueriesCard({
               {formatNumber(row.impressions)}
             </TableCell>
             <TableCell className="pe-6 text-end">
-              {/* A span carries the tooltip: a disabled button gets no hover. */}
-              <span title={trackTitle}>
+              <DisabledReason reason={trackReason}>
                 <Button
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
                   disabled={!trackable}
                   onClick={() => void track([row.query])}
                 >
                   {tracking.has(row.query) && <Loader2 className="h-3 w-3 animate-spin" />}
                   {t('track')}
                 </Button>
-              </span>
+              </DisabledReason>
             </TableCell>
           </TableRow>
         ))}
@@ -244,18 +243,19 @@ export function UntrackedQueriesCard({
             </span>
             <div className="flex flex-wrap items-center justify-end gap-2">
               {canTrack && <PromptRoomLine count={allCount} left={left} />}
-              <span title={trackTitle}>
+              <DisabledReason reason={trackReason}>
                 <Button
                   size="sm"
                   variant="outline"
                   className="h-7 gap-1.5 text-xs"
+                  title={trackHint}
                   disabled={!trackable || allCount === 0}
                   onClick={() => void track(result.rows.slice(0, allCount).map((r) => r.query))}
                 >
                   {busy && tracking.size > 1 && <Loader2 className="h-3 w-3 animate-spin" />}
                   {t('trackThese', { count: allCount })}
                 </Button>
-              </span>
+              </DisabledReason>
             </div>
           </div>
         )}
