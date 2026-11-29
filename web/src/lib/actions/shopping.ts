@@ -3,6 +3,7 @@
 import { API_BASE_URL } from '@/config/api';
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
+import { timed } from '@/lib/perf/read-timing';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
 import { pageKey } from '@/lib/content/feed-match';
 import type { ShoppingSearchAppearance } from '@/lib/shopping/readiness';
@@ -1220,16 +1221,20 @@ export async function getShoppingShelf(
 ): Promise<ShoppingShelf> {
   const supabase = await dbClient();
   const [rows, catalog] = await Promise.all([
-    fetchAllCards<
-      Omit<ShelfCardRow, 'prompt_id' | 'prompt_text'> & {
-        prompt_results: { prompt: { id: string; text: string } | null } | null;
-      }
-    >(() => cardsInWindow(supabase, brandId, filters, SHELF_CARD_COLUMNS)),
-    supabase
-      .from('catalog_products')
-      .select('id', { count: 'exact', head: true })
-      .eq('brand_id', brandId)
-      .is('removed_at', null),
+    timed('cards', () =>
+      fetchAllCards<
+        Omit<ShelfCardRow, 'prompt_id' | 'prompt_text'> & {
+          prompt_results: { prompt: { id: string; text: string } | null } | null;
+        }
+      >(() => cardsInWindow(supabase, brandId, filters, SHELF_CARD_COLUMNS)),
+    ),
+    timed('catalogCount', async () =>
+      supabase
+        .from('catalog_products')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', brandId)
+        .is('removed_at', null),
+    ),
   ]);
   if (catalog.error) throw new Error(catalog.error.message);
   const cards: ShelfCardRow[] = rows.map(({ prompt_results, ...card }) => ({
@@ -1389,31 +1394,35 @@ export async function getShoppingProducts(
   // The count beside the cards and the stats, not before them: one round
   // trip fewer. With no catalog they come back empty and aren't used.
   const [{ count: total, error: countErr }, cards, stats] = await Promise.all([
-    supabase
-      .from('catalog_products')
-      .select('id', { count: 'exact', head: true })
-      .eq('brand_id', brandId)
-      .is('removed_at', null),
-    fetchAllCards<{
-      catalog_product_id: string;
-      position: number;
-      platform: string;
-      price_amount: number | null;
-      price_currency: string | null;
-      created_at: string;
-      prompt_results: { prompt_id: string } | null;
-    }>(() =>
-      cardsInWindow(
-        supabase,
-        brandId,
-        filters,
-        'catalog_product_id, position, platform, price_amount, price_currency, created_at, prompt_results:prompt_result_id ( prompt_id )',
-      )
-        .eq('matched_brand_role', 'own')
-        .not('catalog_product_id', 'is', null),
+    timed('catalogCount', async () =>
+      supabase
+        .from('catalog_products')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', brandId)
+        .is('removed_at', null),
+    ),
+    timed('cards', () =>
+      fetchAllCards<{
+        catalog_product_id: string;
+        position: number;
+        platform: string;
+        price_amount: number | null;
+        price_currency: string | null;
+        created_at: string;
+        prompt_results: { prompt_id: string } | null;
+      }>(() =>
+        cardsInWindow(
+          supabase,
+          brandId,
+          filters,
+          'catalog_product_id, position, platform, price_amount, price_currency, created_at, prompt_results:prompt_result_id ( prompt_id )',
+        )
+          .eq('matched_brand_role', 'own')
+          .not('catalog_product_id', 'is', null),
+      ),
     ),
     // All time reads the last 90 days of visits and orders.
-    readProductAiStats(supabase, brandId, from ?? daysAgoIso(90)),
+    timed('aiStats', () => readProductAiStats(supabase, brandId, from ?? daysAgoIso(90))),
   ]);
   if (countErr) throw new Error(countErr.message);
   if (!total) return null;
