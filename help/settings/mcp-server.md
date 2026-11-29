@@ -21,7 +21,7 @@ Click **Connect AI apps** in the left menu, right under **Chat**. A window opens
 2. Follow its steps. Each has the server address or a setup with a **Copy** button.
 3. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
 
-**Manage in Settings** opens the same page, where you see and disconnect your apps. On a self-hosted Ansvisor without app sign-in, every app is shown its key setup.
+**Manage in Settings** opens the same page, where you see and disconnect your apps. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup.
 
 ## Connect Claude or ChatGPT by signing in
 

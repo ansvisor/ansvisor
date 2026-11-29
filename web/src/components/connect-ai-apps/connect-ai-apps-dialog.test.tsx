@@ -51,8 +51,8 @@ const page = () => document.body;
 const text = () => page().textContent ?? '';
 const app = (id: string) => page().querySelector<HTMLButtonElement>(`button[data-app="${id}"]`);
 
-async function openWith(status: number) {
-  fetchMock.mockResolvedValue(new Response(JSON.stringify({ connections: [] }), { status }));
+async function openWith(status: number, body: object = { connections: [], access: 'ok' }) {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(body), { status }));
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -144,5 +144,29 @@ describe('ConnectAiAppsDialog', () => {
     await act(async () => app('other')!.click());
     expect(text()).not.toContain('If your app supports MCP sign-in');
     expect(text()).toContain('For apps that can');
+  });
+
+  it('says in the free trial that signing in needs a paid plan, and offers a key', async () => {
+    await openWith(200, { connections: [], access: 'trial', isAdmin: true });
+    expect(text()).toContain('Signing in from an app needs a paid plan');
+    expect(page().querySelector('a[href="/dashboard/settings/billing"]')?.textContent).toBe(
+      'Choose a plan',
+    );
+    expect(text()).not.toContain('sign in, no key');
+    await act(async () => app('claude')!.click());
+    expect(text()).toContain('Create an API key');
+    expect(text()).not.toContain('Add custom connector');
+    await act(async () =>
+      page().querySelector<HTMLButtonElement>('button[aria-label="Back to apps"]')!.click(),
+    );
+    await act(async () => app('chatgpt')!.click());
+    expect(text()).toContain('ChatGPT connects only by signing in, which needs a paid plan.');
+  });
+
+  it('asks a member who is not an admin to ask one, once the plan has ended', async () => {
+    await openWith(200, { connections: [], access: 'ended', isAdmin: false });
+    expect(text()).toContain('plan has ended');
+    expect(text()).toContain('Ask an admin to choose a plan.');
+    expect(page().querySelector('a[href="/dashboard/settings/billing"]')).toBeNull();
   });
 });

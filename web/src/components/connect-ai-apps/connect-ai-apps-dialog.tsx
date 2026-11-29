@@ -57,29 +57,86 @@ const ICONS: Record<AppId, React.ComponentType<{ className?: string }>> = {
   other: Plug,
 };
 
-/** Whether apps can sign in here: the connections list answers 404 while it's off. */
-function useAppSignIn(open: boolean): boolean {
-  const [signIn, setSignIn] = useState(true);
+/**
+ * Why apps can't sign in, if they can't: app sign-in is off here (the
+ * connections list answers 404), or the workspace is in its free trial or its
+ * plan has ended (the list's access: the consent page refuses both).
+ */
+type Blocked = 'off' | 'trial' | 'ended' | null;
+
+interface SignInState {
+  /** Claude and ChatGPT can connect by signing in. */
+  signIn: boolean;
+  blocked: Blocked;
+  /** An admin can choose a plan; anyone else asks one. */
+  isAdmin: boolean;
+}
+
+function useSignInState(open: boolean): SignInState {
+  const [state, setState] = useState<SignInState>({ signIn: true, blocked: null, isAdmin: false });
   useEffect(() => {
     if (!open) return;
     let live = true;
     fetch('/api/oauth/connections')
-      .then((res) => {
-        if (live) setSignIn(res.status !== 404);
+      .then(async (res): Promise<SignInState> => {
+        if (res.status === 404) return { signIn: false, blocked: 'off', isAdmin: false };
+        const body = (await res.json().catch(() => null)) as {
+          access?: string;
+          isAdmin?: boolean;
+        } | null;
+        const blocked: Blocked =
+          body?.access === 'trial' ? 'trial' : body?.access === 'ended' ? 'ended' : null;
+        return { signIn: blocked === null, blocked, isAdmin: !!body?.isAdmin };
+      })
+      .then((next) => {
+        if (live) setState(next);
       })
       .catch(() => {});
     return () => {
       live = false;
     };
   }, [open]);
-  return signIn;
+  return state;
+}
+
+/** The free trial or an ended plan: why apps can't sign in, and what to do. */
+function PlanNotice({
+  blocked,
+  isAdmin,
+  onClose,
+}: {
+  blocked: Blocked;
+  isAdmin: boolean;
+  onClose: () => void;
+}) {
+  const t = useTranslations('connectAiApps');
+  if (blocked !== 'trial' && blocked !== 'ended') return null;
+  return (
+    <div
+      role="note"
+      className="flex flex-col gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-300"
+    >
+      <p className="font-medium">{blocked === 'trial' ? t('trialNote') : t('endedNote')}</p>
+      {isAdmin ? (
+        <Link
+          href="/dashboard/settings/billing"
+          onClick={onClose}
+          className="self-start text-sm font-semibold underline underline-offset-4"
+        >
+          {t('choosePlan')}
+        </Link>
+      ) : (
+        <p className="text-sm">{t('askAdmin')}</p>
+      )}
+    </div>
+  );
 }
 
 export function ConnectAiAppsDialog() {
   const open = useConnectAiAppsStore((s) => s.open);
   const setOpen = useConnectAiAppsStore((s) => s.setOpen);
   const [view, setView] = useState<View>('pick');
-  const signIn = useAppSignIn(open);
+  const { signIn, blocked, isAdmin } = useSignInState(open);
   const endpoint = getMcpEndpoint();
 
   const onOpenChange = (next: boolean) => {
@@ -92,11 +149,20 @@ export function ConnectAiAppsDialog() {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto p-5 sm:max-w-xl">
         {view === 'pick' ? (
-          <AppPicker signIn={signIn} endpoint={endpoint} onPick={setView} onClose={close} />
+          <AppPicker
+            signIn={signIn}
+            blocked={blocked}
+            isAdmin={isAdmin}
+            endpoint={endpoint}
+            onPick={setView}
+            onClose={close}
+          />
         ) : (
           <AppSteps
             app={view}
             signIn={signIn}
+            blocked={blocked}
+            isAdmin={isAdmin}
             endpoint={endpoint}
             onBack={() => setView('pick')}
             onClose={close}
@@ -195,11 +261,15 @@ function Footer({ onClose }: { onClose: () => void }) {
 
 function AppPicker({
   signIn,
+  blocked,
+  isAdmin,
   endpoint,
   onPick,
   onClose,
 }: {
   signIn: boolean;
+  blocked: Blocked;
+  isAdmin: boolean;
   endpoint: string;
   onPick: (app: AppId) => void;
   onClose: () => void;
@@ -251,6 +321,7 @@ function AppPicker({
         </div>
         <DialogDescription>{t('intro')}</DialogDescription>
       </div>
+      <PlanNotice blocked={blocked} isAdmin={isAdmin} onClose={onClose} />
       {group(
         signIn ? t('groupChat') : t('groupChatKey'),
         <>
@@ -318,12 +389,16 @@ function KeyButton({ onClose }: { onClose: () => void }) {
 function AppSteps({
   app,
   signIn,
+  blocked,
+  isAdmin,
   endpoint,
   onBack,
   onClose,
 }: {
   app: AppId;
   signIn: boolean;
+  blocked: Blocked;
+  isAdmin: boolean;
   endpoint: string;
   onBack: () => void;
   onClose: () => void;
@@ -425,7 +500,12 @@ function AppSteps({
         </ol>
       )}
 
-      {app === 'chatgpt' && !signIn && <Note>{t('chatgptNeedsSignIn')}</Note>}
+      {app === 'chatgpt' && !signIn && (
+        <>
+          <PlanNotice blocked={blocked} isAdmin={isAdmin} onClose={onClose} />
+          <Note>{blocked === 'off' ? t('chatgptNeedsSignIn') : t('chatgptNeedsPlan')}</Note>
+        </>
+      )}
 
       {(app === 'cursor' || app === 'vscode') && (
         <>
@@ -450,7 +530,11 @@ function AppSteps({
 
       {app === 'claude' && !signIn && (
         <>
-          <Note>{t('keyOnlyNote')}</Note>
+          {blocked === 'off' ? (
+            <Note>{t('keyOnlyNote')}</Note>
+          ) : (
+            <PlanNotice blocked={blocked} isAdmin={isAdmin} onClose={onClose} />
+          )}
           <ol className="flex flex-col gap-4">
             <Step n={1}>
               <span>{t('keyStep1')}</span>
