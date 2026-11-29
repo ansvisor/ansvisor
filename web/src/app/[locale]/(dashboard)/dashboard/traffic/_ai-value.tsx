@@ -110,7 +110,7 @@ function CardFooter({
       <Sparkline values={spark} bad={bad} />
       {fresh && (
         <div
-          className="truncate text-[11px] text-muted-foreground"
+          className="text-[11px] leading-snug text-muted-foreground"
           data-slot="ai-value-fresh"
           title={fresh}
         >

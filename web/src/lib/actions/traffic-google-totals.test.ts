@@ -159,6 +159,28 @@ describe('getTrafficGoogleTotals', () => {
     expect(totals.gsc).toMatchObject({ since: null, prevClicks: null });
   });
 
+  it('still loads the Google totals when the AI value read fails, as before 00570 is applied', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    rpc.mockImplementation(async (fn: string) =>
+      fn === 'ga_ai_value'
+        ? {
+            data: null,
+            error: { message: 'Could not find the function public.ga_ai_value', code: 'PGRST202' },
+          }
+        : { data: fn === 'ga_traffic_totals' ? GA_ROW : GSC_ROW, error: null },
+    );
+    const totals = await getTrafficGoogleTotals('b1', DAY, {
+      ga: true,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+    });
+    expect(totals.ga).not.toBeNull();
+    expect(totals.value).toBeNull();
+    expect(err).toHaveBeenCalledWith('[traffic] ga_ai_value read failed', expect.any(String));
+    err.mockRestore();
+  });
+
   it('reads what AI visits are worth in the same call, with or without Analytics (00570)', async () => {
     rpc.mockImplementation(async (fn: string) => ({
       data:

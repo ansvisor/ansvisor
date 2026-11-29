@@ -1191,7 +1191,10 @@ export async function getTrafficGoogleTotals(
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
-  if (value?.error) throw new Error(value.error.message);
+  // The AI value read is extra: if it fails (ga_ai_value not applied yet,
+  // 00570, or a slow read), the first card shows "—" and the rest of the
+  // Google totals still load.
+  if (value?.error) console.error('[traffic] ga_ai_value read failed', value.error.message);
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
@@ -1220,7 +1223,7 @@ export async function getTrafficGoogleTotals(
           prevClicks: gscRow.prev_clicks === null ? null : Number(gscRow.prev_clicks) || 0,
         }
       : null,
-    ...(value ? { value: parseAiValue(value.data) } : {}),
+    ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
   };
 }
 
