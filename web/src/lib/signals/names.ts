@@ -21,6 +21,7 @@ const PLATFORM_SLUGS = new Set([
   'perplexity-web',
   'copilot-web',
   'grok-web',
+  'meta-ai-web',
   'perplexity',
   'copilot',
   'grok',

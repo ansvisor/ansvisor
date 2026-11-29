@@ -72,6 +72,23 @@ describe('askEngines', () => {
     expect(tasks).toBe(7);
   });
 
+  it("counts a provider's no answer (Meta AI's failed task, #2779) as no answer", async () => {
+    const { answers } = await askEngines(questions, 'US', {
+      submit: async () => ({ taskId: 't' }),
+      poll: async (taskId, engine) => {
+        if (engine === 'gemini-web') {
+          throw Object.assign(new Error('Cloro task t: no answer'), { noAnswer: true });
+        }
+        return { text: 'fine', citations: [] };
+      },
+      supported: new Map(),
+    });
+    expect(answers.filter((a) => a.engine === 'gemini-web').map((a) => a.missing)).toEqual([
+      'no_answer',
+      'no_answer',
+    ]);
+  });
+
   it('submits nothing past the deadline, and waits no longer than it for an answer', async () => {
     let t = 1_000;
     const submit = vi.fn(async () => ({ taskId: 't' }));

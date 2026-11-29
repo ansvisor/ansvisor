@@ -2869,6 +2869,7 @@ const SCRAPER_PROVIDER: Record<string, string> = {
   'grok-web': PLATFORM_LABELS['grok-web'],
   'perplexity-web': PLATFORM_LABELS['perplexity-web'],
   'gemini-web': PLATFORM_LABELS['gemini-web'],
+  'meta-ai-web': PLATFORM_LABELS['meta-ai-web'],
 };
 
 function resolveProvider(modelUsed: string | null | undefined, platform?: string | null): string {

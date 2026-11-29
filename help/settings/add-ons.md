@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [add-ons, tracking slots, slots, volume discount, extra tracking, extra brands, AI top-up, more prompts, AI credits, buy credits, storage pack, extra storage, AI limit used up, get more, storage full]
 synonyms: [buy slots, track on more platforms, add Claude, add Perplexity, add more prompts, track more prompts, add a brand, more brands, get more AI usage, top up credits, more storage, buy more AI, credit pack]
 plan: starter
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -21,6 +21,10 @@ A slot tracks one prompt in one location on one platform, every day. Hover the *
 Prices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.
 
 You can't go below the slots a platform uses: remove it from some prompts first.
+
+## Meta AI slots
+
+Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts, such as "best running shoes": those show no Meta AI answer that day, and it isn't asked again.
 
 ## Volume discount
 
