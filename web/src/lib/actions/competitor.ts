@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { dbClient } from '@/lib/supabase/scoped';
 import { revalidatePath } from 'next/cache';
+import { invalidateVisibilityCache } from '@/lib/visibility-cache/invalidate';
 import type { Competitor } from '@/types';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
@@ -117,6 +118,7 @@ export async function addCompetitor(
   if (error || !data) throw new Error(error?.message ?? 'Failed to add competitor');
 
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -313,11 +315,16 @@ export async function deleteCompetitor(id: string): Promise<void> {
 
   // A delete the row rules don't allow removes nothing rather than failing:
   // say so instead of reporting it removed.
-  const { data, error } = await supabase.from('competitors').delete().eq('id', id).select('id');
+  const { data, error } = await supabase
+    .from('competitors')
+    .delete()
+    .eq('id', id)
+    .select('id, brand_id');
   if (error) throw new Error(error.message);
   if (!data?.length) throw new Error("The competitor couldn't be removed.");
 
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache((data[0] as { brand_id?: string }).brand_id);
 }
 
 /** A database without merged_competitors yet (the web deployed ahead of 00543). */
@@ -519,6 +526,7 @@ export async function mergeCompetitors(
   };
 
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return {
     ok: true,
     kept: result.kept ?? { id: keptId, name: '' },
@@ -611,6 +619,7 @@ export async function unmergeCompetitor(
   };
 
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return {
     ok: true,
     unmerged: result.unmerged !== false,
@@ -668,6 +677,7 @@ export async function setCompetitorTypes(
   if (!data?.length) throw new Error("The competitors' type couldn't be changed.");
 
   revalidatePath('/dashboard/brands');
+  await invalidateVisibilityCache(brandId);
   return data.map((row) => mapRow(row as Record<string, unknown>));
 }
 

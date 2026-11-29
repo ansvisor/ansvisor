@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { answersFrom, countryName, isCountryCode, missingEngines } from './tracking-countries';
+import {
+  ENGINE_LABELS,
+  PLATFORM_MODELS,
+  answersFrom,
+  countryName,
+  isCountryCode,
+  missingEngines,
+} from './tracking-countries';
 
 /** The countries the tracking engines answer from (PROMPT-015e). */
 
@@ -64,6 +71,22 @@ describe('answersFrom', () => {
   it('restricts nothing without the lists, or for an engine the provider does not list', () => {
     expect(answersFrom({ platforms: ['google-aio'] }, country('KE'), [])).toBe(true);
     expect(answersFrom({ platforms: ['grok-web'] }, country('KE'), countries)).toBe(true);
+  });
+
+  // Meta AI (#2779): Cloro's meta_ai list, every country but CN and RU.
+  it("reads Meta AI's own list, and names it in the picker", () => {
+    expect(PLATFORM_MODELS['meta-ai-web']).toBe('meta_ai');
+    expect(ENGINE_LABELS.meta_ai).toBe('Meta AI');
+    const withMeta = [
+      { code: 'US', models: ['chatgpt', 'meta_ai'] },
+      { code: 'CN', models: ['chatgpt'] },
+    ];
+    expect(answersFrom({ platforms: ['meta-ai-web'] }, country('US'), withMeta)).toBe(true);
+    expect(answersFrom({ platforms: ['meta-ai-web'] }, country('CN'), withMeta)).toBe(false);
+    // A city: Meta AI answers per country, like ChatGPT.
+    expect(
+      answersFrom({ platforms: ['meta-ai-web'] }, { ...country('US'), city: 'NYC' }, withMeta),
+    ).toBe(false);
   });
 
   it('gives an engine no list was read for the benefit of the doubt, as the run does', () => {

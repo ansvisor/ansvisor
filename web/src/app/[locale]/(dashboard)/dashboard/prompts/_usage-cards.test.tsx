@@ -191,7 +191,7 @@ describe('PromptUsageCards', () => {
     expect(onFilter).toHaveBeenLastCalledWith('new');
   });
 
-  it('leaves the prompts waiting for a spot out of the paused count, as they have a filter', () => {
+  it('leaves the prompts waiting (plan full) out of the paused count, as they have a filter', () => {
     const waiting = { isActive: false, createdAt: '2026-10-01T00:00:00.000Z', waitingSince: 'x' };
     act(() => {
       root.render(
@@ -392,7 +392,7 @@ describe('the table status filter', () => {
     });
   });
 
-  it('reads a prompt waiting for a spot as Waiting, apart from the paused and the tracked', () => {
+  it('reads a prompt waiting (plan full) as Waiting, apart from the paused and the tracked', () => {
     const waiting = { isActive: false, createdAt: old, waitingSince: '2026-10-17T09:00:00.000Z' };
     expect(promptStatus(waiting, now)).toBe('waiting');
     expect(promptStatus({ ...waiting, waitingSince: null }, now)).toBe('paused');
@@ -446,7 +446,7 @@ describe('tracking slots per platform (00564)', () => {
       }),
     });
     const meters = container.querySelector('[data-slot="slot-meters"]')!;
-    expect(meters.textContent).toContain('Tracking slots');
+    expect(meters.textContent).toContain('Slots');
     expect(meters.textContent).toContain('ChatGPT120 / 250');
     expect(meters.querySelector('a')?.getAttribute('href')).toContain('#plan-add-ons');
     const tone = (platform: string) =>

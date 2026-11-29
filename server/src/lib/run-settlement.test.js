@@ -41,7 +41,22 @@ function answer(q) {
 }
 
 vi.mock('../config/supabase.js', () => ({ default: { from: (t) => builder(t) } }));
-vi.mock('./insights-rollups.js', () => ({ refreshForCompletedRun: vi.fn(async () => {}) }));
+// The order the stamp's follow-ups ran in, across the two mocks below.
+const order = [];
+const refreshForCompletedRun = vi.fn(async () => {
+  order.push('refresh');
+  return { ok: true, rollups: true, perception: Promise.resolve(true) };
+});
+vi.mock('./insights-rollups.js', () => ({
+  refreshForCompletedRun: (...a) => refreshForCompletedRun(...a),
+}));
+const requestVisibilityPrewarm = vi.fn(() => {
+  order.push('prewarm');
+  return Promise.resolve();
+});
+vi.mock('./visibility-prewarm.js', () => ({
+  requestVisibilityPrewarm: (...a) => requestVisibilityPrewarm(...a),
+}));
 vi.mock('./logger.js', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }));
@@ -53,6 +68,9 @@ const fast = { pollMs: 1, waitMs: 50 };
 
 beforeEach(() => {
   Object.assign(db, { results: 0, pending: 0, rowExists: true, stamped: null, deleted: false });
+  order.length = 0;
+  refreshForCompletedRun.mockClear();
+  requestVisibilityPrewarm.mockClear();
 });
 
 describe('settleDecision', () => {
@@ -208,5 +226,66 @@ describe('settleTrackingRun with a first run refresher', () => {
     expect(rollups.calls[0]).toEqual(['flush', 54]);
     expect(rollups.calls).toContainEqual(['note', 70]);
     expect(rollups.calls.at(-1)).toEqual(['idle']);
+  });
+});
+
+/**
+ * After the stamp's rollup refresh, the web app is asked to pre-warm the
+ * Visibility cache (visibility-prewarm.js), without the stamp waiting on it.
+ */
+describe('settleTrackingRun and the Visibility pre-warm', () => {
+  it('asks for it once the rollups are refreshed, with the stamp it wrote', async () => {
+    db.results = 98;
+    const out = await settleTrackingRun(run, fast);
+    expect(out.stamped).toBe(true);
+    expect(order).toEqual(['refresh', 'prewarm']);
+    expect(refreshForCompletedRun).toHaveBeenCalledWith('b1', run.startedAt);
+    const [request] = requestVisibilityPrewarm.mock.calls[0];
+    expect(request).toMatchObject({
+      brandId: 'b1',
+      runId: 'run-1',
+      completedAt: db.stamped.completed_at,
+      rollups: true,
+    });
+    await expect(request.perception).resolves.toBe(true);
+  });
+
+  it('passes on rollups that did not all refresh', async () => {
+    db.results = 98;
+    refreshForCompletedRun.mockImplementationOnce(async () => ({
+      ok: true,
+      rollups: false,
+      perception: Promise.resolve(false),
+    }));
+    await settleTrackingRun(run, fast);
+    expect(requestVisibilityPrewarm.mock.calls[0][0]).toMatchObject({ rollups: false });
+  });
+
+  it('asks after a late stamp too', async () => {
+    db.results = 54;
+    db.pending = 46;
+    const out = await settleTrackingRun(run, { pollMs: 5, waitMs: 1000 });
+    expect(requestVisibilityPrewarm).not.toHaveBeenCalled();
+    db.results = 97;
+    db.pending = 0;
+    await expect(out.lateStamp).resolves.toBe(true);
+    expect(order).toEqual(['refresh', 'prewarm']);
+  });
+
+  it('never asks for a run that did not stamp', async () => {
+    db.results = 20;
+    db.pending = 0;
+    await settleTrackingRun(run, fast);
+    db.results = 98;
+    db.rowExists = false;
+    await settleTrackingRun(run, fast);
+    expect(db.deleted).toBe(true);
+    expect(requestVisibilityPrewarm).not.toHaveBeenCalled();
+  });
+
+  it('never waits on the web: the stamp settles while the pre-warm is still running', async () => {
+    db.results = 98;
+    requestVisibilityPrewarm.mockImplementationOnce(() => new Promise(() => {}));
+    await expect(settleTrackingRun(run, fast)).resolves.toMatchObject({ stamped: true });
   });
 });

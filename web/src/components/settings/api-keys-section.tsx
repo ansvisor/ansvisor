@@ -37,6 +37,7 @@ import {
   type McpClient,
 } from '@/lib/mcp/client-setup';
 import { getMcpEndpoint } from '@/lib/mcp/endpoint';
+import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 
 interface ApiKey {
   id: string;
@@ -65,6 +66,7 @@ export function ApiKeysSection() {
   const [client, setClient] = useState<McpClient>('claude-code');
   // Whether apps can connect by signing in (MCP over OAuth): the Connected apps card says.
   const [appSignIn, setAppSignIn] = useState(false);
+  const openConnect = useConnectAiAppsStore((s) => s.openFor);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -169,6 +171,15 @@ export function ApiKeysSection() {
               ),
             })}
           </p>
+          {/* The Connect AI apps window: each app's steps, Claude and ChatGPT first. */}
+          <button
+            type="button"
+            data-action="connect-ai-apps.open"
+            onClick={() => openConnect()}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            {t('apiKeys_setupSteps')}
+          </button>
           {/* MCP per plan (DECISIONS S): the server refuses the writes, this says so first. */}
           {isCloud() && (
             <p data-slot="mcp-plan-note" className="text-muted-foreground">
@@ -370,7 +381,7 @@ export function ApiKeysSection() {
   // Connected apps (MCP over OAuth) first: hidden while app sign-in is off.
   return (
     <div className="space-y-6">
-      <ConnectedAppsCard endpoint={mcpEndpoint} onAvailable={setAppSignIn} />
+      <ConnectedAppsCard onAvailable={setAppSignIn} />
       {keysCard}
     </div>
   );

@@ -9,6 +9,7 @@ describe('platformName', () => {
     expect(platformName('chatgpt-web')).toBe('ChatGPT');
     expect(platformName('copilot-web')).toBe('Bing AI Mode');
     expect(platformName('copilot-app')).toBe('Microsoft Copilot');
+    expect(platformName('meta-ai-web')).toBe('Meta AI');
   });
 
   it('tells an API model apart from the app of the same engine', () => {
@@ -48,6 +49,8 @@ describe('isOnPlatform', () => {
     expect(isOnPlatform(['gemini-web', 'google-aio'], 'googleAio')).toBe(true);
     expect(isOnPlatform(['gemini-web'], 'googleAio')).toBe(false);
     expect(isOnPlatform(['deepseek-web'], 'openai')).toBe(false);
+    // Meta AI's slot platform (#2779) filters as Meta AI.
+    expect(isOnPlatform(['meta-ai-web'], 'meta')).toBe(true);
     expect(isOnPlatform([], 'openai')).toBe(false);
   });
 });

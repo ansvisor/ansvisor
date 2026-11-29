@@ -26,7 +26,36 @@ export const SCRAPER_TASK_TYPES = {
   'copilot-web': 'BING_AIMODE',
   'grok-web': 'GROK',
   'gemini-web': 'GEMINI',
+  // Meta AI as meta.ai answers a logged-out visitor (#2779). Sold as tracking
+  // slots only (web config/tracking-slots.ts); its answer has Bing AI Mode's
+  // shape, so it is asked and read the same way.
+  'meta-ai-web': 'META_AI',
 };
+
+/**
+ * Platforms whose failed task means the platform gave no answer to that
+ * prompt, not that the task broke. Logged out, Meta AI ends some "best X"
+ * product prompts without an answer; Cloro fails those tasks, and asking
+ * again doesn't help (#2779). Such a failure is the prompt's "no answer" for
+ * the day, like a search Google shows no AI Overview for: nothing is stored,
+ * nothing is asked again, and it is logged as no answer, not as an error.
+ */
+export const NO_ANSWER_ON_FAILURE = ['meta-ai-web'];
+
+/** The error for a platform that gave no answer: `noAnswer`, never asked again. */
+export function noAnswerError(message, extra = {}) {
+  return Object.assign(new Error(message), { noAnswer: true, ...extra });
+}
+
+/** Whether an error says the platform gave no answer (noAnswerError). */
+export function isNoAnswer(err) {
+  return err?.noAnswer === true;
+}
+
+/** Whether a failed task of this platform is its "no answer" (NO_ANSWER_ON_FAILURE). */
+export function failureIsNoAnswer(scraperId) {
+  return NO_ANSWER_ON_FAILURE.includes(scraperId);
+}
 
 /**
  * Platforms Cloro cannot currently deliver, dropped before anything is
@@ -112,11 +141,12 @@ export function buildRequestBody(promptText, scraperId, region, state, location,
     };
   }
 
-  if (scraperId === 'copilot-web') {
+  if (scraperId === 'copilot-web' || scraperId === 'meta-ai-web') {
     // Bing AI Mode takes only these fields (its `include` rejects any other
     // key, so no searchQueries or rawResponse); a US state is a +2 credit
     // add-on like on the other AI endpoints. It returns no fan-out and no
-    // product cards.
+    // product cards. Meta AI (META_AI) takes the same fields: 4 credits a
+    // task, +2 with a US state.
     return {
       prompt: promptText,
       country,
@@ -302,16 +332,25 @@ export function parseScraperResponse(result, scraperId) {
     };
   }
 
-  if (scraperId === 'copilot-web') {
+  if (scraperId === 'copilot-web' || scraperId === 'meta-ai-web') {
     // Bing AI Mode nests its answer under `result`, like Google AI Mode. The
     // markdown keeps the headings, tables and citation links the plain `text`
     // drops. The model stays `copilot-web`, as on the answers before the
-    // switch, so the platform reads as one series.
+    // switch, so the platform reads as one series. Meta AI's answer has the
+    // same shape (`text`, `markdown`, `sources`; its `citationPills` point at
+    // the same pages as `sources`) and is stored under `meta-ai-web`.
     const bing = result.result || result;
+    const text = stripEntityMarkup(bing.markdown || bing.text || '');
+    // A Meta AI task that completed without any answer is its "no answer",
+    // as a failed one is (NO_ANSWER_ON_FAILURE): an empty row would read as
+    // an answer that names nobody.
+    if (scraperId === 'meta-ai-web' && !text.trim()) {
+      throw noAnswerError('Meta AI did not answer this prompt');
+    }
     return {
-      text: stripEntityMarkup(bing.markdown || bing.text || ''),
+      text,
       citations: toCitations(bing.sources),
-      model: 'copilot-web',
+      model: scraperId,
       shopping_cards: [],
       search_queries: [],
     };
@@ -511,6 +550,12 @@ export async function pollScraperResult(taskId, scraperId, opts = {}) {
 
     if (status === 'FAILED') {
       const errMsg = data.response?.error || data.task?.failedReason || 'Unknown failure';
+      if (failureIsNoAnswer(scraperId)) {
+        // The platform gave no answer to this prompt; asking again won't
+        // change that (NO_ANSWER_ON_FAILURE).
+        logger.info({ taskId, scraperId, pollCount, reason: errMsg }, 'cloro task: no answer');
+        throw noAnswerError(`Cloro task ${taskId}: no answer (${errMsg})`, { taskFailed: true });
+      }
       logger.error({ taskId, scraperId, pollCount, reason: errMsg }, 'cloro task failed');
       // `taskFailed`: Cloro took the task and gave up on it, which a legacy
       // ChatGPT task answers by going again without legacy.

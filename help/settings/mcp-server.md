@@ -19,9 +19,9 @@ Click **Connect AI apps** in the left menu, right under **Chat**. A window opens
 
 1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.
 2. Follow its steps. Each has the server address or a setup with a **Copy** button.
-3. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
+3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
 
-**Manage in Settings** opens the same page, where you see and disconnect your apps. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup.
+The menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup.
 
 ## Connect Claude or ChatGPT by signing in
 

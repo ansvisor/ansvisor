@@ -188,7 +188,7 @@ describe('acceptPromptSuggestionFor with the plan full (Simplify PR 15)', () => 
     ];
   });
 
-  it('saves the prompt waiting for a spot and says so', async () => {
+  it('saves the prompt waiting (plan full) and says so', async () => {
     expect(await acceptPromptSuggestionFor(auth, 's1')).toMatchObject({
       prompt_id: 'p1',
       status: 'added',

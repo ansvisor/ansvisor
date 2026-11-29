@@ -28,6 +28,8 @@ export const CLORO_COUNTRY_MODELS = {
   'copilot-web': 'bing_aimode',
   // AI Overview is asked through Google Search; its own list says where one shows.
   'google-aio': 'aioverview',
+  // Meta AI (META_AI, #2779): every country but CN and RU, as Cloro lists it.
+  'meta-ai-web': 'meta_ai',
 };
 
 const MODELS = [...new Set(Object.values(CLORO_COUNTRY_MODELS))];

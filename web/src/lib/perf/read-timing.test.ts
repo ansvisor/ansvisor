@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createReadTiming, isSlow, serverTiming, timed, withReadTiming } from './read-timing';
+import {
+  createReadTiming,
+  isSlow,
+  recordCache,
+  serverTiming,
+  timed,
+  withReadTiming,
+} from './read-timing';
 import {
   FAST_SAMPLE_RATE,
   logVisibilityTiming,
@@ -148,9 +155,41 @@ describe('visibility timing log', () => {
       totalMs: 300,
       sections: { summary: 200 },
       failed: [],
+      cache: null,
       slow: false,
       sample: 0.1,
     });
+  });
+
+  it('says what the result cache did, with the payload sizes it measured', () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const timing = {
+      sections: { windowed: 12 },
+      failed: [],
+      cache: { status: 'miss' as const, jsonBytes: 5000, storedBytes: 900 },
+    };
+    expect(logVisibilityTiming(entry({ timing }), () => 0)).toMatchObject({
+      cache: 'miss',
+      jsonBytes: 5000,
+      storedBytes: 900,
+    });
+    const skipped = {
+      sections: {},
+      failed: [],
+      cache: { status: 'skip' as const, reason: 'size' },
+    };
+    expect(logVisibilityTiming(entry({ timing: skipped }), () => 0)).toMatchObject({
+      cache: 'skip',
+      cacheReason: 'size',
+    });
+    expect(serverTiming(20, timing)).toBe('total;dur=20, windowed;dur=12, cache;desc=miss');
+  });
+
+  it('records the cache outcome only inside a collector', async () => {
+    recordCache({ status: 'hit' });
+    const timing = createReadTiming();
+    await withReadTiming(timing, async () => recordCache({ status: 'hit' }));
+    expect(timing.cache).toEqual({ status: 'hit' });
   });
 
   it('always logs slow, failed and partly failed reads, as warnings', () => {

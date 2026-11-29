@@ -9341,6 +9341,29 @@ export type Database = {
           total_citations: number
         }[]
       }
+      citations_domains_daily_json: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      citations_domains_json: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
       citations_urls: {
         Args: {
           p_brand_id: string
@@ -9385,6 +9408,35 @@ export type Database = {
           total_urls: number
           url: string
         }[]
+      }
+      citations_urls_daily_json: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_domains?: string[]
+          p_exclude_domains?: string[]
+          p_limit?: number
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      citations_urls_json: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_domains?: string[]
+          p_exclude_domains?: string[]
+          p_limit?: number
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
       }
       citations_window_stats: {
         Args: {

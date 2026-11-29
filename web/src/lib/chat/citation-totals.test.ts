@@ -66,8 +66,13 @@ const TABLES: Record<string, unknown> = {
   prompt_results: ANSWERS,
 };
 
-/** What the database's aggregates (citations_domains_daily, its window stats) say of them. */
-function pageRpc(fn: string) {
+/**
+ * What the database's aggregates (citations_domains_daily, its window stats)
+ * say of them. citations_domains_daily_json (00569) is the same rows as one
+ * value, which both reads take first.
+ */
+function pageRpc(fn: string): { data: unknown; error: null } {
+  if (fn === 'citations_domains_daily_json') return pageRpc('citations_domains_daily');
   if (fn === 'citations_window_stats_daily') {
     return { data: [{ results: ANSWERS.length, regions: [] }], error: null };
   }

@@ -43,6 +43,11 @@ const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 const setDemoHidden = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/demo/demo-client', () => ({ setDemoHidden }));
+const explore = vi.fn(async () => {});
+vi.mock('@/hooks/use-explore-demo', () => ({
+  useExploreDemo: () => ({ explore, opening: false, setupDialog: { setup: null } }),
+}));
+vi.mock('@/components/demo/demo-setup-dialog', () => ({ DemoSetupDialog: () => null }));
 const getBrandById = vi.hoisted(() => vi.fn());
 const getBrandRoom = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({ getBrandById, getBrandRoom }));
@@ -140,15 +145,16 @@ describe('BrandSwitcher', () => {
     expect(onNavigate).toHaveBeenCalled();
   });
 
-  it('lists the brands, then all brands and a new one', async () => {
+  it('lists the brands, then all brands, a new one and the demo brand', async () => {
     await render();
     const items = await openMenu();
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(5);
     expect(items[0].textContent).toContain('acme.example');
     expect(items[1].textContent).toContain('globex.example');
     expect(items.slice(2).map((i) => i.textContent?.trim())).toEqual([
       'Show My All Brands',
       'Add Brand',
+      'Show the demo brand',
     ]);
     await act(async () => items[2].click());
     expect(push).toHaveBeenCalledWith('/dashboard/brands');
@@ -348,5 +354,26 @@ describe('BrandSwitcher and the demo brand', () => {
     await render(false, false, { demoBrand: { id: 'demo', hidden: true } });
     items = await openMenu();
     expect(labels(items)).not.toContain('Show the demo brand');
+  });
+});
+
+describe('BrandSwitcher in a workspace without a demo brand', () => {
+  it('offers Show the demo brand to an admin or a manager, which makes and opens it', async () => {
+    store.brands = [brand('b1', 'Acme')];
+    await render(false, false, { demoBrand: null });
+    const items = await openMenu();
+    const show = items.find((i) => i.textContent?.trim() === 'Show the demo brand');
+    expect(show).toBeDefined();
+    await act(async () => show!.click());
+    expect(explore).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't offer it to a person who can't manage brands", async () => {
+    store.brands = [brand('b1', 'Acme')];
+    role.canManage = false;
+    await render(false, false, { demoBrand: null });
+    const items = await openMenu();
+    expect(items.some((i) => i.textContent?.trim() === 'Show the demo brand')).toBe(false);
+    role.canManage = true;
   });
 });

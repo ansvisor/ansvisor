@@ -12,11 +12,30 @@ import { AsyncLocalStorage } from 'node:async_hooks';
  * never changes what `fn` returns or throws.
  */
 
+/**
+ * What the Visibility result cache (lib/visibility-cache) did for a read:
+ * served it (hit), computed and stored it (miss), was switched off for it
+ * (off), or read live without storing (skip, with the reason).
+ */
+export type CacheStatus = 'hit' | 'miss' | 'off' | 'skip';
+
+export interface ReadCache {
+  status: CacheStatus;
+  /** Why a read was skipped: window, settling, partial, empty, size, access, error. */
+  reason?: string;
+  /** The result's JSON size, when it was computed for the cache. */
+  jsonBytes?: number;
+  /** The stored (compressed) entry's size, when it was computed for the cache. */
+  storedBytes?: number;
+}
+
 export interface ReadTiming {
   /** Milliseconds per section label. A label recorded twice keeps the longer. */
   sections: Record<string, number>;
   /** Labels whose section threw (even when a caller then fell back). */
   failed: string[];
+  /** The result cache's outcome, when the read went through it. */
+  cache?: ReadCache;
 }
 
 const store = new AsyncLocalStorage<ReadTiming>();
@@ -39,6 +58,16 @@ function record(label: string, started: number, ok: boolean): void {
     if (!ok && !timing.failed.includes(label)) timing.failed.push(label);
   } catch {
     // Timing is best effort: never let it reach the read.
+  }
+}
+
+/** Record the result cache's outcome in the request's collector, if any. Never throws. */
+export function recordCache(cache: ReadCache): void {
+  try {
+    const timing = store.getStore();
+    if (timing) timing.cache = cache;
+  } catch {
+    // Best effort, as record().
   }
 }
 
@@ -74,6 +103,7 @@ export function serverTiming(totalMs: number, timing: ReadTiming): string {
     for (const [label, ms] of Object.entries(timing.sections)) {
       parts.push(`${token(label)};dur=${ms}`);
     }
+    if (timing.cache) parts.push(`cache;desc=${token(timing.cache.status)}`);
   } catch {
     // Best effort, as record().
   }

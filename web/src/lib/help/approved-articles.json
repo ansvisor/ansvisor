@@ -182,7 +182,7 @@
         },
         {
           "heading": "KPI status",
-          "text": "- **Goal Reached**: 100% of the goal or more.\n- **On Track**: 70% or more, and not moving the wrong way.\n- **At Risk**: 40 to 69%, or moving the wrong way before the goal is reached.\n- **Off Track**: under 40%."
+          "text": "- **Goal Reached**: 100% of the goal or more.\n- **On Track**: 70% or more, and not moving the wrong way.\n- **At Risk**: 40 to 69%, or moving the wrong way before the goal is reached.\n- **Off Track**: under 40%.\n\nIf a KPI's data can't be read this time, the other KPIs still show, and an amber note names the ones missing, with **Try again**."
         },
         {
           "heading": "Set a new goal",
@@ -234,7 +234,7 @@
         },
         {
           "heading": "While the first tracking runs",
-          "text": "While a new brand's first tracking runs, one thin line sits under the tabs: **First tracking running**, how many of its checks are done and about how long is left. If another analysis is running, the line says **First tracking queued** until a slot opens. Click **Details** to read what it means and follow the run on Visibility. Actions, signals and KPIs fill in once it finishes, and the line goes away. Meanwhile, Today asks you to check the prompts we track and lists the set-up steps left."
+          "text": "While a new brand's first tracking runs, one thin line sits under the tabs: **First tracking running**, how many of its checks are done and about how long is left. If another analysis is running, the line says **First tracking queued** until its turn comes. Click **Details** to read what it means and follow the run on Visibility. Actions, signals and KPIs fill in once it finishes, and the line goes away. Meanwhile, Today asks you to check the prompts we track and lists the set-up steps left."
         },
         {
           "heading": "A weekly routine",
@@ -317,7 +317,7 @@
         },
         {
           "heading": "How a result is measured",
-          "text": "Only a completed action is measured. Its metrics are read three times, over the week ending 7, 14 and 30 days after it closed, each against the 7 days before it was raised. Until the final reading on day 30, the result reads *so far*, and the drawer lists each reading.\n\nAn action that names its prompts or pages is measured on them, with the brand-wide figures beside. An action about a topic is measured on that topic's prompts. Its prompts' change is also shown net of the brand's prompts it didn't touch, so a change that hit every prompt, such as an engine's update, is told apart from its own. A Site Audit fix is judged by its pages audited again since it closed."
+          "text": "Only a completed action is measured. Its metrics are read three times, over the week ending 7, 14 and 30 days after it closed, each against the 7 days before it was raised. Until the final reading on day 30, the result reads *so far*, and the drawer lists each reading. Before the first reading, **Result** says when it comes (8 days after the close), or that it's late.\n\nAn action that names its prompts or pages is measured on them, with the brand-wide figures beside. An action about a topic is measured on that topic's prompts. Its prompts' change is also shown net of the brand's prompts it didn't touch, so a change that hit every prompt, such as an engine's update, is told apart from its own. A Site Audit fix is judged by its pages audited again since it closed."
         },
         {
           "heading": "What a result means",
@@ -713,7 +713,7 @@
         "primary rivals",
         "visibility score",
         "new area to track",
-        "waiting for a spot"
+        "waiting because the plan is full"
       ],
       "synonyms": [
         "start page",
@@ -735,7 +735,7 @@
         },
         {
           "heading": "The top of the page",
-          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting for a spot), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week) and **Results** (your score out of 100 and its change)."
+          "text": "The top line has the date, the brand and when AI answers last came in, with how many changes and things wait for you. Under the tabs, the loop strip follows your brand's daily loop: **Prompts** (how many are tracked: active prompts only, not paused ones or those waiting because the plan is full), **AI answers**, **Actions** (open ones: new, in progress or on hold, whoever has them, the same number as **All** on the Actions tab; under it, how many are on hold and how many are yours), **Done** (this week) and **Results** (your score out of 100 and its change)."
         },
         {
           "heading": "Waiting for you and Where you stand",
@@ -750,8 +750,8 @@
           "text": "Under **Today's focus**, **Finish setting up** lists the next of the 7 set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console, Analytics), until all 7 are done. **Hide** hides the steps for the brand when an admin or manager hides them, and for you otherwise."
         },
         {
-          "heading": "Prompts waiting for a spot",
-          "text": "When your plan's prompt locations are all in use, prompts you add are saved as **Waiting for a spot**: kept, but not tracked. Admins and managers see them under **Waiting for you**, with **Free up a spot**, and on Starter, **See Growth**. A waiting prompt never starts by itself when a spot frees up; Today says \"1 spot free\" instead, so you pick which one to track.\n\n**Free up a spot** opens Tracked Prompts and lists prompts you could pause, least useful first: low demand, and AI rarely names you there. Your other brands' prompts are listed too, since the limit is shared. A prompt in several locations needs that many spots. **Pause it and track this one** does both at once; if tracking fails, the paused prompts are tracked again."
+          "heading": "Prompts waiting · plan full",
+          "text": "When your plan's prompt locations are all in use, prompts you add are saved as **Waiting · plan full**: kept, but not tracked. Admins and managers see them under **Waiting for you**, with **Make room**, and on Starter, **See Growth**. A waiting prompt never starts by itself when a prompt location frees up; Today says \"1 prompt location free\" instead, so you pick which one to track.\n\n**Make room** opens Tracked Prompts and lists prompts you could pause, least useful first: low demand, and AI rarely names you there. Your other brands' prompts are listed too, since the limit is shared. A prompt in several locations needs that many prompt locations. **Pause it and track this one** does both at once; if tracking fails, the paused prompts are tracked again."
         },
         {
           "heading": "A brand's first day",
@@ -763,7 +763,7 @@
         },
         {
           "heading": "New area to track",
-          "text": "On your Monday, or once today's focus is finished, admins and managers may see **New area to track** under the focus: one topic you don't track yet, when what Ansvisor already has makes a strong case for it. That is a catalog category with 3 or more products, 3 or more Search Console or Analytics prompt ideas about it, or prompt ideas from ChatGPT Business Hub. The card says why, and how many prompt spots it needs and has left on your plan. It waits until your workspace is two weeks old.\n\n**Suggest 5 prompts** adds the topic and lists the prompt ideas you already have for it; with none, it writes 5. Tick the ones to track: past your plan's spots, they are saved as waiting for a spot. **Not now** hides that topic for you for 30 days."
+          "text": "On your Monday, or once today's focus is finished, admins and managers may see **New area to track** under the focus: one topic you don't track yet, when what Ansvisor already has makes a strong case for it. That is a catalog category with 3 or more products, 3 or more Search Console or Analytics prompt ideas about it, or prompt ideas from ChatGPT Business Hub. The card says why, and how many prompt locations it needs and has left on your plan. It waits until your workspace is two weeks old.\n\n**Suggest 5 prompts** adds the topic and lists the prompt ideas you already have for it; with none, it writes 5. Tick the ones to track: past your plan's prompt locations, they are saved as waiting. **Not now** hides that topic for you for 30 days."
         },
         {
           "heading": "After a plan or trial ends",
@@ -962,7 +962,7 @@
         },
         {
           "heading": "Add prompts for a page",
-          "text": "**Add prompts** suggests questions people ask AI assistants that the page answers, including ones from its Search Console queries, and lets you add your own. The prompts you track from it point to the page, so their answers show whether AI cites it. Each one uses a prompt slot on your plan."
+          "text": "**Add prompts** suggests questions people ask AI assistants that the page answers, including ones from its Search Console queries, and lets you add your own. The prompts you track from it point to the page, so their answers show whether AI cites it. Each one uses one of your plan's prompt locations."
         },
         {
           "heading": "Fix broken AI links",
@@ -974,7 +974,7 @@
         },
         {
           "heading": "Untracked Google queries",
-          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait for a spot when they don't all fit. Queries past the limit are still added, saved **Waiting for a spot**. Admins and managers can track queries."
+          "text": "**Untracked Google queries** lists Search Console queries with clicks that no tracked prompt covers, most clicked first. **Track** adds one as a prompt; **Track these 10** adds the queries listed, not every query in the export. Each uses one of your plan's prompt locations: beside the button, a line says how many of those left it uses, and how many wait because the plan is full when they don't all fit. Queries past the limit are still added, saved **Waiting · plan full**. Admins and managers can track queries."
         }
       ]
     },
@@ -2973,11 +2973,11 @@
         },
         {
           "heading": "Summary cards",
-          "text": "Three cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**Brand**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer."
+          "text": "Three cards sit at the top of the tab:\n\n- **Total Citations**: every citation in the window, across the tracked results (AI answers) in it.\n- **Unique Domains**: the cited domains in the source choice you made (**You**, **Competitors**, **Third-Party** or **All**), with their unique URLs.\n- **Avg citations per result**: the number of links per AI answer."
         },
         {
           "heading": "Top Sources and the source choice",
-          "text": "The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Source Types**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **Brand**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Source Types**."
+          "text": "The **Top Sources** card has four tabs: **Domains**, **URLs**, **Competitor Gaps** and **Source Types**. It opens on **URLs**.\n\nAbove the Domains and URLs tables, four buttons choose which sources they list:\n\n- **You**: your brand's own domains. The **Citations** card on Overview opens the page here.\n- **Competitors**: the domains of the competitors you track.\n- **Third-Party**: every other site.\n- **All** (the default): every source.\n\nThe choice doesn't change **Total Citations**, **Avg citations per result**, **Competitor Gaps** or **Source Types**."
         },
         {
           "heading": "The Domains tab",
@@ -3001,7 +3001,7 @@
         },
         {
           "heading": "How to use the tab",
-          "text": "- **See which of your pages AI cites**: pick **Brand** and stay on the **URLs** tab. It lists your own pages that AI cites, on which platforms and how often. Open a page to see the prompts it's cited for.\n- **Find the third-party sources AI trusts**: choose **Third-Party**. The top of the Domains and URLs lists are the sites AI leans on most for your prompts: places to be mentioned or cited.\n- **Watch your competitors' pages**: choose **Competitors** to see which competitor domains and pages AI cites in your answers.\n- **Find outreach targets**: the **Competitor Gaps** tab lists the third-party sites AI cites when it names a competitor and not you."
+          "text": "- **See which of your pages AI cites**: pick **You** and stay on the **URLs** tab. It lists your own pages that AI cites, on which platforms and how often. Open a page to see the prompts it's cited for.\n- **Find the third-party sources AI trusts**: choose **Third-Party**. The top of the Domains and URLs lists are the sites AI leans on most for your prompts: places to be mentioned or cited.\n- **Watch your competitors' pages**: choose **Competitors** to see which competitor domains and pages AI cites in your answers.\n- **Find outreach targets**: the **Competitor Gaps** tab lists the third-party sites AI cites when it names a competitor and not you."
         }
       ]
     },
@@ -3098,7 +3098,7 @@
         },
         {
           "heading": "Filters and export",
-          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **Brand**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
+          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
         },
         {
           "heading": "Close a gap with these sources",
@@ -4234,7 +4234,7 @@
         },
         {
           "heading": "Step 4: Prompts",
-          "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting for a spot: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
+          "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
         },
         {
           "heading": "Step 5: Competitors",
@@ -4254,7 +4254,7 @@
         },
         {
           "heading": "Add another brand later",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps. Your plan sets how many brands you can have.\n\nWhen your plan's brands are all in use, **Add Brand** says so before the setup opens: **Your plan's brands are full**, with how many brands your plan includes. On Growth, **Add a brand to your plan** opens the add-ons in Billing; on other plans, **Upgrade plan** opens Billing. Deleting a brand also makes room. The **Brands** page shows the same choice in place of **Add Brand**.\n\nAdmins and managers can open the demo brand any time from the brand menu: **Show the demo brand**, also in a workspace that never had one. It doesn't count as one of your brands."
         }
       ]
     },
@@ -4295,7 +4295,7 @@
         },
         {
           "heading": "Yellow: Needs you",
-          "text": "A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait for a spot on your plan. On **AI Referral Traffic**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots."
+          "text": "A yellow dot means something waits for you. It shows on **Actions** in the **Action Center** when new actions arrive, on **Opportunities** in **Content** when new opportunities arrive, on **Prompt Suggestions** when there are new suggestions, and on **Tracked Prompts** while prompts wait because your plan is full. On **AI Referral Traffic**, it stays until the snippet or Google Analytics is connected. Only admins and managers see yellow dots."
         },
         {
           "heading": "Red: Needs attention",
@@ -4376,7 +4376,7 @@
         },
         {
           "heading": "Visibility says No tracking data yet",
-          "text": "On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait for a spot, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.\n\nA self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run."
+          "text": "On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait because the plan is full, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.\n\nA self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run."
         },
         {
           "heading": "My visibility score is 0",
@@ -4687,7 +4687,7 @@
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting for a spot**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**."
+          "text": "In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**."
         },
         {
           "heading": "Add from suggestions",
@@ -4699,7 +4699,7 @@
         },
         {
           "heading": "What counts on your plan",
-          "text": "Every prompt counts on your plan's prompt limit, once in each location it is tracked in. Paused prompts don't count. If adding would pass the limit, Ansvisor tracks the prompts that fit and saves the rest as **Waiting for a spot**: kept, but not tracked and not counted. A waiting prompt never starts by itself; in **Tracked Prompts**, admins and managers can **Free up a spot** to swap one in. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**."
+          "text": "Every prompt counts on your plan's prompt limit, once in each location it is tracked in. Paused prompts don't count. If adding would pass the limit, Ansvisor tracks the prompts that fit and saves the rest as **Waiting · plan full**: kept, but not tracked and not counted. A waiting prompt never starts by itself; in **Tracked Prompts**, admins and managers can **Make room** to swap one in. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**."
         }
       ]
     },
@@ -4839,7 +4839,7 @@
         },
         {
           "heading": "When a signal is missing",
-          "text": "Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's volume analysis, so the prompt needs its volume analyzed first. These weekly reads are off by default, and a self-hosted server can turn them on; until then their cards say **Weekly reads aren't turned on yet**. Search Console is read every night either way.\n\nA card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or **Analyze volume first**."
+          "text": "Google Trends, People Also Ask and YouTube are read for the keyword with the most Google searches in the prompt's volume analysis, so the prompt needs its volume analyzed first. These weekly reads are off by default, and a self-hosted server can turn them on; until then only the Search Console card shows. A card that already has data keeps it. Search Console is read every night either way.\n\nA card without its signal says why, for example **Connect Search Console to see real clicks** (with a **Connect Search Console** button for admins and managers), the first sync still running, or **Analyze volume first**."
         },
         {
           "heading": "Track a People Also Ask question",
@@ -4918,7 +4918,7 @@
         "stop tracking a location"
       ],
       "plan": "all",
-      "updated": "2026-11-25",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -4938,11 +4938,11 @@
         },
         {
           "heading": "When locations would pass your plan's limit",
-          "text": "If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait for a spot; locations added to prompts you track don't."
+          "text": "If the choice would pass your plan's limit, the dialog says how many it needs and how many are left, and saves nothing. Pick fewer prompts or places, or follow your plan's way to track more. Only new prompts wait because the plan is full; locations added to prompts you track don't."
         },
         {
           "heading": "Which engines answer from a state or city",
-          "text": "**US states** are asked by every engine from the state itself; Gemini may answer from the whole US instead. Google's engines asked a state country-wide until October 2026, so their answers from before then stay in the country's column.\n\n**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini and Grok answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country."
+          "text": "**US states** are asked by every engine from the state itself; Gemini may answer from the whole US instead. Google's engines asked a state country-wide until October 2026, so their answers from before then stay in the country's column.\n\n**Cities** are asked only by the engines that can answer from a city: Google AI Mode, Google AI Overview and the API models (OpenAI, Claude). ChatGPT, Gemini, Grok and Meta AI answer per country, so they skip a city and their answers stay in the country's column; track the country too to see them. A city column says **AI Mode · AIO · APIs**. A city counts as one location on your plan, like a country."
         },
         {
           "heading": "What a new location shows",
@@ -4954,7 +4954,7 @@
         },
         {
           "heading": "What happens to past results",
-          "text": "Past results stay. The prompt is no longer asked there from the next daily run, and the answers already collected there aren't deleted. The dialog shows how many tracked locations it removes and how many it frees on your plan; a paused prompt's locations go too, but free nothing. When no prompt shown is tracked in a location any more, its column leaves the Locations view."
+          "text": "Past results stay. The prompt is no longer asked there from the next daily run, and the answers already collected there aren't deleted. The dialog shows how many prompt locations it removes and how many it frees on your plan; a paused prompt's locations go too, but free nothing. When no prompt shown is tracked in a location any more, its column leaves the Locations view."
         }
       ]
     },
@@ -5015,15 +5015,15 @@
         },
         {
           "heading": "Generate prompts by topic",
-          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. Beside the button, a line says how many of your prompt locations left it uses, and how many wait for a spot when they don't all fit. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
+          "text": "**By topic** (or **Generate by topic** when the list is empty) lets admins and managers pick some of the brand's topics. Ansvisor writes 5 prompts for each one, and lists them at the top of the suggestions, grouped by topic. Untick the ones you don't want and edit any text, then click **Add selected**: each is added under its topic, with the platforms and models your plan allows and the brand's location. Beside the button, a line says how many of your prompt locations left it uses, and how many wait because the plan is full when they don't all fit. **Regenerate** writes them again; **Dismiss** drops them. Nothing is saved until you add them."
         },
         {
           "heading": "Add every suggestion at once",
-          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait for a spot\". On a plan with no limit, that line is left out."
+          "text": "**Add All** adds every suggestion listed to **Tracked Prompts**, and the added ones leave the list. Like **Clear All**, it asks first and acts on what's listed, so a source filter or a search narrows it.\n\nThe question says how many it adds and what they use: each prompt is tracked at your brand's location, so it uses one of your plan's prompt locations. For example, \"Uses 5 of your 3 prompt locations left · 3 go now · 2 wait because the plan is full\". On a plan with no limit, that line is left out."
         },
         {
           "heading": "When your plan's prompts are full",
-          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting for a spot**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Free up a spot**, or get more room: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
+          "text": "When your plan's prompt locations run out, **Add All** and **+** still add: the suggestions past the limit become prompts **Waiting · plan full**, kept but not tracked. With none left, hovering **+** says so before you click. An amber note above the list says how many were added and how many wait.\n\nA waiting prompt never starts by itself. **Go to Tracked Prompts** opens the list, where admins and managers can **Make room**, or raise the limit: Starter upgrades, Growth adds more tracking, and Enterprise asks us."
         },
         {
           "heading": "How AI suggestions are written",
@@ -5054,7 +5054,7 @@
         "not shared"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -5062,7 +5062,7 @@
         },
         {
           "heading": "Which engines share their searches",
-          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so."
+          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so."
         },
         {
           "heading": "Engines",
@@ -5078,7 +5078,7 @@
         },
         {
           "heading": "Track a search as a prompt",
-          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting for a spot**, and the line and the button's hover say so first."
+          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first."
         },
         {
           "heading": "Pick the date range",
@@ -5167,8 +5167,8 @@
         "columns",
         "performance filter",
         "paused prompts",
-        "waiting for a spot",
-        "free up a spot",
+        "waiting because the plan is full",
+        "make room",
         "prompt tags",
         "tag filter",
         "bulk tags",
@@ -5215,7 +5215,7 @@
         },
         {
           "heading": "Prompt statuses",
-          "text": "Each row has a status:\n\n- **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.\n- **Active**: tracked on its schedule.\n- **Paused**: kept, but not tracked.\n- **Waiting for a spot**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.\n\nWhile prompts wait, a yellow banner says how many, and why; admins and managers get **Free up a spot**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them."
+          "text": "Each row has a status:\n\n- **New** (amber): added in the last 24 hours. New prompts lead the table until you sort by a column; after a day they read as Active.\n- **Active**: tracked on its schedule.\n- **Paused**: kept, but not tracked.\n- **Waiting · plan full**: saved past your plan's limit, not tracked and not counted. If your plan shrinks, the newest prompts past it wait. It never starts by itself.\n\nWhile prompts wait, a yellow banner says how many, and why; admins and managers get **Make room**, which lists prompts you could pause, least useful first, and **Pause it and track this one**. On Growth, **Add more tracking** opens your plan's add-ons in **Settings › Billing**. The table opens on **Active + New**. The **Status** filter, or the usage cards (**…** › **Show usage**), show one status or all of them."
         },
         {
           "heading": "Track new prompts now",
@@ -5554,7 +5554,7 @@
     },
     {
       "id": "settings/add-ons",
-      "title": "Add-ons: tracking slots, brands, AI top-ups and packs",
+      "title": "Add-ons: slots, brands, AI top-ups and packs",
       "route": "/dashboard/settings/billing",
       "keywords": [
         "add-ons",
@@ -5589,15 +5589,19 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
-          "text": "**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds tracking slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same tracking slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
+          "text": "**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
         },
         {
-          "heading": "Tracking slots",
-          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Tracking slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+          "heading": "Slots",
+          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+        },
+        {
+          "heading": "Meta AI slots",
+          "text": "Meta AI is tracked as a signed-out visitor sees it, in every country but China and Russia. It gives no answer to some product prompts, such as \"best running shoes\": those show no Meta AI answer that day, and it isn't asked again."
         },
         {
           "heading": "Volume discount",
@@ -5605,11 +5609,11 @@
         },
         {
           "heading": "Add more to your plan (Growth)",
-          "text": "- **Extra tracking:** no longer sold; tracking slots replace it. A workspace that has a tier keeps it, and can remove it.\n- **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.\n- **AI usage top-up:** one payment that adds AI usage, briefs and opportunities until your plan renews. It doesn't renew, and you can buy another any time.\n\nOn a yearly plan, slots and brands show yearly prices, with 2 months free."
+          "text": "- **Extra tracking:** no longer sold; slots replace it. A workspace that has a tier keeps it, and can remove it.\n- **Extra brands:** each with its own topics, competitors and white-label reports, at a monthly price per brand.\n- **AI usage top-up:** one payment that adds AI usage, briefs and opportunities until your plan renews. It doesn't renew, and you can buy another any time.\n\nOn a yearly plan, slots and brands show yearly prices, with 2 months free."
         },
         {
           "heading": "Review and pay",
-          "text": "Pick what you want. The cart then shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if your plan is set to end, keep it first."
+          "text": "Pick what you want. The cart then shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added or removed and what was charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if your plan is set to end, keep it first."
         },
         {
           "heading": "AI credit packs (no longer sold)",
@@ -6002,7 +6006,7 @@
         },
         {
           "heading": "Connect from the menu",
-          "text": "Click **Connect AI apps** in the left menu, right under **Chat**. A window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\n**Manage in Settings** opens the same page, where you see and disconnect your apps. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup."
+          "text": "Click **Connect AI apps** in the left menu, right under **Chat**. A window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup."
         },
         {
           "heading": "Connect Claude or ChatGPT by signing in",
@@ -6823,7 +6827,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -6846,8 +6850,16 @@
           "text": "Nine cards follow. Most show their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
+          "heading": "The answers behind a card",
+          "text": "Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there."
+        },
+        {
           "heading": "Visibility trend",
           "text": "The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.\n\nThe trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set."
+        },
+        {
+          "heading": "Rolling and Daily trend",
+          "text": "**Rolling**, the default, plots each day as your score over the window of the selected length ending that day, so the last point equals the headline; its tooltip names the window and its answer count. **Daily** scores each day on that day's answers alone, with the count in the tooltip; a hollow dot marks a day with fewer than 20 answers (**Low sample**). Daily moves can come from a different mix of prompts or platforms, or from runs that didn't finish, so they aren't a like-for-like change. The headline stays the score for the whole period, shown as a dotted line in Daily. Your choice is remembered in this browser."
         },
         {
           "heading": "Leaderboard",
@@ -6871,7 +6883,7 @@
         },
         {
           "heading": "Opportunities",
-          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit wait for a spot. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
+          "text": "**Opportunities** shows what to track next, from your prompt suggestions:\n\n- A topic has **Review & track** and **Send action**, which opens a Growth action in the Action Center. **Review & track**, or the topic's name, opens it in place: its prompts with their volumes, all ticked. Untick any you don't want, then click **Track N prompts**.\n- A prompt has **Track**, and **Suggest content**, which writes a content suggestion for its topic from your monthly content allowance.\n\nEach tracked prompt uses one prompt location, at your brand's location. On plans with a limit, the card's header shows how many your workspace uses and has left. When a topic doesn't fit, only its highest-volume prompts are ticked. Prompts ticked past the limit show **Waiting · plan full**. **Add slots** for more room. **Track**, **Review & track** and **Suggest content** are for admins and managers. **See all** opens **Prompt Suggestions** under **Prompts**."
         },
         {
           "heading": "Volumes on Opportunities",
@@ -7060,6 +7072,8 @@
       "keywords": [
         "why it changed",
         "visibility breakdown",
+        "see answers",
+        "answers tab",
         "full breakdown",
         "gains",
         "drops",
@@ -7074,7 +7088,7 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-28",
       "sections": [
         {
           "heading": null,
@@ -7091,6 +7105,10 @@
         {
           "heading": "The Visibility Breakdown panel",
           "text": "The **Visibility** card, a row of **Why it changed** and **Full breakdown** all open the **Visibility Breakdown** panel. It compares the selected range with the period of the same length just before it, and names the prompt and platform behind the biggest gain or drop.\n\nIt lists every slice under three tabs: **Prompts**, **Platforms** and **Topics**. Click a prompt to open its page, where **Platform Results** shows each AI answer and the sources it cited."
+        },
+        {
+          "heading": "The Answers tab",
+          "text": "A fourth tab, **Answers**, lists the answers behind the number, for the same range and filters, newest first, 25 a page. Each shows its prompt, platform, location and date, whether it names you (and in which place), a short excerpt and how many sources it cited, yours among them. **Open full answer** shows the whole answer. A run that saved no answer text says **No answer text**, never **Not mentioned**. **See answers** under the **Visibility** and **Mentions** cards opens this tab; for Mentions it lists the answers that name you."
         },
         {
           "heading": "Investigate a sharp drop",

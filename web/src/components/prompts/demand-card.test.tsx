@@ -254,17 +254,31 @@ describe('DemandSection without a source', () => {
     expect(text()).not.toContain('Read for');
   });
 
-  it('says when there is no keyword with searches, when reads are off, and when one is being read', () => {
+  it('says when there is no keyword with searches, and when one is being read', () => {
     render(empty({ hasKeyword: false }));
     expect(text()).toContain(
       "Nothing to read: Google shows no searches for this prompt's keywords.",
     );
-    render(empty({ paidSignals: false }));
-    expect(text()).toContain("Not read yet. Weekly reads aren't turned on yet.");
     render(empty({ pending: { trends: true, paa: false, youtube: false } }));
     expect(text()).toContain('Being read. Ready within a day.');
     expect(text()).toContain("Not read yet. It's read about once a week.");
     expect(text()).toContain('Once a signal is read, the demand level feeds');
+  });
+
+  it('shows Search Console alone while this server does not read the other three', () => {
+    render(empty({ paidSignals: false }));
+    expect(text()).toContain('Search Console');
+    expect(text()).not.toContain('Google Trends');
+    expect(text()).not.toContain('People Also Ask');
+    expect(text()).not.toContain('YouTube');
+    expect(text()).not.toContain("Weekly reads aren't turned on yet.");
+  });
+
+  it('keeps a card that already has data when the reads are turned off', () => {
+    render(full({ paidSignals: false }));
+    expect(text()).toContain('Google Trends');
+    expect(text()).toContain('People Also Ask');
+    expect(text()).toContain('YouTube');
   });
 
   it("says it couldn't load", () => {

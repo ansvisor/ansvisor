@@ -296,13 +296,13 @@ describe('the Overview tab with no data yet', () => {
     expect(button('Run Prompts Now')).toBeUndefined();
   });
 
-  it('links to the prompts waiting for a spot when the brand has some', async () => {
+  it('links to the waiting prompts when the brand has some', async () => {
     useMenuStateStore.setState({
       read: { key: 'k', brandId: 'b1', at: 0, state: { waitingPrompts: 2 } as never },
     });
     actions.getInsightsData.mockResolvedValue(empty());
     await render();
-    expect(container.textContent).toContain('2 prompts are waiting for a spot on your plan');
+    expect(container.textContent).toContain('2 prompts are waiting because your plan is full');
     expect(link('See waiting prompts')?.getAttribute('href')).toBe(
       '/dashboard/prompts/tracked?status=waiting',
     );

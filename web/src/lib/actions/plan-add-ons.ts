@@ -89,7 +89,13 @@ import {
  *     past a platform's slots wait (00564), and the preview's `slotsWaiting`
  *     says how many, for Review and pay.
  *   - payment_failed: the card was declined; `message` is Stripe's.
- *   - failed: anything else.
+ *     Nothing changed and nothing was charged.
+ *   - unconfirmed: Pay reached Stripe, but its answer wasn't a decline and
+ *     wasn't a success either (a timeout, a connection error or a 5xx from
+ *     subscriptions.update or invoices.pay). Stripe may have charged: a
+ *     top-up's purchase stays pending for the webhook. The page says to check
+ *     Billing before trying again, since a retry is a new purchase.
+ *   - failed: anything else, before anything was sent to be charged.
  */
 
 export type AddOnChangeFailure =
@@ -103,6 +109,7 @@ export type AddOnChangeFailure =
   | 'unavailable'
   | 'below_usage'
   | 'payment_failed'
+  | 'unconfirmed'
   | 'failed';
 
 export interface AddOnLimits {
@@ -300,7 +307,10 @@ async function apply(input: AddOnChangeInput): Promise<AddOnChangeResult> {
       if (purchaseId) await markPurchaseFailed(purchaseId);
       return refuse('payment_failed', { message: err.message });
     }
-    throw err;
+    // Anything else may have gone through (the idempotency key makes a
+    // retry of the same cart safe, but the page can't know that it's one).
+    console.error('[plan-add-ons] Subscription change not confirmed:', err);
+    return refuse('unconfirmed');
   }
 
   // What the plan's limits read now; the webhook writes the same from Stripe.
@@ -360,7 +370,9 @@ async function markPurchaseFailed(purchaseId: string) {
 /**
  * A top-up alone: a one-line invoice on the plan's customer, paid at once
  * from the card on file. Declined, the invoice is voided and nothing is
- * bought; any other failure leaves the purchase pending for the webhook.
+ * bought; any other failure of Pay leaves the purchase pending for the
+ * webhook and answers unconfirmed: Stripe may have charged. A failure before
+ * Pay (creating or finalizing the invoice) throws: nothing was charged.
  */
 async function chargeTopUp(
   cart: Cart,
@@ -397,7 +409,10 @@ async function chargeTopUp(
   try {
     await stripe.invoices.pay(invoiceId);
   } catch (err) {
-    if (!declined(err)) throw err;
+    if (!declined(err)) {
+      console.error('[plan-add-ons] Top-up payment not confirmed:', err);
+      return refuse('unconfirmed');
+    }
     await stripe.invoices.voidInvoice(invoiceId).catch((voidErr: unknown) => {
       console.error('[plan-add-ons] Declined invoice not voided:', voidErr);
     });

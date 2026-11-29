@@ -1749,10 +1749,10 @@ describe('the reads that run only within a skill', () => {
 });
 
 describe('add_prompts over the plan limit (Simplify PR 15)', () => {
-  it('says the prompts past the limit wait for a spot, apart from the added ones', async () => {
+  it('says the prompts past the limit wait (plan full), apart from the added ones', async () => {
     const { PROMPT_TOOLS } = await import('./prompt-tools');
     expect(PROMPT_TOOLS.find((tool) => tool.name === 'add_prompts')!.description).toContain(
-      "When the plan's prompt locations run out, the rest are saved waiting for a spot: listed in `waiting`, not in `added`",
+      "When the plan's prompt locations run out, the rest are saved as waiting (the plan is full): listed in `waiting`, not in `added`",
     );
   });
 });

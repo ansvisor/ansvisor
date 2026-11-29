@@ -182,12 +182,31 @@ describe('POST /api/visibility/read', () => {
         totalMs: 2540,
         sections: { summary: 2500, trend: 40 },
         failed: ['trend'],
+        cache: null,
         slow: true,
         sample: 1,
       });
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('sends Mentions and Citations reads through the result cache, and says what it did', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    reads.getMentionsOverview.mockResolvedValue({ current: { answers: 12 } });
+    // VISIBILITY_CACHE_ENABLED unset: the read runs as before, logged "off".
+    const res = await post({ read: 'mentionsOverview', args: [BRAND, WEEK] });
+    expect(await res.json()).toEqual({ data: { current: { answers: 12 } } });
+    expect(reads.getMentionsOverview).toHaveBeenCalledWith(BRAND, WEEK);
+    expect(res.headers.get('Server-Timing')).toMatch(/, cache;desc=off$/);
+    const line = JSON.parse(vi.mocked(console.info).mock.calls[0][1] as string);
+    expect(line.cache).toBe('off');
+
+    // A read the cache doesn't serve has no cache outcome.
+    reads.getTopics.mockResolvedValue([]);
+    const topics = await post({ read: 'topics', args: [BRAND] });
+    expect(topics.headers.get('Server-Timing')).not.toContain('cache');
+    expect(JSON.parse(vi.mocked(console.info).mock.calls[1][1] as string).cache).toBeNull();
   });
 
   it('times a read with no sections of its own as a whole, and a failed one too', async () => {
@@ -198,7 +217,8 @@ describe('POST /api/visibility/read', () => {
     reads.getCitationsOverview.mockRejectedValue(new Error('down'));
     const failed = await post({ read: 'citationsOverview', args: [BRAND, { datePreset: '30d' }] });
     expect(failed.status).toBe(500);
-    expect(failed.headers.get('Server-Timing')).toMatch(/^total;dur=\d+$/);
+    // Through the result cache, off here: the read failed live, as before.
+    expect(failed.headers.get('Server-Timing')).toMatch(/^total;dur=\d+, cache;desc=off$/);
     expect(console.error).toHaveBeenCalledWith(
       expect.stringMatching(/^\[visibility\/read\] citationsOverview failed after \d+ms:$/),
       expect.any(Error),
