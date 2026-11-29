@@ -14484,9 +14484,9 @@
     "bulk": {
       "selected": "{count} ausgewählt",
       "sendToWorkflow": "{count} an Workflow senden",
-      "dismissAll": "Alle verwerfen",
+      "dismissSelected": "{count} verwerfen",
       "dismissAllTitle": "Chancen verwerfen?",
-      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen.} other {Dadurch werden # Chancen verworfen.}} Dies kann nicht rückgängig gemacht werden.",
+      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.} other {Dadurch werden # Chancen verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.}}",
       "deleteAll": "Löschen",
       "deleteAllTitle": "Chancen löschen?",
       "deleteAllConfirm": "{count, plural, one {Dadurch wird # Chance dauerhaft gelöscht.} other {Dadurch werden # Chancen dauerhaft gelöscht.}} Das Kontingent an Chancen für diesen Monat wird dadurch nicht zurückerstattet. Wenn Sie sie stattdessen verwerfen, bleiben sie ausgeblendet, ohne gelöscht zu werden.",

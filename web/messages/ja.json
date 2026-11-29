@@ -14473,9 +14473,9 @@
     "bulk": {
       "selected": "{count} 件選択中",
       "sendToWorkflow": "{count}件をWorkflowへ送信",
-      "dismissAll": "すべて非表示",
+      "dismissSelected": "{count} 件を非表示",
       "dismissAllTitle": "オポチュニティを非表示にしますか？",
-      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。}}この操作は取り消せません。",
+      "dismissAllConfirm": "{count, plural, other {オポチュニティ # 件を非表示にします。ステータスフィルターの「却下済み」からいつでも復元できます。}}",
       "deleteAll": "削除",
       "deleteAllTitle": "オポチュニティを削除しますか？",
       "deleteAllConfirm": "{count, plural, other {オポチュニティ # 件を完全に削除します。}}今月のオポチュニティ枠は回復しません。削除する代わりに非表示にすることで、枠を消費せずにリストから除外できます。",

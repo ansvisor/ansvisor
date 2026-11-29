@@ -14472,9 +14472,9 @@
     "bulk": {
       "selected": "{count} seçildi",
       "sendToWorkflow": "{count} fırsatı İş Akışına Gönder",
-      "dismissAll": "Tümünü Yoksay",
+      "dismissSelected": "{count} fırsatı yoksay",
       "dismissAllTitle": "Fırsatlar yoksayılsın mı?",
-      "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak.} other {Bu işlem # fırsatı yoksayacak.}} Bu işlem geri alınamaz.",
+      "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak. Durum filtresindeki “Yoksayıldı” seçeneğinden geri yükleyebilirsiniz.} other {Bu işlem # fırsatı yoksayacak. Durum filtresindeki “Yoksayıldı” seçeneğinden geri yükleyebilirsiniz.}}",
       "deleteAll": "Sil",
       "deleteAllTitle": "Fırsatlar silinsin mi?",
       "deleteAllConfirm": "{count, plural, one {Bu işlem # fırsatı kalıcı olarak siler.} other {Bu işlem # fırsatı kalıcı olarak siler.}} Bu ayki fırsat hakkınızı geri vermez. Bunun yerine yoksaymak, fırsatları silmeden gözünüzün önünden kaldırır.",

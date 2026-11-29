@@ -14455,9 +14455,9 @@
     "bulk": {
       "selected": "{count}개 선택됨",
       "sendToWorkflow": "{count}개를 Workflow로 보내기",
-      "dismissAll": "모두 닫기",
+      "dismissSelected": "{count}개 닫기",
       "dismissAllTitle": "기회를 모두 닫으시겠습니까?",
-      "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다.}} 이 작업은 취소할 수 없습니다.",
+      "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다. 상태 필터의 '닫음'에서 언제든지 복원할 수 있습니다.}}",
       "deleteAll": "삭제",
       "deleteAllTitle": "기회를 삭제하시겠습니까?",
       "deleteAllConfirm": "{count, plural, other {#개의 기회가 영구적으로 삭제됩니다.}} 이번 달의 기회 한도는 반환되지 않습니다. 완전히 삭제하지 않고 목록에서만 숨기려면 대신 '닫기'를 사용하세요.",

@@ -14482,9 +14482,9 @@
     "bulk": {
       "selected": "{count} selecionados",
       "sendToWorkflow": "Enviar {count} para o Fluxo de Trabalho",
-      "dismissAll": "Descartar tudo",
+      "dismissSelected": "Descartar {count}",
       "dismissAllTitle": "Descartar oportunidades?",
-      "dismissAllConfirm": "{count, plural, one {Isso descartará # oportunidade.} other {Isso descartará # oportunidades.}} Esta ação não pode ser desfeita.",
+      "dismissAllConfirm": "{count, plural, one {Isso descartará # oportunidade. Você pode restaurá-la pelo filtro de status “Descartado”.} other {Isso descartará # oportunidades. Você pode restaurá-las pelo filtro de status “Descartado”.}}",
       "deleteAll": "Excluir",
       "deleteAllTitle": "Excluir oportunidades?",
       "deleteAllConfirm": "{count, plural, one {Isso exclui permanentemente # oportunidade.} other {Isso exclui permanentemente # oportunidades.}} O limite de oportunidades deste mês não será restaurado. Em vez disso, descartá-las mantém seu espaço organizado sem removê-las.",

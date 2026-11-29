@@ -14091,9 +14091,9 @@
     "bulk": {
       "selected": "{count} selected",
       "sendToWorkflow": "Send {count} to Workflow",
-      "dismissAll": "Dismiss All",
+      "dismissSelected": "Dismiss {count}",
       "dismissAllTitle": "Dismiss opportunities?",
-      "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity.} other {This will dismiss # opportunities.}} This can't be undone.",
+      "dismissAllConfirm": "{count, plural, one {This will dismiss # opportunity. You can restore it from the Dismissed status filter.} other {This will dismiss # opportunities. You can restore them from the Dismissed status filter.}}",
       "deleteAll": "Delete",
       "deleteAllTitle": "Delete opportunities?",
       "deleteAllConfirm": "{count, plural, one {This permanently deletes # opportunity.} other {This permanently deletes # opportunities.}} It doesn't give back this month's opportunity allowance. Dismissing instead keeps them out of your way without removing them.",
