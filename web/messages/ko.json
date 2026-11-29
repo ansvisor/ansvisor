@@ -14523,6 +14523,8 @@
       },
       "targetTitle": "내 사이트",
       "targetStats": "지난 30일 동안 {citations, plural, other {AI 인용 #회}} · {sessions, plural, other {세션 #회}}",
+      "consideredTitle": "검토한 페이지 ({count})",
+      "consideredHint": "이 요구에 이미 답할 수 있는 페이지와 각각을 제외한 이유입니다.",
       "assetsTitle": "추천 에셋",
       "primaryAsset": "기본",
       "resultsTitle": "결과",

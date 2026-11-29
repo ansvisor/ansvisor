@@ -14214,6 +14214,8 @@
       },
       "targetTitle": "Your Site",
       "targetStats": "{citations, plural, one {# AI citation} other {# AI citations}} · {sessions, plural, one {# session} other {# sessions}} in the last 30 days",
+      "consideredTitle": "Pages considered ({count})",
+      "consideredHint": "Your pages that might already answer this need, and why each was set aside.",
       "assetsTitle": "Recommended Assets",
       "primaryAsset": "Primary",
       "resultsTitle": "Results",

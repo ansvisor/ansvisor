@@ -14540,6 +14540,8 @@
       },
       "targetTitle": "Siteniz",
       "targetStats": "Son 30 günde {citations, plural, one {# AI atfı} other {# AI atfı}} · {sessions, plural, one {# oturum} other {# oturum}}",
+      "consideredTitle": "Değerlendirilen sayfalar ({count})",
+      "consideredHint": "Bu ihtiyaca zaten yanıt verebilecek sayfalarınız ve her birinin neden elendiği.",
       "assetsTitle": "Önerilen Varlıklar",
       "primaryAsset": "Birincil",
       "resultsTitle": "Sonuçlar",

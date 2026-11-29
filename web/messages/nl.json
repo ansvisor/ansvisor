@@ -14548,6 +14548,8 @@
       },
       "targetTitle": "Uw site",
       "targetStats": "{citations, plural, one {# AI-vermelding} other {# AI-vermeldingen}} · {sessions, plural, one {# sessie} other {# sessies}} in de afgelopen 30 dagen",
+      "consideredTitle": "Bekeken pagina's ({count})",
+      "consideredHint": "Je pagina's die deze behoefte misschien al beantwoorden, en waarom elk is afgewezen.",
       "assetsTitle": "Aanbevolen assets",
       "primaryAsset": "Primair",
       "resultsTitle": "Resultaten",

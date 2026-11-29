@@ -14548,6 +14548,8 @@
       },
       "targetTitle": "Il tuo sito",
       "targetStats": "{citations, plural, one {# citazione IA} other {# citazioni IA}} · {sessions, plural, one {# sessione} other {# sessioni}} negli ultimi 30 giorni",
+      "consideredTitle": "Pagine valutate ({count})",
+      "consideredHint": "Le tue pagine che potrebbero già rispondere a questa esigenza e perché ognuna è stata scartata.",
       "assetsTitle": "Asset consigliati",
       "primaryAsset": "Principale",
       "resultsTitle": "Risultati",

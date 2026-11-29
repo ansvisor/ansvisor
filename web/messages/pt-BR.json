@@ -14550,6 +14550,8 @@
       },
       "targetTitle": "Seu site",
       "targetStats": "{citations, plural, one {# Citação de IA} other {# Citações de IA}} · {sessions, plural, one {# sessão} other {# sessões}} nos últimos 30 dias",
+      "consideredTitle": "Páginas consideradas ({count})",
+      "consideredHint": "Suas páginas que talvez já respondam a essa necessidade e por que cada uma foi descartada.",
       "assetsTitle": "Ativos recomendados",
       "primaryAsset": "Principal",
       "resultsTitle": "Resultados",

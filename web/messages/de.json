@@ -14552,6 +14552,8 @@
       },
       "targetTitle": "Ihre Website",
       "targetStats": "{citations, plural, one {# KI-Zitierung} other {# KI-Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} in den letzten 30 Tagen",
+      "consideredTitle": "Geprüfte Seiten ({count})",
+      "consideredHint": "Ihre Seiten, die diesen Bedarf bereits abdecken könnten, und warum jede zurückgestellt wurde.",
       "assetsTitle": "Empfohlene Assets",
       "primaryAsset": "Primär",
       "resultsTitle": "Ergebnisse",
