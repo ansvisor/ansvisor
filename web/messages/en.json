@@ -1,7 +1,7 @@
 {
   "sheets": {
     "name": "Google Sheets",
-    "description": "Export filtered reports using the Google account selected for each brand.",
+    "description": "Export filtered reports using your Google sign-in for the selected brand.",
     "export": "Export to Google Sheets",
     "destination": "Spreadsheet URL (leave empty for a new spreadsheet)",
     "hint": "Each export adds a new tab. Your other tabs stay intact.",
@@ -9,7 +9,7 @@
     "invalid": "Enter a Google Sheets spreadsheet URL.",
     "open": "Open exported sheet",
     "busy": "Exporting…",
-    "connect": "Connect Google Sheets in Brand settings",
+    "connect": "Choose your Google sign-in in Brand settings",
     "send": "Export"
   },
   "apiFailure": {

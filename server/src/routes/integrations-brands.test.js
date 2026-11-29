@@ -26,6 +26,7 @@ const lib = {
 };
 const configured = vi.fn(() => true);
 const proxy = vi.fn();
+const activeSheet = vi.fn();
 const initiateConnection = vi.fn(async () => ({
   redirectUrl: 'https://g.test/x',
   connectedAccountId: 'ca_new',
@@ -56,7 +57,7 @@ vi.mock('../lib/composio.js', () => ({
   isComposioConfigured: (...args) => configured(...args),
   proxyRequest: (...args) => proxy(...args),
   initiateConnection: (...args) => initiateConnection(...args),
-  getActiveConnection: vi.fn(),
+  getActiveConnection: (...args) => activeSheet(...args),
   deleteConnection: vi.fn(),
   connectedAccountStatus: vi.fn(),
   listGscSites: vi.fn(),
@@ -278,7 +279,22 @@ describe('brand Sheets export', () => {
       ["'=1", 2],
     ],
   };
-  it('writes the snapshot with the selected brand account and returns the new tab', async () => {
+  beforeEach(() => {
+    lib.brandConnection.mockResolvedValue({
+      accountId: ACCOUNT,
+      connected: true,
+      entityId: 'sheets_org-1_u1',
+      composioAccountId: 'ca_secret',
+    });
+    activeSheet.mockReset().mockResolvedValue({ id: 'ca_secret' });
+  });
+  it('starts brand Sheets consent under the signed-in person', async () => {
+    const res = await post(path + '/connect', { callbackUrl: 'http://localhost:3000/x' });
+    expect(res.status).toBe(200);
+    expect(lib.startBrandAccount.mock.calls[0][0].entityId).toBe('sheets_org-1_u1');
+  });
+  it('writes the snapshot with the person’s active brand sign-in and returns the new tab', async () => {
+    access.mockResolvedValue({ brand: brand(), role: 'viewer' });
     proxy.mockResolvedValue({ status: 200, data: { spreadsheetId: 'fixture' } });
     const res = await post(path + '/export', body);
     expect(res.status).toBe(200);
@@ -286,6 +302,7 @@ describe('brand Sheets export', () => {
       /^https:\/\/docs\.google\.com\/spreadsheets\/d\/fixture\/edit#gid=\d+$/,
     );
     expect(lib.brandConnection).toHaveBeenCalledWith(BRAND, 'google-sheets');
+    expect(activeSheet).toHaveBeenCalledWith('google-sheets', 'sheets_org-1_u1', 'ca_secret');
     const [account, request] = proxy.mock.calls[0];
     expect(account).toBe('ca_secret');
     expect(request.endpoint).toBe('https://sheets.googleapis.com/v4/spreadsheets');
@@ -327,9 +344,44 @@ describe('brand Sheets export', () => {
     expect((await post(path + '/export', body)).status).toBe(409);
     expect(proxy).not.toHaveBeenCalled();
   });
-  it('requires access to the brands sharing a sign-in before targeting an existing file', async () => {
-    everyBrand.mockRejectedValueOnce(Object.assign(new Error(), { status: 403 }));
-    expect((await post(path + '/export', { ...body, spreadsheetId: 'existing' })).status).toBe(403);
+  it.each(['sheets_org-1_other-person', 'org_org-1'])(
+    'declines a sign-in outside the person’s entity (%s)',
+    async (entityId) => {
+      lib.brandConnection.mockResolvedValue({
+        accountId: ACCOUNT,
+        connected: true,
+        entityId,
+        composioAccountId: 'ca_other',
+      });
+      expect(await (await fetch(baseUrl + path + '/status')).json()).toEqual({
+        configured: true,
+        accountId: null,
+      });
+      expect((await post(path + '/export', body)).status).toBe(409);
+      expect((await post(path + '/export', { ...body, spreadsheetId: 'existing' })).status).toBe(
+        409,
+      );
+      expect(activeSheet).not.toHaveBeenCalled();
+      expect(proxy).not.toHaveBeenCalled();
+    },
+  );
+  it('requires an active connection at write time even after a successful status read', async () => {
+    expect(await (await fetch(baseUrl + path + '/status')).json()).toEqual({
+      configured: true,
+      accountId: ACCOUNT,
+    });
+    activeSheet.mockResolvedValue(null);
+    expect((await post(path + '/export', body)).status).toBe(409);
+    expect(proxy).not.toHaveBeenCalled();
+  });
+  it('accepts 10,000 data rows plus a header and declines an extra row before contacting Google', async () => {
+    const values = Array.from({ length: 10_001 }, () => ['x']);
+    proxy.mockResolvedValue({ status: 200, data: { spreadsheetId: 'fixture' } });
+    expect((await post(path + '/export', { ...body, values })).status).toBe(200);
+    proxy.mockClear();
+    expect((await post(path + '/export', { ...body, values: [...values, ['x']] })).status).toBe(
+      400,
+    );
     expect(proxy).not.toHaveBeenCalled();
   });
   it('sanitizes provider failures and rejects malformed destinations', async () => {

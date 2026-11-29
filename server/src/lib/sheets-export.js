@@ -15,7 +15,8 @@ export const sheetExportBody = z
           .min(1)
           .max(100),
       )
-      .min(1),
+      .min(1)
+      .max(10_001), // A header and up to 10,000 report rows.
   })
   .refine(({ values }) => values.every((row) => row.length === values[0].length));
 
