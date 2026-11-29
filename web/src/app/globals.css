@@ -583,6 +583,21 @@
   transform: translateX(calc(var(--nav-b) * -1px));
 }
 
+/* Connect AI apps (Plug): the plug lifts into its socket, its cable stretching after it. */
+[data-nav-motion='plug'] {
+  --nav-duration: 550ms;
+}
+[data-nav-motion='plug'] > :nth-child(n + 2) {
+  --nav-span: 0.8;
+  transform: translateY(calc(var(--nav-b) * -2px));
+}
+[data-nav-motion='plug'] > :nth-child(1) {
+  --nav-from: 0.15;
+  --nav-span: 0.85;
+  transform-origin: bottom;
+  transform: scaleY(calc(1 + var(--nav-b) * 0.4));
+}
+
 @media (prefers-reduced-motion: reduce) {
   [data-nav-motion],
   [data-nav-motion] > * {

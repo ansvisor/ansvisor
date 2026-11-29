@@ -144,6 +144,8 @@ export default function SiteAuditPage() {
   });
   const [running, setRunning] = useState(false);
   const [loading, setLoading] = useState(true);
+  // The Opportunities inbox, the slowest read, comes after the page shows.
+  const [oppsLoading, setOppsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [pages, setPages] = useState<AuditedPage[]>([]);
@@ -245,11 +247,12 @@ export default function SiteAuditPage() {
     listsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  // Load the hub in two requests side by side: the audited pages, the quota,
-  // the trend and the cards; the Opportunities inbox and the latest auto-audit
-  // run. The page shows once both are in, in its final layout: filled in
-  // one after the other, the cards, the trend and the run's notice pushed
-  // the lists down twice while it opened.
+  // Load the hub first: the audited pages, the quota, the trend, the cards
+  // and the latest auto-audit run, in one request, and show the page. The
+  // Opportunities inbox, the slowest read (about 7 s on production,
+  // 2026-11-29), follows; until it's in, the lists keep their skeleton, so
+  // nothing above them moves. Server actions run one at a time, so the
+  // page's own reads go first and the visit's bookkeeping after them.
   useEffect(() => {
     if (!activeBrandId) return;
     let cancelled = false;
@@ -266,20 +269,10 @@ export default function SiteAuditPage() {
     setTab(activeBrandId === linked.current.brandId ? linked.current.tab : null);
     setOpps(null);
     setLatestRun(null);
-    // Read before this visit is kept: the dots compare with the visit before.
-    readPageSeen(activeBrandId)
-      .catch(() => null)
-      .then((at) => {
-        if (cancelled) return;
-        setSeen({ brandId: activeBrandId, at });
-        markPageSeen(activeBrandId, 'audit/auto').catch(() => {});
-      });
+    setOppsLoading(true);
     (async () => {
       try {
-        const [hub, extras] = await Promise.all([
-          getAuditHub(activeBrandId),
-          getAuditHubExtras(activeBrandId),
-        ]);
+        const hub = await getAuditHub(activeBrandId);
         if (cancelled) return;
         setPages(hub.pages.pages);
         setPagesTotal(hub.pages.total);
@@ -288,8 +281,31 @@ export default function SiteAuditPage() {
         setQuota(hub.quota);
         setTrend(hub.trend);
         setOverview(hub.overview);
+        setLatestRun(hub.latestRun);
+      } catch (err) {
+        console.error('Failed to load audit hub data:', err);
+        if (!cancelled) {
+          const msg = caughtError(err, t('failed'));
+          setError(msg);
+          toast.error(msg);
+          setOppsLoading(false);
+        }
+        return;
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+      // Read before this visit is kept: the dots compare with the visit before.
+      readPageSeen(activeBrandId)
+        .catch(() => null)
+        .then((at) => {
+          if (cancelled) return;
+          setSeen({ brandId: activeBrandId, at });
+          markPageSeen(activeBrandId, 'audit/auto').catch(() => {});
+        });
+      try {
+        const extras = await getAuditHubExtras(activeBrandId);
+        if (cancelled) return;
         setOpps(extras.opportunities);
-        setLatestRun(extras.latestRun);
         // The inbox is the first tab when it has pages, unless one was picked meanwhile.
         setTab(
           (current) =>
@@ -297,14 +313,11 @@ export default function SiteAuditPage() {
             ((extras.opportunities?.opportunities.length ?? 0) > 0 ? 'opportunities' : 'pages'),
         );
       } catch (err) {
-        console.error('Failed to load audit hub data:', err);
-        if (!cancelled) {
-          const msg = caughtError(err, t('failed'));
-          setError(msg);
-          toast.error(msg);
-        }
+        // Without the inbox the Pages list still shows (its tab is left out).
+        console.error('Failed to load the Site Audit opportunities:', err);
+        if (!cancelled) setTab((current) => current ?? 'pages');
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setOppsLoading(false);
       }
     })();
     return () => {
@@ -1076,7 +1089,7 @@ export default function SiteAuditPage() {
         <SiteTrustCard key={`site-trust-${activeBrandId}`} brandId={activeBrandId} />
       )}
 
-      {loading ? (
+      {loading || (oppsLoading && !error) ? (
         <Card>
           <CardHeader>
             <Skeleton className="h-5 w-32" />

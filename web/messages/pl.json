@@ -14475,9 +14475,9 @@
     "bulk": {
       "selected": "Wybrano: {count}",
       "sendToWorkflow": "Wyślij {count} do przepływu pracy",
-      "dismissAll": "Odrzuć wszystkie",
+      "dismissSelected": "Odrzuć {count}",
       "dismissAllTitle": "Odrzucić szanse?",
-      "dismissAllConfirm": "{count, plural, one {Spowoduje to odrzucenie # szansy.} few {Spowoduje to odrzucenie # szans.} many {Spowoduje to odrzucenie # szans.} other {Spowoduje to odrzucenie # szans.}} Tej operacji nie można cofnąć.",
+      "dismissAllConfirm": "{count, plural, one {Spowoduje to odrzucenie # szansy. Możesz ją przywrócić w filtrze statusu „Odrzucona”.} few {Spowoduje to odrzucenie # szans. Możesz je przywrócić w filtrze statusu „Odrzucona”.} many {Spowoduje to odrzucenie # szans. Możesz je przywrócić w filtrze statusu „Odrzucona”.} other {Spowoduje to odrzucenie # szansy. Możesz je przywrócić w filtrze statusu „Odrzucona”.}}",
       "deleteAll": "Usuń",
       "deleteAllTitle": "Usunąć szanse?",
       "deleteAllConfirm": "{count, plural, one {Trwale usunie to # szansę.} few {Trwale usunie to # szanse.} many {Trwale usunie to # szans.} other {Trwale usunie to # szans.}} Nie spowoduje to zwrotu limitu szans na ten miesiąc. Odrzucenie pozwala ukryć je bez usuwania.",
@@ -16252,12 +16252,20 @@
     },
     "guide": {
       "title": "Jak znaleźć najlepsze Prompty i znaleźć się w ich odpowiedziach",
-      "description": "Zrób to raz, a potem codziennie sprawdzaj Sugestie. Każdy krok otwiera się w nowej karcie, więc ten przewodnik pozostaje tutaj.",
+      "description": "Zrób to raz, a potem codziennie sprawdzaj Sugestie. Każdy krok otwiera się w jednej karcie obok tej, więc ten przewodnik pozostaje tutaj. Pomiń krok, który do Ciebie nie pasuje.",
       "progress": "Ukończono {done} z {total}",
       "progressLabel": "Ukończone kroki",
       "done": "Gotowe",
       "comingSoon": "Wkrótce",
       "footer": "Poproś Chat o wykonanie kroku za Ciebie: „Połącz moją Search Console”.",
+      "skip": "Pomiń",
+      "markDone": "Oznacz jako gotowe",
+      "skipped": "Pominięto",
+      "saveFailed": "Nie udało się zapisać. Spróbuj ponownie.",
+      "finishedTitle": "Przewodnik ukończony",
+      "finishedText": "Nadal codziennie sprawdzaj Sugestie, aby znaleźć nowe Prompty.",
+      "finish": "Zakończ",
+      "close": "Zamknij przewodnik",
       "steps": {
         "gsc": {
           "title": "Połącz Google Search Console",
@@ -19244,6 +19252,11 @@
       "review": "Sprawdź i zapłać",
       "reviewPrice": "Sprawdź i zapłać {price}",
       "reviewing": "Sprawdzanie ceny…",
+      "value": {
+        "line": "Do <b>{answers} odpowiedzi miesięcznie</b> · <b>{price} za 1000</b>",
+        "note": "{slots} slotów dziennie × 30 dni",
+        "cart": "Do {answers} odpowiedzi miesięcznie · {price} za 1000"
+      },
       "dialog": {
         "title": "Sprawdź swoje dodatki",
         "newLimits": "Nowe limity",
@@ -19305,7 +19318,8 @@
         "total": "{interval, select, year {Suma roczna} other {Suma miesięczna}} od następnego odnowienia: <b>{price}</b>",
         "undoAll": "Cofnij wszystkie zmiany",
         "dueToday": "Do zapłaty dziś: dodane pozycje za pozostałą część bieżącego okresu, widoczne w kroku Przejrzyj i zapłać.",
-        "dueTodayAmount": "Do zapłaty dziś: <b>{price}</b> za dodane pozycje, do końca tego okresu."
+        "dueTodayAmount": "Do zapłaty dziś: <b>{price}</b> za dodane pozycje, do końca tego okresu.",
+        "dueTodayUntil": "Do zapłaty dziś: <b>{price}</b>, tylko za dni pozostałe do {date}. Od {date} płacisz {interval, select, year {roczną} other {miesięczną}} sumę powyżej."
       }
     },
     "cancelsOn": "Subskrypcja kończy się {date}",

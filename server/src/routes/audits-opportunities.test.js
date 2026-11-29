@@ -88,9 +88,14 @@ async function startApp() {
         }
         // A test may make the AI visits step take a while.
         tables.onVisits?.();
+        // The first page asked for in a request had 7 AI visits; the
+        // template's pages come in a second call, with none of their own.
+        const first = !rpcCalls.some((c) => c !== rpcCalls.at(-1) && c.name === name);
         return {
           data: {
-            analytics: [{ page: args.p_pages[0], platform: 'chatgpt', cur_sessions: 7 }],
+            analytics: first
+              ? [{ page: args.p_pages[0], platform: 'chatgpt', cur_sessions: 7 }]
+              : [],
             snippet: [],
           },
           error: null,
@@ -386,10 +391,13 @@ describe('GET /api/audits/opportunities', () => {
       // /blog/c, never audited, gets the template fix on its ease.
       const page = body.opportunities.find((o) => o.path === '/blog/c');
       expect(page.priorityParts.ease).toBe(0.9);
-      // The AI visits were asked for the template's pages too, once each.
-      const { args } = rpcCalls.find((c) => c.name === 'ae_page_traffic_evidence');
-      expect(new Set(args.p_pages).size).toBe(args.p_pages.length);
-      expect(args.p_pages).toEqual(expect.arrayContaining(['https://acme.com/blog/a']));
+      // The AI visits were asked for the template's pages too, once each:
+      // the rows' pages first, then the template's pages not among them.
+      const pages = rpcCalls
+        .filter((c) => c.name === 'ae_page_traffic_evidence')
+        .flatMap((c) => c.args.p_pages);
+      expect(new Set(pages).size).toBe(pages.length);
+      expect(pages).toEqual(expect.arrayContaining(['https://acme.com/blog/a']));
     });
 
     it('leaves the template row out under an exclude pattern', async () => {

@@ -14456,9 +14456,9 @@
     "bulk": {
       "selected": "{count}개 선택됨",
       "sendToWorkflow": "{count}개를 Workflow로 보내기",
-      "dismissAll": "모두 닫기",
+      "dismissSelected": "{count}개 닫기",
       "dismissAllTitle": "기회를 모두 닫으시겠습니까?",
-      "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다.}} 이 작업은 취소할 수 없습니다.",
+      "dismissAllConfirm": "{count, plural, other {#개의 기회가 닫힙니다. 상태 필터의 '닫음'에서 언제든지 복원할 수 있습니다.}}",
       "deleteAll": "삭제",
       "deleteAllTitle": "기회를 삭제하시겠습니까?",
       "deleteAllConfirm": "{count, plural, other {#개의 기회가 영구적으로 삭제됩니다.}} 이번 달의 기회 한도는 반환되지 않습니다. 완전히 삭제하지 않고 목록에서만 숨기려면 대신 '닫기'를 사용하세요.",
@@ -16233,12 +16233,20 @@
     },
     "guide": {
       "title": "최적의 Prompts를 찾고 답변에 노출되는 방법",
-      "description": "한 번만 진행한 후 매일 제안을 확인하세요. 각 단계는 새 탭에서 열리므로 이 가이드는 그대로 유지됩니다.",
+      "description": "한 번만 진행한 후 매일 제안을 확인하세요. 각 단계는 이 탭 옆의 탭 하나에서 열리므로 이 가이드는 그대로 유지됩니다. 맞지 않는 단계는 건너뛰세요.",
       "progress": "{total}개 중 {done}개 완료",
       "progressLabel": "완료한 단계",
       "done": "완료",
       "comingSoon": "출시 예정",
       "footer": "Chat에 단계 진행을 요청해 보세요: “내 Search Console 연결해 줘”.",
+      "skip": "건너뛰기",
+      "markDone": "완료로 표시",
+      "skipped": "건너뜀",
+      "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+      "finishedTitle": "가이드를 완료했습니다",
+      "finishedText": "새 Prompt를 찾으려면 매일 제안을 계속 확인하세요.",
+      "finish": "완료",
+      "close": "가이드 닫기",
       "steps": {
         "gsc": {
           "title": "Google Search Console 연결",
@@ -19225,6 +19233,11 @@
       "review": "검토 및 결제",
       "reviewPrice": "검토 후 결제 {price}",
       "reviewing": "가격 확인 중…",
+      "value": {
+        "line": "<b>월 최대 답변 {answers}개</b> · <b>1,000개당 {price}</b>",
+        "note": "하루 {slots} slot × 30일",
+        "cart": "월 최대 답변 {answers}개 · 1,000개당 {price}"
+      },
       "dialog": {
         "title": "추가 항목 검토",
         "newLimits": "새 한도",
@@ -19286,7 +19299,8 @@
         "total": "다음 갱신부터 {interval, select, year {연간} other {월간}} 합계 <b>{price}</b>",
         "undoAll": "모든 변경 사항 취소",
         "dueToday": "오늘 결제 금액: 이번 기간의 남은 기간 동안 추가된 항목의 요금이며, 검토 및 결제 화면에 표시됩니다.",
-        "dueTodayAmount": "오늘 결제: 추가 항목의 이번 기간 남은 기간분 <b>{price}</b>."
+        "dueTodayAmount": "오늘 결제: 추가 항목의 이번 기간 남은 기간분 <b>{price}</b>.",
+        "dueTodayUntil": "오늘 결제: <b>{price}</b>, {date}까지 남은 일수분만 결제됩니다. {date}부터는 위의 {interval, select, year {연간} other {월간}} 합계를 결제합니다."
       }
     },
     "cancelsOn": "구독이 {date}에 종료됩니다",
