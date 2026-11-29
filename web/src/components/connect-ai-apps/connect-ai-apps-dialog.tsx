@@ -1,0 +1,489 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Code,
+  ExternalLink,
+  MessageCircle,
+  MessageSquare,
+  MousePointer2,
+  Plug,
+} from 'lucide-react';
+import { Link } from '@/i18n/navigation';
+import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
+import { siteConfig } from '@/config/site';
+import { getMcpEndpoint } from '@/lib/mcp/endpoint';
+import {
+  claudeCodeSignInCommand,
+  cursorKeySnippet,
+  vscodeKeySnippet,
+} from '@/lib/mcp/connect-snippets';
+import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
+import { cn } from '@/lib/utils';
+
+/**
+ * Connect AI apps (MCP), opened from the menu item under Chat: pick an app,
+ * then its steps. Claude and ChatGPT sign in to Ansvisor (MCP over OAuth,
+ * #2141); Cursor and VS Code use an API key for now, as Ansvisor refuses
+ * their sign-in's app:// return address (lib/mcp-oauth/redirect-uris.ts);
+ * any other client gets the address or a key. With app sign-in off
+ * (MCP_OAUTH_ENABLED=false: the connections list answers 404), every app is
+ * shown its key setup. No brand logos: generic icons and plain names.
+ * Settings › MCP & API Keys stays where keys and apps are managed.
+ */
+
+type AppId = 'claude' | 'chatgpt' | 'cursor' | 'vscode' | 'other';
+type View = 'pick' | AppId;
+
+const SETTINGS_HREF = '/dashboard/settings/api-keys';
+const GUIDE_URL = `${siteConfig.links.docs}/guides/mcp-server`;
+
+/** The window's main button: green, as the owner chose (29 Nov), readable in both themes. */
+const GREEN_BUTTON =
+  'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-400 dark:text-emerald-950 dark:hover:bg-emerald-300';
+const GREEN_PILL = 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400';
+
+const ICONS: Record<AppId, React.ComponentType<{ className?: string }>> = {
+  claude: MessageCircle,
+  chatgpt: MessageSquare,
+  cursor: MousePointer2,
+  vscode: Code,
+  other: Plug,
+};
+
+/** Whether apps can sign in here: the connections list answers 404 while it's off. */
+function useAppSignIn(open: boolean): boolean {
+  const [signIn, setSignIn] = useState(true);
+  useEffect(() => {
+    if (!open) return;
+    let live = true;
+    fetch('/api/oauth/connections')
+      .then((res) => {
+        if (live) setSignIn(res.status !== 404);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [open]);
+  return signIn;
+}
+
+export function ConnectAiAppsDialog() {
+  const open = useConnectAiAppsStore((s) => s.open);
+  const setOpen = useConnectAiAppsStore((s) => s.setOpen);
+  const [view, setView] = useState<View>('pick');
+  const signIn = useAppSignIn(open);
+  const endpoint = getMcpEndpoint();
+
+  const onOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) setView('pick');
+  };
+  const close = () => onOpenChange(false);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] gap-4 overflow-y-auto p-5 sm:max-w-xl">
+        {view === 'pick' ? (
+          <AppPicker signIn={signIn} endpoint={endpoint} onPick={setView} onClose={close} />
+        ) : (
+          <AppSteps
+            app={view}
+            signIn={signIn}
+            endpoint={endpoint}
+            onBack={() => setView('pick')}
+            onClose={close}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function useCopy() {
+  const t = useTranslations('connectAiApps');
+  return async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t('copied'));
+    } catch {
+      toast.error(t('copyFailed'));
+    }
+  };
+}
+
+const bold = (chunks: React.ReactNode) => (
+  <strong className="font-semibold text-foreground">{chunks}</strong>
+);
+
+function AppIcon({ app }: { app: AppId }) {
+  const Icon = ICONS[app];
+  return (
+    <span
+      aria-hidden
+      className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground"
+    >
+      <Icon className="size-4" />
+    </span>
+  );
+}
+
+function AddressField({ endpoint }: { endpoint: string }) {
+  const t = useTranslations('connectAiApps');
+  const copy = useCopy();
+  return (
+    <div className="flex min-w-0 gap-2">
+      <input
+        readOnly
+        aria-label={t('serverAddress')}
+        value={endpoint}
+        onFocus={(e) => e.currentTarget.select()}
+        className="h-9 min-w-0 flex-1 rounded-lg border bg-background px-3 font-mono text-xs"
+      />
+      <Button variant="outline" className="h-9" onClick={() => copy(endpoint)}>
+        {t('copy')}
+      </Button>
+    </div>
+  );
+}
+
+function CodeBlock({ code }: { code: string }) {
+  const t = useTranslations('connectAiApps');
+  const copy = useCopy();
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <pre className="w-full overflow-x-auto rounded-lg border bg-background p-3 font-mono text-xs leading-relaxed">
+        {code}
+      </pre>
+      <Button variant="outline" size="sm" onClick={() => copy(code)}>
+        {t('copy')}
+      </Button>
+    </div>
+  );
+}
+
+function Footer({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('connectAiApps');
+  return (
+    <div className="flex items-center justify-between gap-3 border-t pt-3 text-sm">
+      <Link
+        href={SETTINGS_HREF}
+        onClick={onClose}
+        className="font-medium text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+      >
+        {t('manageInSettings')}
+      </Link>
+      <a
+        href={GUIDE_URL}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+      >
+        {t('guide')}
+        <ExternalLink aria-hidden className="size-3" />
+      </a>
+    </div>
+  );
+}
+
+function AppPicker({
+  signIn,
+  endpoint,
+  onPick,
+  onClose,
+}: {
+  signIn: boolean;
+  endpoint: string;
+  onPick: (app: AppId) => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('connectAiApps');
+  const row = (app: AppId, name: string, sub: string | null, pill: string | null, ok = false) => (
+    <li key={app}>
+      <button
+        type="button"
+        data-app={app}
+        onClick={() => onPick(app)}
+        className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-start outline-none transition-colors hover:bg-muted focus-visible:bg-muted"
+      >
+        <AppIcon app={app} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-sm font-semibold">{name}</span>
+          {sub && <span className="truncate text-xs text-muted-foreground">{sub}</span>}
+        </span>
+        {pill && (
+          <span
+            className={cn(
+              'shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium',
+              ok ? GREEN_PILL : 'bg-muted text-muted-foreground',
+            )}
+          >
+            {pill}
+          </span>
+        )}
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+    </li>
+  );
+  const group = (title: string, rows: React.ReactNode) => (
+    <section className="flex flex-col gap-1.5">
+      <h3 className="px-0.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+        {title}
+      </h3>
+      <ul className="divide-y overflow-hidden rounded-xl border bg-card">{rows}</ul>
+    </section>
+  );
+  const chatPill = signIn ? t('pillSignIn') : t('pillApiKey');
+
+  return (
+    <>
+      <div className="flex flex-col gap-1.5 pe-8">
+        <div className="flex items-center gap-2">
+          <DialogTitle className="text-lg font-semibold">{t('title')}</DialogTitle>
+          <McpTag />
+        </div>
+        <DialogDescription>{t('intro')}</DialogDescription>
+      </div>
+      {group(
+        signIn ? t('groupChat') : t('groupChatKey'),
+        <>
+          {row('claude', 'Claude', t('claudeSub'), chatPill, signIn)}
+          {row('chatgpt', 'ChatGPT', t('chatgptSub'), signIn ? t('pillSignIn') : null, signIn)}
+        </>,
+      )}
+      {group(
+        t('groupEditors'),
+        <>
+          {row('cursor', 'Cursor', null, t('pillApiKey'))}
+          {row('vscode', 'VS Code', null, t('pillApiKey'))}
+        </>,
+      )}
+      {group(t('groupMore'), row('other', t('otherName'), t('otherSub'), null))}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold">{t('serverAddress')}</span>
+        <AddressField endpoint={endpoint} />
+      </div>
+      <Footer onClose={onClose} />
+    </>
+  );
+}
+
+export function McpTag() {
+  const t = useTranslations('connectAiApps');
+  return (
+    <span className="rounded border px-1 text-[10px] font-semibold tracking-wide text-muted-foreground">
+      {t('mcpTag')}
+    </span>
+  );
+}
+
+function Step({ n, children }: { n: number; children: React.ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden
+        className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold"
+      >
+        {n}
+      </span>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 leading-relaxed">{children}</div>
+    </li>
+  );
+}
+
+function Note({ children }: { children: React.ReactNode }) {
+  return <p className="text-xs leading-relaxed text-muted-foreground">{children}</p>;
+}
+
+function KeyButton({ onClose }: { onClose: () => void }) {
+  const t = useTranslations('connectAiApps');
+  return (
+    <Link
+      href={SETTINGS_HREF}
+      onClick={onClose}
+      className={cn(buttonVariants({ size: 'lg' }), GREEN_BUTTON, 'self-start')}
+    >
+      {t('createKey')}
+    </Link>
+  );
+}
+
+function AppSteps({
+  app,
+  signIn,
+  endpoint,
+  onBack,
+  onClose,
+}: {
+  app: AppId;
+  signIn: boolean;
+  endpoint: string;
+  onBack: () => void;
+  onClose: () => void;
+}) {
+  const t = useTranslations('connectAiApps');
+  const name =
+    app === 'claude'
+      ? 'Claude'
+      : app === 'chatgpt'
+        ? 'ChatGPT'
+        : app === 'cursor'
+          ? 'Cursor'
+          : app === 'vscode'
+            ? 'VS Code'
+            : t('otherName');
+  const [claudeTab, setClaudeTab] = useState<'app' | 'code'>('app');
+
+  return (
+    <>
+      <div className="flex items-center gap-3 pe-8">
+        <Button variant="ghost" size="icon-sm" onClick={onBack} aria-label={t('back')}>
+          <ChevronLeft />
+        </Button>
+        <AppIcon app={app} />
+        <DialogTitle className="text-lg font-semibold">
+          {app === 'other' ? name : t('connectApp', { app: name })}
+        </DialogTitle>
+      </div>
+      <DialogDescription className="sr-only">{t('intro')}</DialogDescription>
+
+      {app === 'claude' && signIn && (
+        <>
+          <div
+            role="tablist"
+            aria-label="Claude"
+            className="flex gap-1 self-start rounded-lg bg-muted p-1"
+          >
+            {(['app', 'code'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={claudeTab === tab}
+                onClick={() => setClaudeTab(tab)}
+                className={cn(
+                  'h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+                  claudeTab === tab
+                    ? 'bg-card text-foreground shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {tab === 'app' ? t('claudeTabApp') : t('claudeTabCode')}
+              </button>
+            ))}
+          </div>
+          {claudeTab === 'app' ? (
+            <ol className="flex flex-col gap-4">
+              <Step n={1}>
+                <span>{t('stepCopyAddress')}</span>
+                <AddressField endpoint={endpoint} />
+              </Step>
+              <Step n={2}>
+                <span>{t.rich('claudeStep2', { b: bold })}</span>
+                <Note>{t('claudeTeamNote')}</Note>
+              </Step>
+              <Step n={3}>
+                <span>{t.rich('claudeStep3', { b: bold })}</span>
+                <Note>{t('chooseAccess', { app: 'Claude' })}</Note>
+              </Step>
+            </ol>
+          ) : (
+            <ol className="flex flex-col gap-4">
+              <Step n={1}>
+                <span>{t('claudeCodeStep1')}</span>
+                <CodeBlock code={claudeCodeSignInCommand(endpoint)} />
+              </Step>
+              <Step n={2}>
+                <span>{t.rich('claudeCodeStep2', { b: bold })}</span>
+              </Step>
+            </ol>
+          )}
+        </>
+      )}
+
+      {app === 'chatgpt' && signIn && (
+        <ol className="flex flex-col gap-4">
+          <Step n={1}>
+            <span>{t('stepCopyAddress')}</span>
+            <AddressField endpoint={endpoint} />
+          </Step>
+          <Step n={2}>
+            <span>{t.rich('chatgptStep2', { b: bold })}</span>
+            <Note>{t('chatgptPlanNote')}</Note>
+          </Step>
+          <Step n={3}>
+            <span>{t.rich('chatgptStep3', { b: bold })}</span>
+            <Note>{t('chooseAccess', { app: 'ChatGPT' })}</Note>
+          </Step>
+        </ol>
+      )}
+
+      {app === 'chatgpt' && !signIn && <Note>{t('chatgptNeedsSignIn')}</Note>}
+
+      {(app === 'cursor' || app === 'vscode') && (
+        <>
+          <p className="text-muted-foreground">{t('keyIntro', { app: name })}</p>
+          <ol className="flex flex-col gap-4">
+            <Step n={1}>
+              <span>{t('keyStep1')}</span>
+              <KeyButton onClose={onClose} />
+            </Step>
+            <Step n={2}>
+              <span>{t.rich(app === 'cursor' ? 'cursorStep2' : 'vscodeStep2', { b: bold })}</span>
+              <CodeBlock
+                code={app === 'cursor' ? cursorKeySnippet(endpoint) : vscodeKeySnippet(endpoint)}
+              />
+            </Step>
+            <Step n={3}>
+              <span>{t.rich('checkStep', { b: bold })}</span>
+            </Step>
+          </ol>
+        </>
+      )}
+
+      {app === 'claude' && !signIn && (
+        <>
+          <Note>{t('keyOnlyNote')}</Note>
+          <ol className="flex flex-col gap-4">
+            <Step n={1}>
+              <span>{t('keyStep1')}</span>
+              <KeyButton onClose={onClose} />
+            </Step>
+            <Step n={2}>
+              <span>{t('keySetupInSettings')}</span>
+            </Step>
+          </ol>
+        </>
+      )}
+
+      {app === 'other' && (
+        <>
+          <p className="text-muted-foreground">{t('otherIntro')}</p>
+          <div className="grid gap-3">
+            {signIn && (
+              <section className="flex min-w-0 flex-col gap-2 rounded-xl border p-4">
+                <h3 className="font-semibold">{t('otherSignInTitle')}</h3>
+                <Note>{t.rich('otherSignInBody', { b: bold })}</Note>
+                <AddressField endpoint={endpoint} />
+              </section>
+            )}
+            <section className="flex min-w-0 flex-col gap-2 rounded-xl border p-4">
+              <h3 className="font-semibold">{t('otherKeyTitle')}</h3>
+              <Note>{t('otherKeyBody')}</Note>
+              <KeyButton onClose={onClose} />
+            </section>
+          </div>
+        </>
+      )}
+
+      <Footer onClose={onClose} />
+    </>
+  );
+}

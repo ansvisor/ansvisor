@@ -1,0 +1,148 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../messages/en.json';
+
+/**
+ * Connect AI apps (MCP): the apps, Claude and ChatGPT first; each app's steps
+ * (sign-in for Claude and ChatGPT, a key for Cursor and VS Code); and every
+ * app on its key setup while app sign-in is off (the connections list: 404).
+ */
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({
+    href,
+    children,
+    className,
+    onClick,
+  }: {
+    href: string;
+    children: React.ReactNode;
+    className?: string;
+    onClick?: () => void;
+  }) => (
+    <a
+      href={href}
+      className={className}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.();
+      }}
+    >
+      {children}
+    </a>
+  ),
+}));
+
+const { ConnectAiAppsDialog } = await import('./connect-ai-apps-dialog');
+const { useConnectAiAppsStore } = await import('@/stores/use-connect-ai-apps-store');
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+let container: HTMLDivElement;
+let root: Root;
+const fetchMock = vi.fn();
+
+const page = () => document.body;
+const text = () => page().textContent ?? '';
+const app = (id: string) => page().querySelector<HTMLButtonElement>(`button[data-app="${id}"]`);
+
+async function openWith(status: number) {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ connections: [] }), { status }));
+  await act(async () => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <ConnectAiAppsDialog />
+      </NextIntlClientProvider>,
+    );
+  });
+  await act(async () => {
+    useConnectAiAppsStore.setState({ open: true });
+  });
+}
+
+beforeEach(() => {
+  vi.stubGlobal('fetch', fetchMock);
+  fetchMock.mockReset();
+  useConnectAiAppsStore.setState({ open: false });
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+  vi.unstubAllGlobals();
+});
+
+describe('ConnectAiAppsDialog', () => {
+  it('lists Claude and ChatGPT first, then the editors, then other clients', async () => {
+    await openWith(200);
+    const apps = [...page().querySelectorAll('button[data-app]')].map((b) =>
+      b.getAttribute('data-app'),
+    );
+    expect(apps).toEqual(['claude', 'chatgpt', 'cursor', 'vscode', 'other']);
+    expect(text()).toContain('Chat apps · sign in, no key');
+    expect(text()).toContain('Code editors');
+    expect(text()).toContain('More apps');
+    expect(page().querySelector<HTMLInputElement>('input[readonly]')?.value).toMatch(/\/api\/mcp$/);
+    expect(page().querySelector('a[href="/dashboard/settings/api-keys"]')?.textContent).toBe(
+      'Manage in Settings',
+    );
+    expect(fetchMock).toHaveBeenCalledWith('/api/oauth/connections');
+  });
+
+  it('walks Claude through signing in, with Claude Code as a tab', async () => {
+    await openWith(200);
+    await act(async () => app('claude')!.click());
+    expect(text()).toContain('Connect Claude');
+    expect(text()).toContain('Add custom connector');
+    const codeTab = [...page().querySelectorAll('[role="tab"]')].find(
+      (tab) => tab.textContent === 'Claude Code',
+    ) as HTMLButtonElement;
+    await act(async () => codeTab.click());
+    expect(page().querySelector('pre')?.textContent).toMatch(
+      /^claude mcp add --transport http ansvisor .*\/api\/mcp$/,
+    );
+  });
+
+  it('has Cursor connect with a key from Settings, the key kept out of the setup', async () => {
+    await openWith(200);
+    await act(async () => app('cursor')!.click());
+    expect(text()).toContain('Cursor connects with an API key');
+    expect(page().querySelector('pre')?.textContent).toContain('${env:ANSVISOR_TOKEN}');
+    const create = [...page().querySelectorAll('a')].find(
+      (a) => a.textContent === 'Create an API key',
+    );
+    expect(create?.getAttribute('href')).toBe('/dashboard/settings/api-keys');
+    await act(async () => create!.click());
+    expect(useConnectAiAppsStore.getState().open).toBe(false);
+  });
+
+  it('goes back to the apps', async () => {
+    await openWith(200);
+    await act(async () => app('vscode')!.click());
+    expect(text()).toContain('Connect VS Code');
+    const back = page().querySelector<HTMLButtonElement>('button[aria-label="Back to apps"]');
+    await act(async () => back!.click());
+    expect(app('claude')).not.toBeNull();
+  });
+
+  it('offers only keys while app sign-in is off', async () => {
+    await openWith(404);
+    expect(text()).not.toContain('sign in, no key');
+    expect(text()).toContain('Chat apps');
+    await act(async () => app('chatgpt')!.click());
+    expect(text()).toContain('ChatGPT connects only by signing in');
+    await act(async () =>
+      page().querySelector<HTMLButtonElement>('button[aria-label="Back to apps"]')!.click(),
+    );
+    await act(async () => app('other')!.click());
+    expect(text()).not.toContain('If your app supports MCP sign-in');
+    expect(text()).toContain('For apps that can');
+  });
+});

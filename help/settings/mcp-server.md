@@ -1,17 +1,27 @@
 ---
 title: Use Ansvisor in AI assistants with MCP
 route: /dashboard/settings/api-keys
-keywords: [mcp, mcp server, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
+keywords: [mcp, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/mcp-server.mdx, web/messages/en.json]
 ---
 Ansvisor has an MCP (Model Context Protocol) server, so AI assistants such as Claude, ChatGPT, Codex, Cursor, VS Code, Windsurf, Gemini CLI and Zed can query your Ansvisor data in a normal conversation. There is nothing to install. Claude and ChatGPT connect by signing in to Ansvisor. Other assistants connect with an API key from **Settings › MCP & API Keys**.
+
+## Connect from the menu
+
+Click **Connect AI apps** in the left menu, right under **Chat**. A window opens over the page you're on:
+
+1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.
+2. Follow its steps. Each has the server address or a setup with a **Copy** button.
+3. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
+
+**Manage in Settings** opens the same page, where you see and disconnect your apps. On a self-hosted Ansvisor without app sign-in, every app is shown its key setup.
 
 ## Connect Claude or ChatGPT by signing in
 

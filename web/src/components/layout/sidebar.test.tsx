@@ -113,6 +113,7 @@ const { Sidebar } = await import('./sidebar');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
 const { useSidebarStore } = await import('@/stores/use-sidebar-store');
 const { useChatRailStore } = await import('@/stores/use-chat-rail-store');
+const { useConnectAiAppsStore } = await import('@/stores/use-connect-ai-apps-store');
 const { ChatAgenticProvider } = await import('@/components/providers/chat-agentic-provider');
 const { AdsProvider } = await import('@/components/providers/ads-provider');
 const { useBrandStore } = await import('@/stores/use-brand-store');
@@ -573,6 +574,51 @@ describe('Sidebar', () => {
       await renderSidebar();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();
       expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
+    });
+  });
+
+  // Connect AI apps (MCP), right under Chat: a button that opens its window,
+  // not a page, hovering like the menu's links.
+  describe('Connect AI apps', () => {
+    const renderWith = async (hidden: string[] = []) => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <Sidebar />
+            </MenuAccessProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    const items = () => [...container.querySelectorAll<HTMLElement>('[data-nav-item]')];
+    const connect = () =>
+      container.querySelector<HTMLButtonElement>('[data-action="connect-ai-apps.open"]');
+
+    beforeEach(() => useConnectAiAppsStore.setState({ open: false }));
+
+    it('comes right after Chat, with its MCP tag, and opens the window', async () => {
+      await renderWith();
+      const order = items();
+      const chat = order.findIndex((el) => el.getAttribute('href') === '/dashboard/agent');
+      expect(order[chat + 1]).toBe(connect());
+      expect(connect()!.textContent).toBe('Connect AI appsMCP');
+      expect(connect()!.getAttribute('aria-haspopup')).toBe('dialog');
+      act(() => connect()!.click());
+      expect(useConnectAiAppsStore.getState().open).toBe(true);
+    });
+
+    it('still leads the menu when Chat is off it', async () => {
+      await renderWith(['agent']);
+      expect(container.querySelector('a[href="/dashboard/agent"]')).toBeNull();
+      expect(items()[0]).toBe(connect());
+    });
+
+    it('is its icon alone when collapsed, named by its label', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderWith();
+      expect(connect()!.textContent).toBe('');
+      expect(connect()!.getAttribute('aria-label')).toBe('Connect AI apps (MCP)');
     });
   });
 });

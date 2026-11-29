@@ -40,6 +40,7 @@ import { Separator } from '@/components/ui/separator';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { NavIcon } from '@/components/layout/nav-icon';
+import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
@@ -482,6 +483,12 @@ export function Sidebar() {
             }
           }}
         >
+          {/* Chat off this person's menu: Connect AI apps still leads it. */}
+          {visibleNav[0]?.title && (
+            <div className="mb-4">
+              <ConnectAiAppsItem compact={compact} />
+            </div>
+          )}
           {visibleNav.map((group, i) => (
             <div key={i} className="mb-4">
               {/* A titled group folds under its title, the chevron on the
@@ -766,6 +773,13 @@ export function Sidebar() {
                     );
                   })}
                 </nav>
+              )}
+              {/* Connect AI apps, right under Chat (the untitled first group):
+                  it opens its window over the page, not a page of its own. */}
+              {i === 0 && !group.title && (
+                <div className="mt-0.5">
+                  <ConnectAiAppsItem compact={compact} />
+                </div>
               )}
             </div>
           ))}
