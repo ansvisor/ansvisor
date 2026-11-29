@@ -9,7 +9,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const rpc = vi.fn();
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
-    rpc: (fn: string, args: Record<string, unknown>) => ({ single: () => rpc(fn, args) }),
+    // .single() for the totals; awaited as it is for ga_ai_value's one jsonb.
+    rpc: (fn: string, args: Record<string, unknown>) => ({
+      single: () => rpc(fn, args),
+      then: (resolve: (v: unknown) => unknown, reject: (e: unknown) => unknown) =>
+        rpc(fn, args).then(resolve, reject),
+    }),
   }),
 }));
 vi.mock('@/config/api', () => ({ API_BASE_URL: 'http://api.test' }));
@@ -152,6 +157,56 @@ describe('getTrafficGoogleTotals', () => {
       },
     );
     expect(totals.gsc).toMatchObject({ since: null, prevClicks: null });
+  });
+
+  it('reads what AI visits are worth in the same call, with or without Analytics (00570)', async () => {
+    rpc.mockImplementation(async (fn: string) => ({
+      data:
+        fn === 'ga_ai_value'
+          ? {
+              through: '2026-10-17',
+              has_purchases: true,
+              ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+              days: [],
+              pages: [],
+              snippet: null,
+            }
+          : fn === 'ga_traffic_totals'
+            ? GA_ROW
+            : GSC_ROW,
+      error: null,
+    }));
+    const totals = await getTrafficGoogleTotals('b1', DAY, {
+      ga: true,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+    });
+    expect(rpc).toHaveBeenCalledWith('ga_ai_value', {
+      p_brand_id: 'b1',
+      p_since: '2026-10-17',
+      p_until: '2026-10-18',
+      p_limit: 10,
+    });
+    expect(totals.value).toMatchObject({
+      through: '2026-10-17',
+      hasPurchases: true,
+      ai: { sessions: 4, revenue: 149.9, transactions: 1 },
+    });
+
+    // Without Analytics: the snippet's and Shopify's orders still count.
+    rpc.mockClear();
+    const snippetOnly = await getTrafficGoogleTotals('b1', DAY, {
+      ga: false,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+      valuePages: 0,
+    });
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['ga_ai_value']);
+    expect(rpc).toHaveBeenCalledWith('ga_ai_value', expect.objectContaining({ p_limit: 0 }));
+    expect(snippetOnly.ga).toBeNull();
+    expect(snippetOnly.value).not.toBeNull();
   });
 
   it('fails loudly when a read fails', async () => {

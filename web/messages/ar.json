@@ -14809,7 +14809,8 @@
         "bots": "روبوتات الذكاء الاصطناعي",
         "botPages": "الصفحات التي قرأتها روبوتات الذكاء الاصطناعي",
         "uncrawledPages": "صفحات تمت الإشارة إليها ولم يقرأها أي روبوت بحث",
-        "visits": "الزيارات"
+        "visits": "الزيارات",
+        "aiValue": "الإيرادات من الذكاء الاصطناعي"
       },
       "columns": {
         "setting": "الإعداد",
@@ -14871,7 +14872,12 @@
         "redirectType": "نوع إعادة التوجيه",
         "redirectReason": "سبب اختيار هذه الصفحة",
         "lastVisit": "آخر زيارة (UTC)",
-        "landingStatus": "ما رآه الزائر"
+        "landingStatus": "ما رآه الزائر",
+        "purchases": "عمليات الشراء",
+        "revenuePerSession": "الإيرادات لكل جلسة",
+        "snippetConversions": "التحويلات (تتبع Ansvisor)",
+        "currency": "العملة",
+        "orders": "الطلبات"
       },
       "metrics": {
         "visits": "الزيارات المحالة من الذكاء الاصطناعي",
@@ -14903,7 +14909,11 @@
         "noUncrawled": "قرأ روبوت بحث الذكاء الاصطناعي كل صفحة تمت الإشارة إليها خلال آخر 30 يوماً",
         "uncrawledMore": "{count, plural, zero {# صفحة أخرى غير مدرجة} one {صفحة واحدة أخرى غير مدرجة} two {صفحتان أخريان غير مدرجتين} few {# صفحات أخرى غير مدرجة} many {# صفحة أخرى غير مدرجة} other {# صفحة أخرى غير مدرجة}}",
         "noBrokenLinks": "لم يصل أي زائر من الذكاء الاصطناعي إلى صفحة مفقودة في هذا النطاق",
-        "partOfPlatform": "جزء من زيارات {platform}، ولم تتم إضافتها إليها"
+        "partOfPlatform": "جزء من زيارات {platform}، ولم تتم إضافتها إليها",
+        "noAiValue": "لا إيرادات أو تحويلات من زيارات الذكاء الاصطناعي بعد",
+        "otherAssistants": "أخرى",
+        "googleOrganic": "Google العضوي",
+        "sameDays": "الأيام نفسها، للمقارنة"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15053,6 +15063,84 @@
       "waitGa": "حوالي 15 دقيقة",
       "waitGsc": "ما يصل إلى 48 ساعة",
       "unmapped": "اختر خاصية لهذه العلامة التجارية"
+    },
+    "aiValue": {
+      "aiRevenue": "إيرادات الذكاء الاصطناعي",
+      "aiRevenueTip": "الإيرادات من الزيارات القادمة من مساعد ذكاء اصطناعي. من إيرادات الشراء في Google Analytics عندما يُبلغ موقعك عن عمليات شراء، بعملته؛ وإلا فمن الطلبات التي نسبها مقتطف التتبع أو بكسل Shopify إلى زيارة من الذكاء الاصطناعي، مع كل عملة على حدة. لا يُجمع الاثنان أبدًا. لا يظهر التغيير عند أقل من 30 جلسة من الذكاء الاصطناعي (5 طلبات) في أي من الفترتين.",
+      "revenueSub": "{purchases, plural, one {عملية شراء واحدة} other {# عمليات شراء}} · {amount} لكل جلسة من الذكاء الاصطناعي",
+      "revenueSubNoSessions": "{purchases, plural, one {عملية شراء واحدة} other {# عمليات شراء}}",
+      "revenueNone": "لا عمليات شراء من زيارات الذكاء الاصطناعي في {range} · {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "ordersSub": "{orders, plural, one {طلب واحد} other {# طلبات}}",
+      "ordersSubPerVisit": "{orders, plural, one {طلب واحد} other {# طلبات}} · {amount} لكل زيارة من الذكاء الاصطناعي",
+      "ordersNone": "لا طلبات من زيارات الذكاء الاصطناعي في {range}",
+      "ordersLine": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}}",
+      "ordersLineToday": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}} · {today, number} اليوم",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "تتبع Ansvisor",
+        "both": "Shopify وتتبع Ansvisor"
+      },
+      "freshGa": "Google Analytics · يُحدَّث يوميًا · بيانات حتى {day}",
+      "freshOrders": "{source} · مباشر · آخر طلب {when}",
+      "freshOrdersNone": "{source} · مباشر",
+      "freshSnippet": "تتبع Ansvisor · مباشر · آخر تحويل {when}",
+      "freshSnippetNone": "تتبع Ansvisor · مباشر · لا تحويلات بعد",
+      "demand": "الطلب من الذكاء الاصطناعي",
+      "demandTip": "التحويلات من زيارات الذكاء الاصطناعي. عند تشغيل تحويلات زيارات الذكاء الاصطناعي: التسجيلات والنماذج وطلبات العروض التوضيحية والطلبات من مقتطف التتبع، منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا؛ وإلا فالأحداث الرئيسية في Google Analytics من جلسات الذكاء الاصطناعي. هما قياسان مختلفان ولا يُجمعان أبدًا. المعدل هو نسبة جلسات الذكاء الاصطناعي التي فيها حدث رئيسي، ويُقارن بـ Google العضوي عندما يبلغ كل منهما 30 جلسة و5 أحداث رئيسية.",
+      "demandRate": "تحوّلت {rate} من جلسات الذكاء الاصطناعي",
+      "demandRateVsOrganic": "تحوّلت {rate} من جلسات الذكاء الاصطناعي · {ratio} من Google العضوي",
+      "demandSessions": "في {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "demandNone": "لا تحويلات من زيارات الذكاء الاصطناعي في {range} · {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}} · {rate} من جلسات الذكاء الاصطناعي",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}} · {rate} · {ratio} من Google العضوي",
+      "goals": {
+        "signup": "{count, plural, one {تسجيل واحد} other {# تسجيلات}}",
+        "demo": "{count, plural, one {طلب عرض توضيحي واحد} other {# طلبات عرض توضيحي}}",
+        "order": "{count, plural, one {طلب واحد} other {# طلبات}}",
+        "booking": "{count, plural, one {حجز واحد} other {# حجوزات}}",
+        "newsletter": "{count, plural, one {اشتراك واحد في النشرة} other {# اشتراكات في النشرة}}",
+        "custom": "{count, plural, one {تحويل آخر واحد} other {# تحويلات أخرى}}"
+      },
+      "sendPurchases": "إرسال إيرادات الشراء من Google Analytics",
+      "sendPurchasesQuestion": "كيف أرسل إيرادات الشراء من Google Analytics إلى Ansvisor؟",
+      "section": {
+        "revenueTitle": "الإيرادات من الذكاء الاصطناعي",
+        "demandTitle": "الطلب من الذكاء الاصطناعي",
+        "revenueSub": "إيرادات الشراء التي سجّلها Google Analytics في الجلسات القادمة من مساعدي الذكاء الاصطناعي، {range} · يُحدَّث يوميًا، بيانات حتى {day}",
+        "ordersSub": "طلبات منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا، {range} · {source}، مباشر",
+        "demandSubGa": "أحداث رئيسية سجّلها Google Analytics في الجلسات القادمة من مساعدي الذكاء الاصطناعي، {range} · يُحدَّث يوميًا، بيانات حتى {day}",
+        "demandSubSnippet": "تحويلات منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا، {range} · تتبع Ansvisor، مباشر",
+        "byAssistant": "حسب المساعد",
+        "byPage": "حسب الصفحة المقصودة",
+        "chartRevenue": "الإيرادات اليومية من الذكاء الاصطناعي حسب المساعد",
+        "chartKeyEvents": "الأحداث الرئيسية اليومية من الذكاء الاصطناعي حسب المساعد",
+        "chartConversions": "التحويلات اليومية من الذكاء الاصطناعي حسب المساعد",
+        "columns": {
+          "assistant": "المساعد",
+          "page": "الصفحة المقصودة",
+          "revenue": "الإيرادات",
+          "purchases": "عمليات الشراء",
+          "orders": "الطلبات",
+          "perSession": "لكل جلسة",
+          "conversions": "التحويلات",
+          "keyEvents": "الأحداث الرئيسية",
+          "rate": "معدل التحويل",
+          "vsOrganic": "مقارنة بـ Google العضوي"
+        },
+        "other": "أخرى",
+        "lowSample": "عينة صغيرة",
+        "organicPerSession": "Google العضوي: {amount} لكل جلسة في الأيام نفسها.",
+        "organicNoRevenue": "لم يسجّل Google العضوي أي إيرادات شراء في الأيام نفسها.",
+        "organicRate": "Google العضوي: تحوّلت {rate} من الجلسات في الأيام نفسها.",
+        "currency": "الإيرادات بعملة موقع Google Analytics الخاص بك.",
+        "ordersNote": "الطلبات ذات القيمة، كل عملة على حدة، ولا تُجمع أبدًا.",
+        "chartCurrency": "يعرض المخطط {currency}؛ ويسرد الجدول كل العملات.",
+        "sources": "تأتي التحويلات من تتبع Ansvisor، والأحداث الرئيسية والمعدلات من Google Analytics. ولا تُجمع أبدًا.",
+        "pagesShown": "أعلى {shown, number} من {total, plural, one {صفحة مقصودة واحدة} other {# صفحات مقصودة}}",
+        "footnote": "تظهر زيارات AI Overviews وAI Mode في Google Analytics كأنها Google العضوي ولا تُحتسب. وتُحتسب الزيارات بلا مُحيل ضمن المباشر.",
+        "footnoteSnippet": "لا يرسل AI Overviews وAI Mode مُحيلًا خاصًا بهما ولا يُحتسبان. وتُحتسب الزيارات بلا مُحيل ضمن المباشر."
+      }
     },
     "sources": {
       "label": "مصادر البيانات",
@@ -15262,7 +15350,8 @@
         "pageValue": "الصفحات القيّمة التي لا تتلقى أي زيارات من الذكاء الاصطناعي",
         "googleTrend": "زيارات الذكاء الاصطناعي مقابل نقرات Google",
         "googlePages": "الصفحات التي قد يستحوذ الذكاء الاصطناعي على نقرات Google منها",
-        "googleQueries": "استعلامات Google التي لا تتبعها بعد"
+        "googleQueries": "استعلامات Google التي لا تتبعها بعد",
+        "aiRevenue": "الإيرادات من الذكاء الاصطناعي"
       }
     },
     "google": {

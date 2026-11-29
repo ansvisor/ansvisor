@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
+import type { TrafficAiValue } from '@/lib/traffic-ai-value';
 import type { SourceState } from '@/lib/actions/integrations';
 import { TRAFFIC_EXPORT_MAX_ROWS } from '@/lib/traffic-export';
 
@@ -40,10 +41,35 @@ const loaders = vi.hoisted(() => ({
   getUntrackedGoogleQueries: vi.fn(),
   getTrafficBots: vi.fn(),
   getTrafficBrokenLinks: vi.fn(),
+  getTrafficGoogleTotals: vi.fn(),
 }));
 vi.mock('@/lib/actions/traffic', () => loaders);
 
 const { GET } = await import('./route');
+
+const figures = (sessions: number, revenue: number, transactions: number) => ({
+  sessions,
+  keyEvents: transactions * 2,
+  keyEventSessions: transactions,
+  transactions,
+  revenue,
+});
+/** Revenue from AI, from Google Analytics (00570). */
+const AI_VALUE: TrafficAiValue = {
+  through: '2026-10-17',
+  firstDay: '2026-07-01',
+  hasPurchases: true,
+  ai: figures(150, 300, 6),
+  prev: null,
+  organic: figures(1000, 500, 10),
+  days: [
+    { day: '2026-10-16', platform: 'chatgpt.com', ...figures(100, 250, 5) },
+    { day: '2026-10-17', platform: 'perplexity.ai', ...figures(50, 50, 1) },
+  ],
+  pageCount: 0,
+  pages: [],
+  snippet: null,
+};
 
 const BRAND = '33333333-3333-3333-3333-333333333333';
 const ga = (over: Partial<SourceState> = {}): SourceState => ({
@@ -122,6 +148,7 @@ beforeEach(() => {
   });
   loaders.getTrafficBots.mockResolvedValue(null);
   loaders.getTrafficBrokenLinks.mockResolvedValue({ count: 0, rows: [] });
+  loaders.getTrafficGoogleTotals.mockResolvedValue({ ga: null, gsc: null, value: AI_VALUE });
   loaders.getUntrackedGoogleQueries.mockResolvedValue({
     lastDay: '2026-10-17',
     since: '2026-10-11',
@@ -173,6 +200,7 @@ describe('GET /api/traffic/export', () => {
     expect(sheets).toEqual([
       'Filters',
       'KPIs',
+      'Revenue from AI',
       'Trend',
       'Platforms',
       'Top landing pages',
@@ -206,6 +234,24 @@ describe('GET /api/traffic/export', () => {
     );
   });
 
+  it('exports revenue from AI by assistant, with Google organic on the same days', async () => {
+    const res = await get({ format: 'csv', section: 'aiValue', from: WINDOW.dateFrom });
+    const csv = await csvOf(res);
+    expect(csv.text.split('\n').filter(Boolean)).toEqual([
+      'Platform,Sessions,Revenue,Purchases,Revenue per session,Key events,Rate (%),Note',
+      'ChatGPT,100,250,5,2.5,10,5,',
+      'Perplexity,50,50,1,1,2,2,',
+      'Google organic,1000,500,10,0.5,20,1,"Same days, for comparison"',
+    ]);
+    // One read, with the value, and no landing pages.
+    expect(loaders.getTrafficGoogleTotals).toHaveBeenCalledWith(
+      BRAND,
+      { ...WINDOW, dateTo: undefined },
+      { ga: true, gsc: false, gscLatestDays: null, value: true, valuePages: 0 },
+    );
+    expect(loaders.getTrafficSummary).not.toHaveBeenCalled();
+  });
+
   it('zips one CSV per section, each with a byte order mark', async () => {
     const res = await get({ format: 'zip', platform: 'gemini.google.com', search: 'menu' });
 
@@ -215,6 +261,7 @@ describe('GET /api/traffic/export', () => {
     expect(Object.keys(files)).toEqual([
       'filters.csv',
       'kpis.csv',
+      'revenue-from-ai.csv',
       'trend.csv',
       'platforms.csv',
       'top-landing-pages.csv',

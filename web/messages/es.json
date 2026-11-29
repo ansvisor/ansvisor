@@ -14822,7 +14822,8 @@
         "bots": "Bots de IA",
         "botPages": "Páginas leídas por bots de IA",
         "uncrawledPages": "Páginas citadas no leídas por bots de búsqueda",
-        "visits": "Visitas"
+        "visits": "Visitas",
+        "aiValue": "Ingresos de IA"
       },
       "columns": {
         "setting": "Ajuste",
@@ -14884,7 +14885,12 @@
         "redirectType": "Tipo de redirección",
         "redirectReason": "Por qué esta página",
         "lastVisit": "Última visita (UTC)",
-        "landingStatus": "Qué recibió el visitante"
+        "landingStatus": "Qué recibió el visitante",
+        "purchases": "Compras",
+        "revenuePerSession": "Ingresos por sesión",
+        "snippetConversions": "Conversiones (seguimiento de Ansvisor)",
+        "currency": "Moneda",
+        "orders": "Pedidos"
       },
       "metrics": {
         "visits": "Visitas procedentes de IA",
@@ -14916,7 +14922,11 @@
         "noUncrawled": "Cada página citada fue leída por un bot de búsqueda de IA en los últimos 30 días",
         "uncrawledMore": "{count, plural, one {# página más no incluida en la lista} other {# páginas más no incluidas en la lista}}",
         "noBrokenLinks": "Ningún visitante de IA llegó a una página inexistente en este periodo",
-        "partOfPlatform": "Parte de las visitas de {platform}, no añadidas a ellas"
+        "partOfPlatform": "Parte de las visitas de {platform}, no añadidas a ellas",
+        "noAiValue": "Aún no hay ingresos ni conversiones de visitas de IA",
+        "otherAssistants": "Otros",
+        "googleOrganic": "Google orgánico",
+        "sameDays": "Mismos días, para comparar"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15066,6 +15076,84 @@
       "waitGa": "unos 15 min",
       "waitGsc": "hasta 48 h",
       "unmapped": "Elija una propiedad para esta marca"
+    },
+    "aiValue": {
+      "aiRevenue": "Ingresos de IA",
+      "aiRevenueTip": "Ingresos de las visitas que llegaron desde un asistente de IA. De los ingresos por compras de Google Analytics cuando tu propiedad registra compras, en su moneda; si no, de los pedidos que el fragmento de seguimiento o el píxel de Shopify atribuyó a una visita de IA, cada moneda por separado. Nunca se suman. El cambio se omite por debajo de 30 sesiones de IA (5 pedidos) en cualquiera de los periodos.",
+      "revenueSub": "{purchases, plural, one {# compra} other {# compras}} · {amount} por sesión de IA",
+      "revenueSubNoSessions": "{purchases, plural, one {# compra} other {# compras}}",
+      "revenueNone": "Sin compras de visitas de IA en {range} · {sessions, plural, one {# sesión de IA} other {# sesiones de IA}}",
+      "ordersSub": "{orders, plural, one {# pedido} other {# pedidos}}",
+      "ordersSubPerVisit": "{orders, plural, one {# pedido} other {# pedidos}} · {amount} por visita de IA",
+      "ordersNone": "Sin pedidos de visitas de IA en {range}",
+      "ordersLine": "{source}: {orders, plural, one {# pedido} other {# pedidos}}",
+      "ordersLineToday": "{source}: {orders, plural, one {# pedido} other {# pedidos}} · {today, number} hoy",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "seguimiento de Ansvisor",
+        "both": "Shopify y seguimiento de Ansvisor"
+      },
+      "freshGa": "Google Analytics · se actualiza a diario · datos hasta el {day}",
+      "freshOrders": "{source} · en directo · último pedido {when}",
+      "freshOrdersNone": "{source} · en directo",
+      "freshSnippet": "Seguimiento de Ansvisor · en directo · última conversión {when}",
+      "freshSnippetNone": "Seguimiento de Ansvisor · en directo · aún sin conversiones",
+      "demand": "Demanda de IA",
+      "demandTip": "Conversiones de visitas de IA. Con las conversiones de visitas de IA activadas, los registros, formularios, solicitudes de demo y pedidos del fragmento de seguimiento, atribuidos al asistente de IA que envió primero al visitante; si no, los eventos clave de Google Analytics de sesiones de IA. Son mediciones distintas y nunca se suman. La tasa es la proporción de sesiones de IA con un evento clave, comparada con Google orgánico cuando ambos tienen 30 sesiones y 5 eventos clave.",
+      "demandRate": "{rate} de las sesiones de IA convirtieron",
+      "demandRateVsOrganic": "{rate} de las sesiones de IA convirtieron · {ratio} Google orgánico",
+      "demandSessions": "en {sessions, plural, one {# sesión de IA} other {# sesiones de IA}}",
+      "demandNone": "Sin conversiones de visitas de IA en {range} · {sessions, plural, one {# sesión de IA} other {# sesiones de IA}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {# evento clave} other {# eventos clave}} · {rate} de las sesiones de IA",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {# evento clave} other {# eventos clave}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {# evento clave} other {# eventos clave}} · {rate} · {ratio} Google orgánico",
+      "goals": {
+        "signup": "{count, plural, one {# registro} other {# registros}}",
+        "demo": "{count, plural, one {# solicitud de demo} other {# solicitudes de demo}}",
+        "order": "{count, plural, one {# pedido} other {# pedidos}}",
+        "booking": "{count, plural, one {# reserva} other {# reservas}}",
+        "newsletter": "{count, plural, one {# suscripción al boletín} other {# suscripciones al boletín}}",
+        "custom": "{count, plural, one {# otra conversión} other {# otras conversiones}}"
+      },
+      "sendPurchases": "Enviar ingresos por compras desde Google Analytics",
+      "sendPurchasesQuestion": "¿Cómo envío los ingresos por compras de Google Analytics a Ansvisor?",
+      "section": {
+        "revenueTitle": "Ingresos de IA",
+        "demandTitle": "Demanda de IA",
+        "revenueSub": "Ingresos por compras que Google Analytics registró en sesiones de asistentes de IA, {range} · se actualiza a diario, datos hasta el {day}",
+        "ordersSub": "Pedidos atribuidos al asistente de IA que envió primero al visitante, {range} · {source}, en directo",
+        "demandSubGa": "Eventos clave que Google Analytics registró en sesiones de asistentes de IA, {range} · se actualiza a diario, datos hasta el {day}",
+        "demandSubSnippet": "Conversiones atribuidas al asistente de IA que envió primero al visitante, {range} · seguimiento de Ansvisor, en directo",
+        "byAssistant": "Por asistente",
+        "byPage": "Por página de destino",
+        "chartRevenue": "Ingresos diarios de IA por asistente",
+        "chartKeyEvents": "Eventos clave diarios de IA por asistente",
+        "chartConversions": "Conversiones diarias de IA por asistente",
+        "columns": {
+          "assistant": "Asistente",
+          "page": "Página de destino",
+          "revenue": "Ingresos",
+          "purchases": "Compras",
+          "orders": "Pedidos",
+          "perSession": "Por sesión",
+          "conversions": "Conversiones",
+          "keyEvents": "Eventos clave",
+          "rate": "Tasa de conversión",
+          "vsOrganic": "vs. Google orgánico"
+        },
+        "other": "Otros",
+        "lowSample": "Muestra pequeña",
+        "organicPerSession": "Google orgánico: {amount} por sesión en los mismos días.",
+        "organicNoRevenue": "Google orgánico no registró ingresos por compras en los mismos días.",
+        "organicRate": "Google orgánico: {rate} de las sesiones convirtieron en los mismos días.",
+        "currency": "Ingresos en la moneda de tu propiedad de Google Analytics.",
+        "ordersNote": "Pedidos con valor, cada moneda por separado, nunca sumadas.",
+        "chartCurrency": "El gráfico muestra {currency}; la tabla incluye todas las monedas.",
+        "sources": "Las conversiones vienen del seguimiento de Ansvisor; los eventos clave y las tasas, de Google Analytics. Nunca se suman.",
+        "pagesShown": "Las {shown, number} principales de {total, plural, one {# página de destino} other {# páginas de destino}}",
+        "footnote": "Las visitas de AI Overviews y AI Mode aparecen como Google orgánico en Google Analytics y no se incluyen. Las visitas sin referente cuentan como Directo.",
+        "footnoteSnippet": "AI Overviews y AI Mode no envían un referente propio y no se incluyen. Las visitas sin referente cuentan como Directo."
+      }
     },
     "sources": {
       "label": "Fuentes de datos",
@@ -15275,7 +15363,8 @@
         "pageValue": "qué páginas valiosas no reciben tráfico de IA",
         "googleTrend": "visitas de IA frente a clics de Google",
         "googlePages": "de qué páginas la IA podría estar quitando clics de Google",
-        "googleQueries": "consultas de Google a las que aún no hace seguimiento"
+        "googleQueries": "consultas de Google a las que aún no hace seguimiento",
+        "aiRevenue": "ingresos de IA"
       }
     },
     "google": {

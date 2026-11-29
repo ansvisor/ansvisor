@@ -14824,7 +14824,8 @@
         "bots": "AI-bots",
         "botPages": "Pagina's gelezen door AI-bots",
         "uncrawledPages": "Geciteerde pagina's die door geen enkele zoekbot zijn gelezen",
-        "visits": "Bezoeken"
+        "visits": "Bezoeken",
+        "aiValue": "Omzet uit AI"
       },
       "columns": {
         "setting": "Instelling",
@@ -14886,7 +14887,12 @@
         "redirectType": "Type omleiding",
         "redirectReason": "Waarom deze pagina",
         "lastVisit": "Laatste bezoek (UTC)",
-        "landingStatus": "Wat de bezoeker te zien kreeg"
+        "landingStatus": "Wat de bezoeker te zien kreeg",
+        "purchases": "Aankopen",
+        "revenuePerSession": "Omzet per sessie",
+        "snippetConversions": "Conversies (Ansvisor-tracking)",
+        "currency": "Valuta",
+        "orders": "Bestellingen"
       },
       "metrics": {
         "visits": "Bezoeken via AI",
@@ -14918,7 +14924,11 @@
         "noUncrawled": "Elke geciteerde pagina is in de afgelopen 30 dagen gelezen door een AI-zoekbot",
         "uncrawledMore": "{count, plural, one {Nog # pagina niet vermeld} other {Nog # pagina's niet vermeld}}",
         "noBrokenLinks": "Geen enkele AI-bezoeker is in dit bereik op een ontbrekende pagina terechtgekomen",
-        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld"
+        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld",
+        "noAiValue": "Nog geen omzet of conversies uit AI-bezoeken",
+        "otherAssistants": "Overig",
+        "googleOrganic": "Google organisch",
+        "sameDays": "Dezelfde dagen, ter vergelijking"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15068,6 +15078,84 @@
       "waitGa": "ongeveer 15 min.",
       "waitGsc": "maximaal 48 uur",
       "unmapped": "Kies een property voor dit merk"
+    },
+    "aiValue": {
+      "aiRevenue": "AI-omzet",
+      "aiRevenueTip": "Omzet uit bezoeken die van een AI-assistent kwamen. Uit de aankoopomzet van Google Analytics als je property aankopen meldt, in de valuta daarvan; anders uit bestellingen die de trackingsnippet of de Shopify-pixel aan een AI-bezoek toeschreef, elke valuta apart. Ze worden nooit opgeteld. De verandering vervalt onder 30 AI-sessies (5 bestellingen) in een van beide periodes.",
+      "revenueSub": "{purchases, plural, one {# aankoop} other {# aankopen}} · {amount} per AI-sessie",
+      "revenueSubNoSessions": "{purchases, plural, one {# aankoop} other {# aankopen}}",
+      "revenueNone": "Geen aankopen uit AI-bezoeken in {range} · {sessions, plural, one {# AI-sessie} other {# AI-sessies}}",
+      "ordersSub": "{orders, plural, one {# bestelling} other {# bestellingen}}",
+      "ordersSubPerVisit": "{orders, plural, one {# bestelling} other {# bestellingen}} · {amount} per AI-bezoek",
+      "ordersNone": "Geen bestellingen uit AI-bezoeken in {range}",
+      "ordersLine": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}}",
+      "ordersLineToday": "{source}: {orders, plural, one {# bestelling} other {# bestellingen}} · {today, number} vandaag",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor-tracking",
+        "both": "Shopify en Ansvisor-tracking"
+      },
+      "freshGa": "Google Analytics · dagelijks bijgewerkt · gegevens t/m {day}",
+      "freshOrders": "{source} · live · laatste bestelling {when}",
+      "freshOrdersNone": "{source} · live",
+      "freshSnippet": "Ansvisor-tracking · live · laatste conversie {when}",
+      "freshSnippetNone": "Ansvisor-tracking · live · nog geen conversie",
+      "demand": "Vraag uit AI",
+      "demandTip": "Conversies uit AI-bezoeken. Met conversies uit AI-bezoeken aan: de aanmeldingen, formulieren, demo-aanvragen en bestellingen van de trackingsnippet, toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde; anders de belangrijke gebeurtenissen van Google Analytics uit AI-sessies. Dat zijn verschillende metingen en ze worden nooit opgeteld. Het percentage is het aandeel AI-sessies met een belangrijke gebeurtenis, vergeleken met Google organisch zodra beide 30 sessies en 5 belangrijke gebeurtenissen hebben.",
+      "demandRate": "{rate} van de AI-sessies converteerde",
+      "demandRateVsOrganic": "{rate} van de AI-sessies converteerde · {ratio} Google organisch",
+      "demandSessions": "in {sessions, plural, one {# AI-sessie} other {# AI-sessies}}",
+      "demandNone": "Geen conversies uit AI-bezoeken in {range} · {sessions, plural, one {# AI-sessie} other {# AI-sessies}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}} · {rate} van de AI-sessies",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {# belangrijke gebeurtenis} other {# belangrijke gebeurtenissen}} · {rate} · {ratio} Google organisch",
+      "goals": {
+        "signup": "{count, plural, one {# aanmelding} other {# aanmeldingen}}",
+        "demo": "{count, plural, one {# demo-aanvraag} other {# demo-aanvragen}}",
+        "order": "{count, plural, one {# bestelling} other {# bestellingen}}",
+        "booking": "{count, plural, one {# boeking} other {# boekingen}}",
+        "newsletter": "{count, plural, one {# nieuwsbriefaanmelding} other {# nieuwsbriefaanmeldingen}}",
+        "custom": "{count, plural, one {# andere conversie} other {# andere conversies}}"
+      },
+      "sendPurchases": "Aankoopomzet uit Google Analytics sturen",
+      "sendPurchasesQuestion": "Hoe stuur ik aankoopomzet uit Google Analytics naar Ansvisor?",
+      "section": {
+        "revenueTitle": "Omzet uit AI",
+        "demandTitle": "Vraag uit AI",
+        "revenueSub": "Aankoopomzet die Google Analytics vastlegde in sessies van AI-assistenten, {range} · dagelijks bijgewerkt, gegevens t/m {day}",
+        "ordersSub": "Bestellingen toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde, {range} · {source}, live",
+        "demandSubGa": "Belangrijke gebeurtenissen die Google Analytics vastlegde in sessies van AI-assistenten, {range} · dagelijks bijgewerkt, gegevens t/m {day}",
+        "demandSubSnippet": "Conversies toegeschreven aan de AI-assistent die de bezoeker als eerste stuurde, {range} · Ansvisor-tracking, live",
+        "byAssistant": "Per assistent",
+        "byPage": "Per landingspagina",
+        "chartRevenue": "Dagelijkse omzet uit AI per assistent",
+        "chartKeyEvents": "Dagelijkse belangrijke gebeurtenissen uit AI per assistent",
+        "chartConversions": "Dagelijkse conversies uit AI per assistent",
+        "columns": {
+          "assistant": "Assistent",
+          "page": "Landingspagina",
+          "revenue": "Omzet",
+          "purchases": "Aankopen",
+          "orders": "Bestellingen",
+          "perSession": "Per sessie",
+          "conversions": "Conversies",
+          "keyEvents": "Belangrijke gebeurtenissen",
+          "rate": "Conversiepercentage",
+          "vsOrganic": "vs Google organisch"
+        },
+        "other": "Overig",
+        "lowSample": "Kleine steekproef",
+        "organicPerSession": "Google organisch: {amount} per sessie op dezelfde dagen.",
+        "organicNoRevenue": "Google organisch legde op dezelfde dagen geen aankoopomzet vast.",
+        "organicRate": "Google organisch: {rate} van de sessies converteerde op dezelfde dagen.",
+        "currency": "Omzet in de valuta van je Google Analytics-property.",
+        "ordersNote": "Bestellingen met een waarde, elke valuta apart, nooit opgeteld.",
+        "chartCurrency": "De grafiek toont {currency}; de tabel toont elke valuta.",
+        "sources": "Conversies komen uit Ansvisor-tracking; belangrijke gebeurtenissen en percentages uit Google Analytics. Ze worden nooit opgeteld.",
+        "pagesShown": "Top {shown, number} van {total, plural, one {# landingspagina} other {# landingspagina’s}}",
+        "footnote": "Bezoeken uit AI Overviews en AI Mode lijken in Google Analytics op Google organisch en tellen niet mee. Bezoeken zonder verwijzer tellen als Direct.",
+        "footnoteSnippet": "AI Overviews en AI Mode sturen geen eigen verwijzer en tellen niet mee. Bezoeken zonder verwijzer tellen als Direct."
+      }
     },
     "sources": {
       "label": "Gegevensbronnen",
@@ -15277,7 +15365,8 @@
         "pageValue": "welke waardevolle pagina's geen AI-verkeer krijgen",
         "googleTrend": "AI-bezoeken afgezet tegen Google-klikken",
         "googlePages": "van welke pagina's AI mogelijk Google-klikken afsnoept",
-        "googleQueries": "Google-zoekopdrachten die u nog niet volgt"
+        "googleQueries": "Google-zoekopdrachten die u nog niet volgt",
+        "aiRevenue": "omzet uit AI"
       }
     },
     "google": {

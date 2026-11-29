@@ -14828,7 +14828,8 @@
         "bots": "KI-Bots",
         "botPages": "Von KI-Bots gelesene Seiten",
         "uncrawledPages": "Zitierte Seiten, die kein Such-Bot gelesen hat",
-        "visits": "Besuche"
+        "visits": "Besuche",
+        "aiValue": "Umsatz aus KI"
       },
       "columns": {
         "setting": "Einstellung",
@@ -14890,7 +14891,12 @@
         "redirectType": "Weiterleitungstyp",
         "redirectReason": "Warum diese Seite",
         "lastVisit": "Letzter Besuch (UTC)",
-        "landingStatus": "Was der Besucher erhalten hat"
+        "landingStatus": "Was der Besucher erhalten hat",
+        "purchases": "Käufe",
+        "revenuePerSession": "Umsatz pro Sitzung",
+        "snippetConversions": "Conversions (Ansvisor-Tracking)",
+        "currency": "Währung",
+        "orders": "Bestellungen"
       },
       "metrics": {
         "visits": "KI-vermittelte Besuche",
@@ -14922,7 +14928,11 @@
         "noUncrawled": "Jede zitierte Seite wurde in den letzten 30 Tagen von einem KI-Such-Bot gelesen",
         "uncrawledMore": "{count, plural, one {# weitere Seite nicht aufgeführt} other {# weitere Seiten nicht aufgeführt}}",
         "noBrokenLinks": "In diesem Zeitraum ist kein KI-Besucher auf einer fehlenden Seite gelandet",
-        "partOfPlatform": "Teil der Besuche von {platform}, nicht hinzuaddiert"
+        "partOfPlatform": "Teil der Besuche von {platform}, nicht hinzuaddiert",
+        "noAiValue": "Noch kein Umsatz und keine Conversions aus KI-Besuchen",
+        "otherAssistants": "Andere",
+        "googleOrganic": "Google organisch",
+        "sameDays": "Dieselben Tage, zum Vergleich"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15072,6 +15082,84 @@
       "waitGa": "ca. 15 Min.",
       "waitGsc": "bis zu 48 Std.",
       "unmapped": "Wählen Sie eine Property für diese Marke"
+    },
+    "aiValue": {
+      "aiRevenue": "KI-Umsatz",
+      "aiRevenueTip": "Umsatz aus Besuchen, die von einem KI-Assistenten kamen. Aus dem Kaufumsatz von Google Analytics, wenn Ihre Property Käufe meldet, in deren Währung; sonst aus Bestellungen, die das Tracking-Snippet oder das Shopify-Pixel einem KI-Besuch zugeordnet hat, jede Währung für sich. Beides wird nie addiert. Unter 30 KI-Sitzungen (5 Bestellungen) in einem der Zeiträume entfällt die Veränderung.",
+      "revenueSub": "{purchases, plural, one {# Kauf} other {# Käufe}} · {amount} pro KI-Sitzung",
+      "revenueSubNoSessions": "{purchases, plural, one {# Kauf} other {# Käufe}}",
+      "revenueNone": "Keine Käufe aus KI-Besuchen in {range} · {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "ordersSub": "{orders, plural, one {# Bestellung} other {# Bestellungen}}",
+      "ordersSubPerVisit": "{orders, plural, one {# Bestellung} other {# Bestellungen}} · {amount} pro KI-Besuch",
+      "ordersNone": "Keine Bestellungen aus KI-Besuchen in {range}",
+      "ordersLine": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}}",
+      "ordersLineToday": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}} · {today, number} heute",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor-Tracking",
+        "both": "Shopify und Ansvisor-Tracking"
+      },
+      "freshGa": "Google Analytics · täglich aktualisiert · Daten bis {day}",
+      "freshOrders": "{source} · live · letzte Bestellung {when}",
+      "freshOrdersNone": "{source} · live",
+      "freshSnippet": "Ansvisor-Tracking · live · letzte Conversion {when}",
+      "freshSnippetNone": "Ansvisor-Tracking · live · noch keine Conversion",
+      "demand": "Nachfrage aus KI",
+      "demandTip": "Conversions aus KI-Besuchen. Mit aktivierten Conversions aus KI-Besuchen die Anmeldungen, Formulare, Demo-Anfragen und Bestellungen des Tracking-Snippets, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat; sonst die Schlüsselereignisse von Google Analytics aus KI-Sitzungen. Das sind verschiedene Messungen, die nie addiert werden. Die Rate ist der Anteil der KI-Sitzungen mit einem Schlüsselereignis, verglichen mit Google organisch, sobald beide 30 Sitzungen und 5 Schlüsselereignisse haben.",
+      "demandRate": "{rate} der KI-Sitzungen konvertiert",
+      "demandRateVsOrganic": "{rate} der KI-Sitzungen konvertiert · {ratio} Google organisch",
+      "demandSessions": "in {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "demandNone": "Keine Conversions aus KI-Besuchen in {range} · {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}} · {rate} der KI-Sitzungen",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}} · {rate} · {ratio} Google organisch",
+      "goals": {
+        "signup": "{count, plural, one {# Anmeldung} other {# Anmeldungen}}",
+        "demo": "{count, plural, one {# Demo-Anfrage} other {# Demo-Anfragen}}",
+        "order": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+        "booking": "{count, plural, one {# Buchung} other {# Buchungen}}",
+        "newsletter": "{count, plural, one {# Newsletter-Anmeldung} other {# Newsletter-Anmeldungen}}",
+        "custom": "{count, plural, one {# weitere Conversion} other {# weitere Conversions}}"
+      },
+      "sendPurchases": "Kaufumsatz aus Google Analytics senden",
+      "sendPurchasesQuestion": "Wie sende ich den Kaufumsatz aus Google Analytics an Ansvisor?",
+      "section": {
+        "revenueTitle": "Umsatz aus KI",
+        "demandTitle": "Nachfrage aus KI",
+        "revenueSub": "Kaufumsatz, den Google Analytics in Sitzungen von KI-Assistenten erfasst hat, {range} · täglich aktualisiert, Daten bis {day}",
+        "ordersSub": "Bestellungen, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat, {range} · {source}, live",
+        "demandSubGa": "Schlüsselereignisse, die Google Analytics in Sitzungen von KI-Assistenten erfasst hat, {range} · täglich aktualisiert, Daten bis {day}",
+        "demandSubSnippet": "Conversions, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat, {range} · Ansvisor-Tracking, live",
+        "byAssistant": "Nach Assistent",
+        "byPage": "Nach Landingpage",
+        "chartRevenue": "Täglicher Umsatz aus KI nach Assistent",
+        "chartKeyEvents": "Tägliche Schlüsselereignisse aus KI nach Assistent",
+        "chartConversions": "Tägliche Conversions aus KI nach Assistent",
+        "columns": {
+          "assistant": "Assistent",
+          "page": "Landingpage",
+          "revenue": "Umsatz",
+          "purchases": "Käufe",
+          "orders": "Bestellungen",
+          "perSession": "Pro Sitzung",
+          "conversions": "Conversions",
+          "keyEvents": "Schlüsselereignisse",
+          "rate": "Conversion-Rate",
+          "vsOrganic": "vs. Google organisch"
+        },
+        "other": "Andere",
+        "lowSample": "Kleine Stichprobe",
+        "organicPerSession": "Google organisch: {amount} pro Sitzung an denselben Tagen.",
+        "organicNoRevenue": "Google organisch hat an denselben Tagen keinen Kaufumsatz erfasst.",
+        "organicRate": "Google organisch: {rate} der Sitzungen konvertiert an denselben Tagen.",
+        "currency": "Umsatz in der Währung Ihrer Google-Analytics-Property.",
+        "ordersNote": "Bestellungen mit Wert, jede Währung für sich, nie addiert.",
+        "chartCurrency": "Das Diagramm zeigt {currency}; die Tabelle listet jede Währung.",
+        "sources": "Conversions stammen aus dem Ansvisor-Tracking, Schlüsselereignisse und Raten aus Google Analytics. Sie werden nie addiert.",
+        "pagesShown": "Top {shown, number} von {total, plural, one {# Landingpage} other {# Landingpages}}",
+        "footnote": "Besuche aus AI Overviews und AI Mode sehen in Google Analytics wie Google organisch aus und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt.",
+        "footnoteSnippet": "AI Overviews und AI Mode senden keinen eigenen Referrer und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt."
+      }
     },
     "sources": {
       "label": "Datenquellen",
@@ -15281,7 +15369,8 @@
         "pageValue": "welche wertvollen Seiten keinen KI-Traffic erhalten",
         "googleTrend": "KI-Besuche im Vergleich zu Google-Klicks",
         "googlePages": "von welchen Seiten KI möglicherweise Google-Klicks abzieht",
-        "googleQueries": "Google-Suchanfragen, die Sie noch nicht erfassen"
+        "googleQueries": "Google-Suchanfragen, die Sie noch nicht erfassen",
+        "aiRevenue": "Umsatz aus KI"
       }
     },
     "google": {

@@ -839,16 +839,22 @@
         "ai traffic analytics",
         "ai visits",
         "chatgpt visits",
-        "referral trend"
+        "referral trend",
+        "ai revenue",
+        "revenue from ai",
+        "demand from ai"
       ],
       "synonyms": [
         "traffic from ai",
         "visitors from chatgpt",
         "ai referrals",
-        "ai sessions"
+        "ai sessions",
+        "sales from ai",
+        "orders from ai",
+        "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -864,7 +870,19 @@
         },
         {
           "heading": "Summary line and cards",
-          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days."
+          "text": "One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:\n\n- **AI revenue** or **Demand from AI**, first (see below);\n- **AI-referred visits**, with the change on the previous period;\n- **Top platform** and **Platforms**;\n- **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;\n- **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days."
+        },
+        {
+          "heading": "AI revenue or Demand from AI",
+          "text": "The first card shows what AI visits are worth, from one source at a time:\n\n1. **AI revenue from Google Analytics**, when your property reports purchases: purchases, revenue per AI session, and the last synced day. Orders from the Shopify pixel or Ansvisor tracking show on a line below, never added in.\n2. **AI revenue from Shopify or Ansvisor tracking**, without Google Analytics revenue: the value of orders credited to an AI visit, live, each currency on its own.\n3. **Demand from AI**, with no revenue anywhere: your conversions from AI visits by type when conversions are on, otherwise Google Analytics key events. The rate is compared with Google organic.\n\nA range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out."
+        },
+        {
+          "heading": "Revenue from AI",
+          "text": "Under the cards, **Revenue from AI** (or **Demand from AI**) follows the same source as the first card: a daily chart by AI assistant, and a table **By assistant** or **By landing page**.\n\n- From Google Analytics: revenue, purchases and revenue per session, with Google organic's revenue per session on the same days.\n- From orders: revenue per currency and orders, credited to the assistant that first sent the visitor.\n- For demand: conversions, key events and the conversion rate against Google organic.\n\nAI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. The table has its own Excel and CSV buttons."
+        },
+        {
+          "heading": "Send purchase revenue from Google Analytics",
+          "text": "Revenue appears once your Google Analytics property records the **purchase** event with a value and currency, usually through your shop platform's Google Analytics integration or Google Tag Manager. Check **Reports › Monetization** in Google Analytics: if it shows purchase revenue, Ansvisor reads it from the next daily sync on.\n\nWithout it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it asks Chat for these steps."
         },
         {
           "heading": "Trend and platforms",
@@ -999,7 +1017,7 @@
         "first touch"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-11-29",
       "sections": [
         {
           "heading": null,
@@ -1023,7 +1041,7 @@
         },
         {
           "heading": "Where you see the results",
-          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site."
+          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
         },
         {
           "heading": "Ask Chat",

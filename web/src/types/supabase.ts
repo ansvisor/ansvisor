@@ -9595,6 +9595,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      ga_ai_value: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_since: string | null
+          p_until: string
+        }
+        Returns: Json
+      }
       ga_page_ai_visibility: {
         Args: { p_brand_id: string; p_since: string }
         Returns: {

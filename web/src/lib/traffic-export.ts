@@ -30,10 +30,19 @@ import { ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
 import { botName } from '@/lib/ai-bot-names';
 import { visitChange } from '@/lib/traffic-change';
 import { googleSourceStatus, snippetStateOf, type GoogleSourceStatus } from '@/lib/traffic-sources';
+import {
+  OTHER_PLATFORM,
+  aiValueMode,
+  assistantRows,
+  orderAssistantRows,
+  perSession,
+  type TrafficAiValue,
+} from '@/lib/traffic-ai-value';
 
 /** Every section, in the page's order. */
 export const TRAFFIC_EXPORT_SECTIONS = [
   'kpis',
+  'aiValue',
   'trend',
   'platforms',
   'pages',
@@ -53,6 +62,7 @@ export type TrafficExportSection = (typeof TRAFFIC_EXPORT_SECTIONS)[number];
 
 /** The tables that carry their own Excel / CSV buttons, as in the mockup. */
 export const TRAFFIC_TABLE_SECTIONS = [
+  'aiValue',
   'platforms',
   'pages',
   'convertingPages',
@@ -89,6 +99,8 @@ export interface TrafficExportData {
   pageStatus?: TrafficPages | null;
   /** Broken AI links, every page, with its suggested redirect (AT-012). */
   brokenLinks?: TrafficBrokenLinks | null;
+  /** Revenue (or demand) from AI by assistant, from Google Analytics (00570). */
+  aiValue?: TrafficAiValue | null;
   /** Where AI visitors convert, every row (AT-014). */
   conversions?: TrafficConversions | null;
   /** Is AI taking Google clicks?, every page (AT-008). */
@@ -106,7 +118,7 @@ export interface TrafficExportData {
 }
 
 /** The reads an export leaves out when they fail, so the rest still exports. */
-export type UnreadSection = 'googleQueries' | 'bots';
+export type UnreadSection = 'googleQueries' | 'bots' | 'aiValue';
 
 /** A sheet that is only a note. */
 function noteTable(label: ExportLabel, key: string, values?: Record<string, number>): ExportTable {
@@ -159,6 +171,91 @@ function kpis(data: TrafficExportData, label: ExportLabel): ExportTable {
       [label('metrics.topPlatform'), top ? getPlatformName(top.platform) : null, null],
       [label('metrics.topPlatformVisits'), top ? top.visits : null, null],
       [label('metrics.platforms'), s.platformBreakdown.length, null],
+    ],
+  };
+}
+
+/** A share as the export writes it: a percent with one decimal, or empty. */
+const pctOf = (part: number, whole: number) =>
+  whole > 0 ? Math.round((part / whole) * 1000) / 10 : null;
+const cents = (value: number | null) => (value === null ? null : Math.round(value * 100) / 100);
+
+/**
+ * Revenue from AI (or Demand from AI) by assistant, as the section's table
+ * shows it, with Google organic on the same days as the last row. Revenue
+ * is in the Google Analytics property's currency; the snippet's conversions
+ * are their own column, never added to key events.
+ */
+function aiValue(data: TrafficExportData, label: ExportLabel): ExportTable {
+  if (data.unread?.includes('aiValue')) return noteTable(label, 'notes.readFailed');
+  const value = data.aiValue;
+  const mode = value ? aiValueMode(value, { gaConnected: value.through !== null }) : 'none';
+  if (!value || mode === 'none') return noteTable(label, 'notes.noAiValue');
+  const assistant = (key: string) =>
+    key === OTHER_PLATFORM ? label('notes.otherAssistants') : getPlatformName(key);
+  // Orders from the snippet or the Shopify pixel: one row per assistant and
+  // currency, never one sum across currencies.
+  if (mode === 'snippetRevenue') {
+    return {
+      headers: [
+        label('columns.platform'),
+        label('columns.currency'),
+        label('columns.revenue'),
+        label('columns.orders'),
+      ],
+      rows: orderAssistantRows(value).flatMap((r): Cell[][] =>
+        r.revenue.length
+          ? r.revenue.map((a, i) => [
+              assistant(r.key),
+              a.currency,
+              cents(a.amount),
+              i === 0 ? r.orders : null,
+            ])
+          : [[assistant(r.key), null, null, r.orders]],
+      ),
+    };
+  }
+  const snippet = value.snippet !== null;
+  const rows = assistantRows(value, mode);
+  const figures = (f: {
+    sessions: number;
+    revenue: number;
+    transactions: number;
+    keyEvents: number;
+    keyEventSessions: number;
+  }): Cell[] => [
+    f.sessions,
+    cents(f.revenue),
+    f.transactions,
+    cents(perSession(f.revenue, f.sessions)),
+    f.keyEvents,
+    pctOf(f.keyEventSessions, f.sessions),
+  ];
+  return {
+    headers: [
+      label('columns.platform'),
+      label('columns.sessions'),
+      label('columns.revenue'),
+      label('columns.purchases'),
+      label('columns.revenuePerSession'),
+      label('columns.keyEvents'),
+      label('columns.conversionRate'),
+      ...(snippet ? [label('columns.snippetConversions')] : []),
+      label('columns.note'),
+    ],
+    rows: [
+      ...rows.map((r): Cell[] => [
+        assistant(r.platform),
+        ...figures(r),
+        ...(snippet ? [r.conversions] : []),
+        null,
+      ]),
+      [
+        label('notes.googleOrganic'),
+        ...figures(value.organic),
+        ...(snippet ? [null] : []),
+        label('notes.sameDays'),
+      ],
     ],
   };
 }
@@ -573,6 +670,8 @@ export function trafficTable(
   switch (section) {
     case 'kpis':
       return kpis(data, label);
+    case 'aiValue':
+      return aiValue(data, label);
     case 'trend':
       return trend(data, label);
     case 'platforms':

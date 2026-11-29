@@ -14816,7 +14816,8 @@
         "bots": "AI botları",
         "botPages": "AI botlarının okuduğu sayfalar",
         "uncrawledPages": "Hiçbir arama botunun okumadığı atıf alan sayfalar",
-        "visits": "Ziyaretler"
+        "visits": "Ziyaretler",
+        "aiValue": "Yapay zekâdan gelir"
       },
       "columns": {
         "setting": "Ayar",
@@ -14878,7 +14879,12 @@
         "redirectType": "Yönlendirme türü",
         "redirectReason": "Neden bu sayfa",
         "lastVisit": "Son ziyaret (UTC)",
-        "landingStatus": "Ziyaretçinin karşılaştığı durum"
+        "landingStatus": "Ziyaretçinin karşılaştığı durum",
+        "purchases": "Satın almalar",
+        "revenuePerSession": "Oturum başına gelir",
+        "snippetConversions": "Dönüşümler (Ansvisor izleme)",
+        "currency": "Para birimi",
+        "orders": "Siparişler"
       },
       "metrics": {
         "visits": "AI kaynaklı ziyaretler",
@@ -14910,7 +14916,11 @@
         "noUncrawled": "Atıf alan her sayfa son 30 gün içinde bir AI arama botu tarafından okundu",
         "uncrawledMore": "{count, plural, one {Listelenmeyen # sayfa daha} other {Listelenmeyen # sayfa daha}}",
         "noBrokenLinks": "Bu aralıkta hiçbir AI ziyaretçisi eksik bir sayfaya ulaşmadı",
-        "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez"
+        "partOfPlatform": "{platform} ziyaretlerinin bir parçasıdır, bunlara eklenmez",
+        "noAiValue": "Henüz yapay zekâ ziyaretlerinden gelir veya dönüşüm yok",
+        "otherAssistants": "Diğer",
+        "googleOrganic": "Google organik",
+        "sameDays": "Karşılaştırma için aynı günler"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15060,6 +15070,84 @@
       "waitGa": "yaklaşık 15 dk",
       "waitGsc": "48 saate kadar",
       "unmapped": "Bu marka için bir mülk seçin"
+    },
+    "aiValue": {
+      "aiRevenue": "Yapay zekâ geliri",
+      "aiRevenueTip": "Bir yapay zekâ asistanından gelen ziyaretlerin geliri. Mülkünüz satın alma bildiriyorsa Google Analytics satın alma geliri (mülkün para biriminde); bildirmiyorsa izleme kodunun veya Shopify pikselinin bir yapay zekâ ziyaretine bağladığı siparişler, her para birimi ayrı. İkisi asla toplanmaz. Dönemlerden birinde 30 yapay zekâ oturumunun (5 siparişin) altında değişim gösterilmez.",
+      "revenueSub": "{purchases, plural, other {# satın alma}} · yapay zekâ oturumu başına {amount}",
+      "revenueSubNoSessions": "{purchases, plural, other {# satın alma}}",
+      "revenueNone": "{range} içinde yapay zekâ ziyaretlerinden satın alma yok · {sessions, plural, other {# yapay zekâ oturumu}}",
+      "ordersSub": "{orders, plural, other {# sipariş}}",
+      "ordersSubPerVisit": "{orders, plural, other {# sipariş}} · yapay zekâ ziyareti başına {amount}",
+      "ordersNone": "{range} içinde yapay zekâ ziyaretlerinden sipariş yok",
+      "ordersLine": "{source}: {orders, plural, other {# sipariş}}",
+      "ordersLineToday": "{source}: {orders, plural, other {# sipariş}} · bugün {today, number}",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor izleme",
+        "both": "Shopify ve Ansvisor izleme"
+      },
+      "freshGa": "Google Analytics · her gün güncellenir · {day} tarihine kadar veri",
+      "freshOrders": "{source} · canlı · son sipariş {when}",
+      "freshOrdersNone": "{source} · canlı",
+      "freshSnippet": "Ansvisor izleme · canlı · son dönüşüm {when}",
+      "freshSnippetNone": "Ansvisor izleme · canlı · henüz dönüşüm yok",
+      "demand": "Yapay zekâdan talep",
+      "demandTip": "Yapay zekâ ziyaretlerinden dönüşümler. Yapay zekâ ziyaretlerinden dönüşümler açıksa izleme kodunun kayıtları, formları, demo talepleri ve siparişleri, ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanarak; kapalıysa yapay zekâ oturumlarının Google Analytics önemli etkinlikleri. Bunlar farklı ölçümlerdir ve asla toplanmaz. Oran, önemli etkinlik içeren yapay zekâ oturumlarının payıdır; iki tarafta da 30 oturum ve 5 önemli etkinlik olunca Google organik ile karşılaştırılır.",
+      "demandRate": "Yapay zekâ oturumlarının {rate} kadarı dönüştü",
+      "demandRateVsOrganic": "Yapay zekâ oturumlarının {rate} kadarı dönüştü · Google organiğin {ratio} katı",
+      "demandSessions": "{sessions, plural, other {# yapay zekâ oturumunda}}",
+      "demandNone": "{range} içinde yapay zekâ ziyaretlerinden dönüşüm yok · {sessions, plural, other {# yapay zekâ oturumu}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}} · yapay zekâ oturumlarının {rate} kadarı",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}} · {rate} · Google organiğin {ratio} katı",
+      "goals": {
+        "signup": "{count, plural, other {# kayıt}}",
+        "demo": "{count, plural, other {# demo talebi}}",
+        "order": "{count, plural, other {# sipariş}}",
+        "booking": "{count, plural, other {# rezervasyon}}",
+        "newsletter": "{count, plural, other {# bülten kaydı}}",
+        "custom": "{count, plural, other {# diğer dönüşüm}}"
+      },
+      "sendPurchases": "Google Analytics’ten satın alma gelirini gönderin",
+      "sendPurchasesQuestion": "Google Analytics’teki satın alma gelirini Ansvisor’a nasıl gönderirim?",
+      "section": {
+        "revenueTitle": "Yapay zekâdan gelir",
+        "demandTitle": "Yapay zekâdan talep",
+        "revenueSub": "Google Analytics’in yapay zekâ asistanlarından gelen oturumlarda kaydettiği satın alma geliri, {range} · her gün güncellenir, {day} tarihine kadar veri",
+        "ordersSub": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanan siparişler, {range} · {source}, canlı",
+        "demandSubGa": "Google Analytics’in yapay zekâ asistanlarından gelen oturumlarda kaydettiği önemli etkinlikler, {range} · her gün güncellenir, {day} tarihine kadar veri",
+        "demandSubSnippet": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanan dönüşümler, {range} · Ansvisor izleme, canlı",
+        "byAssistant": "Asistana göre",
+        "byPage": "Açılış sayfasına göre",
+        "chartRevenue": "Asistana göre günlük yapay zekâ geliri",
+        "chartKeyEvents": "Asistana göre günlük yapay zekâ önemli etkinlikleri",
+        "chartConversions": "Asistana göre günlük yapay zekâ dönüşümleri",
+        "columns": {
+          "assistant": "Asistan",
+          "page": "Açılış sayfası",
+          "revenue": "Gelir",
+          "purchases": "Satın almalar",
+          "orders": "Siparişler",
+          "perSession": "Oturum başına",
+          "conversions": "Dönüşümler",
+          "keyEvents": "Önemli etkinlikler",
+          "rate": "Dönüşüm oranı",
+          "vsOrganic": "Google organiğe göre"
+        },
+        "other": "Diğer",
+        "lowSample": "Düşük örneklem",
+        "organicPerSession": "Google organik: aynı günlerde oturum başına {amount}.",
+        "organicNoRevenue": "Google organik aynı günlerde satın alma geliri kaydetmedi.",
+        "organicRate": "Google organik: aynı günlerde oturumların {rate} kadarı dönüştü.",
+        "currency": "Gelir, Google Analytics mülkünüzün para birimindedir.",
+        "ordersNote": "Değeri olan siparişler, her para birimi ayrı, asla toplanmaz.",
+        "chartCurrency": "Grafik {currency} gösterir; tablo tüm para birimlerini listeler.",
+        "sources": "Dönüşümler Ansvisor izlemeden, önemli etkinlikler ve oranlar Google Analytics’ten gelir. Asla toplanmaz.",
+        "pagesShown": "{total, plural, other {# açılış sayfasından}} ilk {shown, number}",
+        "footnote": "AI Overviews ve AI Mode ziyaretleri Google Analytics’te Google organik gibi görünür ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır.",
+        "footnoteSnippet": "AI Overviews ve AI Mode kendi yönlendiricisini göndermez ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır."
+      }
     },
     "sources": {
       "label": "Veri kaynakları",
@@ -15269,7 +15357,8 @@
         "pageValue": "hangi değerli sayfaların hiç yapay zeka trafiği almadığı",
         "googleTrend": "Google tıklamalarına karşı yapay zeka ziyaretleri",
         "googlePages": "yapay zekanın hangi sayfalardan Google tıklamalarını alıyor olabileceği",
-        "googleQueries": "henüz takip etmediğiniz Google sorguları"
+        "googleQueries": "henüz takip etmediğiniz Google sorguları",
+        "aiRevenue": "yapay zekâdan gelir"
       }
     },
     "google": {

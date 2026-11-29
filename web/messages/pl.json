@@ -14818,7 +14818,8 @@
         "bots": "Boty AI",
         "botPages": "Strony odczytane przez boty AI",
         "uncrawledPages": "Cytowane strony nieodczytane przez żadnego bota",
-        "visits": "Wizyty"
+        "visits": "Wizyty",
+        "aiValue": "Przychód z AI"
       },
       "columns": {
         "setting": "Ustawienie",
@@ -14880,7 +14881,12 @@
         "redirectType": "Typ przekierowania",
         "redirectReason": "Dlaczego ta strona",
         "lastVisit": "Ostatnia wizyta (UTC)",
-        "landingStatus": "Co otrzymał użytkownik"
+        "landingStatus": "Co otrzymał użytkownik",
+        "purchases": "Zakupy",
+        "revenuePerSession": "Przychód na sesję",
+        "snippetConversions": "Konwersje (śledzenie Ansvisor)",
+        "currency": "Waluta",
+        "orders": "Zamówienia"
       },
       "metrics": {
         "visits": "Wizyty z AI",
@@ -14912,7 +14918,11 @@
         "noUncrawled": "Każda cytowana strona została odczytana przez bota wyszukiwarki AI w ciągu ostatnich 30 dni",
         "uncrawledMore": "{count, plural, one {Jeszcze # strona poza listą} few {Jeszcze # strony poza listą} many {Jeszcze # stron poza listą} other {Jeszcze # strony poza listą}}",
         "noBrokenLinks": "W tym zakresie żaden użytkownik z AI nie trafił na brakującą stronę",
-        "partOfPlatform": "Część wizyt z platformy {platform}, nie są doliczane osobno"
+        "partOfPlatform": "Część wizyt z platformy {platform}, nie są doliczane osobno",
+        "noAiValue": "Jeszcze brak przychodu i konwersji z wizyt z AI",
+        "otherAssistants": "Inne",
+        "googleOrganic": "Google organiczny",
+        "sameDays": "Te same dni, do porównania"
       },
       "surfaceNames": {
         "shopping": "Zakupy w {platform}"
@@ -15062,6 +15072,84 @@
       "waitGa": "około 15 min",
       "waitGsc": "do 48 godz.",
       "unmapped": "Wybierz usługę dla tej marki"
+    },
+    "aiValue": {
+      "aiRevenue": "Przychód z AI",
+      "aiRevenueTip": "Przychód z wizyt, które przyszły od asystenta AI. Z przychodu z zakupów w Google Analytics, gdy Twoja usługa raportuje zakupy, w jej walucie; w przeciwnym razie z zamówień, które fragment śledzący lub piksel Shopify przypisał wizycie z AI, każda waluta osobno. Nigdy się ich nie sumuje. Zmiana jest pomijana poniżej 30 sesji z AI (5 zamówień) w którymkolwiek okresie.",
+      "revenueSub": "{purchases, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupy}} · {amount} na sesję z AI",
+      "revenueSubNoSessions": "{purchases, plural, one {# zakup} few {# zakupy} many {# zakupów} other {# zakupy}}",
+      "revenueNone": "Brak zakupów z wizyt z AI w okresie: {range} · {sessions, plural, one {# sesja z AI} few {# sesje z AI} many {# sesji z AI} other {# sesje z AI}}",
+      "ordersSub": "{orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+      "ordersSubPerVisit": "{orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}} · {amount} na wizytę z AI",
+      "ordersNone": "Brak zamówień z wizyt z AI w okresie: {range}",
+      "ordersLine": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+      "ordersLineToday": "{source}: {orders, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}} · dziś {today, number}",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Śledzenie Ansvisor",
+        "both": "Shopify i śledzenie Ansvisor"
+      },
+      "freshGa": "Google Analytics · aktualizowane codziennie · dane do {day}",
+      "freshOrders": "{source} · na żywo · ostatnie zamówienie {when}",
+      "freshOrdersNone": "{source} · na żywo",
+      "freshSnippet": "Śledzenie Ansvisor · na żywo · ostatnia konwersja {when}",
+      "freshSnippetNone": "Śledzenie Ansvisor · na żywo · jeszcze brak konwersji",
+      "demand": "Popyt z AI",
+      "demandTip": "Konwersje z wizyt z AI. Przy włączonych konwersjach z wizyt z AI: rejestracje, formularze, prośby o demo i zamówienia z fragmentu śledzącego, przypisane asystentowi AI, który jako pierwszy przysłał odwiedzającego; w przeciwnym razie kluczowe zdarzenia Google Analytics z sesji z AI. To różne pomiary i nigdy się ich nie sumuje. Wskaźnik to odsetek sesji z AI z kluczowym zdarzeniem, porównany z Google organicznym, gdy obie strony mają 30 sesji i 5 kluczowych zdarzeń.",
+      "demandRate": "{rate} sesji z AI zakończyło się konwersją",
+      "demandRateVsOrganic": "{rate} sesji z AI zakończyło się konwersją · {ratio} Google organiczny",
+      "demandSessions": "w {sessions, plural, one {# sesji z AI} few {# sesjach z AI} many {# sesjach z AI} other {# sesjach z AI}}",
+      "demandNone": "Brak konwersji z wizyt z AI w okresie: {range} · {sessions, plural, one {# sesja z AI} few {# sesje z AI} many {# sesji z AI} other {# sesje z AI}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowe zdarzenia}} · {rate} sesji z AI",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowe zdarzenia}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {# kluczowe zdarzenie} few {# kluczowe zdarzenia} many {# kluczowych zdarzeń} other {# kluczowe zdarzenia}} · {rate} · {ratio} Google organiczny",
+      "goals": {
+        "signup": "{count, plural, one {# rejestracja} few {# rejestracje} many {# rejestracji} other {# rejestracje}}",
+        "demo": "{count, plural, one {# prośba o demo} few {# prośby o demo} many {# próśb o demo} other {# prośby o demo}}",
+        "order": "{count, plural, one {# zamówienie} few {# zamówienia} many {# zamówień} other {# zamówienia}}",
+        "booking": "{count, plural, one {# rezerwacja} few {# rezerwacje} many {# rezerwacji} other {# rezerwacje}}",
+        "newsletter": "{count, plural, one {# zapis do newslettera} few {# zapisy do newslettera} many {# zapisów do newslettera} other {# zapisy do newslettera}}",
+        "custom": "{count, plural, one {# inna konwersja} few {# inne konwersje} many {# innych konwersji} other {# inne konwersje}}"
+      },
+      "sendPurchases": "Wysyłaj przychód z zakupów z Google Analytics",
+      "sendPurchasesQuestion": "Jak wysłać przychód z zakupów z Google Analytics do Ansvisor?",
+      "section": {
+        "revenueTitle": "Przychód z AI",
+        "demandTitle": "Popyt z AI",
+        "revenueSub": "Przychód z zakupów zarejestrowany przez Google Analytics w sesjach od asystentów AI, {range} · aktualizowane codziennie, dane do {day}",
+        "ordersSub": "Zamówienia przypisane asystentowi AI, który jako pierwszy przysłał odwiedzającego, {range} · {source}, na żywo",
+        "demandSubGa": "Kluczowe zdarzenia zarejestrowane przez Google Analytics w sesjach od asystentów AI, {range} · aktualizowane codziennie, dane do {day}",
+        "demandSubSnippet": "Konwersje przypisane asystentowi AI, który jako pierwszy przysłał odwiedzającego, {range} · śledzenie Ansvisor, na żywo",
+        "byAssistant": "Według asystenta",
+        "byPage": "Według strony docelowej",
+        "chartRevenue": "Dzienny przychód z AI według asystenta",
+        "chartKeyEvents": "Dzienne kluczowe zdarzenia z AI według asystenta",
+        "chartConversions": "Dzienne konwersje z AI według asystenta",
+        "columns": {
+          "assistant": "Asystent",
+          "page": "Strona docelowa",
+          "revenue": "Przychód",
+          "purchases": "Zakupy",
+          "orders": "Zamówienia",
+          "perSession": "Na sesję",
+          "conversions": "Konwersje",
+          "keyEvents": "Kluczowe zdarzenia",
+          "rate": "Współczynnik konwersji",
+          "vsOrganic": "vs Google organiczny"
+        },
+        "other": "Inne",
+        "lowSample": "Mała próba",
+        "organicPerSession": "Google organiczny: {amount} na sesję w tych samych dniach.",
+        "organicNoRevenue": "Google organiczny nie zarejestrował przychodu z zakupów w tych samych dniach.",
+        "organicRate": "Google organiczny: {rate} sesji zakończyło się konwersją w tych samych dniach.",
+        "currency": "Przychód w walucie Twojej usługi Google Analytics.",
+        "ordersNote": "Zamówienia z wartością, każda waluta osobno, nigdy nie sumowane.",
+        "chartCurrency": "Wykres pokazuje {currency}; tabela zawiera wszystkie waluty.",
+        "sources": "Konwersje pochodzą ze śledzenia Ansvisor; kluczowe zdarzenia i wskaźniki z Google Analytics. Nigdy się ich nie sumuje.",
+        "pagesShown": "Pierwsze {shown, number} z {total, plural, one {# strony docelowej} few {# stron docelowych} many {# stron docelowych} other {# stron docelowych}}",
+        "footnote": "Wizyty z AI Overviews i AI Mode wyglądają w Google Analytics jak Google organiczny i nie są uwzględnione. Wizyty bez odsyłacza liczą się jako Bezpośrednie.",
+        "footnoteSnippet": "AI Overviews i AI Mode nie wysyłają własnego odsyłacza i nie są uwzględnione. Wizyty bez odsyłacza liczą się jako Bezpośrednie."
+      }
     },
     "sources": {
       "label": "Źródła danych",
@@ -15271,7 +15359,8 @@
         "pageValue": "wartościowe strony, które nie otrzymują ruchu z AI",
         "googleTrend": "wizyty z AI w porównaniu z kliknięciami z Google",
         "googlePages": "strony, którym AI może odbierać kliknięcia z Google",
-        "googleQueries": "zapytania z Google, których jeszcze nie śledzisz"
+        "googleQueries": "zapytania z Google, których jeszcze nie śledzisz",
+        "aiRevenue": "przychód z AI"
       }
     },
     "google": {
