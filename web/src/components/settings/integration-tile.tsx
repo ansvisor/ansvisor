@@ -23,11 +23,14 @@ export function IntegrationMark({
   icon,
   name,
   className,
+  invertInDark = false,
 }: {
   logo?: string;
   icon?: ReactNode;
   name: string;
   className?: string;
+  /** A near-black logo, shown white in the dark theme (config/integration-logos.ts). */
+  invertInDark?: boolean;
 }) {
   const [failed, setFailed] = useState(false);
   return (
@@ -40,7 +43,12 @@ export function IntegrationMark({
     >
       {logo && !failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={logo} alt="" className="h-5 w-5 object-contain" onError={() => setFailed(true)} />
+        <img
+          src={logo}
+          alt=""
+          className={cn('h-5 w-5 object-contain', invertInDark && 'dark:brightness-0 dark:invert')}
+          onError={() => setFailed(true)}
+        />
       ) : (
         (icon ?? name.charAt(0).toUpperCase())
       )}
