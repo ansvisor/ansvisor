@@ -74,9 +74,11 @@ beforeEach(() => {
   mocks.query.upsert.mockClear().mockReturnValue(mocks.query);
   mocks.query.select.mockClear().mockReturnValue(mocks.query);
   mocks.query.single.mockReset().mockResolvedValue({ data: { id: 'config-1' }, error: null });
-  mocks.query.then.mockReset().mockImplementation((resolve, reject) =>
-    Promise.resolve({ data: [], error: null }).then(resolve, reject),
-  );
+  mocks.query.then
+    .mockReset()
+    .mockImplementation((resolve, reject) =>
+      Promise.resolve({ data: [], error: null }).then(resolve, reject),
+    );
 });
 
 describe('POST /api/mcp/webhooks', () => {
