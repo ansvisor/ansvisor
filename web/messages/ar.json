@@ -10986,6 +10986,9 @@
       "loadFailed": "تعذّر تحميل سلامة البيانات",
       "footnote": "المتوقعة = Prompts المتتبَّعة اليوم × المواقع × الأيام منذ إضافة كل Prompt. اليوم الذي لا توجد فيه إجابة يُحتسب غير متتبَّع، ولا يُحتسب أبدًا بلا ذكر.",
       "pausedNote": "قد يظهر Prompt متوقف مؤقتًا لفترة على أنه مفقود في تلك الأيام. تُحتسب إجابات اليوم فور وصولها، ولا تُحتسب أبدًا مفقودة.",
+      "runNote": "تحسب آخر 24 ساعة آخر تشغيل مكتمل: الإجابة التي لم يجلبها ذلك التشغيل تُحسب مفقودة.",
+      "scopePrompts": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}}",
+      "scopeLocations": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}} في {locations, plural, zero {# موقع Prompt} one {موقع Prompt واحد} two {# موقعا Prompt} few {# مواقع Prompt} many {# موقع Prompt} other {# موقع Prompt}}",
       "range": {
         "24h": "آخر 24 ساعة",
         "7d": "آخر 7 أيام",

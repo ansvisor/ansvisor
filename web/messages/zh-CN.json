@@ -10952,6 +10952,9 @@
       "loadFailed": "无法加载数据健康度",
       "footnote": "预期 = 当前跟踪的 Prompt × 地区 × 每个 Prompt 添加以来的天数。没有回答的日子算作未跟踪，绝不算作未提及。",
       "pausedNote": "暂停过一段时间的 Prompt 在那些日子可能显示为缺失。今天的回答到达后即计入，绝不算作缺失。",
+      "runNote": "过去 24 小时统计最近一次完成的运行：该次运行未取得的回答计为缺失。",
+      "scopePrompts": "{prompts, plural, other {# 个 Prompt}}",
+      "scopeLocations": "{prompts, plural, other {# 个 Prompt}}，{locations, plural, other {# 个 Prompt 监测位置}}",
       "range": {
         "24h": "过去 24 小时",
         "7d": "过去 7 天",

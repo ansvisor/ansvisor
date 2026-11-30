@@ -11003,6 +11003,9 @@
       "loadFailed": "Não foi possível carregar a saúde dos dados",
       "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",
+      "runNote": "As últimas 24 horas contam a última execução concluída: uma resposta que essa execução não trouxe conta como faltante.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} em {locations, plural, one {# local de prompt} other {# locais de prompt}}",
       "range": {
         "24h": "Últimas 24 horas",
         "7d": "Últimos 7 dias",

@@ -11005,6 +11005,9 @@
       "loadFailed": "Impossible de charger la santé des données",
       "footnote": "Attendues = Prompts suivis aujourd'hui × emplacements × jours depuis l'ajout de chaque Prompt. Un jour sans réponse compte comme non suivi, jamais comme non mentionné.",
       "pausedNote": "Un Prompt mis en pause pendant un temps peut apparaître comme manquant ces jours-là. Les réponses du jour comptent à leur arrivée, jamais comme manquantes.",
+      "runNote": "Les dernières 24 heures comptent la dernière exécution terminée : une réponse qu'elle n'a pas obtenue compte comme manquante.",
+      "scopePrompts": "{prompts, plural, one {# Prompt} other {# Prompts}}",
+      "scopeLocations": "{prompts, plural, one {# Prompt} other {# Prompts}} sur {locations, plural, one {# emplacement de Prompts} other {# emplacements de Prompts}}",
       "range": {
         "24h": "Dernières 24 heures",
         "7d": "7 derniers jours",

@@ -11001,6 +11001,9 @@
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
       "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",
+      "runNote": "De laatste 24 uur tellen de laatste voltooide run: een antwoord dat die run niet opleverde, telt als ontbrekend.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} op {locations, plural, one {# promptlocatie} other {# promptlocaties}}",
       "range": {
         "24h": "Laatste 24 uur",
         "7d": "Laatste 7 dagen",

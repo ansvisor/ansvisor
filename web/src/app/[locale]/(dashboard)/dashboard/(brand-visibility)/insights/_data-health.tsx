@@ -6,7 +6,12 @@ import { ReadError } from '@/components/brand-visibility/read-error';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { platformLabel } from '@/config/platform-labels';
-import { dataHealthArgs, type DataHealth, type DataHealthFilters } from '@/lib/data-health';
+import {
+  dataHealthArgs,
+  type DataHealth,
+  type DataHealthFilters,
+  type DataHealthRun,
+} from '@/lib/data-health';
 import { numberFormat } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
 import { getDataHealth } from '@/lib/visibility-reads';
@@ -36,16 +41,20 @@ function timeLabel(iso: string, locale: string): string {
  * and topic, how many came in, how many are missing and the last answer.
  * It shows buyers the data is complete, and says a day with no answer is a
  * day not tracked, never a day the brand wasn't named. Its own read, so a
- * failed one shows Retry here and never hides the page.
+ * failed one shows Retry here and never hides the page. On the 24-hour view
+ * it counts the page's last finished run (`run`), and waits for it.
  */
 export function DataHealthCard({
   brandId,
   filters,
+  run,
   className,
   read = getDataHealth,
 }: {
   brandId: string;
   filters: DataHealthFilters;
+  /** The page's last finished run; undefined until the page has read it. */
+  run?: DataHealthRun | null;
   className?: string;
   /** The read; tests pass their own. */
   read?: typeof getDataHealth;
@@ -62,13 +71,23 @@ export function DataHealthCard({
   } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const { datePreset, dateFrom, dateTo, region, topic } = filters;
+  // The 24-hour view counts the last run: no read until the page knows it.
+  const waiting = datePreset === '24h' && run === undefined;
+  const runFrom = run?.runDays?.dayFrom;
+  const runTo = run?.runDays?.dayTo;
+  const lastRunAt = run?.lastRunAt ?? null;
   const args = useMemo(
-    () => dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic }),
-    [datePreset, dateFrom, dateTo, region, topic],
+    () =>
+      dataHealthArgs({ datePreset, dateFrom, dateTo, region, topic }, new Date(), {
+        runDays: runFrom && runTo ? { dayFrom: runFrom, dayTo: runTo } : null,
+        lastRunAt,
+      }),
+    [datePreset, dateFrom, dateTo, region, topic, runFrom, runTo, lastRunAt],
   );
   const key = `${brandId}|${JSON.stringify(args)}|${attempt}`;
 
   useEffect(() => {
+    if (waiting) return;
     let live = true;
     read(brandId, args).then(
       (data) => live && setResult({ key, data, failed: false }),
@@ -77,7 +96,7 @@ export function DataHealthCard({
     return () => {
       live = false;
     };
-  }, [brandId, args, read, key]);
+  }, [brandId, args, read, key, waiting]);
 
   const current = result?.key === key ? result : null;
   const data = current?.data ?? null;
@@ -97,6 +116,16 @@ export function DataHealthCard({
     datePreset === 'custom' && dateFrom && dateTo
       ? t('range.custom', { from: dayLabel(dateFrom, locale), to: dayLabel(dateTo, locale) })
       : t(`range.${datePreset === 'custom' ? 'all' : datePreset}`);
+  // What the expected answers come from: "233 prompts in 237 prompt
+  // locations" when some prompt runs in more than one place.
+  const scope =
+    data && data.prompts > 0
+      ? data.promptLocations > data.prompts
+        ? t('scopeLocations', { prompts: data.prompts, locations: data.promptLocations })
+        : t('scopePrompts', { prompts: data.prompts })
+      : null;
+  // The 24-hour view counts a finished run, so what it missed is missing today too.
+  const countsRun = args.completeTo !== undefined;
 
   return (
     <Card className={className} data-testid="data-health-card">
@@ -104,7 +133,10 @@ export function DataHealthCard({
         <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
         {data && data.percent !== null && (
           <p className="text-xs text-muted-foreground">
-            {t('summary', { range, percent: f.percent(data.percent) })}
+            {t('summary', {
+              range: scope ? `${range} · ${scope}` : range,
+              percent: f.percent(data.percent),
+            })}
           </p>
         )}
       </CardHeader>
@@ -163,7 +195,7 @@ export function DataHealthCard({
         )}
         <div className="space-y-1 rounded-lg border border-dashed px-2.5 py-2 text-xs text-muted-foreground">
           <p>{t('footnote')}</p>
-          <p>{t('pausedNote')}</p>
+          <p>{t(countsRun ? 'runNote' : 'pausedNote')}</p>
         </div>
       </CardContent>
     </Card>

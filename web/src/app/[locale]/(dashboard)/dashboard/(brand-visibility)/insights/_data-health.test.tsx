@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { DataHealth } from '@/lib/data-health';
+import type { DataHealth, DataHealthFilters, DataHealthRun } from '@/lib/data-health';
 import { DataHealthCard } from './_data-health';
 
 (
@@ -40,16 +40,26 @@ const health: DataHealth = {
   received: 98,
   missing: 2,
   percent: 98,
+  prompts: 0,
+  promptLocations: 0,
 };
 
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(read: () => Promise<DataHealth>) {
+async function render(
+  read: () => Promise<DataHealth>,
+  opts: { filters?: DataHealthFilters; run?: DataHealthRun | null } = {},
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <DataHealthCard brandId={BRAND} filters={filters} read={read} />
+        <DataHealthCard
+          brandId={BRAND}
+          filters={opts.filters ?? filters}
+          read={read}
+          {...('run' in opts ? { run: opts.run } : {})}
+        />
       </NextIntlClientProvider>,
     );
   });
@@ -85,8 +95,64 @@ describe('DataHealthCard', () => {
     expect(text).toContain('paused for a while');
   });
 
+  it('names the prompts and prompt locations behind the expected answers', async () => {
+    await render(async () => ({ ...health, prompts: 233, promptLocations: 237 }));
+    expect(container.textContent).toContain(
+      'Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received',
+    );
+    await render(async () => ({ ...health, prompts: 5, promptLocations: 5 }));
+    expect(container.textContent).toContain('Last 7 days · 5 prompts · 98%');
+  });
+
+  // Owner (30 Nov 2026): 233 prompts read as 474 expected answers on the 24-hour view.
+  it('counts the last finished run on the 24-hour view, and waits for the page to know it', async () => {
+    const read = vi.fn(async () => health);
+    const day = { ...filters, datePreset: '24h' as const };
+    await render(read, { filters: day });
+    expect(read).not.toHaveBeenCalled();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+
+    await render(read, {
+      filters: day,
+      run: {
+        runDays: { dayFrom: '2026-11-30', dayTo: '2026-11-30' },
+        lastRunAt: '2026-11-30T03:19:38Z',
+      },
+    });
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledWith(
+      BRAND,
+      expect.objectContaining({
+        dayFrom: '2026-11-30',
+        dayTo: '2026-11-30',
+        completeTo: '2026-11-30',
+        askedBefore: '2026-11-30T03:19:38Z',
+      }),
+    );
+    expect(container.textContent).toContain('counts the last finished run');
+    expect(container.textContent).not.toContain('paused for a while');
+  });
+
+  it('reads 24h before the first run as before', async () => {
+    const read = vi.fn(async () => health);
+    await render(read, { filters: { ...filters, datePreset: '24h' }, run: null });
+    expect(read).toHaveBeenCalledWith(
+      BRAND,
+      expect.not.objectContaining({ completeTo: expect.anything() }),
+    );
+    expect(container.textContent).toContain('paused for a while');
+  });
+
   it('says so when no prompt is tracked in the window', async () => {
-    await render(async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }));
+    await render(async () => ({
+      rows: [],
+      expected: 0,
+      received: 0,
+      missing: 0,
+      percent: null,
+      prompts: 0,
+      promptLocations: 0,
+    }));
     expect(container.textContent).toContain('No tracked Prompts on any AI platform');
     expect(container.querySelector('table')).toBeNull();
     expect(container.textContent).not.toContain('of expected answers received');

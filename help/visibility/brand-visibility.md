@@ -74,11 +74,11 @@ Each platform has one name everywhere in Ansvisor, in reports and e-mails too: G
 
 ## Data health
 
-Under **By AI platform**, **Data health** shows that your data is complete. For each platform it lists the **Expected** answers, the answers **Received**, how many are **Missing** and when the **Last answer** came in. Its header sums it up, for example "Last 7 days · 98% of expected answers received".
+Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example "Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received". A prompt tracked in two countries is two prompt locations.
 
-Expected is today's tracked prompts × their locations × the days since each prompt was added. A platform isn't counted in a country it doesn't answer from, nor in a city Ansvisor doesn't track, since those answers can never come in. A day with no answer counts as not tracked, never as not mentioned. A prompt you paused for a while can show as missing on those days, and today's answers count as they arrive, never as missing.
+Expected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.
 
-Data health follows the date range, region and topic you pick.
+**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick.
 
 ## Why it changed
 

@@ -9163,7 +9163,9 @@ export type Database = {
       }
       brand_data_health: {
         Args: {
+          p_asked_before?: string
           p_brand_id: string
+          p_complete_to?: string
           p_day_from?: string
           p_day_to?: string
           p_known_cities?: string[]
@@ -9175,6 +9177,8 @@ export type Database = {
           expected: number
           last_answer_at: string | null
           platform: string
+          prompt_locations: number
+          prompts: number
           received: number
         }[]
       }
