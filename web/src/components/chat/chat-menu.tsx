@@ -468,10 +468,9 @@ export function ChatMenuView({
             className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-[10px] border bg-card px-2.5 font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <span aria-hidden>＋</span>
+            {/* Plain, as the owner asked (30 Nov 2026): its keys show in the
+                hover tip only, so the menu reads calm. */}
             {t('newChat')}
-            <kbd className="ms-auto font-sans text-[11px] text-muted-foreground">
-              {shortcutLabel('new', isMac)}
-            </kbd>
           </button>
         </div>
         {status === 'ready' && (

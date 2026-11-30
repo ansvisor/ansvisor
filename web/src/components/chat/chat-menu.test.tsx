@@ -167,6 +167,9 @@ describe('ChatMenuView', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.getAttribute('title')).toBe('Hide menu · Ctrl+\\');
     expect(action('chat.new')[0].textContent).toContain('New chat');
+    // Plain: its keys are in the hover tip only (owner, 30 Nov 2026).
+    expect(action('chat.new')[0].textContent).not.toMatch(/⌘|Ctrl/);
+    expect(action('chat.new')[0].getAttribute('title')).toMatch(/⌘⇧O|Ctrl ⇧ O/);
     expect(action('chatMenu.openHome')[0].getAttribute('aria-current')).toBe('page');
     // Settings' pages, once its list is opened.
     await act(async () => action('chatMenu.toggleSettings')[0].click());
