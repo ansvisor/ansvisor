@@ -365,6 +365,44 @@ describe('applying', () => {
     }
   });
 
+  it('gives an add-on bought in the plan’s discounted first month no part of the first-month offer', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-28T12:00:00Z'));
+    try {
+      // The app's first-month coupon (plan products only), applied Nov 18: it ends Dec 18,
+      // after the plan's first paid invoice and before its second.
+      stripeApi.retrieve.mockResolvedValue(
+        subscription([planItem()], {
+          discounts: [
+            discount(
+              'di_first',
+              {
+                id: 'ansvisor_first_month_50_plan',
+                duration: 'repeating',
+                duration_in_months: 1,
+                percent_off: 50,
+                applies_to: { products: ['prod_starter', 'prod_growth'] },
+              },
+              Date.UTC(2026, 11, 18) / 1000,
+            ),
+          ],
+        }),
+      );
+      await applyAddOnChange({ trackingUnits: 100, extraBrands: 0 });
+      const params = stripeApi.update.mock.calls[0][1];
+      // Off the subscription, so nothing on this invoice or the next takes it.
+      expect(params.discounts).toBe('');
+      // No whole month left of it: nothing moves onto the plan's item, and the add-on has none.
+      expect(params.items).toEqual([
+        { price: 'price_tracking_100_month' },
+        { id: 'si_plan', discounts: [] },
+      ]);
+      expect(stripeApi.createCoupon).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('answers Stripe’s words when the card is declined, and keeps the limits', async () => {
     stripeApi.update.mockRejectedValue({
       type: 'StripeCardError',

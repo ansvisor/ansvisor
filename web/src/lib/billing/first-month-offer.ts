@@ -4,21 +4,64 @@ import { planItemOf } from './add-ons';
 import { hasUsedTrial } from './trial';
 import { sendBillingAlert } from './billing-alert';
 import {
+  FIRST_MONTH_COUPON_ID,
   FIRST_MONTH_OFFER_META,
   carriesFirstMonthCoupon,
-  ensureFirstMonthCoupon,
+  resolveFirstMonthCoupon,
 } from './first-month-coupon';
 
 /**
- * Who gets the first-month offer (50% off the first paid month, on a monthly
- * plan only), and the check that a subscription promised it really has it.
+ * The plans' monthly prices the first-month coupon is restricted to (their
+ * products), as the app configures them (lib/stripe.ts reads the same
+ * variables). Read here, so this module needs no Stripe client of its own.
+ */
+export function planMonthlyPriceIds(): string[] {
+  return [
+    process.env.STRIPE_STARTER_MONTHLY_PRICE_ID,
+    process.env.STRIPE_GROWTH_MONTHLY_PRICE_ID,
+  ].filter((id): id is string => !!id);
+}
+
+let mismatchAlerted = false;
+
+/** Forget that a mismatched coupon was alerted (tests). */
+export function resetFirstMonthAlerts(): void {
+  mismatchAlerted = false;
+}
+
+/**
+ * The app's first-month coupon, restricted to the plans' products, or null
+ * when the offer can't be made: Stripe or the plan products unreadable, or a
+ * coupon of that id that isn't exactly the offer's (alerted once per server
+ * process; never used). Fails closed: no coupon, no offer.
+ */
+export async function firstMonthCoupon(
+  client: Pick<Stripe, 'coupons' | 'prices'>,
+): Promise<string | null> {
+  const found = await resolveFirstMonthCoupon(client, planMonthlyPriceIds());
+  if (found === 'mismatch') {
+    if (!mismatchAlerted) {
+      mismatchAlerted = true;
+      await sendBillingAlert(
+        '[billing] first-month coupon does not match',
+        `The Stripe coupon ${FIRST_MONTH_COUPON_ID} is not 50% off for one month on the Starter and Growth monthly products only, so the first-month offer is off. Delete it in Stripe and the app makes it again.`,
+      );
+    }
+    return null;
+  }
+  return found === 'unavailable' ? null : found;
+}
+
+/**
+ * Who gets the first-month offer (50% off the plan's first paid month, on a
+ * monthly plan only; add-ons are always full price), and the check that a subscription promised it really has it.
  *
  *  - a new workspace: the free trial, its first paid month 50% off;
  *  - the trial used, never paid: monthly with the offer, applied for them;
  *  - paid before: no offer (a year up front keeps its own saving).
  *
  * The offer is made only while it is on (NEXT_PUBLIC_FIRST_MONTH_OFFER isn't
- * `off`) and the app's coupon is there in Stripe (ensureFirstMonthCoupon):
+ * `off`) and the app's coupon is there in Stripe (firstMonthCoupon):
  * no promise without the discount.
  *
  * Plain module, server only.
@@ -55,7 +98,7 @@ export interface StartOffer {
  * `hadSubscription`: the organization row names a subscription already.
  */
 export async function startOfferFor(
-  client: Pick<Stripe, 'subscriptions' | 'invoices' | 'coupons'>,
+  client: Pick<Stripe, 'subscriptions' | 'invoices' | 'coupons' | 'prices'>,
   customerId: string | null | undefined,
   hadSubscription = false,
 ): Promise<StartOffer> {
@@ -63,7 +106,7 @@ export async function startOfferFor(
   if (!firstMonthOfferOn()) return { trialAvailable: !used, firstMonthOffer: false };
   // Never had a subscription, never paid: only a used trial needs the invoices read.
   const paid = used ? await hasPaidBefore(client, customerId) : false;
-  const coupon = paid ? null : await ensureFirstMonthCoupon(client);
+  const coupon = paid ? null : await firstMonthCoupon(client);
   return { trialAvailable: !used, firstMonthOffer: coupon != null };
 }
 
@@ -77,7 +120,7 @@ export type DiscountCheck = 'not_promised' | 'present' | 'attached' | 'missing' 
  * BILLING_ALERT_EMAIL. Never throws: the customer is never held up by it.
  */
 export async function checkFirstMonthDiscount(
-  client: Pick<Stripe, 'subscriptions' | 'coupons'>,
+  client: Pick<Stripe, 'subscriptions' | 'coupons' | 'prices'>,
   subscriptionId: string,
 ): Promise<DiscountCheck> {
   let sub: Stripe.Subscription;
@@ -96,7 +139,7 @@ export async function checkFirstMonthDiscount(
   if (carriesFirstMonthCoupon(sub)) return 'present';
 
   try {
-    const coupon = await ensureFirstMonthCoupon(client);
+    const coupon = await firstMonthCoupon(client);
     if (!coupon) throw new Error('coupon unavailable');
     await client.subscriptions.update(subscriptionId, { discounts: [{ coupon }] });
     console.warn(`[billing] first-month discount attached late sub=${subscriptionId}`);

@@ -2,8 +2,13 @@ import type Stripe from 'stripe';
 
 /**
  * The app's own coupon for the first-month offer (50% off the first paid
- * month), so the automatic offer never depends on how a promotion code is set
- * up in the Stripe dashboard.
+ * month of the plan), so the automatic offer never depends on how a
+ * promotion code is set up in the Stripe dashboard.
+ *
+ * The plan only: the coupon is restricted (`applies_to.products`) to the
+ * Stripe products of the Starter and Growth monthly prices, so add-ons on
+ * the same invoice (tracking slots, extra brands, AI usage top-ups, any
+ * other item) are always charged in full, whichever path put them there.
  *
  * `repeating` for one month, not `once`: it is applied when the subscription
  * starts, which for the free trial is a $0 invoice. A `once` coupon could be
@@ -13,15 +18,21 @@ import type Stripe from 'stripe';
  * first paid month is discounted.
  *
  * Created through the API if it isn't there (retrieve, create on 404), under
- * a fixed id, and remembered for the life of the server process. Nothing is
- * remembered when Stripe can't be reached, so the next call tries again.
+ * a fixed id, and remembered for the life of the server process. A coupon
+ * of that id that isn't exactly this (another percentage or duration, other
+ * products, or no product restriction) is never used: no offer is made, and
+ * the caller logs and alerts. Nothing is remembered when Stripe can't be
+ * reached or the plan products can't be read, so the next call tries again.
  *
- * No `@/` imports: scripts/stripe-first-month-test-clock.ts loads this file
- * with Node directly, to test the same coupon on a Stripe test clock.
+ * No `@/` imports: scripts/stripe-first-month-test-clock.mts loads this file
+ * with Node directly, to make its own temporary coupon the same way.
  */
 
-/** The coupon's id in Stripe. */
-export const FIRST_MONTH_COUPON_ID = 'ansvisor_first_month_50';
+/**
+ * The coupon's id in Stripe. `_plan`: an earlier, unrestricted coupon may
+ * exist under `ansvisor_first_month_50` in some accounts; it is never used.
+ */
+export const FIRST_MONTH_COUPON_ID = 'ansvisor_first_month_50_plan';
 
 /** What it takes off; the same as FIRST_MONTH_OFFER.percentOff (a test keeps them equal). */
 export const FIRST_MONTH_COUPON_PERCENT = 50;
@@ -32,13 +43,18 @@ export const FIRST_MONTH_COUPON_PERCENT = 50;
  */
 export const FIRST_MONTH_OFFER_META = 'first_month_offer';
 
-type CouponClient = Pick<Stripe, 'coupons'>;
+type CouponClient = Pick<Stripe, 'coupons' | 'prices'>;
+
+/** Why the coupon can't be used: Stripe couldn't say, or a coupon of that id isn't this one. */
+export type CouponProblem = 'unavailable' | 'mismatch';
 
 let ready: string | null = null;
+const productsByPrice = new Map<string, string>();
 
-/** Forget the remembered coupon (tests). */
+/** Forget the remembered coupon and products (tests). */
 export function resetFirstMonthCouponCache(): void {
   ready = null;
+  productsByPrice.clear();
 }
 
 function codeOf(err: unknown): string | null {
@@ -46,66 +62,123 @@ function codeOf(err: unknown): string | null {
   return typeof code === 'string' ? code : null;
 }
 
-/** Whether a coupon is the one the offer needs: valid, 50%, one month repeating. */
-export function usableFirstMonthCoupon(coupon: Stripe.Coupon | null | undefined): boolean {
-  return Boolean(
-    coupon &&
-    coupon.valid &&
-    coupon.percent_off === FIRST_MONTH_COUPON_PERCENT &&
-    coupon.duration === 'repeating' &&
-    coupon.duration_in_months === 1,
-  );
+/** The coupon's create parameters: 50%, one month repeating, these products only. */
+export function firstMonthCouponParams(id: string, products: string[]): Stripe.CouponCreateParams {
+  return {
+    id,
+    name: 'First month 50% off',
+    percent_off: FIRST_MONTH_COUPON_PERCENT,
+    duration: 'repeating',
+    duration_in_months: 1,
+    applies_to: { products: [...products].sort() },
+    metadata: { managed_by: 'ansvisor' },
+  };
 }
 
-async function retrieve(client: CouponClient): Promise<string | null> {
-  const coupon = await client.coupons.retrieve(FIRST_MONTH_COUPON_ID);
-  if (!usableFirstMonthCoupon(coupon)) {
-    console.error(`[billing] first-month coupon ${FIRST_MONTH_COUPON_ID} is not usable`);
+/**
+ * Whether a coupon is the one the offer needs: valid, 50%, one month
+ * repeating, restricted to exactly these products. Needs `applies_to`
+ * expanded.
+ */
+export function usableFirstMonthCoupon(
+  coupon: Stripe.Coupon | null | undefined,
+  products: string[],
+): boolean {
+  if (!coupon || !coupon.valid) return false;
+  if (coupon.percent_off !== FIRST_MONTH_COUPON_PERCENT) return false;
+  if (coupon.duration !== 'repeating' || coupon.duration_in_months !== 1) return false;
+  const has = [...(coupon.applies_to?.products ?? [])].sort();
+  const want = [...products].sort();
+  return has.length > 0 && has.length === want.length && has.every((p, i) => p === want[i]);
+}
+
+/** The Stripe products of these prices, remembered; null when one can't be read. */
+export async function productsOfPrices(
+  client: Pick<Stripe, 'prices'>,
+  priceIds: string[],
+): Promise<string[] | null> {
+  const ids = [...new Set(priceIds.filter(Boolean))];
+  if (!ids.length) return null;
+  try {
+    const products = await Promise.all(
+      ids.map(async (priceId) => {
+        const known = productsByPrice.get(priceId);
+        if (known) return known;
+        const price = await client.prices.retrieve(priceId);
+        const product = typeof price.product === 'string' ? price.product : price.product?.id;
+        if (!product) throw new Error('price without product');
+        productsByPrice.set(priceId, product);
+        return product;
+      }),
+    );
+    return [...new Set(products)];
+  } catch (err) {
+    console.error(`[billing] first-month plan products unreadable: ${codeOf(err) ?? 'error'}`);
     return null;
+  }
+}
+
+async function retrieve(client: CouponClient, products: string[]): Promise<string | CouponProblem> {
+  const coupon = await client.coupons.retrieve(FIRST_MONTH_COUPON_ID, { expand: ['applies_to'] });
+  if (!usableFirstMonthCoupon(coupon, products)) {
+    console.error(
+      `[billing] first-month coupon ${FIRST_MONTH_COUPON_ID} does not match the offer (percent, duration or plan products); not used`,
+    );
+    return 'mismatch';
   }
   ready = coupon.id;
   return ready;
 }
 
 /**
- * The coupon's id, once it surely exists in Stripe as the offer needs it;
- * null when it couldn't be made sure of (Stripe unreachable, or a coupon of
- * that id changed by hand). The offer is then not made: no promise without
- * the discount.
+ * The coupon's id, once it surely exists in Stripe as the offer needs it,
+ * restricted to the products of `planPriceIds` (the plans' monthly prices);
+ * otherwise why not: `unavailable` (Stripe unreachable, or the plan products
+ * unreadable) or `mismatch` (a coupon of that id that isn't this one). The
+ * offer is then not made: no promise without the discount.
  */
-export async function ensureFirstMonthCoupon(client: CouponClient): Promise<string | null> {
+export async function resolveFirstMonthCoupon(
+  client: CouponClient,
+  planPriceIds: string[],
+): Promise<string | CouponProblem> {
   if (ready) return ready;
+  const products = await productsOfPrices(client, planPriceIds);
+  if (!products) return 'unavailable';
   try {
-    return await retrieve(client);
+    return await retrieve(client, products);
   } catch (err) {
     if (codeOf(err) !== 'resource_missing') {
       console.error(`[billing] first-month coupon read failed: ${codeOf(err) ?? 'error'}`);
-      return null;
+      return 'unavailable';
     }
   }
   try {
-    const coupon = await client.coupons.create({
-      id: FIRST_MONTH_COUPON_ID,
-      name: 'First month 50% off',
-      percent_off: FIRST_MONTH_COUPON_PERCENT,
-      duration: 'repeating',
-      duration_in_months: 1,
-      metadata: { managed_by: 'ansvisor' },
-    });
+    const coupon = await client.coupons.create(
+      firstMonthCouponParams(FIRST_MONTH_COUPON_ID, products),
+    );
     ready = coupon.id;
     return ready;
   } catch (err) {
     // Made by another request at the same moment.
     if (codeOf(err) === 'resource_already_exists') {
       try {
-        return await retrieve(client);
+        return await retrieve(client, products);
       } catch {
         // Falls through to the log below.
       }
     }
     console.error(`[billing] first-month coupon create failed: ${codeOf(err) ?? 'error'}`);
-    return null;
+    return 'unavailable';
   }
+}
+
+/** The coupon's id, or null when it can't be used (resolveFirstMonthCoupon says why). */
+export async function ensureFirstMonthCoupon(
+  client: CouponClient,
+  planPriceIds: string[],
+): Promise<string | null> {
+  const found = await resolveFirstMonthCoupon(client, planPriceIds);
+  return found === 'unavailable' || found === 'mismatch' ? null : found;
 }
 
 /**

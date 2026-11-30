@@ -43,6 +43,12 @@ vi.mock('@/lib/stripe', () => ({
     subscriptions: { list: stripeApi.listSubscriptions },
     promotionCodes: { list: stripeApi.listCodes },
     invoices: { list: stripeApi.listInvoices },
+    prices: {
+      retrieve: async (id: string) => ({
+        id,
+        product: id.includes('starter') ? 'prod_starter' : 'prod_growth',
+      }),
+    },
     coupons: { retrieve: stripeApi.retrieveCoupon, create: stripeApi.createCoupon },
     customers: { create: vi.fn() },
   },
@@ -56,13 +62,15 @@ const { resetFirstMonthCouponCache } = await import('@/lib/billing/first-month-c
 
 /** The app's first-month coupon as Stripe holds it. */
 const appCoupon = {
-  id: 'ansvisor_first_month_50',
+  id: 'ansvisor_first_month_50_plan',
   valid: true,
   percent_off: 50,
   duration: 'repeating',
   duration_in_months: 1,
+  // The plans' products only: add-ons are never discounted.
+  applies_to: { products: ['prod_growth', 'prod_starter'] },
 };
-const OFFER = [{ coupon: 'ansvisor_first_month_50' }];
+const OFFER = [{ coupon: 'ansvisor_first_month_50_plan' }];
 /** A paid invoice with money taken: the customer paid before. */
 const paidInvoice = { id: 'in_1', amount_paid: 4900 };
 
@@ -98,6 +106,8 @@ beforeEach(() => {
   stripeApi.retrieveCoupon.mockResolvedValue(appCoupon);
   resetFirstMonthCouponCache();
   vi.unstubAllEnvs();
+  vi.stubEnv('STRIPE_STARTER_MONTHLY_PRICE_ID', 'price_starter_month');
+  vi.stubEnv('STRIPE_GROWTH_MONTHLY_PRICE_ID', 'price_growth_month');
 });
 
 /** SAVE50 as Stripe lists it: 50% off the first invoice. */
@@ -386,10 +396,11 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
     expect(stripeApi.createCoupon).toHaveBeenCalledWith(
       expect.objectContaining({
-        id: 'ansvisor_first_month_50',
+        id: 'ansvisor_first_month_50_plan',
         percent_off: 50,
         duration: 'repeating',
         duration_in_months: 1,
+        applies_to: { products: ['prod_growth', 'prod_starter'] },
       }),
     );
     expect(session().discounts).toEqual(OFFER);
@@ -400,6 +411,15 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     stripeApi.retrieveCoupon.mockRejectedValue(
       Object.assign(new Error('down'), { code: 'api_error' }),
     );
+    await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    expect(session().discounts).toBeUndefined();
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');
+    error.mockRestore();
+  });
+
+  it('makes no offer with an old coupon of that id that also discounts add-ons', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stripeApi.retrieveCoupon.mockResolvedValue({ ...appCoupon, applies_to: undefined });
     await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
     expect(session().discounts).toBeUndefined();
     expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');

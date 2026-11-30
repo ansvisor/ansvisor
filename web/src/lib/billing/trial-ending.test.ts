@@ -176,7 +176,7 @@ describe('handleTrialWillEnd', () => {
       data: [{ price: { unit_amount: 24900, currency: 'usd', recurring: { interval: 'month' } } }],
     };
     sub.discounts = [
-      { id: 'di_1', source: { type: 'coupon', coupon: { id: 'ansvisor_first_month_50' } } },
+      { id: 'di_1', source: { type: 'coupon', coupon: { id: 'ansvisor_first_month_50_plan' } } },
     ];
     stripe.invoices.createPreview.mockResolvedValue({ amount_due: 12450, currency: 'usd' });
     await deliver();

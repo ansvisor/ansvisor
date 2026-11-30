@@ -16,18 +16,25 @@ const {
   FIRST_MONTH_COUPON_ID,
   FIRST_MONTH_COUPON_PERCENT,
   carriesFirstMonthCoupon,
-  ensureFirstMonthCoupon,
   resetFirstMonthCouponCache,
 } = await import('./first-month-coupon');
-const { checkFirstMonthDiscount, hasPaidBefore, startOfferFor } =
-  await import('./first-month-offer');
+const {
+  checkFirstMonthDiscount,
+  firstMonthCoupon,
+  hasPaidBefore,
+  resetFirstMonthAlerts,
+  startOfferFor,
+} = await import('./first-month-offer');
 
+/** The plans' products, from their monthly prices. */
+const PLAN_PRODUCTS = ['prod_growth', 'prod_starter'];
 const coupon = {
   id: FIRST_MONTH_COUPON_ID,
   valid: true,
   percent_off: 50,
   duration: 'repeating',
   duration_in_months: 1,
+  applies_to: { products: PLAN_PRODUCTS },
 };
 const missing = () => Object.assign(new Error('No such coupon'), { code: 'resource_missing' });
 const carrying = { discounts: [{ id: 'di_1', source: { type: 'coupon', coupon } }] };
@@ -36,12 +43,20 @@ const stripe = {
   subscriptions: { list: vi.fn(), retrieve: vi.fn(), update: vi.fn() },
   invoices: { list: vi.fn() },
   coupons: { retrieve: vi.fn(), create: vi.fn() },
+  prices: { retrieve: vi.fn() },
 };
 const client = stripe as unknown as Stripe;
 
 beforeEach(() => {
   vi.clearAllMocks();
   resetFirstMonthCouponCache();
+  resetFirstMonthAlerts();
+  vi.stubEnv('STRIPE_STARTER_MONTHLY_PRICE_ID', 'price_starter_month');
+  vi.stubEnv('STRIPE_GROWTH_MONTHLY_PRICE_ID', 'price_growth_month');
+  stripe.prices.retrieve.mockImplementation(async (id: string) => ({
+    id,
+    product: id === 'price_starter_month' ? 'prod_starter' : 'prod_growth',
+  }));
   stripe.coupons.retrieve.mockResolvedValue(coupon);
   stripe.subscriptions.list.mockResolvedValue({ data: [] });
   stripe.invoices.list.mockResolvedValue({ data: [] });
@@ -58,25 +73,32 @@ afterEach(() => {
 describe('the app coupon', () => {
   it('takes what the configured offer says: 50%, one month, repeating', () => {
     expect(FIRST_MONTH_COUPON_PERCENT).toBe(FIRST_MONTH_OFFER.percentOff);
+    expect(FIRST_MONTH_COUPON_ID).toBe('ansvisor_first_month_50_plan');
   });
 
-  it('is read once and remembered', async () => {
-    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
-    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+  it('is read once, with its products, and remembered', async () => {
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
     expect(stripe.coupons.retrieve).toHaveBeenCalledTimes(1);
+    expect(stripe.coupons.retrieve).toHaveBeenCalledWith(FIRST_MONTH_COUPON_ID, {
+      expand: ['applies_to'],
+    });
     expect(stripe.coupons.create).not.toHaveBeenCalled();
   });
 
-  it('is created when Stripe has none', async () => {
+  it('is created when Stripe has none, for the plans’ monthly products only', async () => {
     stripe.coupons.retrieve.mockRejectedValue(missing());
     stripe.coupons.create.mockResolvedValue(coupon);
-    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(stripe.prices.retrieve).toHaveBeenCalledWith('price_starter_month');
+    expect(stripe.prices.retrieve).toHaveBeenCalledWith('price_growth_month');
     expect(stripe.coupons.create).toHaveBeenCalledWith(
       expect.objectContaining({
         id: FIRST_MONTH_COUPON_ID,
         percent_off: 50,
         duration: 'repeating',
         duration_in_months: 1,
+        applies_to: { products: PLAN_PRODUCTS },
       }),
     );
   });
@@ -86,15 +108,44 @@ describe('the app coupon', () => {
     stripe.coupons.create.mockRejectedValue(
       Object.assign(new Error('exists'), { code: 'resource_already_exists' }),
     );
-    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
   });
 
-  it('is not trusted when it was changed by hand, nor when Stripe is down, and not remembered', async () => {
-    stripe.coupons.retrieve.mockResolvedValueOnce({ ...coupon, duration: 'once' });
-    expect(await ensureFirstMonthCoupon(client)).toBeNull();
+  it.each([
+    ['without a product restriction', { applies_to: undefined }],
+    [
+      'on other products (add-ons too)',
+      { applies_to: { products: [...PLAN_PRODUCTS, 'prod_addon'] } },
+    ],
+    ['once, not repeating', { duration: 'once' }],
+    ['at another percentage', { percent_off: 40 }],
+  ])(
+    'is never used when the coupon of that id is %s: no offer, one alert',
+    async (_what, change) => {
+      stripe.coupons.retrieve.mockResolvedValue({ ...coupon, ...change });
+      expect(await firstMonthCoupon(client)).toBeNull();
+      expect(await firstMonthCoupon(client)).toBeNull();
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(alert.mock.calls[0][0]).toBe('[billing] first-month coupon does not match');
+      expect(stripe.coupons.create).not.toHaveBeenCalled();
+      expect((await startOfferFor(client, null)).firstMonthOffer).toBe(false);
+    },
+  );
+
+  it('makes no offer when the plans’ products cannot be read, nor without their prices', async () => {
+    stripe.prices.retrieve.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'api' }));
+    expect(await firstMonthCoupon(client)).toBeNull();
+    vi.stubEnv('STRIPE_STARTER_MONTHLY_PRICE_ID', '');
+    vi.stubEnv('STRIPE_GROWTH_MONTHLY_PRICE_ID', '');
+    expect(await firstMonthCoupon(client)).toBeNull();
+    expect(stripe.coupons.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('is not trusted when Stripe is down, and not remembered', async () => {
     stripe.coupons.retrieve.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'api' }));
-    expect(await ensureFirstMonthCoupon(client)).toBeNull();
-    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(await firstMonthCoupon(client)).toBeNull();
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(alert).not.toHaveBeenCalled();
   });
 
   it('is seen on a subscription only through its expanded discounts', () => {
@@ -103,7 +154,7 @@ describe('the app coupon', () => {
     expect(carriesFirstMonthCoupon({ discounts: [] })).toBe(false);
     expect(
       carriesFirstMonthCoupon({
-        discounts: [{ source: { coupon: 'other' } }],
+        discounts: [{ source: { coupon: 'ansvisor_first_month_50' } }],
       } as never),
     ).toBe(false);
   });

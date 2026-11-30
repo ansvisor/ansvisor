@@ -27,7 +27,7 @@ The band's close button hides it in that browser tab. It comes back in a new tab
 
 ## When the plan has ended
 
-Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**: **Monthly** or **Yearly**. A workspace that only had the free trial and never paid gets the first-month offer on Monthly, applied for it; once you've paid for a plan before, Monthly is the usual price. **Have a code?** takes another code for a monthly plan.
+Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**: **Monthly** or **Yearly**. A workspace that only had the free trial and never paid gets the first-month offer on Monthly, applied for it, on the plan only (add-ons are full price); once you've paid for a plan before, Monthly is the usual price. **Have a code?** takes another code for a monthly plan.
 
 ## Your add-ons when the plan changes
 

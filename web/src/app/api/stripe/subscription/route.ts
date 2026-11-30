@@ -11,11 +11,8 @@ import {
   type BillingInterval,
 } from '@/lib/billing/plan-purchase';
 import { firstMonthOfferOn } from '@/config/plans';
-import {
-  FIRST_MONTH_OFFER_META,
-  carriesFirstMonthCoupon,
-  ensureFirstMonthCoupon,
-} from '@/lib/billing/first-month-coupon';
+import { FIRST_MONTH_OFFER_META, carriesFirstMonthCoupon } from '@/lib/billing/first-month-coupon';
+import { firstMonthCoupon } from '@/lib/billing/first-month-offer';
 import { planItemOf } from '@/lib/billing/add-ons';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice, type ResolvableRow } from '@/lib/billing/add-on-prices';
@@ -274,7 +271,7 @@ export async function PATCH(req: NextRequest) {
         firstMonth = true;
       } else if (change.promoCode?.toUpperCase() === FIRST_MONTH_CODE && firstMonthOfferOn()) {
         // A trial is a first subscription: nothing was paid before it.
-        const coupon = await ensureFirstMonthCoupon(stripe);
+        const coupon = await firstMonthCoupon(stripe);
         if (coupon) {
           discounts = [{ coupon }];
           firstMonth = true;
@@ -344,7 +341,7 @@ export async function PATCH(req: NextRequest) {
         currentSub.metadata?.[FIRST_MONTH_OFFER_META] === 'yes' &&
         firstMonthOfferOn()
       ) {
-        const coupon = await ensureFirstMonthCoupon(stripe);
+        const coupon = await firstMonthCoupon(stripe);
         if (coupon) discounts = [{ coupon }];
       }
       try {

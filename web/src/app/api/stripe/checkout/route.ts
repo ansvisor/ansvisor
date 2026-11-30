@@ -13,8 +13,8 @@ import {
 } from '@/lib/billing/plan-purchase';
 import { findPromotionCode } from '@/lib/billing/promo-code';
 import { firstMonthOfferOn } from '@/config/plans';
-import { FIRST_MONTH_OFFER_META, ensureFirstMonthCoupon } from '@/lib/billing/first-month-coupon';
-import { hasPaidBefore } from '@/lib/billing/first-month-offer';
+import { FIRST_MONTH_OFFER_META } from '@/lib/billing/first-month-coupon';
+import { firstMonthCoupon, hasPaidBefore } from '@/lib/billing/first-month-offer';
 
 /** POST /api/stripe/checkout's body. */
 const checkoutSchema = z.object({
@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
     if (monthly && asksOffer && firstMonthOfferOn()) {
       // A trial is a first subscription: nothing paid before it.
       const paid = trial ? false : await hasPaidBefore(stripe, customerId);
-      const coupon = paid ? null : await ensureFirstMonthCoupon(stripe);
+      const coupon = paid ? null : await firstMonthCoupon(stripe);
       if (coupon) {
         discounts = [{ coupon }];
         firstMonth = true;

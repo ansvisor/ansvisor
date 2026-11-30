@@ -58,6 +58,12 @@ vi.mock('@/lib/stripe', () => ({
   stripe: {
     subscriptions: { retrieve: stripeApi.retrieve, update: stripeApi.update },
     promotionCodes: { list: stripeApi.listCodes },
+    prices: {
+      retrieve: async (id: string) => ({
+        id,
+        product: id.includes('starter') ? 'prod_starter' : 'prod_growth',
+      }),
+    },
     coupons: { retrieve: stripeApi.retrieveCoupon, create: vi.fn() },
   },
   priceIdFor: (planId: string, interval: string) =>
@@ -74,11 +80,13 @@ const { resetFirstMonthCouponCache } = await import('@/lib/billing/first-month-c
 
 /** The app's first-month coupon, as a subscription's expanded discount carries it. */
 const appCoupon = {
-  id: 'ansvisor_first_month_50',
+  id: 'ansvisor_first_month_50_plan',
   valid: true,
   percent_off: 50,
   duration: 'repeating',
   duration_in_months: 1,
+  // The plans' products only: add-ons are never discounted.
+  applies_to: { products: ['prod_growth', 'prod_starter'] },
 };
 const withFirstMonth = <T extends object>(sub: T) => ({
   ...sub,
@@ -122,6 +130,8 @@ beforeEach(() => {
   stripeApi.retrieveCoupon.mockResolvedValue(appCoupon);
   resetFirstMonthCouponCache();
   vi.unstubAllEnvs();
+  vi.stubEnv('STRIPE_STARTER_MONTHLY_PRICE_ID', 'price_starter_month');
+  vi.stubEnv('STRIPE_GROWTH_MONTHLY_PRICE_ID', 'price_growth_month');
 });
 
 describe('buying a trial now', () => {
@@ -147,7 +157,7 @@ describe('buying a trial now', () => {
       cancel_at_period_end: false,
       proration_behavior: 'none',
       payment_behavior: 'error_if_incomplete',
-      discounts: [{ coupon: 'ansvisor_first_month_50' }],
+      discounts: [{ coupon: 'ansvisor_first_month_50_plan' }],
       metadata: { plan_id: 'growth', organization_id: 'org1', first_month_offer: 'yes' },
     });
     // With the new period's end, so the AI usage counts from today: the
@@ -326,7 +336,7 @@ describe('changing a paid plan', () => {
     await patch({ interval: 'month' });
 
     expect(stripeApi.update.mock.calls[0][1].discounts).toEqual([
-      { coupon: 'ansvisor_first_month_50' },
+      { coupon: 'ansvisor_first_month_50_plan' },
     ]);
   });
 

@@ -49,6 +49,37 @@ describe('movedDiscount', () => {
     ({ id: 'di_1', end, source: { type: 'coupon', coupon } }) as unknown as Stripe.Discount;
   const now = at('2026-11-28T12:00:00Z');
 
+  it('drops the first-month coupon once its one month has no whole month left', async () => {
+    const { api, create } = stripe();
+    const firstMonth = {
+      id: 'ansvisor_first_month_50_plan',
+      duration: 'repeating',
+      duration_in_months: 1,
+      percent_off: 50,
+      valid: true,
+      applies_to: { products: ['prod_starter', 'prod_growth'] },
+    };
+    await expect(
+      movedDiscount(api, discount(firstMonth, at('2026-12-18T00:00:00Z')), now),
+    ).resolves.toBeNull();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('keeps a moved copy to the coupon’s own products', async () => {
+    const { api, create } = stripe();
+    const coupon = {
+      id: 'PLANONLY',
+      duration: 'repeating',
+      percent_off: 50,
+      valid: true,
+      applies_to: { products: ['prod_starter'] },
+    };
+    await movedDiscount(api, discount(coupon, at('2027-02-28T12:00:00Z')), now);
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ applies_to: { products: ['prod_starter'] } }),
+    );
+  });
+
   it('sends a forever coupon as itself', async () => {
     const { api, create } = stripe();
     await expect(

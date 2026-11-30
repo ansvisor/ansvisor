@@ -25,7 +25,7 @@ Once the credit is almost or all used, an admin can click **Start my plan now**:
 
 Click **Start my plan now** in the dialog. The trial ends, the card pays the plan's first period, and the plan's full monthly AI usage starts from zero. On a monthly plan, the first-month offer applies while it's on.
 
-If your trial came with the first-month offer, the dialog and the Billing page say so: your first paid month is discounted either way, whether you start now or when the trial ends. A year up front has its own saving instead.
+If your trial came with the first-month offer, the dialog and Billing say so: your plan's first paid month is discounted whether you start now or when the trial ends. Add-ons are always full price; a year up front has its own saving.
 
 ## If the card is declined
 
