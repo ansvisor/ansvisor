@@ -9116,6 +9116,23 @@ export type Database = {
         }
         Returns: Json
       }
+      brand_data_health: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_known_cities?: string[]
+          p_platform_models?: Json
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          expected: number
+          last_answer_at: string | null
+          platform: string
+          received: number
+        }[]
+      }
       can_access_brand: {
         Args: { p_brand_id: string; p_user_id?: string }
         Returns: boolean
@@ -9594,6 +9611,15 @@ export type Database = {
           p_status: string
         }
         Returns: boolean
+      }
+      ga_ai_value: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_since: string | null
+          p_until: string
+        }
+        Returns: Json
       }
       ga_page_ai_visibility: {
         Args: { p_brand_id: string; p_since: string }

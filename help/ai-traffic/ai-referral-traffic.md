@@ -1,11 +1,11 @@
 ---
 title: AI Referral Traffic page
 route: /dashboard/traffic
-keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend]
-synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions]
+keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
+synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -30,10 +30,37 @@ Each figure is compared with the period of the same length just before. Below 30
 
 One or two sentences above the cards sum up the range. Each fact appears only when the data can back it. The cards:
 
+- **AI revenue** or **Demand from AI**, first (see below);
 - **AI-referred visits**, with the change on the previous period;
 - **Top platform** and **Platforms**;
 - **AI share of traffic**, **Engaged visits** and **Key events from AI**, which need Google Analytics;
 - **Google clicks**, which needs Search Console. Google reports about two days late, so 24h and 7d show its latest reported days.
+
+## AI revenue or Demand from AI
+
+The first card shows what AI visits are worth, from one source at a time:
+
+1. **AI revenue from Google Analytics**, when your property reports purchases: purchases, revenue per AI session, and the last synced day. Orders from the Shopify pixel or Ansvisor tracking show on a line below, never added in.
+2. **AI revenue from Shopify or Ansvisor tracking**, without Google Analytics revenue: the value of orders credited to an AI visit, live, each currency on its own.
+3. **Demand from AI**, with no revenue anywhere: your conversions from AI visits by type when conversions are on, otherwise Google Analytics key events. The rate is compared with Google organic.
+
+A range with no purchases says so; it isn't a missing number. Below 30 AI sessions (or 5 orders) in either period, the change is left out.
+
+## Revenue from AI
+
+Under the cards, **Revenue from AI** (or **Demand from AI**) follows the same source as the first card: a daily chart by AI assistant, and a table **By assistant** or **By landing page**.
+
+- From Google Analytics: revenue, purchases and revenue per session, with Google organic's revenue per session on the same days.
+- From orders: revenue per currency and orders, credited to the assistant that first sent the visitor.
+- For demand: conversions, key events and the conversion rate against Google organic.
+
+AI Overviews and AI Mode visits look like Google organic and aren't included. Visits without a referrer count as Direct. The table has its own Excel and CSV buttons.
+
+## Send purchase revenue from Google Analytics
+
+Revenue appears once your Google Analytics property records the **purchase** event with a value and currency, usually through your shop platform's Google Analytics integration or Google Tag Manager. Check **Reports › Monetization** in Google Analytics: if it shows purchase revenue, Ansvisor reads it from the next daily sync on.
+
+Without it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it asks Chat for these steps.
 
 ## Trend and platforms
 

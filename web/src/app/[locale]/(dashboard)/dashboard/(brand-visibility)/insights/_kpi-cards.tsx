@@ -112,7 +112,7 @@ export function InfoTip({ content }: { content: string }) {
  * A daily sparkline. Days without a value are skipped; fewer than two
  * points draw nothing. Grey normally, red when the card's change is bad.
  */
-function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
+export function Sparkline({ values, bad }: { values: (number | null)[]; bad: boolean }) {
   const points = values
     .map((v, i) => (v === null ? null : { i, v }))
     .filter((p): p is { i: number; v: number } => p !== null);

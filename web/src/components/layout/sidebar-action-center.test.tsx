@@ -138,11 +138,11 @@ const groupHeader = (title: string) =>
   container.querySelector<HTMLButtonElement>(`button[data-nav-group="${title}"]`);
 
 describe('the menu', () => {
-  it('is Chat, Connect AI apps, ANALYTICS with Prompts first, and EXECUTION with the Action Center and its tabs first', async () => {
+  it('is Chat, MCP, ANALYTICS with Prompts first, and EXECUTION with the Action Center and its tabs first', async () => {
     await render();
     expect(rows()).toEqual([
       'Chat',
-      'Connect AI apps',
+      'MCP',
       '# Analytics',
       'Prompts',
       '  Tracked Prompts',

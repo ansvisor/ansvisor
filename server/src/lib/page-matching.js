@@ -123,6 +123,58 @@ const toPage = (p) => ({
   lastmod: p.lastmod,
 });
 
+/** A page note's reason is one short sentence, at most this many characters. */
+export const PAGE_NOTE_MAX = 160;
+
+/**
+ * A model-written page note as plain text: markup and markdown taken out,
+ * whitespace collapsed, cut at a word to PAGE_NOTE_MAX characters. Anything
+ * that is not a non-empty string is no reason (null).
+ */
+export function noteReason(text) {
+  if (typeof text !== 'string') return null;
+  const plain = text
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[*`~]+/g, '')
+    .replace(/^\s*(?:[#>]+|[-+]\s)\s*/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain) return null;
+  if (plain.length <= PAGE_NOTE_MAX) return plain;
+  const cut = plain.slice(0, PAGE_NOTE_MAX - 1);
+  const atWord = cut.replace(/\s+\S*$/, '');
+  return `${(atWord.length > PAGE_NOTE_MAX / 2 ? atWord : cut).replace(/[\s,;:.]+$/, '')}…`;
+}
+
+/**
+ * The candidate pages the model weighed for a cluster (#2394), each in the
+ * stored page shape with the model's one-line reason (null when it gave
+ * none). Notes on an index outside the candidates, or a second note on the
+ * same page, are dropped. Built from the candidates and the notes alone, so
+ * the trail is the same whatever resolveDecision makes of the decision.
+ *
+ * @param {object[]} candidates - the cluster's candidate pages, as shown to the model
+ * @param {unknown} pageNotes - the model's { pageIndex, reason }[]; anything else reads as none
+ * @param {(text: string) => string} [cleanReason] - e.g. resolving a leaked [P2] to its page
+ */
+export function consideredPages(candidates, pageNotes, cleanReason = (text) => text) {
+  const reasons = new Map();
+  for (const note of Array.isArray(pageNotes) ? pageNotes : []) {
+    const i = note?.pageIndex;
+    if (!Number.isInteger(i) || i < 0 || i >= candidates.length || reasons.has(i)) continue;
+    const reason = typeof note.reason === 'string' ? noteReason(cleanReason(note.reason)) : null;
+    if (reason) reasons.set(i, reason);
+  }
+  return candidates.map((p, i) => ({ ...toPage(p), reason: reasons.get(i) ?? null }));
+}
+
+/** The considered pages with the ones the decision acts on marked `chosen: true`. */
+export function markChosen(considered, chosen) {
+  const urls = new Set((chosen || []).map((p) => p.url));
+  return considered.map((p) => (urls.has(p.url) ? { ...p, chosen: true } : p));
+}
+
 /**
  * An opportunity's assets, primary first, each with a stable key, its type,
  * channel, decision, title and the existing pages it works on. Earned assets

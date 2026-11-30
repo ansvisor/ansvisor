@@ -802,7 +802,7 @@
     "railTip": "Ansvisor · survoler ou cliquer pour développer"
   },
   "connectAiApps": {
-    "menuLabel": "Connecter des applications IA",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "Connecter des applications IA",
     "intro": "Interrogez la visibilité IA de votre marque depuis l'application que vous utilisez déjà. Elle agit en votre nom, avec votre rôle et vos marques.",
@@ -854,7 +854,26 @@
     "otherSignInTitle": "Connexion",
     "otherSignInBody": "Si votre application prend en charge la connexion MCP, donnez-lui cette adresse sans clé ni en-tête. Ansvisor s'ouvre : connectez-vous et cliquez sur <b>Autoriser</b>.",
     "otherKeyTitle": "Clé API",
-    "otherKeyBody": "Pour les applications qui ne peuvent pas se connecter par identification. Créez une clé dans les Paramètres pour obtenir une configuration prête à coller pour votre application."
+    "otherKeyBody": "Pour les applications qui ne peuvent pas se connecter par identification. Créez une clé dans les Paramètres pour obtenir une configuration prête à coller pour votre application.",
+    "waiting": "En attente de votre autorisation dans Ansvisor…",
+    "tipsTitle": "Toujours rien ?",
+    "tipAllow": "Vérifiez que vous avez cliqué sur <b>Autoriser</b> sur la page d'Ansvisor, et non sur Annuler.",
+    "tipWorkspace": "Dans ce navigateur, vérifiez que votre session est ouverte sur cet espace de travail.",
+    "tipUseTool": "Certaines applications ne se connectent qu'à la première utilisation d'un outil : posez-lui une question sur votre marque.",
+    "keepWaiting": "Continuer d'attendre",
+    "anApp": "Une application",
+    "connectedTitle": "{app} est connectée",
+    "connectedBody": "Elle agit en votre nom, avec votre rôle et vos marques.",
+    "connectedVia": "Connectée à l'instant · via {host}",
+    "readWrite": "Lecture et modifications",
+    "readOnly": "Lecture seule",
+    "tryAsking": "Essayez de demander",
+    "firstQuestion1": "Lesquels de mes prompts suivis ont perdu en visibilité cette semaine ?",
+    "firstQuestion2": "Compare ma marque à mon principal concurrent dans les réponses des IA.",
+    "firstQuestion3": "D'après mon plan de contenu, que devrais-je créer ou mettre à jour ensuite ?",
+    "connectAnother": "Connecter une autre application",
+    "done": "Terminé",
+    "connectedCount": "Connectées : {count}"
   },
   "accountMenu": {
     "open": "Menu du compte",
@@ -10925,6 +10944,30 @@
       "noRuns": "Aucune exécution sur cette période",
       "biggestDrop": "plus forte baisse"
     },
+    "dataHealth": {
+      "title": "Santé des données",
+      "summary": "{range} · {percent} des réponses attendues reçues",
+      "loading": "Chargement de la santé des données",
+      "tableLabel": "Réponses reçues par plateforme d'IA",
+      "platform": "Plateforme",
+      "expected": "Attendues",
+      "received": "Reçues",
+      "missing": "Manquantes",
+      "lastAnswer": "Dernière réponse",
+      "none": "Aucune pour l'instant",
+      "empty": "Aucun Prompt suivi sur une plateforme d'IA pour cette période.",
+      "loadFailed": "Impossible de charger la santé des données",
+      "footnote": "Attendues = Prompts suivis aujourd'hui × emplacements × jours depuis l'ajout de chaque Prompt. Un jour sans réponse compte comme non suivi, jamais comme non mentionné.",
+      "pausedNote": "Un Prompt mis en pause pendant un temps peut apparaître comme manquant ces jours-là. Les réponses du jour comptent à leur arrivée, jamais comme manquantes.",
+      "range": {
+        "24h": "Dernières 24 heures",
+        "7d": "7 derniers jours",
+        "30d": "30 derniers jours",
+        "90d": "90 derniers jours",
+        "all": "Toute la période",
+        "custom": "{from} – {to}"
+      }
+    },
     "leaderboard": {
       "title": "Classement",
       "headToHead": "Face-à-face",
@@ -14658,6 +14701,8 @@
       },
       "targetTitle": "Votre site",
       "targetStats": "{citations, plural, one {# citation d'IA} other {# Citations d'IA}} · {sessions, plural, one {# session} other {# sessions}} au cours des 30 derniers jours",
+      "consideredTitle": "Pages examinées ({count})",
+      "consideredHint": "Vos pages qui pourraient déjà répondre à ce besoin, et pourquoi chacune a été écartée.",
       "assetsTitle": "Ressources recommandées",
       "primaryAsset": "Principal",
       "resultsTitle": "Résultats",
@@ -14840,7 +14885,8 @@
         "bots": "Bots IA",
         "botPages": "Pages lues par les robots IA",
         "uncrawledPages": "Pages citées non lues par les robots d'exploration",
-        "visits": "Visites"
+        "visits": "Visites",
+        "aiValue": "Revenu issu de l’IA"
       },
       "columns": {
         "setting": "Paramètre",
@@ -14902,7 +14948,12 @@
         "redirectType": "Type de redirection",
         "redirectReason": "Pourquoi cette page",
         "lastVisit": "Dernière visite (UTC)",
-        "landingStatus": "Ce que le visiteur a obtenu"
+        "landingStatus": "Ce que le visiteur a obtenu",
+        "purchases": "Achats",
+        "revenuePerSession": "Revenu par session",
+        "snippetConversions": "Conversions (suivi Ansvisor)",
+        "currency": "Devise",
+        "orders": "Commandes"
       },
       "metrics": {
         "visits": "Visites issues de l'IA",
@@ -14934,7 +14985,11 @@
         "noUncrawled": "Chaque page citée a été lue par un bot de recherche IA au cours des 30 derniers jours",
         "uncrawledMore": "{count, plural, one {# autre page non listée} other {# autres pages non listées}}",
         "noBrokenLinks": "Aucun visiteur IA n'a atterri sur une page manquante sur cette période",
-        "partOfPlatform": "Inclus dans les visites de {platform}, non cumulé"
+        "partOfPlatform": "Inclus dans les visites de {platform}, non cumulé",
+        "noAiValue": "Pas encore de revenu ni de conversions issus de visites IA",
+        "otherAssistants": "Autres",
+        "googleOrganic": "Google organique",
+        "sameDays": "Mêmes jours, pour comparer"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15084,6 +15139,84 @@
       "waitGa": "environ 15 min",
       "waitGsc": "jusqu'à 48 h",
       "unmapped": "Choisissez une propriété pour cette marque"
+    },
+    "aiValue": {
+      "aiRevenue": "Revenu IA",
+      "aiRevenueTip": "Revenu des visites venues d'un assistant IA. Issu du revenu des achats de Google Analytics quand votre propriété enregistre des achats, dans sa devise ; sinon des commandes que l'extrait de suivi ou le pixel Shopify a attribuées à une visite IA, chaque devise à part. Les deux ne sont jamais additionnés. L'évolution est omise sous 30 sessions IA (5 commandes) sur l'une des périodes.",
+      "revenueSub": "{purchases, plural, one {# achat} other {# achats}} · {amount} par session IA",
+      "revenueSubNoSessions": "{purchases, plural, one {# achat} other {# achats}}",
+      "revenueNone": "Aucun achat issu de visites IA sur {range} · {sessions, plural, one {# session IA} other {# sessions IA}}",
+      "ordersSub": "{orders, plural, one {# commande} other {# commandes}}",
+      "ordersSubPerVisit": "{orders, plural, one {# commande} other {# commandes}} · {amount} par visite IA",
+      "ordersNone": "Aucune commande issue de visites IA sur {range}",
+      "ordersLine": "{source} : {orders, plural, one {# commande} other {# commandes}}",
+      "ordersLineToday": "{source} : {orders, plural, one {# commande} other {# commandes}} · {today, number} aujourd'hui",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Suivi Ansvisor",
+        "both": "Shopify et suivi Ansvisor"
+      },
+      "freshGa": "Google Analytics · mis à jour chaque jour · données jusqu'au {day}",
+      "freshOrders": "{source} · en direct · dernière commande {when}",
+      "freshOrdersNone": "{source} · en direct",
+      "freshSnippet": "Suivi Ansvisor · en direct · dernière conversion {when}",
+      "freshSnippetNone": "Suivi Ansvisor · en direct · aucune conversion pour l’instant",
+      "demand": "Demande issue de l’IA",
+      "demandTip": "Conversions issues de visites IA. Avec les conversions des visites IA activées, les inscriptions, formulaires, demandes de démo et commandes de l'extrait de suivi, attribuées à l'assistant IA qui a envoyé le visiteur en premier ; sinon les événements clés de Google Analytics issus des sessions IA. Ce sont des mesures différentes, jamais additionnées. Le taux est la part des sessions IA avec un événement clé, comparée à Google organique dès que les deux ont 30 sessions et 5 événements clés.",
+      "demandRate": "{rate} des sessions IA ont converti",
+      "demandRateVsOrganic": "{rate} des sessions IA ont converti · {ratio} Google organique",
+      "demandSessions": "sur {sessions, plural, one {# session IA} other {# sessions IA}}",
+      "demandNone": "Aucune conversion issue de visites IA sur {range} · {sessions, plural, one {# session IA} other {# sessions IA}}",
+      "gaLine": "Google Analytics : {keyEvents, plural, one {# événement clé} other {# événements clés}} · {rate} des sessions IA",
+      "gaLineNoRate": "Google Analytics : {keyEvents, plural, one {# événement clé} other {# événements clés}}",
+      "gaLineVsOrganic": "Google Analytics : {keyEvents, plural, one {# événement clé} other {# événements clés}} · {rate} · {ratio} Google organique",
+      "goals": {
+        "signup": "{count, plural, one {# inscription} other {# inscriptions}}",
+        "demo": "{count, plural, one {# demande de démo} other {# demandes de démo}}",
+        "order": "{count, plural, one {# commande} other {# commandes}}",
+        "booking": "{count, plural, one {# réservation} other {# réservations}}",
+        "newsletter": "{count, plural, one {# inscription à la newsletter} other {# inscriptions à la newsletter}}",
+        "custom": "{count, plural, one {# autre conversion} other {# autres conversions}}"
+      },
+      "sendPurchases": "Envoyer le revenu des achats depuis Google Analytics",
+      "sendPurchasesQuestion": "Comment envoyer le revenu des achats de Google Analytics à Ansvisor ?",
+      "section": {
+        "revenueTitle": "Revenu issu de l’IA",
+        "demandTitle": "Demande issue de l’IA",
+        "revenueSub": "Revenu des achats enregistré par Google Analytics dans les sessions venues d'assistants IA, {range} · mis à jour chaque jour, données jusqu'au {day}",
+        "ordersSub": "Commandes attribuées à l'assistant IA qui a envoyé le visiteur en premier, {range} · {source}, en direct",
+        "demandSubGa": "Événements clés enregistrés par Google Analytics dans les sessions venues d'assistants IA, {range} · mis à jour chaque jour, données jusqu'au {day}",
+        "demandSubSnippet": "Conversions attribuées à l'assistant IA qui a envoyé le visiteur en premier, {range} · suivi Ansvisor, en direct",
+        "byAssistant": "Par assistant",
+        "byPage": "Par page de destination",
+        "chartRevenue": "Revenu quotidien issu de l’IA par assistant",
+        "chartKeyEvents": "Événements clés quotidiens issus de l’IA par assistant",
+        "chartConversions": "Conversions quotidiennes issues de l’IA par assistant",
+        "columns": {
+          "assistant": "Assistant",
+          "page": "Page de destination",
+          "revenue": "Revenu",
+          "purchases": "Achats",
+          "orders": "Commandes",
+          "perSession": "Par session",
+          "conversions": "Conversions",
+          "keyEvents": "Événements clés",
+          "rate": "Taux de conversion",
+          "vsOrganic": "vs Google organique"
+        },
+        "other": "Autres",
+        "lowSample": "Échantillon faible",
+        "organicPerSession": "Google organique : {amount} par session sur les mêmes jours.",
+        "organicNoRevenue": "Google organique n'a enregistré aucun revenu d'achat sur les mêmes jours.",
+        "organicRate": "Google organique : {rate} des sessions ont converti sur les mêmes jours.",
+        "currency": "Revenu dans la devise de votre propriété Google Analytics.",
+        "ordersNote": "Commandes avec une valeur, chaque devise à part, jamais additionnées.",
+        "chartCurrency": "Le graphique montre {currency} ; le tableau liste toutes les devises.",
+        "sources": "Les conversions viennent du suivi Ansvisor ; les événements clés et les taux de Google Analytics. Ils ne sont jamais additionnés.",
+        "pagesShown": "Top {shown, number} sur {total, plural, one {# page de destination} other {# pages de destination}}",
+        "footnote": "Les visites issues d’AI Overviews et d’AI Mode apparaissent comme Google organique dans Google Analytics et ne sont pas incluses. Les visites sans référent comptent comme Direct.",
+        "footnoteSnippet": "AI Overviews et AI Mode n’envoient pas de référent propre et ne sont pas inclus. Les visites sans référent comptent comme Direct."
+      }
     },
     "sources": {
       "label": "Sources de données",
@@ -15293,7 +15426,8 @@
         "pageValue": "quelles pages de valeur ne reçoivent aucun trafic IA",
         "googleTrend": "visites IA comparées aux clics Google",
         "googlePages": "quelles pages pourraient perdre des clics Google au profit de l'IA",
-        "googleQueries": "requêtes Google que vous ne suivez pas encore"
+        "googleQueries": "requêtes Google que vous ne suivez pas encore",
+        "aiRevenue": "le revenu issu de l’IA"
       }
     },
     "google": {
@@ -19608,6 +19742,7 @@
     "apiKeys_connectHint": "La configuration inclut cette clé, copiez-la dès maintenant. Le <link>guide MCP</link> explique comment stocker plutôt la clé dans une variable d'environnement.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude et ChatGPT :</b> ajoutez cette adresse comme connecteur et connectez-vous. <b>Autres clients :</b> créez une clé pour obtenir une configuration prête à copier-coller. Consultez le <link>guide MCP</link>.",
     "apiKeys_planNoteSignIn": "La connexion depuis une application nécessite un forfait payant.",
+    "apiKeys_setupSteps": "Configuration pas à pas pour votre application",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Dans Claude, ouvrez Paramètres → Connecteurs → Ajouter un connecteur personnalisé et renseignez ces champs. Vous pouvez aussi saisir uniquement le nom et l'URL, puis vous connecter à Ansvisor au lieu d'utiliser une clé.",
     "connectedApps": {
       "title": "Applications connectées",
@@ -19629,12 +19764,13 @@
       "disconnected": "{app} déconnectée",
       "disconnectFailed": "Impossible de déconnecter, réessayez",
       "empty": "Aucune application connectée.",
-      "emptyHint": "Dans Claude ou ChatGPT, ajoutez <b>{url}</b> comme connecteur et connectez-vous.",
       "idleNote": "Une application que vous n'avez pas utilisée pendant 30 jours est automatiquement déconnectée.",
       "trialNote": "La connexion depuis une application nécessite un forfait payant. Pendant l'essai gratuit, utilisez une clé API ci-dessous : elle lit vos données.",
       "endedNote": "Le forfait de votre espace de travail a expiré. Les applications connectées fonctionneront à nouveau dès qu'un Administrateur aura choisi un forfait.",
       "askAdmin": "Demandez à un Administrateur de choisir un forfait.",
-      "choosePlan": "Choisir un forfait"
+      "choosePlan": "Choisir un forfait",
+      "connectApp": "Connecter une application",
+      "emptyHintConnect": "Vous utilisez Claude, ChatGPT ou une autre application IA ? <link>Connectez-la en quelques étapes</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Exécutez dans votre terminal.",

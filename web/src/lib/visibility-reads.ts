@@ -1,5 +1,6 @@
 import type * as citations from '@/lib/actions/citations';
 import type * as competitor from '@/lib/actions/competitor';
+import type * as dataHealth from '@/lib/actions/data-health';
 import type * as mentions from '@/lib/actions/mentions';
 import type * as shopping from '@/lib/actions/shopping';
 import type * as shoppingMarket from '@/lib/actions/shopping-market';
@@ -26,6 +27,7 @@ export const VISIBILITY_READS = [
   // Overview's retry of the sections whose read failed.
   'insightsSections',
   'insightsOpportunities',
+  'dataHealth',
   'filterOptions',
   'trackingWindow',
   'prompts',
@@ -79,6 +81,7 @@ export const getInsightsData = via<typeof tracking.getInsightsData>('insights');
 export const getInsightsSections = via<typeof tracking.getInsightsSections>('insightsSections');
 export const getInsightsOpportunities =
   via<typeof tracking.getInsightsOpportunities>('insightsOpportunities');
+export const getDataHealth = via<typeof dataHealth.getDataHealth>('dataHealth');
 export const getBrandFilterOptions = via<typeof tracking.getBrandFilterOptions>('filterOptions');
 export const getTrackingWindow = via<typeof tracking.getTrackingWindow>('trackingWindow');
 export const getBrandPrompts = via<typeof tracking.getBrandPrompts>('prompts');
