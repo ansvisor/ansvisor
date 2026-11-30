@@ -19274,6 +19274,12 @@
     "newCount": "新增 {count}"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "已取消",
+      "pastDue": "逾期未付",
+      "trialing": "试用",
+      "active": "有效"
+    },
     "integrations_timedOut": "连接超时，请重试。",
     "integrations_connectedToast": "已关联 {label}",
     "title": "设置",

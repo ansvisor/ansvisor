@@ -19321,6 +19321,12 @@
     "newCount": "+{count} nuevas"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Cancelado",
+      "pastDue": "Pago vencido",
+      "trialing": "Prueba",
+      "active": "Activo"
+    },
     "integrations_timedOut": "Se agotó el tiempo de conexión — inténtelo de nuevo.",
     "integrations_connectedToast": "{label} conectado",
     "title": "Configuración",

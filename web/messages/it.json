@@ -19323,6 +19323,12 @@
     "newCount": "+{count} nuovi"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Annullato",
+      "pastDue": "Pagamento scaduto",
+      "trialing": "Prova",
+      "active": "Attivo"
+    },
     "integrations_timedOut": "Connessione scaduta — riprova.",
     "integrations_connectedToast": "{label} collegato",
     "title": "Impostazioni",

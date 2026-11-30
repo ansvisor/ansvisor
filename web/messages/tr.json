@@ -188,7 +188,7 @@
       "details": "Ayrıntıları gör"
     },
     "banner": {
-      "warning": "Bu ayki AI limitinizin %{percent} kadarını kullandınız.",
+      "warning": "Bu ayki AI limitinizin {percent} kadarını kullandınız.",
       "warningTrial": "Deneme AI krediniz tükenmek üzere. Planınızı hemen başlatmak, tam aylık AI kullanım hakkını verir.",
       "seeUsage": "Kullanımı gör",
       "exhausted": "Bu ayki AI limitinizi doldurdunuz. AI özellikleri {date} tarihine kadar durur; kendi AI anahtarınızdaki Agent Chat çalışmaya devam eder.",
@@ -5800,7 +5800,7 @@
       "ownKeyUntil": "{date} tarihine kadar geçerli",
       "ownKeyLocked": "Kendi API anahtarlarını kullanma Enterprise ile gelir · şu an {plan} planındasınız",
       "usage": "Bu ayki AI kullanımı",
-      "usageLine": "%{percent} · Sıfırlanma tarihi: {date}",
+      "usageLine": "{percent} · Sıfırlanma tarihi: {date}",
       "plan": "Planınız",
       "planTrial": "{plan} · ücretsiz deneme",
       "seePlans": "Planları gör"
@@ -7150,7 +7150,7 @@
       "locked": "{plan} gerektirir · şu anki planınız: {current}",
       "lockedTrial": "Deneme sürümünde yok · {plan} ve üzeri",
       "aiLimit": "AI limiti",
-      "aiUsed": "%{percent} kullanıldı",
+      "aiUsed": "{percent} kullanıldı",
       "comparePlans": "Planları karşılaştırın",
       "upgrade": "Yükselt",
       "choosePlan": "Bir plan seçin",
@@ -7782,12 +7782,12 @@
         "didntStart": "“{agent}” başlatılamadı ({status})."
       },
       "card": {
-        "uses": "Aylık AI limitinin en fazla %{share}'i"
+        "uses": "Aylık AI limitinin en fazla {share}'i"
       },
       "step": {
         "ran": "{agent} çalıştırıldı",
         "ranPrefix": "Çalıştırıldı",
-        "detail": "{status} · Aylık AI limitinin %{share}'i"
+        "detail": "{status} · Aylık AI limitinin {share}'i"
       },
       "status": {
         "done": "Tamamlandı",
@@ -9659,7 +9659,7 @@
       "changeOnlyHint": "Yalnızca yinelenen görevler. İlk çalıştırma her zaman teslim edilir.",
       "submit": "Zamanlama oluştur",
       "model": "Otomatik · Normal üzerinde çalışır",
-      "usage": "Çalıştırma başına aylık AI kullanımının ≈ %{share}'i",
+      "usage": "Çalıştırma başına aylık AI kullanımının ≈ {share}'i",
       "usageUnknown": "Her çalıştırma, tıpkı bir sohbet gibi aylık AI limitinizi kullanır",
       "ownKey": "Çalışma alanınızın kendi AI anahtarıyla çalışır",
       "emailTo": "E-posta size gönderilir",
@@ -13403,7 +13403,7 @@
         "byAgent": "Bu adımı İçerik Ajanı gerçekleştirir",
         "byYou": "Bu adımı yalnızca siz gerçekleştirebilirsiniz",
         "raisesTitle": "Bunu ne yükseltir",
-        "cost": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}} · Bu ayki AI kullanımının %{percent} kadarı",
+        "cost": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}} · Bu ayki AI kullanımının {percent} kadarı",
         "costTime": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}}",
         "tipLine": "{state} →",
         "states": {
@@ -16472,7 +16472,7 @@
       "totalSub": "{google} Google aramasından",
       "averageTitle": "Ort. AI Hacmi",
       "averageSub": "Prompt başına",
-      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × %{rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
+      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × {rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
       "googleColumn": "Google Hacmi (ana terimler)",
       "googleTip": "DataForSEO'dan alınan, prompt ile ilgili ana terimlerin aylık Google aramaları: arama verisi olanların medyanı. Kendi kelimeleri değil: uzun bir soru yazıldığı haliyle çok daha az aranır.",
       "aiColumn": "Tahmini AI Hacmi",
@@ -16923,7 +16923,7 @@
     "fanout": {
       "engines": "Arama Motorları",
       "allEngines": "Tüm arama motorları",
-      "share": "Yanıtların %{percent}'i",
+      "share": "Yanıtların {percent}'i",
       "noneSince": "{date} tarihinden beri yok",
       "noneInWindow": "bu aralıkta yok",
       "notShared": "paylaşılmadı",
@@ -18918,11 +18918,11 @@
     },
     "resellerPrices": {
       "title": "Sizden daha ucuz olan satıcılar",
-      "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az %{percent} daha ucuza başka yerlerde satılan ürünleriniz.",
+      "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az {percent} daha ucuza başka yerlerde satılan ürünleriniz.",
       "empty": "Bu zaman aralığında mağazanızdan daha ucuza satan satıcı yok.",
       "yourStore": "Mağazanız",
       "reseller": "Satıcı",
-      "lowerBy": "%{percent} daha düşük",
+      "lowerBy": "{percent} daha düşük",
       "untitled": "Adsız ürün",
       "unknownMerchant": "Bilinmeyen satıcı",
       "openLink": "{merchant} satıcısını yeni sekmede aç"
@@ -19315,6 +19315,12 @@
     "newCount": "+{count} yeni"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "İptal edildi",
+      "pastDue": "Ödeme gecikti",
+      "trialing": "Deneme",
+      "active": "Aktif"
+    },
     "integrations_timedOut": "Bağlantı zaman aşımına uğradı — tekrar deneyin.",
     "integrations_connectedToast": "{label} bağlandı",
     "title": "Ayarlar",
@@ -19804,7 +19810,7 @@
       "title": "Bu dönemin AI kullanımı",
       "description": "İyileştirme önerileri, İçerik Düzenleyici'nin AI'ı ve Aksiyon Merkezi'nin görev yazımı, planınızın aylık AI hakkını ortak kullanır.",
       "descriptionChat": "Sohbet, İyileştirme önerileri, İçerik Düzenleyici'nin AI'ı ve Aksiyon Merkezi'nin görev yazımı, planınızın aylık AI hakkını ortak kullanır.",
-      "used": "%{percent} kullanıldı",
+      "used": "{percent} kullanıldı",
       "resets": "{date} tarihinde sıfırlanır",
       "exhausted": "Bu dönemin AI kullanımı tükendi. AI özellikleri {date} tarihinde tekrar açılacak.",
       "exhaustedNoDate": "Bu dönemin AI kullanımı tükendi. AI özellikleri sıfırlandığında tekrar açılacak.",

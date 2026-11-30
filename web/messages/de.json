@@ -19327,6 +19327,12 @@
     "newCount": "+{count} neu"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Gekündigt",
+      "pastDue": "Zahlung überfällig",
+      "trialing": "Testphase",
+      "active": "Aktiv"
+    },
     "integrations_timedOut": "Zeitüberschreitung bei der Verbindung – versuchen Sie es erneut.",
     "integrations_connectedToast": "{label} verbunden",
     "title": "Einstellungen",
