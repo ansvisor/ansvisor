@@ -74,9 +74,12 @@ export function extensionText(
   id: string,
   key: string,
 ): string {
-  let at: Messages | string | undefined = Object.hasOwn(messages, id) ? messages[id] : undefined;
+  let at: Messages[string] | undefined = Object.hasOwn(messages, id) ? messages[id] : undefined;
   for (const part of key.split('.')) {
-    at = typeof at === 'object' && Object.hasOwn(at, part) ? at[part] : undefined;
+    at =
+      typeof at === 'object' && !Array.isArray(at) && Object.hasOwn(at, part)
+        ? at[part]
+        : undefined;
   }
   return typeof at === 'string' ? at : key;
 }

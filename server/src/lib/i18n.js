@@ -29,13 +29,27 @@ const DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../me
 
 const isTree = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
-/** `base` with `over`'s text where `over` has a non-empty string; keys only `over` has are dropped. */
+/**
+ * A language's list is a translation of English's when it has as many items,
+ * each a non-empty string; anything else keeps the English list whole (as
+ * the web's mergeMessages).
+ */
+const isListFor = (english, next) =>
+  Array.isArray(next) &&
+  next.length === english.length &&
+  next.every((item) => typeof item === 'string' && item !== '');
+
+/**
+ * `base` with `over`'s text where `over` has a non-empty string, and its list
+ * where it has a whole one (isListFor); keys only `over` has are dropped.
+ */
 export function mergeMessages(base, over) {
   if (!isTree(over)) return base;
   const out = {};
   for (const [key, value] of Object.entries(base)) {
     const next = over[key];
     if (isTree(value)) out[key] = mergeMessages(value, next);
+    else if (Array.isArray(value)) out[key] = isListFor(value, next) ? next : value;
     else out[key] = typeof next === 'string' && next !== '' ? next : value;
   }
   return out;
