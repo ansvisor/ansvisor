@@ -91,10 +91,7 @@ export async function POST(request: Request) {
     const alreadyRegistered = (subscriptions ?? []).some(
       (subscription) => subscription.name === name,
     );
-    if (
-      (subscriptions ?? []).length >= MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND &&
-      !alreadyRegistered
-    ) {
+    if ((subscriptions ?? []).length >= MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND && !alreadyRegistered) {
       return NextResponse.json(
         { error: 'This brand has reached the maximum number of Zapier subscriptions.' },
         { status: 429 },
