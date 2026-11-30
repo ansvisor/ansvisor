@@ -3424,7 +3424,6 @@ function AllPromptsTab({
   // opens on them.
   const columns = visibleColumns(effectiveView(tableViews.mine, tableViews.brand));
   const tLocations = useTranslations('prompts.locations');
-  const locale = useLocale();
   const tMetrics = useTranslations('prompts.locations.metrics');
   // Table, or the Locations view (PROMPT-015b), kept in the URL (?layout=locations).
   const [layout, setLayout] = useState<'table' | 'locations'>('table');
