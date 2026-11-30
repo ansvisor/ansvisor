@@ -19829,7 +19829,8 @@
         "hint": "Też jednym kliknięciem na dole lewego menu (ikona słońca / księżyca).",
         "system": "Systemowy",
         "light": "Jasny",
-        "dark": "Ciemny"
+        "dark": "Ciemny",
+        "systemHint": "Według ustawienia Twojego komputera"
       },
       "sidebar": {
         "title": "Pasek boczny",

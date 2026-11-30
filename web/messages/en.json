@@ -19440,7 +19440,8 @@
         "hint": "Also one click away at the bottom of the left menu (sun / moon icon).",
         "system": "System",
         "light": "Light",
-        "dark": "Dark"
+        "dark": "Dark",
+        "systemHint": "Follows your computer's setting"
       },
       "sidebar": {
         "title": "Sidebar",

@@ -19835,7 +19835,8 @@
         "hint": "Ook met één klik onderaan het linkermenu (zon/maan-pictogram).",
         "system": "Systeem",
         "light": "Licht",
-        "dark": "Donker"
+        "dark": "Donker",
+        "systemHint": "Volgt de instelling van uw computer"
       },
       "sidebar": {
         "title": "Zijbalk",

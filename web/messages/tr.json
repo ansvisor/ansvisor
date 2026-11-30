@@ -19827,7 +19827,8 @@
         "hint": "Sol menünün altındaki güneş/ay simgesiyle de tek tıkla değiştirebilirsiniz.",
         "system": "Sistem",
         "light": "Açık",
-        "dark": "Koyu"
+        "dark": "Koyu",
+        "systemHint": "Bilgisayarınızın ayarını izler"
       },
       "sidebar": {
         "title": "Kenar çubuğu",

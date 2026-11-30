@@ -90,7 +90,12 @@ describe('AppearanceSection', () => {
   it('offers System, Light and Dark, each with a picture, and marks the theme in use', async () => {
     await render();
     const cards = [...container.querySelectorAll('[data-slot="appearance-theme"] label')];
-    expect(cards.map((card) => card.textContent)).toEqual(['System', 'Light', 'Dark']);
+    // System says what it does in words (owner, 1 Dec 2026).
+    expect(cards.map((card) => card.textContent)).toEqual([
+      "SystemFollows your computer's setting",
+      'Light',
+      'Dark',
+    ]);
     // Each picture is drawn in its own theme's tokens.
     expect(cards[0].querySelectorAll('.light, .dark')).toHaveLength(2);
     expect(cards[1].querySelector('.light')).not.toBeNull();

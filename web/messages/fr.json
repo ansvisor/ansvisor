@@ -19839,7 +19839,8 @@
         "hint": "Aussi à un clic en bas du menu de gauche (icône soleil / lune).",
         "system": "Système",
         "light": "Clair",
-        "dark": "Sombre"
+        "dark": "Sombre",
+        "systemHint": "Suit le réglage de votre ordinateur"
       },
       "sidebar": {
         "title": "Barre latérale",
