@@ -159,6 +159,13 @@ describe('SignInForm', () => {
     expect(router.refresh).toHaveBeenCalledTimes(1);
   });
 
+  it('opens the landing the person chose (Open Ansvisor in) when no page is asked for', async () => {
+    render();
+    await fill({ email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    expect(router.push).toHaveBeenCalledWith('/dashboard?start=1');
+  });
+
   it.each([
     ['Invalid login credentials', 'Invalid email or password.'],
     [

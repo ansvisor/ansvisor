@@ -19356,6 +19356,7 @@
     "description": "Verwalten Sie Ihre Projekt- und Kontoeinstellungen.",
     "account": "Konto",
     "accountDescription": "Ihr Profil und Ihre Anmeldedaten.",
+    "profile": "Profil",
     "general": "Allgemein",
     "apiKeys": "MCP- & API-Schlüssel",
     "team": "Team",
@@ -19823,6 +19824,37 @@
           "tooMany": "Sie haben heute bereits viele Vorschläge gesendet. Bitte versuchen Sie es morgen erneut.",
           "server": "Ihr Vorschlag konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Sprache & Zeit",
+      "description": "Ihre Zeitzone und die Sprache Ihrer Ansichten, nur für Sie."
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "theme": {
+        "title": "Design",
+        "hint": "Auch mit einem Klick unten im linken Menü (Sonne/Mond-Symbol).",
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel"
+      },
+      "sidebar": {
+        "title": "Seitenleiste",
+        "hint": "Wie die Pin-Schaltfläche unten im Menü.",
+        "keepOpen": "Geöffnet lassen",
+        "keepOpenHint": "Das Menü bleibt neben der Seite angeheftet.",
+        "autoHide": "Automatisch ausblenden",
+        "autoHideHint": "Schrumpft auf Symbole, wenn die Maus es verlässt, und öffnet sich beim Darüberfahren wieder."
+      },
+      "openIn": {
+        "title": "Ansvisor öffnen in",
+        "hint": "Wo Sie nach der Anmeldung landen.",
+        "chat": "Chat",
+        "workspace": "Workspace",
+        "last": "Zuletzt verwendet",
+        "saved": "Für Ihre nächste Anmeldung gespeichert",
+        "saveFailed": "Konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
       }
     },
     "save": "Änderungen speichern",

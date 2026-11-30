@@ -164,7 +164,10 @@ vi.mock('@/lib/actions/chat-tour', () => ({
   endChatTour: vi.fn(async () => ({ ok: false })),
   prepareChatTour: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatPanelSize: vi.fn() }));
+vi.mock('@/lib/actions/chat-prefs', () => ({
+  saveChatPanelSize: vi.fn(),
+  saveLastMode: vi.fn(async () => ({ ok: true })),
+}));
 const ownKey = vi.hoisted(() => ({ chatRunsOnOwnKey: vi.fn(async () => false) }));
 vi.mock('@/lib/chat/key', () => ownKey);
 vi.mock('@/lib/chat/key-health', () => ({ failingKeyFor: vi.fn(async () => null) }));

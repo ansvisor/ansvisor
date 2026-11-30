@@ -1315,7 +1315,7 @@
         },
         {
           "heading": "Agents for your site and your work",
-          "text": "Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Account › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet."
+          "text": "Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Profile › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet."
         },
         {
           "heading": "Onboarding & Help",
@@ -1407,7 +1407,7 @@
         },
         {
           "heading": "A schedule's time zone",
-          "text": "A new **Schedule** trigger starts on your time zone from **Settings › Account** (your browser's when that's **Automatic**), shown beside its time. Changing your time zone later doesn't move a trigger you already have."
+          "text": "A new **Schedule** trigger starts on your time zone from **Settings › Language & time** (your browser's when that's **Automatic**), shown beside its time. Changing your time zone later doesn't move a trigger you already have."
         },
         {
           "heading": "How a run works",
@@ -2712,7 +2712,7 @@
         "send report to customer"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -2720,7 +2720,7 @@
         },
         {
           "heading": "The schedule card",
-          "text": "The card shows the job as it will be made, and you can change it before you click:\n\n- **Job**: the job's name.\n- **What Chat does each run**: what Chat is asked each time, or the skill it runs.\n- **When**: a day and time, or a repeat. The line under it says how Chat read it, with your time zone and the next run. A day with no time runs at 09:00. The time zone is the one in **Settings › Account › Time zone**, or your browser's while that is **Automatic**.\n- **Deliver to**: **Chat**, **Email** or **Chat + Email**.\n- **Notify only if the answer changed**: for jobs that repeat.\n\nUnder the fields, the card says each run uses Auto · Normal and about how much of your monthly AI usage a run takes. **Cancel** makes nothing."
+          "text": "The card shows the job as it will be made, and you can change it before you click:\n\n- **Job**: the job's name.\n- **What Chat does each run**: what Chat is asked each time, or the skill it runs.\n- **When**: a day and time, or a repeat. The line under it says how Chat read it, with your time zone and the next run. A day with no time runs at 09:00. The time zone is the one in **Settings › Language & time › Time zone**, or your browser's while that is **Automatic**.\n- **Deliver to**: **Chat**, **Email** or **Chat + Email**.\n- **Notify only if the answer changed**: for jobs that repeat.\n\nUnder the fields, the card says each run uses Auto · Normal and about how much of your monthly AI usage a run takes. **Cancel** makes nothing."
         },
         {
           "heading": "How Chat reads the date",
@@ -4481,7 +4481,7 @@
         },
         {
           "heading": "Switch the mode",
-          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
+          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
         {
           "heading": "The account menu",
@@ -6369,7 +6369,7 @@
     {
       "id": "settings/time-zone",
       "title": "Set your time zone",
-      "route": "/dashboard/settings/account",
+      "route": "/dashboard/settings/language",
       "keywords": [
         "time zone",
         "timezone",
@@ -6385,11 +6385,11 @@
         "set my region time"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "Each person has their own time zone. Find it in **Settings › Account › Time zone**. It starts on **Automatic**, which uses your browser's time zone and shows it beside the word, such as **Automatic (Europe/Istanbul)**."
+          "text": "Each person has their own time zone. Find it in **Settings › Language & time › Time zone**, beside your language. It starts on **Automatic**, which uses your browser's time zone and shows it beside the word, such as **Automatic (Europe/Istanbul)**."
         },
         {
           "heading": "Pick a fixed time zone",
@@ -6565,7 +6565,7 @@
         "my role focus"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6581,7 +6581,7 @@
         },
         {
           "heading": "Change your work areas",
-          "text": "Pick or change them any time in **Settings › Account › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.\n\nWhen something is off your menu, the bottom of the sidebar says how much, such as **3 sections off your menu**, with **Change** leading to your work areas."
+          "text": "Pick or change them any time in **Settings › Profile › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.\n\nWhen something is off your menu, the bottom of the sidebar says how much, such as **3 sections off your menu**, with **Change** leading to your work areas."
         }
       ]
     },

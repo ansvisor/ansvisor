@@ -2,7 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 import { routing } from '@/i18n/routing';
 import { updateSession } from '@/lib/supabase/middleware';
-import { nextFromRequest } from '@/lib/auth-next';
+import { START_PATH, nextFromRequest } from '@/lib/auth-next';
 import { UI_LOCALE_COOKIE, UI_LOCALE_COOKIE_MAX_AGE } from '@/lib/i18n/ui-locale-cookie';
 import { uiLocaleCookieOnSignIn } from '@/lib/i18n/sign-in-locale';
 import { chatAgenticForUser, chatPathOfAgentPath } from '@/lib/chat/legacy-route';
@@ -62,8 +62,10 @@ export async function proxy(request: NextRequest) {
     // so next-intl locale routing still works
   }
 
+  // Signed in, the app's own address and the sign-in pages open the landing
+  // the person chose in Settings › Appearance (START_PATH; Open Ansvisor in).
   if (pathnameWithoutLocale === '/') {
-    const target = user ? '/dashboard' : '/sign-in';
+    const target = user ? START_PATH : '/sign-in';
     return NextResponse.redirect(new URL(target, request.url));
   }
 
@@ -87,7 +89,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAuthRoute(pathnameWithoutLocale) && user) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    return NextResponse.redirect(new URL(START_PATH, request.url));
   }
 
   // Agent Chat's old addresses open the new Chat, where it is on for the

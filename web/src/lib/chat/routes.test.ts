@@ -22,6 +22,14 @@ describe('routeRegistry', () => {
       name: 'AI Providers',
       section: 'Settings',
     });
+    expect(routeById('settings/language', routes)).toMatchObject({
+      name: 'Language & time',
+      section: 'Settings',
+    });
+    expect(routeById('settings/appearance', routes)).toMatchObject({
+      name: 'Appearance',
+      section: 'Settings',
+    });
     expect(routeById('action-center/signals')).toMatchObject({
       name: 'Signals',
       section: 'Action Center',

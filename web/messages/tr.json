@@ -19344,6 +19344,7 @@
     "description": "Proje ve hesap ayarlarınızı yönetin.",
     "account": "Hesap",
     "accountDescription": "Profiliniz ve giriş bilgileriniz.",
+    "profile": "Profil",
     "general": "Genel",
     "apiKeys": "MCP ve API Anahtarları",
     "team": "Ekip",
@@ -19811,6 +19812,37 @@
           "tooMany": "Bugün çok fazla öneri gönderdiniz. Lütfen yarın tekrar deneyin.",
           "server": "Öneriniz gönderilemedi. Tekrar deneyin."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Dil ve saat",
+      "description": "Saat diliminiz ve ekranlarınızın dili, yalnızca sizin için."
+    },
+    "appearance": {
+      "title": "Görünüm",
+      "theme": {
+        "title": "Tema",
+        "hint": "Sol menünün altındaki güneş/ay simgesiyle de tek tıkla değiştirebilirsiniz.",
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu"
+      },
+      "sidebar": {
+        "title": "Kenar çubuğu",
+        "hint": "Menünün altındaki sabitleme düğmesiyle aynı ayar.",
+        "keepOpen": "Açık tut",
+        "keepOpenHint": "Menü sayfanın yanında sabit kalır.",
+        "autoHide": "Otomatik gizle",
+        "autoHideHint": "Fare ayrılınca simgelere küçülür, üzerine gelince yeniden açılır."
+      },
+      "openIn": {
+        "title": "Açılış ekranı",
+        "hint": "Giriş yaptıktan sonra açılan yer.",
+        "chat": "Sohbet",
+        "workspace": "Çalışma alanı",
+        "last": "Son kullanılan",
+        "saved": "Bir sonraki girişiniz için kaydedildi",
+        "saveFailed": "Kaydedilemedi. Tekrar deneyin."
       }
     },
     "save": "Değişiklikleri kaydet",

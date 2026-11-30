@@ -9,11 +9,13 @@ import {
   CreditCard,
   FileText,
   KeyRound,
+  Languages,
   Lock,
   MessageSquare,
   PenLine,
   Plug,
   Puzzle,
+  SunMoon,
   Tag,
   UserRound,
   Users,
@@ -37,16 +39,17 @@ type Icon = ComponentType<{ className?: string }>;
 export type SettingsNavGroupId = 'account' | 'workspace' | 'brandData' | 'chatApi';
 
 /**
- * Settings' menu in groups, in this order (the redesign, 2026-11-30): yours,
- * the workspace with its people and bill, the brand's data and connections,
- * then Chat and the keys. Every section is in one group; Team is listed
- * while the new Chat is off, Team & access while it is on.
+ * Settings' menu in groups, in this order (the redesign, 2026-11-30): yours
+ * (Profile, Notifications, Language & time, Appearance), the workspace with
+ * its people and bill, the brand's data and connections, then Chat and the
+ * keys. Every section is in one group; Team is listed while the new Chat is
+ * off, Team & access while it is on.
  */
 export const SETTINGS_NAV_GROUPS: readonly {
   id: SettingsNavGroupId;
   sections: readonly SettingsSection[];
 }[] = [
-  { id: 'account', sections: ['account', 'notifications'] },
+  { id: 'account', sections: ['account', 'notifications', 'language', 'appearance'] },
   { id: 'workspace', sections: ['organization', 'team', 'roles-access', 'menu-access', 'billing'] },
   {
     id: 'brandData',
@@ -59,6 +62,8 @@ export const SETTINGS_NAV_GROUPS: readonly {
 export const SETTINGS_ICONS: Record<SettingsSection, { icon: Icon; motion: NavIconMotion }> = {
   account: { icon: UserRound, motion: 'lift' },
   notifications: { icon: Bell, motion: 'lift' },
+  language: { icon: Languages, motion: 'lift' },
+  appearance: { icon: SunMoon, motion: 'lift' },
   organization: { icon: Building2, motion: 'lift' },
   team: { icon: Users, motion: 'nudge' },
   'roles-access': { icon: Users, motion: 'nudge' },
@@ -117,8 +122,11 @@ export function useSettingsNav(): SettingsNavGroup[] {
   const extensionSections = useExtensionSettingsSections();
 
   const labels: Record<SettingsSection, string> = {
-    account: t('account'),
+    // Account's address, named Profile (the redesign, 2026-11-30).
+    account: t('profile'),
     notifications: t('notifications'),
+    language: t('languageTime.title'),
+    appearance: t('appearance.title'),
     organization: t('organization'),
     team: t('team'),
     // The team is in it with the new Chat on (owner, 2026-11-09).

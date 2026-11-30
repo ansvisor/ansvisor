@@ -14,7 +14,7 @@ import { ArrowRight, Loader2 } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
 import { track } from '@/lib/analytics';
-import { safeNextPath } from '@/lib/auth-next';
+import { signInNextPath } from '@/lib/auth-next';
 
 /**
  * The log-in form, top to bottom (the approved mockup, 2026-11-30): Google
@@ -24,8 +24,9 @@ export function SignInForm() {
   const t = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
-  // The page the visitor was on before signing in; only one of ours.
-  const nextPath = safeNextPath(searchParams.get('next'));
+  // The page the visitor was on before signing in; only one of ours. With
+  // none, the landing the person chose (Settings › Appearance).
+  const nextPath = signInNextPath(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
