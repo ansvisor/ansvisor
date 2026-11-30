@@ -790,7 +790,7 @@
     "railTip": "Ansvisor · 마우스를 올리거나 클릭하여 펼치기"
   },
   "connectAiApps": {
-    "menuLabel": "AI 앱 연결",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "AI 앱 연결",
     "intro": "이미 사용 중인 앱에서 브랜드의 AI 가시성에 대해 물어보세요. 앱은 회원님의 역할과 브랜드 권한으로 회원님을 대신해 작동합니다.",

@@ -790,7 +790,7 @@
     "railTip": "Ansvisor · ホバーまたはクリックして展開"
   },
   "connectAiApps": {
-    "menuLabel": "AIアプリを接続",
+    "menuLabel": "MCP",
     "mcpTag": "MCP",
     "title": "AIアプリを接続",
     "intro": "普段使っているアプリから、ブランドのAI可視性について質問できます。アプリはあなたのロールとブランドの範囲で、あなたとして動作します。",
