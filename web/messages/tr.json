@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
-    "promptsInsights": "İçgörüler",
+    "promptsInsights": "Hacimler",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
     "contentPlan": "Plan",
@@ -4766,8 +4766,8 @@
       "step": "AI yanıtlarını Oku"
     },
     "promptInsights": {
-      "name": "Prompt içgörülerini oku",
-      "step": "Prompts · İçgörüleri Oku"
+      "name": "Prompt hacimlerini oku",
+      "step": "Prompts · Hacimleri Oku"
     },
     "overviewSummary": {
       "name": "Marka genel bakışını oku",
@@ -16450,7 +16450,7 @@
       "seeAll": "Tümünü gör",
       "keywordIn": "{keyword} ({count} Prompt'ta)",
       "noKeywords": "Henüz anahtar kelime verisi yok",
-      "back": "Prompt İçgörülerine dön",
+      "back": "Hacimlere dön",
       "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
       "clustersTitle": "Konu kümeleri",
       "clustersSub": "benzersiz anahtar kelime",
@@ -16700,10 +16700,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# takip ediliyor}}",
+        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı} one {Planınızda # prompt konumu kaldı} other {Planınızda # prompt konumu kaldı}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
-        "insights": "İçgörüler"
+        "fanouts": "Fan-out'lar",
+        "volumes": "Hacimler"
       },
       "addPrompt": "Prompt ekle",
       "moreActions": "Diğer işlemler",
@@ -16713,7 +16718,6 @@
       "locationsUsed": "{used} / {limit} prompt konumu kullanıldı",
       "planEnded": "Planınız sona erdi: bir plan seçene kadar Prompt'lar takip edilmez",
       "view": {
-        "label": "Prompt listesi",
         "tracked": "Takip Edilenler",
         "suggestions": "Öneriler"
       },
@@ -17801,7 +17805,7 @@
     "paid": {
       "pending": "Okunuyor. Bir gün içinde hazır olur.",
       "noVolume": "Önce hacmi analiz edin. Trends, People Also Ask ve YouTube, hacim analizinin bulduğu anahtar kelime için okunur.",
-      "noVolumeLink": "Prompts Insights'ı Açın",
+      "noVolumeLink": "Prompts · Hacimler'i açın",
       "noKeyword": "Okunacak bir şey yok: Google bu prompt'un anahtar kelimeleri için hiçbir arama göstermiyor.",
       "off": "Henüz okunmadı. Haftalık okumalar henüz etkinleştirilmedi.",
       "notRead": "Henüz okunmadı. Yaklaşık haftada bir okunur."

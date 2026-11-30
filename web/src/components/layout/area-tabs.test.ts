@@ -20,12 +20,10 @@ describe('the area tab style', () => {
       'components/layout/section-tabs.tsx',
       'components/action-center/action-center-tabs.tsx',
       'components/brand-visibility/tabs.tsx',
+      // Prompts' one row of tabs (PromptsTabs).
+      'app/[locale]/(dashboard)/dashboard/prompts/_prompts-header.tsx',
     ]) {
       expect(read(file), file).toMatch(/areaTabClass\(/);
     }
-    // Prompts' in-page tabs: the TabsList variant drawn from the same look.
-    expect(read('app/[locale]/(dashboard)/dashboard/prompts/page.tsx')).toMatch(
-      /<TabsList variant="area"/,
-    );
   });
 });

@@ -792,7 +792,7 @@
     "promptSuggestions": "Sugestie Promptów",
     "topics": "Tematy",
     "queryFanouts": "Fan-outy zapytań",
-    "promptsInsights": "Statystyki",
+    "promptsInsights": "Wolumeny",
     "contentOpportunities": "Szanse",
     "contentLibrary": "Biblioteka",
     "contentPlan": "Plan",
@@ -4768,8 +4768,8 @@
       "step": "Odczytaj odpowiedzi AI"
     },
     "promptInsights": {
-      "name": "Odczytaj statystyki promptów",
-      "step": "Odczytaj Prompty · Statystyki"
+      "name": "Odczytaj wolumeny promptów",
+      "step": "Odczytaj Prompty · Wolumeny"
     },
     "overviewSummary": {
       "name": "Odczytaj przegląd marki",
@@ -16452,7 +16452,7 @@
       "seeAll": "Zobacz wszystkie",
       "keywordIn": "{keyword} (w {count} Promptach)",
       "noKeywords": "Brak danych o słowach kluczowych",
-      "back": "Wróć do analiz Promptów",
+      "back": "Wróć do Wolumenów",
       "description": "Klastry słów kluczowych zagregowane ze wszystkich przeanalizowanych Promptów.",
       "clustersTitle": "Klastry tematów",
       "clustersSub": "unikalne słowa kluczowe",
@@ -16702,10 +16702,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "Śledzone: {count, number}",
+        "locationsLeft": "{count, plural, =0 {W Twoim planie nie ma wolnych lokalizacji promptów} one {W Twoim planie została # lokalizacja promptów} few {W Twoim planie zostały # lokalizacje promptów} many {W Twoim planie zostało # lokalizacji promptów} other {W Twoim planie zostało # lokalizacji promptów}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outy",
+        "volumes": "Wolumeny"
       },
       "addPrompt": "Dodaj prompt",
       "moreActions": "Więcej działań",
@@ -16715,7 +16720,6 @@
       "locationsUsed": "Wykorzystano {used} / {limit} lokalizacji Promptów",
       "planEnded": "Twój plan wygasł: Prompty nie są śledzone, dopóki nie wybierzesz planu",
       "view": {
-        "label": "Lista Promptów",
         "tracked": "Śledzone",
         "suggestions": "Sugestie"
       },
@@ -17803,7 +17807,7 @@
     "paid": {
       "pending": "Trwa odczytywanie. Będzie gotowe w ciągu doby.",
       "noVolume": "Najpierw przeanalizuj wolumen. Trendy, Podobne pytania i YouTube są odczytywane dla słowa kluczowego znalezionego podczas analizy wolumenu.",
-      "noVolumeLink": "Otwórz Prompts Insights",
+      "noVolumeLink": "Otwórz Prompts · Wolumeny",
       "noKeyword": "Brak danych do odczytania: Google nie wyświetla wyszukiwań dla słów kluczowych tego Promptu.",
       "off": "Jeszcze nie odczytano. Cotygodniowe odczyty nie są jeszcze włączone.",
       "notRead": "Jeszcze nie odczytano. Odczyt następuje mniej więcej raz w tygodniu."

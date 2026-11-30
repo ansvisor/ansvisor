@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt-Vorschläge",
     "topics": "Themen",
     "queryFanouts": "Query-Fan-outs",
-    "promptsInsights": "Einblicke",
+    "promptsInsights": "Volumen",
     "contentOpportunities": "Potenziale",
     "contentLibrary": "Bibliothek",
     "contentPlan": "Plan",
@@ -4778,8 +4778,8 @@
       "step": "KI-Antworten lesen"
     },
     "promptInsights": {
-      "name": "Prompt-Insights lesen",
-      "step": "Prompts lesen · Insights"
+      "name": "Prompt-Volumen lesen",
+      "step": "Prompts lesen · Volumen"
     },
     "overviewSummary": {
       "name": "Markenübersicht lesen",
@@ -16462,7 +16462,7 @@
       "seeAll": "Alle ansehen",
       "keywordIn": "{keyword} (in {count} Prompts)",
       "noKeywords": "Noch keine Keyword-Daten",
-      "back": "Zurück zu Prompt-Einblicken",
+      "back": "Zurück zu Volumen",
       "description": "Keyword-Cluster, aggregiert über analysierte Prompts.",
       "clustersTitle": "Themen-Cluster",
       "clustersSub": "eindeutige Keywords",
@@ -16712,10 +16712,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# getrackt}}",
+        "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei} one {# Prompt-Standort in Ihrem Tarif frei} other {# Prompt-Standorte in Ihrem Tarif frei}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumen"
       },
       "addPrompt": "Prompt hinzufügen",
       "moreActions": "Weitere Aktionen",
@@ -16725,7 +16730,6 @@
       "locationsUsed": "{used} / {limit} Prompt-Standorte verwendet",
       "planEnded": "Ihr Tarif ist abgelaufen: Prompts werden nicht getrackt, bis Sie einen Tarif wählen",
       "view": {
-        "label": "Prompt-Liste",
         "tracked": "Getrackt",
         "suggestions": "Vorschläge"
       },
@@ -17813,7 +17817,7 @@
     "paid": {
       "pending": "Wird ausgelesen. Bereit innerhalb eines Tages.",
       "noVolume": "Analysieren Sie zuerst das Volumen. Trends, „Ähnliche Fragen“ und YouTube werden für das Keyword ausgelesen, das die Volumenanalyse ermittelt.",
-      "noVolumeLink": "Prompts Insights öffnen",
+      "noVolumeLink": "Prompts · Volumen öffnen",
       "noKeyword": "Nichts auszulesen: Google verzeichnet keine Suchanfragen für die Keywords dieses Prompts.",
       "off": "Noch nicht ausgelesen. Wöchentliche Auslesungen sind noch nicht aktiviert.",
       "notRead": "Noch nicht ausgelesen. Es wird etwa einmal pro Woche ausgelesen."

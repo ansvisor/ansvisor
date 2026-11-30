@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt-suggesties",
     "topics": "Onderwerpen",
     "queryFanouts": "Zoekopdracht fan-outs",
-    "promptsInsights": "Inzichten",
+    "promptsInsights": "Volumes",
     "contentOpportunities": "Kansen",
     "contentLibrary": "Bibliotheek",
     "contentPlan": "Planning",
@@ -4774,8 +4774,8 @@
       "step": "AI-antwoorden lezen"
     },
     "promptInsights": {
-      "name": "Prompt-inzichten lezen",
-      "step": "Prompts · Inzichten lezen"
+      "name": "Promptvolumes lezen",
+      "step": "Prompts · Volumes lezen"
     },
     "overviewSummary": {
       "name": "Het merkoverzicht lezen",
@@ -16458,7 +16458,7 @@
       "seeAll": "Alles bekijken",
       "keywordIn": "{keyword} (in {count} Prompts)",
       "noKeywords": "Nog geen zoekwoordgegevens",
-      "back": "Terug naar Prompt-inzichten",
+      "back": "Terug naar Volumes",
       "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
       "clustersTitle": "Onderwerpclusters",
       "clustersSub": "unieke zoekwoorden",
@@ -16708,10 +16708,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# gevolgd}}",
+        "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement} one {Nog # promptlocatie over in uw abonnement} other {Nog # promptlocaties over in uw abonnement}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "Inzichten"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumes"
       },
       "addPrompt": "Prompt toevoegen",
       "moreActions": "Meer acties",
@@ -16721,7 +16726,6 @@
       "locationsUsed": "{used} / {limit} prompt-locaties gebruikt",
       "planEnded": "Uw abonnement is beëindigd: Prompts worden niet gevolgd totdat u een abonnement kiest",
       "view": {
-        "label": "Prompt-lijst",
         "tracked": "Gevolgde",
         "suggestions": "Suggesties"
       },
@@ -17809,7 +17813,7 @@
     "paid": {
       "pending": "Wordt gelezen. Binnen een dag klaar.",
       "noVolume": "Analyseer eerst het volume. Trends, Mensen vragen ook en YouTube worden gelezen voor het zoekwoord dat uit de volumeanalyse komt.",
-      "noVolumeLink": "Open Prompts Insights",
+      "noVolumeLink": "Open Prompts · Volumes",
       "noKeyword": "Niets om te lezen: Google toont geen zoekopdrachten voor de zoekwoorden van deze prompt.",
       "off": "Nog niet gelezen. Wekelijks lezen is nog niet ingeschakeld.",
       "notRead": "Nog niet gelezen. Dit wordt ongeveer één keer per week gelezen."

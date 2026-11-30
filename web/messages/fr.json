@@ -792,7 +792,7 @@
     "promptSuggestions": "Suggestions de Prompts",
     "topics": "Sujets",
     "queryFanouts": "Fan-outs de requêtes",
-    "promptsInsights": "Insights",
+    "promptsInsights": "Volumes",
     "contentOpportunities": "Opportunités",
     "contentLibrary": "Bibliothèque",
     "contentPlan": "Planning",
@@ -4778,8 +4778,8 @@
       "step": "Lire les réponses IA"
     },
     "promptInsights": {
-      "name": "Lire les insights du prompt",
-      "step": "Lire Prompts · Insights"
+      "name": "Lire les volumes des prompts",
+      "step": "Lire Prompts · Volumes"
     },
     "overviewSummary": {
       "name": "Lire la vue d'ensemble de la marque",
@@ -16462,7 +16462,7 @@
       "seeAll": "Tout voir",
       "keywordIn": "{keyword} (dans {count} Prompts)",
       "noKeywords": "Pas encore de données de mots-clés",
-      "back": "Retour aux Insights des Prompts",
+      "back": "Retour aux Volumes",
       "description": "Clusters de mots-clés agrégés sur les Prompts analysés.",
       "clustersTitle": "Clusters de sujets",
       "clustersSub": "mots-clés uniques",
@@ -16712,10 +16712,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, one {# suivi} other {# suivis}}",
+        "locationsLeft": "{count, plural, =0 {Plus aucun emplacement de Prompts sur votre forfait} one {# emplacement de Prompts restant sur votre forfait} other {# emplacements de Prompts restants sur votre forfait}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumes"
       },
       "addPrompt": "Ajouter un prompt",
       "moreActions": "Autres actions",
@@ -16725,7 +16730,6 @@
       "locationsUsed": "{used} / {limit} emplacements de Prompts utilisés",
       "planEnded": "Votre forfait est terminé : les Prompts ne sont plus suivis tant que vous n'avez pas choisi un forfait",
       "view": {
-        "label": "Liste de Prompts",
         "tracked": "Suivis",
         "suggestions": "Suggestions"
       },
@@ -17813,7 +17817,7 @@
     "paid": {
       "pending": "En cours d'analyse. Prêt d'ici un jour.",
       "noVolume": "Analysez d'abord le volume. Trends, Autres questions posées et YouTube sont analysés pour le mot-clé trouvé par l'analyse de volume.",
-      "noVolumeLink": "Ouvrir Insights sur les Prompts",
+      "noVolumeLink": "Ouvrir Prompts · Volumes",
       "noKeyword": "Rien à analyser : Google n'affiche aucune recherche pour les mots-clés de ce prompt.",
       "off": "Pas encore analysé. Les analyses hebdomadaires ne sont pas encore activées.",
       "notRead": "Pas encore analysé. L'analyse a lieu environ une fois par semaine."

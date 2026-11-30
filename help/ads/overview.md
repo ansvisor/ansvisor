@@ -4,8 +4,8 @@ route: /dashboard/ads
 keywords: [ads overview, buying-intent prompts, covered prompts, earn or pay bar, earned, earned + paid, paid only, neither, open prompts, google ad spend, overlap, /paid-overlap, ai-assisted signups, cost per ai-assisted signup, not analysed]
 synonyms: [ads summary, ads kpis, earned vs paid, buying prompts, cost per signup]
 plan: all
-updated: 2026-11-23
-last_checked: 2026-11-23
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -15,9 +15,9 @@ The **Overview** tab of **Ads** sums up your brand's buying-intent prompts for t
 
 ## Buying-intent prompts
 
-A buying-intent prompt is a tracked prompt where people compare and choose. By default, it's a prompt whose intent is **Comparison**, **Best / Top**, **vs. / Review** or **Recommendation**, as the **Insights** tab of **Prompts** shows it. Admins can move this line with **Thresholds** on **Opportunities**.
+A buying-intent prompt is a tracked prompt where people compare and choose. By default, it's a prompt whose intent is **Comparison**, **Best / Top**, **vs. / Review** or **Recommendation**, as the **Volumes** tab of **Prompts** shows it. Admins can move this line with **Thresholds** on **Opportunities**.
 
-A prompt whose intent isn't analysed yet is never guessed. **Not analysed**, under the count, says how many there are and opens the **Insights** tab, where Admins and Managers run the volume analysis.
+A prompt whose intent isn't analysed yet is never guessed. **Not analysed**, under the count, says how many there are and opens the **Volumes** tab of **Prompts**, where Admins and Managers run the volume analysis.
 
 ## Covered (earned or paid)
 

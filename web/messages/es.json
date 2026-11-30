@@ -792,7 +792,7 @@
     "promptSuggestions": "Sugerencias de Prompts",
     "topics": "Temas",
     "queryFanouts": "Query fan-outs",
-    "promptsInsights": "Información",
+    "promptsInsights": "Volúmenes",
     "contentOpportunities": "Oportunidades",
     "contentLibrary": "Biblioteca",
     "contentPlan": "Plan",
@@ -4772,8 +4772,8 @@
       "step": "Consultar respuestas de IA"
     },
     "promptInsights": {
-      "name": "Consultar insights de prompts",
-      "step": "Consultar Prompts · Insights"
+      "name": "Consultar volúmenes de prompts",
+      "step": "Consultar Prompts · Volúmenes"
     },
     "overviewSummary": {
       "name": "Consultar el resumen de la marca",
@@ -16456,7 +16456,7 @@
       "seeAll": "Ver todos",
       "keywordIn": "{keyword} (en {count} Prompts)",
       "noKeywords": "Aún no hay datos de palabras clave",
-      "back": "Volver a Información de Prompts",
+      "back": "Volver a Volúmenes",
       "description": "Grupos de palabras clave agregados de los Prompts analizados.",
       "clustersTitle": "Grupos de temas",
       "clustersSub": "palabras clave únicas",
@@ -16706,10 +16706,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, one {# monitorizado} other {# monitorizados}}",
+        "locationsLeft": "{count, plural, =0 {No quedan ubicaciones de prompts en su plan} one {Queda # ubicación de prompts en su plan} other {Quedan # ubicaciones de prompts en su plan}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volúmenes"
       },
       "addPrompt": "Añadir Prompt",
       "moreActions": "Más acciones",
@@ -16719,7 +16724,6 @@
       "locationsUsed": "{used} / {limit} ubicaciones de Prompt usadas",
       "planEnded": "Su plan ha finalizado: los Prompts no se rastrean hasta que elija un plan",
       "view": {
-        "label": "Lista de Prompts",
         "tracked": "Monitorizados",
         "suggestions": "Sugerencias"
       },
@@ -17807,7 +17811,7 @@
     "paid": {
       "pending": "Leyéndose. Listo en un día.",
       "noVolume": "Analice el volumen primero. Trends, «Otras personas también preguntan» y YouTube se leen para la palabra clave que encuentra el análisis de volumen.",
-      "noVolumeLink": "Abrir Prompts Insights",
+      "noVolumeLink": "Abrir Prompts · Volúmenes",
       "noKeyword": "Nada que leer: Google no muestra búsquedas para las palabras clave de este prompt.",
       "off": "Aún no leído. Las lecturas semanales aún no están activadas.",
       "notRead": "Aún no leído. Se lee aproximadamente una vez a la semana."

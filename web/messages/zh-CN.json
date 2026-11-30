@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt 建议",
     "topics": "主题",
     "queryFanouts": "查询 fan-out",
-    "promptsInsights": "洞察",
+    "promptsInsights": "搜索量",
     "contentOpportunities": "机会",
     "contentLibrary": "内容库",
     "contentPlan": "计划",
@@ -4725,8 +4725,8 @@
       "step": "读取 AI 回答"
     },
     "promptInsights": {
-      "name": "读取 Prompt 洞察",
-      "step": "读取 Prompts · 洞察"
+      "name": "读取 Prompt 搜索量",
+      "step": "读取 Prompts · 搜索量"
     },
     "overviewSummary": {
       "name": "读取品牌概览",
@@ -16409,7 +16409,7 @@
       "seeAll": "查看全部",
       "keywordIn": "{keyword}（出现在 {count} 个 Prompt 中）",
       "noKeywords": "暂无关键词数据",
-      "back": "返回 Prompt 洞察",
+      "back": "返回搜索量",
       "description": "汇总所有已分析 Prompt 的关键词集群。",
       "clustersTitle": "主题集群",
       "clustersSub": "个唯一关键词",
@@ -16659,10 +16659,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {已跟踪 # 个}}",
+        "locationsLeft": "{count, plural, =0 {您的套餐已没有剩余的 Prompt 监测位置} other {套餐还剩 # 个 Prompt 监测位置}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
-        "insights": "洞察"
+        "fanouts": "Fan-out",
+        "volumes": "搜索量"
       },
       "addPrompt": "添加 Prompt",
       "moreActions": "更多操作",
@@ -16672,7 +16677,6 @@
       "locationsUsed": "已使用 {used} / {limit} 个 Prompt 位置",
       "planEnded": "您的套餐已到期:选择套餐前将不会追踪 Prompts",
       "view": {
-        "label": "Prompt 列表",
         "tracked": "已跟踪",
         "suggestions": "建议"
       },
@@ -17760,7 +17764,7 @@
     "paid": {
       "pending": "正在读取中。预计一天内就绪。",
       "noVolume": "请先分析搜索量。Trends、“其他用户还搜索了”和 YouTube 将针对搜索量分析找到的关键词进行读取。",
-      "noVolumeLink": "打开 Prompts Insights",
+      "noVolumeLink": "打开 Prompts · 搜索量",
       "noKeyword": "无内容可读取：Google 未显示此 Prompt 关键词的任何搜索。",
       "off": "尚未读取。每周读取功能尚未开启。",
       "notRead": "尚未读取。大约每周读取一次。"

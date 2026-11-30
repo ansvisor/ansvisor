@@ -336,6 +336,8 @@ interface Props {
   sourceStates: SuggestionSourceStates | null;
   /** Where to go for more prompts (upgrade or contact us), shown in the prompt limit note. */
   limitActions?: React.ReactNode;
+  /** The open suggestions, counted once read and after each change: the count beside the page's Suggestions tab. */
+  onCountChange?: (count: number) => void;
 }
 
 /** The most suggestions trackSuggestions takes in one call. */
@@ -391,6 +393,7 @@ export function SuggestionsCard({
   onAddTopic,
   sourceStates,
   limitActions,
+  onCountChange,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
   const tEvidence = useTranslations('prompts.suggestions.evidence');
@@ -474,6 +477,16 @@ export function SuggestionsCard({
     setLimitNote(null);
     setEditedTexts({});
   }, [brandId]);
+
+  // The count beside the page's Suggestions tab follows the list: read,
+  // added, dismissed, cleared or refreshed.
+  const onCountRef = useRef(onCountChange);
+  useEffect(() => {
+    onCountRef.current = onCountChange;
+  }, [onCountChange]);
+  useEffect(() => {
+    if (loaded) onCountRef.current?.(suggestions.length);
+  }, [loaded, suggestions.length]);
 
   // Fetching on mount is safe here because this component only mounts when
   // the Suggestions tab is open — the tab click is the user asking for it.
