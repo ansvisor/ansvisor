@@ -1,7 +1,12 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AIProviderAvatar, type AIProviderKey } from './ai-provider-avatar';
+import {
+  AIProviderAvatar,
+  getAIProviderDisplayName,
+  resolveAIProvider,
+  type AIProviderKey,
+} from './ai-provider-avatar';
 
 (
   globalThis as typeof globalThis & {
@@ -40,6 +45,9 @@ describe('AIProviderAvatar', () => {
     ['perplexity', 'Perplexity', '/platforms/perplexity.svg'],
     ['copilot', 'Microsoft Copilot', '/platforms/copilot.svg'],
     ['xai', 'Grok', '/platforms/grok.svg'],
+    ['meta', 'Meta AI', '/platforms/meta.svg'],
+    ['naver', 'Naver', '/platforms/naver.svg'],
+    ['wenxin', 'Wenxin (ERNIE)', '/platforms/wenxin.svg'],
   ])('draws %s as a one-colour mask of its logo', (provider, label, file) => {
     const avatar = render(<AIProviderAvatar provider={provider} />);
 
@@ -96,12 +104,14 @@ describe('AIProviderAvatar', () => {
   });
 
   it.each([false, true])(
-    'keeps a plain letter badge for Meta AI, which has no logo (plain: %s)',
+    "draws a platform it doesn't know as its name's initial, never as ChatGPT (plain: %s)",
     (plain) => {
-      const avatar = render(<AIProviderAvatar provider="meta" plain={plain} />);
+      const avatar = render(
+        <AIProviderAvatar provider={resolveAIProvider('', 'deepseek-web')} plain={plain} />,
+      );
 
-      expect(avatar.textContent).toBe('M');
-      expect(avatar.getAttribute('title')).toBe('Meta AI');
+      expect(avatar.textContent).toBe('D');
+      expect(avatar.getAttribute('title')).toBe('deepseek-web');
       expect(logoOf(avatar)).toBeNull();
       expect(avatar.className).toContain('rounded-full');
       expect(avatar.className).toContain('border');
@@ -110,4 +120,65 @@ describe('AIProviderAvatar', () => {
       expect(avatar.className).not.toMatch(/bg-sky|text-white/);
     },
   );
+});
+
+describe('resolveAIProvider', () => {
+  it.each<[string, AIProviderKey]>([
+    ['naver-web', 'naver'],
+    ['naver', 'naver'],
+    ['Naver', 'naver'],
+    ['wenxin-web', 'wenxin'],
+    ['wenxin', 'wenxin'],
+    ['ernie', 'wenxin'],
+    ['ernie-4.5-turbo', 'wenxin'],
+    ['Wenxin (ERNIE)', 'wenxin'],
+    ['meta-ai-web', 'meta'],
+    ['meta-ai', 'meta'],
+    ['claude-web', 'anthropic'],
+    ['Claude API', 'anthropic'],
+    ['Claude Sonnet 5', 'anthropic'],
+    ['gemini-web', 'google'],
+    ['Gemini 2.5 Pro', 'google'],
+    ['copilot-app', 'copilot'],
+    ['Bing AI Mode', 'copilot'],
+    ['google-aio', 'googleAio'],
+    ['google-aimode', 'googleAiMode'],
+    ['perplexity-web', 'perplexity'],
+    ['sonar-pro', 'perplexity'],
+    ['grok-web', 'xai'],
+  ])('reads %s as %s', (id, provider) => {
+    expect(resolveAIProvider('', id)).toBe(provider);
+  });
+
+  it("keeps ChatGPT's apps and OpenAI's models on ChatGPT", () => {
+    for (const id of [
+      'chatgpt-web',
+      'chatgpt',
+      'chatgpt-shopping',
+      'chatgpt-ads',
+      'ChatGPT with ads',
+      'ChatGPT API',
+      'gpt-5-chat-latest',
+      'gpt-5-5',
+      'GPT-5 Mini',
+      'o3',
+      'o4-mini',
+      'openai/gpt-5',
+    ]) {
+      expect(resolveAIProvider(id), id).toBe('openai');
+    }
+  });
+
+  it("lets the platform decide, and the model only when there's no platform", () => {
+    expect(resolveAIProvider('gpt-5-5', 'naver-web')).toBe('naver');
+    expect(resolveAIProvider('claude-sonnet-5', '')).toBe('anthropic');
+    expect(resolveAIProvider('gpt-5-5', 'deepseek-web')).toBe('other:deepseek-web');
+  });
+
+  it("names a platform it doesn't know by its own name, not ChatGPT's", () => {
+    expect(resolveAIProvider('deepseek-web')).toBe('other:deepseek-web');
+    expect(getAIProviderDisplayName(resolveAIProvider('deepseek-web'))).toBe('deepseek-web');
+    expect(getAIProviderDisplayName(resolveAIProvider('', 'wenxin-web'))).toBe('Wenxin (ERNIE)');
+    expect(getAIProviderDisplayName('openai')).toBe('ChatGPT');
+  });
 });
