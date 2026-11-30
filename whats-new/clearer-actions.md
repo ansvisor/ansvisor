@@ -5,7 +5,7 @@ route: /dashboard/action-center/actions
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-28
-approved: false
+approved: true
 ---
 With many actions open, it was hard to tell what was new and which kind of work pays off.
 Actions and signals have numbers, new actions are marked, and each shows how earlier ones of its kind did.

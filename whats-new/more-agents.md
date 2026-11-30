@@ -5,7 +5,7 @@ route: /dashboard/agents
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-27
-approved: false
+approved: true
 ---
 Many teams repeat the same planning, reporting and fixing work every week.
 New ready agents include Content Plan Builder, Seasonal Prompt Planner, Agency Client Reporter and Localization.

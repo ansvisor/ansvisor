@@ -5,7 +5,7 @@ route: /dashboard/settings/notifications
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-24
-approved: false
+approved: true
 ---
 Everyone on a team got the same e-mails, whether they needed them or not.
 Notifications lists every e-mail by area, with choices such as Right away, Daily summary, Weekly or Off.

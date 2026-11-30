@@ -5,7 +5,7 @@ route: /dashboard/prompts
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-30
-approved: false
+approved: true
 ---
 The menu had grown long, with folding groups and submenus to open.
 Each area is one line in the menu, its pages are tabs on the page, and pages open about twice as fast.

@@ -5,7 +5,7 @@ route: /dashboard/settings/account
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-30
-approved: false
+approved: true
 ---
 A team spread across countries needs Ansvisor in each person's own language.
 Each person picks one of 13 languages; screens, e-mails, dates and AI-written titles and reasons follow it.

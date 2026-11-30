@@ -5,7 +5,7 @@ route: /dashboard/competitors
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-18
-approved: false
+approved: true
 ---
 A marketplace or a review site doesn't compete with you the way a direct rival does.
 Set a type on each competitor, such as Direct competitor or Publisher / review site, then filter or group by it.

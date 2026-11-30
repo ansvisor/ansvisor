@@ -5,7 +5,7 @@ route: /dashboard/reports/impact
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-22
-approved: false
+approved: true
 ---
 After publishing a change, you want to know whether it moved your AI visibility.
 What Ansvisor did for you lists the changes you shipped each month and what each did in AI answers.

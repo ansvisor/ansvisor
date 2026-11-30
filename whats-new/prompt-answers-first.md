@@ -5,7 +5,7 @@ route: /dashboard/prompts
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-28
-approved: false
+approved: true
 ---
 What AI actually says about you is the first thing to see on a prompt.
 A prompt's page shows its AI answers on each platform right below its numbers, and every prompt reads in full.

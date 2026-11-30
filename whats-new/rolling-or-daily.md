@@ -5,7 +5,7 @@ route: /dashboard/insights
 plans: [starter, growth, enterprise]
 plan_mode: show_upgrade
 published: 2026-11-29
-approved: false
+approved: true
 ---
 A rolling line smooths the trend, but sometimes you need to see a single day.
 The visibility trend has a Rolling and a Daily switch; Daily scores each day on that day's answers alone.
