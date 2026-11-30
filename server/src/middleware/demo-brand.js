@@ -119,6 +119,8 @@ export const DEMO_GUARDED = [
   guard('PUT /audits/opportunities/prefs', brandIn('body')),
   guard('PUT /audits/settings', brandIn('body')),
   guard('DELETE /audits/:id', rowIn('site_audits', 'path')),
+  // Mark fixed on a Google eligibility check: re-reads the page and saves the group.
+  guard('POST /audits/:id/google-eligibility/recheck', rowIn('site_audits', 'path')),
 
   // AI-bot log connections (bots.js): the demo's are samples; removing one
   // would revoke a secret that was never given out.
