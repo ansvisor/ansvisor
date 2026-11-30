@@ -15,6 +15,7 @@ import {
 import { menuSectionOf } from '@/lib/menu-access';
 import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useExtensionLinkTabs } from '@/components/extensions/extension-slot';
 
@@ -119,7 +120,7 @@ export function BrandVisibilityTabs({
     return !section || !hiddenSections.has(section);
   });
   return (
-    <nav aria-label={t('label')} className="flex gap-6 overflow-x-auto border-b">
+    <nav aria-label={t('label')} className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}>
       {tabs.map(({ id, href }) => {
         const active = id === current;
         return (
@@ -128,12 +129,7 @@ export function BrandVisibilityTabs({
             tab={id}
             aria-current={active ? 'page' : undefined}
             prefetch={prefetch && !active}
-            className={cn(
-              '-mb-px shrink-0 border-b-2 pb-2 text-sm font-medium whitespace-nowrap transition-colors',
-              active
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            className={areaTabClass(active)}
           >
             {t(id)}
             <TabDot dot={dots.dotOf(href)} />
@@ -146,13 +142,8 @@ export function BrandVisibilityTabs({
           href={href}
           prefetch={false}
           aria-current={active ? 'page' : undefined}
-          // The same height and underline as Visibility's own tabs, drawn under the label.
-          className={cn(
-            'relative -mb-px shrink-0 pb-2.5 text-sm font-medium whitespace-nowrap transition-colors',
-            active
-              ? 'text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-foreground'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
+          // The same look as Visibility's own tabs.
+          className={areaTabClass(active)}
         >
           {label}
         </Link>

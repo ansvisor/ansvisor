@@ -160,8 +160,8 @@ describe('ActionCenterTabs', () => {
     await render({ chatAgentic: true });
     const room = container.querySelector('[data-count="agents"]')!;
     expect(room.textContent).toBe('');
-    // In the gap after the tab, taking no width: the gaps stay equal (GL-03).
-    expect(room.className).toMatch(/absolute start-full/);
+    // Over the tab's corner, taking no width: the tabs keep their place (GL-03).
+    expect(room.className).toMatch(/(^|\s)absolute(\s|$)/);
   });
 
   it('mark the tab of the page shown: Today, Agents under its pages, and History on KPIs', async () => {

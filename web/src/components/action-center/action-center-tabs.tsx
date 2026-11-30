@@ -3,8 +3,8 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import {
   ACTION_CENTER_TABS,
   AGENTS_SECTION,
@@ -69,7 +69,7 @@ export function ActionCenterTabs() {
 
   return (
     <>
-      <nav className="flex gap-6 border-b" aria-label={t('label')}>
+      <nav className={AREA_TABS} aria-label={t('label')}>
         {tabs.map((tab) => {
           const isActive = tab.key === current;
           const counted = tab.key in counts;
@@ -79,12 +79,7 @@ export function ActionCenterTabs() {
               key={tab.key}
               href={tab.href}
               aria-current={isActive ? 'page' : undefined}
-              className={cn(
-                'relative -mb-px border-b-2 pb-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'border-foreground text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
+              className={areaTabClass(isActive)}
             >
               {t(tab.key)}
               <TabDot dot={dots.dotOf(tab.href)} />
@@ -94,7 +89,7 @@ export function ActionCenterTabs() {
               {counted && (
                 <span
                   data-count={tab.key}
-                  className="absolute start-full top-0 ms-1.5 font-normal tabular-nums text-muted-foreground"
+                  className="absolute -end-1 -top-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground"
                 >
                   {count > 0 ? count : null}
                 </span>

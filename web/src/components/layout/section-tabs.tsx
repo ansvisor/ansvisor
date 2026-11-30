@@ -15,6 +15,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 
 /** The menu item whose pages these are: the one at `section` in the menu (config/dashboard.ts). */
 export function sectionItemOf(section: string): NavItem | undefined {
@@ -51,7 +52,7 @@ export function SectionTabs({ section }: { section: string }) {
   return (
     <nav
       // Its own gap below: the layout adds no wrapper (an open draft fills the page).
-      className="mb-6 flex gap-6 border-b"
+      className={cn(AREA_TABS, 'mb-6')}
       aria-label={t('sectionTabs', { section: getDashboardNavLabel(item.title, t) })}
     >
       {tabs.map((tab) => {
@@ -61,12 +62,7 @@ export function SectionTabs({ section }: { section: string }) {
             key={tab.href}
             href={tab.href}
             aria-current={isActive ? 'page' : undefined}
-            className={cn(
-              'relative -mb-px border-b-2 pb-2 text-sm font-medium transition-colors',
-              isActive
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            className={areaTabClass(isActive)}
           >
             {getDashboardNavLabel(tab.title, t)}
             <TabDot dot={dots.dotOf(tab.href)} />

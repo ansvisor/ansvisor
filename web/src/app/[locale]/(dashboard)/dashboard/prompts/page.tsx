@@ -2241,7 +2241,7 @@ export default function PromptsPage() {
 
       <Tabs value={tab} onValueChange={(v) => showSection(v as TabId, view)}>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <TabsList data-tour="prompts">
+          <TabsList variant="area" data-tour="prompts">
             <TabsTrigger value="all">
               {tHeader('tabs.prompts')}
               {/* Its lists' strongest dot, seen from Topics or Query Fan-out. */}
