@@ -11058,7 +11058,7 @@
       "pin": "Fissa",
       "pinTitle": "Fissa fino a 5 concorrenti",
       "pinMenu": "Concorrenti sul grafico",
-      "pinLimit": "Fino a 5 concorrenti",
+      "pinLimit": "Fino a 5 · una nuova scelta sostituisce la più vecchia",
       "pinFailed": "Impossibile salvare i concorrenti fissati.",
       "promptsAdded": "{count, plural, one {# prompt aggiunto} other {# prompt aggiunti}} · {date}",
       "windowRolling": "Finestra mobile di {days} giorni fino al {date} · {count, plural, one {# risposta} other {# risposte}}",

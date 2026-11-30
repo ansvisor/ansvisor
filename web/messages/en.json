@@ -10693,7 +10693,7 @@
       "pin": "Pin",
       "pinTitle": "Pin up to 5 competitors",
       "pinMenu": "Competitors on the chart",
-      "pinLimit": "Up to 5 competitors",
+      "pinLimit": "Up to 5 · a new pick replaces the oldest",
       "pinFailed": "Couldn't save the pinned competitors.",
       "promptsAdded": "{count, plural, one {# prompt} other {# prompts}} added · {date}",
       "windowRolling": "Rolling {days}-day window ending {date} · {count, plural, one {# answer} other {# answers}}",

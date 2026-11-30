@@ -11009,7 +11009,7 @@
       "pin": "固定",
       "pinTitle": "最多固定 5 个竞争对手",
       "pinMenu": "图表中的竞争对手",
-      "pinLimit": "最多 5 个竞争对手",
+      "pinLimit": "最多 5 个 · 新选择会替换最早的一个",
       "pinFailed": "无法保存固定的竞争对手。",
       "promptsAdded": "已添加 {count, plural, other {# 个 Prompt}} · {date}",
       "windowRolling": "截至 {date} 的滑动 {days} 天窗口 · {count, plural, other {# 条回答}}",

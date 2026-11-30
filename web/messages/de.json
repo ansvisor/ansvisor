@@ -11062,7 +11062,7 @@
       "pin": "Anpinnen",
       "pinTitle": "Bis zu 5 Mitbewerber anpinnen",
       "pinMenu": "Mitbewerber im Diagramm",
-      "pinLimit": "Bis zu 5 Mitbewerber",
+      "pinLimit": "Bis zu 5 · eine neue Auswahl ersetzt die älteste",
       "pinFailed": "Die angepinnten Mitbewerber konnten nicht gespeichert werden.",
       "promptsAdded": "{count, plural, one {# Prompt} other {# Prompts}} hinzugefügt · {date}",
       "windowRolling": "Gleitendes {days}-Tage-Fenster bis {date} · {count, plural, one {# Antwort} other {# Antworten}}",

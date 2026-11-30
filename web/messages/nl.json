@@ -11058,7 +11058,7 @@
       "pin": "Vastmaken",
       "pinTitle": "Maak maximaal 5 concurrenten vast",
       "pinMenu": "Concurrenten in de grafiek",
-      "pinLimit": "Maximaal 5 concurrenten",
+      "pinLimit": "Maximaal 5 · een nieuwe keuze vervangt de oudste",
       "pinFailed": "Kon de vastgemaakte concurrenten niet opslaan.",
       "promptsAdded": "{count, plural, one {# prompt toegevoegd} other {# prompts toegevoegd}} · {date}",
       "windowRolling": "Voortschrijdend venster van {days} dagen eindigend op {date} · {count, plural, one {# antwoord} other {# antwoorden}}",

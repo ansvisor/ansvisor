@@ -11052,7 +11052,7 @@
       "pin": "Przypnij",
       "pinTitle": "Przypnij maksymalnie 5 konkurentów",
       "pinMenu": "Konkurenci na wykresie",
-      "pinLimit": "Maksymalnie 5 konkurentów",
+      "pinLimit": "Maksymalnie 5 · nowy wybór zastępuje najstarszy",
       "pinFailed": "Nie udało się zapisać przypiętych konkurentów.",
       "promptsAdded": "{count, plural, one {Dodano # prompt} few {Dodano # prompty} many {Dodano # promptów} other {Dodano # prompta}} · {date}",
       "windowRolling": "Ruchome okno {days}-dniowe kończące się {date} · {count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
