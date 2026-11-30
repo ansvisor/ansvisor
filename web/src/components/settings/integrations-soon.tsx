@@ -24,6 +24,7 @@ import {
 import { cleanRequestNote } from '@/lib/integration-requests';
 import { cn } from '@/lib/utils';
 import { IntegrationMark } from './integration-tile';
+import { integrationLogo } from '@/config/integration-logos';
 
 const CARD =
   'flex min-h-36 flex-col gap-2 rounded-xl border border-dashed bg-card/60 p-3.5 dark:bg-card/40';
@@ -114,7 +115,7 @@ export function SoonIntegrations({
         return (
           <div key={item.key} data-soon={item.key} className={CARD}>
             <span className="flex items-center gap-2.5">
-              <IntegrationMark name={item.name} />
+              <IntegrationMark name={item.name} {...integrationLogo(item.key)} />
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-sm font-medium">{item.name}</span>
                 <span className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
