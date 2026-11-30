@@ -18258,7 +18258,7 @@
     },
     "road": {
       "title": "登顶之路",
-      "near": "{count, plural, other {# 个对手与您相差不超过 {points} 分 — 一个强劲的一周就能让您上升 # 位}}",
+      "near": "{count, plural, other {# 个对手与您相差不超过 {points} 分 — 上升 # 位触手可及}}",
       "you": "#{rank} 您",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}，领先您 {gap} 分",

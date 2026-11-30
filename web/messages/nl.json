@@ -18307,7 +18307,7 @@
     },
     "road": {
       "title": "Op weg naar #1",
-      "near": "{count, plural, one {# concurrent staat binnen {points} pnt — één sterke week brengt u een plek omhoog} other {# concurrenten staan binnen {points} pnt — één sterke week brengt u # plekken omhoog}}",
+      "near": "{count, plural, one {# concurrent staat binnen {points} pnt — één plek binnen bereik} other {# concurrenten staan binnen {points} pnt — # plekken binnen bereik}}",
       "you": "#{rank} U",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pnt voor u",

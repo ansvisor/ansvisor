@@ -18299,7 +18299,7 @@
     },
     "road": {
       "title": "Zirveye giden yol",
-      "near": "{count, plural, one {# rakip en fazla {points} puan önünüzde — güçlü bir hafta sizi bir sıra yukarı taşır} other {# rakip en fazla {points} puan önünüzde — güçlü bir hafta sizi # sıra yukarı taşır}}",
+      "near": "{count, plural, one {# rakip en fazla {points} puan önünüzde — bir sıra ulaşabileceğiniz mesafede} other {# rakip en fazla {points} puan önünüzde — # sıra ulaşabileceğiniz mesafede}}",
       "you": "#{rank} Siz",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, sizden {gap} puan önde",

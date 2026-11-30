@@ -1143,7 +1143,7 @@ describe('your next goal, the Road to #1 and your own card', () => {
       ['#1 Profound +15.9', 'false'],
     ]);
     expect(slot('road-headline')!.textContent).toBe(
-      '2 rivals are within 4 pts — one strong week moves you up 2 places',
+      '2 rivals are within 4 pts — 2 places within reach',
     );
     expect(slot('road-passed')!.textContent).toBe('This monthYou passed GetCito.');
     // Above the grid.

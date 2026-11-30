@@ -257,7 +257,7 @@ describe('the Road to #1', () => {
   it('says how many rivals are within reach once there are two or more', () => {
     renderRoad(rungs, 3);
     expect(container.querySelector('[data-slot="road-headline"]')!.textContent).toBe(
-      '3 rivals are within 4 pts — one strong week moves you up 3 places',
+      '3 rivals are within 4 pts — 3 places within reach',
     );
     renderRoad(rungs.slice(0, 1), 1);
     expect(container.querySelector('[data-slot="road-headline"]')).toBeNull();

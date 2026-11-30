@@ -18309,7 +18309,7 @@
     },
     "road": {
       "title": "Rumo ao #1",
-      "near": "{count, plural, one {# rival está a até {points} pts — uma semana forte faz você subir uma posição} other {# rivais estão a até {points} pts — uma semana forte faz você subir # posições}}",
+      "near": "{count, plural, one {# rival está a até {points} pts — uma posição ao seu alcance} other {# rivais estão a até {points} pts — # posições ao seu alcance}}",
       "you": "#{rank} Você",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pts à sua frente",

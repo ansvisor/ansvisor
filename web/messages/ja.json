@@ -18300,7 +18300,7 @@
     },
     "road": {
       "title": "#1への道",
-      "near": "{count, plural, other {#社のライバルが{points}pt以内 — 好調な1週間で#ランクアップできます}}",
+      "near": "{count, plural, other {#社のライバルが{points}pt以内 — #つ上の順位まで射程圏内です}}",
       "you": "#{rank} 自社",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}、自社より{gap}pt上",

@@ -21,7 +21,7 @@ Above **Tracked Competitors**, **Your next goal** names the competitor ranked ri
 
 ## Road to #1
 
-**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many. On a narrow screen the row scrolls sideways.
+**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
 
 When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
 

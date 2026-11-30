@@ -18311,7 +18311,7 @@
     },
     "road": {
       "title": "Cap sur la place #1",
-      "near": "{count, plural, one {# concurrent est à {points} pts ou moins — une bonne semaine vous fait gagner une place} other {# concurrents sont à {points} pts ou moins — une bonne semaine vous fait gagner # places}}",
+      "near": "{count, plural, one {# concurrent est à {points} pts ou moins — une place à votre portée} other {# concurrents sont à {points} pts ou moins — # places à votre portée}}",
       "you": "#{rank} Vous",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pts devant vous",

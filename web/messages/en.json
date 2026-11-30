@@ -17912,7 +17912,7 @@
     },
     "road": {
       "title": "Road to #1",
-      "near": "{count, plural, one {# rival is within {points} pts — one strong week moves you up a place} other {# rivals are within {points} pts — one strong week moves you up # places}}",
+      "near": "{count, plural, one {# rival is within {points} pts — a place within reach} other {# rivals are within {points} pts — # places within reach}}",
       "you": "#{rank} You",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pts ahead of you",
