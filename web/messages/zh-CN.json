@@ -41,6 +41,8 @@
     "cityNote": "Google AI Mode、AI Overviews 和 API 模型支持按城市提问。ChatGPT、Gemini 和 Grok 按国家/地区作答，因此请同时追踪国家/地区以查看其结果。"
   },
   "promptCard": {
+    "apiGroup": "{provider}（API）",
+    "scraperGroup": "{provider}（Scraper）",
     "save": "保存更改",
     "cancelEdit": "取消编辑",
     "edit": "编辑 Prompt",
@@ -446,6 +448,7 @@
       "setByline": "更改署名设置需要订阅方案",
       "changeContentSettings": "更改内容设置需要订阅方案",
       "disconnectIntegrations": "断开集成需要订阅方案",
+      "requestIntegrations": "请求集成需要订阅方案",
       "changeChatSettings": "更改 Chat 设置需要订阅方案",
       "changeTags": "更改标签需要订阅方案",
       "removeTags": "移除标签需要订阅方案"
@@ -696,6 +699,11 @@
     "close": "关闭"
   },
   "common": {
+    "pager": {
+      "next": "下一页",
+      "previous": "上一页",
+      "range": "第 {start}–{end} 条，共 {total} 条"
+    },
     "loading": "正在加载...",
     "error": "出错了。",
     "retry": "重试",
@@ -767,9 +775,15 @@
     "agents": "智能体",
     "history": "历史记录",
     "agentsInActionCenter": "智能体 · 位于行动中心",
+    "connectAiAppsSection": "关联 AI 应用 (MCP)",
     "toggleMenu": "切换导航菜单",
     "keepSidebarOpen": "保持侧边栏展开",
     "collapseSidebar": "折叠侧边栏",
+    "unpinSidebar": "允许侧边栏隐藏",
+    "modes": "聊天或工作区",
+    "modeChat": "聊天",
+    "modeWorkspace": "工作区",
+    "sectionTabs": "{section}页面",
     "switchToDark": "切换至深色模式",
     "switchToLight": "切换至浅色模式",
     "feedback": "发送反馈",
@@ -866,6 +880,7 @@
   "accountMenu": {
     "open": "账户菜单",
     "openFor": "{name}，账户菜单",
+    "userNameFallback": "用户名",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {试用 · 今天到期} other {试用 · 剩余 # 天}}",
     "settings": "设置",
@@ -1029,6 +1044,7 @@
     },
     "header": {
       "title": "行动中心",
+      "pageSuffix": "：{page}",
       "agentsSubtitle": "Agent 为您处理周期性工作。在任何操作生效上线前，它们都会先向您请示。"
     },
     "today": {
@@ -2158,7 +2174,12 @@
         "inProgress": "进行中",
         "inProgressSub": "当前正在执行的行动",
         "priority": "最高优先级",
-        "prioritySub": "在所有未完成的行动中"
+        "prioritySub": "在所有未完成的行动中",
+        "startHere": "从这里开始",
+        "topLabel": "{count, plural, other {项重点行动}}",
+        "topNext": "接下来优先处理",
+        "highest": "未处理行动中的最高优先级：{level}",
+        "share": "占未处理的 {percent}%"
       },
       "allActions": "全部",
       "fromProducts": "来自产品",
@@ -2266,7 +2287,11 @@
         "open": "{count} 项待处理",
         "closed": "本周已关闭 {count} 项",
         "closedHint": "在最近 {days} 天内已完成或已忽略。点击查看列表。",
-        "new": "自您上次访问以来新增 {count} 项"
+        "new": "自您上次访问以来新增 {count} 项",
+        "openLabel": "{count, plural, other {项未处理行动}}",
+        "inProgress": "{count} 项进行中",
+        "inProgressHint": "有人正在处理的行动。点击查看列表。",
+        "bar": "{atRisk} 项风险，{opportunities} 项机会，{other} 项其他"
       },
       "newMark": {
         "label": "新",
@@ -4011,6 +4036,7 @@
     "reviewPage": {
       "title": "待审核",
       "subtitle": "由 Agent 编写但缺少具体页面、变更内容、完成标准或核查方式的任务。请补全缺失内容并批准加入对应行动，或直接忽略。",
+      "subtitleNamed": "<name>待审核</name> · 智能体编写的任务缺少具体页面、改动、完成标准或检查方式。请补全缺失内容并批准到对应行动，或忽略。",
       "noBrand": "选择品牌以查看其待审核的任务。",
       "managersOnly": "仅管理员和经理可审核任务。",
       "empty": "没有待审核的内容。Agent 编写但缺少页面、变更内容、完成标准或核查方式的任务会显示在这里。",
@@ -4367,7 +4393,8 @@
     "keyMissingBody": "对话功能使用您自己的 Anthropic、OpenAI、Google Gemini、Microsoft Azure OpenAI 或 OpenRouter 密钥——费用将计入该账户，而非 Ansvisor。请在“设置”中添加密钥以解锁对话。",
     "goToSettings": "前往“设置”",
     "planGateTitle": "智能体是 {plan} 专享功能",
-    "planGateBody": "升级您的方案，即可与仪表盘对话，了解可见度、竞争对手、引用及内容差距。"
+    "planGateBody": "升级您的方案，即可与仪表盘对话，了解可见度、竞争对手、引用及内容差距。",
+    "sendFailed": "发送消息失败"
   },
   "chatWhy": {
     "aria": "变动原因",
@@ -7068,6 +7095,7 @@
       "perMonth": "{price}/月",
       "trial": "试用",
       "custom": "定制合同",
+      "includes": "您的方案包含{list}。",
       "chips": {
         "platforms": "{count, plural, other {# 个 AI 平台}}",
         "fullAuto": "全自动",
@@ -7102,8 +7130,14 @@
       }
     },
     "roles": {
-      "title": "角色与权限",
-      "lead": "管理此工作区中应用内及通过 Chat 的操作权限。Chat 均代表当前登录用户的身份操作，权限绝不会超出该用户自身权限。",
+      "leadShort": "聊天以已登录用户的身份运行，权限绝不会超过该用户。",
+      "cards": {
+        "label": "各角色的用途",
+        "admin": "表中的全部权限，包括账单、团队、聊天策略和密钥。",
+        "manager": "可修改工作区、运行追踪和 AI，并在点击确认后发布；无账单、团队、策略和密钥权限。",
+        "analyst": "可查看全部内容并处理日常工作；不能修改工作区。",
+        "agency_partner": "同分析师：可查看全部内容并处理日常工作；不能修改工作区。"
+      },
       "readOnly": "您的身份是{role, select, manager {经理} analyst {分析师} other {代理商合作伙伴}} · 此处仅只读",
       "readOnlyNote": "仅管理员可更改角色",
       "members": "成员",
@@ -7128,6 +7162,12 @@
         "manager": "批准后写入 · 点击后执行",
         "analyst": "只读撰写者 · 需向管理员申请",
         "agency_partner": "只读撰写者 · 需向管理员申请"
+      },
+      "throughChatShort": {
+        "admin": "全部",
+        "manager": "需确认",
+        "analyst": "只读",
+        "agency_partner": "只读"
       },
       "matrix": {
         "title": "各角色权限说明",
@@ -7223,6 +7263,7 @@
       "switches": {
         "title": "管理员开关",
         "onlyAdmins": "仅管理员可更改这些设置",
+        "managerExecuteShort": "经理可发布和发送",
         "managerExecute": "经理可在点击后发布、创建 PR 以及发送外部邮件",
         "managerExecuteNote": "无论由谁运行，EXECUTE 始终需要手动点击",
         "fullAuto": "成员可以使用全自动",
@@ -7232,6 +7273,7 @@
         "offFor": "对 {groups} 关闭",
         "needsPlan": "需要 {plan} 计划",
         "setBy": "由 {name} 设置",
+        "more": "了解更多：{name}",
         "groups": {
           "publishing": "发布",
           "email_outreach": "电子邮件与外联",
@@ -7264,6 +7306,8 @@
       "yours": "您的申请",
       "lead": "来自 Chat 和“设置”中的“向您的管理员申请”请求。由第一位采取行动的管理员进行裁决。",
       "leadYours": "您向管理员申请的内容及其决定。",
+      "source": "来自聊天和设置",
+      "how": "申请如何运作",
       "empty": "暂无申请。",
       "emptyYours": "您尚未提交任何请求。",
       "loadError": "无法加载请求。",
@@ -10217,7 +10261,13 @@
       "recommend": "正在生成 AI 建议…"
     },
     "emptyTitle": "审计任意页面在 AI 搜索中的就绪情况",
-    "emptyBody": "在上方输入 URL，对照 48 项 AEO/GEO 信号进行评分，并获取由 AI 生成的修复建议。"
+    "emptyBody": "在上方输入 URL，对照 48 项 AEO/GEO 信号进行评分，并获取由 AI 生成的修复建议。",
+    "urlAria": "网站 URL",
+    "chartScore": "得分：<b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label}（未通过）",
+      "warning": "{label}（警告）"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10542,31 +10592,37 @@
   },
   "auth": {
     "signIn": "登录",
-    "signUp": "注册",
-    "signInSubtitle": "欢迎回来！继续前往您的工作区。",
-    "signUpHeadline": "成为 AI 给出的答案。",
+    "logIn": "登录",
+    "logInTitle": "登录 Ansvisor",
+    "signUpTitle": "创建 Ansvisor 账户",
+    "noAccountLine": "还没有账户？<link>注册</link>。",
+    "hasAccountLine": "已有账户？<link>登录</link>。",
+    "logInWith": "使用 {provider} 登录",
+    "signUpWith": "使用 {provider} 注册",
+    "or": "或",
+    "home": "主页",
     "signOut": "退出登录",
     "email": "邮箱",
     "workEmail": "工作邮箱",
     "workEmailSuggested": "建议使用工作邮箱",
-    "language": "语言",
+    "languageCurrent": "语言：{language}",
     "languageFailed": "无法更改语言,请重试。",
     "password": "密码",
     "forgotPassword": "忘记密码？",
-    "noAccount": "还没有账号？",
-    "hasAccount": "已有账号？",
     "createAccount": "创建账号",
-    "signingIn": "正在登录...",
+    "loggingIn": "正在登录...",
     "signingUp": "正在创建账号...",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
     "passwordRuleLength": "至少 8 个字符",
     "fullName": "姓名",
     "fullNamePlaceholder": "John Doe",
     "magicLink": "发送登录链接",
     "magicLinkSent": "请查收包含登录链接的邮件。",
     "verificationEmailSent": "我们已向您发送了一封验证邮件。请查看收件箱以确认您的账号。",
-    "verificationPending": "我们已向您的收件箱发送了一封验证邮件。登录前请点击链接验证您的账号。",
+    "verificationPending": "我们已向您的邮箱发送了验证邮件。登录前请点击链接验证账户。",
     "forgotPasswordTitle": "重置密码",
     "forgotPasswordSubtitle": "输入您的邮箱，我们将向您发送重置密码的链接。",
     "sendResetLink": "发送重置链接",
@@ -10580,7 +10636,6 @@
     "updatePassword": "更新密码",
     "updatingPassword": "更新中...",
     "passwordUpdated": "您的密码已更新。您现在可以登录了。",
-    "orContinueWith": "或通过以下方式继续",
     "termsAgreement": "创建账号即表示您同意我们的",
     "termsOfService": "服务条款",
     "and": "和",
@@ -10595,7 +10650,6 @@
       "emailNotConfirmed": "请先验证您的邮箱地址。请检查收件箱中的确认链接。",
       "signOutError": "退出登录失败，请重试。"
     },
-    "tracksEngines": "追踪 ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10624,8 +10678,8 @@
       "terms": "条款",
       "privacy": "隐私"
     },
-    "oauthSignInLine": "<b>登录以将 {app} 连接到 Ansvisor。</b>接下来，您将选择它拥有的权限。",
-    "oauthSignInLineUnchecked": "<b>登录以将应用连接到 Ansvisor。</b>接下来，您将选择它拥有的权限。"
+    "oauthSignInLine": "<b>登录以将 {app} 关联到 Ansvisor。</b>接下来，您将选择它可执行的操作。",
+    "oauthSignInLineUnchecked": "<b>登录以将应用关联到 Ansvisor。</b>接下来，您将选择它可执行的操作。"
   },
   "oauthConsent": {
     "metaTitle": "连接应用",
@@ -14305,6 +14359,10 @@
     },
     "title": "内容机会",
     "description": "AI 驱动的内容建议，助您提升在 AI 生成答案中的可见度。",
+    "header": {
+      "title": "内容",
+      "pageSuffix": "：{page}"
+    },
     "opportunities": "机会",
     "autoGeneratedHint": "随着跟踪数据的不断积累，系统将自动生成内容机会。",
     "flowNote": {
@@ -14642,7 +14700,34 @@
       "primaryAsset": "主要",
       "resultsTitle": "结果",
       "resultsPending": "已完成。自 {date} 起开始衡量（需经过一个完整周期）。",
-      "resultsUnavailable": "从此机会发送的操作已不再可用。"
+      "resultsUnavailable": "从此机会发送的操作已不再可用。",
+      "notFound": "未找到该机会。",
+      "backAria": "返回内容列表",
+      "scoreBadge": "得分：{score}",
+      "intents": {
+        "comparison": "对比",
+        "howTo": "操作指南",
+        "whatIs": "是什么",
+        "bestTop": "最佳 / 排行",
+        "vsReview": "对比 / 评测",
+        "recommendation": "推荐",
+        "problemSolving": "问题解决",
+        "other": "其他"
+      },
+      "fanoutTitle": "观测到的 fan-out 查询",
+      "fanoutSearched": "被回答引擎搜索 {count} 次",
+      "brief": {
+        "title": "内容简报",
+        "words": "约 {count} 字",
+        "cta": "CTA",
+        "limitTitle": "已达本月简报上限",
+        "limitBody": "您已用完本计费周期内方案包含的全部 {limit} 份内容简报。请升级以提高上限，或等待订阅续订后额度重置。",
+        "upgrade": "升级方案",
+        "emptyTitle": "暂无内容简报",
+        "remaining": "本计费周期剩余 {remaining}/{limit} 份简报",
+        "outline": "简报大纲",
+        "competitorInsights": "竞争对手洞察"
+      }
     },
     "webhook": {
       "title": "Webhook 设置",
@@ -14740,7 +14825,8 @@
     "newSignal": "检测到新信号",
     "newSignalScoreRose": "之前已完成，且其机会自那时起持续增长：评分从 {from} 升至 {to}。",
     "newSignalGainLost": "之前已完成，但成效未能保持：在优化后这些 Prompt 上的可见度为 {after}%，而目前为 {now}%。",
-    "noWorkflowConnected": "未连接工作流。"
+    "noWorkflowConnected": "未连接工作流。",
+    "selectBrand": "请选择品牌以查看内容机会。"
   },
   "traffic": {
     "chat": {
@@ -14806,6 +14892,7 @@
       "failed": "导出失败。请重试。",
       "tooLarge": "此范围内的访问量超过 {max} 次，单次导出数据量过大。请选择较短的时间范围。",
       "sheets": {
+        "aiValue": "来自 AI 的收入",
         "filters": "筛选条件",
         "kpis": "KPI 指标",
         "trend": "趋势",
@@ -14820,10 +14907,14 @@
         "bots": "AI 漫游器",
         "botPages": "AI 漫游器读取的页面",
         "uncrawledPages": "被引用但无搜索漫游器读取的页面",
-        "visits": "访问次数",
-        "aiValue": "来自 AI 的收入"
+        "visits": "访问次数"
       },
       "columns": {
+        "orders": "订单",
+        "currency": "币种",
+        "snippetConversions": "转化（Ansvisor 跟踪）",
+        "revenuePerSession": "每会话收入",
+        "purchases": "购买",
         "setting": "设置",
         "metric": "指标",
         "value": "值",
@@ -14883,12 +14974,7 @@
         "redirectType": "重定向类型",
         "redirectReason": "推荐原因",
         "lastVisit": "最后访问时间 (UTC)",
-        "landingStatus": "访客收到的状态",
-        "purchases": "购买",
-        "revenuePerSession": "每会话收入",
-        "snippetConversions": "转化（Ansvisor 跟踪）",
-        "currency": "币种",
-        "orders": "订单"
+        "landingStatus": "访客收到的状态"
       },
       "metrics": {
         "visits": "AI 引荐访问量",
@@ -14900,6 +14986,10 @@
         "platforms": "平台"
       },
       "notes": {
+        "sameDays": "同期，用于比较",
+        "googleOrganic": "Google 自然搜索",
+        "otherAssistants": "其他",
+        "noAiValue": "暂无来自 AI 访问的收入或转化",
         "lowSample": "样本量不足：本周期或上一周期的访问量少于 30 次",
         "new": "新增：上一周期无访问量",
         "noPreviousPeriod": "全部时间没有上一周期数据",
@@ -14920,11 +15010,7 @@
         "noUncrawled": "最近 30 天内引用的每个页面均已被 AI 搜索 bot 读取",
         "uncrawledMore": "{count, plural, other {还有 # 个页面未列出}}",
         "noBrokenLinks": "在此范围内，没有 AI 访客访问不存在的页面",
-        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数",
-        "noAiValue": "暂无来自 AI 访问的收入或转化",
-        "otherAssistants": "其他",
-        "googleOrganic": "Google 自然搜索",
-        "sameDays": "同期，用于比较"
+        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数"
       },
       "surfaceNames": {
         "shopping": "{platform} 购物"
@@ -15019,6 +15105,15 @@
         "until": "截至 {day} 的 Google 点击次数：Google 的报告通常有约两天的延迟。",
         "legend": "每条折线在有数据的首日均以 100 为基准。AI Overviews 和 AI Mode 的点击属于 Google 自然搜索点击的一部分，无法单独拆分。",
         "markers": "琥珀色虚线标记了操作进入操作中心或添加 Prompt 的日期。"
+      },
+      "titles": {
+        "24h": "AI 引荐趋势 — 过去 24 小时",
+        "7d": "AI 引荐趋势 — 过去 7 天",
+        "30d": "AI 引荐趋势 — 过去 30 天",
+        "90d": "AI 引荐趋势 — 过去 90 天",
+        "all": "AI 引荐趋势 — 全部时间",
+        "custom": "AI 引荐趋势 — {from} – {to}",
+        "plain": "AI 引荐趋势"
       }
     },
     "platforms": {
@@ -15240,6 +15335,11 @@
           "what": "Fastly 通过 HTTPS 向 Ansvisor 发送请求日志；仅统计具有已验证 User Agent 和源 IP 的 AI 爬虫。",
           "cost": "所有传入的日志记录都计入每月原始日志上限，包括非 AI 爬虫的请求。"
         },
+        "netlify_log_drain": {
+          "name": "Netlify 日志转发",
+          "what": "Netlify 通过 HTTPS 将您网站的请求日志发送到 Ansvisor；仅统计用户代理和来源 IP 均已验证的 AI 机器人。",
+          "cost": "Netlify 日志转发仅在 Enterprise 方案中提供。所有传入的日志记录都会计入每月原始日志上限，包括非 AI 机器人的请求。"
+        },
         "log_webhook": {
           "name": "任何服务器（Webhook）",
           "what": "任何服务器或 CDN：您的日志传输程序以 JSON 行的形式发送访问日志；Ansvisor 会保留 AI 爬虫日志并丢弃其余部分。",
@@ -15267,6 +15367,11 @@
           "在 Fastly 中，打开您的服务并添加一个 HTTPS 日志端点。",
           "设置下方的端点 URL，使用 POST，将 Content-Type 设置为 application/json，并添加下方的自定义标头（包含 Bearer 值的 Authorization）。",
           "选择带有换行分隔输出（Newline delimited）的 JSON 日志条目以及自定义日志行格式。粘贴下方的格式，然后激活服务配置。Ansvisor 会自动响应 Fastly 对其 API 端点的域名控制验证；您无需添加 DNS 记录。"
+        ],
+        "netlify_log_drain": [
+          "在 Netlify 中打开您网站的日志转发（Enterprise 方案），并添加 General HTTP endpoint 转发。",
+          "设置下方的端点 URL 并选择 JSON 格式，然后添加下方的自定义 Authorization 标头。",
+          "Ansvisor 会读取每条记录的 user_agent、client_ip、url、status_code、timestamp 和 country，并仅保留 AI 机器人。"
         ],
         "log_webhook": [
           "在您的日志收集器（Vector、Fluent Bit、Logstash 或您自己的脚本）中，添加一个向下方端点发送 POST 请求的 HTTP 输出。",
@@ -15353,6 +15458,7 @@
       "noData": "{source} 中无此范围内的数据",
       "showAllTime": "显示全部时间",
       "sections": {
+        "aiRevenue": "来自 AI 的收入",
         "aiShare": "AI 流量占比",
         "engagedVisits": "互动访问量",
         "keyEvents": "来自 AI 的关键事件",
@@ -15361,8 +15467,7 @@
         "pageValue": "哪些高价值页面未获得 AI 流量",
         "googleTrend": "AI 访问量对比 Google 点击次数",
         "googlePages": "AI 可能正在抢夺哪些页面的 Google 点击次数",
-        "googleQueries": "您尚未跟踪的 Google 查询",
-        "aiRevenue": "来自 AI 的收入"
+        "googleQueries": "您尚未跟踪的 Google 查询"
       }
     },
     "google": {
@@ -15670,6 +15775,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AI 流量",
+      "overview": "概览",
+      "pages": "页面",
+      "conversions": "转化",
+      "google": "Google Search",
+      "bots": "AI 机器人",
+      "visits": "访问"
+    },
     "page": {
       "subtitle": "来自 AI 的网站访问",
       "range": "第 {start}–{end} 条,共 {total} 条",
@@ -15687,6 +15801,16 @@
         "time": "时间",
         "country": "国家/地区"
       }
+    },
+    "range": {
+      "24h": "过去 24 小时",
+      "7d": "过去 7 天",
+      "30d": "过去 30 天",
+      "90d": "过去 90 天",
+      "custom": "{from} – {to}",
+      "customFrom": "自 {from} 起",
+      "customTo": "至 {to}",
+      "selected": "所选时段"
     }
   },
   "ads": {
@@ -16222,6 +16346,13 @@
     },
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
+    "textView": {
+      "label": "Prompt 文本",
+      "full": "完整文本",
+      "fullHint": "完整显示每个 Prompt",
+      "compact": "紧凑",
+      "compactHint": "每个 Prompt 最多显示两行；悬停查看其余部分"
+    },
     "description": "探索各大 AI 平台的查询量与趋势。",
     "similarTopics": {
       "aiTitle": "预估 AI 搜索量",
@@ -16603,9 +16734,15 @@
       "silentTitleNoDate": "{engine} 通常会共享其回答背后的搜索查询，但在此时间段内未收到任何数据。",
       "silentBody": "其回答仍照常跟踪；仅缺少搜索查询列表。",
       "notSharedNote": "{engines} 不提供其回答背后的搜索查询，因此无法在此显示。",
+      "notSharedAbout": "为何未列出这些引擎",
       "enginesLegend": "彩色：在此时间范围中共享了此 Prompt 的搜索。淡色：已追踪，但未共享任何搜索。",
       "engineEmptyTitle": "在{range}内没有 {engine} 搜索",
       "engineEmptyBody": "{engine} 通常会共享其回答背后的搜索。请尝试选择更长的时间范围。",
+      "about": "关于查询 fan-out",
+      "byPromptShort": "按回答实际触发的子查询对您追踪的 Prompt 分组。展开 Prompt 可查看其 fan-out。",
+      "byPromptLong": "按回答实际触发的子查询对您追踪的 Prompt 分组。展开 Prompt 可查看观测到的 fan-out。“含 fan-out 的回答”是该 Prompt 的已追踪回答中执行过实时搜索的数量。",
+      "frequencyShort": "回答引擎最常执行的子查询（{range}），均为观测所得，而非预测。点击 + 即可追踪。",
+      "frequencyLong": "回答引擎在生成您的回答时实际执行的子查询（{range}），均为观测所得，而非预测。按搜索次数排序。点击 + 追踪，即可衡量其自身可见度。",
       "sourceNote": "Perplexity 已不再追踪,Bing AI Mode 也不公开其搜索,因此这些数据仅来自 ChatGPT,而它只在部分日期提供。数量比以前少。",
       "emptyTitle": "尚未捕获到 fan-out",
       "emptyBody": "ChatGPT 的搜索仅在某些日期进行抽样，而 ChatGPT API 在执行搜索时会共享这些搜索。Google AI Overviews、AI Mode 和 Gemini 不会共享。一旦这些引擎为您的 Prompts 运行，搜索将显示在此处。",
@@ -17352,7 +17489,11 @@
       "allTopics": "所有主题",
       "search": "搜索",
       "searchPlaceholder": "搜索 Prompt…",
-      "searchPlaceholderPerception": "搜索关键词…"
+      "searchPlaceholderPerception": "搜索关键词…",
+      "searchPlaceholderSummary": "按 Prompt 文本筛选…",
+      "searchSummary": "按 Prompt 文本筛选",
+      "searchPerception": "搜索关键词",
+      "closeSearch": "关闭搜索"
     },
     "overview": {
       "sectionLabel": "提及概览",
@@ -18823,9 +18964,12 @@
     "mentionEvidenceDescription": "在此期间最常提及您的回答，附带提及处上下文段落。",
     "newestFirst": "最新优先。",
     "citationEvidence": "引用佐证",
-    "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。"
+    "citationEvidenceDescription": "在此期间 AI 回答最常引用的 URL，以及浮现这些引用的受跟踪 Prompts。",
+    "newCount": "新增 {count}"
   },
   "settings": {
+    "integrations_timedOut": "连接超时，请重试。",
+    "integrations_connectedToast": "已关联 {label}",
     "title": "设置",
     "description": "管理您的项目与账户设置。",
     "account": "账户",
@@ -18835,7 +18979,26 @@
     "team": "团队",
     "rolesAccess": "角色与权限",
     "teamRolesAccess": "团队、角色与权限",
+    "teamViews": {
+      "label": "团队视图",
+      "members": "成员",
+      "roles": "角色与权限",
+      "requests": "申请"
+    },
     "chatSettings": "聊天",
+    "nav": {
+      "label": "设置分区",
+      "back": "设置",
+      "backLabel": "退出设置并返回主页",
+      "billing": "方案与账单",
+      "rolesAccess": "团队与访问",
+      "groups": {
+        "account": "账户",
+        "workspace": "工作区",
+        "brandData": "品牌与数据",
+        "chatApi": "聊天与 API"
+      }
+    },
     "whiteLabel": {
       "title": "白标",
       "description": "在发送给客户的内容中展示您代理机构的品牌：使用您的 Logo、主色调、公司名称和页脚，而非 Ansvisor 的品牌标识。",
@@ -18887,27 +19050,56 @@
       "title": "菜单访问权限",
       "new": "新建",
       "notAllowed": "仅管理员以及经管理员授权的经理可以选择各角色在菜单中看到的内容。",
-      "note": "隐藏某个板块仅会将其从菜单中移除。相关页面仍可通过链接打开，且各角色在其中的操作权限不会改变。任何人都无法从管理员的菜单中移除板块（仅其自身的工作区可缩小显示范围），且 Action Center 会显示在所有人的菜单中。",
+      "subtitle": "选择每个角色在左侧菜单中可见的内容",
+      "whatHidingDoes": "隐藏的作用",
+      "points": {
+        "hideOnly": "隐藏仅会将分区从菜单中移除，其页面仍可通过链接打开。",
+        "rights": "各角色在其中可执行的操作不变。",
+        "admins": "任何人都无法从管理员的菜单中移除分区（仅其自身的工作范围会缩小菜单）。",
+        "actionCenter": "行动中心显示在所有人的菜单中。"
+      },
+      "views": {
+        "label": "菜单访问视图",
+        "roles": "角色",
+        "people": "成员",
+        "who": "谁可以更改"
+      },
       "rolesTitle": "各角色可见的板块",
-      "rolesDescription": "为拥有特定角色的成员选择左侧菜单中显示的内容。您可以从预设组合开始，然后进行微调。",
       "section": "板块",
+      "footGroup": "菜单底部",
+      "tabTag": "标签页",
+      "onEveryMenu": "在所有人的菜单中",
+      "connectAiAppsNote": "隐藏只会移除菜单中的 MCP 按钮。MCP 仍按各角色的权限正常工作。",
+      "tabNote": "隐藏标签页会将其从所属区域的标签中移除，页面仍可通过链接打开。",
+      "columnCount": "{count}/{total}",
+      "preview": {
+        "label": "菜单预览",
+        "title": "预览",
+        "live": "勾选时实时更新",
+        "as": "预览以下对象的菜单",
+        "locked": "不在您的方案中"
+      },
       "everything": "全部内容",
       "useSet": "使用预设…",
       "useSetLabel": "从现成预设填充{role}",
       "sees": "{role}可见{section}",
       "alwaysOn": "所有人可见{section}",
       "adminSees": "管理员可见{section}",
-      "otherGroup": "其他",
       "saveFailed": "无法保存菜单。请重试。",
       "loadFailed": "无法加载菜单访问权限。",
       "managersTitle": "谁可以修改菜单",
       "managersDescription": "管理员始终可以修改。也可以允许经理修改：他们将能看到此页面，但无法访问管理员的其他设置。",
       "managersAdminOnly": "仅管理员可选择谁能修改菜单。",
+      "aboutManagers": "关于谁可以更改菜单",
+      "adminsAlways": "管理员 · 始终",
+      "openTeam": "打开团队",
       "noManagers": "暂无经理。请先在“团队”中为成员分配经理角色。",
       "canChangeMenus": "可修改菜单",
       "canChangeMenusLabel": "{name}可以修改菜单",
       "peopleTitle": "人员",
       "peopleDescription": "每个人的菜单为其角色所属版块，加上您在此处设置的例外项，并受其自行选择的工作区限制。",
+      "peopleShort": "针对个人的例外",
+      "aboutPeople": "个人菜单的构成方式",
       "noPeople": "目前仅有管理员。请在“团队”中邀请人员。",
       "person": "人员",
       "workAreas": "其工作区",
@@ -19204,6 +19396,7 @@
     "billing": "账单",
     "danger": "危险区域",
     "displayName": "显示名称",
+    "displayNamePlaceholder": "您的姓名",
     "email": "电子邮件",
     "timeZone": {
       "label": "时区",
@@ -19277,7 +19470,7 @@
       "trialNote": "您的免费试用包含入门 AI 额度。启用方案即可获取完整的每月 AI 使用量。",
       "trialWarning": "您的试用 AI 额度即将用尽。立即启用方案即可获取完整的每月 AI 使用量。",
       "trialEnds": "试用将于 {date} 结束",
-      "morePlans": "下方更高级别的方案包含更多配额。",
+      "morePlans": "更高级的方案（在“方案”中）包含更多用量。",
       "features": {
         "improve": "“改进”建议",
         "content": "内容编辑器（大纲、内容 Agent、质量检查）",
@@ -19299,7 +19492,11 @@
       },
       "chat": "智能体对话使用您自己的 AI 密钥运行，因此不消耗此额度。",
       "chatMetered": "对话也会消耗此额度。使用您自己的 AI 密钥进行的对话不计入。",
-      "failed": "无法读取本周期的 AI 使用量。请稍后重试。"
+      "failed": "无法读取本周期的 AI 使用量。请稍后重试。",
+      "short": "由应用的 AI 功能共用",
+      "shortChat": "由聊天和应用的 AI 功能共用",
+      "howShared": "AI 用量如何共用",
+      "breakdown": "用量明细"
     },
     "addOns": {
       "title": "附加组件",
@@ -19384,7 +19581,10 @@
           "stepsLead": "每一档的折扣仅适用于超出上一档的部分:",
           "step": "超过 {from}/{interval, select, year {年} other {月}} 的部分享 {percent}% 折扣",
           "yours": "· 当前",
-          "nextTag": "· 下一档"
+          "nextTag": "· 下一档",
+          "how": "批量折扣如何运作",
+          "base": "基础价",
+          "markPercent": "优惠 {percent}%"
         },
         "unit": "<b>1 个 slot</b> = 在该平台的 1 个地区每天追踪 1 个 Prompt。",
         "unitInfo": "什么是 slot?",
@@ -19401,6 +19601,8 @@
         "extraOn": "{platform} 的额外 slots",
         "was": "原为 {slots}",
         "undo": "撤销",
+        "groupIncluded": "包含在您的方案中",
+        "groupAdd": "添加平台",
         "footer": "价格取决于各平台的追踪成本:某些回答需要更多处理(例如 Perplexity)。年付:免费赠送 2 个月。"
       },
       "tracking": {
@@ -19424,6 +19626,9 @@
         "title": "AI 用量加购",
         "description": "一次性付款。在您的套餐于 {date} 续订前，增加 AI 用量、简报和机会数；不会自动续订。",
         "descriptionNoDate": "一次性付款。在您的套餐续订前，增加 AI 用量、简报和机会数；不会自动续订。",
+        "short": "一次性付款 · 有效期至 {date} · 不会续订",
+        "shortNoDate": "一次性付款 · 有效期至方案续订 · 不会续订",
+        "what": "充值包包含什么",
         "label": "AI 用量加购",
         "none": "无",
         "option": "+{multiplier}倍",
@@ -19596,7 +19801,15 @@
     "invoiceAmount": "金额",
     "invoiceStatus": "状态",
     "invoiceDownload": "下载",
+    "invoiceDownloadOne": "下载发票 {number}",
+    "billingTabs": {
+      "label": "账单视图",
+      "addOns": "附加组件",
+      "plans": "方案",
+      "invoices": "发票"
+    },
     "noInvoices": "暂无发票。",
+    "invoicesLoadFailed": "加载发票失败",
     "noSubscription": "未找到生效中的订阅。",
     "planChanged": "方案更新成功。",
     "subscriptionCanceled": "您的订阅已取消。",
@@ -19614,15 +19827,24 @@
     "planCards": {
       "expandable": "+ 附加项",
       "expandableHint": "Growth 可随时在“设置 › 账单”中添加更多:额外追踪、额外品牌和 AI 用量充值。",
+      "includes": "包含：",
+      "everythingIn": "包含 {plan} 的全部功能，另加：",
+      "mostPopular": "最受欢迎",
+      "yourPlan": "您的方案",
+      "customName": "定制版",
+      "customTagline": "适用于大规模管理 AI 可见度的大型企业和代理商。",
+      "customFrom": "起",
       "starter": {
         "tagline": "适合刚开始进行 AI 可见度监测与优化的小型团队。",
-        "engines": "ChatGPT 和 Gemini 追踪",
+        "engines": "2 个 AI 平台",
+        "enginesHint": "ChatGPT 和 Google Gemini",
         "extras": ["MCP 和 API 访问权限"],
         "extrasChat": ["Chat 与 Agent"]
       },
       "growth": {
         "tagline": "适合希望监测 AI 可见度并针对 AI 搜索优化内容的发展中团队。",
-        "engines": "ChatGPT、Gemini、Google AI Mode 和 Google AI Overviews 追踪",
+        "engines": "5 个 AI 平台",
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode 和 Bing AI Mode",
         "extras": ["多区域追踪", "白标报告与导出", "Looker Studio"],
         "extrasChat": ["Chat 与 Agent", "全自动模式，支持 Agent 独立发布"]
       },
@@ -19655,6 +19877,11 @@
     "apiKeys_mcpEndpoint": "MCP 端点",
     "apiKeys_mcpEndpointHint": "创建密钥以获取适用于 Claude、Codex、Cursor 及其他 MCP 客户端的即贴即用配置。请参阅 <link>MCP 指南</link>。",
     "apiKeys_planNote": "在 Starter 套餐和免费试用期内，MCP 工具和 API 仅拥有读取权限。进行更改需要 Growth 套餐。",
+    "apiKeys_loadFailed": "加载失败",
+    "apiKeys_createFailed": "创建失败",
+    "apiKeys_revokeFailed": "撤销失败",
+    "apiKeys_revokedToast": "密钥已撤销",
+    "apiKeys_copied": "已复制到剪贴板",
     "apiKeys_noKeys": "暂无 API 密钥。创建一个以连接 MCP 服务器。",
     "apiKeys_revoked": "已撤销",
     "apiKeys_created": "创建于 {date} · 上次使用于 {lastUsed}",
@@ -19714,14 +19941,22 @@
       "zed": "添加到您的 Zed settings.json。"
     },
     "apiKeys_name": "名称",
-    "agent_description": "Ansvisor 的 Chat 使用您在对应提供商处的自有账户下的 AI 模型进行回答，因此使用量将从该账户计费，而非由 Ansvisor 计费。添加一个或多个提供商的密钥，并选择 Chat 使用的提供商。密钥采用加密存储；Ansvisor 支持团队无法读取。",
+    "agent_description": "Ansvisor 的聊天使用您在服务商处的自有账户调用 AI 模型作答，因此用量由该账户而非 Ansvisor 计费。请为一个或多个服务商添加密钥，并选择聊天使用的服务商。",
+    "agent_tagline": "用您自己的 AI 账户运行聊天",
+    "agent_taglineMetered": "用您自己的 AI 账户运行聊天和智能体",
+    "agent_howItWorks": "自有 AI 密钥如何运作",
+    "agent_encrypted": "密钥加密存储，Ansvisor 支持人员无法读取。",
+    "agent_keyInUse": "使用中的密钥",
+    "agent_otherProviders": "其他服务商",
+    "agent_allProviders": "服务商",
+    "agent_otherProvidersNote": "由您在各服务商处的自有账户计费",
     "agent_usedByChat": "供 Chat 使用",
     "agent_keySaved": "密钥已保存",
     "agent_savedAt": "保存于 {date}",
     "agent_savedBy": "由 {email} 保存",
     "agent_modelInUse": "模型 {model}",
     "agent_noKey": "尚无密钥。在保存密钥之前，该组织中的所有人都无法使用 Chat。",
-    "agent_descriptionMetered": "Chat 消耗您方案的每月 AI 额度。在 Enterprise 方案中，管理员可以改为关联您自己的 AI 提供商账户：届时 Chat 将使用该账户运行，并由提供商向该账户计费。密钥均加密存储，Ansvisor 支持团队无法读取。",
+    "agent_descriptionMetered": "聊天使用您方案的每月 AI 额度运行。在 Enterprise 方案中，管理员可改为关联您在 AI 服务商处的自有账户：聊天将使用该账户运行，并由服务商向该账户计费。",
     "agent_kept": "您保存的密钥将继续支持 Chat 运行至 {date}。此后，Chat 将使用您方案的每月 AI 额度。自带 AI 密钥仅适用于 Enterprise 方案。",
     "agent_locked": "自带 AI 密钥仅适用于 Enterprise 方案。Chat 将使用您方案的每月 AI 额度运行。",
     "agent_comparePlans": "比较方案",
@@ -19777,6 +20012,8 @@
       "month": "本月：约 <b>{used}</b> / {cap} · 续期日期：{date}",
       "monthNoDate": "本月：约 <b>{used}</b> / {cap}",
       "estimated": "预估",
+      "how": "智能体额度如何运作",
+      "pauses": "达到额度后智能体会暂停，下月自动恢复。",
       "progress": "本月 Agent 用量占限额比例",
       "unreadable": "刚刚无法读取本月用量。请稍后刷新页面。",
       "unavailable": "尚无法修改此限额。请在下次更新后重试。",
@@ -19829,11 +20066,6 @@
     "integrations_propertyMapping": "属性映射",
     "integrations_notMapped": "未映射",
     "integrations_selectProperty": "选择一个属性",
-    "integrations_stores": "商店与商城",
-    "integrations_cms": "内容管理系统",
-    "integrations_team": "团队与提醒",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "商家资料",
     "integrations_description": "连接外部数据源。连接将与您的整个组织共享。",
     "catalog": {
       "title": "产品目录",
@@ -20523,37 +20755,167 @@
     "integrations_connected": "已连接",
     "integrations_notConfigured": "未配置",
     "integrations_comingSoon": "即将推出",
-    "demoIntegrations": {
-      "sampleData": "示例数据",
-      "shopify": {
-        "label": "Shopify",
-        "description": "您 Shopify 商店的商品，用于商品可见度及其页面。"
+    "integrationCards": {
+      "howItWorks": "集成如何运作",
+      "about": "每张卡片显示该集成在当前品牌下的状态。点击卡片即可在侧边面板中关联或修改设置。Google Search Console 和 Analytics 在工作区中只需关联一次，每个品牌再选择各自的资源。商店、CMS、IndexNow、Slack 和 HubSpot 按品牌分别设置。",
+      "filters": {
+        "label": "显示集成",
+        "all": "全部",
+        "connected": "已关联",
+        "builtin": "内置",
+        "data": "数据",
+        "stores": "商店",
+        "cms": "CMS",
+        "workflow": "工作流",
+        "alerts": "提醒与 CRM",
+        "soon": "即将推出"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "“发送至 CMS”将品牌页面发布到您的 WordPress 网站的位置。"
+      "categories": {
+        "data": "数据源",
+        "stores": "商店",
+        "cms": "CMS",
+        "workflow": "工作流",
+        "alerts": "提醒与 CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "“发送至 CMS”将品牌页面发布到您的 Framer 网站的位置。"
+      "status": {
+        "checking": "正在检查…",
+        "unavailable": "无法检查",
+        "no_brand": "未选择品牌",
+        "connected": "已关联",
+        "not_connected": "未关联",
+        "not_configured": "未配置",
+        "attention": "需注意",
+        "off": "关闭",
+        "locked": "不在您的方案中",
+        "manual": "手动设置",
+        "empty": "暂无目录",
+        "offForBrand": "此品牌已关闭",
+        "notSetUp": "未设置",
+        "noDomain": "暂无域名",
+        "planNeeded": "{plan} 方案"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "“发送到 CMS”将品牌的页面放置在您的 Wix 网站上的位置。"
+      "meta": {
+        "onThisServer": "在此服务器上",
+        "sampleData": "示例数据",
+        "mapped": "{total, plural, other {# 个品牌}}中已映射 {mapped} 个",
+        "catalog": "{sources, plural, other {# 个来源}} · {products, plural, other {# 个产品}}"
+      },
+      "actions": {
+        "manage": "管理",
+        "connect": "关联",
+        "addFeed": "添加数据源",
+        "details": "详情"
+      },
+      "empty": "这里还没有内容。",
+      "emptyConnected": "尚未关联任何集成。请在“全部”中选择一张卡片进行关联。",
+      "storeHint": "请在下方“关联商店”中关联 {store}。其产品会加入该品牌的产品目录。",
+      "items": {
+        "google-search-console": "您网站的真实搜索查询和展示次数。",
+        "google-analytics": "来自 GA4 资源的会话和转化。",
+        "chatgpt-business-hub": "在 ChatGPT 中认领您的企业并纠正其内容。",
+        "merchant-center": "您的产品以及 Merchant Center 报告的问题。",
+        "product-catalog": "每天读取的产品数据源 URL，或您上传的文件。",
+        "store": "关联您的 {store} 商店以读取其产品。",
+        "webflow": "“发送至 CMS”会将页面作为草稿放入 Webflow 集合。",
+        "wordpress": "“发送至 CMS”会将页面作为草稿文章发布到您的网站。",
+        "framer": "“发送至 CMS”会将页面作为草稿放入 Framer CMS 集合。",
+        "wix": "“发送至 CMS”会将页面作为草稿放入您网站的博客。",
+        "indexnow": "页面上线时通知搜索引擎。",
+        "slack": "每日 Pulse 和提醒发送到 Slack 频道。",
+        "hubspot": "来自 AI 回答的联系人、交易和收入。"
+      },
+      "builtIn": {
+        "title": "内置",
+        "tag": "无需设置",
+        "line": "已对您方案中的每个品牌生效。",
+        "included": "已包含",
+        "available": "可用",
+        "learnMore": "了解更多",
+        "setUp": "设置",
+        "openGuide": "打开指南",
+        "items": {
+          "dataforseo": "用于 Prompt 和机会的搜索需求与关键词数据。",
+          "keyword-planner": "用于 Prompt 和主题的 Google 搜索需求。",
+          "mcp": "关联 Claude、ChatGPT、Cursor 及其他 AI 智能体。",
+          "looker-studio": "在您自己的仪表板和报告中使用 Ansvisor 数据。"
+        }
+      },
+      "soon": {
+        "title": "即将推出",
+        "tag": "开发中",
+        "line": "告诉我们您最先需要哪一个：申请越多，排名越靠前。",
+        "lineSelfHosted": "Ansvisor 正在开发中。在 GitHub 上关注某一项，即可在就绪时收到通知。",
+        "badge": "即将推出",
+        "want": "我想要",
+        "requested": "已申请",
+        "wantLabel": "我想要：{name}",
+        "requestedLabel": "已申请：{name}",
+        "requestFailed": "无法保存您的申请。请重试。",
+        "followOnGitHub": "在 GitHub 上关注",
+        "other": {
+          "title": "没有找到您需要的？",
+          "label": "我们应关联哪个工具？",
+          "placeholder": "例如：Shopware、Klaviyo",
+          "send": "发送申请",
+          "sent": "谢谢，我们已收到。",
+          "short": "请填写工具名称。",
+          "long": "请控制在 200 个字符以内。",
+          "tooMany": "您今天已发送 5 条申请。请明天再发。",
+          "failed": "发送失败。请重试。",
+          "selfHosted": "请在 GitHub 上提出，集成规划在那里进行。",
+          "askOnGitHub": "在 GitHub 上提出"
+        },
+        "items": {
+          "google-merchant-center": "用于 AI 购物可见度的产品和购物数据。",
+          "shopify": "目录同步、订单及每个产品的 AI 引荐收入。",
+          "amazon": "商品列表和订单，不含买家数据。",
+          "ebay": "库存和订单。",
+          "walmart": "市场商品和订单。",
+          "etsy": "商品列表和收据。",
+          "trendyol": "产品和订单。",
+          "hepsiburada": "产品和订单。",
+          "ghost": "通过“发送至 CMS”作为草稿文章发送。",
+          "contentful": "通过“发送至 CMS”作为草稿条目发送。",
+          "strapi": "通过“发送至 CMS”作为草稿条目发送。",
+          "sanity": "通过“发送至 CMS”作为草稿文档发送。",
+          "drupal": "通过“发送至 CMS”作为草稿节点发送。",
+          "payload": "通过“发送至 CMS”作为草稿文档发送。",
+          "directus": "通过“发送至 CMS”作为草稿项目发送。",
+          "hubspot-pages": "将网站页面和落地页作为“发送至 CMS”的目标。",
+          "bing-webmaster-tools": "按品牌向 Bing 提交已上线页面。",
+          "posthog": "将产品使用信号与 AI 搜索机会并排呈现。",
+          "akamai": "来自您 CDN 日志的 AI 机器人访问。",
+          "aws-cloudfront": "来自您 CDN 日志的 AI 机器人访问。",
+          "google-cloud-cdn": "来自您 CDN 日志的 AI 机器人访问。",
+          "wordpress-plugin": "由您的网站记录的 AI 机器人访问。",
+          "google-sheets": "导出 Prompt、引用和机会。",
+          "google-docs": "将简报或草稿发送到 Google Docs。",
+          "notion": "将简报或草稿发送到 Notion。",
+          "zapier": "将 Ansvisor 关联到数千款应用。"
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "示例数据"
     },
     "integrations_disconnect": "断开连接",
     "integrations_disconnectDescription": "将为整个组织移除已保存的连接。您可以随时重新连接。",
     "removeMember": "移除团队成员",
     "invitationActions": "邀请操作",
     "team_description": "管理团队成员及其访问权限。",
+    "team_subtitleAccess": "成员及各角色的权限。",
     "team_seatsUsedUnlimited": "已使用 {count, plural, other {# 个席位}}",
     "team_seatsUsed": "已使用 {used} / {max} 个席位",
+    "team_seatsUnlimitedOn": "{plan} 不限席位",
+    "team_seatsOn": "{plan} 方案",
+    "team_planIncludesLabel": "您的方案包含的内容",
+    "team_membersLabel": "成员",
     "team_seatLimitTitle": "已达到席位上限",
     "team_seatLimitDescription": "您的 {plan} 方案包含 {count, plural, other {# 个席位}}。升级以邀请更多团队成员。",
     "team_upgrade": "升级",
     "team_pendingInvitations": "待处理的邀请",
     "team_pendingInvitationsDescription": "尚未接受的邀请。",
+    "team_pendingInvitationsAbout": "关于待处理的邀请",
     "team_role_admin": "管理员",
     "team_role_manager": "经理",
     "team_role_analyst": "分析师",
@@ -20655,6 +21017,14 @@
     "agent_testFailed": "无法测试密钥，请重试。",
     "agent_clearFailed": "无法移除密钥，请重试。",
     "integrations_disconnectFailed": "无法断开连接，请重试。",
+    "integrations_disconnected": "已取消关联 {label}",
+    "integrations_notConfiguredHint": "此服务器没有 {label} 的 Composio 凭据。请在服务器环境中设置 <code>COMPOSIO_API_KEY</code> 和 <code>{env}</code> 以启用。",
+    "integrations_gscDescription": "您网站的真实搜索查询和展示次数，用于 Prompt 建议以及搜索与 AI 的对比洞察。",
+    "integrations_gaDescription": "来自 GA4 资源的会话和转化，无需安装跟踪代码即可获得 AI 流量历史。",
+    "integrations_gscMappingDescription": "选择每个品牌的数据来自哪个 Search Console 资源。域名与资源匹配的品牌会自动映射。",
+    "integrations_gscNoProperties": "已关联的账户没有 Search Console 资源。请先在 Search Console 中添加您的网站，然后重试。",
+    "integrations_gaMappingDescription": "选择每个品牌的数据来自哪个 GA4 资源。域名与资源的网站数据流匹配的品牌会自动映射。",
+    "integrations_gaNoProperties": "已关联的账户没有 GA4 资源。请先在 Google Analytics 中创建一个，然后重试。",
     "integrations_propertySaveFailed": "无法保存资源，请重试。",
     "integrations_propertiesLoadFailed": "无法加载资源列表。"
   },
@@ -20769,6 +21139,7 @@
     "switchBrand": "切换品牌",
     "opensPromptsPage": "打开 Prompts 页面",
     "selectBrand": "选择品牌",
+    "paused": "已暂停",
     "brand": "品牌",
     "domains": "域名",
     "domain": "域名",
@@ -21071,6 +21442,8 @@
       }
     },
     "card": {
+      "paused": "已暂停",
+      "active": "活跃",
       "visibility": "可见度得分",
       "mentions": "提及次数",
       "citations": "引用次数",
@@ -21191,6 +21564,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "使用独立登录凭据读取的您商店的商品。"
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "通过其自有登录读取您商店的产品。"
       },
       "product_feed": {
         "name": "商品 Feed 或文件",
