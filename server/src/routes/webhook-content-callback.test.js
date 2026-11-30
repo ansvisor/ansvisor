@@ -73,7 +73,14 @@ beforeEach(async () => {
       updated_at: '2026-10-20T00:00:00.000Z',
     },
   ];
-  state.configs = [{ brand_id: 'brand-1', name: 'Default', is_active: true, webhook_secret: 'shared-secret' }];
+  state.configs = [
+    {
+      brand_id: 'brand-1',
+      name: 'Default',
+      is_active: true,
+      webhook_secret: 'shared-secret',
+    },
+  ];
   mockFrom.mockReset();
   mockFrom.mockImplementation((name) => table(name));
   // Every brand's organization on a plan unless a test says otherwise.
