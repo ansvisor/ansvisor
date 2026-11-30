@@ -1,17 +1,31 @@
 ---
 title: Compare your AI visibility with competitors
 route: /dashboard/competitors
-keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types]
-synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors]
+keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
+synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/competitors.mdx, docs/concepts/visibility-scoring.mdx]
 ---
 The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand.
+
+## Your next goal
+
+Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Peec AI for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.
+
+**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below.
+
+## Road to #1
+
+**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many. On a narrow screen the row scrolls sideways.
+
+When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
+
+The goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows.
 
 ## Tracked Competitors
 
@@ -26,7 +40,7 @@ The **Date Range** under the page's title (7d, 30d by default, 90d, All or Custo
 
 ## Order and rank
 
-The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.
+The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them in its place as **You**, with its logo (the one in the sidebar's brand menu), its primary domain and a thicker border. Beside the domain, its score's change against the period of the same length before, such as **+0.1 this month**. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.
 
 With more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison.
 
