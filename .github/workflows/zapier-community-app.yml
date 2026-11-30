@@ -11,7 +11,7 @@ on:
       - ".github/workflows/zapier-community-app.yml"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   test:
@@ -25,37 +25,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: integrations/zapier/package.json
-      - run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          cache-dependency-path: integrations/zapier/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run validate
-      - name: Commit generated package lock
-        if: github.event_name == 'push'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const fs = require('fs');
-            const path = 'integrations/zapier/package-lock.json';
-            const branch = context.ref.replace('refs/heads/', '');
-            try {
-              await github.rest.repos.getContent({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                path,
-                ref: branch,
-              });
-              core.info('Lockfile already exists; no commit needed.');
-              return;
-            } catch (error) {
-              if (error.status !== 404) throw error;
-            }
-            const content = fs.readFileSync(path, 'utf8');
-            await github.rest.repos.createOrUpdateFileContents({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              path,
-              message: 'chore(zapier): add reproducible npm lockfile',
-              content: Buffer.from(content).toString('base64'),
-              branch,
-            });
