@@ -191,7 +191,8 @@ export function PlanSlotsCard({
                 <span
                   key={step.percent}
                   className={cn(
-                    'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-card rtl:translate-x-1/2',
+                    // Centred on its step by a logical margin (half its width): right to left as well.
+                    'absolute top-1/2 -ms-1.5 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-card',
                     picked.step.percent >= step.percent
                       ? 'bg-emerald-600 dark:bg-emerald-400'
                       : 'bg-muted-foreground/40',
@@ -215,15 +216,19 @@ export function PlanSlotsCard({
                   <li
                     key={step.percent}
                     aria-current={picked.step.percent === step.percent ? 'step' : undefined}
+                    // A zero-wide box at the step, its label centred on it either way
+                    // the text runs (no physical translate).
                     className={cn(
-                      'absolute -translate-x-1/2 text-center tabular-nums rtl:translate-x-1/2',
+                      'absolute flex w-0 justify-center tabular-nums',
                       reached ? 'font-semibold' : 'text-muted-foreground',
                     )}
                     style={{ insetInlineStart: markAt(i) }}
                   >
-                    {money(step.fromCents * months)}
-                    <br />
-                    {t('discount.markPercent', { percent: step.percent })}
+                    <span className="text-center whitespace-nowrap">
+                      {money(step.fromCents * months)}
+                      <br />
+                      {t('discount.markPercent', { percent: step.percent })}
+                    </span>
                   </li>
                 );
               })}
