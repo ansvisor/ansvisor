@@ -11,7 +11,7 @@ on:
       - ".github/workflows/zapier-community-app.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -29,3 +29,36 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm test
       - run: npm run validate
+      - name: Format webhook route files
+        if: github.event_name == 'push'
+        working-directory: .
+        run: npx --yes prettier@3.8.3 --write web/src/app/api/mcp/webhooks/route.ts web/src/app/api/mcp/webhooks/route.test.ts
+      - name: Commit formatted webhook route files
+        if: github.event_name == 'push'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const paths = [
+              'web/src/app/api/mcp/webhooks/route.ts',
+              'web/src/app/api/mcp/webhooks/route.test.ts',
+            ];
+            const branch = context.ref.replace('refs/heads/', '');
+            for (const path of paths) {
+              const { data: current } = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path,
+                ref: branch,
+              });
+              const content = fs.readFileSync(path, 'utf8');
+              await github.rest.repos.createOrUpdateFileContents({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path,
+                message: 'style(zapier): apply repository Prettier formatting',
+                sha: current.sha,
+                content: Buffer.from(content).toString('base64'),
+                branch,
+              });
+            }
