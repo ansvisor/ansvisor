@@ -7,6 +7,7 @@ import { readMemberEmails } from '@/lib/member-emails';
 import { sendResendEvent } from '@/lib/resend-event';
 import { capturePostHog } from '@/lib/posthog-server';
 import type { SendOutcome } from '@/lib/send-outcome';
+import { planItemOf } from './add-ons';
 import { FIRST_MONTH_COUPON_PERCENT, carriesFirstMonthCoupon } from './first-month-coupon';
 
 /**
@@ -44,8 +45,8 @@ import { FIRST_MONTH_COUPON_PERCENT, carriesFirstMonthCoupon } from './first-mon
  *
  * The first-month offer (lib/billing/first-month-coupon.ts) is named only
  * when the subscription carries its coupon: `first_month_offer` is `yes`
- * then, and `price_line` says the first month's price; otherwise it says the
- * plan's normal price. The template reads these, never a fixed "50% off".
+ * then, and `price_line` says the first month's price (the plan at 50% off,
+ * add-ons in full); otherwise the regular price, plan and add-ons. The template reads these, never a fixed "50% off".
  *
  * Every step logs one short `[trial-ending]` line with a reason code and the
  * subscription id, never an e-mail address or a name.
@@ -166,37 +167,84 @@ async function firstCharge(
   }
 }
 
+/** What the subscription costs a month, by part, in the currency's smallest unit. */
+export interface MonthlyPrice {
+  /** The plan's item (planItemOf), times its quantity. */
+  plan: number;
+  /** Every other recurring item (add-ons), times its quantity; never discounted. */
+  addOns: number;
+  currency: string;
+}
+
 /**
- * The plan's regular price a period, from the subscription's plan item (the
- * first item with a recurring price): "$49.00". Null when it can't be read.
+ * The subscription's price a month, from its items: the plan's item found
+ * by planItemOf (never an add-on's, wherever it sits in the list), and the
+ * add-ons as every other recurring item. Null when it can't all be read (no
+ * plan item, a price without a fixed amount, another currency or billing
+ * period): the e-mail then says no regular price rather than a wrong one.
  */
-function regularPrice(sub: Stripe.Subscription): string | null {
-  const price = sub.items?.data?.find((item) => item.price?.recurring)?.price;
-  if (!price || typeof price.unit_amount !== 'number' || !price.currency) return null;
-  return formatAmount(price.unit_amount, price.currency);
+export function monthlyPrice(sub: Pick<Stripe.Subscription, 'items'>): MonthlyPrice | null {
+  const items = sub.items?.data ?? [];
+  const planItem = planItemOf(items);
+  const price = planItem?.price;
+  if (!planItem || !price?.recurring || typeof price.unit_amount !== 'number' || !price.currency) {
+    return null;
+  }
+  const amountOf = (item: Stripe.SubscriptionItem): number | null =>
+    typeof item.price.unit_amount === 'number'
+      ? item.price.unit_amount * (item.quantity ?? 1)
+      : null;
+  const plan = amountOf(planItem) as number;
+  let addOns = 0;
+  for (const item of items) {
+    if (item === planItem || !item.price?.recurring) continue;
+    const amount = amountOf(item);
+    if (
+      amount == null ||
+      item.price.currency !== price.currency ||
+      item.price.recurring.interval !== price.recurring.interval ||
+      (item.price.recurring.interval_count ?? 1) !== (price.recurring.interval_count ?? 1)
+    ) {
+      return null;
+    }
+    addOns += amount;
+  }
+  return { plan, addOns, currency: price.currency };
 }
 
 /**
  * The e-mail's price line, in words: the first-month price only when the
  * subscription really carries the app's first-month coupon (no promise the
- * invoice won't keep), otherwise the plan's normal price. `amount` is the
- * first charge as Stripe previews it (the discount already in it); `regular`
- * the plan's own price. Null when there's nothing true to say.
+ * invoice won't keep), otherwise the regular price. The coupon is on the
+ * plan only: add-ons are always full price. From the subscription's items
+ * (`price`) when they can be read, else from `amount`, the first charge as
+ * Stripe previews it. Null when there's nothing true to say.
  */
 export function priceLine({
   discounted,
   amount,
-  regular,
+  price,
 }: {
   discounted: boolean;
   amount: string | null;
-  regular: string | null;
+  price: MonthlyPrice | null;
 }): string | null {
+  const fmt = (minor: number) => (price ? formatAmount(minor, price.currency) : null);
+  const regular = price ? fmt(price.plan + price.addOns) : null;
   if (discounted) {
-    const first = `Your first month is ${FIRST_MONTH_COUPON_PERCENT}% off`;
-    if (amount && regular) return `${first}: ${amount}, then ${regular} a month.`;
-    if (amount) return `${first}: ${amount}.`;
-    return `${first}.`;
+    const off = `${FIRST_MONTH_COUPON_PERCENT}% off`;
+    if (price && regular) {
+      const plan = fmt(price.plan);
+      const half = price.plan - Math.round((price.plan * FIRST_MONTH_COUPON_PERCENT) / 100);
+      const first = fmt(half + price.addOns);
+      if (plan && first) {
+        return price.addOns > 0
+          ? `Your first month is ${first} (the ${plan} plan at ${off}, add-ons in full), then ${regular} a month.`
+          : `Your first month is ${off}: ${first}, then ${regular} a month.`;
+      }
+    }
+    if (amount) return `Your first month is ${off}: ${amount}.`;
+    return `Your first month is ${off}.`;
   }
   if (regular) return `Then ${regular} a month.`;
   if (amount) return `Then ${amount} a month.`;
@@ -342,8 +390,10 @@ export async function handleTrialWillEnd(
   const endsAt = new Date(trialEnd * 1000).toISOString();
   const charge = await firstCharge(client, subscriptionId);
   const discounted = carriesFirstMonthCoupon(sub);
-  const regular = regularPrice(sub);
-  const line = priceLine({ discounted, amount: charge?.amount ?? null, regular });
+  const price = monthlyPrice(sub);
+  // A month at the regular price: the plan and its add-ons.
+  const regular = price ? formatAmount(price.plan + price.addOns, price.currency) : null;
+  const line = priceLine({ discounted, amount: charge?.amount ?? null, price });
   const shared: Record<string, string> = {
     workspace_name: org.name,
     ...(plan ? { plan_name: plan.name } : {}),

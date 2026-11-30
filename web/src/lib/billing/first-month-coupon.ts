@@ -18,7 +18,11 @@ import type Stripe from 'stripe';
  * first paid month is discounted.
  *
  * Created through the API if it isn't there (retrieve, create on 404), under
- * a fixed id, and remembered for the life of the server process. A coupon
+ * a fixed id, and remembered for FIRST_MONTH_COUPON_TTL_MS, so a coupon
+ * deleted or remade in the dashboard is noticed without a restart. A Stripe
+ * call that rejects the remembered coupon forgets it at once
+ * (forgetFirstMonthCoupon; lib/billing/first-month-offer.ts's
+ * withFirstMonthCoupon). A coupon
  * of that id that isn't exactly this (another percentage or duration, other
  * products, or no product restriction) is never used: no offer is made, and
  * the caller logs and alerts. Nothing is remembered when Stripe can't be
@@ -48,13 +52,27 @@ type CouponClient = Pick<Stripe, 'coupons' | 'prices'>;
 /** Why the coupon can't be used: Stripe couldn't say, or a coupon of that id isn't this one. */
 export type CouponProblem = 'unavailable' | 'mismatch';
 
-let ready: string | null = null;
+/** How long a coupon checked in Stripe is trusted before it is checked again. */
+export const FIRST_MONTH_COUPON_TTL_MS = 10 * 60 * 1000;
+
+/** The coupon checked last, and when. */
+let ready: { id: string; at: number } | null = null;
 const productsByPrice = new Map<string, string>();
 
 /** Forget the remembered coupon and products (tests). */
 export function resetFirstMonthCouponCache(): void {
   ready = null;
   productsByPrice.clear();
+}
+
+/** Forget the remembered coupon, so the next call checks it in Stripe again. */
+export function forgetFirstMonthCoupon(): void {
+  ready = null;
+}
+
+function remember(id: string): string {
+  ready = { id, at: Date.now() };
+  return id;
 }
 
 function codeOf(err: unknown): string | null {
@@ -126,8 +144,7 @@ async function retrieve(client: CouponClient, products: string[]): Promise<strin
     );
     return 'mismatch';
   }
-  ready = coupon.id;
-  return ready;
+  return remember(coupon.id);
 }
 
 /**
@@ -141,7 +158,8 @@ export async function resolveFirstMonthCoupon(
   client: CouponClient,
   planPriceIds: string[],
 ): Promise<string | CouponProblem> {
-  if (ready) return ready;
+  if (ready && Date.now() - ready.at < FIRST_MONTH_COUPON_TTL_MS) return ready.id;
+  ready = null;
   const products = await productsOfPrices(client, planPriceIds);
   if (!products) return 'unavailable';
   try {
@@ -156,8 +174,7 @@ export async function resolveFirstMonthCoupon(
     const coupon = await client.coupons.create(
       firstMonthCouponParams(FIRST_MONTH_COUPON_ID, products),
     );
-    ready = coupon.id;
-    return ready;
+    return remember(coupon.id);
   } catch (err) {
     // Made by another request at the same moment.
     if (codeOf(err) === 'resource_already_exists') {

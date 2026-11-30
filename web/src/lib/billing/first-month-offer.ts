@@ -7,6 +7,7 @@ import {
   FIRST_MONTH_COUPON_ID,
   FIRST_MONTH_OFFER_META,
   carriesFirstMonthCoupon,
+  forgetFirstMonthCoupon,
   resolveFirstMonthCoupon,
 } from './first-month-coupon';
 
@@ -23,10 +24,17 @@ export function planMonthlyPriceIds(): string[] {
 }
 
 let mismatchAlerted = false;
+let rejectedAlerted = false;
 
-/** Forget that a mismatched coupon was alerted (tests). */
+/** Forget that a mismatched or rejected coupon was alerted (tests). */
 export function resetFirstMonthAlerts(): void {
   mismatchAlerted = false;
+  rejectedAlerted = false;
+}
+
+function codeOf(err: unknown): string | null {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : null;
 }
 
 /**
@@ -50,6 +58,76 @@ export async function firstMonthCoupon(
     return null;
   }
   return found === 'unavailable' ? null : found;
+}
+
+/**
+ * Whether Stripe refused a call because of this coupon itself: no such
+ * coupon (deleted in the dashboard since it was checked), or no longer
+ * valid. Any other failure (the card, the customer, Stripe down) is not.
+ */
+export function isFirstMonthCouponError(err: unknown, coupon: string): boolean {
+  const { param, message } = (err ?? {}) as { param?: unknown; message?: unknown };
+  const text = typeof message === 'string' ? message : '';
+  const aboutCoupon =
+    (typeof param === 'string' && /coupon|discounts/.test(param)) || text.includes(coupon);
+  if (!aboutCoupon) return false;
+  const code = codeOf(err);
+  return (
+    code === 'resource_missing' ||
+    code === 'coupon_expired' ||
+    /no such coupon|no longer valid|invalid/i.test(text)
+  );
+}
+
+/**
+ * A Stripe call made with the first-month coupon (`coupon`, from
+ * firstMonthCoupon; null runs it without the offer). When Stripe refuses the
+ * coupon itself (isFirstMonthCouponError: deleted or no longer valid since
+ * it was remembered), the remembered coupon is forgotten and checked again
+ * once, which makes a deleted one again (a mismatched one is never used),
+ * and the call is tried with that. Still refused, or no coupon on the second
+ * look: the call goes on without the offer (`run(null)`: full price, no
+ * promise), logged and alerted once per server process, never an error for
+ * the customer. Any other error is thrown as it came.
+ */
+export async function withFirstMonthCoupon<T>(
+  client: Pick<Stripe, 'coupons' | 'prices'>,
+  coupon: string | null,
+  run: (coupon: string | null) => Promise<T>,
+): Promise<T> {
+  if (!coupon) return run(null);
+  try {
+    return await run(coupon);
+  } catch (err) {
+    if (!isFirstMonthCouponError(err, coupon)) throw err;
+    console.warn(
+      `[billing] first-month coupon ${coupon} refused by Stripe (${codeOf(err) ?? 'error'}); checking it again`,
+    );
+  }
+  forgetFirstMonthCoupon();
+  const again = await firstMonthCoupon(client);
+  if (again) {
+    try {
+      return await run(again);
+    } catch (err) {
+      if (!isFirstMonthCouponError(err, again)) throw err;
+      forgetFirstMonthCoupon();
+    }
+  }
+  console.error(
+    `[billing] first-month coupon ${FIRST_MONTH_COUPON_ID} unusable; going on without the offer`,
+  );
+  if (!rejectedAlerted) {
+    rejectedAlerted = true;
+    const sent = await sendBillingAlert(
+      '[billing] first-month coupon refused',
+      `Stripe refused the coupon ${FIRST_MONTH_COUPON_ID} (deleted or no longer valid) and it could not be made again, so the first-month offer was left out and the plan charged in full. Check the coupon in Stripe; deleting it lets the app make it again.`,
+    );
+    if (sent.result !== 'accepted' && !['no_email', 'no_key'].includes(sent.reason)) {
+      console.error(`[billing] first-month alert not sent: ${sent.reason}`);
+    }
+  }
+  return run(null);
 }
 
 /**
@@ -104,10 +182,32 @@ export async function startOfferFor(
 ): Promise<StartOffer> {
   const used = hadSubscription || (await hasUsedTrial(client, customerId));
   if (!firstMonthOfferOn()) return { trialAvailable: !used, firstMonthOffer: false };
-  // Never had a subscription, never paid: only a used trial needs the invoices read.
-  const paid = used ? await hasPaidBefore(client, customerId) : false;
-  const coupon = paid ? null : await firstMonthCoupon(client);
-  return { trialAvailable: !used, firstMonthOffer: coupon != null };
+  return {
+    trialAvailable: !used,
+    firstMonthOffer: (await offerCoupon(client, customerId, !used)) != null,
+  };
+}
+
+/**
+ * The first-month coupon for this customer, or null: paid before, the
+ * coupon unusable, or Stripe unreadable (logged; the offer is left out,
+ * never an error). `firstSubscription`: nothing can have been paid yet, so
+ * the invoices aren't read.
+ */
+export async function offerCoupon(
+  client: Pick<Stripe, 'invoices' | 'coupons' | 'prices'>,
+  customerId: string | null | undefined,
+  firstSubscription: boolean,
+): Promise<string | null> {
+  try {
+    if (!firstSubscription && (await hasPaidBefore(client, customerId))) return null;
+    return await firstMonthCoupon(client);
+  } catch (err) {
+    console.error(
+      `[billing] first-month offer skipped: Stripe unreadable (${codeOf(err) ?? 'error'})`,
+    );
+    return null;
+  }
 }
 
 export type DiscountCheck = 'not_promised' | 'present' | 'attached' | 'missing' | 'skipped';
@@ -139,9 +239,10 @@ export async function checkFirstMonthDiscount(
   if (carriesFirstMonthCoupon(sub)) return 'present';
 
   try {
-    const coupon = await firstMonthCoupon(client);
-    if (!coupon) throw new Error('coupon unavailable');
-    await client.subscriptions.update(subscriptionId, { discounts: [{ coupon }] });
+    await withFirstMonthCoupon(client, await firstMonthCoupon(client), async (coupon) => {
+      if (!coupon) throw new Error('coupon unavailable');
+      await client.subscriptions.update(subscriptionId, { discounts: [{ coupon }] });
+    });
     console.warn(`[billing] first-month discount attached late sub=${subscriptionId}`);
     return 'attached';
   } catch (err) {

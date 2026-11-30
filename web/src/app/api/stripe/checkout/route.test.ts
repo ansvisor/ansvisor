@@ -417,6 +417,71 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     error.mockRestore();
   });
 
+  it('buys at full price, never a 500, when Stripe cannot list the invoices', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stripeApi.listInvoices.mockRejectedValue(
+      Object.assign(new Error('down'), { code: 'api_connection_error' }),
+    );
+    const res = await post({ planId: 'starter', organizationId: 'org1', promotionCode: 'SAVE50' });
+    expect(res.status).toBe(200);
+    // No offer: SAVE50 goes to Stripe's own code, as for a customer who paid before.
+    expect(session().discounts).toEqual([{ promotion_code: 'promo_save50' }]);
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');
+    expect(error.mock.calls.map((c) => c.join(' '))).toContain(
+      '[billing] first-month offer skipped: Stripe unreadable (api_connection_error)',
+    );
+    error.mockRestore();
+  });
+
+  it('checks a coupon Stripe refuses again once, and uses the one made again', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const noSuchCoupon = Object.assign(new Error('No such coupon: ansvisor_first_month_50_plan'), {
+      code: 'resource_missing',
+      param: 'discounts[0][coupon]',
+    });
+    // Remembered from an earlier checkout, then deleted in the dashboard.
+    await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    stripeApi.createSession.mockClear();
+    stripeApi.createSession
+      .mockRejectedValueOnce(noSuchCoupon)
+      .mockResolvedValue({ url: 'https://checkout.stripe.com/c/2' });
+    stripeApi.retrieveCoupon.mockRejectedValue(
+      Object.assign(new Error('No such coupon'), { code: 'resource_missing' }),
+    );
+    stripeApi.createCoupon.mockResolvedValue(appCoupon);
+    const res = await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    expect(res.status).toBe(200);
+    expect(stripeApi.createCoupon).toHaveBeenCalledTimes(1);
+    expect(stripeApi.createSession).toHaveBeenCalledTimes(2);
+    expect(stripeApi.createSession.mock.calls[1][0].discounts).toEqual(OFFER);
+  });
+
+  it('goes on without the offer when the coupon is still refused, never a 500', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const invalid = Object.assign(
+      new Error('Coupon ansvisor_first_month_50_plan is no longer valid.'),
+      { code: 'coupon_expired' },
+    );
+    stripeApi.createSession
+      .mockRejectedValueOnce(invalid)
+      .mockRejectedValueOnce(invalid)
+      .mockResolvedValue({ url: 'https://checkout.stripe.com/c/3' });
+    const res = await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    expect(res.status).toBe(200);
+    expect(stripeApi.createSession).toHaveBeenCalledTimes(3);
+    const last = stripeApi.createSession.mock.calls[2][0];
+    expect(last.discounts).toBeUndefined();
+    expect(last.subscription_data.metadata).not.toHaveProperty('first_month_offer');
+    expect(last.subscription_data.trial_period_days).toBe(7);
+    // Read again in Stripe before giving up.
+    expect(stripeApi.retrieveCoupon).toHaveBeenCalledTimes(2);
+    expect(error.mock.calls.map((c) => c.join(' '))).toContain(
+      '[billing] first-month coupon ansvisor_first_month_50_plan unusable; going on without the offer',
+    );
+    error.mockRestore();
+  });
+
   it('makes no offer with an old coupon of that id that also discounts add-ons', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     stripeApi.retrieveCoupon.mockResolvedValue({ ...appCoupon, applies_to: undefined });

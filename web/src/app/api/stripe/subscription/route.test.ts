@@ -205,6 +205,33 @@ describe('buying a trial now', () => {
     expect(stripeApi.retrieveCoupon).not.toHaveBeenCalled();
   });
 
+  it('buys at full price, never a 500 or a payment error, when Stripe keeps refusing the coupon', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const noSuchCoupon = Object.assign(
+      new Error("No such coupon: 'ansvisor_first_month_50_plan'"),
+      {
+        code: 'resource_missing',
+        param: 'discounts[0][coupon]',
+      },
+    );
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    stripeApi.update
+      .mockRejectedValueOnce(noSuchCoupon)
+      .mockRejectedValueOnce(noSuchCoupon)
+      .mockResolvedValue(subscription('active'));
+
+    const res = await patch({ buyNow: true, interval: 'month', promoCode: 'SAVE50' });
+
+    expect(res.status).toBe(200);
+    expect(stripeApi.update).toHaveBeenCalledTimes(3);
+    expect(stripeApi.update.mock.calls[1][1].discounts).toEqual([
+      { coupon: 'ansvisor_first_month_50_plan' },
+    ]);
+    const last = stripeApi.update.mock.calls[2][1];
+    expect(last.discounts).toBeUndefined();
+    expect(last.metadata).not.toHaveProperty('first_month_offer');
+  });
+
   it('drops the first-month coupon when a trial carrying it buys a year', async () => {
     stripeApi.retrieve.mockResolvedValue(withFirstMonth(subscription('trialing')));
     stripeApi.update.mockResolvedValue(subscription('active', 'year', 47000));

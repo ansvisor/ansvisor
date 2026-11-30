@@ -41,7 +41,8 @@ vi.mock('@/lib/resend-event', () => ({ sendResendEvent: sendEvent }));
 const capture = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/posthog-server', () => ({ capturePostHog: capture }));
 
-const { handleTrialWillEnd, TRIAL_ENDING_EVENT, formatAmount } = await import('./trial-ending');
+const { handleTrialWillEnd, TRIAL_ENDING_EVENT, formatAmount, monthlyPrice, priceLine } =
+  await import('./trial-ending');
 
 const ACCEPTED = { result: 'accepted', reason: 'accepted' };
 const refused = (status: number) => ({ result: 'refused', reason: `refused:${status}` });
@@ -198,6 +199,22 @@ describe('handleTrialWillEnd', () => {
     const props = sendEvent.mock.calls[0][2];
     expect(props).toMatchObject({ first_month_offer: 'no', price_line: 'Then $249.00 a month.' });
     expect(JSON.stringify(props)).not.toContain('50%');
+  });
+
+  it('names the plan’s price, not an add-on’s, and counts the add-ons in the month after', async () => {
+    // The add-on first in the list: the plan's item is found by planItemOf, not by position.
+    sub.items = { data: [ADD_ON_ITEM, PLAN_ITEM] };
+    sub.discounts = [
+      { id: 'di_1', source: { type: 'coupon', coupon: { id: 'ansvisor_first_month_50_plan' } } },
+    ];
+    stripe.invoices.createPreview.mockResolvedValue({ amount_due: 4450, currency: 'usd' });
+    await deliver();
+    expect(sendEvent.mock.calls[0][2]).toMatchObject({
+      first_month_offer: 'yes',
+      regular_amount: '$69.00',
+      price_line:
+        'Your first month is $44.50 (the $49.00 plan at 50% off, add-ons in full), then $69.00 a month.',
+    });
   });
 
   it('sends PostHog trial_ending_notified as the person who started it, with plan and outcome', async () => {
@@ -454,6 +471,100 @@ describe('handleTrialWillEnd', () => {
     await expect(handleTrialWillEnd(client, 'sub_1')).rejects.toThrow('down');
     expect(sendEvent).not.toHaveBeenCalled();
     expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+});
+
+const PLAN_ITEM = {
+  quantity: 1,
+  metadata: {},
+  price: {
+    id: 'price_growth_month',
+    unit_amount: 4900,
+    currency: 'usd',
+    recurring: { interval: 'month', interval_count: 1 },
+    metadata: {},
+  },
+};
+/** Two tracking slots at $10.00 each. */
+const ADD_ON_ITEM = {
+  quantity: 2,
+  metadata: {},
+  price: {
+    id: 'price_addon_tracking',
+    lookup_key: 'addon_tracking_month',
+    unit_amount: 1000,
+    currency: 'usd',
+    recurring: { interval: 'month', interval_count: 1 },
+    metadata: {},
+  },
+};
+const subWith = (...data: unknown[]) => ({ items: { data } }) as unknown as Stripe.Subscription;
+
+describe('monthlyPrice and priceLine', () => {
+  it('plan only: the first month 50% off, then the plan', () => {
+    const price = monthlyPrice(subWith(PLAN_ITEM));
+    expect(price).toEqual({ plan: 4900, addOns: 0, currency: 'usd' });
+    expect(priceLine({ discounted: true, amount: '$24.50', price })).toBe(
+      'Your first month is 50% off: $24.50, then $49.00 a month.',
+    );
+  });
+
+  it('plan and add-ons: the discount on the plan only, the add-ons in full, by quantity', () => {
+    const price = monthlyPrice(subWith(PLAN_ITEM, ADD_ON_ITEM));
+    expect(price).toEqual({ plan: 4900, addOns: 2000, currency: 'usd' });
+    expect(priceLine({ discounted: true, amount: '$44.50', price })).toBe(
+      'Your first month is $44.50 (the $49.00 plan at 50% off, add-ons in full), then $69.00 a month.',
+    );
+  });
+
+  it('finds the plan by planItemOf when an add-on comes first', () => {
+    expect(monthlyPrice(subWith(ADD_ON_ITEM, PLAN_ITEM))).toEqual({
+      plan: 4900,
+      addOns: 2000,
+      currency: 'usd',
+    });
+  });
+
+  it('without the discount: the plan and add-ons a month', () => {
+    expect(
+      priceLine({
+        discounted: false,
+        amount: '$69.00',
+        price: monthlyPrice(subWith(PLAN_ITEM, ADD_ON_ITEM)),
+      }),
+    ).toBe('Then $69.00 a month.');
+    expect(
+      priceLine({ discounted: false, amount: '$49.00', price: monthlyPrice(subWith(PLAN_ITEM)) }),
+    ).toBe('Then $49.00 a month.');
+  });
+
+  it('respects the plan’s quantity and currency', () => {
+    const price = monthlyPrice(
+      subWith({ ...PLAN_ITEM, quantity: 2, price: { ...PLAN_ITEM.price, currency: 'eur' } }),
+    );
+    expect(price).toEqual({ plan: 9800, addOns: 0, currency: 'eur' });
+    expect(priceLine({ discounted: true, amount: null, price })).toBe(
+      'Your first month is 50% off: €49.00, then €98.00 a month.',
+    );
+  });
+
+  it('says no regular price it can’t read: no plan item, another currency, no fixed amount', () => {
+    expect(monthlyPrice(subWith(ADD_ON_ITEM))).toBeNull();
+    expect(
+      monthlyPrice(
+        subWith(PLAN_ITEM, { ...ADD_ON_ITEM, price: { ...ADD_ON_ITEM.price, currency: 'eur' } }),
+      ),
+    ).toBeNull();
+    expect(
+      monthlyPrice(subWith({ ...PLAN_ITEM, price: { ...PLAN_ITEM.price, unit_amount: null } })),
+    ).toBeNull();
+    // Then the preview's amount, as before.
+    expect(priceLine({ discounted: true, amount: '$44.50', price: null })).toBe(
+      'Your first month is 50% off: $44.50.',
+    );
+    expect(priceLine({ discounted: false, amount: '$69.00', price: null })).toBe(
+      'Then $69.00 a month.',
+    );
   });
 });
 

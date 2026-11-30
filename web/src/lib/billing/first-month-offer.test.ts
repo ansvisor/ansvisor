@@ -15,6 +15,7 @@ vi.mock('./billing-alert', () => ({ sendBillingAlert: alert }));
 const {
   FIRST_MONTH_COUPON_ID,
   FIRST_MONTH_COUPON_PERCENT,
+  FIRST_MONTH_COUPON_TTL_MS,
   carriesFirstMonthCoupon,
   resetFirstMonthCouponCache,
 } = await import('./first-month-coupon');
@@ -22,8 +23,10 @@ const {
   checkFirstMonthDiscount,
   firstMonthCoupon,
   hasPaidBefore,
+  isFirstMonthCouponError,
   resetFirstMonthAlerts,
   startOfferFor,
+  withFirstMonthCoupon,
 } = await import('./first-month-offer');
 
 /** The plans' products, from their monthly prices. */
@@ -148,6 +151,24 @@ describe('the app coupon', () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
+  it('is checked in Stripe again after its time, so a dashboard change is noticed without a restart', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-30T10:00:00Z') });
+    try {
+      expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+      vi.advanceTimersByTime(FIRST_MONTH_COUPON_TTL_MS - 1000);
+      expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+      expect(stripe.coupons.retrieve).toHaveBeenCalledTimes(1);
+      // Remade in the dashboard at another percentage meanwhile: no longer used.
+      stripe.coupons.retrieve.mockResolvedValue({ ...coupon, percent_off: 40 });
+      vi.advanceTimersByTime(2000);
+      expect(await firstMonthCoupon(client)).toBeNull();
+      expect(stripe.coupons.retrieve).toHaveBeenCalledTimes(2);
+      expect(FIRST_MONTH_COUPON_TTL_MS).toBe(10 * 60 * 1000);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is seen on a subscription only through its expanded discounts', () => {
     expect(carriesFirstMonthCoupon(carrying as never)).toBe(true);
     expect(carriesFirstMonthCoupon({ discounts: ['di_1'] })).toBe(false);
@@ -157,6 +178,98 @@ describe('the app coupon', () => {
         discounts: [{ source: { coupon: 'ansvisor_first_month_50' } }],
       } as never),
     ).toBe(false);
+  });
+});
+
+describe('a Stripe call with the coupon', () => {
+  const noSuchCoupon = () =>
+    Object.assign(new Error(`No such coupon: '${FIRST_MONTH_COUPON_ID}'`), {
+      code: 'resource_missing',
+      param: 'discounts[0][coupon]',
+    });
+
+  it('tells the coupon’s own refusals from any other error', () => {
+    expect(isFirstMonthCouponError(noSuchCoupon(), FIRST_MONTH_COUPON_ID)).toBe(true);
+    expect(
+      isFirstMonthCouponError(
+        Object.assign(new Error(`Coupon ${FIRST_MONTH_COUPON_ID} is no longer valid.`), {
+          code: 'coupon_expired',
+        }),
+        FIRST_MONTH_COUPON_ID,
+      ),
+    ).toBe(true);
+    // Another missing thing (the customer), a declined card, Stripe down: not the coupon.
+    expect(
+      isFirstMonthCouponError(
+        Object.assign(new Error("No such customer: 'cus_1'"), {
+          code: 'resource_missing',
+          param: 'customer',
+        }),
+        FIRST_MONTH_COUPON_ID,
+      ),
+    ).toBe(false);
+    expect(
+      isFirstMonthCouponError(
+        Object.assign(new Error('Your card was declined.'), { code: 'card_declined' }),
+        FIRST_MONTH_COUPON_ID,
+      ),
+    ).toBe(false);
+    expect(isFirstMonthCouponError(new Error('down'), FIRST_MONTH_COUPON_ID)).toBe(false);
+  });
+
+  it('runs with the coupon, and without one when there is none', async () => {
+    const run = vi.fn(async (c: string | null) => c);
+    expect(await withFirstMonthCoupon(client, FIRST_MONTH_COUPON_ID, run)).toBe(
+      FIRST_MONTH_COUPON_ID,
+    );
+    expect(await withFirstMonthCoupon(client, null, run)).toBeNull();
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(stripe.coupons.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('forgets a refused coupon, makes it again once, and retries with it', async () => {
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    // Deleted in the dashboard.
+    stripe.coupons.retrieve.mockRejectedValue(missing());
+    stripe.coupons.create.mockResolvedValue(coupon);
+    const run = vi
+      .fn<(c: string | null) => Promise<string>>()
+      .mockRejectedValueOnce(noSuchCoupon())
+      .mockResolvedValue('ok');
+    expect(await withFirstMonthCoupon(client, FIRST_MONTH_COUPON_ID, run)).toBe('ok');
+    expect(run.mock.calls).toEqual([[FIRST_MONTH_COUPON_ID], [FIRST_MONTH_COUPON_ID]]);
+    expect(stripe.coupons.create).toHaveBeenCalledTimes(1);
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('goes on without the offer when it is refused again, alerted once', async () => {
+    const run = vi
+      .fn<(c: string | null) => Promise<string>>()
+      .mockRejectedValueOnce(noSuchCoupon())
+      .mockRejectedValueOnce(noSuchCoupon())
+      .mockResolvedValue('full price');
+    expect(await withFirstMonthCoupon(client, FIRST_MONTH_COUPON_ID, run)).toBe('full price');
+    expect(run.mock.calls).toEqual([[FIRST_MONTH_COUPON_ID], [FIRST_MONTH_COUPON_ID], [null]]);
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(alert.mock.calls[0][0]).toBe('[billing] first-month coupon refused');
+  });
+
+  it('goes on without the offer when a mismatched coupon now holds the id', async () => {
+    stripe.coupons.retrieve.mockResolvedValue({ ...coupon, percent_off: 40 });
+    const run = vi
+      .fn<(c: string | null) => Promise<string>>()
+      .mockRejectedValueOnce(noSuchCoupon())
+      .mockResolvedValue('full price');
+    expect(await withFirstMonthCoupon(client, FIRST_MONTH_COUPON_ID, run)).toBe('full price');
+    expect(run.mock.calls).toEqual([[FIRST_MONTH_COUPON_ID], [null]]);
+    expect(stripe.coupons.create).not.toHaveBeenCalled();
+  });
+
+  it('throws any other error as it came, without a retry', async () => {
+    const declined = Object.assign(new Error('Your card was declined.'), { code: 'card_declined' });
+    const run = vi.fn<(c: string | null) => Promise<string>>().mockRejectedValue(declined);
+    await expect(withFirstMonthCoupon(client, FIRST_MONTH_COUPON_ID, run)).rejects.toBe(declined);
+    expect(run).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -205,6 +318,18 @@ describe('who gets the offer', () => {
   it('nobody when the coupon cannot be made sure of: no promise without the discount', async () => {
     stripe.coupons.retrieve.mockRejectedValue(Object.assign(new Error('x'), { code: 'api' }));
     expect((await startOfferFor(client, null)).firstMonthOffer).toBe(false);
+  });
+
+  it('nobody, and never an error, when Stripe cannot list the invoices', async () => {
+    stripe.invoices.list.mockRejectedValue(Object.assign(new Error('x'), { code: 'api_error' }));
+    expect(await startOfferFor(client, 'cus_1', true)).toEqual({
+      trialAvailable: false,
+      firstMonthOffer: false,
+    });
+    expect(stripe.coupons.retrieve).not.toHaveBeenCalled();
+    expect(vi.mocked(console.error).mock.calls.map((c) => String(c[0]))).toContain(
+      '[billing] first-month offer skipped: Stripe unreadable (api_error)',
+    );
   });
 
   it('counts only money taken as paid', async () => {
@@ -261,6 +386,23 @@ describe('the self-check after Checkout', () => {
       '[billing] first-month discount missing',
       expect.stringContaining('sub_1'),
     );
+  });
+
+  it('attaches a coupon made again when the remembered one was deleted', async () => {
+    expect(await firstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    stripe.subscriptions.retrieve.mockResolvedValue(promised());
+    stripe.subscriptions.update
+      .mockRejectedValueOnce(
+        Object.assign(new Error(`No such coupon: '${FIRST_MONTH_COUPON_ID}'`), {
+          code: 'resource_missing',
+        }),
+      )
+      .mockResolvedValue({});
+    stripe.coupons.retrieve.mockRejectedValue(missing());
+    stripe.coupons.create.mockResolvedValue(coupon);
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('attached');
+    expect(stripe.subscriptions.update).toHaveBeenCalledTimes(2);
+    expect(stripe.coupons.create).toHaveBeenCalledTimes(1);
   });
 
   it('never puts it on a year', async () => {

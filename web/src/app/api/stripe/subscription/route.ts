@@ -12,7 +12,7 @@ import {
 } from '@/lib/billing/plan-purchase';
 import { firstMonthOfferOn } from '@/config/plans';
 import { FIRST_MONTH_OFFER_META, carriesFirstMonthCoupon } from '@/lib/billing/first-month-coupon';
-import { firstMonthCoupon } from '@/lib/billing/first-month-offer';
+import { firstMonthCoupon, withFirstMonthCoupon } from '@/lib/billing/first-month-offer';
 import { planItemOf } from '@/lib/billing/add-ons';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice, type ResolvableRow } from '@/lib/billing/add-on-prices';
@@ -263,21 +263,18 @@ export async function PATCH(req: NextRequest) {
       // offer's code: the app's coupon (kept if the trial carries it already,
       // attached otherwise while the offer is on). Any other code: a Stripe
       // promotion code.
-      let discounts: '' | { coupon: string }[] | { promotion_code: string }[] | undefined;
-      let firstMonth = false;
+      let discounts: '' | { promotion_code: string }[] | undefined;
+      let coupon: string | null = null;
+      let kept = false;
       if (change.interval === 'year') {
         if (hasFirstMonth) discounts = '';
       } else if (change.promoCode?.toUpperCase() === FIRST_MONTH_CODE && hasFirstMonth) {
-        firstMonth = true;
+        kept = true;
       } else if (change.promoCode?.toUpperCase() === FIRST_MONTH_CODE && firstMonthOfferOn()) {
         // A trial is a first subscription: nothing was paid before it.
-        const coupon = await firstMonthCoupon(stripe);
-        if (coupon) {
-          discounts = [{ coupon }];
-          firstMonth = true;
-        }
+        coupon = await firstMonthCoupon(stripe);
       }
-      if (change.promoCode && !firstMonth && discounts === undefined) {
+      if (change.promoCode && !kept && !coupon && discounts === undefined) {
         const { data: codes } = await stripe.promotionCodes.list({
           code: change.promoCode,
           active: true,
@@ -297,19 +294,24 @@ export async function PATCH(req: NextRequest) {
         // the card added for the trial. Nothing changes unless it's paid:
         // a declined card (or one its bank wants confirmed) is an error, and
         // the trial carries on.
-        updated = (await stripe.subscriptions.update(subscriptionId, {
-          items: [{ id: itemId, price: priceId }],
-          trial_end: 'now',
-          cancel_at_period_end: false,
-          proration_behavior: 'none',
-          payment_behavior: 'error_if_incomplete',
-          ...(discounts !== undefined ? { discounts } : {}),
-          metadata: {
-            plan_id: change.planId,
-            organization_id: org.id,
-            ...(firstMonth ? { [FIRST_MONTH_OFFER_META]: 'yes' } : {}),
-          },
-        })) as unknown as SubscriptionRaw;
+        // The coupon refused by Stripe (deleted since it was checked): checked
+        // again once, else bought at full price, never an error.
+        updated = (await withFirstMonthCoupon(stripe, coupon, (offer) =>
+          stripe.subscriptions.update(subscriptionId, {
+            items: [{ id: itemId, price: priceId }],
+            trial_end: 'now',
+            cancel_at_period_end: false,
+            proration_behavior: 'none',
+            payment_behavior: 'error_if_incomplete',
+            ...(offer ? { discounts: [{ coupon: offer }] } : {}),
+            ...(discounts !== undefined ? { discounts } : {}),
+            metadata: {
+              plan_id: change.planId,
+              organization_id: org.id,
+              ...(kept || offer ? { [FIRST_MONTH_OFFER_META]: 'yes' } : {}),
+            },
+          }),
+        )) as unknown as SubscriptionRaw;
       } catch (err) {
         return paymentFailed(err);
       }
@@ -331,7 +333,8 @@ export async function PATCH(req: NextRequest) {
       // The first-month coupon is for a monthly plan only: a move to a year
       // drops it, so the year isn't billed at half price. A trial that was
       // promised it and moves back to monthly gets it again.
-      let discounts: '' | { coupon: string }[] | undefined;
+      let discounts: '' | undefined;
+      let coupon: string | null = null;
       if (change.interval === 'year' && hasFirstMonth) {
         discounts = '';
       } else if (
@@ -341,20 +344,22 @@ export async function PATCH(req: NextRequest) {
         currentSub.metadata?.[FIRST_MONTH_OFFER_META] === 'yes' &&
         firstMonthOfferOn()
       ) {
-        const coupon = await firstMonthCoupon(stripe);
-        if (coupon) discounts = [{ coupon }];
+        coupon = await firstMonthCoupon(stripe);
       }
       try {
         // A new billing period is invoiced at once: as when buying, nothing
         // changes unless it's paid, so a declined card leaves the plan as it
         // was rather than on the new period and past due.
-        updated = (await stripe.subscriptions.update(subscriptionId, {
-          items: [{ id: itemId, price: priceId }, ...addOnChanges],
-          ...(discounts !== undefined ? { discounts } : {}),
-          metadata: { plan_id: change.planId, organization_id: org.id },
-          proration_behavior: 'create_prorations',
-          payment_behavior: 'error_if_incomplete',
-        })) as unknown as SubscriptionRaw;
+        updated = (await withFirstMonthCoupon(stripe, coupon, (offer) =>
+          stripe.subscriptions.update(subscriptionId, {
+            items: [{ id: itemId, price: priceId }, ...addOnChanges],
+            ...(offer ? { discounts: [{ coupon: offer }] } : {}),
+            ...(discounts !== undefined ? { discounts } : {}),
+            metadata: { plan_id: change.planId, organization_id: org.id },
+            proration_behavior: 'create_prorations',
+            payment_behavior: 'error_if_incomplete',
+          }),
+        )) as unknown as SubscriptionRaw;
       } catch (err) {
         return paymentFailed(err);
       }
