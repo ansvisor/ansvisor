@@ -10330,6 +10330,114 @@
       "warning": "{label} (waarschuwing)"
     }
   },
+  "auditGoogle": {
+    "title": "Geschiktheid voor Google AI Overviews & AI Mode",
+    "notScored": "Niet meegerekend in de score",
+    "intro": "Google kan een pagina in AI Overviews en AI Mode tonen als die geïndexeerd is en een snippet mag tonen. Meer is niet nodig.",
+    "info": "Controleer of de site is opgenomen in Search Console › generative AI features (generatieve AI-functies).",
+    "cantVerify": "Niet te controleren",
+    "status": {
+      "pass": "Geslaagd",
+      "warn": "Waarschuwing",
+      "fail": "Niet geslaagd",
+      "na": "Niet gecontroleerd"
+    },
+    "finding": "Bevinding",
+    "fix": "Oplossing",
+    "copyCode": "Code kopiëren",
+    "markFixed": "Markeren als opgelost",
+    "rechecking": "Pagina wordt opnieuw gecontroleerd…",
+    "recheckPassed": "{label} slaagt nu.",
+    "recheckStill": "{status, select, fail {{label} slaagt nog steeds niet.} warn {{label} geeft nog steeds een waarschuwing.} other {{label} kon niet worden gecontroleerd.}}",
+    "recheckFailed": "De pagina kon niet opnieuw worden gecontroleerd. Probeer het later opnieuw.",
+    "recheckUnreadable": "De pagina kon niet worden gelezen. Probeer het later opnieuw of audit de pagina opnieuw.",
+    "recheckedAt": "Opnieuw gecontroleerd: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexeerbaar",
+        "what": "De pagina antwoordt met 200, niets vraagt Google om haar niet te indexeren (een robots-metatag of de X-Robots-Tag-header, ook die alleen voor googlebot) en de canonical-tag verwijst naar de pagina zelf of naar een geldige pagina."
+      },
+      "google-snippet": {
+        "label": "Snippet toegestaan",
+        "what": "Google mag een snippet van de pagina tonen: geen nosnippet, geen max-snippet van 0 of onder 50 tekens en geen data-nosnippet over de hoofdtekst. AI Overviews en AI Mode gebruiken alleen tekst die een snippet mag tonen."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot kan de pagina lezen",
+        "what": "robots.txt laat Googlebot dit adres lezen (zijn eigen groep, anders de *-groep) en de pagina beantwoordt een verzoek als Googlebot met de pagina, niet met een blokkade of een controle."
+      },
+      "google-main-text": {
+        "label": "Hoofdtekst in de HTML van de pagina",
+        "what": "De hoofdtekst van de pagina staat als tekst in de HTML die de server stuurt, en wordt niet pas later door JavaScript toegevoegd of alleen in afbeeldingen getoond."
+      },
+      "google-date-consistency": {
+        "label": "Datums kloppen",
+        "what": "De datum op de pagina, datePublished en dateModified en lastmod in de sitemap vertellen hetzelfde, en dateModified verandert alleen als de hoofdtekst verandert."
+      }
+    },
+    "findings": {
+      "http_ok": "De pagina antwoordde met {status}.",
+      "http_not_ok": "De pagina antwoordde met {status} in plaats van 200, dus Google indexeert haar niet.",
+      "meta_noindex": "{source, select, googlebot {De googlebot-metatag} other {De robots-metatag}} zegt {directive}: Google indexeert de pagina niet.",
+      "header_noindex": "De X-Robots-Tag-header zegt {directive}: Google indexeert de pagina niet.",
+      "no_noindex": "Geen noindex in de robots- of googlebot-metatags, en niet in de X-Robots-Tag-header.",
+      "header_unread": "De X-Robots-Tag-header kon niet worden gelezen: de pagina beantwoordde de testverzoeken niet.",
+      "canonical_missing": "Geen canonical-tag: Google kiest zelf het canonieke adres van de pagina.",
+      "canonical_self": "De canonical-tag verwijst naar de pagina zelf.",
+      "canonical_other_page": "De canonical-tag verwijst naar een andere actieve pagina van de site, {target}: Google toont waarschijnlijk die pagina in plaats van deze.",
+      "canonical_invalid": "De canonical-tag is geen geldig adres, dus Google negeert hem.",
+      "canonical_other_host": "De canonical-tag verwijst naar een andere site: {target}.",
+      "canonical_redirect": "De canonical-tag verwijst naar {target}, dat doorverwijst.",
+      "canonical_noindex": "De canonical-tag verwijst naar {target}, dat vraagt om niet geïndexeerd te worden.",
+      "canonical_not_found": "De canonical-tag verwijst naar {target}, dat niet bestaat.",
+      "canonical_error_status": "De canonical-tag verwijst naar {target}, dat antwoordde met {status}.",
+      "canonical_unreadable": "De canonical-tag verwijst naar {target}, dat niet kon worden gelezen.",
+      "nosnippet": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zegt nosnippet: Google toont geen snippet en gebruikt de tekst van de pagina niet in AI Overviews of AI Mode.",
+      "max_snippet_zero": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zet max-snippet op 0: Google kan niets van de pagina citeren.",
+      "max_snippet_low": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zet max-snippet op {value} tekens: AI-antwoorden kunnen maar heel weinig van de pagina citeren.",
+      "snippet_ok": "Geen nosnippet, en geen max-snippet onder 50 tekens.",
+      "data_nosnippet_main": "data-nosnippet beslaat {percent}% van de hoofdtekst: Google gebruikt die tekst niet.",
+      "data_nosnippet_side": "data-nosnippet markeert {count, plural, one {# blok} other {# blokken}}, niet de hoofdtekst.",
+      "robots_none": "Geen robots.txt: Googlebot mag elke pagina lezen.",
+      "robots_allowed": "robots.txt laat Googlebot deze pagina lezen{group, select, googlebot { (volgens de eigen regels voor Googlebot)} star { (volgens de regels voor alle crawlers)} other {}}.",
+      "robots_blocked": "robots.txt houdt Googlebot weg van deze pagina: {rule}, in {group, select, googlebot {de eigen regels voor Googlebot} other {de regels voor alle crawlers}}.",
+      "live_not_tested": "De pagina is niet als Googlebot opgevraagd, dus alleen robots.txt is gelezen.",
+      "live_ok": "Als Googlebot opgevraagd antwoordde de pagina met {status}.",
+      "cant_verify_refused": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina met {status}, terwijl het eigen verzoek van Ansvisor wel binnenkwam. Firewalls weigeren vaak verzoeken die alleen beweren Googlebot te zijn en laten de echte toch binnen.",
+      "cant_verify_challenge": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina met een botcontrole, terwijl het eigen verzoek van Ansvisor wel binnenkwam. Firewalls controleren vaak verzoeken die alleen beweren Googlebot te zijn en laten de echte toch binnen.",
+      "cant_verify_no_answer": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina niet op tijd, terwijl het eigen verzoek van Ansvisor wel binnenkwam.",
+      "cant_verify_all": "Niet te controleren: de site weigerde zowel het eigen verzoek van Ansvisor als het verzoek als Googlebot. Mogelijk laat ze de echte Googlebot wel binnen.",
+      "main_images_only": "De pagina heeft bijna geen tekst ({words, plural, one {# woord} other {# woorden}}) en {images, plural, one {# afbeelding} other {# afbeeldingen}}: de hoofdinhoud lijkt in afbeeldingen te staan.",
+      "main_too_short": "Te weinig hoofdtekst om te controleren ({words, plural, one {# woord} other {# woorden}}).",
+      "main_in_html": "{percent}% van de hoofdtekst staat in de HTML voordat JavaScript draait.",
+      "main_js_only": "{percent}% van de hoofdtekst verschijnt pas nadat JavaScript draait.",
+      "main_not_compared": "Er is geen HTML van vóór JavaScript om mee te vergelijken: geen testverzoek kreeg de pagina.",
+      "modified_before_published": "dateModified ({modified}) ligt vóór datePublished ({published}).",
+      "visible_vs_jsonld": "De datum op de pagina ({visible}) komt niet overeen met datePublished ({published}) of dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod in de sitemap ({lastmod}) komt niet overeen met de laatste datum van de pagina ({modified}).",
+      "lastmod_vs_visible": "lastmod in de sitemap ({lastmod}) komt niet overeen met de datum op de pagina ({visible}).",
+      "modified_without_change": "dateModified veranderde sinds de vorige audit van {previous} naar {modified}, maar de hoofdtekst veranderde niet.",
+      "not_in_sitemap": "De pagina staat niet in de gelezen sitemapbestanden, dus de lastmod is niet vergeleken.",
+      "dates_match": "De datums kloppen: {date}.",
+      "one_date": "Maar één datum gevonden ({date}): niets om mee te vergelijken.",
+      "no_dates": "Geen datums om te vergelijken: geen datum op de pagina en geen datePublished of dateModified.",
+      "check_error": "Deze controle kon niet op de pagina worden uitgevoerd."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Verwijder noindex uit de robots-metatag van de pagina, of zet hem op index, zodat Google de pagina kan indexeren.",
+      "remove_noindex_header": "Verwijder noindex uit de X-Robots-Tag-header die je server of CDN voor deze pagina stuurt.",
+      "serve_ok": "Zorg dat de pagina zonder fout laadt: los de serverfout op, of link in plaats daarvan naar het actieve adres van de pagina.",
+      "fix_canonical": "Laat de canonical-tag verwijzen naar het eigen adres van deze pagina, of naar een actieve pagina van je site die zonder fout laadt.",
+      "remove_nosnippet": "Verwijder nosnippet uit de robots-metatag of de X-Robots-Tag-header, zodat Google de pagina kan citeren.",
+      "raise_max_snippet": "Verwijder max-snippet, of zet het op geen limiet, zodat AI-antwoorden genoeg van de pagina kunnen citeren.",
+      "remove_data_nosnippet": "Verwijder data-nosnippet uit de hoofdtekst. Gebruik het alleen voor blokken die Google niet mag citeren, zoals een zijbalk.",
+      "allow_googlebot": "Verwijder in robots.txt de Disallow-regel die Googlebot van deze pagina weghoudt, of voeg deze Allow-regel toe aan dezelfde groep.",
+      "verify_in_search_console": "Open Search Console › URL-inspectie, voer een livetest uit op deze pagina en controleer of Googlebot de pagina krijgt.",
+      "server_render_main": "Zet de hoofdtekst in de HTML die je server stuurt, met server-side rendering of prerendering, niet pas nadat JavaScript draait.",
+      "text_not_images": "Schrijf de hoofdinhoud als tekst op de pagina. Gebruik afbeeldingen ter illustratie, elk met alt-tekst.",
+      "align_dates": "Toon dezelfde datum van laatste update op de pagina, in dateModified en in lastmod van de sitemap.",
+      "modified_only_on_change": "Wijzig dateModified alleen als de hoofdtekst verandert, niet bij elke publicatie of build."
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

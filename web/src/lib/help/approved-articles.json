@@ -6637,7 +6637,7 @@
         "raise page score"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6661,7 +6661,7 @@
         },
         {
           "heading": "Send a page to the Action Center",
-          "text": "On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.\n\nOnce you complete the action, it is judged by the page's next audit: the checks it failed now passing."
+          "text": "On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Failed **Google AI Overviews & AI Mode eligibility** checks go with them. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.\n\nOnce you complete the action, it is judged by the page's next audit: the checks it failed now passing."
         },
         {
           "heading": "How audits feed the Action Center",
@@ -6697,7 +6697,11 @@
         "robots.txt",
         "firewall",
         "JavaScript",
-        "server-side rendering"
+        "server-side rendering",
+        "AI Overviews",
+        "AI Mode",
+        "Googlebot",
+        "Mark fixed"
       ],
       "synonyms": [
         "audit results",
@@ -6727,10 +6731,21 @@
         "JS rendering",
         "SSR",
         "prerender",
-        "hidden content"
+        "hidden content",
+        "Google AI eligibility",
+        "noindex",
+        "nosnippet",
+        "max-snippet",
+        "data-nosnippet",
+        "X-Robots-Tag",
+        "can't verify",
+        "Search Console",
+        "generative AI features",
+        "dateModified",
+        "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6763,6 +6778,14 @@
         {
           "heading": "When the scoring changes",
           "text": "A change to how the score is worked out counts like a change to the page. Since llms.txt left the score and **Main text without JavaScript** joined it, a page's next audit can move by a point or two with no change to the page. Its range and its change badge show that move until the older scores leave the last five."
+        },
+        {
+          "heading": "Google AI Overviews & AI Mode eligibility",
+          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
+        },
+        {
+          "heading": "Can't verify and Mark fixed",
+          "text": "Firewalls such as Cloudflare's often refuse a request that only claims to be Googlebot and still let the real one in. So when the request as Googlebot is refused or gets a bot check while Ansvisor's own request gets in, **Googlebot can read the page** says **Can't verify**: a warning, never a fail. Run a live test in Search Console's URL Inspection to confirm. The section also reminds you to include the site in Search Console's generative AI features setting, which no request can check.\n\nOn a failing or warning check, **Mark fixed** reads the page again right away, without using one of your monthly audits, and shows what each check says now."
         },
         {
           "heading": "Signals",

@@ -1,11 +1,11 @@
 ---
 title: Read a site audit report
 route: /dashboard/audit
-keywords: [audit report, audit score, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering]
-synonyms: [audit results, page score, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content]
+keywords: [audit report, audit score, signals, audit categories, grade, readability, first person, score range, evidence level, formula, llms.txt, AI bot access, robots.txt, firewall, JavaScript, server-side rendering, AI Overviews, AI Mode, Googlebot, Mark fixed]
+synonyms: [audit results, page score, what failed, E-E-A-T score, Flesch, Ateşman, reading score, score changed, plus or minus, score margin, strong evidence, likely helps, hygiene, informational, category weights, how the score is calculated, llms.txt score, GPTBot blocked, ClaudeBot blocked, PerplexityBot blocked, Cloudflare blocks AI bots, CDN blocks crawlers, WAF, client-side rendering, JS rendering, SSR, prerender, hidden content, Google AI eligibility, noindex, nosnippet, max-snippet, data-nosnippet, X-Robots-Tag, can't verify, Search Console, generative AI features, dateModified, lastmod]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -52,6 +52,22 @@ The same range comes with an audit wherever else you read it: in Chat, on the au
 ## When the scoring changes
 
 A change to how the score is worked out counts like a change to the page. Since llms.txt left the score and **Main text without JavaScript** joined it, a page's next audit can move by a point or two with no change to the page. Its range and its change badge show that move until the older scores leave the last five.
+
+## Google AI Overviews & AI Mode eligibility
+
+This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.
+
+- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.
+- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.
+- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.
+- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.
+- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod.
+
+## Can't verify and Mark fixed
+
+Firewalls such as Cloudflare's often refuse a request that only claims to be Googlebot and still let the real one in. So when the request as Googlebot is refused or gets a bot check while Ansvisor's own request gets in, **Googlebot can read the page** says **Can't verify**: a warning, never a fail. Run a live test in Search Console's URL Inspection to confirm. The section also reminds you to include the site in Search Console's generative AI features setting, which no request can check.
+
+On a failing or warning check, **Mark fixed** reads the page again right away, without using one of your monthly audits, and shows what each check says now.
 
 ## Signals
 

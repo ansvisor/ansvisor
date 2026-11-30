@@ -10305,6 +10305,114 @@
       "warning": "{label} (경고)"
     }
   },
+  "auditGoogle": {
+    "title": "Google AI Overviews 및 AI Mode 노출 자격",
+    "notScored": "점수 미반영",
+    "intro": "Google은 색인되어 있고 스니펫을 표시할 수 있는 페이지를 AI Overviews와 AI Mode에 보여줄 수 있습니다. 그 밖에 필요한 것은 없습니다.",
+    "info": "Search Console › generative AI features(생성형 AI 기능)에 사이트가 포함되어 있는지 확인하세요.",
+    "cantVerify": "확인할 수 없음",
+    "status": {
+      "pass": "통과",
+      "warn": "경고",
+      "fail": "실패",
+      "na": "확인 안 됨"
+    },
+    "finding": "발견 사항",
+    "fix": "해결 방법",
+    "copyCode": "코드 복사",
+    "markFixed": "해결됨으로 표시",
+    "rechecking": "페이지를 다시 확인하는 중…",
+    "recheckPassed": "{label}: 이제 통과합니다.",
+    "recheckStill": "{status, select, fail {{label}: 아직 실패입니다.} warn {{label}: 아직 경고가 있습니다.} other {{label}: 확인할 수 없었습니다.}}",
+    "recheckFailed": "페이지를 다시 확인하지 못했습니다. 나중에 다시 시도하세요.",
+    "recheckUnreadable": "페이지를 읽지 못했습니다. 나중에 다시 시도하거나 페이지를 다시 감사하세요.",
+    "recheckedAt": "다시 확인함: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "색인 가능",
+        "what": "페이지가 200으로 응답하고, Google에 색인하지 말라고 하는 지시(robots 메타 태그나 X-Robots-Tag 헤더, googlebot 전용 포함)가 없으며, canonical 태그가 페이지 자신이나 유효한 페이지를 가리킵니다."
+      },
+      "google-snippet": {
+        "label": "스니펫 허용",
+        "what": "Google이 페이지의 스니펫을 표시할 수 있습니다. nosnippet이 없고, max-snippet이 0이거나 50자 미만이 아니며, 본문에 data-nosnippet이 없습니다. AI Overviews와 AI Mode는 스니펫에 표시할 수 있는 텍스트만 사용합니다."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot이 페이지를 읽을 수 있음",
+        "what": "robots.txt가 Googlebot에 이 주소를 읽도록 허용하고(Googlebot 전용 그룹, 없으면 * 그룹), Googlebot으로 요청하면 차단이나 확인 화면이 아니라 페이지 자체로 응답합니다."
+      },
+      "google-main-text": {
+        "label": "본문이 페이지 HTML에 있음",
+        "what": "페이지 본문이 서버가 보내는 HTML에 텍스트로 들어 있으며, 나중에 JavaScript로만 추가되거나 이미지 안에만 있지 않습니다."
+      },
+      "google-date-consistency": {
+        "label": "날짜 일치",
+        "what": "페이지에 표시된 날짜, datePublished와 dateModified, 사이트맵의 lastmod가 서로 맞고, dateModified는 본문이 바뀔 때만 바뀝니다."
+      }
+    },
+    "findings": {
+      "http_ok": "페이지가 {status}(으)로 응답했습니다.",
+      "http_not_ok": "페이지가 200이 아니라 {status}(으)로 응답해서 Google이 색인하지 않습니다.",
+      "meta_noindex": "{source, select, googlebot {googlebot 메타 태그} other {robots 메타 태그}}에 {directive}가 지정되어 있습니다. Google이 페이지를 색인하지 않습니다.",
+      "header_noindex": "X-Robots-Tag 헤더에 {directive}가 지정되어 있습니다. Google이 페이지를 색인하지 않습니다.",
+      "no_noindex": "robots·googlebot 메타 태그와 X-Robots-Tag 헤더에 noindex가 없습니다.",
+      "header_unread": "X-Robots-Tag 헤더를 읽지 못했습니다. 페이지가 테스트 요청에 응답하지 않았습니다.",
+      "canonical_missing": "canonical 태그가 없습니다. 페이지의 정규 주소는 Google이 직접 정합니다.",
+      "canonical_self": "canonical 태그가 페이지 자신을 가리킵니다.",
+      "canonical_other_page": "canonical 태그가 사이트의 다른 게시 중인 페이지 {target}을(를) 가리킵니다. Google은 대신 그 페이지를 보여줄 가능성이 큽니다.",
+      "canonical_invalid": "canonical 태그가 유효한 주소가 아니라서 Google이 무시합니다.",
+      "canonical_other_host": "canonical 태그가 다른 사이트를 가리킵니다: {target}",
+      "canonical_redirect": "canonical 태그가 리디렉션되는 {target}을(를) 가리킵니다.",
+      "canonical_noindex": "canonical 태그가 색인하지 말라고 요청하는 {target}을(를) 가리킵니다.",
+      "canonical_not_found": "canonical 태그가 존재하지 않는 {target}을(를) 가리킵니다.",
+      "canonical_error_status": "canonical 태그가 {status}(으)로 응답한 {target}을(를) 가리킵니다.",
+      "canonical_unreadable": "canonical 태그가 읽을 수 없었던 {target}을(를) 가리킵니다.",
+      "nosnippet": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}에 nosnippet이 지정되어 있습니다. Google은 스니펫을 표시하지 않고 페이지의 텍스트를 AI Overviews나 AI Mode에 사용하지 않습니다.",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}가 max-snippet을 0으로 설정합니다. Google은 페이지를 전혀 인용할 수 없습니다.",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}가 max-snippet을 {value}자로 설정합니다. AI 답변이 페이지를 아주 조금만 인용할 수 있습니다.",
+      "snippet_ok": "nosnippet이 없고, 50자 미만의 max-snippet도 없습니다.",
+      "data_nosnippet_main": "data-nosnippet이 본문의 {percent}%를 덮고 있습니다. Google은 그 텍스트를 사용하지 않습니다.",
+      "data_nosnippet_side": "data-nosnippet이 본문이 아닌 {count, plural, other {블록 #개}}에 지정되어 있습니다.",
+      "robots_none": "robots.txt가 없습니다. Googlebot이 모든 페이지를 읽을 수 있습니다.",
+      "robots_allowed": "robots.txt가 Googlebot에 이 페이지를 읽도록 허용합니다{group, select, googlebot { (Googlebot 전용 규칙)} star { (모든 크롤러용 규칙)} other {}}.",
+      "robots_blocked": "robots.txt가 Googlebot의 이 페이지 접근을 막습니다: {group, select, googlebot {Googlebot 전용 규칙} other {모든 크롤러용 규칙}}의 {rule}.",
+      "live_not_tested": "Googlebot으로 페이지를 요청하지 않아 robots.txt만 읽었습니다.",
+      "live_ok": "Googlebot으로 요청하자 페이지가 {status}(으)로 응답했습니다.",
+      "cant_verify_refused": "확인할 수 없음: Googlebot으로 요청하자 페이지가 {status}(으)로 응답했지만 Ansvisor 자체 요청은 통과했습니다. 방화벽은 Googlebot이라고 주장하기만 하는 요청은 거부하고 실제 Googlebot은 통과시키는 경우가 많습니다.",
+      "cant_verify_challenge": "확인할 수 없음: Googlebot으로 요청하자 페이지가 봇 확인 화면으로 응답했지만 Ansvisor 자체 요청은 통과했습니다. 방화벽은 Googlebot이라고 주장하기만 하는 요청에 확인을 요구하고 실제 Googlebot은 통과시키는 경우가 많습니다.",
+      "cant_verify_no_answer": "확인할 수 없음: Googlebot으로 요청하자 페이지가 제때 응답하지 않았지만 Ansvisor 자체 요청은 통과했습니다.",
+      "cant_verify_all": "확인할 수 없음: 사이트가 Ansvisor 자체 요청과 Googlebot으로 보낸 요청을 모두 거부했습니다. 실제 Googlebot은 통과시킬 수도 있습니다.",
+      "main_images_only": "페이지에 텍스트가 거의 없고({words, plural, other {#단어}}) 이미지가 {images, plural, other {#개}} 있습니다. 주요 콘텐츠가 이미지 안에 있는 것으로 보입니다.",
+      "main_too_short": "확인할 본문이 너무 적습니다({words, plural, other {#단어}}).",
+      "main_in_html": "본문의 {percent}%가 JavaScript 실행 전 HTML에 있습니다.",
+      "main_js_only": "본문의 {percent}%는 JavaScript 실행 후에만 나타납니다.",
+      "main_not_compared": "비교할 JavaScript 실행 전 HTML이 없습니다. 어떤 테스트 요청도 페이지를 받지 못했습니다.",
+      "modified_before_published": "dateModified({modified})가 datePublished({published})보다 이릅니다.",
+      "visible_vs_jsonld": "페이지의 날짜({visible})가 datePublished({published})와도 dateModified({modified})와도 맞지 않습니다.",
+      "lastmod_vs_modified": "사이트맵의 lastmod({lastmod})가 페이지의 최신 날짜({modified})와 맞지 않습니다.",
+      "lastmod_vs_visible": "사이트맵의 lastmod({lastmod})가 페이지의 날짜({visible})와 맞지 않습니다.",
+      "modified_without_change": "지난 감사 이후 dateModified가 {previous}에서 {modified}(으)로 바뀌었지만 본문은 바뀌지 않았습니다.",
+      "not_in_sitemap": "읽은 사이트맵 파일에 이 페이지가 없어서 lastmod를 비교하지 않았습니다.",
+      "dates_match": "날짜가 일치합니다: {date}",
+      "one_date": "날짜를 하나만 찾았습니다({date}). 비교할 대상이 없습니다.",
+      "no_dates": "비교할 날짜가 없습니다. 페이지에 날짜가 없고 datePublished와 dateModified도 없습니다.",
+      "check_error": "이 페이지에서 이 검사를 실행하지 못했습니다."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google이 페이지를 색인할 수 있도록 robots 메타 태그에서 noindex를 제거하거나 index로 바꾸세요.",
+      "remove_noindex_header": "서버나 CDN이 이 페이지에 보내는 X-Robots-Tag 헤더에서 noindex를 제거하세요.",
+      "serve_ok": "페이지가 오류 없이 로드되게 하세요. 서버 오류를 고치거나, 대신 페이지의 게시 중인 주소로 링크하세요.",
+      "fix_canonical": "canonical 태그가 이 페이지 자신의 주소나, 오류 없이 로드되는 사이트의 게시 중인 페이지를 가리키게 하세요.",
+      "remove_nosnippet": "Google이 페이지를 인용할 수 있도록 robots 메타 태그나 X-Robots-Tag 헤더에서 nosnippet을 제거하세요.",
+      "raise_max_snippet": "AI 답변이 페이지를 충분히 인용할 수 있도록 max-snippet을 제거하거나 제한 없음으로 설정하세요.",
+      "remove_data_nosnippet": "본문에서 data-nosnippet을 제거하세요. 사이드바처럼 Google이 인용하지 않아야 하는 블록에만 남겨 두세요.",
+      "allow_googlebot": "robots.txt에서 Googlebot의 이 페이지 접근을 막는 Disallow 규칙을 제거하거나, 같은 그룹에 이 Allow 줄을 추가하세요.",
+      "verify_in_search_console": "Search Console › URL 검사를 열고 이 페이지에서 실시간 테스트를 실행해 Googlebot이 페이지를 받는지 확인하세요.",
+      "server_render_main": "서버 측 렌더링이나 사전 렌더링으로 본문을 서버가 보내는 HTML에 넣으세요. JavaScript 실행 후에만 나타나게 하지 마세요.",
+      "text_not_images": "주요 콘텐츠를 페이지에 텍스트로 작성하세요. 이미지는 설명용으로 쓰고 각각 대체 텍스트를 넣으세요.",
+      "align_dates": "페이지, dateModified, 사이트맵의 lastmod에 같은 최종 업데이트 날짜를 표시하세요.",
+      "modified_only_on_change": "dateModified는 게시나 빌드 때마다가 아니라 본문이 바뀔 때만 바꾸세요."
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

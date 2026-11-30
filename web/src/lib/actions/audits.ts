@@ -54,6 +54,38 @@ export interface AuditRecommendation {
   code?: string | null;
 }
 
+/** A Google eligibility check's status: as a signal's. */
+export type GoogleCheckStatus = 'pass' | 'warn' | 'fail' | 'na';
+
+/** What a Google eligibility check saw: a code the messages word (auditGoogle.findings), and its values. */
+export interface GoogleFinding {
+  code: string;
+  status: GoogleCheckStatus;
+  params?: Record<string, string | number>;
+}
+
+/** One check of Google's AI Overviews & AI Mode eligibility (server lib/audit/google-eligibility.js). */
+export interface GoogleCheck {
+  key: string;
+  status: GoogleCheckStatus;
+  findings: GoogleFinding[];
+  /** Fixes by key (auditGoogle.fixes), with code to paste where there is one. */
+  fixes: { key: string; code?: string }[];
+}
+
+/**
+ * Google AI Overviews & AI Mode eligibility, beside the score and never in
+ * it: the page's checks, and the lines that aren't checks (`info`).
+ */
+export interface GoogleEligibility {
+  version: number;
+  checkedAt: string;
+  /** When Mark fixed last read the page again. */
+  recheckedAt?: string;
+  checks: GoogleCheck[];
+  info: string[];
+}
+
 export interface AuditResult {
   id: string;
   brandId: string;
@@ -84,6 +116,8 @@ export interface AuditResult {
   completedAt: string | null;
   signals: AuditSignal[];
   recommendations: AuditRecommendation[];
+  /** Google AI Overviews & AI Mode eligibility; null for an audit from before it, absent while running. */
+  googleEligibility?: GoogleEligibility | null;
 }
 
 export interface AuditQuota extends NoPlanMark {
@@ -281,6 +315,36 @@ export async function getAudit(auditId: string): Promise<AuditResult> {
 
   const data = await res.json();
   return data.audit;
+}
+
+/**
+ * "Mark fixed" on a Google eligibility check: the API reads the page again
+ * now, with the free reader, and keeps the group it finds on the audit.
+ * `page_unreadable` when the page couldn't be read (the group stays).
+ * Errors come back as values: a thrown error's message is masked in production.
+ */
+export async function recheckGoogleEligibility(
+  brandId: string,
+  auditId: string,
+): Promise<{ googleEligibility: GoogleEligibility } | { error: string; code?: string }> {
+  try {
+    await assertWritable({ brandId });
+    const session = await getSession();
+    const res = await fetch(`${AEO_SERVER_URL}/api/audits/${auditId}/google-eligibility/recheck`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      return {
+        error: body.message || `Server error: ${res.status}`,
+        ...(typeof body.error === 'string' ? { code: body.error } : {}),
+      };
+    }
+    return { googleEligibility: body.googleEligibility as GoogleEligibility };
+  } catch (err) {
+    return { error: err instanceof Error ? err.message : 'The check couldn’t run again.' };
+  }
 }
 
 /** Delete a stored audit (its signal rows cascade away). */

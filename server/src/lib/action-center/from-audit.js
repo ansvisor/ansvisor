@@ -8,12 +8,16 @@
  * so the Action Center can tell whether the fix took once the page is
  * audited again, as it does for a nightly Site Audit fix. Measured
  * afterwards on its page like any person-sent action (basket-metrics.js):
- * its citations and AI-referred sessions.
+ * its citations and AI-referred sessions. The checks of Google's AI
+ * Overviews & AI Mode eligibility it fails go with them (google-
+ * eligibility.js): not in the score, but a fix all the same, judged by the
+ * page's next audit as the others are (audit-recheck.js).
  */
 
 import supabaseAdmin from '../../config/supabase.js';
 import { resolve } from '../../config/action-engine.js';
 import { describeSignal } from '../audit/rubric.js';
+import { failingGoogleChecks, googleCheckLabel } from '../audit/google-eligibility.js';
 import { opportunityKey } from '../audit/opportunities.js';
 import { readAllRpcRows } from '../rpc-pages.js';
 import fixLowScores from './definitions/f01-fix-low-scores.js';
@@ -93,7 +97,7 @@ export function auditImpact(score, failures) {
 export async function sendAuditToActionCenter(brandId, { auditId, userId }) {
   const { data: audit, error: auditErr } = await supabaseAdmin
     .from('site_audits')
-    .select('id, brand_id, url, final_url, status, total_score, created_at')
+    .select('id, brand_id, url, final_url, status, total_score, created_at, google_eligibility')
     .eq('id', auditId)
     .eq('brand_id', brandId)
     .maybeSingle();
@@ -115,12 +119,18 @@ export async function sendAuditToActionCenter(brandId, { auditId, userId }) {
     .select('signal_key, status')
     .eq('audit_id', audit.id);
   if (resultsErr) throw new Error(resultsErr.message);
-  const checks = (results ?? [])
-    .filter((r) => failing(r.signal_key, r.status))
-    .map((r) => ({
-      key: r.signal_key,
-      label: describeSignal(r.signal_key)?.label ?? r.signal_key,
-    }));
+  const checks = [
+    ...(results ?? [])
+      .filter((r) => failing(r.signal_key, r.status))
+      .map((r) => ({
+        key: r.signal_key,
+        label: describeSignal(r.signal_key)?.label ?? r.signal_key,
+      })),
+    ...failingGoogleChecks(audit.google_eligibility).map((c) => ({
+      key: c.key,
+      label: googleCheckLabel(c.key),
+    })),
+  ];
   if (!checks.length) throw httpError('The page passes its checks', 409, 'nothing_to_fix');
 
   const url = audit.final_url || audit.url;

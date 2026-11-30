@@ -10315,6 +10315,114 @@
       "warning": "{label} (تحذير)"
     }
   },
+  "auditGoogle": {
+    "title": "أهلية الظهور في Google AI Overviews وAI Mode",
+    "notScored": "ليس ضمن النتيجة",
+    "intro": "يمكن أن تعرض Google الصفحة في AI Overviews وAI Mode عندما تكون مفهرسة ويُسمح بعرض مقتطف منها. لا يلزم أي شيء آخر.",
+    "info": "تأكد من أن الموقع مُدرج في Search Console › generative AI features (ميزات الذكاء الاصطناعي التوليدي).",
+    "cantVerify": "يتعذر التحقق",
+    "status": {
+      "pass": "ناجح",
+      "warn": "تحذير",
+      "fail": "فاشل",
+      "na": "لم يُفحص"
+    },
+    "finding": "النتيجة",
+    "fix": "إصلاح",
+    "copyCode": "نسخ الكود",
+    "markFixed": "وضع علامة تم الإصلاح",
+    "rechecking": "جارٍ فحص الصفحة مجددًا…",
+    "recheckPassed": "{label}: ناجح الآن.",
+    "recheckStill": "{status, select, fail {{label}: لا يزال فاشلًا.} warn {{label}: لا يزال فيه تحذير.} other {{label}: تعذر فحصه.}}",
+    "recheckFailed": "تعذر فحص الصفحة مجددًا. حاول لاحقًا.",
+    "recheckUnreadable": "تعذرت قراءة الصفحة. حاول لاحقًا، أو أعد تدقيقها.",
+    "recheckedAt": "فُحصت مجددًا: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "قابلة للفهرسة",
+        "what": "تستجيب الصفحة بالرمز 200، ولا شيء يطلب من Google عدم فهرستها (وسم meta robots أو ترويسة X-Robots-Tag، بما فيها الخاصة بـ googlebot)، ووسم canonical يشير إلى الصفحة نفسها أو إلى صفحة صالحة."
+      },
+      "google-snippet": {
+        "label": "المقتطف مسموح",
+        "what": "يمكن لـ Google عرض مقتطف من الصفحة: لا nosnippet، ولا max-snippet بقيمة 0 أو أقل من 50 حرفًا، ولا data-nosnippet على النص الرئيسي. لا تستخدم AI Overviews وAI Mode إلا النص الذي يمكن عرضه في مقتطف."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot يستطيع قراءة الصفحة",
+        "what": "يسمح robots.txt لـ Googlebot بقراءة هذا العنوان (مجموعته الخاصة، وإلا فمجموعة *)، وتستجيب الصفحة لطلب بصفة Googlebot بالصفحة نفسها، لا بحظر أو تحقق."
+      },
+      "google-main-text": {
+        "label": "النص الرئيسي في HTML الصفحة",
+        "what": "النص الرئيسي للصفحة موجود كنص في HTML الذي يرسله الخادم، ولا يُضاف لاحقًا بواسطة JavaScript فقط ولا يظهر داخل الصور فقط."
+      },
+      "google-date-consistency": {
+        "label": "التواريخ متطابقة",
+        "what": "التاريخ المعروض في الصفحة وdatePublished وdateModified وlastmod في خريطة الموقع متطابقة، ولا يتغير dateModified إلا عند تغير النص الرئيسي."
+      }
+    },
+    "findings": {
+      "http_ok": "استجابت الصفحة بالرمز {status}.",
+      "http_not_ok": "استجابت الصفحة بالرمز {status} بدلًا من 200، لذا لن تفهرسها Google.",
+      "meta_noindex": "{source, select, googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد {directive}: لن تفهرس Google الصفحة.",
+      "header_noindex": "ترويسة X-Robots-Tag تحدد {directive}: لن تفهرس Google الصفحة.",
+      "no_noindex": "لا يوجد noindex في وسمي meta robots وgooglebot ولا في ترويسة X-Robots-Tag.",
+      "header_unread": "تعذرت قراءة ترويسة X-Robots-Tag: لم تستجب الصفحة لطلبات الاختبار.",
+      "canonical_missing": "لا يوجد وسم canonical: تختار Google العنوان الأساسي للصفحة بنفسها.",
+      "canonical_self": "وسم canonical يشير إلى الصفحة نفسها.",
+      "canonical_other_page": "وسم canonical يشير إلى صفحة منشورة أخرى في الموقع، {target}: على الأرجح ستعرض Google تلك الصفحة بدلًا منها.",
+      "canonical_invalid": "وسم canonical ليس عنوانًا صالحًا، لذا تتجاهله Google.",
+      "canonical_other_host": "وسم canonical يشير إلى موقع آخر: {target}.",
+      "canonical_redirect": "وسم canonical يشير إلى {target}، وهو يعيد التوجيه.",
+      "canonical_noindex": "وسم canonical يشير إلى {target}، وهو يطلب عدم فهرسته.",
+      "canonical_not_found": "وسم canonical يشير إلى {target}، وهو غير موجود.",
+      "canonical_error_status": "وسم canonical يشير إلى {target}، الذي استجاب بالرمز {status}.",
+      "canonical_unreadable": "وسم canonical يشير إلى {target}، الذي تعذرت قراءته.",
+      "nosnippet": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد nosnippet: لا تعرض Google أي مقتطف ولن تستخدم نص الصفحة في AI Overviews أو AI Mode.",
+      "max_snippet_zero": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على 0: لا تستطيع Google اقتباس أي شيء من الصفحة.",
+      "max_snippet_low": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على {value} حرفًا: لا تستطيع إجابات الذكاء الاصطناعي اقتباس إلا القليل جدًا من الصفحة.",
+      "snippet_ok": "لا يوجد nosnippet، ولا max-snippet أقل من 50 حرفًا.",
+      "data_nosnippet_main": "يغطي data-nosnippet {percent}% من النص الرئيسي: لن تستخدم Google هذا النص.",
+      "data_nosnippet_side": "يحدد data-nosnippet {count, plural, zero {# كتلة} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}}، لا النص الرئيسي.",
+      "robots_none": "لا يوجد robots.txt: يستطيع Googlebot قراءة كل الصفحات.",
+      "robots_allowed": "يسمح robots.txt لـ Googlebot بقراءة هذه الصفحة{group, select, googlebot { (وفق القواعد الخاصة بـ Googlebot)} star { (وفق القواعد لكل الزواحف)} other {}}.",
+      "robots_blocked": "يمنع robots.txt Googlebot من هذه الصفحة: {rule}، في {group, select, googlebot {القواعد الخاصة بـ Googlebot} other {القواعد لكل الزواحف}}.",
+      "live_not_tested": "لم تُطلب الصفحة بصفة Googlebot، لذا قُرئ robots.txt فقط.",
+      "live_ok": "عند طلبها بصفة Googlebot، استجابت الصفحة بالرمز {status}.",
+      "cant_verify_refused": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بالرمز {status}، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما ترفض جدران الحماية الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_challenge": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بتحقق من الروبوتات، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما تتحقق جدران الحماية من الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_no_answer": "يتعذر التحقق: عند طلبها بصفة Googlebot لم تستجب الصفحة في الوقت المحدد، بينما مرّ طلب Ansvisor نفسه.",
+      "cant_verify_all": "يتعذر التحقق: رفض الموقع طلب Ansvisor نفسه والطلب بصفة Googlebot معًا. قد يسمح مع ذلك بـ Googlebot الحقيقي.",
+      "main_images_only": "لا تكاد الصفحة تحتوي على نص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}) وفيها {images, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}: يبدو أن محتواها الرئيسي داخل الصور.",
+      "main_too_short": "النص الرئيسي أقل من أن يُفحص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}).",
+      "main_in_html": "{percent}% من النص الرئيسي موجود في HTML قبل تشغيل JavaScript.",
+      "main_js_only": "{percent}% من النص الرئيسي لا يظهر إلا بعد تشغيل JavaScript.",
+      "main_not_compared": "لا يوجد HTML سابق لـ JavaScript للمقارنة به: لم يحصل أي طلب اختبار على الصفحة.",
+      "modified_before_published": "dateModified ({modified}) أقدم من datePublished ({published}).",
+      "visible_vs_jsonld": "التاريخ في الصفحة ({visible}) لا يطابق datePublished ({published}) ولا dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod في خريطة الموقع ({lastmod}) لا يطابق أحدث تاريخ للصفحة ({modified}).",
+      "lastmod_vs_visible": "lastmod في خريطة الموقع ({lastmod}) لا يطابق التاريخ في الصفحة ({visible}).",
+      "modified_without_change": "تغيّر dateModified من {previous} إلى {modified} منذ آخر تدقيق، لكن النص الرئيسي لم يتغير.",
+      "not_in_sitemap": "الصفحة غير موجودة في ملفات خريطة الموقع المقروءة، لذا لم يُقارن lastmod الخاص بها.",
+      "dates_match": "التواريخ متطابقة: {date}.",
+      "one_date": "عُثر على تاريخ واحد فقط ({date}): لا شيء للمقارنة به.",
+      "no_dates": "لا توجد تواريخ للمقارنة: لا تاريخ في الصفحة ولا datePublished ولا dateModified.",
+      "check_error": "تعذر تشغيل هذا الفحص على الصفحة."
+    },
+    "fixes": {
+      "remove_noindex_meta": "أزل noindex من وسم meta robots في الصفحة، أو اضبطه على index، لكي تتمكن Google من فهرسة الصفحة.",
+      "remove_noindex_header": "أزل noindex من ترويسة X-Robots-Tag التي يرسلها خادمك أو شبكة CDN لهذه الصفحة.",
+      "serve_ok": "اجعل الصفحة تُحمّل دون خطأ: أصلح خطأ الخادم، أو اربط بدلًا من ذلك بالعنوان المنشور للصفحة.",
+      "fix_canonical": "اجعل وسم canonical يشير إلى عنوان هذه الصفحة نفسها، أو إلى صفحة منشورة في موقعك تُحمّل دون خطأ.",
+      "remove_nosnippet": "أزل nosnippet من وسم meta robots أو ترويسة X-Robots-Tag، لكي تتمكن Google من الاقتباس من الصفحة.",
+      "raise_max_snippet": "أزل max-snippet، أو اضبطه على بلا حد، لكي تتمكن إجابات الذكاء الاصطناعي من اقتباس ما يكفي من الصفحة.",
+      "remove_data_nosnippet": "أزل data-nosnippet من النص الرئيسي. أبقه فقط على الكتل التي لا ينبغي أن تقتبسها Google، مثل الشريط الجانبي.",
+      "allow_googlebot": "في robots.txt، أزل قاعدة Disallow التي تمنع Googlebot من هذه الصفحة، أو أضف سطر Allow هذا إلى المجموعة نفسها.",
+      "verify_in_search_console": "افتح Search Console › فحص عنوان URL، وشغّل اختبارًا مباشرًا على هذه الصفحة، وتحقق من أن Googlebot يحصل على الصفحة.",
+      "server_render_main": "ضع النص الرئيسي في HTML الذي يرسله خادمك، بالعرض من جهة الخادم أو بالعرض المسبق، لا بعد تشغيل JavaScript فقط.",
+      "text_not_images": "اكتب المحتوى الرئيسي كنص في الصفحة. استخدم الصور للتوضيح فقط، مع نص بديل لكل منها.",
+      "align_dates": "اعرض تاريخ آخر تحديث نفسه في الصفحة وفي dateModified وفي lastmod بخريطة الموقع.",
+      "modified_only_on_change": "غيّر dateModified فقط عندما يتغير النص الرئيسي، لا عند كل نشر أو بناء."
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {
