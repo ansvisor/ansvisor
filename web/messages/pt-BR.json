@@ -11426,7 +11426,6 @@
   },
   "topics": {
     "addTopic": "Adicionar tópico",
-    "addTopicDescription": "Crie um novo tópico para esta marca.",
     "topicAlreadyExists": "Este tópico já existe",
     "topicAdded": "\"{name}\" adicionado. Atribua Prompts a este tópico para começar a monitorá-lo.",
     "failedToAddTopic": "Falha ao adicionar tópico",
@@ -11434,6 +11433,19 @@
     "noBrandBody": "Selecione uma marca no seletor superior para ver as análises do tópico.",
     "exportHint": "Nenhum tópico ainda — adicione tópicos ou execute uma tarefa de monitoramento primeiro.",
     "manageTopics": "Gerenciar tópicos",
+    "manage": {
+      "description": "Adicione, renomeie ou exclua os tópicos que agrupam os Prompts desta marca.",
+      "add": "Adicionar",
+      "count": "{count, plural, one {# tópico} other {# tópicos}}",
+      "empty": "Nenhum tópico ainda.",
+      "rename": "Renomear {name}",
+      "renameInput": "Novo nome para {name}",
+      "delete": "Excluir {name}",
+      "renamed": "Renomeado para \"{name}\"",
+      "renameFailed": "Não foi possível renomear o tópico",
+      "readOnlyTitle": "Acesso somente leitura",
+      "readOnlyBody": "Sua função pode ver os tópicos, mas não adicioná-los, renomeá-los ou excluí-los. Peça a um Administrador ou Gerente para fazer as alterações."
+    },
     "kpi": {
       "trackedTopics": "Tópicos monitorados",
       "unassignedPrompts": "{count, plural, one {# Prompt sem tópico} other {# Prompts sem tópico}}",
@@ -11448,7 +11460,7 @@
     "leaderboardTitle": "Classificação de tópicos",
     "leaderboardHint": "Clique em um tópico para detalhar as análises",
     "emptyTitle": "Nenhum tópico definido ainda.",
-    "emptyBody": "Adicione tópicos nas configurações da marca para ativar análises baseadas em tópicos.",
+    "emptyBody": "Adicione tópicos para ativar análises baseadas em tópicos.",
     "loadError": "Falha ao carregar tópicos",
     "columns": {
       "topic": "Tópico",
@@ -16709,6 +16721,9 @@
       "noNewIdeas": "sem ideias novas — expandir",
       "expandHint": "expandir para ver ideias de tópicos de IA",
       "refresh": "Atualizar",
+      "refreshLabel": "Atualizar sugestões de tópicos",
+      "more": "{count, plural, one {Mais # sugestão} other {Mais # sugestões}}",
+      "fewer": "Mostrar menos",
       "emptyBody": "Gere ideias de tópicos de IA sob medida para a sua marca e setor. Tópicos que você já rastreia são excluídos automaticamente.",
       "emptyBodyReadOnly": "Ainda não foram geradas sugestões de tópicos para esta marca.",
       "addOne": "Adicionar aos tópicos rastreados"

@@ -11399,7 +11399,6 @@
   },
   "topics": {
     "addTopic": "주제 추가",
-    "addTopicDescription": "이 브랜드의 새 주제를 만듭니다.",
     "topicAlreadyExists": "이미 존재하는 주제입니다",
     "topicAdded": "\"{name}\" 주제가 추가되었습니다. 이 주제에 Prompt를 할당하여 추적을 시작하세요.",
     "failedToAddTopic": "주제를 추가하지 못했습니다",
@@ -11407,6 +11406,19 @@
     "noBrandBody": "상단 선택기에서 브랜드를 선택하여 주제 분석을 확인하세요.",
     "exportHint": "아직 주제가 없습니다. 먼저 주제를 추가하거나 추적 작업을 실행하세요.",
     "manageTopics": "주제 관리",
+    "manage": {
+      "description": "이 브랜드의 Prompt를 묶는 주제를 추가하거나 이름을 바꾸거나 삭제하세요.",
+      "add": "추가",
+      "count": "{count, plural, other {주제 #개}}",
+      "empty": "아직 주제가 없습니다.",
+      "rename": "{name} 이름 바꾸기",
+      "renameInput": "{name}의 새 이름",
+      "delete": "{name} 삭제",
+      "renamed": "\"{name}\"(으)로 이름을 바꿨습니다",
+      "renameFailed": "주제 이름을 바꾸지 못했습니다",
+      "readOnlyTitle": "읽기 전용 권한",
+      "readOnlyBody": "현재 역할로는 주제를 볼 수 있지만 추가, 이름 바꾸기, 삭제는 할 수 없습니다. 변경이 필요하면 관리자 또는 매니저에게 요청하세요."
+    },
     "kpi": {
       "trackedTopics": "추적 중인 주제",
       "unassignedPrompts": "{count, plural, other {주제가 없는 Prompt #개}}",
@@ -11421,7 +11433,7 @@
     "leaderboardTitle": "토픽 리더보드",
     "leaderboardHint": "상세 분석을 보려면 토픽을 클릭하세요",
     "emptyTitle": "아직 정의된 토픽이 없습니다.",
-    "emptyBody": "토픽 기반 분석을 활성화하려면 브랜드 설정에서 토픽을 추가하세요.",
+    "emptyBody": "토픽 기반 분석을 활성화하려면 토픽을 추가하세요.",
     "loadError": "토픽을 불러오지 못했습니다",
     "columns": {
       "topic": "토픽",
@@ -16682,6 +16694,9 @@
       "noNewIdeas": "새 아이디어 없음 — 펼치기",
       "expandHint": "펼쳐서 AI 주제 아이디어 보기",
       "refresh": "새로 고침",
+      "refreshLabel": "주제 추천 새로 고침",
+      "more": "{count, plural, other {추천 #개 더 보기}}",
+      "fewer": "간략히 보기",
       "emptyBody": "내 브랜드와 업계에 맞춘 AI 주제 아이디어를 생성합니다. 이미 추적 중인 주제는 자동으로 제외됩니다.",
       "emptyBodyReadOnly": "이 브랜드의 주제 추천이 아직 생성되지 않았습니다.",
       "addOne": "추적 주제에 추가"

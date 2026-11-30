@@ -11418,7 +11418,6 @@
   },
   "topics": {
     "addTopic": "Dodaj temat",
-    "addTopicDescription": "Utwórz nowy temat dla tej marki.",
     "topicAlreadyExists": "Ten temat już istnieje",
     "topicAdded": "Dodano „{name}”. Przypisz Prompty do tego tematu, aby rozpocząć jego śledzenie.",
     "failedToAddTopic": "Nie udało się dodać tematu",
@@ -11426,6 +11425,19 @@
     "noBrandBody": "Wybierz markę z górnego przełącznika, aby wyświetlić analitykę tematów.",
     "exportHint": "Brak tematów — najpierw dodaj tematy lub uruchom zadanie śledzenia.",
     "manageTopics": "Zarządzaj tematami",
+    "manage": {
+      "description": "Dodawaj, zmieniaj nazwy lub usuwaj tematy, które grupują Prompty tej marki.",
+      "add": "Dodaj",
+      "count": "{count, plural, one {# temat} few {# tematy} many {# tematów} other {# tematu}}",
+      "empty": "Brak tematów.",
+      "rename": "Zmień nazwę: {name}",
+      "renameInput": "Nowa nazwa dla {name}",
+      "delete": "Usuń: {name}",
+      "renamed": "Zmieniono nazwę na „{name}”",
+      "renameFailed": "Nie udało się zmienić nazwy tematu",
+      "readOnlyTitle": "Dostęp tylko do odczytu",
+      "readOnlyBody": "Twoja rola pozwala przeglądać tematy, ale nie dodawać ich, zmieniać ich nazw ani ich usuwać. Poproś Administratora lub Menedżera o wprowadzenie zmian."
+    },
     "kpi": {
       "trackedTopics": "Śledzone tematy",
       "unassignedPrompts": "{count, plural, one {# Prompt bez tematu} few {# Prompty bez tematu} many {# Promptów bez tematu} other {# Promptów bez tematu}}",
@@ -11440,7 +11452,7 @@
     "leaderboardTitle": "Ranking tematów",
     "leaderboardHint": "Kliknij temat, aby przejść do szczegółowych analiz",
     "emptyTitle": "Nie zdefiniowano jeszcze tematów.",
-    "emptyBody": "Dodaj tematy w ustawieniach marki, aby włączyć analitykę opartą na tematach.",
+    "emptyBody": "Dodaj tematy, aby włączyć analitykę opartą na tematach.",
     "loadError": "Nie udało się załadować tematów",
     "columns": {
       "topic": "Temat",
@@ -16701,6 +16713,9 @@
       "noNewIdeas": "brak nowych pomysłów — rozwiń",
       "expandHint": "rozwiń, aby zobaczyć pomysły AI na tematy",
       "refresh": "Odśwież",
+      "refreshLabel": "Odśwież sugestie tematów",
+      "more": "{count, plural, one {Jeszcze # sugestia} few {Jeszcze # sugestie} many {Jeszcze # sugestii} other {Jeszcze # sugestii}}",
+      "fewer": "Pokaż mniej",
       "emptyBody": "Wygeneruj pomysły AI na tematy dopasowane do Twojej marki i branży. Tematy, które już śledzisz, są automatycznie pomijane.",
       "emptyBodyReadOnly": "Dla tej marki nie wygenerowano jeszcze sugestii tematów.",
       "addOne": "Dodaj do śledzonych tematów"

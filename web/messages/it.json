@@ -11424,7 +11424,6 @@
   },
   "topics": {
     "addTopic": "Aggiungi argomento",
-    "addTopicDescription": "Crea un nuovo argomento per questo brand.",
     "topicAlreadyExists": "Questo argomento esiste già",
     "topicAdded": "\"{name}\" aggiunto. Assegna dei Prompt a questo argomento per iniziare a monitorarlo.",
     "failedToAddTopic": "Impossibile aggiungere l'argomento",
@@ -11432,6 +11431,19 @@
     "noBrandBody": "Seleziona un brand dal selettore in alto per visualizzare le analisi dell'argomento.",
     "exportHint": "Ancora nessun argomento: aggiungi argomenti o esegui prima un'attività di monitoraggio.",
     "manageTopics": "Gestisci argomenti",
+    "manage": {
+      "description": "Aggiungi, rinomina o elimina gli argomenti che raggruppano i Prompt di questo brand.",
+      "add": "Aggiungi",
+      "count": "{count, plural, one {# argomento} other {# argomenti}}",
+      "empty": "Ancora nessun argomento.",
+      "rename": "Rinomina {name}",
+      "renameInput": "Nuovo nome per {name}",
+      "delete": "Elimina {name}",
+      "renamed": "Rinominato in \"{name}\"",
+      "renameFailed": "Impossibile rinominare l'argomento",
+      "readOnlyTitle": "Accesso in sola lettura",
+      "readOnlyBody": "Il tuo ruolo può vedere gli argomenti, ma non aggiungerli, rinominarli o eliminarli. Chiedi a un Amministratore o a un Gestore di apportare le modifiche."
+    },
     "kpi": {
       "trackedTopics": "Argomenti monitorati",
       "unassignedPrompts": "{count, plural, one {# Prompt senza argomento} other {# Prompts senza argomento}}",
@@ -11446,7 +11458,7 @@
     "leaderboardTitle": "Classifica argomenti",
     "leaderboardHint": "Fai clic su un argomento per visualizzare l'analisi dettagliata",
     "emptyTitle": "Nessun argomento ancora definito.",
-    "emptyBody": "Aggiungi argomenti dalle impostazioni del brand per abilitare l'analisi basata su argomenti.",
+    "emptyBody": "Aggiungi argomenti per abilitare l'analisi basata su argomenti.",
     "loadError": "Impossibile caricare gli argomenti",
     "columns": {
       "topic": "Argomento",
@@ -16707,6 +16719,9 @@
       "noNewIdeas": "nessuna nuova idea — espandi",
       "expandHint": "espandi per le idee di argomenti IA",
       "refresh": "Aggiorna",
+      "refreshLabel": "Aggiorna i suggerimenti di argomenti",
+      "more": "{count, plural, one {# altro suggerimento} other {altri # suggerimenti}}",
+      "fewer": "Mostra meno",
       "emptyBody": "Genera idee di argomenti IA su misura per il tuo brand e settore. Gli argomenti che già monitori sono esclusi automaticamente.",
       "emptyBodyReadOnly": "Per questo brand non sono ancora stati generati suggerimenti di argomenti.",
       "addOne": "Aggiungi agli argomenti monitorati"

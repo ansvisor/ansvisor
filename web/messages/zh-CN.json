@@ -11375,7 +11375,6 @@
   },
   "topics": {
     "addTopic": "添加主题",
-    "addTopicDescription": "为此品牌创建一个新主题。",
     "topicAlreadyExists": "该主题已存在",
     "topicAdded": "已添加“{name}”。将 Prompt 分配到此主题即可开始跟踪。",
     "failedToAddTopic": "添加主题失败",
@@ -11383,6 +11382,19 @@
     "noBrandBody": "请从顶部切换器中选择一个品牌，以查看主题分析。",
     "exportHint": "暂无主题 - 请先添加主题或运行跟踪任务。",
     "manageTopics": "管理主题",
+    "manage": {
+      "description": "添加、重命名或删除用于分组此品牌 Prompt 的主题。",
+      "add": "添加",
+      "count": "{count, plural, other {# 个主题}}",
+      "empty": "暂无主题。",
+      "rename": "重命名 {name}",
+      "renameInput": "{name} 的新名称",
+      "delete": "删除 {name}",
+      "renamed": "已重命名为“{name}”",
+      "renameFailed": "无法重命名主题",
+      "readOnlyTitle": "只读权限",
+      "readOnlyBody": "您的角色可以查看主题，但不能添加、重命名或删除主题。请联系管理员或经理进行更改。"
+    },
     "kpi": {
       "trackedTopics": "已跟踪主题",
       "unassignedPrompts": "{count, plural, other {# 个未分配主题的 Prompt}}",
@@ -11397,7 +11409,7 @@
     "leaderboardTitle": "主题排行榜",
     "leaderboardHint": "点击主题以深入查看详细分析",
     "emptyTitle": "尚未定义主题。",
-    "emptyBody": "在品牌设置中添加主题，以启用基于主题的分析。",
+    "emptyBody": "添加主题以启用基于主题的分析。",
     "loadError": "加载主题失败",
     "columns": {
       "topic": "主题",
@@ -16658,6 +16670,9 @@
       "noNewIdeas": "暂无新创意——展开",
       "expandHint": "展开查看 AI 主题创意",
       "refresh": "刷新",
+      "refreshLabel": "刷新主题建议",
+      "more": "{count, plural, other {还有 # 条建议}}",
+      "fewer": "收起",
       "emptyBody": "生成适合您品牌和行业的 AI 主题创意。已追踪的主题会自动排除。",
       "emptyBodyReadOnly": "尚未为此品牌生成主题建议。",
       "addOne": "添加到已追踪主题"

@@ -11422,7 +11422,6 @@
   },
   "topics": {
     "addTopic": "Añadir tema",
-    "addTopicDescription": "Cree un tema nuevo para esta marca.",
     "topicAlreadyExists": "Este tema ya existe",
     "topicAdded": "«{name}» añadido. Asigne Prompts a este tema para empezar a rastrearlo.",
     "failedToAddTopic": "No se pudo añadir el tema",
@@ -11430,6 +11429,19 @@
     "noBrandBody": "Seleccione una marca en el selector superior para ver la analítica de temas.",
     "exportHint": "Aún no hay temas: añada temas o ejecute primero una tarea de seguimiento.",
     "manageTopics": "Gestionar temas",
+    "manage": {
+      "description": "Añada, cambie el nombre o elimine los temas que agrupan los Prompts de esta marca.",
+      "add": "Añadir",
+      "count": "{count, plural, one {# tema} other {# temas}}",
+      "empty": "Aún no hay temas.",
+      "rename": "Cambiar nombre de {name}",
+      "renameInput": "Nuevo nombre para {name}",
+      "delete": "Eliminar {name}",
+      "renamed": "Nombre cambiado a «{name}»",
+      "renameFailed": "No se pudo cambiar el nombre del tema",
+      "readOnlyTitle": "Acceso de solo lectura",
+      "readOnlyBody": "Su rol puede ver los temas, pero no añadirlos, cambiarles el nombre ni eliminarlos. Pida a un administrador o gestor que haga los cambios."
+    },
     "kpi": {
       "trackedTopics": "Temas rastreados",
       "unassignedPrompts": "{count, plural, one {# Prompt sin tema} other {# Prompts sin tema}}",
@@ -11444,7 +11456,7 @@
     "leaderboardTitle": "Clasificación de temas",
     "leaderboardHint": "Haga clic en un tema para ver analíticas detalladas",
     "emptyTitle": "Aún no hay temas definidos.",
-    "emptyBody": "Añada temas desde la configuración de la marca para habilitar las analíticas por tema.",
+    "emptyBody": "Añada temas para habilitar las analíticas por tema.",
     "loadError": "Error al cargar los temas",
     "columns": {
       "topic": "Tema",
@@ -16705,6 +16717,9 @@
       "noNewIdeas": "sin ideas nuevas — ampliar",
       "expandHint": "ampliar para ver ideas de temas de IA",
       "refresh": "Actualizar",
+      "refreshLabel": "Actualizar sugerencias de temas",
+      "more": "{count, plural, one {# sugerencia más} other {# sugerencias más}}",
+      "fewer": "Mostrar menos",
       "emptyBody": "Genere ideas de temas de IA adaptadas a su marca y sector. Los temas que ya sigue se excluyen automáticamente.",
       "emptyBodyReadOnly": "Aún no se han generado sugerencias de temas para esta marca.",
       "addOne": "Añadir a temas en seguimiento"
