@@ -18301,7 +18301,7 @@
     },
     "road": {
       "title": "Droga na #1",
-      "near": "{count, plural, one {# rywal jest w zasięgu {points} pkt — jeden mocny tydzień da Ci awans o jedno miejsce} few {# rywali jest w zasięgu {points} pkt — jeden mocny tydzień da Ci awans o # miejsca} many {# rywali jest w zasięgu {points} pkt — jeden mocny tydzień da Ci awans o # miejsc} other {# rywala jest w zasięgu {points} pkt — jeden mocny tydzień da Ci awans o # miejsca}}",
+      "near": "{count, plural, one {# rywal jest w zasięgu {points} pkt — jedno miejsce na wyciągnięcie ręki} few {# rywali jest w zasięgu {points} pkt — # miejsca na wyciągnięcie ręki} many {# rywali jest w zasięgu {points} pkt — # miejsc na wyciągnięcie ręki} other {# rywala jest w zasięgu {points} pkt — # miejsca na wyciągnięcie ręki}}",
       "you": "#{rank} Ty",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pkt przed Tobą",

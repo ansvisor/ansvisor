@@ -18311,7 +18311,7 @@
     },
     "road": {
       "title": "Weg zu #1",
-      "near": "{count, plural, one {# Mitbewerber liegt höchstens {points} Pkt. vor Ihnen – eine starke Woche bringt Sie einen Platz nach oben} other {# Mitbewerber liegen höchstens {points} Pkt. vor Ihnen – eine starke Woche bringt Sie # Plätze nach oben}}",
+      "near": "{count, plural, one {# Mitbewerber liegt höchstens {points} Pkt. vor Ihnen – ein Platz in Reichweite} other {# Mitbewerber liegen höchstens {points} Pkt. vor Ihnen – # Plätze in Reichweite}}",
       "you": "#{rank} Sie",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} Pkt. vor Ihnen",

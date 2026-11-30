@@ -18282,7 +18282,7 @@
     },
     "road": {
       "title": "#1로 가는 길",
-      "near": "{count, plural, other {경쟁자 #곳이 {points}점 이내 — 한 주만 잘해도 #계단 오를 수 있어요}}",
+      "near": "{count, plural, other {경쟁자 #곳이 {points}점 이내 — #계단 위까지 사정권이에요}}",
       "you": "#{rank} 귀사",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, 귀사보다 {gap}점 앞섬",

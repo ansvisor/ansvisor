@@ -18305,7 +18305,7 @@
     },
     "road": {
       "title": "Camino al #1",
-      "near": "{count, plural, one {# rival está a {points} pts o menos: una buena semana le sube un puesto} other {# rivales están a {points} pts o menos: una buena semana le sube # puestos}}",
+      "near": "{count, plural, one {# rival está a {points} pts o menos: un puesto a su alcance} other {# rivales están a {points} pts o menos: # puestos a su alcance}}",
       "you": "#{rank} Usted",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pts por delante de usted",

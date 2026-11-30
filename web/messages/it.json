@@ -18307,7 +18307,7 @@
     },
     "road": {
       "title": "Verso il #1",
-      "near": "{count, plural, one {# concorrente è entro {points} pt: una settimana forte ti fa salire di un posto} other {# concorrenti sono entro {points} pt: una settimana forte ti fa salire di # posti}}",
+      "near": "{count, plural, one {# concorrente è entro {points} pt: un posto alla tua portata} other {# concorrenti sono entro {points} pt: # posti alla tua portata}}",
       "you": "#{rank} Tu",
       "rung": "#{rank} {competitor}",
       "rungLabel": "#{rank} {competitor}, {gap} pt davanti a te",
