@@ -134,7 +134,12 @@ vi.mock('sonner', () => ({ toast }));
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock('@/components/action-center/action-center-tabs', () => ({ ActionCenterTabs: () => null }));
+// The tabs as a row: their right holds the page's range and header actions.
+vi.mock('@/components/action-center/action-center-tabs', () => ({
+  ActionCenterTabs: ({ actions }: { actions?: React.ReactNode }) => (
+    <div data-testid="tabs-row">{actions}</div>
+  ),
+}));
 // The table as the page renders it: its rows in order, its sort, and where a header click goes.
 const table = vi.hoisted(() => ({
   props: null as {
@@ -169,8 +174,11 @@ const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-pan
 let container: HTMLDivElement;
 let root: Root;
 
+// Export CSV is an icon at the tabs' right (the redesign's header), named by its aria-label.
 const exportButton = () =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent === 'exportCsv')!;
+  container.querySelector<HTMLButtonElement>(
+    '[data-testid="tabs-row"] button[aria-label="exportCsv"]',
+  )!;
 
 const openUpgrade = vi.fn();
 async function render(isLocked = false) {
@@ -382,11 +390,16 @@ describe('the actions list Export CSV', () => {
 const text = () => container.textContent ?? '';
 
 describe('the actions list', () => {
-  it('lists the actions only, with the five cards and the filters', async () => {
+  it('lists the actions only, with the four summary cards and the filters', async () => {
     await render();
-    expect(text()).toContain('cards.priority');
+    expect(container.querySelector('[data-actions-summary]')).not.toBeNull();
+    expect(
+      [...container.querySelectorAll('[data-summary-card]')].map((card) =>
+        card.getAttribute('data-summary-card'),
+      ),
+    ).toEqual(['top', 'atRisk', 'opportunities']);
     expect(text()).not.toContain('card.title');
-    expect(exportButton()).toBeDefined();
+    expect(exportButton()).not.toBeNull();
   });
 
   it('reads the list again when the first run finishes, and once more for the first actions', async () => {
@@ -443,8 +456,8 @@ describe('the actions list', () => {
   it('keeps a category the URL names', async () => {
     window.history.replaceState(null, '', '/?category=recover');
     await render();
-    expect(text()).toContain('cards.priority');
-    expect(exportButton()).toBeDefined();
+    expect(container.querySelector('[data-actions-summary]')).not.toBeNull();
+    expect(exportButton()).not.toBeNull();
   });
 });
 
@@ -702,7 +715,7 @@ describe('the summary and the New marks', () => {
     table.props = null;
     await render();
     expect(closedCount).toHaveBeenCalledWith('brand-id');
-    expect(summary()).toContain('summary.open:1');
+    expect(summary()).toContain('summary.openLabel:1');
     expect(summary()).toContain('summary.closed:12');
     expect(summary()).not.toContain('summary.new');
     expect(table.props!.newIds!.size).toBe(0);
@@ -746,7 +759,7 @@ describe('the summary and the New marks', () => {
   it('leaves the closed count out when it cannot be read', async () => {
     closedCount.mockRejectedValue(new Error('offline'));
     await render();
-    expect(summary()).toContain('summary.open:1');
+    expect(summary()).toContain('summary.openLabel:1');
     expect(summary()).not.toContain('summary.closed');
   });
 
@@ -770,5 +783,126 @@ describe('the summary and the New marks', () => {
     expect(closedButton().getAttribute('aria-pressed')).toBe('false');
     await act(async () => exportButton().click());
     expect(getActionsAffected.mock.lastCall![1]).toHaveLength(4);
+  });
+});
+
+/**
+ * The summary as four cards (the redesign): the open actions with what is new,
+ * the split and this week's counts, then Start here, At risk and Opportunities.
+ * Each card narrows the list to what it counts, as the cards did before.
+ */
+describe('the four summary cards', () => {
+  const visitKey = 'aeo:actions-visit:user-id:brand-id';
+  const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const card = (name: string) =>
+    container.querySelector<HTMLButtonElement>(`[data-summary-card="${name}"]`)!;
+  const openCard = () => container.querySelector('[data-actions-summary]')!;
+  const value = (el: Element) => el.querySelector('.tabular-nums')?.textContent;
+  const lineButton = (prefix: string) =>
+    [...openCard().querySelectorAll('button')].find((b) => b.textContent?.startsWith(prefix))!;
+  const exported = () => getActionsAffected.mock.lastCall![1] as string[];
+
+  // Two at risk (Recover, Fix), one opportunity (Growth), one other (Compete) open;
+  // one in progress, one closed.
+  const rows: ActionItem[] = [
+    { ...action, id: 'recover', category: 'recover', priorityScore: 90, priorityLevel: 'critical' },
+    { ...action, id: 'fix', category: 'fix', priorityScore: 40, priorityLevel: 'medium' },
+    {
+      ...action,
+      id: 'growth',
+      category: 'growth',
+      status: 'in_progress',
+      priorityScore: 70,
+      priorityLevel: 'high',
+    },
+    { ...action, id: 'compete', category: 'compete', priorityScore: 20, priorityLevel: 'low' },
+    { ...action, id: 'closed', category: 'growth', status: 'completed', updatedAt: daysAgo(40) },
+  ];
+
+  beforeEach(() => {
+    getActions.mockResolvedValue(rows);
+    getActionsAffected.mockResolvedValue({});
+  });
+
+  it('counts the open actions, the top ones, at risk and opportunities with their share', async () => {
+    await render();
+    expect(value(openCard())).toBe('4');
+    expect(openCard().textContent).toContain('summary.openLabel:4');
+    expect(value(card('top'))).toBe('4');
+    expect(value(card('atRisk'))).toBe('2');
+    expect(value(card('opportunities'))).toBe('1');
+    expect(card('atRisk').textContent).toContain('cards.share');
+    expect(card('opportunities').textContent).toContain('cards.opportunitiesSub');
+    // The highest level among open actions, in its colour, named for screen readers.
+    const highest = card('top').querySelector('[data-summary-highest]')!;
+    expect(highest.getAttribute('data-summary-highest')).toBe('critical');
+    expect(highest.className).toContain('text-red-600');
+    expect(highest.textContent).toContain('cards.highest');
+    // In progress and the week's counts on the open card's line.
+    expect(lineButton('summary.inProgress').textContent).toBe('summary.inProgress:1');
+  });
+
+  it('draws the split as one bar screen readers read as counts', async () => {
+    await render();
+    const bar = openCard().querySelector('[role="img"]')!;
+    expect(bar.getAttribute('aria-label')).toBe('summary.bar');
+    const [risk, growth, other] = [...bar.children] as HTMLElement[];
+    expect(risk.style.width).toBe('50%');
+    expect(growth.style.width).toBe('25%');
+    expect(other.className).toContain('flex-1');
+  });
+
+  it('shows the new-since-your-last-visit pill only when something is new', async () => {
+    // A visit with nothing created since: no pill.
+    visits.set(visitKey, daysAgo(0));
+    await render();
+    expect(openCard().querySelector('[data-summary-new]')).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    visits.set(visitKey, daysAgo(2));
+    getActions.mockResolvedValue([
+      ...rows,
+      { ...action, id: 'fresh', createdAt: daysAgo(1), updatedAt: daysAgo(1) },
+    ]);
+    await render();
+    expect(openCard().querySelector('[data-summary-new]')?.textContent).toBe('summary.new:1');
+  });
+
+  for (const [name, ids] of [
+    ['atRisk', ['recover', 'fix']],
+    ['opportunities', ['growth']],
+    ['top', ['recover', 'fix', 'growth', 'compete']],
+  ] as const) {
+    it(`narrows the list to what ${name} counts on a click, and lets it go on a second`, async () => {
+      await render();
+      expect(card(name).getAttribute('aria-pressed')).toBe('false');
+      await act(async () => card(name).click());
+      expect(card(name).getAttribute('aria-pressed')).toBe('true');
+      await act(async () => exportButton().click());
+      expect([...exported()].sort()).toEqual([...ids].sort());
+
+      await act(async () => card(name).click());
+      expect(card(name).getAttribute('aria-pressed')).toBe('false');
+      await act(async () => exportButton().click());
+      expect(exported()).toHaveLength(4);
+    });
+  }
+
+  it('lists the actions in progress from the open card’s line, as the In Progress card did', async () => {
+    await render();
+    await act(async () => lineButton('summary.inProgress').click());
+    expect(lineButton('summary.inProgress').getAttribute('aria-pressed')).toBe('true');
+    await act(async () => exportButton().click());
+    expect(exported()).toEqual(['growth']);
+  });
+
+  it('keeps Export CSV an icon named on hover at the tabs’ right, held with nothing to export', async () => {
+    window.history.replaceState(null, '', '/?q=nothing-like-this');
+    await render();
+    const button = exportButton();
+    expect(button.textContent).toBe('');
+    expect(button.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    expect(button.disabled).toBe(true);
   });
 });

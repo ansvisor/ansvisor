@@ -251,3 +251,18 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
     expect(chatPage.mock.lastCall![0].view).toEqual({});
   });
 });
+
+/** The redesign's header: one title for the Action Center, the page's name leading its line. */
+describe('Needs review header', () => {
+  it('titles the page Action Center and keeps Needs review in view, no tab showing it', async () => {
+    await render();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Action Center: Needs review');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Needs review');
+    const line = h1.nextElementSibling!;
+    expect(line.querySelector('.font-medium')?.textContent).toBe('Needs review');
+    expect(line.textContent).toBe(`Needs review · ${messages.actionCenter.reviewPage.subtitle}`);
+    // Back to Today stays above it.
+    expect(container.querySelector('[data-action="review.backToToday"]')).not.toBeNull();
+  });
+});

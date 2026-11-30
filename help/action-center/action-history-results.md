@@ -4,8 +4,8 @@ route: /dashboard/action-center/history
 keywords: [history, action results, scorecard, success rate, measured outcome, by play]
 synonyms: [what worked, past actions, completed actions, did it work]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ The **History** tab lists actions once they are In Progress, On Hold, Completed 
 
 ## Find an action in History
 
-Filter by range (7d, 30d, 90d, All), **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.
+Pick the range (7d, 30d, 90d, All) at the right of the Action Center's tabs, then filter by **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.
 
 Click an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**.
 

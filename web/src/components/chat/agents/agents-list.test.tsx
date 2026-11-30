@@ -566,8 +566,10 @@ describe('Action Center › Agents', () => {
     expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
     expect(cards()).toHaveLength(2);
     // Ask Chat to make one only fills Chat's box: the person reads it and sends it.
+    // An icon named on hover (the redesign's header), named for screen readers too.
     const ask = action('agents.askChat')[0];
-    expect(ask.textContent).toBe('Ask Chat to make one');
+    expect(ask.textContent).toBe('');
+    expect(ask.getAttribute('aria-label')).toBe('Ask Chat to make one');
     expect(ask.getAttribute('href')).toBe(
       `/dashboard/chat?${new URLSearchParams({
         compose:

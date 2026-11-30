@@ -4,19 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import {
-  AlertCircle,
-  ArrowUpDown,
-  CircleDot,
-  Download,
-  ListChecks,
-  Loader2,
-  Search,
-  Shield,
-  Sparkles,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { AlertCircle, Download, ListChecks, Loader2, Search, X } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -41,7 +29,6 @@ import {
   getRefreshedThisWeekCount,
 } from '@/lib/actions/action-center-counts';
 import {
-  CLOSED_WEEK_DAYS,
   isClosedThisWeek,
   isNewSinceVisit,
   readActionsVisit,
@@ -86,8 +73,13 @@ import { ActionTable } from '@/components/action-center/action-table';
 import { ActionDrawer } from '@/components/action-center/action-drawer';
 import { useStartNow } from '@/components/action-center/start-now';
 import { getStartNowWork } from '@/lib/actions/content-drafts';
+import {
+  ActionsSummary,
+  type ActionsSummaryFocus,
+} from '@/components/action-center/actions-summary';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import {
   Select,
@@ -101,7 +93,6 @@ import { cn } from '@/lib/utils';
 import { BYTE_ORDER_MARK, actionListCsv } from '@/lib/action-center/export';
 import { saveBlob } from '@/lib/download';
 import { exportFileName } from '@/lib/white-label/export-name';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 
 const isOpen = (action: ActionItem) => isOpenAction(action.status);
 
@@ -125,7 +116,8 @@ const matchesStatus = (action: ActionItem, status: StatusChoice) =>
         : action.status === status;
 
 /**
- * What each summary card counts, one predicate per card.
+ * What each summary card (and the open card's Closed this week and In
+ * progress) counts, one predicate per card.
  *
  * The cards used to be numbers with no way back to the rows behind them: "At
  * Risk 2" above a table of three, and nothing saying which two — At Risk spans
@@ -189,17 +181,10 @@ export default function ActionCenterActionsPage() {
   );
 }
 
-/** The page's title. */
+/** The Action Center's title, and this tab's line under it (the redesign: one title per area). */
 function ActionsHeader() {
   const t = useTranslations('actionCenter.actionsPage');
-  return (
-    <HeaderWithAiUsage>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-      </div>
-    </HeaderWithAiUsage>
-  );
+  return <ActionCenterHeader page={t('title')} subtitle={t('subtitle')} />;
 }
 
 function ActionsContent({ brand }: { brand: Brand }) {
@@ -208,7 +193,6 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tChat = useTranslations('chatPanel.suggest');
-  const tStarted = useTranslations('actionCenter.gettingStarted');
   const serverError = useServerErrorText();
 
   const [actions, setActions] = useState<ActionItem[] | null>(null);
@@ -613,11 +597,11 @@ function ActionsContent({ brand }: { brand: Brand }) {
     setSearch('');
   };
 
-  // Header and tabs above every state of the page.
-  const frame = (body: React.ReactNode) => (
+  // Header and tabs above every state of the page; `actions` at the tabs' right.
+  const frame = (body: React.ReactNode, actions?: React.ReactNode) => (
     <div className="space-y-6">
       <ActionsHeader />
-      <ActionCenterTabs />
+      <ActionCenterTabs actions={actions} />
       {body}
       {startNow.confirm}
     </div>
@@ -673,9 +657,9 @@ function ActionsContent({ brand }: { brand: Brand }) {
   if (isLoading) {
     return frame(
       <div className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-24 w-full" />
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))]">
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-28 w-full" />
           ))}
         </div>
         <div className="space-y-2 rounded-lg border p-4">
@@ -710,97 +694,52 @@ function ActionsContent({ brand }: { brand: Brand }) {
   }
 
   const list = actions ?? [];
-  // Before the first signals, the cards that rank actions have nothing to say.
-  const noActions = list.length === 0;
   const toggleFocus = (card: CardFocus) => setFocus(focus === card ? null : card);
-  const rankCard = (card: 'top' | 'atRisk' | 'opportunities', value: number, sub: string) =>
-    noActions
-      ? { value: '—', sub: tStarted('firstSignals'), dim: true }
-      : { value, sub, isActive: focus === card, onClick: () => toggleFocus(card) };
+  const onSummary = (card: ActionsSummaryFocus) =>
+    card === 'closedWeek' ? showClosedWeek() : toggleFocus(card);
+
+  // Export CSV, the tab's one action: an icon named on hover (the redesign's header).
+  const exportAction = (
+    <HeaderIconAction label={common('exportCsv')}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={common('exportCsv')}
+        data-action="actions.exportCsv"
+        className="text-muted-foreground"
+        onClick={handleExportCsv}
+        disabled={visible.length === 0 || isExporting}
+      >
+        {isExporting ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Download className="h-4 w-4" />
+        )}
+      </Button>
+    </HeaderIconAction>
+  );
 
   return frame(
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {/* Each card toggles itself as the table's filter, so a count always
-            has a way back to the rows it came from. */}
-        <SummaryCard
-          icon={CircleDot}
-          label={t('cards.top')}
-          {...rankCard('top', summary.top, t('cards.topSub'))}
-        />
-        <SummaryCard
-          icon={Shield}
-          label={t('cards.atRisk')}
-          {...rankCard('atRisk', summary.atRisk, t('cards.atRiskSub'))}
-        />
-        <SummaryCard
-          icon={Sparkles}
-          label={t('cards.opportunities')}
-          {...rankCard('opportunities', summary.opportunities, t('cards.opportunitiesSub'))}
-        />
-        <SummaryCard
-          icon={ArrowUpDown}
-          label={t('cards.inProgress')}
-          value={summary.inProgress}
-          sub={t('cards.inProgressSub')}
-          isActive={focus === 'inProgress'}
-          onClick={() => toggleFocus('inProgress')}
-        />
-        <Card>
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-md border bg-muted/40">
-                <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
-              </div>
-              <p className="text-xs font-medium text-muted-foreground">{t('cards.priority')}</p>
-            </div>
-            <p className="mt-2 text-2xl font-bold">
-              {summary.highest ? t(`priority.levels.${summary.highest}`) : '—'}
-            </p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t('cards.prioritySub')}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Where the actions went: the open count stays level as new ones come
-          and others close, so the summary says both. */}
-      <p
-        data-actions-summary=""
-        className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground"
-      >
-        <span>{t('summary.open', { count: list.filter(isOpen).length })}</span>
-        {closedCount !== null && (
-          <>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={showClosedWeek}
-              aria-pressed={focus === 'closedWeek'}
-              title={t('summary.closedHint', { days: CLOSED_WEEK_DAYS })}
-              className={cn(
-                'underline-offset-2 hover:text-foreground hover:underline',
-                focus === 'closedWeek' && 'font-medium text-foreground underline',
-              )}
-            >
-              {t('summary.closed', { count: closedCount })}
-            </button>
-          </>
-        )}
-        {typeof lastVisit === 'string' && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span>{t('summary.new', { count: newIds.size })}</span>
-          </>
-        )}
-        {refreshedCount !== null && refreshedCount > 0 && (
-          <>
-            <span aria-hidden="true">·</span>
-            <span data-refreshed="" title={t('summary.refreshedHint', { days: CLOSED_WEEK_DAYS })}>
-              {t('summary.refreshed', { count: refreshedCount })}
-            </span>
-          </>
-        )}
-      </p>
+      {/* Each card toggles itself as the table's filter, so a count always
+          has a way back to the rows it came from. */}
+      <ActionsSummary
+        counts={{
+          open: list.filter(isOpen).length,
+          // A first visit marks nothing New, so it says nothing either.
+          newSinceVisit: typeof lastVisit === 'string' ? newIds.size : null,
+          top: summary.top,
+          highest: summary.highest,
+          atRisk: summary.atRisk,
+          opportunities: summary.opportunities,
+          inProgress: summary.inProgress,
+          closedWeek: closedCount,
+          refreshedWeek: refreshedCount,
+        }}
+        focus={focus}
+        onToggle={onSummary}
+      />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -897,21 +836,6 @@ function ActionsContent({ brand }: { brand: Brand }) {
             {t('filters.clear')}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="ms-auto gap-2 text-xs"
-          onClick={handleExportCsv}
-          disabled={visible.length === 0 || isExporting}
-        >
-          {isExporting ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Download className="h-3.5 w-3.5" />
-          )}
-          {common('exportCsv')}
-        </Button>
       </div>
 
       {visible.length > 0 ? (
@@ -956,60 +880,7 @@ function ActionsContent({ brand }: { brand: Brand }) {
         onPatched={patchAction}
       />
     </div>,
-  );
-}
-
-function SummaryCard({
-  icon: Icon,
-  label,
-  value,
-  sub,
-  isActive,
-  onClick,
-  dim,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number | string;
-  sub: string;
-  /** Omit both to render a card that only reports, like Highest Priority. */
-  isActive?: boolean;
-  onClick?: () => void;
-  /** Faded: nothing to count yet. */
-  dim?: boolean;
-}) {
-  return (
-    <Card
-      {...(onClick
-        ? {
-            role: 'button' as const,
-            tabIndex: 0,
-            'aria-pressed': isActive,
-            onClick,
-            onKeyDown: (event: React.KeyboardEvent) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                onClick();
-              }
-            },
-            className: cn(
-              'cursor-pointer transition-colors hover:border-foreground/30',
-              isActive && 'border-foreground/60 bg-muted/40',
-            ),
-          }
-        : { className: cn(dim && 'opacity-60') })}
-    >
-      <CardContent className="p-4">
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md border bg-muted/40">
-            <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-          </div>
-          <p className="text-xs font-medium text-muted-foreground">{label}</p>
-        </div>
-        <p className="mt-2 text-2xl font-bold tabular-nums">{value}</p>
-        <p className="mt-0.5 text-xs text-muted-foreground">{sub}</p>
-      </CardContent>
-    </Card>
+    exportAction,
   );
 }
 

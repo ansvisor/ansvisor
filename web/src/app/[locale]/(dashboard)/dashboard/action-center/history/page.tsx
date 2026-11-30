@@ -40,6 +40,7 @@ import {
 } from '@/lib/action-center/registry';
 import { PRIORITY_LEVELS, type PriorityLevel } from '@/lib/action-center/priority';
 import { SIGNAL_SOURCES, type SignalSource } from '@/lib/signals/registry';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
 import { HistoryTable } from '@/components/action-center/history-table';
 import { HistoryDrawer } from '@/components/action-center/history-drawer';
@@ -47,7 +48,6 @@ import { ScorecardTable } from '@/components/action-center/scorecard-table';
 import { HistoryViews } from '@/components/action-center/history-views';
 import { cn } from '@/lib/utils';
 import { actionCode } from '@/lib/action-center/action-ref';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 
 const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90, all: null } as const;
 type RangePreset = keyof typeof RANGE_DAYS;
@@ -81,6 +81,7 @@ export default function ActionCenterHistoryPage() {
   const tTypes = useTranslations('actionCenter.actionCategories');
   const tActions = useTranslations('actionCenter.actionsPage');
   const tSources = useTranslations('actionCenter.signalsPage.sources');
+  const common = useTranslations('common');
 
   const [items, setItems] = useState<ActionHistoryItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -300,13 +301,34 @@ export default function ActionCenterHistoryPage() {
     setSearch('');
   };
 
-  const header = (
-    <HeaderWithAiUsage>
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-      </div>
-    </HeaderWithAiUsage>
+  // One title for the Action Center (the redesign); this tab's line under it.
+  const header = <ActionCenterHeader page={t('title')} subtitle={t('subtitle')} />;
+
+  // The range at the tabs' right (the redesign's header), for both views and
+  // while the list reads or is empty, so another range is always a click away.
+  const rangeGroup = (
+    <div
+      role="group"
+      aria-label={common('dateRange')}
+      className="inline-flex overflow-hidden rounded-md border"
+    >
+      {RANGE_PRESETS.map((preset) => (
+        <button
+          key={preset}
+          type="button"
+          aria-pressed={range === preset}
+          onClick={() => setRange(preset)}
+          className={cn(
+            'px-3 py-1.5 text-xs font-medium transition-colors',
+            range === preset
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-card text-foreground hover:bg-muted',
+          )}
+        >
+          {t(`range.${preset}`)}
+        </button>
+      ))}
+    </div>
   );
 
   if (!brandId) {
@@ -325,7 +347,7 @@ export default function ActionCenterHistoryPage() {
   return (
     <div className="space-y-6">
       {header}
-      <ActionCenterTabs />
+      <ActionCenterTabs actions={rangeGroup} />
       <HistoryViews current={view} onPick={setView} />
 
       {isLoading ? (
@@ -401,23 +423,6 @@ export default function ActionCenterHistoryPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex overflow-hidden rounded-md border">
-              {RANGE_PRESETS.map((preset) => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setRange(preset)}
-                  className={cn(
-                    'px-3 py-1.5 text-xs font-medium transition-colors',
-                    range === preset
-                      ? 'bg-primary text-primary-foreground'
-                      : 'bg-card text-foreground hover:bg-muted',
-                  )}
-                >
-                  {t(`range.${preset}`)}
-                </button>
-              ))}
-            </div>
             {view === 'scorecard' && (
               <div
                 role="group"

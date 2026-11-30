@@ -37,7 +37,11 @@
         "closed this week",
         "refreshed this week",
         "deleted actions",
-        "missing actions"
+        "missing actions",
+        "start here",
+        "open actions",
+        "at risk",
+        "opportunities"
       ],
       "synonyms": [
         "recommendations",
@@ -54,7 +58,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -77,12 +81,16 @@
           "text": "A dot beside an action's title, in the list and in its drawer, says what changed. It sits next to the status, which stays as it was.\n\n- **Red, with a !**: a task failed, the agent's last run on it failed, or its page didn't reach your CMS.\n- **Yellow**: a task waits for approval, a draft is in review, or the action is due today or overdue.\n- **Green**: its outcome was measured (Improved or No change) since you last opened it. Opening it clears the dot.\n- **Grey, pulsing**: an agent is working on it, its tasks are being written, or its draft is being written.\n\nRed and yellow are for admins and managers. Point at a dot to read why."
         },
         {
-          "heading": "Cards and filters",
-          "text": "The cards at the top count and filter the list, all but **Highest Priority**. Click one to narrow the table, and click it again to clear it.\n\n- **Top Actions**: the five highest-priority open actions.\n- **At Risk**: open Recover and Fix actions.\n- **Opportunities**: open Growth actions.\n- **In Progress**: actions someone is working on.\n- **Highest Priority**: the highest level among open actions; it doesn't filter.\n\nBelow them, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
+          "heading": "Summary cards",
+          "text": "Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities** to narrow the table to what it counts, and click it again to clear it.\n\n- **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.\n- **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.\n- **At risk**: open Recover and Fix actions, with their share of the open ones.\n- **Opportunities**: open Growth actions, with their share."
+        },
+        {
+          "heading": "Filters",
+          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
         },
         {
           "heading": "New and closed actions",
-          "text": "Above the list, a line reads like \"55 open · 12 closed this week · 3 new since your last visit · 5 refreshed this week\". The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+          "text": "The **Open actions** card reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
         },
         {
           "heading": "Action codes",
@@ -134,7 +142,7 @@
         },
         {
           "heading": "Export actions",
-          "text": "**Export CSV** on the Actions tab downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
+          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
         },
         {
           "heading": "Send work here from other pages",
@@ -166,11 +174,11 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps the **History** title; **KPIs** is picked in the views below it. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
+          "text": "**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps History's line under the **Action Center** title; **KPIs** is picked in the views below the tabs. Pick the range (7d, 30d or 90d) at the right of the tabs. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
         },
         {
           "heading": "KPIs you can track",
@@ -190,7 +198,7 @@
         },
         {
           "heading": "Change your KPIs",
-          "text": "Click **Edit KPIs** (or **Configure KPIs**) to open the framework. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs."
+          "text": "Click **Add KPI** at the right of the tabs, or **Edit KPIs**, the settings icon beside it (point at it to see its name), to open the framework. **Configure KPIs** opens it too before any KPI is set. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs."
         },
         {
           "heading": "KPIs on an action",
@@ -218,7 +226,7 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -226,7 +234,7 @@
         },
         {
           "heading": "The tabs",
-          "text": "- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
+          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
         },
         {
           "heading": "How the work flows",
@@ -238,7 +246,7 @@
         },
         {
           "heading": "A weekly routine",
-          "text": "Start each day from **Today's focus**, and work from the **Top Actions** card each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
+          "text": "Start each day from **Today's focus**, and work from the **Start here** card on **Actions** each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
         }
       ]
     },
@@ -262,7 +270,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -270,7 +278,7 @@
         },
         {
           "heading": "Cards and filters",
-          "text": "The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for the selected range (7, 30 or 90 days) against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nFilter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it."
+          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nFilter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view."
         },
         {
           "heading": "Signal status",
@@ -305,7 +313,7 @@
         "did it work"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -313,7 +321,7 @@
         },
         {
           "heading": "Find an action in History",
-          "text": "Filter by range (7d, 30d, 90d, All), **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.\n\nClick an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**."
+          "text": "Pick the range (7d, 30d, 90d, All) at the right of the Action Center's tabs, then filter by **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.\n\nClick an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**."
         },
         {
           "heading": "How a result is measured",
@@ -1283,7 +1291,7 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -1291,7 +1299,7 @@
         },
         {
           "heading": "Open Agents",
-          "text": "Click **Agents** under **Action Center** on the left menu. The page is titled **Agents**, with the Action Center's tabs under it. It is also in the chat menu, under **Inbox**, as **Agents** with an arrow ↗, since it opens outside Chat, and **New** until you first open it. Old links to Agent Center still open it.\n\n**Your agents** comes first, with **Ready to use** under it. **Ask Chat to make one** opens Chat with a request filled in for you to send; **New agent** opens the form. In **Your agents**, the filters above the list show how many agents each holds:\n\n- **Mine**: the agents you own.\n- **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.\n- **Paused** and **Archived**: agents that are off.\n\nType in **Search by name or skill** to find an agent by its name or by a skill it uses."
+          "text": "Click **Agents** under **Action Center** on the left menu: the **Action Center** page opens on its **Agents** tab. It is also in the chat menu under **Inbox**, as **Agents** with an arrow ↗ (it opens outside Chat), and **New** until you first open it. Old Agent Center links still open it.\n\n**Your agents** comes first, **Ready to use** under it. At the tabs' right, **New agent** opens the form; the sparkle icon, **Ask Chat to make one**, opens Chat with a request filled in for you to send. In **Your agents**, the filters above the list show how many agents each holds:\n\n- **Mine**: the agents you own.\n- **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.\n- **Paused** and **Archived**: agents that are off.\n\nType in **Search by name or skill** to find an agent by name or by a skill it uses."
         },
         {
           "heading": "Ready-to-use agents",

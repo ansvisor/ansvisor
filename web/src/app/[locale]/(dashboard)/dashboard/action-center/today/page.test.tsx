@@ -419,7 +419,9 @@ describe('Action Center › Today', () => {
 
   it('heads the page with the day, the brand and when AI answers came in, then the loop', async () => {
     await draw();
-    expect(text('h1')).toBe('Action Center');
+    // One title for the area; the tab's name follows it for screen readers only.
+    expect(text('h1')).toBe('Action Center: Today');
+    expect(container.querySelector('h1 .sr-only')?.textContent).toBe(': Today');
     expect(text('header p')).toMatch(
       /^\w+day, \w{3} \d{1,2} · Brewline Coffee · AI answers updated 1 hour ago$/,
     );

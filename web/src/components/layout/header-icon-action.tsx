@@ -14,20 +14,30 @@ import { cn } from '@/lib/utils';
  * the name in the tooltip, and to screen readers as the button's description.
  * The span then takes the focus a disabled button can't, so the keyboard
  * reaches the reason too (as DisabledReason does for word buttons).
+ *
+ * `hint`, for a button that works, says a little more than its name (Agents'
+ * "Opens Chat with this filled in…"): under the name in the tooltip, and to
+ * screen readers as the button's description.
  */
 export function HeaderIconAction({
   label,
   reason,
+  hint,
   children,
 }: {
   label: string;
   reason?: ReactNode;
+  hint?: ReactNode;
   children: ReactNode;
 }) {
   const id = useId();
-  const shown = reason !== undefined && reason !== null && reason !== false && reason !== '';
+  const present = (node: ReactNode) =>
+    node !== undefined && node !== null && node !== false && node !== '';
+  const shown = present(reason);
+  // What the tooltip says under the name: why it is disabled, or the hint.
+  const more = shown ? reason : present(hint) ? hint : null;
   const control =
-    shown && isValidElement<{ 'aria-describedby'?: string }>(children)
+    more !== null && isValidElement<{ 'aria-describedby'?: string }>(children)
       ? cloneElement(children, {
           'aria-describedby': [children.props['aria-describedby'], id].filter(Boolean).join(' '),
         })
@@ -51,17 +61,17 @@ export function HeaderIconAction({
         }
       >
         {control}
-        {shown && (
+        {more !== null && (
           <span id={id} className="sr-only">
-            {reason}
+            {more}
           </span>
         )}
       </TooltipTrigger>
       <TooltipContent side="bottom">
-        {shown ? (
+        {more !== null ? (
           <>
             <span className="block font-medium">{label}</span>
-            <span className="block text-muted-foreground">{reason}</span>
+            <span className="block text-muted-foreground">{more}</span>
           </>
         ) : (
           label

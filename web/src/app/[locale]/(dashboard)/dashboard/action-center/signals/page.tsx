@@ -40,7 +40,9 @@ import { signalAffected, signalTexts } from '@/lib/signals/display';
 import { isOnPlatform, locationName, platformName } from '@/lib/signals/names';
 import { groupSignals } from '@/lib/signals/group';
 import { getAIProviderDisplayName, type AIProviderKey } from '@/components/ai-provider-avatar';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { isSuperseded, SignalTable } from '@/components/action-center/signal-table';
 import { SignalDrawer } from '@/components/action-center/signal-drawer';
 import { Button } from '@/components/ui/button';
@@ -61,7 +63,6 @@ import { exportFileName } from '@/lib/white-label/export-name';
 import type { KpiTrendPoint } from '@/lib/actions/kpis';
 import { signalChangeTone, signedPercent, type SignalMetric } from '@/lib/signals/metrics';
 import { matchesSignalCode, signalCode } from '@/lib/signals/signal-code';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
@@ -140,20 +141,19 @@ export default function ActionCenterSignalsPage() {
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-        </div>
-      </HeaderWithAiUsage>
-      <ActionCenterTabs />
+      {/* One title for the Action Center (the redesign); this tab's line under it. */}
+      <ActionCenterHeader page={t('title')} subtitle={subtitle} />
       {brand ? (
+        // The tabs come with the content: the range and Export sit at their right.
         <SignalsContent key={brand.id} brand={brand} />
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
-        </div>
+        <>
+          <ActionCenterTabs />
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
+          </div>
+        </>
       )}
     </div>
   );
@@ -467,8 +467,57 @@ function SignalsContent({ brand }: { brand: Brand }) {
     }
   };
 
+  // At the tabs' right (the redesign's header): the date range, and Export CSV
+  // as an icon named on hover. Both stay while the window reads, empty or not.
+  const headerActions = (
+    <>
+      <div
+        className="flex h-8 overflow-hidden rounded-md border"
+        role="group"
+        aria-label={t('table.detected')}
+      >
+        {DATE_PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setDatePreset(preset)}
+            aria-pressed={datePreset === preset}
+            className={cn(
+              'px-3 text-xs font-medium transition-colors',
+              datePreset === preset
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-card text-foreground hover:bg-muted',
+            )}
+          >
+            {preset}
+          </button>
+        ))}
+      </div>
+      <HeaderIconAction label={common('exportCsv')}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={common('exportCsv')}
+          data-action="signals.exportCsv"
+          className="ms-1 text-muted-foreground"
+          onClick={handleExportCsv}
+          disabled={isLoading || loadFailed || visible.length === 0}
+        >
+          <Download className="h-4 w-4" />
+        </Button>
+      </HeaderIconAction>
+    </>
+  );
+  const frame = (body: React.ReactNode) => (
+    <>
+      <ActionCenterTabs actions={headerActions} />
+      {body}
+    </>
+  );
+
   if (isLoading) {
-    return (
+    return frame(
       <div className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
@@ -480,33 +529,33 @@ function SignalsContent({ brand }: { brand: Brand }) {
             <Skeleton key={i} className="h-12 w-full" />
           ))}
         </div>
-      </div>
+      </div>,
     );
   }
 
   if (loadFailed) {
-    return (
+    return frame(
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
         <AlertCircle className="h-8 w-8 text-muted-foreground" />
         <h2 className="mt-4 font-semibold">{t('error.title')}</h2>
         <Button variant="outline" className="mt-4" onClick={() => void load()}>
           {t('error.retry')}
         </Button>
-      </div>
+      </div>,
     );
   }
 
   if (!signals?.length && !hasActiveFilters) {
-    return (
+    return frame(
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
         <Radar className="h-8 w-8 text-muted-foreground" />
         <h2 className="mt-4 font-semibold">{t('empty.title')}</h2>
         <p className="mt-1 max-w-md text-sm text-muted-foreground">{t('empty.description')}</p>
-      </div>
+      </div>,
     );
   }
 
-  return (
+  return frame(
     <div className="space-y-4">
       {summary && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -582,29 +631,6 @@ function SignalsContent({ brand }: { brand: Brand }) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {/* The date range first, on the left, as on Visibility and History. */}
-        <div
-          className="flex h-8 overflow-hidden rounded-md border"
-          role="group"
-          aria-label={t('table.detected')}
-        >
-          {DATE_PRESETS.map((preset) => (
-            <button
-              key={preset}
-              type="button"
-              onClick={() => setDatePreset(preset)}
-              aria-pressed={datePreset === preset}
-              className={cn(
-                'px-3 text-xs font-medium transition-colors',
-                datePreset === preset
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-card text-foreground hover:bg-muted',
-              )}
-            >
-              {preset}
-            </button>
-          ))}
-        </div>
         <FilterSelect
           label={t('filters.impact')}
           value={impact}
@@ -648,17 +674,6 @@ function SignalsContent({ brand }: { brand: Brand }) {
             {t('filters.clear')}
           </Button>
         )}
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="ms-auto gap-2 text-xs"
-          onClick={handleExportCsv}
-          disabled={visible.length === 0}
-        >
-          <Download className="h-3.5 w-3.5" />
-          {common('exportCsv')}
-        </Button>
       </div>
 
       {visible.length > 0 ? (
@@ -693,7 +708,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
         )}
         isBusy={selected ? busyIds.has(selected.id) : false}
       />
-    </div>
+    </div>,
   );
 }
 

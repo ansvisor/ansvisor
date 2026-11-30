@@ -286,6 +286,7 @@ export function TodayPage() {
   return (
     <div className="space-y-6">
       <ActionCenterHeader
+        page={tTabs('today')}
         subtitle={subtitle}
         note={summary}
         aside={mode === 'ended' ? tEnded('readOnly') : null}

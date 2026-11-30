@@ -93,3 +93,26 @@ describe('HeaderIconAction', () => {
     expect(tip()?.textContent).toBe('Export CSVChoose a start or end date first.');
   });
 });
+
+describe('HeaderIconAction with a hint', () => {
+  it('says a little more under the name, and to screen readers, without a tab stop of its own', async () => {
+    act(() =>
+      root.render(
+        <HeaderIconAction label="Ask Chat to make one" hint="Opens Chat with this filled in.">
+          <Button size="icon" aria-label="Ask Chat to make one">
+            ✦
+          </Button>
+        </HeaderIconAction>,
+      ),
+    );
+    expect(button().disabled).toBe(false);
+    expect(description(button())).toBe('Opens Chat with this filled in.');
+    // The button itself takes the focus: the span around it doesn't.
+    expect(wrapper().hasAttribute('tabindex')).toBe(false);
+    expect(wrapper().hasAttribute('data-reason')).toBe(false);
+    expect(tip()).toBeNull();
+
+    await hover(wrapper());
+    expect(tip()?.textContent).toBe('Ask Chat to make oneOpens Chat with this filled in.');
+  });
+});

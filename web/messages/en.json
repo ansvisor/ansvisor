@@ -1034,6 +1034,7 @@
     },
     "header": {
       "title": "Action Center",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "Agents do recurring work for you. Each one asks before anything goes live."
     },
     "today": {
@@ -2163,7 +2164,12 @@
         "inProgress": "In Progress",
         "inProgressSub": "Actions currently running",
         "priority": "Highest Priority",
-        "prioritySub": "Across open actions"
+        "prioritySub": "Across open actions",
+        "startHere": "Start here",
+        "topLabel": "{count, plural, one {top action} other {top actions}}",
+        "topNext": "Highest priority to work on next",
+        "highest": "Highest priority across open actions: {level}",
+        "share": "{percent}% of open"
       },
       "allActions": "All",
       "fromProducts": "From Products",
@@ -2271,7 +2277,11 @@
         "open": "{count} open",
         "closed": "{count} closed this week",
         "closedHint": "Completed or dismissed in the last {days} days. Click to list them.",
-        "new": "{count} new since your last visit"
+        "new": "{count} new since your last visit",
+        "openLabel": "{count, plural, one {open action} other {open actions}}",
+        "inProgress": "{count} in progress",
+        "inProgressHint": "Actions someone is working on. Click to list them.",
+        "bar": "{atRisk} at risk, {opportunities} opportunities, {other} other"
       },
       "newMark": {
         "label": "New",
@@ -4044,6 +4054,7 @@
     "reviewPage": {
       "title": "Needs review",
       "subtitle": "Tasks an agent wrote without the exact page, the change, Done when or how we check it. Fill what's missing and approve them onto their action, or dismiss them.",
+      "subtitleNamed": "<name>Needs review</name> · Tasks an agent wrote without the exact page, the change, Done when or how we check it. Fill what's missing and approve them onto their action, or dismiss them.",
       "noBrand": "Pick a brand to see its tasks waiting for review.",
       "managersOnly": "Only admins and managers review tasks.",
       "empty": "Nothing waits for review. Tasks an agent writes without the page, the change, Done when or how we check it show up here.",

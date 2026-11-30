@@ -4,8 +4,8 @@ route: /dashboard/agents
 keywords: [agents, aeo operator, operator, daily budget, agents a day, daily plan, approve the plan, skip the plan, agent center, chat agents, ready to use, ready-to-use agents, use this agent, your agents, new agent, create agent, edit agent, delete agent, run now, pause agent, resume agent, archive agent, agent ai use, by agent, top agent, ai use by agent, agent runs, triggers, max per run, schedule, signal trigger, needs you, stopped at its limit, run agent on an action, agent connections, required connection, agent skills, follow-on skills, library skills in an agent, buyer questions, rival brief, listing gaps, site audit fixes, business type, for your role, for your site type, agent packs, e-commerce agents, b2b agents, b2c agents, mobile app agents, ceo brief, publish on its own, go live on its own, daily limit, went live notice, can call, run another agent, called by, sub-agents, agent calls agent, send to webhook, what this agent did, agent impact, changes shipped by an agent, agent results, onboarding, onboarding & help, onboarding agent, help agent, setup guide, /setup, recommended agents, which agents should i use, fan-out gap filler, fan-out gaps, prompt portfolio manager, prompts to add, prompts to pause, content plan builder, /content-plan, seasonal prompt planner, /seasonal, ai traffic signups, ai traffic, sign-ups, /traffic, crawler & technical fixer, technical fixer, ai crawlers, robots.txt, gptbot, /tech-fix, shopping feed advisor, feed gaps, product feed, gtin, /feed-advisor, when a brand is added, brand added, new brand trigger, when a page is published, page published, when the catalog syncs, catalog synced, shopping readiness, /shopping, localization, translate pages, /translate, goal, role, filter agents, agent work, i approve first, agent starts on its own]
 synonyms: [my agents, saved agents, automations, scheduled agents, agent templates, ready-made agents, agent gallery, agent history, what does this agent cost, make an agent, change an agent, remove an agent, publish without a click, agent sends to cms, agent runs an agent, chain agents, helper agent, agents for me, agent recommendations, setup help, new member setup, what did my agent do, did my agent work, run an agent on a new brand, agent for new brands, content plan, weekly plan, what to write this week, seasonal prompts, holiday prompts, black friday, ai traffic report, ai visitors who sign up, can chatgpt crawl my site, ai bots blocked, firewall blocks ai bots, what is my feed missing, missing gtin, feed fixes]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,15 +15,15 @@ An agent is a saved skill, mode, connections and model that runs in Chat again a
 
 ## Open Agents
 
-Click **Agents** under **Action Center** on the left menu. The page is titled **Agents**, with the Action Center's tabs under it. It is also in the chat menu, under **Inbox**, as **Agents** with an arrow ↗, since it opens outside Chat, and **New** until you first open it. Old links to Agent Center still open it.
+Click **Agents** under **Action Center** on the left menu: the **Action Center** page opens on its **Agents** tab. It is also in the chat menu under **Inbox**, as **Agents** with an arrow ↗ (it opens outside Chat), and **New** until you first open it. Old Agent Center links still open it.
 
-**Your agents** comes first, with **Ready to use** under it. **Ask Chat to make one** opens Chat with a request filled in for you to send; **New agent** opens the form. In **Your agents**, the filters above the list show how many agents each holds:
+**Your agents** comes first, **Ready to use** under it. At the tabs' right, **New agent** opens the form; the sparkle icon, **Ask Chat to make one**, opens Chat with a request filled in for you to send. In **Your agents**, the filters above the list show how many agents each holds:
 
 - **Mine**: the agents you own.
 - **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.
 - **Paused** and **Archived**: agents that are off.
 
-Type in **Search by name or skill** to find an agent by its name or by a skill it uses.
+Type in **Search by name or skill** to find an agent by name or by a skill it uses.
 
 ## Ready-to-use agents
 
