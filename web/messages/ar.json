@@ -975,7 +975,7 @@
       "overview": "نظرة عامة",
       "mentions": "الإشارات",
       "citations": "الإحالات",
-      "products": "ظهور المنتج"
+      "products": "المنتجات"
     },
     "pageName": {
       "mentions": "الظهور · الإشارات",
@@ -1010,6 +1010,7 @@
       "gaps": "تعذر تحميل فجوات المنافسين",
       "sections": "تعذر تحميل بعض الأقسام، لذا تم استبعادها."
     },
+    "askWhy": "اسأل Chat عن السبب",
     "trackingStopped": "توقف التتبع"
   },
   "actionCenter": {
@@ -10952,6 +10953,7 @@
       "upMost": "الأكثر ارتفاعًا:",
       "downMost": "الأكثر انخفاضًا:",
       "vs": "مقابل {from} – {to}",
+      "askWhyText": "لماذا تغيّر معدل ظهورنا؟ {summary}",
       "copy": "نسخ الملخص",
       "copied": "تم نسخ الملخص",
       "copyFailed": "تعذر نسخ الملخص. حدد النص وانسخه يدويًا."
@@ -17848,6 +17850,7 @@
         "moverUp": "يعود معظم الارتفاع إلى <b>{platform} ({change})</b>.",
         "companionsOne": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b>.",
         "companionsTwo": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b> و<b>{second}</b>.",
+        "askWhyText": "لماذا تغيّرت الإشارات إلينا؟ {summary}",
         "period": "{days, plural, zero {أيام} one {يوم} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
         "period24h": "24 ساعة",
         "basis": "تم إنشاؤه من الإجماليات باستخدام قالب ثابت، دون استدعاء LLM · {range} · {answers, plural, zero {# إجابة متتبعة} one {إجابة متتبعة واحدة} two {إجابتان متتبعتان} few {# إجابات متتبعة} many {# إجابة متتبعة} other {# إجابة متتبعة}} · {mentions, plural, zero {# إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}"
@@ -18317,6 +18320,13 @@
     "kpiUniqueDomainsSub": "{urls} من عناوين URL الفريدة",
     "kpiAvgPerResult": "متوسط الاستشهادات لكل نتيجة",
     "kpiAvgPerResultSub": "عدد الروابط لكل إجابة ذكاء اصطناعي",
+    "summary": {
+      "label": "الملخص",
+      "citations": "{count, plural, other {<b>#</b> من الاستشهادات}} عبر {results, plural, other {# من النتائج المتتبعة}}",
+      "domains": "{count, plural, other {<b>#</b> من النطاقات}}",
+      "topSource": "المصدر الأكثر استشهادًا به هو <b>{domain}</b> ({share})",
+      "askWhyText": "لماذا تغيّرت استشهاداتنا؟ {summary}"
+    },
     "sourcesTitle": "أهم المصادر",
     "sourceTypesTitle": "أنواع المصادر",
     "tabDomains": "النطاقات",
@@ -18950,8 +18960,6 @@
       "verifiedDetail": "لم توضح OpenAI كيفية منح شارة البائع المعتمد، وفي الاختبارات المبكرة تم استبعاد المتاجر التي لا تملكها من الإجابات. حتى تقدم مزيداً من التفاصيل، أرسل خلاصة منتجات مباشرة."
     },
     "page": {
-      "allTime": "كل الأوقات",
-      "last": "آخر {period}",
       "allPlatforms": "كل المنصات",
       "allRegions": "كل المناطق",
       "noProducts": "لم يتم العثور على منتجات تطابق عوامل التصفية.",

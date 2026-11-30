@@ -975,7 +975,7 @@
       "overview": "Genel Bakış",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
-      "products": "Ürün Görünürlüğü"
+      "products": "Ürünler"
     },
     "pageName": {
       "mentions": "Görünürlük · Bahsedilmeler",
@@ -1010,6 +1010,7 @@
       "gaps": "Rakip açıkları yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
     },
+    "askWhy": "Nedenini Chat'e sor",
     "trackingStopped": "Takip durduruldu"
   },
   "actionCenter": {
@@ -10959,6 +10960,7 @@
       "upMost": "En çok artan:",
       "downMost": "En çok düşen:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Görünürlük seviyemiz neden değişti? {summary}",
       "copy": "Özeti kopyala",
       "copied": "Özet kopyalandı",
       "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın."
@@ -17855,6 +17857,7 @@
         "moverUp": "Artışın büyük kısmı <b>{platform} ({change})</b> üzerinde.",
         "companionsOne": "AI genellikle {brand} ile birlikte <b>{first}</b> markasından bahsediyor.",
         "companionsTwo": "Yapay zeka {brand} markasını genellikle <b>{first}</b> ve <b>{second}</b> ile birlikte anıyor.",
+        "askWhyText": "Bahsedilmelerimiz neden değişti? {summary}",
         "period": "{days, plural, one {# gün} other {# gün}}",
         "period24h": "24 saat",
         "basis": "Sabit bir şablonla toplam verilerden oluşturuldu, LLM çağrısı yok · {range} · {answers, plural, one {# izlenen yanıt} other {# izlenen yanıt}} · {mentions, plural, one {# bahsedilme} other {# bahsedilme}}"
@@ -18324,6 +18327,13 @@
     "kpiUniqueDomainsSub": "{urls} benzersiz URL",
     "kpiAvgPerResult": "Sonuç başına ortalama atıf",
     "kpiAvgPerResultSub": "AI yanıtı başına bağlantı sayısı",
+    "summary": {
+      "label": "Özet",
+      "citations": "Takip edilen {results, plural, other {# sonuç}} genelinde {count, plural, other {<b>#</b> atıf}}",
+      "domains": "{count, plural, other {<b>#</b> alan adı}}",
+      "topSource": "en çok atıf alan kaynak <b>{domain}</b> ({share})",
+      "askWhyText": "Atıflarımız neden değişti? {summary}"
+    },
     "sourcesTitle": "En İyi Kaynaklar",
     "sourceTypesTitle": "Kaynak Türleri",
     "tabDomains": "Alan Adları",
@@ -18957,8 +18967,6 @@
       "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün akışı gönderin."
     },
     "page": {
-      "allTime": "Tüm zamanlar",
-      "last": "Son {period}",
       "allPlatforms": "Tüm platformlar",
       "allRegions": "Tüm bölgeler",
       "noProducts": "Filtrelerle eşleşen ürün bulunamadı.",

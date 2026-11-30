@@ -975,7 +975,7 @@
       "overview": "概览",
       "mentions": "提及",
       "citations": "引用",
-      "products": "产品可见度"
+      "products": "产品"
     },
     "pageName": {
       "mentions": "可见度 · 提及",
@@ -1010,6 +1010,7 @@
       "gaps": "无法加载竞品差距",
       "sections": "部分内容无法加载，已暂时略过。"
     },
+    "askWhy": "向 Chat 咨询原因",
     "trackingStopped": "追踪已停止"
   },
   "actionCenter": {
@@ -10918,6 +10919,7 @@
       "upMost": "涨幅最大：",
       "downMost": "降幅最大：",
       "vs": "对比 {from} – {to}",
+      "askWhyText": "为什么我们的可见度发生了变化？{summary}",
       "copy": "复制摘要",
       "copied": "摘要已复制",
       "copyFailed": "无法复制摘要。请选中文本后手动复制。"
@@ -17814,6 +17816,7 @@
         "moverUp": "大部分增幅来自 <b>{platform} ({change})</b>。",
         "companionsOne": "AI 通常将 {brand} 与 <b>{first}</b> 一同提及。",
         "companionsTwo": "AI 通常将 {brand} 与 <b>{first}</b> 和 <b>{second}</b> 一同提及。",
+        "askWhyText": "为什么我们的提及发生了变化？{summary}",
         "period": "{days, plural, other {# 天}}",
         "period24h": "24 小时",
         "basis": "基于聚合数据及固定模板生成，未调用 LLM · {range} · {answers, plural, other {# 条跟踪回答}} · {mentions, plural, other {# 次提及}}"
@@ -18283,6 +18286,13 @@
     "kpiUniqueDomainsSub": "{urls} 个独立 URL",
     "kpiAvgPerResult": "每个结果平均引用数",
     "kpiAvgPerResultSub": "每个 AI 回答的链接数",
+    "summary": {
+      "label": "摘要",
+      "citations": "覆盖 {results, plural, other {# 个已追踪的结果}}，共 {count, plural, other {<b>#</b> 次引用}}",
+      "domains": "{count, plural, other {<b>#</b> 个域名}}",
+      "topSource": "被引用最多的来源是 <b>{domain}</b>（{share}）",
+      "askWhyText": "为什么我们的引用发生了变化？{summary}"
+    },
     "sourcesTitle": "热门来源",
     "sourceTypesTitle": "来源类型",
     "tabDomains": "域名",
@@ -18916,8 +18926,6 @@
       "verifiedDetail": "OpenAI 尚未公布认证卖家标识的发放规则，且在早期测试中，未获得该标识的店铺未出现在回答中。在官方公布更多信息之前，建议直接提交商品 Feed。"
     },
     "page": {
-      "allTime": "全部时间",
-      "last": "最近 {period}",
       "allPlatforms": "所有平台",
       "allRegions": "所有地区",
       "noProducts": "未找到符合筛选条件的产品。",

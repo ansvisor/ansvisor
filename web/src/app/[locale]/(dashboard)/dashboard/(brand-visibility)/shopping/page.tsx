@@ -54,6 +54,7 @@ import {
   TabHeaderActions,
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Select,
@@ -838,24 +839,13 @@ function FilterBar({
   const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
-      <FilterField label={t('filterDateRange')}>
-        <Select value={datePreset} onValueChange={(v) => setDatePreset(v as ShoppingDatePreset)}>
-          <SelectTrigger className="h-8 w-32">
-            <SelectValue>
-              {(value) =>
-                value === 'all' ? t('page.allTime') : t('page.last', { period: String(value) })
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            {DATE_PRESETS.map((p) => (
-              <SelectItem key={p} value={p}>
-                {p === 'all' ? t('page.allTime') : t('page.last', { period: p })}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </FilterField>
+      {/* The date range's buttons sit on Visibility's tabs row (the redesign). */}
+      <TabDateRange
+        value={datePreset}
+        presets={DATE_PRESETS}
+        onChange={setDatePreset}
+        label={t('filterDateRange')}
+      />
 
       <FilterField label={t('filterPlatform')}>
         <Select value={platform} onValueChange={(v) => setPlatform(v ?? 'all')}>

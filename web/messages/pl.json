@@ -975,7 +975,7 @@
       "overview": "Przegląd",
       "mentions": "Wzmianki",
       "citations": "Cytowania",
-      "products": "Widoczność produktów"
+      "products": "Produkty"
     },
     "pageName": {
       "mentions": "Widoczność · Wzmianki",
@@ -1010,6 +1010,7 @@
       "gaps": "Nie udało się załadować luk względem konkurencji",
       "sections": "Nie udało się załadować niektórych sekcji, więc zostały pominięte."
     },
+    "askWhy": "Zapytaj na czacie o przyczynę",
     "trackingStopped": "Śledzenie zatrzymane"
   },
   "actionCenter": {
@@ -10961,6 +10962,7 @@
       "upMost": "Największy wzrost:",
       "downMost": "Największy spadek:",
       "vs": "vs {from} – {to}",
+      "askWhyText": "Dlaczego zmieniła się nasza widoczność? {summary}",
       "copy": "Kopiuj podsumowanie",
       "copied": "Podsumowanie skopiowane",
       "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie."
@@ -17857,6 +17859,7 @@
         "moverUp": "Największy wzrost odnotowano na platformie <b>{platform} ({change})</b>.",
         "companionsOne": "Sztuczna inteligencja zazwyczaj wymienia markę {brand} obok <b>{first}</b>.",
         "companionsTwo": "Sztuczna inteligencja zazwyczaj wymienia markę {brand} obok <b>{first}</b> i <b>{second}</b>.",
+        "askWhyText": "Dlaczego zmieniły się nasze wzmianki? {summary}",
         "period": "{days, plural, one {dzień} few {# dni} many {# dni} other {# dnia}}",
         "period24h": "24 godziny",
         "basis": "Wygenerowano z danych zagregowanych przy użyciu stałego szablonu, bez wywołania LLM · {range} · {answers, plural, one {# śledzona odpowiedź} few {# śledzone odpowiedzi} many {# śledzonych odpowiedzi} other {# śledzonych odpowiedzi}} · {mentions, plural, one {# wzmianka} few {# wzmianki} many {# wzmianek} other {# wzmianek}}"
@@ -18326,6 +18329,13 @@
     "kpiUniqueDomainsSub": "{urls} unikalnych adresów URL",
     "kpiAvgPerResult": "Śr. liczba cytowań na wynik",
     "kpiAvgPerResultSub": "Liczba linków na odpowiedź AI",
+    "summary": {
+      "label": "Podsumowanie",
+      "citations": "{count, plural, one {<b>#</b> cytowanie} few {<b>#</b> cytowania} many {<b>#</b> cytowań} other {<b>#</b> cytowania}} w {results, plural, one {# śledzonym wyniku} other {# śledzonych wynikach}}",
+      "domains": "{count, plural, one {<b>#</b> domena} few {<b>#</b> domeny} many {<b>#</b> domen} other {<b>#</b> domeny}}",
+      "topSource": "najczęściej cytowane źródło to <b>{domain}</b> ({share})",
+      "askWhyText": "Dlaczego zmieniły się nasze cytowania? {summary}"
+    },
     "sourcesTitle": "Najważniejsze źródła",
     "sourceTypesTitle": "Typy źródeł",
     "tabDomains": "Domeny",
@@ -18959,8 +18969,6 @@
       "verifiedDetail": "OpenAI nie ujawniło, w jaki sposób przyznawany jest status zweryfikowanego sprzedawcy, a we wczesnych testach sklepy bez niego były pomijane w odpowiedziach. Dopóki nie podadzą więcej informacji, przesyłaj bezpośredni plik produktowy."
     },
     "page": {
-      "allTime": "Cały okres",
-      "last": "Ostatnie {period}",
       "allPlatforms": "Wszystkie platformy",
       "allRegions": "Wszystkie regiony",
       "noProducts": "Nie znaleziono produktów pasujących do filtrów.",

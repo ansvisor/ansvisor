@@ -975,7 +975,7 @@
       "overview": "개요",
       "mentions": "멘션",
       "citations": "인용",
-      "products": "제품 가시성"
+      "products": "제품"
     },
     "pageName": {
       "mentions": "가시성 · 멘션",
@@ -1010,6 +1010,7 @@
       "gaps": "경쟁사 갭을 불러올 수 없습니다",
       "sections": "일부 섹션을 불러오지 못해 제외되었습니다."
     },
+    "askWhy": "Chat에 이유 문의",
     "trackingStopped": "추적 중지됨"
   },
   "actionCenter": {
@@ -10942,6 +10943,7 @@
       "upMost": "최대 상승:",
       "downMost": "최대 하락:",
       "vs": "대비 {from} – {to}",
+      "askWhyText": "가시성이 바뀐 이유는 무엇인가요? {summary}",
       "copy": "요약 복사",
       "copied": "요약이 복사되었습니다",
       "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요."
@@ -17838,6 +17840,7 @@
         "moverUp": "상승의 대부분은 <b>{platform} ({change})</b>에서 발생했습니다.",
         "companionsOne": "AI는 주로 {brand}을(를) <b>{first}</b>와(과) 함께 언급합니다.",
         "companionsTwo": "AI는 주로 {brand}을(를) <b>{first}</b> 및 <b>{second}</b>와(과) 함께 언급합니다.",
+        "askWhyText": "멘션이 바뀐 이유는 무엇인가요? {summary}",
         "period": "{days, plural, other {#일}}",
         "period24h": "24시간",
         "basis": "LLM 호출 없이 고정 템플릿을 사용하여 집계 데이터로 생성됨 · {range} · {answers, plural, other {#개의 추적된 응답}} · {mentions, plural, other {#회 언급}}"
@@ -18307,6 +18310,13 @@
     "kpiUniqueDomainsSub": "고유 URL {urls}개",
     "kpiAvgPerResult": "결과당 평균 인용 수",
     "kpiAvgPerResultSub": "AI 답변당 링크 수",
+    "summary": {
+      "label": "요약",
+      "citations": "추적된 결과 {results, plural, other {#개}}에서 인용 {count, plural, other {<b>#</b>회}}",
+      "domains": "도메인 {count, plural, other {<b>#</b>개}}",
+      "topSource": "가장 많이 인용된 출처는 <b>{domain}</b>({share})",
+      "askWhyText": "인용이 바뀐 이유는 무엇인가요? {summary}"
+    },
     "sourcesTitle": "상위 출처",
     "sourceTypesTitle": "출처 유형",
     "tabDomains": "도메인",
@@ -18940,8 +18950,6 @@
       "verifiedDetail": "OpenAI는 인증 판매자 표시 부여 방식을 밝히지 않았으며, 초기 테스트에서는 이 표시가 없는 상점은 답변에서 제외되었습니다. 추가 안내가 있을 때까지는 직접 제품 피드를 전송하세요."
     },
     "page": {
-      "allTime": "전체 기간",
-      "last": "최근 {period}",
       "allPlatforms": "모든 플랫폼",
       "allRegions": "모든 지역",
       "noProducts": "필터와 일치하는 제품이 없습니다.",

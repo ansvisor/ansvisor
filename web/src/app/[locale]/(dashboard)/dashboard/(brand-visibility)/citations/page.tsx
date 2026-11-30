@@ -107,6 +107,7 @@ import {
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
 import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
+import { CitationsSummaryLine } from './_summary-line';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -896,7 +897,8 @@ function writeFiltersToUrl(f: UIFilters) {
 /**
  * Brand Visibility's Citations tab (was the Citations page): the domains and
  * URLs AI answers cite, under the tab's filters. Export CSV sits in the
- * shared header, beside Reports.
+ * shared header, beside Reports. Under the filters, a summary strip with
+ * "Ask why in Chat" (the redesign), then the cards and the sources.
  */
 export default function CitationsPage() {
   const t = useTranslations('citations');
@@ -1318,6 +1320,11 @@ export default function CitationsPage() {
     (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
     null,
   );
+  // The summary strip's top source: within the source choice, as the Domains table ranks them.
+  const topInScope = filteredDomainRows.reduce<CitationDomainRow | null>(
+    (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
+    null,
+  );
   const topicName = topics.find((topic) => topic.id === filters.topic)?.name;
   const promptText = prompts.find((prompt) => prompt.id === filters.prompt)?.text;
   // And what else it shows (the owner's plan, item 8): the open tab, and once read, the page of
@@ -1466,6 +1473,14 @@ export default function CitationsPage() {
             </div>
           )}
           <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+            {totals && (
+              <CitationsSummaryLine
+                citations={totals.citations}
+                results={totals.results}
+                domains={domainsInScope}
+                topSource={topInScope}
+              />
+            )}
             <div className="grid gap-4 sm:grid-cols-3">
               {kpis.map((k) => (
                 <KpiCard key={k.title} {...k} />

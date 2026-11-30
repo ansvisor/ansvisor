@@ -975,7 +975,7 @@
       "overview": "Resumen",
       "mentions": "Menciones",
       "citations": "Citas",
-      "products": "Visibilidad del producto"
+      "products": "Productos"
     },
     "pageName": {
       "mentions": "Visibilidad · Menciones",
@@ -1010,6 +1010,7 @@
       "gaps": "No se pudieron cargar las brechas de competidores",
       "sections": "Algunas secciones no se pudieron cargar, por lo que se han omitido."
     },
+    "askWhy": "Preguntar por qué al Chat",
     "trackingStopped": "Seguimiento detenido"
   },
   "actionCenter": {
@@ -10965,6 +10966,7 @@
       "upMost": "Mayor subida:",
       "downMost": "Mayor bajada:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "¿Por qué cambió nuestra Visibilidad? {summary}",
       "copy": "Copiar resumen",
       "copied": "Resumen copiado",
       "copyFailed": "No se pudo copiar el resumen. Seleccione el texto y cópielo manualmente."
@@ -17861,6 +17863,7 @@
         "moverUp": "La mayor parte de la subida se produce en <b>{platform} ({change})</b>.",
         "companionsOne": "La IA suele nombrar a {brand} junto a <b>{first}</b>.",
         "companionsTwo": "La IA suele nombrar a {brand} junto a <b>{first}</b> y <b>{second}</b>.",
+        "askWhyText": "¿Por qué cambiaron nuestras menciones? {summary}",
         "period": "{days, plural, one {día} other {# días}}",
         "period24h": "24 horas",
         "basis": "Generado a partir de datos agregados con una plantilla fija, sin llamadas a LLM · {range} · {answers, plural, one {# respuesta monitorizada} other {# respuestas monitorizadas}} · {mentions, plural, one {# mención} other {# menciones}}"
@@ -18330,6 +18333,13 @@
     "kpiUniqueDomainsSub": "{urls} URL únicas",
     "kpiAvgPerResult": "Promedio de citas por resultado",
     "kpiAvgPerResultSub": "Número de enlaces por respuesta de IA",
+    "summary": {
+      "label": "Resumen",
+      "citations": "{count, plural, one {<b>#</b> cita} other {<b>#</b> citas}} en {results, plural, one {# resultado rastreado} other {# resultados rastreados}}",
+      "domains": "{count, plural, one {<b>#</b> dominio} other {<b>#</b> dominios}}",
+      "topSource": "la fuente más citada es <b>{domain}</b> ({share})",
+      "askWhyText": "¿Por qué cambiaron nuestras citas? {summary}"
+    },
     "sourcesTitle": "Fuentes principales",
     "sourceTypesTitle": "Tipos de fuentes",
     "tabDomains": "Dominios",
@@ -18963,8 +18973,6 @@
       "verifiedDetail": "OpenAI no ha indicado cómo se otorga la etiqueta de vendedor verificado y, en las primeras pruebas, las tiendas sin ella quedaron fuera de las respuestas. Hasta que se informe de más detalles, envíe un feed de productos directo."
     },
     "page": {
-      "allTime": "Todo el periodo",
-      "last": "Últimos {period}",
       "allPlatforms": "Todas las plataformas",
       "allRegions": "Todas las regiones",
       "noProducts": "No se encontraron productos que coincidan con los filtros.",

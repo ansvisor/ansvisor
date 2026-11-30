@@ -17,6 +17,11 @@ export interface BrandVisibilityShell {
    */
   actionsSlot: HTMLElement | null | undefined;
   /**
+   * Where the tab's date range goes (TabDateRange): on the tabs' row, before
+   * the actions. Null and undefined as for `actionsSlot`.
+   */
+  dateRangeSlot: HTMLElement | null | undefined;
+  /**
    * Bumped while a run brings answers in (about every 10 s), when it ends,
    * and when a daily run seen going finishes: the Overview reads again, quietly.
    */
@@ -44,6 +49,7 @@ const noop = () => {};
 
 const OUTSIDE: BrandVisibilityShell = {
   actionsSlot: undefined,
+  dateRangeSlot: undefined,
   refreshes: 0,
   isRunning: false,
   reportRunWindow: noop,
