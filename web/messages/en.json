@@ -18791,6 +18791,42 @@
     "dateRange": "Date Range",
     "platforms": "Platforms",
     "libraryTitle": "Generated Reports",
+    "tabs": {
+      "generated": "Generated",
+      "scheduled": "Scheduled"
+    },
+    "cards": {
+      "generate": "Generate",
+      "generateLabel": "Generate {name}"
+    },
+    "types": {
+      "weekly_visibility": "Weekly",
+      "executive_summary": "Executive",
+      "competitor_benchmark": "Competitors",
+      "citation_sources": "Citations",
+      "custom": "Custom"
+    },
+    "scheduled": {
+      "label": "Scheduled reports",
+      "columns": {
+        "name": "Name",
+        "schedule": "Schedule",
+        "status": "Status",
+        "nextRun": "Next run",
+        "lastReport": "Last report",
+        "manage": "Manage"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Scheduled in Chat"
+      },
+      "manageAgent": "Manage in Agents",
+      "manageJob": "Manage in Scheduled",
+      "empty": "No scheduled reports for this brand yet. An agent can write one for you on a schedule, such as every Friday.",
+      "setUp": "Set up the {name} agent",
+      "openAgents": "Open Agents",
+      "loadFailed": "Couldn't load the scheduled reports."
+    },
     "emptyLibrary": "No reports yet. Generate your first report to see it here.",
     "loadFailed": "Failed to load reports",
     "generated": "Report generated",
@@ -18869,6 +18905,7 @@
       "custom": "Custom"
     },
     "columns": {
+      "type": "Type",
       "title": "Title",
       "period": "Period",
       "created": "Created",

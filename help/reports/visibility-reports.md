@@ -1,11 +1,11 @@
 ---
 title: Generate visibility reports
 route: /dashboard/reports
-keywords: [reports, generate report, report templates, PDF, executive summary, snapshot, site audit score, mention evidence, newest first]
-synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus]
+keywords: [reports, generate report, report templates, template cards, scheduled reports, PDF, executive summary, snapshot, site audit score, mention evidence, newest first]
+synonyms: [monthly report, client report, export a report, download PDF, report for my boss, score range, plus or minus, weekly report agent, automatic report, recurring report]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,9 +15,21 @@ The **Reports** page makes point-in-time snapshots of your brand's AI visibility
 
 ## Generate a report
 
-Click **Generate Report** and pick a template. A template is a default set of sections, and you can switch any section on or off before generating. The template sets the **Date Range** right under it (last 7, 30 or 90 days, or Custom); change it there if you like. Then pick the **Brand**, check the **Sections** and give the report a title if you like. **Generate Report** stays at the bottom of the window as you scroll. Without a title, a report is named after its template, such as Weekly Visibility Summary; its period shows beside it. Generated reports appear under **Generated Reports** on the same page, newest first.
+Click **Generate Report**, at the right of the tabs, and pick a template. A template is a default set of sections, and you can switch any section on or off before generating. The template sets the **Date Range** right under it (last 7, 30 or 90 days, or Custom); change it there if you like. Then pick the **Brand**, check the **Sections** and give the report a title if you like. **Generate Report** stays at the bottom of the window as you scroll. Without a title, a report is named after its template, such as Weekly Visibility Summary; its period shows beside it. Generated reports are listed on the **Generated** tab, newest first.
 
 When the brand already has a report of the same template and days, **Generate Report** asks first: **Open it** opens that report, **Generate anyway** makes a second one.
+
+## Start from a template card
+
+Above the list, three cards start the most used templates in one click: **Weekly Visibility Summary** over the last 7 days, and **Monthly Executive Report** and **Citation & Sources Report** over the last 30 days. **Generate** on a card makes the report for the brand you have open, with the template's period and sections, then opens it. When the brand already has a report of the same template and days, the **Generate Report** window opens on that template and asks first: **Open it** or **Generate anyway**. **Competitor Benchmark**, and another period, brand, set of sections or title, are in **Generate Report**.
+
+## The list
+
+Each row shows the report's **Title**, its **Type** (Weekly, Executive, Competitors or Citations, from its template, or Custom), its **Period**, such as Aug 14 — Aug 21, 2026, and when it was **Created**, in your interface language. Older reports whose names end in their dates show without them, since **Period** says it; the saved name doesn't change. **View** opens a report, and its **⋯** menu holds the rest.
+
+## Scheduled reports
+
+With Agents in your workspace, Reports has two tabs, **Generated** and **Scheduled**, each with its count. **Scheduled** lists the reports made for the brand on a schedule: agents whose skills write a report, such as the **Weekly Report** agent, and scheduled work in Chat that runs one. Each row shows when it runs, such as Every Fri 16:00, **Active** or **Paused**, its next run and its last report, which opens when you may see it. **Manage in Agents** or **Manage in Scheduled** opens it where you change it. You see the ones you can see in Agents and Scheduled. With none yet, Admins and Managers can set up the **Weekly Report** agent from the tab.
 
 ## Rename or delete a report
 

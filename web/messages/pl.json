@@ -19180,6 +19180,42 @@
     "dateRange": "Zakres dat",
     "platforms": "Platformy",
     "libraryTitle": "Wygenerowane raporty",
+    "tabs": {
+      "generated": "Wygenerowane",
+      "scheduled": "Zaplanowane"
+    },
+    "cards": {
+      "generate": "Wygeneruj",
+      "generateLabel": "Wygeneruj: {name}"
+    },
+    "types": {
+      "weekly_visibility": "Tygodniowy",
+      "executive_summary": "Zarządczy",
+      "competitor_benchmark": "Konkurencja",
+      "citation_sources": "Cytowania",
+      "custom": "Niestandardowy"
+    },
+    "scheduled": {
+      "label": "Zaplanowane raporty",
+      "columns": {
+        "name": "Nazwa",
+        "schedule": "Harmonogram",
+        "status": "Status",
+        "nextRun": "Następne uruchomienie",
+        "lastReport": "Ostatni raport",
+        "manage": "Zarządzaj"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Zaplanowane w Czacie"
+      },
+      "manageAgent": "Zarządzaj w Agentach",
+      "manageJob": "Zarządzaj w Zaplanowanych",
+      "empty": "Ta marka nie ma jeszcze zaplanowanych raportów. Agent może regularnie pisać je dla Ciebie, na przykład w każdy piątek.",
+      "setUp": "Skonfiguruj agenta {name}",
+      "openAgents": "Otwórz Agentów",
+      "loadFailed": "Nie udało się załadować zaplanowanych raportów."
+    },
     "emptyLibrary": "Brak raportów. Wygeneruj swój pierwszy raport, aby zobaczyć go tutaj.",
     "loadFailed": "Nie udało się załadować raportów",
     "generated": "Raport został wygenerowany",
@@ -19258,6 +19294,7 @@
       "custom": "Niestandardowy"
     },
     "columns": {
+      "type": "Typ",
       "title": "Tytuł",
       "period": "Okres",
       "created": "Utworzono",

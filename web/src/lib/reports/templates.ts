@@ -106,6 +106,23 @@ export const REPORT_TEMPLATES: ReportTemplateDef[] = [
   },
 ];
 
+/**
+ * The templates the Reports page offers as cards above the list, in the
+ * owner's mockup's order (2026-11-30): a card's Generate makes one over its
+ * default period with its default sections. The others stay in Generate
+ * Report's window.
+ */
+export const REPORT_TEMPLATE_CARDS: readonly ReportTemplateId[] = [
+  'weekly_visibility',
+  'executive_summary',
+  'citation_sources',
+];
+
+/** A saved report's Type in the list (reports.types.*): its template, or Custom for one it doesn't know. */
+export function reportTypeOf(template: string): ReportTemplateId | 'custom' {
+  return REPORT_TEMPLATES.find((t) => t.id === template)?.id ?? 'custom';
+}
+
 /** Falls back to the full executive summary for unknown/legacy ids. */
 export function getReportTemplate(id: string | null | undefined): ReportTemplateDef {
   return (

@@ -19137,6 +19137,42 @@
     "dateRange": "日期范围",
     "platforms": "平台",
     "libraryTitle": "已生成的报告",
+    "tabs": {
+      "generated": "已生成",
+      "scheduled": "已计划"
+    },
+    "cards": {
+      "generate": "生成",
+      "generateLabel": "生成{name}"
+    },
+    "types": {
+      "weekly_visibility": "每周",
+      "executive_summary": "高管",
+      "competitor_benchmark": "竞争对手",
+      "citation_sources": "引用",
+      "custom": "自定义"
+    },
+    "scheduled": {
+      "label": "已计划的报告",
+      "columns": {
+        "name": "名称",
+        "schedule": "计划",
+        "status": "状态",
+        "nextRun": "下次运行",
+        "lastReport": "上次报告",
+        "manage": "管理"
+      },
+      "source": {
+        "agent": "智能体",
+        "job": "在聊天中计划"
+      },
+      "manageAgent": "在智能体中管理",
+      "manageJob": "在定时任务中管理",
+      "empty": "此品牌暂无已计划的报告。智能体可以按计划为您撰写报告，例如每周五。",
+      "setUp": "设置{name}智能体",
+      "openAgents": "打开智能体",
+      "loadFailed": "无法加载已计划的报告。"
+    },
     "emptyLibrary": "暂无报告。生成您的第一份报告后将显示在此处。",
     "loadFailed": "加载报告失败",
     "generated": "报告已生成",
@@ -19215,6 +19251,7 @@
       "custom": "自定义"
     },
     "columns": {
+      "type": "类型",
       "title": "标题",
       "period": "周期",
       "created": "创建时间",

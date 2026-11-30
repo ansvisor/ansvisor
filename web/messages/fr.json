@@ -19190,6 +19190,42 @@
     "dateRange": "Plage de dates",
     "platforms": "Plateformes",
     "libraryTitle": "Rapports générés",
+    "tabs": {
+      "generated": "Générés",
+      "scheduled": "Planifiés"
+    },
+    "cards": {
+      "generate": "Générer",
+      "generateLabel": "Générer {name}"
+    },
+    "types": {
+      "weekly_visibility": "Hebdomadaire",
+      "executive_summary": "Exécutif",
+      "competitor_benchmark": "Concurrents",
+      "citation_sources": "Citations",
+      "custom": "Personnalisé"
+    },
+    "scheduled": {
+      "label": "Rapports planifiés",
+      "columns": {
+        "name": "Nom",
+        "schedule": "Planification",
+        "status": "Statut",
+        "nextRun": "Prochaine exécution",
+        "lastReport": "Dernier rapport",
+        "manage": "Gérer"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Planifié dans le Chat"
+      },
+      "manageAgent": "Gérer dans Agents",
+      "manageJob": "Gérer dans Tâches planifiées",
+      "empty": "Aucun rapport planifié pour cette marque pour l'instant. Un agent peut en rédiger un pour vous selon un calendrier, par exemple chaque vendredi.",
+      "setUp": "Configurer l'agent {name}",
+      "openAgents": "Ouvrir Agents",
+      "loadFailed": "Impossible de charger les rapports planifiés."
+    },
     "emptyLibrary": "Aucun rapport pour l'instant. Générez votre premier rapport pour le voir apparaître ici.",
     "loadFailed": "Échec du chargement des rapports",
     "generated": "Rapport généré",
@@ -19268,6 +19304,7 @@
       "custom": "Personnalisé"
     },
     "columns": {
+      "type": "Type",
       "title": "Titre",
       "period": "Période",
       "created": "Créé",

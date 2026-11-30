@@ -19178,6 +19178,42 @@
     "dateRange": "Tarih Aralığı",
     "platforms": "Platformlar",
     "libraryTitle": "Oluşturulan Raporlar",
+    "tabs": {
+      "generated": "Oluşturulan",
+      "scheduled": "Zamanlananlar"
+    },
+    "cards": {
+      "generate": "Oluştur",
+      "generateLabel": "{name} oluştur"
+    },
+    "types": {
+      "weekly_visibility": "Haftalık",
+      "executive_summary": "Yönetici",
+      "competitor_benchmark": "Rakipler",
+      "citation_sources": "Atıflar",
+      "custom": "Özel"
+    },
+    "scheduled": {
+      "label": "Zamanlanmış raporlar",
+      "columns": {
+        "name": "Ad",
+        "schedule": "Zamanlama",
+        "status": "Durum",
+        "nextRun": "Sonraki çalıştırma",
+        "lastReport": "Son rapor",
+        "manage": "Yönet"
+      },
+      "source": {
+        "agent": "Ajan",
+        "job": "Sohbet'te zamanlandı"
+      },
+      "manageAgent": "Ajanlar'da yönet",
+      "manageJob": "Zamanlananlar'da yönet",
+      "empty": "Bu marka için henüz zamanlanmış rapor yok. Bir ajan, örneğin her cuma, sizin için düzenli olarak bir rapor yazabilir.",
+      "setUp": "{name} ajanını kur",
+      "openAgents": "Ajanlar'ı aç",
+      "loadFailed": "Zamanlanmış raporlar yüklenemedi."
+    },
     "emptyLibrary": "Henüz rapor yok. Burada görmek için ilk raporunuzu oluşturun.",
     "loadFailed": "Raporlar yüklenemedi",
     "generated": "Rapor oluşturuldu",
@@ -19256,6 +19292,7 @@
       "custom": "Özel"
     },
     "columns": {
+      "type": "Tür",
       "title": "Başlık",
       "period": "Dönem",
       "created": "Oluşturuldu",

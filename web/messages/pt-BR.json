@@ -19188,6 +19188,42 @@
     "dateRange": "Período",
     "platforms": "Plataformas",
     "libraryTitle": "Relatórios gerados",
+    "tabs": {
+      "generated": "Gerados",
+      "scheduled": "Agendados"
+    },
+    "cards": {
+      "generate": "Gerar",
+      "generateLabel": "Gerar {name}"
+    },
+    "types": {
+      "weekly_visibility": "Semanal",
+      "executive_summary": "Executivo",
+      "competitor_benchmark": "Concorrentes",
+      "citation_sources": "Citações",
+      "custom": "Personalizado"
+    },
+    "scheduled": {
+      "label": "Relatórios agendados",
+      "columns": {
+        "name": "Nome",
+        "schedule": "Agendamento",
+        "status": "Status",
+        "nextRun": "Próxima execução",
+        "lastReport": "Último relatório",
+        "manage": "Gerenciar"
+      },
+      "source": {
+        "agent": "Agente",
+        "job": "Agendado no Chat"
+      },
+      "manageAgent": "Gerenciar em Agentes",
+      "manageJob": "Gerenciar em Agendados",
+      "empty": "Ainda não há relatórios agendados para esta marca. Um agente pode escrever um para você periodicamente, por exemplo toda sexta-feira.",
+      "setUp": "Configurar o agente {name}",
+      "openAgents": "Abrir Agentes",
+      "loadFailed": "Não foi possível carregar os relatórios agendados."
+    },
     "emptyLibrary": "Nenhum relatório ainda. Gere seu primeiro relatório para vê-lo aqui.",
     "loadFailed": "Falha ao carregar relatórios",
     "generated": "Relatório gerado",
@@ -19266,6 +19302,7 @@
       "custom": "Personalizado"
     },
     "columns": {
+      "type": "Tipo",
       "title": "Título",
       "period": "Período",
       "created": "Criado em",

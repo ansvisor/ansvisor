@@ -19186,6 +19186,42 @@
     "dateRange": "Datumbereik",
     "platforms": "Platformen",
     "libraryTitle": "Gegenereerde rapporten",
+    "tabs": {
+      "generated": "Gegenereerd",
+      "scheduled": "Gepland"
+    },
+    "cards": {
+      "generate": "Genereren",
+      "generateLabel": "{name} genereren"
+    },
+    "types": {
+      "weekly_visibility": "Wekelijks",
+      "executive_summary": "Directie",
+      "competitor_benchmark": "Concurrenten",
+      "citation_sources": "Citaties",
+      "custom": "Aangepast"
+    },
+    "scheduled": {
+      "label": "Geplande rapporten",
+      "columns": {
+        "name": "Naam",
+        "schedule": "Planning",
+        "status": "Status",
+        "nextRun": "Volgende uitvoering",
+        "lastReport": "Laatste rapport",
+        "manage": "Beheren"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Gepland in Chat"
+      },
+      "manageAgent": "Beheren in Agents",
+      "manageJob": "Beheren in Gepland",
+      "empty": "Nog geen geplande rapporten voor dit merk. Een agent kan er regelmatig een voor u schrijven, bijvoorbeeld elke vrijdag.",
+      "setUp": "Agent {name} instellen",
+      "openAgents": "Agents openen",
+      "loadFailed": "Kon de geplande rapporten niet laden."
+    },
     "emptyLibrary": "Nog geen rapporten. Genereer uw eerste rapport om het hier te zien.",
     "loadFailed": "Laden van rapporten mislukt",
     "generated": "Rapport gegenereerd",
@@ -19264,6 +19300,7 @@
       "custom": "Aangepast"
     },
     "columns": {
+      "type": "Type",
       "title": "Titel",
       "period": "Periode",
       "created": "Aangemaakt",

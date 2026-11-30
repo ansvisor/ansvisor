@@ -19161,6 +19161,42 @@
     "dateRange": "날짜 범위",
     "platforms": "플랫폼",
     "libraryTitle": "생성된 보고서",
+    "tabs": {
+      "generated": "생성됨",
+      "scheduled": "예약됨"
+    },
+    "cards": {
+      "generate": "생성",
+      "generateLabel": "{name} 생성"
+    },
+    "types": {
+      "weekly_visibility": "주간",
+      "executive_summary": "임원용",
+      "competitor_benchmark": "경쟁사",
+      "citation_sources": "인용",
+      "custom": "사용자 지정"
+    },
+    "scheduled": {
+      "label": "예약된 보고서",
+      "columns": {
+        "name": "이름",
+        "schedule": "일정",
+        "status": "상태",
+        "nextRun": "다음 실행",
+        "lastReport": "최근 보고서",
+        "manage": "관리"
+      },
+      "source": {
+        "agent": "에이전트",
+        "job": "채팅에서 예약됨"
+      },
+      "manageAgent": "에이전트에서 관리",
+      "manageJob": "예약됨에서 관리",
+      "empty": "이 브랜드에 예약된 보고서가 아직 없습니다. 에이전트가 매주 금요일처럼 정해진 일정에 보고서를 작성해 드릴 수 있습니다.",
+      "setUp": "{name} 에이전트 설정",
+      "openAgents": "에이전트 열기",
+      "loadFailed": "예약된 보고서를 불러오지 못했습니다."
+    },
     "emptyLibrary": "아직 보고서가 없습니다. 첫 보고서를 생성해 여기서 확인해 보세요.",
     "loadFailed": "보고서를 불러오지 못했습니다",
     "generated": "보고서가 생성되었습니다",
@@ -19239,6 +19275,7 @@
       "custom": "사용자 지정"
     },
     "columns": {
+      "type": "유형",
       "title": "제목",
       "period": "기간",
       "created": "생성일",
