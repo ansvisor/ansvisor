@@ -620,7 +620,7 @@ export default function ContentLibraryPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col items-start gap-3">
         <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
           <TabsList variant="line" aria-label={t('tabsLabel')}>
             {LIBRARY_TABS.map((id) => (
@@ -631,8 +631,9 @@ export default function ContentLibraryPage() {
             ))}
           </TabsList>
         </Tabs>
-        {/* On the tabs' line when they fit, else on their own, on the right. */}
-        <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+        {/* Under the tabs, from the start of the line (owner, 30 Nov 2026): read
+            first, where the eye starts, rather than pushed to the far side. */}
+        <div className="flex flex-wrap items-center gap-2">
           {/* Once a page of the brand's was sent, or while the URL names one. */}
           {(anySent || sent !== 'all') && (
             <Select
@@ -646,7 +647,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={t('lastSend.label')}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SEND_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`lastSend.${filter}`)}
@@ -667,7 +668,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={tMadeIn('label')} data-action="library.madeIn">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {MADE_IN_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {tMadeIn(filter)}
@@ -687,7 +688,7 @@ export default function ContentLibraryPage() {
             <SelectTrigger size="sm" aria-label={t('created.label')}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent align="end">
+            <SelectContent align="start">
               {CREATED_RANGES.map((range) => (
                 <SelectItem key={range} value={range}>
                   {t(`created.${range}`)}
@@ -707,7 +708,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={t('shopping.label')}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SHOPPING_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`shopping.filters.${filter}`)}
