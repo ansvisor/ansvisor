@@ -42,7 +42,7 @@ vi.mock('./_suggestions-card', async () => {
 });
 
 const { SuggestionsTab } = await import('./_suggestions-tab');
-const { DataSourcesPanel } = await import('./_data-sources-panel');
+const { DataSourcesPanel, showDataSources } = await import('./_data-sources-panel');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -163,6 +163,23 @@ describe('Prompt Suggestions while it loads', () => {
     integrations.getSuggestionSourceStates.mockReturnValue(new Promise(() => {}));
     await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     expect(panel()).toBeNull();
+  });
+});
+
+// Owner (30 Nov 2026): once closed with ×, nothing brought the panel back.
+describe('DataSourcesPanel hidden and brought back', () => {
+  it('hides with × and comes back from the "…" menu\'s Connect data sources', async () => {
+    await act(async () => root.render(withIntl(<DataSourcesPanel states={allConnected} />)));
+    const hide = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Hide data sources"]',
+    );
+    await act(async () => hide?.click());
+    expect(panel()).toBeNull();
+    expect(localStorage.getItem('aeo:suggestion-sources-dismissed')).toBe('1');
+
+    await act(async () => showDataSources());
+    expect(panel()).not.toBeNull();
+    expect(localStorage.getItem('aeo:suggestion-sources-dismissed')).toBeNull();
   });
 });
 

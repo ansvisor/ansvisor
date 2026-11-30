@@ -24,6 +24,10 @@ Suggestions come from four sources. The sources filter (**All sources**) shows o
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
 
+## Your data sources
+
+The panel above the list shows the data sources behind your suggestions and whether each is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+
 ## Shopping suggestions from your catalog
 
 For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Your catalog**:

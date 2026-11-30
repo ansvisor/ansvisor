@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -70,6 +70,60 @@ const SETTINGS_HREF = '/dashboard/settings?tab=integrations';
 /** Remembered across visits: a dismissed panel should stay dismissed. */
 const DISMISSED_KEY = 'aeo:suggestion-sources-dismissed';
 
+/** Told when the panel is hidden or brought back, so the "…" menu follows. */
+const SOURCES_EVENT = 'prompts:data-sources';
+
+/** Hidden in this visit, for a browser that keeps nothing (private windows). */
+let hiddenThisVisit = false;
+
+/** Whether this person hid the panel on this device. */
+export function dataSourcesDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (hiddenThisVisit) return true;
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** The panel's ×: hidden, and remembered on this device. */
+function hideDataSources(): void {
+  hiddenThisVisit = true;
+  try {
+    localStorage.setItem(DISMISSED_KEY, '1');
+  } catch {
+    // Remembered for this visit only.
+  }
+  window.dispatchEvent(new Event(SOURCES_EVENT));
+}
+
+/**
+ * Brings a hidden panel back: "Connect data sources" in the Prompts "…" menu
+ * (owner, 30 Nov 2026: once closed with ×, nothing brought it back). Any
+ * source added later (a store, say) shows in the same panel.
+ */
+export function showDataSources(): void {
+  hiddenThisVisit = false;
+  try {
+    localStorage.removeItem(DISMISSED_KEY);
+  } catch {
+    // Shown for this visit only.
+  }
+  window.dispatchEvent(new Event(SOURCES_EVENT));
+}
+
+/** Whether the panel is hidden, kept in step as it is hidden or brought back. */
+export function useDataSourcesDismissed(): boolean {
+  const [dismissed, setDismissed] = useState(dataSourcesDismissed);
+  useEffect(() => {
+    const follow = () => setDismissed(dataSourcesDismissed());
+    window.addEventListener(SOURCES_EVENT, follow);
+    return () => window.removeEventListener(SOURCES_EVENT, follow);
+  }, []);
+  return dismissed;
+}
+
 /**
  * The provider's own mark, falling back to a generic icon.
  *
@@ -103,15 +157,8 @@ export function DataSourcesPanel({
   const t = useTranslations('prompts.dataSources');
   // Read during the initial render rather than from an effect: setting it in
   // an effect dismisses on a second pass, so a previously hidden panel flashes
-  // into view before disappearing again.
-  const [dismissed, setDismissed] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return localStorage.getItem(DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  // into view before disappearing again. Brought back from the "…" menu.
+  const dismissed = useDataSourcesDismissed();
 
   const sources = useMemo<Source[] | null>(() => {
     // Ansvisor Cloud has every source's credentials, so the panel is known to
@@ -180,14 +227,7 @@ export function DataSourcesPanel({
     ];
   }, [states]);
 
-  const dismiss = useCallback(() => {
-    setDismissed(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, '1');
-    } catch {
-      // Preference just won't persist.
-    }
-  }, []);
+  const dismiss = useCallback(() => hideDataSources(), []);
 
   if (dismissed || sources === null) return null;
 
@@ -203,32 +243,35 @@ export function DataSourcesPanel({
   // it is the one doing the work. Dismissing it is the way to hide it.
 
   return (
-    <div className="relative rounded-lg border bg-muted/20 p-4">
+    // Owner (30 Nov 2026): tighter and tidier. The pitch is at most two lines
+    // and the privacy line one, in every language; the close button has its
+    // own gutter instead of sitting on the last card's corner.
+    <div className="relative rounded-lg border bg-muted/20 p-4 pe-12">
       <button
         type="button"
         onClick={dismiss}
         aria-label={t('hide')}
-        className="absolute end-3 top-3 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="absolute end-2.5 top-2.5 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <X className="h-4 w-4" />
+        <X className="size-4" />
       </button>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,17rem)_1fr]">
-        <div className="flex gap-3 pe-6">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Sparkles className="h-4 w-4 text-primary" />
-          </span>
-          <div className="space-y-2">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <Sparkles className="size-4 text-primary" />
+            </span>
             <p className="text-sm font-medium leading-snug">{t('title')}</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">{t('body')}</p>
-            <Link href={SETTINGS_HREF} className={buttonVariants({ size: 'sm' })}>
-              {t('connectAll')}
-            </Link>
-            <p className="flex items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
-              <Lock className="h-3 w-3" />
-              {t('secure')}
-            </p>
           </div>
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{t('body')}</p>
+          <Link href={SETTINGS_HREF} className={`${buttonVariants({ size: 'sm' })} self-start`}>
+            {t('connectAll')}
+          </Link>
+          <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Lock className="size-3 shrink-0" />
+            <span className="truncate">{t('secure')}</span>
+          </p>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
