@@ -6,6 +6,8 @@ import { requireManager, RoleRequiredError, roleRequiredResponse } from '@/lib/m
 import { DEMO_BRAND, isDemoBrandOf } from '@/lib/mcp/demo-gate';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
+const MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND = 20;
+
 const createSubscriptionSchema = z.object({
   brand_id: z.string().uuid(),
   event: z.enum(['daily_pulse.created', 'action_task.sent', 'content_draft.sent']),
@@ -68,6 +70,32 @@ export async function POST(request: Request) {
     }
 
     const name = 'Zapier:' + input.subscription_id;
+    const { data: subscriptions, error: subscriptionsError } = await supabaseAdmin
+      .from('webhook_configs')
+      .select('name')
+      .eq('brand_id', input.brand_id)
+      .like('name', 'Zapier:%')
+      .limit(MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND + 1);
+
+    if (subscriptionsError) {
+      console.error(
+        '[api/mcp/webhooks] subscription limit lookup failed',
+        subscriptionsError.message,
+      );
+      return NextResponse.json(
+        { error: 'Unable to register the webhook subscription.' },
+        { status: 500 },
+      );
+    }
+
+    const alreadyRegistered = (subscriptions ?? []).some((subscription) => subscription.name === name);
+    if ((subscriptions ?? []).length >= MAX_ZAPIER_SUBSCRIPTIONS_PER_BRAND && !alreadyRegistered) {
+      return NextResponse.json(
+        { error: 'This brand has reached the maximum number of Zapier subscriptions.' },
+        { status: 429 },
+      );
+    }
+
     const { data, error } = await supabaseAdmin
       .from('webhook_configs')
       .upsert(
