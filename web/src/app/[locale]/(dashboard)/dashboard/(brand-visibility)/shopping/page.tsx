@@ -477,7 +477,7 @@ export default function ShoppingPage() {
         onValueChange={(value) => changeTab(value as ShoppingTab)}
         className="space-y-6"
       >
-        <TabsList aria-label={t('views')}>
+        <TabsList variant="sub" aria-label={t('views')}>
           <TabsTrigger value="shelf">{t('tabShelf')}</TabsTrigger>
           <TabsTrigger value="categories">
             {t('tabCategories')}
