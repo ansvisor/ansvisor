@@ -4421,7 +4421,8 @@
     "keyMissingBody": "Chat uses your own key for Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI or OpenRouter — usage is billed to that account, not to Ansvisor. Add a key in Settings to unlock the chat.",
     "goToSettings": "Go to Settings",
     "planGateTitle": "Agent is a {plan} feature",
-    "planGateBody": "Upgrade your plan to chat with your dashboard about visibility, competitors, citations, and content gaps."
+    "planGateBody": "Upgrade your plan to chat with your dashboard about visibility, competitors, citations, and content gaps.",
+    "sendFailed": "Failed to send message"
   },
   "chatWhy": {
     "aria": "Why did it move",
@@ -9944,7 +9945,13 @@
       "recommend": "Generating AI recommendations…"
     },
     "emptyTitle": "Audit any page for AI search readiness",
-    "emptyBody": "Enter a URL above to score it against 48 AEO/GEO signals and get AI-written fixes."
+    "emptyBody": "Enter a URL above to score it against 48 AEO/GEO signals and get AI-written fixes.",
+    "urlAria": "Website URL",
+    "chartScore": "Score: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (failed)",
+      "warning": "{label} (warning)"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -14353,7 +14360,34 @@
       "primaryAsset": "Primary",
       "resultsTitle": "Results",
       "resultsPending": "Completed. Measured from {date}, once a full window has passed.",
-      "resultsUnavailable": "The actions sent from this opportunity are no longer available."
+      "resultsUnavailable": "The actions sent from this opportunity are no longer available.",
+      "notFound": "Opportunity not found.",
+      "backAria": "Go back to content list",
+      "scoreBadge": "Score: {score}",
+      "intents": {
+        "comparison": "Comparison",
+        "howTo": "How-to",
+        "whatIs": "What is",
+        "bestTop": "Best / Top",
+        "vsReview": "vs. / Review",
+        "recommendation": "Recommendation",
+        "problemSolving": "Problem Solving",
+        "other": "Other"
+      },
+      "fanoutTitle": "Observed fan-out queries",
+      "fanoutSearched": "Searched {count}× by answer engines",
+      "brief": {
+        "title": "Content Brief",
+        "words": "~{count} words",
+        "cta": "CTA",
+        "limitTitle": "Monthly Brief Limit Reached",
+        "limitBody": "You've used all {limit} content briefs included in your plan this billing period. Upgrade for a higher limit, or wait until your subscription renews and the quota resets.",
+        "upgrade": "Upgrade Plan",
+        "emptyTitle": "No Content Brief Yet",
+        "remaining": "{remaining}/{limit} briefs remaining this billing period",
+        "outline": "Brief Outline",
+        "competitorInsights": "Competitor Insights"
+      }
     },
     "webhook": {
       "title": "Webhook Settings",
@@ -14451,7 +14485,8 @@
     "newSignal": "New signal detected",
     "newSignalScoreRose": "Completed earlier, and its opportunity has grown since: the score rose from {from} to {to}.",
     "newSignalGainLost": "Completed earlier, but the gain did not hold: visibility on these prompts was {after}% after the work and is {now}% now.",
-    "noWorkflowConnected": "No workflow connected."
+    "noWorkflowConnected": "No workflow connected.",
+    "selectBrand": "Select a brand to view content opportunities."
   },
   "traffic": {
     "chat": {
@@ -14730,6 +14765,15 @@
         "until": "Google clicks until {day}: Google reports about two days late.",
         "legend": "Each line starts at 100 on its first day with data. AI Overviews and AI Mode clicks are part of Google organic clicks and can't be separated.",
         "markers": "Dashed amber lines mark the days actions entered the Action Center or prompts were added."
+      },
+      "titles": {
+        "24h": "AI Referral Trend — Last 24 Hours",
+        "7d": "AI Referral Trend — Last 7 Days",
+        "30d": "AI Referral Trend — Last 30 Days",
+        "90d": "AI Referral Trend — Last 90 Days",
+        "all": "AI Referral Trend — All Time",
+        "custom": "AI Referral Trend — {from} – {to}",
+        "plain": "AI Referral Trend"
       }
     },
     "platforms": {
@@ -15417,6 +15461,16 @@
         "time": "Time",
         "country": "Country"
       }
+    },
+    "range": {
+      "24h": "last 24 hours",
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "90d": "last 90 days",
+      "custom": "{from} – {to}",
+      "customFrom": "from {from}",
+      "customTo": "through {to}",
+      "selected": "selected period"
     }
   },
   "ads": {
@@ -18564,7 +18618,8 @@
     "mentionEvidenceDescription": "The answers that mentioned you most in this period, with the passage around the mention.",
     "newestFirst": "Newest first.",
     "citationEvidence": "Citation Evidence",
-    "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them."
+    "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
+    "newCount": "+{count} new"
   },
   "settings": {
     "integrations_timedOut": "Connection timed out — try again.",

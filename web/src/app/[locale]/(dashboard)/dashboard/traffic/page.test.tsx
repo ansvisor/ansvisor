@@ -261,6 +261,19 @@ describe('the tabs’ row', () => {
     ).toEqual(['Excel (.xlsx)Whole page, one sheet per section', 'CSV (.zip)One CSV per section']);
   });
 
+  it('titles the trend chart from the messages, for the range picked (2026-11-30)', async () => {
+    await render();
+    const sevenDays = [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === '7d',
+    )!;
+    await act(async () => sevenDays.click());
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(container.textContent).toContain(messages.traffic.trend.titles['7d']);
+    expect(container.textContent).toContain('AI Referral Trend — Last 7 Days');
+    // The page keeps the range picked; the next test starts from the default.
+    window.localStorage.clear();
+  });
+
   it('reads a new range for the tab open, which stays open', async () => {
     await render('/dashboard/traffic?tab=visits');
     const sevenDays = [...container.querySelectorAll<HTMLButtonElement>('button')].find(

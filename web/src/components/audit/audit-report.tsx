@@ -553,7 +553,7 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="font-medium">{rubric.category(cat.key, cat.label)}</span>
                   <span className="text-muted-foreground">
-                    {p === null ? 'n/a' : `${p}/100`}
+                    {p === null ? t('na') : `${p}/100`}
                     {cs ? ` · ${cs.evaluated}/${cs.total}` : ''}
                   </span>
                 </div>

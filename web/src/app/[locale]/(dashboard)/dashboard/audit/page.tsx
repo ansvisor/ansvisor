@@ -882,7 +882,7 @@ export default function SiteAuditPage() {
               type="url"
               inputMode="url"
               placeholder="https://example.com/page"
-              aria-label="Website URL"
+              aria-label={t('urlAria')}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}
