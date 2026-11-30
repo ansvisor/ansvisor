@@ -50,19 +50,17 @@ function statusVariant(status: string) {
   }
 }
 
-function statusLabel(status: string) {
-  switch (status) {
-    case 'active':
-      return 'Active';
-    case 'trialing':
-      return 'Trial';
-    case 'past_due':
-      return 'Past Due';
-    case 'canceled':
-      return 'Canceled';
-    default:
-      return status;
-  }
+/** The subscription's status in the interface language; an unknown one as Stripe names it. */
+const STATUS_KEYS: Record<string, string> = {
+  active: 'active',
+  trialing: 'trialing',
+  past_due: 'pastDue',
+  canceled: 'canceled',
+};
+
+function statusLabel(status: string, t: (key: string) => string) {
+  const key = STATUS_KEYS[status];
+  return key ? t(`billingStatus.${key}`) : status;
 }
 
 /** Billing's views under the summary card. */
@@ -284,7 +282,7 @@ export function BillingSection() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xl font-semibold">{plan.name}</span>
               <Badge variant={statusVariant(subscription.status)}>
-                {statusLabel(subscription.status)}
+                {statusLabel(subscription.status, t)}
               </Badge>
             </div>
           )}

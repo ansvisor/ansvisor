@@ -19327,6 +19327,12 @@
     "newCount": "+{count} nouveaux"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Annulé",
+      "pastDue": "Paiement en retard",
+      "trialing": "Essai",
+      "active": "Actif"
+    },
     "integrations_timedOut": "Délai de connexion dépassé — réessayez.",
     "integrations_connectedToast": "{label} connecté",
     "title": "Paramètres",

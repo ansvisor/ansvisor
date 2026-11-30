@@ -18928,6 +18928,12 @@
     "newCount": "+{count} new"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Canceled",
+      "pastDue": "Past Due",
+      "trialing": "Trial",
+      "active": "Active"
+    },
     "integrations_timedOut": "Connection timed out — try again.",
     "integrations_connectedToast": "{label} connected",
     "title": "Settings",

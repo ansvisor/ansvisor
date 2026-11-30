@@ -19308,6 +19308,12 @@
     "newCount": "+{count} جديد"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "ملغى",
+      "pastDue": "متأخر السداد",
+      "trialing": "تجربة",
+      "active": "نشط"
+    },
     "integrations_timedOut": "انتهت مهلة الاتصال — حاول مجددًا.",
     "integrations_connectedToast": "تم ربط {label}",
     "title": "الإعدادات",

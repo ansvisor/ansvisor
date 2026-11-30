@@ -19323,6 +19323,12 @@
     "newCount": "+{count} nieuw"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Opgezegd",
+      "pastDue": "Betaling achterstallig",
+      "trialing": "Proefperiode",
+      "active": "Actief"
+    },
     "integrations_timedOut": "Verbinding verlopen — probeer het opnieuw.",
     "integrations_connectedToast": "{label} gekoppeld",
     "title": "Instellingen",

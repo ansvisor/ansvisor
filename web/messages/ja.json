@@ -19316,6 +19316,12 @@
     "newCount": "新規 +{count}"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "キャンセル済み",
+      "pastDue": "支払い期限切れ",
+      "trialing": "トライアル",
+      "active": "有効"
+    },
     "integrations_timedOut": "接続がタイムアウトしました。もう一度お試しください。",
     "integrations_connectedToast": "{label}を連携しました",
     "title": "設定",

@@ -19317,6 +19317,12 @@
     "newCount": "+{count} nowych"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Anulowany",
+      "pastDue": "Zaległa płatność",
+      "trialing": "Okres próbny",
+      "active": "Aktywny"
+    },
     "integrations_timedOut": "Przekroczono czas połączenia — spróbuj ponownie.",
     "integrations_connectedToast": "Połączono {label}",
     "title": "Ustawienia",

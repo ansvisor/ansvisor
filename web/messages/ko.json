@@ -19298,6 +19298,12 @@
     "newCount": "신규 +{count}"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "취소됨",
+      "pastDue": "결제 연체",
+      "trialing": "체험",
+      "active": "활성"
+    },
     "integrations_timedOut": "연결 시간이 초과되었습니다. 다시 시도해 주세요.",
     "integrations_connectedToast": "{label} 연결됨",
     "title": "설정",
