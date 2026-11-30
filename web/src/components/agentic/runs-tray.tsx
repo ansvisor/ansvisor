@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { API_FAILURES, apiFailure, type ApiFailure } from '@/lib/api-failure';
 import type { TrayResponse, TrayResult, TrayRun, TrayRunState } from '@/lib/chat/runs-tray';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { AgentAvatar, type AgentAvatarState } from './agent-avatar';
 import { ListProgress } from './list-dot';
 
@@ -28,9 +29,9 @@ const AVATAR: Record<TrayRunState, AgentAvatarState> = {
 const SMALL_BUTTON =
   'inline-flex h-7 w-full items-center justify-center rounded-lg border bg-background px-2.5 text-xs font-medium';
 
-/** "08:02": a run's end, in the viewer's time. */
-function clock(iso: string): string {
-  return new Date(iso).toLocaleTimeString('en-US', {
+/** "08:02": a run's end, in the viewer's time and language. */
+function clock(iso: string, locale = 'en-US'): string {
+  return new Date(iso).toLocaleTimeString(locale, {
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
@@ -40,6 +41,7 @@ function clock(iso: string): string {
 /** One run: avatar, title, where it stands; Review, its progress, or Open. Opens the run (CHAT-23 `runs.open`). */
 function TrayRow({ run }: { run: TrayRun }) {
   const t = useTranslations('agentic.runsTray');
+  const locale = intlLocaleOf(useLocale());
   const at = { n: run.step, total: run.steps };
   const line = (() => {
     switch (run.state) {
@@ -48,7 +50,7 @@ function TrayRow({ run }: { run: TrayRun }) {
       case 'paused':
         return t('paused', at);
       case 'done':
-        return t('done', { time: clock(run.finishedAt ?? run.startedAt) });
+        return t('done', { time: clock(run.finishedAt ?? run.startedAt, locale) });
       case 'failed':
         return t('failed', at);
       default:

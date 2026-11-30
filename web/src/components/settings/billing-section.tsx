@@ -2,7 +2,7 @@
 
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +22,7 @@ import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { createClient } from '@/lib/supabase/client';
 import { PLANS, type PlanId } from '@/config/plans';
 import { subscriptionEnded } from '@/lib/billing/plan-purchase';
+import { intlLocaleOf } from '@/lib/format';
 import { CHECKOUT_CANCELED_PARAM, CHECKOUT_CANCELED_VALUE } from '@/lib/billing/checkout-canceled';
 import { useBillingPortal } from './use-billing-portal';
 
@@ -97,6 +98,7 @@ function linkedTab(): BillingTab | null {
 export function BillingSection() {
   const t = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
+  const locale = useLocale();
   // Whether the workspace ever had a Stripe subscription, from the layout.
   const { neverSubscribed } = useDemoBrand();
   // The organization's own plan: the demo brand's Growth is only how it is shown.
@@ -255,7 +257,11 @@ export function BillingSection() {
   }
 
   const date = (iso: string) =>
-    new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    new Date(iso).toLocaleDateString(intlLocaleOf(locale), {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
 
   return (
     <div className="space-y-6">

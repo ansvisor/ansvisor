@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { refusalError } from '@/lib/server-error';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
@@ -48,7 +48,7 @@ import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { CancelSubscriptionDialog } from './cancel-subscription-dialog';
 import { ExpandableMark } from './plan-feature-mark';
@@ -94,6 +94,7 @@ export function PlanSwitcher({
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.planCards');
   const tPlans = useTranslations('readOnly.plans');
+  const locale = intlLocaleOf(useLocale());
   const caughtError = useCaughtErrorText();
   const planFeatures = usePlanFeatures();
   // Buying or changing the plan charges the organization's card: admins only,
@@ -668,7 +669,7 @@ export function PlanSwitcher({
             <p className="text-sm font-medium">
               {t('cancelsOn', {
                 date: subscription.currentPeriodEnd
-                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
+                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString(locale, {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',

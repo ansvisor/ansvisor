@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useSearchParams } from 'next/navigation';
@@ -256,7 +256,7 @@ import {
 } from '@/lib/prompt-location-matrix';
 import { readUrlChoice } from '@/lib/url-state';
 import { promptsTableState } from './table-state';
-import { formatCompactNumber, formatDate, formatNumber } from '@/lib/format';
+import { formatCompactNumber, formatDate, formatNumber, intlLocaleOf } from '@/lib/format';
 import {
   AI_ADOPTION_RATE,
   averageEstimate,
@@ -3374,6 +3374,7 @@ function AllPromptsTab({
   const volumeNote = useMemo(() => createEstimateNoteHandle(), []);
   const tUsage = useTranslations('prompts.usage');
   const format = useFormatter();
+  const locale = intlLocaleOf(useLocale());
   const tSuggest = useTranslations('prompts.outcomes.suggest');
   const tBulk = useTranslations('prompts.outcomes.bulk');
   const tDelete = useTranslations('prompts.bulkDelete');
@@ -4904,7 +4905,7 @@ function AllPromptsTab({
                     <TableCell
                       key="added"
                       className="text-end text-xs whitespace-nowrap text-muted-foreground"
-                      title={new Date(p.createdAt).toLocaleString('en-US', {
+                      title={new Date(p.createdAt).toLocaleString(locale, {
                         dateStyle: 'medium',
                         timeStyle: 'short',
                       })}

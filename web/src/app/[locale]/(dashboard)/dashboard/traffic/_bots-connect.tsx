@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import {
   botsCardState,
@@ -308,6 +308,7 @@ export function BotsDialog({
 }) {
   const t = useTranslations('traffic.bots');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const [kind, setKind] = useState<BotConnectionKind>('cloudflare_worker');
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<NewBotConnection | null>(null);
@@ -364,7 +365,7 @@ export function BotsDialog({
   const pausedUntil = rowsPausedUntil(usage);
   const logsPaused = logsPausedUntil(info);
   const shortDay = (day: string) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { ChevronRight } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,6 +16,7 @@ import {
 } from '@/lib/billing/ai-usage';
 import { aiUseByAgent, type ByAgentRow } from '@/lib/billing/ai-usage-agents';
 import type { UsageTone } from '@/lib/content-usage';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { InfoTip } from './info-tip';
 
@@ -42,6 +43,7 @@ const BAR_CLASS: Record<UsageTone, string> = {
 export function AiUsageCard() {
   const t = useTranslations('settings.aiUsageMeter');
   const tUsage = useTranslations('aiUsage');
+  const locale = useLocale();
   const { canAdmin } = useUserRole();
   // Undefined while it is read; null when there is no allowance to meter.
   const [usage, setUsage] = useState<AiUsage | null | undefined>(undefined);
@@ -81,7 +83,7 @@ export function AiUsageCard() {
   const trial = !!usage?.trial && tone !== 'unlimited';
   // As the plan card's "Renews on" above reads its date.
   const resets = usage?.periodEnd
-    ? new Date(usage.periodEnd).toLocaleDateString('en-US', {
+    ? new Date(usage.periodEnd).toLocaleDateString(intlLocaleOf(locale), {
         year: 'numeric',
         month: 'long',
         day: 'numeric',

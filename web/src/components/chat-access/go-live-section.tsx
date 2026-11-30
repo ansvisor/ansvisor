@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Lock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import type { GoLiveView } from '@/lib/actions/chat-settings';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { SettingsSwitch as Switch } from './settings-switch';
 
 const POINTS = ['what', 'responsible', 'limits', 'checks', 'told'] as const;
@@ -43,11 +44,12 @@ export function GoLiveSection({
 }) {
   const t = useTranslations('chatAccess.settings.goLive');
   const tSettings = useTranslations('chatAccess.settings');
+  const locale = intlLocaleOf(useLocale());
   const [asking, setAsking] = useState(false);
   const [understood, setUnderstood] = useState(false);
 
   const since = view.since
-    ? new Date(view.since).toLocaleDateString('en-US', {
+    ? new Date(view.since).toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric',
         year: 'numeric',

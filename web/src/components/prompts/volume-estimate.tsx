@@ -1,13 +1,13 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
   createTooltipHandle,
 } from '@/components/ui/tooltip';
-import { formatDate } from '@/lib/format';
+import { formatDate, intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import {
   formatEstimateRange,
@@ -22,9 +22,9 @@ type Estimate = VolumeEstimate | EstimateTotal;
 
 const isTotal = (estimate: Estimate): estimate is EstimateTotal => 'count' in estimate;
 
-/** "Oct 2026": the month the Google volumes are from. */
-function monthOf(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
+/** "Oct 2026": the month the Google volumes are from, in the interface language. */
+function monthOf(iso: string, locale: string): string {
+  return new Date(iso).toLocaleDateString(locale, {
     month: 'short',
     year: 'numeric',
     timeZone: 'UTC',
@@ -49,6 +49,7 @@ const LOW_NOTE_KEY = {
 /** How the estimate is built, from what, how sure it is and since when (PROMPT-013). */
 function EstimateNote({ estimate, kind }: { estimate: Estimate; kind: EstimateKind }) {
   const t = useTranslations('volumeEstimate');
+  const locale = intlLocaleOf(useLocale());
   const rate = Math.round(estimate.rate * 100);
   const level = t(`level.${estimate.confidence}`);
   return (
@@ -93,14 +94,14 @@ function EstimateNote({ estimate, kind }: { estimate: Estimate; kind: EstimateKi
           : estimate.basis === 'guess'
             ? t('sourcesGuess')
             : estimate.asOf
-              ? t('sources', { month: monthOf(estimate.asOf), rate })
+              ? t('sources', { month: monthOf(estimate.asOf, locale), rate })
               : t('sourcesUndated', { rate })}
       </p>
       <p>
         {estimate.asOf && estimate.basis !== 'snapshot'
           ? t(CONFIDENCE_KEY[estimate.basis], {
               level,
-              date: formatDate(estimate.asOf),
+              date: formatDate(estimate.asOf, locale),
             })
           : t('confidenceUndated', { level })}
       </p>

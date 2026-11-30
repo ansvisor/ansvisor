@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Download, AlertCircle, RotateCw } from 'lucide-react';
 import {
   Table,
@@ -14,6 +14,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { intlLocaleOf } from '@/lib/format';
 
 interface Invoice {
   id: string;
@@ -32,6 +33,7 @@ interface Invoice {
 export function InvoiceList({ onCount }: { onCount?: (count: number) => void } = {}) {
   const t = useTranslations('settings');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export function InvoiceList({ onCount }: { onCount?: (count: number) => void } =
             <TableCell className="font-medium">{inv.number ?? '—'}</TableCell>
             <TableCell>
               {inv.date
-                ? new Date(inv.date).toLocaleDateString('en-US', {
+                ? new Date(inv.date).toLocaleDateString(intlLocaleOf(locale), {
                     year: 'numeric',
                     month: 'short',
                     day: 'numeric',

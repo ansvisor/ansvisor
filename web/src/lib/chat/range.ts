@@ -110,35 +110,44 @@ export function rangeDaysBack(range: ChatRange, now: Date, max: number): number 
 /** A translator for the `chatRange` messages. */
 export type RangeT = (key: string, values?: Record<string, string | number>) => string;
 
-const short = (day: string, year: boolean) =>
-  new Date(`${day}T00:00:00.000Z`).toLocaleDateString('en-US', {
+const short = (day: string, year: boolean, locale: string) =>
+  new Date(`${day}T00:00:00.000Z`).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     ...(year ? { year: 'numeric' } : {}),
     timeZone: 'UTC',
   });
 
-/** A custom range's two days in words ("Oct 1 – Oct 15"), with years when not this one. */
-function customWords(custom: { from: string; to: string }, now: Date) {
+/**
+ * A custom range's two days in words ("Oct 1 – Oct 15"), with years when not
+ * this one, in `locale` (an Intl locale).
+ */
+function customWords(custom: { from: string; to: string }, now: Date, locale = 'en-US') {
   const year = String(now.getUTCFullYear());
   const years = !custom.from.startsWith(year) || !custom.to.startsWith(year);
-  return { from: short(custom.from, years), to: short(custom.to, years) };
+  return { from: short(custom.from, years, locale), to: short(custom.to, years, locale) };
 }
 
 /**
  * A range in words: "Last 24 hours", "Last 7 days", "Oct 1 – Oct 15"; `as`
  * the card's first button for the page's own range ("This page's range:
  * last 7 days"), or the line under the message box ("Range: last 7 days").
+ * A custom range's days are in `locale` (an Intl locale: intlLocaleOf the
+ * interface language), en-US when not given.
  */
 export function rangeWords(
   range: ChatRange,
   t: RangeT,
-  { as, now = new Date() }: { as?: 'page' | 'line'; now?: Date } = {},
+  {
+    as,
+    now = new Date(),
+    locale = 'en-US',
+  }: { as?: 'page' | 'line'; now?: Date; locale?: string } = {},
 ): string {
   const key = (name: 'day' | 'days' | 'custom') =>
     as ? `${as}${name[0].toUpperCase()}${name.slice(1)}` : name;
   const custom = customDays(range);
-  if (custom) return t(key('custom'), customWords(custom, now));
+  if (custom) return t(key('custom'), customWords(custom, now, locale));
   if (range === '24h') return t(key('day'));
   return t(key('days'), { days: rangeDays(range) });
 }

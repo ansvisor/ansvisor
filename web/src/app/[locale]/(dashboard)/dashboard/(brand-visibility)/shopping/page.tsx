@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 const DynamicPlatformCardRateChart = dynamic(
   () => import('./shopping_charts').then((m) => m.PlatformCardRateChartView),
@@ -95,7 +95,7 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { RECHECK_TARGETS } from '@/lib/shopping/recheck';
 import { readinessChecklist } from '@/lib/shopping/readiness';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { CatalogNote } from './_catalog-note';
@@ -1064,6 +1064,8 @@ function ProductTable({
   onRowClick,
   showCompetitorName = false,
 }: ProductTableProps) {
+  const locale = intlLocaleOf(useLocale());
+
   if (loading) {
     return (
       <div className="space-y-2">
@@ -1114,7 +1116,7 @@ function ProductTable({
             const lastPriceStr =
               p.last_price !== null ? `${formattedPrice} ${p.price_currency || ''}` : '—';
             const formattedDate = p.last_seen
-              ? new Date(p.last_seen).toLocaleDateString('en-US', {
+              ? new Date(p.last_seen).toLocaleDateString(locale, {
                   month: 'short',
                   day: 'numeric',
                 })
@@ -1285,6 +1287,7 @@ function ProductAppearancesDrawer({
   brandId,
   filters,
 }: ProductAppearancesDrawerProps) {
+  const locale = intlLocaleOf(useLocale());
   const isOpen = product !== null;
 
   return (
@@ -1310,7 +1313,7 @@ function ProductAppearancesDrawer({
             <ProductMatchScores brandId={brandId} filters={filters} product={product} />
           )}
           {product?.appearances.map((app) => {
-            const dateStr = new Date(app.created_at).toLocaleDateString('en-US', {
+            const dateStr = new Date(app.created_at).toLocaleDateString(locale, {
               month: 'short',
               day: 'numeric',
               hour: '2-digit',
