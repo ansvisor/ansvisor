@@ -842,7 +842,26 @@
     "otherSignInTitle": "Connexion",
     "otherSignInBody": "Si votre application prend en charge la connexion MCP, donnez-lui cette adresse sans clé ni en-tête. Ansvisor s'ouvre : connectez-vous et cliquez sur <b>Autoriser</b>.",
     "otherKeyTitle": "Clé API",
-    "otherKeyBody": "Pour les applications qui ne peuvent pas se connecter par identification. Créez une clé dans les Paramètres pour obtenir une configuration prête à coller pour votre application."
+    "otherKeyBody": "Pour les applications qui ne peuvent pas se connecter par identification. Créez une clé dans les Paramètres pour obtenir une configuration prête à coller pour votre application.",
+    "waiting": "En attente de votre autorisation dans Ansvisor…",
+    "tipsTitle": "Toujours rien ?",
+    "tipAllow": "Vérifiez que vous avez cliqué sur <b>Autoriser</b> sur la page d'Ansvisor, et non sur Annuler.",
+    "tipWorkspace": "Dans ce navigateur, vérifiez que votre session est ouverte sur cet espace de travail.",
+    "tipUseTool": "Certaines applications ne se connectent qu'à la première utilisation d'un outil : posez-lui une question sur votre marque.",
+    "keepWaiting": "Continuer d'attendre",
+    "anApp": "Une application",
+    "connectedTitle": "{app} est connectée",
+    "connectedBody": "Elle agit en votre nom, avec votre rôle et vos marques.",
+    "connectedVia": "Connectée à l'instant · via {host}",
+    "readWrite": "Lecture et modifications",
+    "readOnly": "Lecture seule",
+    "tryAsking": "Essayez de demander",
+    "firstQuestion1": "Lesquels de mes prompts suivis ont perdu en visibilité cette semaine ?",
+    "firstQuestion2": "Compare ma marque à mon principal concurrent dans les réponses des IA.",
+    "firstQuestion3": "D'après mon plan de contenu, que devrais-je créer ou mettre à jour ensuite ?",
+    "connectAnother": "Connecter une autre application",
+    "done": "Terminé",
+    "connectedCount": "Connectées : {count}"
   },
   "accountMenu": {
     "open": "Menu du compte",
@@ -19687,6 +19706,7 @@
     "apiKeys_connectHint": "La configuration inclut cette clé, copiez-la dès maintenant. Le <link>guide MCP</link> explique comment stocker plutôt la clé dans une variable d'environnement.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude et ChatGPT :</b> ajoutez cette adresse comme connecteur et connectez-vous. <b>Autres clients :</b> créez une clé pour obtenir une configuration prête à copier-coller. Consultez le <link>guide MCP</link>.",
     "apiKeys_planNoteSignIn": "La connexion depuis une application nécessite un forfait payant.",
+    "apiKeys_setupSteps": "Configuration pas à pas pour votre application",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Dans Claude, ouvrez Paramètres → Connecteurs → Ajouter un connecteur personnalisé et renseignez ces champs. Vous pouvez aussi saisir uniquement le nom et l'URL, puis vous connecter à Ansvisor au lieu d'utiliser une clé.",
     "connectedApps": {
       "title": "Applications connectées",
@@ -19708,12 +19728,13 @@
       "disconnected": "{app} déconnectée",
       "disconnectFailed": "Impossible de déconnecter, réessayez",
       "empty": "Aucune application connectée.",
-      "emptyHint": "Dans Claude ou ChatGPT, ajoutez <b>{url}</b> comme connecteur et connectez-vous.",
       "idleNote": "Une application que vous n'avez pas utilisée pendant 30 jours est automatiquement déconnectée.",
       "trialNote": "La connexion depuis une application nécessite un forfait payant. Pendant l'essai gratuit, utilisez une clé API ci-dessous : elle lit vos données.",
       "endedNote": "Le forfait de votre espace de travail a expiré. Les applications connectées fonctionneront à nouveau dès qu'un Administrateur aura choisi un forfait.",
       "askAdmin": "Demandez à un Administrateur de choisir un forfait.",
-      "choosePlan": "Choisir un forfait"
+      "choosePlan": "Choisir un forfait",
+      "connectApp": "Connecter une application",
+      "emptyHintConnect": "Vous utilisez Claude, ChatGPT ou une autre application IA ? <link>Connectez-la en quelques étapes</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Exécutez dans votre terminal.",

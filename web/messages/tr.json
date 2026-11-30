@@ -842,7 +842,26 @@
     "otherSignInTitle": "Giriş yap",
     "otherSignInBody": "Uygulamanız MCP ile giriş yapmayı destekliyorsa ona bu adresi anahtar veya başlık olmadan verin. Ansvisor açılır: giriş yapın ve <b>İzin ver</b> düğmesine tıklayın.",
     "otherKeyTitle": "API anahtarı",
-    "otherKeyBody": "Giriş yapamayan uygulamalar için. Uygulamanıza yapıştırmaya hazır bir kurulum almak için Ayarlar'da bir anahtar oluşturun."
+    "otherKeyBody": "Giriş yapamayan uygulamalar için. Uygulamanıza yapıştırmaya hazır bir kurulum almak için Ayarlar'da bir anahtar oluşturun.",
+    "waiting": "Ansvisor'da erişime izin vermeniz bekleniyor…",
+    "tipsTitle": "Hâlâ görünmüyor mu?",
+    "tipAllow": "Ansvisor sayfasında İptal'e değil, <b>İzin ver</b> düğmesine tıkladığınızdan emin olun.",
+    "tipWorkspace": "O tarayıcıda bu çalışma alanına giriş yaptığınızdan emin olun.",
+    "tipUseTool": "Bazı uygulamalar ancak bir aracı ilk kez kullandığınızda bağlanır: uygulamaya markanızla ilgili bir şey sorun.",
+    "keepWaiting": "Beklemeye devam et",
+    "anApp": "Bir uygulama",
+    "connectedTitle": "{app} bağlandı",
+    "connectedBody": "Rolünüz ve markalarınızla sizin adınıza işlem yapar.",
+    "connectedVia": "Az önce bağlandı · {host} üzerinden",
+    "readWrite": "Okuma ve değişiklikler",
+    "readOnly": "Salt okunur",
+    "tryAsking": "Şunları sormayı deneyin",
+    "firstQuestion1": "Takip ettiğim prompt'lardan hangileri bu hafta görünürlük kaybetti?",
+    "firstQuestion2": "Markamı AI yanıtlarında en büyük rakibimle karşılaştır.",
+    "firstQuestion3": "İçerik planıma göre sırada neyi oluşturmalı veya güncellemeliyim?",
+    "connectAnother": "Başka bir uygulama bağlayın",
+    "done": "Bitti",
+    "connectedCount": "Bağlı: {count}"
   },
   "accountMenu": {
     "open": "Hesap menüsü",
@@ -19676,6 +19695,7 @@
     "apiKeys_connectHint": "Kurulum bu anahtarı içerir, bu yüzden şimdi kopyalayın. <link>MCP kılavuzu</link>, anahtarı bunun yerine bir ortam değişkeninde nasıl tutacağınızı gösterir.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude ve ChatGPT:</b> bu adresi bağlayıcı olarak ekleyin ve giriş yapın. <b>Diğer istemciler:</b> yapıştırmaya hazır bir kurulum almak için bir anahtar oluşturun. <link>MCP kılavuzuna</link> bakın.",
     "apiKeys_planNoteSignIn": "Bir uygulamadan giriş yapmak ücretli bir plan gerektirir.",
+    "apiKeys_setupSteps": "Uygulamanız için adım adım kurulum",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Claude'da Ayarlar → Bağlayıcılar → Özel bağlayıcı ekle adımlarını izleyin ve bu alanları doldurun. Ya da yalnızca adı ve URL'yi girip anahtar kullanmak yerine Ansvisor'a giriş yapın.",
     "connectedApps": {
       "title": "Bağlı uygulamalar",
@@ -19697,12 +19717,13 @@
       "disconnected": "{app} bağlantısı kesildi",
       "disconnectFailed": "Bağlantı kesilemedi, tekrar deneyin",
       "empty": "Bağlı uygulama yok.",
-      "emptyHint": "Claude veya ChatGPT'de <b>{url}</b> adresini bağlayıcı olarak ekleyin ve giriş yapın.",
       "idleNote": "30 gün boyunca kullanmadığınız bir uygulamanın bağlantısı kendiliğinden kesilir.",
       "trialNote": "Bir uygulamadan giriş yapmak ücretli bir plan gerektirir. Ücretsiz deneme süresince aşağıdaki API anahtarını kullanın: bu anahtar verilerinizi okur.",
       "endedNote": "Çalışma alanınızın planı sona erdi. Bir yönetici plan seçtiğinde bağlı uygulamalar yeniden çalışır.",
       "askAdmin": "Bir yöneticiden plan seçmesini isteyin.",
-      "choosePlan": "Plan seçin"
+      "choosePlan": "Plan seçin",
+      "connectApp": "Bir uygulama bağlayın",
+      "emptyHintConnect": "Claude, ChatGPT veya başka bir AI uygulaması mı kullanıyorsunuz? <link>Birkaç adımda bağlayın</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Terminalinizde çalıştırın.",

@@ -842,7 +842,26 @@
     "otherSignInTitle": "Iniciar sesión",
     "otherSignInBody": "Si su aplicación admite el inicio de sesión de MCP, indíquele esta dirección sin clave ni encabezado. Se abrirá Ansvisor: inicie sesión y haga clic en <b>Permitir</b>.",
     "otherKeyTitle": "Clave de API",
-    "otherKeyBody": "Para aplicaciones que no pueden iniciar sesión. Cree una clave en Configuración para obtener una configuración lista para pegar para su aplicación."
+    "otherKeyBody": "Para aplicaciones que no pueden iniciar sesión. Cree una clave en Configuración para obtener una configuración lista para pegar para su aplicación.",
+    "waiting": "Esperando a que permita el acceso en Ansvisor…",
+    "tipsTitle": "¿Aún no aparece?",
+    "tipAllow": "Compruebe que hizo clic en <b>Permitir</b> en la página de Ansvisor, no en Cancelar.",
+    "tipWorkspace": "Asegúrese de haber iniciado sesión en este espacio de trabajo en ese navegador.",
+    "tipUseTool": "Algunas aplicaciones solo se conectan cuando usa una herramienta por primera vez: pregúntele algo sobre su marca.",
+    "keepWaiting": "Seguir esperando",
+    "anApp": "Una aplicación",
+    "connectedTitle": "{app} está conectada",
+    "connectedBody": "Actúa en su nombre, con su rol y sus marcas.",
+    "connectedVia": "Conectada ahora mismo · a través de {host}",
+    "readWrite": "Lectura y modificaciones",
+    "readOnly": "Solo lectura",
+    "tryAsking": "Pruebe a preguntar",
+    "firstQuestion1": "¿Cuáles de mis prompts monitorizados perdieron visibilidad esta semana?",
+    "firstQuestion2": "Compara mi marca con mi principal competidor en las respuestas de IA.",
+    "firstQuestion3": "Según mi Plan de Contenido, ¿qué debería crear o actualizar a continuación?",
+    "connectAnother": "Conectar otra aplicación",
+    "done": "Listo",
+    "connectedCount": "Conectadas: {count}"
   },
   "accountMenu": {
     "open": "Menú de cuenta",
@@ -19685,6 +19704,7 @@
     "apiKeys_connectHint": "La configuración incluye esta clave, así que cópiela ahora. La <link>guía de MCP</link> explica cómo guardarla en una variable de entorno.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude y ChatGPT:</b> añada esta dirección como conector e inicie sesión. <b>Otros clientes:</b> cree una clave para obtener una configuración lista para pegar. Consulte la <link>guía de MCP</link>.",
     "apiKeys_planNoteSignIn": "Iniciar sesión desde una aplicación requiere un plan de pago.",
+    "apiKeys_setupSteps": "Configuración paso a paso para su aplicación",
     "apiKeys_connectWhereClaudeDesktopSignIn": "En Claude, abra Configuración → Conectores → Añadir conector personalizado y rellene estos campos. O introduzca solo el nombre y la URL, e inicie sesión en Ansvisor en lugar de usar una clave.",
     "connectedApps": {
       "title": "Aplicaciones conectadas",
@@ -19706,12 +19726,13 @@
       "disconnected": "{app} desconectada",
       "disconnectFailed": "No se pudo desconectar, inténtelo de nuevo",
       "empty": "No hay aplicaciones conectadas.",
-      "emptyHint": "En Claude o ChatGPT, añada <b>{url}</b> como conector e inicie sesión.",
       "idleNote": "Las aplicaciones que no use durante 30 días se desconectan automáticamente.",
       "trialNote": "Iniciar sesión desde una aplicación requiere un plan de pago. Durante la prueba gratuita, use una clave de API a continuación: solo lee sus datos.",
       "endedNote": "El plan de su espacio de trabajo ha finalizado. Las aplicaciones conectadas volverán a funcionar cuando un Administrador elija un plan.",
       "askAdmin": "Pida a un Administrador que elija un plan.",
-      "choosePlan": "Elegir un plan"
+      "choosePlan": "Elegir un plan",
+      "connectApp": "Conectar una aplicación",
+      "emptyHintConnect": "¿Usa Claude, ChatGPT u otra aplicación de IA? <link>Conéctela en unos pocos pasos</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Ejecútelo en su terminal.",
