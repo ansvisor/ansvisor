@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dashboardNav, type NavItem } from '@/config/dashboard';
-import { PROMPTS_SECTIONS, sectionFor } from '@/lib/prompts-routes';
+import { PROMPTS_SECTIONS } from '@/lib/prompts-routes';
 import { BRAND_VISIBILITY_TABS } from '@/lib/brand-visibility';
 import { ACTION_CENTER_TABS } from '@/lib/action-center/tabs';
 
@@ -64,18 +64,19 @@ function contentTabsReach(item: NavItem, header = CONTENT_HEADER) {
 
 /** Each area with pages, by its address, and its page tabs. */
 const TAB_SOURCES: Record<string, TabSource> = {
-  // The Prompts page's tabs (All, Topics, Fan-outs, Insights) and its
-  // Tracked / Suggestions switch: each pair keeps the address on
-  // sectionFor(tab, view). A section counts once the page draws its tab and
-  // the pair leads to it.
+  // The Prompts page's one row of tabs (Tracked, Suggestions, Topics,
+  // Fan-outs, Volumes): PromptsTabs links each of PROMPTS_SECTIONS to its
+  // route, so its sections count once the page draws it.
   '/dashboard/prompts': {
     name: 'the Prompts page’s tabs (PROMPTS_SECTIONS)',
     reachable: () => {
       const page = read(join(DASHBOARD, 'prompts/page.tsx'));
-      return PROMPTS_SECTIONS.filter(
-        ({ href, tab, view }) =>
-          page.includes(`<TabsTrigger value="${tab}"`) && sectionFor(tab, view).href === href,
-      ).map(({ href }) => href);
+      const header = read(join(DASHBOARD, 'prompts/_prompts-header.tsx'));
+      const drawn =
+        page.includes('<PromptsTabs') &&
+        header.includes('export function PromptsTabs') &&
+        header.includes('PROMPTS_SECTIONS.map(');
+      return drawn ? PROMPTS_SECTIONS.map(({ href }) => href) : [];
     },
   },
   '/dashboard/insights': {

@@ -3,16 +3,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Search, X } from 'lucide-react';
-import { DateRangeFilter } from '@/components/filters/date-range-filter';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PROMPT_RANGE_PRESETS } from '@/config/prompt-options';
 import { POSITION_PLATFORMS } from '@/lib/prompt-positions';
@@ -20,11 +14,12 @@ import { formatRegionDisplay } from '@/lib/region';
 import type { MentionsFilters } from '@/lib/mentions-filters';
 import type { Topic } from '@/types';
 
-const ALL = '__all__';
-
 /**
  * The filter bar every Mentions & Sentiment tab shares (MS-05): the date
- * range, AI platform, country, topic and a search over the prompts' text.
+ * range (its buttons on Visibility's tabs row, TabDateRange; a custom
+ * range's dates here), AI platform, country, topic and a search over the
+ * prompts' text. The three choices are compact buttons with their name
+ * inside ("Platform: All"), as on the Overview (the redesign).
  * The brand is the app's active brand, chosen in the sidebar. A tab may word
  * the search its own way (Perception: "Search keywords…"); it still matches
  * the prompts' text. Answers shows the search as a full-width field; a tab
@@ -53,23 +48,10 @@ export function MentionsFilterBar({
 }) {
   const t = useTranslations('mentions.filters');
   const locale = useLocale();
-  const platformItems = [
-    { value: ALL, label: t('allPlatforms') },
-    ...POSITION_PLATFORMS.map((p) => ({ value: p.id as string, label: p.label as string })),
-  ];
-  const regionItems = [
-    { value: ALL, label: t('allCountries') },
-    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) })),
-  ];
-  const topicItems = [
-    { value: ALL, label: t('allTopics') },
-    ...topics.map((topic) => ({ value: topic.id, label: topic.name })),
-  ];
-  const pick = (v: string | null) => (!v || v === ALL ? '' : v);
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+    <div className="flex flex-wrap items-end gap-2">
+      <TabDateRange
         value={filters.range}
         presets={PROMPT_RANGE_PRESETS}
         onChange={(range) => onChange({ range })}
@@ -81,27 +63,28 @@ export function MentionsFilterBar({
 
       <FilterSelect
         label={t('platform')}
-        value={filters.platform || ALL}
-        items={platformItems}
-        onChange={(v) => onChange({ platform: pick(v) })}
-        className="w-44"
+        value={filters.platform}
+        allLabel={t('allPlatforms')}
+        options={POSITION_PLATFORMS.map((p) => ({ value: p.id as string, label: p.label }))}
+        onChange={(platform) => onChange({ platform })}
       />
       {regions.length > 1 && (
         <FilterSelect
           label={t('country')}
-          value={filters.region || ALL}
-          items={regionItems}
-          onChange={(v) => onChange({ region: pick(v) })}
-          className="w-44"
+          value={filters.region}
+          allLabel={t('allCountries')}
+          options={regions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) }))}
+          display={(r) => formatRegionDisplay(r, locale)}
+          onChange={(region) => onChange({ region })}
         />
       )}
       {topics.length > 0 && (
         <FilterSelect
           label={t('topic')}
-          value={filters.topic || ALL}
-          items={topicItems}
-          onChange={(v) => onChange({ topic: pick(v) })}
-          className="w-44"
+          value={filters.topic}
+          allLabel={t('allTopics')}
+          options={topics.map((topic) => ({ value: topic.id, label: topic.name }))}
+          onChange={(topic) => onChange({ topic })}
         />
       )}
 
@@ -116,10 +99,9 @@ export function MentionsFilterBar({
         />
       ) : (
         <div className="min-w-48 flex-1">
-          <label
-            htmlFor="mentions-search"
-            className="mb-1.5 block text-xs font-medium text-muted-foreground"
-          >
+          {/* Named for screen readers only: as tall as the compact buttons
+              beside it, with no label above (the redesign). */}
+          <label htmlFor="mentions-search" className="sr-only">
             {t('search')}
           </label>
           <div className="relative">
@@ -236,38 +218,6 @@ function CollapsedSearch({
       >
         <X className="h-3.5 w-3.5" aria-hidden />
       </button>
-    </div>
-  );
-}
-
-export function FilterSelect({
-  label,
-  value,
-  items,
-  onChange,
-  className,
-}: {
-  label: string;
-  value: string;
-  items: { value: string; label: string }[];
-  onChange: (value: string | null) => void;
-  className?: string;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{label}</label>
-      <Select value={value} onValueChange={(v) => onChange(v as string | null)} items={items}>
-        <SelectTrigger className={`h-8 text-xs ${className ?? ''}`} aria-label={label}>
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {items.map((item) => (
-            <SelectItem key={item.value} value={item.value}>
-              {item.label}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
     </div>
   );
 }

@@ -17,6 +17,19 @@ vi.mock('@/lib/visibility-reads', () => ({
 }));
 // The chart is loaded on demand and measured; its card is not what these tests read.
 vi.mock('./_trend-card', () => ({ TrendCard: () => null }));
+// Chat's side panel, for the summary line's Ask why; none unless a test gives one.
+const panel = vi.hoisted(() => ({
+  current: null as null | {
+    available: boolean;
+    open: boolean;
+    fill: (text: string) => void;
+    toggle: () => void;
+  },
+}));
+vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useChatPanel: () => panel.current,
+}));
 
 (
   globalThis as typeof globalThis & {
@@ -118,6 +131,7 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+  panel.current = null;
   getMentionsOverview.mockReset();
   vi.useRealTimers();
 });
@@ -159,6 +173,39 @@ describe('Headline', () => {
     expect(container.querySelector('p')?.textContent).toBe(
       "AI didn't name Ansvisor in the tracked responses of this period.",
     );
+  });
+
+  // The redesign: at the line's end, Ask why in Chat, as on Visibility's Overview.
+  const askWhy = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="mentions.askWhy"]');
+
+  it('ends with Ask why in Chat, which opens Chat with the question and the line, unsent', () => {
+    panel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+    render(<Headline overview={overview} brand="Ansvisor" />);
+    const button = askWhy()!;
+    expect(button.textContent).toBe('Ask why in Chat');
+    // After the line and what it is built from.
+    expect(button.previousElementSibling!.textContent).toContain('Built from aggregates');
+    act(() => button.click());
+    expect(panel.current.fill).toHaveBeenCalledWith(
+      'Why did our mentions change? Net sentiment is +34 (↓ 6 vs the previous 30 days). ' +
+        'Most of the drop is on Gemini (−18). AI usually names Ansvisor next to Profound and ' +
+        'Peec AI.',
+    );
+    expect(panel.current.toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an open panel open, and has no Ask why where Chat’s panel isn’t', () => {
+    panel.current = { available: true, open: true, fill: vi.fn(), toggle: vi.fn() };
+    render(<Headline overview={overview} brand="Ansvisor" />);
+    act(() => askWhy()!.click());
+    expect(panel.current.fill).toHaveBeenCalledTimes(1);
+    expect(panel.current.toggle).not.toHaveBeenCalled();
+
+    panel.current = null;
+    render(<Headline overview={overview} brand="Ansvisor" />);
+    expect(askWhy()).toBeNull();
+    expect(container.querySelector('p')!.textContent).toContain('Net sentiment is +34');
   });
 });
 

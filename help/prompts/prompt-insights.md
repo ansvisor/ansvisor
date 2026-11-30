@@ -1,17 +1,17 @@
 ---
-title: Prompt Insights tab and volume analysis
+title: Prompts Volumes tab and volume analysis
 route: /dashboard/prompts/insights
-keywords: [prompt insights, analyze volumes, refresh volumes, intent, similar topics, high opportunity prompts]
-synonyms: [prompt volume, search demand, keyword volume, volume analysis]
+keywords: [volumes tab, prompt volumes, prompt insights, analyze volumes, refresh volumes, intent, similar topics, high opportunity prompts]
+synonyms: [prompt volume, search demand, keyword volume, volume analysis, insights tab]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-The **Insights** tab of the **Prompts** page shows the estimated AI search volume of your tracked prompts, their intent and the highest-demand prompts. It has no date range, because volume estimates aren't tied to a period.
+The **Volumes** tab of the **Prompts** page (named **Insights** before) shows the estimated AI search volume of your tracked prompts, their intent and the highest-demand prompts. It has no date range, because volume estimates aren't tied to a period.
 
 ## Run a volume analysis
 

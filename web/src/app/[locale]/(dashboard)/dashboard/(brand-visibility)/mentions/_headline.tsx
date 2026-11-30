@@ -2,6 +2,7 @@
 
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
 import { cn } from '@/lib/utils';
 import { mentionPlatformLabel, mentionsHeadline } from '@/lib/mentions-headline';
 import type { MentionsOverview } from '@/lib/mentions-overview';
@@ -96,40 +97,52 @@ export function headlineSentences(
  * The Overview's summary line (MS-06), as in the mockup: net sentiment and
  * its change, the platform behind most of it, and the brands AI names you
  * beside. Written from the aggregates by a fixed template, never an LLM, and
- * says so with the window and the responses it rests on.
+ * says so with the window and the responses it rests on. At its end (the
+ * redesign), "Ask why in Chat" opens Chat's side panel with the question and
+ * the line in its box, unsent.
  */
 export function Headline({ overview, brand }: { overview: MentionsOverview; brand: string }) {
   const t = useTranslations('mentions.overview.headline');
   const locale = useLocale();
   const b = (chunks: React.ReactNode) => <b className="font-semibold">{chunks}</b>;
+  const sentences = headlineSentences(overview, brand, locale, t);
+  // The line as text, as Copy summary writes it.
+  const text = sentences
+    .map((s) => t.markup(s.key, { ...s.values, b: (chunks) => chunks, tone: (chunks) => chunks }))
+    .join(' ');
 
   return (
     <section
       aria-label={t('label')}
-      className="rounded-xl border border-s-[3px] border-s-foreground bg-card px-4 py-3 text-sm"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-s-[3px] border-s-foreground bg-card px-4 py-3 text-sm"
     >
-      <p>
-        {headlineSentences(overview, brand, locale, t).map((s, i) => (
-          <Fragment key={s.key}>
-            {i > 0 && ' '}
-            {t.rich(s.key, {
-              ...s.values,
-              b,
-              tone: (chunks) => (
-                <span className={cn('font-medium', TONE_TEXT[s.tone ?? 'neutral'])}>{chunks}</span>
-              ),
-            })}
-          </Fragment>
-        ))}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {t('basis', {
-          range: windowRange(overview.window, locale),
-          answers: overview.current.answers,
-          // As Total mentions counts them: every time a response names the brand.
-          mentions: overview.current.occurrences,
-        })}
-      </p>
+      <div className="min-w-0 flex-1 basis-72">
+        <p>
+          {sentences.map((s, i) => (
+            <Fragment key={s.key}>
+              {i > 0 && ' '}
+              {t.rich(s.key, {
+                ...s.values,
+                b,
+                tone: (chunks) => (
+                  <span className={cn('font-medium', TONE_TEXT[s.tone ?? 'neutral'])}>
+                    {chunks}
+                  </span>
+                ),
+              })}
+            </Fragment>
+          ))}
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t('basis', {
+            range: windowRange(overview.window, locale),
+            answers: overview.current.answers,
+            // As Total mentions counts them: every time a response names the brand.
+            mentions: overview.current.occurrences,
+          })}
+        </p>
+      </div>
+      <AskWhyInChat action="mentions.askWhy" question={t('askWhyText', { summary: text })} />
     </section>
   );
 }

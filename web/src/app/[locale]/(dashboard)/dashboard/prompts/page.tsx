@@ -8,7 +8,6 @@ import { useServerErrorText } from '@/hooks/use-server-error';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
-import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -27,6 +26,7 @@ import {
   PromptUsageCards,
   countByStatus,
   locationQuotaFromUsage,
+  locationsLeftOnPlan,
   locationsWarning,
   planEnded,
   matchesStatusFilter,
@@ -42,8 +42,11 @@ import {
   LocationsWarningLine,
   PlanEndedLine,
   NotAnalyzedLine,
-  PromptsListSwitch,
+  PromptsExportButton,
   PromptsMoreMenu,
+  PromptsSummaryLine,
+  PromptsTabs,
+  usePromptListCounts,
 } from './_prompts-header';
 import { INTENT_LABELS, INTENT_COLORS } from '@/config/intent-labels';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -467,6 +470,22 @@ type TabId = (typeof VALID_TABS)[number];
  */
 function tabUsesLocation(tab: TabId): boolean {
   return tab === 'all';
+}
+
+/**
+ * A tab's panel, drawn only while its tab is open (the tabs are links:
+ * PromptsTabs), in the look TabsContent gave it.
+ */
+function TabPanel({
+  open,
+  className,
+  children,
+}: {
+  open: boolean;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return open ? <div className={cn('flex-1 text-sm', className)}>{children}</div> : null;
 }
 
 const PROMPT_VIEWS = ['tracked', 'suggestions'] as const;
@@ -1362,12 +1381,6 @@ function volumeErrorMessage(
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function PromptsPage() {
-  // The menu's dot for the Prompts tab: its two lists' strongest (Tracked, Suggestions).
-  const tabDots = useTabDots();
-  const promptsDot = tabDots.strongestOf([
-    sectionFor('all', 'tracked').href,
-    sectionFor('all', 'suggestions').href,
-  ]);
   const [search, setSearch] = useState('');
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
@@ -1407,7 +1420,6 @@ export default function PromptsPage() {
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   // The brand's first run while it goes on: the table's answers are still coming.
   const firstRun = useFirstRun();
-  const tNav = useTranslations('nav');
   const tPrompts = useTranslations('prompts');
   const tVolumes = useTranslations('prompts.volumeInsights');
   const locale = useLocale();
@@ -1429,6 +1441,8 @@ export default function PromptsPage() {
   const [usageVersion, setUsageVersion] = useState(0);
   const { state: usageState, retry: retryUsage } = usePromptUsage(activeBrandId, usageVersion);
   const usage = usageState.status === 'ready' ? usageState.usage : null;
+  // Suggestions' and Topics' counts beside their tabs, read again with the usage.
+  const listCounts = usePromptListCounts(activeBrandId, usageVersion);
   const tHeader = useTranslations('prompts.header');
   const tVolumeOutcome = useTranslations('prompts.outcomes.volumes');
   const now = useNow({ updateInterval: 60_000 });
@@ -2127,11 +2141,15 @@ export default function PromptsPage() {
     action: tActions('trackPrompts'),
   });
 
+  // The period beside the tabs: on Tracked, Topics and Query Fan-out, the
+  // tabs whose figures are read over it.
+  const showsRange = tab === 'topics' || tab === 'fanout' || (tab === 'all' && view === 'tracked');
+
   // The export carries the volumes: it waits for them, as the table's cells do.
   const canExport = !loading && volumesState !== 'loading' && allPrompts.length > 0;
 
-  // Tracked's count in the switch: the table's own (Active + New), once the
-  // prompts are read. Suggestions has no count without a read of its own.
+  // Tracked's count beside its tab and under the title: the table's own
+  // (Active + New), once the prompts are read.
   const trackedCount =
     allPrompts.length > 0 || (!loading && !loadFailed)
       ? countByStatus(allPrompts, now.getTime()).tracked
@@ -2249,44 +2267,69 @@ export default function PromptsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header: the title alone, with the AI meter and Ask Chat at the right.
+      {/* Header: the title and its line, with the AI meter and Ask Chat at the right.
           The meter keeps its room on every tab, read or not, so the row never moves. */}
       <HeaderWithAiUsage reserveMeter>
         <div className="flex items-center gap-2">
           <h1 className="text-2xl font-bold tracking-tight">{tHeader('title')}</h1>
           <PromptsInfo brandId={activeBrandId} />
         </div>
+        <PromptsSummaryLine
+          tracked={trackedCount}
+          locationsLeft={locationsLeftOnPlan(usageState)}
+        />
       </HeaderWithAiUsage>
 
-      <Tabs value={tab} onValueChange={(v) => showSection(v as TabId, view)}>
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-          <TabsList variant="area" data-tour="prompts">
-            <TabsTrigger value="all">
-              {tHeader('tabs.prompts')}
-              {/* Its lists' strongest dot, seen from Topics or Query Fan-out. */}
-              {tab !== 'all' && <TabDot dot={promptsDot} />}
-            </TabsTrigger>
-            <TabsTrigger value="topics">{tNav('topics')}</TabsTrigger>
-            <TabsTrigger value="fanout">{tHeader('tabs.fanout')}</TabsTrigger>
-            <TabsTrigger value="insights">{tHeader('tabs.insights')}</TabsTrigger>
-          </TabsList>
-          <div className="flex items-center gap-2">
+      <div className="flex flex-col gap-2">
+        {/* One row (the owner's mockup, 2026-11-30): the five tabs on the left;
+            on the right the period, then the tab's actions. The range governs
+            Tracked, Topics and Query Fan-out. It is left off Suggestions and
+            Volumes: suggestions aren't read over a period, and Volumes shows
+            keyword volume estimates, which carry no date dimension, so a range
+            there would be a control that changes nothing. Location, which
+            only the table reads, is in the table's own filter row. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+          <div data-tour="prompts" className="min-w-0 max-w-full">
+            <PromptsTabs
+              current={sectionFor(tab, view).slug}
+              onSelect={(next) => showSection(next.tab, next.view)}
+              counts={{
+                tracked: trackedCount,
+                suggestions: listCounts.suggestions,
+                topics: listCounts.topics,
+              }}
+            />
+          </div>
+          <div className="ms-auto flex flex-wrap items-end justify-end gap-x-1 gap-y-2">
+            {showsRange && (
+              // Its own group, so a custom range's From and To keep their room.
+              <div className="flex flex-wrap items-end gap-3">
+                <DateRangeFilter
+                  value={rangePreset}
+                  presets={PROMPT_RANGE_PRESETS}
+                  onChange={setRangePreset}
+                  from={customFrom}
+                  to={customTo}
+                  onFromChange={setCustomFrom}
+                  onToChange={setCustomTo}
+                  labelHidden
+                />
+              </div>
+            )}
+            {showsRange && (tab === 'all' || tab === 'topics') && (
+              <span aria-hidden className="mx-2 mb-1.5 h-5 w-px bg-border" />
+            )}
             {/* A tab's own buttons, portalled in (Topics). `contents` keeps
                 them in this row's flex and gap. */}
             <div ref={setHeaderActions} className="contents" />
-            {tab === 'all' && canManage && (
-              <Button type="button" size="sm" className="gap-2" onClick={openAddPrompt}>
-                <Plus className="h-4 w-4" />
-                {tHeader('addPrompt')}
-              </Button>
+            {/* Tracked's and Suggestions': Export CSV, "…" (Plan & usage and
+                the usage cards), then Add prompt. Topics has its own buttons
+                in their place; Query Fan-out and Volumes have none here. */}
+            {tab === 'all' && (
+              <PromptsExportButton onExport={handleExportCsv} disabled={!canExport} />
             )}
-            {/* The rest in "…": Export CSV, Plan & usage and the usage cards,
-                all the Prompts tab's. Topics has its own buttons in its place;
-                Query Fan-out and Insights have none here. */}
             {tab === 'all' && (
               <PromptsMoreMenu
-                onExportCsv={handleExportCsv}
-                exportDisabled={!canExport}
                 planHref={planHref}
                 usage={
                   view === 'tracked'
@@ -2299,44 +2342,17 @@ export default function PromptsPage() {
                 }
               />
             )}
+            {tab === 'all' && canManage && (
+              <Button type="button" className="ms-1 gap-2" onClick={openAddPrompt}>
+                <Plus className="h-4 w-4" />
+                {tHeader('addPrompt')}
+              </Button>
+            )}
           </div>
         </div>
 
-        {/* Which list, then which period. Tracked vs suggested are two views
-            of the same roster: a compact switch rather than a second Tabs, so
-            it reads as a filter on this panel and not as another level of
-            page navigation. The range governs All Prompts, Topics and Query
-            Fan-out, so it sits outside the tab panels, at the right on each.
-            Hidden on Insights: that tab shows keyword volume estimates, which
-            carry no date dimension, so a range there would be a control that
-            changes nothing. Location, which only the table reads, is in the
-            table's own filter row. */}
-        {tab !== 'insights' && (
-          <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-            {tab === 'all' && (
-              <PromptsListSwitch
-                view={view}
-                onSelect={(next) => showSection(tab, next)}
-                trackedCount={trackedCount}
-              />
-            )}
-            <div className="ms-auto flex flex-wrap items-end justify-end gap-3">
-              <DateRangeFilter
-                value={rangePreset}
-                presets={PROMPT_RANGE_PRESETS}
-                onChange={setRangePreset}
-                from={customFrom}
-                to={customTo}
-                onFromChange={setCustomFrom}
-                onToChange={setCustomTo}
-                labelHidden
-              />
-            </div>
-          </div>
-        )}
-
         {/* ─── All Prompts tab ─────────────────────────────────────────── */}
-        <TabsContent value="all" className="mt-4 space-y-4">
+        <TabPanel open={tab === 'all'} className="mt-4 space-y-4">
           {view === 'suggestions' ? (
             activeBrandId && (
               <>
@@ -2344,6 +2360,7 @@ export default function PromptsPage() {
                   brandId={activeBrandId}
                   onAccepted={reloadAfterChange}
                   onAddTopic={addTopicInPlace}
+                  onCountChange={(count) => listCounts.report('suggestions', count)}
                   limitActions={
                     locationQuota ? (
                       <PlanLimitButtons
@@ -2472,10 +2489,10 @@ export default function PromptsPage() {
               />
             </>
           )}
-        </TabsContent>
+        </TabPanel>
 
         {/* ─── Topics tab ───────────────────────────────────────────────── */}
-        <TabsContent value="topics" className="mt-4">
+        <TabPanel open={tab === 'topics'} className="mt-4">
           {tab === 'topics' && (
             <TopicsTab
               actionsSlot={headerActions}
@@ -2484,15 +2501,16 @@ export default function PromptsPage() {
               customFrom={customFrom}
               customTo={customTo}
               onLoaded={() => setPromptDataWanted(true)}
+              onCountChange={(count) => listCounts.report('topics', count)}
               openAddTopic={addTopicPending}
               onAddTopicOpened={() => setAddTopicPending(false)}
               onChatView={setTopicsView}
             />
           )}
-        </TabsContent>
+        </TabPanel>
 
         {/* ─── Query Fan-out tab ───────────────────────────────────────── */}
-        <TabsContent value="fanout" className="mt-4">
+        <TabPanel open={tab === 'fanout'} className="mt-4">
           {activeBrandId && (
             <QueryFanoutTab
               brandId={activeBrandId}
@@ -2502,10 +2520,10 @@ export default function PromptsPage() {
               onAddTopic={addTopicInPlace}
             />
           )}
-        </TabsContent>
+        </TabPanel>
 
-        {/* ─── Insights tab ────────────────────────────────────────────── */}
-        <TabsContent value="insights" className="mt-4">
+        {/* ─── Volumes tab (its route: insights) ───────────────────────── */}
+        <TabPanel open={tab === 'insights'} className="mt-4">
           {/* Action toolbar */}
           <div className="flex items-center justify-end gap-2 flex-wrap mb-4">
             {quota && quota.limit !== -1 && (
@@ -2869,8 +2887,8 @@ export default function PromptsPage() {
               )}
             </div>
           )}
-        </TabsContent>
-      </Tabs>
+        </TabPanel>
+      </div>
 
       {activeBrandId && (
         <AddPromptDialog

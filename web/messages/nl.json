@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt-suggesties",
     "topics": "Onderwerpen",
     "queryFanouts": "Zoekopdracht fan-outs",
-    "promptsInsights": "Inzichten",
+    "promptsInsights": "Volumes",
     "contentOpportunities": "Kansen",
     "contentLibrary": "Bibliotheek",
     "contentPlan": "Planning",
@@ -975,7 +975,7 @@
       "overview": "Overzicht",
       "mentions": "Vermeldingen",
       "citations": "Citaties",
-      "products": "Productzichtbaarheid"
+      "products": "Producten"
     },
     "pageName": {
       "mentions": "Zichtbaarheid · Vermeldingen",
@@ -1010,6 +1010,7 @@
       "gaps": "Kon de hiaten met concurrenten niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
     },
+    "askWhy": "Vraag Chat waarom",
     "trackingStopped": "Tracking gestopt"
   },
   "actionCenter": {
@@ -4774,8 +4775,8 @@
       "step": "AI-antwoorden lezen"
     },
     "promptInsights": {
-      "name": "Prompt-inzichten lezen",
-      "step": "Prompts · Inzichten lezen"
+      "name": "Promptvolumes lezen",
+      "step": "Prompts · Volumes lezen"
     },
     "overviewSummary": {
       "name": "Het merkoverzicht lezen",
@@ -10967,6 +10968,7 @@
       "upMost": "Grootste stijger:",
       "downMost": "Grootste daler:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Waarom is onze zichtbaarheid veranderd? {summary}",
       "copy": "Samenvatting kopiëren",
       "copied": "Samenvatting gekopieerd",
       "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig."
@@ -10999,6 +11001,9 @@
       "loadFailed": "Gegevensgezondheid kon niet worden geladen",
       "footnote": "Verwacht = vandaag gevolgde Prompts × locaties × dagen sinds elke Prompt is toegevoegd. Een dag zonder antwoord telt als niet gevolgd, nooit als niet genoemd.",
       "pausedNote": "Een Prompt die een tijd gepauzeerd was, kan op die dagen als ontbrekend verschijnen. De antwoorden van vandaag tellen zodra ze binnenkomen, nooit als ontbrekend.",
+      "runNote": "De laatste 24 uur tellen de laatste voltooide run: een antwoord dat die run niet opleverde, telt als ontbrekend.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} op {locations, plural, one {# promptlocatie} other {# promptlocaties}}",
       "range": {
         "24h": "Laatste 24 uur",
         "7d": "Laatste 7 dagen",
@@ -11058,7 +11063,7 @@
       "pin": "Vastmaken",
       "pinTitle": "Maak maximaal 5 concurrenten vast",
       "pinMenu": "Concurrenten in de grafiek",
-      "pinLimit": "Maximaal 5 concurrenten",
+      "pinLimit": "Maximaal 5 · een nieuwe keuze vervangt de oudste",
       "pinFailed": "Kon de vastgemaakte concurrenten niet opslaan.",
       "promptsAdded": "{count, plural, one {# prompt toegevoegd} other {# prompts toegevoegd}} · {date}",
       "windowRolling": "Voortschrijdend venster van {days} dagen eindigend op {date} · {count, plural, one {# antwoord} other {# antwoorden}}",
@@ -16458,7 +16463,7 @@
       "seeAll": "Alles bekijken",
       "keywordIn": "{keyword} (in {count} Prompts)",
       "noKeywords": "Nog geen zoekwoordgegevens",
-      "back": "Terug naar Prompt-inzichten",
+      "back": "Terug naar Volumes",
       "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
       "clustersTitle": "Onderwerpclusters",
       "clustersSub": "unieke zoekwoorden",
@@ -16708,10 +16713,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# gevolgd}}",
+        "locationsLeft": "{count, plural, =0 {Geen promptlocaties meer over in uw abonnement} one {Nog # promptlocatie over in uw abonnement} other {Nog # promptlocaties over in uw abonnement}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "Inzichten"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumes"
       },
       "addPrompt": "Prompt toevoegen",
       "moreActions": "Meer acties",
@@ -16721,7 +16731,6 @@
       "locationsUsed": "{used} / {limit} prompt-locaties gebruikt",
       "planEnded": "Uw abonnement is beëindigd: Prompts worden niet gevolgd totdat u een abonnement kiest",
       "view": {
-        "label": "Prompt-lijst",
         "tracked": "Gevolgde",
         "suggestions": "Suggesties"
       },
@@ -17809,7 +17818,7 @@
     "paid": {
       "pending": "Wordt gelezen. Binnen een dag klaar.",
       "noVolume": "Analyseer eerst het volume. Trends, Mensen vragen ook en YouTube worden gelezen voor het zoekwoord dat uit de volumeanalyse komt.",
-      "noVolumeLink": "Open Prompts Insights",
+      "noVolumeLink": "Open Prompts · Volumes",
       "noKeyword": "Niets om te lezen: Google toont geen zoekopdrachten voor de zoekwoorden van deze prompt.",
       "off": "Nog niet gelezen. Wekelijks lezen is nog niet ingeschakeld.",
       "notRead": "Nog niet gelezen. Dit wordt ongeveer één keer per week gelezen."
@@ -17859,6 +17868,7 @@
         "moverUp": "Het grootste deel van de stijging is te zien op <b>{platform} ({change})</b>.",
         "companionsOne": "AI noemt {brand} meestal samen met <b>{first}</b>.",
         "companionsTwo": "AI noemt {brand} meestal samen met <b>{first}</b> en <b>{second}</b>.",
+        "askWhyText": "Waarom zijn onze vermeldingen veranderd? {summary}",
         "period": "{days, plural, one {dag} other {# dagen}}",
         "period24h": "24 uur",
         "basis": "Opgebouwd uit aggregaten met een vast sjabloon, geen LLM-aanroep · {range} · {answers, plural, one {# bijgehouden respons} other {# bijgehouden responsen}} · {mentions, plural, one {# vermelding} other {# vermeldingen}}"
@@ -18125,6 +18135,8 @@
       "scoreTip": "Genoemd in {mentionAnswers} antwoorden · geciteerd in {citationAnswers} · positiefactor {position} · {mentions} vermeldingen · {citations} citaten"
     },
     "selected": "Geselecteerd",
+    "showMore": "{count, plural, other {Nog # tonen}}",
+    "showFewer": "Minder tonen",
     "rank": {
       "short": "#{rank}",
       "label": "Positie {rank} op Zichtbaarheidsscore",
@@ -18326,6 +18338,13 @@
     "kpiUniqueDomainsSub": "{urls} unieke URL's",
     "kpiAvgPerResult": "Gem. citaten per resultaat",
     "kpiAvgPerResultSub": "Aantal links per AI-antwoord",
+    "summary": {
+      "label": "Samenvatting",
+      "citations": "{count, plural, one {<b>#</b> citaat} other {<b>#</b> citaten}} over {results, plural, one {# gevolgd resultaat} other {# gevolgde resultaten}}",
+      "domains": "{count, plural, one {<b>#</b> domein} other {<b>#</b> domeinen}}",
+      "topSource": "de meest geciteerde bron is <b>{domain}</b> ({share})",
+      "askWhyText": "Waarom zijn onze citaties veranderd? {summary}"
+    },
     "sourcesTitle": "Belangrijkste bronnen",
     "sourceTypesTitle": "Brontypen",
     "tabDomains": "Domeinen",
@@ -18959,8 +18978,6 @@
       "verifiedDetail": "OpenAI heeft niet bekendgemaakt hoe de status van geverifieerde verkoper wordt toegekend, en in vroege tests werden winkels zonder deze status weggelaten uit antwoorden. Stuur een directe productfeed totdat er meer bekend is."
     },
     "page": {
-      "allTime": "Altijd",
-      "last": "Laatste {period}",
       "allPlatforms": "Alle platforms",
       "allRegions": "Alle regio's",
       "noProducts": "Geen producten gevonden die overeenkomen met de filters.",
@@ -20112,6 +20129,8 @@
     "planNotStarted": "Koop nu een abonnement of probeer er eerst een {days} dagen gratis. In beide gevallen voegt u een kaart toe via de beveiligde checkout van Stripe.",
     "checkoutFailed": "Kan de checkout niet openen. Probeer het opnieuw.",
     "planAdminOnly": "Alleen beheerders kunnen het abonnement kopen of wijzigen. Vraag het een beheerder in uw organisatie.",
+    "planManaged": "Uw abonnement wordt via een contract beheerd. Neem contact met ons op om het te wijzigen.",
+    "contactToChangeOrCancel": "Neem contact met ons op om uw abonnement te wijzigen of op te zeggen",
     "seeAllPlanFeatures": "Bekijk wat elk abonnement bevat",
     "switchToAnnual": "Overstappen naar jaarlijkse facturering",
     "switchToMonthly": "Overstappen naar maandelijkse facturering",
@@ -20176,18 +20195,6 @@
     "subscriptionCanceled": "Uw abonnement is geannuleerd.",
     "needCustomPlan": "Een op maat gemaakt abonnement nodig?",
     "customPlanDescription": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren. Vanaf ${price}/maand.",
-    "customPlanPoints": [
-      "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
-      "Elke antwoord-engine, Claude via contract",
-      "Onbeperkte contentbriefings, kansen en site-audits",
-      "SSO / SAML, prioriteitsondersteuning en een SLA",
-      "Facturatie op rekening en API-toegang",
-      "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat en agents",
-      "Volledig automatisch, met agents die zelfstandig publiceren"
-    ],
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth kan op elk moment meer hiervan toevoegen, via Instellingen › Facturatie: extra tracking, extra merken en opwaarderingen van AI-gebruik.",
@@ -20198,26 +20205,29 @@
       "customName": "Aangepast",
       "customTagline": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren.",
       "customFrom": "Vanaf",
+      "lines": {
+        "chatAgents": "Chat en agents",
+        "fullAuto": "Volledig automatisch, met agents die zelfstandig publiceren",
+        "mcpApi": "MCP- en API-toegang",
+        "multiRegion": "Tracking voor meerdere regio's",
+        "whiteLabel": "White-label rapporten en exports",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
+        "allEngines": "Elke antwoord-engine, Claude via contract",
+        "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
+        "ssoSupport": "SSO / SAML, prioriteitsondersteuning en een SLA",
+        "invoiceApi": "Betalen op factuur en API-toegang",
+        "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
+      },
       "starter": {
         "tagline": "Voor kleine teams die beginnen met het monitoren en optimaliseren van AI-zichtbaarheid.",
         "engines": "2 AI-platforms",
-        "enginesHint": "ChatGPT en Google Gemini",
-        "extras": ["MCP- en API-toegang"],
-        "extrasChat": ["Chat en agents"]
+        "enginesHint": "ChatGPT en Google Gemini"
       },
       "growth": {
         "tagline": "Voor groeiende teams die AI-zichtbaarheid willen monitoren en content willen optimaliseren voor AI-zoekopdrachten.",
         "engines": "5 AI-platforms",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode en Bing AI Mode",
-        "extras": [
-          "Tracking voor meerdere regio's",
-          "White-label rapporten en exports",
-          "Looker Studio"
-        ],
-        "extrasChat": [
-          "Chat en agents",
-          "Volledig automatisch, met agents die zelfstandig publiceren"
-        ]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode en Bing AI Mode"
       },
       "brands": "{count, plural, one {# merk} other {# merken}}",
       "unlimitedBrands": "Onbeperkt aantal merken",

@@ -14,10 +14,42 @@ describe('dataHealthArgs', () => {
     });
   });
 
-  it('reads 24h as the two UTC days it touches', () => {
+  // Owner (30 Nov 2026): 233 prompts read as 474 expected answers, two days' worth.
+  it('reads 24h as the last finished run: its days, all due, from the prompts there were then', () => {
+    expect(
+      dataHealthArgs({ ...base, datePreset: '24h' }, NOW, {
+        runDays: { dayFrom: '2026-11-28', dayTo: '2026-11-28' },
+        lastRunAt: '2026-11-28T03:19:38Z',
+      }),
+    ).toEqual({
+      dayFrom: '2026-11-28',
+      dayTo: '2026-11-28',
+      completeTo: '2026-11-28',
+      askedBefore: '2026-11-28T03:19:38Z',
+      region: undefined,
+      topicId: undefined,
+    });
+    // Only on the 24-hour view: a whole-day preset keeps its days.
+    expect(
+      dataHealthArgs(base, NOW, {
+        runDays: { dayFrom: '2026-11-28', dayTo: '2026-11-28' },
+        lastRunAt: '2026-11-28T03:19:38Z',
+      }),
+    ).not.toHaveProperty('completeTo');
+  });
+
+  it('reads 24h before the first run as the two UTC days it touches', () => {
     expect(dataHealthArgs({ ...base, datePreset: '24h' }, NOW)).toMatchObject({
       dayFrom: '2026-11-27',
       dayTo: '2026-11-28',
+    });
+    expect(
+      dataHealthArgs({ ...base, datePreset: '24h' }, NOW, { runDays: null, lastRunAt: null }),
+    ).toEqual({
+      dayFrom: '2026-11-27',
+      dayTo: '2026-11-28',
+      region: undefined,
+      topicId: undefined,
     });
   });
 
@@ -95,6 +127,22 @@ describe('parseDataHealth', () => {
       },
     ]);
     expect(health).toMatchObject({ expected: 21, received: 11, missing: 10, percent: 52 });
+    // A read from before 00573 has no prompt counts.
+    expect(health).toMatchObject({ prompts: 0, promptLocations: 0 });
+  });
+
+  it('takes the prompts and prompt locations behind the expected answers', () => {
+    const health = parseDataHealth([
+      {
+        platform: 'chatgpt-web',
+        expected: 237,
+        received: 235,
+        last_answer_at: null,
+        prompts: '233',
+        prompt_locations: 237,
+      },
+    ]);
+    expect(health).toMatchObject({ prompts: 233, promptLocations: 237 });
   });
 
   it('caps received at expected and drops platforms with nothing expected', () => {
@@ -113,6 +161,8 @@ describe('parseDataHealth', () => {
       received: 0,
       missing: 0,
       percent: null,
+      prompts: 0,
+      promptLocations: 0,
     });
   });
 });

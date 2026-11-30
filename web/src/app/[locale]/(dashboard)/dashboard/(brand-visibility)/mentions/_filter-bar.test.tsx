@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import { DEFAULT_MENTIONS_FILTERS, type MentionsFilters } from '@/lib/mentions-filters';
+import type { Topic } from '@/types';
 import { MentionsFilterBar } from './_filter-bar';
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -14,16 +15,28 @@ let root: Root;
 const onChange = vi.fn();
 
 /** The bar with its filters kept, as the page keeps them. */
-function Harness({
-  q = '',
-  searchPlaceholder,
-  searchIcon,
-}: {
+interface HarnessProps {
   q?: string;
+  region?: string;
   searchPlaceholder?: string;
   searchIcon?: string;
-}) {
-  const [filters, setFilters] = useState<MentionsFilters>({ ...DEFAULT_MENTIONS_FILTERS, q });
+  regions?: string[];
+  topics?: Topic[];
+}
+
+function Harness({
+  q = '',
+  region = '',
+  searchPlaceholder,
+  searchIcon,
+  regions = [],
+  topics = [],
+}: HarnessProps) {
+  const [filters, setFilters] = useState<MentionsFilters>({
+    ...DEFAULT_MENTIONS_FILTERS,
+    q,
+    region,
+  });
   return (
     <MentionsFilterBar
       filters={filters}
@@ -31,19 +44,20 @@ function Harness({
         onChange(patch);
         setFilters((prev) => ({ ...prev, ...patch }));
       }}
-      regions={[]}
-      topics={[]}
+      regions={regions}
+      topics={topics}
       searchPlaceholder={searchPlaceholder}
       searchIcon={searchIcon}
     />
   );
 }
 
-function render(props: { q?: string; searchPlaceholder?: string; searchIcon?: string } = {}) {
+function render(props: HarnessProps = {}) {
   act(() => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <Harness {...props} />
+        {/* A new region starts a new bar: the harness keeps its filters. */}
+        <Harness key={props.region ?? ''} {...props} />
       </NextIntlClientProvider>,
     );
   });
@@ -87,14 +101,48 @@ describe('MentionsFilterBar', () => {
     expect(search()!.placeholder).toBe('Search keywords…');
   });
 
-  it('shows the full-width field, with its label, when no icon is asked for (Answers)', () => {
+  it('shows the full-width field, named Search, when no icon is asked for (Answers)', () => {
     render();
     const field = search()!;
     expect(field.closest('.flex-1')).not.toBeNull();
-    expect(container.querySelector('label[for="mentions-search"]')!.textContent).toBe('Search');
+    // As tall as the compact buttons beside it: its name is for screen readers, not above it.
+    expect(field.className).toContain('h-8');
+    const label = container.querySelector('label[for="mentions-search"]')!;
+    expect(label.textContent).toBe('Search');
+    expect(label.className).toContain('sr-only');
     expect(iconButton('Filter by prompt text')).toBeNull();
     type(field, 'best');
     expect(onChange).toHaveBeenLastCalledWith({ q: 'best' });
+  });
+});
+
+// The redesign: compact buttons with their name inside ("Platform: All"), as on the Overview.
+describe('the filters', () => {
+  const trigger = (name: string) =>
+    container.querySelector<HTMLElement>(`[role="combobox"][aria-label="${name}"]`);
+
+  it('are compact buttons named Platform, Country and Topic, showing All, in that order', () => {
+    render({ regions: ['us', 'de'], topics: [{ id: 't1', name: 'Espresso' }] as Topic[] });
+    expect(
+      [...container.querySelectorAll('[role="combobox"]')].map((b) => b.getAttribute('aria-label')),
+    ).toEqual(['Platform', 'Country', 'Topic']);
+    for (const name of ['Platform', 'Country', 'Topic']) {
+      const button = trigger(name)!;
+      expect(button.querySelector('[data-slot="select-value"]')!.textContent, name).toBe('All');
+      expect(button.textContent!.startsWith(`${name}:All`)).toBe(true);
+      expect(button.className).toContain('h-8');
+    }
+    // No label above them (outside Visibility the date range keeps its own).
+    const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
+    for (const name of ['Platform', 'Country', 'Topic']) expect(labels).not.toContain(name);
+  });
+
+  it('leave Country out for one country and Topic out with no topics, and show the value picked', () => {
+    render({ regions: ['us'] });
+    expect(trigger('Country')).toBeNull();
+    expect(trigger('Topic')).toBeNull();
+    render({ regions: ['us', 'de'], region: 'us' });
+    expect(trigger('Country')!.textContent).toMatch(/^Country:.*United States/);
   });
 });
 

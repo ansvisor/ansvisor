@@ -2999,7 +2999,11 @@
         },
         {
           "heading": "Filters",
-          "text": "- **Date Range**: 24h (the default), 7d, 30d, 90d, All or Custom.\n- **Topic**: one topic. It's shown only when the brand has topics.\n- **Prompt**: one tracked prompt; type to search the list.\n- **Platform**: one AI platform, or all of them.\n- **Region**: one region the answers were tracked in, or all of them.\n\nThe filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, region and topic come with you from Visibility's other tabs, and go with you to them. When a table is empty for the window but the brand has citations outside it, **Show all data** clears the filters and shows all dates and all sources."
+          "text": "The date range sits at the right of Visibility's tabs: 24h (the default), 7d, 30d, 90d, All or Custom. With Custom, **From** and **To** appear in the filter row. Each filter is a button showing its choice, such as **Topic: All**:\n\n- **Topic**: one topic. It's shown only when the brand has topics.\n- **Prompt**: one tracked prompt; type to search the list.\n- **Platform**: one AI platform, or all of them.\n- **Region**: one region the answers were tracked in, or all of them.\n\nThe filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, region and topic come with you from Visibility's other tabs, and go with you to them. When a table is empty for the window but the brand has citations outside it, **Show all data** clears the filters and shows all dates and all sources."
+        },
+        {
+          "heading": "The summary line",
+          "text": "Under the filters, one line sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send."
         },
         {
           "heading": "Summary cards",
@@ -3241,7 +3245,7 @@
         },
         {
           "heading": "Order and rank",
-          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones."
+          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.\n\nWith more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison."
         },
         {
           "heading": "Filter and group by type",
@@ -3249,7 +3253,7 @@
         },
         {
           "heading": "Open a head-to-head comparison",
-          "text": "Click a competitor's card to compare it with your brand under **Your brand vs competitor**, with both names filled in. The selected card has a dark border. Click the card again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.\n\nThe comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.\n\nWhen there's nothing to compare yet, it says **No comparison data**: run tracking for your prompts first."
+          "text": "Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.\n\nThe comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.\n\nWhen there's nothing to compare yet, it says **No comparison data**: run tracking for your prompts first."
         },
         {
           "heading": "Scores and Platform Breakdown",
@@ -4638,7 +4642,7 @@
         },
         {
           "heading": "Filters",
-          "text": "All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
+          "text": "All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
         },
         {
           "heading": "Search",
@@ -4646,7 +4650,7 @@
         },
         {
           "heading": "Summary view",
-          "text": "The **Summary** opens with a summary line: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too."
+          "text": "The **Summary** opens with a summary line: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too."
         },
         {
           "heading": "Changes from the previous period",
@@ -4654,7 +4658,7 @@
         },
         {
           "heading": "Answers view",
-          "text": "The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel."
+          "text": "The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel."
         },
         {
           "heading": "Copy summary and Export CSV",
@@ -4769,7 +4773,7 @@
         "est. ai volume"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4777,7 +4781,7 @@
         },
         {
           "heading": "How it's estimated",
-          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nWhen a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The Insights tab shows the AI share as **AI Adoption Rate**."
+          "text": "The estimate is the median monthly Google searches for the prompt's related keywords, times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).\n\nWhen a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The **Volumes** tab of **Prompts** shows the AI share as **AI Adoption Rate**."
         },
         {
           "heading": "How the range is set",
@@ -4785,7 +4789,7 @@
         },
         {
           "heading": "Confidence levels",
-          "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less; **Refresh Volumes** on the Insights tab gets newer ones."
+          "text": "- **High**: at least 3 of the prompt's keywords have Google search data, and the middle half of them are within 4× of each other.\n- **Medium**: at least 2 have data, within 15× of each other.\n- **Low**: anything else, including an estimate of 0.\n\nVolumes fetched over six months ago count one level less; **Refresh Volumes** on the **Volumes** tab gets newer ones."
         },
         {
           "heading": "Low-confidence estimates",
@@ -4907,9 +4911,11 @@
     },
     {
       "id": "prompts/prompt-insights",
-      "title": "Prompt Insights tab and volume analysis",
+      "title": "Prompts Volumes tab and volume analysis",
       "route": "/dashboard/prompts/insights",
       "keywords": [
+        "volumes tab",
+        "prompt volumes",
         "prompt insights",
         "analyze volumes",
         "refresh volumes",
@@ -4921,14 +4927,15 @@
         "prompt volume",
         "search demand",
         "keyword volume",
-        "volume analysis"
+        "volume analysis",
+        "insights tab"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Insights** tab of the **Prompts** page shows the estimated AI search volume of your tracked prompts, their intent and the highest-demand prompts. It has no date range, because volume estimates aren't tied to a period."
+          "text": "The **Volumes** tab of the **Prompts** page (named **Insights** before) shows the estimated AI search volume of your tracked prompts, their intent and the highest-demand prompts. It has no date range, because volume estimates aren't tied to a period."
         },
         {
           "heading": "Run a volume analysis",
@@ -5029,11 +5036,11 @@
         "prompts for a topic"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Prompt Suggestions** gives you new prompts to track. Open it with the **Tracked** | **Suggestions** switch, at the left of the date range, on the **Prompts** tab of the **Prompts** page. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason."
+          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason."
         },
         {
           "heading": "Where suggestions come from",
@@ -5105,7 +5112,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "Behind an answer, an AI engine can run searches of its own. The **Query Fan-out** tab of the **Prompts** page lists the searches the AI engines ran behind their answers to your tracked prompts. In the sidebar, the **Prompts** item opens it as **Query Fan-outs**."
+          "text": "Behind an answer, an AI engine can run searches of its own. The **Fan-outs** tab of the **Prompts** page lists the searches the AI engines ran behind their answers to your tracked prompts, under the title **Query Fan-out**."
         },
         {
           "heading": "Which engines share their searches",
@@ -5161,11 +5168,11 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Topics** is a tab of the **Prompts** page. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
+          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
         },
         {
           "heading": "The cards at the top",
@@ -5177,7 +5184,7 @@
         },
         {
           "heading": "The buttons beside the tabs",
-          "text": "- **Add Topic** creates a new, empty topic.\n- **Export CSV** downloads the leaderboard as a CSV file.\n- **Manage topics** opens the brand's topic settings."
+          "text": "At the right of the tabs, after the date range:\n\n- **Add Topic** creates a new, empty topic.\n- **Export CSV** downloads the leaderboard as a CSV file.\n- **Manage topics** opens the brand's topic settings."
         },
         {
           "heading": "A topic's page",
@@ -5211,6 +5218,8 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "prompts tabs",
+        "prompt locations left",
         "positions panel",
         "claude api",
         "full text",
@@ -5255,7 +5264,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It sits on the **Prompts** tab of the **Prompts** page: the **Tracked** | **Suggestions** switch, at the left of the date range, picks this list or **Prompt Suggestions**. A range you pick carries over to Topics and Query Fan-out."
+          "text": "**Tracked Prompts** lists every prompt Ansvisor asks the AI engines for your brand, with its results over the date range you pick (24h, 7d, 30d, 90d or custom). It is the **Tracked** tab of the **Prompts** page, whose tabs sit in one row: **Tracked**, **Suggestions**, **Topics**, **Fan-outs** and **Volumes**, with the date range at their right. A range you pick carries over to Topics and Fan-outs."
         },
         {
           "heading": "What a prompt is, and the guide",
@@ -5266,8 +5275,12 @@
           "text": "Each step's button opens its page in one tab beside the Prompts page, the same tab for every step, so the guide stays open. Steps your brand's data already shows are ticked.\n\nA step that doesn't fit you has **Skip**; **Track more prompts** has **Mark done**, since the data can't show it. Skips and marks are kept for the brand, for everyone in it. A skipped step can still be done later. The two **Coming soon** steps don't count.\n\nOnce every step is done or skipped, the guide says you've finished it, with **Finish**. **Close guide** at its bottom, or a click outside it, closes it any time."
         },
         {
+          "heading": "The line under the title, and the counts",
+          "text": "Under the **Prompts** title, a line says how many prompts are tracked and, on a plan with a limit, how many prompt locations are left on it. The **Tracked**, **Suggestions** and **Topics** tabs show their counts beside their names: tracked prompts, suggestions waiting, and topics."
+        },
+        {
           "heading": "Where the page's actions are",
-          "text": "You manage the brand's prompts on this page. Beside the tabs, admins and managers have **Add prompt**. The rest is in the **…** menu (More actions) next to it:\n\n- **Export CSV** downloads the list.\n- **Plan & usage** opens your plan and billing.\n- **Show usage** opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away. When your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, beside **Status** and **Work**."
+          "text": "You manage the brand's prompts on this page. At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the list.\n- The **…** menu (More actions) holds **Plan & usage**, which opens your plan and billing, and **Show usage**, which opens cards with this brand's active and total prompts, and your account's prompt locations and slots left. Click a brand card to filter the table; **Hide** folds them away.\n- Admins and managers have **Add prompt** last.\n\nWhen your prompt locations are nearly or fully used, a line under the filters says so, with **Plan & usage**, and the menu says so under **Show usage**. Once your plan has ended, the line says so instead, since nothing is tracked until you choose a plan.\n\nThe **Location** filter, for a brand tracked in more than one place, sits in the table's filter row, beside **Status** and **Work**."
         },
         {
           "heading": "Prompt statuses",
@@ -6923,23 +6936,23 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Product Visibility**, for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility comes right after Prompts in the **Analytics** group of the menu."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility comes right after Prompts in the **Analytics** group of the menu."
         },
         {
           "heading": "The tabs and how to reach them",
-          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. Product Visibility keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
+          "text": "The tabs sit under the page's header. In the sidebar, **Visibility** under **Analytics** opens and closes a group with the same entries, **Overview**, **Mentions**, **Citations** and, for an online shop on a plan with it, **Products**; it is open whenever one of them is showing.\n\nEach tab loads its own data when you open it, and shows a placeholder while it loads. The date range, AI platform, country and topic you picked stay set when you switch tabs; Mentions has no **All** range, so it opens on its 30 days instead. **Products** keeps its own filters. On **Overview**, a part that can't be read is read again by itself a moment later, and shows as loading meanwhile. A tab or part whose data still can't be read says so, with **Retry**, and the other tabs keep working."
         },
         {
           "heading": "The header",
-          "text": "The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
+          "text": "The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, after the date range, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question."
         },
         {
           "heading": "The summary line",
-          "text": "Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. The copy button puts the line on your clipboard, ready to paste into a message or a report."
+          "text": "Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report."
         },
         {
           "heading": "The key metric cards",
-          "text": "Nine cards follow. Most show their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Nine cards follow, most with their change **vs previous period** and a small daily line. Four larger cards come first:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n\nThen five smaller cards:\n\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
           "heading": "The answers behind a card",
@@ -6947,7 +6960,7 @@
         },
         {
           "heading": "Visibility trend",
-          "text": "The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.\n\nThe trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set."
+          "text": "The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.\n\nThe trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set."
         },
         {
           "heading": "Rolling and Daily trend",
@@ -6963,7 +6976,7 @@
         },
         {
           "heading": "Data health",
-          "text": "Under **By AI platform**, **Data health** shows that your data is complete. For each platform it lists the **Expected** answers, the answers **Received**, how many are **Missing** and when the **Last answer** came in. Its header sums it up, for example \"Last 7 days · 98% of expected answers received\".\n\nExpected is today's tracked prompts × their locations × the days since each prompt was added. A platform isn't counted in a country it doesn't answer from, nor in a city Ansvisor doesn't track, since those answers can never come in. A day with no answer counts as not tracked, never as not mentioned. A prompt you paused for a while can show as missing on those days, and today's answers count as they arrive, never as missing.\n\nData health follows the date range, region and topic you pick."
+          "text": "Under **By AI platform**, **Data health** shows that your data is complete: per platform, the **Expected** answers, those **Received**, how many are **Missing** and the **Last answer**. Its header sums it up, for example \"Last 7 days · 233 prompts in 237 prompt locations · 98% of expected answers received\". A prompt tracked in two countries is two prompt locations.\n\nExpected is today's tracked prompts × their locations × the days since each was added, leaving out the countries and cities a platform never answers from. A day with no answer counts as not tracked, never as not mentioned. A paused prompt can show as missing on those days, and today's answers count as they arrive.\n\n**Last 24 hours** counts the last finished run, like the rest of the page: an answer it missed is missing. Data health follows the date range, region and topic you pick."
         },
         {
           "heading": "Why it changed",
@@ -6983,7 +6996,7 @@
         },
         {
           "heading": "Filters and date range",
-          "text": "Under the tabs:\n\n- **Date Range**: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter. The same calendar sets dates elsewhere in the app.\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
+          "text": "The date range sits at the right of the tabs: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.\n\nUnder the tabs, each filter is a button showing its choice, such as **Region: All**:\n\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
         },
         {
           "heading": "A weekly review",
@@ -6993,7 +7006,7 @@
     },
     {
       "id": "visibility/product-visibility",
-      "title": "Visibility’s Product Visibility tab",
+      "title": "Visibility’s Products tab",
       "route": "/dashboard/shopping",
       "keywords": [
         "product visibility",
@@ -7019,7 +7032,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Product Visibility** is the fourth tab of **Visibility**, for brands that sell online. It shows which of your products AI shopping answers put on their shelf, why some don't make it, and what AI visits sell. Open it from the tabs under Visibility's header, or from **Visibility › Products** in the sidebar. It used to be a page of its own in the sidebar; links to it still open it."
+          "text": "**Product Visibility** is the fourth tab of **Visibility**, named **Products**, for brands that sell online. It shows which of your products AI shopping answers put on their shelf, why some don't make it, and what AI visits sell. Open it from the tabs under Visibility's header, or from **Visibility › Products** in the sidebar. It used to be a page of its own in the sidebar; links to it still open it."
         },
         {
           "heading": "Who sees it",
@@ -7031,7 +7044,7 @@
         },
         {
           "heading": "Filters, market and sources",
-          "text": "Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
+          "text": "The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
         },
         {
           "heading": "Loading",

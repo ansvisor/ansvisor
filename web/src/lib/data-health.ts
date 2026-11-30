@@ -25,8 +25,24 @@ export interface DataHealthFilters {
 export interface DataHealthArgs {
   dayFrom?: string;
   dayTo?: string;
+  /** The last day whose cells are due (00573); absent: up to yesterday. */
+  completeTo?: string;
+  /** Only prompts there were by then (ISO time, 00573); absent: every active one. */
+  askedBefore?: string;
   region?: string;
   topicId?: string;
+}
+
+/**
+ * The page's last finished run (its tracking window): on the 24-hour view
+ * the card counts that run alone, as every other number there does.
+ * Undefined while the page hasn't read it yet.
+ */
+export interface DataHealthRun {
+  /** The UTC day(s) the run touched; null before the brand's first run. */
+  runDays?: { dayFrom?: string; dayTo?: string } | null;
+  /** When it finished; null before the first. */
+  lastRunAt: string | null;
 }
 
 export interface DataHealthRow {
@@ -47,6 +63,10 @@ export interface DataHealth {
   received: number;
   missing: number;
   percent: number | null;
+  /** The prompts behind the expected answers (00573); 0 from an older read. */
+  prompts: number;
+  /** Their prompt × location pairs: a prompt in two countries counts twice. */
+  promptLocations: number;
 }
 
 /** The RPC's own row, as PostgREST returns it (bigints may come as strings). */
@@ -55,16 +75,39 @@ export interface DataHealthRpcRow {
   expected: number | string | null;
   received: number | string | null;
   last_answer_at: string | null;
+  /** The same on every row (00573); absent before it. */
+  prompts?: number | string | null;
+  prompt_locations?: number | string | null;
 }
 
 /**
  * The page's filters as the read's arguments. Whole-day presets keep their
- * days; 24h, a rolling window, reads the two UTC days it touches (today's
- * cells count once answered); all time is open on both ends.
+ * days; all time is open on both ends. 24h counts the last finished run
+ * alone (`run`), as every other number on the 24-hour view does: its day(s),
+ * all due, from the prompts there were when it ended (owner, 30 Nov 2026:
+ * 233 prompts read as 474 expected answers, two days' worth). Before the
+ * brand's first run, the two UTC days a rolling 24 hours touches, today's
+ * cells counting once answered.
  */
-export function dataHealthArgs(f: DataHealthFilters, now: Date = new Date()): DataHealthArgs {
+export function dataHealthArgs(
+  f: DataHealthFilters,
+  now: Date = new Date(),
+  run?: DataHealthRun | null,
+): DataHealthArgs {
   let dayFrom: string | undefined;
   let dayTo: string | undefined;
+  const runFrom = run?.runDays?.dayFrom;
+  const runTo = run?.runDays?.dayTo;
+  if (f.datePreset === '24h' && runFrom && runTo && run?.lastRunAt) {
+    return {
+      dayFrom: runFrom,
+      dayTo: runTo,
+      completeTo: runTo,
+      askedBefore: run.lastRunAt,
+      region: f.region || undefined,
+      topicId: f.topic || undefined,
+    };
+  }
   if (f.datePreset === '24h') {
     const today = now.toISOString().slice(0, 10);
     const yesterday = new Date(now);
@@ -121,11 +164,14 @@ export function parseDataHealth(data: readonly DataHealthRpcRow[] | null | undef
     .filter((r) => r.expected > 0);
   const expected = rows.reduce((s, r) => s + r.expected, 0);
   const received = rows.reduce((s, r) => s + r.received, 0);
+  const first = data?.[0];
   return {
     rows,
     expected,
     received,
     missing: Math.max(expected - received, 0),
     percent: receivedPercent(received, expected),
+    prompts: count(first?.prompts),
+    promptLocations: count(first?.prompt_locations),
   };
 }
