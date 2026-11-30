@@ -69,7 +69,8 @@ describe('trendLines', () => {
     for (const { color } of lines.slice(1)) {
       const token = /^var\((--chart-competitor-\d)\)$/.exec(color)?.[1];
       expect(token).toBeDefined();
-      expect(block(':root')).toContain(`${token}:`);
+      // The light theme's block reads `:root,\n.light {` (Settings › Appearance's previews).
+      expect(block('.light')).toContain(`${token}:`);
     }
     // The first line's navy is lost on the dark card, so dark mode sets its own.
     expect(block('.dark')).toContain('--chart-competitor-1:');
