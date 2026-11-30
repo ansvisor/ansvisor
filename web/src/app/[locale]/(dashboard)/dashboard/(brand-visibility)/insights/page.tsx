@@ -54,6 +54,7 @@ import {
   type DateRangePreset,
 } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   BarChart3,
@@ -213,6 +214,7 @@ function FilterBar({
   availableTopics: Topic[];
 }) {
   const t = useTranslations('common');
+  const locale = useLocale();
   const set = (patch: Partial<InsightsFilters>) => onChange({ ...filters, ...patch });
 
   return (
@@ -270,7 +272,9 @@ function FilterBar({
           <SelectTrigger className="h-8 w-48 text-xs">
             <SelectValue placeholder={t('allRegions')}>
               {(value) =>
-                value && value !== '__all__' ? formatRegionDisplay(String(value)) : t('allRegions')
+                value && value !== '__all__'
+                  ? formatRegionDisplay(String(value), locale)
+                  : t('allRegions')
               }
             </SelectValue>
           </SelectTrigger>
@@ -278,7 +282,7 @@ function FilterBar({
             <SelectItem value="__all__">{t('allRegions')}</SelectItem>
             {availableRegions.map((r) => (
               <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
+                {formatRegionDisplay(r, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -871,7 +875,7 @@ export default function InsightsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
@@ -904,14 +908,23 @@ export default function InsightsPage() {
   const headerActions = (
     <TabHeaderActions>
       <FormulaDialog />
-      <Button variant="outline" className="gap-2" onClick={handleExportCsv} disabled={isExporting}>
-        {isExporting ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Download className="h-4 w-4" />
-        )}
-        {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
-      </Button>
+      <HeaderIconAction label={tCommon('exportCsv')}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={tCommon('exportCsv')}
+          aria-busy={isExporting || undefined}
+          className="text-muted-foreground"
+          onClick={handleExportCsv}
+          disabled={isExporting}
+        >
+          {isExporting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+        </Button>
+      </HeaderIconAction>
     </TabHeaderActions>
   );
 

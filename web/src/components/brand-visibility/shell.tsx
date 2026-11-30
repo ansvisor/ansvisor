@@ -15,6 +15,7 @@ import { useSearchParams } from 'next/navigation';
 import { FileText, FlaskConical, Loader2, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
@@ -291,7 +292,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     setActiveJobId(null);
     setIsRunning(false);
     setJobStatus(null);
-    toast.success('Tracking stopped');
+    toast.success(t('trackingStopped'));
     refresh();
   };
 
@@ -348,48 +349,20 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     <BrandVisibilityShellContext.Provider value={value}>
       <div className="space-y-6">
         <HeaderWithAiUsage>
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-              {brand && (
-                // The brand's last full run from the ledger; before the ledger
-                // has one, the newest answer the Overview read.
-                <RunLine
-                  brandName={brand.name}
-                  loading={times === null}
-                  lastRunAt={times?.lastRunAt ?? known?.lastCheckedAt ?? null}
-                  nextRunAt={times?.nextRunAt ?? null}
-                  // Unknown off the Overview: say nothing rather than "No runs yet".
-                  hasData={known?.hasData ?? true}
-                />
-              )}
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              {/* The tab's own actions (Export CSV, Copy summary) land here. */}
-              <div ref={setActionsSlot} className="contents" data-testid="tab-actions" />
-              <Link href="/dashboard/reports" className={cn(buttonVariants(), 'gap-2')}>
-                <FileText className="h-4 w-4" />
-                {t('actions.reports')}
-              </Link>
-              {/* Self-host only, for admins and managers. */}
-              {canRun && (
-                <>
-                  <Button variant="outline" onClick={openSinglePrompt} className="gap-2">
-                    <FlaskConical className="h-4 w-4" />
-                    {t('actions.testSinglePrompt')}
-                  </Button>
-                  <Button onClick={runAll} disabled={isRunning} className="gap-2">
-                    {isRunning ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <Play className="h-4 w-4" />
-                    )}
-                    {t('actions.runAll')}
-                  </Button>
-                </>
-              )}
-            </div>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+            {brand && (
+              // The brand's last full run from the ledger; before the ledger
+              // has one, the newest answer the Overview read.
+              <RunLine
+                brandName={brand.name}
+                loading={times === null}
+                lastRunAt={times?.lastRunAt ?? known?.lastCheckedAt ?? null}
+                nextRunAt={times?.nextRunAt ?? null}
+                // Unknown off the Overview: say nothing rather than "No runs yet".
+                hasData={known?.hasData ?? true}
+              />
+            )}
           </div>
         </HeaderWithAiUsage>
 
@@ -405,7 +378,57 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
           />
         )}
 
-        <BrandVisibilityTabs current={tab} prefetch={warm} />
+        {/* The tabs, and on their row's right the actions (the redesign's
+            header): the tab's own and Reports as icons named on hover, then
+            Run All, the one word button. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0 max-w-full">
+            <BrandVisibilityTabs current={tab} prefetch={warm} />
+          </div>
+          <div
+            data-slot="visibility-actions"
+            className="flex shrink-0 flex-wrap items-center gap-1"
+          >
+            {/* The tab's own actions (Formulas, Export CSV, Copy summary) land here. */}
+            <div ref={setActionsSlot} className="contents" data-testid="tab-actions" />
+            <HeaderIconAction label={t('actions.reports')}>
+              <Link
+                href="/dashboard/reports"
+                aria-label={t('actions.reports')}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon' }),
+                  'text-muted-foreground',
+                )}
+              >
+                <FileText className="h-4 w-4" />
+              </Link>
+            </HeaderIconAction>
+            {/* Self-host only, for admins and managers. */}
+            {canRun && (
+              <>
+                <HeaderIconAction label={t('actions.testSinglePrompt')}>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('actions.testSinglePrompt')}
+                    onClick={openSinglePrompt}
+                    className="text-muted-foreground"
+                  >
+                    <FlaskConical className="h-4 w-4" />
+                  </Button>
+                </HeaderIconAction>
+                <Button onClick={runAll} disabled={isRunning} className="ms-1 gap-2">
+                  {isRunning ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Play className="h-4 w-4" />
+                  )}
+                  {t('actions.runAll')}
+                </Button>
+              </>
+            )}
+          </div>
+        </div>
 
         <TrackingProgressBanner
           jobStatus={jobStatus}

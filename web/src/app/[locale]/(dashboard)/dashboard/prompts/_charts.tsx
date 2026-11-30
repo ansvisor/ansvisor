@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell } from 'recharts';
 import { formatCompactNumber } from '@/lib/format';
 import { getPlatformColor } from '@/lib/platform-colors';
@@ -53,10 +54,11 @@ export function PlatformVolumeChart({
   /** The total's estimated range (PROMPT-013): each platform shows its share of it. */
   totalRange: { low: number; high: number };
 }) {
+  const t = useTranslations('prompts.volumeChart');
   if (totalVolume <= 0) {
     return (
       <div className="flex items-center justify-center h-[220px] text-xs text-muted-foreground">
-        No volume data available
+        {t('empty')}
       </div>
     );
   }
@@ -105,13 +107,13 @@ export function PlatformVolumeChart({
                 <div className="rounded-lg border bg-background px-3 py-2 shadow-md text-xs">
                   <p className="font-medium text-foreground mb-0.5">{row.name}</p>
                   <p className="text-muted-foreground">
-                    Est. queries:{' '}
+                    {t('estQueries')}{' '}
                     <span className="font-medium text-foreground">
                       {formatEstimateRange(scaleEstimate(totalRange, row.share))}
                     </span>
                   </p>
                   <p className="text-muted-foreground">
-                    Share:{' '}
+                    {t('share')}{' '}
                     <span className="font-medium text-foreground">
                       {(row.share * 100).toFixed(0)}%
                     </span>

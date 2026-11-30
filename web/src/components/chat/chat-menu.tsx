@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { DotLegend } from '@/components/agentic/dot-legend';
@@ -12,6 +12,7 @@ import type { ChatListItem } from '@/lib/chat/conversations';
 import { AT_WORK_ROWS, chatMenuLists, type DayGroup } from '@/lib/chat/menu-groups';
 import { CHAT_SETTINGS_TABS } from '@/lib/chat/settings-tabs';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { readAgentsSeen } from './agents/agents-seen';
 import { ConnectionsMenu } from './connections/connections-menu';
 import { useChatList, type ChatListStatus } from './chat-list-provider';
@@ -232,9 +233,14 @@ function SettingsMenu({
   );
 }
 
-function groupLabel(group: DayGroup, t: ReturnType<typeof useTranslations>, now: Date): string {
+function groupLabel(
+  group: DayGroup,
+  t: ReturnType<typeof useTranslations>,
+  now: Date,
+  locale = 'en-US',
+): string {
   if (group.kind !== 'calendar') return t(`groups.${group.kind}`);
-  return group.month.toLocaleDateString('en-US', {
+  return group.month.toLocaleDateString(locale, {
     month: 'long',
     ...(group.month.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   });
@@ -297,6 +303,7 @@ export function ChatMenuView({
   scheduled = 0,
 }: ChatMenuViewProps) {
   const t = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const isMac = useIsMac();
   const [folded, setFolded] = useState<Record<Section, boolean>>(FOLDED);
   // Settings' list folds as the sections do, with one difference: open on
@@ -632,7 +639,7 @@ export function ChatMenuView({
                   <p className="px-2 py-1 text-xs text-muted-foreground">{t('empty')}</p>
                 )}
                 {groups.map((group) => {
-                  const label = groupLabel(group.group, t, now);
+                  const label = groupLabel(group.group, t, now, locale);
                   // Pinned chats were kept on purpose: no Clear there.
                   const own = group.chats.filter((chat) => chat.mine);
                   const clearable = onClearGroup && group.group.kind !== 'pinned' && own.length > 0;

@@ -1,5 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../../../../messages/en.json';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SuggestionSourceStates } from '@/lib/actions/integrations';
 
@@ -58,6 +60,13 @@ const allConnected: SuggestionSourceStates = {
   dataForSeo: { configured: true },
 } as SuggestionSourceStates;
 
+/** The component under test, with the app's English messages. */
+const withIntl = (ui: React.ReactNode) => (
+  <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+    {ui}
+  </NextIntlClientProvider>
+);
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -96,7 +105,7 @@ describe('Prompt Suggestions while it loads', () => {
   it('shows the panel in place, statuses waiting, before the sources or the suggestions are read', async () => {
     const read = deferred<SuggestionSourceStates>();
     integrations.getSuggestionSourceStates.mockReturnValue(read.promise);
-    await act(async () => root.render(<SuggestionsTab brandId="b1" />));
+    await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
 
     const first = panel();
     expect(first).not.toBeNull();
@@ -129,7 +138,7 @@ describe('Prompt Suggestions while it loads', () => {
       gsc: source({ connected: false }),
       ga: source({ mapped: false }),
     });
-    await act(async () => root.render(<SuggestionsTab brandId="b1" />));
+    await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     expect(statuses()).toEqual([
       { state: 'not_connected', text: 'Connect', tall: true },
       { state: 'connected_unmapped', text: 'Map property', tall: true },
@@ -142,7 +151,7 @@ describe('Prompt Suggestions while it loads', () => {
     integrations.getSuggestionSourceStates.mockReturnValue(
       read.promise.then(() => Promise.reject(new Error('timeout'))),
     );
-    await act(async () => root.render(<SuggestionsTab brandId="b1" />));
+    await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     const first = panel();
     await act(async () => read.resolve(allConnected));
     expect(panel()).toBe(first);
@@ -152,7 +161,7 @@ describe('Prompt Suggestions while it loads', () => {
   it('shows nothing when dismissed, from the first frame', async () => {
     localStorage.setItem('aeo:suggestion-sources-dismissed', '1');
     integrations.getSuggestionSourceStates.mockReturnValue(new Promise(() => {}));
-    await act(async () => root.render(<SuggestionsTab brandId="b1" />));
+    await act(async () => root.render(withIntl(<SuggestionsTab brandId="b1" />)));
     expect(panel()).toBeNull();
   });
 });
@@ -160,25 +169,27 @@ describe('Prompt Suggestions while it loads', () => {
 describe('DataSourcesPanel self-hosted', () => {
   it('waits for the read, which says which sources this install has', async () => {
     env.cloud = false;
-    await act(async () => root.render(<DataSourcesPanel states={undefined} />));
+    await act(async () => root.render(withIntl(<DataSourcesPanel states={undefined} />)));
     expect(panel()).toBeNull();
 
     await act(async () =>
       root.render(
-        <DataSourcesPanel
-          states={
-            {
-              gsc: source({ configured: false }),
-              ga: source({ configured: false }),
-              dataForSeo: { configured: false },
-            } as SuggestionSourceStates
-          }
-        />,
+        withIntl(
+          <DataSourcesPanel
+            states={
+              {
+                gsc: source({ configured: false }),
+                ga: source({ configured: false }),
+                dataForSeo: { configured: false },
+              } as SuggestionSourceStates
+            }
+          />,
+        ),
       ),
     );
     expect(panel()).toBeNull();
 
-    await act(async () => root.render(<DataSourcesPanel states={null} />));
+    await act(async () => root.render(withIntl(<DataSourcesPanel states={null} />)));
     expect(panel()).toBeNull();
   });
 });

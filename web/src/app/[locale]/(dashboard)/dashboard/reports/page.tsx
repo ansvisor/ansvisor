@@ -64,6 +64,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Trophy,
 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -81,6 +82,7 @@ import {
   type ReportTemplateId,
 } from '@/lib/reports/templates';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 
 type DatePreset = '7d' | '30d' | '90d' | 'custom';
 
@@ -362,15 +364,22 @@ export default function ReportsPage() {
             <p className="text-muted-foreground">{t('description')}</p>
           </div>
           <div className="flex items-center gap-2">
-            {/* What Ansvisor did for you (CHAT-22 §2 item 5): with the new Chat on, once the brand has shipped. */}
+            {/* What Ansvisor did for you (CHAT-22 §2 item 5): with the new Chat on, once the brand has shipped.
+                An icon named on hover (the redesign's header); Generate Report stays the word button. */}
             {showImpact && (
-              <Link
-                href="/dashboard/reports/impact"
-                data-action="reports.openImpact"
-                className={buttonVariants({ variant: 'outline' })}
-              >
-                {t('impactLink')}
-              </Link>
+              <HeaderIconAction label={t('impactLink')}>
+                <Link
+                  href="/dashboard/reports/impact"
+                  data-action="reports.openImpact"
+                  aria-label={t('impactLink')}
+                  className={cn(
+                    buttonVariants({ variant: 'ghost', size: 'icon' }),
+                    'text-muted-foreground',
+                  )}
+                >
+                  <Trophy className="h-4 w-4" />
+                </Link>
+              </HeaderIconAction>
             )}
             <Button className="gap-2" onClick={openDialog} disabled={!activeBrandId}>
               <Plus className="h-4 w-4" />

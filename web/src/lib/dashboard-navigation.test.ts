@@ -15,7 +15,9 @@ import {
   navItemHref,
   shouldShowDashboardNavItem,
   visibleNavChildren,
+  visibleNavGroups,
 } from '@/lib/dashboard-navigation';
+import { CONNECT_AI_APPS_ENTRY } from '@/lib/menu-access';
 
 const translateNav = (key: string) => `nav.${key}`;
 
@@ -557,5 +559,42 @@ describe('the simplified menu', () => {
     // "More" is no group any more.
     expect(getDashboardNavGroupLabel('More', translateNav)).toBe('More');
     expect('more' in messages.nav).toBe(false);
+  });
+});
+
+// What a menu shows, group by group: the sidebar's list and the preview of a
+// role's menu in Settings › Menu access come from this one function.
+describe('visibleNavGroups', () => {
+  const prefs = { ecommerce: false };
+  const all = () => true;
+  const items = (hidden: string[]) =>
+    visibleNavGroups(dashboardNav, prefs, new Set(hidden), true, all, false).map((group) => [
+      group.title ?? '',
+      group.items.map((item) => item.title),
+    ]);
+
+  it('keeps each item shouldShowDashboardNavItem keeps, in the menu’s order', () => {
+    const shown = visibleNavGroups(dashboardNav, prefs, new Set(['content']), true, all, false);
+    const expected = dashboardNav
+      .flatMap((group) => group.items)
+      .filter((item) => shouldShowDashboardNavItem(item, prefs, new Set(['content']), true, all));
+    expect(shown.flatMap((group) => group.items)).toEqual(expected);
+    expect(items(['content'])[2]).toEqual([
+      'Execution',
+      ['Action Center', 'Site Audit', 'Reports'],
+    ]);
+  });
+
+  it('drops a group whose items are all off, title and all', () => {
+    expect(items(['agent']).map(([title]) => title)).toEqual(['Analytics', 'Execution']);
+  });
+});
+
+describe('the Connect AI apps line', () => {
+  it('is named from the nav namespace where the menu’s sections are listed', () => {
+    expect(getDashboardNavLabel(CONNECT_AI_APPS_ENTRY.title, translateNav)).toBe(
+      'nav.connectAiAppsSection',
+    );
+    expect(messages.nav.connectAiAppsSection).toBe('Connect AI apps (MCP)');
   });
 });

@@ -4,14 +4,14 @@ route: /dashboard/traffic
 keywords: [no ai traffic, cited not clicked, broken ai links, untracked google queries, pages]
 synonyms: [pages without ai visits, 404 from ai, redirect suggestions, ai taking google clicks]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
-The **Pages** section of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why. Below it, the Google Search Console tables show whether AI is changing your Google traffic.
+The **Pages** tab of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic.
 
 ## The Pages tabs
 

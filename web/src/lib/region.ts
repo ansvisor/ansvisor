@@ -76,17 +76,46 @@ export function locationCode(country: string, state?: string | null): string {
   return `${normalizedCountry}-${normalizeRegionCode(state)}`;
 }
 
+const localRegionNames = new Map<string, Intl.DisplayNames | null>();
+
+/**
+ * A country's name in the reader's language, from the runtime's own region
+ * names (DE → "Almanya" in Turkish). English, and no locale, keep the
+ * English name; so does a language the runtime has no name in.
+ */
+function countryIn(country: string, english: string, locale?: string): string {
+  if (!locale || /^en(-|$)/i.test(locale)) return english;
+  if (!localRegionNames.has(locale)) {
+    try {
+      localRegionNames.set(
+        locale,
+        new Intl.DisplayNames([locale], { type: 'region', fallback: 'none' }),
+      );
+    } catch {
+      localRegionNames.set(locale, null);
+    }
+  }
+  try {
+    return localRegionNames.get(locale)?.of(country) ?? english;
+  } catch {
+    return english;
+  }
+}
+
 /**
  * The location's own name: the state for a state code, the country
  * otherwise. States are shown without their country because the flag beside
  * them already carries it, and lists group them under a country heading.
+ * With a `locale`, a country is named in that language; cities and states
+ * keep their own names (İstanbul, California).
  */
-export function regionLabel(code: string): string {
+export function regionLabel(code: string, locale?: string): string {
   const parsed = parseLocation(code);
   if (!parsed) return code.trim();
   if (parsed.city) return CITY_LABELS.get(normalizeRegionCode(code)) ?? parsed.city;
   if (parsed.state) return STATE_LABELS.get(parsed.state) ?? parsed.state;
-  return REGION_LABELS.get(parsed.country) ?? countryName(parsed.country);
+  const english = REGION_LABELS.get(parsed.country) ?? countryName(parsed.country);
+  return countryIn(parsed.country, english, locale);
 }
 
 export function regionFlag(code: string): string {
@@ -100,8 +129,8 @@ export function regionFlag(code: string): string {
   );
 }
 
-export function formatRegionDisplay(code: string): string {
-  const label = regionLabel(code);
+export function formatRegionDisplay(code: string, locale?: string): string {
+  const label = regionLabel(code, locale);
   const flag = regionFlag(code);
   return flag ? `${flag} ${label}` : label;
 }
@@ -118,13 +147,18 @@ const COUNTRY_ALIASES: ReadonlyMap<string, readonly string[]> = new Map([['TR', 
  * What the location picker's search finds a code by: its name, the name
  * without its marks ("Ist" finds İstanbul, "Turkiye" Türkiye), a country's
  * other names, and for a city its country's too ("Turkey" finds İzmir).
+ * With a `locale`, a country's name in that language too ("Almanya").
  */
-export function locationSearchText(code: string): string {
+export function locationSearchText(code: string, locale?: string): string {
   const parsed = parseLocation(code);
   if (!parsed) return code.trim();
   const name = regionLabel(code);
   const names = [name, withoutMarks(name)];
-  if (parsed.city) names.push(locationSearchText(parsed.country));
-  else if (!parsed.state) names.push(...(COUNTRY_ALIASES.get(parsed.country) ?? []));
+  if (parsed.city) names.push(locationSearchText(parsed.country, locale));
+  else if (!parsed.state) {
+    names.push(...(COUNTRY_ALIASES.get(parsed.country) ?? []));
+    const local = regionLabel(code, locale);
+    names.push(local, withoutMarks(local));
+  }
   return [...new Set(names)].join(' ');
 }

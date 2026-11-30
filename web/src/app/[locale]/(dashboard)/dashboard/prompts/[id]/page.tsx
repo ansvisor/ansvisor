@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
 import {
@@ -81,7 +81,7 @@ import { TablePager, usePagination } from '@/components/table-pager';
 import { MODEL_PROVIDER_LABELS, PLATFORM_LABELS } from '@/config/platform-labels';
 import { groupByPlatform, type PlatformGroup } from './grouping';
 import { dayRangeBounds, viewerTimeZone } from '@/lib/time-zone';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { PROMPT_ANSWERS_ANCHOR } from '@/lib/prompt-answers-link';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -201,10 +201,10 @@ function getModelDisplayName(
  * An answer's time on the viewer's clock, with the zone so it can't be read
  * as UTC, written as the Positions panel writes it ("Oct 12, 16:28 GMT+3").
  */
-function formatTimestamp(iso: string): string {
+function formatTimestamp(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(locale, {
     month: 'short',
     day: 'numeric',
     hour: '2-digit',
@@ -520,6 +520,7 @@ function PlatformResultGroup({
   onToggle: () => void;
 }) {
   const t = useTranslations('prompts.detail.group');
+  const locale = intlLocaleOf(useLocale());
   const visibleRuns = group.results.slice(0, 10);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
@@ -557,7 +558,7 @@ function PlatformResultGroup({
             <ModelBadge model={group.modelUsed ?? group.platform} platform={group.platform} />
             {group.region && (
               <Badge variant="outline" className="text-[10px]">
-                {formatRegionDisplay(group.region)}
+                {formatRegionDisplay(group.region, locale)}
               </Badge>
             )}
             <span className="text-[11px] text-muted-foreground">
@@ -610,7 +611,7 @@ function PlatformResultGroup({
                     <div className="min-w-0 text-muted-foreground">
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
-                        {formatTimestamp(result.createdAt)}
+                        {formatTimestamp(result.createdAt, locale)}
                       </span>
                     </div>
                     <div className="hidden text-center tabular-nums sm:block">
@@ -692,6 +693,7 @@ export default function PromptDetailPage() {
   const { canManage } = useUserRole();
   const t = useTranslations('prompts.detail');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const [data, setData] = useState<PromptDetailData | null>(null);
   const promptBrandId = data?.prompt.brandId;
   const [opportunities, setOpportunities] = useState<ContentOpportunity[]>([]);
@@ -1033,7 +1035,7 @@ export default function PromptDetailPage() {
               {data.summary.lastCheckedAt && (
                 <Badge variant="outline" className="gap-1 text-xs">
                   <Clock className="h-3 w-3" />
-                  {t('lastRun', { time: formatTimestamp(data.summary.lastCheckedAt) })}
+                  {t('lastRun', { time: formatTimestamp(data.summary.lastCheckedAt, locale) })}
                 </Badge>
               )}
               <WorkStatusBadge

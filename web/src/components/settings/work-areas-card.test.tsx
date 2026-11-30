@@ -116,7 +116,7 @@ describe('WorkAreasCard', () => {
     );
     expect(chip('Brand & PR').getAttribute('aria-pressed')).toBe('true');
     expect(chip('Everything').getAttribute('aria-pressed')).toBe('false');
-    expect(container.textContent).toContain('6 of 12 sections');
+    expect(container.textContent).toContain('7 of 13 sections');
     expect(section('mentions').textContent).toContain('Hidden by your admin');
     expect(section('content').textContent).toContain('Not in your work areas');
     expect(section('insights').textContent).not.toContain('Not in');
@@ -127,7 +127,7 @@ describe('WorkAreasCard', () => {
     await render(menu());
     expect(chip('Everything').getAttribute('aria-pressed')).toBe('true');
     expect(chip('Brand & PR').getAttribute('aria-pressed')).toBe('false');
-    expect(container.textContent).toContain('12 of 12 sections');
+    expect(container.textContent).toContain('13 of 13 sections');
   });
 
   it('saves the areas as they change, in the list’s order', async () => {
@@ -138,7 +138,7 @@ describe('WorkAreasCard', () => {
 
     await act(async () => chip('Everything').click());
     expect(actions.setMyWorkAreas).toHaveBeenLastCalledWith([]);
-    expect(container.textContent).toContain('12 of 12 sections');
+    expect(container.textContent).toContain('13 of 13 sections');
   });
 
   it('reads the menu again when a save fails', async () => {
@@ -152,7 +152,7 @@ describe('WorkAreasCard', () => {
 
   it('lists Agents, under the Action Center, only with the new Chat on', async () => {
     await render(menu(), true);
-    expect(container.textContent).toContain('13 of 13 sections');
+    expect(container.textContent).toContain('14 of 14 sections');
     expect(section('agents').textContent).toBe('Agents · in Action Center');
     expect(section('action-center').nextElementSibling).toBe(section('agents'));
     // AEO/GEO & Audit keeps Agents without Chat, as Analytics does.
@@ -167,7 +167,7 @@ describe('WorkAreasCard', () => {
     act(() => root.unmount());
     root = createRoot(container);
     await render(menu());
-    expect(container.textContent).toContain('12 of 12 sections');
+    expect(container.textContent).toContain('13 of 13 sections');
     expect(section('agents')).toBeNull();
   });
 
@@ -188,9 +188,13 @@ describe('WorkAreasCard with the simplified menu (SIMPLE_NAV)', () => {
     const at = listed.indexOf('action-center');
     expect(listed.slice(at, at + 2)).toEqual(['action-center', 'agents']);
     expect(section('agents').textContent).toBe('Agents · in Action Center');
-    expect(container.textContent).toContain('13 of 13 sections');
+    // Connect AI apps closes the list, as the button closes the menu; no work area narrows it.
+    expect(listed.at(-1)).toBe('connect-ai-apps');
+    expect(section('connect-ai-apps').textContent).toBe('Connect AI apps (MCP)');
+    expect(container.textContent).toContain('14 of 14 sections');
     await act(async () => chip('AEO/GEO & Audit').click());
     expect(section('agents').textContent).not.toContain('Not in your work areas');
     expect(section('agent').textContent).toContain('Not in your work areas');
+    expect(section('connect-ai-apps').textContent).not.toContain('Not in your work areas');
   });
 });

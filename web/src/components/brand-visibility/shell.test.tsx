@@ -188,6 +188,23 @@ describe('Visibility’s header and tabs', () => {
     expect(container.textContent).not.toContain('Brand Visibility');
   });
 
+  // The left menu has one line for Visibility: its tabs say which page shows.
+  it('mark the tab shown as current, on each tab', async () => {
+    for (const [path, tab] of [
+      ['/dashboard/insights', 'Overview'],
+      ['/dashboard/mentions', 'Mentions'],
+      ['/dashboard/citations', 'Citations'],
+    ] as const) {
+      await render(path);
+      expect(
+        [...container.querySelectorAll('nav[aria-label="Visibility"] a[aria-current="page"]')].map(
+          (a) => a.textContent,
+        ),
+        path,
+      ).toEqual([tab]);
+    }
+  });
+
   it('leave off a tab whose section the person’s menu hides, as the menu does', async () => {
     await render('/dashboard/mentions', <Tab />, ['citations']);
     expect(
@@ -208,21 +225,65 @@ describe('Visibility’s header and tabs', () => {
     expect(container.querySelector('[data-testid="run-line-loading"]')).toBeNull();
   });
 
-  it('put the tab’s own actions in the header, beside Reports', async () => {
+  it('put the tab’s own actions on the tabs’ row, before Reports and Run All', async () => {
     await render('/dashboard/citations');
     const slot = container.querySelector('[data-testid="tab-actions"]')!;
     expect(slot.textContent).toBe('Export CSV');
-    expect(container.querySelector('a[href="/dashboard/reports"]')?.textContent).toBe('Reports');
-    // The run buttons: admins and managers on a self-hosted install.
-    expect(container.textContent).toContain('Run All');
-    expect(container.textContent).toContain('Test Single Prompt');
+    // On the tabs' row's right, not in the title's (the redesign's header).
+    const actions = container.querySelector('[data-slot="visibility-actions"]')!;
+    expect(actions.contains(slot)).toBe(true);
+    expect(
+      actions.parentElement!.contains(container.querySelector('nav[aria-label="Visibility"]')),
+    ).toBe(true);
+    expect(container.querySelector('h1')!.parentElement!.contains(slot)).toBe(false);
+    // Reports is an icon named on hover, still the link to Reports.
+    const reports = actions.querySelector<HTMLAnchorElement>('a[href="/dashboard/reports"]')!;
+    expect(reports.getAttribute('aria-label')).toBe('Reports');
+    expect(reports.textContent).toBe('');
+    // The run buttons: admins and managers on a self-hosted install. Test
+    // Single Prompt is an icon; Run All keeps its word, the one word button.
+    const test = actions.querySelector<HTMLButtonElement>(
+      'button[aria-label="Test Single Prompt"]',
+    )!;
+    expect(test.textContent).toBe('');
+    const words = [...actions.querySelectorAll('button')].map((b) => b.textContent).filter(Boolean);
+    expect(words).toEqual(['Export CSV', 'Run All']);
+    // In that order: the tab's, Reports, Test Single Prompt, Run All.
+    const order = [...actions.querySelectorAll('a, button')].map(
+      (el) => el.getAttribute('aria-label') ?? el.textContent,
+    );
+    expect(order).toEqual(['Export CSV', 'Reports', 'Test Single Prompt', 'Run All']);
+  });
+
+  it('name Reports and Test Single Prompt on hover', async () => {
+    vi.useRealTimers();
+    await render('/dashboard/insights');
+    for (const name of ['Reports', 'Test Single Prompt']) {
+      const icon = container.querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
+      const trigger = icon.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      await act(async () => {
+        trigger.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        trigger.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+        trigger.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+      expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(name);
+      await act(async () => {
+        trigger.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        trigger.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    }
+    vi.useFakeTimers();
   });
 
   it('leave Run All to self-hosted installs', async () => {
     access.isCloud = true;
     await render('/dashboard/insights');
     expect(container.textContent).not.toContain('Run All');
-    expect(container.textContent).not.toContain('Test Single Prompt');
+    expect(container.querySelector('[aria-label="Test Single Prompt"]')).toBeNull();
+    // Reports is for everyone.
+    expect(container.querySelector('a[href="/dashboard/reports"]')).not.toBeNull();
   });
 });
 

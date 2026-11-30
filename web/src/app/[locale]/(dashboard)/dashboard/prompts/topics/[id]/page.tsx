@@ -90,6 +90,7 @@ function KpiCard({
   suffix?: string;
   hint?: string;
 }) {
+  const t = useTranslations('topics.detail');
   return (
     <Card title={hint}>
       <CardContent className="pt-6 pb-5">
@@ -122,7 +123,7 @@ function KpiCard({
               ) : null}
               {change > 0 ? '+' : ''}
               {change}
-              {suffix === '%' ? 'pts' : ''}
+              {suffix === '%' ? t('pts') : ''}
             </span>
           )}
         </div>
@@ -134,10 +135,11 @@ function KpiCard({
 // ─── Visibility trend chart ───────────────────────────────────────────────
 
 function VisibilityTrendChart({ data }: { data: VisibilityTrendPoint[] }) {
+  const t = useTranslations('topics.detail');
   if (data.length === 0) {
     return (
       <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
-        No data yet for this topic.
+        {t('noData')}
       </div>
     );
   }
@@ -154,6 +156,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
   const { id: topicId } = use(params);
   const router = useRouter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
+  const t = useTranslations('topics.detail');
+  const tTopics = useTranslations('topics');
 
   const [topic, setTopic] = useState<Topic | null>(null);
   const [summary, setSummary] = useState<InsightsSummary | null>(null);
@@ -181,12 +185,12 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
       setResults(detail.results);
     } catch (err) {
       console.error('Failed to load topic detail', err);
-      setError(err instanceof Error ? err.message : 'Failed to load this topic');
-      toast.error('Failed to load this topic');
+      setError(err instanceof Error ? err.message : t('loadFailed'));
+      toast.error(t('loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [activeBrandId, topicId]);
+  }, [activeBrandId, topicId, t]);
 
   useEffect(() => {
     loadData();
@@ -248,10 +252,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
       <div className="flex h-[60vh] items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
-            <h2 className="text-base font-semibold">No brand selected</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Select a brand from the top switcher first.
-            </p>
+            <h2 className="text-base font-semibold">{tTopics('noBrandTitle')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('noBrandBody')}</p>
           </CardContent>
         </Card>
       </div>
@@ -264,11 +266,11 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
             <AlertCircle className="mx-auto h-9 w-9 text-destructive/60" />
-            <h2 className="mt-3 text-base font-semibold">Couldn&apos;t load this topic</h2>
+            <h2 className="mt-3 text-base font-semibold">{t('loadErrorTitle')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{error}</p>
             <Button onClick={loadData} className="mt-4 gap-2" size="sm" variant="outline">
               <RotateCw className="h-3.5 w-3.5" />
-              Retry
+              {t('retry')}
             </Button>
           </CardContent>
         </Card>
@@ -294,7 +296,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
             className="mb-2 -ms-2 text-muted-foreground"
           >
             <ArrowLeft className="h-4 w-4 me-1" />
-            Topics
+            {t('back')}
           </Button>
           {loading && !topic ? (
             <Skeleton className="h-8 w-64" />
@@ -303,7 +305,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
               <h1 className="text-2xl font-bold tracking-tight">{topic.name}</h1>
             </div>
           ) : (
-            <h1 className="text-2xl font-bold">Topic not found</h1>
+            <h1 className="text-2xl font-bold">{t('notFound')}</h1>
           )}
         </div>
       </HeaderWithAiUsage>
@@ -319,30 +321,35 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
             icon={Eye}
-            label="Visibility"
+            label={tTopics('columns.visibility')}
             value={ownBrand?.score ?? 0}
             change={ownBrand?.scoreChange ?? null}
             hint={
               ownBrand
-                ? `Mentioned in ${ownBrand.mentionAnswers} answers · cited in ${ownBrand.citationAnswers} · appeared in ${ownBrand.visiblePrompts} of ${ownBrand.promptCount} prompts`
+                ? t('visibilityHint', {
+                    mentions: ownBrand.mentionAnswers,
+                    citations: ownBrand.citationAnswers,
+                    visible: ownBrand.visiblePrompts,
+                    total: ownBrand.promptCount,
+                  })
                 : undefined
             }
           />
           <KpiCard
             icon={Zap}
-            label="Brand mentions"
+            label={t('brandMentions')}
             value={formatNumber(summary.totalMentions)}
             change={summary.mentionsChange}
           />
           <KpiCard
             icon={Quote}
-            label="Citations"
+            label={tTopics('columns.citations')}
             value={formatNumber(summary.totalCitations)}
             change={summary.citationsChange}
           />
           <KpiCard
             icon={BarChart3}
-            label="Positive sentiment"
+            label={t('positiveSentiment')}
             value={summary.positiveSentimentPct}
             change={summary.sentimentChange}
             suffix="%"
@@ -354,10 +361,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Visibility trend</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Daily average visibility for this topic vs. competitor average
-            </p>
+            <CardTitle className="text-sm font-medium">{t('trendTitle')}</CardTitle>
+            <p className="text-xs text-muted-foreground">{t('trendSub')}</p>
           </CardHeader>
           <CardContent>
             {loading ? <Skeleton className="h-[260px]" /> : <VisibilityTrendChart data={trend} />}
@@ -365,8 +370,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Share of voice by platform</CardTitle>
-            <p className="text-xs text-muted-foreground">Brand vs. competitors on answer engines</p>
+            <CardTitle className="text-sm font-medium">{t('sovTitle')}</CardTitle>
+            <p className="text-xs text-muted-foreground">{t('sovSub')}</p>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -375,7 +380,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
               <ShareOfVoicePlatformChart data={sov.byPlatform} overallSov={sov.overallSov} />
             ) : (
               <div className="flex h-[260px] items-center justify-center text-sm text-muted-foreground">
-                No platform data yet.
+                {t('noPlatform')}
               </div>
             )}
           </CardContent>
@@ -389,11 +394,9 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium flex items-center gap-2">
               <Users className="h-4 w-4" />
-              Competitor comparison
+              {t('competitorsTitle')}
             </CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Your brand vs. direct competitors on this topic
-            </p>
+            <p className="text-xs text-muted-foreground">{t('competitorsSub')}</p>
           </CardHeader>
           <CardContent>
             {loading ? (
@@ -407,7 +410,11 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                       'flex items-center gap-3 py-2',
                       c.isOwnBrand && 'bg-primary/5 -mx-3 px-3 rounded',
                     )}
-                    title={`Appeared in ${c.visiblePrompts} of ${c.promptCount} prompts · avg score ${c.avgVisibilityScore}%`}
+                    title={t('competitorHint', {
+                      visible: c.visiblePrompts,
+                      total: c.promptCount,
+                      score: c.avgVisibilityScore,
+                    })}
                   >
                     <span className="w-5 text-xs text-muted-foreground tabular-nums text-end">
                       {i + 1}
@@ -415,7 +422,9 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                     <span className="flex-1 text-sm font-medium truncate">
                       {c.name}
                       {c.isOwnBrand && (
-                        <span className="ms-1.5 text-[10px] font-medium text-primary">YOU</span>
+                        <span className="ms-1.5 text-[10px] font-medium text-primary">
+                          {t('you')}
+                        </span>
                       )}
                     </span>
                     <span className="text-sm tabular-nums w-10 text-end">{c.score ?? '—'}</span>
@@ -439,7 +448,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground py-10 text-center">
-                No competitor mentions yet.
+                {t('noCompetitors')}
               </p>
             )}
           </CardContent>
@@ -448,10 +457,8 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
         {/* Top / Weak prompts */}
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Prompt performance</CardTitle>
-            <p className="text-xs text-muted-foreground">
-              Best & worst performing prompts in this topic (last 50 runs)
-            </p>
+            <CardTitle className="text-sm font-medium">{t('performanceTitle')}</CardTitle>
+            <p className="text-xs text-muted-foreground">{t('performanceSub')}</p>
           </CardHeader>
           <CardContent className="space-y-4">
             {loading ? (
@@ -460,15 +467,13 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                 <Skeleton className="h-24" />
               </>
             ) : promptList.length === 0 ? (
-              <p className="text-sm text-muted-foreground py-6 text-center">
-                No prompt results yet.
-              </p>
+              <p className="text-sm text-muted-foreground py-6 text-center">{t('noResults')}</p>
             ) : (
               <>
                 <div>
                   <div className="flex items-center gap-2 text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-2">
                     <TrendingUp className="h-3 w-3" />
-                    Top performers
+                    {t('top')}
                   </div>
                   <ul className="space-y-1.5">
                     {topPrompts.map((p) => (
@@ -477,7 +482,9 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                           {p.avg}%
                         </Badge>
                         <span className="flex-1 truncate">{p.text}</span>
-                        <span className="text-xs text-muted-foreground">{p.runs} runs</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t('runs', { count: p.runs })}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -485,7 +492,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                 <div>
                   <div className="flex items-center gap-2 text-xs font-medium text-rose-600 dark:text-rose-400 mb-2">
                     <TrendingDown className="h-3 w-3" />
-                    Needs improvement
+                    {t('weak')}
                   </div>
                   <ul className="space-y-1.5">
                     {weakPrompts.map((p) => (
@@ -494,7 +501,9 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                           {p.avg}%
                         </Badge>
                         <span className="flex-1 truncate">{p.text}</span>
-                        <span className="text-xs text-muted-foreground">{p.runs} runs</span>
+                        <span className="text-xs text-muted-foreground">
+                          {t('runs', { count: p.runs })}
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -504,7 +513,7 @@ export default function TopicDetailPage({ params }: { params: Promise<{ id: stri
                     href={`/dashboard/insights?topic=${topicId}`}
                     className="text-xs text-primary hover:underline"
                   >
-                    View all prompt results for this topic →
+                    {t('viewAll')}
                   </Link>
                 </div>
               </>

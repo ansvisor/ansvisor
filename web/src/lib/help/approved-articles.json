@@ -37,7 +37,11 @@
         "closed this week",
         "refreshed this week",
         "deleted actions",
-        "missing actions"
+        "missing actions",
+        "start here",
+        "open actions",
+        "at risk",
+        "opportunities"
       ],
       "synonyms": [
         "recommendations",
@@ -54,7 +58,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -77,12 +81,16 @@
           "text": "A dot beside an action's title, in the list and in its drawer, says what changed. It sits next to the status, which stays as it was.\n\n- **Red, with a !**: a task failed, the agent's last run on it failed, or its page didn't reach your CMS.\n- **Yellow**: a task waits for approval, a draft is in review, or the action is due today or overdue.\n- **Green**: its outcome was measured (Improved or No change) since you last opened it. Opening it clears the dot.\n- **Grey, pulsing**: an agent is working on it, its tasks are being written, or its draft is being written.\n\nRed and yellow are for admins and managers. Point at a dot to read why."
         },
         {
-          "heading": "Cards and filters",
-          "text": "The cards at the top count and filter the list, all but **Highest Priority**. Click one to narrow the table, and click it again to clear it.\n\n- **Top Actions**: the five highest-priority open actions.\n- **At Risk**: open Recover and Fix actions.\n- **Opportunities**: open Growth actions.\n- **In Progress**: actions someone is working on.\n- **Highest Priority**: the highest level among open actions; it doesn't filter.\n\nBelow them, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
+          "heading": "Summary cards",
+          "text": "Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities** to narrow the table to what it counts, and click it again to clear it.\n\n- **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.\n- **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.\n- **At risk**: open Recover and Fix actions, with their share of the open ones.\n- **Opportunities**: open Growth actions, with their share."
+        },
+        {
+          "heading": "Filters",
+          "text": "Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products."
         },
         {
           "heading": "New and closed actions",
-          "text": "Above the list, a line reads like \"55 open · 12 closed this week · 3 new since your last visit · 5 refreshed this week\". The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
+          "text": "The **Open actions** card reads like \"55 open actions\", \"3 new since your last visit\" when something is new, and \"12 closed this week\" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.\n\n- **New**: a mark beside each action created since your last visit on this browser, gone on the next one.\n- **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.\n- **Refreshed this week**: untouched for 30 days and replaced by a new action built from fresh data. Not counted as closed; its **History** names the new one.\n\nActions are never removed on their own. Closed ones stay under **Status: All**, with what happened in each one's **History**."
         },
         {
           "heading": "Action codes",
@@ -134,7 +142,7 @@
         },
         {
           "heading": "Export actions",
-          "text": "**Export CSV** on the Actions tab downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
+          "text": "**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.\n\nInside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history."
         },
         {
           "heading": "Send work here from other pages",
@@ -166,11 +174,11 @@
         "performance targets"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps the **History** title; **KPIs** is picked in the views below it. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
+          "text": "**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps History's line under the **Action Center** title; **KPIs** is picked in the views below the tabs. Pick the range (7d, 30d or 90d) at the right of the tabs. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to."
         },
         {
           "heading": "KPIs you can track",
@@ -190,7 +198,7 @@
         },
         {
           "heading": "Change your KPIs",
-          "text": "Click **Edit KPIs** (or **Configure KPIs**) to open the framework. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs."
+          "text": "Click **Add KPI** at the right of the tabs, or **Edit KPIs**, the settings icon beside it (point at it to see its name), to open the framework. **Configure KPIs** opens it too before any KPI is set. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs."
         },
         {
           "heading": "KPIs on an action",
@@ -218,7 +226,7 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -226,7 +234,7 @@
         },
         {
           "heading": "The tabs",
-          "text": "- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
+          "text": "Every tab is titled **Action Center**, with a line about the tab under it. At the right of the tabs sit the tab's date range and its actions, such as **Export CSV**; a less used action shows as an icon that names itself when you point at it.\n\n- **Today**: what changed since your last visit, today's focus and what waits for you.\n- **Actions**: every action, ranked by Priority Score.\n- **Signals**: what changed across your AI visibility data.\n- **Agents**: your agents and ready-to-use ones, when Chat's agents are on for your workspace.\n- **History**: what was done, and what it moved. **KPIs**, the goals you track for the brand, is one of its views.\n\nAdmins and managers open **Needs review**, where tasks the AI wrote without some of their details wait for a person, from **Waiting for you** on Today."
         },
         {
           "heading": "How the work flows",
@@ -238,7 +246,7 @@
         },
         {
           "heading": "A weekly routine",
-          "text": "Start each day from **Today's focus**, and work from the **Top Actions** card each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
+          "text": "Start each day from **Today's focus**, and work from the **Start here** card on **Actions** each week. Assign each action, set a due date, and close it as **Completed** when its tasks are done, so History can measure the result."
         }
       ]
     },
@@ -262,7 +270,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -270,7 +278,7 @@
         },
         {
           "heading": "Cards and filters",
-          "text": "The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for the selected range (7, 30 or 90 days) against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nFilter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it."
+          "text": "Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.\n\nFilter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.\n\n**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view."
         },
         {
           "heading": "Signal status",
@@ -305,7 +313,7 @@
         "did it work"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -313,7 +321,7 @@
         },
         {
           "heading": "Find an action in History",
-          "text": "Filter by range (7d, 30d, 90d, All), **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.\n\nClick an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**."
+          "text": "Pick the range (7d, 30d, 90d, All) at the right of the Action Center's tabs, then filter by **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.\n\nClick an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**."
         },
         {
           "heading": "How a result is measured",
@@ -798,11 +806,11 @@
         "log shipper"
       ],
       "plan": "growth",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **AI bots reading your site** section of **AI Traffic Analytics** shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
+          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic Analytics**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
         },
         {
           "heading": "What the section shows",
@@ -810,7 +818,7 @@
         },
         {
           "heading": "Connect AI bots",
-          "text": "Click **Connect** on the **AI bots** card in the Data sources strip, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one."
+          "text": "Click **Connect** on the **AI bots** card in the Data sources strip, on the **Overview** tab, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one."
         },
         {
           "heading": "Send logs from any server",
@@ -854,19 +862,23 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
           "text": "**AI Referral Traffic** in the sidebar opens the **AI Traffic Analytics** page. It measures real visits to your site from AI assistants, what those visits are worth, and whether AI is changing your Google traffic. Most analytics tools count these visits as direct or referral traffic; Ansvisor tells each assistant apart."
         },
         {
+          "heading": "The tabs",
+          "text": "The page has six tabs under its header. The one open is kept in the page's address, so a link or a reload opens it again; the page opens on **Overview**.\n\n- **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.\n- **Pages**: **Top Landing Pages** and the pages by status.\n- **Conversions**: where AI visitors convert, and the AI-sourced pipeline.\n- **Google Search**: the Search Console tables.\n- **AI bots**: which AI bots read your site.\n- **Visits**: **Recent AI Referral Visits**.\n\nThe date range and **Export** sit at the right of the tabs. Each tab loads its data when you open it."
+        },
+        {
           "heading": "Date range and changes",
-          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every section follows it.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
+          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every tab follows it.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
         },
         {
           "heading": "How visits are counted",
-          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, at the bottom, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
+          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
         },
         {
           "heading": "Summary line and cards",
@@ -886,11 +898,11 @@
         },
         {
           "heading": "Trend and platforms",
-          "text": "- **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.\n- **Platform Breakdown**: each AI platform's share of visits.\n- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.\n- **Top Landing Pages**: the pages with the most AI visits, and how often tracked answers cite them.\n\nAI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated."
+          "text": "- **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.\n- **Platform Breakdown**: each AI platform's share of visits.\n- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.\n- **Top Landing Pages**, on the **Pages** tab: the pages with the most AI visits, and how often tracked answers cite them.\n\nAI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated."
         },
         {
           "heading": "Where AI visitors convert",
-          "text": "With Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
+          "text": "On the **Conversions** tab, with Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
         },
         {
           "heading": "Which AI assistants count",
@@ -898,7 +910,7 @@
         },
         {
           "heading": "Export the page",
-          "text": "**Export** gives the whole page as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once."
+          "text": "**Export**, the download icon beside the date range (point at it to see its name), gives the whole page, every tab, as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once."
         },
         {
           "heading": "Weekly AI Traffic e-mail",
@@ -926,11 +938,11 @@
         "pipeline by ai engine"
       ],
       "plan": "growth",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**AI-sourced pipeline** on the AI Traffic page shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
+          "text": "**AI-sourced pipeline**, on the **Conversions** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
         },
         {
           "heading": "What the numbers mean",
@@ -942,7 +954,7 @@
         },
         {
           "heading": "When it updates",
-          "text": "Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** on the HubSpot card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.\n\nWhen the brand switches to another HubSpot account, or disconnects HubSpot, the contacts and deals read from the old account are removed at once. With a new account, the section fills again after its first read."
+          "text": "Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** in HubSpot's panel: click the **HubSpot** card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.\n\nWhen the brand switches to another HubSpot account, or disconnects HubSpot, the contacts and deals read from the old account are removed at once. With a new account, the section fills again after its first read."
         }
       ]
     },
@@ -964,11 +976,11 @@
         "ai taking google clicks"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Pages** section of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why. Below it, the Google Search Console tables show whether AI is changing your Google traffic."
+          "text": "The **Pages** tab of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic."
         },
         {
           "heading": "The Pages tabs",
@@ -1017,7 +1029,7 @@
         "first touch"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -1041,7 +1053,7 @@
         },
         {
           "heading": "Where you see the results",
-          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
+          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
         },
         {
           "heading": "Ask Chat",
@@ -1075,11 +1087,11 @@
         "send the snippet to my developer"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Data sources** strip at the top of **AI Traffic Analytics** shows the four sources the page reads, and each one's state. A section whose source isn't connected stays on the page with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
+          "text": "The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, and each one's state. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
         },
         {
           "heading": "What each source adds",
@@ -1087,7 +1099,7 @@
         },
         {
           "heading": "Add the tracking snippet",
-          "text": "Until the snippet is seen on your site, the page opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nOn the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab."
+          "text": "Until the snippet is seen on your site, the **Overview** tab opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nOn the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab."
         },
         {
           "heading": "Check that the snippet works",
@@ -1279,7 +1291,7 @@
         "feed fixes"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -1287,7 +1299,7 @@
         },
         {
           "heading": "Open Agents",
-          "text": "Click **Agents** under **Action Center** on the left menu. The page is titled **Agents**, with the Action Center's tabs under it. It is also in the chat menu, under **Inbox**, as **Agents** with an arrow ↗, since it opens outside Chat, and **New** until you first open it. Old links to Agent Center still open it.\n\n**Your agents** comes first, with **Ready to use** under it. **Ask Chat to make one** opens Chat with a request filled in for you to send; **New agent** opens the form. In **Your agents**, the filters above the list show how many agents each holds:\n\n- **Mine**: the agents you own.\n- **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.\n- **Paused** and **Archived**: agents that are off.\n\nType in **Search by name or skill** to find an agent by its name or by a skill it uses."
+          "text": "Click **Agents** under **Action Center** on the left menu: the **Action Center** page opens on its **Agents** tab. It is also in the chat menu under **Inbox**, as **Agents** with an arrow ↗ (it opens outside Chat), and **New** until you first open it. Old Agent Center links still open it.\n\n**Your agents** comes first, **Ready to use** under it. At the tabs' right, **New agent** opens the form; the sparkle icon, **Ask Chat to make one**, opens Chat with a request filled in for you to send. In **Your agents**, the filters above the list show how many agents each holds:\n\n- **Mine**: the agents you own.\n- **Workspace**: the agents shared with everyone in your workspace. Admins also see their teammates' private agents here.\n- **Paused** and **Archived**: agents that are off.\n\nType in **Search by name or skill** to find an agent by name or by a skill it uses."
         },
         {
           "heading": "Ready-to-use agents",
@@ -1335,7 +1347,7 @@
         },
         {
           "heading": "Shopping Feed Advisor",
-          "text": "**Shopping Feed Advisor** runs every Monday at 09:00 on **Auto, ask before changes**. It is made for e-commerce brands and needs a product catalog: connect one in **Settings › Integrations › Catalog**. Each run checks every live product in your catalog for what AI shopping answers need: a GTIN, a photo, a price, stock, a full description that says early on what the product is, a category and a brand. It lists the gaps by impact, the readiness points your catalog loses on each, and gives example products and a fix for each gap. It never changes your store or feed. Sending a fix to the Action Center is a card you approve. In Chat, the same skill is **/feed-advisor**."
+          "text": "**Shopping Feed Advisor** runs every Monday at 09:00 on **Auto, ask before changes**. It is made for e-commerce brands and needs a product catalog: connect one on the **Product catalog** card in **Settings › Integrations**. Each run checks every live product in your catalog for what AI shopping answers need: a GTIN, a photo, a price, stock, a full description that says early on what the product is, a category and a brand. It lists the gaps by impact, the readiness points your catalog loses on each, and gives example products and a fix for each gap. It never changes your store or feed. Sending a fix to the Action Center is a card you approve. In Chat, the same skill is **/feed-advisor**."
         },
         {
           "heading": "Crawler & Technical Fixer",
@@ -1359,7 +1371,7 @@
         },
         {
           "heading": "Which agent used the most AI",
-          "text": "To compare agents, open **Settings › Billing**. Under **This period's AI usage**, **By agent** lists the 5 agents that used the most this period, highest first, then **Other agents** and what used the rest: **Chat (no agent)**, the Content Editor, the Action Center and Improve. Click an agent to open its page. A deleted agent's use shows as **Deleted agent**, and an agent you can't see counts in **Other agents**. The AI usage meter's panel names the top one, for example **Top agent this period: Weekly report · 12%**."
+          "text": "To compare agents, open **Settings › Plans & billing**. In the plan summary at the top, under **This period's AI usage**, click **What used it**: **By agent** lists the 5 agents that used the most this period, highest first, then **Other agents** and what used the rest: **Chat (no agent)**, the Content Editor, the Action Center and Improve. Click an agent to open its page. A deleted agent's use shows as **Deleted agent**, and an agent you can't see counts in **Other agents**. The AI usage meter's panel names the top one, for example **Top agent this period: Weekly report · 12%**."
         },
         {
           "heading": "What this agent did",
@@ -1750,7 +1762,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-11-22",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -1974,7 +1986,7 @@
         },
         {
           "heading": "The chat menu",
-          "text": "The chat menu on the left of Chat lists your chats. **New chat** starts a new one. **Home** and **Inbox** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**."
+          "text": "In Chat, the main menu on the left becomes the chat menu and lists your chats. **New chat** starts a new one. **Home** and **Inbox** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**."
         },
         {
           "heading": "Agents at work and Chats",
@@ -1990,15 +2002,15 @@
         },
         {
           "heading": "Hide the chat menu",
-          "text": "Click the panel button next to **New chat**, or press Ctrl+\\ (⌘\\ on a Mac), to hide the menu and give the chat the whole width. A small bar at the top then keeps **New chat** and your runs at hand. The runs button, at the top right while the menu shows, reads **Runs · 2 running**, or **Runs · none running**; click it to see each run. Chat remembers your choice on every device. On a narrow window the menu opens over the page instead. Ctrl+Shift+O (⌘⇧O) starts a new chat from anywhere in Chat."
+          "text": "Click the panel button next to **New chat**, the **«** at the bottom of the menu, or press Ctrl+\\ (⌘\\ on a Mac), to fold the menu to a narrow bar of icons and give the chat the room. A small bar at the top then keeps **New chat**, search, your runs and **Inbox** at hand; **»** opens the menu again. The runs button, at the top right while the menu shows, reads **Runs · 2 running**, or **Runs · none running**; click it to see each run. Chat remembers your choice on every device. On a narrow window the menu opens over the page instead. Ctrl+Shift+O (⌘⇧O) starts a new chat from anywhere in Chat."
         },
         {
           "heading": "Move around Chat",
-          "text": "Pages under Chat, such as **Inbox** and **All chats**, show **← Back to Chat** at the top left, next to where you are, such as Chat › All chats. It takes you back to the chat you last had open in this tab, or to Chat Home. Click **Chat** in the path for Chat Home; **Chat** in the main menu always opens Chat Home too.\n\nEsc closes only the box or menu on top, such as search or a **⋯** menu, and never leaves the page."
+          "text": "Pages under Chat, such as **Inbox** and **All chats**, show **← Back to Chat** at the top left, next to where you are, such as Chat › All chats. It takes you back to the chat you last had open in this tab, or to Chat Home. Click **Chat** in the path for Chat Home; the **Chat** icon at the top of the menu always opens Chat Home too.\n\nEsc closes only the box or menu on top, such as search or a **⋯** menu, and never leaves the page."
         },
         {
-          "heading": "The main menu in Chat",
-          "text": "In Chat, the main menu on the left is a narrow bar of icons, so the chat has room. It stays narrow when you point at it, so it never covers the chat menu; point at an icon to see its name. Click the Ansvisor logo to open the menu whole, and again to make it narrow. Chat remembers your choice on every device.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
+          "heading": "Chat and Workspace",
+          "text": "Two icons at the top of the main menu switch between **Chat** and **Workspace**; point at one to see its name. **Chat** shows the chat menu and opens Chat Home. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
         },
         {
           "heading": "Manage a chat",
@@ -2138,7 +2150,7 @@
         "hook up"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -2154,7 +2166,7 @@
         },
         {
           "heading": "Connect, reconnect and disconnect",
-          "text": "Only Admins connect tools. **Connect** opens the tool's card in Settings, Integrations, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.\n\n**Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.\n\nIf you're not an Admin, click **Ask your Admin to connect** to send them a request."
+          "text": "Only Admins connect tools. **Connect** opens the tool's panel in **Settings › Integrations**, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.\n\n**Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.\n\nIf you're not an Admin, click **Ask your Admin to connect** to send them a request."
         },
         {
           "heading": "Tools that aren't listed",
@@ -2979,7 +2991,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-11-23",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3007,7 +3019,7 @@
         },
         {
           "heading": "Export CSV",
-          "text": "**Export CSV**, in Visibility's header while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n\n**Source Types** has no export."
+          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n\n**Source Types** has no export: there the icon is greyed out, and says so when you point at it."
         },
         {
           "heading": "Source types",
@@ -3096,7 +3108,7 @@
         "sites that skip us"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3116,7 +3128,7 @@
         },
         {
           "heading": "Filters and export",
-          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
+          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV**, the download icon at the right of Visibility's tabs, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
         },
         {
           "heading": "Close a gap with these sources",
@@ -3149,7 +3161,7 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3161,7 +3173,7 @@
         },
         {
           "heading": "Add a competitor",
-          "text": "Click **Add Competitor** and fill in:\n\n- **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.\n- **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.\n- **Type** (optional): what kind of competitor it is. See **Competitor types** below.\n\nClick **Add**."
+          "text": "Click **Add**, at the right of the date range under the page's title, and fill in:\n\n- **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.\n- **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.\n- **Type** (optional): what kind of competitor it is. See **Competitor types** below.\n\nClick **Add**."
         },
         {
           "heading": "Competitor types",
@@ -3169,7 +3181,7 @@
         },
         {
           "heading": "Suggest competitors",
-          "text": "**Suggest competitors** researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
+          "text": "**Suggest competitors**, the sparkle icon beside **Add** (point at it to see its name), researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
         },
         {
           "heading": "Add a competitor from Citations",
@@ -3189,7 +3201,7 @@
         },
         {
           "heading": "When the workspace is read-only",
-          "text": "On Ansvisor Cloud, while the workspace is read-only, **Add Competitor**, **Suggest competitors** and removing a competitor open the plan dialog instead."
+          "text": "On Ansvisor Cloud, while the workspace is read-only, **Add**, **Suggest competitors** and removing a competitor open the plan dialog instead."
         }
       ]
     },
@@ -3217,7 +3229,7 @@
         "group competitors"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3225,7 +3237,7 @@
         },
         {
           "heading": "Tracked Competitors",
-          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" **Export CSV** on the card downloads every brand's scores, visible prompts, mentions and citations."
+          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
         },
         {
           "heading": "Order and rank",
@@ -3296,7 +3308,7 @@
         "also known as"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3304,7 +3316,7 @@
         },
         {
           "heading": "Merge competitors",
-          "text": "Click **Merge** in **Tracked Competitors** (point at it: \"Merge duplicate competitors\", such as two domains of one brand). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.\n\nThe one you keep keeps its name, type and logo. The names and domains of the others become its other names, shown as **Also:** on its card. From the merge on, an answer that names any of them, or cites their sites, counts for the one you kept.\n\nThe others leave your list, comparisons, share of voice, Chat and the Action Center. A merged competitor can't be added again: unmerge it instead.\n\nWhen two competitors share a website or a name, the page asks **These may be the same company**. Click **Merge…** to start with both, or close it."
+          "text": "In **Tracked Competitors**, click the merge icon (point at it: **Merge duplicate competitors (e.g. two domains of one brand)**). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.\n\nThe one you keep keeps its name, type and logo. The names and domains of the others become its other names, shown as **Also:** on its card. From the merge on, an answer that names any of them, or cites their sites, counts for the one you kept.\n\nThe others leave your list, comparisons, share of voice, Chat and the Action Center. A merged competitor can't be added again: unmerge it instead.\n\nWhen two competitors share a website or a name, the page asks **These may be the same company**. Click **Merge…** to start with both, or close it."
         },
         {
           "heading": "Numbers from before the merge",
@@ -3392,11 +3404,11 @@
         "connect my website"
       ],
       "plan": "all",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go."
+          "text": "To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected: click its card, under **CMS**, and its panel opens on the side. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go."
         },
         {
           "heading": "Connect Webflow",
@@ -3420,7 +3432,7 @@
         },
         {
           "heading": "Send to your HubSpot blog",
-          "text": "HubSpot is connected on its own card, under **CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot."
+          "text": "HubSpot is connected on its own card, under **Alerts & CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot."
         },
         {
           "heading": "Replace or disconnect",
@@ -3527,11 +3539,15 @@
         "finish a page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. **Editor** in the sidebar takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write."
+          "text": "The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. The **Editor** tab of **Content** takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write."
+        },
+        {
+          "heading": "More room while you write",
+          "text": "While a draft is open, the sidebar folds to its icons so the page has the room. Point at the icons to open it over the page for a moment, or click **»** at their bottom to keep it open while you stay in the editor. Leaving the editor puts the sidebar back the way you keep it: whether you keep it open elsewhere doesn't change."
         },
         {
           "heading": "The header",
@@ -3642,11 +3658,11 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Library**, under **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor."
+          "text": "The **Library**, a tab of **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor."
         },
         {
           "heading": "The tabs",
@@ -3670,7 +3686,7 @@
         },
         {
           "heading": "Export the list",
-          "text": "**Export** in the header downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:\n\n- **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.\n- **Export Word**: one document, each draft starting on a page of its own."
+          "text": "**Export**, the download icon at the right of Content's tabs beside **New content** (point at it to see its name), downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:\n\n- **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.\n- **Export Word**: one document, each draft starting on a page of its own."
         },
         {
           "heading": "Shopping path check for online shops",
@@ -3699,11 +3715,15 @@
         "content suggestions"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Opportunities** page, under **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on."
+          "text": "**Opportunities**, the first tab of **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on."
+        },
+        {
+          "heading": "The header and the tabs",
+          "text": "Each Content page has the **Content** title, with the page's own line under it. Under that, one row holds Content's tabs, **Opportunities**, **Plan**, **Editor** and **Library**, and on its right the page's buttons. On Opportunities these are **Export CSV** (the download icon), **Webhook Settings** (the settings icon) and **New opportunities**. Point at an icon, or tab to it, to see its name."
         },
         {
           "heading": "What the counts count",
@@ -3719,7 +3739,7 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the top right, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",
@@ -3797,11 +3817,11 @@
         "editorial plan"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Content plan**, **Plan** under **Content** in the sidebar, ranks what to create, optimize or protect next. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the top right."
+          "text": "The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**."
         },
         {
           "heading": "The four cards",
@@ -4161,11 +4181,11 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. **Editor** in the sidebar opens it too when you have no draft to go back to, or when that draft was deleted or archived."
+          "text": "**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. The **Editor** tab of **Content** opens it too when you have no draft to go back to, or when that draft was deleted or archived."
         },
         {
           "heading": "Create a new page",
@@ -4306,7 +4326,7 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-11-14",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4314,7 +4334,7 @@
         },
         {
           "heading": "Green: New results",
-          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Overview**, **Mentions** and **Citations** under **Visibility**, and on **Tracked Prompts** under **Prompts**. **Visibility** also says **New results** beside its name. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
+          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
         },
         {
           "heading": "Yellow: Needs you",
@@ -4329,8 +4349,8 @@
           "text": "A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), today's tracking is running (**Visibility** and **Tracked Prompts**), or an audit is running (**Audit**). It goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still."
         },
         {
-          "heading": "When a menu is folded",
-          "text": "When a submenu, a group such as **Analytics** or the whole menu is folded, the dot shows on the item's icon or the group's name. Red wins over yellow, yellow over green and green over grey. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too."
+          "heading": "Areas and their tabs",
+          "text": "The menu has one line per area, and an area's dot is the strongest of its pages': red wins over yellow, yellow over green and green over grey. The tabs at the top of the area's page show which page it is, with the same dot beside the tab's name. When the menu is folded to icons, the dot shows on the area's icon. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too."
         },
         {
           "heading": "In Chat and on agent cards",
@@ -4449,7 +4469,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4457,11 +4477,11 @@
         },
         {
           "heading": "Which mode you start in",
-          "text": "On Ansvisor Cloud, new people start in dark mode for now. The sign-up, sign-in and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode."
+          "text": "On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log in** and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode."
         },
         {
           "heading": "Switch the mode",
-          "text": "Open the main menu: its sun or moon button sits beside the Ansvisor logo, at the top. When the menu is folded to icons, the button is hidden until you open it. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
+          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
         {
           "heading": "The account menu",
@@ -4598,7 +4618,10 @@
         "mention rate",
         "net sentiment",
         "co-mentioned",
-        "mentions tab"
+        "mentions tab",
+        "search mentions",
+        "filter by prompt text",
+        "search keywords"
       ],
       "synonyms": [
         "where AI names my brand",
@@ -4611,15 +4634,19 @@
         "answers view"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment page) shows where AI answers name your brand, in what tone, and next to which competitors. Open it from the tabs under Visibility's header, or from **Visibility › Mentions** in the sidebar. It reads the answers your tracking already stores, so opening it or changing a filter never asks an AI model again. It has three views of its own: **Overview**, **Mentions** and **Perception**."
+          "text": "The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment page) shows where AI answers name your brand, in what tone, and next to which competitors. Open it from the tabs under Visibility's header, or from **Visibility › Mentions** in the sidebar. It reads the answers your tracking already stores, so opening it or changing a filter never asks an AI model again. It has three views of its own: **Summary**, **Answers** and **Perception**."
         },
         {
           "heading": "Filters",
-          "text": "All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text, also on the Perception view, where the box reads *Search keywords…*. The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
+          "text": "All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them."
+        },
+        {
+          "heading": "Search",
+          "text": "On **Answers**, **Search** is a box across the filter bar. On **Summary** and **Perception** it is a small search button instead: **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words."
         },
         {
           "heading": "Summary view",
@@ -4635,7 +4662,7 @@
         },
         {
           "heading": "Copy summary and Export CSV",
-          "text": "Visibility's header has these buttons on this tab. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page."
+          "text": "On this tab, two icons sit at the right of Visibility's tabs; point at one to see its name. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page."
         }
       ]
     },
@@ -5074,10 +5101,11 @@
         "background searches",
         "AI search queries",
         "what the AI searched",
-        "not shared"
+        "not shared",
+        "about query fan-out"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5085,7 +5113,11 @@
         },
         {
           "heading": "Which engines share their searches",
-          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI and the Claude and Gemini API models don't share them: their chips say **not shared**, and a note under the chips names them. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. A note at the top of the tab says so."
+          "text": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode, Gemini, Bing AI Mode, Meta AI and the Claude and Gemini API models don't share them: their chips say **not shared** and come last, with an **(i)** whose tooltip says why they can't appear here. Microsoft Copilot shared them until November 2026; Ansvisor now tracks Bing AI Mode in its place, which doesn't. Perplexity shared them too, but Ansvisor no longer tracks it. Searches from their past answers still show for the dates you pick.\n\nNew searches now come from ChatGPT only, so the tab lists fewer of them than before. The **(i)** beside the **Query Fan-out** title says so."
+        },
+        {
+          "heading": "What the view shows",
+          "text": "A short line under the **Query Fan-out** title says what the open view lists. Hover or focus the **(i)** beside the title for the full explanation of that view, and where the searches come from."
         },
         {
           "heading": "Engines",
@@ -5101,7 +5133,7 @@
         },
         {
           "heading": "Track a search as a prompt",
-          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first."
+          "text": "Admins and managers can click **+** on a search to track it as a prompt of its own and measure your visibility on it. The row then reads **Tracked**, which opens the new prompt. A brand without topics is asked to add one first.\n\nEach search you track uses one of your plan's prompt locations; a line under the tab's short description says how many are left. When none are left, **+** still adds the search, saved **Waiting · plan full**, and the line and the button's hover say so first."
         },
         {
           "heading": "Pick the date range",
@@ -5183,6 +5215,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "full text",
+        "compact",
+        "read the whole prompt",
         "what is a prompt",
         "how to find the best prompts",
         "prompts guide",
@@ -5218,7 +5253,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5249,8 +5284,12 @@
           "text": "When some active prompts have no volume yet, a line under the filters says **Volume and competition missing for N prompts**. Those prompts are tracked as usual, with their visibility, mentions, citations and positions; only these two columns wait for a volume check. Admins and managers click **Analyze** to run it.\n\nA new prompt has no results until it's first asked. Until then, for its first two days, the row says **Within 24h** in its first figure column, such as Visibility. While a new brand's first tracking runs, it says **Arriving now** instead: that tracking is asking it. A paused prompt says **Paused** there when the Status column is hidden. An older prompt with no results in the range, such as days without a run, shows a dash, as does a range that ended before today."
         },
         {
+          "heading": "Read each prompt in full",
+          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\n**Full text** | **Compact**, beside **Columns**, picks how prompts show: **Full text**, the default, shows them whole; **Compact** cuts each at two lines for a shorter table. Hover a cut prompt to read it all, or use its **Show full text** button. Your choice is kept in this browser, and the **Locations** view follows it too."
+        },
+        {
           "heading": "Choose your columns",
-          "text": "**Columns**, beside the search box, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+          "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
         },
         {
           "heading": "Share a column view with the brand",
@@ -5551,11 +5590,11 @@
         "what changed after publishing"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with **What Ansvisor did for you**, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe button appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change."
+          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change."
         },
         {
           "heading": "What shipped means",
@@ -5612,15 +5651,15 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
+          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view it opens on. On Growth, it adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
         },
         {
           "heading": "Slots",
-          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
         },
         {
           "heading": "Meta AI slots",
@@ -5628,7 +5667,7 @@
         },
         {
           "heading": "Volume discount",
-          "text": "The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. The card shows your discount and what to add for the next step. It applies to slots only; a plan discount code stays on your plan."
+          "text": "The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan."
         },
         {
           "heading": "Add more to your plan (Growth)",
@@ -5636,7 +5675,7 @@
         },
         {
           "heading": "Review and pay",
-          "text": "Pick what you want. The cart then shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added or removed and what was charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if your plan is set to end, keep it first."
+          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
         },
         {
           "heading": "AI credit packs (no longer sold)",
@@ -5668,7 +5707,7 @@
         },
         {
           "heading": "What the monthly AI allowance covers",
-          "text": "The plan cards in **Settings › Billing** give a rough guide: Starter's monthly AI allowance writes up to 25 new pages or optimizes up to 50 pages, and Growth's up to 125 or 250. The allowance is shared with Chat, agents and the other AI features, so using those leaves fewer pages. Longer pages and a costlier AI model use more of it."
+          "text": "The plan cards under **Plans** in **Settings › Plans & billing** give a rough guide: Starter's monthly AI allowance writes up to 25 new pages or optimizes up to 50 pages, and Growth's up to 125 or 250. The allowance is shared with Chat, agents and the other AI features, so using those leaves fewer pages. Longer pages and a costlier AI model use more of it."
         }
       ]
     },
@@ -5695,7 +5734,7 @@
         "connect my ai account"
       ],
       "plan": "enterprise",
-      "updated": "2026-11-01",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5703,11 +5742,11 @@
         },
         {
           "heading": "Add a key",
-          "text": "1. Open **Settings › AI Providers**. Only admins can add, replace or remove keys.\n2. Click **Add key** next to the provider and paste the key.\n3. If you save keys for more than one provider, click **Use for Chat** next to the one Chat should run on.\n\nKeys are stored encrypted, and nobody can read a saved key back. If the server can no longer read the saved key, Chat stops rather than run on your plan's monthly AI limit: save the key again."
+          "text": "1. Open **Settings › AI Providers**. Only admins can add, replace or remove keys.\n2. Under **Other providers**, find the provider's card and click **Add key**, then paste the key.\n3. If you save keys for more than one provider, click **Use for Chat** on the one Chat should run on.\n\nThe key Chat uses sits on its own card at the top, marked **Used by Chat**, with its model, its last four characters, when and by whom it was saved, and whether it works. Its **Test**, **Replace** and the bin icon to remove it are on that card. Hover the **(i)** next to the page's title for how own keys work.\n\nKeys are stored encrypted, and nobody can read a saved key back. If the server can no longer read the saved key, Chat stops rather than run on your plan's monthly AI limit: save the key again."
         },
         {
           "heading": "Agents on your key",
-          "text": "Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use next to it. Chat you use yourself doesn't count toward it.\n\nAnsvisor measures what agents use at the providers' list prices, so these numbers are estimates of your bill. At the limit, agents pause, and they can't be run by hand either. They start again by themselves when the month renews or when an admin raises the limit. Set a spending limit with your provider too: its bill is the real one."
+          "text": "Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use, marked **Estimated**; its **(i)** explains the estimate. Chat you use yourself doesn't count toward it.\n\nAnsvisor measures what agents use at the providers' list prices, so these numbers are estimates of your bill. At the limit, agents pause, and they can't be run by hand either. They start again by themselves when the month renews or when an admin raises the limit. Set a spending limit with your provider too: its bill is the real one."
         },
         {
           "heading": "When agents near the limit",
@@ -5758,11 +5797,11 @@
         },
         {
           "heading": "Cancel",
-          "text": "In **Settings › Billing**, an admin clicks **Cancel Subscription**. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period."
+          "text": "In **Settings › Plans & billing**, an admin opens **Plans** and clicks **Cancel Subscription**, the small link at the bottom of the plans. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period."
         },
         {
           "heading": "While the plan runs out",
-          "text": "A thin band at the top of every page reads **Your plan ends on** and the date. For a canceled free trial, it says the trial ends on that date and the plan won't start.\n\nAn admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** in **Settings › Billing** does the same. Other members see a note to ask an admin.\n\nThe band's close button hides it in that browser tab. It comes back in a new tab, after the browser is closed, and when the plan is canceled to another date."
+          "text": "A thin band at the top of every page reads **Your plan ends on** and the date. For a canceled free trial, it says the trial ends on that date and the plan won't start.\n\nAn admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** under **Plans** in **Settings › Plans & billing** does the same; while the plan runs out, the page opens on **Plans**. Other members see a note to ask an admin.\n\nThe band's close button hides it in that browser tab. It comes back in a new tab, after the browser is closed, and when the plan is canceled to another date."
         },
         {
           "heading": "When the plan has ended",
@@ -5847,7 +5886,7 @@
         "sync product variants"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5855,7 +5894,7 @@
         },
         {
           "heading": "Connect your store",
-          "text": "An Ansvisor admin or manager with access to the brand can connect its catalog. Create a store API account in BigCommerce with **Products** set to **read-only**. From its API path, copy the store hash between **/stores/** and the next slash. Keep the access token handy.\n\nIn **Settings › Integrations › Product catalog**, select the brand and choose **Connect BigCommerce**. Enter the public storefront address shoppers use, the store hash and the access token. If the sign-in is refused, check that the token belongs to that store and has permission to read products."
+          "text": "An Ansvisor admin or manager with access to the brand can connect its catalog. Create a store API account in BigCommerce with **Products** set to **read-only**. From its API path, copy the store hash between **/stores/** and the next slash. Keep the access token handy.\n\nSelect the brand, open **Settings › Integrations** and click the **BigCommerce** card, under **Stores**. Its panel opens on the product catalog: choose **Connect BigCommerce**. Enter the public storefront address shoppers use, the store hash and the access token. If the sign-in is refused, check that the token belongs to that store and has permission to read products."
         },
         {
           "heading": "Refresh the catalog",
@@ -5881,7 +5920,7 @@
         "switch google account"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5893,7 +5932,7 @@
         },
         {
           "heading": "See which brand uses which account",
-          "text": "In **Settings › Integrations**, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings."
+          "text": "In **Settings › Integrations**, click the **Google Search Console** or **Google Analytics** card. In its panel, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings."
         },
         {
           "heading": "When the properties can't be read",
@@ -5921,7 +5960,7 @@
         "disconnect hubspot"
       ],
       "plan": "growth",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5929,7 +5968,7 @@
         },
         {
           "heading": "Connect HubSpot",
-          "text": "Open **Settings › Integrations** and find **HubSpot** under **CRM**. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:\n\n- **Mark contacts who came from an AI answer**: Ansvisor creates a property group called **Ansvisor** with six contact properties, fills them on contacts who first came from an AI answer and then converted, and reads those contacts and their deals for its report. A contact that already has an AI source keeps it.\n- **Send pages to HubSpot as drafts**: lets Send to CMS create draft pages. You publish them in HubSpot.\n\nTick at least one, click **Continue to HubSpot**, then sign in to HubSpot and approve the access in the window that opens."
+          "text": "Open **Settings › Integrations** and click the **HubSpot** card, under **Alerts & CRM**: its panel opens on the side. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:\n\n- **Mark contacts who came from an AI answer**: Ansvisor creates a property group called **Ansvisor** with six contact properties, fills them on contacts who first came from an AI answer and then converted, and reads those contacts and their deals for its report. A contact that already has an AI source keeps it.\n- **Send pages to HubSpot as drafts**: lets Send to CMS create draft pages. You publish them in HubSpot.\n\nTick at least one, click **Continue to HubSpot**, then sign in to HubSpot and approve the access in the window that opens."
         },
         {
           "heading": "Send pages to your HubSpot blog",
@@ -5973,7 +6012,7 @@
         "crawl my new page"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5981,7 +6020,7 @@
         },
         {
           "heading": "Set it up",
-          "text": "In **Settings › Integrations**, find **IndexNow** under the CMS cards, for the brand open now, and click **Set up IndexNow**. Admins and managers can do this.\n\n1. Ansvisor makes a key. Make a text file named after it, ending in .txt, that holds only the key. **Copy key** puts it on your clipboard.\n2. Put the file at your site's root, on the domain the card shows, so it opens at the address under the key.\n3. Click **Check**. When Ansvisor finds the file, the card says **On**."
+          "text": "In **Settings › Integrations**, click the **IndexNow** card, under **CMS**, for the brand open now. In its panel, click **Set up IndexNow**. Admins and managers can do this.\n\n1. Ansvisor makes a key. Make a text file named after it, ending in .txt, that holds only the key. **Copy key** puts it on your clipboard.\n2. Put the file at your site's root, on the domain the card shows, so it opens at the address under the key.\n3. Click **Check**. When Ansvisor finds the file, the card says **On**."
         },
         {
           "heading": "What happens next",
@@ -6021,7 +6060,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6029,7 +6068,11 @@
         },
         {
           "heading": "Connect from the menu",
-          "text": "Click **MCP** in the left menu, right under **Chat**. The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup."
+          "text": "Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup."
+        },
+        {
+          "heading": "Hide the MCP button",
+          "text": "An admin can take the **MCP** button off a role's menu, or one person's, in **Settings › Menu access**. Only the button goes: MCP still works for them, with their role's rights, and **Settings › MCP & API Keys** still connects apps."
         },
         {
           "heading": "Connect Claude or ChatGPT by signing in",
@@ -6091,40 +6134,52 @@
         "role menu",
         "customize menu",
         "sidebar sections",
-        "fold menu group"
+        "page tabs",
+        "menu preview",
+        "connect ai apps",
+        "mcp button"
       ],
       "synonyms": [
         "hide pages from users",
         "left menu per role",
         "restrict menu",
-        "simplify sidebar"
+        "simplify sidebar",
+        "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team**."
+          "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Point at the **(i)** beside the page's subtitle for these rules. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team & access**.\n\nThe page has three tabs: **Roles**, **People** (with how many people it lists) and **Who can change**."
         },
         {
-          "heading": "Fold a group on your menu",
-          "text": "Click a group's title on the left menu, **Analytics** or **Execution**, to fold it, and again to open it; the arrow on its right shows which. This browser remembers it, and a folded group opens by itself when you go to one of its pages. **Chat** sits above the groups, so it doesn't fold. **Action Center** is first in **Execution** and folds with it; its own tabs also fold under it."
-        },
-        {
-          "heading": "Who can change menus",
-          "text": "Admins change menus, and can let managers do it too: under **Who can change menus**, switch a manager on. That manager then sees **Menu access** in Settings, and nothing else of the admins' settings. They change what each role sees and every non-admin's menu, never an admin's.\n\nOnly admins choose who changes menus. A manager who becomes another role stops changing menus."
+          "heading": "One line per area",
+          "text": "The left menu has one line per area, under **Analytics** and **Execution**, and no submenus. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
-          "text": "**Sections each role sees** lists the left menu's sections, by group, with a column for each role. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off. **Agents · in Action Center**, under it, can be hidden on its own.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there. **Agents** is in every set.\n\nUntil an admin hides something, every role sees every section."
+          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
+        },
+        {
+          "heading": "Connect AI apps (MCP)",
+          "text": "**Connect AI apps (MCP)**, under **Bottom of the menu**, is the **MCP** button at the foot of the left menu. Untick it to take the button off a role's menu. Only the button goes: MCP keeps working for that role, with the role's own rights, and **Settings › MCP & API Keys** still connects apps. A ready-made set leaves this box as it is."
+        },
+        {
+          "heading": "Preview a role's menu",
+          "text": "**Preview**, beside the table, shows the left menu a role ends up with. Pick **Manager**, **Analyst** or **Agency Partner**. It lists each area with the tabs it keeps, and the **MCP** button when it stays, and changes as you tick boxes.\n\nIt follows the same rules as the left menu, for the brand you have open and your plan. A person's own changes and work areas can change their menu further."
         },
         {
           "heading": "Change one person's menu",
-          "text": "**People** lists everyone but the admins, with their role, the work areas they picked, their menu and how many sections it keeps. A menu reads like **Analyst's menu**, or **Custom: +Prompts, −Content** when it differs from their role's.\n\nClick **Customize** to tick or untick a section for that person alone, even one their role hides. Each change is marked **shown for them** or **hidden for them**, and saved as you click. **Use Analyst's menu**, named after their role, takes their changes back."
+          "text": "The **People** tab lists everyone but the admins, with their role, the work areas they picked, their menu and how many sections it keeps. A menu reads like **Analyst's menu**, or **Custom: +Prompts, −Content** when it differs from their role's. The **(i)** explains how a menu is built.\n\nClick **Customize** to tick or untick a section for that person alone, even one their role hides. Each change is marked **shown for them** or **hidden for them**, and saved as you click. **Use Analyst's menu**, named after their role, takes their changes back."
+        },
+        {
+          "heading": "Who can change menus",
+          "text": "Admins always change menus, and can let managers do it too: in the **Who can change** tab, switch a manager on. That manager then sees **Menu access** in Settings, and nothing else of the admins' settings. They change what each role sees and every non-admin's menu, never an admin's. With no managers yet, **Open Team** takes you to **Team & access** to give someone the Manager role.\n\nOnly admins choose who changes menus. A manager who becomes another role stops changing menus."
         },
         {
           "heading": "How a menu is worked out",
-          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
+          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
         }
       ]
     },
@@ -6141,24 +6196,36 @@
         "agency partner",
         "permissions",
         "roles and access",
-        "team roles and access",
+        "team and access",
         "team",
         "invite member",
-        "pending invitations"
+        "pending invitations",
+        "remove member",
+        "admin switches",
+        "requests"
       ],
       "synonyms": [
         "user roles",
         "team permissions",
         "why is a button missing",
         "read-only role",
-        "access levels"
+        "access levels",
+        "change someone's role"
       ],
       "plan": "all",
-      "updated": "2026-11-09",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team, roles & access** (**Team** where Chat is off). With Chat on, one table there lists each person with their role, brands, what the role does through Chat and when they last signed in, above the invitations and a table of what each role can do in the app and in Chat. A button your role can't use isn't shown."
+          "text": "Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team & access** (**Team** where Chat is off). A button your role can't use isn't shown."
+        },
+        {
+          "heading": "Team & access",
+          "text": "The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top.\n\n**Members** says how many seats are used and on which plan; point at its **(i)** for what the plan includes and how much of the AI limit is used. Each person's row shows their role, brands, what the role does through Chat (point at it for the full words) and when they last signed in. An admin changes someone's role from the picker in their row; **Remove**, the bin icon, shows when you point at a row. Nobody changes or removes themselves. Pending invitations are listed below.\n\n**Requests** lists the Ask your Admin requests from Chat and Settings, with how many wait for an admin; its **(i)** explains how they work."
+        },
+        {
+          "heading": "Roles & permissions",
+          "text": "Four cards sum up each role in a sentence. Below them, a table lists what each role can do in the app and in Chat, marked **READ**, **WRITE**, **EXECUTE** or **NEVER**.\n\n**Admin switches** sit under the table: **Managers can publish and send** and **Members can use Full auto**. Only admins flip them; everyone else sees how they stand. Point at a switch's **(i)** for what it does. When some publishing groups are off, the switch says which; turning it on allows them all. **Settings › Chat** has a switch for each group."
         },
         {
           "heading": "What everyone can do",
@@ -6201,7 +6268,7 @@
         "slack buttons"
       ],
       "plan": "starter",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6209,7 +6276,7 @@
         },
         {
           "heading": "Connect Slack",
-          "text": "In **Settings › Integrations**, find **Slack** under **Team and alerts**, for the brand open now. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
+          "text": "In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
         },
         {
           "heading": "When the Pulse is posted",
@@ -6260,11 +6327,11 @@
         "per brand access"
       ],
       "plan": "growth",
-      "updated": "2026-11-09",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "When several teams or agencies work in one workspace, each person can see every brand or only the brands they work on. Admins choose it in **Settings › Team, roles & access** (**Team** where Chat is off), when they invite someone and later with **Edit brands**. The plan, billing and the AI limit stay the workspace's."
+          "text": "When several teams or agencies work in one workspace, each person can see every brand or only the brands they work on. Admins choose it in **Settings › Team & access** (**Team** where Chat is off), when they invite someone and later with **Edit brands**. The plan, billing and the AI limit stay the workspace's."
         },
         {
           "heading": "All brands or Selected brands",
@@ -6272,15 +6339,15 @@
         },
         {
           "heading": "Invite someone to some brands",
-          "text": "In **Settings › Team, roles & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out."
+          "text": "In **Settings › Team & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out."
         },
         {
           "heading": "Change someone's brands",
-          "text": "Each person's row in **Settings › Team, roles & access** shows **All brands** or how many brands they see, for admins. Click it to open **Edit brands**, change the choice and click **Save**. They see the change on their next page.\n\nOnly admins change brand access, a manager's included. The roles table under it and **Your access** show each person's brands too."
+          "text": "Each person's row in the **Members** tab of **Settings › Team & access** shows **All brands** or how many brands they see, for admins. Click it to open **Edit brands**, change the choice and click **Save**. They see the change on their next page.\n\nOnly admins change brand access, a manager's included. **Your access** shows each person's own brands too."
         },
         {
           "heading": "See who can see a brand",
-          "text": "A brand's **Settings › People** lists everyone who can see it, with their role. Admins also see why: **All brands**, or **Shared with them**. To change it, use **Edit brands** in **Settings › Team, roles & access**."
+          "text": "A brand's **Settings › People** lists everyone who can see it, with their role. Admins also see why: **All brands**, or **Shared with them**. To change it, use **Edit brands** in **Settings › Team & access**."
         }
       ]
     },
@@ -6342,7 +6409,7 @@
         "store categories"
       ],
       "plan": "all",
-      "updated": "2026-11-07",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6350,7 +6417,7 @@
         },
         {
           "heading": "Where to find it",
-          "text": "Open **Settings › Integrations** and go to **Product catalog**. **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories."
+          "text": "Open **Settings › Integrations** and click the **Product catalog** card, under **Stores**. In its panel, **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories."
         },
         {
           "heading": "How they're linked",
@@ -6392,7 +6459,7 @@
         },
         {
           "heading": "Where you see it",
-          "text": "- The **AI** button at the top right of each page reads **Trial credit**, then **Almost used** from 80%, and **Used up** once it's spent. Click it to see what the credit covers and when the trial ends.\n- The AI usage card in **Settings › Billing** shows the same.\n- From 80%, a note under the page header says the credit is almost used."
+          "text": "- The **AI** button at the top right of each page reads **Trial credit**, then **Almost used** from 80%, and **Used up** once it's spent. Click it to see what the credit covers and when the trial ends.\n- The plan summary at the top of **Settings › Plans & billing** shows the same.\n- From 80%, a note under the page header says the credit is almost used."
         },
         {
           "heading": "Start your plan now",
@@ -6704,7 +6771,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6756,7 +6823,7 @@
         },
         {
           "heading": "Site Audit settings",
-          "text": "**Settings**, at the top right of the Site Audit page, holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.\n- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
+          "text": "**Site Audit settings**, the settings icon at the top right of the Site Audit page (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.\n- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
         }
       ]
     },
@@ -6851,7 +6918,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6863,7 +6930,7 @@
         },
         {
           "heading": "The header",
-          "text": "The header is the same on every tab. It shows the brand's name, when the last run finished and when the next one is due. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
+          "text": "The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
         },
         {
           "heading": "The summary line",
@@ -6947,7 +7014,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6963,7 +7030,7 @@
         },
         {
           "heading": "Filters, market and sources",
-          "text": "Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. **Why Ansvisor Product Visibility?** in the header explains what the tab does."
+          "text": "Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
         },
         {
           "heading": "Loading",

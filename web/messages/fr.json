@@ -41,6 +41,8 @@
     "cityNote": "Une ville est interrogée par Google AI Mode, AI Overview et les modèles API. ChatGPT, Gemini et Grok répondent par pays : suivez donc aussi le pays pour les voir."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Enregistrer les modifications",
     "cancelEdit": "Annuler la modification",
     "edit": "Modifier le Prompt",
@@ -62,7 +64,8 @@
     "description": "Choisissez un Prompt à tester. Seul ce Prompt sera exécuté sur vos plateformes activées.",
     "empty": "Aucun Prompt actif trouvé. Ajoutez d'abord des Prompts dans les paramètres de la marque.",
     "loadFailed": "Impossible de charger vos prompts. Réessayez.",
-    "runFailed": "Impossible d'exécuter le prompt. Réessayez."
+    "runFailed": "Impossible d'exécuter le prompt. Réessayez.",
+    "run": "Exécuter"
   },
   "responseDetail": {
     "response": "Réponse de l'IA",
@@ -450,6 +453,7 @@
       "setByline": "La modification du paramètre de signature nécessite un forfait",
       "changeContentSettings": "La modification des paramètres de Contenu nécessite un forfait",
       "disconnectIntegrations": "La déconnexion d'une intégration nécessite un forfait",
+      "requestIntegrations": "Demander une intégration nécessite un forfait",
       "changeChatSettings": "La modification des paramètres du Chat nécessite un forfait",
       "changeTags": "La modification des tags nécessite un forfait",
       "removeTags": "La suppression des tags nécessite un forfait"
@@ -708,6 +712,11 @@
     "close": "Fermer"
   },
   "common": {
+    "pager": {
+      "next": "Suivant",
+      "previous": "Précédent",
+      "range": "{start}–{end} sur {total}"
+    },
     "loading": "Chargement...",
     "error": "Une erreur est survenue.",
     "retry": "Réessayer",
@@ -779,9 +788,15 @@
     "agents": "Agents",
     "history": "Historique",
     "agentsInActionCenter": "Agents · dans le Centre d'actions",
+    "connectAiAppsSection": "Connecter des apps IA (MCP)",
     "toggleMenu": "Afficher/masquer le menu de navigation",
     "keepSidebarOpen": "Garder la barre latérale ouverte",
     "collapseSidebar": "Réduire la barre latérale",
+    "unpinSidebar": "Laisser la barre latérale se masquer",
+    "modes": "Chat ou Espace de travail",
+    "modeChat": "Chat",
+    "modeWorkspace": "Espace de travail",
+    "sectionTabs": "Pages {section}",
     "switchToDark": "Passer en mode sombre",
     "switchToLight": "Passer en mode clair",
     "feedback": "Envoyer des commentaires",
@@ -878,6 +893,7 @@
   "accountMenu": {
     "open": "Menu du compte",
     "openFor": "{name}, menu du compte",
+    "userNameFallback": "Nom d'utilisateur",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {Essai · se termine aujourd'hui} one {Essai · # jour restant} other {Essai · # jours restants}}",
     "settings": "Paramètres",
@@ -1005,7 +1021,8 @@
       "trend": "Impossible de charger la tendance de Visibilité",
       "gaps": "Impossible de charger les écarts concurrentiels",
       "sections": "Certaines sections n'ont pas pu être chargées et ont été omises."
-    }
+    },
+    "trackingStopped": "Suivi arrêté"
   },
   "actionCenter": {
     "dismissReason": {
@@ -1041,6 +1058,7 @@
     },
     "header": {
       "title": "Centre d'actions",
+      "pageSuffix": " : {page}",
       "agentsSubtitle": "Les agents effectuent des tâches récurrentes pour vous. Chacun demande confirmation avant toute mise en ligne."
     },
     "today": {
@@ -2170,7 +2188,12 @@
         "inProgress": "En cours",
         "inProgressSub": "Actions en cours d'exécution",
         "priority": "Priorité maximale",
-        "prioritySub": "Parmi les actions ouvertes"
+        "prioritySub": "Parmi les actions ouvertes",
+        "startHere": "Commencer ici",
+        "topLabel": "{count, plural, one {action prioritaire} other {actions prioritaires}}",
+        "topNext": "Priorité la plus haute pour la suite",
+        "highest": "Priorité la plus haute parmi les actions ouvertes : {level}",
+        "share": "{percent} % des ouvertes"
       },
       "allActions": "Toutes",
       "fromProducts": "Depuis les produits",
@@ -2278,7 +2301,11 @@
         "open": "{count} ouvertes",
         "closed": "{count} fermées cette semaine",
         "closedHint": "Terminées ou ignorées au cours des {days} derniers jours. Cliquez pour les lister.",
-        "new": "{count} nouvelles depuis votre dernière visite"
+        "new": "{count} nouvelles depuis votre dernière visite",
+        "openLabel": "{count, plural, one {action ouverte} other {actions ouvertes}}",
+        "inProgress": "{count} en cours",
+        "inProgressHint": "Actions sur lesquelles quelqu'un travaille. Cliquez pour les lister.",
+        "bar": "{atRisk} à risque, {opportunities} opportunités, {other} autres"
       },
       "newMark": {
         "label": "Nouveau",
@@ -4076,6 +4103,7 @@
     "reviewPage": {
       "title": "À vérifier",
       "subtitle": "Tâches rédigées par un agent sans la page exacte, la modification, les critères d'achèvement ou la méthode de vérification. Complétez les éléments manquants et approuvez-les pour leur action, ou ignorez-les.",
+      "subtitleNamed": "<name>À vérifier</name> · Tâches rédigées par un agent sans la page exacte, la modification, le « Terminé quand » ou la façon de vérifier. Complétez ce qui manque et approuvez-les pour leur action, ou rejetez-les.",
       "noBrand": "Sélectionnez une marque pour voir ses tâches en attente de révision.",
       "managersOnly": "Seuls les administrateurs et les gestionnaires vérifient les tâches.",
       "empty": "Rien en attente de vérification. Les tâches créées par un agent sans la page, la modification, « Terminé quand » ou le moyen de vérification s'affichent ici.",
@@ -4432,7 +4460,8 @@
     "keyMissingBody": "Le chat utilise votre propre clé pour Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI ou OpenRouter — l'utilisation est facturée sur ce compte, et non sur Ansvisor. Ajoutez une clé dans les Paramètres pour débloquer le chat.",
     "goToSettings": "Accéder aux Paramètres",
     "planGateTitle": "L'Agent est une fonctionnalité du forfait {plan}",
-    "planGateBody": "Mettez à niveau votre forfait pour échanger avec votre tableau de bord sur votre visibilité, vos concurrents, vos citations et vos lacunes de contenu."
+    "planGateBody": "Mettez à niveau votre forfait pour échanger avec votre tableau de bord sur votre visibilité, vos concurrents, vos citations et vos lacunes de contenu.",
+    "sendFailed": "Échec de l'envoi du message"
   },
   "chatWhy": {
     "aria": "Pourquoi cela a-t-il évolué",
@@ -7133,6 +7162,7 @@
       "perMonth": "{price}/mois",
       "trial": "Essai",
       "custom": "Contrat personnalisé",
+      "includes": "Votre forfait inclut {list}.",
       "chips": {
         "platforms": "{count, plural, one {# plateforme IA} other {# plateformes IA}}",
         "fullAuto": "Entièrement automatique",
@@ -7167,8 +7197,14 @@
       }
     },
     "roles": {
-      "title": "Rôles et accès",
-      "lead": "Qui peut faire quoi dans cet espace de travail, dans l'application et via Chat. Chat agit au nom de la personne connectée et n'a jamais plus de droits qu'elle.",
+      "leadShort": "Le Chat agit au nom de la personne connectée et n'a jamais plus de droits qu'elle.",
+      "cards": {
+        "label": "À quoi sert chaque rôle",
+        "admin": "Tout ce qui est dans le tableau, y compris la facturation, l'équipe, la politique du Chat et les clés.",
+        "manager": "Modifie l'espace de travail, lance le suivi et l'IA, et publie après un clic ; pas de facturation, d'équipe, de politique ni de clés.",
+        "analyst": "Voit tout et fait le travail quotidien ; aucune modification de l'espace de travail.",
+        "agency_partner": "Comme un Analyste : voit tout et fait le travail quotidien ; aucune modification de l'espace de travail."
+      },
       "readOnly": "Vous êtes {role, select, manager {Gestionnaire} analyst {Analyste} other {Partenaire d'agence}} · lecture seule ici",
       "readOnlyNote": "Seuls les Administrateurs peuvent modifier les rôles",
       "members": "Membres",
@@ -7193,6 +7229,12 @@
         "manager": "ÉCRITURE avec approbation · EXÉCUTION après clic",
         "analyst": "Rédacteur en lecture seule · demande à un Administrateur",
         "agency_partner": "Rédacteur en lecture seule · demande à un Administrateur"
+      },
+      "throughChatShort": {
+        "admin": "Tout",
+        "manager": "Avec approbation",
+        "analyst": "Lecture seule",
+        "agency_partner": "Lecture seule"
       },
       "matrix": {
         "title": "Ce que chaque rôle peut faire",
@@ -7288,6 +7330,7 @@
       "switches": {
         "title": "Boutons Administrateur",
         "onlyAdmins": "Seuls les Administrateurs peuvent modifier ceci",
+        "managerExecuteShort": "Les gestionnaires peuvent publier et envoyer",
         "managerExecute": "Les Gestionnaires peuvent publier, ouvrir des PR et envoyer des e-mails externes après le clic",
         "managerExecuteNote": "EXECUTE nécessite toujours un clic, peu importe qui l'exécute",
         "fullAuto": "Les Membres peuvent utiliser le mode Entièrement automatique",
@@ -7297,6 +7340,7 @@
         "offFor": "Désactivé pour {groups}",
         "needsPlan": "Nécessite le forfait {plan}",
         "setBy": "Défini par {name}",
+        "more": "En savoir plus : {name}",
         "groups": {
           "publishing": "la publication",
           "email_outreach": "les e-mails et la prise de contact",
@@ -7329,6 +7373,8 @@
       "yours": "Vos demandes",
       "lead": "Demandes adressées à vos Administrateurs depuis le Chat et les Paramètres. Le premier Administrateur qui intervient tranche.",
       "leadYours": "Ce que vous avez demandé à vos Administrateurs et leur décision.",
+      "source": "depuis le Chat et les Paramètres",
+      "how": "Comment fonctionnent les demandes",
       "empty": "Aucune demande.",
       "emptyYours": "Vous n'avez rien demandé.",
       "loadError": "Impossible de charger les demandes.",
@@ -10282,7 +10328,13 @@
       "recommend": "Génération des recommandations IA…"
     },
     "emptyTitle": "Auditez n'importe quelle page pour l'optimisation de la recherche IA",
-    "emptyBody": "Saisissez une URL ci-dessus pour l'évaluer selon 48 signaux AEO/GEO et obtenir des corrections rédigées par l'IA."
+    "emptyBody": "Saisissez une URL ci-dessus pour l'évaluer selon 48 signaux AEO/GEO et obtenir des corrections rédigées par l'IA.",
+    "urlAria": "URL du site web",
+    "chartScore": "Score : <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (échec)",
+      "warning": "{label} (avertissement)"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10607,31 +10659,37 @@
   },
   "auth": {
     "signIn": "Se connecter",
-    "signUp": "S'inscrire",
-    "signInSubtitle": "Bon retour ! Accédez à votre espace de travail.",
-    "signUpHeadline": "Soyez la réponse fournie par l'IA.",
+    "logIn": "Se connecter",
+    "logInTitle": "Connectez-vous à Ansvisor",
+    "signUpTitle": "Créer un compte Ansvisor",
+    "noAccountLine": "Pas encore de compte ? <link>Inscrivez-vous</link>.",
+    "hasAccountLine": "Déjà un compte ? <link>Connectez-vous</link>.",
+    "logInWith": "Se connecter avec {provider}",
+    "signUpWith": "S'inscrire avec {provider}",
+    "or": "ou",
+    "home": "Accueil",
     "signOut": "Se déconnecter",
     "email": "E-mail",
     "workEmail": "E-mail professionnel",
     "workEmailSuggested": "E-mail professionnel recommandé",
-    "language": "Langue",
+    "languageCurrent": "Langue : {language}",
     "languageFailed": "Impossible de changer la langue. Veuillez réessayer.",
     "password": "Mot de passe",
     "forgotPassword": "Mot de passe oublié ?",
-    "noAccount": "Vous n'avez pas de compte ?",
-    "hasAccount": "Vous avez déjà un compte ?",
     "createAccount": "Créer un compte",
-    "signingIn": "Connexion en cours...",
+    "loggingIn": "Connexion...",
     "signingUp": "Création du compte...",
     "emailPlaceholder": "vous@entreprise.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
     "passwordRuleLength": "Au moins 8 caractères",
     "fullName": "Nom complet",
     "fullNamePlaceholder": "Jean Dupont",
     "magicLink": "Envoyer un lien magique",
     "magicLinkSent": "Consultez vos e-mails pour trouver le lien de connexion.",
     "verificationEmailSent": "Nous vous avons envoyé un e-mail de vérification. Consultez votre boîte de réception pour confirmer votre compte.",
-    "verificationPending": "Nous avons envoyé un e-mail de vérification dans votre boîte de réception. Veuillez cliquer sur le lien pour vérifier votre compte avant de vous connecter.",
+    "verificationPending": "Nous avons envoyé un e-mail de vérification dans votre boîte de réception. Cliquez sur le lien pour vérifier votre compte avant de vous connecter.",
     "forgotPasswordTitle": "Réinitialisez votre mot de passe",
     "forgotPasswordSubtitle": "Saisissez votre adresse e-mail et nous vous enverrons un lien pour réinitialiser votre mot de passe.",
     "sendResetLink": "Envoyer le lien de réinitialisation",
@@ -10645,7 +10703,6 @@
     "updatePassword": "Mettre à jour le mot de passe",
     "updatingPassword": "Mise à jour en cours...",
     "passwordUpdated": "Votre mot de passe a été mis à jour. Vous pouvez maintenant vous connecter.",
-    "orContinueWith": "Ou continuer avec",
     "termsAgreement": "En créant un compte, vous acceptez nos",
     "termsOfService": "Conditions d'utilisation",
     "and": "et notre",
@@ -10660,7 +10717,6 @@
       "emailNotConfirmed": "Veuillez d'abord vérifier votre adresse e-mail. Consultez votre boîte de réception pour trouver le lien de confirmation.",
       "signOutError": "Échec de la déconnexion. Veuillez réessayer."
     },
-    "tracksEngines": "Suit ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10689,8 +10745,8 @@
       "terms": "Conditions",
       "privacy": "Confidentialité"
     },
-    "oauthSignInLine": "<b>Connectez-vous pour associer {app} à Ansvisor.</b> Vous pourrez ensuite choisir ses autorisations.",
-    "oauthSignInLineUnchecked": "<b>Connectez-vous pour associer une application à Ansvisor.</b> Vous pourrez ensuite choisir ses autorisations."
+    "oauthSignInLine": "<b>Connectez-vous pour relier {app} à Ansvisor.</b> Vous choisirez ensuite ce qu'elle peut faire.",
+    "oauthSignInLineUnchecked": "<b>Connectez-vous pour relier une app à Ansvisor.</b> Vous choisirez ensuite ce qu'elle peut faire."
   },
   "oauthConsent": {
     "metaTitle": "Associer une application",
@@ -11372,7 +11428,9 @@
       "avgCompetitor": "Concurrent moy.",
       "noShareOfVoice": "Aucune donnée de part de voix disponible",
       "moreInfo": "Plus d'informations",
-      "overallShareOfVoice": "Part de voix globale"
+      "overallShareOfVoice": "Part de voix globale",
+      "sovTooltip": "Votre part de voix : <strong>{sov}%</strong> — votre marque représente {brand} des {total} mentions marque + concurrents ici",
+      "sovSlice": "{share} % de toutes les mentions suivies ont eu lieu sur {provider} (taille de la part)"
     }
   },
   "topics": {
@@ -11429,7 +11487,41 @@
       "deleted": "Sujet supprimé",
       "undo": "Annuler",
       "failed": "Impossible de supprimer « {name} » ; il a été réintégré à la liste."
-    }
+    },
+    "addTopicPlaceholder": "p. ex. Secteur, Comparaison...",
+    "detail": {
+      "competitorsAvg": "Moy. concurrents",
+      "brand": "Marque",
+      "pts": "pts",
+      "noData": "Pas encore de données pour ce sujet.",
+      "loadFailed": "Impossible de charger ce sujet",
+      "noBrandBody": "Choisissez d'abord une marque dans le sélecteur du haut.",
+      "loadErrorTitle": "Impossible de charger ce sujet",
+      "retry": "Réessayer",
+      "back": "Sujets",
+      "notFound": "Sujet introuvable",
+      "visibilityHint": "Mentionné dans {mentions} réponses · cité dans {citations} · apparu dans {visible} Prompts sur {total}",
+      "brandMentions": "Mentions de la marque",
+      "positiveSentiment": "Sentiment positif",
+      "trendTitle": "Tendance de visibilité",
+      "trendSub": "Visibilité moyenne quotidienne de ce sujet vs moyenne des concurrents",
+      "sovTitle": "Part de voix par plateforme",
+      "sovSub": "Marque vs concurrents sur les moteurs de réponse",
+      "noPlatform": "Pas encore de données de plateforme.",
+      "competitorsTitle": "Comparaison des concurrents",
+      "competitorsSub": "Votre marque vs concurrents directs sur ce sujet",
+      "competitorHint": "Apparu dans {visible} Prompts sur {total} · score moy. {score} %",
+      "you": "VOUS",
+      "noCompetitors": "Pas encore de mention de concurrents.",
+      "performanceTitle": "Performance des Prompts",
+      "performanceSub": "Meilleurs et moins bons Prompts de ce sujet (50 dernières exécutions)",
+      "noResults": "Pas encore de résultats de Prompts.",
+      "top": "Meilleurs",
+      "weak": "À améliorer",
+      "runs": "{count} exécutions",
+      "viewAll": "Voir tous les résultats de Prompts de ce sujet →"
+    },
+    "sortBy": "Trier par {column}"
   },
   "contentEditor": {
     "publish": {
@@ -14370,6 +14462,10 @@
     },
     "title": "Opportunités de Contenu",
     "description": "Recommandations de Contenu générées par l'IA pour améliorer votre Visibilité dans les réponses générées par l'IA.",
+    "header": {
+      "title": "Contenu",
+      "pageSuffix": " : {page}"
+    },
     "opportunities": "Opportunités",
     "autoGeneratedHint": "Les opportunités sont générées automatiquement à mesure que vos données de suivi arrivent.",
     "flowNote": {
@@ -14707,7 +14803,34 @@
       "primaryAsset": "Principal",
       "resultsTitle": "Résultats",
       "resultsPending": "Terminé. Mesuré à partir du {date}, une fois la période complète écoulée.",
-      "resultsUnavailable": "Les actions envoyées depuis cette opportunité ne sont plus disponibles."
+      "resultsUnavailable": "Les actions envoyées depuis cette opportunité ne sont plus disponibles.",
+      "notFound": "Opportunité introuvable.",
+      "backAria": "Retour à la liste de contenu",
+      "scoreBadge": "Score : {score}",
+      "intents": {
+        "comparison": "Comparaison",
+        "howTo": "Tutoriel",
+        "whatIs": "Qu'est-ce que",
+        "bestTop": "Meilleur / Top",
+        "vsReview": "vs. / Avis",
+        "recommendation": "Recommandation",
+        "problemSolving": "Résolution de problème",
+        "other": "Autre"
+      },
+      "fanoutTitle": "Requêtes fan-out observées",
+      "fanoutSearched": "Recherchée {count} fois par les moteurs de réponse",
+      "brief": {
+        "title": "Brief de contenu",
+        "words": "~{count} mots",
+        "cta": "CTA",
+        "limitTitle": "Limite mensuelle de briefs atteinte",
+        "limitBody": "Vous avez utilisé les {limit} briefs de contenu inclus dans votre forfait pour cette période de facturation. Passez à un forfait supérieur ou attendez le renouvellement de votre abonnement et la réinitialisation du quota.",
+        "upgrade": "Changer de forfait",
+        "emptyTitle": "Pas encore de brief de contenu",
+        "remaining": "{remaining}/{limit} briefs restants sur cette période",
+        "outline": "Plan du brief",
+        "competitorInsights": "Analyse des concurrents"
+      }
     },
     "webhook": {
       "title": "Paramètres du webhook",
@@ -14805,7 +14928,8 @@
     "newSignal": "Nouveau signal détecté",
     "newSignalScoreRose": "Terminée plus tôt, et son opportunité a grandi depuis : le score est passé de {from} à {to}.",
     "newSignalGainLost": "Terminée plus tôt, mais le gain ne s'est pas maintenu : la Visibilité sur ces Prompts était de {after} % après le travail et est de {now} % actuellement.",
-    "noWorkflowConnected": "Aucun workflow connecté."
+    "noWorkflowConnected": "Aucun workflow connecté.",
+    "selectBrand": "Sélectionnez une marque pour voir les opportunités de contenu."
   },
   "traffic": {
     "chat": {
@@ -14871,6 +14995,7 @@
       "failed": "L'export a échoué. Veuillez réessayer.",
       "tooLarge": "Cette plage contient plus de {max} visites, ce qui est trop volumineux pour être exporté en une seule fois. Choisissez une plage plus courte.",
       "sheets": {
+        "aiValue": "Revenu issu de l’IA",
         "filters": "Filtres",
         "kpis": "KPIs",
         "trend": "Tendance",
@@ -14885,10 +15010,14 @@
         "bots": "Bots IA",
         "botPages": "Pages lues par les robots IA",
         "uncrawledPages": "Pages citées non lues par les robots d'exploration",
-        "visits": "Visites",
-        "aiValue": "Revenu issu de l’IA"
+        "visits": "Visites"
       },
       "columns": {
+        "orders": "Commandes",
+        "currency": "Devise",
+        "snippetConversions": "Conversions (suivi Ansvisor)",
+        "revenuePerSession": "Revenu par session",
+        "purchases": "Achats",
         "setting": "Paramètre",
         "metric": "Métrique",
         "value": "Valeur",
@@ -14948,12 +15077,7 @@
         "redirectType": "Type de redirection",
         "redirectReason": "Pourquoi cette page",
         "lastVisit": "Dernière visite (UTC)",
-        "landingStatus": "Ce que le visiteur a obtenu",
-        "purchases": "Achats",
-        "revenuePerSession": "Revenu par session",
-        "snippetConversions": "Conversions (suivi Ansvisor)",
-        "currency": "Devise",
-        "orders": "Commandes"
+        "landingStatus": "Ce que le visiteur a obtenu"
       },
       "metrics": {
         "visits": "Visites issues de l'IA",
@@ -14965,6 +15089,10 @@
         "platforms": "Plateformes"
       },
       "notes": {
+        "sameDays": "Mêmes jours, pour comparer",
+        "googleOrganic": "Google organique",
+        "otherAssistants": "Autres",
+        "noAiValue": "Pas encore de revenu ni de conversions issus de visites IA",
         "lowSample": "Échantillon faible : moins de 30 visites sur cette période ou la précédente",
         "new": "Nouveau : aucune visite sur la période précédente",
         "noPreviousPeriod": "Aucune période précédente pour l'ensemble de la période",
@@ -14985,11 +15113,7 @@
         "noUncrawled": "Chaque page citée a été lue par un bot de recherche IA au cours des 30 derniers jours",
         "uncrawledMore": "{count, plural, one {# autre page non listée} other {# autres pages non listées}}",
         "noBrokenLinks": "Aucun visiteur IA n'a atterri sur une page manquante sur cette période",
-        "partOfPlatform": "Inclus dans les visites de {platform}, non cumulé",
-        "noAiValue": "Pas encore de revenu ni de conversions issus de visites IA",
-        "otherAssistants": "Autres",
-        "googleOrganic": "Google organique",
-        "sameDays": "Mêmes jours, pour comparer"
+        "partOfPlatform": "Inclus dans les visites de {platform}, non cumulé"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15084,6 +15208,15 @@
         "until": "Clics Google jusqu'au {day} : Google applique un délai d'environ deux jours.",
         "legend": "Chaque courbe commence à 100 le premier jour avec des données. Les clics issus des AI Overviews et du AI Mode font partie des clics naturels de Google et ne peuvent pas être séparés.",
         "markers": "Les lignes pointillées ambre indiquent les jours où des actions ont rejoint le Centre d'actions ou où des prompts ont été ajoutés."
+      },
+      "titles": {
+        "24h": "Tendance des références IA — 24 dernières heures",
+        "7d": "Tendance des références IA — 7 derniers jours",
+        "30d": "Tendance des références IA — 30 derniers jours",
+        "90d": "Tendance des références IA — 90 derniers jours",
+        "all": "Tendance des références IA — Depuis toujours",
+        "custom": "Tendance des références IA — {from} – {to}",
+        "plain": "Tendance des références IA"
       }
     },
     "platforms": {
@@ -15305,6 +15438,11 @@
           "what": "Fastly envoie les journaux de requêtes à Ansvisor via HTTPS ; seuls les robots IA avec un user-agent et une adresse IP source vérifiés sont comptabilisés.",
           "cost": "Tous les enregistrements de journaux entrants sont décomptés du plafond mensuel de journaux bruts, y compris les requêtes qui ne proviennent pas de robots IA."
         },
+        "netlify_log_drain": {
+          "name": "Log drain Netlify",
+          "what": "Netlify envoie les journaux de requêtes de votre site à Ansvisor via HTTPS ; seuls les robots IA dont l'agent utilisateur et l'IP source sont vérifiés sont comptés.",
+          "cost": "Les log drains Netlify sont réservés aux forfaits Enterprise. Tous les enregistrements entrants comptent dans le plafond mensuel de logs bruts, y compris les requêtes qui ne viennent pas de robots IA."
+        },
         "log_webhook": {
           "name": "N'importe quel serveur (webhook)",
           "what": "N'importe quel serveur ou CDN : votre collecteur de journaux publie vos journaux d'accès sous forme de lignes JSON ; Ansvisor conserve les robots IA et ignore le reste.",
@@ -15332,6 +15470,11 @@
           "Dans Fastly, ouvrez votre service et ajoutez un point de terminaison de journalisation HTTPS.",
           "Définissez l'URL du point de terminaison ci-dessous, utilisez POST, définissez Content-Type sur application/json et ajoutez l'en-tête personnalisé ci-dessous (Authorization avec la valeur Bearer).",
           "Choisissez des entrées de journal JSON avec une sortie délimitée par des sauts de ligne (Newline delimited) et un format de ligne de journal personnalisé. Collez le format ci-dessous, puis activez la configuration du service. Ansvisor répond automatiquement au contrôle de domaine de Fastly pour son point de terminaison d'API ; vous n'avez pas besoin d'ajouter d'enregistrement DNS."
+        ],
+        "netlify_log_drain": [
+          "Dans Netlify, ouvrez les Log drains de votre site (forfaits Enterprise) et ajoutez un drain « General HTTP endpoint ».",
+          "Saisissez l'URL de l'endpoint ci-dessous et choisissez JSON comme format, puis ajoutez l'en-tête Authorization personnalisé ci-dessous.",
+          "Ansvisor lit user_agent, client_ip, url, status_code, timestamp et country de chaque enregistrement, et ne garde que les robots IA."
         ],
         "log_webhook": [
           "Dans votre collecteur de journaux (Vector, Fluent Bit, Logstash ou votre propre script), ajoutez une sortie HTTP qui effectue un POST vers le point de terminaison ci-dessous.",
@@ -15418,6 +15561,7 @@
       "noData": "Aucune donnée pour cette période dans {source}",
       "showAllTime": "Afficher depuis le début",
       "sections": {
+        "aiRevenue": "le revenu issu de l’IA",
         "aiShare": "part de l'IA dans le trafic",
         "engagedVisits": "visites avec engagement",
         "keyEvents": "événements clés issus de l'IA",
@@ -15426,8 +15570,7 @@
         "pageValue": "quelles pages de valeur ne reçoivent aucun trafic IA",
         "googleTrend": "visites IA comparées aux clics Google",
         "googlePages": "quelles pages pourraient perdre des clics Google au profit de l'IA",
-        "googleQueries": "requêtes Google que vous ne suivez pas encore",
-        "aiRevenue": "le revenu issu de l’IA"
+        "googleQueries": "requêtes Google que vous ne suivez pas encore"
       }
     },
     "google": {
@@ -15735,6 +15878,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "Trafic IA",
+      "overview": "Aperçu",
+      "pages": "Pages",
+      "conversions": "Conversions",
+      "google": "Recherche Google",
+      "bots": "Robots IA",
+      "visits": "Visites"
+    },
     "page": {
       "subtitle": "Visites de votre site web provenant de l'IA",
       "range": "{start}–{end} sur {total}",
@@ -15752,6 +15904,16 @@
         "time": "Heure",
         "country": "Pays"
       }
+    },
+    "range": {
+      "24h": "dernières 24 heures",
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours",
+      "90d": "90 derniers jours",
+      "custom": "{from} – {to}",
+      "customFrom": "depuis le {from}",
+      "customTo": "jusqu'au {to}",
+      "selected": "période sélectionnée"
     }
   },
   "ads": {
@@ -16283,14 +16445,46 @@
       "notMentioned": "Non mentionné",
       "notMentionedTitle": "Non mentionné dans aucune des {count, plural, one {# réponse} other {# réponses}} sur cette période",
       "citedOnly": "Cité uniquement",
-      "citedOnlyTitle": "Cité dans {cited} sur {count, plural, one {# réponse} other {# réponses}} sur cette période, nommé dans aucune"
+      "citedOnlyTitle": "Cité dans {cited} sur {count, plural, one {# réponse} other {# réponses}} sur cette période, nommé dans aucune",
+      "dot": {
+        "early": "cité tôt",
+        "late": "cité plus bas",
+        "mentioned": "mentionné, position inconnue",
+        "missing": "non mentionné",
+        "no_runs": "aucune exécution",
+        "missingRate": "non mentionné · mentionné dans {mentioned} sur {runs, plural, one {{runs} exécution} other {{runs} exécutions}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Volumes des Prompts",
     "showFullText": "Afficher le texte complet",
+    "textView": {
+      "label": "Texte du Prompt",
+      "full": "Texte complet",
+      "fullHint": "Afficher chaque Prompt en entier",
+      "compact": "Compact",
+      "compactHint": "Couper chaque Prompt à deux lignes ; survolez-le pour voir la suite"
+    },
     "description": "Découvrez les volumes et tendances de requêtes sur les plateformes d'IA.",
     "similarTopics": {
       "aiTitle": "Volume IA estimé",
-      "aiSub": "recherches IA mensuelles, sur l'ensemble des prompts"
+      "aiSub": "recherches IA mensuelles, sur l'ensemble des prompts",
+      "title": "Sujets similaires",
+      "cardHint": "Clusters de mots-clés les plus recherchés sur tous les Prompts",
+      "seeAll": "Tout voir",
+      "keywordIn": "{keyword} (dans {count} Prompts)",
+      "noKeywords": "Pas encore de données de mots-clés",
+      "back": "Retour aux Insights des Prompts",
+      "description": "Clusters de mots-clés agrégés sur les Prompts analysés.",
+      "clustersTitle": "Clusters de sujets",
+      "clustersSub": "mots-clés uniques",
+      "googleTitle": "Volume Google",
+      "googleSub": "recherches mensuelles, tous Prompts confondus",
+      "allTitle": "Tous les sujets similaires",
+      "search": "Rechercher des sujets...",
+      "googleColumn": "Vol. Google",
+      "topPrompt": "Prompt principal",
+      "empty": "Aucun sujet similaire trouvé."
     },
     "volumesFailed": {
       "title": "Impossible de charger les données de volume.",
@@ -16309,7 +16503,32 @@
       "aiTip": "Recherches IA mensuelles estimées, sous forme de fourchette : recherches Google des mots-clés associés × taux d'adoption de l'IA. En gris lorsque l'indice de confiance est faible.",
       "footnote": "* Le volume IA estimé est une estimation présentée sous forme de fourchette : médiane des recherches Google des mots-clés associés au prompt × taux d'adoption de l'IA. Survolez une fourchette pour voir ses sources, l'indice de confiance et la date. Destiné à la planification, il ne s'agit pas d'un décompte mesuré.",
       "opportunityVolumeTip": "Recherches IA mensuelles estimées, de la plus élevée à la plus faible. Les estimations à faible confiance ne sont pas listées seules.",
-      "opportunityLevelTip": "Niveau d'opportunité issu du volume IA estimé : Élevé = {high}+/mois, Moyen = {min}–{high}/mois. Une estimation à faible confiance n'obtient aucun niveau par elle-même."
+      "opportunityLevelTip": "Niveau d'opportunité issu du volume IA estimé : Élevé = {high}+/mois, Moyen = {min}–{high}/mois. Une estimation à faible confiance n'obtient aucun niveau par elle-même.",
+      "analyzing": "Analyse...",
+      "analyzingProgress": "Analyse {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analyses restantes",
+      "refreshing": "Actualisation...",
+      "refresh": "Actualiser les volumes",
+      "reanalyze": "Réanalyser les mots-clés",
+      "analyzeNew": "Analyser les nouveaux Prompts",
+      "emptyTitle": "Pas encore de données de volume",
+      "emptyHint": "Cliquez sur « Analyser les volumes » pour récupérer le volume de recherche de vos Prompts.",
+      "emptyNoPrompts": "Ajoutez d'abord des Prompts à votre marque, puis analysez leurs volumes.",
+      "analyze": "Analyser les volumes",
+      "limitReached": "Limite mensuelle d'analyses atteinte. Elle se réinitialise au renouvellement de votre abonnement.",
+      "analysesRemaining": "{remaining}/{limit} analyses restantes ce mois-ci",
+      "analyzedTitle": "Prompts analysés",
+      "analyzedSub": "sur {count} mots-clés",
+      "adoptionTitle": "Taux d'adoption de l'IA",
+      "adoptionSub": "du volume de recherche Google",
+      "intent": "Intention",
+      "intentTip": "L'intention de recherche détectée par l'analyse IA. Des intentions différentes montrent comment les utilisateurs formulent leurs requêtes.",
+      "intentTipShort": "L'intention de recherche détectée.",
+      "opportunityTitle": "Prompts à fort potentiel",
+      "opportunitySub": "Prompts avec la demande de recherche IA estimée la plus élevée",
+      "opportunity": "Potentiel",
+      "levelHigh": "Élevé",
+      "levelMedium": "Moyen"
     },
     "totalVolume": "Volume total",
     "trending": "Tendances",
@@ -16426,14 +16645,82 @@
         "addFailed": "Impossible d'ajouter les prompts. Veuillez réessayer.",
         "trackingNow": "Suivi en cours.",
         "trackingNext": "Leurs premières réponses apparaîtront lors de la prochaine exécution du suivi."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "Assistants IA",
+        "aiLabel": "Trafic IA · {sessions} sessions",
+        "aiTooltip": "{engines} a déjà envoyé {sessions} visites vers {page} ces 28 derniers jours. Ce sujet peut manifestement être traité par un moteur d'IA et vous en êtes déjà une source candidate : suivre un Prompt dessus transforme un hasard en position mesurée.",
+        "earnsRevenue": "{amount} de revenus",
+        "earnsConversions": "{count} conversions",
+        "rankLabel": "n° {rank} en {by, select, revenue {revenus} other {conversions}}",
+        "blindTooltip": "{page} a généré {earns} à partir de {sessions} sessions ces 28 derniers jours, et rien de ce que vous suivez ne le ferait apparaître dans une réponse IA. Qui interroge un assistant à ce sujet ne peut pas vous trouver."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Protéger le trafic",
+          "tooltip": "Cette requête apporte aujourd'hui de vrais clics sur votre site. Les gens posent de plus en plus les mêmes questions aux assistants IA : suivez-la pour que les réponses IA n'érodent pas un trafic déjà acquis."
+        },
+        "capture_demand": {
+          "label": "Capter la demande",
+          "tooltip": "Les gens recherchent beaucoup cela sur Google et vous apparaissez dans les résultats, mais presque personne ne clique. Être cité dans les réponses IA est une seconde chance de capter cette demande avérée."
+        },
+        "low_competition": {
+          "label": "Faible concurrence",
+          "tooltip": "La concurrence des annonceurs sur ce terme est faible : devenir la réponse citée par les assistants IA est ici une victoire facile."
+        }
+      },
+      "sources": {
+        "gscTip": "D'après vos données Google Search Console : la requête « {query} » a obtenu {impressions} impressions ces 28 derniers jours.",
+        "dataForSeoTip": "DataForSEO a évalué la concurrence des annonceurs pour cette requête à {index}/100.",
+        "gaTip": "D'après votre Google Analytics : déduit de {page}, lu sur la page elle-même plutôt que d'après son URL ou le nom du produit.",
+        "gaTipTitled": "D'après votre Google Analytics : déduit de « {title} » ({page}), lu sur la page elle-même plutôt que d'après son URL ou le nom du produit.",
+        "agentsTip": "Formulé par Ansvisor à partir de votre marque, des Prompts que vous suivez déjà et des concurrents cités dans vos réponses IA."
+      },
+      "filters": {
+        "all": "Toutes les sources",
+        "data": "Vos données",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Agents Ansvisor uniquement"
+      },
+      "notice": {
+        "join": "{first} et {last}",
+        "ready": "Vos données {names} sont prêtes. Ces suggestions ont été générées avant leur arrivée : générez-en de nouvelles pour les inclure.",
+        "waiting": "{names} est connecté et sa première synchronisation est en cours. Ses suggestions seront disponibles à la fin, généralement en quelques minutes."
+      },
+      "refreshed": "Suggestions actualisées",
+      "dismissFailed": "Échec du rejet",
+      "title": "Suggestions de Prompts",
+      "description": "Suggestions pilotées par l'IA, basées sur vos données et les tendances du secteur.",
+      "clearAllTitle": "Rejeter toutes les suggestions listées ci-dessous",
+      "clearAll": "Tout effacer",
+      "generateNew": "Générer de nouvelles suggestions",
+      "emptyTitle": "Aucune suggestion pour le moment",
+      "emptyBody": "Cliquez sur actualiser pour générer de nouvelles idées de Prompts adaptées à votre marque et à l'activité de vos concurrents.",
+      "generate": "Générer des suggestions",
+      "source": "Source",
+      "noMatch": "Aucune suggestion ne correspond à ce filtre.",
+      "impressions": "{impressions} impr./mois",
+      "dismissOne": "Rejeter la suggestion"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Votre catalogue",
         "tooltip": "Suggéré à partir de votre catalogue de produits : une catégorie avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
         "evidence": "Issu de la catégorie « {category} » de votre catalogue : {inStock, plural, one {# produit} other {# produits}} en stock, et aucun sujet ne la couvre encore."
-      }
+      },
+      "refreshed": "Suggestions de sujets actualisées",
+      "refreshFailed": "Échec de l'actualisation",
+      "added": "« {name} » ajouté à vos sujets",
+      "addFailed": "Échec de l'ajout",
+      "title": "Suggestions de sujets",
+      "info": "Idées de sujets générées par l'IA pour votre marque. Les sujets déjà suivis et les idées rejetées ne réapparaissent jamais.",
+      "noNewIdeas": "aucune nouvelle idée — développer",
+      "expandHint": "développer pour voir les idées de sujets IA",
+      "refresh": "Actualiser",
+      "emptyBody": "Générez des idées de sujets IA adaptées à votre marque et à votre secteur. Les sujets déjà suivis sont exclus automatiquement.",
+      "emptyBodyReadOnly": "Aucune suggestion de sujet n'a encore été générée pour cette marque.",
+      "addOne": "Ajouter aux sujets suivis"
     },
     "header": {
       "title": "Prompts",
@@ -16668,9 +16955,15 @@
       "silentTitleNoDate": "{engine} partage généralement les recherches associées à ses réponses, mais aucune n'a été reçue sur cette période.",
       "silentBody": "Ses réponses sont toujours suivies comme d'habitude ; seule la liste des recherches est manquante.",
       "notSharedNote": "{engines} n'incluent pas les recherches associées à leurs réponses, ils ne peuvent donc pas apparaître ici.",
+      "notSharedAbout": "Pourquoi ces moteurs ne sont pas listés",
       "enginesLegend": "En couleur : recherches partagées pour ce prompt sur la période. Estompé : suivi, mais aucune recherche partagée.",
       "engineEmptyTitle": "Aucune recherche {engine} sur la période : {range}",
       "engineEmptyBody": "{engine} partage généralement les recherches associées à ses réponses. Essayez une plage de dates plus large.",
+      "about": "À propos du Query Fan-out",
+      "byPromptShort": "Vos Prompts suivis, regroupés par les sous-requêtes que leurs réponses ont réellement déclenchées. Ouvrez un Prompt pour voir son fan-out.",
+      "byPromptLong": "Vos Prompts suivis, regroupés par les sous-requêtes que leurs réponses ont réellement déclenchées : ouvrez un Prompt pour voir son fan-out observé. « Réponses avec fan-out » indique combien de réponses suivies de ce Prompt ont lancé une recherche en direct.",
+      "frequencyShort": "Les sous-requêtes que les moteurs de réponse ont lancées le plus souvent ({range}), observées, jamais prédites. Suivez-en une avec +.",
+      "frequencyLong": "Les sous-requêtes que les moteurs de réponse ont réellement lancées pour construire vos réponses ({range}) : observées, jamais prédites. Triées par fréquence de recherche. Suivez-en une avec + pour mesurer sa propre visibilité.",
       "sourceNote": "Perplexity n'est plus suivi et Bing AI Mode ne partage pas ses recherches ; elles proviennent donc uniquement de ChatGPT, qui les partage certains jours. Elles sont moins nombreuses qu'avant.",
       "emptyTitle": "Aucun fan-out enregistré pour le moment",
       "emptyBody": "Les recherches de ChatGPT sont échantillonnées certains jours, et l'API ChatGPT les partage lorsqu'elle effectue une recherche. Les AI Overviews de Google, AI Mode et Gemini ne les partagent pas. Dès que ces moteurs s'exécuteront pour vos prompts, les recherches apparaîtront ici.",
@@ -16678,7 +16971,26 @@
       "tracked": "Ajouté comme Prompt suivi",
       "trackFailed": "Impossible de suivre cette requête. Réessayez.",
       "trackedBadge": "Suivi",
-      "trackQuery": "Suivre « {query} » comme Prompt"
+      "trackQuery": "Suivre « {query} » comme Prompt",
+      "loadFailed": "Échec du chargement du query fan-out — réessayez.",
+      "byPrompt": "Par Prompt",
+      "highFrequency": "Fréquence élevée",
+      "truncated": "Cette marque a plus de réponses suivies sur cette période qu'une lecture n'en couvre, donc les plus récentes manquent : les chiffres et la couverture ici sont un minimum.",
+      "searchSubQueries": "Rechercher des sous-requêtes…",
+      "noSubQueryMatch": "Aucune sous-requête ne correspond à votre recherche",
+      "noPromptMatch": "Aucun Prompt ne correspond à votre recherche",
+      "noAnswersInRange": "Aucune réponse suivie sur : {range}",
+      "columns": {
+        "subQuery": "Sous-requête",
+        "engine": "Moteur",
+        "timesSearched": "Nb de recherches",
+        "sourcedPrompts": "Prompts sources",
+        "track": "Suivre",
+        "answersWithFanout": "Réponses avec fan-out",
+        "subQueries": "Sous-requêtes"
+      },
+      "showFanout": "Afficher le fan-out de « {prompt} »",
+      "hideFanout": "Masquer le fan-out de « {prompt} »"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -17123,7 +17435,8 @@
       "done": "Terminé",
       "set": "Définir le statut",
       "setLabel": "Définir le statut de travail",
-      "none": "Aucun statut"
+      "none": "Aucun statut",
+      "updateFailed": "Échec de la mise à jour du statut"
     },
     "detail": {
       "presets": {
@@ -17274,6 +17587,129 @@
         "allFailed": "Impossible d’écrire les suggestions de contenu",
         "none": "Aucune nouvelle suggestion de contenu"
       }
+    },
+    "form": {
+      "placeholder": "p. ex. Meilleurs outils de gestion de projet pour startups",
+      "noTopics": "Aucun sujet défini. Ajoutez des sujets dans les paramètres de la marque.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Enregistrement…"
+    },
+    "addDialog": {
+      "title": "Ajouter un Prompt",
+      "description": "Suivez un nouveau Prompt pour cette marque sur les plateformes choisies.",
+      "single": "Unique",
+      "bulk": "Import en masse",
+      "addToList": "Ajouter à la liste",
+      "readyToSave": "Prêt à enregistrer ({count})",
+      "removeStaged": "Retirer « {text} » de la liste",
+      "saveAndMore": "Enregistrer et en ajouter",
+      "saveAndClose": "Enregistrer et fermer",
+      "saveCountAndClose": "Enregistrer {count} et fermer",
+      "duplicate": "Ce Prompt est déjà suivi ou dans la liste.",
+      "noneAdded": "Rien n'a été ajouté : la limite de votre forfait est atteinte, ou ces Prompts sont déjà suivis.",
+      "addFailed": "Échec de l'ajout des Prompts. Veuillez réessayer.",
+      "added": "{count, plural, one {{count} Prompt ajouté} other {{count} Prompts ajoutés}}",
+      "addedSkipped": "{count, plural, one {{count} Prompt ajouté} other {{count} Prompts ajoutés}} · {skipped} non ajoutés (limite du forfait ou doublon)",
+      "analyzingNow": "Analyse en cours.",
+      "nextRun": "Ils seront pris en compte au prochain suivi."
+    },
+    "editDialog": {
+      "title": "Modifier le Prompt",
+      "description": "Les modifications s'appliquent dès le prochain suivi ; les résultats passés restent liés à ce Prompt.",
+      "active": "Actif — inclus dans les suivis",
+      "confirmDelete": "Supprimer ce Prompt et son historique de suivi ?",
+      "keep": "Le garder",
+      "save": "Enregistrer les modifications",
+      "updated": "Prompt mis à jour.",
+      "deleted": "Prompt supprimé.",
+      "deleteFailed": "Échec de la suppression du Prompt. Veuillez réessayer."
+    },
+    "page": {
+      "loadFailed": "Échec du chargement des données des Prompts",
+      "volumesUnavailable": "Les données de volume sont temporairement indisponibles : Prompts affichés sans elles.",
+      "selectBrand": "Sélectionnez une marque pour voir les Prompts."
+    },
+    "intent": {
+      "comparison": "Comparaison",
+      "how-to": "Tutoriel",
+      "what-is": "Qu'est-ce que",
+      "best-top": "Meilleur / Top",
+      "vs-review": "vs. / Avis",
+      "recommendation": "Recommandation",
+      "problem-solving": "Résolution de problème",
+      "other": "Autre"
+    },
+    "noSearchMatch": "Aucun Prompt ne correspond à votre recherche.",
+    "rowMenu": {
+      "label": "Actions pour {prompt}",
+      "pause": "Mettre le suivi en pause",
+      "resume": "Reprendre le suivi",
+      "improve": "Améliorer la position…",
+      "openSuggestion": "Ouvrir la suggestion de contenu",
+      "suggesting": "Rédaction d'une suggestion…",
+      "suggest": "Suggérer du contenu",
+      "paused": "Suivi en pause",
+      "resumed": "Suivi repris"
+    },
+    "workFilter": {
+      "all": "Tout le travail"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt supprimé} other {{count} Prompts supprimés}}",
+      "bulkDone": "{action, select, resume {Suivi repris pour {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Suivi mis en pause pour {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",
+      "emptyTitle": "Aucun Prompt pour l'instant",
+      "emptyBody": "Ajoutez des Prompts à votre marque pour suivre leur visibilité IA.",
+      "selectPage": "Sélectionner tous les Prompts de cette page",
+      "actions": "Actions",
+      "citedTitle": "{cited} URL cibles sur {total} citées dans les réponses IA",
+      "cited": "{cited}/{total} citées",
+      "visibilityTitle": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited} · couverture {rate} % ({visible}/{runs} exécutions)",
+      "visibilityTitleFactor": "Mentionné dans {mentioned} réponses sur {runs} ({range}) · cité dans {cited} · facteur de position {factor} · couverture {rate} % ({visible}/{runs} exécutions)",
+      "viewPositions": "Voir les positions de {prompt}",
+      "seePositions": "Voir les positions",
+      "selectRow": "Sélectionner {prompt}",
+      "waitForSelected": "Attendez les Prompts sélectionnés",
+      "waitForSuggestion": "Attendez la suggestion en cours de rédaction",
+      "sortBy": "Trier par {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Supprimer le Prompt et son historique ?",
+      "titleMany": "Supprimer {count} Prompts et leur historique ?",
+      "bodyOne": "« {text} » et ses résultats de suivi seront supprimés.",
+      "bodyMany": "Ces Prompts et leurs résultats de suivi seront supprimés.",
+      "undoHint": "Vous pouvez annuler pendant 10 secondes.",
+      "keepThem": "Les garder"
+    },
+    "bulkBar": {
+      "label": "Actions pour les Prompts sélectionnés",
+      "pause": "Pause",
+      "pauseCount": "Mettre {count} en pause",
+      "resume": "Reprendre",
+      "resumeCount": "Reprendre {count}",
+      "clear": "Effacer la sélection"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Voyez les données de requêtes et d'impressions pour trouver des Prompts à fort potentiel.",
+        "ga": "Comprenez l'intention et le comportement des utilisateurs pour trouver des Prompts pertinents.",
+        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu."
+      },
+      "hide": "Masquer les sources de données",
+      "title": "Activez des suggestions de Prompts plus pertinentes",
+      "body": "Connectez vos sources de données pour faire ressortir les opportunités de Prompts les plus précieuses.",
+      "connectAll": "Connecter les sources de données",
+      "secure": "Vos données sont sécurisées et jamais partagées.",
+      "connected": "Connecté",
+      "enabled": "Activé",
+      "syncing": "Connecté · première synchro en cours",
+      "mapProperty": "Associer la propriété",
+      "connect": "Connecter"
+    },
+    "volumeChart": {
+      "empty": "Aucune donnée de volume disponible",
+      "estQueries": "Req. est. :",
+      "share": "Part :"
     }
   },
   "volumeEstimate": {
@@ -17417,7 +17853,11 @@
       "allTopics": "Tous les sujets",
       "search": "Rechercher",
       "searchPlaceholder": "Rechercher des Prompts…",
-      "searchPlaceholderPerception": "Rechercher des mots-clés…"
+      "searchPlaceholderPerception": "Rechercher des mots-clés…",
+      "searchPlaceholderSummary": "Filtrer par texte du Prompt…",
+      "searchSummary": "Filtrer par texte du Prompt",
+      "searchPerception": "Rechercher des mots-clés",
+      "closeSearch": "Fermer la recherche"
     },
     "overview": {
       "sectionLabel": "Aperçu des Mentions",
@@ -17852,7 +18292,14 @@
         "noMatch": "Aucun Prompt ne correspond.",
         "more": "Afficher {count} de plus",
         "caseRepeats": "{count, plural, one {# Prompt en répète un autre à la casse près} other {# Prompts en répètent d'autres à la casse près}} : mettez en pause la copie en trop dans Prompts pour que leurs réponses ne soient comptées qu'une fois."
-      }
+      },
+      "viewLatest": "Voir la dernière réponse IA",
+      "previousRuns": "Exécutions précédentes",
+      "date": "Date",
+      "sentiment": "Sentiment",
+      "viewResponse": "Voir la réponse IA",
+      "models": "{count} modèles",
+      "sentimentValue": "{sentiment, select, positive {positif} neutral {neutre} negative {négatif} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Pages de {competitor} au fil du temps",
@@ -18888,9 +19335,12 @@
     "mentionEvidenceDescription": "Les réponses qui vous ont le plus mentionné au cours de cette période, avec l'extrait entourant la mention.",
     "newestFirst": "Les plus récents d'abord.",
     "citationEvidence": "Preuves de Citations",
-    "citationEvidenceDescription": "Les URL les plus citées par les réponses de l'IA au cours de cette période, ainsi que les Prompts suivis qui les ont fait remonter."
+    "citationEvidenceDescription": "Les URL les plus citées par les réponses de l'IA au cours de cette période, ainsi que les Prompts suivis qui les ont fait remonter.",
+    "newCount": "+{count} nouveaux"
   },
   "settings": {
+    "integrations_timedOut": "Délai de connexion dépassé — réessayez.",
+    "integrations_connectedToast": "{label} connecté",
     "title": "Paramètres",
     "description": "Gérez les paramètres de votre projet et de votre compte.",
     "account": "Compte",
@@ -18900,7 +19350,26 @@
     "team": "Équipe",
     "rolesAccess": "Rôles et accès",
     "teamRolesAccess": "Équipe, rôles et accès",
+    "teamViews": {
+      "label": "Vues de l'équipe",
+      "members": "Membres",
+      "roles": "Rôles et autorisations",
+      "requests": "Demandes"
+    },
     "chatSettings": "Chat",
+    "nav": {
+      "label": "Sections des paramètres",
+      "back": "Paramètres",
+      "backLabel": "Quitter les Paramètres et revenir à l'accueil",
+      "billing": "Forfaits et facturation",
+      "rolesAccess": "Équipe et accès",
+      "groups": {
+        "account": "Compte",
+        "workspace": "Espace de travail",
+        "brandData": "Marque et données",
+        "chatApi": "Chat et API"
+      }
+    },
     "whiteLabel": {
       "title": "Marque blanche",
       "description": "L'image de marque de votre agence sur les éléments envoyés aux clients : votre logo, votre couleur principale, le nom de votre entreprise et votre pied de page à la place de ceux d'Ansvisor.",
@@ -18952,27 +19421,56 @@
       "title": "Accès au menu",
       "new": "Nouveau",
       "notAllowed": "Seuls les administrateurs, ainsi que les gestionnaires autorisés par un administrateur, peuvent choisir ce que chaque rôle voit dans le menu.",
-      "note": "Masquer une section la retire uniquement du menu. Ses pages restent accessibles via un lien, et les autorisations de chaque rôle n'en sont pas modifiées. Personne ne peut retirer une section du menu d'un Administrateur (seuls ses propres espaces de travail peuvent le restreindre), et le Centre d'actions est présent dans le menu de tous les utilisateurs.",
+      "subtitle": "Choisissez ce que chaque rôle voit dans le menu de gauche",
+      "whatHidingDoes": "Ce que fait le masquage",
+      "points": {
+        "hideOnly": "Masquer une section la retire seulement du menu ; ses pages restent accessibles par un lien.",
+        "rights": "Ce que chaque rôle peut y faire ne change pas.",
+        "admins": "Personne ne peut retirer une section du menu d'un administrateur (seuls ses propres espaces de travail le restreignent).",
+        "actionCenter": "Le Centre d'actions est dans le menu de tout le monde."
+      },
+      "views": {
+        "label": "Vues de l'accès au menu",
+        "roles": "Rôles",
+        "people": "Personnes",
+        "who": "Qui peut modifier"
+      },
       "rolesTitle": "Sections visibles par rôle",
-      "rolesDescription": "Choisissez ce qui apparaît dans le menu de gauche pour chaque rôle. Partez d'une configuration prédéfinie, puis ajustez-la.",
       "section": "Section",
+      "footGroup": "Bas du menu",
+      "tabTag": "onglet",
+      "onEveryMenu": "Dans le menu de tous",
+      "connectAiAppsNote": "Le masquer retire uniquement le bouton MCP du menu. MCP continue de fonctionner, avec les droits de chaque rôle.",
+      "tabNote": "Masquer un onglet le retire des onglets de sa zone ; sa page reste accessible par un lien.",
+      "columnCount": "{count} sur {total}",
+      "preview": {
+        "label": "Aperçu du menu",
+        "title": "Aperçu",
+        "live": "Se met à jour à chaque case cochée",
+        "as": "Voir le menu de",
+        "locked": "Pas dans votre forfait"
+      },
       "everything": "Tout",
       "useSet": "Utiliser une sélection…",
       "useSetLabel": "Remplir {role} à partir d'une sélection prédéfinie",
       "sees": "{role} voit {section}",
       "alwaysOn": "Tout le monde voit {section}",
       "adminSees": "Les administrateurs voient {section}",
-      "otherGroup": "Autre",
       "saveFailed": "Impossible d'enregistrer le menu. Réessayez.",
       "loadFailed": "Impossible de charger l'accès aux menus.",
       "managersTitle": "Qui peut modifier les menus",
       "managersDescription": "Les Administrateurs le peuvent toujours. Autorisez aussi un Gestionnaire : il verra cette page, et rien d'autre des paramètres des Administrateurs.",
       "managersAdminOnly": "Seuls les Administrateurs choisissent qui peut modifier les menus.",
+      "aboutManagers": "Qui peut modifier les menus",
+      "adminsAlways": "Administrateurs · toujours",
+      "openTeam": "Ouvrir l'équipe",
       "noManagers": "Aucun Gestionnaire pour le moment. Attribuez d'abord le rôle Gestionnaire à quelqu'un dans Équipe.",
       "canChangeMenus": "Peut modifier les menus",
       "canChangeMenusLabel": "{name} peut modifier les menus",
       "peopleTitle": "Personnes",
       "peopleDescription": "Le menu de chaque personne comprend les sections de son rôle, avec les exceptions définies ici, restreintes par les domaines de travail qu'elle a elle-même choisis.",
+      "peopleShort": "exceptions pour une personne",
+      "aboutPeople": "Comment se construit le menu d'une personne",
       "noPeople": "Uniquement des Administrateurs pour l'instant. Invitez des personnes dans Équipe.",
       "person": "Personne",
       "workAreas": "Leurs domaines de travail",
@@ -19269,6 +19767,7 @@
     "billing": "Facturation",
     "danger": "Zone de danger",
     "displayName": "Nom d'affichage",
+    "displayNamePlaceholder": "Votre nom",
     "email": "E-mail",
     "timeZone": {
       "label": "Fuseau horaire",
@@ -19342,7 +19841,7 @@
       "trialNote": "Votre essai gratuit comprend un crédit IA initial. Activer votre forfait vous donne accès à son utilisation mensuelle complète de l'IA.",
       "trialWarning": "Votre crédit IA d'essai est presque épuisé. Activer votre forfait dès maintenant vous donne accès à son utilisation mensuelle complète de l'IA.",
       "trialEnds": "L'essai se termine le {date}",
-      "morePlans": "Un forfait supérieur ci-dessous en offre davantage.",
+      "morePlans": "Un forfait supérieur, sous Forfaits, en offre plus.",
       "features": {
         "improve": "Suggestions d'amélioration",
         "content": "Éditeur de Contenu (briefs, agent de Contenu, contrôles qualité)",
@@ -19364,7 +19863,11 @@
       },
       "chat": "Le chat d'agent fonctionne avec votre propre clé IA, il ne consomme donc pas ce forfait.",
       "chatMetered": "Le chat utilise également ce forfait. Les chats utilisant votre propre clé IA ne sont pas décomptés.",
-      "failed": "Impossible de lire l'utilisation de l'IA pour cette période. Réessayez plus tard."
+      "failed": "Impossible de lire l'utilisation de l'IA pour cette période. Réessayez plus tard.",
+      "short": "Partagé par les fonctions IA de l'app",
+      "shortChat": "Partagé par le Chat et les fonctions IA de l'app",
+      "howShared": "Comment l'usage IA est partagé",
+      "breakdown": "Ce qui l'a utilisé"
     },
     "addOns": {
       "title": "Modules complémentaires",
@@ -19449,7 +19952,10 @@
           "stepsLead": "Chaque palier applique son taux à la part située au-dessus :",
           "step": "{percent} % de remise au-delà de {from}/{interval, select, year {an} other {mois}}",
           "yours": "· votre palier",
-          "nextTag": "· suivant"
+          "nextTag": "· suivant",
+          "how": "Comment fonctionne la remise de volume",
+          "base": "base",
+          "markPercent": "{percent} % de remise"
         },
         "unit": "<b>1 slot</b> = 1 Prompt suivi dans 1 localisation sur cette plateforme, chaque jour.",
         "unitInfo": "Qu'est-ce qu'un slot ?",
@@ -19466,6 +19972,8 @@
         "extraOn": "Slots supplémentaires sur {platform}",
         "was": "avant : {slots}",
         "undo": "Annuler",
+        "groupIncluded": "Inclus dans votre forfait",
+        "groupAdd": "Ajouter une plateforme",
         "footer": "Les prix suivent le coût de suivi de chaque plateforme : certaines réponses demandent plus de travail (par exemple Perplexity). Annuel : 2 mois offerts."
       },
       "tracking": {
@@ -19489,6 +19997,9 @@
         "title": "Recharge d'utilisation de l'IA",
         "description": "Un seul paiement. Ajoute de l'utilisation de l'IA, des briefs et des opportunités jusqu'au renouvellement de votre forfait le {date} ; il n'est pas renouvelé.",
         "descriptionNoDate": "Un seul paiement. Ajoute de l'utilisation de l'IA, des briefs et des opportunités jusqu'au renouvellement de votre forfait ; il n'est pas renouvelé.",
+        "short": "Paiement unique · jusqu'au {date} · sans renouvellement",
+        "shortNoDate": "Paiement unique · jusqu'au renouvellement du forfait · sans renouvellement",
+        "what": "Ce qu'apporte une recharge",
         "label": "Recharges d'utilisation de l'IA",
         "none": "Aucune",
         "option": "+{multiplier}x",
@@ -19661,7 +20172,15 @@
     "invoiceAmount": "Montant",
     "invoiceStatus": "Statut",
     "invoiceDownload": "Télécharger",
+    "invoiceDownloadOne": "Télécharger la facture {number}",
+    "billingTabs": {
+      "label": "Vues de facturation",
+      "addOns": "Modules",
+      "plans": "Forfaits",
+      "invoices": "Factures"
+    },
     "noInvoices": "Aucune facture pour le moment.",
+    "invoicesLoadFailed": "Échec du chargement des factures",
     "noSubscription": "Aucun abonnement actif trouvé.",
     "planChanged": "Forfait mis à jour avec succès.",
     "subscriptionCanceled": "Votre abonnement a été résilié.",
@@ -19682,15 +20201,24 @@
     "planCards": {
       "expandable": "+ modules complémentaires",
       "expandableHint": "Growth peut en ajouter à tout moment, dans Paramètres › Facturation : suivi supplémentaire, marques supplémentaires et recharges d'usage IA.",
+      "includes": "Inclut :",
+      "everythingIn": "Tout ce qui est dans {plan}, plus :",
+      "mostPopular": "Le plus populaire",
+      "yourPlan": "Votre forfait",
+      "customName": "Sur mesure",
+      "customTagline": "Pour les grandes entreprises et agences qui gèrent la visibilité IA à grande échelle.",
+      "customFrom": "À partir de",
       "starter": {
         "tagline": "Pour les petites équipes qui débutent dans le suivi et l'optimisation de la Visibilité IA.",
-        "engines": "Suivi ChatGPT et Gemini",
+        "engines": "2 plateformes IA",
+        "enginesHint": "ChatGPT et Google Gemini",
         "extras": ["Accès MCP & API"],
         "extrasChat": ["Chat et Agents"]
       },
       "growth": {
         "tagline": "Pour les équipes en pleine croissance souhaitant surveiller la visibilité IA et optimiser le contenu pour la recherche IA.",
-        "engines": "Suivi de ChatGPT, Gemini, Google AI Mode et Google AI Overviews",
+        "engines": "5 plateformes IA",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode et Bing AI Mode",
         "extras": ["Suivi multi-régions", "Rapports en marque blanche et exports", "Looker Studio"],
         "extrasChat": [
           "Chat et Agents",
@@ -19726,6 +20254,11 @@
     "apiKeys_mcpEndpoint": "Point de terminaison MCP",
     "apiKeys_mcpEndpointHint": "Créez une clé pour obtenir une configuration prête à copier-coller pour Claude, Codex, Cursor et d'autres clients MCP. Consultez le <link>guide MCP</link>.",
     "apiKeys_planNote": "Avec Starter et pendant l'essai gratuit, les outils MCP et l'API sont en lecture seule. Les modifications nécessitent Growth.",
+    "apiKeys_loadFailed": "Échec du chargement",
+    "apiKeys_createFailed": "Échec de la création",
+    "apiKeys_revokeFailed": "Échec de la révocation",
+    "apiKeys_revokedToast": "Clé révoquée",
+    "apiKeys_copied": "Copié dans le presse-papiers",
     "apiKeys_noKeys": "Aucune clé API pour le moment. Créez-en une pour connecter le serveur MCP.",
     "apiKeys_revoked": "révoquée",
     "apiKeys_created": "Créée le {date} · Dernière utilisation le {lastUsed}",
@@ -19785,14 +20318,22 @@
       "zed": "Ajoutez à votre fichier settings.json de Zed."
     },
     "apiKeys_name": "Nom",
-    "agent_description": "Le Chat d'Ansvisor répond avec un modèle d'IA issu de votre propre compte chez son fournisseur, afin que l'utilisation soit facturée sur ce compte plutôt qu'à Ansvisor. Ajoutez une clé pour un ou plusieurs fournisseurs et choisissez celle que le Chat utilise. Les clés sont stockées chiffrées ; le support Ansvisor ne peut pas les lire.",
+    "agent_description": "Le Chat d'Ansvisor répond avec un modèle d'IA sur votre propre compte chez son fournisseur : l'usage est donc facturé à ce compte et non à Ansvisor. Ajoutez une clé pour un ou plusieurs fournisseurs et choisissez celui qu'utilise le Chat.",
+    "agent_tagline": "Faire tourner le Chat sur votre propre compte IA",
+    "agent_taglineMetered": "Faire tourner le Chat et les agents sur votre propre compte IA",
+    "agent_howItWorks": "Comment fonctionne votre propre clé IA",
+    "agent_encrypted": "Les clés sont stockées chiffrées ; le support Ansvisor ne peut pas les lire.",
+    "agent_keyInUse": "Clé utilisée",
+    "agent_otherProviders": "Autres fournisseurs",
+    "agent_allProviders": "Fournisseurs",
+    "agent_otherProvidersNote": "Facturé à votre propre compte chez chaque fournisseur",
     "agent_usedByChat": "Utilisé par le Chat",
     "agent_keySaved": "Clé enregistrée",
     "agent_savedAt": "Enregistrée le {date}",
     "agent_savedBy": "par {email}",
     "agent_modelInUse": "Modèle {model}",
     "agent_noKey": "Aucune clé pour le moment. Le Chat reste verrouillé pour tous les membres de cette organisation jusqu'à ce qu'une clé soit enregistrée.",
-    "agent_descriptionMetered": "Le Chat fonctionne sur la limite mensuelle d'IA de votre forfait. Avec le forfait Enterprise, un Administrateur peut plutôt connecter votre propre compte auprès d'un fournisseur d'IA : le Chat fonctionne alors dessus, et le fournisseur facture ce compte. Les clés sont stockées chiffrées ; le support Ansvisor ne peut pas les lire.",
+    "agent_descriptionMetered": "Le Chat utilise la limite IA mensuelle de votre forfait. Avec le forfait Enterprise, un administrateur peut connecter à la place votre propre compte chez un fournisseur d'IA : le Chat tourne alors dessus, et le fournisseur facture ce compte.",
     "agent_kept": "Votre clé enregistrée continue d'alimenter le Chat jusqu'au {date}. Après cela, le Chat utilise la limite mensuelle d'IA de votre forfait. L'utilisation de vos propres clés d'IA est incluse avec le forfait Enterprise.",
     "agent_locked": "L'utilisation de vos propres clés d'IA est incluse avec le forfait Enterprise. Le Chat fonctionne sur la limite mensuelle d'IA de votre forfait.",
     "agent_comparePlans": "Comparer les forfaits",
@@ -19848,6 +20389,8 @@
       "month": "Ce mois-ci : environ <b>{used}</b> sur {cap} · renouvellement le {date}",
       "monthNoDate": "Ce mois-ci : environ <b>{used}</b> sur {cap}",
       "estimated": "Estimé",
+      "how": "Comment fonctionne la limite des agents",
+      "pauses": "Les agents s'arrêtent à la limite et reprennent le mois suivant.",
       "progress": "Consommation de la limite par les agents ce mois-ci",
       "unreadable": "L'utilisation de ce mois-ci n'a pas pu être lue pour le moment. Rechargez la page dans une minute.",
       "unavailable": "Cette limite ne peut pas encore être modifiée. Réessayez après la prochaine mise à jour.",
@@ -19900,11 +20443,6 @@
     "integrations_propertyMapping": "Mappage des propriétés",
     "integrations_notMapped": "Non mappé",
     "integrations_selectProperty": "Sélectionner une propriété",
-    "integrations_stores": "Boutiques et marketplaces",
-    "integrations_cms": "Systèmes de gestion de contenu",
-    "integrations_team": "Équipe et alertes",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "Profils d'entreprise",
     "integrations_description": "Connectez des sources de données externes. Les connexions sont partagées avec toute votre organisation.",
     "catalog": {
       "title": "Catalogue de produits",
@@ -20594,37 +21132,167 @@
     "integrations_connected": "Connecté",
     "integrations_notConfigured": "Non configuré",
     "integrations_comingSoon": "Bientôt disponible",
-    "demoIntegrations": {
-      "sampleData": "Exemples de données",
-      "shopify": {
-        "label": "Shopify",
-        "description": "Les produits de votre boutique Shopify, pour la Visibilité des produits et ses pages."
+    "integrationCards": {
+      "howItWorks": "Comment fonctionnent les intégrations",
+      "about": "Chaque carte montre l'état d'une intégration pour la marque active. Cliquez sur une carte pour la connecter ou modifier ses réglages dans un panneau latéral. Google Search Console et Analytics se connectent une fois pour l'espace de travail, et chaque marque choisit sa propriété. Les boutiques, CMS, IndexNow, Slack et HubSpot se configurent par marque.",
+      "filters": {
+        "label": "Afficher les intégrations",
+        "all": "Toutes",
+        "connected": "Connectées",
+        "builtin": "Intégrées",
+        "data": "Données",
+        "stores": "Boutiques",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alertes et CRM",
+        "soon": "Bientôt"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "Où « Envoyer vers le CMS » publie les pages d'une marque sur votre site WordPress."
+      "categories": {
+        "data": "Source de données",
+        "stores": "Boutique",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alertes et CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "Où « Envoyer vers le CMS » publie les pages d'une marque sur votre site Framer."
+      "status": {
+        "checking": "Vérification…",
+        "unavailable": "Vérification impossible",
+        "no_brand": "Aucune marque choisie",
+        "connected": "Connectée",
+        "not_connected": "Non connectée",
+        "not_configured": "Non configurée",
+        "attention": "À vérifier",
+        "off": "Désactivée",
+        "locked": "Pas dans votre forfait",
+        "manual": "Configuration manuelle",
+        "empty": "Pas encore de catalogue",
+        "offForBrand": "Désactivée pour cette marque",
+        "notSetUp": "Non configurée",
+        "noDomain": "Pas encore de domaine",
+        "planNeeded": "Forfait {plan}"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "Où « Envoyer vers le CMS » publie les pages d'une marque sur votre site Wix."
+      "meta": {
+        "onThisServer": "sur ce serveur",
+        "sampleData": "Données d'exemple",
+        "mapped": "{mapped} sur {total, plural, one {# marque} other {# marques}} associées",
+        "catalog": "{sources, plural, one {# source} other {# sources}} · {products, plural, one {# produit} other {# produits}}"
+      },
+      "actions": {
+        "manage": "Gérer",
+        "connect": "Connecter",
+        "addFeed": "Ajouter un flux",
+        "details": "Détails"
+      },
+      "empty": "Rien ici pour l'instant.",
+      "emptyConnected": "Rien n'est connecté pour l'instant. Choisissez une carte sous Toutes pour la connecter.",
+      "storeHint": "Connectez {store} sous Connecter une boutique, ci-dessous. Ses produits rejoignent le catalogue produits de la marque.",
+      "items": {
+        "google-search-console": "Les vraies requêtes de recherche et impressions de votre site.",
+        "google-analytics": "Sessions et conversions de votre propriété GA4.",
+        "chatgpt-business-hub": "Revendiquez votre entreprise dans ChatGPT et corrigez ce qu'il en dit.",
+        "merchant-center": "Vos produits et les problèmes que Merchant Center signale pour eux.",
+        "product-catalog": "Une URL de flux produits lue chaque jour, ou un fichier que vous importez.",
+        "store": "Connectez votre boutique {store} pour lire ses produits.",
+        "webflow": "Envoyer au CMS place les pages en brouillon dans une collection Webflow.",
+        "wordpress": "Envoyer au CMS place les pages en brouillons d'articles sur votre site.",
+        "framer": "Envoyer au CMS place les pages en brouillon dans une collection CMS Framer.",
+        "wix": "Envoyer au CMS place les pages en brouillon dans le Blog de votre site.",
+        "indexnow": "Prévient les moteurs de recherche quand une page est en ligne.",
+        "slack": "Pulse quotidien et alertes dans un canal Slack.",
+        "hubspot": "Contacts, deals et revenus issus des réponses IA."
+      },
+      "builtIn": {
+        "title": "Intégrées",
+        "tag": "Aucune configuration",
+        "line": "Déjà actif pour chaque marque de votre forfait.",
+        "included": "Inclus",
+        "available": "Disponible",
+        "learnMore": "En savoir plus",
+        "setUp": "Configurer",
+        "openGuide": "Ouvrir le guide",
+        "items": {
+          "dataforseo": "Demande de recherche et données de mots-clés pour les Prompts et opportunités.",
+          "keyword-planner": "Demande de recherche Google pour les Prompts et sujets.",
+          "mcp": "Connectez Claude, ChatGPT, Cursor et d'autres agents IA.",
+          "looker-studio": "Les données Ansvisor dans vos propres tableaux de bord et rapports."
+        }
+      },
+      "soon": {
+        "title": "Bientôt disponibles",
+        "tag": "En préparation",
+        "line": "Dites-nous laquelle vous faut d'abord : les demandes les font monter dans la liste.",
+        "lineSelfHosted": "En préparation pour Ansvisor. Suivez-en une sur GitHub pour savoir quand elle sera prête.",
+        "badge": "Bientôt",
+        "want": "Je la veux",
+        "requested": "Demandée",
+        "wantLabel": "Je la veux : {name}",
+        "requestedLabel": "Demandée : {name}",
+        "requestFailed": "Impossible d'enregistrer votre demande. Réessayez.",
+        "followOnGitHub": "Suivre sur GitHub",
+        "other": {
+          "title": "Vous ne voyez pas la vôtre ?",
+          "label": "Quel outil devons-nous connecter ?",
+          "placeholder": "p. ex. Shopware, Klaviyo",
+          "send": "Envoyer la demande",
+          "sent": "Merci, c'est reçu.",
+          "short": "Écrivez le nom de l'outil.",
+          "long": "Moins de 200 caractères.",
+          "tooMany": "Vous avez envoyé 5 demandes aujourd'hui. Réessayez demain.",
+          "failed": "Envoi impossible. Réessayez.",
+          "selfHosted": "Demandez-la sur GitHub, où les intégrations sont planifiées.",
+          "askOnGitHub": "Demander sur GitHub"
+        },
+        "items": {
+          "google-merchant-center": "Données produits et shopping pour la visibilité dans le Shopping IA.",
+          "shopify": "Synchro du catalogue, commandes et revenus issus de l'IA par produit.",
+          "amazon": "Fiches et commandes, sans données acheteur.",
+          "ebay": "Stock et commandes.",
+          "walmart": "Articles de la place de marché et commandes.",
+          "etsy": "Fiches et reçus.",
+          "trendyol": "Produits et commandes.",
+          "hepsiburada": "Produits et commandes.",
+          "ghost": "Envoyer au CMS en brouillons d'articles.",
+          "contentful": "Envoyer au CMS en brouillons d'entrées.",
+          "strapi": "Envoyer au CMS en brouillons d'entrées.",
+          "sanity": "Envoyer au CMS en brouillons de documents.",
+          "drupal": "Envoyer au CMS en brouillons de nœuds.",
+          "payload": "Envoyer au CMS en brouillons de documents.",
+          "directus": "Envoyer au CMS en brouillons d'éléments.",
+          "hubspot-pages": "Pages du site et pages de destination comme cibles de Envoyer au CMS.",
+          "bing-webmaster-tools": "Soumettre les pages en ligne à Bing, par marque.",
+          "posthog": "Signaux d'usage produit à côté des opportunités AI Search.",
+          "akamai": "Visites de robots IA issues de vos logs CDN.",
+          "aws-cloudfront": "Visites de robots IA issues de vos logs CDN.",
+          "google-cloud-cdn": "Visites de robots IA issues de vos logs CDN.",
+          "wordpress-plugin": "Visites de robots IA consignées par votre site.",
+          "google-sheets": "Exporter Prompts, citations et opportunités.",
+          "google-docs": "Envoyer un brief ou un brouillon vers Google Docs.",
+          "notion": "Envoyer un brief ou un brouillon vers Notion.",
+          "zapier": "Connectez Ansvisor à des milliers d'apps."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Exemples de données"
     },
     "integrations_disconnect": "Déconnecter",
     "integrations_disconnectDescription": "La connexion enregistrée est supprimée pour toute l'organisation. Vous pouvez vous reconnecter à tout moment.",
     "removeMember": "Retirer le membre de l'équipe",
     "invitationActions": "Actions d'invitation",
     "team_description": "Gérez les membres de l'équipe et leurs accès.",
+    "team_subtitleAccess": "Qui est là et ce que chaque rôle peut faire.",
     "team_seatsUsedUnlimited": "{count, plural, one {# siège utilisé} other {# sièges utilisés}}",
     "team_seatsUsed": "{used} sur {max} sièges utilisés",
+    "team_seatsUnlimitedOn": "Sièges illimités sur {plan}",
+    "team_seatsOn": "Forfait {plan}",
+    "team_planIncludesLabel": "Ce que comprend votre forfait",
+    "team_membersLabel": "Membres",
     "team_seatLimitTitle": "Limite de sièges atteinte",
     "team_seatLimitDescription": "Votre forfait {plan} inclut {count, plural, one {# siège} other {# sièges}}. Mettez à niveau votre forfait pour inviter d'autres collaborateurs.",
     "team_upgrade": "Mettre à niveau",
     "team_pendingInvitations": "Invitations en attente",
     "team_pendingInvitationsDescription": "Invitations qui n'ont pas encore été acceptées.",
+    "team_pendingInvitationsAbout": "À propos des invitations en attente",
     "team_role_admin": "Administrateur",
     "team_role_manager": "Gestionnaire",
     "team_role_analyst": "Analyste",
@@ -20726,6 +21394,14 @@
     "agent_testFailed": "Impossible de tester la clé. Réessayez.",
     "agent_clearFailed": "Impossible de supprimer la clé. Réessayez.",
     "integrations_disconnectFailed": "Impossible de se déconnecter. Réessayez.",
+    "integrations_disconnected": "{label} déconnecté",
+    "integrations_notConfiguredHint": "Ce serveur n'a pas d'identifiants Composio pour {label}. Définissez <code>COMPOSIO_API_KEY</code> et <code>{env}</code> dans l'environnement du serveur pour l'activer.",
+    "integrations_gscDescription": "Les vraies requêtes de recherche et impressions de votre site : elles alimentent les suggestions de Prompts et les analyses recherche vs IA.",
+    "integrations_gaDescription": "Sessions et conversions de votre propriété GA4 : la base de l'historique du trafic IA sans installer de snippet de suivi.",
+    "integrations_gscMappingDescription": "Choisissez la propriété Search Console dont proviennent les données de chaque marque. Les marques dont le domaine correspond à une propriété sont associées automatiquement.",
+    "integrations_gscNoProperties": "Le compte connecté n'a aucune propriété Search Console. Ajoutez d'abord votre site dans Search Console, puis réessayez.",
+    "integrations_gaMappingDescription": "Choisissez la propriété GA4 dont proviennent les données de chaque marque. Les marques dont le domaine correspond au flux de données web d'une propriété sont associées automatiquement.",
+    "integrations_gaNoProperties": "Le compte connecté n'a aucune propriété GA4. Créez-en une dans Google Analytics, puis réessayez.",
     "integrations_propertySaveFailed": "Impossible d'enregistrer la propriété. Réessayez.",
     "integrations_propertiesLoadFailed": "Impossible de charger les propriétés."
   },
@@ -20840,6 +21516,7 @@
     "switchBrand": "Changer de marque",
     "opensPromptsPage": "Ouvre la page Prompts",
     "selectBrand": "Sélectionner une marque",
+    "paused": "En pause",
     "brand": "Marque",
     "domains": "Domaines",
     "domain": "Domaine",
@@ -21142,6 +21819,8 @@
       }
     },
     "card": {
+      "paused": "En pause",
+      "active": "Active",
       "visibility": "Score de Visibilité",
       "mentions": "Mentions",
       "citations": "Citations",
@@ -21262,6 +21941,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "Les produits de votre boutique, lus avec ses propres identifiants de connexion."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "Les produits de votre boutique, lus avec sa propre connexion."
       },
       "product_feed": {
         "name": "Flux ou fichier de produits",

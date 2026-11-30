@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { trackingValue } from '@/lib/billing/tracking-value';
 import { AlertCircle, CheckCircle2, Minus, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import { platformLabel } from '@/config/platform-labels';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import {
   applyAddOnChange,
   previewAddOnChange,
@@ -30,6 +30,7 @@ import {
 } from '@/lib/actions/plan-add-ons';
 import { cn } from '@/lib/utils';
 import { formatDate, formatPackPrice } from './add-ons-card';
+import { InfoTip } from './info-tip';
 import {
   currentSlotUnits,
   discounted,
@@ -131,6 +132,7 @@ function PlanAddOnsBody({
   onNotice: (notice: AddOnsNotice | null) => void;
 }) {
   const t = useTranslations('settings.planAddOns');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const open = addOns.state === 'open';
   const slotsView = addOns.slots;
@@ -313,7 +315,7 @@ function PlanAddOnsBody({
     return null;
   }
 
-  const renews = addOns.renewsOn ? formatDate(addOns.renewsOn) : null;
+  const renews = addOns.renewsOn ? formatDate(addOns.renewsOn, locale) : null;
   const shownState = enterprise ? addOns.buyState : addOns.state;
   // Extra tracking tiers are retired (00564): shown only to a workspace that still holds one.
   const showTiers = !enterprise && (addOns.tiers.length > 0 || addOns.current.trackingUnits > 0);
@@ -335,371 +337,393 @@ function PlanAddOnsBody({
 
   return (
     <>
-      {shownState !== 'open' && (
-        <p
-          className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
-          data-slot="plan-add-ons-state"
-        >
-          {t(`states.${shownState}`)}
-        </p>
-      )}
-
-      {slotsView && (
-        <PlanSlotsCard
-          view={slotsView}
-          planName={planName}
-          interval={interval}
-          currency={addOns.currency}
-          units={slotUnits}
-          onUnits={setSlots}
-          onStep={stepSlots}
-          disabled={!slotsOpen}
-        />
-      )}
-
-      {/* Extra tracking: one tier, None to remove it (retired; held ones only). */}
-      {showTiers && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('tracking.title')}</CardTitle>
-            <CardDescription>{t('tracking.description')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div
-              role="radiogroup"
-              aria-label={t('tracking.label')}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+      {/* The cards on the left, the cart beside them on wide screens (under
+          them, kept in view at the bottom, on narrower ones). */}
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem] xl:items-start">
+        <div className="min-w-0 space-y-6">
+          {shownState !== 'open' && (
+            <p
+              className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+              data-slot="plan-add-ons-state"
             >
-              {[{ units: 0, priceCents: 0, contactSales: false }, ...addOns.tiers].map((option) => {
-                const selected = units === option.units;
-                if (option.contactSales && option.units !== addOns.current.trackingUnits) {
-                  return (
-                    <a
-                      key={option.units}
-                      href={CONTACT_SALES_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
-                    >
-                      <span>{t('tracking.tier', { units: formatNumber(option.units) })}</span>
-                      <span className="text-xs font-medium">{t('tracking.contactSales')}</span>
-                    </a>
-                  );
-                }
-                return (
-                  <button
-                    key={option.units}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    disabled={!open}
-                    onClick={() => setUnits(option.units)}
-                    className={cn(
-                      'flex items-center justify-between rounded-lg border px-3 py-2 text-start text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                      selected ? 'border-foreground bg-accent' : 'hover:bg-accent',
-                    )}
-                  >
-                    <span className="font-medium">
-                      {option.units
-                        ? t('tracking.tier', { units: formatNumber(option.units) })
-                        : t('tracking.none')}
-                    </span>
-                    <span className="tabular-nums text-muted-foreground">
-                      {option.units
-                        ? t('tracking.price', { price: money(option.priceCents), interval })
-                        : money(0)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+              {t(`states.${shownState}`)}
+            </p>
+          )}
 
-      {/* Extra brands: a count. */}
-      {addOns.brandPriceCents != null && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('brands.title')}</CardTitle>
-            <CardDescription>
-              {t('brands.description', { price: money(addOns.brandPriceCents), interval })}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-wrap items-center justify-between gap-3">
-            <span className="text-sm">
-              {t.rich('brands.limit', {
-                base: addOns.base.brands,
-                limit: limits.brands,
-                b: (chunks) => <b>{chunks}</b>,
-              })}
-            </span>
-            <div className="inline-flex items-center rounded-lg border">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t('brands.fewer')}
-                disabled={!buyOpen || brands === 0}
-                onClick={() => setBrands((b) => Math.max(0, b - 1))}
-              >
-                <Minus className="h-4 w-4" />
-              </Button>
-              <span className="min-w-16 px-2 text-center text-sm tabular-nums">
-                {t('brands.count', { count: brands })}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={t('brands.more')}
-                disabled={!buyOpen}
-                onClick={() => setBrands((b) => b + 1)}
-              >
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* AI usage top-up: one payment, until the plan renews. */}
-      {addOns.topUps.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('topUp.title')}</CardTitle>
-            <CardDescription>
-              {renews ? t('topUp.description', { date: renews }) : t('topUp.descriptionNoDate')}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div
-              role="radiogroup"
-              aria-label={t('topUp.label')}
-              className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-            >
-              {[
-                { multiplier: 0, priceCents: 0, briefs: 0, opportunities: 0 },
-                ...addOns.topUps,
-              ].map((option) => (
-                <button
-                  key={option.multiplier}
-                  type="button"
-                  role="radio"
-                  aria-checked={topUp === option.multiplier}
-                  disabled={!buyOpen}
-                  onClick={() => setTopUp(option.multiplier)}
-                  title={
-                    option.multiplier
-                      ? t('topUp.alsoAdds', {
-                          briefs: option.briefs,
-                          opportunities: option.opportunities,
-                        })
-                      : undefined
-                  }
-                  className={cn(
-                    'rounded-lg border px-3 py-2 text-start text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                    topUp === option.multiplier ? 'border-foreground bg-accent' : 'hover:bg-accent',
-                  )}
-                >
-                  <span className="block font-medium">
-                    {option.multiplier
-                      ? t('topUp.usage', { multiplier: option.multiplier })
-                      : t('topUp.none')}
-                  </span>
-                  <span className="block tabular-nums text-muted-foreground">
-                    {option.multiplier
-                      ? t('topUp.once', { price: money(option.priceCents) })
-                      : money(0)}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Your add-ons: one cart, one charge. */}
-      <section
-        data-slot="add-ons-cart"
-        aria-label={t('cart.title')}
-        className="sticky bottom-3 z-10 overflow-hidden rounded-xl border-2 border-foreground bg-card shadow-xl"
-      >
-        <div className="flex items-center justify-between bg-foreground px-4 py-2.5 text-background">
-          <span className="font-semibold">{t('cart.title')}</span>
-          <span className="text-xs opacity-80">{t('cart.onePayment')}</span>
-        </div>
-        <div className="space-y-3 p-4">
-          <ul className="max-h-[38vh] divide-y overflow-y-auto rounded-lg border text-sm">
-            <CartLine
-              label={t('cart.plan', { plan: planName })}
-              sub={t('cart.planSub')}
-              price={addOns.planPriceCents != null ? per(addOns.planPriceCents) : ''}
-              muted
+          {slotsView && (
+            <PlanSlotsCard
+              view={slotsView}
+              planName={planName}
+              interval={interval}
+              currency={addOns.currency}
+              units={slotUnits}
+              onUnits={setSlots}
+              onStep={stepSlots}
+              disabled={!slotsOpen}
             />
-            {slotLines.map((p) => {
-              const picked = slotUnits[p.id] ?? 0;
-              const label = platformLabel(p.id);
-              const slots = formatNumber(picked * p.unitSlots);
-              return (
-                <CartLine
-                  key={p.id}
-                  label={t('cart.slots', { platform: label })}
-                  sub={
-                    picked !== p.units && p.units > 0 ? (
-                      <>
-                        <s>{formatNumber(p.units * p.unitSlots)}</s> →{' '}
-                        {t('cart.slotsCount', { slots })}
-                      </>
-                    ) : (
-                      t('cart.slotsCount', { slots })
-                    )
-                  }
-                  price={per(discounted(p.unitCents * picked, discounts!.picked))}
-                  onFewer={slotsOpen ? () => stepSlots(p.id, -1) : undefined}
-                  onMore={slotsOpen ? () => stepSlots(p.id, 1) : undefined}
-                  onRemove={slotsOpen ? () => setSlots(p.id, 0) : undefined}
-                  names={{
-                    fewer: t('slots.fewer', { platform: label }),
-                    more: t('slots.more', { platform: label }),
-                    remove: t('cart.remove', { item: t('cart.slots', { platform: label }) }),
-                  }}
-                />
-              );
-            })}
-            {discounts &&
-            slotLines.length > 0 &&
-            discounts.picked.percentOff < discounts.now.percentOff ? (
-              <li className="px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-                {t('cart.discountDrops', {
-                  from: discounts.now.percentOff,
-                  to: discounts.picked.percentOff,
-                })}
-              </li>
-            ) : discounts && slotLines.length > 0 && discounts.picked.percentOff > 0 ? (
-              <li className="px-3 py-1.5 text-xs text-muted-foreground">
-                {t('cart.discount', { percent: discounts.picked.percentOff })}
-              </li>
-            ) : null}
-            {showTiers && units > 0 && (
-              <CartLine
-                label={t('tracking.title')}
-                sub={t('tracking.tier', { units: formatNumber(units) })}
-                price={tier ? per(tier.priceCents) : ''}
-                onRemove={open ? () => setUnits(0) : undefined}
-                names={{ remove: t('cart.remove', { item: t('tracking.title') }) }}
-              />
-            )}
-            {brands > 0 && addOns.brandPriceCents != null && (
-              <CartLine
-                label={t('brands.title')}
-                sub={t('cart.brands', { count: brands, price: per(addOns.brandPriceCents) })}
-                price={per(addOns.brandPriceCents * brands)}
-                onFewer={buyOpen ? () => setBrands((b) => Math.max(0, b - 1)) : undefined}
-                onMore={buyOpen ? () => setBrands((b) => b + 1) : undefined}
-                onRemove={buyOpen ? () => setBrands(0) : undefined}
-                names={{
-                  fewer: t('brands.fewer'),
-                  more: t('brands.more'),
-                  remove: t('cart.remove', { item: t('brands.title') }),
-                }}
-              />
-            )}
-            {topUpOption && (
-              <CartLine
-                label={t('topUp.title')}
-                sub={
-                  renews
-                    ? t('cart.topUp', { multiplier: topUp, date: renews })
-                    : t('topUp.usage', { multiplier: topUp })
-                }
-                price={t('topUp.once', { price: money(topUpOption.priceCents) })}
-                onRemove={() => setTopUp(0)}
-                names={{ remove: t('cart.remove', { item: t('topUp.title') }) }}
-              />
-            )}
-          </ul>
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-0.5 text-sm">
-              <div>
-                {t.rich('cart.total', {
-                  price: per(totalCents),
-                  interval,
-                  b: (chunks) => <strong className="tabular-nums">{chunks}</strong>,
-                })}
-                {changed && (
-                  <button
-                    type="button"
-                    onClick={undoAll}
-                    className="ms-2 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                  >
-                    {t('cart.undoAll')}
-                  </button>
-                )}
-              </div>
-              {pickedValue && (
-                <div className="text-muted-foreground tabular-nums">
-                  {t('value.cart', {
-                    answers: formatNumber(pickedValue.answersPerMonth),
-                    price: money(pickedValue.centsPer1000),
-                  })}
+          )}
+
+          {/* Extra tracking: one tier, None to remove it (retired; held ones only). */}
+          {showTiers && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('tracking.title')}</CardTitle>
+                <CardDescription>{t('tracking.description')}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <div
+                  role="radiogroup"
+                  aria-label={t('tracking.label')}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                >
+                  {[{ units: 0, priceCents: 0, contactSales: false }, ...addOns.tiers].map(
+                    (option) => {
+                      const selected = units === option.units;
+                      if (option.contactSales && option.units !== addOns.current.trackingUnits) {
+                        return (
+                          <a
+                            key={option.units}
+                            href={CONTACT_SALES_URL}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center justify-between rounded-lg border px-3 py-2 text-sm text-muted-foreground hover:bg-accent"
+                          >
+                            <span>{t('tracking.tier', { units: formatNumber(option.units) })}</span>
+                            <span className="text-xs font-medium">
+                              {t('tracking.contactSales')}
+                            </span>
+                          </a>
+                        );
+                      }
+                      return (
+                        <button
+                          key={option.units}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          disabled={!open}
+                          onClick={() => setUnits(option.units)}
+                          className={cn(
+                            'flex items-center justify-between rounded-lg border px-3 py-2 text-start text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                            selected ? 'border-foreground bg-accent' : 'hover:bg-accent',
+                          )}
+                        >
+                          <span className="font-medium">
+                            {option.units
+                              ? t('tracking.tier', { units: formatNumber(option.units) })
+                              : t('tracking.none')}
+                          </span>
+                          <span className="tabular-nums text-muted-foreground">
+                            {option.units
+                              ? t('tracking.price', { price: money(option.priceCents), interval })
+                              : money(0)}
+                          </span>
+                        </button>
+                      );
+                    },
+                  )}
                 </div>
-              )}
-              <div className="text-muted-foreground">
-                {dueToday != null
-                  ? t.rich(renews ? 'cart.dueTodayUntil' : 'cart.dueTodayAmount', {
-                      price: money(dueToday),
-                      date: renews ?? '',
-                      interval,
-                      b: (chunks) => (
-                        <strong className="tabular-nums text-foreground">{chunks}</strong>
-                      ),
-                    })
-                  : t('cart.dueToday')}
-              </div>
-            </div>
-            <Button onClick={review} disabled={!canBuy || !changed || busy != null}>
-              {busy === 'preview'
-                ? t('reviewing')
-                : dueToday != null
-                  ? t('reviewPrice', { price: money(dueToday) })
-                  : t('review')}
-            </Button>
-          </div>
-          {notice && (
-            <div
-              role={notice.kind === 'error' ? 'alert' : 'status'}
-              data-slot="add-ons-notice"
-              className={cn(
-                'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
-                notice.kind === 'success'
-                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                  : 'border-red-500/30 bg-red-500/10 text-red-900 dark:text-red-200',
-              )}
-            >
-              {notice.kind === 'success' ? (
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              ) : (
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              )}
-              <div className="min-w-0 flex-1 space-y-0.5">
-                <p className="font-medium">{notice.title}</p>
-                {notice.lines.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-              </div>
-              <button
-                type="button"
-                aria-label={t('notice.dismiss')}
-                onClick={() => onNotice(null)}
-                className="rounded-md p-0.5 opacity-70 hover:opacity-100"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Extra brands: a count. */}
+          {addOns.brandPriceCents != null && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('brands.title')}</CardTitle>
+                <CardDescription>
+                  {t('brands.description', { price: money(addOns.brandPriceCents), interval })}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-sm">
+                  {t.rich('brands.limit', {
+                    base: addOns.base.brands,
+                    limit: limits.brands,
+                    b: (chunks) => <b>{chunks}</b>,
+                  })}
+                </span>
+                <div className="inline-flex items-center rounded-lg border">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('brands.fewer')}
+                    disabled={!buyOpen || brands === 0}
+                    onClick={() => setBrands((b) => Math.max(0, b - 1))}
+                  >
+                    <Minus className="h-4 w-4" />
+                  </Button>
+                  <span className="min-w-16 px-2 text-center text-sm tabular-nums">
+                    {t('brands.count', { count: brands })}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('brands.more')}
+                    disabled={!buyOpen}
+                    onClick={() => setBrands((b) => b + 1)}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* AI usage top-up: one payment, until the plan renews. */}
+          {addOns.topUps.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('topUp.title')}</CardTitle>
+                <CardDescription className="flex flex-wrap items-center gap-1.5">
+                  <span>
+                    {renews ? t('topUp.short', { date: renews }) : t('topUp.shortNoDate')}
+                  </span>
+                  <InfoTip
+                    label={t('topUp.what')}
+                    text={
+                      renews
+                        ? t('topUp.description', { date: renews })
+                        : t('topUp.descriptionNoDate')
+                    }
+                  />
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div
+                  role="radiogroup"
+                  aria-label={t('topUp.label')}
+                  className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+                >
+                  {[
+                    { multiplier: 0, priceCents: 0, briefs: 0, opportunities: 0 },
+                    ...addOns.topUps,
+                  ].map((option) => (
+                    <button
+                      key={option.multiplier}
+                      type="button"
+                      role="radio"
+                      aria-checked={topUp === option.multiplier}
+                      disabled={!buyOpen}
+                      onClick={() => setTopUp(option.multiplier)}
+                      title={
+                        option.multiplier
+                          ? t('topUp.alsoAdds', {
+                              briefs: option.briefs,
+                              opportunities: option.opportunities,
+                            })
+                          : undefined
+                      }
+                      className={cn(
+                        'rounded-lg border px-3 py-2 text-start text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60',
+                        topUp === option.multiplier
+                          ? 'border-foreground bg-accent'
+                          : 'hover:bg-accent',
+                      )}
+                    >
+                      <span className="block font-medium">
+                        {option.multiplier
+                          ? t('topUp.usage', { multiplier: option.multiplier })
+                          : t('topUp.none')}
+                      </span>
+                      <span className="block tabular-nums text-muted-foreground">
+                        {option.multiplier
+                          ? t('topUp.once', { price: money(option.priceCents) })
+                          : money(0)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
           )}
         </div>
-      </section>
+
+        {/* Your add-ons: one cart, one charge, Review and pay once. */}
+        <section
+          data-slot="add-ons-cart"
+          aria-label={t('cart.title')}
+          className="sticky bottom-3 z-10 overflow-hidden rounded-xl border bg-card shadow-lg xl:top-4 xl:bottom-auto xl:shadow-sm"
+        >
+          <div className="flex items-center justify-between border-b px-4 py-3">
+            <span className="font-semibold">{t('cart.title')}</span>
+            <span className="text-xs text-muted-foreground">{t('cart.onePayment')}</span>
+          </div>
+          <div className="space-y-3 p-4">
+            <ul className="max-h-[38vh] divide-y overflow-y-auto rounded-lg border text-sm">
+              <CartLine
+                label={t('cart.plan', { plan: planName })}
+                sub={t('cart.planSub')}
+                price={addOns.planPriceCents != null ? per(addOns.planPriceCents) : ''}
+                muted
+              />
+              {slotLines.map((p) => {
+                const picked = slotUnits[p.id] ?? 0;
+                const label = platformLabel(p.id);
+                const slots = formatNumber(picked * p.unitSlots);
+                return (
+                  <CartLine
+                    key={p.id}
+                    label={t('cart.slots', { platform: label })}
+                    sub={
+                      picked !== p.units && p.units > 0 ? (
+                        <>
+                          <s>{formatNumber(p.units * p.unitSlots)}</s> →{' '}
+                          {t('cart.slotsCount', { slots })}
+                        </>
+                      ) : (
+                        t('cart.slotsCount', { slots })
+                      )
+                    }
+                    price={per(discounted(p.unitCents * picked, discounts!.picked))}
+                    onFewer={slotsOpen ? () => stepSlots(p.id, -1) : undefined}
+                    onMore={slotsOpen ? () => stepSlots(p.id, 1) : undefined}
+                    onRemove={slotsOpen ? () => setSlots(p.id, 0) : undefined}
+                    names={{
+                      fewer: t('slots.fewer', { platform: label }),
+                      more: t('slots.more', { platform: label }),
+                      remove: t('cart.remove', { item: t('cart.slots', { platform: label }) }),
+                    }}
+                  />
+                );
+              })}
+              {discounts &&
+              slotLines.length > 0 &&
+              discounts.picked.percentOff < discounts.now.percentOff ? (
+                <li className="px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
+                  {t('cart.discountDrops', {
+                    from: discounts.now.percentOff,
+                    to: discounts.picked.percentOff,
+                  })}
+                </li>
+              ) : discounts && slotLines.length > 0 && discounts.picked.percentOff > 0 ? (
+                <li className="px-3 py-1.5 text-xs text-muted-foreground">
+                  {t('cart.discount', { percent: discounts.picked.percentOff })}
+                </li>
+              ) : null}
+              {showTiers && units > 0 && (
+                <CartLine
+                  label={t('tracking.title')}
+                  sub={t('tracking.tier', { units: formatNumber(units) })}
+                  price={tier ? per(tier.priceCents) : ''}
+                  onRemove={open ? () => setUnits(0) : undefined}
+                  names={{ remove: t('cart.remove', { item: t('tracking.title') }) }}
+                />
+              )}
+              {brands > 0 && addOns.brandPriceCents != null && (
+                <CartLine
+                  label={t('brands.title')}
+                  sub={t('cart.brands', { count: brands, price: per(addOns.brandPriceCents) })}
+                  price={per(addOns.brandPriceCents * brands)}
+                  onFewer={buyOpen ? () => setBrands((b) => Math.max(0, b - 1)) : undefined}
+                  onMore={buyOpen ? () => setBrands((b) => b + 1) : undefined}
+                  onRemove={buyOpen ? () => setBrands(0) : undefined}
+                  names={{
+                    fewer: t('brands.fewer'),
+                    more: t('brands.more'),
+                    remove: t('cart.remove', { item: t('brands.title') }),
+                  }}
+                />
+              )}
+              {topUpOption && (
+                <CartLine
+                  label={t('topUp.title')}
+                  sub={
+                    renews
+                      ? t('cart.topUp', { multiplier: topUp, date: renews })
+                      : t('topUp.usage', { multiplier: topUp })
+                  }
+                  price={t('topUp.once', { price: money(topUpOption.priceCents) })}
+                  onRemove={() => setTopUp(0)}
+                  names={{ remove: t('cart.remove', { item: t('topUp.title') }) }}
+                />
+              )}
+            </ul>
+            <div className="flex flex-wrap items-end justify-between gap-3 xl:flex-col xl:items-stretch">
+              <div className="space-y-0.5 text-sm">
+                <div>
+                  {t.rich('cart.total', {
+                    price: per(totalCents),
+                    interval,
+                    b: (chunks) => <strong className="tabular-nums">{chunks}</strong>,
+                  })}
+                  {changed && (
+                    <button
+                      type="button"
+                      onClick={undoAll}
+                      className="ms-2 text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+                    >
+                      {t('cart.undoAll')}
+                    </button>
+                  )}
+                </div>
+                {pickedValue && (
+                  <div className="text-muted-foreground tabular-nums">
+                    {t('value.cart', {
+                      answers: formatNumber(pickedValue.answersPerMonth),
+                      price: money(pickedValue.centsPer1000),
+                    })}
+                  </div>
+                )}
+                <div className="text-muted-foreground">
+                  {dueToday != null
+                    ? t.rich(renews ? 'cart.dueTodayUntil' : 'cart.dueTodayAmount', {
+                        price: money(dueToday),
+                        date: renews ?? '',
+                        interval,
+                        b: (chunks) => (
+                          <strong className="tabular-nums text-foreground">{chunks}</strong>
+                        ),
+                      })
+                    : t('cart.dueToday')}
+                </div>
+              </div>
+              <Button onClick={review} disabled={!canBuy || !changed || busy != null}>
+                {busy === 'preview'
+                  ? t('reviewing')
+                  : dueToday != null
+                    ? t('reviewPrice', { price: money(dueToday) })
+                    : t('review')}
+              </Button>
+            </div>
+            {notice && (
+              <div
+                role={notice.kind === 'error' ? 'alert' : 'status'}
+                data-slot="add-ons-notice"
+                className={cn(
+                  'flex items-start gap-2 rounded-lg border px-3 py-2 text-sm',
+                  notice.kind === 'success'
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
+                    : 'border-red-500/30 bg-red-500/10 text-red-900 dark:text-red-200',
+                )}
+              >
+                {notice.kind === 'success' ? (
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                ) : (
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                )}
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="font-medium">{notice.title}</p>
+                  {notice.lines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-label={t('notice.dismiss')}
+                  onClick={() => onNotice(null)}
+                  className="rounded-md p-0.5 opacity-70 hover:opacity-100"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
+      </div>
 
       <Dialog open={preview != null} onOpenChange={(next) => !next && setPreview(null)}>
         {preview && (

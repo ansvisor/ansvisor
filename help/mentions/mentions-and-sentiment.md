@@ -1,21 +1,25 @@
 ---
 title: Visibility’s Mentions tab
 route: /dashboard/mentions
-keywords: [mentions, sentiment, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab]
+keywords: [mentions, sentiment, brand mentions, mention rate, net sentiment, co-mentioned, mentions tab, search mentions, filter by prompt text, search keywords]
 synonyms: [where AI names my brand, tone of AI answers, brand mentions in AI answers, how AI talks about us, mentions and sentiment page, mentions overview, mentions summary, answers view]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/mentions.mdx]
 ---
-The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment page) shows where AI answers name your brand, in what tone, and next to which competitors. Open it from the tabs under Visibility's header, or from **Visibility › Mentions** in the sidebar. It reads the answers your tracking already stores, so opening it or changing a filter never asks an AI model again. It has three views of its own: **Overview**, **Mentions** and **Perception**.
+The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment page) shows where AI answers name your brand, in what tone, and next to which competitors. Open it from the tabs under Visibility's header, or from **Visibility › Mentions** in the sidebar. It reads the answers your tracking already stores, so opening it or changing a filter never asks an AI model again. It has three views of its own: **Summary**, **Answers** and **Perception**.
 
 ## Filters
 
-All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text, also on the Perception view, where the box reads *Search keywords…*. The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
+All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
+
+## Search
+
+On **Answers**, **Search** is a box across the filter bar. On **Summary** and **Perception** it is a small search button instead: **Filter by prompt text** on Summary, which narrows every figure to the prompts with those words, and **Search keywords** on Perception. Click it to open the box in its place. It stays open while it holds words, so a shared link with a search opens with it. Press Esc in an empty box, or click its **×**, to close it; the **×** also clears the words.
 
 ## Summary view
 
@@ -31,4 +35,4 @@ The **Answers** view lists every answer that names your brand, 100 per page. Eac
 
 ## Copy summary and Export CSV
 
-Visibility's header has these buttons on this tab. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page.
+On this tab, two icons sit at the right of Visibility's tabs; point at one to see its name. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page.

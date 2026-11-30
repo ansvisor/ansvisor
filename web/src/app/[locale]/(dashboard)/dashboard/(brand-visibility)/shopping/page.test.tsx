@@ -225,7 +225,12 @@ describe('the Product Visibility tab', () => {
       'Readiness',
       'Competitors',
     ]);
-    expect(container.textContent).toContain('Why Ansvisor Product Visibility?');
+    // "Why Ansvisor Product Visibility?" is an icon in the header, named on hover.
+    const why = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Why Ansvisor Product Visibility?"]',
+    )!;
+    expect(why.textContent).toBe('');
+    expect(why.closest('[data-slot="header-icon-action"]')).not.toBeNull();
   });
 
   it("sends the window's reads together, not one after another", async () => {

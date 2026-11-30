@@ -42,6 +42,7 @@ import {
 } from '@/lib/framer-client';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 import { Picker } from './webflow-card';
 
 /** A part the map leaves out. */
@@ -117,6 +118,32 @@ export function FramerCard() {
         connection.account ? t('account', { account: connection.account }) : null,
       ].filter(Boolean)
     : [];
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  useReportIntegration(
+    'framer',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : !connection.collectionId
+                  ? { state: 'attention', label: t('setupNotFinished') }
+                  : {
+                      state: 'connected',
+                      meta:
+                        [connection.projectName ?? connection.projectId, connection.collectionName]
+                          .filter(Boolean)
+                          .join(' · ') || null,
+                    },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;

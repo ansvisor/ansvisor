@@ -4,14 +4,18 @@ route: /dashboard/content
 keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions]
 synonyms: [content optimization, content gaps, what to write, content suggestions]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-optimization.mdx, docs/guides/content-editor.mdx]
 ---
-The **Opportunities** page, under **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on.
+**Opportunities**, the first tab of **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on.
+
+## The header and the tabs
+
+Each Content page has the **Content** title, with the page's own line under it. Under that, one row holds Content's tabs, **Opportunities**, **Plan**, **Editor** and **Library**, and on its right the page's buttons. On Opportunities these are **Export CSV** (the download icon), **Webhook Settings** (the settings icon) and **New opportunities**. Point at an icon, or tab to it, to see its name.
 
 ## What the counts count
 
@@ -37,7 +41,7 @@ Ansvisor writes each opportunity's title and reason in English. When your interf
 - **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.
 - Archived opportunities stay hidden unless you filter to them.
 - Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.
-- **Export CSV**, the download icon at the top right, downloads every opportunity that matches the filters and the search, not only the page you see.
+- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see.
 
 ## Quick actions on a row
 

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Sheet,
   SheetContent,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/sheet';
 import type { WhyAnswer } from '@/lib/chat/why/answer';
 import type { ChatWhy, ChatWhyCause } from '@/lib/chat/why/view';
+import { intlLocaleOf } from '@/lib/format';
 import { platformName } from '@/lib/signals/names';
 import { cn } from '@/lib/utils';
 
@@ -28,20 +29,21 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** A day as kept (YYYY-MM-DD); anything else, from a row an older version kept, isn't one. */
 const isDay = (iso: string | null | undefined): iso is string =>
   typeof iso === 'string' && /^\d{4}-\d{2}-\d{2}/.test(iso) && !Number.isNaN(Date.parse(iso));
-const day = (iso: string) =>
+/** A day in the interface language: "Nov 3". */
+const day = (iso: string, locale: string) =>
   isDay(iso)
-    ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', {
+    ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString(intlLocaleOf(locale), {
         month: 'short',
         day: 'numeric',
         timeZone: 'UTC',
       })
     : '';
-const span = (period: { from: string; to: string }) =>
+const span = (period: { from: string; to: string }, locale: string) =>
   !isDay(period.from) || !isDay(period.to)
     ? '—'
     : period.from === period.to
-      ? day(period.from)
-      : `${day(period.from)} – ${day(period.to)}`;
+      ? day(period.from, locale)
+      : `${day(period.from, locale)} – ${day(period.to, locale)}`;
 const daysOf = (period: { from: string; to: string }) =>
   isDay(period.from) && isDay(period.to)
     ? Math.round((Date.parse(period.to) - Date.parse(period.from)) / DAY_MS) + 1
@@ -78,6 +80,7 @@ type Drawer = { kind: 'total' } | { kind: 'answer'; cause: number; row: number; 
 
 export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
   const t = useTranslations('chatWhy');
+  const locale = useLocale();
   const [open, setOpen] = useState<number | null>(why.causes.length > 0 ? 0 : null);
   const [drawer, setDrawer] = useState<Drawer | null>(null);
   const [answer, setAnswer] = useState<WhyAnswer | 'loading' | 'failed' | null>(null);
@@ -211,9 +214,9 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
                 </SheetDescription>
               </SheetHeader>
               <dl className="grid grid-cols-[120px_1fr] gap-x-2.5 gap-y-1.5 px-4 text-[12.5px]">
-                <dt className="text-muted-foreground">{span(why.periodA)}</dt>
+                <dt className="text-muted-foreground">{span(why.periodA, locale)}</dt>
                 <dd>{t('periodValue', { value: why.valueA ?? '—', runs: why.runs.a })}</dd>
-                <dt className="text-muted-foreground">{span(why.periodB)}</dt>
+                <dt className="text-muted-foreground">{span(why.periodB, locale)}</dt>
                 <dd>{t('periodValue', { value: why.valueB ?? '—', runs: why.runs.b })}</dd>
                 <dt className="text-muted-foreground">{t('band')}</dt>
                 <dd>{why.se === null ? t('notEnoughData') : `±${one(2 * why.se)} ${unit}`}</dd>
@@ -241,7 +244,7 @@ export function WhyCard({ runId, why }: { runId: string; why: ChatWhy }) {
                   <div className="mb-2 rounded-xl border px-[11px] py-[9px] text-[12.5px] leading-normal">
                     <div className="mb-1 flex items-center gap-2 text-[11.5px] text-muted-foreground">
                       <b className="font-medium text-foreground">{platformName(answer.engine)}</b>
-                      <span>{day(answer.date)}</span>
+                      <span>{day(answer.date, locale)}</span>
                     </div>
                     {answer.passage.map((part, i) =>
                       part.mark ? (
@@ -311,6 +314,7 @@ function CauseRow({
   onAnswer: (row: number, prompt: string) => void;
 }) {
   const t = useTranslations('chatWhy');
+  const locale = useLocale();
   const page = pathOf(cause.urls[0]);
   const title = t(`kinds.${cause.kind}`, { page });
   const confidence = t(`confidence.${cause.confidence}`);
@@ -413,7 +417,7 @@ function CauseRow({
                   </code>
                 </span>
                 <span role="cell" className="truncate">
-                  {row.date ? day(row.date) : ''}
+                  {row.date ? day(row.date, locale) : ''}
                 </span>
                 <span role="cell">
                   {row.answer && (

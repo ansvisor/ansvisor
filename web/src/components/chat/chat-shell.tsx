@@ -11,6 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -40,10 +41,12 @@ import { chatShortcutOf, MenuToggleIcon, shortcutLabel, useIsMac } from './chat-
 import { PageChipContext, type PageChip } from './page-chip';
 import { PagePane } from './page-pane';
 
-/** At this width and up the chat menu is a column; below it, a drawer (CHAT-01 item 9). */
-const WIDE_QUERY = '(min-width: 1100px)';
-/** The menu's column, shown (w-64). */
-const MENU_WIDTH = 256;
+/**
+ * At this width and up the app sidebar shows, and the chat menu with it, in
+ * place of the areas' list; below it, a drawer (CHAT-01 item 9). The
+ * sidebar's own breakpoint (md).
+ */
+const WIDE_QUERY = '(min-width: 768px)';
 
 function subscribeWide(onChange: () => void) {
   const media = window.matchMedia(WIDE_QUERY);
@@ -51,7 +54,7 @@ function subscribeWide(onChange: () => void) {
   return () => media.removeEventListener('change', onChange);
 }
 
-/** Whether the window is wide enough for the menu column; wide while rendering on the server. */
+/** Whether the window is wide enough for the sidebar and its menu; wide while rendering on the server. */
 function useIsWide(): boolean {
   return useSyncExternalStore(
     subscribeWide,
@@ -179,7 +182,6 @@ export function ChatShell({
   ...props
 }: {
   menuOpen: boolean;
-  railOpen?: boolean;
   /** Ansvisor staff (STAFF_EMAILS): the open chat's ⋯ menu offers Debug (W1-15). */
   staff?: boolean;
   children: ReactNode;
@@ -206,15 +208,7 @@ function ChatTitle({ chat, fallback }: { chat: ChatListItem; fallback: string })
   );
 }
 
-function ChatShellFrame({
-  menuOpen,
-  railOpen = false,
-  children,
-}: {
-  menuOpen: boolean;
-  railOpen?: boolean;
-  children: ReactNode;
-}) {
+function ChatShellFrame({ menuOpen, children }: { menuOpen: boolean; children: ReactNode }) {
   const t = useTranslations('chatShell.menu');
   const tNav = useTranslations('chatShell.nav');
   const tMenu = useTranslations('nav');
@@ -231,7 +225,14 @@ function ChatShellFrame({
     () => inboxItems(ofBrand(chats, brandId)).filter((chat) => chat.state === 'needsYou').length,
     [chats, brandId],
   );
-  const [open, setOpen] = useState(menuOpen);
+  // Shown in the app sidebar, as the person left it (menu_open): the sidebar and
+  // this shell read it from one store, so the sidebar's «, the menu's own
+  // toggle and the menu shortcut are one switch.
+  const open = useChatRailStore((s) => s.open);
+  const slot = useChatRailStore((s) => s.slot);
+  useLayoutEffect(() => {
+    useChatRailStore.getState().setOpen(menuOpen);
+  }, [menuOpen]);
   const [drawer, setDrawer] = useState(false);
   const [searching, setSearching] = useState(false);
   const [lastChat, setLastChat] = useState<string | null>(null);
@@ -249,10 +250,9 @@ function ChatShellFrame({
       return;
     }
     focusAfterToggle.current = true;
-    setOpen((was) => {
-      void saveChatMenuOpen(!was);
-      return !was;
-    });
+    const was = useChatRailStore.getState().open;
+    useChatRailStore.getState().setOpen(!was);
+    void saveChatMenuOpen(!was);
   }, []);
 
   // The toggle moves with the menu: hidden, focus goes to the strip's toggle;
@@ -291,8 +291,8 @@ function ChatShellFrame({
   const openPage = chatId ? openPageOf(searchParams?.get(PAGE_PARAM)) : null;
   const frame = useRef<HTMLDivElement>(null);
   const frameWidth = useWidthOf(frame, !!openPage);
-  // The room for the chat and the page: the frame less the menu's column.
-  const room = frameWidth === null ? null : frameWidth - (isWide && open ? MENU_WIDTH : 0);
+  // The room for the chat and the page: the frame (the menu is in the sidebar, beside it).
+  const room = frameWidth;
   // Too narrow for both side by side: one at a time, the page first.
   const stacked = !!openPage && room !== null && room < SPLIT_MIN;
   const [chatShown, setChatShown] = useState(false);
@@ -347,11 +347,6 @@ function ChatShellFrame({
     focusSoon('[data-action="pagePane.backToChat"]');
   }, []);
 
-  // The app sidebar beside Chat: the rail, or expanded as the person left it (CHAT-01 4f).
-  useEffect(() => {
-    useChatRailStore.getState().setOpen(railOpen);
-  }, [railOpen]);
-
   // The conversation open now is where Back to Chat returns, in this tab.
   useEffect(() => {
     if (chatId) {
@@ -383,7 +378,9 @@ function ChatShellFrame({
   // A chat, Home or a suggestion's page (a chat to be) fills the page itself;
   // the other Chat pages get the usual padding.
   const padded = pathname !== '/dashboard/chat' && !chatId && !suggestionPage;
-  const strip = !isWide || !open;
+  // The strip whenever the menu isn't in the sidebar: narrow, hidden, or the
+  // sidebar's place for it not there (yet).
+  const strip = !isWide || !open || !slot;
   const runs = <RunsTray brandId={brandId} />;
 
   return (
@@ -391,18 +388,17 @@ function ChatShellFrame({
     // not the window: a demo, read-only or plan band above it would push a
     // window-tall frame past the bottom.
     <div ref={frame} className="relative -m-6 flex h-[calc(100%+3rem)] min-w-0">
-      <div
-        id="chat-menu"
-        className={cn(
-          'hidden shrink-0 overflow-hidden border-e bg-sidebar transition-[width] duration-150 ease-out motion-reduce:transition-none min-[1100px]:block',
-          open ? 'w-64' : 'w-0 border-e-0',
+      {/* The menu, in the app sidebar's place for it while shown (a portal:
+          it stays in Chat's providers). #chat-menu: the palette and focus find it there. */}
+      {slot &&
+        isWide &&
+        open &&
+        createPortal(
+          <div id="chat-menu" className="h-full w-full">
+            <ChatMenu open={open} onToggle={toggle} onNewChat={newChat} />
+          </div>,
+          slot,
         )}
-        inert={!open || undefined}
-      >
-        <div className="h-full w-64">
-          <ChatMenu open={open} onToggle={toggle} onNewChat={newChat} />
-        </div>
-      </div>
 
       <div
         data-slot="chat-column"

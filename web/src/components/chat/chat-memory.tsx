@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { ArrowUpRight, Pencil, Trash2 } from 'lucide-react';
@@ -13,6 +13,7 @@ import { Link } from '@/i18n/navigation';
 import { MAX_MEMORY_LINE, MEMORY_UNDO_MS, type MemoryScope } from '@/lib/chat/memory/rules';
 import type { MemoryItemView, MemoryList } from '@/lib/chat/memory/store';
 import { stampParts } from '@/lib/chat/stamp';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { FormSwitch } from './agents/agent-form-triggers';
@@ -57,6 +58,7 @@ export function ChatMemory() {
   const serverError = useServerErrorText();
   const tCard = useTranslations('chatMemory.card');
   const tActions = useTranslations('readOnly.actions');
+  const locale = intlLocaleOf(useLocale());
   const { guard } = useUpgradeGate();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const [load, setLoad] = useState<Load>({ status: 'loading' });
@@ -319,7 +321,7 @@ export function ChatMemory() {
             )}
             {list &&
               items.map((item) => {
-                const at = stampParts(item.updatedAt);
+                const at = stampParts(item.updatedAt, undefined, locale);
                 const open = editing?.id === item.id;
                 return (
                   <div

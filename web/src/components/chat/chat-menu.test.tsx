@@ -89,7 +89,8 @@ const chat = (id: string, row: Partial<ChatListItem> = {}): ChatListItem => ({
 
 let root: Root;
 let host: HTMLDivElement;
-let wide = true;
+/** The window's width, as the shell's media queries read it. */
+let windowWidth = 1280;
 
 beforeEach(() => {
   host = document.createElement('div');
@@ -101,9 +102,9 @@ beforeEach(() => {
   usage.percentUsed = null;
   usage.trial = false;
   window.sessionStorage.clear();
-  wide = true;
+  windowWidth = 1280;
   window.matchMedia = ((query: string) => ({
-    matches: wide,
+    matches: windowWidth >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0),
     media: query,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
@@ -597,6 +598,104 @@ describe('ChatMenuView', () => {
 });
 
 describe('ChatShell', () => {
+  /**
+   * The place the app sidebar keeps for Chat's menu on Chat's routes (the
+   * Sidebar's data-slot="sidebar-chat-menu", out of Chat's providers): the
+   * shell draws its menu there, a portal, while it is shown on a wide window.
+   */
+  function MenuSlot() {
+    const setSlot = useChatRailStore((s) => s.setSlot);
+    return <div data-slot="sidebar-chat-menu" ref={setSlot} />;
+  }
+  /** The shell beside the sidebar's place for its menu, as on a Chat route. */
+  const shell = (menuOpen = true, children: ReactNode = <p>page</p>) => (
+    <>
+      <MenuSlot />
+      <ChatShell menuOpen={menuOpen}>{children}</ChatShell>
+    </>
+  );
+  const slot = () => host.querySelector<HTMLElement>('[data-slot="sidebar-chat-menu"]')!;
+  const frame = () => host.querySelector<HTMLElement>('[data-slot="chat-column"]')!.parentElement!;
+  const strip = () => host.querySelector<HTMLElement>('[role="toolbar"]');
+
+  beforeEach(() => useChatRailStore.setState({ open: false, slot: null }));
+
+  it("draws its menu in the sidebar's place for it, not in its own frame, while shown", async () => {
+    await render(shell());
+    expect(useChatRailStore.getState().slot).toBe(slot());
+    const menu = slot().querySelector<HTMLElement>('#chat-menu')!;
+    expect(menu).not.toBeNull();
+    expect(host.querySelectorAll('#chat-menu')).toHaveLength(1);
+    expect(frame().querySelector('#chat-menu')).toBeNull();
+    // The whole menu, its toggle saying it hides it.
+    expect(menu.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
+      'Hide chat menu',
+    );
+    // Still the shell's: its New chat starts one.
+    await act(async () => menu.querySelector<HTMLElement>('[data-action="chat.new"]')!.click());
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/chat');
+    // Shown, Chat's header has no strip.
+    expect(strip()).toBeNull();
+  });
+
+  it("shows the strip, not nothing, while the sidebar's place for the menu isn't there", async () => {
+    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+  });
+
+  it('draws no menu while hidden, and shows the strip in its place', async () => {
+    await render(shell(false));
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(slot().childElementCount).toBe(0);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+  });
+
+  it("follows the sidebar's collapse and expand: one switch", async () => {
+    await render(shell());
+    await act(async () => useChatRailStore.getState().setOpen(false));
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+    await act(async () => useChatRailStore.getState().setOpen(true));
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(strip()).toBeNull();
+    // The sidebar saves its own change; the shell saves nothing.
+    expect(saveChatMenuOpen).not.toHaveBeenCalled();
+  });
+
+  it("moves the focus with the toggle: to the strip's once hidden, to the menu's once shown", async () => {
+    await render(shell());
+    const menuToggle = () =>
+      slot().querySelector<HTMLElement>('#chat-menu [data-action="chatMenu.toggle"]');
+    await act(async () => menuToggle()!.click());
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
+    const stripToggle = strip()!.querySelector<HTMLElement>('[data-action="chatMenu.toggle"]')!;
+    expect(document.activeElement).toBe(stripToggle);
+
+    await act(async () => stripToggle.click());
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
+    expect(document.activeElement).toBe(menuToggle());
+  });
+
+  it('opens the search palette from the menu in the sidebar, under its Search chats, with no strip', async () => {
+    await render(shell());
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    });
+    expect(document.body.querySelector('[data-action="search.input"]')).not.toBeNull();
+    // No strip, so no Search button: the palette opens at the menu, in the sidebar, under
+    // its Search chats field, or under its New chat while the chats aren't read (as here).
+    expect(host.querySelector('[data-action="search.open"]')).toBeNull();
+    const anchor =
+      document.getElementById('chat-menu-search') ??
+      document.querySelector('#chat-menu [data-action="chat.new"]');
+    expect(anchor?.closest('[data-slot="sidebar-chat-menu"]')).toBe(slot());
+  });
+
   it('scrolls the page in a positioned area, so screen-reader text in a long chat never stretches the page', async () => {
     await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
     const area = host.querySelector('[data-slot="chat-scroll"]')!;
@@ -607,26 +706,31 @@ describe('ChatShell', () => {
   });
 
   it('hides the menu with Ctrl+\\, keeps the choice and shows the strip; again shows it', async () => {
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    await render(shell());
+    expect(strip()).toBeNull();
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', ctrlKey: true }));
     });
     expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
-    expect(host.querySelector('#chat-menu')?.className).toContain('w-0');
-    const strip = host.querySelector('[role="toolbar"]')!;
-    expect(strip.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
+    // The one switch the sidebar reads too: it goes to its icon rail.
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    const bar = strip()!;
+    expect(bar.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
       'Show chat menu',
     );
-    expect(strip.querySelector('[data-action="chat.new"]')).not.toBeNull();
-    expect(strip.querySelector('[data-action="search.open"]')?.textContent).toBe('SearchCtrl K');
-    expect(strip.querySelector('[data-action="runs.toggleTray"]')).not.toBeNull();
-    expect(strip.querySelector('[data-action="chatMenu.openInbox"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="chat.new"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="search.open"]')?.textContent).toBe('SearchCtrl K');
+    expect(bar.querySelector('[data-action="runs.toggleTray"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="chatMenu.openInbox"]')).not.toBeNull();
     await act(async () =>
-      (strip.querySelector('[data-action="chatMenu.toggle"]') as HTMLElement).click(),
+      (bar.querySelector('[data-action="chatMenu.toggle"]') as HTMLElement).click(),
     );
     expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(strip()).toBeNull();
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
   });
 
   it('starts a new chat with Ctrl+Shift+O, and leaves Ctrl+B to the composer', async () => {
@@ -649,13 +753,28 @@ describe('ChatShell', () => {
     expect(nav.push).toHaveBeenCalledWith('/dashboard/chat');
   });
 
-  it('below 1100px opens a drawer and leaves the saved choice alone', async () => {
-    wide = false;
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+  it("below 768px (the sidebar's breakpoint) opens a drawer and leaves the saved choice alone", async () => {
+    // From 768px the sidebar shows, and the menu in it.
+    windowWidth = 768;
+    await render(shell());
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(strip()).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    windowWidth = 767;
+    await render(shell());
+    // No sidebar there: the strip, and the menu in a drawer.
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', metaKey: true }));
     });
     expect(saveChatMenuOpen).not.toHaveBeenCalled();
+    expect(useChatRailStore.getState().open).toBe(true);
+    const drawer = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(drawer.textContent).toContain('New chat');
+    expect(slot().childElementCount).toBe(0);
   });
 
   it('opens the search palette with Ctrl K, with New chat and the Chat pages, and closes it again', async () => {
@@ -749,7 +868,7 @@ describe('ChatShell', () => {
       clear: () => kept.clear(),
     });
     nav.pathname = '/dashboard/chat/inbox';
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     const item = () =>
       host.querySelector<HTMLAnchorElement>('#chat-menu [data-action="chatMenu.openAgents"]')!;
     expect(item().getAttribute('href')).toBe('/dashboard/agents');
@@ -765,7 +884,7 @@ describe('ChatShell', () => {
     act(() => root.unmount());
     root = createRoot(host);
     nav.pathname = '/dashboard/chat/all';
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     expect(item().textContent).toBe('Agents');
     vi.unstubAllGlobals();
   });
@@ -809,7 +928,7 @@ describe('ChatShell', () => {
   });
 
   it('closes only the palette with Esc, and never navigates', async () => {
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
     });
@@ -821,18 +940,20 @@ describe('ChatShell', () => {
     });
     expect(document.body.querySelector('[data-action="search.input"]')).toBeNull();
     // The menu stays as it was, and nothing went back.
-    expect(host.querySelector('#chat-menu')?.className).toContain('w-64');
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(useChatRailStore.getState().open).toBe(true);
     expect(nav.push).not.toHaveBeenCalled();
     expect(saveChatMenuOpen).not.toHaveBeenCalled();
   });
 
-  it("sets the app sidebar beside Chat to the person's saved rail state", async () => {
+  it("sets the menu in the app sidebar to the person's saved choice (menu_open)", async () => {
     useChatRailStore.setState({ open: false });
-    await render(
-      <ChatShell menuOpen railOpen>
-        {<p>page</p>}
-      </ChatShell>,
-    );
+    await render(shell(true));
     expect(useChatRailStore.getState().open).toBe(true);
+    await render(shell(false));
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    // Setting it from the server saves nothing.
+    expect(saveChatMenuOpen).not.toHaveBeenCalled();
   });
 });

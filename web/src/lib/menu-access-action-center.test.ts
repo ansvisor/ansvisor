@@ -31,7 +31,7 @@ const tabsShown = (hidden: Iterable<string>) =>
   }).map((tab) => tab.title);
 
 describe('the menu’s sections', () => {
-  it('are the menu’s sections, none added or renamed, in its order', () => {
+  it('are the menu’s sections, none renamed, in its order', () => {
     expect(MENU_SECTIONS).toEqual([
       'agent',
       'prompts',
@@ -47,6 +47,8 @@ describe('the menu’s sections', () => {
       'content',
       'audit',
       'reports',
+      // The foot of the menu: Connect AI apps (MCP), a section since 2026-11-30.
+      'connect-ai-apps',
     ]);
   });
 

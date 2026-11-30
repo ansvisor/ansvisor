@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 import type { SlackCardRead } from '@/lib/slack-client';
 
 const client = vi.hoisted(() => ({
@@ -142,11 +143,22 @@ const card = (over: Partial<SlackCardRead> = {}): SlackCardRead => ({
 });
 const NOT_CONNECTED = card({ state: 'not_connected', workspace: null, channel: null });
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <SlackCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <SlackCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -205,6 +217,23 @@ afterEach(() => {
 });
 
 describe('SlackCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    await render();
+    expect(reported).toEqual({ state: 'connected', label: null, meta: '#seo-alerts' });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readSlack.mockResolvedValue({ ok: true, ...card({ channel: null }) });
+    await render();
+    expect(reported).toEqual({ state: 'attention', label: 'Pick a channel', meta: null });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readSlack.mockResolvedValue({ ok: true, ...NOT_CONNECTED, configured: false });
+    await render();
+    expect(reported).toEqual({ state: 'not_configured', label: null, meta: null });
+  });
+
   it('says when this server has no Slack set up', async () => {
     client.readSlack.mockResolvedValue({ ok: true, ...NOT_CONNECTED, configured: false });
     await render();

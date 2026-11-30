@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { useLocale, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
@@ -150,8 +151,7 @@ import { toCsv } from '@/lib/csv';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { actionCode } from '@/lib/action-center/action-ref';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ContentHeader } from '@/components/content/content-header';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useFirstRun } from '@/hooks/use-first-run';
 
@@ -273,21 +273,6 @@ const STATUS_COLORS: Record<string, string> = {
   dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
   archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
 };
-
-/**
- * A header icon button, named in a tooltip on hover. The trigger is a span so
- * a disabled button still says what it is.
- */
-function HeaderIconButton({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger delay={150} closeDelay={0} render={<span className="inline-flex" />}>
-        {children}
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
 
 function KpiCard({
   title,
@@ -484,6 +469,7 @@ export default function ContentPage() {
   const fullText = useMemo(() => createClampedTextHandle(), []);
   const assetTypeLabel = useAssetTypeLabel();
   const tCommon = useTranslations('common');
+  const tNav = useTranslations('nav');
   const locale = useLocale();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrandSlug = useBrandStore((s) => s.getActiveBrand()?.slug);
@@ -1340,49 +1326,57 @@ export default function ContentPage() {
     enabled: !loading && opportunities.length === 0 && !hasActiveFilters,
   });
 
+  // Content's header: its title, this page's line, and the tabs row.
+  const header = (actions?: ReactNode) => (
+    <ContentHeader
+      page={tNav('contentOpportunities')}
+      subtitle={t('description')}
+      actions={actions}
+    />
+  );
+
   if (!activeBrandId) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Select a brand to view content opportunities.</p>
+      <div className="space-y-6">
+        {header()}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground text-sm">{t('description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {newButton}
-            {/* Icons only, named on hover and to screen readers. */}
-            <HeaderIconButton label={tCommon('exportCsv')}>
-              <Button
-                onClick={handleExportCsv}
-                disabled={exporting || loading || total === 0}
-                variant="outline"
-                size="icon"
-                aria-label={tCommon('exportCsv')}
-              >
-                {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
-              </Button>
-            </HeaderIconButton>
-            <HeaderIconButton label={t('webhook.title')}>
-              <Button
-                onClick={() => setWebhookOpen(true)}
-                variant="outline"
-                size="icon"
-                aria-label={t('webhook.title')}
-              >
-                <Settings2 className="h-4 w-4" />
-              </Button>
-            </HeaderIconButton>
-          </div>
-        </div>
-      </HeaderWithAiUsage>
+      {header(
+        <>
+          {/* Icons only, named on hover and to screen readers; New, the one word button, last. */}
+          <HeaderIconAction label={tCommon('exportCsv')}>
+            <Button
+              onClick={handleExportCsv}
+              disabled={exporting || loading || total === 0}
+              variant="ghost"
+              size="icon"
+              aria-label={tCommon('exportCsv')}
+              className="text-muted-foreground"
+            >
+              {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
+            </Button>
+          </HeaderIconAction>
+          <HeaderIconAction label={t('webhook.title')}>
+            <Button
+              onClick={() => setWebhookOpen(true)}
+              variant="ghost"
+              size="icon"
+              aria-label={t('webhook.title')}
+              className="text-muted-foreground"
+            >
+              <Settings2 className="h-4 w-4" />
+            </Button>
+          </HeaderIconAction>
+          <span className="ms-1 inline-flex">{newButton}</span>
+        </>,
+      )}
 
       {loading && opportunities.length === 0 ? (
         <div className="flex items-center justify-center min-h-[300px]">

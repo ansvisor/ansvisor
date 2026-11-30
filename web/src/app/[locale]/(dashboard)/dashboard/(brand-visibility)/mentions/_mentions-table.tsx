@@ -140,7 +140,7 @@ export function MentionsTable({
                 </TableCell>
                 {showCountry && (
                   <TableCell className="whitespace-nowrap text-sm">
-                    {row.region ? formatRegionDisplay(row.region) : '—'}
+                    {row.region ? formatRegionDisplay(row.region, locale) : '—'}
                   </TableCell>
                 )}
                 <TableCell className="max-w-[420px] whitespace-normal">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import type { SourceState } from '@/lib/actions/integrations';
 import { GOOGLE_PAGES_MIN_IMPRESSIONS, ctrPct, impressionsRise } from '@/lib/traffic-google-pages';
@@ -28,6 +28,7 @@ import { PagePromptsDialog } from './_page-prompts-dialog';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { UntrackedQueriesCard } from './_untracked-queries';
 import { getTrafficGooglePages } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -37,9 +38,9 @@ function ctr(clicks: number, impressions: number): string {
   return `${(ctrPct(clicks, impressions) ?? 0).toLocaleString('en-US')}%`;
 }
 
-/** "Oct 3 – Oct 17". */
-function days(since: string, until: string): string {
-  return `${formatTrafficBucketDate(since)} – ${formatTrafficBucketDate(until)}`;
+/** "Oct 3 – Oct 17", in `locale`. */
+function days(since: string, until: string, locale: string): string {
+  return `${formatTrafficBucketDate(since, { locale })} – ${formatTrafficBucketDate(until, { locale })}`;
 }
 
 /**
@@ -88,12 +89,17 @@ export function GoogleSection({
   queriesActions?: ReactNode;
 }) {
   const t = useTranslations('traffic.google');
+  const locale = intlLocaleOf(useLocale());
   // Tracking prompts for a page reads the list again, for its Positions link.
   const [reloads, setReloads] = useState(0);
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}|${reloads}`;
   // The result carries the range it answers, as the other sections' do.
   const [loaded, setLoaded] = useState<{ key: string; result: TrafficGooglePages | null } | null>(
-    null,
+    () =>
+      fromKeptRead('googlePages', [brandId, dateWindow], (result: TrafficGooglePages) => ({
+        key,
+        result,
+      })),
   );
   // The page whose suggested prompts are open; each opening starts afresh.
   const [promptsFor, setPromptsFor] = useState<string | null>(null);
@@ -234,7 +240,7 @@ export function GoogleSection({
         <span className="text-xs text-muted-foreground">
           {t('subtitle')}
           {result?.lastDay &&
-            ` · ${t('dataUntil', { day: formatTrafficBucketDate(result.lastDay) })}`}
+            ` · ${t('dataUntil', { day: formatTrafficBucketDate(result.lastDay, { locale }) })}`}
         </span>
         <Badge variant="outline" className="ms-auto text-xs">
           {rangeLabel}
@@ -263,8 +269,8 @@ export function GoogleSection({
                   {result?.since && result.until && result.prevSince && result.prevUntil && (
                     <span className="text-xs text-muted-foreground">
                       {t('taking.compared', {
-                        days: days(result.since, result.until),
-                        prevDays: days(result.prevSince, result.prevUntil),
+                        days: days(result.since, result.until, locale),
+                        prevDays: days(result.prevSince, result.prevUntil, locale),
                       })}
                     </span>
                   )}
@@ -304,7 +310,11 @@ export function GoogleSection({
         domain={domain}
         page={promptsFor}
         onClose={() => setPromptsFor(null)}
-        onTracked={() => setReloads((n) => n + 1)}
+        onTracked={() => {
+          // Tracked: the page's kept reads are out of date (traffic-read-cache.ts).
+          forgetTrafficReads();
+          setReloads((n) => n + 1);
+        }}
       />
     </section>
   );

@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
@@ -13,6 +13,7 @@ import {
   type ChatRange,
   type RangeT,
 } from '@/lib/chat/range';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /** The `chatRange` messages as range.ts reads them. */
@@ -112,6 +113,7 @@ export function RangeChoices({
 }) {
   const t = useTranslations('chatRange');
   const say = useRangeT();
+  const locale = intlLocaleOf(useLocale());
   const custom = value ? customDays(value) : null;
   const [customOpen, setCustomOpen] = useState(!!custom);
   return (
@@ -141,7 +143,7 @@ export function RangeChoices({
           disabled={busy}
           onClick={() => setCustomOpen((open) => !open)}
         >
-          {custom ? rangeWords(value!, say) : t('customButton')}
+          {custom ? rangeWords(value!, say, { locale }) : t('customButton')}
         </Button>
       </div>
       {customOpen && (

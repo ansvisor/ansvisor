@@ -4,14 +4,14 @@ route: /dashboard/action-center/kpis
 keywords: [kpis, goals, targets, edit kpis, kpi status, goal reached, visibility score, out of 100, ai conversions, ai revenue, key events]
 synonyms: [key metrics, objectives, set goals, performance targets]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps the **History** title; **KPIs** is picked in the views below it. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to.
+**KPIs**, one of the views of the Action Center's **History** tab, tracks the goals you set for the brand. The page keeps History's line under the **Action Center** title; **KPIs** is picked in the views below the tabs. Pick the range (7d, 30d or 90d) at the right of the tabs. Each KPI shows its **Value**, **Change**, **Trend (7D)**, **Goal**, progress **vs Goal** and a **Status**. An action's Overview lists the KPIs it is linked to.
 
 ## KPIs you can track
 
@@ -42,7 +42,7 @@ When a KPI passes its goal, **Goal passed · Set a new goal** shows under its st
 
 ## Change your KPIs
 
-Click **Edit KPIs** (or **Configure KPIs**) to open the framework. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs.
+Click **Add KPI** at the right of the tabs, or **Edit KPIs**, the settings icon beside it (point at it to see its name), to open the framework. **Configure KPIs** opens it too before any KPI is set. Pick a template (**AI Search Visibility**, **Brand Monitoring** or **Custom Framework**; **Content Performance** is marked coming soon), a time period (Weekly, Monthly or Quarterly) and a target for each KPI, then click **Save & Apply**. Only admins and managers can change KPIs.
 
 ## KPIs on an action
 

@@ -120,10 +120,11 @@ const openUpgrade = vi.fn();
 async function open(
   preset: '7d' | '24h' = '7d',
   more: Partial<React.ComponentProps<typeof PromptPositionsSheet>> = {},
+  locale = 'en',
 ) {
   await act(async () =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -257,5 +258,17 @@ describe('PromptPositionsSheet', () => {
     expect(tooltip?.textContent).toContain('Oct 8, 2026 · 1 run');
     expect(tooltip?.textContent).toContain('Mentioned · Mid · #2 of 3');
     expect(tooltip?.textContent).toContain('Cited · Early · #1 of 4');
+  });
+
+  it("dates a day's tooltip in the interface language", async () => {
+    await open('7d', {}, 'tr');
+    const block = document.querySelector<HTMLElement>('[data-day="2026-10-08"]')!;
+    await act(async () => {
+      block.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      block.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const tooltip = document.querySelector('[data-slot="tooltip-content"]');
+    expect(tooltip?.textContent).toContain('8 Eki 2026 · 1 run');
   });
 });

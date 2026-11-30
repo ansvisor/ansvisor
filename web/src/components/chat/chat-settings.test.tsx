@@ -110,10 +110,11 @@ async function render(
   access = OPEN,
   focus: FocusArea[] = [],
   view: HomeView = focus.length ? 'focus' : 'default',
+  locale = 'en',
 ) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <ChatSettings initial={settings} access={access} focus={focus} view={view} />
       </NextIntlClientProvider>,
     );
@@ -417,6 +418,13 @@ describe('ChatSettings › Date range (owner request 2026-11-11)', () => {
     await choose('');
     expect(range.save).toHaveBeenLastCalledWith(null);
     expect(select().value).toBe('');
+  });
+
+  it("writes a custom range's days in the interface language", async () => {
+    range.read.mockResolvedValue({ ok: true, range: '2025-10-01/2025-10-15' });
+    await render(SETTINGS, OPEN, [], 'default', 'tr');
+    expect(select().value).toBe('custom');
+    expect(select().selectedOptions[0].textContent).toBe('1 Eki 2025 – 15 Eki 2025');
   });
 
   it('keeps two days picked under Custom', async () => {

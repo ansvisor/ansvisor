@@ -24,6 +24,7 @@ import { formatRelative } from '@/lib/format-relative';
 import { getPlatformName } from '@/lib/traffic-platforms';
 import { HUBSPOT_SETTINGS_PATH } from '@/lib/traffic-sources';
 import { getTrafficAiPipeline } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import type { TrafficAiPipeline, TrafficDateWindow } from '@/lib/actions/traffic';
 import { cn } from '@/lib/utils';
 import { useRangeReady } from './_range-ready';
@@ -144,7 +145,13 @@ export function AiPipelineSection({
     key: string;
     result: TrafficAiPipeline | null;
     failed: boolean;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('aiPipeline', [brandId, dateWindow], (result: TrafficAiPipeline) => ({
+      key,
+      result,
+      failed: false,
+    })),
+  );
 
   useEffect(() => {
     if (!allowed) return;

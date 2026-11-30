@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Banknote,
   Flag,
@@ -20,7 +20,7 @@ import {
   type TrafficSources,
   type TrafficSummary,
 } from '@/lib/actions/traffic';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { LOW_SAMPLE_VISITS, visitChange } from '@/lib/traffic-change';
 import {
   formatGoogleDays,
@@ -36,6 +36,7 @@ import { MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 import { SummaryLine } from './_summary-line';
 import { SourceKpiCard } from './_source-gate';
 import { getTrafficGoogleTotals } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import type { Change } from '../(brand-visibility)/insights/kpi-format';
 import { AiValueCard, AiValueSection, useChangeDelta } from './_ai-value';
@@ -126,6 +127,7 @@ export function TrafficKpis({
   const tVisits = useTranslations('traffic.visits');
   const tPlatforms = useTranslations('traffic.platforms');
   const tValue = useTranslations('traffic.aiValue');
+  const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
 
   const sourceReady = (state: TrafficSources['ga'] | undefined) =>
@@ -148,8 +150,20 @@ export function TrafficKpis({
   // show as "—" until the new ones arrive, and AI share of traffic waits for
   // the summary too: it divides one range's visits by the same range's
   // sessions, and either one from the old range would give a wrong share.
+  // Back on its tab, it starts on what it read a moment ago (traffic-read-cache.ts).
   const [loaded, setLoaded] = useState<{ key: string; totals: TrafficGoogleTotals | null } | null>(
-    null,
+    () =>
+      reads
+        ? fromKeptRead(
+            'googleTotals',
+            [
+              brandId,
+              dateWindow,
+              { ga: gaReady, gsc: gscReady, gscLatestDays: latestDays, value: true },
+            ],
+            (totals: TrafficGoogleTotals) => ({ key, totals }),
+          )
+        : null,
   );
 
   useEffect(() => {
@@ -257,7 +271,7 @@ export function TrafficKpis({
 
   const clicksBody = (): CardBody => {
     if (!gsc) return PENDING;
-    const days = formatGoogleDays(gsc.since, gsc.until);
+    const days = formatGoogleDays(gsc.since, gsc.until, locale);
     return {
       value: formatNumber(gsc.clicks),
       delta: delta(

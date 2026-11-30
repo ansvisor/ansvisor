@@ -144,10 +144,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(node: ReactNode, role: TeamRole = 'manager') {
+async function render(node: ReactNode, role: TeamRole = 'manager', locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <RoleProvider role={role}>{node}</RoleProvider>
       </NextIntlClientProvider>,
     );
@@ -348,6 +348,11 @@ describe('Since you left', () => {
     expect(text()).toContain('up 14');
     expect(host.querySelector('[data-action="why.open"]')?.textContent).toBe('Why?');
     expect(host.querySelector('[data-action="win.open"]')?.textContent).toBe('Which ones?');
+  });
+
+  it('writes the first day in the interface language', async () => {
+    await render(view({ since: SINCE }), 'manager', 'tr');
+    expect(text()).toContain('19 Eki → yesterday');
   });
 
   it('writes a big move with thousands', async () => {

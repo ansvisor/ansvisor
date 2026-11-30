@@ -11,6 +11,7 @@ import { SLOT_DISCOUNT_STEPS, slotDiscount, type SlotDiscount } from '@/lib/bill
 import type { PlanSlotsView } from '@/lib/actions/plan-add-ons';
 import { cn } from '@/lib/utils';
 import { formatPackPrice } from './add-ons-card';
+import { InfoTip, sentencesOf } from './info-tip';
 
 /** Units of 100 slots picked per platform. */
 export type SlotUnits = Readonly<Record<string, number>>;
@@ -36,6 +37,25 @@ export function slotDiscounts(view: PlanSlotsView, units: SlotUnits, interval: '
     now: slotDiscount(slotListCents(view, currentSlotUnits(view)), interval),
     picked: slotDiscount(slotListCents(view, units), interval),
   };
+}
+
+/**
+ * How far the step bar under "Buy extra slots" is filled, 0–100, for a
+ * monthly slots list price in cents. Each stretch between two steps ($0,
+ * $500, $1k, $2k, $4k, and as far again past the last) takes an equal part of
+ * the bar, so the steps sit at even marks. Display only: the discount itself
+ * is slotDiscount's.
+ */
+export function stepBarFill(monthlyCents: number): number {
+  const steps = SLOT_DISCOUNT_STEPS.map((step) => step.fromCents);
+  const edges = [...steps, steps[steps.length - 1] * 2];
+  const part = 100 / (edges.length - 1);
+  for (let i = 0; i < edges.length - 1; i++) {
+    if (monthlyCents < edges[i + 1]) {
+      return i * part + (Math.max(0, monthlyCents - edges[i]) / (edges[i + 1] - edges[i])) * part;
+    }
+  }
+  return 100;
 }
 
 /** A price after the volume discount's rate, in cents. */
@@ -76,14 +96,31 @@ export function PlanSlotsCard({
   const months = interval === 'year' ? 10 : 1;
   const included = view.platforms.find((p) => STANDARD_SLOT_PLATFORMS.includes(p.id))?.included;
 
+  // The description's first sentence shows; the rest, with what a slot is, on hover.
+  const [lead, ...rest] = sentencesOf(
+    included != null && included > 0
+      ? t('description', { plan: planName, included: formatNumber(included) })
+      : t('descriptionNone'),
+  );
+  const fill = stepBarFill(picked.listCents / months);
+  const marks = SLOT_DISCOUNT_STEPS.filter((step) => step.percent > 0);
+  const markAt = (i: number) => `${((i + 1) * 100) / (marks.length + 1)}%`;
+  // Included in the plan (with a number or no limit), then the platforms to add.
+  const groups = [
+    { key: 'included', platforms: view.platforms.filter((p) => p.included !== 0) },
+    { key: 'add', platforms: view.platforms.filter((p) => p.included === 0) },
+  ].filter((group) => group.platforms.length > 0);
+
   return (
     <Card data-slot="plan-slots">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
-        <CardDescription>
-          {included != null && included > 0
-            ? t('description', { plan: planName, included: formatNumber(included) })
-            : t('descriptionNone')}
+        <CardDescription className="flex flex-wrap items-center gap-1.5">
+          <span>{lead}</span>
+          <InfoTip
+            label={t('unitInfo')}
+            text={[...rest, t.markup('unit', { b: (chunks) => chunks })]}
+          />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -91,72 +128,113 @@ export function PlanSlotsCard({
         <div
           data-slot="slots-discount"
           className={cn(
-            'rounded-lg border px-3 py-2 text-sm',
+            'space-y-3 rounded-lg border px-3 py-3 text-sm',
             picked.percentOff > 0
               ? 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200'
               : 'bg-muted/40',
           )}
         >
-          {picked.percentOff > 0
-            ? t.rich('discount.reached', {
-                percent: picked.percentOff,
-                off: money(picked.discountCents),
-                list: money(picked.listCents),
-                interval,
-                b: (chunks) => <strong>{chunks}</strong>,
-              })
-            : t('discount.list', { list: money(picked.listCents), interval })}{' '}
-          {picked.next
-            ? t.rich('discount.next', {
-                more: money(picked.next.remainingCents),
-                percent: picked.next.step.percent,
-                from: money(picked.next.step.fromCents * months),
-                interval,
-                b: (chunks) => <strong>{chunks}</strong>,
-              })
-            : t('discount.top')}
-          {picked.percentOff < now.percentOff && (
-            <div className="mt-1 font-medium text-amber-800 dark:text-amber-300">
-              {t('discount.drops', { from: now.percentOff, to: picked.percentOff })}
-            </div>
-          )}
-        </div>
-
-        {/* Each step's rate applies to the part of the price above it. */}
-        <ol className="flex flex-wrap gap-1.5 text-xs" aria-label={t('discount.steps')}>
-          <li className="py-0.5 pe-1 text-muted-foreground">{t('discount.stepsLead')}</li>
-          {SLOT_DISCOUNT_STEPS.filter((step) => step.percent > 0).map((step) => {
-            const reached = picked.step.percent >= step.percent;
-            const next = picked.next?.step.percent === step.percent;
-            return (
-              <li
-                key={step.percent}
-                aria-current={picked.step.percent === step.percent ? 'step' : undefined}
-                className={cn(
-                  'rounded-full border px-2 py-0.5 tabular-nums',
-                  reached
-                    ? 'border-emerald-600 bg-emerald-600 font-semibold text-white dark:border-emerald-500 dark:bg-emerald-500 dark:text-emerald-950'
-                    : next
-                      ? 'border-dashed border-foreground/60'
-                      : 'text-muted-foreground',
-                )}
-              >
-                {t('discount.step', {
-                  percent: step.percent,
-                  from: money(step.fromCents * months),
+          <p>
+            {picked.percentOff > 0
+              ? t.rich('discount.reached', {
+                  percent: picked.percentOff,
+                  off: money(picked.discountCents),
+                  list: money(picked.listCents),
                   interval,
-                })}
-                {reached ? ` ${t('discount.yours')}` : next ? ` ${t('discount.nextTag')}` : ''}
-              </li>
-            );
-          })}
-        </ol>
+                  b: (chunks) => <strong>{chunks}</strong>,
+                })
+              : t('discount.list', { list: money(picked.listCents), interval })}{' '}
+            <span className="inline-flex items-center gap-1.5">
+              <span>
+                {picked.next
+                  ? t.rich('discount.next', {
+                      more: money(picked.next.remainingCents),
+                      percent: picked.next.step.percent,
+                      from: money(picked.next.step.fromCents * months),
+                      interval,
+                      b: (chunks) => <strong>{chunks}</strong>,
+                    })
+                  : t('discount.top')}
+              </span>
+              <InfoTip
+                label={t('discount.how')}
+                text={[
+                  t('discount.stepsLead'),
+                  ...marks.map(
+                    (step) =>
+                      `${t('discount.step', {
+                        percent: step.percent,
+                        from: money(step.fromCents * months),
+                        interval,
+                      })}.`,
+                  ),
+                ]}
+              />
+            </span>
+          </p>
+          {picked.percentOff < now.percentOff && (
+            <p className="font-medium text-amber-800 dark:text-amber-300">
+              {t('discount.drops', { from: now.percentOff, to: picked.percentOff })}
+            </p>
+          )}
 
-        <p className="text-xs text-muted-foreground">
-          {t.rich('unit', {
-            b: (chunks) => <b className="font-medium text-foreground">{chunks}</b>,
-          })}
-        </p>
+          {/* The steps as a bar, filled to the extra tracking picked. Each
+              step's rate applies to the part of the price above it. */}
+          <div data-slot="slots-step-bar" className="pb-7">
+            <div className="relative h-2 rounded-full bg-foreground/10" aria-hidden>
+              <div
+                data-slot="slots-step-fill"
+                className="absolute inset-y-0 start-0 rounded-full bg-emerald-500 transition-[width] duration-200 dark:bg-emerald-400"
+                style={{ width: `${fill.toFixed(1)}%` }}
+              />
+              {marks.map((step, i) => (
+                <span
+                  key={step.percent}
+                  className={cn(
+                    // Centred on its step by a logical margin (half its width): right to left as well.
+                    'absolute top-1/2 -ms-1.5 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-card',
+                    picked.step.percent >= step.percent
+                      ? 'bg-emerald-600 dark:bg-emerald-400'
+                      : 'bg-muted-foreground/40',
+                  )}
+                  style={{ insetInlineStart: markAt(i) }}
+                />
+              ))}
+            </div>
+            <ol
+              aria-label={t('discount.steps')}
+              className="relative mt-1.5 text-[11px] leading-tight"
+            >
+              <li className="absolute start-0 text-muted-foreground">
+                {money(0)}
+                <br />
+                {t('discount.base')}
+              </li>
+              {marks.map((step, i) => {
+                const reached = picked.step.percent >= step.percent;
+                return (
+                  <li
+                    key={step.percent}
+                    aria-current={picked.step.percent === step.percent ? 'step' : undefined}
+                    // A zero-wide box at the step, its label centred on it either way
+                    // the text runs (no physical translate).
+                    className={cn(
+                      'absolute flex w-0 justify-center tabular-nums',
+                      reached ? 'font-semibold' : 'text-muted-foreground',
+                    )}
+                    style={{ insetInlineStart: markAt(i) }}
+                  >
+                    <span className="text-center whitespace-nowrap">
+                      {money(step.fromCents * months)}
+                      <br />
+                      {t('discount.markPercent', { percent: step.percent })}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
@@ -193,97 +271,109 @@ export function PlanSlotsCard({
                 <th className="py-2 text-end font-medium">{t('columns.cost', { interval })}</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {view.platforms.map((platform) => {
-                const pickedUnits = units[platform.id] ?? 0;
-                const extra = pickedUnits * platform.unitSlots;
-                const changed = pickedUnits !== platform.units;
-                const label = platformLabel(platform.id);
-                return (
-                  <tr key={platform.id} data-platform={platform.id}>
-                    <td className="py-2 pe-2 font-medium">{label}</td>
-                    <td className="py-2 pe-2 tabular-nums text-muted-foreground">
-                      {platform.included < 0
-                        ? t('unlimited')
-                        : platform.included > 0
-                          ? formatNumber(platform.included)
-                          : '—'}
-                    </td>
-                    <td className="py-2 pe-2">
-                      <div
-                        className={cn(
-                          'inline-flex items-center rounded-lg border',
-                          changed && 'border-foreground',
-                        )}
-                      >
-                        <button
-                          type="button"
-                          aria-label={t('fewer', { platform: label })}
-                          disabled={disabled || pickedUnits === 0}
-                          onClick={() => onStep(platform.id, -1)}
-                          className="h-8 w-7 text-muted-foreground hover:bg-accent disabled:opacity-40"
+            {groups.map((group) => (
+              <tbody key={group.key} className="divide-y" data-slot={`slots-${group.key}`}>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colSpan={5}
+                    className="pt-4 pb-1 text-start text-[11px] font-medium tracking-wider text-muted-foreground uppercase"
+                  >
+                    {t(group.key === 'included' ? 'groupIncluded' : 'groupAdd')}
+                  </th>
+                </tr>
+                {group.platforms.map((platform) => {
+                  const pickedUnits = units[platform.id] ?? 0;
+                  const extra = pickedUnits * platform.unitSlots;
+                  const changed = pickedUnits !== platform.units;
+                  const label = platformLabel(platform.id);
+                  return (
+                    <tr key={platform.id} data-platform={platform.id}>
+                      <td className="py-2 pe-2 font-medium">{label}</td>
+                      <td className="py-2 pe-2 tabular-nums text-muted-foreground">
+                        {platform.included < 0
+                          ? t('unlimited')
+                          : platform.included > 0
+                            ? formatNumber(platform.included)
+                            : '—'}
+                      </td>
+                      <td className="py-2 pe-2">
+                        <div
+                          className={cn(
+                            'inline-flex items-center rounded-lg border',
+                            changed && 'border-foreground',
+                          )}
                         >
-                          −
-                        </button>
-                        <input
-                          type="number"
-                          inputMode="numeric"
-                          min={0}
-                          step={platform.unitSlots}
-                          value={extra}
-                          disabled={disabled}
-                          aria-label={t('extraOn', { platform: label })}
-                          onChange={(e) =>
-                            onUnits(
-                              platform.id,
-                              Math.max(
-                                0,
-                                Math.round((Number(e.target.value) || 0) / platform.unitSlots),
-                              ),
-                            )
-                          }
-                          className="h-8 w-20 border-x bg-transparent px-2 text-end tabular-nums outline-none focus:bg-accent disabled:opacity-60"
-                        />
-                        <button
-                          type="button"
-                          aria-label={t('more', { platform: label })}
-                          disabled={disabled}
-                          onClick={() => onStep(platform.id, 1)}
-                          className="h-8 w-7 hover:bg-accent disabled:opacity-40"
-                        >
-                          +
-                        </button>
-                      </div>
-                      {changed && (
-                        <div className="mt-0.5 text-[11px] text-muted-foreground">
-                          {t('was', { slots: formatNumber(platform.units * platform.unitSlots) })} ·{' '}
                           <button
                             type="button"
-                            onClick={() => onUnits(platform.id, platform.units)}
-                            className="underline underline-offset-2 hover:text-foreground"
+                            aria-label={t('fewer', { platform: label })}
+                            disabled={disabled || pickedUnits === 0}
+                            onClick={() => onStep(platform.id, -1)}
+                            className="h-8 w-7 text-muted-foreground hover:bg-accent disabled:opacity-40"
                           >
-                            {t('undo')}
+                            −
+                          </button>
+                          <input
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            step={platform.unitSlots}
+                            value={extra}
+                            disabled={disabled}
+                            aria-label={t('extraOn', { platform: label })}
+                            onChange={(e) =>
+                              onUnits(
+                                platform.id,
+                                Math.max(
+                                  0,
+                                  Math.round((Number(e.target.value) || 0) / platform.unitSlots),
+                                ),
+                              )
+                            }
+                            className="h-8 w-20 border-x bg-transparent px-2 text-end tabular-nums outline-none focus:bg-accent disabled:opacity-60"
+                          />
+                          <button
+                            type="button"
+                            aria-label={t('more', { platform: label })}
+                            disabled={disabled}
+                            onClick={() => onStep(platform.id, 1)}
+                            className="h-8 w-7 hover:bg-accent disabled:opacity-40"
+                          >
+                            +
                           </button>
                         </div>
-                      )}
-                    </td>
-                    <td className="py-2 pe-2 text-end tabular-nums">
-                      {picked.percentOff > 0 && (
-                        <span className="text-xs text-muted-foreground line-through">
-                          {money(platform.unitCents)}
-                        </span>
-                      )}{' '}
-                      {money(discounted(platform.unitCents, picked))}
-                    </td>
-                    <td className="py-2 text-end tabular-nums">
-                      {pickedUnits
-                        ? money(discounted(platform.unitCents * pickedUnits, picked))
-                        : '—'}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
+                        {changed && (
+                          <div className="mt-0.5 text-[11px] text-muted-foreground">
+                            {t('was', { slots: formatNumber(platform.units * platform.unitSlots) })}{' '}
+                            ·{' '}
+                            <button
+                              type="button"
+                              onClick={() => onUnits(platform.id, platform.units)}
+                              className="underline underline-offset-2 hover:text-foreground"
+                            >
+                              {t('undo')}
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2 pe-2 text-end tabular-nums">
+                        {picked.percentOff > 0 && (
+                          <span className="text-xs text-muted-foreground line-through">
+                            {money(platform.unitCents)}
+                          </span>
+                        )}{' '}
+                        {money(discounted(platform.unitCents, picked))}
+                      </td>
+                      <td className="py-2 text-end tabular-nums">
+                        {pickedUnits
+                          ? money(discounted(platform.unitCents * pickedUnits, picked))
+                          : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            ))}
           </table>
         </div>
         <p className="text-xs text-muted-foreground">{t('footer')}</p>

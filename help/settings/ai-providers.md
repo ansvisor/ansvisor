@@ -4,26 +4,28 @@ route: /dashboard/settings/ai-providers
 keywords: [ai providers, own key, api key, openai, anthropic, openrouter, test ai key, key not working, agents on your key, key limit]
 synonyms: [bring your own key, byok, my own openai key, connect my ai account]
 plan: enterprise
-updated: 2026-11-01
-last_checked: 2026-11-01
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/faq.mdx]
+sources: [docs/faq.mdx, web/src/components/settings/ai-providers-section.tsx, web/src/components/settings/own-key-guard-card.tsx]
 ---
 Chat normally runs on your plan's monthly AI limit, and you don't need any key for it. On the Enterprise plan, an admin can connect the workspace's own account with an AI provider (Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI or OpenRouter) in **Settings › AI Providers**. Chat then runs on that key: the provider bills your account, and your monthly AI limit doesn't move.
 
 ## Add a key
 
 1. Open **Settings › AI Providers**. Only admins can add, replace or remove keys.
-2. Click **Add key** next to the provider and paste the key.
-3. If you save keys for more than one provider, click **Use for Chat** next to the one Chat should run on.
+2. Under **Other providers**, find the provider's card and click **Add key**, then paste the key.
+3. If you save keys for more than one provider, click **Use for Chat** on the one Chat should run on.
+
+The key Chat uses sits on its own card at the top, marked **Used by Chat**, with its model, its last four characters, when and by whom it was saved, and whether it works. Its **Test**, **Replace** and the bin icon to remove it are on that card. Hover the **(i)** next to the page's title for how own keys work.
 
 Keys are stored encrypted, and nobody can read a saved key back. If the server can no longer read the saved key, Chat stops rather than run on your plan's monthly AI limit: save the key again.
 
 ## Agents on your key
 
-Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use next to it. Chat you use yourself doesn't count toward it.
+Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use, marked **Estimated**; its **(i)** explains the estimate. Chat you use yourself doesn't count toward it.
 
 Ansvisor measures what agents use at the providers' list prices, so these numbers are estimates of your bill. At the limit, agents pause, and they can't be run by hand either. They start again by themselves when the month renews or when an admin raises the limit. Set a spending limit with your provider too: its bill is the real one.
 

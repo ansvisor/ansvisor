@@ -87,6 +87,7 @@ import { nextAutoRun } from '@/lib/audit-auto-runs';
 import { cn } from '@/lib/utils';
 import { parseListTab, withListTab, type ListTab } from './_list-tab';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -819,10 +820,19 @@ export default function SiteAuditPage() {
             <h1 className="text-2xl font-bold">{t('title')}</h1>
             <p className="text-sm text-muted-foreground">{t('description')}</p>
           </div>
-          <Button variant="outline" className="shrink-0" onClick={() => setSettingsOpen(true)}>
-            <Settings className="h-4 w-4" />
-            {t('settings.button')}
-          </Button>
+          {/* An icon named on hover (the redesign's header): the settings dialog, as before. */}
+          <HeaderIconAction label={t('settings.title')}>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('settings.title')}
+              data-action="audit.settings"
+              className="shrink-0 text-muted-foreground"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <Settings className="h-4 w-4" />
+            </Button>
+          </HeaderIconAction>
         </div>
       </HeaderWithAiUsage>
       <AuditConfirmDialog
@@ -872,7 +882,7 @@ export default function SiteAuditPage() {
               type="url"
               inputMode="url"
               placeholder="https://example.com/page"
-              aria-label="Website URL"
+              aria-label={t('urlAria')}
               value={url}
               onChange={(e) => setUrl(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && !running && !quotaExhausted && handleRun()}

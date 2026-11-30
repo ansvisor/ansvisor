@@ -43,6 +43,7 @@ import { runAudit } from '@/lib/actions/audits';
 import { PAGE_ACTION_MAX, auditBlock, usePageActions } from './_use-page-actions';
 import { PagePromptsDialog } from './_page-prompts-dialog';
 import { getTrafficPages } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -229,7 +230,13 @@ export function PagesCard({
     key: string;
     tab: TrafficPagesTab;
     result: TrafficPages | null;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('pages', [brandId, dateWindow, { tab, limit }], (result: TrafficPages) => ({
+      key,
+      tab,
+      result,
+    })),
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -669,7 +676,11 @@ export function PagesCard({
         domain={domain}
         page={promptsFor}
         onClose={() => setPromptsFor(null)}
-        onTracked={() => setReloads((n) => n + 1)}
+        onTracked={() => {
+          // Tracked: the page's kept reads are out of date (traffic-read-cache.ts).
+          forgetTrafficReads();
+          setReloads((n) => n + 1);
+        }}
       />
     </Card>
   );

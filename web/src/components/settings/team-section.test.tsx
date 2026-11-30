@@ -27,13 +27,35 @@ const team = vi.hoisted(() => ({
   setMemberBrands: vi.fn(),
 }));
 vi.mock('@/lib/actions/team', () => team);
-// The roles read Team, roles & access's one table adds (owner, 2026-11-09).
-const access = vi.hoisted(() => ({ listRoleMembers: vi.fn() }));
+// The roles read Team, roles & access's one table adds (owner, 2026-11-09),
+// and the roles' facts the Roles & permissions tab and the plan line read.
+const access = vi.hoisted(() => ({ listRoleMembers: vi.fn(), getChatAccess: vi.fn() }));
 vi.mock('@/lib/actions/chat-access', () => access);
+// Roles & permissions and Requests have tests of their own (chat-access.test.tsx).
 vi.mock('@/components/chat-access/roles-access-section', () => ({
   MemberBrandsCell: ({ brands }: { brands: { scope: string } }) => <>{brands.scope}</>,
+  RolesPanel: ({ access, onChanged }: { access: { role: string }; onChanged: () => void }) => (
+    <button type="button" data-mock="RolesPanel" data-role={access.role} onClick={onChanged}>
+      RolesPanel
+    </button>
+  ),
 }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/components/chat-access/requests-section', () => ({
+  RequestsSection: ({ version }: { version: number }) => (
+    <div data-mock="RequestsSection" data-version={version} />
+  ),
+}));
+vi.mock('@/lib/actions/chat-access-requests', () => ({ requestAccess: vi.fn() }));
+const planContext = vi.hoisted(() => ({ isCloud: false }));
+vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => planContext }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { TeamSection } = await import('./team-section');
@@ -75,6 +97,9 @@ const BRANDS = [
 
 beforeEach(() => {
   vi.clearAllMocks();
+  planContext.isCloud = false;
+  window.history.replaceState(null, '', '/dashboard/settings/roles-access');
+  access.getChatAccess.mockResolvedValue({ ok: true, access: { role: 'admin', plan: null } });
   team.listMembers.mockResolvedValue([ME, BOB]);
   team.listInvitations.mockResolvedValue([INVITE]);
   team.getTeamInfo.mockResolvedValue({
@@ -101,14 +126,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function render(isLocked: boolean, withChatAccess = false) {
+async function render(isLocked: boolean, withChatAccess = false, pendingRequests = 0) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <TeamSection withChatAccess={withChatAccess} />
+          <TeamSection withChatAccess={withChatAccess} pendingRequests={pendingRequests} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -342,7 +367,11 @@ describe('TeamSection in Team, roles & access', () => {
     const rows = [...document.querySelectorAll('tbody tr')];
     expect(rows).toHaveLength(2);
     expect(rows[1].textContent).toContain('Bob');
-    expect(rows[1].textContent).toContain('Read-only composer · asks an Admin');
+    // Through Chat in short, the full words on hover or focus.
+    const through = rows[1].querySelector('[data-slot="hover-detail"]')!;
+    expect(through.textContent).toBe('Read-only');
+    expect(through.getAttribute('aria-description')).toBe('Read-only composer · asks an Admin');
+    expect(rows[0].querySelector('[data-slot="hover-detail"]')?.textContent).toBe('Everything');
     expect(rows[1].textContent).toContain('Not yet');
     expect(access.listRoleMembers).toHaveBeenCalled();
   });
@@ -368,10 +397,210 @@ describe('TeamSection in Team, roles & access', () => {
     expect(bob.querySelectorAll('td')[4].textContent).toBe('–');
   });
 
-  it('keeps the list without the roles read on Team alone', async () => {
+  it('keeps Team alone without the roles read: no tabs, no Chat columns', async () => {
     await render(false);
-    expect(document.querySelector('table')).toBeNull();
+    const heads = [...document.querySelectorAll('thead th')].map((th) => th.textContent);
+    expect(heads).toEqual(['Member', 'Role', 'Brands', 'Remove team member']);
+    expect(document.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('h2')?.textContent).toBe('Team');
     expect(access.listRoleMembers).not.toHaveBeenCalled();
+    expect(access.getChatAccess).not.toHaveBeenCalled();
+  });
+});
+
+/** Team & access as tabs (the redesign): Members, Roles & permissions and Requests. */
+describe('TeamSection: Team & access tabs', () => {
+  beforeEach(() => {
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+  });
+  const tab = (name: string) =>
+    [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find((t) =>
+      t.textContent?.startsWith(name),
+    );
+
+  it('heads the page with its title and Invite member, the members first', async () => {
+    await render(false, true, 2);
+    expect(container.querySelector('h2')?.textContent).toBe('Team & access');
+    expect(container.textContent).toContain("Who's here and what each role can do.");
+    // Invite member, a word button in the header, outside the tabs.
+    const invite = byText('Invite member')!;
+    expect(invite.closest('[role="tabpanel"]')).toBeNull();
+    expect([...container.querySelectorAll('[role="tab"]')].map((t) => t.textContent)).toEqual([
+      'Members2',
+      'Roles & permissions',
+      'Requests2',
+    ]);
+    expect(tab('Members')?.getAttribute('aria-selected')).toBe('true');
+    expect(container.querySelector('[data-slot="team-members"]')).not.toBeNull();
+  });
+
+  it('counts no requests while none wait', async () => {
+    await render(false, true, 0);
+    expect(tab('Requests')?.textContent).toBe('Requests');
+  });
+
+  it('shows the roles in their tab from the roles read, and keeps the tab in the address', async () => {
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    const panel = container.querySelector('[data-mock="RolesPanel"]')!;
+    expect(panel.getAttribute('data-role')).toBe('admin');
+    expect(container.querySelector('[data-slot="team-members"]')).toBeNull();
+    expect(new URLSearchParams(window.location.search).get('view')).toBe('roles');
+    // A switch saved: the roles are read again.
+    expect(access.getChatAccess).toHaveBeenCalledTimes(1);
+    await click(panel);
+    expect(access.getChatAccess).toHaveBeenCalledTimes(2);
+
+    await click(tab('Requests'));
+    expect(container.querySelector('[data-mock="RequestsSection"]')).not.toBeNull();
+    expect(new URLSearchParams(window.location.search).get('view')).toBe('requests');
+  });
+
+  it('opens the tab the address names', async () => {
+    window.history.replaceState(null, '', '/dashboard/settings/roles-access?view=requests');
+    await render(false, true);
+    expect(tab('Requests')?.getAttribute('aria-selected')).toBe('true');
+    expect(container.querySelector('[data-mock="RequestsSection"]')).not.toBeNull();
+  });
+
+  it('says the roles could not be read in their tab, and reads them again on Retry', async () => {
+    access.getChatAccess.mockResolvedValueOnce({ ok: false, failure: 'failed' });
+    await render(false, true);
+    await click(tab('Roles & permissions'));
+    expect(container.textContent).toContain("Couldn't load Roles & access");
+    await click(byText('Retry'));
+    expect(container.querySelector('[data-mock="RolesPanel"]')).not.toBeNull();
+  });
+});
+
+describe('TeamSection: the members table', () => {
+  beforeEach(() => {
+    access.listRoleMembers.mockResolvedValue({ ok: true, members: [] });
+  });
+  const rowOf = (id: string) => container.querySelector<HTMLElement>(`[data-member="${id}"]`)!;
+
+  it("gives an Admin a compact role picker with the role's dot on everyone else's row", async () => {
+    await render(false, true);
+    const picker = rowOf('u2').querySelector('[aria-label="Role"]')!;
+    expect(picker.textContent).toContain('Analyst');
+    expect(picker.querySelector('[data-role-dot="analyst"]')).not.toBeNull();
+    // Their own row: the role with its dot, nothing to pick.
+    expect(rowOf('u1').querySelector('[aria-label="Role"]')).toBeNull();
+    expect(rowOf('u1').querySelector('[data-slot="member-role"]')?.textContent).toBe('Admin');
+    expect(rowOf('u1').querySelector('[data-role-dot="admin"]')).not.toBeNull();
+  });
+
+  it('shows Remove on hover or focus of the row, never on your own', async () => {
+    await render(false, true);
+    const remove = rowOf('u2').querySelector('[data-slot="remove-member"]')!;
+    expect(remove.getAttribute('aria-label')).toBe('Remove team member');
+    // Hidden until the row is hovered or focused; always on a touch screen.
+    for (const name of [
+      'opacity-0',
+      'group-hover/row:opacity-100',
+      'group-focus-within/row:opacity-100',
+      'focus-visible:opacity-100',
+      'pointer-coarse:opacity-100',
+    ]) {
+      expect(remove.className).toContain(name);
+    }
+    expect(rowOf('u2').className).toContain('group/row');
+    expect(rowOf('u1').querySelector('[data-slot="remove-member"]')).toBeNull();
+  });
+
+  it('lets no one but an Admin change a role or remove anyone', async () => {
+    team.listMembers.mockResolvedValue([
+      { ...ME, role: 'analyst' },
+      { ...BOB, role: 'manager' },
+    ]);
+    await render(false, true);
+    expect(container.querySelector('[aria-label="Role"]')).toBeNull();
+    expect(container.querySelector('[data-slot="remove-member"]')).toBeNull();
+    expect(rowOf('u2').querySelector('[data-slot="member-role"]')?.textContent).toBe('Manager');
+    expect(byText('Invite member')).toBeUndefined();
+  });
+
+  it('says the seats used and the plan, its inclusions behind an (i), and Compare plans', async () => {
+    planContext.isCloud = true;
+    team.getTeamInfo.mockResolvedValue({
+      memberCount: 2,
+      pendingCount: 1,
+      seatsUsed: 3,
+      maxTeamMembers: -1,
+      canInvite: true,
+      planName: 'Enterprise',
+      multiBrand: true,
+    });
+    access.getChatAccess.mockResolvedValue({
+      ok: true,
+      access: {
+        role: 'admin',
+        plan: {
+          planId: 'enterprise',
+          planName: 'Enterprise',
+          priceMonthly: null,
+          isTrial: false,
+          chips: [
+            { key: 'platforms', count: 6, locked: null },
+            { key: 'fullAuto', locked: null },
+          ],
+          next: null,
+        },
+      },
+    });
+    await render(false, true);
+    const strip = container.querySelector('[data-slot="team-members"]')!;
+    expect(strip.textContent).toContain('3 seats used');
+    expect(strip.textContent).toContain('Unlimited seats on Enterprise · Custom contract');
+    const tip = strip.querySelector('[aria-label="What your plan includes"]')!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Your plan includes 6 AI platforms · Full auto.',
+    );
+    expect(strip.querySelector('a[href="/dashboard/settings/billing"]')?.textContent).toBe(
+      'Compare plans',
+    );
+  });
+
+  it('counts seats against the plan’s, and lets someone else ask an Admin for the next plan', async () => {
+    team.listMembers.mockResolvedValue([{ ...ME, role: 'analyst' }, BOB]);
+    access.getChatAccess.mockResolvedValue({
+      ok: true,
+      access: {
+        role: 'analyst',
+        plan: {
+          planId: 'growth',
+          planName: 'Growth',
+          priceMonthly: 249,
+          isTrial: false,
+          chips: [{ key: 'platforms', count: 2, locked: null }],
+          next: {
+            planId: 'enterprise',
+            planName: 'Enterprise',
+            priceMonthly: null,
+            priceDiff: null,
+            afterTrial: false,
+            benefits: [{ key: 'contract' }],
+          },
+        },
+      },
+    });
+    await render(false, true);
+    const strip = container.querySelector('[data-slot="team-members"]')!;
+    expect(strip.textContent).toContain('3 of 5 seats used');
+    expect(strip.textContent).toContain('Growth plan · $249/mo');
+    expect(
+      [...strip.querySelectorAll('button')].some((b) => b.textContent === 'Ask your Admin'),
+    ).toBe(true);
+    // Off the cloud, no plans to compare.
+    expect(strip.querySelector('a[href="/dashboard/settings/billing"]')).toBeNull();
+  });
+
+  it('keeps the pending invitations, their explanation behind an (i)', async () => {
+    await render(false, true);
+    expect(container.textContent).toContain('Pending invitations');
+    expect(container.textContent).toContain('cal@acme.test');
+    expect(container.querySelector('[aria-label="About pending invitations"]')).not.toBeNull();
+    expect(byLabel('Invitation actions')).not.toBeNull();
   });
 });
 

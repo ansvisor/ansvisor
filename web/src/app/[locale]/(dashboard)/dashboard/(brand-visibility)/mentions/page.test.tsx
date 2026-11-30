@@ -24,7 +24,14 @@ vi.mock('@/stores/use-brand-store', () => ({
   useBrandStore: (pick: (state: unknown) => unknown) =>
     pick({ activeBrandId: 'b1', brands: [{ id: 'b1', name: 'Acme', slug: 'acme', domains: [] }] }),
 }));
-vi.mock('./_filter-bar', () => ({ MentionsFilterBar: () => null }));
+// The filter bar's props, as the page gives them per tab (its own part is _filter-bar.test.tsx's).
+const filterBar = vi.hoisted(() => ({ props: null as Record<string, unknown> | null }));
+vi.mock('./_filter-bar', () => ({
+  MentionsFilterBar: (props: Record<string, unknown>) => {
+    filterBar.props = props;
+    return null;
+  },
+}));
 vi.mock('./_header-actions', () => ({ MentionsHeaderActions: () => null }));
 vi.mock('./_overview', () => ({ MentionsOverviewTab: () => null }));
 vi.mock('./_perception', () => ({ MentionsPerceptionTab: () => null }));
@@ -98,5 +105,27 @@ describe("what Chat's side panel sees of Mentions", () => {
     root = createRoot(container);
     await render('/dashboard/mentions', setPage);
     expect(setPage.mock.lastCall![0].view).toEqual({ tab: 'overview' });
+  });
+});
+
+describe('the search in the filter bar', () => {
+  it('is the full-width field on Answers', async () => {
+    await render('/dashboard/mentions?tab=mentions', vi.fn());
+    expect(filterBar.props!.searchIcon).toBeUndefined();
+    expect(filterBar.props!.searchPlaceholder).toBeUndefined();
+  });
+
+  it('is a small icon on Summary, named for what it filters, with the words from the link', async () => {
+    await render('/dashboard/mentions?q=best', vi.fn());
+    expect(filterBar.props!.searchIcon).toBe('Filter by prompt text');
+    expect(filterBar.props!.searchPlaceholder).toBe('Filter by prompt text…');
+    // The words open it on arrival (the bar keeps it open while they're there).
+    expect((filterBar.props!.filters as { q: string }).q).toBe('best');
+  });
+
+  it('is a small icon on Perception, for its keywords', async () => {
+    await render('/dashboard/mentions?tab=perception', vi.fn());
+    expect(filterBar.props!.searchIcon).toBe('Search keywords');
+    expect(filterBar.props!.searchPlaceholder).toBe('Search keywords…');
   });
 });

@@ -57,6 +57,8 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
   const tActions = useTranslations('readOnly.actions');
   const tManagers = useTranslations('managersOnly');
   const tCatalog = useTranslations('prompts.topicSuggestions.catalog');
+  const t = useTranslations('prompts.topicSuggestions');
+  const tSuggestions = useTranslations('prompts.suggestions');
 
   useEffect(() => {
     try {
@@ -123,9 +125,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       setSuggestions(fresh);
       setLoaded(true);
       setError(null);
-      toast.success('Topic suggestions refreshed');
+      toast.success(t('refreshed'));
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Refresh failed');
+      toast.error(err instanceof Error ? err.message : t('refreshFailed'));
     } finally {
       setRefreshing(false);
     }
@@ -138,9 +140,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
         await acceptTopicSuggestion(s.id);
         setSuggestions((prev) => prev.filter((x) => x.id !== s.id));
         onAccepted?.();
-        toast.success(`"${s.name}" added to your topics`);
+        toast.success(t('added', { name: s.name }));
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to add');
+        toast.error(err instanceof Error ? err.message : t('addFailed'));
       } finally {
         setPendingId(null);
       }
@@ -154,7 +156,7 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
       .catch(() => {
         // Roll back on failure
         setSuggestions((prev) => [...prev, s]);
-        toast.error('Failed to dismiss');
+        toast.error(tSuggestions('dismissFailed'));
       })
       .finally(() => setPendingId(null));
   };
@@ -175,15 +177,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
               <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
             )}
             <Sparkles className="h-4 w-4 text-primary" />
-            <CardTitle className="text-sm font-medium">Topic Suggestions</CardTitle>
-            <Info
-              className="h-3.5 w-3.5 text-muted-foreground cursor-help"
-              aria-label="AI-generated topic ideas for your brand. Topics you already track and dismissed ideas never reappear."
-            >
-              <title>
-                AI-generated topic ideas for your brand. Topics you already track and dismissed
-                ideas never reappear.
-              </title>
+            <CardTitle className="text-sm font-medium">{t('title')}</CardTitle>
+            <Info className="h-3.5 w-3.5 text-muted-foreground cursor-help" aria-label={t('info')}>
+              <title>{t('info')}</title>
             </Info>
             {loading ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
@@ -192,13 +188,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                 {suggestions.length}
               </Badge>
             ) : loaded ? (
-              !expanded && (
-                <span className="text-xs text-muted-foreground">no new ideas — expand</span>
-              )
+              !expanded && <span className="text-xs text-muted-foreground">{t('noNewIdeas')}</span>
             ) : (
-              !expanded && (
-                <span className="text-xs text-muted-foreground">expand for AI topic ideas</span>
-              )
+              !expanded && <span className="text-xs text-muted-foreground">{t('expandHint')}</span>
             )}
           </button>
           {expanded && canManage && (
@@ -214,7 +206,7 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
               ) : (
                 <RefreshCw className="h-3.5 w-3.5" />
               )}
-              {refreshing ? 'Generating…' : 'Refresh'}
+              {refreshing ? tSuggestions('generatingSuggestions') : t('refresh')}
             </Button>
           )}
         </div>
@@ -230,11 +222,9 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
           ) : suggestions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-center">
               <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-              <p className="text-sm font-medium mb-1">No suggestions right now</p>
+              <p className="text-sm font-medium mb-1">{tSuggestions('emptyTitle')}</p>
               <p className="text-xs text-muted-foreground mb-3 max-w-sm">
-                {canManage
-                  ? 'Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.'
-                  : 'No topic suggestions have been generated for this brand yet.'}
+                {canManage ? t('emptyBody') : t('emptyBodyReadOnly')}
               </p>
               {canManage ? (
                 <Button
@@ -248,7 +238,7 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                   ) : (
                     <Sparkles className="h-3.5 w-3.5" />
                   )}
-                  Generate Suggestions
+                  {tSuggestions('generate')}
                 </Button>
               ) : (
                 <p className="text-xs text-muted-foreground">{tManagers('suggestTopics')}</p>
@@ -300,8 +290,8 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                             action: tActions('addTopics'),
                           })}
                           disabled={busy}
-                          title="Add to tracked topics"
-                          aria-label="Add to tracked topics"
+                          title={t('addOne')}
+                          aria-label={t('addOne')}
                         >
                           {busy ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -317,8 +307,8 @@ export function TopicSuggestionsCard({ brandId, canManage, onAccepted }: Props) 
                             action: tActions('dismissSuggestions'),
                           })}
                           disabled={busy}
-                          title="Dismiss suggestion"
-                          aria-label="Dismiss suggestion"
+                          title={tSuggestions('dismissOne')}
+                          aria-label={tSuggestions('dismissOne')}
                         >
                           <X className="h-3.5 w-3.5" />
                         </Button>

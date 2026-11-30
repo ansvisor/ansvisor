@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { PLATFORM_FALLBACK_COLOR } from '@/lib/platform-colors';
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, intlLocaleOf } from '@/lib/format';
 import { OTHER_PLATFORM, type DailySeries } from '@/lib/traffic-ai-value';
 import { formatTrafficBucketDate, getColor } from './_charts';
 
@@ -30,6 +31,7 @@ export function AiValueBars({
   /** A tooltip amount. */
   format: (value: number) => string;
 }) {
+  const locale = intlLocaleOf(useLocale());
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   useEffect(() => {
@@ -54,7 +56,7 @@ export function AiValueBars({
           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" />
           <XAxis
             dataKey="day"
-            tickFormatter={(d: string) => formatTrafficBucketDate(d)}
+            tickFormatter={(d: string) => formatTrafficBucketDate(d, { locale })}
             tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
             tickLine={false}
             axisLine={false}
@@ -70,7 +72,7 @@ export function AiValueBars({
           />
           <Tooltip
             cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
-            labelFormatter={(d) => formatTrafficBucketDate(String(d))}
+            labelFormatter={(d) => formatTrafficBucketDate(String(d), { locale })}
             formatter={(v, name) => [format(Number(v) || 0), nameOf(String(name))]}
             contentStyle={{ fontSize: 12, borderRadius: 8 }}
           />
