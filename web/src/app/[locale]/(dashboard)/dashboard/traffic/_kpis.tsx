@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   Banknote,
   Flag,
@@ -20,7 +20,7 @@ import {
   type TrafficSources,
   type TrafficSummary,
 } from '@/lib/actions/traffic';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { LOW_SAMPLE_VISITS, visitChange } from '@/lib/traffic-change';
 import {
   formatGoogleDays,
@@ -127,6 +127,7 @@ export function TrafficKpis({
   const tVisits = useTranslations('traffic.visits');
   const tPlatforms = useTranslations('traffic.platforms');
   const tValue = useTranslations('traffic.aiValue');
+  const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
 
   const sourceReady = (state: TrafficSources['ga'] | undefined) =>
@@ -270,7 +271,7 @@ export function TrafficKpis({
 
   const clicksBody = (): CardBody => {
     if (!gsc) return PENDING;
-    const days = formatGoogleDays(gsc.since, gsc.until);
+    const days = formatGoogleDays(gsc.since, gsc.until, locale);
     return {
       value: formatNumber(gsc.clicks),
       delta: delta(

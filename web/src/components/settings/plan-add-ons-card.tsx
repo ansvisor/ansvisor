@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { trackingValue } from '@/lib/billing/tracking-value';
 import { AlertCircle, CheckCircle2, Minus, Plus, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dialog';
 import { CONTACT_SALES_URL, PLANS, type PlanId } from '@/config/plans';
 import { platformLabel } from '@/config/platform-labels';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import {
   applyAddOnChange,
   previewAddOnChange,
@@ -132,6 +132,7 @@ function PlanAddOnsBody({
   onNotice: (notice: AddOnsNotice | null) => void;
 }) {
   const t = useTranslations('settings.planAddOns');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const open = addOns.state === 'open';
   const slotsView = addOns.slots;
@@ -314,7 +315,7 @@ function PlanAddOnsBody({
     return null;
   }
 
-  const renews = addOns.renewsOn ? formatDate(addOns.renewsOn) : null;
+  const renews = addOns.renewsOn ? formatDate(addOns.renewsOn, locale) : null;
   const shownState = enterprise ? addOns.buyState : addOns.state;
   // Extra tracking tiers are retired (00564): shown only to a workspace that still holds one.
   const showTiers = !enterprise && (addOns.tiers.length > 0 || addOns.current.trackingUnits > 0);

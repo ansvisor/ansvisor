@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Banknote, Target } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,7 +16,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import type { VisitChange } from '@/lib/traffic-change';
 import { formatGoogleDays, formatPctChange, formatRatio, formatShare } from '@/lib/traffic-kpis';
@@ -185,6 +185,7 @@ export function AiValueCard({
 }) {
   const t = useTranslations('traffic.aiValue');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
   const ordersLine = useOrdersLine();
 
@@ -192,7 +193,7 @@ export function AiValueCard({
   if (!value || !mode || mode === 'none') return <MetricCard {...revenueHead} value="—" />;
 
   const freshGa = value.through
-    ? t('freshGa', { day: formatGoogleDays(value.through, value.through) })
+    ? t('freshGa', { day: formatGoogleDays(value.through, value.through, locale) })
     : null;
   const series = (metric: ReturnType<typeof dailyMetric>, currency?: string | null) =>
     sparkValues(dailySeries(value, metric, { ...range, currency }));
@@ -381,6 +382,7 @@ export function AiValueSection({
 }) {
   const t = useTranslations('traffic.aiValue.section');
   const tValue = useTranslations('traffic.aiValue');
+  const locale = intlLocaleOf(useLocale());
   const [view, setView] = useState<'assistant' | 'page'>('assistant');
 
   if (mode === 'none') return null;
@@ -393,7 +395,7 @@ export function AiValueSection({
   const metric = dailyMetric(value, mode);
   const series: DailySeries = dailySeries(value, metric, { ...range, currency: primaryCurrency });
   const source = demandSource(value);
-  const fresh = value.through ? formatGoogleDays(value.through, value.through) : '';
+  const fresh = value.through ? formatGoogleDays(value.through, value.through, locale) : '';
 
   const title = mode === 'demand' ? t('demandTitle') : t('revenueTitle');
   const subtitle =

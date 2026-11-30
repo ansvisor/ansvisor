@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Bot, TriangleAlert } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -18,7 +18,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import { botName } from '@/lib/ai-bot-names';
 import { botReportState, logsPausedUntil, rowsPausedUntil, sampleBotTypes } from '@/lib/ai-bots';
@@ -135,13 +135,14 @@ function PagesTable({ report }: { report: TrafficBots }) {
 /** "Cited pages not read by any search bot in 30 days" (spec §3.7). */
 function UncrawledAlert({ report }: { report: TrafficBots }) {
   const t = useTranslations('traffic.botReport');
+  const locale = intlLocaleOf(useLocale());
   if (report.alertState === 'stale') {
     return <p className="px-6 py-3 text-xs text-muted-foreground">{t('alertStale')}</p>;
   }
   if (report.uncrawledCount === null) {
     return report.alertFrom ? (
       <p className="px-6 py-3 text-xs text-muted-foreground">
-        {t('alertStarts', { day: formatTrafficBucketDate(report.alertFrom) })}
+        {t('alertStarts', { day: formatTrafficBucketDate(report.alertFrom, { locale }) })}
       </p>
     ) : null;
   }
@@ -222,6 +223,7 @@ export function BotsReportSection({
 }) {
   const t = useTranslations('traffic.botReport');
   const tBots = useTranslations('traffic.bots');
+  const locale = intlLocaleOf(useLocale());
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}|${revision}`;
   // The connections don't depend on the range: read again only on a change.
   const infoKey = `${brandId}|${revision}`;
@@ -391,13 +393,13 @@ export function BotsReportSection({
             {state === 'data' && pausedUntil && (
               <p className="px-6 pb-3 text-xs text-muted-foreground">
                 {tBots('paused', {
-                  day: formatTrafficBucketDate(pausedUntil),
+                  day: formatTrafficBucketDate(pausedUntil, { locale }),
                 })}
               </p>
             )}
             {state === 'data' && logsPaused && (
               <p className="px-6 pb-3 text-xs text-muted-foreground">
-                {tBots('logsPaused', { day: formatTrafficBucketDate(logsPaused) })}
+                {tBots('logsPaused', { day: formatTrafficBucketDate(logsPaused, { locale }) })}
               </p>
             )}
           </CardContent>
