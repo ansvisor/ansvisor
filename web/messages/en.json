@@ -41,6 +41,8 @@
     "cityNote": "A city is asked by Google AI Mode, AI Overview and the API models. ChatGPT, Gemini and Grok answer per country, so track the country too to see them."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Save changes",
     "cancelEdit": "Cancel edit",
     "edit": "Edit prompt",
@@ -697,6 +699,11 @@
     "close": "Close"
   },
   "common": {
+    "pager": {
+      "next": "Next",
+      "previous": "Previous",
+      "range": "{start}–{end} of {total}"
+    },
     "loading": "Loading...",
     "error": "Something went wrong.",
     "retry": "Try again",
@@ -18557,6 +18564,8 @@
     "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them."
   },
   "settings": {
+    "integrations_timedOut": "Connection timed out — try again.",
+    "integrations_connectedToast": "{label} connected",
     "title": "Settings",
     "description": "Manage your project and account settings.",
     "account": "Account",
@@ -21013,6 +21022,8 @@
       }
     },
     "card": {
+      "paused": "Paused",
+      "active": "Active",
       "visibility": "Visibility Score",
       "mentions": "Mentions",
       "citations": "Citations",

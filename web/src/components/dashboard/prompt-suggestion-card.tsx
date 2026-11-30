@@ -268,7 +268,7 @@ export const PromptSuggestionCard = memo(function PromptSuggestionCard({
                           return (
                             <div key={group.provider}>
                               <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                                {group.provider} (Scraper)
+                                {tc('scraperGroup', { provider: group.provider })}
                               </div>
                               {scrapers.map((s) => (
                                 <SelectItem
@@ -295,7 +295,7 @@ export const PromptSuggestionCard = memo(function PromptSuggestionCard({
                           return (
                             <div key={group.provider}>
                               <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">
-                                {group.provider} (API)
+                                {tc('apiGroup', { provider: group.provider })}
                               </div>
                               {groupModels.map((m) => (
                                 <SelectItem
