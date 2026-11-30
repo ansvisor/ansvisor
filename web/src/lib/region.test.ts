@@ -121,6 +121,16 @@ describe('location codes', () => {
     expect(locationSearchText('DE', 'en')).toBe('Germany');
   });
 
+  // Owner (30 Nov 2026): "Amerika Birleşik Devletleri" didn't fit the location filter.
+  it('takes the short form of a long country name, and finds it by the full one', () => {
+    expect(regionLabel('US', 'tr')).toBe('ABD');
+    expect(regionLabel('GB', 'tr')).toBe('Birleşik Krallık');
+    expect(regionLabel('US', 'fr')).toBe('États-Unis');
+    expect(regionLabel('US', 'en')).toBe('United States');
+    expect(locationSearchText('US', 'tr')).toContain('Amerika Birleşik Devletleri');
+    expect(locationSearchText('US', 'tr')).toContain('ABD');
+  });
+
   it('builds codes from a country and optional state', () => {
     expect(locationCode('US')).toBe('US');
     expect(locationCode('US', null)).toBe('US');
