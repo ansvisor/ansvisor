@@ -64,7 +64,8 @@
     "description": "テストするPromptを選択してください。選択したPromptのみが、有効なプラットフォーム全体で実行されます。",
     "empty": "有効なPromptが見つかりません。先にブランド設定でPromptを追加してください。",
     "loadFailed": "Promptを読み込めませんでした。もう一度お試しください。",
-    "runFailed": "Promptを実行できませんでした。もう一度お試しください。"
+    "runFailed": "Promptを実行できませんでした。もう一度お試しください。",
+    "run": "実行"
   },
   "responseDetail": {
     "response": "AIの回答",
@@ -1008,7 +1009,8 @@
       "trend": "可視性トレンドを読み込めませんでした",
       "gaps": "競合ギャップを読み込めませんでした",
       "sections": "一部のセクションを読み込めなかったため、除外されています。"
-    }
+    },
+    "trackingStopped": "追跡を停止しました"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11403,7 +11405,9 @@
       "avgCompetitor": "競合平均",
       "noShareOfVoice": "シェアオブボイスのデータがありません",
       "moreInfo": "詳細情報",
-      "overallShareOfVoice": "全体のシェアオブボイス"
+      "overallShareOfVoice": "全体のシェアオブボイス",
+      "sovTooltip": "あなたのシェアオブボイス: <strong>{sov}%</strong> — ここでのブランド＋競合のメンション{total}件中、あなたのブランドは{brand}件",
+      "sovSlice": "追跡対象のメンション全体の{share}%が{provider}で発生（スライスのサイズ）"
     }
   },
   "topics": {
@@ -11460,7 +11464,41 @@
       "deleted": "トピックを削除しました",
       "undo": "元に戻す",
       "failed": "「{name}」を削除できなかったため、リストに戻しました。"
-    }
+    },
+    "addTopicPlaceholder": "例: 業界、比較…",
+    "detail": {
+      "competitorsAvg": "競合平均",
+      "brand": "ブランド",
+      "pts": "pt",
+      "noData": "このトピックのデータはまだありません。",
+      "loadFailed": "このトピックを読み込めませんでした",
+      "noBrandBody": "まず上部のスイッチャーでブランドを選択してください。",
+      "loadErrorTitle": "このトピックを読み込めません",
+      "retry": "再試行",
+      "back": "トピック",
+      "notFound": "トピックが見つかりません",
+      "visibilityHint": "{mentions}件の回答でメンション · {citations}件で引用 · {total}件のPromptのうち{visible}件に登場",
+      "brandMentions": "ブランドのメンション",
+      "positiveSentiment": "ポジティブなセンチメント",
+      "trendTitle": "可視性トレンド",
+      "trendSub": "このトピックの日次平均可視性と競合平均の比較",
+      "sovTitle": "プラットフォーム別シェアオブボイス",
+      "sovSub": "回答エンジンでのブランドと競合の比較",
+      "noPlatform": "プラットフォームのデータはまだありません。",
+      "competitorsTitle": "競合比較",
+      "competitorsSub": "このトピックにおけるブランドと直接の競合の比較",
+      "competitorHint": "{total}件のPromptのうち{visible}件に登場 · 平均スコア{score}%",
+      "you": "あなた",
+      "noCompetitors": "競合のメンションはまだありません。",
+      "performanceTitle": "Promptのパフォーマンス",
+      "performanceSub": "このトピックで成績の良いPromptと悪いPrompt（直近50回の実行）",
+      "noResults": "Promptの結果はまだありません。",
+      "top": "好成績",
+      "weak": "要改善",
+      "runs": "{count}回実行",
+      "viewAll": "このトピックのすべてのPrompt結果を見る →"
+    },
+    "sortBy": "{column}で並べ替え"
   },
   "contentEditor": {
     "publish": {
@@ -16384,7 +16422,16 @@
       "notMentioned": "言及なし",
       "notMentionedTitle": "この期間の{count, plural, other {#件の回答}}で言及されていません",
       "citedOnly": "引用のみ",
-      "citedOnlyTitle": "この期間の{count, plural, other {#件中{cited}件の回答}}で引用されましたが、名前は記載されていません"
+      "citedOnlyTitle": "この期間の{count, plural, other {#件中{cited}件の回答}}で引用されましたが、名前は記載されていません",
+      "dot": {
+        "early": "上位で言及",
+        "late": "下位で言及",
+        "mentioned": "言及あり、順位不明",
+        "missing": "言及なし",
+        "no_runs": "実行なし",
+        "missingRate": "言及なし · {runs, plural, other {{runs}回}}の実行中{mentioned}回で言及",
+        "withAverage": "{label}（#{avg}）"
+      }
     },
     "title": "Promptの検索ボリューム",
     "showFullText": "全文を表示",
@@ -16398,7 +16445,23 @@
     "description": "AIプラットフォーム全体のクエリボリュームとトレンドを把握できます。",
     "similarTopics": {
       "aiTitle": "推定AIボリューム",
-      "aiSub": "月間AI検索数（Prompt全体）"
+      "aiSub": "月間AI検索数（Prompt全体）",
+      "title": "類似トピック",
+      "cardHint": "全Promptで最も検索されているキーワードクラスター",
+      "seeAll": "すべて表示",
+      "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
+      "noKeywords": "キーワードデータはまだありません",
+      "back": "Promptインサイトに戻る",
+      "description": "分析済みPrompt全体で集計したキーワードクラスター。",
+      "clustersTitle": "トピッククラスター",
+      "clustersSub": "ユニークなキーワード",
+      "googleTitle": "Google検索ボリューム",
+      "googleSub": "月間検索数（Prompt全体）",
+      "allTitle": "すべての類似トピック",
+      "search": "トピックを検索…",
+      "googleColumn": "Google検索数",
+      "topPrompt": "トップPrompt",
+      "empty": "類似トピックが見つかりません。"
     },
     "volumesFailed": {
       "title": "ボリュームデータを読み込めませんでした。",
@@ -16417,7 +16480,32 @@
       "aiTip": "推定月間AI検索数（範囲表示）：関連キーワードのGoogle検索数 × AI採用率。信頼度が低い場合はグレーで表示されます。",
       "footnote": "* 推定AIボリュームは推定値であり、範囲で表示されます（Promptの関連キーワードのGoogle検索数中央値 × AI採用率）。範囲にカーソルを合わせると、情報ソース、信頼度、日付を確認できます。計画用の指標であり、実測値ではありません。",
       "opportunityVolumeTip": "推定月間AI検索数（降順）。信頼度の低い推定値は単独でリストアップされません。",
-      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。"
+      "opportunityLevelTip": "推定AIボリュームに基づくオポチュニティレベル：高 = {high}回以上/月、中 = {min}～{high}回/月。信頼度の低い推定値には単独でレベルは割り当てられません。",
+      "analyzing": "分析中...",
+      "analyzingProgress": "分析中 {done}/{total}...",
+      "analysesLeft": "残り分析 {remaining}/{limit}回",
+      "refreshing": "更新中...",
+      "refresh": "ボリュームを更新",
+      "reanalyze": "キーワードを再分析",
+      "analyzeNew": "新しいPromptを分析",
+      "emptyTitle": "ボリュームデータはまだありません",
+      "emptyHint": "「ボリュームを分析」をクリックすると、Promptの検索ボリュームデータを取得します。",
+      "emptyNoPrompts": "まずブランドにPromptを追加してから、ボリュームを分析してください。",
+      "analyze": "ボリュームを分析",
+      "limitReached": "月間の分析上限に達しました。サブスクリプションの更新時にリセットされます。",
+      "analysesRemaining": "今月の残り分析 {remaining}/{limit}回",
+      "analyzedTitle": "分析済みPrompt",
+      "analyzedSub": "{count}個のキーワードにわたる",
+      "adoptionTitle": "AI採用率",
+      "adoptionSub": "Google検索ボリュームに対する割合",
+      "intent": "インテント",
+      "intentTip": "AI分析で検出された検索インテント。インテントの違いは、ユーザーが検索をどう表現するかを示します。",
+      "intentTipShort": "検出された検索インテント。",
+      "opportunityTitle": "オポチュニティの高いPrompt",
+      "opportunitySub": "推定AI検索需要が最も高いPrompt",
+      "opportunity": "オポチュニティ",
+      "levelHigh": "高",
+      "levelMedium": "中"
     },
     "totalVolume": "合計ボリューム",
     "trending": "急上昇",
@@ -16534,14 +16622,82 @@
         "addFailed": "Prompt を追加できませんでした。もう一度お試しください。",
         "trackingNow": "現在追跡を実行中です。",
         "trackingNext": "次回の追跡実行時に最初の回答が取得されます。"
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AIアシスタント",
+        "aiLabel": "AIトラフィック · {sessions}セッション",
+        "aiTooltip": "{engines}は過去28日間にすでに{page}へ{sessions}件の訪問を送っています。このトピックはAIエンジンが回答できることが実証済みで、あなたはすでに情報源の候補です。関連するPromptを追跡すれば、偶然を計測可能な順位に変えられます。",
+        "earnsRevenue": "売上{amount}",
+        "earnsConversions": "コンバージョン{count}件",
+        "rankLabel": "{by, select, revenue {売上} other {コンバージョン}}で#{rank}位",
+        "blindTooltip": "{page}は過去28日間に{sessions}セッションから{earns}を生み出しましたが、追跡中のものでAI回答に表示されるものはありません。アシスタントにこれを尋ねる人は、あなたを見つけられません。"
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "トラフィックを守る",
+          "tooltip": "このクエリは現在、サイトへの実際のクリックを生んでいます。同じ質問をAIアシスタントに尋ねる人が増えています。追跡して、すでに得ているトラフィックがAI回答に奪われないようにしましょう。"
+        },
+        "capture_demand": {
+          "label": "需要を獲得",
+          "tooltip": "Googleでよく検索され、検索結果にも表示されていますが、ほとんどクリックされていません。AI回答で引用されることは、この確かな需要を獲得する2度目のチャンスです。"
+        },
+        "low_competition": {
+          "label": "競合が少ない",
+          "tooltip": "この用語の広告主間の競合は低く、AIアシスタントが引用する回答になることは低コストで得られる成果です。"
+        }
+      },
+      "sources": {
+        "gscTip": "Google Search Consoleのデータより — クエリ「{query}」は過去28日間に{impressions}回表示されました。",
+        "dataForSeoTip": "DataForSEOはこのクエリの広告主間の競合度を{index}/100と評価しました。",
+        "gaTip": "Google Analyticsより — {page}から導出。URLや商品名ではなく、ページ自体の内容を読み取っています。",
+        "gaTipTitled": "Google Analyticsより — 「{title}」（{page}）から導出。URLや商品名ではなく、ページ自体の内容を読み取っています。",
+        "agentsTip": "あなたのブランド、すでに追跡中のPrompt、AI回答で引用された競合をもとに、Ansvisorが作成しました。"
+      },
+      "filters": {
+        "all": "すべてのソース",
+        "data": "自分のデータから",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agentsのみ"
+      },
+      "notice": {
+        "join": "{first}と{last}",
+        "ready": "{names}のデータの準備ができました。これらの提案はデータが届く前に生成されたものです。反映するには新しい提案を生成してください。",
+        "waiting": "{names}は連携済みで、初回同期が進行中です。完了すると、そこからの提案が利用できます（通常は数分以内）。"
+      },
+      "refreshed": "提案を更新しました",
+      "dismissFailed": "却下できませんでした",
+      "title": "Promptの提案",
+      "description": "データと業界トレンドに基づくAIの提案。",
+      "clearAllTitle": "下に表示されているすべての提案を却下",
+      "clearAll": "すべてクリア",
+      "generateNew": "新しい提案を生成",
+      "emptyTitle": "現在、提案はありません",
+      "emptyBody": "更新をクリックすると、ブランドと競合の動きに合わせた新しいPromptのアイデアを生成します。",
+      "generate": "提案を生成",
+      "source": "ソース",
+      "noMatch": "このフィルターに一致する提案はありません。",
+      "impressions": "月{impressions}回表示",
+      "dismissOne": "提案を却下"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "カタログ",
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
-      }
+      },
+      "refreshed": "トピックの提案を更新しました",
+      "refreshFailed": "更新できませんでした",
+      "added": "「{name}」をトピックに追加しました",
+      "addFailed": "追加できませんでした",
+      "title": "トピックの提案",
+      "info": "ブランド向けにAIが生成したトピック案。すでに追跡中のトピックや却下したアイデアは再表示されません。",
+      "noNewIdeas": "新しいアイデアなし — 展開",
+      "expandHint": "展開してAIのトピック案を表示",
+      "refresh": "更新",
+      "emptyBody": "ブランドと業界に合わせたAIのトピック案を生成します。すでに追跡中のトピックは自動的に除外されます。",
+      "emptyBodyReadOnly": "このブランドのトピック提案はまだ生成されていません。",
+      "addOne": "追跡トピックに追加"
     },
     "header": {
       "title": "Prompts",
@@ -16792,7 +16948,26 @@
       "tracked": "追跡中のPromptとして追加しました",
       "trackFailed": "このクエリを追跡できませんでした。もう一度お試しください。",
       "trackedBadge": "追跡中",
-      "trackQuery": "「{query}」をPromptとして追跡"
+      "trackQuery": "「{query}」をPromptとして追跡",
+      "loadFailed": "クエリfan-outを読み込めませんでした。もう一度お試しください。",
+      "byPrompt": "Prompt別",
+      "highFrequency": "高頻度",
+      "truncated": "このブランドは、この期間の追跡済み回答が1回の読み込みで扱える数より多いため、最新のものが含まれていません。ここでの件数とカバレッジは下限値です。",
+      "searchSubQueries": "サブクエリを検索…",
+      "noSubQueryMatch": "検索に一致するサブクエリはありません",
+      "noPromptMatch": "検索に一致するPromptはありません",
+      "noAnswersInRange": "{range}に追跡済みの回答はありません",
+      "columns": {
+        "subQuery": "サブクエリ",
+        "engine": "エンジン",
+        "timesSearched": "検索回数",
+        "sourcedPrompts": "由来のPrompt",
+        "track": "追跡",
+        "answersWithFanout": "fan-outのある回答",
+        "subQueries": "サブクエリ"
+      },
+      "showFanout": "「{prompt}」のfan-outを表示",
+      "hideFanout": "「{prompt}」のfan-outを非表示"
     },
     "bulkTags": {
       "bulkButton": "タグ",
@@ -17237,7 +17412,8 @@
       "done": "完了",
       "set": "ステータスを設定",
       "setLabel": "作業ステータスを設定",
-      "none": "ステータスなし"
+      "none": "ステータスなし",
+      "updateFailed": "ステータスを更新できませんでした"
     },
     "detail": {
       "presets": {
@@ -17388,6 +17564,129 @@
         "allFailed": "コンテンツ提案を作成できませんでした",
         "none": "新しいコンテンツ提案はありません"
       }
+    },
+    "form": {
+      "placeholder": "例: スタートアップ向けのおすすめプロジェクト管理ツール",
+      "noTopics": "トピックがまだ定義されていません。ブランド設定でトピックを追加してください。",
+      "scraperGroup": "{provider}（Scraper）",
+      "apiGroup": "{provider}（API）",
+      "saving": "保存中…"
+    },
+    "addDialog": {
+      "title": "Promptを追加",
+      "description": "選択したプラットフォームで、このブランドの新しいPromptを追跡します。",
+      "single": "単体",
+      "bulk": "一括インポート",
+      "addToList": "リストに追加",
+      "readyToSave": "保存の準備完了（{count}）",
+      "removeStaged": "「{text}」をリストから削除",
+      "saveAndMore": "保存して続けて追加",
+      "saveAndClose": "保存して閉じる",
+      "saveCountAndClose": "{count}件を保存して閉じる",
+      "duplicate": "このPromptはすでに追跡中か、リストに含まれています。",
+      "noneAdded": "何も追加されませんでした。プランの上限に達したか、これらのPromptはすでに追跡中です。",
+      "addFailed": "Promptを追加できませんでした。もう一度お試しください。",
+      "added": "{count, plural, other {{count}件のPrompt}}を追加しました",
+      "addedSkipped": "{count, plural, other {{count}件のPrompt}}を追加 · {skipped}件は未追加（プランの上限または重複）",
+      "analyzingNow": "いま分析しています。",
+      "nextRun": "次回の追跡実行で取り込まれます。"
+    },
+    "editDialog": {
+      "title": "Promptを編集",
+      "description": "変更は次回の追跡実行から適用されます。過去の結果はこのPromptに残ります。",
+      "active": "有効 — 追跡実行に含める",
+      "confirmDelete": "このPromptと追跡履歴を削除しますか？",
+      "keep": "残す",
+      "save": "変更を保存",
+      "updated": "Promptを更新しました。",
+      "deleted": "Promptを削除しました。",
+      "deleteFailed": "Promptを削除できませんでした。もう一度お試しください。"
+    },
+    "page": {
+      "loadFailed": "Promptデータを読み込めませんでした",
+      "volumesUnavailable": "ボリュームデータは一時的に利用できません。Promptをデータなしで表示しています。",
+      "selectBrand": "ブランドを選択するとPromptを表示します。"
+    },
+    "intent": {
+      "comparison": "比較",
+      "how-to": "ハウツー",
+      "what-is": "〜とは",
+      "best-top": "ベスト / トップ",
+      "vs-review": "比較 / レビュー",
+      "recommendation": "おすすめ",
+      "problem-solving": "問題解決",
+      "other": "その他"
+    },
+    "noSearchMatch": "検索に一致するPromptはありません。",
+    "rowMenu": {
+      "label": "{prompt}の操作",
+      "pause": "追跡を一時停止",
+      "resume": "追跡を再開",
+      "improve": "順位を改善…",
+      "openSuggestion": "コンテンツ提案を開く",
+      "suggesting": "提案を作成中…",
+      "suggest": "コンテンツを提案",
+      "paused": "追跡を一時停止しました",
+      "resumed": "追跡を再開しました"
+    },
+    "workFilter": {
+      "all": "すべての作業"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Promptを削除しました} other {{count}件のPromptを削除しました}}",
+      "bulkDone": "{action, select, resume {{count, plural, other {{count}件のPrompt}}の追跡を再開しました} other {{count, plural, other {{count}件のPrompt}}の追跡を一時停止しました}}",
+      "emptyTitle": "Promptはまだありません",
+      "emptyBody": "ブランドにPromptを追加して、AIでの可視性の追跡を始めましょう。",
+      "selectPage": "このページのすべてのPromptを選択",
+      "actions": "操作",
+      "citedTitle": "{total}件のターゲットURLのうち{cited}件がAI回答で引用",
+      "cited": "{cited}/{total}件引用",
+      "visibilityTitle": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · カバレッジ{rate}%（{visible}/{runs}回）",
+      "visibilityTitleFactor": "{runs}件の回答中{mentioned}件でメンション（{range}） · {cited}件で引用 · 順位係数{factor} · カバレッジ{rate}%（{visible}/{runs}回）",
+      "viewPositions": "{prompt}の順位を表示",
+      "seePositions": "順位を見る",
+      "selectRow": "{prompt}を選択",
+      "waitForSelected": "選択したPromptの完了をお待ちください",
+      "waitForSuggestion": "作成中の提案の完了をお待ちください",
+      "sortBy": "{column}で並べ替え"
+    },
+    "deleteDialog": {
+      "titleOne": "Promptと履歴を削除しますか？",
+      "titleMany": "{count}件のPromptと履歴を削除しますか？",
+      "bodyOne": "「{text}」とその追跡結果が削除されます。",
+      "bodyMany": "これらのPromptと追跡結果が削除されます。",
+      "undoHint": "10秒間は元に戻せます。",
+      "keepThem": "残す"
+    },
+    "bulkBar": {
+      "label": "選択したPromptの操作",
+      "pause": "一時停止",
+      "pauseCount": "{count}件を一時停止",
+      "resume": "再開",
+      "resumeCount": "{count}件を再開",
+      "clear": "選択を解除"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
+        "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
+        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。"
+      },
+      "hide": "データソースを非表示",
+      "title": "より賢いPrompt提案を有効にする",
+      "body": "データソースを連携して、最も価値のあるPromptのオポチュニティを見つけましょう。",
+      "connectAll": "データソースを連携",
+      "secure": "データは安全に保護され、共有されることはありません。",
+      "connected": "連携済み",
+      "enabled": "有効",
+      "syncing": "連携済み · 初回同期中",
+      "mapProperty": "プロパティをマッピング",
+      "connect": "連携"
+    },
+    "volumeChart": {
+      "empty": "ボリュームデータがありません",
+      "estQueries": "推定クエリ数:",
+      "share": "シェア:"
     }
   },
   "volumeEstimate": {
@@ -17970,7 +18269,14 @@
         "noMatch": "一致するPromptはありません。",
         "more": "さらに{count}件を表示",
         "caseRepeats": "{count, plural, other {#件のPromptが大文字・小文字の違いのみで他のPromptと重複しています}}。回答が重複して集計されないよう、Promptsで余分なコピーを一時停止してください。"
-      }
+      },
+      "viewLatest": "最新のAI回答を表示",
+      "previousRuns": "過去の実行",
+      "date": "日付",
+      "sentiment": "センチメント",
+      "viewResponse": "AI回答を表示",
+      "models": "{count}モデル",
+      "sentimentValue": "{sentiment, select, positive {ポジティブ} neutral {ニュートラル} negative {ネガティブ} other {{sentiment}}}"
     },
     "timeline": {
       "title": "時系列での{competitor}のページ",

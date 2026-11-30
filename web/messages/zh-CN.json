@@ -64,7 +64,8 @@
     "description": "选择要测试的 Prompt。仅该 Prompt 会在您已启用的平台上运行。",
     "empty": "未找到可用的 Prompt。请先在品牌设置中添加 Prompt。",
     "loadFailed": "无法加载您的 Prompts。请重试。",
-    "runFailed": "无法运行该 Prompt。请重试。"
+    "runFailed": "无法运行该 Prompt。请重试。",
+    "run": "运行"
   },
   "responseDetail": {
     "response": "AI 回复",
@@ -1008,7 +1009,8 @@
       "trend": "无法加载可见度趋势",
       "gaps": "无法加载竞品差距",
       "sections": "部分内容无法加载，已暂时略过。"
-    }
+    },
+    "trackingStopped": "追踪已停止"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11361,7 +11363,9 @@
       "avgCompetitor": "竞争对手平均",
       "noShareOfVoice": "暂无声量占比数据",
       "moreInfo": "更多信息",
-      "overallShareOfVoice": "整体声量占比"
+      "overallShareOfVoice": "整体声量占比",
+      "sovTooltip": "您的声量占比：<strong>{sov}%</strong> — 此处品牌与竞争对手共 {total} 次提及，其中您的品牌占 {brand} 次",
+      "sovSlice": "全部已追踪提及的 {share}% 来自 {provider}（扇区大小）"
     }
   },
   "topics": {
@@ -11418,7 +11422,41 @@
       "deleted": "主题已删除",
       "undo": "撤销",
       "failed": "无法删除“{name}”，已恢复至列表中。"
-    }
+    },
+    "addTopicPlaceholder": "例如：行业、对比…",
+    "detail": {
+      "competitorsAvg": "竞争对手平均",
+      "brand": "品牌",
+      "pts": "分",
+      "noData": "该主题暂无数据。",
+      "loadFailed": "加载该主题失败",
+      "noBrandBody": "请先从顶部切换器中选择品牌。",
+      "loadErrorTitle": "无法加载该主题",
+      "retry": "重试",
+      "back": "主题",
+      "notFound": "未找到主题",
+      "visibilityHint": "在 {mentions} 条回答中被提及 · 在 {citations} 条中被引用 · 在 {total} 个 Prompt 中出现 {visible} 次",
+      "brandMentions": "品牌提及",
+      "positiveSentiment": "正面情感",
+      "trendTitle": "可见度趋势",
+      "trendSub": "该主题的每日平均可见度与竞争对手平均值对比",
+      "sovTitle": "各平台声量占比",
+      "sovSub": "品牌与竞争对手在回答引擎上的对比",
+      "noPlatform": "暂无平台数据。",
+      "competitorsTitle": "竞争对手对比",
+      "competitorsSub": "您的品牌与直接竞争对手在此主题上的对比",
+      "competitorHint": "在 {total} 个 Prompt 中出现 {visible} 次 · 平均得分 {score}%",
+      "you": "您",
+      "noCompetitors": "暂无竞争对手提及。",
+      "performanceTitle": "Prompt 表现",
+      "performanceSub": "此主题中表现最好和最差的 Prompt（最近 50 次运行）",
+      "noResults": "暂无 Prompt 结果。",
+      "top": "表现最佳",
+      "weak": "需改进",
+      "runs": "{count} 次运行",
+      "viewAll": "查看此主题的全部 Prompt 结果 →"
+    },
+    "sortBy": "按{column}排序"
   },
   "contentEditor": {
     "publish": {
@@ -16342,7 +16380,16 @@
       "notMentioned": "未提及",
       "notMentionedTitle": "在此期间的 {count, plural, other {# 个回答}}中均未提及",
       "citedOnly": "仅引用",
-      "citedOnlyTitle": "在此期间的 {count, plural, other {# 个回答}}中有 {cited} 个被引用，但均未点名提及"
+      "citedOnlyTitle": "在此期间的 {count, plural, other {# 个回答}}中有 {cited} 个被引用，但均未点名提及",
+      "dot": {
+        "early": "靠前提及",
+        "late": "靠后提及",
+        "mentioned": "已提及，位置未知",
+        "missing": "未提及",
+        "no_runs": "无运行",
+        "missingRate": "未提及 · {runs, plural, other {{runs} 次运行}}中有 {mentioned} 次提及",
+        "withAverage": "{label}（#{avg}）"
+      }
     },
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
@@ -16356,7 +16403,23 @@
     "description": "探索各大 AI 平台的查询量与趋势。",
     "similarTopics": {
       "aiTitle": "预估 AI 搜索量",
-      "aiSub": "Prompts 的月度 AI 搜索量"
+      "aiSub": "Prompts 的月度 AI 搜索量",
+      "title": "相似主题",
+      "cardHint": "所有 Prompt 中搜索最多的关键词集群",
+      "seeAll": "查看全部",
+      "keywordIn": "{keyword}（出现在 {count} 个 Prompt 中）",
+      "noKeywords": "暂无关键词数据",
+      "back": "返回 Prompt 洞察",
+      "description": "汇总所有已分析 Prompt 的关键词集群。",
+      "clustersTitle": "主题集群",
+      "clustersSub": "个唯一关键词",
+      "googleTitle": "Google 搜索量",
+      "googleSub": "每月搜索次数，覆盖所有 Prompt",
+      "allTitle": "全部相似主题",
+      "search": "搜索主题…",
+      "googleColumn": "Google 搜索量",
+      "topPrompt": "热门 Prompt",
+      "empty": "未找到相似主题。"
     },
     "volumesFailed": {
       "title": "无法加载搜索量数据。",
@@ -16375,7 +16438,32 @@
       "aiTip": "预估每月 AI 搜索量（以区间显示）：相关关键词的 Google 搜索量 × AI 采用率。置信度较低时显示为灰色。",
       "footnote": "* 预估 AI 搜索量为估算值，以区间显示：Prompt 相关关键词的 Google 搜索量中位数 × AI 采用率。悬停在区间上可查看其来源、置信度和日期。仅供规划参考，非实际测量数值。",
       "opportunityVolumeTip": "预估每月 AI 搜索量，按从高到低排序。低置信度的估算值不会单独列出。",
-      "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。"
+      "opportunityLevelTip": "根据预估 AI 搜索量评定的机会等级：高 = 每月 {high}+ 次，中 = 每月 {min}–{high} 次。低置信度的估算值本身不分配等级。",
+      "analyzing": "正在分析...",
+      "analyzingProgress": "正在分析 {done}/{total}...",
+      "analysesLeft": "剩余分析 {remaining}/{limit} 次",
+      "refreshing": "正在刷新...",
+      "refresh": "刷新搜索量",
+      "reanalyze": "重新分析关键词",
+      "analyzeNew": "分析新 Prompt",
+      "emptyTitle": "暂无搜索量数据",
+      "emptyHint": "点击“分析搜索量”以获取您的 Prompt 的搜索量数据。",
+      "emptyNoPrompts": "请先为品牌添加 Prompt，再分析其搜索量。",
+      "analyze": "分析搜索量",
+      "limitReached": "已达每月分析上限。订阅续订时重置。",
+      "analysesRemaining": "本月剩余分析 {remaining}/{limit} 次",
+      "analyzedTitle": "已分析的 Prompt",
+      "analyzedSub": "涵盖 {count} 个关键词",
+      "adoptionTitle": "AI 采用率",
+      "adoptionSub": "占 Google 搜索量",
+      "intent": "意图",
+      "intentTip": "AI 分析检测到的搜索意图。不同意图反映用户提问的方式。",
+      "intentTipShort": "检测到的搜索意图。",
+      "opportunityTitle": "高机会 Prompt",
+      "opportunitySub": "预估 AI 搜索需求最高的 Prompt",
+      "opportunity": "机会",
+      "levelHigh": "高",
+      "levelMedium": "中"
     },
     "totalVolume": "总搜索量",
     "trending": "趋势",
@@ -16492,14 +16580,82 @@
         "addFailed": "无法添加 Prompt。请重试。",
         "trackingNow": "正在立即跟踪。",
         "trackingNext": "它们将在下一次跟踪运行时获取首批回答。"
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI 助手",
+        "aiLabel": "AI 流量 · {sessions} 次会话",
+        "aiTooltip": "过去 28 天，{engines} 已向 {page} 带来 {sessions} 次访问。该主题已被证明可由 AI 引擎回答，而您已是其候选来源——围绕它追踪 Prompt，可将偶然变为可衡量的排名。",
+        "earnsRevenue": "收入 {amount}",
+        "earnsConversions": "{count} 次转化",
+        "rankLabel": "{by, select, revenue {收入} other {转化}}排名 #{rank}",
+        "blindTooltip": "过去 28 天，{page} 从 {sessions} 次会话中带来了 {earns}，但您追踪的内容都不会让它出现在 AI 回答中。向助手询问此类问题的人无法找到您。"
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "保护流量",
+          "tooltip": "该查询目前为您的网站带来真实点击。越来越多的人向 AI 助手提出同样的问题，请追踪它，避免 AI 回答侵蚀您已获得的流量。"
+        },
+        "capture_demand": {
+          "label": "捕获需求",
+          "tooltip": "人们在 Google 上大量搜索此内容，您也出现在结果中，但几乎没有人点击。被 AI 回答引用是捕获这一已验证需求的第二次机会。"
+        },
+        "low_competition": {
+          "label": "竞争低",
+          "tooltip": "该词的广告主竞争度较低——成为 AI 助手引用的答案，在这里成本很低。"
+        }
+      },
+      "sources": {
+        "gscTip": "来自您的 Google Search Console 数据——查询“{query}”在过去 28 天获得 {impressions} 次展示。",
+        "dataForSeoTip": "DataForSEO 将此查询的广告主竞争度评为 {index}/100。",
+        "gaTip": "来自您的 Google Analytics——由 {page} 推导，读取自页面本身而非其 URL 或产品名称。",
+        "gaTipTitled": "来自您的 Google Analytics——由“{title}”（{page}）推导，读取自页面本身而非其 URL 或产品名称。",
+        "agentsTip": "由 Ansvisor 根据您的品牌、已追踪的 Prompt 以及 AI 回答中被引用的竞争对手生成。"
+      },
+      "filters": {
+        "all": "全部来源",
+        "data": "来自您的数据",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "仅 Ansvisor Agents"
+      },
+      "notice": {
+        "join": "{first}和{last}",
+        "ready": "您的 {names} 数据已就绪。这些建议生成于数据到达之前——请生成新建议以纳入数据。",
+        "waiting": "{names} 已关联，首次同步正在进行。同步完成后即可获得其建议，通常在几分钟内。"
+      },
+      "refreshed": "建议已刷新",
+      "dismissFailed": "忽略失败",
+      "title": "Prompt 建议",
+      "description": "基于您的数据和行业趋势的 AI 建议。",
+      "clearAllTitle": "忽略下方列出的所有建议",
+      "clearAll": "全部清除",
+      "generateNew": "生成新建议",
+      "emptyTitle": "暂无建议",
+      "emptyBody": "点击刷新，生成适合您品牌和竞争对手动态的新 Prompt 创意。",
+      "generate": "生成建议",
+      "source": "来源",
+      "noMatch": "没有符合此筛选条件的建议。",
+      "impressions": "每月 {impressions} 次展示",
+      "dismissOne": "忽略建议"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "您的目录",
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
-      }
+      },
+      "refreshed": "主题建议已刷新",
+      "refreshFailed": "刷新失败",
+      "added": "已将“{name}”添加到您的主题",
+      "addFailed": "添加失败",
+      "title": "主题建议",
+      "info": "为您的品牌由 AI 生成的主题创意。已追踪的主题和已忽略的创意不会再次出现。",
+      "noNewIdeas": "暂无新创意——展开",
+      "expandHint": "展开查看 AI 主题创意",
+      "refresh": "刷新",
+      "emptyBody": "生成适合您品牌和行业的 AI 主题创意。已追踪的主题会自动排除。",
+      "emptyBodyReadOnly": "尚未为此品牌生成主题建议。",
+      "addOne": "添加到已追踪主题"
     },
     "header": {
       "title": "Prompts",
@@ -16750,7 +16906,26 @@
       "tracked": "已添加为跟踪的 Prompt",
       "trackFailed": "无法跟踪此查询，请重试。",
       "trackedBadge": "已跟踪",
-      "trackQuery": "将“{query}”作为 Prompt 跟踪"
+      "trackQuery": "将“{query}”作为 Prompt 跟踪",
+      "loadFailed": "加载查询 fan-out 失败，请重试。",
+      "byPrompt": "按 Prompt",
+      "highFrequency": "高频",
+      "truncated": "此品牌在该时间窗口内的已追踪回答多于单次读取的上限，因此缺少最新的回答——此处的数量和覆盖率为下限值。",
+      "searchSubQueries": "搜索子查询…",
+      "noSubQueryMatch": "没有符合搜索的子查询",
+      "noPromptMatch": "没有符合搜索的 Prompt",
+      "noAnswersInRange": "{range}没有已追踪的回答",
+      "columns": {
+        "subQuery": "子查询",
+        "engine": "引擎",
+        "timesSearched": "搜索次数",
+        "sourcedPrompts": "来源 Prompt",
+        "track": "追踪",
+        "answersWithFanout": "含 fan-out 的回答",
+        "subQueries": "子查询"
+      },
+      "showFanout": "显示“{prompt}”的 fan-out",
+      "hideFanout": "隐藏“{prompt}”的 fan-out"
     },
     "bulkTags": {
       "bulkButton": "标签",
@@ -17195,7 +17370,8 @@
       "done": "已完成",
       "set": "设置状态",
       "setLabel": "设置工作状态",
-      "none": "无状态"
+      "none": "无状态",
+      "updateFailed": "更新状态失败"
     },
     "detail": {
       "presets": {
@@ -17346,6 +17522,129 @@
         "allFailed": "无法撰写内容建议",
         "none": "没有新的内容建议"
       }
+    },
+    "form": {
+      "placeholder": "例如：适合初创公司的最佳项目管理工具",
+      "noTopics": "尚未定义主题。请在品牌设置中添加主题。",
+      "scraperGroup": "{provider}（Scraper）",
+      "apiGroup": "{provider}（API）",
+      "saving": "正在保存…"
+    },
+    "addDialog": {
+      "title": "添加 Prompt",
+      "description": "在所选平台上为此品牌追踪新的 Prompt。",
+      "single": "单个",
+      "bulk": "批量导入",
+      "addToList": "添加到列表",
+      "readyToSave": "可保存（{count}）",
+      "removeStaged": "从列表中移除“{text}”",
+      "saveAndMore": "保存并继续添加",
+      "saveAndClose": "保存并关闭",
+      "saveCountAndClose": "保存 {count} 项并关闭",
+      "duplicate": "此 Prompt 已在追踪中或已在列表中。",
+      "noneAdded": "未添加任何内容：已达方案上限，或这些 Prompt 已在追踪中。",
+      "addFailed": "添加 Prompt 失败，请重试。",
+      "added": "已添加 {count, plural, other {{count} 个 Prompt}}",
+      "addedSkipped": "已添加 {count, plural, other {{count} 个 Prompt}} · {skipped} 个未添加（方案上限或重复）",
+      "analyzingNow": "正在分析。",
+      "nextRun": "将在下一次追踪运行中处理。"
+    },
+    "editDialog": {
+      "title": "编辑 Prompt",
+      "description": "更改将从下一次追踪运行起生效；过往结果仍保留在此 Prompt 下。",
+      "active": "启用——纳入追踪运行",
+      "confirmDelete": "删除此 Prompt 及其追踪历史？",
+      "keep": "保留",
+      "save": "保存更改",
+      "updated": "Prompt 已更新。",
+      "deleted": "Prompt 已删除。",
+      "deleteFailed": "删除 Prompt 失败，请重试。"
+    },
+    "page": {
+      "loadFailed": "加载 Prompt 数据失败",
+      "volumesUnavailable": "搜索量数据暂时不可用——正在显示不含该数据的 Prompt。",
+      "selectBrand": "请选择品牌以查看 Prompt。"
+    },
+    "intent": {
+      "comparison": "对比",
+      "how-to": "操作指南",
+      "what-is": "是什么",
+      "best-top": "最佳 / 排行",
+      "vs-review": "对比 / 评测",
+      "recommendation": "推荐",
+      "problem-solving": "问题解决",
+      "other": "其他"
+    },
+    "noSearchMatch": "没有符合搜索的 Prompt。",
+    "rowMenu": {
+      "label": "{prompt}的操作",
+      "pause": "暂停追踪",
+      "resume": "恢复追踪",
+      "improve": "提升排名…",
+      "openSuggestion": "打开内容建议",
+      "suggesting": "正在撰写建议…",
+      "suggest": "建议内容",
+      "paused": "追踪已暂停",
+      "resumed": "追踪已恢复"
+    },
+    "workFilter": {
+      "all": "全部工作"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt 已删除} other {已删除 {count} 个 Prompt}}",
+      "bulkDone": "{action, select, resume {已恢复追踪 {count, plural, other {{count} 个 Prompt}}} other {已暂停追踪 {count, plural, other {{count} 个 Prompt}}}}",
+      "emptyTitle": "暂无 Prompt",
+      "emptyBody": "为品牌添加 Prompt，开始追踪其 AI 可见度。",
+      "selectPage": "选择本页所有 Prompt",
+      "actions": "操作",
+      "citedTitle": "{total} 个目标 URL 中有 {cited} 个在 AI 回答中被引用",
+      "cited": "已引用 {cited}/{total}",
+      "visibilityTitle": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
+      "visibilityTitleFactor": "在 {runs} 条回答中被提及 {mentioned} 次（{range}）· 被引用 {cited} 次 · 位置系数 {factor} · 覆盖率 {rate}%（{visible}/{runs} 次运行）",
+      "viewPositions": "查看{prompt}的排名位置",
+      "seePositions": "查看排名位置",
+      "selectRow": "选择{prompt}",
+      "waitForSelected": "请等待所选 Prompt 完成",
+      "waitForSuggestion": "请等待正在撰写的建议完成",
+      "sortBy": "按{column}排序"
+    },
+    "deleteDialog": {
+      "titleOne": "删除 Prompt 及其历史？",
+      "titleMany": "删除 {count} 个 Prompt 及其历史？",
+      "bodyOne": "“{text}”及其追踪结果将被删除。",
+      "bodyMany": "这些 Prompt 及其追踪结果将被删除。",
+      "undoHint": "10 秒内可撤销。",
+      "keepThem": "保留"
+    },
+    "bulkBar": {
+      "label": "所选 Prompt 的操作",
+      "pause": "暂停",
+      "pauseCount": "暂停 {count} 项",
+      "resume": "恢复",
+      "resumeCount": "恢复 {count} 项",
+      "clear": "清除选择"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "查看查询和展示数据，找出高机会 Prompt。",
+        "ga": "了解用户意图和行为，发现相关 Prompt。",
+        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。"
+      },
+      "hide": "隐藏数据源",
+      "title": "启用更智能的 Prompt 建议",
+      "body": "关联您的数据源，发现最有价值的 Prompt 机会。",
+      "connectAll": "关联数据源",
+      "secure": "您的数据安全，绝不会被共享。",
+      "connected": "已关联",
+      "enabled": "已启用",
+      "syncing": "已关联 · 首次同步进行中",
+      "mapProperty": "映射资源",
+      "connect": "关联"
+    },
+    "volumeChart": {
+      "empty": "暂无搜索量数据",
+      "estQueries": "预估查询量：",
+      "share": "占比："
     }
   },
   "volumeEstimate": {
@@ -17928,7 +18227,14 @@
         "noMatch": "没有匹配的 Prompt。",
         "more": "再显示 {count} 个",
         "caseRepeats": "{count, plural, other {# 个 Prompt 与其他 Prompt 仅大小写不同}}:请在 Prompts 页面暂停多余的副本,以便其回答只计算一次。"
-      }
+      },
+      "viewLatest": "查看最新 AI 回答",
+      "previousRuns": "历史运行",
+      "date": "日期",
+      "sentiment": "情感",
+      "viewResponse": "查看 AI 回答",
+      "models": "{count} 个模型",
+      "sentimentValue": "{sentiment, select, positive {正面} neutral {中性} negative {负面} other {{sentiment}}}"
     },
     "timeline": {
       "title": "{competitor} 的页面随时间变化情况",

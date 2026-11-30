@@ -64,7 +64,8 @@
     "description": "Scelga un Prompt da testare. Verrà eseguito solo quel Prompt sulle piattaforme attive.",
     "empty": "Nessun Prompt attivo trovato. Aggiunga prima dei Prompt nelle impostazioni del brand.",
     "loadFailed": "Impossibile caricare i tuoi Prompts. Riprova.",
-    "runFailed": "Impossibile eseguire il Prompt. Riprova."
+    "runFailed": "Impossibile eseguire il Prompt. Riprova.",
+    "run": "Esegui"
   },
   "responseDetail": {
     "response": "Risposta IA",
@@ -1008,7 +1009,8 @@
       "trend": "Impossibile caricare il trend di Visibilità",
       "gaps": "Impossibile caricare i gap rispetto ai concorrenti",
       "sections": "Impossibile caricare alcune sezioni, quindi sono state omesse."
-    }
+    },
+    "trackingStopped": "Monitoraggio interrotto"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11410,7 +11412,9 @@
       "avgCompetitor": "Media concorrenti",
       "noShareOfVoice": "Nessun dato sulla share of voice disponibile",
       "moreInfo": "Maggiori informazioni",
-      "overallShareOfVoice": "Share of voice complessiva"
+      "overallShareOfVoice": "Share of voice complessiva",
+      "sovTooltip": "La tua share of voice: <strong>{sov}%</strong> — il tuo brand rappresenta {brand} delle {total} menzioni di brand + concorrenti qui",
+      "sovSlice": "Il {share}% di tutte le menzioni monitorate è avvenuto su {provider} (dimensione della fetta)"
     }
   },
   "topics": {
@@ -11467,7 +11471,41 @@
       "deleted": "Argomento eliminato",
       "undo": "Annulla",
       "failed": "Impossibile eliminare \"{name}\", quindi è di nuovo nell'elenco."
-    }
+    },
+    "addTopicPlaceholder": "es. Settore, Confronto...",
+    "detail": {
+      "competitorsAvg": "Media concorrenti",
+      "brand": "Brand",
+      "pts": "pt",
+      "noData": "Ancora nessun dato per questo argomento.",
+      "loadFailed": "Impossibile caricare questo argomento",
+      "noBrandBody": "Scegli prima un brand dal selettore in alto.",
+      "loadErrorTitle": "Impossibile caricare questo argomento",
+      "retry": "Riprova",
+      "back": "Argomenti",
+      "notFound": "Argomento non trovato",
+      "visibilityHint": "Menzionato in {mentions} risposte · citato in {citations} · comparso in {visible} Prompt su {total}",
+      "brandMentions": "Menzioni del brand",
+      "positiveSentiment": "Sentiment positivo",
+      "trendTitle": "Andamento della visibilità",
+      "trendSub": "Visibilità media giornaliera di questo argomento vs media dei concorrenti",
+      "sovTitle": "Share of voice per piattaforma",
+      "sovSub": "Brand vs concorrenti sui motori di risposta",
+      "noPlatform": "Ancora nessun dato di piattaforma.",
+      "competitorsTitle": "Confronto con i concorrenti",
+      "competitorsSub": "Il tuo brand vs concorrenti diretti su questo argomento",
+      "competitorHint": "Comparso in {visible} Prompt su {total} · punteggio medio {score}%",
+      "you": "TU",
+      "noCompetitors": "Ancora nessuna menzione di concorrenti.",
+      "performanceTitle": "Prestazioni dei Prompt",
+      "performanceSub": "Prompt migliori e peggiori di questo argomento (ultime 50 esecuzioni)",
+      "noResults": "Ancora nessun risultato dei Prompt.",
+      "top": "Migliori",
+      "weak": "Da migliorare",
+      "runs": "{count} esecuzioni",
+      "viewAll": "Vedi tutti i risultati dei Prompt di questo argomento →"
+    },
+    "sortBy": "Ordina per {column}"
   },
   "contentEditor": {
     "publish": {
@@ -16391,7 +16429,16 @@
       "notMentioned": "Nessuna menzione",
       "notMentionedTitle": "Non menzionato in nessuna delle {count, plural, one {# risposta} other {# risposte}} in questo periodo",
       "citedOnly": "Solo citato",
-      "citedOnlyTitle": "Citato in {cited} su {count, plural, one {# risposta} other {# risposte}} in questo periodo, nominato in nessuna"
+      "citedOnlyTitle": "Citato in {cited} su {count, plural, one {# risposta} other {# risposte}} in questo periodo, nominato in nessuna",
+      "dot": {
+        "early": "nominato presto",
+        "late": "nominato più in basso",
+        "mentioned": "menzionato, posizione sconosciuta",
+        "missing": "non menzionato",
+        "no_runs": "nessuna esecuzione",
+        "missingRate": "non menzionato · menzionato in {mentioned} di {runs, plural, one {{runs} esecuzione} other {{runs} esecuzioni}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Volumi dei Prompt",
     "showFullText": "Mostra testo completo",
@@ -16405,7 +16452,23 @@
     "description": "Scopri i volumi di ricerca e le tendenze sulle piattaforme di IA.",
     "similarTopics": {
       "aiTitle": "Vol. IA stimato",
-      "aiSub": "ricerche IA mensili, tra i prompt"
+      "aiSub": "ricerche IA mensili, tra i prompt",
+      "title": "Argomenti simili",
+      "cardHint": "Cluster di parole chiave più cercati in tutti i Prompt",
+      "seeAll": "Vedi tutti",
+      "keywordIn": "{keyword} (in {count} Prompt)",
+      "noKeywords": "Ancora nessun dato sulle parole chiave",
+      "back": "Torna a Approfondimenti sui Prompt",
+      "description": "Cluster di parole chiave aggregati sui Prompt analizzati.",
+      "clustersTitle": "Cluster di argomenti",
+      "clustersSub": "parole chiave uniche",
+      "googleTitle": "Volume Google",
+      "googleSub": "ricerche mensili, tra i Prompt",
+      "allTitle": "Tutti gli argomenti simili",
+      "search": "Cerca argomenti...",
+      "googleColumn": "Vol. Google",
+      "topPrompt": "Prompt principale",
+      "empty": "Nessun argomento simile trovato."
     },
     "volumesFailed": {
       "title": "Impossibile caricare i dati sui volumi.",
@@ -16424,7 +16487,32 @@
       "aiTip": "Ricerche IA mensili stimate, espresse come intervallo: ricerche su Google delle parole chiave correlate × tasso di adozione dell'IA. In grigio quando il livello di affidabilità è basso.",
       "footnote": "* Il Vol. IA stimato è una stima mostrata come intervallo: la mediana delle ricerche su Google delle parole chiave correlate al prompt × tasso di adozione dell'IA. Passa il cursore su un intervallo per visualizzare fonti, affidabilità e data. Destinato alla pianificazione, non è un conteggio misurato.",
       "opportunityVolumeTip": "Ricerche IA mensili stimate, in ordine decrescente. Le stime con bassa affidabilità non sono elencate singolarmente.",
-      "opportunityLevelTip": "Livello di opportunità basato sul volume stimato di IA: Alto = {high}+/mese, Medio = {min}–{high}/mese. Una stima con bassa affidabilità non riceve un livello di per sé."
+      "opportunityLevelTip": "Livello di opportunità basato sul volume stimato di IA: Alto = {high}+/mese, Medio = {min}–{high}/mese. Una stima con bassa affidabilità non riceve un livello di per sé.",
+      "analyzing": "Analisi...",
+      "analyzingProgress": "Analisi {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analisi rimaste",
+      "refreshing": "Aggiornamento...",
+      "refresh": "Aggiorna volumi",
+      "reanalyze": "Rianalizza parole chiave",
+      "analyzeNew": "Analizza nuovi Prompt",
+      "emptyTitle": "Ancora nessun dato sui volumi",
+      "emptyHint": "Clicca su «Analizza volumi» per ottenere il volume di ricerca dei tuoi Prompt.",
+      "emptyNoPrompts": "Aggiungi prima dei Prompt al tuo brand, poi analizzane i volumi.",
+      "analyze": "Analizza volumi",
+      "limitReached": "Limite mensile di analisi raggiunto. Si azzera al rinnovo dell'abbonamento.",
+      "analysesRemaining": "{remaining}/{limit} analisi rimaste questo mese",
+      "analyzedTitle": "Prompt analizzati",
+      "analyzedSub": "su {count} parole chiave",
+      "adoptionTitle": "Tasso di adozione dell'IA",
+      "adoptionSub": "del volume di ricerca Google",
+      "intent": "Intento",
+      "intentTip": "L'intento di ricerca rilevato dall'analisi IA. Intenti diversi indicano come gli utenti formulano le query.",
+      "intentTipShort": "L'intento di ricerca rilevato.",
+      "opportunityTitle": "Prompt ad alta opportunità",
+      "opportunitySub": "Prompt con la più alta domanda di ricerca IA stimata",
+      "opportunity": "Opportunità",
+      "levelHigh": "Alta",
+      "levelMedium": "Media"
     },
     "totalVolume": "Volume totale",
     "trending": "Di tendenza",
@@ -16541,14 +16629,82 @@
         "addFailed": "Impossibile aggiungere i prompt. Riprova.",
         "trackingNow": "Monitoraggio avviato.",
         "trackingNext": "Riceveranno le prime risposte con la prossima esecuzione del monitoraggio."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "Assistenti IA",
+        "aiLabel": "Traffico IA · {sessions} sessioni",
+        "aiTooltip": "{engines} ha già inviato {sessions} visite a {page} negli ultimi 28 giorni. Questo argomento può essere risposto da un motore IA e sei già una fonte candidata: monitorare un Prompt su di esso trasforma un caso in una posizione misurata.",
+        "earnsRevenue": "{amount} di ricavi",
+        "earnsConversions": "{count} conversioni",
+        "rankLabel": "n. {rank} per {by, select, revenue {ricavi} other {conversioni}}",
+        "blindTooltip": "{page} ha prodotto {earns} da {sessions} sessioni negli ultimi 28 giorni, e nulla di ciò che monitori lo mostrerebbe in una risposta IA. Chi lo chiede a un assistente non può trovarti."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Proteggi il traffico",
+          "tooltip": "Questa query porta oggi clic reali al tuo sito. Le persone fanno sempre più le stesse domande agli assistenti IA: monitorala perché le risposte IA non erodano il traffico che già ottieni."
+        },
+        "capture_demand": {
+          "label": "Cattura la domanda",
+          "tooltip": "Le persone lo cercano molto su Google e compari nei risultati, ma quasi nessuno clicca. Essere citato nelle risposte IA è una seconda possibilità di catturare questa domanda comprovata."
+        },
+        "low_competition": {
+          "label": "Bassa concorrenza",
+          "tooltip": "La concorrenza tra inserzionisti su questo termine è bassa: diventare la risposta citata dagli assistenti IA è qui una vittoria facile."
+        }
+      },
+      "sources": {
+        "gscTip": "Dai tuoi dati di Google Search Console: la query «{query}» ha ottenuto {impressions} impressioni negli ultimi 28 giorni.",
+        "dataForSeoTip": "DataForSEO ha valutato la concorrenza tra inserzionisti per questa query a {index}/100.",
+        "gaTip": "Dal tuo Google Analytics: ricavato da {page}, letto dalla pagina stessa e non dal suo URL o dal nome del prodotto.",
+        "gaTipTitled": "Dal tuo Google Analytics: ricavato da «{title}» ({page}), letto dalla pagina stessa e non dal suo URL o dal nome del prodotto.",
+        "agentsTip": "Formulato da Ansvisor a partire dal tuo brand, dai Prompt che già monitori e dai concorrenti citati nelle tue risposte IA."
+      },
+      "filters": {
+        "all": "Tutte le fonti",
+        "data": "Dai tuoi dati",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Solo Agenti Ansvisor"
+      },
+      "notice": {
+        "join": "{first} e {last}",
+        "ready": "I tuoi dati {names} sono pronti. Questi suggerimenti sono stati generati prima del loro arrivo: generane di nuovi per includerli.",
+        "waiting": "{names} è collegato e la prima sincronizzazione è in corso. I suggerimenti saranno disponibili al termine, di solito in pochi minuti."
+      },
+      "refreshed": "Suggerimenti aggiornati",
+      "dismissFailed": "Impossibile scartare",
+      "title": "Suggerimenti di Prompt",
+      "description": "Suggerimenti guidati dall'IA basati sui tuoi dati e sulle tendenze del settore.",
+      "clearAllTitle": "Scarta tutti i suggerimenti elencati qui sotto",
+      "clearAll": "Cancella tutto",
+      "generateNew": "Genera nuovi suggerimenti",
+      "emptyTitle": "Nessun suggerimento al momento",
+      "emptyBody": "Clicca su aggiorna per generare nuove idee di Prompt su misura per il tuo brand e l'attività dei concorrenti.",
+      "generate": "Genera suggerimenti",
+      "source": "Fonte",
+      "noMatch": "Nessun suggerimento corrisponde a questo filtro.",
+      "impressions": "{impressions} impr./mese",
+      "dismissOne": "Scarta suggerimento"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Il tuo catalogo",
         "tooltip": "Suggerito dal tuo catalogo prodotti: una categoria con prodotti disponibili che nessuno dei tuoi argomenti copre ancora.",
         "evidence": "Dalla categoria “{category}” del tuo catalogo: {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}}, e nessun argomento la copre ancora."
-      }
+      },
+      "refreshed": "Suggerimenti di argomenti aggiornati",
+      "refreshFailed": "Aggiornamento non riuscito",
+      "added": "«{name}» aggiunto ai tuoi argomenti",
+      "addFailed": "Aggiunta non riuscita",
+      "title": "Suggerimenti di argomenti",
+      "info": "Idee di argomenti generate dall'IA per il tuo brand. Gli argomenti che già monitori e le idee scartate non ricompaiono mai.",
+      "noNewIdeas": "nessuna nuova idea — espandi",
+      "expandHint": "espandi per le idee di argomenti IA",
+      "refresh": "Aggiorna",
+      "emptyBody": "Genera idee di argomenti IA su misura per il tuo brand e settore. Gli argomenti che già monitori sono esclusi automaticamente.",
+      "emptyBodyReadOnly": "Per questo brand non sono ancora stati generati suggerimenti di argomenti.",
+      "addOne": "Aggiungi agli argomenti monitorati"
     },
     "header": {
       "title": "Prompts",
@@ -16799,7 +16955,26 @@
       "tracked": "Aggiunto come prompt monitorato",
       "trackFailed": "Impossibile monitorare questa query. Riprova.",
       "trackedBadge": "Monitorato",
-      "trackQuery": "Monitora “{query}” come prompt"
+      "trackQuery": "Monitora “{query}” come prompt",
+      "loadFailed": "Impossibile caricare il query fan-out — riprova.",
+      "byPrompt": "Per Prompt",
+      "highFrequency": "Alta frequenza",
+      "truncated": "Questo brand ha in questo periodo più risposte monitorate di quante una lettura ne copra, quindi mancano le più recenti: conteggi e copertura qui sono un minimo.",
+      "searchSubQueries": "Cerca sotto-query…",
+      "noSubQueryMatch": "Nessuna sotto-query corrisponde alla ricerca",
+      "noPromptMatch": "Nessun Prompt corrisponde alla ricerca",
+      "noAnswersInRange": "Nessuna risposta monitorata: {range}",
+      "columns": {
+        "subQuery": "Sotto-query",
+        "engine": "Motore",
+        "timesSearched": "Volte cercata",
+        "sourcedPrompts": "Prompt di origine",
+        "track": "Monitora",
+        "answersWithFanout": "Risposte con fan-out",
+        "subQueries": "Sotto-query"
+      },
+      "showFanout": "Mostra il fan-out di «{prompt}»",
+      "hideFanout": "Nascondi il fan-out di «{prompt}»"
     },
     "bulkTags": {
       "bulkButton": "Tag",
@@ -17244,7 +17419,8 @@
       "done": "Completato",
       "set": "Imposta stato",
       "setLabel": "Imposta stato di lavorazione",
-      "none": "Nessuno stato"
+      "none": "Nessuno stato",
+      "updateFailed": "Impossibile aggiornare lo stato"
     },
     "detail": {
       "presets": {
@@ -17395,6 +17571,129 @@
         "allFailed": "Impossibile scrivere i suggerimenti di contenuto",
         "none": "Nessun nuovo suggerimento di contenuto"
       }
+    },
+    "form": {
+      "placeholder": "es. Migliori strumenti di project management per startup",
+      "noTopics": "Nessun argomento definito. Aggiungi argomenti nelle impostazioni del brand.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Salvataggio…"
+    },
+    "addDialog": {
+      "title": "Aggiungi Prompt",
+      "description": "Monitora un nuovo Prompt per questo brand sulle piattaforme selezionate.",
+      "single": "Singolo",
+      "bulk": "Importazione di massa",
+      "addToList": "Aggiungi all'elenco",
+      "readyToSave": "Pronto da salvare ({count})",
+      "removeStaged": "Rimuovi «{text}» dall'elenco",
+      "saveAndMore": "Salva e aggiungi altri",
+      "saveAndClose": "Salva e chiudi",
+      "saveCountAndClose": "Salva {count} e chiudi",
+      "duplicate": "Questo Prompt è già monitorato o nell'elenco.",
+      "noneAdded": "Non è stato aggiunto nulla: hai raggiunto il limite del piano, oppure questi Prompt sono già monitorati.",
+      "addFailed": "Impossibile aggiungere i Prompt. Riprova.",
+      "added": "{count, plural, one {{count} Prompt aggiunto} other {{count} Prompt aggiunti}}",
+      "addedSkipped": "{count, plural, one {{count} Prompt aggiunto} other {{count} Prompt aggiunti}} · {skipped} non aggiunti (limite del piano o duplicato)",
+      "analyzingNow": "Analisi in corso.",
+      "nextRun": "Saranno presi in carico dal prossimo monitoraggio."
+    },
+    "editDialog": {
+      "title": "Modifica Prompt",
+      "description": "Le modifiche valgono dal prossimo monitoraggio; i risultati passati restano associati a questo Prompt.",
+      "active": "Attivo — incluso nei monitoraggi",
+      "confirmDelete": "Eliminare questo Prompt e la sua cronologia di monitoraggio?",
+      "keep": "Mantienilo",
+      "save": "Salva modifiche",
+      "updated": "Prompt aggiornato.",
+      "deleted": "Prompt eliminato.",
+      "deleteFailed": "Impossibile eliminare il Prompt. Riprova."
+    },
+    "page": {
+      "loadFailed": "Impossibile caricare i dati dei Prompt",
+      "volumesUnavailable": "I dati sui volumi non sono temporaneamente disponibili: i Prompt sono mostrati senza.",
+      "selectBrand": "Seleziona un brand per vedere i Prompt."
+    },
+    "intent": {
+      "comparison": "Confronto",
+      "how-to": "Guida pratica",
+      "what-is": "Che cos'è",
+      "best-top": "Migliori / Top",
+      "vs-review": "vs. / Recensione",
+      "recommendation": "Raccomandazione",
+      "problem-solving": "Risoluzione di problemi",
+      "other": "Altro"
+    },
+    "noSearchMatch": "Nessun Prompt corrisponde alla ricerca.",
+    "rowMenu": {
+      "label": "Azioni per {prompt}",
+      "pause": "Metti in pausa il monitoraggio",
+      "resume": "Riprendi il monitoraggio",
+      "improve": "Migliora la posizione…",
+      "openSuggestion": "Apri il suggerimento di contenuto",
+      "suggesting": "Scrittura di un suggerimento…",
+      "suggest": "Suggerisci contenuto",
+      "paused": "Monitoraggio in pausa",
+      "resumed": "Monitoraggio ripreso"
+    },
+    "workFilter": {
+      "all": "Tutto il lavoro"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt eliminato} other {{count} Prompt eliminati}}",
+      "bulkDone": "{action, select, resume {Monitoraggio ripreso per {count, plural, one {{count} Prompt} other {{count} Prompt}}} other {Monitoraggio in pausa per {count, plural, one {{count} Prompt} other {{count} Prompt}}}}",
+      "emptyTitle": "Ancora nessun Prompt",
+      "emptyBody": "Aggiungi Prompt al tuo brand per iniziare a monitorarne la visibilità IA.",
+      "selectPage": "Seleziona tutti i Prompt di questa pagina",
+      "actions": "Azioni",
+      "citedTitle": "{cited} URL di destinazione su {total} citati nelle risposte IA",
+      "cited": "{cited}/{total} citati",
+      "visibilityTitle": "Menzionato in {mentioned} risposte su {runs} ({range}) · citato in {cited} · copertura {rate}% ({visible}/{runs} esecuzioni)",
+      "visibilityTitleFactor": "Menzionato in {mentioned} risposte su {runs} ({range}) · citato in {cited} · fattore di posizione {factor} · copertura {rate}% ({visible}/{runs} esecuzioni)",
+      "viewPositions": "Vedi le posizioni di {prompt}",
+      "seePositions": "Vedi posizioni",
+      "selectRow": "Seleziona {prompt}",
+      "waitForSelected": "Attendi i Prompt selezionati",
+      "waitForSuggestion": "Attendi il suggerimento in scrittura",
+      "sortBy": "Ordina per {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Eliminare il Prompt e la sua cronologia?",
+      "titleMany": "Eliminare {count} Prompt e la loro cronologia?",
+      "bodyOne": "«{text}» e i suoi risultati di monitoraggio verranno rimossi.",
+      "bodyMany": "Questi Prompt e i loro risultati di monitoraggio verranno rimossi.",
+      "undoHint": "Puoi annullare per 10 secondi.",
+      "keepThem": "Mantienili"
+    },
+    "bulkBar": {
+      "label": "Azioni per i Prompt selezionati",
+      "pause": "Pausa",
+      "pauseCount": "Metti in pausa {count}",
+      "resume": "Riprendi",
+      "resumeCount": "Riprendi {count}",
+      "clear": "Cancella selezione"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Vedi i dati di query e impressioni per trovare Prompt ad alta opportunità.",
+        "ga": "Capisci intento e comportamento degli utenti per scoprire Prompt rilevanti.",
+        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto."
+      },
+      "hide": "Nascondi le fonti di dati",
+      "title": "Attiva suggerimenti di Prompt più intelligenti",
+      "body": "Collega le tue fonti di dati per far emergere le opportunità di Prompt più preziose.",
+      "connectAll": "Collega le fonti di dati",
+      "secure": "I tuoi dati sono al sicuro e non vengono mai condivisi.",
+      "connected": "Collegata",
+      "enabled": "Attivata",
+      "syncing": "Collegata · prima sincronizzazione in corso",
+      "mapProperty": "Associa proprietà",
+      "connect": "Collega"
+    },
+    "volumeChart": {
+      "empty": "Nessun dato sui volumi disponibile",
+      "estQueries": "Query stim.:",
+      "share": "Quota:"
     }
   },
   "volumeEstimate": {
@@ -17977,7 +18276,14 @@
         "noMatch": "Nessun Prompt corrisponde.",
         "more": "Mostra altri {count}",
         "caseRepeats": "{count, plural, one {# Prompt ripete un altro, ma con maiuscole/minuscole diverse} other {# Prompt ripetono altri, ma con maiuscole/minuscole diverse}}: metti in pausa la copia in più in Prompts, così le relative risposte vengono contate una sola volta."
-      }
+      },
+      "viewLatest": "Vedi l'ultima risposta IA",
+      "previousRuns": "Esecuzioni precedenti",
+      "date": "Data",
+      "sentiment": "Sentiment",
+      "viewResponse": "Vedi risposta IA",
+      "models": "{count} modelli",
+      "sentimentValue": "{sentiment, select, positive {positivo} neutral {neutro} negative {negativo} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Pagine di {competitor} nel tempo",

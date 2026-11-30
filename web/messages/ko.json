@@ -64,7 +64,8 @@
     "description": "테스트할 Prompt를 선택하세요. 해당 Prompt만 활성화된 플랫폼에서 실행됩니다.",
     "empty": "활성 Prompt가 없습니다. 먼저 브랜드 설정에서 Prompt를 추가하세요.",
     "loadFailed": "Prompt를 불러오지 못했습니다. 다시 시도해 주세요.",
-    "runFailed": "Prompt를 실행하지 못했습니다. 다시 시도해 주세요."
+    "runFailed": "Prompt를 실행하지 못했습니다. 다시 시도해 주세요.",
+    "run": "실행"
   },
   "responseDetail": {
     "response": "AI 응답",
@@ -1008,7 +1009,8 @@
       "trend": "가시성 트렌드를 불러올 수 없습니다",
       "gaps": "경쟁사 갭을 불러올 수 없습니다",
       "sections": "일부 섹션을 불러오지 못해 제외되었습니다."
-    }
+    },
+    "trackingStopped": "추적 중지됨"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11385,7 +11387,9 @@
       "avgCompetitor": "평균 경쟁사",
       "noShareOfVoice": "사용 가능한 Share of Voice 데이터가 없습니다",
       "moreInfo": "추가 정보",
-      "overallShareOfVoice": "전체 Share of Voice"
+      "overallShareOfVoice": "전체 Share of Voice",
+      "sovTooltip": "내 점유율: <strong>{sov}%</strong> — 이곳의 브랜드 + 경쟁사 언급 {total}건 중 내 브랜드가 {brand}건",
+      "sovSlice": "추적된 전체 언급의 {share}%가 {provider}에서 발생(조각 크기)"
     }
   },
   "topics": {
@@ -11442,7 +11446,41 @@
       "deleted": "주제가 삭제되었습니다",
       "undo": "실행 취소",
       "failed": "\"{name}\"을(를) 삭제하지 못해 목록으로 다시 복원했습니다."
-    }
+    },
+    "addTopicPlaceholder": "예: 업계, 비교...",
+    "detail": {
+      "competitorsAvg": "경쟁사 평균",
+      "brand": "브랜드",
+      "pts": "점",
+      "noData": "이 주제의 데이터가 아직 없습니다.",
+      "loadFailed": "이 주제를 불러오지 못했습니다",
+      "noBrandBody": "먼저 상단 전환기에서 브랜드를 선택하세요.",
+      "loadErrorTitle": "이 주제를 불러올 수 없습니다",
+      "retry": "다시 시도",
+      "back": "주제",
+      "notFound": "주제를 찾을 수 없습니다",
+      "visibilityHint": "답변 {mentions}건에서 언급 · {citations}건에서 인용 · Prompt {total}개 중 {visible}개에 등장",
+      "brandMentions": "브랜드 언급",
+      "positiveSentiment": "긍정 감정",
+      "trendTitle": "가시성 추이",
+      "trendSub": "이 주제의 일일 평균 가시성과 경쟁사 평균 비교",
+      "sovTitle": "플랫폼별 점유율",
+      "sovSub": "답변 엔진에서의 브랜드 대 경쟁사",
+      "noPlatform": "아직 플랫폼 데이터가 없습니다.",
+      "competitorsTitle": "경쟁사 비교",
+      "competitorsSub": "이 주제에서 내 브랜드 대 직접 경쟁사",
+      "competitorHint": "Prompt {total}개 중 {visible}개에 등장 · 평균 점수 {score}%",
+      "you": "나",
+      "noCompetitors": "아직 경쟁사 언급이 없습니다.",
+      "performanceTitle": "Prompt 성과",
+      "performanceSub": "이 주제에서 성과가 가장 좋은/나쁜 Prompt (최근 50회 실행)",
+      "noResults": "아직 Prompt 결과가 없습니다.",
+      "top": "상위 성과",
+      "weak": "개선 필요",
+      "runs": "{count}회 실행",
+      "viewAll": "이 주제의 모든 Prompt 결과 보기 →"
+    },
+    "sortBy": "{column} 기준 정렬"
   },
   "contentEditor": {
     "publish": {
@@ -16366,7 +16404,16 @@
       "notMentioned": "언급되지 않음",
       "notMentionedTitle": "이 기간의 {count, plural, other {#개 답변}} 중 어디에도 언급되지 않음",
       "citedOnly": "인용만 됨",
-      "citedOnlyTitle": "이 기간의 {count, plural, other {#개 답변}} 중 {cited}개에서 인용되었으나, 명칭은 언급되지 않음"
+      "citedOnlyTitle": "이 기간의 {count, plural, other {#개 답변}} 중 {cited}개에서 인용되었으나, 명칭은 언급되지 않음",
+      "dot": {
+        "early": "앞쪽에 언급",
+        "late": "뒤쪽에 언급",
+        "mentioned": "언급됨, 순위 알 수 없음",
+        "missing": "언급 안 됨",
+        "no_runs": "실행 없음",
+        "missingRate": "언급 안 됨 · {runs, plural, other {{runs}회 실행}} 중 {mentioned}회 언급",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt 검색량",
     "showFullText": "전체 텍스트 보기",
@@ -16380,7 +16427,23 @@
     "description": "AI 플랫폼 전반의 쿼리 검색량과 트렌드를 확인해 보세요.",
     "similarTopics": {
       "aiTitle": "예상 AI 검색량",
-      "aiSub": "월간 AI 검색량(Prompt 전체)"
+      "aiSub": "월간 AI 검색량(Prompt 전체)",
+      "title": "유사 주제",
+      "cardHint": "모든 Prompt에서 가장 많이 검색된 키워드 클러스터",
+      "seeAll": "모두 보기",
+      "keywordIn": "{keyword} (Prompt {count}개에 포함)",
+      "noKeywords": "아직 키워드 데이터가 없습니다",
+      "back": "Prompt 인사이트로 돌아가기",
+      "description": "분석된 Prompt 전체에서 집계한 키워드 클러스터.",
+      "clustersTitle": "주제 클러스터",
+      "clustersSub": "고유 키워드",
+      "googleTitle": "Google 검색량",
+      "googleSub": "월간 검색 수(Prompt 전체)",
+      "allTitle": "모든 유사 주제",
+      "search": "주제 검색...",
+      "googleColumn": "Google 검색량",
+      "topPrompt": "상위 Prompt",
+      "empty": "유사 주제를 찾을 수 없습니다."
     },
     "volumesFailed": {
       "title": "검색량 데이터를 불러오지 못했습니다.",
@@ -16399,7 +16462,32 @@
       "aiTip": "예상 월간 AI 검색량 범위: 관련 키워드의 Google 검색량 × AI 도입률. 신뢰도가 낮으면 회색으로 표시됩니다.",
       "footnote": "* 예상 AI 검색량은 추정치이며 범위로 표시됩니다: Prompt 관련 키워드의 Google 검색량 중앙값 × AI 도입률. 범위 위에 마우스를 올리면 출처, 신뢰도, 기준 날짜를 확인할 수 있습니다. 기획용 참고 자료이며 실제 측정된 수가 아닙니다.",
       "opportunityVolumeTip": "예상 월간 AI 검색량(높은 순). 신뢰도가 낮은 추정치는 단독으로 표시되지 않습니다.",
-      "opportunityLevelTip": "예상 AI 검색량에 따른 기회 수준: 높음 = 월 {high}건 이상, 보통 = 월 {min}–{high}건. 신뢰도가 낮은 추정치에는 자체 등급이 부여되지 않습니다."
+      "opportunityLevelTip": "예상 AI 검색량에 따른 기회 수준: 높음 = 월 {high}건 이상, 보통 = 월 {min}–{high}건. 신뢰도가 낮은 추정치에는 자체 등급이 부여되지 않습니다.",
+      "analyzing": "분석 중...",
+      "analyzingProgress": "분석 중 {done}/{total}...",
+      "analysesLeft": "분석 {remaining}/{limit}회 남음",
+      "refreshing": "새로 고치는 중...",
+      "refresh": "검색량 새로 고침",
+      "reanalyze": "키워드 다시 분석",
+      "analyzeNew": "새 Prompt 분석",
+      "emptyTitle": "아직 검색량 데이터가 없습니다",
+      "emptyHint": "\"검색량 분석\"을 클릭하면 Prompt의 검색량 데이터를 가져옵니다.",
+      "emptyNoPrompts": "먼저 브랜드에 Prompt를 추가한 뒤 검색량을 분석하세요.",
+      "analyze": "검색량 분석",
+      "limitReached": "월간 분석 한도에 도달했습니다. 구독이 갱신되면 초기화됩니다.",
+      "analysesRemaining": "이번 달 분석 {remaining}/{limit}회 남음",
+      "analyzedTitle": "분석된 Prompt",
+      "analyzedSub": "키워드 {count}개 기준",
+      "adoptionTitle": "AI 도입률",
+      "adoptionSub": "Google 검색량 대비",
+      "intent": "의도",
+      "intentTip": "AI 분석으로 감지한 검색 의도입니다. 의도에 따라 사용자가 질문을 표현하는 방식이 다릅니다.",
+      "intentTipShort": "감지된 검색 의도.",
+      "opportunityTitle": "기회가 큰 Prompt",
+      "opportunitySub": "예상 AI 검색 수요가 가장 높은 Prompt",
+      "opportunity": "기회",
+      "levelHigh": "높음",
+      "levelMedium": "중간"
     },
     "totalVolume": "총 검색량",
     "trending": "트렌딩",
@@ -16516,14 +16604,82 @@
         "addFailed": "Prompt를 추가할 수 없습니다. 다시 시도해 주세요.",
         "trackingNow": "지금 추적을 시작합니다.",
         "trackingNext": "다음 추적 실행 시 첫 번째 답변이 수집됩니다."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI 어시스턴트",
+        "aiLabel": "AI 트래픽 · 세션 {sessions}회",
+        "aiTooltip": "{engines}이(가) 최근 28일간 이미 {page}(으)로 방문 {sessions}회를 보냈습니다. 이 주제는 AI 엔진이 답할 수 있음이 입증되었고 내가 이미 후보 출처입니다. 관련 Prompt를 추적하면 우연이 측정 가능한 순위가 됩니다.",
+        "earnsRevenue": "매출 {amount}",
+        "earnsConversions": "전환 {count}건",
+        "rankLabel": "{by, select, revenue {매출} other {전환}} #{rank}위",
+        "blindTooltip": "{page}은(는) 최근 28일간 세션 {sessions}회에서 {earns}을(를) 만들었지만, 추적 중인 항목 중에는 AI 답변에 이를 노출할 것이 없습니다. 어시스턴트에게 이를 묻는 사람은 나를 찾을 수 없습니다."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "트래픽 보호",
+          "tooltip": "이 검색어는 현재 사이트로 실제 클릭을 가져오고 있습니다. 같은 질문을 AI 어시스턴트에게 하는 사람이 늘고 있으니 추적해서 AI 답변이 이미 확보한 트래픽을 잠식하지 않게 하세요."
+        },
+        "capture_demand": {
+          "label": "수요 확보",
+          "tooltip": "Google에서 많이 검색되고 검색 결과에도 노출되지만 클릭은 거의 없습니다. AI 답변에 인용되는 것은 이 검증된 수요를 확보할 두 번째 기회입니다."
+        },
+        "low_competition": {
+          "label": "낮은 경쟁",
+          "tooltip": "이 검색어의 광고주 경쟁이 낮아, AI 어시스턴트가 인용하는 답변이 되는 것은 저렴하게 얻는 성과입니다."
+        }
+      },
+      "sources": {
+        "gscTip": "Google Search Console 데이터 기준 — 검색어 \"{query}\"는 최근 28일간 노출 {impressions}회를 기록했습니다.",
+        "dataForSeoTip": "DataForSEO가 이 검색어의 광고주 경쟁도를 {index}/100으로 평가했습니다.",
+        "gaTip": "Google Analytics 기준 — {page}에서 도출했으며, URL이나 제품명이 아닌 페이지 자체에서 읽었습니다.",
+        "gaTipTitled": "Google Analytics 기준 — \"{title}\"({page})에서 도출했으며, URL이나 제품명이 아닌 페이지 자체에서 읽었습니다.",
+        "agentsTip": "Ansvisor가 내 브랜드, 이미 추적 중인 Prompt, AI 답변에 인용된 경쟁사를 바탕으로 작성했습니다."
+      },
+      "filters": {
+        "all": "모든 소스",
+        "data": "내 데이터 기반",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agents만"
+      },
+      "notice": {
+        "join": "{first} 및 {last}",
+        "ready": "{names} 데이터가 준비되었습니다. 이 추천은 데이터가 도착하기 전에 생성되었으니, 반영하려면 새로 생성하세요.",
+        "waiting": "{names}이(가) 연결되었고 첫 동기화가 진행 중입니다. 완료되면 해당 추천을 사용할 수 있으며, 보통 몇 분 안에 끝납니다."
+      },
+      "refreshed": "추천을 새로 고쳤습니다",
+      "dismissFailed": "닫지 못했습니다",
+      "title": "Prompt 추천",
+      "description": "내 데이터와 업계 트렌드를 바탕으로 한 AI 추천.",
+      "clearAllTitle": "아래 나열된 모든 추천 닫기",
+      "clearAll": "모두 지우기",
+      "generateNew": "새 추천 생성",
+      "emptyTitle": "지금은 추천이 없습니다",
+      "emptyBody": "새로 고침을 클릭하면 내 브랜드와 경쟁사 활동에 맞춘 새 Prompt 아이디어를 생성합니다.",
+      "generate": "추천 생성",
+      "source": "소스",
+      "noMatch": "이 필터와 일치하는 추천이 없습니다.",
+      "impressions": "월 노출 {impressions}회",
+      "dismissOne": "추천 닫기"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "내 카탈로그",
         "tooltip": "제품 카탈로그 기반 추천: 아직 어떤 주제에도 포함되지 않은 재고 보유 카테고리입니다.",
         "evidence": "카탈로그의 “{category}” 카테고리 기반: 재고 {inStock, plural, other {#개}} 보유 중이며, 아직 어떤 주제에도 포함되지 않았습니다."
-      }
+      },
+      "refreshed": "주제 추천을 새로 고쳤습니다",
+      "refreshFailed": "새로 고치지 못했습니다",
+      "added": "\"{name}\"을(를) 주제에 추가했습니다",
+      "addFailed": "추가하지 못했습니다",
+      "title": "주제 추천",
+      "info": "내 브랜드를 위해 AI가 생성한 주제 아이디어입니다. 이미 추적 중인 주제와 닫은 아이디어는 다시 나타나지 않습니다.",
+      "noNewIdeas": "새 아이디어 없음 — 펼치기",
+      "expandHint": "펼쳐서 AI 주제 아이디어 보기",
+      "refresh": "새로 고침",
+      "emptyBody": "내 브랜드와 업계에 맞춘 AI 주제 아이디어를 생성합니다. 이미 추적 중인 주제는 자동으로 제외됩니다.",
+      "emptyBodyReadOnly": "이 브랜드의 주제 추천이 아직 생성되지 않았습니다.",
+      "addOne": "추적 주제에 추가"
     },
     "header": {
       "title": "Prompts",
@@ -16774,7 +16930,26 @@
       "tracked": "추적 Prompt로 추가되었습니다",
       "trackFailed": "이 검색어를 추적하지 못했습니다. 다시 시도하세요.",
       "trackedBadge": "추적 중",
-      "trackQuery": "“{query}”을(를) Prompt로 추적"
+      "trackQuery": "“{query}”을(를) Prompt로 추적",
+      "loadFailed": "쿼리 fan-out을 불러오지 못했습니다. 다시 시도해 주세요.",
+      "byPrompt": "Prompt별",
+      "highFrequency": "높은 빈도",
+      "truncated": "이 브랜드는 이 기간에 추적된 답변이 한 번에 읽을 수 있는 양보다 많아 최근 답변이 빠져 있습니다. 여기의 수치와 커버리지는 하한값입니다.",
+      "searchSubQueries": "하위 쿼리 검색…",
+      "noSubQueryMatch": "검색과 일치하는 하위 쿼리가 없습니다",
+      "noPromptMatch": "검색과 일치하는 Prompt가 없습니다",
+      "noAnswersInRange": "{range} 동안 추적된 답변이 없습니다",
+      "columns": {
+        "subQuery": "하위 쿼리",
+        "engine": "엔진",
+        "timesSearched": "검색 횟수",
+        "sourcedPrompts": "출처 Prompt",
+        "track": "추적",
+        "answersWithFanout": "fan-out이 있는 답변",
+        "subQueries": "하위 쿼리"
+      },
+      "showFanout": "\"{prompt}\"의 fan-out 표시",
+      "hideFanout": "\"{prompt}\"의 fan-out 숨기기"
     },
     "bulkTags": {
       "bulkButton": "태그",
@@ -17219,7 +17394,8 @@
       "done": "완료",
       "set": "상태 설정",
       "setLabel": "작업 상태 설정",
-      "none": "상태 없음"
+      "none": "상태 없음",
+      "updateFailed": "상태를 업데이트하지 못했습니다"
     },
     "detail": {
       "presets": {
@@ -17370,6 +17546,129 @@
         "allFailed": "콘텐츠 제안을 작성하지 못했습니다",
         "none": "새 콘텐츠 제안이 없습니다"
       }
+    },
+    "form": {
+      "placeholder": "예: 스타트업을 위한 최고의 프로젝트 관리 도구",
+      "noTopics": "아직 정의된 주제가 없습니다. 브랜드 설정에서 주제를 추가하세요.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "저장 중…"
+    },
+    "addDialog": {
+      "title": "Prompt 추가",
+      "description": "선택한 플랫폼에서 이 브랜드의 새 Prompt를 추적합니다.",
+      "single": "단일",
+      "bulk": "일괄 가져오기",
+      "addToList": "목록에 추가",
+      "readyToSave": "저장 준비 완료({count})",
+      "removeStaged": "\"{text}\"을(를) 목록에서 제거",
+      "saveAndMore": "저장 후 계속 추가",
+      "saveAndClose": "저장 후 닫기",
+      "saveCountAndClose": "{count}개 저장 후 닫기",
+      "duplicate": "이 Prompt는 이미 추적 중이거나 목록에 있습니다.",
+      "noneAdded": "추가된 항목이 없습니다. 플랜 한도에 도달했거나 이미 추적 중인 Prompt입니다.",
+      "addFailed": "Prompt를 추가하지 못했습니다. 다시 시도해 주세요.",
+      "added": "{count, plural, other {Prompt {count}개}}를 추가했습니다",
+      "addedSkipped": "{count, plural, other {Prompt {count}개}} 추가 · {skipped}개 미추가(플랜 한도 또는 중복)",
+      "analyzingNow": "지금 분석하는 중입니다.",
+      "nextRun": "다음 추적 실행 때 반영됩니다."
+    },
+    "editDialog": {
+      "title": "Prompt 편집",
+      "description": "변경 사항은 다음 추적 실행부터 적용되며, 지난 결과는 이 Prompt에 그대로 남습니다.",
+      "active": "활성 — 추적 실행에 포함",
+      "confirmDelete": "이 Prompt와 추적 기록을 삭제할까요?",
+      "keep": "유지",
+      "save": "변경 사항 저장",
+      "updated": "Prompt를 업데이트했습니다.",
+      "deleted": "Prompt를 삭제했습니다.",
+      "deleteFailed": "Prompt를 삭제하지 못했습니다. 다시 시도해 주세요."
+    },
+    "page": {
+      "loadFailed": "Prompt 데이터를 불러오지 못했습니다",
+      "volumesUnavailable": "검색량 데이터를 일시적으로 사용할 수 없어 Prompt만 표시합니다.",
+      "selectBrand": "브랜드를 선택하면 Prompt를 볼 수 있습니다."
+    },
+    "intent": {
+      "comparison": "비교",
+      "how-to": "방법",
+      "what-is": "~란",
+      "best-top": "베스트 / 톱",
+      "vs-review": "vs. / 리뷰",
+      "recommendation": "추천",
+      "problem-solving": "문제 해결",
+      "other": "기타"
+    },
+    "noSearchMatch": "검색과 일치하는 Prompt가 없습니다.",
+    "rowMenu": {
+      "label": "{prompt} 작업",
+      "pause": "추적 일시 중지",
+      "resume": "추적 재개",
+      "improve": "순위 개선…",
+      "openSuggestion": "콘텐츠 추천 열기",
+      "suggesting": "추천 작성 중…",
+      "suggest": "콘텐츠 제안",
+      "paused": "추적이 일시 중지되었습니다",
+      "resumed": "추적이 재개되었습니다"
+    },
+    "workFilter": {
+      "all": "모든 작업"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt를 삭제했습니다} other {Prompt {count}개를 삭제했습니다}}",
+      "bulkDone": "{action, select, resume {{count, plural, other {Prompt {count}개}}의 추적을 재개했습니다} other {{count, plural, other {Prompt {count}개}}의 추적을 일시 중지했습니다}}",
+      "emptyTitle": "아직 Prompt가 없습니다",
+      "emptyBody": "브랜드에 Prompt를 추가해 AI 가시성 추적을 시작하세요.",
+      "selectPage": "이 페이지의 모든 Prompt 선택",
+      "actions": "작업",
+      "citedTitle": "대상 URL {total}개 중 {cited}개가 AI 답변에서 인용됨",
+      "cited": "{cited}/{total} 인용됨",
+      "visibilityTitle": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용 · 커버리지 {rate}%({visible}/{runs}회 실행)",
+      "visibilityTitleFactor": "답변 {runs}건 중 {mentioned}건에서 언급({range}) · {cited}건에서 인용 · 순위 계수 {factor} · 커버리지 {rate}%({visible}/{runs}회 실행)",
+      "viewPositions": "{prompt} 순위 보기",
+      "seePositions": "순위 보기",
+      "selectRow": "{prompt} 선택",
+      "waitForSelected": "선택한 Prompt가 끝날 때까지 기다리세요",
+      "waitForSuggestion": "작성 중인 추천이 끝날 때까지 기다리세요",
+      "sortBy": "{column} 기준 정렬"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt와 기록을 삭제할까요?",
+      "titleMany": "Prompt {count}개와 기록을 삭제할까요?",
+      "bodyOne": "“{text}”와 추적 결과가 삭제됩니다.",
+      "bodyMany": "이 Prompt들과 추적 결과가 삭제됩니다.",
+      "undoHint": "10초 동안 실행 취소할 수 있습니다.",
+      "keepThem": "유지"
+    },
+    "bulkBar": {
+      "label": "선택한 Prompt 작업",
+      "pause": "일시 중지",
+      "pauseCount": "{count}개 일시 중지",
+      "resume": "재개",
+      "resumeCount": "{count}개 재개",
+      "clear": "선택 해제"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "검색어와 노출 데이터로 기회가 큰 Prompt를 찾아보세요.",
+        "ga": "사용자 의도와 행동을 파악해 관련 Prompt를 찾아보세요.",
+        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요."
+      },
+      "hide": "데이터 소스 숨기기",
+      "title": "더 똑똑한 Prompt 추천 켜기",
+      "body": "데이터 소스를 연결해 가장 가치 있는 Prompt 기회를 찾아보세요.",
+      "connectAll": "데이터 소스 연결",
+      "secure": "데이터는 안전하게 보호되며 공유되지 않습니다.",
+      "connected": "연결됨",
+      "enabled": "사용 중",
+      "syncing": "연결됨 · 첫 동기화 진행 중",
+      "mapProperty": "속성 매핑",
+      "connect": "연결"
+    },
+    "volumeChart": {
+      "empty": "검색량 데이터가 없습니다",
+      "estQueries": "예상 쿼리:",
+      "share": "점유율:"
     }
   },
   "volumeEstimate": {
@@ -17952,7 +18251,14 @@
         "noMatch": "일치하는 Prompt가 없습니다.",
         "more": "{count}개 더 보기",
         "caseRepeats": "{count, plural, other {대소문자만 다르고 다른 Prompt와 동일한 Prompt가 #개 있습니다}}: 답변이 한 번만 집계되도록 Prompts에서 중복된 사본을 일시중지하세요."
-      }
+      },
+      "viewLatest": "최신 AI 답변 보기",
+      "previousRuns": "이전 실행",
+      "date": "날짜",
+      "sentiment": "감정",
+      "viewResponse": "AI 답변 보기",
+      "models": "모델 {count}개",
+      "sentimentValue": "{sentiment, select, positive {긍정} neutral {중립} negative {부정} other {{sentiment}}}"
     },
     "timeline": {
       "title": "시간에 따른 {competitor}의 페이지 변화",

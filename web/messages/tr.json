@@ -64,7 +64,8 @@
     "description": "Test edilecek bir Prompt seçin. Yalnızca bu Prompt etkin platformlarınızda çalıştırılır.",
     "empty": "Aktif Prompt bulunamadı. Önce marka ayarlarından Prompt ekleyin.",
     "loadFailed": "Promptlar yüklenemedi. Tekrar deneyin.",
-    "runFailed": "Prompt çalıştırılamadı. Tekrar deneyin."
+    "runFailed": "Prompt çalıştırılamadı. Tekrar deneyin.",
+    "run": "Çalıştır"
   },
   "responseDetail": {
     "response": "AI Yanıtı",
@@ -1008,7 +1009,8 @@
       "trend": "Görünürlük trendi yüklenemedi",
       "gaps": "Rakip açıkları yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
-    }
+    },
+    "trackingStopped": "Takip durduruldu"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11402,7 +11404,9 @@
       "avgCompetitor": "Ort. Rakip",
       "noShareOfVoice": "Share of voice verisi yok",
       "moreInfo": "Daha fazla bilgi",
-      "overallShareOfVoice": "Genel Share of Voice"
+      "overallShareOfVoice": "Genel Share of Voice",
+      "sovTooltip": "Ses payınız: <strong>{sov}%</strong> — burada markanız, {total} marka + rakip bahsinin {brand} tanesini oluşturuyor",
+      "sovSlice": "Takip edilen tüm bahsedilmelerin %{share}'i {provider} üzerinde gerçekleşti (dilim boyutu)"
     }
   },
   "topics": {
@@ -11459,7 +11463,41 @@
       "deleted": "Konu silindi",
       "undo": "Geri al",
       "failed": "\"{name}\" silinemediği için listeye geri alındı."
-    }
+    },
+    "addTopicPlaceholder": "örn. Sektör, Karşılaştırma...",
+    "detail": {
+      "competitorsAvg": "Rakip ort.",
+      "brand": "Marka",
+      "pts": "puan",
+      "noData": "Bu konu için henüz veri yok.",
+      "loadFailed": "Bu konu yüklenemedi",
+      "noBrandBody": "Önce üstteki değiştiriciden bir marka seçin.",
+      "loadErrorTitle": "Bu konu yüklenemedi",
+      "retry": "Tekrar dene",
+      "back": "Konular",
+      "notFound": "Konu bulunamadı",
+      "visibilityHint": "{mentions} yanıtta bahsedildi · {citations} yanıtta atıf aldı · {total} Prompt'un {visible} tanesinde göründü",
+      "brandMentions": "Marka bahsedilmeleri",
+      "positiveSentiment": "Olumlu duygu",
+      "trendTitle": "Görünürlük trendi",
+      "trendSub": "Bu konunun günlük ortalama görünürlüğü ve rakip ortalaması",
+      "sovTitle": "Platforma göre ses payı",
+      "sovSub": "Yanıt motorlarında marka ve rakipler",
+      "noPlatform": "Henüz platform verisi yok.",
+      "competitorsTitle": "Rakip karşılaştırması",
+      "competitorsSub": "Markanız ve bu konudaki doğrudan rakipler",
+      "competitorHint": "{total} Prompt'un {visible} tanesinde göründü · ort. skor %{score}",
+      "you": "SİZ",
+      "noCompetitors": "Henüz rakip bahsedilmesi yok.",
+      "performanceTitle": "Prompt performansı",
+      "performanceSub": "Bu konudaki en iyi ve en zayıf Prompt'lar (son 50 çalıştırma)",
+      "noResults": "Henüz Prompt sonucu yok.",
+      "top": "En iyiler",
+      "weak": "Geliştirilmeli",
+      "runs": "{count} çalıştırma",
+      "viewAll": "Bu konunun tüm Prompt sonuçlarını gör →"
+    },
+    "sortBy": "{column} sütununa göre sırala"
   },
   "contentEditor": {
     "publish": {
@@ -16383,7 +16421,16 @@
       "notMentioned": "Bahsedilmedi",
       "notMentionedTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} hiçbirinde bahsedilmedi",
       "citedOnly": "Yalnızca atıf yapıldı",
-      "citedOnlyTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} {cited} tanesinde atıf yapıldı, hiçbirinde adı geçmedi"
+      "citedOnlyTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} {cited} tanesinde atıf yapıldı, hiçbirinde adı geçmedi",
+      "dot": {
+        "early": "erken anıldı",
+        "late": "daha aşağıda anıldı",
+        "mentioned": "anıldı, pozisyon bilinmiyor",
+        "missing": "anılmadı",
+        "no_runs": "çalıştırma yok",
+        "missingRate": "anılmadı · {runs, plural, one {{runs} çalıştırmanın} other {{runs} çalıştırmanın}} {mentioned} tanesinde anıldı",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
@@ -16397,7 +16444,23 @@
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
     "similarTopics": {
       "aiTitle": "Tahmini AI Hacmi",
-      "aiSub": "Promptlar genelinde aylık AI aramaları"
+      "aiSub": "Promptlar genelinde aylık AI aramaları",
+      "title": "Benzer konular",
+      "cardHint": "En çok aranan anahtar kelime kümeleri (tüm Prompt'larda)",
+      "seeAll": "Tümünü gör",
+      "keywordIn": "{keyword} ({count} Prompt'ta)",
+      "noKeywords": "Henüz anahtar kelime verisi yok",
+      "back": "Prompt İçgörülerine dön",
+      "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
+      "clustersTitle": "Konu kümeleri",
+      "clustersSub": "benzersiz anahtar kelime",
+      "googleTitle": "Google hacmi",
+      "googleSub": "Prompt'lar genelinde aylık arama",
+      "allTitle": "Tüm benzer konular",
+      "search": "Konu ara...",
+      "googleColumn": "Google hacmi",
+      "topPrompt": "En iyi Prompt",
+      "empty": "Benzer konu bulunamadı."
     },
     "volumesFailed": {
       "title": "Hacim verileri yüklenemedi.",
@@ -16416,7 +16479,32 @@
       "aiTip": "Bir aralık olarak tahmini aylık AI aramaları: ilgili anahtar kelimelerin Google aramaları × AI benimseme oranı. Güvenilirlik düşük olduğunda gri renkte gösterilir.",
       "footnote": "* Tahmini AI Hacmi bir tahmindir ve bir aralık olarak gösterilir: prompt ile ilgili anahtar kelimelerin medyan Google aramaları × AI benimseme oranı. Kaynakları, güvenilirliği ve tarihi görmek için aralığın üzerine gelin. Ölçülen bir sayı değil, planlama amaçlıdır.",
       "opportunityVolumeTip": "En yüksekten başlayarak tahmini aylık AI aramaları. Düşük güvenilirlikli tahminler tek başlarına listelenmez.",
-      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz."
+      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
+      "analyzing": "Analiz ediliyor...",
+      "analyzingProgress": "Analiz ediliyor {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analiz kaldı",
+      "refreshing": "Yenileniyor...",
+      "refresh": "Hacimleri yenile",
+      "reanalyze": "Anahtar kelimeleri yeniden analiz et",
+      "analyzeNew": "Yeni Prompt'ları analiz et",
+      "emptyTitle": "Henüz hacim verisi yok",
+      "emptyHint": "Prompt'larınızın arama hacmi verisini almak için \"Hacimleri analiz et\"e tıklayın.",
+      "emptyNoPrompts": "Önce markanıza Prompt ekleyin, sonra hacimlerini analiz edin.",
+      "analyze": "Hacimleri analiz et",
+      "limitReached": "Aylık analiz limitine ulaşıldı. Aboneliğiniz yenilendiğinde sıfırlanır.",
+      "analysesRemaining": "Bu ay {remaining}/{limit} analiz kaldı",
+      "analyzedTitle": "Analiz edilen Prompt'lar",
+      "analyzedSub": "{count} anahtar kelime genelinde",
+      "adoptionTitle": "AI benimseme oranı",
+      "adoptionSub": "Google arama hacminin",
+      "intent": "Niyet",
+      "intentTip": "AI analizinin tespit ettiği arama niyeti. Farklı niyetler, kullanıcıların sorgularını nasıl kurduğunu gösterir.",
+      "intentTipShort": "Tespit edilen arama niyeti.",
+      "opportunityTitle": "Yüksek fırsatlı Prompt'lar",
+      "opportunitySub": "Tahmini AI arama talebi en yüksek Prompt'lar",
+      "opportunity": "Fırsat",
+      "levelHigh": "Yüksek",
+      "levelMedium": "Orta"
     },
     "totalVolume": "Toplam Hacim",
     "trending": "Trend Olanlar",
@@ -16533,14 +16621,82 @@
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",
         "trackingNow": "Şimdi takip ediliyor.",
         "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI asistanları",
+        "aiLabel": "AI trafiği · {sessions} oturum",
+        "aiTooltip": "{engines} son 28 günde {page} sayfasına {sessions} ziyaret gönderdi. Bu konu bir AI motoru tarafından yanıtlanabiliyor ve siz zaten bir aday kaynaksınız; çevresinde bir Prompt takip etmek tesadüfü ölçülen bir pozisyona çevirir.",
+        "earnsRevenue": "{amount} gelir",
+        "earnsConversions": "{count} dönüşüm",
+        "rankLabel": "{by, select, revenue {gelire} other {dönüşüme}} göre #{rank}",
+        "blindTooltip": "{page}, son 28 günde {sessions} oturumdan {earns} üretti ve takip ettiğiniz hiçbir şey bunu bir AI yanıtında göstermezdi. Bir asistana bunu soran kişi sizi bulamaz."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Trafiği koru",
+          "tooltip": "Bu sorgu bugün sitenize gerçek tıklamalar getiriyor. İnsanlar aynı soruları giderek daha çok AI asistanlarına soruyor; zaten kazandığınız trafiği AI yanıtları aşındırmasın diye takip edin."
+        },
+        "capture_demand": {
+          "label": "Talebi yakala",
+          "tooltip": "İnsanlar bunu Google'da çok arıyor ve sonuçlarda görünüyorsunuz, ama neredeyse kimse tıklamıyor. AI yanıtlarında atıf almak, kanıtlanmış bu talebi yakalamak için ikinci bir şans."
+        },
+        "low_competition": {
+          "label": "Düşük rekabet",
+          "tooltip": "Bu terimde reklamveren rekabeti düşük; AI asistanlarının atıf yaptığı yanıt olmak burada ucuz bir kazanç."
+        }
+      },
+      "sources": {
+        "gscTip": "Google Search Console verinizden: \"{query}\" sorgusu son 28 günde {impressions} gösterim aldı.",
+        "dataForSeoTip": "DataForSEO bu sorgunun reklamveren rekabetini {index}/100 olarak puanladı.",
+        "gaTip": "Google Analytics'inizden: URL'sinden veya ürün adından değil, sayfanın kendisinden okunarak {page} sayfasından türetildi.",
+        "gaTipTitled": "Google Analytics'inizden: URL'sinden veya ürün adından değil, sayfanın kendisinden okunarak \"{title}\" ({page}) sayfasından türetildi.",
+        "agentsTip": "Ansvisor tarafından markanızdan, zaten takip ettiğiniz Prompt'lardan ve AI yanıtlarınızda atıf alan rakiplerden yola çıkılarak yazıldı."
+      },
+      "filters": {
+        "all": "Tüm kaynaklar",
+        "data": "Verilerinizden",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Yalnızca Ansvisor Ajanları"
+      },
+      "notice": {
+        "join": "{first} ve {last}",
+        "ready": "{names} verileriniz hazır. Bu öneriler veriler gelmeden önce üretildi; dahil etmek için yenilerini üretin.",
+        "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
+      },
+      "refreshed": "Öneriler yenilendi",
+      "dismissFailed": "Reddedilemedi",
+      "title": "Prompt önerileri",
+      "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",
+      "clearAllTitle": "Aşağıda listelenen her öneriyi reddet",
+      "clearAll": "Tümünü temizle",
+      "generateNew": "Yeni öneriler üret",
+      "emptyTitle": "Şu an öneri yok",
+      "emptyBody": "Markanıza ve rakip hareketlerine göre yeni Prompt fikirleri üretmek için yenile'ye tıklayın.",
+      "generate": "Öneri üret",
+      "source": "Kaynak",
+      "noMatch": "Bu filtreye uyan öneri yok.",
+      "impressions": "{impressions} gösterim/ay",
+      "dismissOne": "Öneriyi reddet"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Kataloğunuz",
         "tooltip": "Ürün kataloğunuzdan önerildi: Henüz hiçbir konunuzun kapsamadığı ve stokta ürünleri bulunan bir kategori.",
         "evidence": "Kataloğunuzun “{category}” kategorisinden: Stokta {inStock, plural, one {# ürün} other {# ürün}} var ve henüz hiçbir konu bunu kapsamıyor."
-      }
+      },
+      "refreshed": "Konu önerileri yenilendi",
+      "refreshFailed": "Yenilenemedi",
+      "added": "\"{name}\" konularınıza eklendi",
+      "addFailed": "Eklenemedi",
+      "title": "Konu önerileri",
+      "info": "Markanız için AI tarafından üretilen konu fikirleri. Zaten takip ettiğiniz konular ve reddettiğiniz fikirler bir daha çıkmaz.",
+      "noNewIdeas": "yeni fikir yok — genişlet",
+      "expandHint": "AI konu fikirleri için genişlet",
+      "refresh": "Yenile",
+      "emptyBody": "Markanıza ve sektörünüze uygun AI konu fikirleri üretin. Zaten takip ettiğiniz konular otomatik hariç tutulur.",
+      "emptyBodyReadOnly": "Bu marka için henüz konu önerisi üretilmedi.",
+      "addOne": "Takip edilen konulara ekle"
     },
     "header": {
       "title": "Prompts",
@@ -16791,7 +16947,26 @@
       "tracked": "Takip edilen Prompt olarak eklendi",
       "trackFailed": "Bu sorgu takip edilemedi. Tekrar deneyin.",
       "trackedBadge": "Takipte",
-      "trackQuery": "“{query}” sorgusunu Prompt olarak takip et"
+      "trackQuery": "“{query}” sorgusunu Prompt olarak takip et",
+      "loadFailed": "Sorgu fan-out yüklenemedi — tekrar deneyin.",
+      "byPrompt": "Prompt'a göre",
+      "highFrequency": "Yüksek sıklık",
+      "truncated": "Bu markanın bu aralıkta tek okumanın kapsadığından fazla takipli yanıtı var; en yeniler eksik, bu yüzden buradaki sayılar ve kapsam alt sınırdır.",
+      "searchSubQueries": "Alt sorgu ara…",
+      "noSubQueryMatch": "Aramanıza uyan alt sorgu yok",
+      "noPromptMatch": "Aramanıza uyan Prompt yok",
+      "noAnswersInRange": "{range} aralığında takipli yanıt yok",
+      "columns": {
+        "subQuery": "Alt sorgu",
+        "engine": "Motor",
+        "timesSearched": "Aranma sayısı",
+        "sourcedPrompts": "Kaynaklı Prompt'lar",
+        "track": "Takip et",
+        "answersWithFanout": "Fan-out'lu yanıtlar",
+        "subQueries": "Alt sorgular"
+      },
+      "showFanout": "\"{prompt}\" için fan-out'u göster",
+      "hideFanout": "\"{prompt}\" için fan-out'u gizle"
     },
     "bulkTags": {
       "bulkButton": "Etiketler",
@@ -17236,7 +17411,8 @@
       "done": "Tamamlandı",
       "set": "Durumu ayarla",
       "setLabel": "Çalışma durumunu ayarla",
-      "none": "Durum yok"
+      "none": "Durum yok",
+      "updateFailed": "Durum güncellenemedi"
     },
     "detail": {
       "presets": {
@@ -17387,6 +17563,129 @@
         "allFailed": "İçerik önerileri yazılamadı",
         "none": "Yeni içerik önerisi yok"
       }
+    },
+    "form": {
+      "placeholder": "örn. Girişimler için en iyi proje yönetimi araçları",
+      "noTopics": "Henüz konu tanımlanmadı. Marka ayarlarından konu ekleyin.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Kaydediliyor…"
+    },
+    "addDialog": {
+      "title": "Prompt ekle",
+      "description": "Bu marka için seçili platformlarda yeni bir Prompt takip edin.",
+      "single": "Tek",
+      "bulk": "Toplu içe aktarma",
+      "addToList": "Listeye ekle",
+      "readyToSave": "Kaydetmeye hazır ({count})",
+      "removeStaged": "\"{text}\" öğesini listeden kaldır",
+      "saveAndMore": "Kaydet ve daha ekle",
+      "saveAndClose": "Kaydet ve kapat",
+      "saveCountAndClose": "{count} kaydet ve kapat",
+      "duplicate": "Bu Prompt zaten takipte veya listede.",
+      "noneAdded": "Hiçbir şey eklenmedi: plan limitine ulaşıldı ya da bu Prompt'lar zaten takipte.",
+      "addFailed": "Prompt'lar eklenemedi. Lütfen tekrar deneyin.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi · {skipped} eklenmedi (plan limiti veya yinelenen)",
+      "analyzingNow": "Şimdi analiz ediliyor.",
+      "nextRun": "Bir sonraki takip çalıştırmasında alınacaklar."
+    },
+    "editDialog": {
+      "title": "Prompt'u düzenle",
+      "description": "Değişiklikler bir sonraki takip çalıştırmasından itibaren geçerli olur; geçmiş sonuçlar bu Prompt'a bağlı kalır.",
+      "active": "Aktif — takip çalıştırmalarına dahil",
+      "confirmDelete": "Bu Prompt ve takip geçmişi silinsin mi?",
+      "keep": "Kalsın",
+      "save": "Değişiklikleri kaydet",
+      "updated": "Prompt güncellendi.",
+      "deleted": "Prompt silindi.",
+      "deleteFailed": "Prompt silinemedi. Lütfen tekrar deneyin."
+    },
+    "page": {
+      "loadFailed": "Prompt verileri yüklenemedi",
+      "volumesUnavailable": "Hacim verisi geçici olarak kullanılamıyor — Prompt'lar onsuz gösteriliyor.",
+      "selectBrand": "Prompt'ları görmek için bir marka seçin."
+    },
+    "intent": {
+      "comparison": "Karşılaştırma",
+      "how-to": "Nasıl yapılır",
+      "what-is": "Nedir",
+      "best-top": "En iyi / Top",
+      "vs-review": "vs. / İnceleme",
+      "recommendation": "Öneri",
+      "problem-solving": "Sorun çözme",
+      "other": "Diğer"
+    },
+    "noSearchMatch": "Aramanıza uyan Prompt yok.",
+    "rowMenu": {
+      "label": "{prompt} için işlemler",
+      "pause": "Takibi duraklat",
+      "resume": "Takibi sürdür",
+      "improve": "Pozisyonu iyileştir…",
+      "openSuggestion": "İçerik önerisini aç",
+      "suggesting": "Öneri yazılıyor…",
+      "suggest": "İçerik öner",
+      "paused": "Takip duraklatıldı",
+      "resumed": "Takip sürdürüldü"
+    },
+    "workFilter": {
+      "all": "Tüm işler"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt silindi} other {{count} Prompt silindi}}",
+      "bulkDone": "{action, select, resume {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip sürdürüldü} other {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip duraklatıldı}}",
+      "emptyTitle": "Henüz Prompt yok",
+      "emptyBody": "AI görünürlüğünü takip etmek için markanıza Prompt ekleyin.",
+      "selectPage": "Bu sayfadaki tüm Prompt'ları seç",
+      "actions": "İşlemler",
+      "citedTitle": "AI yanıtlarında {total} hedef URL'nin {cited} tanesi atıf aldı",
+      "cited": "{cited}/{total} atıf",
+      "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · kapsam %{rate} ({visible}/{runs} çalıştırma)",
+      "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor} · kapsam %{rate} ({visible}/{runs} çalıştırma)",
+      "viewPositions": "{prompt} için pozisyonları gör",
+      "seePositions": "Pozisyonları gör",
+      "selectRow": "{prompt} öğesini seç",
+      "waitForSelected": "Seçili Prompt'ları bekleyin",
+      "waitForSuggestion": "Yazılmakta olan öneriyi bekleyin",
+      "sortBy": "{column} sütununa göre sırala"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt ve geçmişi silinsin mi?",
+      "titleMany": "{count} Prompt ve geçmişleri silinsin mi?",
+      "bodyOne": "“{text}” ve takip sonuçları kaldırılacak.",
+      "bodyMany": "Bu Prompt'lar ve takip sonuçları kaldırılacak.",
+      "undoHint": "10 saniye içinde geri alabilirsiniz.",
+      "keepThem": "Kalsınlar"
+    },
+    "bulkBar": {
+      "label": "Seçili Prompt'lar için işlemler",
+      "pause": "Duraklat",
+      "pauseCount": "{count} duraklat",
+      "resume": "Sürdür",
+      "resumeCount": "{count} sürdür",
+      "clear": "Seçimi temizle"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Yüksek fırsatlı Prompt'ları bulmak için sorgu ve gösterim verilerini görün.",
+        "ga": "Alakalı Prompt'ları ortaya çıkarmak için kullanıcı niyetini ve davranışını anlayın.",
+        "dataforseo": "İçerik boşluklarını bulmak için anahtar kelime ve SERP verilerini ortaya çıkarın."
+      },
+      "hide": "Veri kaynaklarını gizle",
+      "title": "Daha akıllı Prompt önerilerini etkinleştirin",
+      "body": "En değerli Prompt fırsatlarını ortaya çıkarmak için veri kaynaklarınızı bağlayın.",
+      "connectAll": "Veri kaynaklarını bağla",
+      "secure": "Verileriniz güvendedir ve asla paylaşılmaz.",
+      "connected": "Bağlı",
+      "enabled": "Etkin",
+      "syncing": "Bağlı · ilk senkronizasyon sürüyor",
+      "mapProperty": "Mülkü eşle",
+      "connect": "Bağla"
+    },
+    "volumeChart": {
+      "empty": "Hacim verisi yok",
+      "estQueries": "Tahm. sorgu:",
+      "share": "Pay:"
     }
   },
   "volumeEstimate": {
@@ -17969,7 +18268,14 @@
         "noMatch": "Eşleşen Prompt yok.",
         "more": "{count} tane daha göster",
         "caseRepeats": "{count, plural, one {# Prompt, büyük/küçük harf farkı dışında başka bir Prompt'un aynısı} other {# Prompt, büyük/küçük harf farkı dışında diğerlerinin aynısı}}: yanıtları bir kez sayılsın diye fazla kopyayı Prompts sayfasında duraklatın."
-      }
+      },
+      "viewLatest": "En son AI yanıtını gör",
+      "previousRuns": "Önceki çalıştırmalar",
+      "date": "Tarih",
+      "sentiment": "Duygu",
+      "viewResponse": "AI yanıtını gör",
+      "models": "{count} model",
+      "sentimentValue": "{sentiment, select, positive {olumlu} neutral {nötr} negative {olumsuz} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Zaman içinde {competitor} sayfaları",

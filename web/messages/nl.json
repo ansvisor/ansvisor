@@ -64,7 +64,8 @@
     "description": "Kies een Prompt om te testen. Alleen deze Prompt wordt uitgevoerd op uw ingeschakelde platforms.",
     "empty": "Geen actieve Prompts gevonden. Voeg eerst Prompts toe in de merkinstellingen.",
     "loadFailed": "Kan uw prompts niet laden. Probeer het opnieuw.",
-    "runFailed": "Kan de prompt niet uitvoeren. Probeer het opnieuw."
+    "runFailed": "Kan de prompt niet uitvoeren. Probeer het opnieuw.",
+    "run": "Uitvoeren"
   },
   "responseDetail": {
     "response": "AI-antwoord",
@@ -1008,7 +1009,8 @@
       "trend": "Kon de zichtbaarheidstrend niet laden",
       "gaps": "Kon de hiaten met concurrenten niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
-    }
+    },
+    "trackingStopped": "Tracking gestopt"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11410,7 +11412,9 @@
       "avgCompetitor": "Gem. concurrent",
       "noShareOfVoice": "Geen share of voice-gegevens beschikbaar",
       "moreInfo": "Meer informatie",
-      "overallShareOfVoice": "Totale share of voice"
+      "overallShareOfVoice": "Totale share of voice",
+      "sovTooltip": "Uw share of voice: <strong>{sov}%</strong> — uw merk heeft {brand} van de {total} vermeldingen van merk + concurrenten hier",
+      "sovSlice": "{share}% van alle gevolgde vermeldingen vond plaats op {provider} (deelgrootte)"
     }
   },
   "topics": {
@@ -11467,7 +11471,41 @@
       "deleted": "Onderwerp verwijderd",
       "undo": "Ongedaan maken",
       "failed": "Kan \"{name}\" niet verwijderen, dus het staat weer in de lijst."
-    }
+    },
+    "addTopicPlaceholder": "bijv. Branche, Vergelijking...",
+    "detail": {
+      "competitorsAvg": "Gem. concurrenten",
+      "brand": "Merk",
+      "pts": "pnt",
+      "noData": "Nog geen gegevens voor dit onderwerp.",
+      "loadFailed": "Dit onderwerp laden mislukt",
+      "noBrandBody": "Kies eerst een merk in de schakelaar bovenaan.",
+      "loadErrorTitle": "Dit onderwerp kon niet worden geladen",
+      "retry": "Opnieuw proberen",
+      "back": "Onderwerpen",
+      "notFound": "Onderwerp niet gevonden",
+      "visibilityHint": "Vermeld in {mentions} antwoorden · geciteerd in {citations} · verschenen in {visible} van {total} Prompts",
+      "brandMentions": "Merkvermeldingen",
+      "positiveSentiment": "Positief sentiment",
+      "trendTitle": "Zichtbaarheidstrend",
+      "trendSub": "Dagelijks gemiddelde zichtbaarheid voor dit onderwerp vs. gemiddelde van concurrenten",
+      "sovTitle": "Share of voice per platform",
+      "sovSub": "Merk vs. concurrenten op antwoordengines",
+      "noPlatform": "Nog geen platformgegevens.",
+      "competitorsTitle": "Concurrentievergelijking",
+      "competitorsSub": "Uw merk vs. directe concurrenten op dit onderwerp",
+      "competitorHint": "Verscheen in {visible} van {total} Prompts · gem. score {score}%",
+      "you": "U",
+      "noCompetitors": "Nog geen vermeldingen van concurrenten.",
+      "performanceTitle": "Prompt-prestaties",
+      "performanceSub": "Best en slechtst presterende Prompts in dit onderwerp (laatste 50 runs)",
+      "noResults": "Nog geen Prompt-resultaten.",
+      "top": "Beste presteerders",
+      "weak": "Kan beter",
+      "runs": "{count} runs",
+      "viewAll": "Alle Prompt-resultaten voor dit onderwerp bekijken →"
+    },
+    "sortBy": "Sorteren op {column}"
   },
   "contentEditor": {
     "publish": {
@@ -16391,7 +16429,16 @@
       "notMentioned": "Niet vermeld",
       "notMentionedTitle": "Niet vermeld in {count, plural, one {# antwoord} other {# antwoorden}} in deze periode",
       "citedOnly": "Alleen geciteerd",
-      "citedOnlyTitle": "Geciteerd in {cited} van de {count, plural, one {# antwoord} other {# antwoorden}} in deze periode, in geen enkele genoemd"
+      "citedOnlyTitle": "Geciteerd in {cited} van de {count, plural, one {# antwoord} other {# antwoorden}} in deze periode, in geen enkele genoemd",
+      "dot": {
+        "early": "vroeg genoemd",
+        "late": "verderop genoemd",
+        "mentioned": "vermeld, positie onbekend",
+        "missing": "niet vermeld",
+        "no_runs": "geen runs",
+        "missingRate": "niet vermeld · vermeld in {mentioned} van {runs, plural, one {{runs} run} other {{runs} runs}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
@@ -16405,7 +16452,23 @@
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
     "similarTopics": {
       "aiTitle": "Geschat AI-volume",
-      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen"
+      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen",
+      "title": "Vergelijkbare onderwerpen",
+      "cardHint": "Meest gezochte zoekwoordclusters over alle Prompts",
+      "seeAll": "Alles bekijken",
+      "keywordIn": "{keyword} (in {count} Prompts)",
+      "noKeywords": "Nog geen zoekwoordgegevens",
+      "back": "Terug naar Prompt-inzichten",
+      "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
+      "clustersTitle": "Onderwerpclusters",
+      "clustersSub": "unieke zoekwoorden",
+      "googleTitle": "Google-volume",
+      "googleSub": "maandelijkse zoekopdrachten, over alle Prompts",
+      "allTitle": "Alle vergelijkbare onderwerpen",
+      "search": "Onderwerpen zoeken...",
+      "googleColumn": "Google-vol.",
+      "topPrompt": "Top-Prompt",
+      "empty": "Geen vergelijkbare onderwerpen gevonden."
     },
     "volumesFailed": {
       "title": "Volumedata kon niet worden geladen.",
@@ -16424,7 +16487,32 @@
       "aiTip": "Geschatte maandelijkse AI-zoekopdrachten, als bereik: de Google-zoekopdrachten van de gerelateerde zoekwoorden × het AI-adoptiepercentage. Grijs wanneer de betrouwbaarheid laag is.",
       "footnote": "* Geschat AI-volume is een schatting, weergegeven als een bereik: de mediane Google-zoekopdrachten van de gerelateerde zoekwoorden van de prompt × het AI-adoptiepercentage. Beweeg de cursor over een bereik voor de bronnen, betrouwbaarheid en datum. Bedoeld voor planning, geen gemeten aantal.",
       "opportunityVolumeTip": "Geschatte maandelijkse AI-zoekopdrachten, hoogste eerst. Schattingen met een lage betrouwbaarheid worden niet afzonderlijk vermeld.",
-      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau."
+      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
+      "analyzing": "Analyseren...",
+      "analyzingProgress": "Analyseren {done}/{total}...",
+      "analysesLeft": "Nog {remaining}/{limit} analyses",
+      "refreshing": "Vernieuwen...",
+      "refresh": "Volumes vernieuwen",
+      "reanalyze": "Zoekwoorden opnieuw analyseren",
+      "analyzeNew": "Nieuwe Prompts analyseren",
+      "emptyTitle": "Nog geen volumegegevens",
+      "emptyHint": "Klik op \"Volumes analyseren\" om zoekvolumegegevens voor uw Prompts op te halen.",
+      "emptyNoPrompts": "Voeg eerst Prompts aan uw merk toe en analyseer daarna hun volumes.",
+      "analyze": "Volumes analyseren",
+      "limitReached": "Maandelijkse analyselimiet bereikt. Wordt gereset wanneer uw abonnement wordt verlengd.",
+      "analysesRemaining": "Nog {remaining}/{limit} analyses deze maand",
+      "analyzedTitle": "Geanalyseerde Prompts",
+      "analyzedSub": "over {count} zoekwoorden",
+      "adoptionTitle": "AI-adoptiegraad",
+      "adoptionSub": "van het Google-zoekvolume",
+      "intent": "Intentie",
+      "intentTip": "De zoekintentie die door AI-analyse is gedetecteerd. Verschillende intenties laten zien hoe gebruikers hun vragen formuleren.",
+      "intentTipShort": "De gedetecteerde zoekintentie.",
+      "opportunityTitle": "Prompts met hoge kans",
+      "opportunitySub": "Prompts met de hoogste geschatte vraag naar AI-zoekopdrachten",
+      "opportunity": "Kans",
+      "levelHigh": "Hoog",
+      "levelMedium": "Gemiddeld"
     },
     "totalVolume": "Totaal volume",
     "trending": "Trending",
@@ -16541,14 +16629,82 @@
         "addFailed": "Kon de prompts niet toevoegen. Probeer het opnieuw.",
         "trackingNow": "Worden nu gevolgd.",
         "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI-assistenten",
+        "aiLabel": "AI-verkeer · {sessions} sessies",
+        "aiTooltip": "{engines} stuurde de afgelopen 28 dagen al {sessions} bezoeken naar {page}. Dat onderwerp kan aantoonbaar door een AI-engine worden beantwoord en u bent er al een kandidaatbron voor — een Prompt eromheen volgen maakt van toeval een gemeten positie.",
+        "earnsRevenue": "{amount} omzet",
+        "earnsConversions": "{count} conversies",
+        "rankLabel": "#{rank} op {by, select, revenue {omzet} other {conversies}}",
+        "blindTooltip": "{page} leverde {earns} op uit {sessions} sessies in de afgelopen 28 dagen, en niets wat u volgt zou het in een AI-antwoord laten verschijnen. Wie hier een assistent naar vraagt, kan u niet vinden."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Verkeer beschermen",
+          "tooltip": "Deze zoekopdracht levert vandaag echte klikken naar uw site op. Steeds meer mensen stellen dezelfde vragen aan AI-assistenten — volg hem zodat AI-antwoorden het verkeer dat u al verdient niet uithollen."
+        },
+        "capture_demand": {
+          "label": "Vraag benutten",
+          "tooltip": "Mensen zoeken hier veel op in Google en u verschijnt in de resultaten, maar bijna niemand klikt door. Geciteerd worden in AI-antwoorden is een tweede kans om deze bewezen vraag te benutten."
+        },
+        "low_competition": {
+          "label": "Weinig concurrentie",
+          "tooltip": "De adverteerderconcurrentie voor deze term is laag — het antwoord worden dat AI-assistenten citeren is hier een goedkope winst."
+        }
+      },
+      "sources": {
+        "gscTip": "Uit uw Google Search Console-gegevens — de zoekopdracht \"{query}\" kreeg de afgelopen 28 dagen {impressions} vertoningen.",
+        "dataForSeoTip": "DataForSEO beoordeelde de adverteerderconcurrentie voor deze zoekopdracht op {index}/100.",
+        "gaTip": "Uit uw Google Analytics — afgeleid van {page}, gelezen van de pagina zelf in plaats van van de URL of productnaam.",
+        "gaTipTitled": "Uit uw Google Analytics — afgeleid van \"{title}\" ({page}), gelezen van de pagina zelf in plaats van van de URL of productnaam.",
+        "agentsTip": "Door Ansvisor geformuleerd op basis van uw merk, de Prompts die u al volgt en de concurrenten die in uw AI-antwoorden worden geciteerd."
+      },
+      "filters": {
+        "all": "Alle bronnen",
+        "data": "Uit uw gegevens",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Alleen Ansvisor Agents"
+      },
+      "notice": {
+        "join": "{first} en {last}",
+        "ready": "Uw {names}-gegevens zijn klaar. Deze suggesties zijn gegenereerd voordat ze binnenkwamen — genereer nieuwe om ze mee te nemen.",
+        "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
+      },
+      "refreshed": "Suggesties vernieuwd",
+      "dismissFailed": "Negeren mislukt",
+      "title": "Prompt-suggesties",
+      "description": "AI-gestuurde suggesties op basis van uw gegevens en branchetrends.",
+      "clearAllTitle": "Alle hieronder vermelde suggesties negeren",
+      "clearAll": "Alles wissen",
+      "generateNew": "Nieuwe suggesties genereren",
+      "emptyTitle": "Nu geen suggesties",
+      "emptyBody": "Klik op vernieuwen om nieuwe Prompt-ideeën te genereren, afgestemd op uw merk en de activiteit van concurrenten.",
+      "generate": "Suggesties genereren",
+      "source": "Bron",
+      "noMatch": "Geen suggesties komen overeen met dit filter.",
+      "impressions": "{impressions} vert./mnd",
+      "dismissOne": "Suggestie negeren"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Uw catalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
-      }
+      },
+      "refreshed": "Onderwerpsuggesties vernieuwd",
+      "refreshFailed": "Vernieuwen mislukt",
+      "added": "\"{name}\" toegevoegd aan uw onderwerpen",
+      "addFailed": "Toevoegen mislukt",
+      "title": "Onderwerpsuggesties",
+      "info": "AI-gegenereerde onderwerpideeën voor uw merk. Onderwerpen die u al volgt en genegeerde ideeën verschijnen nooit opnieuw.",
+      "noNewIdeas": "geen nieuwe ideeën — uitklappen",
+      "expandHint": "uitklappen voor AI-onderwerpideeën",
+      "refresh": "Vernieuwen",
+      "emptyBody": "Genereer AI-onderwerpideeën, afgestemd op uw merk en branche. Onderwerpen die u al volgt worden automatisch uitgesloten.",
+      "emptyBodyReadOnly": "Voor dit merk zijn nog geen onderwerpsuggesties gegenereerd.",
+      "addOne": "Toevoegen aan gevolgde onderwerpen"
     },
     "header": {
       "title": "Prompts",
@@ -16799,7 +16955,26 @@
       "tracked": "Toegevoegd als gevolgde prompt",
       "trackFailed": "Kan deze zoekopdracht niet volgen. Probeer het opnieuw.",
       "trackedBadge": "Gevolgd",
-      "trackQuery": "“{query}” volgen als prompt"
+      "trackQuery": "“{query}” volgen als prompt",
+      "loadFailed": "Query fan-out laden mislukt — probeer het opnieuw.",
+      "byPrompt": "Per Prompt",
+      "highFrequency": "Hoge frequentie",
+      "truncated": "Dit merk heeft in dit venster meer gevolgde antwoorden dan één leesactie dekt, dus de meest recente ontbreken — aantallen en dekking hier zijn een ondergrens.",
+      "searchSubQueries": "Subquery's zoeken…",
+      "noSubQueryMatch": "Geen subquery's komen overeen met uw zoekopdracht",
+      "noPromptMatch": "Geen Prompts komen overeen met uw zoekopdracht",
+      "noAnswersInRange": "Geen gevolgde antwoorden in de {range}",
+      "columns": {
+        "subQuery": "Subquery",
+        "engine": "Engine",
+        "timesSearched": "Aantal keer gezocht",
+        "sourcedPrompts": "Brongebonden Prompts",
+        "track": "Volgen",
+        "answersWithFanout": "Antwoorden met fan-out",
+        "subQueries": "Subquery's"
+      },
+      "showFanout": "Fan-out tonen voor \"{prompt}\"",
+      "hideFanout": "Fan-out verbergen voor \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -17244,7 +17419,8 @@
       "done": "Klaar",
       "set": "Status instellen",
       "setLabel": "Werkstatus instellen",
-      "none": "Geen status"
+      "none": "Geen status",
+      "updateFailed": "Status bijwerken mislukt"
     },
     "detail": {
       "presets": {
@@ -17395,6 +17571,129 @@
         "allFailed": "De contentsuggesties konden niet worden geschreven",
         "none": "Geen nieuwe contentsuggesties"
       }
+    },
+    "form": {
+      "placeholder": "bijv. Beste projectmanagementtools voor startups",
+      "noTopics": "Nog geen onderwerpen gedefinieerd. Voeg onderwerpen toe in de merkinstellingen.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Opslaan…"
+    },
+    "addDialog": {
+      "title": "Prompt toevoegen",
+      "description": "Volg een nieuwe Prompt voor dit merk op de geselecteerde platforms.",
+      "single": "Enkel",
+      "bulk": "Bulkimport",
+      "addToList": "Aan lijst toevoegen",
+      "readyToSave": "Klaar om op te slaan ({count})",
+      "removeStaged": "\"{text}\" uit de lijst verwijderen",
+      "saveAndMore": "Opslaan en meer toevoegen",
+      "saveAndClose": "Opslaan en sluiten",
+      "saveCountAndClose": "{count} opslaan en sluiten",
+      "duplicate": "Deze Prompt wordt al gevolgd of staat al in de lijst.",
+      "noneAdded": "Er is niets toegevoegd: uw abonnementslimiet is bereikt, of deze Prompts worden al gevolgd.",
+      "addFailed": "Prompts toevoegen mislukt. Probeer het opnieuw.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd · {skipped} niet toegevoegd (abonnementslimiet of duplicaat)",
+      "analyzingNow": "Ze worden nu geanalyseerd.",
+      "nextRun": "Ze worden meegenomen in de volgende trackingrun."
+    },
+    "editDialog": {
+      "title": "Prompt bewerken",
+      "description": "Wijzigingen gelden vanaf de volgende trackingrun; eerdere resultaten blijven aan deze Prompt gekoppeld.",
+      "active": "Actief — opgenomen in trackingruns",
+      "confirmDelete": "Deze Prompt en zijn trackinggeschiedenis verwijderen?",
+      "keep": "Behouden",
+      "save": "Wijzigingen opslaan",
+      "updated": "Prompt bijgewerkt.",
+      "deleted": "Prompt verwijderd.",
+      "deleteFailed": "Prompt verwijderen mislukt. Probeer het opnieuw."
+    },
+    "page": {
+      "loadFailed": "Promptgegevens laden mislukt",
+      "volumesUnavailable": "Volumegegevens zijn tijdelijk niet beschikbaar — Prompts worden zonder getoond.",
+      "selectBrand": "Selecteer een merk om Prompts te bekijken."
+    },
+    "intent": {
+      "comparison": "Vergelijking",
+      "how-to": "Hoe-doe-je",
+      "what-is": "Wat is",
+      "best-top": "Beste / Top",
+      "vs-review": "vs. / Review",
+      "recommendation": "Aanbeveling",
+      "problem-solving": "Probleemoplossing",
+      "other": "Overig"
+    },
+    "noSearchMatch": "Geen Prompts komen overeen met uw zoekopdracht.",
+    "rowMenu": {
+      "label": "Acties voor {prompt}",
+      "pause": "Tracking pauzeren",
+      "resume": "Tracking hervatten",
+      "improve": "Positie verbeteren…",
+      "openSuggestion": "Contentsuggestie openen",
+      "suggesting": "Suggestie schrijven…",
+      "suggest": "Content voorstellen",
+      "paused": "Tracking gepauzeerd",
+      "resumed": "Tracking hervat"
+    },
+    "workFilter": {
+      "all": "Al het werk"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt verwijderd} other {{count} Prompts verwijderd}}",
+      "bulkDone": "{action, select, resume {Tracking hervat voor {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Tracking gepauzeerd voor {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",
+      "emptyTitle": "Nog geen Prompts",
+      "emptyBody": "Voeg Prompts toe aan uw merk om hun AI-zichtbaarheid te volgen.",
+      "selectPage": "Alle Prompts op deze pagina selecteren",
+      "actions": "Acties",
+      "citedTitle": "{cited} van {total} doel-URL's geciteerd in AI-antwoorden",
+      "cited": "{cited}/{total} geciteerd",
+      "visibilityTitle": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · dekking {rate}% ({visible}/{runs} runs)",
+      "visibilityTitleFactor": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · positiefactor {factor} · dekking {rate}% ({visible}/{runs} runs)",
+      "viewPositions": "Posities voor {prompt} bekijken",
+      "seePositions": "Posities bekijken",
+      "selectRow": "{prompt} selecteren",
+      "waitForSelected": "Wacht op de geselecteerde Prompts",
+      "waitForSuggestion": "Wacht op de suggestie die wordt geschreven",
+      "sortBy": "Sorteren op {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt en geschiedenis verwijderen?",
+      "titleMany": "{count} Prompts en hun geschiedenis verwijderen?",
+      "bodyOne": "“{text}” en de trackingresultaten ervan worden verwijderd.",
+      "bodyMany": "Deze Prompts en hun trackingresultaten worden verwijderd.",
+      "undoHint": "U kunt 10 seconden ongedaan maken.",
+      "keepThem": "Behouden"
+    },
+    "bulkBar": {
+      "label": "Acties voor de geselecteerde Prompts",
+      "pause": "Pauzeren",
+      "pauseCount": "{count} pauzeren",
+      "resume": "Hervatten",
+      "resumeCount": "{count} hervatten",
+      "clear": "Selectie wissen"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
+        "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+      },
+      "hide": "Gegevensbronnen verbergen",
+      "title": "Schakel slimmere Prompt-suggesties in",
+      "body": "Koppel uw gegevensbronnen om de meest waardevolle Prompt-kansen te vinden.",
+      "connectAll": "Gegevensbronnen koppelen",
+      "secure": "Uw gegevens zijn veilig en worden nooit gedeeld.",
+      "connected": "Gekoppeld",
+      "enabled": "Ingeschakeld",
+      "syncing": "Gekoppeld · eerste synchronisatie bezig",
+      "mapProperty": "Property koppelen",
+      "connect": "Koppelen"
+    },
+    "volumeChart": {
+      "empty": "Geen volumegegevens beschikbaar",
+      "estQueries": "Gesch. zoekopdrachten:",
+      "share": "Aandeel:"
     }
   },
   "volumeEstimate": {
@@ -17977,7 +18276,14 @@
         "noMatch": "Geen Prompt gevonden.",
         "more": "{count} meer tonen",
         "caseRepeats": "{count, plural, one {# Prompt herhaalt een andere Prompt, alleen met een ander hoofdlettergebruik} other {# Prompts herhalen andere Prompts, alleen met een ander hoofdlettergebruik}}: pauzeer de extra kopie bij Prompts zodat de antwoorden één keer meetellen."
-      }
+      },
+      "viewLatest": "Laatste AI-antwoord bekijken",
+      "previousRuns": "Eerdere runs",
+      "date": "Datum",
+      "sentiment": "Sentiment",
+      "viewResponse": "AI-antwoord bekijken",
+      "models": "{count} modellen",
+      "sentimentValue": "{sentiment, select, positive {positief} neutral {neutraal} negative {negatief} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Pagina's van {competitor} in de loop van de tijd",

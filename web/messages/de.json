@@ -64,7 +64,8 @@
     "description": "Wählen Sie einen Prompt zum Testen. Nur dieser Prompt wird auf Ihren aktivierten Plattformen ausgeführt.",
     "empty": "Keine aktiven Prompts gefunden. Fügen Sie zuerst Prompts in den Markeneinstellungen hinzu.",
     "loadFailed": "Ihre Prompts konnten nicht geladen werden. Versuchen Sie es erneut.",
-    "runFailed": "Der Prompt konnte nicht ausgeführt werden. Versuchen Sie es erneut."
+    "runFailed": "Der Prompt konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+    "run": "Ausführen"
   },
   "responseDetail": {
     "response": "KI-Antwort",
@@ -1008,7 +1009,8 @@
       "trend": "Der Sichtbarkeitstrend konnte nicht geladen werden",
       "gaps": "Die Mitbewerberlücken konnten nicht geladen werden",
       "sections": "Einige Abschnitte konnten nicht geladen werden und werden daher ausgelassen."
-    }
+    },
+    "trackingStopped": "Tracking gestoppt"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11414,7 +11416,9 @@
       "avgCompetitor": "Ø Wettbewerber",
       "noShareOfVoice": "Keine Share-of-Voice-Daten verfügbar",
       "moreInfo": "Weitere Informationen",
-      "overallShareOfVoice": "Gesamt-Share-of-Voice"
+      "overallShareOfVoice": "Gesamt-Share-of-Voice",
+      "sovTooltip": "Ihr Share of Voice: <strong>{sov}%</strong> — Ihre Marke macht {brand} der {total} Erwähnungen von Marke + Wettbewerbern hier aus",
+      "sovSlice": "{share}% aller getrackten Erwähnungen entfielen auf {provider} (Segmentgröße)"
     }
   },
   "topics": {
@@ -11471,7 +11475,41 @@
       "deleted": "Thema gelöscht",
       "undo": "Rückgängig",
       "failed": "„{name}“ konnte nicht gelöscht werden und ist wieder in der Liste."
-    }
+    },
+    "addTopicPlaceholder": "z. B. Branche, Vergleich...",
+    "detail": {
+      "competitorsAvg": "Wettbewerber Ø",
+      "brand": "Marke",
+      "pts": "Pkt.",
+      "noData": "Für dieses Thema gibt es noch keine Daten.",
+      "loadFailed": "Dieses Thema konnte nicht geladen werden",
+      "noBrandBody": "Wählen Sie zuerst oben eine Marke aus.",
+      "loadErrorTitle": "Dieses Thema konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "back": "Themen",
+      "notFound": "Thema nicht gefunden",
+      "visibilityHint": "In {mentions} Antworten erwähnt · in {citations} zitiert · in {visible} von {total} Prompts erschienen",
+      "brandMentions": "Markenerwähnungen",
+      "positiveSentiment": "Positive Stimmung",
+      "trendTitle": "Sichtbarkeitstrend",
+      "trendSub": "Tägliche Ø-Sichtbarkeit für dieses Thema vs. Wettbewerber-Ø",
+      "sovTitle": "Share of Voice nach Plattform",
+      "sovSub": "Marke vs. Wettbewerber in Antwort-Engines",
+      "noPlatform": "Noch keine Plattformdaten.",
+      "competitorsTitle": "Wettbewerbervergleich",
+      "competitorsSub": "Ihre Marke vs. direkte Wettbewerber zu diesem Thema",
+      "competitorHint": "In {visible} von {total} Prompts erschienen · Ø-Score {score}%",
+      "you": "SIE",
+      "noCompetitors": "Noch keine Wettbewerber-Erwähnungen.",
+      "performanceTitle": "Prompt-Leistung",
+      "performanceSub": "Beste und schwächste Prompts in diesem Thema (letzte 50 Durchläufe)",
+      "noResults": "Noch keine Prompt-Ergebnisse.",
+      "top": "Top-Performer",
+      "weak": "Verbesserungsbedarf",
+      "runs": "{count} Durchläufe",
+      "viewAll": "Alle Prompt-Ergebnisse zu diesem Thema ansehen →"
+    },
+    "sortBy": "Nach {column} sortieren"
   },
   "contentEditor": {
     "publish": {
@@ -16395,7 +16433,16 @@
       "notMentioned": "Nicht erwähnt",
       "notMentionedTitle": "In keiner von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum erwähnt",
       "citedOnly": "Nur zitiert",
-      "citedOnlyTitle": "In {cited} von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum zitiert, in keiner namentlich genannt"
+      "citedOnlyTitle": "In {cited} von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum zitiert, in keiner namentlich genannt",
+      "dot": {
+        "early": "früh genannt",
+        "late": "weiter unten genannt",
+        "mentioned": "erwähnt, Position unbekannt",
+        "missing": "nicht erwähnt",
+        "no_runs": "keine Durchläufe",
+        "missingRate": "nicht erwähnt · in {mentioned} von {runs, plural, one {{runs} Durchlauf} other {{runs} Durchläufen}} erwähnt",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
@@ -16409,7 +16456,23 @@
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
     "similarTopics": {
       "aiTitle": "Geschätztes KI-Volumen",
-      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg"
+      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg",
+      "title": "Ähnliche Themen",
+      "cardHint": "Meistgesuchte Keyword-Cluster über alle Prompts",
+      "seeAll": "Alle ansehen",
+      "keywordIn": "{keyword} (in {count} Prompts)",
+      "noKeywords": "Noch keine Keyword-Daten",
+      "back": "Zurück zu Prompt-Einblicken",
+      "description": "Keyword-Cluster, aggregiert über analysierte Prompts.",
+      "clustersTitle": "Themen-Cluster",
+      "clustersSub": "eindeutige Keywords",
+      "googleTitle": "Google-Volumen",
+      "googleSub": "monatliche Suchen, über alle Prompts",
+      "allTitle": "Alle ähnlichen Themen",
+      "search": "Themen suchen...",
+      "googleColumn": "Google-Vol.",
+      "topPrompt": "Top-Prompt",
+      "empty": "Keine ähnlichen Themen gefunden."
     },
     "volumesFailed": {
       "title": "Volumendaten konnten nicht geladen werden.",
@@ -16428,7 +16491,32 @@
       "aiTip": "Geschätzte monatliche KI-Suchanfragen als Bereich: Google-Suchanfragen der verwandten Keywords × KI-Adoptionsrate. Grau dargestellt bei geringer Konfidenz.",
       "footnote": "* Das geschätzte KI-Volumen ist eine Schätzung, dargestellt als Bereich: Median der Google-Suchanfragen verwandter Keywords des Prompts × KI-Adoptionsrate. Bewegen Sie den Mauszeiger über einen Bereich, um Quellen, Konfidenz und Datum anzuzeigen. Zur Planung, keine gemessene Zahl.",
       "opportunityVolumeTip": "Geschätzte monatliche KI-Suchanfragen, höchste zuerst. Schätzungen mit geringer Konfidenz werden nicht einzeln aufgeführt.",
-      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe."
+      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
+      "analyzing": "Analyse läuft...",
+      "analyzingProgress": "Analyse {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} Analysen übrig",
+      "refreshing": "Wird aktualisiert...",
+      "refresh": "Volumen aktualisieren",
+      "reanalyze": "Keywords neu analysieren",
+      "analyzeNew": "Neue Prompts analysieren",
+      "emptyTitle": "Noch keine Volumendaten",
+      "emptyHint": "Klicken Sie auf „Volumen analysieren“, um Suchvolumen für Ihre Prompts abzurufen.",
+      "emptyNoPrompts": "Fügen Sie Ihrer Marke zuerst Prompts hinzu und analysieren Sie dann deren Volumen.",
+      "analyze": "Volumen analysieren",
+      "limitReached": "Monatliches Analyse-Limit erreicht. Wird bei der Abo-Verlängerung zurückgesetzt.",
+      "analysesRemaining": "{remaining}/{limit} Analysen in diesem Monat übrig",
+      "analyzedTitle": "Analysierte Prompts",
+      "analyzedSub": "über {count} Keywords",
+      "adoptionTitle": "KI-Adoptionsrate",
+      "adoptionSub": "des Google-Suchvolumens",
+      "intent": "Intent",
+      "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
+      "intentTipShort": "Die erkannte Suchintention.",
+      "opportunityTitle": "Prompts mit hohem Potenzial",
+      "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
+      "opportunity": "Potenzial",
+      "levelHigh": "Hoch",
+      "levelMedium": "Mittel"
     },
     "totalVolume": "Gesamtvolumen",
     "trending": "Im Trend",
@@ -16545,14 +16633,82 @@
         "addFailed": "Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
         "trackingNow": "Werden jetzt getrackt.",
         "trackingNext": "Erste Antworten werden beim nächsten Tracking-Durchlauf erfasst."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "KI-Assistenten",
+        "aiLabel": "KI-Traffic · {sessions} Sitzungen",
+        "aiTooltip": "{engines} hat in den letzten 28 Tagen {sessions} Besuche auf {page} gesendet. Dieses Thema lässt sich nachweislich von einer KI-Engine beantworten, und Sie sind bereits eine mögliche Quelle dafür – ein Prompt dazu macht aus einem Zufall eine gemessene Position.",
+        "earnsRevenue": "{amount} Umsatz",
+        "earnsConversions": "{count} Conversions",
+        "rankLabel": "Platz {rank} nach {by, select, revenue {Umsatz} other {Conversions}}",
+        "blindTooltip": "{page} erzielte in den letzten 28 Tagen {earns} aus {sessions} Sitzungen, und nichts, was Sie tracken, würde das in einer KI-Antwort zeigen. Wer einen Assistenten dazu fragt, kann Sie nicht finden."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Traffic schützen",
+          "tooltip": "Diese Anfrage bringt heute echte Klicks auf Ihre Website. Menschen stellen KI-Assistenten zunehmend dieselben Fragen – tracken Sie sie, damit KI-Antworten nicht Traffic aushöhlen, den Sie schon verdienen."
+        },
+        "capture_demand": {
+          "label": "Nachfrage abgreifen",
+          "tooltip": "Menschen suchen das bei Google oft, und Sie erscheinen in den Ergebnissen, aber kaum jemand klickt. Eine Zitierung in KI-Antworten ist eine zweite Chance, diese belegte Nachfrage zu erreichen."
+        },
+        "low_competition": {
+          "label": "Geringer Wettbewerb",
+          "tooltip": "Der Werbewettbewerb für diesen Begriff ist gering – die von KI-Assistenten zitierte Antwort zu werden, ist hier ein günstiger Gewinn."
+        }
+      },
+      "sources": {
+        "gscTip": "Aus Ihren Google-Search-Console-Daten: Die Anfrage „{query}“ erhielt in den letzten 28 Tagen {impressions} Impressionen.",
+        "dataForSeoTip": "DataForSEO bewertete den Werbewettbewerb für diese Anfrage mit {index}/100.",
+        "gaTip": "Aus Ihrem Google Analytics – abgeleitet von {page}, gelesen von der Seite selbst statt von URL oder Produktname.",
+        "gaTipTitled": "Aus Ihrem Google Analytics – abgeleitet von „{title}“ ({page}), gelesen von der Seite selbst statt von URL oder Produktname.",
+        "agentsTip": "Von Ansvisor formuliert aus Ihrer Marke, den bereits getrackten Prompts und den in Ihren KI-Antworten zitierten Wettbewerbern."
+      },
+      "filters": {
+        "all": "Alle Quellen",
+        "data": "Aus Ihren Daten",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Nur Ansvisor-Agenten"
+      },
+      "notice": {
+        "join": "{first} und {last}",
+        "ready": "Ihre Daten aus {names} sind bereit. Diese Vorschläge wurden vor deren Eintreffen erstellt – erzeugen Sie neue, um sie einzubeziehen.",
+        "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
+      },
+      "refreshed": "Vorschläge aktualisiert",
+      "dismissFailed": "Verwerfen fehlgeschlagen",
+      "title": "Prompt-Vorschläge",
+      "description": "KI-gestützte Vorschläge auf Basis Ihrer Daten und Branchentrends.",
+      "clearAllTitle": "Alle unten gelisteten Vorschläge verwerfen",
+      "clearAll": "Alle löschen",
+      "generateNew": "Neue Vorschläge erzeugen",
+      "emptyTitle": "Gerade keine Vorschläge",
+      "emptyBody": "Klicken Sie auf Aktualisieren, um neue Prompt-Ideen passend zu Ihrer Marke und den Wettbewerbsaktivitäten zu erzeugen.",
+      "generate": "Vorschläge erzeugen",
+      "source": "Quelle",
+      "noMatch": "Kein Vorschlag passt zu diesem Filter.",
+      "impressions": "{impressions} Impr./Mon.",
+      "dismissOne": "Vorschlag verwerfen"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Ihr Katalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
-      }
+      },
+      "refreshed": "Themenvorschläge aktualisiert",
+      "refreshFailed": "Aktualisierung fehlgeschlagen",
+      "added": "„{name}“ zu Ihren Themen hinzugefügt",
+      "addFailed": "Hinzufügen fehlgeschlagen",
+      "title": "Themenvorschläge",
+      "info": "KI-generierte Themenideen für Ihre Marke. Bereits getrackte Themen und verworfene Ideen erscheinen nie wieder.",
+      "noNewIdeas": "keine neuen Ideen — aufklappen",
+      "expandHint": "für KI-Themenideen aufklappen",
+      "refresh": "Aktualisieren",
+      "emptyBody": "Erzeugen Sie KI-Themenideen passend zu Ihrer Marke und Branche. Bereits getrackte Themen werden automatisch ausgeschlossen.",
+      "emptyBodyReadOnly": "Für diese Marke wurden noch keine Themenvorschläge erzeugt.",
+      "addOne": "Zu getrackten Themen hinzufügen"
     },
     "header": {
       "title": "Prompts",
@@ -16803,7 +16959,26 @@
       "tracked": "Als getrackter Prompt hinzugefügt",
       "trackFailed": "Diese Anfrage konnte nicht getrackt werden. Versuchen Sie es erneut.",
       "trackedBadge": "Getrackt",
-      "trackQuery": "„{query}“ als Prompt tracken"
+      "trackQuery": "„{query}“ als Prompt tracken",
+      "loadFailed": "Query Fan-out konnte nicht geladen werden – bitte erneut versuchen.",
+      "byPrompt": "Nach Prompt",
+      "highFrequency": "Hohe Häufigkeit",
+      "truncated": "Diese Marke hat in diesem Zeitraum mehr getrackte Antworten, als ein Abruf abdeckt, daher fehlen die neuesten – Zahlen und Abdeckung hier sind eine Untergrenze.",
+      "searchSubQueries": "Teilanfragen suchen…",
+      "noSubQueryMatch": "Keine Teilanfragen passen zu Ihrer Suche",
+      "noPromptMatch": "Keine Prompts passen zu Ihrer Suche",
+      "noAnswersInRange": "Keine getrackten Antworten: {range}",
+      "columns": {
+        "subQuery": "Teilanfrage",
+        "engine": "Engine",
+        "timesSearched": "Suchhäufigkeit",
+        "sourcedPrompts": "Prompts als Quelle",
+        "track": "Tracken",
+        "answersWithFanout": "Antworten mit Fan-out",
+        "subQueries": "Teilanfragen"
+      },
+      "showFanout": "Fan-out für „{prompt}“ zeigen",
+      "hideFanout": "Fan-out für „{prompt}“ ausblenden"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -17248,7 +17423,8 @@
       "done": "Erledigt",
       "set": "Status festlegen",
       "setLabel": "Arbeitsstatus festlegen",
-      "none": "Kein Status"
+      "none": "Kein Status",
+      "updateFailed": "Status konnte nicht aktualisiert werden"
     },
     "detail": {
       "presets": {
@@ -17399,6 +17575,129 @@
         "allFailed": "Die Inhaltsvorschläge konnten nicht geschrieben werden",
         "none": "Keine neuen Inhaltsvorschläge"
       }
+    },
+    "form": {
+      "placeholder": "z. B. Beste Projektmanagement-Tools für Startups",
+      "noTopics": "Noch keine Themen definiert. Fügen Sie Themen in den Markeneinstellungen hinzu.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Wird gespeichert…"
+    },
+    "addDialog": {
+      "title": "Prompt hinzufügen",
+      "description": "Tracken Sie einen neuen Prompt für diese Marke auf den gewählten Plattformen.",
+      "single": "Einzeln",
+      "bulk": "Massenimport",
+      "addToList": "Zur Liste hinzufügen",
+      "readyToSave": "Bereit zum Speichern ({count})",
+      "removeStaged": "„{text}“ aus der Liste entfernen",
+      "saveAndMore": "Speichern & weitere hinzufügen",
+      "saveAndClose": "Speichern & schließen",
+      "saveCountAndClose": "{count} speichern & schließen",
+      "duplicate": "Dieser Prompt wird bereits getrackt oder steht in der Liste.",
+      "noneAdded": "Nichts wurde hinzugefügt: Ihr Tariflimit ist erreicht, oder diese Prompts werden bereits getrackt.",
+      "addFailed": "Prompts konnten nicht hinzugefügt werden. Bitte erneut versuchen.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} hinzugefügt",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompts}} hinzugefügt · {skipped} nicht hinzugefügt (Tariflimit oder Duplikat)",
+      "analyzingNow": "Wird jetzt analysiert.",
+      "nextRun": "Sie werden beim nächsten Tracking-Lauf erfasst."
+    },
+    "editDialog": {
+      "title": "Prompt bearbeiten",
+      "description": "Änderungen gelten ab dem nächsten Tracking-Lauf; frühere Ergebnisse bleiben diesem Prompt zugeordnet.",
+      "active": "Aktiv — in Tracking-Läufen enthalten",
+      "confirmDelete": "Diesen Prompt und seinen Tracking-Verlauf löschen?",
+      "keep": "Behalten",
+      "save": "Änderungen speichern",
+      "updated": "Prompt aktualisiert.",
+      "deleted": "Prompt gelöscht.",
+      "deleteFailed": "Prompt konnte nicht gelöscht werden. Bitte erneut versuchen."
+    },
+    "page": {
+      "loadFailed": "Prompt-Daten konnten nicht geladen werden",
+      "volumesUnavailable": "Volumendaten sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
+      "selectBrand": "Wählen Sie eine Marke, um Prompts zu sehen."
+    },
+    "intent": {
+      "comparison": "Vergleich",
+      "how-to": "Anleitung",
+      "what-is": "Was ist",
+      "best-top": "Beste / Top",
+      "vs-review": "vs. / Test",
+      "recommendation": "Empfehlung",
+      "problem-solving": "Problemlösung",
+      "other": "Sonstiges"
+    },
+    "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
+    "rowMenu": {
+      "label": "Aktionen für {prompt}",
+      "pause": "Tracking pausieren",
+      "resume": "Tracking fortsetzen",
+      "improve": "Position verbessern…",
+      "openSuggestion": "Inhaltsvorschlag öffnen",
+      "suggesting": "Vorschlag wird geschrieben…",
+      "suggest": "Inhalt vorschlagen",
+      "paused": "Tracking pausiert",
+      "resumed": "Tracking fortgesetzt"
+    },
+    "workFilter": {
+      "all": "Alle Arbeit"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt gelöscht} other {{count} Prompts gelöscht}}",
+      "bulkDone": "{action, select, resume {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} fortgesetzt} other {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} pausiert}}",
+      "emptyTitle": "Noch keine Prompts",
+      "emptyBody": "Fügen Sie Ihrer Marke Prompts hinzu, um deren KI-Sichtbarkeit zu tracken.",
+      "selectPage": "Alle Prompts auf dieser Seite auswählen",
+      "actions": "Aktionen",
+      "citedTitle": "{cited} von {total} Ziel-URLs in KI-Antworten zitiert",
+      "cited": "{cited}/{total} zitiert",
+      "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
+      "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor} · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
+      "viewPositions": "Positionen für {prompt} ansehen",
+      "seePositions": "Positionen ansehen",
+      "selectRow": "{prompt} auswählen",
+      "waitForSelected": "Auf die ausgewählten Prompts warten",
+      "waitForSuggestion": "Auf den Vorschlag warten, der gerade geschrieben wird",
+      "sortBy": "Nach {column} sortieren"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt und Verlauf löschen?",
+      "titleMany": "{count} Prompts und ihren Verlauf löschen?",
+      "bodyOne": "„{text}“ und seine Tracking-Ergebnisse werden entfernt.",
+      "bodyMany": "Diese Prompts und ihre Tracking-Ergebnisse werden entfernt.",
+      "undoHint": "Sie können 10 Sekunden lang rückgängig machen.",
+      "keepThem": "Behalten"
+    },
+    "bulkBar": {
+      "label": "Aktionen für die ausgewählten Prompts",
+      "pause": "Pausieren",
+      "pauseCount": "{count} pausieren",
+      "resume": "Fortsetzen",
+      "resumeCount": "{count} fortsetzen",
+      "clear": "Auswahl aufheben"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
+        "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+      },
+      "hide": "Datenquellen ausblenden",
+      "title": "Intelligentere Prompt-Vorschläge aktivieren",
+      "body": "Verbinden Sie Ihre Datenquellen, um die wertvollsten Prompt-Chancen zu finden.",
+      "connectAll": "Datenquellen verbinden",
+      "secure": "Ihre Daten sind sicher und werden nie geteilt.",
+      "connected": "Verbunden",
+      "enabled": "Aktiv",
+      "syncing": "Verbunden · erste Synchronisierung läuft",
+      "mapProperty": "Property zuordnen",
+      "connect": "Verbinden"
+    },
+    "volumeChart": {
+      "empty": "Keine Volumendaten verfügbar",
+      "estQueries": "Gesch. Anfragen:",
+      "share": "Anteil:"
     }
   },
   "volumeEstimate": {
@@ -17981,7 +18280,14 @@
         "noMatch": "Kein Prompt gefunden.",
         "more": "{count} weitere anzeigen",
         "caseRepeats": "{count, plural, one {# Prompt wiederholt einen anderen, nur mit abweichender Groß-/Kleinschreibung} other {# Prompts wiederholen andere, nur mit abweichender Groß-/Kleinschreibung}}: Pausieren Sie die zusätzliche Kopie unter Prompts, damit ihre Antworten nur einmal zählen."
-      }
+      },
+      "viewLatest": "Neueste KI-Antwort ansehen",
+      "previousRuns": "Frühere Durchläufe",
+      "date": "Datum",
+      "sentiment": "Stimmung",
+      "viewResponse": "KI-Antwort ansehen",
+      "models": "{count} Modelle",
+      "sentimentValue": "{sentiment, select, positive {positiv} neutral {neutral} negative {negativ} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Seiten von {competitor} im Zeitverlauf",

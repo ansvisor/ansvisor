@@ -64,7 +64,8 @@
     "description": "اختر Prompt لاختباره. سيتم تشغيل هذا الـ Prompt فقط عبر المنصات المفعّلة لديك.",
     "empty": "لم يتم العثور على Prompts نشطة. أضف Prompts في إعدادات العلامة التجارية أولاً.",
     "loadFailed": "تعذر تحميل الـ Prompts الخاصة بك. يُرجى المحاولة مرة أخرى.",
-    "runFailed": "تعذر تشغيل الـ Prompt. يُرجى المحاولة مرة أخرى."
+    "runFailed": "تعذر تشغيل الـ Prompt. يُرجى المحاولة مرة أخرى.",
+    "run": "تشغيل"
   },
   "responseDetail": {
     "response": "رد الذكاء الاصطناعي",
@@ -1008,7 +1009,8 @@
       "trend": "تعذر تحميل اتجاه الظهور",
       "gaps": "تعذر تحميل فجوات المنافسين",
       "sections": "تعذر تحميل بعض الأقسام، لذا تم استبعادها."
-    }
+    },
+    "trackingStopped": "توقف التتبع"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11395,7 +11397,9 @@
       "avgCompetitor": "متوسط المنافسين",
       "noShareOfVoice": "لا تتوفر بيانات حصة الصوت",
       "moreInfo": "مزيد من المعلومات",
-      "overallShareOfVoice": "إجمالي حصة الصوت"
+      "overallShareOfVoice": "إجمالي حصة الصوت",
+      "sovTooltip": "حصتك من الصوت: <strong>{sov}%</strong> — علامتك التجارية تمثل {brand} من أصل {total} إشارة للعلامة والمنافسين هنا",
+      "sovSlice": "{share}% من جميع الإشارات المتتبَّعة حدثت على {provider} (حجم الشريحة)"
     }
   },
   "topics": {
@@ -11452,7 +11456,41 @@
       "deleted": "تم حذف الموضوع",
       "undo": "تراجع",
       "failed": "تعذر حذف \"{name}\"، لذا تمت إعادته إلى القائمة."
-    }
+    },
+    "addTopicPlaceholder": "مثال: القطاع، مقارنة...",
+    "detail": {
+      "competitorsAvg": "متوسط المنافسين",
+      "brand": "العلامة",
+      "pts": "نقطة",
+      "noData": "لا توجد بيانات لهذا الموضوع بعد.",
+      "loadFailed": "تعذّر تحميل هذا الموضوع",
+      "noBrandBody": "اختر علامة تجارية من المبدّل في الأعلى أولًا.",
+      "loadErrorTitle": "تعذّر تحميل هذا الموضوع",
+      "retry": "إعادة المحاولة",
+      "back": "المواضيع",
+      "notFound": "لم يتم العثور على الموضوع",
+      "visibilityHint": "ذُكرت في {mentions} إجابة · اقتُبست في {citations} · ظهرت في {visible} من {total} Prompt",
+      "brandMentions": "إشارات العلامة التجارية",
+      "positiveSentiment": "المشاعر الإيجابية",
+      "trendTitle": "اتجاه الظهور",
+      "trendSub": "متوسط الظهور اليومي لهذا الموضوع مقابل متوسط المنافسين",
+      "sovTitle": "حصة الصوت حسب المنصة",
+      "sovSub": "العلامة مقابل المنافسين على محركات الإجابة",
+      "noPlatform": "لا توجد بيانات للمنصات بعد.",
+      "competitorsTitle": "مقارنة المنافسين",
+      "competitorsSub": "علامتك التجارية مقابل المنافسين المباشرين في هذا الموضوع",
+      "competitorHint": "ظهر في {visible} من {total} Prompt · متوسط النتيجة {score}%",
+      "you": "أنت",
+      "noCompetitors": "لا توجد إشارات للمنافسين بعد.",
+      "performanceTitle": "أداء الـ Prompts",
+      "performanceSub": "أفضل وأسوأ الـ Prompts أداءً في هذا الموضوع (آخر 50 تشغيلًا)",
+      "noResults": "لا توجد نتائج Prompt بعد.",
+      "top": "الأفضل أداءً",
+      "weak": "يحتاج تحسينًا",
+      "runs": "{count} تشغيل",
+      "viewAll": "عرض جميع نتائج Prompt لهذا الموضوع ←"
+    },
+    "sortBy": "الترتيب حسب {column}"
   },
   "contentEditor": {
     "publish": {
@@ -16376,7 +16414,16 @@
       "notMentioned": "لم يُذكر",
       "notMentionedTitle": "لم يرد ذكره في أيّ من {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة",
       "citedOnly": "مستشهد به فقط",
-      "citedOnlyTitle": "تم الاستشهاد به في {cited} من أصل {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة، ولم يُذكر اسمه في أي منها"
+      "citedOnlyTitle": "تم الاستشهاد به في {cited} من أصل {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة، ولم يُذكر اسمه في أي منها",
+      "dot": {
+        "early": "ذُكرت مبكرًا",
+        "late": "ذُكرت في موضع متأخر",
+        "mentioned": "مذكورة، الموضع غير معروف",
+        "missing": "غير مذكورة",
+        "no_runs": "لا توجد عمليات تشغيل",
+        "missingRate": "غير مذكورة · ذُكرت في {mentioned} من {runs, plural, one {تشغيل واحد} two {تشغيلين} few {{runs} عمليات تشغيل} many {{runs} تشغيلًا} other {{runs} تشغيل}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "أحجام الـ Prompt",
     "showFullText": "عرض النص الكامل",
@@ -16390,7 +16437,23 @@
     "description": "اكتشف أحجام الاستعلامات والاتجاهات عبر منصات الذكاء الاصطناعي.",
     "similarTopics": {
       "aiTitle": "حجم الذكاء الاصطناعي التقديري",
-      "aiSub": "عمليات بحث الذكاء الاصطناعي الشهرية، عبر الـ Prompts"
+      "aiSub": "عمليات بحث الذكاء الاصطناعي الشهرية، عبر الـ Prompts",
+      "title": "مواضيع مشابهة",
+      "cardHint": "أكثر مجموعات الكلمات المفتاحية بحثًا عبر جميع الـ Prompts",
+      "seeAll": "عرض الكل",
+      "keywordIn": "{keyword} (في {count} Prompt)",
+      "noKeywords": "لا توجد بيانات كلمات مفتاحية بعد",
+      "back": "العودة إلى رؤى الـ Prompts",
+      "description": "مجموعات كلمات مفتاحية مجمّعة عبر الـ Prompts التي تم تحليلها.",
+      "clustersTitle": "مجموعات المواضيع",
+      "clustersSub": "كلمات مفتاحية فريدة",
+      "googleTitle": "حجم Google",
+      "googleSub": "عمليات البحث الشهرية عبر الـ Prompts",
+      "allTitle": "جميع المواضيع المشابهة",
+      "search": "البحث في المواضيع...",
+      "googleColumn": "حجم Google",
+      "topPrompt": "أفضل Prompt",
+      "empty": "لم يتم العثور على مواضيع مشابهة."
     },
     "volumesFailed": {
       "title": "تعذر تحميل بيانات الحجم.",
@@ -16409,7 +16472,32 @@
       "aiTip": "عمليات بحث الذكاء الاصطناعي الشهرية التقديرية، كنطاق: عمليات بحث Google للكلمات المفتاحية ذات الصلة × معدل اعتماد الذكاء الاصطناعي. تظهر باللون الرمادي عندما تكون درجة الثقة منخفضة.",
       "footnote": "* حجم الذكاء الاصطناعي التقديري هو مجرد تقدير يظهر كنطاق: وسيط عمليات بحث Google للكلمات المفتاحية ذات الصلة بالـ Prompt × معدل اعتماد الذكاء الاصطناعي. مرر المؤشر فوق النطاق للاطلاع على مصادره ومستوى الثقة والتاريخ. مخصص للتخطيط، وليس إحصاءً مقاساً بدقة.",
       "opportunityVolumeTip": "عمليات بحث الذكاء الاصطناعي الشهرية التقديرية، بدءاً بالأعلى. لا تُدرج التقديرات منخفضة الثقة بمفردها.",
-      "opportunityLevelTip": "مستوى الفرصة استناداً إلى حجم الذكاء الاصطناعي التقديري: مرتفع = +{high}/شهرياً، متوسط = {min}–{high}/شهرياً. لا يحصل التقدير منخفض الثقة على مستوى بمفرده."
+      "opportunityLevelTip": "مستوى الفرصة استناداً إلى حجم الذكاء الاصطناعي التقديري: مرتفع = +{high}/شهرياً، متوسط = {min}–{high}/شهرياً. لا يحصل التقدير منخفض الثقة على مستوى بمفرده.",
+      "analyzing": "جارٍ التحليل...",
+      "analyzingProgress": "جارٍ التحليل {done}/{total}...",
+      "analysesLeft": "المتبقي {remaining}/{limit} تحليلًا",
+      "refreshing": "جارٍ التحديث...",
+      "refresh": "تحديث الأحجام",
+      "reanalyze": "إعادة تحليل الكلمات المفتاحية",
+      "analyzeNew": "تحليل الـ Prompts الجديدة",
+      "emptyTitle": "لا توجد بيانات حجم بعد",
+      "emptyHint": "انقر على «تحليل الأحجام» لجلب بيانات حجم البحث للـ Prompts الخاصة بك.",
+      "emptyNoPrompts": "أضف Prompts إلى علامتك التجارية أولًا، ثم حلّل أحجامها.",
+      "analyze": "تحليل الأحجام",
+      "limitReached": "تم بلوغ حد التحليل الشهري. يُعاد ضبطه عند تجديد اشتراكك.",
+      "analysesRemaining": "المتبقي {remaining}/{limit} تحليلًا هذا الشهر",
+      "analyzedTitle": "الـ Prompts المحلَّلة",
+      "analyzedSub": "عبر {count} كلمة مفتاحية",
+      "adoptionTitle": "معدل تبنّي الذكاء الاصطناعي",
+      "adoptionSub": "من حجم بحث Google",
+      "intent": "النية",
+      "intentTip": "نية البحث التي كشفها تحليل الذكاء الاصطناعي. تشير النوايا المختلفة إلى كيفية صياغة المستخدمين لاستعلاماتهم.",
+      "intentTipShort": "نية البحث المكتشفة.",
+      "opportunityTitle": "Prompts عالية الفرصة",
+      "opportunitySub": "Prompts ذات أعلى طلب مقدّر على البحث بالذكاء الاصطناعي",
+      "opportunity": "الفرصة",
+      "levelHigh": "مرتفعة",
+      "levelMedium": "متوسطة"
     },
     "totalVolume": "الحجم الإجمالي",
     "trending": "شائع الآن",
@@ -16526,14 +16614,82 @@
         "addFailed": "تعذرت إضافة الـ Prompts. حاول مجددًا.",
         "trackingNow": "جارٍ تتبعها الآن.",
         "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "مساعدو الذكاء الاصطناعي",
+        "aiLabel": "حركة الذكاء الاصطناعي · {sessions} جلسة",
+        "aiTooltip": "أرسل {engines} بالفعل {sessions} زيارة إلى {page} خلال آخر 28 يومًا. هذا الموضوع يمكن لمحرك ذكاء اصطناعي الإجابة عنه بشكل مثبت وأنت مصدر مرشح له أصلًا — تتبّع Prompt حوله يحوّل الصدفة إلى موضع مقاس.",
+        "earnsRevenue": "إيرادات {amount}",
+        "earnsConversions": "{count} تحويل",
+        "rankLabel": "المرتبة #{rank} من حيث {by, select, revenue {الإيرادات} other {التحويلات}}",
+        "blindTooltip": "حقّقت {page} {earns} من {sessions} جلسة خلال آخر 28 يومًا، ولا شيء مما تتتبعه سيُظهرها في إجابة ذكاء اصطناعي. من يسأل مساعدًا عن هذا لا سبيل له للعثور عليك."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "حماية الحركة",
+          "tooltip": "يجلب هذا الاستعلام نقرات حقيقية إلى موقعك اليوم. يطرح الناس الأسئلة نفسها على مساعدي الذكاء الاصطناعي بشكل متزايد — تتبّعه حتى لا تقضم إجابات الذكاء الاصطناعي حركة تكسبها بالفعل."
+        },
+        "capture_demand": {
+          "label": "اقتناص الطلب",
+          "tooltip": "يبحث الناس عن هذا كثيرًا في Google وتظهر في النتائج، لكن لا أحد تقريبًا ينقر. الاقتباس في إجابات الذكاء الاصطناعي فرصة ثانية لاقتناص هذا الطلب المثبت."
+        },
+        "low_competition": {
+          "label": "منافسة منخفضة",
+          "tooltip": "منافسة المعلنين على هذا المصطلح منخفضة — أن تصبح الإجابة التي يقتبسها مساعدو الذكاء الاصطناعي مكسب رخيص هنا."
+        }
+      },
+      "sources": {
+        "gscTip": "من بيانات Google Search Console لديك — حصل الاستعلام \"{query}\" على {impressions} ظهور خلال آخر 28 يومًا.",
+        "dataForSeoTip": "قيّم DataForSEO منافسة المعلنين على هذا الاستعلام بـ {index}/100.",
+        "gaTip": "من Google Analytics لديك — مشتق من {page}، ومقروء من الصفحة نفسها لا من عنوان URL أو اسم المنتج.",
+        "gaTipTitled": "من Google Analytics لديك — مشتق من \"{title}\" ({page})، ومقروء من الصفحة نفسها لا من عنوان URL أو اسم المنتج.",
+        "agentsTip": "صاغه Ansvisor اعتمادًا على علامتك التجارية والـ Prompts التي تتتبعها بالفعل والمنافسين المقتبسين في إجابات الذكاء الاصطناعي لديك."
+      },
+      "filters": {
+        "all": "كل المصادر",
+        "data": "من بياناتك",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agents فقط"
+      },
+      "notice": {
+        "join": "{first} و{last}",
+        "ready": "بيانات {names} جاهزة. أُنشئت هذه الاقتراحات قبل وصولها — أنشئ اقتراحات جديدة لتضمينها.",
+        "waiting": "تم ربط {names} والمزامنة الأولى جارية. ستتوفر الاقتراحات منه بعد اكتمالها، عادةً خلال دقائق."
+      },
+      "refreshed": "تم تحديث الاقتراحات",
+      "dismissFailed": "تعذّر التجاهل",
+      "title": "اقتراحات الـ Prompts",
+      "description": "اقتراحات مدعومة بالذكاء الاصطناعي بناءً على بياناتك واتجاهات قطاعك.",
+      "clearAllTitle": "تجاهل كل الاقتراحات المدرجة أدناه",
+      "clearAll": "مسح الكل",
+      "generateNew": "إنشاء اقتراحات جديدة",
+      "emptyTitle": "لا توجد اقتراحات حاليًا",
+      "emptyBody": "انقر على تحديث لإنشاء أفكار Prompt جديدة مخصّصة لعلامتك التجارية ونشاط المنافسين.",
+      "generate": "إنشاء اقتراحات",
+      "source": "المصدر",
+      "noMatch": "لا توجد اقتراحات تطابق هذا المرشّح.",
+      "impressions": "{impressions} ظهور/شهر",
+      "dismissOne": "تجاهل الاقتراح"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "كتالوج منتجاتك",
         "tooltip": "اقتُرح من كتالوج منتجاتك: فئة تحتوي على منتجات متوفرة في المخزون ولا يغطيها أي من مواضيعك بعد.",
         "evidence": "من فئة \"{category}\" في كتالوجك: {inStock, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} في المخزون، ولا يغطيها أي موضوع بعد."
-      }
+      },
+      "refreshed": "تم تحديث اقتراحات المواضيع",
+      "refreshFailed": "فشل التحديث",
+      "added": "تمت إضافة \"{name}\" إلى مواضيعك",
+      "addFailed": "تعذّرت الإضافة",
+      "title": "اقتراحات المواضيع",
+      "info": "أفكار مواضيع أنشأها الذكاء الاصطناعي لعلامتك التجارية. المواضيع التي تتتبعها بالفعل والأفكار المتجاهلة لا تظهر مجددًا.",
+      "noNewIdeas": "لا أفكار جديدة — وسّع",
+      "expandHint": "وسّع لعرض أفكار المواضيع من الذكاء الاصطناعي",
+      "refresh": "تحديث",
+      "emptyBody": "أنشئ أفكار مواضيع بالذكاء الاصطناعي مخصّصة لعلامتك التجارية وقطاعك. تُستبعد تلقائيًا المواضيع التي تتتبعها بالفعل.",
+      "emptyBodyReadOnly": "لم يتم إنشاء اقتراحات مواضيع لهذه العلامة التجارية بعد.",
+      "addOne": "إضافة إلى المواضيع المتتبَّعة"
     },
     "header": {
       "title": "Prompts",
@@ -16784,7 +16940,26 @@
       "tracked": "تمت الإضافة كـ Prompt متتبَّع",
       "trackFailed": "تعذّر تتبع هذا الاستعلام. حاول مرة أخرى.",
       "trackedBadge": "متتبَّع",
-      "trackQuery": "تتبّع “{query}” كـ Prompt"
+      "trackQuery": "تتبّع “{query}” كـ Prompt",
+      "loadFailed": "تعذّر تحميل Query fan-out — حاول مجددًا.",
+      "byPrompt": "حسب Prompt",
+      "highFrequency": "تكرار مرتفع",
+      "truncated": "لدى هذه العلامة التجارية إجابات متتبَّعة في هذه الفترة أكثر مما تغطيه قراءة واحدة، فالأحدث مفقودة — الأعداد والتغطية هنا حدّ أدنى.",
+      "searchSubQueries": "البحث في الاستعلامات الفرعية…",
+      "noSubQueryMatch": "لا توجد استعلامات فرعية تطابق بحثك",
+      "noPromptMatch": "لا توجد Prompts تطابق بحثك",
+      "noAnswersInRange": "لا توجد إجابات متتبَّعة في {range}",
+      "columns": {
+        "subQuery": "استعلام فرعي",
+        "engine": "المحرك",
+        "timesSearched": "عدد مرات البحث",
+        "sourcedPrompts": "Prompts المصدر",
+        "track": "تتبّع",
+        "answersWithFanout": "إجابات مع fan-out",
+        "subQueries": "الاستعلامات الفرعية"
+      },
+      "showFanout": "عرض fan-out لـ \"{prompt}\"",
+      "hideFanout": "إخفاء fan-out لـ \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "الوسوم",
@@ -17229,7 +17404,8 @@
       "done": "مكتمل",
       "set": "تعيين الحالة",
       "setLabel": "تعيين حالة العمل",
-      "none": "بدون حالة"
+      "none": "بدون حالة",
+      "updateFailed": "تعذّر تحديث الحالة"
     },
     "detail": {
       "presets": {
@@ -17380,6 +17556,129 @@
         "allFailed": "تعذّرت كتابة اقتراحات المحتوى",
         "none": "لا توجد اقتراحات محتوى جديدة"
       }
+    },
+    "form": {
+      "placeholder": "مثال: أفضل أدوات إدارة المشاريع للشركات الناشئة",
+      "noTopics": "لم تُحدَّد مواضيع بعد. أضف مواضيع في إعدادات العلامة التجارية.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "جارٍ الحفظ…"
+    },
+    "addDialog": {
+      "title": "إضافة Prompt",
+      "description": "تتبّع Prompt جديدًا لهذه العلامة التجارية على المنصات المحددة.",
+      "single": "فردي",
+      "bulk": "استيراد جماعي",
+      "addToList": "إضافة إلى القائمة",
+      "readyToSave": "جاهز للحفظ ({count})",
+      "removeStaged": "إزالة \"{text}\" من القائمة",
+      "saveAndMore": "حفظ وإضافة المزيد",
+      "saveAndClose": "حفظ وإغلاق",
+      "saveCountAndClose": "حفظ {count} وإغلاق",
+      "duplicate": "هذا الـ Prompt متتبَّع بالفعل أو موجود في القائمة.",
+      "noneAdded": "لم يُضف شيء: بلغت حد خطتك أو أن هذه الـ Prompts متتبَّعة بالفعل.",
+      "addFailed": "تعذّرت إضافة الـ Prompts. حاول مجددًا.",
+      "added": "تمت إضافة {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}",
+      "addedSkipped": "تمت إضافة {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}} · لم يُضف {skipped} (حد الخطة أو تكرار)",
+      "analyzingNow": "جارٍ تحليلها الآن.",
+      "nextRun": "ستُعالج في عملية التتبع التالية."
+    },
+    "editDialog": {
+      "title": "تعديل Prompt",
+      "description": "تُطبَّق التغييرات من عملية التتبع التالية؛ وتبقى النتائج السابقة مرتبطة بهذا الـ Prompt.",
+      "active": "نشط — مشمول في عمليات التتبع",
+      "confirmDelete": "حذف هذا الـ Prompt وسجل تتبعه؟",
+      "keep": "إبقاؤه",
+      "save": "حفظ التغييرات",
+      "updated": "تم تحديث الـ Prompt.",
+      "deleted": "تم حذف الـ Prompt.",
+      "deleteFailed": "تعذّر حذف الـ Prompt. حاول مجددًا."
+    },
+    "page": {
+      "loadFailed": "تعذّر تحميل بيانات الـ Prompts",
+      "volumesUnavailable": "بيانات الحجم غير متاحة مؤقتًا — تُعرض الـ Prompts بدونها.",
+      "selectBrand": "اختر علامة تجارية لعرض الـ Prompts."
+    },
+    "intent": {
+      "comparison": "مقارنة",
+      "how-to": "كيفية",
+      "what-is": "ما هو",
+      "best-top": "الأفضل / الأعلى",
+      "vs-review": "مقابل / مراجعة",
+      "recommendation": "توصية",
+      "problem-solving": "حل المشكلات",
+      "other": "أخرى"
+    },
+    "noSearchMatch": "لا توجد Prompts تطابق بحثك.",
+    "rowMenu": {
+      "label": "إجراءات لـ {prompt}",
+      "pause": "إيقاف التتبع مؤقتًا",
+      "resume": "استئناف التتبع",
+      "improve": "تحسين الموضع…",
+      "openSuggestion": "فتح اقتراح المحتوى",
+      "suggesting": "جارٍ كتابة اقتراح…",
+      "suggest": "اقتراح محتوى",
+      "paused": "تم إيقاف التتبع مؤقتًا",
+      "resumed": "تم استئناف التتبع"
+    },
+    "workFilter": {
+      "all": "كل العمل"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {تم حذف Prompt} two {تم حذف Promptين} few {تم حذف {count} Prompts} many {تم حذف {count} Prompt} other {تم حذف {count} Prompt}}",
+      "bulkDone": "{action, select, resume {تم استئناف التتبع لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}} other {تم إيقاف التتبع مؤقتًا لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}}}",
+      "emptyTitle": "لا توجد Prompts بعد",
+      "emptyBody": "أضف Prompts إلى علامتك التجارية لبدء تتبع ظهورها في الذكاء الاصطناعي.",
+      "selectPage": "تحديد كل الـ Prompts في هذه الصفحة",
+      "actions": "الإجراءات",
+      "citedTitle": "تم اقتباس {cited} من {total} عنوان URL مستهدف في إجابات الذكاء الاصطناعي",
+      "cited": "{cited}/{total} مقتبس",
+      "visibilityTitle": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · التغطية {rate}% ({visible}/{runs} تشغيل)",
+      "visibilityTitleFactor": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · عامل الموضع {factor} · التغطية {rate}% ({visible}/{runs} تشغيل)",
+      "viewPositions": "عرض مواضع {prompt}",
+      "seePositions": "عرض المواضع",
+      "selectRow": "تحديد {prompt}",
+      "waitForSelected": "انتظر الـ Prompts المحددة",
+      "waitForSuggestion": "انتظر الاقتراح الجاري كتابته",
+      "sortBy": "الترتيب حسب {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "حذف الـ Prompt وسجله؟",
+      "titleMany": "حذف {count} Prompt وسجلها؟",
+      "bodyOne": "سيُحذف “{text}” ونتائج تتبعه.",
+      "bodyMany": "ستُحذف هذه الـ Prompts ونتائج تتبعها.",
+      "undoHint": "يمكنك التراجع خلال 10 ثوانٍ.",
+      "keepThem": "إبقاؤها"
+    },
+    "bulkBar": {
+      "label": "إجراءات للـ Prompts المحددة",
+      "pause": "إيقاف مؤقت",
+      "pauseCount": "إيقاف {count} مؤقتًا",
+      "resume": "استئناف",
+      "resumeCount": "استئناف {count}",
+      "clear": "مسح التحديد"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "اطلع على بيانات الاستعلامات ومرات الظهور لإيجاد Prompts عالية الفرصة.",
+        "ga": "افهم نية المستخدمين وسلوكهم لاكتشاف Prompts ذات صلة.",
+        "dataforseo": "اكتشف بيانات الكلمات المفتاحية وSERP لإيجاد فجوات المحتوى."
+      },
+      "hide": "إخفاء مصادر البيانات",
+      "title": "فعّل اقتراحات Prompts أذكى",
+      "body": "اربط مصادر بياناتك لاكتشاف أكثر فرص الـ Prompts قيمة.",
+      "connectAll": "ربط مصادر البيانات",
+      "secure": "بياناتك آمنة ولا تُشارك أبدًا.",
+      "connected": "مربوط",
+      "enabled": "مفعّل",
+      "syncing": "مربوط · المزامنة الأولى جارية",
+      "mapProperty": "ربط الخاصية",
+      "connect": "ربط"
+    },
+    "volumeChart": {
+      "empty": "لا تتوفر بيانات حجم",
+      "estQueries": "الاستعلامات المقدّرة:",
+      "share": "الحصة:"
     }
   },
   "volumeEstimate": {
@@ -17962,7 +18261,14 @@
         "noMatch": "لا يوجد Prompt مطابق.",
         "more": "عرض {count} إضافية",
         "caseRepeats": "{count, plural, zero {# Prompt يكرر} one {Prompt # يكرر} two {Promptان يكرران} few {# Prompts تكرر} many {# Prompt تكرر} other {# Prompt تكرر}} غيره مع اختلاف حالة الأحرف فقط: أوقف النسخة الزائدة في Prompts كي تُحتسب إجاباتها مرة واحدة."
-      }
+      },
+      "viewLatest": "عرض أحدث إجابة ذكاء اصطناعي",
+      "previousRuns": "عمليات التشغيل السابقة",
+      "date": "التاريخ",
+      "sentiment": "المشاعر",
+      "viewResponse": "عرض إجابة الذكاء الاصطناعي",
+      "models": "{count} نماذج",
+      "sentimentValue": "{sentiment, select, positive {إيجابي} neutral {محايد} negative {سلبي} other {{sentiment}}}"
     },
     "timeline": {
       "title": "صفحات {competitor} بمرور الوقت",
