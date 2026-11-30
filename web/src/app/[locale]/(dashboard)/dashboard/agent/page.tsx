@@ -357,7 +357,7 @@ function AgentChat(props: {
       await sendMessage({ text }, { body: { conversationId: convId } });
     } catch {
       setInput(text);
-      toast.error('Failed to send message');
+      toast.error(t('sendFailed'));
     }
   }
 

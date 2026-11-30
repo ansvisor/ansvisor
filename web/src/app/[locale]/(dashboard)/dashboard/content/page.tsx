@@ -1340,7 +1340,7 @@ export default function ContentPage() {
       <div className="space-y-6">
         {header()}
         <div className="flex items-center justify-center min-h-[400px]">
-          <p className="text-muted-foreground">Select a brand to view content opportunities.</p>
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
         </div>
       </div>
     );

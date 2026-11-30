@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { AreaChart, Area, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 import { scoreBand } from '@/components/audit/audit-report';
 
@@ -52,12 +53,16 @@ function ScoreTooltip({
   payload?: { value: number }[];
   label?: string;
 }) {
+  const t = useTranslations('audit');
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-lg border bg-background px-3 py-2 text-xs shadow-md">
       <p className="mb-1 font-medium text-foreground">{label}</p>
       <p>
-        Score: <span className="font-medium">{payload[0].value}</span>/100
+        {t.rich('chartScore', {
+          score: payload[0].value,
+          b: (chunks) => <span className="font-medium">{chunks}</span>,
+        })}
       </p>
     </div>
   );

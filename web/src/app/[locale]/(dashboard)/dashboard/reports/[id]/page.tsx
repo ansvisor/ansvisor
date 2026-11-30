@@ -63,10 +63,11 @@ function Delta({
   /** '%' for a percentage change; '' for points, such as the Site Audit score's. */
   unit?: '%' | '';
 }) {
+  const t = useTranslations('reports');
   if (zeroBaseCount !== undefined) {
     return (
       <span className="text-xs font-medium text-emerald-600">
-        +{formatNumber(zeroBaseCount)} new
+        {t('newCount', { count: formatNumber(zeroBaseCount) })}
       </span>
     );
   }

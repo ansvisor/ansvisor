@@ -368,41 +368,54 @@ function getDateRange(preset: DatePreset, custom: { from: string; to: string }):
   return { dateFrom: from.toISOString() };
 }
 
-function getRangeSubLabel(preset: DatePreset, custom: { from: string; to: string }): string {
+/** The page's `traffic` translator. */
+type Translator = (key: string, values?: Record<string, string | number>) => string;
+
+function getRangeSubLabel(
+  preset: DatePreset,
+  custom: { from: string; to: string },
+  t: Translator,
+): string {
   switch (preset) {
     case '24h':
-      return 'last 24 hours';
+      return t('range.24h');
     case '7d':
-      return 'last 7 days';
+      return t('range.7d');
     case '30d':
-      return 'last 30 days';
+      return t('range.30d');
     case '90d':
-      return 'last 90 days';
+      return t('range.90d');
     case 'all':
-      return 'all time';
+      return t('kpis.allTime');
     case 'custom':
-      if (custom.from && custom.to) return `${custom.from} – ${custom.to}`;
-      if (custom.from) return `from ${custom.from}`;
-      if (custom.to) return `through ${custom.to}`;
-      return 'selected period';
+      if (custom.from && custom.to) return t('range.custom', { from: custom.from, to: custom.to });
+      if (custom.from) return t('range.customFrom', { from: custom.from });
+      if (custom.to) return t('range.customTo', { to: custom.to });
+      return t('range.selected');
   }
 }
 
-function getTrendTitle(preset: DatePreset, custom: { from: string; to: string }): string {
+function getTrendTitle(
+  preset: DatePreset,
+  custom: { from: string; to: string },
+  t: Translator,
+): string {
   switch (preset) {
     case '24h':
-      return 'AI Referral Trend — Last 24 Hours';
+      return t('trend.titles.24h');
     case '7d':
-      return 'AI Referral Trend — Last 7 Days';
+      return t('trend.titles.7d');
     case '30d':
-      return 'AI Referral Trend — Last 30 Days';
+      return t('trend.titles.30d');
     case '90d':
-      return 'AI Referral Trend — Last 90 Days';
+      return t('trend.titles.90d');
     case 'all':
-      return 'AI Referral Trend — All Time';
+      return t('trend.titles.all');
     case 'custom':
-      if (custom.from && custom.to) return `AI Referral Trend — ${custom.from} – ${custom.to}`;
-      return 'AI Referral Trend';
+      if (custom.from && custom.to) {
+        return t('trend.titles.custom', { from: custom.from, to: custom.to });
+      }
+      return t('trend.titles.plain');
   }
 }
 
@@ -457,8 +470,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     () => getDateRange(datePreset, { from: customFrom, to: customTo }),
     [datePreset, customFrom, customTo],
   );
-  const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo });
-  const trendTitle = getTrendTitle(datePreset, { from: customFrom, to: customTo });
+  const rangeSubLabel = getRangeSubLabel(datePreset, { from: customFrom, to: customTo }, t);
+  const trendTitle = getTrendTitle(datePreset, { from: customFrom, to: customTo }, t);
   const [summary, setSummary] = useState<TrafficSummary | null>(null);
   const [trend, setTrend] = useState<TrafficTrendPoint[]>([]);
   const [trendView, setTrendView] = useState<'platforms' | 'google'>('platforms');
