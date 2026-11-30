@@ -76,4 +76,10 @@ describe('findMessageKey', () => {
     expect(findMessageKey(messages, 'Nirgends')).toBeNull();
     expect(findMessageKey(messages, '')).toBeNull();
   });
+
+  it('finds an item of a list by its place, as the translate script names it', () => {
+    expect(findMessageKey({ steps: { netlify: ['Açın', 'Ekleyin'] } }, 'Ekleyin')).toBe(
+      'steps.netlify.1',
+    );
+  });
 });

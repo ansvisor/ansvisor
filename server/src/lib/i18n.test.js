@@ -130,6 +130,13 @@ describe('languages', () => {
     });
   });
 
+  it('takes a translated list only whole: as many items, each a non-empty string', () => {
+    const base = { ok: ['One', 'Two'], short: ['One', 'Two'], blank: ['One', 'Two'], odd: ['One'] };
+    expect(
+      mergeMessages(base, { ok: ['Bir', 'İki'], short: ['Bir'], blank: ['Bir', ''], odd: [1] }),
+    ).toEqual({ ok: ['Bir', 'İki'], short: ['One', 'Two'], blank: ['One', 'Two'], odd: ['One'] });
+  });
+
   it('formats numbers and dates by language, English staying en-US', () => {
     addLanguage('de', {});
     expect(formatLocale('en')).toBe('en-US');
