@@ -11033,7 +11033,7 @@
       "pin": "고정",
       "pinTitle": "경쟁사 최대 5개 고정",
       "pinMenu": "차트의 경쟁사",
-      "pinLimit": "최대 5개 경쟁사",
+      "pinLimit": "최대 5개 · 새로 선택하면 가장 오래된 선택이 바뀝니다",
       "pinFailed": "고정된 경쟁사를 저장하지 못했습니다.",
       "promptsAdded": "{count, plural, other {#개 Prompt}} 추가됨 · {date}",
       "windowRolling": "{date}에 끝나는 롤링 {days}일 기간 · {count, plural, other {답변 #개}}",

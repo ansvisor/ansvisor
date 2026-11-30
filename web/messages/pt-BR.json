@@ -11060,7 +11060,7 @@
       "pin": "Fixar",
       "pinTitle": "Fixe até 5 concorrentes",
       "pinMenu": "Concorrentes no gráfico",
-      "pinLimit": "Até 5 concorrentes",
+      "pinLimit": "Até 5 · uma nova escolha substitui a mais antiga",
       "pinFailed": "Não foi possível salvar os concorrentes fixados.",
       "promptsAdded": "{count, plural, one {# Prompt adicionado} other {# Prompts adicionados}} · {date}",
       "windowRolling": "Janela móvel de {days} dias terminando em {date} · {count, plural, one {# resposta} other {# respostas}}",

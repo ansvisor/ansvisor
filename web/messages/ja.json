@@ -11051,7 +11051,7 @@
       "pin": "固定",
       "pinTitle": "競合他社を最大5社まで固定",
       "pinMenu": "グラフ上の競合他社",
-      "pinLimit": "最大5社まで",
+      "pinLimit": "最大5社 · 新しく選ぶと最も古い選択と入れ替わります",
       "pinFailed": "固定する競合他社を保存できませんでした。",
       "promptsAdded": "{count, plural, other {#件のPrompt}}を追加 · {date}",
       "windowRolling": "{date}までの直近{days}日間 · {count, plural, other {#件の回答}}",

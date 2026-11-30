@@ -11062,7 +11062,7 @@
       "pin": "Épingler",
       "pinTitle": "Épingler jusqu'à 5 concurrents",
       "pinMenu": "Concurrents sur le graphique",
-      "pinLimit": "Jusqu'à 5 concurrents",
+      "pinLimit": "Jusqu'à 5 · un nouveau choix remplace le plus ancien",
       "pinFailed": "Impossible d'enregistrer les concurrents épinglés.",
       "promptsAdded": "{count, plural, one {# Prompt ajouté} other {# Prompts ajoutés}} · {date}",
       "windowRolling": "Fenêtre glissante de {days} jours jusqu'au {date} · {count, plural, one {# réponse} other {# réponses}}",

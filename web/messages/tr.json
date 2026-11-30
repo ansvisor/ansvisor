@@ -11050,7 +11050,7 @@
       "pin": "Sabitle",
       "pinTitle": "En fazla 5 rakip sabitleyin",
       "pinMenu": "Grafikteki rakipler",
-      "pinLimit": "En fazla 5 rakip",
+      "pinLimit": "En fazla 5 · yeni seçim en eskinin yerini alır",
       "pinFailed": "Sabitlenen rakipler kaydedilemedi.",
       "promptsAdded": "{count, plural, one {# prompt} other {# prompt}} eklendi · {date}",
       "windowRolling": "{date} tarihinde biten hareketli {days} günlük aralık · {count, plural, one {# yanıt} other {# yanıt}}",

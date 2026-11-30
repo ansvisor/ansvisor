@@ -11043,7 +11043,7 @@
       "pin": "تثبيت",
       "pinTitle": "تثبيت ما يصل إلى 5 منافسين",
       "pinMenu": "المنافسون على المخطط",
-      "pinLimit": "ما يصل إلى 5 منافسين",
+      "pinLimit": "حتى 5 · الاختيار الجديد يحل محل الأقدم",
       "pinFailed": "تعذر حفظ المنافسين المثبتين.",
       "promptsAdded": "{count, plural, zero {تمت إضافة # Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة اثنين من Prompts} few {تمت إضافة # Prompts} many {تمت إضافة # Prompts} other {تمت إضافة # Prompts}} · {date}",
       "windowRolling": "فترة متجددة مدتها {days} يومًا تنتهي في {date} · {count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",

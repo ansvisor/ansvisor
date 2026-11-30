@@ -11056,7 +11056,7 @@
       "pin": "Fijar",
       "pinTitle": "Fije hasta 5 competidores",
       "pinMenu": "Competidores en el gráfico",
-      "pinLimit": "Hasta 5 competidores",
+      "pinLimit": "Hasta 5 · una nueva selección sustituye a la más antigua",
       "pinFailed": "No se pudieron guardar los competidores fijados.",
       "promptsAdded": "{count, plural, one {# Prompt añadido} other {# Prompts añadidos}} · {date}",
       "windowRolling": "Ventana móvil de {days} días que finaliza el {date} · {count, plural, one {# respuesta} other {# respuestas}}",
