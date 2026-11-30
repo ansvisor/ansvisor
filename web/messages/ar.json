@@ -9877,6 +9877,8 @@
     },
     "lists": {
       "label": "قوائم تدقيق الموقع",
+      "overview": "نظرة عامة",
+      "issues": "المشكلات",
       "opportunities": "الفرص",
       "pages": "الصفحات",
       "noPages": "لم يتم تدقيق أي صفحات بعد. قم بتدقيق إحدى الفرص أو أدخل عنوان URL أعلاه.",
@@ -10042,12 +10044,17 @@
     },
     "autoRun": {
       "label": "تدقيق تلقائي",
+      "last": "آخر تدقيق تلقائي <b>{date}</b>",
+      "pages": "{count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
+      "critical": "{count, plural, zero {0 مشكلة حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
+      "nextRunPages": "التشغيل التالي: {date} ({count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}})",
       "done": "تم تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {issues, plural, zero {مشكلات حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
       "running": "جارٍ تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · اكتمل {completed}",
       "nextRun": "التشغيل التالي: {date}",
       "nextRunSoon": "التشغيل التالي خلال يوم واحد",
       "failed": "تعذر تدقيق {count, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
       "viewPages": "عرض الصفحات",
+      "viewIssues": "عرض المشكلات ←",
       "setUp": "إعداد",
       "dismiss": "تجاهل"
     },

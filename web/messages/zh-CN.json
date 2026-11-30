@@ -9843,6 +9843,8 @@
     },
     "lists": {
       "label": "网站审计列表",
+      "overview": "概览",
+      "issues": "问题",
       "opportunities": "机会",
       "pages": "页面",
       "noPages": "尚未审计任何页面。审计机会或在上方输入 URL。",
@@ -10008,12 +10010,17 @@
     },
     "autoRun": {
       "label": "自动审核",
+      "last": "上次自动审核：<b>{date}</b>",
+      "pages": "{count, plural, other {# 个页面}}",
+      "critical": "{count, plural, other {# 个严重问题}}",
+      "nextRunPages": "下次运行时间：{date}（{count, plural, other {# 个页面}}）",
       "done": "已审核 {pages, plural, other {# 个页面}} · {issues, plural, other {# 个严重问题}}",
       "running": "正在审核 {pages, plural, other {# 个页面}} · 已完成 {completed} 个",
       "nextRun": "下次运行时间：{date}",
       "nextRunSoon": "将于一天内再次运行",
       "failed": "有 {count, plural, other {# 个页面}}无法审核",
       "viewPages": "查看页面",
+      "viewIssues": "查看问题 →",
       "setUp": "设置",
       "dismiss": "忽略"
     },

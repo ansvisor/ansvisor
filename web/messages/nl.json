@@ -9892,6 +9892,8 @@
     },
     "lists": {
       "label": "Site Audit-lijsten",
+      "overview": "Overzicht",
+      "issues": "Problemen",
       "opportunities": "Kansen",
       "pages": "Pagina's",
       "noPages": "Nog geen pagina's gecontroleerd. Controleer een kans of voer hierboven een URL in.",
@@ -10057,12 +10059,17 @@
     },
     "autoRun": {
       "label": "Automatische audit",
+      "last": "Laatste automatische audit <b>{date}</b>",
+      "pages": "{count, plural, one {# pagina} other {# pagina's}}",
+      "critical": "{count, plural, one {# kritiek probleem} other {# kritieke problemen}}",
+      "nextRunPages": "volgende audit {date} ({count, plural, one {# pagina} other {# pagina's}})",
       "done": "{pages, plural, one {# pagina} other {# pagina's}} gecontroleerd · {issues, plural, one {# kritiek probleem} other {# kritieke problemen}}",
       "running": "Bezig met controleren van {pages, plural, one {# pagina} other {# pagina's}} · {completed} voltooid",
       "nextRun": "volgende audit {date}",
       "nextRunSoon": "volgende audit binnen een dag",
       "failed": "{count, plural, one {# pagina} other {# pagina's}} kon niet worden gecontroleerd",
       "viewPages": "Pagina's bekijken",
+      "viewIssues": "Problemen bekijken →",
       "setUp": "Instellen",
       "dismiss": "Negeren"
     },

@@ -9867,6 +9867,8 @@
     },
     "lists": {
       "label": "Site Audit 목록",
+      "overview": "개요",
+      "issues": "문제",
       "opportunities": "기회",
       "pages": "페이지",
       "noPages": "아직 감사한 페이지가 없습니다. 기회를 감사하거나 위에 URL을 입력하세요.",
@@ -10032,12 +10034,17 @@
     },
     "autoRun": {
       "label": "자동 감사",
+      "last": "최근 자동 감사 <b>{date}</b>",
+      "pages": "{count, plural, other {#개 페이지}}",
+      "critical": "심각한 문제 {count, plural, other {#개}}",
+      "nextRunPages": "다음 실행: {date} ({count, plural, other {#개 페이지}})",
       "done": "{pages, plural, other {#개 페이지}} 감사 완료 · 심각한 문제 {issues, plural, other {#개}}",
       "running": "{pages, plural, other {#개 페이지}} 감사 중 · {completed}개 완료",
       "nextRun": "다음 실행: {date}",
       "nextRunSoon": "다음 실행: 하루 이내",
       "failed": "{count, plural, other {#개 페이지}}를 감사할 수 없습니다",
       "viewPages": "페이지 보기",
+      "viewIssues": "문제 보기 →",
       "setUp": "설정하기",
       "dismiss": "닫기"
     },
