@@ -6473,6 +6473,8 @@
       "files": "File",
       "scheduled": "Pianificati",
       "scheduledLabel": "Pianificati, {count, plural, one {# processo attivo} other {# processi attivi}}",
+      "more": "Altro",
+      "toggleMore": "Mostra o nascondi Connessioni, File e Pianificati",
       "agents": "Agenti",
       "agentsShort": "Agenti",
       "agentsLabel": "Agenti · nel Centro azioni",

@@ -6467,6 +6467,8 @@
       "files": "Pliki",
       "scheduled": "Zaplanowane",
       "scheduledLabel": "Zaplanowane, {count, plural, one {# zadanie włączone} few {# zadania włączone} many {# zadań włączonych} other {# zadania włączone}}",
+      "more": "Więcej",
+      "toggleMore": "Pokaż lub ukryj Połączenia, Pliki i Zaplanowane",
       "agents": "Agenci",
       "agentsShort": "Agenci",
       "agentsLabel": "Agenci · w Action Center",

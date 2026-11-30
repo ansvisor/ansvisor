@@ -6473,6 +6473,8 @@
       "files": "Bestanden",
       "scheduled": "Gepland",
       "scheduledLabel": "Gepland, {count, plural, one {# taak} other {# taken}} ingeschakeld",
+      "more": "Meer",
+      "toggleMore": "Koppelingen, Bestanden en Gepland tonen of verbergen",
       "agents": "Agents",
       "agentsShort": "Agents",
       "agentsLabel": "Agents · in Actiecentrum",

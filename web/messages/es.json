@@ -6471,6 +6471,8 @@
       "files": "Archivos",
       "scheduled": "Programado",
       "scheduledLabel": "Programado, {count, plural, one {# tarea activa} other {# tareas activas}}",
+      "more": "Más",
+      "toggleMore": "Mostrar u ocultar Conexiones, Archivos y Programado",
       "agents": "Agentes",
       "agentsShort": "Agentes",
       "agentsLabel": "Agentes · en Centro de acciones",

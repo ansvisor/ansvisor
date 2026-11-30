@@ -15,7 +15,7 @@ sources: [web/messages/en.json, web/src/lib/chat/connections.ts, web/src/lib/cha
 
 ## In the chat menu
 
-Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open.
+Under **More** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open.
 
 ## The Connections page
 

@@ -6465,6 +6465,8 @@
       "files": "Dosyalar",
       "scheduled": "Zamanlanmış",
       "scheduledLabel": "Zamanlanmış, {count, plural, one {# iş} other {# iş}} etkin",
+      "more": "Daha fazla",
+      "toggleMore": "Bağlantılar, Dosyalar ve Zamanlanmış sayfalarını göster veya gizle",
       "agents": "Ajanlar",
       "agentsShort": "Ajanlar",
       "agentsLabel": "Ajanlar · Aksiyon Merkezi içinde",

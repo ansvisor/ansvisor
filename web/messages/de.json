@@ -6477,6 +6477,8 @@
       "files": "Dateien",
       "scheduled": "Geplant",
       "scheduledLabel": "Geplant, {count, plural, one {# Job} other {# Jobs}} aktiv",
+      "more": "Mehr",
+      "toggleMore": "Verbindungen, Dateien und Geplant ein- oder ausblenden",
       "agents": "Agenten",
       "agentsShort": "Agenten",
       "agentsLabel": "Agenten · im Aktionszentrum",
