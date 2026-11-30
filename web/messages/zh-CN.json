@@ -14593,6 +14593,8 @@
       },
       "targetTitle": "您的网站",
       "targetStats": "过去 30 天内：{citations, plural, other {# 次 AI 引用}} · {sessions, plural, other {# 次会话}}",
+      "consideredTitle": "已考虑的页面（{count}）",
+      "consideredHint": "可能已能满足这一需求的您的页面，以及每个页面被搁置的原因。",
       "assetsTitle": "推荐资产",
       "primaryAsset": "主要",
       "resultsTitle": "结果",

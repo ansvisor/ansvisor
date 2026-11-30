@@ -14636,6 +14636,8 @@
       },
       "targetTitle": "Twoja witryna",
       "targetStats": "{citations, plural, one {# cytowanie przez AI} few {# cytowania przez AI} many {# cytowań przez AI} other {# cytowania przez AI}} · {sessions, plural, one {# sesja} few {# sesje} many {# sesji} other {# sesji}} w ciągu ostatnich 30 dni",
+      "consideredTitle": "Rozważone strony ({count})",
+      "consideredHint": "Twoje strony, które mogą już odpowiadać na tę potrzebę, i powód odrzucenia każdej z nich.",
       "assetsTitle": "Rekomendowane zasoby",
       "primaryAsset": "Główny",
       "resultsTitle": "Wyniki",

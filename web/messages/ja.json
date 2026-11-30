@@ -14635,6 +14635,8 @@
       },
       "targetTitle": "貴社サイト",
       "targetStats": "過去30日間の {citations, plural, other {# 件の AI 引用}} · {sessions, plural, other {# セッション}}",
+      "consideredTitle": "検討したページ ({count})",
+      "consideredHint": "このニーズにすでに応えている可能性がある貴社のページと、それぞれを見送った理由です。",
       "assetsTitle": "おすすめのアセット",
       "primaryAsset": "プライマリ",
       "resultsTitle": "結果",
