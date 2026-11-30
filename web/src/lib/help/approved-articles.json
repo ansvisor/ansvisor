@@ -3230,7 +3230,10 @@
         "strengths",
         "platform breakdown",
         "prompt-by-prompt",
-        "competitor types"
+        "competitor types",
+        "next goal",
+        "road to #1",
+        "rank"
       ],
       "synonyms": [
         "benchmark competitors",
@@ -3239,14 +3242,25 @@
         "us versus them",
         "competitor score",
         "filter competitors",
-        "group competitors"
+        "group competitors",
+        "how do I climb",
+        "pass a competitor",
+        "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
           "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
+        },
+        {
+          "heading": "Your next goal",
+          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Peec AI for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
+        },
+        {
+          "heading": "Road to #1",
+          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
         },
         {
           "heading": "Tracked Competitors",
@@ -3254,7 +3268,7 @@
         },
         {
           "heading": "Order and rank",
-          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.\n\nWith more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison."
+          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them in its place as **You**, with its logo (the one in the sidebar's brand menu), its primary domain and a thicker border. Beside the domain, its score's change against the period of the same length before, such as **+0.1 this month**. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.\n\nWith more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison."
         },
         {
           "heading": "Filter and group by type",
