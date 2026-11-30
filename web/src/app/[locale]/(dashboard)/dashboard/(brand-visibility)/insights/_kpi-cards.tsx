@@ -188,6 +188,8 @@ interface MetricCardProps {
   formulaLabel?: string;
   /** "Based on N answers · See answers": the answers behind the number. */
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
+  /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
+  size?: 'default' | 'compact';
 }
 
 /** One KPI card, as in the v2 mockup: label, value with its change, a line of context, a sparkline. */
@@ -207,10 +209,13 @@ export function MetricCard({
   onFormula,
   formulaLabel,
   answers,
+  size = 'default',
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
+  const compact = size === 'compact';
   return (
     <Card
+      data-kpi-size={compact ? 'compact' : undefined}
       onClick={onClick}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -226,7 +231,8 @@ export function MetricCard({
           : undefined
       }
       className={cn(
-        'group flex min-w-0 flex-col gap-1.5 rounded-xl px-4 pt-3.5 pb-2.5',
+        'group flex min-w-0 flex-col rounded-xl px-4',
+        compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
       )}
@@ -271,7 +277,12 @@ export function MetricCard({
         </span>
       </div>
       <div className="flex items-baseline gap-2">
-        <span className="text-[28px] font-semibold leading-tight tracking-tight tabular-nums">
+        <span
+          className={cn(
+            'font-semibold leading-tight tracking-tight tabular-nums',
+            compact ? 'text-xl' : 'text-[28px]',
+          )}
+        >
           {value}
         </span>
         {unit && <span className="text-sm text-muted-foreground tabular-nums">{unit}</span>}
@@ -342,9 +353,10 @@ interface KpiRowsProps {
 }
 
 /**
- * The Insights KPI cards (VIS-003): today's five on the first row, the new
- * rates on the second, as in the v2 mockup. Changes are against the previous
- * period; the values themselves cover every prompt in the window.
+ * The Insights KPI cards (VIS-003), as in the approved Visibility mockup: four
+ * larger cards first (Visibility, Mentions, Citations, Net sentiment), then
+ * five smaller ones (Tracked prompts and the rates). Changes are against the
+ * previous period; the values themselves cover every prompt in the window.
  */
 export function KpiRows({
   summary,
@@ -436,7 +448,8 @@ export function KpiRows({
 
   return (
     <section aria-label={t('sectionLabel')} className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      {/* The four main cards: one row on wide screens, two by two below. */}
+      <div data-slot="kpi-row-main" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricCard
           label={t('visibility')}
           tooltip={rateTip(t('visibilityTip'), samples.visibility)}
@@ -470,38 +483,6 @@ export function KpiRows({
             t('basedOnAnswers', { count: summary.totalResults }),
           )}
           clickLabel={t('viewBreakdown', { metric: t('visibility') })}
-        />
-        <MetricCard
-          label={t('trackedPrompts')}
-          tooltip={
-            quota
-              ? t('trackedPromptsTip', {
-                  used: f.number(quota.used),
-                  limit: f.number(quota.limit),
-                })
-              : t('trackedPromptsTipUnlimited')
-          }
-          icon={Layers}
-          value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
-          delta={
-            comparison && comparison.newPrompts > 0
-              ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
-              : null
-          }
-          sub={trackedSub}
-          quota={
-            quota
-              ? {
-                  ...quota,
-                  label: t('quotaLabel', {
-                    used: f.number(quota.used),
-                    limit: f.number(quota.limit),
-                  }),
-                }
-              : null
-          }
-          onClick={() => onNavigate('/dashboard/prompts')}
-          clickLabel={t('openPrompts')}
         />
         <MetricCard
           label={t('mentions')}
@@ -556,8 +537,46 @@ export function KpiRows({
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Five smaller cards under them: one row on wide screens, three and two below. */}
+      <div
+        data-slot="kpi-row-more"
+        className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5"
+      >
         <MetricCard
+          size="compact"
+          label={t('trackedPrompts')}
+          tooltip={
+            quota
+              ? t('trackedPromptsTip', {
+                  used: f.number(quota.used),
+                  limit: f.number(quota.limit),
+                })
+              : t('trackedPromptsTipUnlimited')
+          }
+          icon={Layers}
+          value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
+          delta={
+            comparison && comparison.newPrompts > 0
+              ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
+              : null
+          }
+          sub={trackedSub}
+          quota={
+            quota
+              ? {
+                  ...quota,
+                  label: t('quotaLabel', {
+                    used: f.number(quota.used),
+                    limit: f.number(quota.limit),
+                  }),
+                }
+              : null
+          }
+          onClick={() => onNavigate('/dashboard/prompts')}
+          clickLabel={t('openPrompts')}
+        />
+        <MetricCard
+          size="compact"
           label={t('coverage')}
           tooltip={t('coverageTip')}
           icon={Target}
@@ -576,6 +595,7 @@ export function KpiRows({
           {...formulaFor('coverage', t('coverage'))}
         />
         <MetricCard
+          size="compact"
           label={t('shareOfVoice')}
           tooltip={rateTip(t('shareOfVoiceTip'), samples.shareOfVoice)}
           icon={PieChart}
@@ -589,6 +609,7 @@ export function KpiRows({
           {...formulaFor('shareOfVoice', t('shareOfVoice'))}
         />
         <MetricCard
+          size="compact"
           label={t('avgPosition')}
           tooltip={rateTip(t('avgPositionTip'), samples.avgPosition)}
           icon={ListOrdered}
@@ -599,6 +620,7 @@ export function KpiRows({
           {...formulaFor('position', t('avgPosition'))}
         />
         <MetricCard
+          size="compact"
           label={t('citationRate')}
           tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
           icon={Link2}

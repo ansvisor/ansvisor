@@ -31,12 +31,15 @@ Below the filters, one line sums up your Visibility score and its change, your r
 
 ## The key metric cards
 
-Nine cards follow. Most show their change **vs previous period** and a small daily line:
+Nine cards follow, most with their change **vs previous period** and a small daily line. Four larger cards come first:
 
 - **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.
-- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
 - **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.
 - **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.
+
+Then five smaller cards:
+
+- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
 - **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.

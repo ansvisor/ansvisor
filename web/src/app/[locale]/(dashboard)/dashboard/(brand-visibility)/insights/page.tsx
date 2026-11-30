@@ -1071,7 +1071,7 @@ export default function InsightsPage() {
                 answers={summary?.totalResults}
               />
 
-              {/* KPI cards (VIS-003): today's five, then the new rates. */}
+              {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
               <div data-tour="visibility" className="rounded-xl">
                 <KpiRows
                   summary={summary!}

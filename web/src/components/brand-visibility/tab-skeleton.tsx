@@ -57,10 +57,15 @@ export function OverviewSkeleton() {
     <Loading testId="overview-skeleton">
       <FilterBarSkeleton count={4} />
       <Skeleton className="h-5 w-2/3" aria-hidden />
-      <KpiCardsSkeleton
-        count={5}
-        className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-5"
-      />
+      {/* Four larger cards, then five smaller, in the cards' own grids. */}
+      <div className="flex flex-col gap-3">
+        <KpiCardsSkeleton count={4} className="grid grid-cols-2 gap-3 xl:grid-cols-4" />
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" aria-hidden>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-[112px] rounded-xl" />
+          ))}
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-5" aria-hidden>
         <Skeleton className="h-[360px] rounded-xl lg:col-span-3" />
         <Skeleton className="h-[360px] rounded-xl lg:col-span-2" />
