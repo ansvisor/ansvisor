@@ -51,6 +51,26 @@ describe('proxy', () => {
       '/dashboard/traffic',
     );
   });
+
+  it('opens the landing a signed-in person chose from the app’s address and the sign-in pages', async () => {
+    session.user = { id: 'user-1' };
+    try {
+      for (const url of [
+        'https://app.example.com/',
+        'https://app.example.com/sign-in',
+        'https://app.example.com/en/sign-up',
+      ]) {
+        const res = await proxy(new NextRequest(url));
+        const location = new URL(res.headers.get('location')!);
+        expect(`${location.pathname}${location.search}`, url).toBe('/dashboard?start=1');
+      }
+    } finally {
+      session.user = null;
+    }
+    // Signed out, the app's address is the sign-in page, as before.
+    const res = await proxy(new NextRequest('https://app.example.com/'));
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/sign-in');
+  });
 });
 
 /**

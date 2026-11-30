@@ -18940,6 +18940,7 @@
     "description": "Manage your project and account settings.",
     "account": "Account",
     "accountDescription": "Your profile and sign-in details.",
+    "profile": "Profile",
     "general": "General",
     "apiKeys": "MCP & API Keys",
     "team": "Team",
@@ -19407,6 +19408,37 @@
           "tooMany": "You have sent a lot of suggestions today. Try again tomorrow.",
           "server": "Couldn’t send your suggestion. Try again."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Language & time",
+      "description": "Your time zone and the language of your screens, for you only."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "theme": {
+        "title": "Theme",
+        "hint": "Also one click away at the bottom of the left menu (sun / moon icon).",
+        "system": "System",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "sidebar": {
+        "title": "Sidebar",
+        "hint": "Same as the pin button at the bottom of the menu.",
+        "keepOpen": "Keep open",
+        "keepOpenHint": "The menu stays pinned next to the page.",
+        "autoHide": "Auto-hide",
+        "autoHideHint": "Shrinks to icons when the mouse leaves, opens again on hover."
+      },
+      "openIn": {
+        "title": "Open Ansvisor in",
+        "hint": "Where you land after signing in.",
+        "chat": "Chat",
+        "workspace": "Workspace",
+        "last": "Last used",
+        "saved": "Saved for your next sign-in",
+        "saveFailed": "Couldn’t save it. Try again."
       }
     },
     "save": "Save changes",

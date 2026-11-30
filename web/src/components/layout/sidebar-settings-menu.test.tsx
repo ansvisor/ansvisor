@@ -147,8 +147,10 @@ describe('the sidebar on Settings', () => {
       ['chatApi', 'Chat & API'],
     ]);
     expect(items()).toEqual([
-      ['/dashboard/settings/account', 'Account'],
+      ['/dashboard/settings/account', 'Profile'],
       ['/dashboard/settings/notifications', 'Notifications'],
+      ['/dashboard/settings/language', 'Language & time'],
+      ['/dashboard/settings/appearance', 'Appearance'],
       ['/dashboard/settings/organization', 'Organization'],
       ['/dashboard/settings/roles-access', 'Team & access'],
       ['/dashboard/settings/menu-access', 'Menu accessNew'],
@@ -203,7 +205,16 @@ describe('the sidebar on Settings', () => {
     expect(link('billing')?.getAttribute('aria-current')).toBeNull();
   });
 
-  it('opens Account on /dashboard/settings with no section named', async () => {
+  it('names each of the Account group’s pages with its own icon and the menu’s motion', async () => {
+    await render();
+    const icon = (section: string) => link(section)?.querySelector('svg[data-nav-motion]');
+    expect(icon('language')?.getAttribute('data-nav-motion')).toBe('lift');
+    expect(icon('language')?.getAttribute('class')).toContain('lucide-languages');
+    expect(icon('appearance')?.getAttribute('data-nav-motion')).toBe('lift');
+    expect(icon('appearance')?.getAttribute('class')).toContain('lucide-sun-moon');
+  });
+
+  it('opens Account (Profile) on /dashboard/settings with no section named', async () => {
     nav.pathname = '/dashboard/settings';
     await render();
     expect(link('account')?.getAttribute('aria-current')).toBe('page');

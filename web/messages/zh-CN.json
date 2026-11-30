@@ -19286,6 +19286,7 @@
     "description": "管理您的项目与账户设置。",
     "account": "账户",
     "accountDescription": "您的个人资料与登录详情。",
+    "profile": "个人资料",
     "general": "通用",
     "apiKeys": "MCP 与 API 密钥",
     "team": "团队",
@@ -19753,6 +19754,37 @@
           "tooMany": "您今天提交的建议过多。请明天重试。",
           "server": "无法发送您的建议。请重试。"
         }
+      }
+    },
+    "languageTime": {
+      "title": "语言和时间",
+      "description": "仅对您生效的时区和界面语言。"
+    },
+    "appearance": {
+      "title": "外观",
+      "theme": {
+        "title": "主题",
+        "hint": "也可在左侧菜单底部一键切换（太阳/月亮图标）。",
+        "system": "跟随系统",
+        "light": "浅色",
+        "dark": "深色"
+      },
+      "sidebar": {
+        "title": "侧边栏",
+        "hint": "与菜单底部的固定按钮相同。",
+        "keepOpen": "保持展开",
+        "keepOpenHint": "菜单固定在页面旁边。",
+        "autoHide": "自动隐藏",
+        "autoHideHint": "鼠标移开时收起为图标，悬停时再次展开。"
+      },
+      "openIn": {
+        "title": "Ansvisor 打开位置",
+        "hint": "登录后进入的位置。",
+        "chat": "聊天",
+        "workspace": "工作区",
+        "last": "上次使用",
+        "saved": "已保存，下次登录时生效",
+        "saveFailed": "无法保存。请重试。"
       }
     },
     "save": "保存更改",

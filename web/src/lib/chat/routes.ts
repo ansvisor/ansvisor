@@ -160,6 +160,8 @@ const SETTINGS_NAMES: Partial<Record<(typeof SETTINGS_SECTIONS)[number], string>
   'roles-access': settingsT('teamRolesAccess'),
   'menu-access': settingsT('menuAccess.title'),
   notifications: settingsT('notifications'),
+  language: settingsT('languageTime.title'),
+  appearance: settingsT('appearance.title'),
   integrations: settingsT('integrations'),
   'api-keys': settingsT('apiKeys'),
   'ai-providers': settingsT('aiProviders'),

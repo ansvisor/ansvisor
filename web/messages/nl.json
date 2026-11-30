@@ -19335,6 +19335,7 @@
     "description": "Beheer uw project- en accountinstellingen.",
     "account": "Account",
     "accountDescription": "Uw profiel en inloggegevens.",
+    "profile": "Profiel",
     "general": "Algemeen",
     "apiKeys": "MCP- & API-sleutels",
     "team": "Team",
@@ -19802,6 +19803,37 @@
           "tooMany": "U heeft vandaag al veel suggesties verzonden. Probeer het morgen opnieuw.",
           "server": "Kon uw suggestie niet verzenden. Probeer het opnieuw."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Taal en tijd",
+      "description": "Uw tijdzone en de taal van uw schermen, alleen voor u."
+    },
+    "appearance": {
+      "title": "Weergave",
+      "theme": {
+        "title": "Thema",
+        "hint": "Ook met één klik onderaan het linkermenu (zon/maan-pictogram).",
+        "system": "Systeem",
+        "light": "Licht",
+        "dark": "Donker"
+      },
+      "sidebar": {
+        "title": "Zijbalk",
+        "hint": "Hetzelfde als de vastzetknop onderaan het menu.",
+        "keepOpen": "Open houden",
+        "keepOpenHint": "Het menu blijft naast de pagina vastgezet.",
+        "autoHide": "Automatisch verbergen",
+        "autoHideHint": "Krimpt tot pictogrammen als de muis weggaat en opent weer bij aanwijzen."
+      },
+      "openIn": {
+        "title": "Ansvisor openen in",
+        "hint": "Waar u terechtkomt na het inloggen.",
+        "chat": "Chat",
+        "workspace": "Werkruimte",
+        "last": "Laatst gebruikt",
+        "saved": "Opgeslagen voor uw volgende login",
+        "saveFailed": "Kan niet opslaan. Probeer het opnieuw."
       }
     },
     "save": "Wijzigingen opslaan",

@@ -10,6 +10,13 @@ describe('resolveSettingsSection', () => {
     expect(resolveSettingsSection('notifications', selfHost)).toBe('notifications');
   });
 
+  it('opens Language & time and Appearance at their own addresses (2026-11-30)', () => {
+    expect(resolveSettingsSection('language', cloud)).toBe('language');
+    expect(resolveSettingsSection('appearance', selfHost)).toBe('appearance');
+    // Account's address still opens it (Profile on the menu).
+    expect(resolveSettingsSection('account', selfHost)).toBe('account');
+  });
+
   it('reads the older names an address may carry', () => {
     expect(resolveSettingsSection('agent', cloud)).toBe('ai-providers');
     expect(resolveSettingsSection('project', selfHost)).toBe('organization');

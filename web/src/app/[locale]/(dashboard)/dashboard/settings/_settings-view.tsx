@@ -22,8 +22,8 @@ import { OrganizationSection } from '@/components/settings/organization-section'
 import { WhiteLabelSection } from '@/components/settings/white-label-section';
 import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
-import { TimeZoneField } from '@/components/settings/time-zone-field';
-import { LanguageField } from '@/components/settings/language-field';
+import { LanguageTimeSection } from '@/components/settings/language-time-section';
+import { AppearanceSection } from '@/components/settings/appearance-section';
 import { useCanManageMenus } from '@/components/providers/menu-access-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { YourAccessSlot } from '@/components/chat-access/your-access-card';
@@ -276,11 +276,12 @@ export function SettingsView({
             </p>
           )}
 
-          {/* Account */}
+          {/* Profile (Account's address): the name, sign-in details and sign-out.
+              The time zone and language are in Language & time (2026-11-30). */}
           {active === 'account' && (
             <Card>
               <CardHeader>
-                <CardTitle>{t('account')}</CardTitle>
+                <CardTitle>{t('profile')}</CardTitle>
                 <CardDescription>{t('accountDescription')}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -309,12 +310,6 @@ export function SettingsView({
                   {t('save')}
                 </Button>
                 <Separator className="my-2" />
-                {/* Saved as it changes, apart from Save changes above. */}
-                <TimeZoneField />
-                <Separator className="my-2" />
-                {/* The language of their own screens (LOC-005), saved as it is picked. */}
-                <LanguageField />
-                <Separator className="my-2" />
                 <Button
                   variant="outline"
                   onClick={handleSignOut}
@@ -335,6 +330,12 @@ export function SettingsView({
               <WorkAreasCard />
             </div>
           )}
+
+          {/* The person's time zone and screens' language, each saved as it is picked. */}
+          {active === 'language' && <LanguageTimeSection />}
+
+          {/* Theme, sidebar and where a sign-in opens. */}
+          {active === 'appearance' && <AppearanceSection />}
 
           {/* Organization */}
           {active === 'organization' && <OrganizationSection />}

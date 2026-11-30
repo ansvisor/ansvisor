@@ -19,6 +19,7 @@ import { ExtensionsProvider } from '@/components/extensions/extension-slot';
 import { activeExtensionIds, extensionMessagesFor } from '@/lib/extensions/server';
 import { isTourTopic } from '@/lib/chat/tour';
 import { readTourPrefs } from '@/lib/chat/tour-prefs';
+import { readOpenInPrefs } from '@/lib/chat/open-in-prefs';
 import { firstNameOf } from '@/lib/chat/home';
 import { importLegacyChats } from '@/lib/chat/legacy-import';
 import { pageOpenOf } from '@/lib/chat/page-open';
@@ -35,6 +36,7 @@ import { BrandLoader } from '@/components/providers/brand-loader';
 import { BrandGuard } from '@/components/providers/brand-guard';
 import { GettingStartedPageOpened } from '@/components/getting-started/page-opened';
 import { NavSeen } from '@/components/layout/nav-seen';
+import { AppModeRecorder } from '@/components/layout/app-mode-recorder';
 import { ConnectAiAppsDialog } from '@/components/connect-ai-apps/connect-ai-apps-dialog';
 import { getBrands } from '@/lib/actions/brand';
 import { menuOfProfile, menuSectionsFor, readRoleHidden } from '@/lib/menu-access';
@@ -144,6 +146,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     chatSettingsRead,
     chatOnOwnKey,
     tourRead,
+    openInRead,
   ] = await Promise.all([
     supabase
       .from('organizations')
@@ -180,6 +183,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
     // Where the person's product tour stands (00486), read on its own: a
     // database without those columns yet keeps the panel's choices above.
     chatOn ? readTourPrefs(supabase, user.id) : Promise.resolve(null),
+    // Open Ansvisor in's last mode (00572), read on its own for the same reason.
+    chatOn ? readOpenInPrefs(supabase, user.id) : Promise.resolve(null),
   ]);
   // Onboarding not finished opens the dashboard only while its admin has put
   // setup off with a plan active, or read-only once the plan lapsed after a
@@ -370,6 +375,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
                   <GettingStartedPageOpened />
                   {/* A menu dot's page opened: its dot clears. */}
                   <NavSeen />
+                  {/* Chat or Workspace, kept for Open Ansvisor in › Last used. */}
+                  {openInRead && <AppModeRecorder lastMode={openInRead.lastMode} />}
                   {/* Connect AI apps' window, opened from the menu item under Chat. */}
                   <ConnectAiAppsDialog />
                   <MenuAccessProvider hidden={menu.hidden} canManageMenus={menu.canManageMenus}>

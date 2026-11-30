@@ -19329,6 +19329,7 @@
     "description": "Zarządzaj ustawieniami projektu i konta.",
     "account": "Konto",
     "accountDescription": "Twój profil i dane logowania.",
+    "profile": "Profil",
     "general": "Ogólne",
     "apiKeys": "Klucze MCP i API",
     "team": "Zespół",
@@ -19796,6 +19797,37 @@
           "tooMany": "Wysłano dziś wiele sugestii. Spróbuj ponownie jutro.",
           "server": "Nie udało się wysłać sugestii. Spróbuj ponownie."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Język i czas",
+      "description": "Twoja strefa czasowa i język ekranów, tylko dla Ciebie."
+    },
+    "appearance": {
+      "title": "Wygląd",
+      "theme": {
+        "title": "Motyw",
+        "hint": "Też jednym kliknięciem na dole lewego menu (ikona słońca / księżyca).",
+        "system": "Systemowy",
+        "light": "Jasny",
+        "dark": "Ciemny"
+      },
+      "sidebar": {
+        "title": "Pasek boczny",
+        "hint": "To samo co przycisk przypięcia na dole menu.",
+        "keepOpen": "Pozostaw otwarty",
+        "keepOpenHint": "Menu pozostaje przypięte obok strony.",
+        "autoHide": "Automatyczne ukrywanie",
+        "autoHideHint": "Zwija się do ikon, gdy kursor go opuści, i otwiera ponownie po najechaniu."
+      },
+      "openIn": {
+        "title": "Otwieraj Ansvisor w",
+        "hint": "Gdzie trafiasz po zalogowaniu.",
+        "chat": "Czat",
+        "workspace": "Obszar roboczy",
+        "last": "Ostatnio używane",
+        "saved": "Zapisano na następne logowanie",
+        "saveFailed": "Nie udało się zapisać. Spróbuj ponownie."
       }
     },
     "save": "Zapisz zmiany",

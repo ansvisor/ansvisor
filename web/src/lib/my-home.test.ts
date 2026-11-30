@@ -42,6 +42,21 @@ vi.mock('@/lib/supabase/server', () => ({
   }),
 }));
 
+// Open Ansvisor in (00572): the person's choice, null while the new Chat is off.
+const openIn = vi.hoisted(() => ({
+  read: null as {
+    openIn: 'chat' | 'workspace' | 'last';
+    lastMode: 'chat' | 'workspace' | null;
+  } | null,
+  reads: 0,
+}));
+vi.mock('@/lib/chat/open-in-prefs', () => ({
+  readMyOpenIn: async () => {
+    openIn.reads += 1;
+    return openIn.read;
+  },
+}));
+
 const { readMyHome } = await import('./my-home');
 
 beforeEach(() => {
@@ -52,6 +67,8 @@ beforeEach(() => {
   results.reads = 0;
   results.brands = [{ id: 'b1' }, { id: 'b2' }];
   results.brandIds = null;
+  openIn.read = null;
+  openIn.reads = 0;
 });
 
 describe('readMyHome', () => {
@@ -97,5 +114,44 @@ describe('readMyHome', () => {
     expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
     menu.hidden = ['insights', 'prompts'];
     expect(await readMyHome()).toBe('/dashboard/action-center/today');
+  });
+});
+
+/**
+ * A sign-in with no page asked for (?start=): with the new Chat on, where the
+ * person chose in Settings › Appearance › Open Ansvisor in.
+ */
+describe('readMyHome at a sign-in’s landing', () => {
+  it('opens Chat Home for Chat, and for Last used when Chat was last', async () => {
+    results.rows = [{ id: 'r1' }];
+    openIn.read = { openIn: 'chat', lastMode: null };
+    expect(await readMyHome({ start: true })).toBe('/dashboard/chat');
+    openIn.read = { openIn: 'last', lastMode: 'chat' };
+    expect(await readMyHome({ start: true })).toBe('/dashboard/chat');
+  });
+
+  it('opens the home for Workspace, Last used in the Workspace or before any, as before', async () => {
+    results.rows = [{ id: 'r1' }];
+    openIn.read = { openIn: 'workspace', lastMode: 'chat' };
+    expect(await readMyHome({ start: true })).toBe('/dashboard/insights');
+    openIn.read = { openIn: 'last', lastMode: 'workspace' };
+    expect(await readMyHome({ start: true })).toBe('/dashboard/insights');
+    openIn.read = { openIn: 'last', lastMode: null };
+    expect(await readMyHome({ start: true })).toBe('/dashboard/insights');
+  });
+
+  it('opens the home while the new Chat is off, or Chat is off their menu', async () => {
+    openIn.read = null;
+    expect(await readMyHome({ start: true })).toBe('/dashboard/prompts/tracked');
+    openIn.read = { openIn: 'chat', lastMode: null };
+    menu.hidden = ['agent'];
+    expect(await readMyHome({ start: true })).toBe('/dashboard/prompts/tracked');
+  });
+
+  it('reads no choice without a landing, nor for a first run under way', async () => {
+    openIn.read = { openIn: 'chat', lastMode: null };
+    expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
+    expect(await readMyHome({ firstRun: true, start: true })).toBe('/dashboard/prompts/tracked');
+    expect(openIn.reads).toBe(0);
   });
 });

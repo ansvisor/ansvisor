@@ -4,8 +4,8 @@ route: /dashboard/chat/scheduled
 keywords: [schedule, scheduled job, scheduled page, every monday, recurring report, ready by, due time, due date, keep working, create schedule, repeat, run now, take over, no change, didn't run, paused, job time zone, outside the workspace, client email, external recipient]
 synonyms: [run later, run on repeat, weekly report automatically, remind me, automate a chat, email a client, send report to customer]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -19,7 +19,7 @@ The card shows the job as it will be made, and you can change it before you clic
 
 - **Job**: the job's name.
 - **What Chat does each run**: what Chat is asked each time, or the skill it runs.
-- **When**: a day and time, or a repeat. The line under it says how Chat read it, with your time zone and the next run. A day with no time runs at 09:00. The time zone is the one in **Settings › Account › Time zone**, or your browser's while that is **Automatic**.
+- **When**: a day and time, or a repeat. The line under it says how Chat read it, with your time zone and the next run. A day with no time runs at 09:00. The time zone is the one in **Settings › Language & time › Time zone**, or your browser's while that is **Automatic**.
 - **Deliver to**: **Chat**, **Email** or **Chat + Email**.
 - **Notify only if the answer changed**: for jobs that repeat.
 

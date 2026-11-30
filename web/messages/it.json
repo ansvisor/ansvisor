@@ -19335,6 +19335,7 @@
     "description": "Gestisci le impostazioni del progetto e dell'account.",
     "account": "Account",
     "accountDescription": "Il tuo profilo e i dettagli di accesso.",
+    "profile": "Profilo",
     "general": "Generale",
     "apiKeys": "Chiavi MCP e API",
     "team": "Team",
@@ -19802,6 +19803,37 @@
           "tooMany": "Hai inviato molti suggerimenti oggi. Riprova domani.",
           "server": "Impossibile inviare il suggerimento. Riprova."
         }
+      }
+    },
+    "languageTime": {
+      "title": "Lingua e ora",
+      "description": "Il tuo fuso orario e la lingua delle tue schermate, solo per te."
+    },
+    "appearance": {
+      "title": "Aspetto",
+      "theme": {
+        "title": "Tema",
+        "hint": "A un clic anche in fondo al menu a sinistra (icona sole / luna).",
+        "system": "Sistema",
+        "light": "Chiaro",
+        "dark": "Scuro"
+      },
+      "sidebar": {
+        "title": "Barra laterale",
+        "hint": "Come il pulsante puntina in fondo al menu.",
+        "keepOpen": "Mantieni aperta",
+        "keepOpenHint": "Il menu resta fissato accanto alla pagina.",
+        "autoHide": "Nascondi automaticamente",
+        "autoHideHint": "Si riduce a icone quando il mouse esce e si riapre al passaggio."
+      },
+      "openIn": {
+        "title": "Apri Ansvisor in",
+        "hint": "Dove arrivi dopo l'accesso.",
+        "chat": "Chat",
+        "workspace": "Workspace",
+        "last": "Ultimo usato",
+        "saved": "Salvato per il prossimo accesso",
+        "saveFailed": "Impossibile salvare. Riprova."
       }
     },
     "save": "Salva modifiche",

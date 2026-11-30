@@ -19310,6 +19310,7 @@
     "description": "프로젝트 및 계정 설정을 관리합니다.",
     "account": "계정",
     "accountDescription": "프로필 및 로그인 세부 정보입니다.",
+    "profile": "프로필",
     "general": "일반",
     "apiKeys": "MCP 및 API 키",
     "team": "팀",
@@ -19777,6 +19778,37 @@
           "tooMany": "오늘 너무 많은 제안을 보내셨습니다. 내일 다시 시도해 주세요.",
           "server": "제안을 보내지 못했습니다. 다시 시도해 주세요."
         }
+      }
+    },
+    "languageTime": {
+      "title": "언어 및 시간",
+      "description": "나에게만 적용되는 시간대와 화면 언어입니다."
+    },
+    "appearance": {
+      "title": "모양",
+      "theme": {
+        "title": "테마",
+        "hint": "왼쪽 메뉴 하단의 해/달 아이콘으로도 한 번에 바꿀 수 있습니다.",
+        "system": "시스템",
+        "light": "라이트",
+        "dark": "다크"
+      },
+      "sidebar": {
+        "title": "사이드바",
+        "hint": "메뉴 하단의 고정 버튼과 같은 설정입니다.",
+        "keepOpen": "열어두기",
+        "keepOpenHint": "메뉴가 페이지 옆에 고정됩니다.",
+        "autoHide": "자동 숨기기",
+        "autoHideHint": "마우스가 벗어나면 아이콘으로 줄어들고, 마우스를 올리면 다시 열립니다."
+      },
+      "openIn": {
+        "title": "Ansvisor 시작 화면",
+        "hint": "로그인 후 이동하는 곳입니다.",
+        "chat": "채팅",
+        "workspace": "워크스페이스",
+        "last": "마지막 사용",
+        "saved": "다음 로그인에 적용되도록 저장했습니다",
+        "saveFailed": "저장하지 못했습니다. 다시 시도해 주세요."
       }
     },
     "save": "변경사항 저장",

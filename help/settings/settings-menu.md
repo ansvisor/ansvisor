@@ -17,7 +17,7 @@ When you open Settings, the left menu lists Settings' sections in place of Ansvi
 
 The sections are in four groups, each with an icon:
 
-- **Account**: **Account** and **Notifications**.
+- **Account**: **Profile**, **Notifications**, **Language & time** and **Appearance**.
 - **Workspace**: **Organization**, **Team & access** (**Team** where Chat isn't on), **Menu access** and **Plans & billing**.
 - **Brand & data**: **Integrations**, **AI Providers**, **Content**, **Authors** and **White label**.
 - **Chat & API**: **Chat** and **MCP & API Keys**.
