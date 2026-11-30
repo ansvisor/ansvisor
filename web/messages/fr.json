@@ -10327,6 +10327,114 @@
       "warning": "{label} (avertissement)"
     }
   },
+  "auditGoogle": {
+    "title": "Éligibilité à Google AI Overviews et AI Mode",
+    "notScored": "Non inclus dans le score",
+    "intro": "Google peut afficher une page dans AI Overviews et AI Mode quand elle est indexée et peut afficher un extrait. Rien d'autre n'est nécessaire.",
+    "info": "Vérifiez que le site est inclus dans Search Console › generative AI features (fonctionnalités d'IA générative).",
+    "cantVerify": "Vérification impossible",
+    "status": {
+      "pass": "Réussi",
+      "warn": "Avertissement",
+      "fail": "Échec",
+      "na": "Non vérifié"
+    },
+    "finding": "Constat",
+    "fix": "Corriger",
+    "copyCode": "Copier le code",
+    "markFixed": "Marquer comme corrigé",
+    "rechecking": "Nouvelle vérification de la page…",
+    "recheckPassed": "{label} est maintenant réussi.",
+    "recheckStill": "{status, select, fail {{label} est toujours en échec.} warn {{label} affiche toujours un avertissement.} other {{label} n'a pas pu être vérifié.}}",
+    "recheckFailed": "La page n'a pas pu être vérifiée à nouveau. Réessayez plus tard.",
+    "recheckUnreadable": "La page n'a pas pu être lue. Réessayez plus tard ou relancez un audit.",
+    "recheckedAt": "Vérifié à nouveau : {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexable",
+        "what": "La page répond 200, rien n'interdit à Google de l'indexer (une balise meta robots ou l'en-tête X-Robots-Tag, y compris ceux propres à googlebot), et sa balise canonical pointe vers la page elle-même ou vers une page valide."
+      },
+      "google-snippet": {
+        "label": "Extrait autorisé",
+        "what": "Google peut afficher un extrait de la page : pas de nosnippet, pas de max-snippet à 0 ou sous 50 caractères, et pas de data-nosnippet sur le texte principal. AI Overviews et AI Mode n'utilisent que le texte qu'un extrait peut afficher."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot peut lire la page",
+        "what": "robots.txt autorise Googlebot à lire cette adresse (son propre groupe, sinon le groupe *), et la page répond à une requête en tant que Googlebot avec la page, pas avec un blocage ou une vérification."
+      },
+      "google-main-text": {
+        "label": "Texte principal dans le HTML de la page",
+        "what": "Le texte principal de la page est du texte dans le HTML envoyé par le serveur, et pas seulement ajouté plus tard par JavaScript ou affiché dans des images."
+      },
+      "google-date-consistency": {
+        "label": "Dates cohérentes",
+        "what": "La date affichée sur la page, datePublished et dateModified, et le lastmod du sitemap concordent, et dateModified ne change que lorsque le texte principal change."
+      }
+    },
+    "findings": {
+      "http_ok": "La page a répondu {status}.",
+      "http_not_ok": "La page a répondu {status} au lieu de 200, donc Google ne l'indexera pas.",
+      "meta_noindex": "{source, select, googlebot {La balise meta googlebot} other {La balise meta robots}} indique {directive} : Google n'indexera pas la page.",
+      "header_noindex": "L'en-tête X-Robots-Tag indique {directive} : Google n'indexera pas la page.",
+      "no_noindex": "Aucun noindex dans les balises meta robots ou googlebot, ni dans l'en-tête X-Robots-Tag.",
+      "header_unread": "L'en-tête X-Robots-Tag n'a pas pu être lu : la page n'a pas répondu aux requêtes de test.",
+      "canonical_missing": "Pas de balise canonical : Google choisit lui-même l'adresse canonique de la page.",
+      "canonical_self": "La balise canonical pointe vers la page elle-même.",
+      "canonical_other_page": "La balise canonical pointe vers une autre page active du site, {target} : Google affichera très probablement cette page à la place.",
+      "canonical_invalid": "La balise canonical n'est pas une adresse valide, donc Google l'ignore.",
+      "canonical_other_host": "La balise canonical pointe vers un autre site : {target}.",
+      "canonical_redirect": "La balise canonical pointe vers {target}, qui redirige.",
+      "canonical_noindex": "La balise canonical pointe vers {target}, qui demande à ne pas être indexée.",
+      "canonical_not_found": "La balise canonical pointe vers {target}, qui n'existe pas.",
+      "canonical_error_status": "La balise canonical pointe vers {target}, qui a répondu {status}.",
+      "canonical_unreadable": "La balise canonical pointe vers {target}, qui n'a pas pu être lue.",
+      "nosnippet": "{source, select, header {L'en-tête X-Robots-Tag} googlebot {La balise meta googlebot} other {La balise meta robots}} indique nosnippet : Google n'affiche aucun extrait et n'utilisera pas le texte de la page dans AI Overviews ou AI Mode.",
+      "max_snippet_zero": "{source, select, header {L'en-tête X-Robots-Tag} googlebot {La balise meta googlebot} other {La balise meta robots}} fixe max-snippet à 0 : Google ne peut rien citer de la page.",
+      "max_snippet_low": "{source, select, header {L'en-tête X-Robots-Tag} googlebot {La balise meta googlebot} other {La balise meta robots}} fixe max-snippet à {value} caractères : les réponses IA ne peuvent citer que très peu de la page.",
+      "snippet_ok": "Pas de nosnippet, et pas de max-snippet sous 50 caractères.",
+      "data_nosnippet_main": "data-nosnippet couvre {percent} % du texte principal : Google n'utilisera pas ce texte.",
+      "data_nosnippet_side": "data-nosnippet marque {count, plural, one {# bloc} other {# blocs}}, pas le texte principal.",
+      "robots_none": "Pas de robots.txt : Googlebot peut lire toutes les pages.",
+      "robots_allowed": "robots.txt autorise Googlebot à lire cette page{group, select, googlebot { (par ses règles propres à Googlebot)} star { (par les règles pour tous les robots)} other {}}.",
+      "robots_blocked": "robots.txt interdit cette page à Googlebot : {rule}, dans {group, select, googlebot {les règles propres à Googlebot} other {les règles pour tous les robots}}.",
+      "live_not_tested": "La page n'a pas été demandée en tant que Googlebot, donc seul robots.txt a été lu.",
+      "live_ok": "Demandée en tant que Googlebot, la page a répondu {status}.",
+      "cant_verify_refused": "Vérification impossible : demandée en tant que Googlebot, la page a répondu {status}, alors que la requête d'Ansvisor est passée. Les pare-feux refusent souvent les requêtes qui se présentent seulement comme Googlebot et laissent tout de même passer le vrai.",
+      "cant_verify_challenge": "Vérification impossible : demandée en tant que Googlebot, la page a répondu par une vérification anti-bot, alors que la requête d'Ansvisor est passée. Les pare-feux vérifient souvent les requêtes qui se présentent seulement comme Googlebot et laissent tout de même passer le vrai.",
+      "cant_verify_no_answer": "Vérification impossible : demandée en tant que Googlebot, la page n'a pas répondu à temps, alors que la requête d'Ansvisor est passée.",
+      "cant_verify_all": "Vérification impossible : le site a refusé à la fois la requête d'Ansvisor et la requête en tant que Googlebot. Il laisse peut-être tout de même passer le vrai Googlebot.",
+      "main_images_only": "La page n'a presque pas de texte ({words, plural, one {# mot} other {# mots}}) et {images, plural, one {# image} other {# images}} : son contenu principal semble se trouver dans des images.",
+      "main_too_short": "Trop peu de texte principal à vérifier ({words, plural, one {# mot} other {# mots}}).",
+      "main_in_html": "{percent} % du texte principal se trouve dans le HTML avant l'exécution de JavaScript.",
+      "main_js_only": "{percent} % du texte principal n'apparaît qu'après l'exécution de JavaScript.",
+      "main_not_compared": "Il n'y a pas de HTML d'avant JavaScript à comparer : aucune requête de test n'a obtenu la page.",
+      "modified_before_published": "dateModified ({modified}) est antérieure à datePublished ({published}).",
+      "visible_vs_jsonld": "La date affichée sur la page ({visible}) ne correspond ni à datePublished ({published}) ni à dateModified ({modified}).",
+      "lastmod_vs_modified": "Le lastmod du sitemap ({lastmod}) ne correspond pas à la date la plus récente de la page ({modified}).",
+      "lastmod_vs_visible": "Le lastmod du sitemap ({lastmod}) ne correspond pas à la date affichée sur la page ({visible}).",
+      "modified_without_change": "dateModified est passée de {previous} à {modified} depuis le dernier audit, mais le texte principal n'a pas changé.",
+      "not_in_sitemap": "La page ne figure pas dans les fichiers sitemap lus, donc son lastmod n'a pas été comparé.",
+      "dates_match": "Les dates concordent : {date}.",
+      "one_date": "Une seule date trouvée ({date}) : rien à comparer.",
+      "no_dates": "Aucune date à comparer : pas de date sur la page, ni datePublished ni dateModified.",
+      "check_error": "Cette vérification n'a pas pu s'exécuter sur la page."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Retirez noindex de la balise meta robots de la page, ou passez-la à index, pour que Google puisse indexer la page.",
+      "remove_noindex_header": "Retirez noindex de l'en-tête X-Robots-Tag que votre serveur ou votre CDN envoie pour cette page.",
+      "serve_ok": "Faites en sorte que la page se charge sans erreur : corrigez l'erreur serveur ou liez plutôt l'adresse active de la page.",
+      "fix_canonical": "Faites pointer la balise canonical vers l'adresse de cette page, ou vers une page active de votre site qui se charge sans erreur.",
+      "remove_nosnippet": "Retirez nosnippet de la balise meta robots ou de l'en-tête X-Robots-Tag, pour que Google puisse citer la page.",
+      "raise_max_snippet": "Retirez max-snippet, ou supprimez sa limite, pour que les réponses IA puissent citer assez de la page.",
+      "remove_data_nosnippet": "Retirez data-nosnippet du texte principal. Gardez-le seulement sur les blocs que Google ne doit pas citer, comme une barre latérale.",
+      "allow_googlebot": "Dans robots.txt, retirez la règle Disallow qui interdit cette page à Googlebot, ou ajoutez cette ligne Allow au même groupe.",
+      "verify_in_search_console": "Ouvrez Search Console › Inspection de l'URL, lancez un test en direct sur cette page et vérifiez que Googlebot obtient la page.",
+      "server_render_main": "Placez le texte principal dans le HTML envoyé par votre serveur, avec un rendu côté serveur ou un prérendu, pas seulement après l'exécution de JavaScript.",
+      "text_not_images": "Rédigez le contenu principal sous forme de texte sur la page. Gardez les images pour illustrer, chacune avec un texte alternatif.",
+      "align_dates": "Affichez la même date de mise à jour sur la page, dans dateModified et dans le lastmod du sitemap.",
+      "modified_only_on_change": "Ne modifiez dateModified que lorsque le texte principal change, pas à chaque publication ou build."
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

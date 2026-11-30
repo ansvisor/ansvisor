@@ -10315,6 +10315,114 @@
       "warning": "{label} (uyarı)"
     }
   },
+  "auditGoogle": {
+    "title": "Google AI Overviews ve AI Mode uygunluğu",
+    "notScored": "Puana dahil değil",
+    "intro": "Google, dizine eklenmiş ve snippet gösterilebilen bir sayfayı AI Overviews ve AI Mode'da gösterebilir. Başka bir şey gerekmez.",
+    "info": "Sitenin Search Console › generative AI features (üretken yapay zeka özellikleri) ayarına dahil olduğundan emin olun.",
+    "cantVerify": "Doğrulanamıyor",
+    "status": {
+      "pass": "Geçti",
+      "warn": "Uyarı",
+      "fail": "Başarısız",
+      "na": "Kontrol edilmedi"
+    },
+    "finding": "Bulgu",
+    "fix": "Düzeltme",
+    "copyCode": "Kodu kopyala",
+    "markFixed": "Düzeltildi olarak işaretle",
+    "rechecking": "Sayfa yeniden kontrol ediliyor…",
+    "recheckPassed": "{label} artık geçiyor.",
+    "recheckStill": "{status, select, fail {{label} hâlâ başarısız.} warn {{label} hâlâ uyarı veriyor.} other {{label} kontrol edilemedi.}}",
+    "recheckFailed": "Sayfa yeniden kontrol edilemedi. Daha sonra tekrar deneyin.",
+    "recheckUnreadable": "Sayfa okunamadı. Daha sonra tekrar deneyin ya da sayfayı yeniden denetleyin.",
+    "recheckedAt": "Yeniden kontrol edildi: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Dizine eklenebilir",
+        "what": "Sayfa 200 yanıtı veriyor, hiçbir şey Google'a sayfayı dizine eklememesini söylemiyor (robots meta etiketi ya da X-Robots-Tag başlığı, googlebot'a özel olanlar dahil) ve canonical etiketi sayfanın kendisini ya da geçerli bir sayfayı gösteriyor."
+      },
+      "google-snippet": {
+        "label": "Snippet'e izin var",
+        "what": "Google sayfadan snippet gösterebilir: nosnippet yok, 0 ya da 50 karakterin altında max-snippet yok, ana metnin üzerinde data-nosnippet yok. AI Overviews ve AI Mode yalnızca snippet'te gösterilebilecek metni kullanır."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot sayfayı okuyabiliyor",
+        "what": "robots.txt Googlebot'un bu adresi okumasına izin veriyor (kendi grubu, yoksa * grubu) ve sayfa Googlebot olarak yapılan isteğe engel ya da doğrulama sayfasıyla değil, sayfanın kendisiyle yanıt veriyor."
+      },
+      "google-main-text": {
+        "label": "Ana metin sayfanın HTML'inde",
+        "what": "Sayfanın ana metni, sunucunun gönderdiği HTML'de metin olarak yer alıyor; yalnızca sonradan JavaScript ile eklenmiyor ya da görsellerin içinde gösterilmiyor."
+      },
+      "google-date-consistency": {
+        "label": "Tarihler tutarlı",
+        "what": "Sayfada gösterilen tarih, datePublished ve dateModified ile site haritasındaki lastmod aynı şeyi söylüyor; dateModified yalnızca ana metin değiştiğinde değişiyor."
+      }
+    },
+    "findings": {
+      "http_ok": "Sayfa {status} yanıtı verdi.",
+      "http_not_ok": "Sayfa 200 değil {status} yanıtı verdi, bu yüzden Google onu dizine eklemez.",
+      "meta_noindex": "{source, select, googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} {directive} diyor: Google sayfayı dizine eklemez.",
+      "header_noindex": "X-Robots-Tag başlığı {directive} diyor: Google sayfayı dizine eklemez.",
+      "no_noindex": "Robots ya da googlebot meta etiketlerinde ve X-Robots-Tag başlığında noindex yok.",
+      "header_unread": "X-Robots-Tag başlığı okunamadı: sayfa test isteklerine yanıt vermedi.",
+      "canonical_missing": "Canonical etiketi yok: Google sayfanın canonical adresini kendisi seçer.",
+      "canonical_self": "Canonical etiketi sayfanın kendisini gösteriyor.",
+      "canonical_other_page": "Canonical etiketi sitenin canlı başka bir sayfasını gösteriyor ({target}): Google büyük olasılıkla bunun yerine o sayfayı gösterir.",
+      "canonical_invalid": "Canonical etiketi geçerli bir adres değil, bu yüzden Google onu yok sayar.",
+      "canonical_other_host": "Canonical etiketi başka bir siteyi gösteriyor: {target}.",
+      "canonical_redirect": "Canonical etiketi yönlendirme yapan {target} adresini gösteriyor.",
+      "canonical_noindex": "Canonical etiketi dizine eklenmemeyi isteyen {target} adresini gösteriyor.",
+      "canonical_not_found": "Canonical etiketi artık var olmayan {target} adresini gösteriyor.",
+      "canonical_error_status": "Canonical etiketi {status} yanıtı veren {target} adresini gösteriyor.",
+      "canonical_unreadable": "Canonical etiketi okunamayan {target} adresini gösteriyor.",
+      "nosnippet": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} nosnippet diyor: Google snippet göstermez ve sayfanın metnini AI Overviews ya da AI Mode'da kullanmaz.",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} max-snippet değerini 0 yapıyor: Google sayfadan hiçbir şey alıntılayamaz.",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} max-snippet değerini {value} karakter yapıyor: yapay zeka yanıtları sayfadan çok az alıntı yapabilir.",
+      "snippet_ok": "nosnippet yok, 50 karakterin altında max-snippet de yok.",
+      "data_nosnippet_main": "data-nosnippet ana metnin %{percent} kadarını kapsıyor: Google bu metni kullanmaz.",
+      "data_nosnippet_side": "data-nosnippet ana metni değil, {count, plural, one {# bloğu} other {# bloğu}} işaretliyor.",
+      "robots_none": "robots.txt yok: Googlebot her sayfayı okuyabilir.",
+      "robots_allowed": "robots.txt, Googlebot'un bu sayfayı okumasına izin veriyor{group, select, googlebot { (Googlebot'a özel kurallarla)} star { (tüm tarayıcılar için olan kurallarla)} other {}}.",
+      "robots_blocked": "robots.txt Googlebot'u bu sayfadan uzak tutuyor: {group, select, googlebot {Googlebot'a özel kurallardaki} other {tüm tarayıcılar için olan kurallardaki}} {rule}.",
+      "live_not_tested": "Sayfa Googlebot olarak istenmedi, bu yüzden yalnızca robots.txt okundu.",
+      "live_ok": "Googlebot olarak istendiğinde sayfa {status} yanıtı verdi.",
+      "cant_verify_refused": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa {status} yanıtı verdi, Ansvisor'ın kendi isteği ise içeri girdi. Güvenlik duvarları çoğu zaman yalnızca Googlebot olduğunu iddia eden istekleri reddeder ve gerçek Googlebot'u yine de içeri alır.",
+      "cant_verify_challenge": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa bir bot doğrulamasıyla yanıt verdi, Ansvisor'ın kendi isteği ise içeri girdi. Güvenlik duvarları çoğu zaman yalnızca Googlebot olduğunu iddia eden isteklere doğrulama sorar ve gerçek Googlebot'u yine de içeri alır.",
+      "cant_verify_no_answer": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa zamanında yanıt vermedi, Ansvisor'ın kendi isteği ise içeri girdi.",
+      "cant_verify_all": "Doğrulanamıyor: site hem Ansvisor'ın kendi isteğini hem de Googlebot olarak yapılan isteği reddetti. Gerçek Googlebot'u yine de içeri alıyor olabilir.",
+      "main_images_only": "Sayfada neredeyse hiç metin yok ({words, plural, one {# kelime} other {# kelime}}) ve {images, plural, one {# görsel} other {# görsel}} var: ana içerik görsellerin içinde gibi görünüyor.",
+      "main_too_short": "Kontrol için ana metin çok kısa ({words, plural, one {# kelime} other {# kelime}}).",
+      "main_in_html": "Ana metnin %{percent} kadarı JavaScript çalışmadan önceki HTML'de.",
+      "main_js_only": "Ana metnin %{percent} kadarı yalnızca JavaScript çalıştıktan sonra görünüyor.",
+      "main_not_compared": "Karşılaştırılacak JavaScript öncesi HTML yok: hiçbir test isteği sayfayı alamadı.",
+      "modified_before_published": "dateModified ({modified}), datePublished tarihinden ({published}) önce.",
+      "visible_vs_jsonld": "Sayfadaki tarih ({visible}) ne datePublished ({published}) ne de dateModified ({modified}) ile eşleşiyor.",
+      "lastmod_vs_modified": "Site haritasındaki lastmod ({lastmod}), sayfanın en son tarihiyle ({modified}) eşleşmiyor.",
+      "lastmod_vs_visible": "Site haritasındaki lastmod ({lastmod}), sayfadaki tarihle ({visible}) eşleşmiyor.",
+      "modified_without_change": "dateModified son denetimden bu yana {previous} tarihinden {modified} tarihine değişti, ama ana metin değişmedi.",
+      "not_in_sitemap": "Sayfa okunan site haritası dosyalarında yok, bu yüzden lastmod karşılaştırılmadı.",
+      "dates_match": "Tarihler tutarlı: {date}.",
+      "one_date": "Yalnızca bir tarih bulundu ({date}): karşılaştırılacak başka tarih yok.",
+      "no_dates": "Karşılaştırılacak tarih yok: sayfada tarih, datePublished ya da dateModified yok.",
+      "check_error": "Bu kontrol sayfada çalıştırılamadı."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google'ın sayfayı dizine ekleyebilmesi için robots meta etiketinden noindex'i kaldırın ya da değerini index yapın.",
+      "remove_noindex_header": "Sunucunuzun ya da CDN'inizin bu sayfa için gönderdiği X-Robots-Tag başlığından noindex'i kaldırın.",
+      "serve_ok": "Sayfanın hatasız yüklenmesini sağlayın: sunucu hatasını düzeltin ya da bunun yerine sayfanın canlı adresine bağlantı verin.",
+      "fix_canonical": "Canonical etiketini bu sayfanın kendi adresine ya da sitenizde hatasız yüklenen canlı bir sayfaya yönlendirin.",
+      "remove_nosnippet": "Google'ın sayfadan alıntı yapabilmesi için robots meta etiketinden ya da X-Robots-Tag başlığından nosnippet'i kaldırın.",
+      "raise_max_snippet": "Yapay zeka yanıtlarının sayfadan yeterince alıntı yapabilmesi için max-snippet'i kaldırın ya da sınırsız yapın.",
+      "remove_data_nosnippet": "data-nosnippet'i ana metinden kaldırın. Yalnızca Google'ın alıntılamaması gereken bloklarda, örneğin kenar çubuğunda tutun.",
+      "allow_googlebot": "robots.txt'de Googlebot'u bu sayfadan uzak tutan Disallow kuralını kaldırın ya da bu Allow satırını aynı gruba ekleyin.",
+      "verify_in_search_console": "Search Console › URL denetimi'ni açın, bu sayfa için canlı testi çalıştırın ve Googlebot'un sayfayı aldığını kontrol edin.",
+      "server_render_main": "Ana metni yalnızca JavaScript çalıştıktan sonra değil, sunucunuzun gönderdiği HTML'de verin: sunucu tarafında oluşturma ya da ön oluşturma kullanın.",
+      "text_not_images": "Ana içeriği sayfada metin olarak yazın. Görselleri açıklama için kullanın ve her birine alt metin ekleyin.",
+      "align_dates": "Sayfada, dateModified'da ve site haritasındaki lastmod'da aynı son güncelleme tarihini gösterin.",
+      "modified_only_on_change": "dateModified'ı her yayında ya da yeniden derlemede değil, yalnızca ana metin değiştiğinde değiştirin."
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

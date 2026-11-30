@@ -608,6 +608,49 @@ describe('AuditReport in the reader’s language', () => {
   });
 });
 
+describe('Google AI Overviews & AI Mode eligibility', () => {
+  const group = {
+    version: 1,
+    checkedAt: '2026-12-01T09:00:00.000Z',
+    info: ['search_console'],
+    checks: [
+      {
+        key: 'google-indexable',
+        status: 'fail' as const,
+        findings: [
+          {
+            code: 'meta_noindex',
+            status: 'fail' as const,
+            params: { source: 'robots', directive: 'noindex' },
+          },
+        ],
+        fixes: [{ key: 'remove_noindex_meta' }],
+      },
+    ],
+  };
+
+  it('is its own section, out of the summary of the signals and the score', () => {
+    const signals = [signal({ key: 'readability', status: 'pass' })];
+    act(() => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <AuditReport audit={{ ...audit([], { signals }), googleEligibility: group }} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(container.textContent).toContain('Google AI Overviews & AI Mode eligibility');
+    expect(container.textContent).toContain('Not part of the score');
+    // The signals' summary counts the signals alone: its failed count stays 0.
+    expect(container.textContent).toContain('1 passed');
+    expect(container.textContent).toContain('0 failed');
+  });
+
+  it('shows nothing for an audit from before the group', () => {
+    render([]);
+    expect(container.textContent).not.toContain('Google AI Overviews & AI Mode eligibility');
+  });
+});
+
 describe('a score’s band', () => {
   it('follows the number shown: the same 70 is never two bands', () => {
     expect(scoreBand(0.696)).toBe('good');

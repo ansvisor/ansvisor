@@ -10316,6 +10316,114 @@
       "warning": "{label}（警告）"
     }
   },
+  "auditGoogle": {
+    "title": "Google AI Overviews と AI Mode の表示対象条件",
+    "notScored": "スコア対象外",
+    "intro": "Google は、インデックスに登録され、スニペットを表示できるページを AI Overviews と AI Mode に表示できます。それ以外の条件はありません。",
+    "info": "Search Console › generative AI features（生成 AI 機能）でサイトが対象に含まれていることを確認してください。",
+    "cantVerify": "確認できません",
+    "status": {
+      "pass": "合格",
+      "warn": "警告",
+      "fail": "不合格",
+      "na": "未確認"
+    },
+    "finding": "検出結果",
+    "fix": "修正",
+    "copyCode": "コードをコピー",
+    "markFixed": "修正済みにする",
+    "rechecking": "ページを再確認しています…",
+    "recheckPassed": "{label}：合格になりました。",
+    "recheckStill": "{status, select, fail {{label}：まだ不合格です。} warn {{label}：まだ警告があります。} other {{label}：確認できませんでした。}}",
+    "recheckFailed": "ページを再確認できませんでした。後でもう一度お試しください。",
+    "recheckUnreadable": "ページを読み取れませんでした。後でもう一度試すか、ページを再監査してください。",
+    "recheckedAt": "再確認：{date}",
+    "checks": {
+      "google-indexable": {
+        "label": "インデックス登録可能",
+        "what": "ページが 200 を返し、Google にインデックス登録しないよう伝える指定（robots メタタグや X-Robots-Tag ヘッダー。googlebot 専用のものを含む）がなく、canonical タグがページ自身か有効なページを指していること。"
+      },
+      "google-snippet": {
+        "label": "スニペット可",
+        "what": "Google がページのスニペットを表示できること：nosnippet がなく、max-snippet が 0 や 50 文字未満でなく、本文に data-nosnippet がかかっていないこと。AI Overviews と AI Mode は、スニペットに表示できるテキストだけを使います。"
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot がページを読める",
+        "what": "robots.txt で Googlebot がこのアドレスを読めること（Googlebot 用のグループ、なければ * のグループ）、そして Googlebot としてのリクエストに、ブロックや確認画面ではなくページ自体が返ること。"
+      },
+      "google-main-text": {
+        "label": "本文がページの HTML にある",
+        "what": "ページの本文が、サーバーが送る HTML にテキストとして含まれていること。後から JavaScript で追加されるだけだったり、画像の中にだけあったりしないこと。"
+      },
+      "google-date-consistency": {
+        "label": "日付が一致している",
+        "what": "ページに表示された日付、datePublished と dateModified、サイトマップの lastmod が一致し、dateModified は本文が変わったときだけ更新されること。"
+      }
+    },
+    "findings": {
+      "http_ok": "ページは {status} を返しました。",
+      "http_not_ok": "ページは 200 ではなく {status} を返したため、Google はインデックスに登録しません。",
+      "meta_noindex": "{source, select, googlebot {googlebot メタタグ} other {robots メタタグ}}が {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "header_noindex": "X-Robots-Tag ヘッダーが {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "no_noindex": "robots・googlebot メタタグにも X-Robots-Tag ヘッダーにも noindex はありません。",
+      "header_unread": "X-Robots-Tag ヘッダーを読み取れませんでした。ページがテストリクエストに応答しませんでした。",
+      "canonical_missing": "canonical タグはありません。ページの正規アドレスは Google が選びます。",
+      "canonical_self": "canonical タグはページ自身を指しています。",
+      "canonical_other_page": "canonical タグはサイト内の別の公開ページ {target} を指しています。Google はおそらく代わりにそのページを表示します。",
+      "canonical_invalid": "canonical タグが有効なアドレスではないため、Google は無視します。",
+      "canonical_other_host": "canonical タグは別のサイトを指しています：{target}",
+      "canonical_redirect": "canonical タグはリダイレクトする {target} を指しています。",
+      "canonical_noindex": "canonical タグは、インデックス登録しないよう求めている {target} を指しています。",
+      "canonical_not_found": "canonical タグは存在しない {target} を指しています。",
+      "canonical_error_status": "canonical タグは {status} を返す {target} を指しています。",
+      "canonical_unreadable": "canonical タグは読み取れなかった {target} を指しています。",
+      "nosnippet": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が nosnippet を指定しています。Google はスニペットを表示せず、ページのテキストを AI Overviews や AI Mode で使いません。",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を 0 にしています。Google はページを一切引用できません。",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を {value} 文字にしています。AI の回答はページをほとんど引用できません。",
+      "snippet_ok": "nosnippet はなく、50 文字未満の max-snippet もありません。",
+      "data_nosnippet_main": "data-nosnippet が本文の {percent}% にかかっています。Google はそのテキストを使いません。",
+      "data_nosnippet_side": "data-nosnippet は本文ではなく {count, plural, other {# 個のブロック}}に付いています。",
+      "robots_none": "robots.txt はありません。Googlebot はすべてのページを読めます。",
+      "robots_allowed": "robots.txt は Googlebot にこのページの読み取りを許可しています{group, select, googlebot {（Googlebot 専用のルールによる）} star {（すべてのクローラー向けのルールによる）} other {}}。",
+      "robots_blocked": "robots.txt が Googlebot をこのページから締め出しています：{group, select, googlebot {Googlebot 専用のルール} other {すべてのクローラー向けのルール}}の {rule}。",
+      "live_not_tested": "Googlebot としてページを取得していないため、robots.txt だけを読みました。",
+      "live_ok": "Googlebot として取得すると、ページは {status} を返しました。",
+      "cant_verify_refused": "確認できません：Googlebot として取得するとページは {status} を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストを拒否しつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_challenge": "確認できません：Googlebot として取得するとページはボット確認画面を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストに確認を求めつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_no_answer": "確認できません：Googlebot として取得するとページは時間内に応答しませんでしたが、Ansvisor 自身のリクエストは通りました。",
+      "cant_verify_all": "確認できません：サイトは Ansvisor 自身のリクエストも Googlebot としてのリクエストも拒否しました。本物の Googlebot は通している可能性があります。",
+      "main_images_only": "ページにはテキストがほとんどなく（{words, plural, other {# 語}}）、画像が {images, plural, other {# 枚}}あります。本文が画像の中にあるようです。",
+      "main_too_short": "確認できるほどの本文がありません（{words, plural, other {# 語}}）。",
+      "main_in_html": "本文の {percent}% が、JavaScript 実行前の HTML にあります。",
+      "main_js_only": "本文の {percent}% は、JavaScript 実行後にしか表示されません。",
+      "main_not_compared": "比較できる JavaScript 実行前の HTML がありません。どのテストリクエストもページを取得できませんでした。",
+      "modified_before_published": "dateModified（{modified}）が datePublished（{published}）より前になっています。",
+      "visible_vs_jsonld": "ページ上の日付（{visible}）が datePublished（{published}）とも dateModified（{modified}）とも一致しません。",
+      "lastmod_vs_modified": "サイトマップの lastmod（{lastmod}）が、ページの最新の日付（{modified}）と一致しません。",
+      "lastmod_vs_visible": "サイトマップの lastmod（{lastmod}）が、ページ上の日付（{visible}）と一致しません。",
+      "modified_without_change": "前回の監査以降、dateModified は {previous} から {modified} に変わりましたが、本文は変わっていません。",
+      "not_in_sitemap": "読み取ったサイトマップにこのページがないため、lastmod は比較していません。",
+      "dates_match": "日付は一致しています：{date}",
+      "one_date": "日付が 1 つ（{date}）しか見つからず、比較するものがありません。",
+      "no_dates": "比較する日付がありません。ページ上の日付も datePublished も dateModified もありません。",
+      "check_error": "このページではこのチェックを実行できませんでした。"
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google がページをインデックスに登録できるよう、robots メタタグから noindex を削除するか、index にしてください。",
+      "remove_noindex_header": "サーバーや CDN がこのページに送る X-Robots-Tag ヘッダーから noindex を削除してください。",
+      "serve_ok": "ページがエラーなく読み込まれるようにしてください。サーバーエラーを直すか、代わりにページの公開中のアドレスにリンクしてください。",
+      "fix_canonical": "canonical タグを、このページ自身のアドレスか、エラーなく読み込まれるサイト内の公開ページに向けてください。",
+      "remove_nosnippet": "Google がページを引用できるよう、robots メタタグや X-Robots-Tag ヘッダーから nosnippet を削除してください。",
+      "raise_max_snippet": "AI の回答がページを十分に引用できるよう、max-snippet を削除するか、制限なしにしてください。",
+      "remove_data_nosnippet": "本文から data-nosnippet を削除してください。サイドバーなど、Google に引用させたくないブロックにだけ残してください。",
+      "allow_googlebot": "robots.txt で、Googlebot をこのページから締め出している Disallow ルールを削除するか、同じグループにこの Allow 行を追加してください。",
+      "verify_in_search_console": "Search Console › URL 検査を開き、このページで公開 URL をテストして、Googlebot がページを取得できるか確認してください。",
+      "server_render_main": "本文は JavaScript 実行後だけでなく、サーバーが送る HTML に含めてください。サーバーサイドレンダリングかプリレンダリングを使います。",
+      "text_not_images": "本文はページ上のテキストとして書いてください。画像は説明用にし、それぞれに代替テキストを付けてください。",
+      "align_dates": "ページ上、dateModified、サイトマップの lastmod で、同じ最終更新日を示してください。",
+      "modified_only_on_change": "dateModified は公開やビルドのたびではなく、本文が変わったときだけ更新してください。"
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

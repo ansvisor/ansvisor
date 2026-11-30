@@ -10274,6 +10274,114 @@
       "warning": "{label}（警告）"
     }
   },
+  "auditGoogle": {
+    "title": "Google AI Overviews 和 AI Mode 资格",
+    "notScored": "不计入评分",
+    "intro": "页面已被编入索引且可以显示摘要时，Google 就能在 AI Overviews 和 AI Mode 中展示它。无需其他条件。",
+    "info": "请确认网站已包含在 Search Console › generative AI features（生成式 AI 功能）中。",
+    "cantVerify": "无法验证",
+    "status": {
+      "pass": "通过",
+      "warn": "警告",
+      "fail": "未通过",
+      "na": "未检查"
+    },
+    "finding": "发现",
+    "fix": "修复方案",
+    "copyCode": "复制代码",
+    "markFixed": "标记为已修复",
+    "rechecking": "正在重新检查页面…",
+    "recheckPassed": "{label}：现已通过。",
+    "recheckStill": "{status, select, fail {{label}：仍未通过。} warn {{label}：仍有警告。} other {{label}：无法检查。}}",
+    "recheckFailed": "无法重新检查页面。请稍后再试。",
+    "recheckUnreadable": "无法读取页面。请稍后再试，或重新审核该页面。",
+    "recheckedAt": "已重新检查：{date}",
+    "checks": {
+      "google-indexable": {
+        "label": "可编入索引",
+        "what": "页面返回 200，没有任何内容要求 Google 不编入索引（robots meta 标签或 X-Robots-Tag 标头，包括仅针对 googlebot 的），且 canonical 标签指向页面本身或有效页面。"
+      },
+      "google-snippet": {
+        "label": "允许显示摘要",
+        "what": "Google 可以显示页面摘要：没有 nosnippet，没有为 0 或低于 50 个字符的 max-snippet，正文上也没有 data-nosnippet。AI Overviews 和 AI Mode 只使用摘要可以显示的文字。"
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot 可以读取页面",
+        "what": "robots.txt 允许 Googlebot 读取此地址（其专属组，否则为 * 组），且以 Googlebot 身份请求时，页面返回的是页面本身，而不是拦截或验证页。"
+      },
+      "google-main-text": {
+        "label": "正文在页面 HTML 中",
+        "what": "页面正文以文字形式存在于服务器发送的 HTML 中，而不是之后才由 JavaScript 添加，或只显示在图片里。"
+      },
+      "google-date-consistency": {
+        "label": "日期一致",
+        "what": "页面上显示的日期、datePublished 和 dateModified 以及站点地图的 lastmod 相互一致，且 dateModified 只在正文变化时才更新。"
+      }
+    },
+    "findings": {
+      "http_ok": "页面返回了 {status}。",
+      "http_not_ok": "页面返回了 {status} 而不是 200，因此 Google 不会将其编入索引。",
+      "meta_noindex": "{source, select, googlebot {googlebot meta 标签} other {robots meta 标签}}指定了 {directive}：Google 不会将页面编入索引。",
+      "header_noindex": "X-Robots-Tag 标头指定了 {directive}：Google 不会将页面编入索引。",
+      "no_noindex": "robots 或 googlebot meta 标签以及 X-Robots-Tag 标头中都没有 noindex。",
+      "header_unread": "无法读取 X-Robots-Tag 标头：页面没有响应测试请求。",
+      "canonical_missing": "没有 canonical 标签：Google 会自行选择页面的规范地址。",
+      "canonical_self": "canonical 标签指向页面本身。",
+      "canonical_other_page": "canonical 标签指向网站的另一个在线页面 {target}：Google 很可能会改为展示那个页面。",
+      "canonical_invalid": "canonical 标签不是有效地址，因此 Google 会忽略它。",
+      "canonical_other_host": "canonical 标签指向另一个网站：{target}。",
+      "canonical_redirect": "canonical 标签指向会重定向的 {target}。",
+      "canonical_noindex": "canonical 标签指向要求不被编入索引的 {target}。",
+      "canonical_not_found": "canonical 标签指向不存在的 {target}。",
+      "canonical_error_status": "canonical 标签指向返回 {status} 的 {target}。",
+      "canonical_unreadable": "canonical 标签指向无法读取的 {target}。",
+      "nosnippet": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}指定了 nosnippet：Google 不显示摘要，也不会在 AI Overviews 或 AI Mode 中使用页面文字。",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}将 max-snippet 设为 0：Google 无法引用页面的任何内容。",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}将 max-snippet 设为 {value} 个字符：AI 回答只能引用页面的极少内容。",
+      "snippet_ok": "没有 nosnippet，也没有低于 50 个字符的 max-snippet。",
+      "data_nosnippet_main": "data-nosnippet 覆盖了 {percent}% 的正文：Google 不会使用这些文字。",
+      "data_nosnippet_side": "data-nosnippet 标记了 {count, plural, other {# 个区块}}，而不是正文。",
+      "robots_none": "没有 robots.txt：Googlebot 可以读取所有页面。",
+      "robots_allowed": "robots.txt 允许 Googlebot 读取此页面{group, select, googlebot {（依据 Googlebot 专属规则）} star {（依据适用于所有爬虫的规则）} other {}}。",
+      "robots_blocked": "robots.txt 阻止 Googlebot 读取此页面：{group, select, googlebot {Googlebot 专属规则} other {适用于所有爬虫的规则}}中的 {rule}。",
+      "live_not_tested": "未以 Googlebot 身份请求页面，因此只读取了 robots.txt。",
+      "live_ok": "以 Googlebot 身份请求时，页面返回了 {status}。",
+      "cant_verify_refused": "无法验证：以 Googlebot 身份请求时页面返回了 {status}，而 Ansvisor 自身的请求可以访问。防火墙常会拒绝只是自称 Googlebot 的请求，同时仍放行真正的 Googlebot。",
+      "cant_verify_challenge": "无法验证：以 Googlebot 身份请求时页面返回了机器人验证，而 Ansvisor 自身的请求可以访问。防火墙常会对只是自称 Googlebot 的请求进行验证，同时仍放行真正的 Googlebot。",
+      "cant_verify_no_answer": "无法验证：以 Googlebot 身份请求时页面未及时响应，而 Ansvisor 自身的请求可以访问。",
+      "cant_verify_all": "无法验证：网站同时拒绝了 Ansvisor 自身的请求和以 Googlebot 身份发出的请求。它仍可能放行真正的 Googlebot。",
+      "main_images_only": "页面几乎没有文字（{words, plural, other {# 个词}}），却有 {images, plural, other {# 张图片}}：主要内容似乎在图片中。",
+      "main_too_short": "正文太少，无法检查（{words, plural, other {# 个词}}）。",
+      "main_in_html": "{percent}% 的正文在 JavaScript 运行前的 HTML 中。",
+      "main_js_only": "{percent}% 的正文只在 JavaScript 运行后才出现。",
+      "main_not_compared": "没有 JavaScript 运行前的 HTML 可供比较：没有任何测试请求获取到页面。",
+      "modified_before_published": "dateModified（{modified}）早于 datePublished（{published}）。",
+      "visible_vs_jsonld": "页面上的日期（{visible}）既不符合 datePublished（{published}），也不符合 dateModified（{modified}）。",
+      "lastmod_vs_modified": "站点地图的 lastmod（{lastmod}）与页面的最新日期（{modified}）不一致。",
+      "lastmod_vs_visible": "站点地图的 lastmod（{lastmod}）与页面上的日期（{visible}）不一致。",
+      "modified_without_change": "自上次审核以来，dateModified 从 {previous} 变为 {modified}，但正文没有变化。",
+      "not_in_sitemap": "读取的站点地图文件中没有此页面，因此没有比较其 lastmod。",
+      "dates_match": "日期一致：{date}。",
+      "one_date": "只找到一个日期（{date}）：没有可比较的对象。",
+      "no_dates": "没有可比较的日期：页面上没有日期，也没有 datePublished 或 dateModified。",
+      "check_error": "无法在此页面上运行此项检查。"
+    },
+    "fixes": {
+      "remove_noindex_meta": "从页面的 robots meta 标签中删除 noindex，或将其设为 index，以便 Google 将页面编入索引。",
+      "remove_noindex_header": "从服务器或 CDN 为此页面发送的 X-Robots-Tag 标头中删除 noindex。",
+      "serve_ok": "让页面无错误地加载：修复服务器错误，或改为链接到页面的在线地址。",
+      "fix_canonical": "让 canonical 标签指向此页面自身的地址，或指向网站上能无错误加载的在线页面。",
+      "remove_nosnippet": "从 robots meta 标签或 X-Robots-Tag 标头中删除 nosnippet，以便 Google 引用页面。",
+      "raise_max_snippet": "删除 max-snippet 或将其设为不限制，以便 AI 回答能充分引用页面。",
+      "remove_data_nosnippet": "从正文中删除 data-nosnippet。只在 Google 不应引用的区块（如侧边栏）上保留它。",
+      "allow_googlebot": "在 robots.txt 中删除阻止 Googlebot 读取此页面的 Disallow 规则，或将这行 Allow 添加到同一组。",
+      "verify_in_search_console": "打开 Search Console › 网址检查，对此页面运行实时测试，并确认 Googlebot 能获取页面。",
+      "server_render_main": "通过服务器端渲染或预渲染，将正文放入服务器发送的 HTML 中，而不是只在 JavaScript 运行后才出现。",
+      "text_not_images": "将主要内容作为文字写在页面上。图片仅用于配图，并为每张图片添加替代文字。",
+      "align_dates": "在页面上、dateModified 中和站点地图的 lastmod 中显示相同的最后更新日期。",
+      "modified_only_on_change": "只在正文变化时更改 dateModified，而不是每次发布或构建时都更改。"
+    }
+  },
   "auditRubric": {
     "categories": {
       "structure": {

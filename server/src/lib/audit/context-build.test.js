@@ -10,7 +10,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 let probeAnswer;
 const probeCalls = [];
 vi.mock('./bot-access.js', () => ({
-  probeBotAccess: async (url) => {
+  probeBotAccess: async (url, opts) => {
+    // Googlebot asked too, for Google's AI Overviews eligibility checks.
+    expect(opts).toEqual({ googlebot: true });
     probeCalls.push(url);
     if (probeAnswer instanceof Error) throw probeAnswer;
     return probeAnswer;
@@ -93,13 +95,13 @@ describe('buildAuditContext', () => {
       },
     });
 
-    // Its own address: nothing read.
+    // Its own address: nothing read for it (the site's sitemap is, for Google's date check).
     readPage.mockClear();
     html = '<link rel="canonical" href="https://acme.com/pricing/">';
     expect((await buildAuditContext('https://acme.com/pricing')).canonicalTarget).toMatchObject({
       state: 'self',
     });
-    expect(readPage).not.toHaveBeenCalled();
+    expect(readPage.mock.calls.map(([url]) => url)).toEqual(['https://acme.com/sitemap.xml']);
   });
 
   it('audits the page at its canonical address when the site redirects to it (www), and tests that one', async () => {
@@ -122,6 +124,37 @@ describe('buildAuditContext', () => {
     });
     const ctx = await buildAuditContext('https://acme.com/pricing');
     expect(ctx.url).toBe('https://acme.com/pricing');
+  });
+
+  it('asks as Googlebot too, keeps its answer apart, and looks the page up in the sitemap', async () => {
+    const googlebot = { http: 200, answer: 'ok', html: '<h1>Pricing</h1>', robotsTag: [] };
+    probeAnswer = { ...tested, googlebot };
+    readPage.mockImplementation(async (url) =>
+      url === 'https://acme.com/sitemap.xml'
+        ? {
+            url,
+            status: 200,
+            html: '<urlset><url><loc>https://acme.com/pricing</loc><lastmod>2026-03-05</lastmod></url></urlset>',
+          }
+        : { url, status: 200, html: '' },
+    );
+    const ctx = await buildAuditContext('https://acme.com/pricing');
+    expect(ctx.googlebot).toEqual(googlebot);
+    expect(ctx.botAccess).toEqual(tested);
+    expect(ctx.sitemapEntry).toEqual({ listed: true, lastmod: '2026-03-05' });
+  });
+
+  it('reads each site’s files once for the pages of one run', async () => {
+    const { createSiteFiles } = await import('./site-files.js');
+    const fetchTextImpl = vi.fn(async () => null);
+    const siteFiles = createSiteFiles({ fetchTextImpl, fetchImpl: readPage });
+    await buildAuditContext('https://acme.com/pricing', { siteFiles });
+    await buildAuditContext('https://acme.com/about', { siteFiles });
+    expect(fetchTextImpl.mock.calls.map(([url]) => url)).toEqual([
+      'https://acme.com/robots.txt',
+      'https://acme.com/llms.txt',
+    ]);
+    expect(readPage.mock.calls.filter(([url]) => url.endsWith('/sitemap.xml'))).toHaveLength(1);
   });
 
   it('leaves the check to robots.txt when the test fails', async () => {
