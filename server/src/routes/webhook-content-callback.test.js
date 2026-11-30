@@ -73,7 +73,7 @@ beforeEach(async () => {
       updated_at: '2026-10-20T00:00:00.000Z',
     },
   ];
-  state.configs = [{ brand_id: 'brand-1', is_active: true, webhook_secret: 'shared-secret' }];
+  state.configs = [{ brand_id: 'brand-1', name: 'Default', is_active: true, webhook_secret: 'shared-secret' }];
   mockFrom.mockReset();
   mockFrom.mockImplementation((name) => table(name));
   // Every brand's organization on a plan unless a test says otherwise.
@@ -135,6 +135,26 @@ describe('POST /webhooks/content/:id/status', () => {
     const response = await send({ secret: 'wrong-secret' });
     expect(response.status).toBe(401);
     expect(state.opportunities[0].status).toBe('sent');
+  });
+
+  it('uses the Default config when a Zapier subscription exists for the same brand', async () => {
+    state.configs = [
+      {
+        brand_id: 'brand-1',
+        name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        is_active: true,
+        webhook_secret: 'zapier-secret',
+      },
+      {
+        brand_id: 'brand-1',
+        name: 'Default',
+        is_active: true,
+        webhook_secret: 'shared-secret',
+      },
+    ];
+    const response = await send({ secret: 'shared-secret', status: 'done' });
+    expect(response.status).toBe(200);
+    expect(state.opportunities[0].status).toBe('done');
   });
 
   it('rejects a secret belonging to another brand', async () => {
