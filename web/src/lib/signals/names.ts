@@ -42,8 +42,8 @@ function isModel(slug: string): boolean {
 
 /**
  * The engine a platform or model belongs to (`gemini-web` and `gemini` are
- * both Google's Gemini), or null for a slug we don't know — the shared
- * resolver would call it ChatGPT.
+ * both Google's Gemini), or null for a slug we don't know, which the
+ * Platform filter can't name.
  */
 export function platformFamily(slug: string): AIProviderKey | null {
   if (PLATFORM_SLUGS.has(slug) || API_PLATFORMS.has(slug) || isModel(slug)) {

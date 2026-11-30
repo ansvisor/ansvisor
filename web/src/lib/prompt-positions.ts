@@ -20,7 +20,8 @@ import type { Sentiment } from '@/types';
  * they list them: Starter's, ChatGPT and Gemini, first, then the rest of
  * Growth's standard five (Bing AI Mode is copilot-web), then the platforms
  * sold as tracking slots (00564), which a workspace with slots for them sees
- * as its own and one without is offered.
+ * as its own and one without is offered. Claude API last: an API-model
+ * platform, listed only where a prompt has answers on it (summarizePositions).
  */
 export const POSITION_PLATFORMS = [
   { id: 'chatgpt-web', label: ENGINE_NAMES['chatgpt-web'] },
@@ -39,6 +40,14 @@ export const POSITION_PLATFORMS = [
   // API-model tracking stores its answers under this platform.
   { id: 'claude', label: ENGINE_NAMES.claude },
 ] as const;
+
+/**
+ * The API-model platforms (`chatgpt`, `gemini`, `claude`; the tracking
+ * worker's resolveModelPlatform). Their engines' apps took their place, so
+ * the panel never offers one: it lists one only for the answers a prompt
+ * has on it in the window.
+ */
+const API_MODEL_PLATFORMS: ReadonlySet<string> = new Set(['chatgpt', 'gemini', 'claude']);
 
 export type PositionPlatformId = (typeof POSITION_PLATFORMS)[number]['id'];
 
@@ -366,8 +375,9 @@ function summarizePlatform(
  * Fold a window's answers into the panel's summary and per-engine rows.
  * `answers` must already be limited to the engines the plan includes; a
  * locked engine gets its row with empty numbers, which the panel replaces
- * with the upgrade prompt. Days are the viewer's (`timeZone`), so they match
- * the answer times the viewer reads.
+ * with the upgrade prompt. An API-model platform (Claude API) gets a row
+ * only with answers in the window, never a locked one. Days are the
+ * viewer's (`timeZone`), so they match the answer times the viewer reads.
  */
 export function summarizePositions(
   answers: PositionAnswer[],
@@ -417,6 +427,6 @@ export function summarizePositions(
         counted.flatMap((a) => (a.citation ? [a.citation.rank] : [])),
       ),
     },
-    platforms: rows,
+    platforms: rows.filter((r) => !API_MODEL_PLATFORMS.has(r.id) || r.runs > 0),
   };
 }
