@@ -792,7 +792,7 @@
     "promptSuggestions": "Promptの提案",
     "topics": "トピック",
     "queryFanouts": "クエリ fan-out",
-    "promptsInsights": "インサイト",
+    "promptsInsights": "ボリューム",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
     "contentPlan": "プラン",
@@ -975,7 +975,7 @@
       "overview": "概要",
       "mentions": "言及",
       "citations": "引用",
-      "products": "製品の可視性"
+      "products": "製品"
     },
     "pageName": {
       "mentions": "可視性 · 言及",
@@ -1010,6 +1010,7 @@
       "gaps": "競合ギャップを読み込めませんでした",
       "sections": "一部のセクションを読み込めなかったため、除外されています。"
     },
+    "askWhy": "理由をチャットで質問",
     "trackingStopped": "追跡を停止しました"
   },
   "actionCenter": {
@@ -4767,8 +4768,8 @@
       "step": "AI回答を読み込み中"
     },
     "promptInsights": {
-      "name": "Promptインサイトを読み取る",
-      "step": "Prompts・インサイトを読み込み中"
+      "name": "Promptのボリュームを読み取る",
+      "step": "Prompts・ボリュームを読み込み中"
     },
     "overviewSummary": {
       "name": "ブランド概要を読み取る",
@@ -10960,6 +10961,7 @@
       "upMost": "最大上昇:",
       "downMost": "最大下落:",
       "vs": "vs {from} – {to}",
+      "askWhyText": "可視性が変化した理由は？ {summary}",
       "copy": "サマリーをコピー",
       "copied": "サマリーをコピーしました",
       "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。"
@@ -10992,6 +10994,9 @@
       "loadFailed": "データの健全性を読み込めませんでした",
       "footnote": "想定 = 現在トラッキング中のPrompt × ロケーション × 各Promptを追加してからの日数。回答のない日は「トラッキングなし」として数え、「言及なし」とは数えません。",
       "pausedNote": "しばらく一時停止していたPromptは、その期間が不足として表示されることがあります。今日の回答は届き次第数え、不足とは数えません。",
+      "runNote": "過去24時間は最後に完了した実行を数えます。その実行で得られなかった回答は欠落として数えます。",
+      "scopePrompts": "{prompts, plural, other {#件のPrompt}}",
+      "scopeLocations": "{prompts, plural, other {#件のPrompt}}（{locations, plural, other {Promptロケーション#か所}}）",
       "range": {
         "24h": "過去24時間",
         "7d": "過去7日間",
@@ -11051,7 +11056,7 @@
       "pin": "固定",
       "pinTitle": "競合他社を最大5社まで固定",
       "pinMenu": "グラフ上の競合他社",
-      "pinLimit": "最大5社まで",
+      "pinLimit": "最大5社 · 新しく選ぶと最も古い選択と入れ替わります",
       "pinFailed": "固定する競合他社を保存できませんでした。",
       "promptsAdded": "{count, plural, other {#件のPrompt}}を追加 · {date}",
       "windowRolling": "{date}までの直近{days}日間 · {count, plural, other {#件の回答}}",
@@ -16451,7 +16456,7 @@
       "seeAll": "すべて表示",
       "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
       "noKeywords": "キーワードデータはまだありません",
-      "back": "Promptインサイトに戻る",
+      "back": "ボリュームに戻る",
       "description": "分析済みPrompt全体で集計したキーワードクラスター。",
       "clustersTitle": "トピッククラスター",
       "clustersSub": "ユニークなキーワード",
@@ -16701,10 +16706,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {#件を追跡中}}",
+        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません} other {プランのPromptロケーションは残り#か所}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "クエリ fan-out",
-        "insights": "インサイト"
+        "fanouts": "Fan-out",
+        "volumes": "ボリューム"
       },
       "addPrompt": "Prompt を追加",
       "moreActions": "その他の操作",
@@ -16714,7 +16724,6 @@
       "locationsUsed": "{used} / {limit} 件のPrompt地域を使用中",
       "planEnded": "プランが終了しました。プランを選択するまでPromptはトラッキングされません",
       "view": {
-        "label": "Prompt一覧",
         "tracked": "追跡中",
         "suggestions": "候補"
       },
@@ -17802,7 +17811,7 @@
     "paid": {
       "pending": "読み取り中。1日以内に準備が完了します。",
       "noVolume": "まずボリュームを分析してください。ボリューム分析で特定されたキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
-      "noVolumeLink": "Prompts Insightsを開く",
+      "noVolumeLink": "Prompts・ボリュームを開く",
       "noKeyword": "読み取るデータがありません: このPromptのキーワードに関するGoogle検索はありません。",
       "off": "まだ読み取られていません。週次での読み取りが有効になっていません。",
       "notRead": "まだ読み取られていません。週に1回程度読み取られます。"
@@ -17852,6 +17861,7 @@
         "moverUp": "増加の大部分は<b>{platform}（{change}）</b>によるものです。",
         "companionsOne": "AIは通常、{brand}を<b>{first}</b>と並べて言及します。",
         "companionsTwo": "AIは通常、{brand}を<b>{first}</b>や<b>{second}</b>と並べて言及します。",
+        "askWhyText": "言及が変化した理由は？ {summary}",
         "period": "{days, plural, other {#日間}}",
         "period24h": "24時間",
         "basis": "固定テンプレートの集計から生成（LLM呼び出しなし） · {range} · {answers, plural, other {#件の追跡された回答}} · {mentions, plural, other {#回のメンション}}"
@@ -18118,6 +18128,8 @@
       "scoreTip": "{mentionAnswers}件の回答で言及 · {citationAnswers}件で引用 · 掲載順位係数 {position} · 言及 {mentions}回 · 引用 {citations}回"
     },
     "selected": "選択中",
+    "showMore": "{count, plural, other {さらに#件表示}}",
+    "showFewer": "表示を減らす",
     "rank": {
       "short": "#{rank}",
       "label": "可視性スコア順位: {rank}位",
@@ -18319,6 +18331,13 @@
     "kpiUniqueDomainsSub": "{urls}件のユニークURL",
     "kpiAvgPerResult": "結果あたりの平均引用数",
     "kpiAvgPerResultSub": "AIの回答あたりのリンク数",
+    "summary": {
+      "label": "概要",
+      "citations": "追跡された{results, plural, other {#件}}の結果で{count, plural, other {<b>#</b>件}}の引用",
+      "domains": "{count, plural, other {<b>#</b>ドメイン}}",
+      "topSource": "最も引用されたソースは<b>{domain}</b>（{share}）",
+      "askWhyText": "引用が変化した理由は？ {summary}"
+    },
     "sourcesTitle": "上位の参照元",
     "sourceTypesTitle": "参照元タイプ",
     "tabDomains": "ドメイン",
@@ -18952,8 +18971,6 @@
       "verifiedDetail": "OpenAIは認証済みセラーフラグの付与基準を公表しておらず、初期のテストではこのフラグを持たないショップが回答から除外されていました。詳細が発表されるまでは、ダイレクト製品フィードを送信してください。"
     },
     "page": {
-      "allTime": "全期間",
-      "last": "過去{period}",
       "allPlatforms": "すべてのプラットフォーム",
       "allRegions": "すべての地域",
       "noProducts": "フィルターに一致する商品が見つかりません。",
@@ -20137,6 +20154,8 @@
     "planNotStarted": "今すぐプランを購入するか、まずは{days}日間の無料トライアルをお試しください。どちらの場合も、Stripeの安全な決済ページでカードをご登録いただきます。",
     "checkoutFailed": "決済ページを開けませんでした。もう一度お試しください。",
     "planAdminOnly": "プランの購入や変更ができるのは管理者のみです。組織の管理者にお問い合わせください。",
+    "planManaged": "お客様のプランは契約により管理されています。変更をご希望の場合はお問い合わせください。",
+    "contactToChangeOrCancel": "プランの変更・解約はお問い合わせください",
     "seeAllPlanFeatures": "各プランに含まれるすべての機能を見る",
     "switchToAnnual": "年払いに切り替える",
     "switchToMonthly": "月払いに切り替える",
@@ -20201,18 +20220,6 @@
     "subscriptionCanceled": "サブスクリプションがキャンセルされました。",
     "needCustomPlan": "カスタムプランが必要ですか？",
     "customPlanDescription": "AIの可視性を大規模に管理する大企業や代理店向けです。月額${price}から。",
-    "customPlanPoints": [
-      "最初は1ブランドと3,000 Prompts、追加は契約により対応",
-      "すべての回答エンジンに対応、Claudeは契約により対応",
-      "コンテンツブリーフ、機会、サイト監査が無制限",
-      "SSO / SAML、優先サポート、SLA",
-      "請求書払いとAPIアクセス",
-      "独自のAIキーを利用可能:OpenAI、Anthropic、Google、Azure、OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "チャットとエージェント",
-      "自律的に公開するエージェントによるフルオートメーション"
-    ],
     "planCards": {
       "expandable": "+ アドオン",
       "expandableHint": "Growthでは、設定 › 請求から、トラッキング、ブランド、AI使用量のチャージをいつでも追加できます。",
@@ -20223,19 +20230,29 @@
       "customName": "カスタム",
       "customTagline": "AIの可視性を大規模に管理する大企業・代理店向け。",
       "customFrom": "開始価格",
+      "lines": {
+        "chatAgents": "チャットとエージェント",
+        "fullAuto": "エージェントが自動で公開する完全自動化",
+        "mcpApi": "MCPおよびAPIアクセス",
+        "multiRegion": "マルチリージョン追跡",
+        "whiteLabel": "ホワイトラベルレポート＆エクスポート",
+        "lookerStudio": "Looker Studio",
+        "customStart": "最初は1ブランドと3,000 Prompts、追加は契約により対応",
+        "allEngines": "すべての回答エンジンに対応、Claudeは契約により対応",
+        "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
+        "ssoSupport": "SSO / SAML、優先サポート、SLA",
+        "invoiceApi": "請求書払いとAPIアクセス",
+        "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
+      },
       "starter": {
         "tagline": "AI可視性のモニタリングと最適化を始める小規模チーム向け。",
         "engines": "AIプラットフォーム2つ",
-        "enginesHint": "ChatGPTとGoogle Gemini",
-        "extras": ["MCPおよびAPIアクセス"],
-        "extrasChat": ["チャットとエージェント"]
+        "enginesHint": "ChatGPTとGoogle Gemini"
       },
       "growth": {
         "tagline": "AIでの露出度をモニタリングし、AI検索向けにコンテンツを最適化したい成長中のチーム向け。",
         "engines": "AIプラットフォーム5つ",
-        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode、Bing AI Mode",
-        "extras": ["マルチリージョン追跡", "ホワイトラベルレポート＆エクスポート", "Looker Studio"],
-        "extrasChat": ["チャットとエージェント", "エージェントが自動で公開する完全自動化"]
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode、Bing AI Mode"
       },
       "brands": "{count, plural, other {#ブランド}}",
       "unlimitedBrands": "無制限のブランド",

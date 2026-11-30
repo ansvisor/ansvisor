@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/prompts.mdx]
 ---
-Behind an answer, an AI engine can run searches of its own. The **Query Fan-out** tab of the **Prompts** page lists the searches the AI engines ran behind their answers to your tracked prompts. In the sidebar, the **Prompts** item opens it as **Query Fan-outs**.
+Behind an answer, an AI engine can run searches of its own. The **Fan-outs** tab of the **Prompts** page lists the searches the AI engines ran behind their answers to your tracked prompts, under the title **Query Fan-out**.
 
 ## Which engines share their searches
 

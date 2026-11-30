@@ -15,7 +15,7 @@ The **Mentions** tab of **Visibility** (it used to be the Mentions & Sentiment p
 
 ## Filters
 
-All three views share one filter bar, for the brand active in the sidebar. **Date range** offers 24h, 7d, 30d (the default), 90d or Custom; a custom range is read as whole UTC days. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
+All three views share the same filters, for the brand active in the sidebar. The date range, at the right of Visibility's tabs, offers 24h, 7d, 30d (the default), 90d or Custom; a custom range's **From** and **To** appear in the filter bar, and it is read as whole UTC days. In the filter bar, each filter is a button showing its choice, such as **Platform: All**. **Platform** picks one AI platform or all of them. **Country** appears only when the brand tracks more than one country, and **Topic** only when it has topics. **Search** matches the prompts' text on every view (see below). The view and the filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, country and topic come with you from Visibility's other tabs, and go with you to them.
 
 ## Search
 
@@ -23,7 +23,7 @@ On **Answers**, **Search** is a box across the filter bar. On **Summary** and **
 
 ## Summary view
 
-The **Summary** opens with a summary line: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too.
+The **Summary** opens with a summary line: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too.
 
 ## Changes from the previous period
 
@@ -31,7 +31,7 @@ Every change compares the selected period with the period of the same length jus
 
 ## Answers view
 
-The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
+The **Answers** view lists every answer that names your brand, 100 per page. Each row shows the prompt, the platform, the country when the brand tracks more than one, the **Mention context** around your brand, the **Sentiment**, the **Position** (#2 of 5 means named second of five brands), the **Co-mentioned** competitors, the topic and the date. The table's own controls, buttons like **Sort: Newest**, filter by **Sentiment** and **Co-mentioned**, **Group by** prompt or platform, and **Sort** by Newest, Oldest, Most co-mentions or Most negative. Click a row to open the full answer in a side panel.
 
 ## Copy summary and Export CSV
 

@@ -191,7 +191,7 @@ export function OutsideRecipientsCard() {
                     >
                       <SelectTrigger
                         size="sm"
-                        className="w-44"
+                        className="w-auto min-w-44"
                         aria-labelledby={`outside-frequency-${brand.brandId}`}
                       >
                         <SelectValue className="truncate" />

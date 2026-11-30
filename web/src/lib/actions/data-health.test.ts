@@ -42,6 +42,28 @@ describe('getDataHealth', () => {
     expect(health.percent).toBe(98);
   });
 
+  it("passes a finished run's last day and end, for the 24-hour view", async () => {
+    await getDataHealth(BRAND, {
+      dayFrom: '2026-11-30',
+      dayTo: '2026-11-30',
+      completeTo: '2026-11-30',
+      askedBefore: '2026-11-30T03:19:38.604+00:00',
+    });
+    expect(db.rpc).toHaveBeenCalledWith(
+      'brand_data_health',
+      expect.objectContaining({
+        p_day_from: '2026-11-30',
+        p_day_to: '2026-11-30',
+        p_complete_to: '2026-11-30',
+        p_asked_before: '2026-11-30T03:19:38.604+00:00',
+      }),
+    );
+  });
+
+  it('refuses a run end that is not a time', async () => {
+    await expect(getDataHealth(BRAND, { askedBefore: 'yesterday' })).rejects.toThrow('invalid');
+  });
+
   it('leaves open bounds and absent filters out', async () => {
     await getDataHealth(BRAND);
     expect(db.rpc).toHaveBeenCalledWith('brand_data_health', {

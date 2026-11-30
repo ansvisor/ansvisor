@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt Suggestions",
     "topics": "Topics",
     "queryFanouts": "Query Fan-outs",
-    "promptsInsights": "Insights",
+    "promptsInsights": "Volumes",
     "contentOpportunities": "Opportunities",
     "contentLibrary": "Library",
     "contentPlan": "Plan",
@@ -975,7 +975,7 @@
       "overview": "Overview",
       "mentions": "Mentions",
       "citations": "Citations",
-      "products": "Product Visibility"
+      "products": "Products"
     },
     "pageName": {
       "mentions": "Visibility · Mentions",
@@ -1010,6 +1010,7 @@
       "gaps": "Couldn't load the competitor gaps",
       "sections": "Some sections couldn't load, so they're left out."
     },
+    "askWhy": "Ask why in Chat",
     "trackingStopped": "Tracking stopped"
   },
   "actionCenter": {
@@ -4605,7 +4606,7 @@
       "step": "Read Citations · Competitor Gaps"
     },
     "aiAnswers": { "name": "Read a prompt's AI answers", "step": "Read AI answers" },
-    "promptInsights": { "name": "Read prompt insights", "step": "Read Prompts · Insights" },
+    "promptInsights": { "name": "Read prompt volumes", "step": "Read Prompts · Volumes" },
     "overviewSummary": { "name": "Read the brand overview", "step": "Read Visibility" },
     "actionCenterKpis": { "name": "Read Action Center KPIs", "step": "Read KPIs" },
     "onboardingProgress": {
@@ -10602,6 +10603,7 @@
       "upMost": "Up most:",
       "downMost": "Down most:",
       "vs": "vs {from} – {to}",
+      "askWhyText": "Why did our visibility change? {summary}",
       "copy": "Copy summary",
       "copied": "Summary copied",
       "copyFailed": "Couldn't copy the summary. Select the text and copy it instead."
@@ -10634,6 +10636,9 @@
       "loadFailed": "Couldn't load data health",
       "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. A day with no answer counts as not tracked, never as not mentioned.",
       "pausedNote": "A prompt paused for a while can show as missing on those days. Today's answers count as they arrive, never as missing.",
+      "runNote": "Last 24 hours counts the last finished run: an answer that run didn't bring in counts as missing.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} in {locations, plural, one {# prompt location} other {# prompt locations}}",
       "range": {
         "24h": "Last 24 hours",
         "7d": "Last 7 days",
@@ -10693,7 +10698,7 @@
       "pin": "Pin",
       "pinTitle": "Pin up to 5 competitors",
       "pinMenu": "Competitors on the chart",
-      "pinLimit": "Up to 5 competitors",
+      "pinLimit": "Up to 5 · a new pick replaces the oldest",
       "pinFailed": "Couldn't save the pinned competitors.",
       "promptsAdded": "{count, plural, one {# prompt} other {# prompts}} added · {date}",
       "windowRolling": "Rolling {days}-day window ending {date} · {count, plural, one {# answer} other {# answers}}",
@@ -16063,7 +16068,7 @@
       "seeAll": "See all",
       "keywordIn": "{keyword} (in {count} prompts)",
       "noKeywords": "No keyword data yet",
-      "back": "Back to Prompt Insights",
+      "back": "Back to Volumes",
       "description": "Keyword clusters aggregated across analyzed prompts.",
       "clustersTitle": "Topic Clusters",
       "clustersSub": "unique keywords",
@@ -16313,10 +16318,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# tracked}}",
+        "locationsLeft": "{count, plural, =0 {No prompt locations left on your plan} one {# prompt location left on your plan} other {# prompt locations left on your plan}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumes"
       },
       "addPrompt": "Add prompt",
       "moreActions": "More actions",
@@ -16326,7 +16336,6 @@
       "locationsUsed": "{used} / {limit} prompt locations used",
       "planEnded": "Your plan ended: prompts aren't tracked until you choose a plan",
       "view": {
-        "label": "Prompt list",
         "tracked": "Tracked",
         "suggestions": "Suggestions"
       },
@@ -17414,7 +17423,7 @@
     "paid": {
       "pending": "Being read. Ready within a day.",
       "noVolume": "Analyze volume first. Trends, People Also Ask and YouTube are read for the keyword the volume analysis finds.",
-      "noVolumeLink": "Open Prompts Insights",
+      "noVolumeLink": "Open Prompts · Volumes",
       "noKeyword": "Nothing to read: Google shows no searches for this prompt's keywords.",
       "off": "Not read yet. Weekly reads aren't turned on yet.",
       "notRead": "Not read yet. It's read about once a week."
@@ -17464,6 +17473,7 @@
         "moverUp": "Most of the rise is on <b>{platform} ({change})</b>.",
         "companionsOne": "AI usually names {brand} next to <b>{first}</b>.",
         "companionsTwo": "AI usually names {brand} next to <b>{first}</b> and <b>{second}</b>.",
+        "askWhyText": "Why did our mentions change? {summary}",
         "period": "{days, plural, one {day} other {# days}}",
         "period24h": "24 hours",
         "basis": "Built from aggregates with a fixed template, no LLM call · {range} · {answers, plural, one {# tracked response} other {# tracked responses}} · {mentions, plural, one {# mention} other {# mentions}}"
@@ -17730,6 +17740,8 @@
       "scoreTip": "Mentioned in {mentionAnswers} answers · cited in {citationAnswers} · position factor {position} · {mentions} mentions · {citations} citations"
     },
     "selected": "Selected",
+    "showMore": "{count, plural, other {Show # more}}",
+    "showFewer": "Show fewer",
     "rank": {
       "short": "#{rank}",
       "label": "Rank {rank} by Visibility score",
@@ -17931,6 +17943,13 @@
     "kpiUniqueDomainsSub": "{urls} unique URLs",
     "kpiAvgPerResult": "Avg citations per result",
     "kpiAvgPerResultSub": "Number of links per AI answer",
+    "summary": {
+      "label": "Summary",
+      "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} across {results, plural, one {# tracked result} other {# tracked results}}",
+      "domains": "{count, plural, one {<b>#</b> domain} other {<b>#</b> domains}}",
+      "topSource": "the most cited source is <b>{domain}</b> ({share})",
+      "askWhyText": "Why did our citations change? {summary}"
+    },
     "sourcesTitle": "Top Sources",
     "sourceTypesTitle": "Source Types",
     "tabDomains": "Domains",
@@ -18564,8 +18583,6 @@
       "verifiedDetail": "OpenAI hasn't said how the verified-seller flag is granted, and in early tests shops without it were left out of answers. Until it says more, send a direct product feed."
     },
     "page": {
-      "allTime": "All time",
-      "last": "Last {period}",
       "allPlatforms": "All platforms",
       "allRegions": "All regions",
       "noProducts": "No products found matching filters.",
@@ -19749,6 +19766,8 @@
     "planNotStarted": "Buy a plan now, or try one free for {days} days first. Either way you add a card on Stripe's secure checkout.",
     "checkoutFailed": "Couldn't open the checkout. Try again.",
     "planAdminOnly": "Only admins can buy or change the plan. Ask an admin in your organization.",
+    "planManaged": "Your plan is managed by contract. To change it, contact us.",
+    "contactToChangeOrCancel": "Contact us to change or cancel your plan",
     "seeAllPlanFeatures": "See everything each plan includes",
     "switchToAnnual": "Switch to annual billing",
     "switchToMonthly": "Switch to monthly billing",
@@ -19813,15 +19832,6 @@
     "subscriptionCanceled": "Your subscription has been canceled.",
     "needCustomPlan": "Need a custom plan?",
     "customPlanDescription": "For large companies and agencies managing AI visibility at scale. Starting at ${price}/month.",
-    "customPlanPoints": [
-      "1 brand and 3,000 prompts to start, more by contract",
-      "Every answer engine, Claude by contract",
-      "Unlimited content briefs, opportunities and site audits",
-      "SSO / SAML, priority support and an SLA",
-      "Invoice billing and API access",
-      "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
-    ],
-    "customPlanPointsChat": ["Chat and Agents", "Full auto, with agents that publish on their own"],
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth can add more of this any time, on Settings › Billing: extra tracking, extra brands and AI usage top-ups.",
@@ -19832,19 +19842,29 @@
       "customName": "Custom",
       "customTagline": "For large companies and agencies managing AI visibility at scale.",
       "customFrom": "From",
+      "lines": {
+        "chatAgents": "Chat and Agents",
+        "fullAuto": "Full auto, with agents that publish on their own",
+        "mcpApi": "MCP & API access",
+        "multiRegion": "Multi-region tracking",
+        "whiteLabel": "White-label reports & exports",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 brand and 3,000 prompts to start, more by contract",
+        "allEngines": "Every answer engine, Claude by contract",
+        "unlimitedContent": "Unlimited content briefs, opportunities and site audits",
+        "ssoSupport": "SSO / SAML, priority support and an SLA",
+        "invoiceApi": "Invoice billing and API access",
+        "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
+      },
       "starter": {
         "tagline": "For small teams getting started with AI visibility monitoring and optimization.",
         "engines": "2 AI platforms",
-        "enginesHint": "ChatGPT and Google Gemini",
-        "extras": ["MCP & API access"],
-        "extrasChat": ["Chat and Agents"]
+        "enginesHint": "ChatGPT and Google Gemini"
       },
       "growth": {
         "tagline": "For growing teams that want to monitor AI visibility and optimize content for AI search.",
         "engines": "5 AI platforms",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode",
-        "extras": ["Multi-region tracking", "White-label reports & exports", "Looker Studio"],
-        "extrasChat": ["Chat and Agents", "Full auto, with agents that publish on their own"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode"
       },
       "brands": "{count, plural, one {# brand} other {# brands}}",
       "unlimitedBrands": "Unlimited brands",

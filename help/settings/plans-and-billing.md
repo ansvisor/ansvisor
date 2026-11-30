@@ -1,7 +1,7 @@
 ---
 title: Your plan, billing and invoices
 route: /dashboard/settings/billing
-keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period]
+keywords: [billing, plans, change plan, manage billing, invoices, download invoice, payment method, current plan, ai usage this period, enterprise plan, contract plan]
 synonyms: [my subscription, upgrade plan, update card, billing address, tax id, receipts, how much do I pay]
 plan: starter
 updated: 2026-11-30
@@ -26,3 +26,7 @@ The card at the top shows your plan, its status, its price and when it renews (o
 ## Who can change the plan
 
 Everyone can see the page. Only admins can buy, change or cancel the plan and buy add-ons.
+
+## A plan under contract
+
+An Enterprise plan, or another custom plan, is set by your contract, so it can't be changed or canceled from the app. **Plans** still shows Starter and Growth with their prices, for reference, but without a button to change to them. Above the plans, a line says your plan is managed by contract, with **Contact Us**. At the bottom, **Contact us to change or cancel your plan** takes the place of **Cancel Subscription**. Write to us there to change your plan, its limits or its term, or to end it.

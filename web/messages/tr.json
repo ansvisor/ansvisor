@@ -769,7 +769,7 @@
     "reports": "Raporlar",
     "settings": "Ayarlar",
     "analytics": "Analitik",
-    "execution": "Yürütme",
+    "execution": "Aksiyonlar",
     "today": "Bugün",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
-    "promptsInsights": "İçgörüler",
+    "promptsInsights": "Hacimler",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
     "contentPlan": "Plan",
@@ -975,7 +975,7 @@
       "overview": "Genel Bakış",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
-      "products": "Ürün Görünürlüğü"
+      "products": "Ürünler"
     },
     "pageName": {
       "mentions": "Görünürlük · Bahsedilmeler",
@@ -1010,6 +1010,7 @@
       "gaps": "Rakip açıkları yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
     },
+    "askWhy": "Nedenini Chat'e sor",
     "trackingStopped": "Takip durduruldu"
   },
   "actionCenter": {
@@ -4766,8 +4767,8 @@
       "step": "AI yanıtlarını Oku"
     },
     "promptInsights": {
-      "name": "Prompt içgörülerini oku",
-      "step": "Prompts · İçgörüleri Oku"
+      "name": "Prompt hacimlerini oku",
+      "step": "Prompts · Hacimleri Oku"
     },
     "overviewSummary": {
       "name": "Marka genel bakışını oku",
@@ -6390,7 +6391,7 @@
         "hours": "İlk sonuçlarınız henüz hazırlanıyor (yaklaşık {n} sa.); bu sayfa sonuçlar geldikçe dolacaktır."
       },
       "endAsk": "Turu sonlandır",
-      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Yürütme ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
+      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
     }
   },
   "chatShell": {
@@ -10959,6 +10960,7 @@
       "upMost": "En çok artan:",
       "downMost": "En çok düşen:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Görünürlük seviyemiz neden değişti? {summary}",
       "copy": "Özeti kopyala",
       "copied": "Özet kopyalandı",
       "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın."
@@ -10991,6 +10993,9 @@
       "loadFailed": "Veri sağlığı yüklenemedi",
       "footnote": "Beklenen = bugün takip edilen Prompt'lar × konumlar × her Prompt eklendiğinden beri geçen günler. Yanıt gelmeyen bir gün \"takip edilmedi\" sayılır, asla \"bahsedilmedi\" sayılmaz.",
       "pausedNote": "Bir süre duraklatılan bir Prompt o günlerde eksik görünebilir. Bugünün yanıtları geldikçe sayılır, asla eksik sayılmaz.",
+      "runNote": "Son 24 saat, son tamamlanan çalıştırmayı sayar: o çalıştırmada gelmeyen bir yanıt eksik sayılır.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompt}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompt}}, {locations, plural, one {# prompt konumu} other {# prompt konumu}}",
       "range": {
         "24h": "Son 24 saat",
         "7d": "Son 7 gün",
@@ -11050,7 +11055,7 @@
       "pin": "Sabitle",
       "pinTitle": "En fazla 5 rakip sabitleyin",
       "pinMenu": "Grafikteki rakipler",
-      "pinLimit": "En fazla 5 rakip",
+      "pinLimit": "En fazla 5 · yeni seçim en eskinin yerini alır",
       "pinFailed": "Sabitlenen rakipler kaydedilemedi.",
       "promptsAdded": "{count, plural, one {# prompt} other {# prompt}} eklendi · {date}",
       "windowRolling": "{date} tarihinde biten hareketli {days} günlük aralık · {count, plural, one {# yanıt} other {# yanıt}}",
@@ -16450,7 +16455,7 @@
       "seeAll": "Tümünü gör",
       "keywordIn": "{keyword} ({count} Prompt'ta)",
       "noKeywords": "Henüz anahtar kelime verisi yok",
-      "back": "Prompt İçgörülerine dön",
+      "back": "Hacimlere dön",
       "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
       "clustersTitle": "Konu kümeleri",
       "clustersSub": "benzersiz anahtar kelime",
@@ -16700,10 +16705,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# takip ediliyor}}",
+        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı} one {Planınızda # prompt konumu kaldı} other {Planınızda # prompt konumu kaldı}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
-        "insights": "İçgörüler"
+        "fanouts": "Fan-out'lar",
+        "volumes": "Hacimler"
       },
       "addPrompt": "Prompt ekle",
       "moreActions": "Diğer işlemler",
@@ -16713,7 +16723,6 @@
       "locationsUsed": "{used} / {limit} prompt konumu kullanıldı",
       "planEnded": "Planınız sona erdi: bir plan seçene kadar Prompt'lar takip edilmez",
       "view": {
-        "label": "Prompt listesi",
         "tracked": "Takip Edilenler",
         "suggestions": "Öneriler"
       },
@@ -17801,7 +17810,7 @@
     "paid": {
       "pending": "Okunuyor. Bir gün içinde hazır olur.",
       "noVolume": "Önce hacmi analiz edin. Trends, People Also Ask ve YouTube, hacim analizinin bulduğu anahtar kelime için okunur.",
-      "noVolumeLink": "Prompts Insights'ı Açın",
+      "noVolumeLink": "Prompts · Hacimler'i açın",
       "noKeyword": "Okunacak bir şey yok: Google bu prompt'un anahtar kelimeleri için hiçbir arama göstermiyor.",
       "off": "Henüz okunmadı. Haftalık okumalar henüz etkinleştirilmedi.",
       "notRead": "Henüz okunmadı. Yaklaşık haftada bir okunur."
@@ -17851,6 +17860,7 @@
         "moverUp": "Artışın büyük kısmı <b>{platform} ({change})</b> üzerinde.",
         "companionsOne": "AI genellikle {brand} ile birlikte <b>{first}</b> markasından bahsediyor.",
         "companionsTwo": "Yapay zeka {brand} markasını genellikle <b>{first}</b> ve <b>{second}</b> ile birlikte anıyor.",
+        "askWhyText": "Bahsedilmelerimiz neden değişti? {summary}",
         "period": "{days, plural, one {# gün} other {# gün}}",
         "period24h": "24 saat",
         "basis": "Sabit bir şablonla toplam verilerden oluşturuldu, LLM çağrısı yok · {range} · {answers, plural, one {# izlenen yanıt} other {# izlenen yanıt}} · {mentions, plural, one {# bahsedilme} other {# bahsedilme}}"
@@ -18117,6 +18127,8 @@
       "scoreTip": "{mentionAnswers} yanıtta bahsedildi · {citationAnswers} yanıtta atıfta bulunuldu · konum faktörü {position} · {mentions} bahsedilme · {citations} atıf"
     },
     "selected": "Seçildi",
+    "showMore": "{count, plural, other {# tane daha göster}}",
+    "showFewer": "Daha az göster",
     "rank": {
       "short": "#{rank}",
       "label": "Görünürlük puanına göre {rank}. sırada",
@@ -18318,6 +18330,13 @@
     "kpiUniqueDomainsSub": "{urls} benzersiz URL",
     "kpiAvgPerResult": "Sonuç başına ortalama atıf",
     "kpiAvgPerResultSub": "AI yanıtı başına bağlantı sayısı",
+    "summary": {
+      "label": "Özet",
+      "citations": "Takip edilen {results, plural, other {# sonuç}} genelinde {count, plural, other {<b>#</b> atıf}}",
+      "domains": "{count, plural, other {<b>#</b> alan adı}}",
+      "topSource": "en çok atıf alan kaynak <b>{domain}</b> ({share})",
+      "askWhyText": "Atıflarımız neden değişti? {summary}"
+    },
     "sourcesTitle": "En İyi Kaynaklar",
     "sourceTypesTitle": "Kaynak Türleri",
     "tabDomains": "Alan Adları",
@@ -18951,8 +18970,6 @@
       "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün akışı gönderin."
     },
     "page": {
-      "allTime": "Tüm zamanlar",
-      "last": "Son {period}",
       "allPlatforms": "Tüm platformlar",
       "allRegions": "Tüm bölgeler",
       "noProducts": "Filtrelerle eşleşen ürün bulunamadı.",
@@ -20136,6 +20153,8 @@
     "planNotStarted": "Hemen bir plan satın alın veya önce {days} gün ücretsiz deneyin. Her iki durumda da kartınızı Stripe'ın güvenli ödeme sayfasında eklersiniz.",
     "checkoutFailed": "Ödeme sayfası açılamadı. Tekrar deneyin.",
     "planAdminOnly": "Yalnızca yöneticiler plan satın alabilir veya değiştirebilir. Kuruluşunuzdaki bir yöneticiye danışın.",
+    "planManaged": "Planınız sözleşmeyle yönetiliyor. Değiştirmek için bize ulaşın.",
+    "contactToChangeOrCancel": "Planınızı değiştirmek veya iptal etmek için bize ulaşın",
     "seeAllPlanFeatures": "Her planın neleri içerdiğini görün",
     "switchToAnnual": "Yıllık faturalandırmaya geçin",
     "switchToMonthly": "Aylık faturalandırmaya geçin",
@@ -20200,18 +20219,6 @@
     "subscriptionCanceled": "Aboneliğiniz iptal edildi.",
     "needCustomPlan": "Özel bir plana mı ihtiyacınız var?",
     "customPlanDescription": "AI görünürlüğünü büyük ölçekte yöneten büyük şirketler ve ajanslar için. Aylık ${price} fiyatından başlayan fiyatlarla.",
-    "customPlanPoints": [
-      "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
-      "Tüm yanıt motorları, Claude sözleşmeyle",
-      "Sınırsız içerik brief'i, fırsat ve site denetimi",
-      "SSO / SAML, öncelikli destek ve SLA",
-      "Faturayla ödeme ve API erişimi",
-      "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Sohbet ve Ajanlar",
-      "Kendi kendine yayın yapan ajanlarla tam otomatik"
-    ],
     "planCards": {
       "expandable": "+ eklentiler",
       "expandableHint": "Growth, Ayarlar › Faturalandırma bölümünden istediği zaman bunlardan daha fazlasını ekleyebilir: ek takip, ek markalar ve AI kullanım yüklemeleri.",
@@ -20222,23 +20229,29 @@
       "customName": "Özel",
       "customTagline": "AI görünürlüğünü geniş ölçekte yöneten büyük şirketler ve ajanslar için.",
       "customFrom": "Başlangıç fiyatı",
+      "lines": {
+        "chatAgents": "Sohbet ve Ajanlar",
+        "fullAuto": "Kendi başına yayın yapan ajanlarla tam otomatik",
+        "mcpApi": "MCP ve API erişimi",
+        "multiRegion": "Çoklu bölge takibi",
+        "whiteLabel": "White-label raporlar ve dışa aktarmalar",
+        "lookerStudio": "Looker Studio",
+        "customStart": "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
+        "allEngines": "Tüm yanıt motorları, Claude sözleşmeyle",
+        "unlimitedContent": "Sınırsız içerik brief'i, fırsat ve site denetimi",
+        "ssoSupport": "SSO / SAML, öncelikli destek ve SLA",
+        "invoiceApi": "Faturayla ödeme ve API erişimi",
+        "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
+      },
       "starter": {
         "tagline": "AI Görünürlük takibi ve optimizasyonuna yeni başlayan küçük ekipler için.",
         "engines": "2 AI platformu",
-        "enginesHint": "ChatGPT ve Google Gemini",
-        "extras": ["MCP ve API erişimi"],
-        "extrasChat": ["Sohbet ve Ajanlar"]
+        "enginesHint": "ChatGPT ve Google Gemini"
       },
       "growth": {
         "tagline": "AI Görünürlük takibi yapmak ve içeriklerini AI araması için optimize etmek isteyen büyüyen ekipler için.",
         "engines": "5 AI platformu",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode ve Bing AI Mode",
-        "extras": [
-          "Çoklu bölge takibi",
-          "White-label Raporlar ve dışa aktarmalar",
-          "Looker Studio"
-        ],
-        "extrasChat": ["Sohbet ve Ajanlar", "Kendi başına yayın yapan ajanlarla tam otomatik"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode ve Bing AI Mode"
       },
       "brands": "{count, plural, one {# marka} other {# marka}}",
       "unlimitedBrands": "Sınırsız marka",

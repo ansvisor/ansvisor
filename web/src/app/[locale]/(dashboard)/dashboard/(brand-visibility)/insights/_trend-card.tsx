@@ -26,7 +26,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { setPinnedCompetitors } from '@/lib/actions/brand';
 import type { VisibilityRateTrendData } from '@/lib/actions/tracking';
 import {
-  MAX_PINNED_COMPETITORS,
+  nextPins,
   trendLines,
   trendMarkers,
   type TrendMarker,
@@ -143,8 +143,8 @@ export function TrendCard({
   const onChart = lines.filter((l) => !l.isOwnBrand).map((l) => l.key);
 
   const togglePin = async (key: string) => {
-    const next = onChart.includes(key) ? onChart.filter((k) => k !== key) : [...onChart, key];
-    if (saving || next.length === 0 || next.length > MAX_PINNED_COMPETITORS) return;
+    const next = nextPins(onChart, key);
+    if (saving || !next) return;
     const previous = data.pinned;
     onPinnedChange(next);
     setSaving(true);
@@ -233,14 +233,9 @@ export function TrendCard({
                           <DropdownMenuCheckboxItem
                             key={c.key}
                             checked={checked}
-                            disabled={
-                              saving ||
-                              // At most five, and at least one: an empty list
-                              // would bring back the automatic four.
-                              (checked
-                                ? onChart.length === 1
-                                : onChart.length >= MAX_PINNED_COMPETITORS)
-                            }
+                            // At least one: an empty list would bring back the
+                            // automatic four. A sixth replaces the oldest (nextPins).
+                            disabled={saving || (checked && onChart.length === 1)}
                             onCheckedChange={guard(() => togglePin(c.key), {
                               action: tActions('pinCompetitors'),
                             })}

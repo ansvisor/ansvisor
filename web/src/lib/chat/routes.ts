@@ -78,8 +78,8 @@ const FILTERS: Record<string, readonly RouteFilter[]> = {
 
 /** Other words for a page, by id. */
 const SYNONYMS: Record<string, readonly string[]> = {
-  // "insights" alone is this page's address and Prompts › Insights' name: the model asks.
-  // Named Brand Visibility until 2026-11-06.
+  // "insights" alone is this page's address. Named Brand Visibility until
+  // 2026-11-06; Prompts › Volumes was Prompts › Insights until 2026-11-30.
   insights: ['brand visibility', 'answer engine insights', 'visibility dashboard', 'insights'],
   // Was Chat › Agents; now Action Center › Agents.
   agents: ['agents', 'my agents', 'agent centre', 'agent center'],
@@ -97,7 +97,14 @@ const SYNONYMS: Record<string, readonly string[]> = {
   'prompts/tracked': ['tracked prompts', 'my prompts'],
   'prompts/suggestions': ['prompt suggestions', 'suggestions'],
   'prompts/fan-outs': ['query fan-outs', 'fan-outs', 'fanouts', 'fan outs'],
-  'prompts/insights': ['prompts insights', 'prompt insights', 'search volume', 'ai search volume'],
+  // Named Prompts › Volumes since 2026-11-30 (its menu name); its older name still finds it.
+  'prompts/insights': [
+    'prompts insights',
+    'prompt insights',
+    'prompt volumes',
+    'search volume',
+    'ai search volume',
+  ],
   mentions: ['mentions & sentiment', 'mentions and sentiment', 'sentiment'],
   citations: ['sources', 'cited sources'],
   shopping: ['product visibility', 'shopping'],

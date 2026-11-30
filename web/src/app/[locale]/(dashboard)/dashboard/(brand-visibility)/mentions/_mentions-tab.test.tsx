@@ -182,6 +182,31 @@ describe('MentionsListTab', () => {
     expect(rows[1].textContent).toContain('—');
   });
 
+  // The redesign: the table's own choices are compact buttons too ("Sort: Newest").
+  it('shows its controls as compact buttons with their name and choice inside', async () => {
+    window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&with=c1');
+    listMentions.mockResolvedValue(list());
+    render(tab());
+    await settle();
+    const buttons = [...container.querySelectorAll<HTMLElement>('[role="combobox"]')];
+    // Each button's name, then its choice (then the select's arrow).
+    const shown = (b: HTMLElement) =>
+      `${b.textContent!.split(':')[0]}:${b.querySelector('[data-slot="select-value"]')!.textContent}`;
+    expect(buttons.map(shown)).toEqual([
+      'Sentiment:All',
+      'Co-mentioned:Crema Club',
+      'Group by:None',
+      'Sort:Newest',
+    ]);
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual([
+      'Sentiment',
+      'Co-mentioned',
+      'Group by',
+      'Sort',
+    ]);
+    expect(buttons.every((b) => b.className.includes('h-8'))).toBe(true);
+  });
+
   // The owner's plan (2026-11-16, item 8): Chat's side panel sees the table too.
   it("tells Chat's side panel its sort, and once read the answers on screen and how many match", async () => {
     window.history.replaceState(null, '', '/dashboard/mentions?tab=mentions&sort=oldest');

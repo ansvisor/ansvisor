@@ -792,7 +792,7 @@
     "promptSuggestions": "Sugestões de Prompts",
     "topics": "Tópicos",
     "queryFanouts": "Fan-outs de consultas",
-    "promptsInsights": "Insights",
+    "promptsInsights": "Volumes",
     "contentOpportunities": "Oportunidades",
     "contentLibrary": "Biblioteca",
     "contentPlan": "Plano",
@@ -975,7 +975,7 @@
       "overview": "Visão geral",
       "mentions": "Menções",
       "citations": "Citações",
-      "products": "Visibilidade do produto"
+      "products": "Produtos"
     },
     "pageName": {
       "mentions": "Visibilidade · Menções",
@@ -1010,6 +1010,7 @@
       "gaps": "Não foi possível carregar as lacunas da concorrência",
       "sections": "Algumas seções não puderam ser carregadas e foram omitidas."
     },
+    "askWhy": "Perguntar o porquê ao Chat",
     "trackingStopped": "Rastreamento parado"
   },
   "actionCenter": {
@@ -4776,8 +4777,8 @@
       "step": "Ler respostas de IA"
     },
     "promptInsights": {
-      "name": "Ler insights de prompts",
-      "step": "Ler Prompts · Insights"
+      "name": "Ler volumes de prompts",
+      "step": "Ler Prompts · Volumes"
     },
     "overviewSummary": {
       "name": "Ler a visão geral da marca",
@@ -10969,6 +10970,7 @@
       "upMost": "Maior alta:",
       "downMost": "Maior queda:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Por que nossa Visibilidade mudou? {summary}",
       "copy": "Copiar resumo",
       "copied": "Resumo copiado",
       "copyFailed": "Não foi possível copiar o resumo. Selecione o texto e copie manualmente."
@@ -11001,6 +11003,9 @@
       "loadFailed": "Não foi possível carregar a saúde dos dados",
       "footnote": "Esperadas = Prompts monitorados hoje × locais × dias desde que cada Prompt foi adicionado. Um dia sem resposta conta como não monitorado, nunca como não mencionado.",
       "pausedNote": "Um Prompt pausado por um tempo pode aparecer como faltando nesses dias. As respostas de hoje contam conforme chegam, nunca como faltando.",
+      "runNote": "As últimas 24 horas contam a última execução concluída: uma resposta que essa execução não trouxe conta como faltante.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} em {locations, plural, one {# local de prompt} other {# locais de prompt}}",
       "range": {
         "24h": "Últimas 24 horas",
         "7d": "Últimos 7 dias",
@@ -11060,7 +11065,7 @@
       "pin": "Fixar",
       "pinTitle": "Fixe até 5 concorrentes",
       "pinMenu": "Concorrentes no gráfico",
-      "pinLimit": "Até 5 concorrentes",
+      "pinLimit": "Até 5 · uma nova escolha substitui a mais antiga",
       "pinFailed": "Não foi possível salvar os concorrentes fixados.",
       "promptsAdded": "{count, plural, one {# Prompt adicionado} other {# Prompts adicionados}} · {date}",
       "windowRolling": "Janela móvel de {days} dias terminando em {date} · {count, plural, one {# resposta} other {# respostas}}",
@@ -16460,7 +16465,7 @@
       "seeAll": "Ver todos",
       "keywordIn": "{keyword} (em {count} Prompts)",
       "noKeywords": "Ainda não há dados de palavras-chave",
-      "back": "Voltar para Insights de Prompts",
+      "back": "Voltar para Volumes",
       "description": "Grupos de palavras-chave agregados dos Prompts analisados.",
       "clustersTitle": "Grupos de tópicos",
       "clustersSub": "palavras-chave únicas",
@@ -16710,10 +16715,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, one {# monitorado} other {# monitorados}}",
+        "locationsLeft": "{count, plural, =0 {Não há locais de prompt livres no seu plano} one {Resta # local de prompt no seu plano} other {Restam # locais de prompt no seu plano}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumes"
       },
       "addPrompt": "Adicionar Prompt",
       "moreActions": "Mais ações",
@@ -16723,7 +16733,6 @@
       "locationsUsed": "{used} / {limit} locais de prompts usados",
       "planEnded": "Seu plano terminou: os Prompts não são rastreados até que você escolha um plano",
       "view": {
-        "label": "Lista de Prompts",
         "tracked": "Monitorados",
         "suggestions": "Sugestões"
       },
@@ -17811,7 +17820,7 @@
     "paid": {
       "pending": "Sendo lido. Pronto dentro de um dia.",
       "noVolume": "Analise o volume primeiro. Tendências, \"As pessoas também perguntam\" e YouTube são lidos para a palavra-chave que a análise de volume encontrar.",
-      "noVolumeLink": "Abrir Prompts Insights",
+      "noVolumeLink": "Abrir Prompts · Volumes",
       "noKeyword": "Nada para ler: o Google não mostra pesquisas para as palavras-chave deste prompt.",
       "off": "Ainda não lido. As leituras semanais ainda não estão ativadas.",
       "notRead": "Ainda não lido. É lido cerca de uma vez por semana."
@@ -17861,6 +17870,7 @@
         "moverUp": "A maior parte da alta está em <b>{platform} ({change})</b>.",
         "companionsOne": "A IA costuma mencionar a {brand} junto com <b>{first}</b>.",
         "companionsTwo": "A IA costuma mencionar a {brand} junto com <b>{first}</b> e <b>{second}</b>.",
+        "askWhyText": "Por que nossas menções mudaram? {summary}",
         "period": "{days, plural, one {dia} other {# dias}}",
         "period24h": "24 horas",
         "basis": "Criado a partir de agregados com um modelo fixo, sem chamada de LLM · {range} · {answers, plural, one {# resposta monitorada} other {# respostas monitoradas}} · {mentions, plural, one {# menção} other {# menções}}"
@@ -18127,6 +18137,8 @@
       "scoreTip": "Mencionado em {mentionAnswers} respostas · citado em {citationAnswers} · fator de posição {position} · {mentions} menções · {citations} citações"
     },
     "selected": "Selecionado",
+    "showMore": "{count, plural, other {Mostrar mais #}}",
+    "showFewer": "Mostrar menos",
     "rank": {
       "short": "#{rank}",
       "label": "Classificação {rank} pela pontuação de Visibilidade",
@@ -18328,6 +18340,13 @@
     "kpiUniqueDomainsSub": "{urls} URLs únicas",
     "kpiAvgPerResult": "Média de citações por resultado",
     "kpiAvgPerResultSub": "Número de links por resposta de IA",
+    "summary": {
+      "label": "Resumo",
+      "citations": "{count, plural, one {<b>#</b> citação} other {<b>#</b> citações}} em {results, plural, one {# resultado monitorado} other {# resultados monitorados}}",
+      "domains": "{count, plural, one {<b>#</b> domínio} other {<b>#</b> domínios}}",
+      "topSource": "a fonte mais citada é <b>{domain}</b> ({share})",
+      "askWhyText": "Por que nossas citações mudaram? {summary}"
+    },
     "sourcesTitle": "Principais fontes",
     "sourceTypesTitle": "Tipos de fontes",
     "tabDomains": "Domínios",
@@ -18961,8 +18980,6 @@
       "verifiedDetail": "A OpenAI não divulgou como o selo de vendedor verificado é concedido e, em testes iniciais, lojas sem ele ficaram de fora das respostas. Até que mais informações sejam disponibilizadas, envie um feed direto de produtos."
     },
     "page": {
-      "allTime": "Todo o período",
-      "last": "Últimos {period}",
       "allPlatforms": "Todas as plataformas",
       "allRegions": "Todas as regiões",
       "noProducts": "Nenhum produto encontrado com os filtros aplicados.",
@@ -20146,6 +20163,8 @@
     "planNotStarted": "Compre um plano agora ou faça um teste grátis de {days} dias primeiro. Em ambos os casos, você adiciona um cartão no checkout seguro da Stripe.",
     "checkoutFailed": "Não foi possível abrir o checkout. Tente novamente.",
     "planAdminOnly": "Apenas Administradores podem comprar ou alterar o plano. Fale com um Administrador da sua organização.",
+    "planManaged": "Seu plano é gerenciado por contrato. Para alterá-lo, fale conosco.",
+    "contactToChangeOrCancel": "Fale conosco para alterar ou cancelar seu plano",
     "seeAllPlanFeatures": "Veja tudo o que cada plano inclui",
     "switchToAnnual": "Mudar para cobrança anual",
     "switchToMonthly": "Mudar para cobrança mensal",
@@ -20210,18 +20229,6 @@
     "subscriptionCanceled": "Sua assinatura foi cancelada.",
     "needCustomPlan": "Precisa de um plano personalizado?",
     "customPlanDescription": "Para grandes empresas e agências que gerenciam a visibilidade em IA em escala. A partir de US${price}/mês.",
-    "customPlanPoints": [
-      "1 marca e 3.000 Prompts para começar, mais por contrato",
-      "Todos os mecanismos de resposta, Claude por contrato",
-      "Briefings de conteúdo, oportunidades e auditorias de site ilimitados",
-      "SSO / SAML, suporte prioritário e SLA",
-      "Faturamento por boleto/fatura e acesso à API",
-      "Suas próprias chaves de IA: OpenAI, Anthropic, Google, Azure ou OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat e agentes",
-      "Totalmente automático, com agentes que publicam por conta própria"
-    ],
     "planCards": {
       "expandable": "+ complementos",
       "expandableHint": "O Growth pode adicionar mais disso a qualquer momento, em Configurações › Cobrança: rastreamento extra, marcas extras e recargas de uso de IA.",
@@ -20232,23 +20239,29 @@
       "customName": "Personalizado",
       "customTagline": "Para grandes empresas e agências que gerenciam a visibilidade em IA em escala.",
       "customFrom": "A partir de",
+      "lines": {
+        "chatAgents": "Chat e agentes",
+        "fullAuto": "Totalmente automático, com agentes que publicam sozinhos",
+        "mcpApi": "Acesso a MCP e API",
+        "multiRegion": "Monitoramento multirregional",
+        "whiteLabel": "Relatórios white-label e exportações",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 marca e 3.000 Prompts para começar, mais por contrato",
+        "allEngines": "Todos os mecanismos de resposta, Claude por contrato",
+        "unlimitedContent": "Briefings de conteúdo, oportunidades e auditorias de site ilimitados",
+        "ssoSupport": "SSO / SAML, suporte prioritário e SLA",
+        "invoiceApi": "Pagamento por fatura e acesso à API",
+        "ownKeys": "Suas próprias chaves de IA: OpenAI, Anthropic, Google, Azure ou OpenRouter"
+      },
       "starter": {
         "tagline": "Para equipes pequenas começando com o monitoramento e a otimização da Visibilidade de IA.",
         "engines": "2 plataformas de IA",
-        "enginesHint": "ChatGPT e Google Gemini",
-        "extras": ["Acesso a MCP e API"],
-        "extrasChat": ["Chat e agentes"]
+        "enginesHint": "ChatGPT e Google Gemini"
       },
       "growth": {
         "tagline": "Para equipes em crescimento que desejam monitorar a visibilidade de IA e otimizar conteúdo para busca de IA.",
         "engines": "5 plataformas de IA",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode e Bing AI Mode",
-        "extras": [
-          "Monitoramento multirregional",
-          "Relatórios white-label e exportações",
-          "Looker Studio"
-        ],
-        "extrasChat": ["Chat e agentes", "Totalmente automático, com agentes que publicam sozinhos"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode e Bing AI Mode"
       },
       "brands": "{count, plural, one {# marca} other {# marcas}}",
       "unlimitedBrands": "Marcas ilimitadas",
