@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import trMessages from '../../../messages/tr.json';
-import { mergeMessages } from '@/i18n/messages';
+import { mergeMessages, type Messages } from '@/i18n/messages';
 import { DemoBrandProvider } from '@/components/providers/demo-brand-provider';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import { BillingSection } from './billing-section';
@@ -87,7 +87,9 @@ async function render(everSubscribed: boolean, locale: 'en' | 'tr' = 'en') {
     root.render(
       <NextIntlClientProvider
         locale={locale}
-        messages={locale === 'tr' ? mergeMessages(messages, trMessages) : messages}
+        messages={
+          locale === 'tr' ? mergeMessages(messages as unknown as Messages, trMessages) : messages
+        }
       >
         <PlanProvider planId="starter" subscriptionActive={false}>
           <DemoBrandProvider everSubscribed={everSubscribed}>
