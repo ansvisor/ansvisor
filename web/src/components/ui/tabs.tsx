@@ -25,6 +25,9 @@ const tabsListVariants = cva(
         line: 'gap-1 bg-transparent',
         // An area's page tabs (components/layout/area-tabs.ts): no frame, a soft fill on the tab shown.
         area: 'gap-1 bg-transparent p-0 group-data-horizontal/tabs:h-auto',
+        // A tab's own views under the area tabs (Mentions' Summary / Answers / Perception,
+        // Products' views): taller, roomier and the one shown stands out (owner, 30 Nov 2026).
+        sub: 'gap-1 bg-muted p-1 group-data-horizontal/tabs:h-9',
       },
     },
     defaultVariants: {
@@ -57,6 +60,7 @@ function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
         'group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent',
         'data-active:bg-card data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground',
         'group-data-[variant=area]/tabs-list:flex-none group-data-[variant=area]/tabs-list:rounded-lg group-data-[variant=area]/tabs-list:px-3 group-data-[variant=area]/tabs-list:py-1.5 group-data-[variant=area]/tabs-list:text-[15px] group-data-[variant=area]/tabs-list:text-muted-foreground group-data-[variant=area]/tabs-list:hover:bg-muted/60 group-data-[variant=area]/tabs-list:data-active:border-transparent group-data-[variant=area]/tabs-list:data-active:bg-muted group-data-[variant=area]/tabs-list:data-active:text-foreground group-data-[variant=area]/tabs-list:data-active:shadow-none dark:group-data-[variant=area]/tabs-list:data-active:border-transparent dark:group-data-[variant=area]/tabs-list:data-active:bg-muted',
+        'group-data-[variant=sub]/tabs-list:flex-none group-data-[variant=sub]/tabs-list:px-3.5 group-data-[variant=sub]/tabs-list:text-[14px] group-data-[variant=sub]/tabs-list:data-active:shadow-sm dark:group-data-[variant=sub]/tabs-list:data-active:bg-input/60',
         'after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-end-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100',
         className,
       )}

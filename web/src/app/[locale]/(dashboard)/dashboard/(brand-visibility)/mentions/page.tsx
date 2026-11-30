@@ -161,7 +161,7 @@ export default function MentionsPage() {
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as MentionsTab)}>
-        <TabsList aria-label={t('tabs.label')}>
+        <TabsList variant="sub" aria-label={t('tabs.label')}>
           {MENTIONS_TABS.map((id) => (
             <TabsTrigger key={id} value={id}>
               {t(`tabs.${id}`)}
