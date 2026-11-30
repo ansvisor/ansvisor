@@ -60,13 +60,19 @@ function SheetContent({
   children,
   side = 'end',
   showCloseButton = true,
+  keepMounted = false,
   ...props
 }: SheetPrimitive.Popup.Props & {
   side?: SheetSide;
   showCloseButton?: boolean;
+  /**
+   * Keep the content mounted (hidden) while the sheet is closed, so what it
+   * holds keeps its state and its reads: Settings › Integrations' panels.
+   */
+  keepMounted?: boolean;
 }) {
   return (
-    <SheetPortal>
+    <SheetPortal keepMounted={keepMounted}>
       <SheetOverlay />
       <SheetPrimitive.Popup
         data-slot="sheet-content"

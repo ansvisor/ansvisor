@@ -4,8 +4,8 @@ route: /dashboard/chat/connections
 keywords: [connections, integrations, connect, disconnect, search console, google analytics, cms, webflow, wordpress, merchant center, product feed, connected tools, slack, hubspot]
 synonyms: [connected apps, linked tools, data sources, plug in a tool, hook up]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -25,7 +25,7 @@ Each card shows the tool, its group and its status. A connected card shows the a
 
 ## Connect, reconnect and disconnect
 
-Only Admins connect tools. **Connect** opens the tool's card in Settings, Integrations, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.
+Only Admins connect tools. **Connect** opens the tool's panel in **Settings › Integrations**, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.
 
 **Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.
 

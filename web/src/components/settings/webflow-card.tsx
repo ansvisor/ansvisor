@@ -31,6 +31,7 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { DEMO_WEBFLOW_COLLECTION, demoIntegration } from '@/lib/demo/integrations';
 import { SampleDataBadge } from './sample-data-badge';
+import { useReportIntegration } from './integration-status';
 import {
   WEBFLOW_PARTS,
   WEBFLOW_PART_TYPES,
@@ -153,6 +154,37 @@ export function WebflowCard() {
   const connection = current?.connection ?? null;
   const setConnection = (next: WebflowConnection | null) =>
     setRead((r) => (r && r.brandId === activeBrandId ? { ...r, connection: next } : r));
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'webflow',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : !connection.collectionId
+                  ? { state: 'attention', label: t('setupNotFinished') }
+                  : {
+                      state: 'connected',
+                      meta: demo
+                        ? tCards('meta.sampleData')
+                        : [
+                            connection.siteName && t('site', { site: connection.siteName }),
+                            connection.collectionName,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ') || null,
+                    },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;

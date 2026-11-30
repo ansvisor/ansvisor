@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 import type { WebflowConnection } from '@/lib/webflow-client';
 
 const client = vi.hoisted(() => ({
@@ -74,11 +75,22 @@ const FIELDS = [
   { slug: 'post-summary', name: 'Post Summary', type: 'PlainText', required: false },
 ];
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 async function render() {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-        <WebflowCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <WebflowCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     );
   });
@@ -162,6 +174,32 @@ afterEach(() => {
 });
 
 describe('WebflowCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    client.readWebflow.mockResolvedValue({ ok: true, configured: false, connection: null });
+    await render();
+    expect(reported).toEqual({ state: 'not_configured', label: null, meta: null });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readWebflow.mockResolvedValue({ ok: true, configured: true, connection: CONNECTED });
+    await render();
+    expect(reported).toEqual({
+      state: 'connected',
+      label: null,
+      meta: 'Site: Acme · Blog Posts',
+    });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    client.readWebflow.mockResolvedValue({
+      ok: true,
+      configured: true,
+      connection: { ...CONNECTED, collectionId: null, collectionName: null },
+    });
+    await render();
+    expect(reported).toEqual({ state: 'attention', label: 'Setup not finished', meta: null });
+  });
+
   it('says when this server has no Webflow set up', async () => {
     client.readWebflow.mockResolvedValue({ ok: true, configured: false, connection: null });
     await render();

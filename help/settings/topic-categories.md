@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [topics and categories, catalog categories, topic category, product catalog, category page, online store]
 synonyms: [map topics to categories, which category is a topic, link topic to category, store categories]
 plan: all
-updated: 2026-11-07
-last_checked: 2026-11-07
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ On an online store, each topic you track can be about one or more categories of 
 
 ## Where to find it
 
-Open **Settings › Integrations** and go to **Product catalog**. **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories.
+Open **Settings › Integrations** and click the **Product catalog** card, under **Stores**. In its panel, **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories.
 
 ## How they're linked
 

@@ -56,6 +56,7 @@ import {
 import { frictionFlow } from '@/lib/friction-events';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /** How long the popup's sign-in is waited for, and how often it's checked. */
 const CONNECT_DEADLINE_MS = 120_000;
@@ -283,6 +284,32 @@ export function HubspotCard() {
   const paused = Boolean(value && !value.allowed && connection);
   const locked = Boolean(value && !value.allowed && !connection);
   const refused = Boolean(connection && !connection.connected);
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'hubspot',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : !value
+          ? { state: 'unavailable' }
+          : !value.configured
+            ? { state: 'not_configured' }
+            : locked
+              ? { state: 'locked', label: tCards('status.planNeeded', { plan }) }
+              : paused
+                ? { state: 'attention', label: t('paused') }
+                : refused
+                  ? { state: 'attention', label: t('reconnectBadge') }
+                  : connection
+                    ? {
+                        state: 'connected',
+                        meta: connection.label ? t('account', { label: connection.label }) : null,
+                      }
+                    : { state: 'not_connected' },
+  );
 
   let body: ReactNode = null;
   if (!activeBrandId) {
