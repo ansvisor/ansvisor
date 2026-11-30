@@ -43,7 +43,7 @@ Admins and managers also see dots for **Settings**: on the account menu under yo
 
 ## Dots on pages
 
-The same dots show inside some pages, beside a title: on actions in **Actions**, on rows in **Content Plan** and **Library**, and on the **Auto-audit** line and **Opportunities** tab in **Audit**. They follow the same colours and rules, and never replace a row's status.
+The same dots show inside some pages, beside a title: on actions in **Actions**, on rows in **Content Plan** and **Library**, and on the status line and **Issues** tab in **Site Audit**. They follow the same colours and rules, and never replace a row's status.
 
 ## Who sees which dots
 

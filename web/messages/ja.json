@@ -9885,6 +9885,8 @@
     },
     "lists": {
       "label": "サイト監査リスト",
+      "overview": "概要",
+      "issues": "問題",
       "opportunities": "改善機会",
       "pages": "ページ",
       "noPages": "監査済みのページはまだありません。改善機会を監査するか、上にURLを入力してください。",
@@ -10050,12 +10052,17 @@
     },
     "autoRun": {
       "label": "自動監査",
+      "last": "前回の自動監査 <b>{date}</b>",
+      "pages": "{count, plural, other {# ページ}}",
+      "critical": "{count, plural, other {# 件の重大な問題}}",
+      "nextRunPages": "次回実行: {date}（{count, plural, other {# ページ}}）",
       "done": "{pages, plural, other {# ページ}}を監査完了 · {issues, plural, other {# 件の重大な問題}}",
       "running": "{pages, plural, other {# ページ}}を監査中 · {completed} 完了",
       "nextRun": "次回実行: {date}",
       "nextRunSoon": "次回実行: 24時間以内",
       "failed": "{count, plural, other {# ページ}}を監査できませんでした",
       "viewPages": "ページを表示",
+      "viewIssues": "問題を表示 →",
       "setUp": "設定する",
       "dismiss": "閉じる"
     },

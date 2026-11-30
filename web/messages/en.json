@@ -9489,7 +9489,7 @@
   },
   "audit": {
     "title": "Site Audit",
-    "description": "Score any page against the 49-signal AEO/GEO",
+    "description": "Score any page against the 49-signal AEO/GEO checklist",
     "runAudit": "Run Audit",
     "running": "Auditing…",
     "pages": {
@@ -9527,6 +9527,8 @@
     },
     "lists": {
       "label": "Site Audit lists",
+      "overview": "Overview",
+      "issues": "Issues",
       "opportunities": "Opportunities",
       "pages": "Pages",
       "noPages": "No pages audited yet. Audit an opportunity or enter a URL above.",
@@ -9692,12 +9694,17 @@
     },
     "autoRun": {
       "label": "Auto-audit",
+      "last": "Last auto-audit <b>{date}</b>",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "critical": "{count, plural, one {# critical issue} other {# critical issues}}",
+      "nextRunPages": "next run {date} ({count, plural, one {# page} other {# pages}})",
       "done": "{pages, plural, one {# page} other {# pages}} audited · {issues, plural, one {# critical issue} other {# critical issues}}",
       "running": "Auditing {pages, plural, one {# page} other {# pages}} · {completed} done",
       "nextRun": "next run {date}",
       "nextRunSoon": "next run within a day",
       "failed": "{count, plural, one {# page} other {# pages}} couldn't be audited",
       "viewPages": "View pages",
+      "viewIssues": "View issues →",
       "setUp": "Set up",
       "dismiss": "Dismiss"
     },

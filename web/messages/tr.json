@@ -9884,6 +9884,8 @@
     },
     "lists": {
       "label": "Site Denetimi listeleri",
+      "overview": "Genel bakış",
+      "issues": "Sorunlar",
       "opportunities": "Fırsatlar",
       "pages": "Sayfalar",
       "noPages": "Henüz denetlenen sayfa yok. Bir fırsatı denetleyin veya yukarıya bir URL girin.",
@@ -10049,12 +10051,17 @@
     },
     "autoRun": {
       "label": "Otomatik denetim",
+      "last": "Son otomatik denetim <b>{date}</b>",
+      "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
+      "critical": "{count, plural, one {# kritik sorun} other {# kritik sorun}}",
+      "nextRunPages": "sonraki çalışma {date} ({count, plural, one {# sayfa} other {# sayfa}})",
       "done": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · {issues, plural, one {# kritik sorun} other {# kritik sorun}}",
       "running": "{pages, plural, one {# sayfa} other {# sayfa}} denetleniyor · {completed} tamamlandı",
       "nextRun": "sonraki çalışma {date}",
       "nextRunSoon": "sonraki çalışma 1 gün içinde",
       "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi",
       "viewPages": "Sayfaları görüntüle",
+      "viewIssues": "Sorunları görüntüle →",
       "setUp": "Ayarla",
       "dismiss": "Kapat"
     },

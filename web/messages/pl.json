@@ -9886,6 +9886,8 @@
     },
     "lists": {
       "label": "Listy audytu witryny",
+      "overview": "Przegląd",
+      "issues": "Problemy",
       "opportunities": "Szanse",
       "pages": "Strony",
       "noPages": "Nie zaudytowano jeszcze żadnych stron. Zaudytuj szansę lub wprowadź adres URL powyżej.",
@@ -10051,12 +10053,17 @@
     },
     "autoRun": {
       "label": "Automatyczny audyt",
+      "last": "Ostatni automatyczny audyt <b>{date}</b>",
+      "pages": "{count, plural, one {# strona} few {# strony} many {# stron} other {# strony}}",
+      "critical": "{count, plural, one {# problem krytyczny} few {# problemy krytyczne} many {# problemów krytycznych} other {# problemu krytycznego}}",
+      "nextRunPages": "następne uruchomienie {date} ({count, plural, one {# strona} few {# strony} many {# stron} other {# strony}})",
       "done": "{pages, plural, one {# strona zaudytowana} few {# strony zaudytowane} many {# stron zaudytowanych} other {# strony zaudytowanej}} · {issues, plural, one {# problem krytyczny} few {# problemy krytyczne} many {# problemów krytycznych} other {# problemu krytycznego}}",
       "running": "Audytowanie {pages, plural, one {# strony} few {# stron} many {# stron} other {# strony}} · ukończono {completed}",
       "nextRun": "następne uruchomienie {date}",
       "nextRunSoon": "następne uruchomienie w ciągu doby",
       "failed": "{count, plural, one {Nie udało się zaudytować # strony} few {Nie udało się zaudytować # stron} many {Nie udało się zaudytować # stron} other {Nie udało się zaudytować # strony}}",
       "viewPages": "Wyświetl strony",
+      "viewIssues": "Wyświetl problemy →",
       "setUp": "Skonfiguruj",
       "dismiss": "Odrzuć"
     },

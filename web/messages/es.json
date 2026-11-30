@@ -9890,6 +9890,8 @@
     },
     "lists": {
       "label": "Listas de Auditoría del sitio",
+      "overview": "Resumen",
+      "issues": "Problemas",
       "opportunities": "Oportunidades",
       "pages": "Páginas",
       "noPages": "Aún no se ha auditado ninguna página. Audite una oportunidad o introduzca una URL arriba.",
@@ -10055,12 +10057,17 @@
     },
     "autoRun": {
       "label": "Auditoría automática",
+      "last": "Última auditoría automática <b>{date}</b>",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "critical": "{count, plural, one {# problema crítico} other {# problemas críticos}}",
+      "nextRunPages": "próxima ejecución: {date} ({count, plural, one {# página} other {# páginas}})",
       "done": "{pages, plural, one {# página auditada} other {# páginas auditadas}} · {issues, plural, one {# problema crítico} other {# problemas críticos}}",
       "running": "Auditando {pages, plural, one {# página} other {# páginas}} · {completed} completadas",
       "nextRun": "próxima ejecución: {date}",
       "nextRunSoon": "próxima ejecución en un día",
       "failed": "{count, plural, one {# página no se pudo auditar} other {# páginas no se pudieron auditar}}",
       "viewPages": "Ver páginas",
+      "viewIssues": "Ver problemas →",
       "setUp": "Configurar",
       "dismiss": "Descartar"
     },
