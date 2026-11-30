@@ -6448,6 +6448,8 @@
       "files": "파일",
       "scheduled": "예약됨",
       "scheduledLabel": "예약됨, 작업 {count, plural, other {#개}} 활성 상태",
+      "more": "더보기",
+      "toggleMore": "연결, 파일, 예약됨 표시 또는 숨기기",
       "agents": "에이전트",
       "agentsShort": "에이전트",
       "agentsLabel": "에이전트 · 작업 센터 내",

@@ -6466,6 +6466,8 @@
       "files": "ファイル",
       "scheduled": "スケジュール設定済み",
       "scheduledLabel": "スケジュール設定済み、{count, plural, other {#件のジョブ}}が有効",
+      "more": "その他",
+      "toggleMore": "連携、ファイル、スケジュール設定済みを表示または非表示",
       "agents": "エージェント",
       "agentsShort": "エージェント",
       "agentsLabel": "エージェント · アクションセンター",

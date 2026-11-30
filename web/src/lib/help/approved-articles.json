@@ -1566,6 +1566,11 @@
         "governance",
         "open governance",
         "settings in the chat menu",
+        "more",
+        "more in the chat menu",
+        "where is files",
+        "where is scheduled",
+        "where are connections",
         "general settings",
         "agents at work",
         "hide menu",
@@ -1986,7 +1991,7 @@
         },
         {
           "heading": "The chat menu",
-          "text": "In Chat, the main menu on the left becomes the chat menu and lists your chats. **New chat** starts a new one. **Home** and **Inbox** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**."
+          "text": "In Chat, the main menu on the left becomes the chat menu and lists your chats. **New chat** starts a new one. **Home**, **Inbox**, **Agents**, **Skills** and **Settings** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**. **More**, under it, holds **Connections**, **Files** and **Scheduled**, so your chats start higher up."
         },
         {
           "heading": "Agents at work and Chats",
@@ -1999,6 +2004,10 @@
         {
           "heading": "Open and close Settings in the chat menu",
           "text": "Click **Settings** in the chat menu to show or hide its pages: **General**, your own Chat settings, then Chat's governance pages, **Activity**, **What Chat can do** and **Tool policy**. The **▾** beside it turns to **▴** while they show, as beside **Menu** and **Chats**. They stay hidden until you open them, and they show by themselves while you are on one of them. Chat remembers whether you left them open or closed, in this browser. Each opens on the **Settings** page, whose own tabs on the left are the same four: **General**, **Activity**, **What Chat can do** and **Tool policy**."
+        },
+        {
+          "heading": "Open and close More in the chat menu",
+          "text": "Click **More** in the chat menu to show or hide **Connections**, **Files** and **Scheduled**. The **▸** before it turns down while they show. They stay hidden until you open them, and they show by themselves while you are on one of them. Chat remembers whether you left them open or closed, in this browser. You can also press Ctrl K (⌘K on a Mac) in Chat and type a page's name, such as \"Files\", to open it."
         },
         {
           "heading": "Hide the chat menu",
@@ -2158,7 +2167,7 @@
         },
         {
           "heading": "In the chat menu",
-          "text": "Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
+          "text": "Under **More** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
         },
         {
           "heading": "The Connections page",
@@ -2249,7 +2258,7 @@
         "storage limit"
       ],
       "plan": "all",
-      "updated": "2026-11-15",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -2257,7 +2266,7 @@
         },
         {
           "heading": "Open Files",
-          "text": "Click **Files** in the chat menu, under **Scheduled**. You can also press Ctrl K (⌘K on a Mac) in Chat and type \"Files\". The newest files come first, 50 at a time; click **Show more** at the bottom to see older ones.\n\nEach row shows:\n\n- The file's name and the formats it comes in, and **Used in Content draft** when it was opened in the Content Editor.\n- **Made by**: you, a teammate, **Agent** (an Action Center task) or **Scheduled** (a scheduled job).\n- **From chat**: the chat it was made in. Click it to open that chat. It shows only for chats you can open.\n- **Updated**: when it was made, and **Data as of** when it used your workspace data. Hover over it to see the time zone."
+          "text": "Click **More** in the chat menu, then **Files**, between **Connections** and **Scheduled**. You can also press Ctrl K (⌘K on a Mac) in Chat and type \"Files\". The newest files come first, 50 at a time; click **Show more** at the bottom to see older ones.\n\nEach row shows:\n\n- The file's name and the formats it comes in, and **Used in Content draft** when it was opened in the Content Editor.\n- **Made by**: you, a teammate, **Agent** (an Action Center task) or **Scheduled** (a scheduled job).\n- **From chat**: the chat it was made in. Click it to open that chat. It shows only for chats you can open.\n- **Updated**: when it was made, and **Data as of** when it used your workspace data. Hover over it to see the time zone."
         },
         {
           "heading": "Find a file",
@@ -2744,7 +2753,7 @@
         },
         {
           "heading": "The Scheduled page",
-          "text": "**Scheduled**, in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.\n\n**New schedule** opens a new chat with \"Every Monday at 9:00, \" ready to finish."
+          "text": "**Scheduled**, under **More** in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.\n\n**New schedule** opens a new chat with \"Every Monday at 9:00, \" ready to finish."
         },
         {
           "heading": "A job's page",

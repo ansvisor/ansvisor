@@ -6477,6 +6477,8 @@
       "files": "Fichiers",
       "scheduled": "Planifié",
       "scheduledLabel": "Planifié, {count, plural, one {# tâche activée} other {# tâches activées}}",
+      "more": "Plus",
+      "toggleMore": "Afficher ou masquer Connexions, Fichiers et Planifié",
       "agents": "Agents",
       "agentsShort": "Agents",
       "agentsLabel": "Agents · dans le Centre d'actions",

@@ -6140,6 +6140,8 @@
       "files": "Files",
       "scheduled": "Scheduled",
       "scheduledLabel": "Scheduled, {count, plural, one {# job} other {# jobs}} on",
+      "more": "More",
+      "toggleMore": "Show or hide Connections, Files and Scheduled",
       "agents": "Agents",
       "agentsShort": "Agents",
       "agentsLabel": "Agents · in Action Center",

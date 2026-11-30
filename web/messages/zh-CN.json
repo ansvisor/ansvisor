@@ -6424,6 +6424,8 @@
       "files": "文件",
       "scheduled": "已计划",
       "scheduledLabel": "已计划，已开启 {count, plural, other {# 项任务}}",
+      "more": "更多",
+      "toggleMore": "显示或隐藏“连接”“文件”和“已计划”",
       "agents": "Agent",
       "agentsShort": "Agent",
       "agentsLabel": "Agent · 位于操作中心",
