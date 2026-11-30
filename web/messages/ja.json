@@ -11419,7 +11419,6 @@
   },
   "topics": {
     "addTopic": "トピックを追加",
-    "addTopicDescription": "このブランドの新しいトピックを作成します。",
     "topicAlreadyExists": "このトピックは既に存在します",
     "topicAdded": "「{name}」を追加しました。追跡を開始するには、このトピックにPromptを割り当ててください。",
     "failedToAddTopic": "トピックの追加に失敗しました",
@@ -11427,6 +11426,19 @@
     "noBrandBody": "トピック分析を表示するには、上部のスイッチャーからブランドを選択してください。",
     "exportHint": "トピックがまだありません。まずトピックを追加するか、追跡ジョブを実行してください。",
     "manageTopics": "トピックを管理",
+    "manage": {
+      "description": "このブランドのPromptをグループ化するトピックを追加、名前変更、削除します。",
+      "add": "追加",
+      "count": "{count, plural, other {#件のトピック}}",
+      "empty": "トピックはまだありません。",
+      "rename": "{name}の名前を変更",
+      "renameInput": "{name}の新しい名前",
+      "delete": "{name}を削除",
+      "renamed": "「{name}」に名前を変更しました",
+      "renameFailed": "トピックの名前を変更できませんでした",
+      "readOnlyTitle": "閲覧のみのアクセス",
+      "readOnlyBody": "あなたのロールではトピックを閲覧できますが、追加・名前変更・削除はできません。変更は管理者またはマネージャーに依頼してください。"
+    },
     "kpi": {
       "trackedTopics": "追跡中のトピック",
       "unassignedPrompts": "{count, plural, other {トピック未設定のPrompt #件}}",
@@ -11441,7 +11453,7 @@
     "leaderboardTitle": "トピックのリーダーボード",
     "leaderboardHint": "トピックをクリックして詳細なアナリティクスを確認できます",
     "emptyTitle": "トピックがまだ定義されていません。",
-    "emptyBody": "ブランド設定からトピックを追加すると、トピックごとのアナリティクスが有効になります。",
+    "emptyBody": "トピックを追加すると、トピックごとのアナリティクスが有効になります。",
     "loadError": "トピックの読み込みに失敗しました",
     "columns": {
       "topic": "トピック",
@@ -16702,6 +16714,9 @@
       "noNewIdeas": "新しいアイデアなし — 展開",
       "expandHint": "展開してAIのトピック案を表示",
       "refresh": "更新",
+      "refreshLabel": "トピックの提案を更新",
+      "more": "{count, plural, other {ほか#件の提案}}",
+      "fewer": "表示を減らす",
       "emptyBody": "ブランドと業界に合わせたAIのトピック案を生成します。すでに追跡中のトピックは自動的に除外されます。",
       "emptyBodyReadOnly": "このブランドのトピック提案はまだ生成されていません。",
       "addOne": "追跡トピックに追加"

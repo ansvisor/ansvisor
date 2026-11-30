@@ -11430,7 +11430,6 @@
   },
   "topics": {
     "addTopic": "Ajouter un sujet",
-    "addTopicDescription": "Créer un nouveau sujet pour cette marque.",
     "topicAlreadyExists": "Ce sujet existe déjà",
     "topicAdded": "« {name} » a été ajouté. Associez des Prompts à ce sujet pour commencer à le suivre.",
     "failedToAddTopic": "Échec de l'ajout du sujet",
@@ -11438,6 +11437,19 @@
     "noBrandBody": "Sélectionnez une marque dans le sélecteur supérieur pour afficher les analyses par sujet.",
     "exportHint": "Aucun sujet pour l'instant - commencez par ajouter des sujets ou lancer un suivi.",
     "manageTopics": "Gérer les sujets",
+    "manage": {
+      "description": "Ajoutez, renommez ou supprimez les sujets qui regroupent les Prompts de cette marque.",
+      "add": "Ajouter",
+      "count": "{count, plural, one {# sujet} other {# sujets}}",
+      "empty": "Aucun sujet pour l'instant.",
+      "rename": "Renommer {name}",
+      "renameInput": "Nouveau nom pour {name}",
+      "delete": "Supprimer {name}",
+      "renamed": "Renommé en « {name} »",
+      "renameFailed": "Impossible de renommer le sujet",
+      "readOnlyTitle": "Accès en lecture seule",
+      "readOnlyBody": "Votre rôle permet de consulter les sujets, mais pas d'en ajouter, d'en renommer ni d'en supprimer. Demandez à un Administrateur ou à un Gestionnaire d'effectuer les modifications."
+    },
     "kpi": {
       "trackedTopics": "Sujets suivis",
       "unassignedPrompts": "{count, plural, one {# Prompt sans sujet} other {# Prompts sans sujet}}",
@@ -11452,7 +11464,7 @@
     "leaderboardTitle": "Classement des thématiques",
     "leaderboardHint": "Cliquez sur une thématique pour afficher des analyses détaillées",
     "emptyTitle": "Aucune thématique définie pour le moment.",
-    "emptyBody": "Ajoutez des thématiques depuis les paramètres de la marque pour activer les analyses par thématique.",
+    "emptyBody": "Ajoutez des thématiques pour activer les analyses par thématique.",
     "loadError": "Échec du chargement des thématiques",
     "columns": {
       "topic": "Thématique",
@@ -16713,6 +16725,9 @@
       "noNewIdeas": "aucune nouvelle idée — développer",
       "expandHint": "développer pour voir les idées de sujets IA",
       "refresh": "Actualiser",
+      "refreshLabel": "Actualiser les suggestions de sujets",
+      "more": "{count, plural, one {# autre suggestion} other {# autres suggestions}}",
+      "fewer": "Afficher moins",
       "emptyBody": "Générez des idées de sujets IA adaptées à votre marque et à votre secteur. Les sujets déjà suivis sont exclus automatiquement.",
       "emptyBodyReadOnly": "Aucune suggestion de sujet n'a encore été générée pour cette marque.",
       "addOne": "Ajouter aux sujets suivis"

@@ -5168,6 +5168,7 @@
         "delete topic",
         "rename topic",
         "manage topics",
+        "export topics",
         "topic suggestions",
         "topic leaderboard",
         "topic visibility",
@@ -5185,7 +5186,7 @@
       "sections": [
         {
           "heading": null,
-          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
+          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
         },
         {
           "heading": "The cards at the top",
@@ -5197,7 +5198,7 @@
         },
         {
           "heading": "The buttons beside the tabs",
-          "text": "At the right of the tabs, after the date range:\n\n- **Add Topic** creates a new, empty topic.\n- **Export CSV** downloads the leaderboard as a CSV file.\n- **Manage topics** opens the brand's topic settings."
+          "text": "At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
         },
         {
           "heading": "A topic's page",
@@ -5205,7 +5206,7 @@
         },
         {
           "heading": "Topic Suggestions",
-          "text": "The **Topic Suggestions** card on the Topics tab starts folded, and remembers whether you left it open. Open it to see AI-generated topic ideas for your brand. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers can **Refresh** for new ideas, add an idea to your topics, or dismiss it. A new topic starts empty: assign prompts to it to start tracking it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Your catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
+          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Your catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
         },
         {
           "heading": "New area to track",
@@ -5213,11 +5214,11 @@
         },
         {
           "heading": "Add and rename topics",
-          "text": "Only admins and managers can change topics; other roles can view them.\n\n- **Add Topic** creates a new, empty topic.\n- To rename a topic, click **Manage topics** and use the pencil icon beside it in the brand's topic settings. Its prompts stay attached.\n\nKeep topic names short (two to four words) and intent-driven: \"Pricing\" works better than a long descriptive phrase."
+          "text": "Only admins and managers can change topics; other roles can open **Manage topics** to view them.\n\n- **Add Topic**, or the field at the top of **Manage topics**: type a name, then press Enter or click **Add**. The new topic starts empty.\n- To rename a topic, click the pencil beside it in **Manage topics**, type the new name, then press Enter or click away. Esc keeps the old name. Its prompts stay attached.\n\nThe leaderboard, the cards and the count beside the tab update after each change.\n\nKeep topic names short (two to four words) and intent-driven: \"Pricing\" works better than a long descriptive phrase."
         },
         {
           "heading": "Delete a topic",
-          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds."
+          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds."
         },
         {
           "heading": "Use topics for planning",

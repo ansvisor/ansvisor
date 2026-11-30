@@ -11418,7 +11418,6 @@
   },
   "topics": {
     "addTopic": "Konu Ekle",
-    "addTopicDescription": "Bu marka için yeni bir konu oluşturun.",
     "topicAlreadyExists": "Bu konu zaten mevcut",
     "topicAdded": "\"{name}\" eklendi. Takip etmeye başlamak için bu konuya Prompt atayın.",
     "failedToAddTopic": "Konu eklenemedi",
@@ -11426,6 +11425,19 @@
     "noBrandBody": "Konu analitiğini görüntülemek için üst kısımdaki seçiciden bir marka seçin.",
     "exportHint": "Henüz konu yok; önce konuları ekleyin veya bir takip işi çalıştırın.",
     "manageTopics": "Konuları yönet",
+    "manage": {
+      "description": "Bu markanın Prompt'larını gruplayan konuları ekleyin, yeniden adlandırın veya silin.",
+      "add": "Ekle",
+      "count": "{count, plural, one {# konu} other {# konu}}",
+      "empty": "Henüz konu yok.",
+      "rename": "Yeniden adlandır: {name}",
+      "renameInput": "{name} için yeni ad",
+      "delete": "Sil: {name}",
+      "renamed": "Konunun yeni adı \"{name}\"",
+      "renameFailed": "Konu yeniden adlandırılamadı",
+      "readOnlyTitle": "Salt okunur erişim",
+      "readOnlyBody": "Rolünüz konuları görebilir ama ekleyemez, yeniden adlandıramaz veya silemez. Değişiklik için bir yönetici veya müdürden yardım isteyin."
+    },
     "kpi": {
       "trackedTopics": "Takip edilen konular",
       "unassignedPrompts": "{count, plural, one {Konusuz # prompt} other {Konusuz # prompt}}",
@@ -11440,7 +11452,7 @@
     "leaderboardTitle": "Konu sıralaması",
     "leaderboardHint": "Detaylı analitiğe inmek için bir konuya tıklayın",
     "emptyTitle": "Henüz tanımlanmış bir konu yok.",
-    "emptyBody": "Konu bazlı analitiği etkinleştirmek için marka ayarlarından konu ekleyin.",
+    "emptyBody": "Konu bazlı analitiği etkinleştirmek için konu ekleyin.",
     "loadError": "Konular yüklenemedi",
     "columns": {
       "topic": "Konu",
@@ -16701,6 +16713,9 @@
       "noNewIdeas": "yeni fikir yok — genişlet",
       "expandHint": "AI konu fikirleri için genişlet",
       "refresh": "Yenile",
+      "refreshLabel": "Konu önerilerini yenile",
+      "more": "{count, plural, one {# öneri daha} other {# öneri daha}}",
+      "fewer": "Daha az göster",
       "emptyBody": "Markanıza ve sektörünüze uygun AI konu fikirleri üretin. Zaten takip ettiğiniz konular otomatik hariç tutulur.",
       "emptyBodyReadOnly": "Bu marka için henüz konu önerisi üretilmedi.",
       "addOne": "Takip edilen konulara ekle"

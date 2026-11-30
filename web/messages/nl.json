@@ -11426,7 +11426,6 @@
   },
   "topics": {
     "addTopic": "Onderwerp toevoegen",
-    "addTopicDescription": "Maak een nieuw onderwerp voor dit merk.",
     "topicAlreadyExists": "Dit onderwerp bestaat al",
     "topicAdded": "\"{name}\" toegevoegd. Wijs prompts toe aan dit onderwerp om het bijhouden te starten.",
     "failedToAddTopic": "Onderwerp toevoegen mislukt",
@@ -11434,6 +11433,19 @@
     "noBrandBody": "Selecteer een merk in de kiezer bovenaan om onderwerpanalyses te bekijken.",
     "exportHint": "Nog geen onderwerpen – voeg eerst onderwerpen toe of voer een tracking-taak uit.",
     "manageTopics": "Onderwerpen beheren",
+    "manage": {
+      "description": "Voeg onderwerpen toe, wijzig hun naam of verwijder ze. Onderwerpen groeperen de prompts van dit merk.",
+      "add": "Toevoegen",
+      "count": "{count, plural, one {# onderwerp} other {# onderwerpen}}",
+      "empty": "Nog geen onderwerpen.",
+      "rename": "Naam wijzigen van {name}",
+      "renameInput": "Nieuwe naam voor {name}",
+      "delete": "{name} verwijderen",
+      "renamed": "Naam gewijzigd in \"{name}\"",
+      "renameFailed": "Naam van onderwerp wijzigen mislukt",
+      "readOnlyTitle": "Alleen-lezentoegang",
+      "readOnlyBody": "Uw rol kan onderwerpen bekijken, maar niet toevoegen, hernoemen of verwijderen. Vraag een Beheerder of een Manager om de wijzigingen aan te brengen."
+    },
     "kpi": {
       "trackedTopics": "Bijgehouden onderwerpen",
       "unassignedPrompts": "{count, plural, one {# prompt zonder onderwerp} other {# prompts zonder onderwerp}}",
@@ -11448,7 +11460,7 @@
     "leaderboardTitle": "Onderwerpenklassement",
     "leaderboardHint": "Klik op een onderwerp voor gedetailleerde statistieken",
     "emptyTitle": "Nog geen onderwerpen gedefinieerd.",
-    "emptyBody": "Voeg onderwerpen toe via merkinstellingen om onderwerpanalyses in te schakelen.",
+    "emptyBody": "Voeg onderwerpen toe om onderwerpanalyses in te schakelen.",
     "loadError": "Laden van onderwerpen mislukt",
     "columns": {
       "topic": "Onderwerp",
@@ -16709,6 +16721,9 @@
       "noNewIdeas": "geen nieuwe ideeën — uitklappen",
       "expandHint": "uitklappen voor AI-onderwerpideeën",
       "refresh": "Vernieuwen",
+      "refreshLabel": "Onderwerpsuggesties vernieuwen",
+      "more": "{count, plural, one {Nog # suggestie} other {Nog # suggesties}}",
+      "fewer": "Minder tonen",
       "emptyBody": "Genereer AI-onderwerpideeën, afgestemd op uw merk en branche. Onderwerpen die u al volgt worden automatisch uitgesloten.",
       "emptyBodyReadOnly": "Voor dit merk zijn nog geen onderwerpsuggesties gegenereerd.",
       "addOne": "Toevoegen aan gevolgde onderwerpen"

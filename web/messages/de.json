@@ -11430,7 +11430,6 @@
   },
   "topics": {
     "addTopic": "Thema hinzufügen",
-    "addTopicDescription": "Erstellen Sie ein neues Thema für diese Marke.",
     "topicAlreadyExists": "Dieses Thema existiert bereits",
     "topicAdded": "\"{name}\" hinzugefügt. Weisen Sie diesem Thema Prompts zu, um das Tracking zu starten.",
     "failedToAddTopic": "Thema konnte nicht hinzugefügt werden",
@@ -11438,6 +11437,19 @@
     "noBrandBody": "Wählen Sie im oberen Umschalter eine Marke aus, um Themenanalysen anzuzeigen.",
     "exportHint": "Noch keine Themen – fügen Sie Themen hinzu oder führen Sie zuerst einen Tracking-Auftrag aus.",
     "manageTopics": "Themen verwalten",
+    "manage": {
+      "description": "Fügen Sie die Themen hinzu, die die Prompts dieser Marke gruppieren, benennen Sie sie um oder löschen Sie sie.",
+      "add": "Hinzufügen",
+      "count": "{count, plural, one {# Thema} other {# Themen}}",
+      "empty": "Noch keine Themen.",
+      "rename": "{name} umbenennen",
+      "renameInput": "Neuer Name für {name}",
+      "delete": "{name} löschen",
+      "renamed": "Umbenannt in „{name}“",
+      "renameFailed": "Thema konnte nicht umbenannt werden",
+      "readOnlyTitle": "Nur Lesezugriff",
+      "readOnlyBody": "Ihre Rolle kann Themen ansehen, aber nicht hinzufügen, umbenennen oder löschen. Bitten Sie einen Administrator oder Manager, die Änderungen vorzunehmen."
+    },
     "kpi": {
       "trackedTopics": "Getrackte Themen",
       "unassignedPrompts": "{count, plural, one {# Prompt ohne Thema} other {# Prompts ohne Thema}}",
@@ -11452,7 +11464,7 @@
     "leaderboardTitle": "Themen-Bestenliste",
     "leaderboardHint": "Klicken Sie auf ein Thema, um detaillierte Analysen aufzurufen",
     "emptyTitle": "Noch keine Themen definiert.",
-    "emptyBody": "Fügen Sie Themen in den Markeneinstellungen hinzu, um themenbasierte Analysen zu aktivieren.",
+    "emptyBody": "Fügen Sie Themen hinzu, um themenbasierte Analysen zu aktivieren.",
     "loadError": "Themen konnten nicht geladen werden",
     "columns": {
       "topic": "Thema",
@@ -16713,6 +16725,9 @@
       "noNewIdeas": "keine neuen Ideen — aufklappen",
       "expandHint": "für KI-Themenideen aufklappen",
       "refresh": "Aktualisieren",
+      "refreshLabel": "Themenvorschläge aktualisieren",
+      "more": "{count, plural, one {# weiterer Vorschlag} other {# weitere Vorschläge}}",
+      "fewer": "Weniger anzeigen",
       "emptyBody": "Erzeugen Sie KI-Themenideen passend zu Ihrer Marke und Branche. Bereits getrackte Themen werden automatisch ausgeschlossen.",
       "emptyBodyReadOnly": "Für diese Marke wurden noch keine Themenvorschläge erzeugt.",
       "addOne": "Zu getrackten Themen hinzufügen"

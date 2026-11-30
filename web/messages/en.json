@@ -11061,7 +11061,6 @@
   },
   "topics": {
     "addTopic": "Add Topic",
-    "addTopicDescription": "Create a new topic for this brand.",
     "topicAlreadyExists": "This topic already exists",
     "topicAdded": "\"{name}\" added. Assign prompts to this topic to start tracking it.",
     "failedToAddTopic": "Failed to add topic",
@@ -11069,6 +11068,19 @@
     "noBrandBody": "Select a brand from the top switcher to view topic analytics.",
     "exportHint": "No topics yet - add topics or run a tracking job first.",
     "manageTopics": "Manage topics",
+    "manage": {
+      "description": "Add, rename or delete the topics that group this brand's prompts.",
+      "add": "Add",
+      "count": "{count, plural, one {# topic} other {# topics}}",
+      "empty": "No topics yet.",
+      "rename": "Rename {name}",
+      "renameInput": "New name for {name}",
+      "delete": "Delete {name}",
+      "renamed": "Renamed to \"{name}\"",
+      "renameFailed": "Couldn't rename the topic",
+      "readOnlyTitle": "Read-only access",
+      "readOnlyBody": "Your role can view topics but not add, rename or delete them. Ask an admin or a manager to make changes."
+    },
     "kpi": {
       "trackedTopics": "Tracked topics",
       "unassignedPrompts": "{count, plural, one {# prompt without a topic} other {# prompts without a topic}}",
@@ -11083,7 +11095,7 @@
     "leaderboardTitle": "Topic leaderboard",
     "leaderboardHint": "Click a topic to drill into detailed analytics",
     "emptyTitle": "No topics defined yet.",
-    "emptyBody": "Add topics from brand settings to enable topic-based analytics.",
+    "emptyBody": "Add topics to enable topic-based analytics.",
     "loadError": "Failed to load topics",
     "columns": {
       "topic": "Topic",
@@ -16314,6 +16326,9 @@
       "noNewIdeas": "no new ideas — expand",
       "expandHint": "expand for AI topic ideas",
       "refresh": "Refresh",
+      "refreshLabel": "Refresh topic suggestions",
+      "more": "{count, plural, one {# more suggestion} other {# more suggestions}}",
+      "fewer": "Show fewer",
       "emptyBody": "Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.",
       "emptyBodyReadOnly": "No topic suggestions have been generated for this brand yet.",
       "addOne": "Add to tracked topics"
