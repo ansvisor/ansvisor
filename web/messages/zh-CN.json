@@ -14777,7 +14777,8 @@
         "bots": "AI 漫游器",
         "botPages": "AI 漫游器读取的页面",
         "uncrawledPages": "被引用但无搜索漫游器读取的页面",
-        "visits": "访问次数"
+        "visits": "访问次数",
+        "aiValue": "来自 AI 的收入"
       },
       "columns": {
         "setting": "设置",
@@ -14839,7 +14840,12 @@
         "redirectType": "重定向类型",
         "redirectReason": "推荐原因",
         "lastVisit": "最后访问时间 (UTC)",
-        "landingStatus": "访客收到的状态"
+        "landingStatus": "访客收到的状态",
+        "purchases": "购买",
+        "revenuePerSession": "每会话收入",
+        "snippetConversions": "转化（Ansvisor 跟踪）",
+        "currency": "币种",
+        "orders": "订单"
       },
       "metrics": {
         "visits": "AI 引荐访问量",
@@ -14871,7 +14877,11 @@
         "noUncrawled": "最近 30 天内引用的每个页面均已被 AI 搜索 bot 读取",
         "uncrawledMore": "{count, plural, other {还有 # 个页面未列出}}",
         "noBrokenLinks": "在此范围内，没有 AI 访客访问不存在的页面",
-        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数"
+        "partOfPlatform": "属于 {platform} 访问量的一部分，未计入总数",
+        "noAiValue": "暂无来自 AI 访问的收入或转化",
+        "otherAssistants": "其他",
+        "googleOrganic": "Google 自然搜索",
+        "sameDays": "同期，用于比较"
       },
       "surfaceNames": {
         "shopping": "{platform} 购物"
@@ -15021,6 +15031,84 @@
       "waitGa": "约 15 分钟",
       "waitGsc": "最多 48 小时",
       "unmapped": "为此品牌选择一个媒体资源"
+    },
+    "aiValue": {
+      "aiRevenue": "AI 收入",
+      "aiRevenueTip": "来自 AI 助手的访问带来的收入。当你的媒体资源报告购买时，取自 Google Analytics 的购买收入（按其币种）；否则取自跟踪代码或 Shopify 像素归因于 AI 访问的订单金额，各币种分开显示。两者从不相加。任一时段 AI 会话少于 30 个（订单少于 5 笔）时不显示变化。",
+      "revenueSub": "{purchases, plural, other {# 次购买}} · 每个 AI 会话 {amount}",
+      "revenueSubNoSessions": "{purchases, plural, other {# 次购买}}",
+      "revenueNone": "{range}内没有来自 AI 访问的购买 · {sessions, plural, other {# 个 AI 会话}}",
+      "ordersSub": "{orders, plural, other {# 笔订单}}",
+      "ordersSubPerVisit": "{orders, plural, other {# 笔订单}} · 每次 AI 访问 {amount}",
+      "ordersNone": "{range}内没有来自 AI 访问的订单",
+      "ordersLine": "{source}：{orders, plural, other {# 笔订单}}",
+      "ordersLineToday": "{source}：{orders, plural, other {# 笔订单}} · 今天 {today, number} 笔",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor 跟踪",
+        "both": "Shopify 和 Ansvisor 跟踪"
+      },
+      "freshGa": "Google Analytics · 每日更新 · 数据截至 {day}",
+      "freshOrders": "{source} · 实时 · 最近订单 {when}",
+      "freshOrdersNone": "{source} · 实时",
+      "freshSnippet": "Ansvisor 跟踪 · 实时 · 最近转化 {when}",
+      "freshSnippetNone": "Ansvisor 跟踪 · 实时 · 暂无转化",
+      "demand": "来自 AI 的需求",
+      "demandTip": "来自 AI 访问的转化。开启 AI 访问转化后，显示跟踪代码记录的注册、表单、演示申请和订单，归因于最先带来访客的 AI 助手；否则显示 Google Analytics 中 AI 会话的关键事件。两者是不同的衡量方式，从不相加。比率是带有关键事件的 AI 会话占比，双方都达到 30 个会话和 5 个关键事件后与 Google 自然搜索比较。",
+      "demandRate": "{rate} 的 AI 会话完成转化",
+      "demandRateVsOrganic": "{rate} 的 AI 会话完成转化 · Google 自然搜索的 {ratio}",
+      "demandSessions": "共 {sessions, plural, other {# 个 AI 会话}}",
+      "demandNone": "{range}内没有来自 AI 访问的转化 · {sessions, plural, other {# 个 AI 会话}}",
+      "gaLine": "Google Analytics：{keyEvents, plural, other {# 个关键事件}} · {rate} 的 AI 会话",
+      "gaLineNoRate": "Google Analytics：{keyEvents, plural, other {# 个关键事件}}",
+      "gaLineVsOrganic": "Google Analytics：{keyEvents, plural, other {# 个关键事件}} · {rate} · Google 自然搜索的 {ratio}",
+      "goals": {
+        "signup": "{count, plural, other {# 次注册}}",
+        "demo": "{count, plural, other {# 次演示申请}}",
+        "order": "{count, plural, other {# 笔订单}}",
+        "booking": "{count, plural, other {# 次预订}}",
+        "newsletter": "{count, plural, other {# 次订阅简报}}",
+        "custom": "{count, plural, other {# 次其他转化}}"
+      },
+      "sendPurchases": "从 Google Analytics 发送购买收入",
+      "sendPurchasesQuestion": "如何把 Google Analytics 的购买收入发送到 Ansvisor？",
+      "section": {
+        "revenueTitle": "来自 AI 的收入",
+        "demandTitle": "来自 AI 的需求",
+        "revenueSub": "Google Analytics 在来自 AI 助手的会话中记录的购买收入，{range} · 每日更新，数据截至 {day}",
+        "ordersSub": "归因于最先带来访客的 AI 助手的订单，{range} · {source}，实时",
+        "demandSubGa": "Google Analytics 在来自 AI 助手的会话中记录的关键事件，{range} · 每日更新，数据截至 {day}",
+        "demandSubSnippet": "归因于最先带来访客的 AI 助手的转化，{range} · Ansvisor 跟踪，实时",
+        "byAssistant": "按助手",
+        "byPage": "按着陆页",
+        "chartRevenue": "按助手划分的每日 AI 收入",
+        "chartKeyEvents": "按助手划分的每日 AI 关键事件",
+        "chartConversions": "按助手划分的每日 AI 转化",
+        "columns": {
+          "assistant": "助手",
+          "page": "着陆页",
+          "revenue": "收入",
+          "purchases": "购买",
+          "orders": "订单",
+          "perSession": "每会话",
+          "conversions": "转化",
+          "keyEvents": "关键事件",
+          "rate": "转化率",
+          "vsOrganic": "对比 Google 自然搜索"
+        },
+        "other": "其他",
+        "lowSample": "样本过少",
+        "organicPerSession": "Google 自然搜索：同期每会话 {amount}。",
+        "organicNoRevenue": "Google 自然搜索在同期没有记录购买收入。",
+        "organicRate": "Google 自然搜索：同期 {rate} 的会话完成转化。",
+        "currency": "收入以你的 Google Analytics 媒体资源的币种计。",
+        "ordersNote": "有金额的订单，各币种分开显示，从不相加。",
+        "chartCurrency": "图表显示 {currency}；表格列出所有币种。",
+        "sources": "转化来自 Ansvisor 跟踪；关键事件和比率来自 Google Analytics。两者从不相加。",
+        "pagesShown": "{total, plural, other {# 个着陆页}}中的前 {shown, number} 个",
+        "footnote": "来自 AI Overviews 和 AI Mode 的访问在 Google Analytics 中显示为 Google 自然搜索，未包含在内。没有引荐来源的访问计为“直接”。",
+        "footnoteSnippet": "AI Overviews 和 AI Mode 不发送自己的引荐来源，未包含在内。没有引荐来源的访问计为“直接”。"
+      }
     },
     "sources": {
       "label": "数据源",
@@ -15230,7 +15318,8 @@
         "pageValue": "哪些高价值页面未获得 AI 流量",
         "googleTrend": "AI 访问量对比 Google 点击次数",
         "googlePages": "AI 可能正在抢夺哪些页面的 Google 点击次数",
-        "googleQueries": "您尚未跟踪的 Google 查询"
+        "googleQueries": "您尚未跟踪的 Google 查询",
+        "aiRevenue": "来自 AI 的收入"
       }
     },
     "google": {

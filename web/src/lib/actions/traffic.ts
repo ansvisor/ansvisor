@@ -12,6 +12,7 @@ import { getSuggestionSourceStates, type SourceState } from '@/lib/actions/integ
 import { readSnippet } from '@/lib/traffic-snippet';
 import { isPlatformSurface, type PlatformSurface } from '@/lib/traffic-platforms';
 import { NO_TOPICS } from '@/lib/topics-required';
+import { parseAiValue, type TrafficAiValue } from '@/lib/traffic-ai-value';
 
 export interface TrafficDateWindow {
   dateFrom?: string;
@@ -1129,6 +1130,11 @@ export interface TrafficGoogleTotals {
     /** The same-length period before; null for all time. */
     prevClicks: number | null;
   } | null;
+  /**
+   * What AI visits are worth (00570), for the first card and the section
+   * under the cards: only when asked for (`value`).
+   */
+  value?: TrafficAiValue | null;
 }
 
 export async function getTrafficGoogleTotals(
@@ -1143,6 +1149,10 @@ export async function getTrafficGoogleTotals(
      * late (spec §3.01). Null reads the range as it is.
      */
     gscLatestDays: number | null;
+    /** Also what AI visits are worth: revenue, conversions, by day, assistant and page. */
+    value?: boolean;
+    /** Landing pages the value lists (default 10). */
+    valuePages?: number;
   },
 ): Promise<TrafficGoogleTotals> {
   const supabase = await dbClient();
@@ -1152,7 +1162,7 @@ export async function getTrafficGoogleTotals(
   const shift = (day: string, days: number) =>
     new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
-  const [ga, gsc] = await Promise.all([
+  const [ga, gsc, value] = await Promise.all([
     opts.ga
       ? supabase
           .rpc('ga_traffic_totals', { p_brand_id: brandId, p_since: since, p_until: until })
@@ -1168,9 +1178,23 @@ export async function getTrafficGoogleTotals(
           })
           .single()
       : null,
+    // In the same request as the totals, so the card and the section add no
+    // read. Without Analytics too: the snippet's and Shopify's orders count.
+    opts.value
+      ? supabase.rpc('ga_ai_value', {
+          p_brand_id: brandId,
+          p_since: since,
+          p_until: until,
+          p_limit: opts.valuePages ?? 10,
+        })
+      : null,
   ]);
   if (ga?.error) throw new Error(ga.error.message);
   if (gsc?.error) throw new Error(gsc.error.message);
+  // The AI value read is extra: if it fails (ga_ai_value not applied yet,
+  // 00570, or a slow read), the first card shows "—" and the rest of the
+  // Google totals still load.
+  if (value?.error) console.error('[traffic] ga_ai_value read failed', value.error.message);
 
   const gaRow = ga?.data;
   const gscRow = gsc?.data;
@@ -1199,6 +1223,7 @@ export async function getTrafficGoogleTotals(
           prevClicks: gscRow.prev_clicks === null ? null : Number(gscRow.prev_clicks) || 0,
         }
       : null,
+    ...(value ? { value: value.error ? null : parseAiValue(value.data) } : {}),
   };
 }
 

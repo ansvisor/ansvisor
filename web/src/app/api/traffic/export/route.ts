@@ -8,6 +8,7 @@ import {
   getTrafficBrokenLinks,
   getTrafficConversions,
   getTrafficGooglePages,
+  getTrafficGoogleTotals,
   getTrafficPages,
   getTrafficSources,
   getTrafficBots,
@@ -119,6 +120,7 @@ export async function GET(req: Request) {
       googleQueries,
       bots,
       brokenLinks,
+      aiValue,
     ] = await Promise.all([
       needs('kpis', 'platforms', 'pages')
         ? getTrafficSummary(q.brandId, window, { topPages: Number.MAX_SAFE_INTEGER })
@@ -164,6 +166,19 @@ export async function GET(req: Request) {
       needs('brokenLinks')
         ? getTrafficBrokenLinks(q.brandId, window, { limit: TRAFFIC_EXPORT_MAX_ROWS })
         : undefined,
+      // Revenue (or demand) from AI by assistant, from Google Analytics (00570).
+      needs('aiValue')
+        ? getTrafficGoogleTotals(q.brandId, window, {
+            ga: true,
+            gsc: false,
+            gscLatestDays: null,
+            value: true,
+            valuePages: 0,
+          })
+            .then((totals) => totals.value ?? null)
+            // Left out when it fails, so the rest still exports.
+            .catch(leftOut('aiValue'))
+        : undefined,
     ]);
     // Larger than an export built on request should be (spec §3.9).
     if (visits === null) return Response.json({ error: 'too_large' }, { status: 413 });
@@ -188,6 +203,7 @@ export async function GET(req: Request) {
       googleQueries,
       bots,
       brokenLinks,
+      aiValue,
       sources,
       unread,
     };

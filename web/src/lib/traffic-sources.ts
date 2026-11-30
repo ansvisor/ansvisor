@@ -112,6 +112,7 @@ export function sourceHost(
  * later section adds its own entry.
  */
 export const TRAFFIC_SECTION_SOURCES = {
+  aiRevenue: 'google-analytics',
   aiShare: 'google-analytics',
   engagedVisits: 'google-analytics',
   keyEvents: 'google-analytics',

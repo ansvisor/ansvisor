@@ -14819,7 +14819,8 @@
         "bots": "AIボット",
         "botPages": "AIボットが読み込んだページ",
         "uncrawledPages": "検索ボットが読み込んでいない引用ページ",
-        "visits": "訪問数"
+        "visits": "訪問数",
+        "aiValue": "AIからの収益"
       },
       "columns": {
         "setting": "設定",
@@ -14881,7 +14882,12 @@
         "redirectType": "リダイレクト種別",
         "redirectReason": "対象の理由",
         "lastVisit": "最終アクセス日時 (UTC)",
-        "landingStatus": "ビジターの受信ステータス"
+        "landingStatus": "ビジターの受信ステータス",
+        "purchases": "購入",
+        "revenuePerSession": "セッションあたりの収益",
+        "snippetConversions": "コンバージョン（Ansvisorトラッキング）",
+        "currency": "通貨",
+        "orders": "注文"
       },
       "metrics": {
         "visits": "AI経由の訪問数",
@@ -14913,7 +14919,11 @@
         "noUncrawled": "引用されたすべてのページは、過去30日間にAI検索ボットによって読み取られました",
         "uncrawledMore": "{count, plural, other {他に#件のページがリストされていません}}",
         "noBrokenLinks": "この期間中にAI訪問者が存在しないページにアクセスした記録はありません",
-        "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません"
+        "partOfPlatform": "{platform}の訪問数の一部であり、追加されたものではありません",
+        "noAiValue": "AI訪問からの収益やコンバージョンはまだありません",
+        "otherAssistants": "その他",
+        "googleOrganic": "Googleオーガニック",
+        "sameDays": "比較のための同じ期間"
       },
       "surfaceNames": {
         "shopping": "{platform} ショッピング"
@@ -15063,6 +15073,84 @@
       "waitGa": "約15分",
       "waitGsc": "最大48時間",
       "unmapped": "このブランドのプロパティを選択してください"
+    },
+    "aiValue": {
+      "aiRevenue": "AIからの収益",
+      "aiRevenueTip": "AIアシスタントから来た訪問による収益です。プロパティが購入を記録している場合はGoogle Analyticsの購入収益（プロパティの通貨）、それ以外はトラッキングスニペットまたはShopifyピクセルがAI訪問に紐づけた注文の金額で、通貨ごとに表示します。両者を合算することはありません。どちらかの期間でAIセッションが30（注文が5）未満の場合、変化は表示しません。",
+      "revenueSub": "{purchases, plural, other {#件の購入}} · AIセッションあたり{amount}",
+      "revenueSubNoSessions": "{purchases, plural, other {#件の購入}}",
+      "revenueNone": "{range}にAI訪問からの購入はありません · {sessions, plural, other {#件のAIセッション}}",
+      "ordersSub": "{orders, plural, other {#件の注文}}",
+      "ordersSubPerVisit": "{orders, plural, other {#件の注文}} · AI訪問あたり{amount}",
+      "ordersNone": "{range}にAI訪問からの注文はありません",
+      "ordersLine": "{source}: {orders, plural, other {#件の注文}}",
+      "ordersLineToday": "{source}: {orders, plural, other {#件の注文}} · 今日{today, number}件",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisorトラッキング",
+        "both": "ShopifyとAnsvisorトラッキング"
+      },
+      "freshGa": "Google Analytics · 毎日更新 · {day}までのデータ",
+      "freshOrders": "{source} · リアルタイム · 最新の注文 {when}",
+      "freshOrdersNone": "{source} · リアルタイム",
+      "freshSnippet": "Ansvisorトラッキング · リアルタイム · 最新のコンバージョン {when}",
+      "freshSnippetNone": "Ansvisorトラッキング · リアルタイム · コンバージョンはまだありません",
+      "demand": "AIからの需要",
+      "demandTip": "AI訪問からのコンバージョンです。AI訪問のコンバージョンがオンの場合は、トラッキングスニペットが記録した登録、フォーム、デモ依頼、注文を、最初に訪問者を送ったAIアシスタントに紐づけて表示します。オフの場合はAIセッションのGoogle Analyticsキーイベントです。両者は別の計測で、合算しません。率はキーイベントのあるAIセッションの割合で、双方が30セッションと5キーイベントに達するとGoogleオーガニックと比較します。",
+      "demandRate": "AIセッションの{rate}がコンバージョン",
+      "demandRateVsOrganic": "AIセッションの{rate}がコンバージョン · Googleオーガニックの{ratio}",
+      "demandSessions": "{sessions, plural, other {#件のAIセッション}}中",
+      "demandNone": "{range}にAI訪問からのコンバージョンはありません · {sessions, plural, other {#件のAIセッション}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}} · AIセッションの{rate}",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, other {#件のキーイベント}} · {rate} · Googleオーガニックの{ratio}",
+      "goals": {
+        "signup": "{count, plural, other {#件の登録}}",
+        "demo": "{count, plural, other {#件のデモ依頼}}",
+        "order": "{count, plural, other {#件の注文}}",
+        "booking": "{count, plural, other {#件の予約}}",
+        "newsletter": "{count, plural, other {#件のニュースレター登録}}",
+        "custom": "{count, plural, other {#件のその他のコンバージョン}}"
+      },
+      "sendPurchases": "Google Analyticsから購入収益を送信する",
+      "sendPurchasesQuestion": "Google AnalyticsからAnsvisorに購入収益を送るにはどうすればよいですか？",
+      "section": {
+        "revenueTitle": "AIからの収益",
+        "demandTitle": "AIからの需要",
+        "revenueSub": "AIアシスタントからのセッションでGoogle Analyticsが記録した購入収益、{range} · 毎日更新、{day}までのデータ",
+        "ordersSub": "最初に訪問者を送ったAIアシスタントに紐づく注文、{range} · {source}、リアルタイム",
+        "demandSubGa": "AIアシスタントからのセッションでGoogle Analyticsが記録したキーイベント、{range} · 毎日更新、{day}までのデータ",
+        "demandSubSnippet": "最初に訪問者を送ったAIアシスタントに紐づくコンバージョン、{range} · Ansvisorトラッキング、リアルタイム",
+        "byAssistant": "アシスタント別",
+        "byPage": "ランディングページ別",
+        "chartRevenue": "アシスタント別のAIからの日次収益",
+        "chartKeyEvents": "アシスタント別のAIからの日次キーイベント",
+        "chartConversions": "アシスタント別のAIからの日次コンバージョン",
+        "columns": {
+          "assistant": "アシスタント",
+          "page": "ランディングページ",
+          "revenue": "収益",
+          "purchases": "購入",
+          "orders": "注文",
+          "perSession": "セッションあたり",
+          "conversions": "コンバージョン",
+          "keyEvents": "キーイベント",
+          "rate": "コンバージョン率",
+          "vsOrganic": "Googleオーガニック比"
+        },
+        "other": "その他",
+        "lowSample": "サンプル不足",
+        "organicPerSession": "Googleオーガニック: 同じ期間でセッションあたり{amount}。",
+        "organicNoRevenue": "Googleオーガニックは同じ期間に購入収益を記録していません。",
+        "organicRate": "Googleオーガニック: 同じ期間でセッションの{rate}がコンバージョン。",
+        "currency": "収益はGoogle Analyticsプロパティの通貨です。",
+        "ordersNote": "金額のある注文を通貨ごとに表示し、合算しません。",
+        "chartCurrency": "グラフは{currency}を表示しています。表にはすべての通貨があります。",
+        "sources": "コンバージョンはAnsvisorトラッキング、キーイベントと率はGoogle Analyticsからです。合算はしません。",
+        "pagesShown": "{total, plural, other {#件のランディングページ}}のうち上位{shown, number}件",
+        "footnote": "AI OverviewsとAI Modeからの訪問はGoogle AnalyticsではGoogleオーガニックとして表示されるため、含まれません。リファラーのない訪問は「Direct」として数えられます。",
+        "footnoteSnippet": "AI OverviewsとAI Modeは独自のリファラーを送らないため、含まれません。リファラーのない訪問は「Direct」として数えられます。"
+      }
     },
     "sources": {
       "label": "データソース",
@@ -15272,7 +15360,8 @@
         "pageValue": "AIトラフィックがない価値の高いページ",
         "googleTrend": "Googleクリック数に対するAI訪問数",
         "googlePages": "AIがGoogleクリックを奪っている可能性のあるページ",
-        "googleQueries": "まだ追跡していないGoogleクエリ"
+        "googleQueries": "まだ追跡していないGoogleクエリ",
+        "aiRevenue": "AIからの収益"
       }
     },
     "google": {

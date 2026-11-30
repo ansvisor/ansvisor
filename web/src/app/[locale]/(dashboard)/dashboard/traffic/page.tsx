@@ -873,6 +873,8 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                 onConnected={() => void loadSources()}
                 onRangeChange={handleDatePresetChange}
                 queriesRevision={queriesRevision}
+                conversionsOn={Boolean(brand.conversionsEnabled)}
+                valueActions={<TableExport exporter={exporter} section="aiValue" />}
               />
 
               {/* Charts row */}
