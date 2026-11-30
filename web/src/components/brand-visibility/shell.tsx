@@ -292,7 +292,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     setActiveJobId(null);
     setIsRunning(false);
     setJobStatus(null);
-    toast.success('Tracking stopped');
+    toast.success(t('trackingStopped'));
     refresh();
   };
 

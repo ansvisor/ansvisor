@@ -214,6 +214,7 @@ function FilterBar({
   availableTopics: Topic[];
 }) {
   const t = useTranslations('common');
+  const locale = useLocale();
   const set = (patch: Partial<InsightsFilters>) => onChange({ ...filters, ...patch });
 
   return (
@@ -271,7 +272,9 @@ function FilterBar({
           <SelectTrigger className="h-8 w-48 text-xs">
             <SelectValue placeholder={t('allRegions')}>
               {(value) =>
-                value && value !== '__all__' ? formatRegionDisplay(String(value)) : t('allRegions')
+                value && value !== '__all__'
+                  ? formatRegionDisplay(String(value), locale)
+                  : t('allRegions')
               }
             </SelectValue>
           </SelectTrigger>
@@ -279,7 +282,7 @@ function FilterBar({
             <SelectItem value="__all__">{t('allRegions')}</SelectItem>
             {availableRegions.map((r) => (
               <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
+                {formatRegionDisplay(r, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -872,7 +875,7 @@ export default function InsightsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]

@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import dynamic from 'next/dynamic';
 const DynamicSourceTypeDonutChart = dynamic(
@@ -903,6 +903,7 @@ export default function CitationsPage() {
   const tBrandVisibility = useTranslations('brandVisibility');
   const { cache, shown } = useBrandVisibilityShell();
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   const caughtError = useCaughtErrorText();
@@ -1370,7 +1371,7 @@ export default function CitationsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -49,6 +50,7 @@ type SourceState =
 interface Source {
   key: string;
   name: string;
+  /** What it adds, under prompts.dataSources.blurbs. */
   blurb: string;
   /** Official mark under web/public. Falls back to `icon` when absent. */
   logo: string;
@@ -98,6 +100,7 @@ export function DataSourcesPanel({
   /** undefined while loading, null when the read failed. */
   states: SuggestionSourceStates | null | undefined;
 }) {
+  const t = useTranslations('prompts.dataSources');
   // Read during the initial render rather than from an effect: setting it in
   // an effect dismisses on a second pass, so a previously hidden panel flashes
   // into view before disappearing again.
@@ -140,7 +143,7 @@ export function DataSourcesPanel({
       {
         key: 'gsc',
         name: 'Google Search Console',
-        blurb: 'See query and impression data to find high-opportunity prompts.',
+        blurb: 'gsc',
         logo: '/google-search-console.svg',
         icon: Search,
         iconClass: 'text-blue-500',
@@ -150,7 +153,7 @@ export function DataSourcesPanel({
       {
         key: 'ga',
         name: 'Google Analytics (GA4)',
-        blurb: 'Understand user intent and behaviour to uncover relevant prompts.',
+        blurb: 'ga',
         logo: '/google-analytics.svg',
         icon: BarChart3,
         iconClass: 'text-amber-500',
@@ -160,7 +163,7 @@ export function DataSourcesPanel({
       {
         key: 'dataforseo',
         name: 'DataForSEO',
-        blurb: 'Uncover keyword and SERP data to find content gaps.',
+        blurb: 'dataforseo',
         logo: '/dataforseo.svg',
         icon: Radar,
         iconClass: 'text-violet-500',
@@ -204,7 +207,7 @@ export function DataSourcesPanel({
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Hide data sources"
+        aria-label={t('hide')}
         className="absolute end-3 top-3 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <X className="h-4 w-4" />
@@ -216,16 +219,14 @@ export function DataSourcesPanel({
             <Sparkles className="h-4 w-4 text-primary" />
           </span>
           <div className="space-y-2">
-            <p className="text-sm font-medium leading-snug">Enable smarter prompt suggestions</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Connect your data sources to surface the most valuable prompt opportunities.
-            </p>
+            <p className="text-sm font-medium leading-snug">{t('title')}</p>
+            <p className="text-xs text-muted-foreground leading-relaxed">{t('body')}</p>
             <Link href={SETTINGS_HREF} className={buttonVariants({ size: 'sm' })}>
-              Connect data sources
+              {t('connectAll')}
             </Link>
             <p className="flex items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
               <Lock className="h-3 w-3" />
-              Your data is secure and never shared.
+              {t('secure')}
             </p>
           </div>
         </div>
@@ -237,7 +238,9 @@ export function DataSourcesPanel({
                 <SourceMark source={source} />
                 <span className="text-sm font-medium">{source.name}</span>
               </div>
-              <p className="flex-1 text-xs text-muted-foreground leading-relaxed">{source.blurb}</p>
+              <p className="flex-1 text-xs text-muted-foreground leading-relaxed">
+                {t(`blurbs.${source.blurb}`)}
+              </p>
               {/* As tall as Connect's button in every state, so a status
                   landing, whichever it is, moves nothing. */}
               <div className="flex min-h-8 items-center" data-source-status={source.state}>
@@ -246,19 +249,19 @@ export function DataSourcesPanel({
                 ) : source.state === 'unknown' ? null : source.state === 'feeding' ? (
                   <span className="flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-400">
                     <Check className="h-3.5 w-3.5" />
-                    {source.connectable ? 'Connected' : 'Enabled'}
+                    {source.connectable ? t('connected') : t('enabled')}
                   </span>
                 ) : source.state === 'awaiting_data' ? (
                   <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" />
-                    Connected · first sync in progress
+                    {t('syncing')}
                   </span>
                 ) : !source.connectable ? null : (
                   <Link
                     href={SETTINGS_HREF}
                     className={`${buttonVariants({ variant: 'outline', size: 'sm' })} gap-1.5`}
                   >
-                    {source.state === 'connected_unmapped' ? 'Map property' : 'Connect'}
+                    {source.state === 'connected_unmapped' ? t('mapProperty') : t('connect')}
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 )}

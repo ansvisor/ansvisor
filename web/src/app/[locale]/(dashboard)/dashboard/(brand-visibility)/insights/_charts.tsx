@@ -638,14 +638,20 @@ export function ShareOfVoicePlatformChart({
                     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-sm max-w-[240px]">
                       <div className="font-medium">{p.provider}</div>
                       <div className="text-muted-foreground">
-                        Your share of voice:{' '}
-                        <span className="font-medium text-foreground">{p.sov.toFixed(1)}%</span> —
-                        your brand accounts for {formatNumber(p.brandMentions)} of the{' '}
-                        {formatNumber(p.voiceMentions)} brand + competitor mentions here
+                        {t.rich('sovTooltip', {
+                          sov: p.sov.toFixed(1),
+                          brand: formatNumber(p.brandMentions),
+                          total: formatNumber(p.voiceMentions),
+                          strong: (chunks) => (
+                            <span className="font-medium text-foreground">{chunks}</span>
+                          ),
+                        })}
                       </div>
                       <div className="mt-1 text-muted-foreground">
-                        {platformShare.toFixed(1)}% of all tracked mentions happened on {p.provider}{' '}
-                        (slice size)
+                        {t('sovSlice', {
+                          share: platformShare.toFixed(1),
+                          provider: p.provider,
+                        })}
                       </div>
                     </div>
                   );

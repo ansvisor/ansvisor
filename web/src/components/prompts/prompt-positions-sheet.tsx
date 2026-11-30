@@ -13,7 +13,7 @@
 
 import { ADD_ONS_HREF } from '@/lib/billing/add-on-links';
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertTriangle,
   CalendarDays,
@@ -155,6 +155,7 @@ export function PromptPositionsSheet({
   onStartContent,
   contentSent = 0,
 }: Props) {
+  const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
   const preset = range.preset;
   // A range change asked for while the Improve tab has unsent edits waits here
@@ -298,7 +299,7 @@ export function PromptPositionsSheet({
                 {formatDay(data.summary.days[data.summary.days.length - 1])}
               </span>
             )}
-            {region && <span>· {formatRegionDisplay(region)}</span>}
+            {region && <span>· {formatRegionDisplay(region, locale)}</span>}
             {data && !latestMode && (
               <Badge variant="secondary" className="text-[11px]">
                 {t('runs', { count: data.summary.runs })}
@@ -523,13 +524,16 @@ function CitationStatus({ answer }: { answer: AnswerView }) {
 
 /** One answer: its mention and its citation side by side. */
 function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolean }) {
+  const locale = useLocale();
   return (
     <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:gap-3">
       {showTime ? (
         <span className="tabular-nums text-muted-foreground">
           {/* The time keeps its zone on one line ("16:28 GMT+5:30"). */}
           <span className="block whitespace-nowrap">{formatTime(answer.at)}</span>
-          {answer.region && <span className="block">{formatRegionDisplay(answer.region)}</span>}
+          {answer.region && (
+            <span className="block">{formatRegionDisplay(answer.region, locale)}</span>
+          )}
         </span>
       ) : (
         <span className="hidden sm:block" />

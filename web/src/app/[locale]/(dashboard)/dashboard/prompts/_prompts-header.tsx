@@ -1,7 +1,7 @@
 'use client';
 
 import type { MouseEvent } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -207,9 +207,10 @@ export function LocationFilter({
   onChange: (region: string) => void;
 }) {
   const t = useTranslations('prompts.header.location');
+  const locale = useLocale();
   const items = [
     { value: '__all__', label: t('all') },
-    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r) })),
+    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) })),
   ];
   return (
     <Select
@@ -219,7 +220,7 @@ export function LocationFilter({
     >
       <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('label')}>
         <SelectValue placeholder={t('all')}>
-          {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v)) : t('all'))}
+          {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : t('all'))}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

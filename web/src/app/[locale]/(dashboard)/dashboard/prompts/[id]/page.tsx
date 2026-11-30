@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentType, useCallback } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { buildCitationDetailHref } from '@/components/citations/filter-bar';
 import {
@@ -520,6 +520,7 @@ function PlatformResultGroup({
   onToggle: () => void;
 }) {
   const t = useTranslations('prompts.detail.group');
+  const locale = useLocale();
   const visibleRuns = group.results.slice(0, 10);
   const hiddenCount = group.results.length - visibleRuns.length;
   // Several answers can be open at once, so two runs can be read side by side.
@@ -557,7 +558,7 @@ function PlatformResultGroup({
             <ModelBadge model={group.modelUsed ?? group.platform} platform={group.platform} />
             {group.region && (
               <Badge variant="outline" className="text-[10px]">
-                {formatRegionDisplay(group.region)}
+                {formatRegionDisplay(group.region, locale)}
               </Badge>
             )}
             <span className="text-[11px] text-muted-foreground">

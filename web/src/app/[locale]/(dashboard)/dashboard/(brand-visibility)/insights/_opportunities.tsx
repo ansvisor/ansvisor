@@ -104,6 +104,7 @@ export function Opportunities({
   // A full plan doesn't stop Track; the prompts wait for a spot.
   const showWaiting = useWaitingForSpotToast();
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   // The organization's prompt locations: undefined while loading, null when unread.
   const [quota, setQuota] = useState<LocationQuota | null | undefined>(undefined);
   const [quotaVersion, setQuotaVersion] = useState(0);
@@ -381,7 +382,7 @@ export function Opportunities({
       room && cost <= room.left
         ? t('usesOfLeft', { count: cost, left: room.left })
         : t('uses', { count: cost }),
-      quota?.region && t('inLocation', { location: formatRegionDisplay(quota.region) }),
+      quota?.region && t('inLocation', { location: formatRegionDisplay(quota.region, locale) }),
     ]
       .filter(Boolean)
       .join(' · ');

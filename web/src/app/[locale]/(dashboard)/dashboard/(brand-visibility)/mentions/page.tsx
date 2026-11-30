@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { TabHeaderActions, useBrandRead } from '@/components/brand-visibility/shell-context';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -86,6 +86,7 @@ export default function MentionsPage() {
 
   const tRange = useTranslations('chatPanel.range');
   const tFilters = useTranslations('mentions.filters');
+  const locale = useLocale();
   const tTrend = useTranslations('mentions.overview.trend');
   const tPlatforms = useTranslations('mentions.overview.platforms');
   const platformName = POSITION_PLATFORMS.find((p) => p.id === filters.platform)?.label;
@@ -109,7 +110,7 @@ export default function MentionsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
