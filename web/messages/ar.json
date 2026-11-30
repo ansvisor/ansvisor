@@ -249,7 +249,11 @@
       },
       "notNow": "ليس الآن",
       "readOnlyLabel": "مساحة العمل الخاصة بك للقراءة فقط",
-      "memberNote": "يمكن فقط لمسؤول اختيار خطة لمساحة العمل الخاصة بك."
+      "memberNote": "يمكن فقط لمسؤول اختيار خطة لمساحة العمل الخاصة بك.",
+      "offerAfterTrial": {
+        "title": "اختر طريقة البدء",
+        "body": "انتهت فترتك التجريبية المجانية. لم تدفع مقابل أي خطة من قبل، لذا لا يزال شهرك الأول بخصم {percent}%، وقد طُبّق الخصم لك."
+      }
     },
     "ask": {
       "ended": "اطلب من مسؤول مساحة العمل اختيار خطة.",
@@ -465,7 +469,7 @@
         "checking": "جارٍ التحقق…",
         "remove": "إزالة الرمز",
         "applied": "{code} · خصم {discount} على {duration, select, once {شهرك الأول} repeating {{months, plural, zero {أول # شهر} one {أول شهر} two {أول شهرين} few {أول # أشهر} many {أول # شهراً} other {أول # شهر}}} other {كل شهر}}",
-        "deal": "{code}: خصم {discount} على {duration, select, once {الشهر الأول} repeating {{months, plural, zero {أول # شهر} one {أول شهر} two {أول شهرين} few {أول # أشهر} many {أول # شهراً} other {أول # شهر}}} other {كل شهر}}",
+        "deal": "تم تطبيق {code}: خصم {discount} على {duration, select, once {الشهر الأول} repeating {{months, plural, zero {أول # شهر} one {أول شهر} two {أول شهرين} few {أول # أشهر} many {أول # شهراً} other {أول # شهر}}} other {كل شهر}}",
         "per": "{duration, select, once {الشهر الأول} repeating {/شهرياً لمدة {months, plural, zero {# شهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهراً} other {# شهر}}} other {/شهرياً}}",
         "then": "ثم {price}/شهرياً",
         "appliedNote": "{duration, select, once {تم تطبيق الرمز. ستدفع أقل بمقدار {discount} للشهر الأول، ثم السعر المعتاد للخطة كل شهر.} repeating {تم تطبيق الرمز. ستدفع أقل بمقدار {discount} لأول {months, plural, zero {# شهر} one {شهر} two {شهرين} few {# أشهر} many {# شهراً} other {# شهر}}، ثم السعر المعتاد للخطة كل شهر.} other {تم تطبيق الرمز. ستدفع أقل بمقدار {discount} كل شهر.}}",
@@ -553,7 +557,7 @@
     "managePlan": "إدارة خطتك",
     "start": {
       "title": "كيف ترغب في البدء؟",
-      "intro": "{trial, select, yes {مع الفترة التجريبية المجانية لمدة {days} يومًا، يمكنك إضافة بطاقة ولن يتم خصم أي رسوم حتى تنتهي.} other {اختر خطة وأضف بطاقة.}} يمكنك الإلغاء في أي وقت. ثم قم بإعداد علامتك التجارية، وسيبدأ تتبعها.",
+      "intro": "{trial, select, yes {مع الفترة التجريبية المجانية لمدة {days} يومًا، يمكنك إضافة بطاقة ولن يتم خصم أي رسوم حتى تنتهي.} other {اختر خطة وأضف بطاقة.}}{offer, select, yes { شهرك الأول بعد الفترة التجريبية بخصم {percent}%.} other {}} يمكنك الإلغاء في أي وقت. ثم قم بإعداد علامتك التجارية، وسيبدأ تتبعها.",
       "workspaceName": "مساحة العمل الخاصة بي",
       "workspaceFailed": "تعذر علينا إعداد مساحة العمل الخاصة بك. يُرجى المحاولة مرة أخرى."
     },
@@ -573,19 +577,19 @@
       "label": "لماذا Ansvisor",
       "answers": {
         "title": "إجابات حقيقية، لا تخمينات",
-        "body": "اطّلع على إجابات الذكاء الاصطناعي وراء كل رقم وطريقة حسابه. مفتوح المصدر."
+        "body": "كل رقم يفتح إجابات الذكاء الاصطناعي التي وراءه."
       },
       "actions": {
         "title": "إجراءات، لا تقارير فقط",
-        "body": "كل نتيجة تتحول إلى مهمة، وينجز الوكلاء كثيرًا منها نيابةً عنك."
+        "body": "تتحول النتائج إلى مهام يمكن للوكلاء إنجازها."
       },
       "price": {
         "title": "سعر واضح",
-        "body": "تدفع مقابل الـ Prompts التي تتابعها على كل منصة. أضف المزيد عند الحاجة."
+        "body": "تدفع لكل Prompt تتابعه. أضف المزيد في أي وقت."
       },
       "results": {
         "title": "نتائج يمكنك عرضها",
-        "body": "الظهور وزيارات الذكاء الاصطناعي بمرور الوقت، في تقارير يمكنك مشاركتها."
+        "body": "الظهور وزيارات الذكاء الاصطناعي في تقارير قابلة للمشاركة."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "اشترِ الآن",
     "startTrial": "ابدأ تجربة مجانية لمدة {days} يومًا",
     "fullPlan": "الخطة الكاملة من اليوم الأول",
-    "limitedAi": "استخدام محدود للذكاء الاصطناعي لمدة {days} يومًا",
     "cardNote": "{both, select, yes {البطاقة مطلوبة لكليهما.} other {البطاقة مطلوبة.}}",
     "limitedOffer": "عرض محدود",
     "trialUsed": "تم استخدام الفترة التجريبية المجانية لمساحة العمل هذه. اشترِ الآن لبدء الخطة.",
@@ -604,10 +607,14 @@
     "choosePlan": "اختر خطتك",
     "choice": {
       "label": "طريقة البدء",
-      "trial": "تجربة لمدة {days} يومًا",
+      "trial": "تجربة مجانية لمدة {days} يومًا",
       "month": "شهريًا",
       "year": "سنويًا",
-      "demo": "عرض توضيحي <note>· بدون بطاقة</note>"
+      "demo": "عرض توضيحي",
+      "demoCaption": "بدون بطاقة",
+      "trialCaption": "ثم خصم {percent}% على الشهر الأول",
+      "trialCaptionPlain": "يمكنك الإلغاء في أي وقت",
+      "monthCaption": "خصم {percent}% على الشهر الأول"
     },
     "dueToday": "مستحق اليوم",
     "freeUntil": "مجانًا حتى {date}، ثم {price}/شهر",
@@ -615,7 +622,12 @@
     "haveCode": "هل لديك رمز؟",
     "showDetails": "إظهار تفاصيل الخطة",
     "hideDetails": "إخفاء تفاصيل الخطة",
-    "readyToTrack": "جاهز للتتبع لصالح <b>{brand}</b>: {prompts, plural, zero {ولا أي Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · {topics, plural, zero {ولا أي موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعًا} other {# موضوع}} · {competitors, plural, zero {ولا أي منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافسًا} other {# منافس}}"
+    "readyToTrack": "جاهز للتتبع لصالح <b>{brand}</b>: {prompts, plural, zero {ولا أي Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} · {topics, plural, zero {ولا أي موضوع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعًا} other {# موضوع}} · {competitors, plural, zero {ولا أي منافس} one {منافس واحد} two {منافسان} few {# منافسين} many {# منافسًا} other {# منافس}}",
+    "trialDeal": "تم تطبيق {code}: خصم {discount} على أول شهر مدفوع",
+    "freeUntilOffer": "مجانًا حتى {date}، ثم <em>{price} للشهر الأول</em>",
+    "thenMonthly": "ثم {price}/شهر",
+    "appliedAutomatically": "تم تطبيق {code} تلقائيًا",
+    "eitherWay": "شهرك الأول بخصم {percent}% في الحالتين: الآن، أو عند انتهاء الفترة التجريبية."
   },
   "demo": {
     "band": {
@@ -19443,7 +19455,7 @@
     "choosePlanTitle": "اختر خطة",
     "choosePlanFor": "اختيار {plan}",
     "planEnded": "خطتك غير نشطة. اختر خطة لإعادة تفعيلها؛ ستدفع عبر صفحة الدفع الآمنة في Stripe.",
-    "planNotStarted": "اشترِ خطة الآن، أو جرب إحداها مجانًا لمدة {days} يومًا أولاً. في كلتا الحالتين، ستضيف بطاقة عبر صفحة الدفع الآمنة في Stripe.",
+    "planNotStarted": "ابدأ بالفترة التجريبية المجانية لمدة {days} يومًا، أو ادفع سنة مقدمًا. في الحالتين تضيف بطاقة في صفحة الدفع الآمنة من Stripe.",
     "checkoutFailed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
     "planAdminOnly": "يمكن للمسؤولين فقط شراء الخطة أو تغييرها. اطلب ذلك من مسؤول في مؤسستك.",
     "seeAllPlanFeatures": "عرض كل ما تتضمنه كل خطة",

@@ -10,7 +10,9 @@ import {
   PlanDetailsToggle,
   PlanStart,
   PlanStartCard,
+  FirstMonthEitherWay,
   StartChoicePicker,
+  isFirstMonthOffer,
   useFirstMonthOffer,
   useStartChoice,
   useStartCheckout,
@@ -69,6 +71,8 @@ interface SubscriptionData {
   interval: string | null;
   /** What the subscription adds (Growth's extra tracking and brands, 00546). */
   addOns?: { prompts: number; brands: number };
+  /** It carries the app's first-month coupon: a trial's first paid month is 50% off. */
+  firstMonthDiscount?: boolean;
 }
 
 interface PlanSwitcherProps {
@@ -126,8 +130,12 @@ export function PlanSwitcher({
   const [choice, setChoice] = useStartChoice(trialOffered && canAdmin);
   const period = ended ? choicePeriod(choice) : periodPicked;
   const saving = Math.max(0, ...SUBSCRIBABLE_PLANS.map((id) => annualSaving(id) ?? 0));
-  // The first-month offer, from the first frame, for an admin choosing a plan.
-  const [offer, setOffer] = useFirstMonthOffer(ended && canAdmin && firstMonthOfferOn());
+  // The first-month offer for an admin choosing a plan, where the server says
+  // it goes; from the first frame for a workspace that never had a plan.
+  const { offer, setOffer } = useFirstMonthOffer({
+    applies: ended && canAdmin && firstMonthOfferOn(),
+    assumed: trialOffered,
+  });
   // The plans' details, in the cards, while a plan is being chosen.
   const [details, setDetails] = useState(false);
   const { checkout, failed, start } = useStartCheckout({
@@ -283,6 +291,8 @@ export function PlanSwitcher({
           {trialOffered ? t('planNotStarted', { days: TRIAL_DAYS }) : t('planEnded')}
         </p>
       )}
+      {/* A trial carrying the first-month offer: 50% off now or when it ends. */}
+      {trialing && subscription.firstMonthDiscount && <FirstMonthEitherWay />}
       {/* How a plan starts, or the billing period: a year up front saves 20% */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         {ended ? (
@@ -290,6 +300,7 @@ export function PlanSwitcher({
             choice={choice}
             onChange={setChoice}
             trialOffered={trialOffered && canAdmin}
+            firstMonthOffer={isFirstMonthOffer(offer)}
           />
         ) : (
           <div
@@ -326,7 +337,7 @@ export function PlanSwitcher({
             ))}
           </div>
         )}
-        {trialing && period === 'month' && (
+        {trialing && period === 'month' && !subscription.firstMonthDiscount && (
           <p className="text-xs text-muted-foreground">
             {t('firstMonthOffer', { code: FIRST_MONTH_CODE })}
           </p>
@@ -359,7 +370,7 @@ export function PlanSwitcher({
                       periodPrice(planId, period) == null || !organizationId || checkout != null
                     }
                     error={failed?.planId === planId ? failed.message : null}
-                    // A code goes with buying monthly only: the trial comes without an offer.
+                    // A code goes with buying monthly only: the trial carries the offer by itself.
                     onStart={(mode) =>
                       void start(
                         planId,

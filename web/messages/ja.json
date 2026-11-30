@@ -249,7 +249,11 @@
       },
       "notNow": "今はしない",
       "readOnlyLabel": "ワークスペースは読み取り専用です",
-      "memberNote": "ワークスペースのプランを選択できるのは管理者のみです。"
+      "memberNote": "ワークスペースのプランを選択できるのは管理者のみです。",
+      "offerAfterTrial": {
+        "title": "開始方法を選択",
+        "body": "無料トライアルは終了しました。まだプランをご購入いただいていないため、初月は引き続き{percent}%オフで、自動で適用されます。"
+      }
     },
     "ask": {
       "ended": "管理者にプランの選択を依頼してください。",
@@ -465,7 +469,7 @@
         "checking": "確認中…",
         "remove": "コードを削除",
         "applied": "{code} · {duration, select, once {初月} repeating {最初の{months, plural, other {#か月間}}} other {毎月}}{discount}割引",
-        "deal": "{code}: {duration, select, once {初月} repeating {最初の{months, plural, other {#か月間}}} other {毎月}}{discount}割引",
+        "deal": "{code}適用済み：{duration, select, once {初月} repeating {最初の{months, plural, other {#か月間}}} other {毎月}}{discount}割引",
         "per": "{duration, select, once {初月} repeating {/{months, plural, other {#か月}}月} other {/月}}",
         "then": "その後は{price}/月",
         "appliedNote": "{duration, select, once {コードが適用されました。初月は{discount}引き、その後はプランの通常料金が毎月請求されます。} repeating {コードが適用されました。最初の{months, plural, other {#か月間}}は{discount}引き、その後はプランの通常料金が毎月請求されます。} other {コードが適用されました。毎月{discount}引きが適用されます。}}",
@@ -553,7 +557,7 @@
     "managePlan": "プランを管理",
     "start": {
       "title": "どのように開始しますか？",
-      "intro": "{trial, select, yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。} other {プランを選択し、カードを登録してください。}}いつでもキャンセルできます。その後ブランドを設定すると、追跡が開始されます。",
+      "intro": "{trial, select, yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。} other {プランを選択し、カードを登録してください。}}{offer, select, yes {トライアル後の初月は{percent}%オフです。} other {}}いつでもキャンセルできます。その後ブランドを設定すると、追跡が開始されます。",
       "workspaceName": "マイワークスペース",
       "workspaceFailed": "ワークスペースを設定できませんでした。もう一度お試しください。"
     },
@@ -573,19 +577,19 @@
       "label": "Ansvisor が選ばれる理由",
       "answers": {
         "title": "推測ではなく実際の回答",
-        "body": "各数値の元になった AI の回答と計算方法を確認できます。オープンソース。"
+        "body": "すべての数値から、その元の AI の回答を開けます。"
       },
       "actions": {
         "title": "レポートだけでなくアクションも",
-        "body": "発見はすべてタスクになります。多くはエージェントが代わりに実行します。"
+        "body": "発見はエージェントが実行できるタスクになります。"
       },
       "price": {
         "title": "明確な料金",
-        "body": "各プラットフォームで追跡する Prompts の分だけお支払い。必要に応じて追加できます。"
+        "body": "追跡する Prompt ごとのお支払い。いつでも追加できます。"
       },
       "results": {
         "title": "示せる成果",
-        "body": "可視性と AI 経由の訪問の推移を、共有できるレポートで。"
+        "body": "可視性と AI 経由の訪問を共有できるレポートで。"
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "今すぐ購入",
     "startTrial": "{days}日間の無料トライアルを開始",
     "fullPlan": "初日から全プラン機能を利用可能",
-    "limitedAi": "{days}日間はAI使用量に制限あり",
     "cardNote": "{both, select, yes {どちらもクレジットカードが必要です。} other {クレジットカードが必要です。}}",
     "limitedOffer": "期間限定オファー",
     "trialUsed": "このワークスペースの無料トライアルは既に使用されています。プランを開始するには今すぐご購入ください。",
@@ -604,10 +607,14 @@
     "choosePlan": "プランを選択",
     "choice": {
       "label": "開始方法",
-      "trial": "{days}日間トライアル",
+      "trial": "{days}日間の無料トライアル",
       "month": "月払い",
       "year": "年払い",
-      "demo": "デモ <note>· カード不要</note>"
+      "demo": "デモ",
+      "demoCaption": "カード不要",
+      "trialCaption": "その後初月{percent}%オフ",
+      "trialCaptionPlain": "いつでもキャンセル可能",
+      "monthCaption": "初月{percent}%オフ"
     },
     "dueToday": "本日のお支払い",
     "freeUntil": "{date}まで無料、その後は{price}/月",
@@ -615,7 +622,12 @@
     "haveCode": "コードをお持ちですか？",
     "showDetails": "プランの詳細を表示",
     "hideDetails": "プランの詳細を非表示",
-    "readyToTrack": "<b>{brand}</b>の追跡準備完了: {prompts, plural, other {#件のPrompt}} · {topics, plural, other {#件のトピック}} · {competitors, plural, other {#件の競合}}"
+    "readyToTrack": "<b>{brand}</b>の追跡準備完了: {prompts, plural, other {#件のPrompt}} · {topics, plural, other {#件のトピック}} · {competitors, plural, other {#件の競合}}",
+    "trialDeal": "{code}適用済み：最初の有料月が{discount}オフ",
+    "freeUntilOffer": "{date}まで無料、その後<em>初月は{price}</em>",
+    "thenMonthly": "以降は{price}/月",
+    "appliedAutomatically": "{code}を自動で適用済み",
+    "eitherWay": "今すぐ始めても、トライアル終了時でも、初月は{percent}%オフです。"
   },
   "demo": {
     "band": {
@@ -19451,7 +19463,7 @@
     "choosePlanTitle": "プランを選択",
     "choosePlanFor": "{plan}を選択",
     "planEnded": "プランが有効ではありません。再開するにはプランを選択してください。Stripeの安全な決済ページでお支払いいただけます。",
-    "planNotStarted": "今すぐプランを購入するか、まずは{days}日間の無料トライアルをお試しください。どちらの場合も、Stripeの安全な決済ページでカードをご登録いただきます。",
+    "planNotStarted": "{days}日間の無料トライアルで始めるか、1年分を前払いしてください。どちらの場合も、Stripeの安全な決済ページでカードをご登録いただきます。",
     "checkoutFailed": "決済ページを開けませんでした。もう一度お試しください。",
     "planAdminOnly": "プランの購入や変更ができるのは管理者のみです。組織の管理者にお問い合わせください。",
     "seeAllPlanFeatures": "各プランに含まれるすべての機能を見る",

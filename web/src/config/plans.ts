@@ -404,12 +404,15 @@ export const CUSTOM_PLAN_STARTING_PRICE = 1999;
 export const PRICING_URL = 'https://www.ansvisor.com/pricing';
 
 /**
- * The first-month offer with "Buy now": a Stripe promotion code taking
- * `percentOff` off the first month of a monthly plan (no trial with it; a
- * year up front has its own discount). One setting, so it can end without a
- * code change: NEXT_PUBLIC_FIRST_MONTH_OFFER=off turns it off, and every
- * plan button and line goes back to the plain price. The code itself lives
- * in Stripe, where its coupon is ended too.
+ * The first-month offer: `percentOff` off the first paid month of a monthly
+ * plan, for a customer who never paid (a year up front has its own discount).
+ * It comes by itself with the free trial (its first paid month), and with
+ * Monthly once the trial was used. Applied with the app's own Stripe coupon
+ * (lib/billing/first-month-coupon.ts), made through the API if missing, so
+ * it never depends on how `code` is set up in the Stripe dashboard; `code`
+ * is the name the pages show. One setting, so it can end without a code
+ * change: NEXT_PUBLIC_FIRST_MONTH_OFFER=off turns it off everywhere, and
+ * every plan button and line goes back to the plain price.
  */
 export const FIRST_MONTH_OFFER = {
   code: 'SAVE50',

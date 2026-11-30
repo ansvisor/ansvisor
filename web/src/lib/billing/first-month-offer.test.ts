@@ -1,0 +1,227 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type Stripe from 'stripe';
+import { FIRST_MONTH_OFFER } from '@/config/plans';
+
+/**
+ * The first-month offer: who gets it (a new workspace's trial, a used trial
+ * never paid for, never a customer who paid before, nothing while it's off),
+ * the app's own coupon behind it, and the webhook's check that a
+ * subscription promised it really carries it.
+ */
+
+const alert = vi.hoisted(() => vi.fn());
+vi.mock('./billing-alert', () => ({ sendBillingAlert: alert }));
+
+const {
+  FIRST_MONTH_COUPON_ID,
+  FIRST_MONTH_COUPON_PERCENT,
+  carriesFirstMonthCoupon,
+  ensureFirstMonthCoupon,
+  resetFirstMonthCouponCache,
+} = await import('./first-month-coupon');
+const { checkFirstMonthDiscount, hasPaidBefore, startOfferFor } =
+  await import('./first-month-offer');
+
+const coupon = {
+  id: FIRST_MONTH_COUPON_ID,
+  valid: true,
+  percent_off: 50,
+  duration: 'repeating',
+  duration_in_months: 1,
+};
+const missing = () => Object.assign(new Error('No such coupon'), { code: 'resource_missing' });
+const carrying = { discounts: [{ id: 'di_1', source: { type: 'coupon', coupon } }] };
+
+const stripe = {
+  subscriptions: { list: vi.fn(), retrieve: vi.fn(), update: vi.fn() },
+  invoices: { list: vi.fn() },
+  coupons: { retrieve: vi.fn(), create: vi.fn() },
+};
+const client = stripe as unknown as Stripe;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  resetFirstMonthCouponCache();
+  stripe.coupons.retrieve.mockResolvedValue(coupon);
+  stripe.subscriptions.list.mockResolvedValue({ data: [] });
+  stripe.invoices.list.mockResolvedValue({ data: [] });
+  alert.mockResolvedValue({ result: 'accepted', reason: 'accepted' });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  vi.spyOn(console, 'warn').mockImplementation(() => {});
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('the app coupon', () => {
+  it('takes what the configured offer says: 50%, one month, repeating', () => {
+    expect(FIRST_MONTH_COUPON_PERCENT).toBe(FIRST_MONTH_OFFER.percentOff);
+  });
+
+  it('is read once and remembered', async () => {
+    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(stripe.coupons.retrieve).toHaveBeenCalledTimes(1);
+    expect(stripe.coupons.create).not.toHaveBeenCalled();
+  });
+
+  it('is created when Stripe has none', async () => {
+    stripe.coupons.retrieve.mockRejectedValue(missing());
+    stripe.coupons.create.mockResolvedValue(coupon);
+    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+    expect(stripe.coupons.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: FIRST_MONTH_COUPON_ID,
+        percent_off: 50,
+        duration: 'repeating',
+        duration_in_months: 1,
+      }),
+    );
+  });
+
+  it('is read again when another request made it first', async () => {
+    stripe.coupons.retrieve.mockRejectedValueOnce(missing()).mockResolvedValueOnce(coupon);
+    stripe.coupons.create.mockRejectedValue(
+      Object.assign(new Error('exists'), { code: 'resource_already_exists' }),
+    );
+    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+  });
+
+  it('is not trusted when it was changed by hand, nor when Stripe is down, and not remembered', async () => {
+    stripe.coupons.retrieve.mockResolvedValueOnce({ ...coupon, duration: 'once' });
+    expect(await ensureFirstMonthCoupon(client)).toBeNull();
+    stripe.coupons.retrieve.mockRejectedValueOnce(Object.assign(new Error('x'), { code: 'api' }));
+    expect(await ensureFirstMonthCoupon(client)).toBeNull();
+    expect(await ensureFirstMonthCoupon(client)).toBe(FIRST_MONTH_COUPON_ID);
+  });
+
+  it('is seen on a subscription only through its expanded discounts', () => {
+    expect(carriesFirstMonthCoupon(carrying as never)).toBe(true);
+    expect(carriesFirstMonthCoupon({ discounts: ['di_1'] })).toBe(false);
+    expect(carriesFirstMonthCoupon({ discounts: [] })).toBe(false);
+    expect(
+      carriesFirstMonthCoupon({
+        discounts: [{ source: { coupon: 'other' } }],
+      } as never),
+    ).toBe(false);
+  });
+});
+
+describe('who gets the offer', () => {
+  it('a new workspace: the trial, with the offer', async () => {
+    expect(await startOfferFor(client, null)).toEqual({
+      trialAvailable: true,
+      firstMonthOffer: true,
+    });
+    // Nothing paid without a subscription: the invoices aren't read.
+    expect(stripe.invoices.list).not.toHaveBeenCalled();
+  });
+
+  it('the trial used, never paid: no trial, the offer on Monthly', async () => {
+    stripe.invoices.list.mockResolvedValue({ data: [{ amount_paid: 0 }] });
+    expect(await startOfferFor(client, 'cus_1', true)).toEqual({
+      trialAvailable: false,
+      firstMonthOffer: true,
+    });
+    expect(stripe.invoices.list).toHaveBeenCalledWith({
+      customer: 'cus_1',
+      status: 'paid',
+      limit: 100,
+    });
+  });
+
+  it('paid before: no trial and no offer', async () => {
+    stripe.subscriptions.list.mockResolvedValue({ data: [{ id: 'sub_old' }] });
+    stripe.invoices.list.mockResolvedValue({ data: [{ amount_paid: 0 }, { amount_paid: 4900 }] });
+    expect(await startOfferFor(client, 'cus_1')).toEqual({
+      trialAvailable: false,
+      firstMonthOffer: false,
+    });
+    expect(stripe.coupons.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('nobody while the offer is off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    expect(await startOfferFor(client, null)).toEqual({
+      trialAvailable: true,
+      firstMonthOffer: false,
+    });
+    expect(stripe.coupons.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('nobody when the coupon cannot be made sure of: no promise without the discount', async () => {
+    stripe.coupons.retrieve.mockRejectedValue(Object.assign(new Error('x'), { code: 'api' }));
+    expect((await startOfferFor(client, null)).firstMonthOffer).toBe(false);
+  });
+
+  it('counts only money taken as paid', async () => {
+    expect(await hasPaidBefore(client, null)).toBe(false);
+    stripe.invoices.list.mockResolvedValue({ data: [{ amount_paid: 0 }] });
+    expect(await hasPaidBefore(client, 'cus_1')).toBe(false);
+    stripe.invoices.list.mockResolvedValue({ data: [{ amount_paid: 2450 }] });
+    expect(await hasPaidBefore(client, 'cus_1')).toBe(true);
+  });
+});
+
+describe('the self-check after Checkout', () => {
+  const promised = (extra: object = {}) => ({
+    id: 'sub_1',
+    status: 'trialing',
+    metadata: { first_month_offer: 'yes' },
+    items: { data: [{ price: { recurring: { interval: 'month' } } }] },
+    discounts: [],
+    ...extra,
+  });
+
+  it('leaves a subscription that was not promised the offer alone', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue({ ...promised(), metadata: {} });
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('not_promised');
+    expect(stripe.subscriptions.retrieve).toHaveBeenCalledWith('sub_1', {
+      expand: ['discounts'],
+    });
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('is content when the discount is there', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue(promised(carrying));
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('present');
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('attaches a missing discount', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue(promised());
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('attached');
+    expect(stripe.subscriptions.update).toHaveBeenCalledWith('sub_1', {
+      discounts: [{ coupon: FIRST_MONTH_COUPON_ID }],
+    });
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it('logs and alerts when it cannot be attached, and never throws', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue(promised());
+    stripe.subscriptions.update.mockRejectedValue(new Error('Stripe down'));
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('missing');
+    expect(vi.mocked(console.error).mock.calls.map((c) => String(c[0]))).toContain(
+      '[billing] first-month discount missing sub=sub_1',
+    );
+    expect(alert).toHaveBeenCalledWith(
+      '[billing] first-month discount missing',
+      expect.stringContaining('sub_1'),
+    );
+  });
+
+  it('never puts it on a year', async () => {
+    stripe.subscriptions.retrieve.mockResolvedValue(
+      promised({ items: { data: [{ price: { recurring: { interval: 'year' } } }] } }),
+    );
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('skipped');
+    expect(stripe.subscriptions.update).not.toHaveBeenCalled();
+  });
+
+  it('gives up quietly when the subscription cannot be read', async () => {
+    stripe.subscriptions.retrieve.mockRejectedValue(new Error('down'));
+    expect(await checkFirstMonthDiscount(client, 'sub_1')).toBe('skipped');
+  });
+});

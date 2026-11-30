@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [add brand, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,16 +15,20 @@ When you start with Ansvisor, a setup wizard walks you through your first brand.
 
 ## On the cloud: choose how to start
 
-The first screen, **How do you want to start?**, opens on the free trial, under four cards on why Ansvisor. You can pick **Monthly**, **Yearly** or **Demo** instead.
+The first screen, **How do you want to start?**, opens on the free trial, under four cards on why Ansvisor. You can pick **Yearly** or **Demo** instead.
 
-- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends; cancel any time. The trial comes with an organization's first subscription only.
-- **Buy now**, or a plan without a trial, starts the plan the same day.
+- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends; cancel any time. The first paid month after it comes with the first-month offer while it's on.
+- **Yearly** starts the plan the same day.
 
 After checkout, the five setup steps open; your brand's first run starts when you finish.
 
 Not ready to add a card? Pick **Demo**, then **Explore the sample brand**, or select **Explore a sample brand first** under the plans. It's sample data: every page opens, but nothing runs or changes. When you pick a plan there, you set up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.
 
 A self-hosted install has no such screen.
+
+## If your trial was used
+
+The trial comes once per organization. If yours was used, the screen offers **Monthly** or **Yearly** instead, and **Buy now** starts the plan the same day. If you never paid for a plan, Monthly still comes with the first-month offer, applied for you with no code. Once you've paid for a plan before, Monthly is the usual price.
 
 ## Step 1: Brand basics
 

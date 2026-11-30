@@ -379,11 +379,12 @@ describe("useUpgradeGate on a brand that isn't tracked yet", () => {
     expect(document.querySelector('[data-slot="upgrade-action"]')?.textContent).toBe(
       "Your brand isn't tracked yet",
     );
-    expect(button('Choose Starter')).toBeDefined();
-    await act(async () => {
-      document.querySelector<HTMLButtonElement>('[data-choice="trial"]')!.click();
-    });
+    // The trial first, beside a year up front.
     expect(button('Start 7-day free trial')).toBeDefined();
+    await act(async () => {
+      document.querySelector<HTMLButtonElement>('[data-choice="year"]')!.click();
+    });
+    expect(button('Choose Starter')).toBeDefined();
   });
 
   it('keeps what was clicked as the label', async () => {

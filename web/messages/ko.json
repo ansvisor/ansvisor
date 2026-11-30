@@ -249,7 +249,11 @@
       },
       "notNow": "나중에 하기",
       "readOnlyLabel": "워크스페이스가 읽기 전용 상태입니다",
-      "memberNote": "워크스페이스의 관리자만 플랜을 선택할 수 있습니다."
+      "memberNote": "워크스페이스의 관리자만 플랜을 선택할 수 있습니다.",
+      "offerAfterTrial": {
+        "title": "시작 방법 선택",
+        "body": "무료 체험이 끝났습니다. 아직 플랜을 결제한 적이 없으므로 첫 달은 여전히 {percent}% 할인되며 자동으로 적용됩니다."
+      }
     },
     "ask": {
       "ended": "관리자에게 플랜 선택을 요청하세요.",
@@ -465,7 +469,7 @@
         "checking": "확인 중…",
         "remove": "코드 삭제",
         "applied": "{code} · {duration, select, once {첫 달} repeating {첫 {months, plural, other {#개월}}} other {매월}} {discount} 할인",
-        "deal": "{code}: {duration, select, once {첫 달} repeating {첫 {months, plural, other {#개월}}} other {매월}} {discount} 할인",
+        "deal": "{code} 적용됨: {duration, select, once {첫 달} repeating {첫 {months, plural, other {#개월}}} other {매월}} {discount} 할인",
         "per": "{duration, select, once {첫 달} repeating {{months, plural, other {#개월}} 동안 월} other {/월}}",
         "then": "이후 월 {price}",
         "appliedNote": "{duration, select, once {코드가 적용되었습니다. 첫 달에 {discount} 할인된 금액이 결제되며, 이후에는 매달 플랜의 정상 가격이 청구됩니다.} repeating {코드가 적용되었습니다. 첫 {months, plural, other {#개월}} 동안 {discount} 할인된 금액이 결제되며, 이후에는 매달 플랜의 정상 가격이 청구됩니다.} other {코드가 적용되었습니다. 매달 {discount} 할인된 금액이 결제됩니다.}}",
@@ -553,7 +557,7 @@
     "managePlan": "플랜 관리",
     "start": {
       "title": "어떻게 시작하시겠습니까?",
-      "intro": "{trial, select, yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다.} other {플랜을 선택하고 카드를 등록하세요.}} 언제든지 취소할 수 있습니다. 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
+      "intro": "{trial, select, yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다.} other {플랜을 선택하고 카드를 등록하세요.}}{offer, select, yes { 체험 후 첫 달은 {percent}% 할인됩니다.} other {}} 언제든지 취소할 수 있습니다. 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
       "workspaceName": "내 워크스페이스",
       "workspaceFailed": "워크스페이스를 설정하지 못했습니다. 다시 시도해 주세요."
     },
@@ -573,19 +577,19 @@
       "label": "Ansvisor를 선택하는 이유",
       "answers": {
         "title": "추측이 아닌 실제 답변",
-        "body": "각 숫자 뒤에 있는 AI 답변과 계산 방식을 확인하세요. 오픈 소스."
+        "body": "모든 숫자에서 그 뒤의 AI 답변을 열어 볼 수 있습니다."
       },
       "actions": {
         "title": "보고서만이 아닌 실행",
-        "body": "모든 발견은 작업이 됩니다. 많은 작업을 에이전트가 대신 처리합니다."
+        "body": "발견은 에이전트가 처리할 수 있는 작업이 됩니다."
       },
       "price": {
         "title": "명확한 가격",
-        "body": "플랫폼별로 추적하는 Prompts만큼 결제합니다. 필요할 때 더 추가하세요."
+        "body": "추적하는 Prompt당 결제합니다. 언제든 더 추가하세요."
       },
       "results": {
         "title": "보여줄 수 있는 성과",
-        "body": "시간에 따른 가시성과 AI 방문을 공유 가능한 보고서로."
+        "body": "가시성과 AI 방문을 공유 가능한 보고서로."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "지금 구매하기",
     "startTrial": "{days}일 무료 체험 시작하기",
     "fullPlan": "첫날부터 모든 플랜 기능 이용",
-    "limitedAi": "{days}일 동안 제한된 AI 사용량 제공",
     "cardNote": "{both, select, yes {둘 다 카드 등록이 필요합니다.} other {카드 등록이 필요합니다.}}",
     "limitedOffer": "한정 혜택",
     "trialUsed": "이 워크스페이스의 무료 체험이 이미 사용되었습니다. 플랜을 시작하려면 지금 구매하세요.",
@@ -604,10 +607,14 @@
     "choosePlan": "플랜 선택하기",
     "choice": {
       "label": "시작 방법",
-      "trial": "{days}일 체험",
+      "trial": "{days}일 무료 체험",
       "month": "월간",
       "year": "연간",
-      "demo": "데모 <note>· 카드 불필요</note>"
+      "demo": "데모",
+      "demoCaption": "카드 필요 없음",
+      "trialCaption": "이후 첫 달 {percent}% 할인",
+      "trialCaptionPlain": "언제든 취소 가능",
+      "monthCaption": "첫 달 {percent}% 할인"
     },
     "dueToday": "오늘 결제 금액",
     "freeUntil": "{date}까지 무료, 이후 월 {price}",
@@ -615,7 +622,12 @@
     "haveCode": "코드가 있으신가요?",
     "showDetails": "플랜 상세 정보 표시",
     "hideDetails": "플랜 상세 정보 숨기기",
-    "readyToTrack": "<b>{brand}</b> 추적 준비 완료: {prompts, plural, other {Prompt #개}} · {topics, plural, other {주제 #개}} · {competitors, plural, other {경쟁사 #개}}"
+    "readyToTrack": "<b>{brand}</b> 추적 준비 완료: {prompts, plural, other {Prompt #개}} · {topics, plural, other {주제 #개}} · {competitors, plural, other {경쟁사 #개}}",
+    "trialDeal": "{code} 적용됨: 첫 유료 달 {discount} 할인",
+    "freeUntilOffer": "{date}까지 무료, 이후 <em>첫 달 {price}</em>",
+    "thenMonthly": "이후 월 {price}",
+    "appliedAutomatically": "{code} 자동 적용됨",
+    "eitherWay": "지금 시작하든 체험이 끝날 때 시작하든 첫 달은 {percent}% 할인됩니다."
   },
   "demo": {
     "band": {
@@ -19433,7 +19445,7 @@
     "choosePlanTitle": "요금제 선택",
     "choosePlanFor": "{plan} 선택",
     "planEnded": "요금제가 활성화되어 있지 않습니다. 다시 시작하려면 요금제를 선택하세요. 결제는 Stripe의 안전한 결제 페이지에서 진행됩니다.",
-    "planNotStarted": "지금 요금제를 구매하거나 {days}일 동안 먼저 무료로 체험해 보세요. 어떤 경우든 Stripe의 안전한 결제 페이지에서 카드를 등록해야 합니다.",
+    "planNotStarted": "{days}일 무료 체험으로 시작하거나 1년을 선결제하세요. 어느 쪽이든 Stripe의 안전한 결제 페이지에서 카드를 등록합니다.",
     "checkoutFailed": "결제 페이지를 열 수 없습니다. 다시 시도해 주세요.",
     "planAdminOnly": "관리자만 요금제를 구매하거나 변경할 수 있습니다. 조직의 관리자에게 문의하세요.",
     "seeAllPlanFeatures": "각 요금제에 포함된 모든 기능 보기",

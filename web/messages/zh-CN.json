@@ -249,7 +249,11 @@
       },
       "notNow": "暂不",
       "readOnlyLabel": "您的工作区处于只读状态",
-      "memberNote": "只有管理员可以为工作区选择方案。"
+      "memberNote": "只有管理员可以为工作区选择方案。",
+      "offerAfterTrial": {
+        "title": "选择开始方式",
+        "body": "您的免费试用已结束。您从未为套餐付费，因此首月仍享 {percent}% 折扣，已为您自动应用。"
+      }
     },
     "ask": {
       "ended": "请让管理员选择方案。",
@@ -465,7 +469,7 @@
         "checking": "正在检查…",
         "remove": "移除优惠码",
         "applied": "{code} · {duration, select, once {首月} repeating {前 {months, plural, other {# 个月}}} other {每月}}优惠 {discount}",
-        "deal": "{code}：{duration, select, once {首月} repeating {前 {months, plural, other {# 个月}}} other {每月}}立减 {discount}",
+        "deal": "已应用 {code}：{duration, select, once {首月} repeating {前 {months, plural, other {# 个月}}} other {每月}}立减 {discount}",
         "per": "{duration, select, once {首月} repeating {/月，共 {months, plural, other {# 个月}}} other {/月}}",
         "then": "后续 {price}/月",
         "appliedNote": "{duration, select, once {优惠码已生效。首月立减 {discount}，之后每月按常规价格计费。} repeating {优惠码已生效。前 {months, plural, other {# 个月}}立减 {discount}，之后每月按常规价格计费。} other {优惠码已生效。每月立减 {discount}。}}",
@@ -553,7 +557,7 @@
     "managePlan": "管理您的方案",
     "start": {
       "title": "您想如何开始？",
-      "intro": "{trial, select, yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。} other {选择方案并绑定卡片。}}随时可以取消。然后设置您的品牌，即可启动跟踪。",
+      "intro": "{trial, select, yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。} other {选择方案并绑定卡片。}}{offer, select, yes {试用后的首月享 {percent}% 折扣。} other {}}随时可以取消。然后设置您的品牌，即可启动跟踪。",
       "workspaceName": "我的工作区",
       "workspaceFailed": "未能设置您的工作区。请重试。"
     },
@@ -573,19 +577,19 @@
       "label": "为什么选择 Ansvisor",
       "answers": {
         "title": "真实回答，而非猜测",
-        "body": "查看每个数字背后的 AI 回答及其计算方式。开源。"
+        "body": "每个数字都能打开其背后的 AI 回答。"
       },
       "actions": {
         "title": "不只是报告，更是行动",
-        "body": "每个发现都会变成任务，其中许多可由智能体为您完成。"
+        "body": "发现会变成智能体可以完成的任务。"
       },
       "price": {
         "title": "清晰的价格",
-        "body": "按您在各平台追踪的 Prompts 付费。需要时再增加。"
+        "body": "按追踪的 Prompt 付费，随时可增加。"
       },
       "results": {
         "title": "可展示的成果",
-        "body": "可见度和 AI 访问随时间的变化，体现在可分享的报告中。"
+        "body": "可见度与 AI 访问，尽在可分享的报告中。"
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "立即购买",
     "startTrial": "开启 {days} 天免费试用",
     "fullPlan": "首日起即可使用完整方案",
-    "limitedAi": "{days} 天内限制 AI 用量",
     "cardNote": "{both, select, yes {两者均需绑定银行卡。} other {需要绑定银行卡。}}",
     "limitedOffer": "限时优惠",
     "trialUsed": "该工作区的免费试用已用完。立即购买以开启方案。",
@@ -604,10 +607,14 @@
     "choosePlan": "选择您的方案",
     "choice": {
       "label": "开始方式",
-      "trial": "{days} 天试用",
+      "trial": "{days} 天免费试用",
       "month": "按月付费",
       "year": "按年付费",
-      "demo": "演示 <note>· 无需绑卡</note>"
+      "demo": "演示",
+      "demoCaption": "无需银行卡",
+      "trialCaption": "之后首月 {percent}% 折扣",
+      "trialCaptionPlain": "可随时取消",
+      "monthCaption": "首月 {percent}% 折扣"
     },
     "dueToday": "今日应付",
     "freeUntil": "{date} 前免费，之后 {price}/月",
@@ -615,7 +622,12 @@
     "haveCode": "有优惠码？",
     "showDetails": "显示方案详情",
     "hideDetails": "隐藏方案详情",
-    "readyToTrack": "已准备好为 <b>{brand}</b> 进行追踪：{prompts, plural, other {# 个 Prompt}} · {topics, plural, other {# 个主题}} · {competitors, plural, other {# 个竞争对手}}"
+    "readyToTrack": "已准备好为 <b>{brand}</b> 进行追踪：{prompts, plural, other {# 个 Prompt}} · {topics, plural, other {# 个主题}} · {competitors, plural, other {# 个竞争对手}}",
+    "trialDeal": "已应用 {code}：首个付费月减 {discount}",
+    "freeUntilOffer": "{date} 前免费，之后<em>首月 {price}</em>",
+    "thenMonthly": "之后每月 {price}",
+    "appliedAutomatically": "已自动应用 {code}",
+    "eitherWay": "无论现在开始还是试用结束时开始，您的首月都享 {percent}% 折扣。"
   },
   "demo": {
     "band": {
@@ -19409,7 +19421,7 @@
     "choosePlanTitle": "选择方案",
     "choosePlanFor": "选择 {plan}",
     "planEnded": "您的方案未处于激活状态。请选择一个方案以重新启用；您将在 Stripe 的安全结账页面完成支付。",
-    "planNotStarted": "立即购买方案，或先免费试用 {days} 天。无论选择哪种方式，您都需要在 Stripe 的安全结账页面添加银行卡。",
+    "planNotStarted": "从 {days} 天免费试用开始，或预付一年。无论哪种方式，您都需要在 Stripe 的安全结账页面添加银行卡。",
     "checkoutFailed": "无法打开结账页面。请重试。",
     "planAdminOnly": "仅管理员可以购买或更改方案。请联系您组织中的管理员。",
     "seeAllPlanFeatures": "查看每个方案包含的全部权益",

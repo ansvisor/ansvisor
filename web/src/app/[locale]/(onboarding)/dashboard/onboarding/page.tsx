@@ -50,6 +50,7 @@ import {
 } from '@/config/prompt-options';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
 import {
+  FIRST_MONTH_OFFER,
   firstMonthOfferOn,
   isCloud,
   isSubscriptionActive,
@@ -64,6 +65,7 @@ import {
   PlanStart,
   PlanStartCard,
   StartChoicePicker,
+  isFirstMonthOffer,
   useFirstMonthOffer,
   useStartChoice,
   useStartCheckout,
@@ -352,17 +354,18 @@ export default function OnboardingPage() {
   const [trialDays, setTrialDays] = useState<number | null>(TRIAL_DAYS);
   // How the plan starts, as on the plan dialog: one choice above the cards,
   // the first-month offer shown from the first frame (the person setting up
-  // the workspace is its admin), its code checked once the step is reached.
-  // Asked once the organization exists: the route reads its customer. On the
-  // first screen, before a choice makes it, the configured offer shows, and
-  // Checkout checks the code.
-  const [offer, setOffer] = useFirstMonthOffer(
-    firstMonthOfferOn(),
-    step === PLAN_STEP && organizationId != null,
-  );
-  // The free trial first, while the workspace may have one: Monthly once
-  // it's found used.
-  const [choice, setChoice] = useStartChoice(trialDays != null, 'trial');
+  // the workspace is its admin), the server asked once the step is reached
+  // whether it goes (a used trial never paid for keeps it; a customer who
+  // paid before, or a coupon Stripe can't confirm, takes it away). On the
+  // first screen, before a choice makes the organization, the route answers
+  // for a new person.
+  const { offer, setOffer } = useFirstMonthOffer({
+    applies: firstMonthOfferOn(),
+    check: step === PLAN_STEP,
+  });
+  // The free trial first, while the workspace may have one (beside a year
+  // up front); Monthly and a year once it's found used.
+  const [choice, setChoice] = useStartChoice(trialDays != null);
   // The plans' details (what each is for and includes), in the cards.
   const [planDetails, setPlanDetails] = useState(false);
   const { checkout, failed, start } = useStartCheckout({
@@ -2209,6 +2212,8 @@ export default function OnboardingPage() {
                   {tStart('intro', {
                     trial: trialOffered ? 'yes' : 'no',
                     days: trialDays ?? 0,
+                    offer: trialOffered && isFirstMonthOffer(offer) ? 'yes' : 'no',
+                    percent: FIRST_MONTH_OFFER.percentOff,
                   })}
                 </p>
               ) : (
@@ -2249,6 +2254,7 @@ export default function OnboardingPage() {
                 setChoice(next);
               }}
               trialOffered={trialOffered}
+              firstMonthOffer={isFirstMonthOffer(offer)}
               centered
               demo={{ chosen: demoChosen, onChoose: () => setDemoChosen(true) }}
             />

@@ -52,11 +52,13 @@ const stripeApi = vi.hoisted(() => ({
   retrieve: vi.fn(),
   update: vi.fn(),
   listCodes: vi.fn(),
+  retrieveCoupon: vi.fn(),
 }));
 vi.mock('@/lib/stripe', () => ({
   stripe: {
     subscriptions: { retrieve: stripeApi.retrieve, update: stripeApi.update },
     promotionCodes: { list: stripeApi.listCodes },
+    coupons: { retrieve: stripeApi.retrieveCoupon, create: vi.fn() },
   },
   priceIdFor: (planId: string, interval: string) =>
     planId === 'growth' && interval === 'year' && !process.env.GROWTH_ANNUAL_SET
@@ -68,6 +70,20 @@ const align = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/plan-engines', () => ({ alignPromptsToPlanForOrg: align }));
 
 const { DELETE, GET, PATCH } = await import('./route');
+const { resetFirstMonthCouponCache } = await import('@/lib/billing/first-month-coupon');
+
+/** The app's first-month coupon, as a subscription's expanded discount carries it. */
+const appCoupon = {
+  id: 'ansvisor_first_month_50',
+  valid: true,
+  percent_off: 50,
+  duration: 'repeating',
+  duration_in_months: 1,
+};
+const withFirstMonth = <T extends object>(sub: T) => ({
+  ...sub,
+  discounts: [{ id: 'di_1', source: { type: 'coupon', coupon: appCoupon } }],
+});
 
 const patch = (body: unknown) =>
   PATCH(
@@ -103,12 +119,14 @@ beforeEach(() => {
   role = 'admin';
   align.mockResolvedValue({ promptCount: 0, platforms: [], models: [] });
   db.eq.mockResolvedValue({});
+  stripeApi.retrieveCoupon.mockResolvedValue(appCoupon);
+  resetFirstMonthCouponCache();
+  vi.unstubAllEnvs();
 });
 
 describe('buying a trial now', () => {
-  it('ends the trial today on the plan asked for, with the first-month code', async () => {
+  it('ends the trial today on the plan asked for, with the first-month coupon', async () => {
     stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
-    stripeApi.listCodes.mockResolvedValue({ data: [{ id: 'promo_save50' }] });
     // The trial ends today: Stripe starts the first period now, a month long.
     stripeApi.update.mockResolvedValue(subscription('active', 'month', 24900, 1_802_592_000));
 
@@ -120,15 +138,17 @@ describe('buying a trial now', () => {
     });
 
     expect(res.status).toBe(200);
-    expect(stripeApi.listCodes).toHaveBeenCalledWith({ code: 'SAVE50', active: true, limit: 1 });
+    // The app's own coupon, never the dashboard code's settings.
+    expect(stripeApi.listCodes).not.toHaveBeenCalled();
+    expect(stripeApi.retrieve).toHaveBeenCalledWith('sub1', { expand: ['discounts'] });
     expect(stripeApi.update).toHaveBeenCalledWith('sub1', {
       items: [{ id: 'si1', price: 'price_growth_month' }],
       trial_end: 'now',
       cancel_at_period_end: false,
       proration_behavior: 'none',
       payment_behavior: 'error_if_incomplete',
-      discounts: [{ promotion_code: 'promo_save50' }],
-      metadata: { plan_id: 'growth', organization_id: 'org1' },
+      discounts: [{ coupon: 'ansvisor_first_month_50' }],
+      metadata: { plan_id: 'growth', organization_id: 'org1', first_month_offer: 'yes' },
     });
     // With the new period's end, so the AI usage counts from today: the
     // trial's usage is left behind before the webhook comes. And resumed.
@@ -160,6 +180,41 @@ describe('buying a trial now', () => {
     expect(params.discounts).toBeUndefined();
     // Same plan: its engines stay as they are.
     expect(align).not.toHaveBeenCalled();
+  });
+
+  it('keeps the coupon a trial already carries when bought monthly with the offer', async () => {
+    stripeApi.retrieve.mockResolvedValue(withFirstMonth(subscription('trialing')));
+    stripeApi.update.mockResolvedValue(subscription('active'));
+
+    const res = await patch({ buyNow: true, interval: 'month', promoCode: 'SAVE50' });
+
+    expect(res.status).toBe(200);
+    const params = stripeApi.update.mock.calls[0][1];
+    expect(params.discounts).toBeUndefined();
+    expect(params.metadata).toMatchObject({ first_month_offer: 'yes' });
+    expect(stripeApi.retrieveCoupon).not.toHaveBeenCalled();
+  });
+
+  it('drops the first-month coupon when a trial carrying it buys a year', async () => {
+    stripeApi.retrieve.mockResolvedValue(withFirstMonth(subscription('trialing')));
+    stripeApi.update.mockResolvedValue(subscription('active', 'year', 47000));
+
+    await patch({ buyNow: true, interval: 'year', promoCode: 'SAVE50' });
+
+    expect(stripeApi.update.mock.calls[0][1].discounts).toBe('');
+  });
+
+  it('looks SAVE50 up as a Stripe code while the offer is off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    stripeApi.listCodes.mockResolvedValue({ data: [] });
+
+    const res = await patch({ buyNow: true, interval: 'month', promoCode: 'SAVE50' });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ code: 'invalid_promo_code' });
+    expect(stripeApi.retrieveCoupon).not.toHaveBeenCalled();
+    expect(stripeApi.update).not.toHaveBeenCalled();
   });
 
   it('resumes a trial canceled before it was bought, so the "plan ends" band goes at once', async () => {
@@ -250,6 +305,36 @@ describe('changing a paid plan', () => {
     expect(await res.json()).toMatchObject({ planId: 'starter', interval: 'year' });
     // A period change leaves a cancellation as Stripe has it: not written here.
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('cancel_at_period_end');
+  });
+
+  it('drops the first-month coupon on a move to a year, so the year is never half price', async () => {
+    stripeApi.retrieve.mockResolvedValue(withFirstMonth(subscription('active')));
+    stripeApi.update.mockResolvedValue(subscription('active', 'year', 47000));
+
+    await patch({ interval: 'year' });
+
+    expect(stripeApi.update.mock.calls[0][1].discounts).toBe('');
+  });
+
+  it('gives a trial promised the offer its coupon back on a move back to monthly', async () => {
+    stripeApi.retrieve.mockResolvedValue({
+      ...subscription('trialing', 'year', 47000),
+      metadata: { first_month_offer: 'yes' },
+    });
+    stripeApi.update.mockResolvedValue(subscription('trialing'));
+
+    await patch({ interval: 'month' });
+
+    expect(stripeApi.update.mock.calls[0][1].discounts).toEqual([
+      { coupon: 'ansvisor_first_month_50' },
+    ]);
+  });
+
+  it('says whether the subscription carries the first-month coupon', async () => {
+    stripeApi.retrieve.mockResolvedValue(withFirstMonth(subscription('trialing')));
+    expect(await (await GET()).json()).toMatchObject({ firstMonthDiscount: true });
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    expect(await (await GET()).json()).toMatchObject({ firstMonthDiscount: false });
   });
 
   it('changes the plan’s item, never a storage pack’s beside it (CHAT-18)', async () => {

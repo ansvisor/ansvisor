@@ -28,6 +28,8 @@ interface SubscriptionData {
   cancelAtPeriodEnd: boolean;
   priceAmount: number | null;
   interval: string | null;
+  /** A trial carrying the app's first-month coupon (GET /api/stripe/subscription). */
+  firstMonthDiscount?: boolean;
 }
 
 function statusVariant(status: string) {

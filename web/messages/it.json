@@ -249,7 +249,11 @@
       },
       "notNow": "Non ora",
       "readOnlyLabel": "Il tuo spazio di lavoro è in sola lettura",
-      "memberNote": "Solo un Amministratore può scegliere un piano per il tuo spazio di lavoro."
+      "memberNote": "Solo un Amministratore può scegliere un piano per il tuo spazio di lavoro.",
+      "offerAfterTrial": {
+        "title": "Scegli come iniziare",
+        "body": "La tua prova gratuita è terminata. Non hai mai pagato un piano, quindi il primo mese è ancora scontato del {percent}%, applicato per te."
+      }
     },
     "ask": {
       "ended": "Chiedi al tuo Amministratore di scegliere un piano.",
@@ -465,7 +469,7 @@
         "checking": "Verifica in corso…",
         "remove": "Rimuovi il codice",
         "applied": "{code} · {discount} di sconto {duration, select, once {sul tuo primo mese} repeating {sui tuoi primi {months, plural, one {mese} other {# mesi}}} other {ogni mese}}",
-        "deal": "{code}: {discount} di sconto {duration, select, once {sul primo mese} repeating {sui primi {months, plural, one {mese} other {# mesi}}} other {ogni mese}}",
+        "deal": "{code} applicato: {discount} di sconto {duration, select, once {sul primo mese} repeating {sui primi {months, plural, one {mese} other {# mesi}}} other {ogni mese}}",
         "per": "{duration, select, once {primo mese} repeating {/mese per {months, plural, one {# mese} other {# mesi}}} other {/mese}}",
         "then": "poi {price}/mese",
         "appliedNote": "{duration, select, once {Codice applicato. Paghi {discount} in meno per il primo mese, poi il prezzo standard del piano ogni mese.} repeating {Codice applicato. Paghi {discount} in meno per {months, plural, one {il primo mese} other {i primi # mesi}}, poi il prezzo standard del piano ogni mese.} other {Codice applicato. Paghi {discount} in meno ogni mese.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Gestisci il tuo piano",
     "start": {
       "title": "Come vuoi iniziare?",
-      "intro": "{trial, select, yes {Con la prova gratuita di {days} giorni, inserisci una carta e non ti verrà addebitato nulla fino al termine.} other {Scegli un piano e inserisci una carta.}} Annulla in qualsiasi momento. Poi configura il tuo brand e il relativo monitoraggio avrà inizio.",
+      "intro": "{trial, select, yes {Con la prova gratuita di {days} giorni, inserisci una carta e non ti verrà addebitato nulla fino al termine.} other {Scegli un piano e inserisci una carta.}}{offer, select, yes { Il primo mese dopo la prova è scontato del {percent}%.} other {}} Annulla in qualsiasi momento. Poi configura il tuo brand e il relativo monitoraggio avrà inizio.",
       "workspaceName": "Il mio spazio di lavoro",
       "workspaceFailed": "Impossibile configurare il tuo spazio di lavoro. Riprova."
     },
@@ -573,19 +577,19 @@
       "label": "Perché Ansvisor",
       "answers": {
         "title": "Risposte reali, non stime",
-        "body": "Guarda le risposte AI dietro ogni numero e come viene calcolato. Open source."
+        "body": "Ogni numero apre le risposte AI che lo spiegano."
       },
       "actions": {
         "title": "Azioni, non solo report",
-        "body": "Ogni scoperta diventa un'attività. Molte le svolgono gli agenti per te."
+        "body": "Le scoperte diventano attività per gli agenti."
       },
       "price": {
         "title": "Prezzo chiaro",
-        "body": "Paghi i Prompt che monitori su ogni piattaforma. Aggiungine quando serve."
+        "body": "Paghi per Prompt monitorato. Aggiungine quando vuoi."
       },
       "results": {
         "title": "Risultati da mostrare",
-        "body": "Visibilità e visite dall'AI nel tempo, in report da condividere."
+        "body": "Visibilità e visite dall'AI in report condivisibili."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Acquista ora",
     "startTrial": "Inizia la prova gratuita di {days} giorni",
     "fullPlan": "Piano completo fin dal primo giorno",
-    "limitedAi": "Uso limitato dell'IA per {days} giorni",
     "cardNote": "{both, select, yes {Carta richiesta per entrambi.} other {Carta richiesta.}}",
     "limitedOffer": "Offerta limitata",
     "trialUsed": "La prova gratuita di questo spazio di lavoro è già stata utilizzata. Acquista ora per attivare il piano.",
@@ -604,10 +607,14 @@
     "choosePlan": "Scegli il tuo piano",
     "choice": {
       "label": "Come iniziare",
-      "trial": "Prova di {days} giorni",
+      "trial": "Prova gratuita di {days} giorni",
       "month": "Mensile",
       "year": "Annuale",
-      "demo": "Demo <note>· senza carta</note>"
+      "demo": "Demo",
+      "demoCaption": "Nessuna carta",
+      "trialCaption": "poi 1° mese scontato del {percent}%",
+      "trialCaptionPlain": "Disdici quando vuoi",
+      "monthCaption": "1° mese scontato del {percent}%"
     },
     "dueToday": "Dovuto oggi",
     "freeUntil": "Gratis fino al {date}, poi {price}/mese",
@@ -615,7 +622,12 @@
     "haveCode": "Hai un codice?",
     "showDetails": "Mostra dettagli del piano",
     "hideDetails": "Nascondi dettagli del piano",
-    "readyToTrack": "Pronto per il monitoraggio per <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompt}} · {topics, plural, one {# argomento} other {# argomenti}} · {competitors, plural, one {# concorrente} other {# concorrenti}}"
+    "readyToTrack": "Pronto per il monitoraggio per <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompt}} · {topics, plural, one {# argomento} other {# argomenti}} · {competitors, plural, one {# concorrente} other {# concorrenti}}",
+    "trialDeal": "{code} applicato: primo mese a pagamento scontato del {discount}",
+    "freeUntilOffer": "Gratis fino al {date}, poi <em>{price} per il primo mese</em>",
+    "thenMonthly": "poi {price}/mese",
+    "appliedAutomatically": "{code} applicato automaticamente",
+    "eitherWay": "Il tuo primo mese è scontato del {percent}% in ogni caso: ora o alla fine della prova."
   },
   "demo": {
     "band": {
@@ -19458,7 +19470,7 @@
     "choosePlanTitle": "Scegli un piano",
     "choosePlanFor": "Scegli {plan}",
     "planEnded": "Il tuo piano non è attivo. Scegline uno per riattivarlo; pagherai sul checkout sicuro di Stripe.",
-    "planNotStarted": "Acquista subito un piano o provalo gratis per {days} giorni. In entrambi i casi inserirai una carta sul checkout sicuro di Stripe.",
+    "planNotStarted": "Inizia con la prova gratuita di {days} giorni o paga un anno in anticipo. In entrambi i casi aggiungi una carta nel checkout sicuro di Stripe.",
     "checkoutFailed": "Impossibile aprire il checkout. Riprova.",
     "planAdminOnly": "Solo gli amministratori possono acquistare o modificare il piano. Rivolgiti a un amministratore della tua organizzazione.",
     "seeAllPlanFeatures": "Scopri tutto ciò che include ogni piano",

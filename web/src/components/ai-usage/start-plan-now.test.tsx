@@ -30,7 +30,12 @@ const { PLAN_STARTED_EVENT } = await import('@/lib/billing/plan-started');
   true;
 
 /** What the subscription route answers: GET the trial, PATCH the plan bought, or an error. */
-let subscription: { planId: string; status: string; interval: string | null };
+let subscription: {
+  planId: string;
+  status: string;
+  interval: string | null;
+  firstMonthDiscount?: boolean;
+};
 let patchAnswers: { status: number; body: unknown }[];
 const fetchMock = vi.fn(async (_url: string, init?: RequestInit) => {
   const answer =
@@ -131,6 +136,21 @@ describe('StartPlanNow', () => {
     expect(toast.success).toHaveBeenCalledWith('Your Growth plan is active. Thank you!');
     expect(dialog()).toBeNull();
     window.removeEventListener(PLAN_STARTED_EVENT, started);
+  });
+
+  it('says the first month is 50% off either way when the trial carries the discount', async () => {
+    subscription = { ...subscription, firstMonthDiscount: true };
+    await render();
+    await click('Start my plan now');
+    expect(dialog()!.querySelector('[data-slot="first-month-either-way"]')?.textContent).toBe(
+      'Your first month is 50% off either way: now, or when the trial ends.',
+    );
+  });
+
+  it('says nothing of the trial’s end when it does not carry the discount', async () => {
+    await render();
+    await click('Start my plan now');
+    expect(dialog()!.querySelector('[data-slot="first-month-either-way"]')).toBeNull();
   });
 
   it('buys a yearly trial at its yearly price, with no code', async () => {

@@ -74,6 +74,10 @@ vi.mock('@/lib/billing/add-on-sync', () => ({ syncAddOns: sync }));
 const trialEnding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/trial-ending', () => ({ handleTrialWillEnd: trialEnding }));
 
+// The first-month discount's self-check (lib/billing/first-month-offer.ts): tested on its own.
+const discountCheck = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/first-month-offer', () => ({ checkFirstMonthDiscount: discountCheck }));
+
 const { POST } = await import('./route');
 
 const deliver = (type: string, object: unknown, previous?: Record<string, unknown>) => {
@@ -111,6 +115,7 @@ beforeEach(() => {
   addOns.mockResolvedValue(false);
   sync.mockResolvedValue(undefined);
   trialEnding.mockResolvedValue('done');
+  discountCheck.mockResolvedValue('not_promised');
   db.eq.mockResolvedValue({ error: null });
   brands.filters = [];
   brands.answer = { error: null };
@@ -144,6 +149,18 @@ describe('checkout.session.completed', () => {
     });
     expect(db.eq).toHaveBeenCalledWith('id', 'org1');
     expect(align).toHaveBeenCalledWith('org1', 'growth');
+  });
+
+  it('checks the first-month discount a Checkout promised is on the subscription', async () => {
+    stripeApi.retrieve.mockResolvedValue(subscription('trialing'));
+    discountCheck.mockResolvedValue('missing');
+    const res = await deliver('checkout.session.completed', {
+      customer: 'cus1',
+      subscription: 'sub1',
+    });
+    // Never blocks: Stripe gets its 200 whatever the check found.
+    expect(res.status).toBe(200);
+    expect(discountCheck).toHaveBeenCalledWith(expect.anything(), 'sub1');
   });
 
   it('leaves the period end alone when Stripe gives none', async () => {

@@ -25,12 +25,15 @@ import {
 } from '@/lib/billing/plan-purchase';
 import { PLAN_STARTED_EVENT } from '@/lib/billing/plan-started';
 import { formatNumber } from '@/lib/format';
+import { FirstMonthEitherWay } from '@/components/billing/plan-start';
 
 /** The trial's subscription, as GET /api/stripe/subscription answers. */
 interface TrialSubscription {
   planId: string;
   status: string;
   interval: string | null;
+  /** It carries the app's first-month coupon (GET /api/stripe/subscription). */
+  firstMonthDiscount?: boolean;
 }
 
 /** A price as Billing writes it: whole dollars bare, cents to two places. */
@@ -190,6 +193,8 @@ export function StartPlanNowDialog({
             </DialogTitle>
             <DialogDescription>{t('description')}</DialogDescription>
           </DialogHeader>
+          {/* The trial carries the offer: 50% off the first month now, or when it ends. */}
+          {sub?.status === 'trialing' && sub.firstMonthDiscount && <FirstMonthEitherWay />}
           {sub === undefined ? (
             <p className="py-2 text-sm text-muted-foreground">
               <LoadingDots />

@@ -3,6 +3,7 @@ import { FIRST_MONTH_OFFER, firstMonthOfferOn } from '@/config/plans';
 import {
   FIRST_MONTH_CODE,
   annualSaving,
+  choiceCaption,
   choiceMode,
   choicePeriod,
   dueToday,
@@ -11,6 +12,7 @@ import {
   periodPrice,
   planChange,
   planRequestSchema,
+  startChoices,
   subscriptionEnded,
   takesPromoCode,
 } from './plan-purchase';
@@ -169,5 +171,27 @@ describe('how a plan starts', () => {
     // A code is for buying monthly: a year has its own discount.
     expect(dueToday('starter', 'year', save50)).toBe(470);
     expect(dueToday('growth', 'year', null)).toBe(2390);
+  });
+});
+
+describe('the start choices, by where the customer is', () => {
+  it('a new workspace: the free trial or a year, no separate Monthly, the trial first', () => {
+    expect(startChoices(true)).toEqual(['trial', 'year']);
+  });
+
+  it('the trial used (paid before or not): Monthly or a year, Monthly first', () => {
+    expect(startChoices(false)).toEqual(['month', 'year']);
+  });
+
+  it('captions each choice by the first-month offer', () => {
+    expect(choiceCaption('trial', true)).toBe('trialOffer');
+    expect(choiceCaption('trial', false)).toBe('trial');
+    // The trial used, never paid: Monthly carries the offer.
+    expect(choiceCaption('month', true)).toBe('monthOffer');
+    // Paid before, or the offer off: Monthly plainly.
+    expect(choiceCaption('month', false)).toBe('month');
+    // A year never carries the offer: its own saving.
+    expect(choiceCaption('year', true)).toBe('year');
+    expect(choiceCaption('year', false)).toBe('year');
   });
 });

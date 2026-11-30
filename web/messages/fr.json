@@ -249,7 +249,11 @@
       },
       "notNow": "Pas maintenant",
       "readOnlyLabel": "Votre espace de travail est en lecture seule",
-      "memberNote": "Seul un Administrateur peut choisir un forfait pour votre espace de travail."
+      "memberNote": "Seul un Administrateur peut choisir un forfait pour votre espace de travail.",
+      "offerAfterTrial": {
+        "title": "Choisissez comment commencer",
+        "body": "Votre essai gratuit est terminé. Vous n'avez jamais payé de forfait : votre premier mois reste à -{percent} %, appliqué pour vous."
+      }
     },
     "ask": {
       "ended": "Demandez à votre Administrateur de choisir un forfait.",
@@ -465,7 +469,7 @@
         "checking": "Vérification…",
         "remove": "Supprimer le code",
         "applied": "{code} · {discount} de réduction sur {duration, select, once {votre premier mois} repeating {vos {months, plural, one {# premier mois} other {# premiers mois}}} other {chaque mois}}",
-        "deal": "{code} : {discount} de réduction sur {duration, select, once {le premier mois} repeating {les {months, plural, one {# premier mois} other {# premiers mois}}} other {chaque mois}}",
+        "deal": "{code} appliqué : {discount} de réduction sur {duration, select, once {le premier mois} repeating {les {months, plural, one {# premier mois} other {# premiers mois}}} other {chaque mois}}",
         "per": "{duration, select, once {le premier mois} repeating {/mois pendant {months, plural, one {# mois} other {# mois}}} other {/mois}}",
         "then": "puis {price}/mois",
         "appliedNote": "{duration, select, once {Code appliqué. Vous payez {discount} de moins le premier mois, puis le prix habituel du forfait chaque mois.} repeating {Code appliqué. Vous payez {discount} de moins pendant les {months, plural, one {# premier mois} other {# premiers mois}}, puis le prix habituel du forfait chaque mois.} other {Code appliqué. Vous payez {discount} de moins chaque mois.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Gérer votre forfait",
     "start": {
       "title": "Comment souhaitez-vous commencer ?",
-      "intro": "{trial, select, yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin.} other {Choisissez un forfait et ajoutez une carte.}} Résiliez à tout moment. Configurez ensuite votre marque pour lancer son suivi.",
+      "intro": "{trial, select, yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin.} other {Choisissez un forfait et ajoutez une carte.}}{offer, select, yes { Votre premier mois après l'essai est à -{percent} %.} other {}} Résiliez à tout moment. Configurez ensuite votre marque pour lancer son suivi.",
       "workspaceName": "Mon espace de travail",
       "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer."
     },
@@ -573,19 +577,19 @@
       "label": "Pourquoi Ansvisor",
       "answers": {
         "title": "De vraies réponses, pas des estimations",
-        "body": "Voyez les réponses d'IA derrière chaque chiffre, et comment il est calculé. Open source."
+        "body": "Chaque chiffre ouvre les réponses d'IA qui l'expliquent."
       },
       "actions": {
         "title": "Des actions, pas seulement des rapports",
-        "body": "Chaque constat devient une tâche. Les agents en font beaucoup pour vous."
+        "body": "Les constats deviennent des tâches pour les agents."
       },
       "price": {
         "title": "Un prix clair",
-        "body": "Vous payez les Prompts suivis sur chaque plateforme. Ajoutez-en quand il le faut."
+        "body": "Vous payez par Prompt suivi. Ajoutez-en à tout moment."
       },
       "results": {
         "title": "Des résultats à montrer",
-        "body": "Visibilité et visites IA dans le temps, dans des rapports à partager."
+        "body": "Visibilité et visites IA dans des rapports à partager."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Acheter maintenant",
     "startTrial": "Démarrer l'essai gratuit de {days} jours",
     "fullPlan": "Forfait complet dès le premier jour",
-    "limitedAi": "Utilisation limitée de l'IA pendant {days} jours",
     "cardNote": "{both, select, yes {Carte requise pour les deux.} other {Carte requise.}}",
     "limitedOffer": "Offre limitée",
     "trialUsed": "L'essai gratuit de cet espace de travail a déjà été utilisé. Achetez maintenant pour démarrer le forfait.",
@@ -604,10 +607,14 @@
     "choosePlan": "Choisissez votre forfait",
     "choice": {
       "label": "Comment commencer",
-      "trial": "Essai de {days} jours",
+      "trial": "Essai gratuit de {days} jours",
       "month": "Mensuel",
       "year": "Annuel",
-      "demo": "Démo <note>· sans carte</note>"
+      "demo": "Démo",
+      "demoCaption": "Sans carte",
+      "trialCaption": "puis 1er mois à -{percent} %",
+      "trialCaptionPlain": "Résiliable à tout moment",
+      "monthCaption": "1er mois à -{percent} %"
     },
     "dueToday": "Dû aujourd'hui",
     "freeUntil": "Gratuit jusqu'au {date}, puis {price}/mois",
@@ -615,7 +622,12 @@
     "haveCode": "Vous avez un code ?",
     "showDetails": "Afficher les détails du forfait",
     "hideDetails": "Masquer les détails du forfait",
-    "readyToTrack": "Prêt à suivre pour <b>{brand}</b> : {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# sujet} other {# sujets}} · {competitors, plural, one {# concurrent} other {# concurrents}}"
+    "readyToTrack": "Prêt à suivre pour <b>{brand}</b> : {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# sujet} other {# sujets}} · {competitors, plural, one {# concurrent} other {# concurrents}}",
+    "trialDeal": "{code} appliqué : premier mois payant à -{discount}",
+    "freeUntilOffer": "Gratuit jusqu'au {date}, puis <em>{price} pour le premier mois</em>",
+    "thenMonthly": "puis {price}/mois",
+    "appliedAutomatically": "{code} appliqué automatiquement",
+    "eitherWay": "Votre premier mois est à -{percent} % dans tous les cas : maintenant ou à la fin de l'essai."
   },
   "demo": {
     "band": {
@@ -19462,7 +19474,7 @@
     "choosePlanTitle": "Choisir un forfait",
     "choosePlanFor": "Choisir {plan}",
     "planEnded": "Votre forfait n'est pas actif. Choisissez-en un pour le réactiver ; le paiement s'effectue sur la page sécurisée de Stripe.",
-    "planNotStarted": "Achetez un forfait dès maintenant ou essayez-en un gratuitement pendant {days} jours. Dans les deux cas, vous ajouterez une carte sur la page de paiement sécurisée de Stripe.",
+    "planNotStarted": "Commencez par l'essai gratuit de {days} jours ou payez une année d'avance. Dans les deux cas, vous ajoutez une carte sur la page de paiement sécurisée de Stripe.",
     "checkoutFailed": "Impossible d'ouvrir le paiement. Réessayez.",
     "planAdminOnly": "Seuls les Administrateurs peuvent acheter ou modifier le forfait. Adressez-vous à un Administrateur de votre organisation.",
     "seeAllPlanFeatures": "Voir tout ce que chaque forfait comprend",

@@ -249,7 +249,11 @@
       },
       "notNow": "Niet nu",
       "readOnlyLabel": "Uw werkruimte is alleen-lezen",
-      "memberNote": "Alleen een Beheerder kan een abonnement voor uw werkruimte kiezen."
+      "memberNote": "Alleen een Beheerder kan een abonnement voor uw werkruimte kiezen.",
+      "offerAfterTrial": {
+        "title": "Kies hoe u wilt beginnen",
+        "body": "Je gratis proefperiode is afgelopen. Je hebt nog nooit voor een abonnement betaald, dus je eerste maand heeft nog steeds {percent}% korting, al voor je toegepast."
+      }
     },
     "ask": {
       "ended": "Vraag uw Beheerder om een abonnement te kiezen.",
@@ -465,7 +469,7 @@
         "checking": "Controleren…",
         "remove": "Code verwijderen",
         "applied": "{code} · {discount} korting op {duration, select, once {uw eerste maand} repeating {uw eerste {months, plural, one {maand} other {# maanden}}} other {elke maand}}",
-        "deal": "{code}: {discount} korting op {duration, select, once {eerste maand} repeating {eerste {months, plural, one {maand} other {# maanden}}} other {elke maand}}",
+        "deal": "{code} toegepast: {discount} korting op {duration, select, once {eerste maand} repeating {eerste {months, plural, one {maand} other {# maanden}}} other {elke maand}}",
         "per": "{duration, select, once {eerste maand} repeating {/mnd gedurende {months, plural, one {# maand} other {# maanden}}} other {/mnd}}",
         "then": "daarna {price}/mnd",
         "appliedNote": "{duration, select, once {Code toegepast. U betaalt de eerste maand {discount} minder, daarna de normale prijs van het abonnement per maand.} repeating {Code toegepast. U betaalt de eerste {months, plural, one {maand} other {# maanden}} {discount} minder, daarna de normale prijs van het abonnement per maand.} other {Code toegepast. U betaalt elke maand {discount} minder.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Uw abonnement beheren",
     "start": {
       "title": "Hoe wilt u starten?",
-      "intro": "{trial, select, yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt.} other {Kies een abonnement en voeg een betaalkaart toe.}} Altijd opzegbaar. Stel vervolgens uw merk in en het volgen begint.",
+      "intro": "{trial, select, yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt.} other {Kies een abonnement en voeg een betaalkaart toe.}}{offer, select, yes { Je eerste maand na de proefperiode heeft {percent}% korting.} other {}} Altijd opzegbaar. Stel vervolgens uw merk in en het volgen begint.",
       "workspaceName": "Mijn werkruimte",
       "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw."
     },
@@ -573,19 +577,19 @@
       "label": "Waarom Ansvisor",
       "answers": {
         "title": "Echte antwoorden, geen schattingen",
-        "body": "Zie de AI-antwoorden achter elk getal en hoe het berekend wordt. Open source."
+        "body": "Elk getal opent de AI-antwoorden erachter."
       },
       "actions": {
         "title": "Acties, niet alleen rapporten",
-        "body": "Elke bevinding wordt een taak. Veel daarvan doen agents voor je."
+        "body": "Bevindingen worden taken die agents kunnen doen."
       },
       "price": {
         "title": "Duidelijke prijs",
-        "body": "Je betaalt voor de Prompts die je per platform volgt. Meer wanneer je het nodig hebt."
+        "body": "Je betaalt per gevolgde Prompt. Altijd meer toe te voegen."
       },
       "results": {
         "title": "Resultaten om te laten zien",
-        "body": "Zichtbaarheid en AI-bezoeken door de tijd, in rapporten om te delen."
+        "body": "Zichtbaarheid en AI-bezoeken in deelbare rapporten."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Nu kopen",
     "startTrial": "Start gratis proefperiode van {days} dagen",
     "fullPlan": "Volledig abonnement vanaf dag één",
-    "limitedAi": "Beperkt AI-gebruik gedurende {days} dagen",
     "cardNote": "{both, select, yes {Betaalkaart vereist voor beide.} other {Betaalkaart vereist.}}",
     "limitedOffer": "Tijdelijk aanbod",
     "trialUsed": "De gratis proefperiode van deze werkruimte is al gebruikt. Koop nu om het abonnement te starten.",
@@ -604,10 +607,14 @@
     "choosePlan": "Kies uw abonnement",
     "choice": {
       "label": "Hoe u wilt starten",
-      "trial": "Proefperiode van {days} dagen",
+      "trial": "{days} dagen gratis proberen",
       "month": "Maandelijks",
       "year": "Jaarlijks",
-      "demo": "Demo <note>· geen betaalkaart</note>"
+      "demo": "Demo",
+      "demoCaption": "Geen betaalkaart nodig",
+      "trialCaption": "daarna 1e maand {percent}% korting",
+      "trialCaptionPlain": "Altijd opzegbaar",
+      "monthCaption": "1e maand {percent}% korting"
     },
     "dueToday": "Vandaag verschuldigd",
     "freeUntil": "Gratis tot {date}, daarna {price}/maand",
@@ -615,7 +622,12 @@
     "haveCode": "Heeft u een code?",
     "showDetails": "Abonnementsdetails tonen",
     "hideDetails": "Abonnementsdetails verbergen",
-    "readyToTrack": "Klaar om te volgen voor <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# onderwerp} other {# onderwerpen}} · {competitors, plural, one {# concurrent} other {# concurrenten}}"
+    "readyToTrack": "Klaar om te volgen voor <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# onderwerp} other {# onderwerpen}} · {competitors, plural, one {# concurrent} other {# concurrenten}}",
+    "trialDeal": "{code} toegepast: eerste betaalde maand {discount} korting",
+    "freeUntilOffer": "Gratis tot {date}, daarna <em>{price} voor de eerste maand</em>",
+    "thenMonthly": "daarna {price}/maand",
+    "appliedAutomatically": "{code} automatisch toegepast",
+    "eitherWay": "Je eerste maand heeft hoe dan ook {percent}% korting: nu, of wanneer de proefperiode afloopt."
   },
   "demo": {
     "band": {
@@ -19458,7 +19470,7 @@
     "choosePlanTitle": "Kies een abonnement",
     "choosePlanFor": "Kies {plan}",
     "planEnded": "Uw abonnement is niet actief. Kies een abonnement om het opnieuw te starten; u betaalt via de beveiligde checkout van Stripe.",
-    "planNotStarted": "Koop nu een abonnement of probeer er eerst een {days} dagen gratis. In beide gevallen voegt u een kaart toe via de beveiligde checkout van Stripe.",
+    "planNotStarted": "Begin met de gratis proefperiode van {days} dagen of betaal een jaar vooruit. In beide gevallen voeg je een betaalkaart toe via de beveiligde checkout van Stripe.",
     "checkoutFailed": "Kan de checkout niet openen. Probeer het opnieuw.",
     "planAdminOnly": "Alleen beheerders kunnen het abonnement kopen of wijzigen. Vraag het een beheerder in uw organisatie.",
     "seeAllPlanFeatures": "Bekijk wat elk abonnement bevat",

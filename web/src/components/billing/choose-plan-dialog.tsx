@@ -18,6 +18,7 @@ import {
   CONTACT_SALES_URL,
   CUSTOM_PLAN_STARTING_PRICE,
   PRICING_URL,
+  FIRST_MONTH_OFFER,
   SUBSCRIBABLE_PLANS,
   firstMonthOfferOn,
 } from '@/config/plans';
@@ -34,6 +35,7 @@ import {
   PlanStartCard,
   StartChoicePicker,
   checkPromoCode,
+  isFirstMonthOffer,
   money,
   offerValues,
   useFirstMonthOffer,
@@ -63,15 +65,17 @@ const PROMO_NOTE_ID = 'upgrade-promo-note';
  * with Stripe, monthly plans only); another member is asked to turn to an
  * admin and sees the plain prices. ×, Escape or a click outside close it.
  *
- * The ways to start, each with a card. Monthly or a year up front: the full
- * plan from day one, with the first-month offer on a monthly plan
- * (FIRST_MONTH_OFFER), applied for an admin from the first frame; without it
- * (the offer off, a year, a code Stripe refused) the button is the plain
- * Choose {plan}. And, for a workspace that never had a subscription
- * (`pitch.offer` 'trial'), the free trial, with no offer and limited AI
- * usage. A `pitch` also says where the dialog was opened from: the demo
- * brand, or a brand never tracked; either names the workspace's own brand
- * once it has one.
+ * The ways to start, each with a card (startChoices). A workspace that
+ * never had a subscription (`pitch.offer` 'trial'): the free trial, its
+ * first paid month 50% off (FIRST_MONTH_OFFER), or a year up front; no code
+ * box, as neither takes a code. Once the trial is used: Monthly or a year,
+ * the full plan from day one. Monthly carries the first-month offer by
+ * itself for a customer who never paid (the server says so, GET
+ * /api/stripe/trial), and "Have a code?" stays for another code; a customer
+ * who paid before sees the plain prices. Without the offer (off, a year, a
+ * code Stripe refused) the button is the plain Choose {plan}. A `pitch` also
+ * says where the dialog was opened from: the demo brand, or a brand never
+ * tracked; either names the workspace's own brand once it has one.
  */
 export function ChoosePlanDialog({
   open,
@@ -115,10 +119,22 @@ export function ChoosePlanDialog({
   const trialOffered = pitch?.offer === 'trial';
 
   // The code the prices are shown with: for an admin, the first-month offer
-  // from the first frame, its code tried once the first time the dialog opens.
-  const [shownOffer, setOffer] = useFirstMonthOffer(firstMonthOfferOn() && canAdmin, open);
+  // where the server says it goes (asked the first time the dialog opens),
+  // shown from the first frame for a workspace that never had a plan.
+  const {
+    offer: shownOffer,
+    setOffer,
+    reset: resetOffer,
+    automatic,
+  } = useFirstMonthOffer({
+    applies: firstMonthOfferOn() && canAdmin,
+    check: open,
+    assumed: trialOffered,
+  });
   // Only an admin buys, so only an admin's prices take a code.
   const offer = canAdmin ? shownOffer : null;
+  // The trial used, never paid: Monthly's first month is 50% off, applied for them.
+  const offerAfterTrial = canAdmin && !trialOffered && automatic && pitch?.from !== 'demo';
   const [choice, setChoice] = useStartChoice(trialOffered && canAdmin);
   const period = choicePeriod(choice);
   // The plans' details (what each is for and includes), in the cards.
@@ -161,7 +177,8 @@ export function ChoosePlanDialog({
   }
 
   function removeCode() {
-    setOffer(null);
+    // Back to the automatic first-month offer, where it goes; none otherwise.
+    resetOffer();
     setCodeTyped(false);
     setCodeInput('');
     // The field is back once the chip is gone.
@@ -233,7 +250,9 @@ export function ChoosePlanDialog({
                 : t('demo.dialog.title')
               : pitch?.from === 'own_brand'
                 ? t('trialOffer.title')
-                : t('dialog.title.ended')}
+                : offerAfterTrial
+                  ? t('dialog.offerAfterTrial.title')
+                  : t('dialog.title.ended')}
           </DialogTitle>
           <DialogDescription className="max-w-2xl">
             {demo
@@ -244,7 +263,11 @@ export function ChoosePlanDialog({
                 ? ownBrand
                   ? t('trialOffer.bodyFor', { brand: ownBrand })
                   : t('trialOffer.body')
-                : t('dialog.body.ended')}
+                : offerAfterTrial
+                  ? t('dialog.offerAfterTrial.body', {
+                      percent: FIRST_MONTH_OFFER.percentOff,
+                    })
+                  : t('dialog.body.ended')}
           </DialogDescription>
         </DialogHeader>
 
@@ -266,10 +289,13 @@ export function ChoosePlanDialog({
             choice={choice}
             onChange={setChoice}
             trialOffered={trialOffered && canAdmin}
+            firstMonthOffer={isFirstMonthOffer(offer)}
           />
 
+          {/* No code box beside the trial and a year: neither takes a code. */}
           {canAdmin &&
-            (offer ? (
+            !(trialOffered && canAdmin) &&
+            (offer && !automatic ? (
               <span
                 data-slot="promo-applied"
                 className="inline-flex h-8 items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 pe-1 ps-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-400"
@@ -286,14 +312,25 @@ export function ChoosePlanDialog({
                 </button>
               </span>
             ) : !codeOpen ? (
-              <button
-                type="button"
-                data-slot="have-code"
-                onClick={openCode}
-                className="rounded-sm text-xs text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-              >
-                {tOffer('haveCode')}
-              </button>
+              <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+                {offer && automatic && (
+                  <span
+                    data-slot="offer-automatic"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                  >
+                    <Tag className="size-3.5" aria-hidden />
+                    {tOffer('appliedAutomatically', { code: offer.code })}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  data-slot="have-code"
+                  onClick={openCode}
+                  className="rounded-sm text-xs text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  {tOffer('haveCode')}
+                </button>
+              </span>
             ) : (
               <form onSubmit={applyCode} autoComplete="off" className="flex items-center gap-2">
                 <label htmlFor={PROMO_INPUT_ID} className="text-xs text-muted-foreground">
@@ -346,7 +383,7 @@ export function ChoosePlanDialog({
                     periodPrice(planId, period) == null || !organizationId || checkout != null
                   }
                   error={failed?.planId === planId ? failed.message : null}
-                  // A code goes with buying monthly only: the trial comes without an offer.
+                  // A code goes with buying monthly only: the trial carries the offer by itself.
                   onStart={(mode) =>
                     void start(
                       planId,

@@ -7,6 +7,7 @@ import { readMemberEmails } from '@/lib/member-emails';
 import { sendResendEvent } from '@/lib/resend-event';
 import { capturePostHog } from '@/lib/posthog-server';
 import type { SendOutcome } from '@/lib/send-outcome';
+import { FIRST_MONTH_COUPON_PERCENT, carriesFirstMonthCoupon } from './first-month-coupon';
 
 /**
  * The trial reminder: Stripe's `customer.subscription.trial_will_end`, sent
@@ -40,6 +41,11 @@ import type { SendOutcome } from '@/lib/send-outcome';
  *
  * Writing the metadata makes Stripe send `customer.subscription.updated`,
  * whose handler rewrites the same plan, status and period end: no change.
+ *
+ * The first-month offer (lib/billing/first-month-coupon.ts) is named only
+ * when the subscription carries its coupon: `first_month_offer` is `yes`
+ * then, and `price_line` says the first month's price; otherwise it says the
+ * plan's normal price. The template reads these, never a fixed "50% off".
  *
  * Every step logs one short `[trial-ending]` line with a reason code and the
  * subscription id, never an e-mail address or a name.
@@ -160,6 +166,43 @@ async function firstCharge(
   }
 }
 
+/**
+ * The plan's regular price a period, from the subscription's plan item (the
+ * first item with a recurring price): "$49.00". Null when it can't be read.
+ */
+function regularPrice(sub: Stripe.Subscription): string | null {
+  const price = sub.items?.data?.find((item) => item.price?.recurring)?.price;
+  if (!price || typeof price.unit_amount !== 'number' || !price.currency) return null;
+  return formatAmount(price.unit_amount, price.currency);
+}
+
+/**
+ * The e-mail's price line, in words: the first-month price only when the
+ * subscription really carries the app's first-month coupon (no promise the
+ * invoice won't keep), otherwise the plan's normal price. `amount` is the
+ * first charge as Stripe previews it (the discount already in it); `regular`
+ * the plan's own price. Null when there's nothing true to say.
+ */
+export function priceLine({
+  discounted,
+  amount,
+  regular,
+}: {
+  discounted: boolean;
+  amount: string | null;
+  regular: string | null;
+}): string | null {
+  if (discounted) {
+    const first = `Your first month is ${FIRST_MONTH_COUPON_PERCENT}% off`;
+    if (amount && regular) return `${first}: ${amount}, then ${regular} a month.`;
+    if (amount) return `${first}: ${amount}.`;
+    return `${first}.`;
+  }
+  if (regular) return `Then ${regular} a month.`;
+  if (amount) return `Then ${amount} a month.`;
+  return null;
+}
+
 /** Why the subscription gets no reminder, or null when it does. */
 function notOwed(sub: Stripe.Subscription, now: number): string | null {
   if (sub.status !== 'trialing') return `not_trialing:${sub.status}`;
@@ -252,7 +295,8 @@ export async function handleTrialWillEnd(
   }
 
   // Read again: the event's copy may be days old (a retry), and the claim lives here.
-  const sub = await client.subscriptions.retrieve(subscriptionId);
+  // Its discounts expanded: the first-month price is said only if it carries the coupon.
+  const sub = await client.subscriptions.retrieve(subscriptionId, { expand: ['discounts'] });
   const skip = notOwed(sub, Date.now());
   if (skip) {
     log(`skip: ${skip} ${sub$}`);
@@ -297,12 +341,19 @@ export async function handleTrialWillEnd(
   const plan = planOf(sub.metadata?.plan_id) ?? planOf(org.plan);
   const endsAt = new Date(trialEnd * 1000).toISOString();
   const charge = await firstCharge(client, subscriptionId);
+  const discounted = carriesFirstMonthCoupon(sub);
+  const regular = regularPrice(sub);
+  const line = priceLine({ discounted, amount: charge?.amount ?? null, regular });
   const shared: Record<string, string> = {
     workspace_name: org.name,
     ...(plan ? { plan_name: plan.name } : {}),
     trial_ends_at: endsAt,
     trial_ends_on: humanDateUtc(endsAt),
     ...(charge ? { amount: charge.amount, currency: charge.currency } : {}),
+    // The template's price wording: the first-month offer only when it's on the subscription.
+    first_month_offer: discounted ? 'yes' : 'no',
+    ...(regular ? { regular_amount: regular } : {}),
+    ...(line ? { price_line: line } : {}),
     manage_url: billingUrl(),
   };
 

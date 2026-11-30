@@ -12,6 +12,9 @@ import {
   takesPromoCode,
 } from '@/lib/billing/plan-purchase';
 import { findPromotionCode } from '@/lib/billing/promo-code';
+import { firstMonthOfferOn } from '@/config/plans';
+import { FIRST_MONTH_OFFER_META, ensureFirstMonthCoupon } from '@/lib/billing/first-month-coupon';
+import { hasPaidBefore } from '@/lib/billing/first-month-offer';
 
 /** POST /api/stripe/checkout's body. */
 const checkoutSchema = z.object({
@@ -23,8 +26,9 @@ const checkoutSchema = z.object({
   returnTo: z.literal('billing').optional(),
   /**
    * `buy`: the full plan from day one, no trial. `trial`: the free trial, for
-   * an organization that never had a subscription, with no promotion code.
-   * A card is taken either way.
+   * an organization that never had a subscription, with no promotion code
+   * (its first paid month carries the first-month offer by itself). A card
+   * is taken either way.
    */
   mode: z.enum(CHECKOUT_MODES),
   /**
@@ -51,7 +55,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
     const { planId, organizationId, interval, returnTo, mode, promotionCode } = parsed.data;
-    // The trial comes without an offer: its code is the price of buying now.
+    // The trial takes no code: the first-month offer comes with it by itself.
     if (mode === 'trial' && promotionCode) {
       return NextResponse.json(
         { error: 'A free trial takes no promo code', code: 'promo_with_trial' },
@@ -113,6 +117,7 @@ export async function POST(req: NextRequest) {
     }
 
     let customerId = org?.stripe_customer_id as string | null;
+    const trial = mode === 'trial';
 
     // The free trial is for an organization's first subscription only: one
     // that had a subscription, or whose Stripe customer did (a trial taken
@@ -127,21 +132,42 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // A code goes with a monthly plan only (a year has its own discount), and
-    // must be one Stripe can redeem now: looked up here, not taken on trust.
-    // The first-month offer's own code, once Stripe no longer redeems it,
-    // leaves the plan at its price, with Checkout's code box instead.
-    let promotionCodeId: string | null = null;
-    if (promotionCode) {
-      if (!takesPromoCode(interval ?? 'month')) {
-        return NextResponse.json(
-          { error: 'Promo codes are for monthly plans', code: 'promo_code_monthly_only' },
-          { status: 400 },
-        );
+    // A code goes with a monthly plan only (a year has its own discount).
+    const monthly = takesPromoCode(interval ?? 'month');
+    if (promotionCode && !monthly) {
+      return NextResponse.json(
+        { error: 'Promo codes are for monthly plans', code: 'promo_code_monthly_only' },
+        { status: 400 },
+      );
+    }
+
+    // The first-month offer, with the app's own coupon (lib/billing/
+    // first-month-coupon.ts), never a dashboard code's settings: by itself
+    // with the free trial, and with a monthly plan bought now when the page
+    // asked for it (the offer's code, SAVE50). Never with a year, never while
+    // the offer is off, and never for a customer who paid before; a coupon
+    // Stripe can't confirm makes no offer.
+    let discounts: { coupon: string }[] | { promotion_code: string }[] | null = null;
+    let firstMonth = false;
+    const asksOffer = trial || promotionCode?.toUpperCase() === FIRST_MONTH_CODE;
+    if (monthly && asksOffer && firstMonthOfferOn()) {
+      // A trial is a first subscription: nothing paid before it.
+      const paid = trial ? false : await hasPaidBefore(stripe, customerId);
+      const coupon = paid ? null : await ensureFirstMonthCoupon(stripe);
+      if (coupon) {
+        discounts = [{ coupon }];
+        firstMonth = true;
       }
+    }
+
+    // Any other code, or SAVE50 typed where the automatic offer doesn't go
+    // (a customer who paid before): a Stripe promotion code, looked up here,
+    // not taken on trust. SAVE50 no longer redeemable leaves the plan at its
+    // price, with Checkout's code box instead.
+    if (!discounts && promotionCode) {
       const found = await findPromotionCode(stripe, promotionCode, customerId);
       if (found) {
-        promotionCodeId = found.id;
+        discounts = [{ promotion_code: found.id }];
       } else if (promotionCode.toUpperCase() !== FIRST_MONTH_CODE) {
         return NextResponse.json(
           { error: "That promo code isn't valid", code: 'invalid_promo_code' },
@@ -170,7 +196,6 @@ export async function POST(req: NextRequest) {
     }
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-    const trial = mode === 'trial';
 
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
@@ -178,20 +203,21 @@ export async function POST(req: NextRequest) {
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
         ...(trial ? { trial_period_days: TRIAL_DAYS } : {}),
-        metadata: { organization_id: organizationId, plan_id: planId },
+        metadata: {
+          organization_id: organizationId,
+          plan_id: planId,
+          // Promised the first-month offer: the webhook checks the discount is there.
+          ...(firstMonth ? { [FIRST_MONTH_OFFER_META]: 'yes' } : {}),
+        },
       },
       // A card either way: the trial too, so the plan starts on its own when it ends.
       payment_method_collection: 'always',
       success_url: `${appUrl}/api/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
       // Marked, so the page says nothing was charged (CheckoutCanceledNote).
       cancel_url: `${appUrl}${returnTo === 'billing' ? '/dashboard/settings/billing' : '/dashboard/onboarding'}?${CHECKOUT_CANCELED_PARAM}=${CHECKOUT_CANCELED_VALUE}`,
-      // Stripe takes either a code applied here or its own code box, not both;
-      // the trial takes neither.
-      ...(promotionCodeId
-        ? { discounts: [{ promotion_code: promotionCodeId }] }
-        : trial
-          ? {}
-          : { allow_promotion_codes: true }),
+      // Stripe takes either a discount applied here or its own code box, not
+      // both; the trial never shows the box.
+      ...(discounts ? { discounts } : trial ? {} : { allow_promotion_codes: true }),
       // Collect billing address + VAT/tax ID up front so invoices are
       // complete; later edits happen in the Customer Portal (/api/stripe/portal).
       billing_address_collection: 'required',

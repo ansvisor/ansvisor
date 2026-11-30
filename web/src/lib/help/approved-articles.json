@@ -4210,7 +4210,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4218,7 +4218,11 @@
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial, under four cards on why Ansvisor. You can pick **Monthly**, **Yearly** or **Demo** instead.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends; cancel any time. The trial comes with an organization's first subscription only.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nNot ready to add a card? Pick **Demo**, then **Explore the sample brand**, or select **Explore a sample brand first** under the plans. It's sample data: every page opens, but nothing runs or changes. When you pick a plan there, you set up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial, under four cards on why Ansvisor. You can pick **Yearly** or **Demo** instead.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until the trial ends; cancel any time. The first paid month after it comes with the first-month offer while it's on.\n- **Yearly** starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nNot ready to add a card? Pick **Demo**, then **Explore the sample brand**, or select **Explore a sample brand first** under the plans. It's sample data: every page opens, but nothing runs or changes. When you pick a plan there, you set up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nA self-hosted install has no such screen."
+        },
+        {
+          "heading": "If your trial was used",
+          "text": "The trial comes once per organization. If yours was used, the screen offers **Monthly** or **Yearly** instead, and **Buy now** starts the plan the same day. If you never paid for a plan, Monthly still comes with the first-month offer, applied for you with no code. Once you've paid for a plan before, Monthly is the usual price."
         },
         {
           "heading": "Step 1: Brand basics",
@@ -5727,7 +5731,7 @@
         "when does my plan end"
       ],
       "plan": "starter",
-      "updated": "2026-11-18",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5743,7 +5747,7 @@
         },
         {
           "heading": "When the plan has ended",
-          "text": "Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**."
+          "text": "Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**: **Monthly** or **Yearly**. A workspace that only had the free trial and never paid gets the first-month offer on Monthly, applied for it; once you've paid for a plan before, Monthly is the usual price. **Have a code?** takes another code for a monthly plan."
         },
         {
           "heading": "Your add-ons when the plan changes",
@@ -6350,7 +6354,8 @@
         "ai usage",
         "trial ends",
         "buy now",
-        "trial reminder email"
+        "trial reminder email",
+        "first-month offer"
       ],
       "synonyms": [
         "trial ai limit",
@@ -6360,7 +6365,7 @@
         "ai used up"
       ],
       "plan": "starter",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6372,7 +6377,7 @@
         },
         {
           "heading": "Start your plan now",
-          "text": "Once the credit is almost or all used, an admin can click **Start my plan now**: in the note under the page header, in the AI button's panel, or in the Billing card. A dialog shows the plan, what your card is charged today and that the free trial ends now. There's nothing to type: the card you added for the trial is on file.\n\nClick **Start my plan now** in the dialog. The trial ends, the card pays the plan's first period, and the plan's full monthly AI usage starts from zero. On a monthly plan, the first-month offer applies while it's on."
+          "text": "Once the credit is almost or all used, an admin can click **Start my plan now**: in the note under the page header, in the AI button's panel, or in the Billing card. A dialog shows the plan, what your card is charged today and that the free trial ends now. There's nothing to type: the card you added for the trial is on file.\n\nClick **Start my plan now** in the dialog. The trial ends, the card pays the plan's first period, and the plan's full monthly AI usage starts from zero. On a monthly plan, the first-month offer applies while it's on.\n\nIf your trial came with the first-month offer, the dialog and the Billing page say so: your first paid month is discounted either way, whether you start now or when the trial ends. A year up front has its own saving instead."
         },
         {
           "heading": "If the card is declined",
@@ -6388,7 +6393,7 @@
         },
         {
           "heading": "Before your trial ends",
-          "text": "We email you 3 days before your free trial ends, with what will be charged and a link to change or cancel your plan."
+          "text": "We email you 3 days before your free trial ends, with what will be charged and a link to change or cancel your plan. The email names the first month's discounted price only when your trial carries the first-month offer; otherwise it gives the plan's usual price."
         }
       ]
     },

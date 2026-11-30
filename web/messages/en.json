@@ -249,7 +249,11 @@
       },
       "notNow": "Not now",
       "readOnlyLabel": "Your workspace is read-only",
-      "memberNote": "Only an admin can choose a plan for your workspace."
+      "memberNote": "Only an admin can choose a plan for your workspace.",
+      "offerAfterTrial": {
+        "title": "Choose how to start",
+        "body": "Your free trial has ended. You never paid for a plan, so your first month is still {percent}% off, applied for you."
+      }
     },
     "ask": {
       "ended": "Ask your admin to choose a plan.",
@@ -465,7 +469,7 @@
         "checking": "Checking…",
         "remove": "Remove the code",
         "applied": "{code} · {discount} off {duration, select, once {your first month} repeating {your first {months, plural, one {month} other {# months}}} other {every month}}",
-        "deal": "{code}: {duration, select, once {first month} repeating {first {months, plural, one {month} other {# months}}} other {every month}} {discount} off",
+        "deal": "{code} applied: {duration, select, once {first month} repeating {first {months, plural, one {month} other {# months}}} other {every month}} {discount} off",
         "per": "{duration, select, once {first month} repeating {/mo for {months, plural, one {# month} other {# months}}} other {/mo}}",
         "then": "then {price}/mo",
         "appliedNote": "{duration, select, once {Code applied. You pay {discount} less for the first month, then the plan’s usual price each month.} repeating {Code applied. You pay {discount} less for the first {months, plural, one {month} other {# months}}, then the plan’s usual price each month.} other {Code applied. You pay {discount} less every month.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Manage your plan",
     "start": {
       "title": "How do you want to start?",
-      "intro": "{trial, select, yes {With the {days}-day free trial, you add a card and nothing is charged until it ends.} other {Pick a plan and add a card.}} Cancel any time. Then set up your brand, and its tracking starts.",
+      "intro": "{trial, select, yes {With the {days}-day free trial, you add a card and nothing is charged until it ends.} other {Pick a plan and add a card.}}{offer, select, yes { Your first month after the trial is {percent}% off.} other {}} Cancel any time. Then set up your brand, and its tracking starts.",
       "workspaceName": "My workspace",
       "workspaceFailed": "We couldn't set up your workspace. Please try again."
     },
@@ -573,19 +577,19 @@
       "label": "Why Ansvisor",
       "answers": {
         "title": "Real answers, not guesses",
-        "body": "See the AI answers behind each number, and how it's calculated. Open source."
+        "body": "Every number opens the AI answers behind it."
       },
       "actions": {
         "title": "Actions, not only reports",
-        "body": "Each finding becomes a task. Agents can do many of them for you."
+        "body": "Findings become tasks agents can do."
       },
       "price": {
         "title": "Clear price",
-        "body": "Pay for the prompts you track on each platform. Add more when you need it."
+        "body": "Pay per prompt tracked. Add more any time."
       },
       "results": {
         "title": "Results you can show",
-        "body": "Visibility and AI visits over time, in reports you can share."
+        "body": "Visibility and AI visits in shareable reports."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Buy now",
     "startTrial": "Start {days}-day free trial",
     "fullPlan": "Full plan from day one",
-    "limitedAi": "Limited AI usage for {days} days",
     "cardNote": "{both, select, yes {Card required for both.} other {Card required.}}",
     "limitedOffer": "Limited offer",
     "trialUsed": "This workspace's free trial has been used. Buy now to start the plan.",
@@ -604,10 +607,14 @@
     "choosePlan": "Choose Your Plan",
     "choice": {
       "label": "How to start",
-      "trial": "{days}-day trial",
+      "trial": "{days}-day free trial",
       "month": "Monthly",
       "year": "Yearly",
-      "demo": "Demo <note>· no card</note>"
+      "demo": "Demo",
+      "demoCaption": "No card needed",
+      "trialCaption": "then 1st month {percent}% off",
+      "trialCaptionPlain": "Cancel any time",
+      "monthCaption": "1st month {percent}% off"
     },
     "dueToday": "Due today",
     "freeUntil": "Free until {date}, then {price}/month",
@@ -615,7 +622,12 @@
     "haveCode": "Have a code?",
     "showDetails": "Show plan details",
     "hideDetails": "Hide plan details",
-    "readyToTrack": "Ready to track for <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# topic} other {# topics}} · {competitors, plural, one {# competitor} other {# competitors}}"
+    "readyToTrack": "Ready to track for <b>{brand}</b>: {prompts, plural, one {# prompt} other {# prompts}} · {topics, plural, one {# topic} other {# topics}} · {competitors, plural, one {# competitor} other {# competitors}}",
+    "trialDeal": "{code} applied: first paid month {discount} off",
+    "freeUntilOffer": "Free until {date}, then <em>{price} for the first month</em>",
+    "thenMonthly": "then {price}/month",
+    "appliedAutomatically": "{code} applied automatically",
+    "eitherWay": "Your first month is {percent}% off either way: now, or when the trial ends."
   },
   "demo": {
     "band": {
@@ -19092,7 +19104,7 @@
     "choosePlanTitle": "Choose a plan",
     "choosePlanFor": "Choose {plan}",
     "planEnded": "Your plan isn't active. Choose one to start it again; you'll pay on Stripe's secure checkout.",
-    "planNotStarted": "Buy a plan now, or try one free for {days} days first. Either way you add a card on Stripe's secure checkout.",
+    "planNotStarted": "Start with the {days}-day free trial, or pay a year up front. Either way you add a card on Stripe's secure checkout.",
     "checkoutFailed": "Couldn't open the checkout. Try again.",
     "planAdminOnly": "Only admins can buy or change the plan. Ask an admin in your organization.",
     "seeAllPlanFeatures": "See everything each plan includes",

@@ -30,6 +30,31 @@ describe('WhyAnsvisor', () => {
     act(() => root.unmount());
   });
 
+  it('says each reason in one short line, the cards level: as tall as each other, titles two lines tall', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <WhyAnsvisor />
+        </NextIntlClientProvider>,
+      );
+    });
+    const list = container.querySelector('[data-slot="why-ansvisor"]')!;
+    const bodies = [...list.querySelectorAll('li p')].map((p) => p.textContent);
+    expect(bodies).toEqual([
+      'Every number opens the AI answers behind it.',
+      'Findings become tasks agents can do.',
+      'Pay per prompt tracked. Add more any time.',
+      'Visibility and AI visits in shareable reports.',
+    ]);
+    expect(list.className).toContain('auto-rows-fr');
+    for (const title of list.querySelectorAll('[data-slot="why-title"]')) {
+      expect(title.className).toContain('min-h-[2lh]');
+    }
+    act(() => root.unmount());
+  });
+
   it('has every reason in every language', async () => {
     const locales = ['ar', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'nl', 'pl', 'pt-BR', 'tr', 'zh-CN'];
     for (const locale of locales) {

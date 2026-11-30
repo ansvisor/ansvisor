@@ -32,6 +32,9 @@ const stripeApi = vi.hoisted(() => ({
   createSession: vi.fn(),
   listSubscriptions: vi.fn(),
   listCodes: vi.fn(),
+  listInvoices: vi.fn(),
+  retrieveCoupon: vi.fn(),
+  createCoupon: vi.fn(),
   annual: true,
 }));
 vi.mock('@/lib/stripe', () => ({
@@ -39,6 +42,8 @@ vi.mock('@/lib/stripe', () => ({
     checkout: { sessions: { create: stripeApi.createSession } },
     subscriptions: { list: stripeApi.listSubscriptions },
     promotionCodes: { list: stripeApi.listCodes },
+    invoices: { list: stripeApi.listInvoices },
+    coupons: { retrieve: stripeApi.retrieveCoupon, create: stripeApi.createCoupon },
     customers: { create: vi.fn() },
   },
   PRICE_IDS: {},
@@ -47,6 +52,19 @@ vi.mock('@/lib/stripe', () => ({
 }));
 
 const { POST } = await import('./route');
+const { resetFirstMonthCouponCache } = await import('@/lib/billing/first-month-coupon');
+
+/** The app's first-month coupon as Stripe holds it. */
+const appCoupon = {
+  id: 'ansvisor_first_month_50',
+  valid: true,
+  percent_off: 50,
+  duration: 'repeating',
+  duration_in_months: 1,
+};
+const OFFER = [{ coupon: 'ansvisor_first_month_50' }];
+/** A paid invoice with money taken: the customer paid before. */
+const paidInvoice = { id: 'in_1', amount_paid: 4900 };
 
 /** A checkout request; buying now unless it says otherwise. */
 const send = (body: unknown) =>
@@ -75,6 +93,11 @@ beforeEach(() => {
   // A customer who had a subscription before: no second trial.
   stripeApi.listSubscriptions.mockResolvedValue({ data: [{ id: 'sub_old' }] });
   stripeApi.listCodes.mockResolvedValue({ data: [save50] });
+  // Never paid: only the trial's $0 invoice.
+  stripeApi.listInvoices.mockResolvedValue({ data: [{ id: 'in_0', amount_paid: 0 }] });
+  stripeApi.retrieveCoupon.mockResolvedValue(appCoupon);
+  resetFirstMonthCouponCache();
+  vi.unstubAllEnvs();
 });
 
 /** SAVE50 as Stripe lists it: 50% off the first invoice. */
@@ -197,18 +220,22 @@ describe('POST /api/stripe/checkout', () => {
   });
 
   it('opens Checkout with a code it checked with Stripe again, on a monthly plan', async () => {
+    stripeApi.listCodes.mockResolvedValue({
+      data: [{ ...save50, id: 'promo_w', code: 'WELCOME' }],
+    });
     const res = await post({
       planId: 'growth',
       organizationId: 'org1',
       interval: 'month',
       returnTo: 'billing',
-      promotionCode: 'save50',
+      promotionCode: 'welcome',
     });
     expect(res.status).toBe(200);
     expect(stripeApi.listCodes).toHaveBeenCalledWith(
-      expect.objectContaining({ code: 'save50', active: true, limit: 1 }),
+      expect.objectContaining({ code: 'welcome', active: true, limit: 1 }),
     );
-    expect(session().discounts).toEqual([{ promotion_code: 'promo_save50' }]);
+    expect(session().discounts).toEqual([{ promotion_code: 'promo_w' }]);
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');
     // Stripe refuses a code applied and its own code box together.
     expect(session().allow_promotion_codes).toBeUndefined();
     expect(session().line_items).toEqual([{ price: 'price_growth_month', quantity: 1 }]);
@@ -238,8 +265,40 @@ describe('POST /api/stripe/checkout', () => {
     expect(stripeApi.createSession).not.toHaveBeenCalled();
   });
 
+  it('gives a used trial never paid for the first-month offer on Monthly, with the app coupon', async () => {
+    const res = await post({ planId: 'starter', organizationId: 'org1', promotionCode: 'SAVE50' });
+    expect(res.status).toBe(200);
+    expect(stripeApi.listInvoices).toHaveBeenCalledWith({
+      customer: 'cus_1',
+      status: 'paid',
+      limit: 100,
+    });
+    expect(session().discounts).toEqual(OFFER);
+    expect(session().allow_promotion_codes).toBeUndefined();
+    expect(session().subscription_data.metadata).toMatchObject({ first_month_offer: 'yes' });
+    // Never the dashboard code's own settings.
+    expect(stripeApi.listCodes).not.toHaveBeenCalled();
+  });
+
+  it('gives a customer who paid before no automatic offer; SAVE50 typed is a Stripe code', async () => {
+    stripeApi.listInvoices.mockResolvedValue({ data: [paidInvoice] });
+    const res = await post({ planId: 'starter', organizationId: 'org1', promotionCode: 'SAVE50' });
+    expect(res.status).toBe(200);
+    expect(session().discounts).toEqual([{ promotion_code: 'promo_save50' }]);
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');
+    expect(stripeApi.retrieveCoupon).not.toHaveBeenCalled();
+  });
+
+  it('makes no offer anywhere with the offer off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    await post({ planId: 'starter', organizationId: 'org1', promotionCode: 'SAVE50' });
+    expect(session().discounts).not.toEqual(OFFER);
+    expect(stripeApi.retrieveCoupon).not.toHaveBeenCalled();
+  });
+
   it("buys at the plan's price, with Checkout's code box, once Stripe no longer takes the offer's code", async () => {
     stripeApi.listCodes.mockResolvedValue({ data: [] });
+    stripeApi.listInvoices.mockResolvedValue({ data: [paidInvoice] });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const res = await post({ planId: 'starter', organizationId: 'org1', promotionCode: 'SAVE50' });
     expect(res.status).toBe(200);
@@ -285,10 +344,10 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     stripeApi.listSubscriptions.mockResolvedValue({ data: [] });
   });
 
-  it('buys now with the first-month offer: the code applied, no trial, a card', async () => {
+  it('buys now with the first-month offer: the app coupon, no trial, a card', async () => {
     const res = await post({ planId: 'growth', organizationId: 'org1', promotionCode: 'SAVE50' });
     expect(res.status).toBe(200);
-    expect(session().discounts).toEqual([{ promotion_code: 'promo_save50' }]);
+    expect(session().discounts).toEqual(OFFER);
     expect(session().subscription_data.trial_period_days).toBeUndefined();
     expect(session().payment_method_collection).toBe('always');
   });
@@ -301,14 +360,57 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     expect(session().subscription_data.trial_period_days).toBeUndefined();
   });
 
-  it('starts the free trial with no code at all, a card taken', async () => {
+  it('starts the free trial carrying the first-month coupon, no code box, a card taken', async () => {
     const res = await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
     expect(res.status).toBe(200);
     expect(session().subscription_data.trial_period_days).toBe(7);
     expect(session().payment_method_collection).toBe('always');
+    // Checkout takes discounts or its code box, never both.
+    expect(session().discounts).toEqual(OFFER);
+    expect(session().allow_promotion_codes).toBeUndefined();
+    expect(session().subscription_data.metadata).toEqual({
+      organization_id: 'org1',
+      plan_id: 'starter',
+      first_month_offer: 'yes',
+    });
+    expect(stripeApi.listCodes).not.toHaveBeenCalled();
+    // A trial is a first subscription: no invoices to read.
+    expect(stripeApi.listInvoices).not.toHaveBeenCalled();
+  });
+
+  it('creates the app coupon when Stripe has none, 50% for one month, repeating', async () => {
+    stripeApi.retrieveCoupon.mockRejectedValue(
+      Object.assign(new Error('No such coupon'), { code: 'resource_missing' }),
+    );
+    stripeApi.createCoupon.mockResolvedValue(appCoupon);
+    await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    expect(stripeApi.createCoupon).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'ansvisor_first_month_50',
+        percent_off: 50,
+        duration: 'repeating',
+        duration_in_months: 1,
+      }),
+    );
+    expect(session().discounts).toEqual(OFFER);
+  });
+
+  it('starts the trial without a promise when the coupon cannot be made sure of', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stripeApi.retrieveCoupon.mockRejectedValue(
+      Object.assign(new Error('down'), { code: 'api_error' }),
+    );
+    await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
+    expect(session().discounts).toBeUndefined();
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_offer');
+    error.mockRestore();
+  });
+
+  it('starts the trial without the offer while it is off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    await post({ planId: 'starter', organizationId: 'org1', mode: 'trial' });
     expect(session().discounts).toBeUndefined();
     expect(session().allow_promotion_codes).toBeUndefined();
-    expect(stripeApi.listCodes).not.toHaveBeenCalled();
   });
 
   it('starts the trial on a year too', async () => {
@@ -321,6 +423,8 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     expect(res.status).toBe(200);
     expect(session().line_items).toEqual([{ price: 'price_growth_year', quantity: 1 }]);
     expect(session().subscription_data.trial_period_days).toBe(7);
+    // A year never carries the first-month coupon.
+    expect(session().discounts).toBeUndefined();
   });
 
   it('refuses a code with the trial', async () => {

@@ -45,6 +45,7 @@ async function render(
     trialOffered = false,
     chatAgentic = false,
     addOns,
+    firstMonthDiscount,
   }: {
     status?: string;
     interval?: string;
@@ -55,6 +56,8 @@ async function render(
     chatAgentic?: boolean;
     /** Growth's extra tracking and brands on the subscription (00546). */
     addOns?: { prompts: number; brands: number };
+    /** The trial's subscription carries the app's first-month coupon. */
+    firstMonthDiscount?: boolean;
   } = {},
 ) {
   await act(async () => {
@@ -71,6 +74,7 @@ async function render(
                 priceAmount: 49,
                 interval,
                 addOns,
+                firstMonthDiscount,
               }}
               onUpdate={onUpdate}
               organizationId="org1"
@@ -388,6 +392,19 @@ describe('buying during the free trial', () => {
     expect(container.textContent).toContain('50% off your first month with code SAVE50');
   });
 
+  it('says the first month is 50% off either way when the trial carries the discount', async () => {
+    await render('starter', { status: 'trialing', firstMonthDiscount: true });
+    expect(container.querySelector('[data-slot="first-month-either-way"]')?.textContent).toBe(
+      'Your first month is 50% off either way: now, or when the trial ends.',
+    );
+    expect(container.textContent).not.toContain('with code SAVE50');
+  });
+
+  it('promises nothing about the trial’s end when it does not carry the discount', async () => {
+    await render('starter', { status: 'trialing', firstMonthDiscount: false });
+    expect(container.querySelector('[data-slot="first-month-either-way"]')).toBeNull();
+  });
+
   it('buys Growth monthly with SAVE50 filled in', async () => {
     await render('starter', { status: 'trialing' });
     await click('Buy Growth now');
@@ -455,8 +472,8 @@ describe('buying during the free trial', () => {
 });
 
 describe('choosing a plan once the old one has ended', () => {
-  /** What Stripe says of the first-month code; it doesn't apply unless a test says. */
-  let promo: Record<string, unknown>;
+  /** How the server says the workspace can start; the first-month offer doesn't go unless a test says. */
+  let start: Record<string, unknown>;
   /** Checkout's answer: its address, a hash jsdom can navigate to. */
   let checkout: Response;
 
@@ -470,13 +487,11 @@ describe('choosing a plan once the old one has ended', () => {
   };
 
   beforeEach(() => {
-    promo = { valid: false };
+    start = { trialAvailable: false, trialDays: 7, firstMonthOffer: false };
     checkout = Response.json({ url: '#checkout' });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async (url: string) =>
-        url === '/api/stripe/promo-code' ? Response.json(promo) : checkout,
-      ),
+      vi.fn(async (url: string) => (url === '/api/stripe/trial' ? Response.json(start) : checkout)),
     );
   });
 
@@ -484,14 +499,8 @@ describe('choosing a plan once the old one has ended', () => {
     vi.unstubAllGlobals();
   });
 
-  const SAVE50 = {
-    valid: true,
-    code: 'SAVE50',
-    percentOff: 50,
-    amountOff: null,
-    duration: 'once',
-    durationInMonths: null,
-  };
+  /** The trial used, never paid: the first-month offer goes with Monthly. */
+  const OFFER = { trialAvailable: false, trialDays: 7, firstMonthOffer: true };
 
   it('starts a new subscription through Checkout, in the period chosen', async () => {
     await render('starter', { status: 'canceled', cancelAtPeriodEnd: true });
@@ -560,19 +569,28 @@ describe('choosing a plan once the old one has ended', () => {
     expect(details().className).toContain('invisible');
   });
 
-  it('shows the first-month offer on the first frame, before Stripe answers', async () => {
+  it('promises no offer to a plan that ended before the server answers', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn(() => new Promise(() => {})),
     );
     await render('growth', { status: 'canceled' });
-    expect(startButton('Starter', 'buy')?.textContent).toBe('Buy now');
-    expect(cardText().Starter).toContain('$24.50first monththen $49/mo');
-    expect(dueToday('Starter')).toBe('$24.50');
+    expect(startButton('Starter', 'buy')?.textContent).toBe('Choose Starter');
+    expect(dueToday('Starter')).toBe('$49');
   });
 
-  it('offers a plan that ended only Buy now, at 50% off the first month', async () => {
-    promo = SAVE50;
+  it('shows a workspace that never had a plan the offer from the first frame', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise(() => {})),
+    );
+    await render('starter', { status: 'incomplete', trialOffered: true });
+    expect(cardText().Starter).toContain('Limited offer');
+    expect(cardText().Starter).toContain('SAVE50 applied: first paid month 50% off');
+  });
+
+  it('offers a used trial never paid for Buy now, at 50% off the first month', async () => {
+    start = OFFER;
     await render('growth', { status: 'canceled' });
     await vi.waitFor(() => expect(fetch).toHaveBeenCalled());
     expect(startButton('Starter', 'buy')?.textContent).toBe('Buy now');
@@ -582,10 +600,10 @@ describe('choosing a plan once the old one has ended', () => {
     expect(cardText().Starter).toContain('Secure checkout with Stripe · Cancel any time');
     // The offer is on the cards, not by Monthly; and no demo, which is onboarding's.
     expect([...container.querySelectorAll('[data-choice]')].map((b) => b.textContent)).toEqual([
-      'Monthly',
+      'Monthly1st month 50% off',
       'YearlySave 20%',
     ]);
-    expect(container.textContent).not.toContain('Demo · no card');
+    expect(container.querySelector('[data-choice="demo"]')).toBeNull();
     expect(container.querySelector('[data-choice="trial"]')).toBeNull();
     expect(startButton('Starter', 'trial')).toBeNull();
     expect(container.textContent).not.toContain('free trial');
@@ -601,22 +619,26 @@ describe('choosing a plan once the old one has ended', () => {
     });
   });
 
-  it('offers a workspace that never had a plan both ways to start, as the plan dialog does', async () => {
-    promo = SAVE50;
+  it('offers a workspace that never had a plan the trial or a year, as the plan dialog does', async () => {
+    start = { trialAvailable: true, trialDays: 7, firstMonthOffer: true };
     await render('starter', { status: 'incomplete', trialOffered: true });
     expect(container.textContent).toContain(
-      "Buy a plan now, or try one free for 7 days first. Either way you add a card on Stripe's secure checkout.",
+      "Start with the 7-day free trial, or pay a year up front. Either way you add a card on Stripe's secure checkout.",
     );
-    await vi.waitFor(() => expect(startButton('Starter', 'buy')?.textContent).toBe('Buy now'));
-    expect(cardText().Starter).toContain('Full plan from day one');
-    await choose('trial');
+    // The trial first; no separate Monthly.
     expect(startButton('Starter', 'buy')).toBeNull();
+    expect(container.querySelector('[data-choice="month"]')).toBeNull();
     expect(startButton('Growth', 'trial')?.textContent).toBe('Start 7-day free trial');
     expect(dueToday('Growth')).toBe('$0');
-    expect(cardText().Growth).toMatch(/Free until [A-Z][a-z]{2} \d{1,2}, then \$249\/month/);
-    expect(cardText().Growth).toContain('Limited AI usage for 7 days');
+    expect(cardText().Growth).toMatch(
+      /Free until [A-Z][a-z]{2} \d{1,2}, then \$124\.50 for the first monththen \$249\/month/,
+    );
+    expect(cardText().Growth).not.toContain('Limited AI usage');
+    await choose('year');
+    expect(cardText().Starter).toContain('Full plan from day one');
+    await choose('trial');
 
-    // The trial comes without the offer's code.
+    // The trial takes no code: the server applies the offer.
     await act(async () => startButton('Growth', 'trial')!.click());
     expect(sent('/api/stripe/checkout')).toEqual({
       planId: 'growth',
@@ -639,16 +661,21 @@ describe('choosing a plan once the old one has ended', () => {
         .filter((b) => b.classList.contains('bg-primary'))
         .map((b) => b.dataset.choice);
 
-    // Monthly at first, where the first-month offer is; no demo, which is onboarding's.
-    expect(choices().map((b) => b.dataset.choice)).toEqual(['trial', 'month', 'year']);
+    // The trial at first; no demo, which is onboarding's.
+    expect(choices().map((b) => b.dataset.choice)).toEqual(['trial', 'year']);
     expect(container.querySelector('[data-slot="start-choice-divider"]')).toBeNull();
-    expect(chosen()).toEqual(['month']);
-    expect(filled()).toEqual(['month']);
-    expect(container.querySelector('[data-choice="month"]')!.className).toContain(
+    expect(chosen()).toEqual(['trial']);
+    expect(filled()).toEqual(['trial']);
+    expect(container.querySelector('[data-choice="trial"]')!.className).toContain(
       'text-primary-foreground',
     );
+    // The chosen one's small line in its own colour, softened; the other's emerald.
+    const caption = (choice: string) =>
+      container.querySelector(`[data-choice="${choice}"] [data-slot="choice-caption"]`)!;
+    expect(caption('trial').className).toContain('text-primary-foreground/80');
+    expect(caption('year').className).toContain('text-emerald-700');
 
-    for (const choice of ['trial', 'year'] as const) {
+    for (const choice of ['year', 'trial'] as const) {
       await choose(choice);
       expect(chosen()).toEqual([choice]);
       expect(filled()).toEqual([choice]);
@@ -661,7 +688,7 @@ describe('choosing a plan once the old one has ended', () => {
   });
 
   it('says so when Stripe turns the code down at Checkout, and shows the plain prices', async () => {
-    promo = SAVE50;
+    start = OFFER;
     checkout = Response.json(
       { error: 'Invalid promotion code', code: 'invalid_promo_code' },
       { status: 400 },
@@ -678,7 +705,7 @@ describe('choosing a plan once the old one has ended', () => {
     await render('starter', { status: 'canceled', role: 'analyst' });
     expect(button('Choose Starter')).toBeUndefined();
     expect(button('Choose Growth')).toBeUndefined();
-    // A member's page never asks Stripe about the code.
+    // A member's page never asks about the offer.
     expect(fetch).not.toHaveBeenCalled();
   });
 });

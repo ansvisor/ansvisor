@@ -9,6 +9,7 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
+import { checkFirstMonthDiscount } from '@/lib/billing/first-month-offer';
 import type Stripe from 'stripe';
 
 /**
@@ -119,6 +120,9 @@ export async function POST(req: NextRequest) {
               await syncAddOns(subscriptionId);
             }
           }
+          // Promised the first-month offer: the discount must be on it.
+          // Attached if missing, else logged and alerted; never blocks.
+          await checkFirstMonthDiscount(stripe, subscriptionId);
         } else {
           console.log(
             '[webhook] checkout.session.completed — missing customerId or subscriptionId:',

@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [cancel subscription, keep my plan, plan ends, reactivate subscription, cancel plan, add-ons on a plan change]
 synonyms: [stop my subscription, undo cancel, resume my plan, when does my plan end]
 plan: starter
-updated: 2026-11-18
-last_checked: 2026-11-18
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -27,7 +27,7 @@ The band's close button hides it in that browser tab. It comes back in a new tab
 
 ## When the plan has ended
 
-Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**.
+Your workspace becomes read-only: you can look around, but adding, running and AI need a plan. Choose one from **See plans**: **Monthly** or **Yearly**. A workspace that only had the free trial and never paid gets the first-month offer on Monthly, applied for it; once you've paid for a plan before, Monthly is the usual price. **Have a code?** takes another code for a monthly plan.
 
 ## Your add-ons when the plan changes
 

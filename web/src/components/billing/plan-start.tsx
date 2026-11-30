@@ -17,10 +17,12 @@ import {
 import {
   FIRST_MONTH_CODE,
   annualSaving,
+  choiceCaption,
   choiceMode,
   choicePeriod,
   dueToday,
   periodPrice,
+  startChoices,
   type BillingInterval,
   type CheckoutMode,
   type StartChoice,
@@ -33,11 +35,13 @@ import { cn } from '@/lib/utils';
 /**
  * How a plan starts, the same on the plan dialog (ChoosePlanDialog), on
  * Settings › Billing while no plan is active, and on onboarding's plan step:
- * one choice above the cards (the free trial, monthly with the first-month
- * offer, or a year up front), then on each card what is due today and one
- * button to Stripe Checkout, with a card either way. Buying now gives the
- * full plan from day one; the free trial, for a workspace that never had a
- * plan, comes with limited AI usage and no offer.
+ * one choice above the cards, then on each card what is due today and one
+ * button to Stripe Checkout, with a card either way.
+ *
+ * The choices (startChoices): a workspace that never had a plan picks the
+ * free trial (its first paid month 50% off, the first-month offer) or a year
+ * up front; once the trial is used, Monthly (with the offer for a customer
+ * who never paid) or a year. Buying now gives the full plan from day one.
  */
 
 /** Dollars as the cards show them: whole dollars bare, anything else to the cent. */
@@ -91,7 +95,7 @@ export async function checkPromoCode(code: string): Promise<PromoOffer | 'invali
   }
 }
 
-/** The first-month offer as configured (FIRST_MONTH_OFFER), before Stripe has said anything of it. */
+/** The first-month offer as configured (FIRST_MONTH_OFFER), as the pages show it. */
 export const CONFIGURED_FIRST_MONTH_OFFER: PromoOffer = {
   code: FIRST_MONTH_CODE,
   percentOff: FIRST_MONTH_OFFER.percentOff,
@@ -101,44 +105,93 @@ export const CONFIGURED_FIRST_MONTH_OFFER: PromoOffer = {
 };
 
 /**
- * The code a page's plan prices are shown with, and a way to change it (a
- * code typed, or taken off). For an admin while the first-month offer is on
- * (`applies`), the offer as configured from the first frame, so no price
- * jumps from $49 to $24.50 once Stripe answers. Its code is checked once,
- * the first time `check` holds too: Stripe's own terms replace the
- * configured ones, and a code that can't be redeemed takes the offer away.
- * One that couldn't be checked (Stripe unreachable, or not set up on a local
- * server) keeps it as configured; Checkout applies the code and says so if
- * Stripe turns it down. A code typed or taken off meanwhile stays as it is.
+ * How the caller's organization can start a plan, from GET
+ * /api/stripe/trial: the free trial, and whether the first-month offer goes
+ * with it (or with Monthly once the trial was used). 'failed' when it
+ * couldn't be read.
  */
-export function useFirstMonthOffer(applies: boolean, check: boolean = applies) {
-  // Undefined until something decided: the configured offer while it applies.
-  const [decided, setDecided] = useState<PromoOffer | null | undefined>(undefined);
+export async function fetchStartOffer(): Promise<
+  { trialAvailable: boolean; trialDays: number; firstMonthOffer: boolean } | 'failed'
+> {
+  try {
+    const res = await fetch('/api/stripe/trial');
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data || typeof data.trialAvailable !== 'boolean') return 'failed';
+    return {
+      trialAvailable: data.trialAvailable,
+      trialDays: typeof data.trialDays === 'number' ? data.trialDays : TRIAL_DAYS,
+      firstMonthOffer: data.firstMonthOffer === true,
+    };
+  } catch {
+    return 'failed';
+  }
+}
+
+/**
+ * The code a page's plan prices are shown with, and a way to change it.
+ *
+ * The first-month offer goes where the server says it does (GET
+ * /api/stripe/trial, asked once `check` holds): a new workspace's trial, a
+ * used trial never paid for, never a customer who paid before, and nowhere
+ * while the offer is off (`applies` false) or its coupon couldn't be made
+ * sure of. Until the server answers, `assumed` says whether the configured
+ * offer shows meanwhile (a workspace that never had a plan, so no price
+ * jumps from $49 to $24.50); an answer that can't be read takes it away: no
+ * promise without the discount.
+ *
+ * `offer` is what the prices use: a code typed (`setOffer`), or the
+ * automatic offer; `reset` goes back to the automatic one. `automatic`
+ * says the shown offer is the automatic first-month offer, not a code typed.
+ */
+export function useFirstMonthOffer({
+  applies,
+  check = applies,
+  assumed = true,
+}: {
+  applies: boolean;
+  check?: boolean;
+  assumed?: boolean;
+}) {
+  // Undefined until the server answered.
+  const [server, setServer] = useState<boolean | undefined>(undefined);
+  // A code typed or taken off; undefined while the automatic offer stands.
+  const [override, setOverride] = useState<PromoOffer | null | undefined>(undefined);
   const tried = useRef(false);
   useEffect(() => {
     if (!applies || !check || tried.current) return;
     tried.current = true;
-    void checkPromoCode(FIRST_MONTH_CODE).then((found) => {
-      if (found === 'failed') return;
-      setDecided((current) =>
-        current === undefined ? (found === 'invalid' ? null : found) : current,
-      );
-    });
+    void fetchStartOffer().then((found) => setServer(found !== 'failed' && found.firstMonthOffer));
   }, [applies, check]);
-  const setOffer = useCallback((next: PromoOffer | null) => setDecided(next), []);
-  const offer = decided === undefined ? (applies ? CONFIGURED_FIRST_MONTH_OFFER : null) : decided;
-  return [offer, setOffer] as const;
+  const eligible = applies && (server ?? assumed);
+  const automaticOffer = eligible ? CONFIGURED_FIRST_MONTH_OFFER : null;
+  const offer = override !== undefined ? override : automaticOffer;
+  const setOffer = useCallback((next: PromoOffer | null) => setOverride(next), []);
+  const reset = useCallback(() => setOverride(undefined), []);
+  return {
+    offer,
+    setOffer,
+    reset,
+    /** The first-month offer applies to this organization (as far as known). */
+    eligible,
+    automatic: override === undefined && automaticOffer != null,
+  };
+}
+
+/** Whether a code is the first-month offer's own (shown with its Limited offer badge). */
+export function isFirstMonthOffer(offer: PromoOffer | null | undefined): offer is PromoOffer {
+  return Boolean(offer && firstMonthOfferOn() && offer.code.toUpperCase() === FIRST_MONTH_CODE);
 }
 
 /**
- * The start selector's choice: Monthly at first, where the first-month
- * offer is, unless `initial` says otherwise (onboarding's plan step opens on
- * the trial). A trial picked falls back to Monthly once the trial isn't
- * offered (a workspace found to have used it).
+ * The start selector's choice: the first of startChoices at first (the free
+ * trial where it is offered, Monthly otherwise). A choice no longer offered
+ * (a trial found used, or Monthly once the trial shows) falls back to the
+ * first.
  */
-export function useStartChoice(trialOffered: boolean, initial: StartChoice = 'month') {
-  const [picked, setPicked] = useState<StartChoice>(initial);
-  const choice: StartChoice = picked === 'trial' && !trialOffered ? 'month' : picked;
+export function useStartChoice(trialOffered: boolean) {
+  const [picked, setPicked] = useState<StartChoice | null>(null);
+  const choices = startChoices(trialOffered);
+  const choice: StartChoice = picked && choices.includes(picked) ? picked : choices[0];
   return [choice, setPicked] as const;
 }
 
@@ -233,22 +286,28 @@ export function useStartCheckout({
 }
 
 /**
- * The one choice above the plan cards: the free trial (when `trialOffered`),
- * monthly (what a code takes off shows on the cards), or a year up front with
- * its saving. The cards' prices and buttons follow it. With `demo`
- * (onboarding's plan step), the demo brand comes after a thin line, as one
- * more way in; while it is chosen, none of the others is.
+ * The one choice above the plan cards (startChoices): the free trial and a
+ * year for a workspace that may have the trial, Monthly and a year once it's
+ * used. Each is a two-line button, its name with a small line under it: what
+ * the first-month offer does (`firstMonthOffer`), or the year's saving. The
+ * cards' prices and buttons follow it. With `demo` (onboarding's plan step),
+ * the demo brand comes after a thin line, as one more way in; while it is
+ * chosen, none of the others is. The same control on onboarding, the plan
+ * dialog and Billing.
  */
 export function StartChoicePicker({
   choice,
   onChange,
   trialOffered,
+  firstMonthOffer,
   centered = false,
   demo,
 }: {
   choice: StartChoice;
   onChange: (choice: StartChoice) => void;
   trialOffered: boolean;
+  /** The first-month offer goes with the trial or with Monthly. */
+  firstMonthOffer: boolean;
   /** Centered in its row (onboarding), not at its start. */
   centered?: boolean;
   /** The demo brand as a choice of its own, and whether it is the one chosen. */
@@ -257,72 +316,85 @@ export function StartChoicePicker({
   const tSettings = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
   const saving = Math.max(0, ...SUBSCRIBABLE_PLANS.map((id) => annualSaving(id) ?? 0));
-  const choices: StartChoice[] = trialOffered ? ['trial', 'month', 'year'] : ['month', 'year'];
-  const pill = (selected: boolean) =>
-    cn(
-      'rounded-full bg-emerald-100 px-1.5 text-xs font-medium whitespace-nowrap text-emerald-700 @max-lg:text-[11px] dark:bg-emerald-950/50 dark:text-emerald-400',
-      // On the chosen one's light fill (dark theme), a solid ground keeps it legible.
-      selected && 'dark:bg-emerald-950',
-    );
+  const choices = startChoices(trialOffered);
   const chosen = (value: StartChoice) => !demo?.chosen && choice === value;
   const choiceClass = (selected: boolean) =>
     cn(
-      'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+      'inline-flex min-w-[7.5rem] flex-col items-center justify-center gap-px rounded-md px-4 py-1.5 text-sm leading-tight font-semibold transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 @max-lg:min-w-0 @max-lg:px-2',
       // The chosen one filled, as the site's other toggles (date range,
       // market): dark on light, light on dark.
       selected
         ? 'bg-primary text-primary-foreground shadow-sm'
         : 'text-muted-foreground hover:text-foreground',
     );
+  // The small line under a name: emerald, or on the chosen one's fill its own colour, softened.
+  const captionClass = (selected: boolean, tone: 'offer' | 'muted' = 'offer') =>
+    cn(
+      // At least a line tall, empty or not: every button is as tall.
+      'min-h-[1lh] text-[11px] leading-tight font-medium text-balance',
+      selected
+        ? 'text-primary-foreground/80'
+        : tone === 'offer'
+          ? 'text-emerald-700 dark:text-emerald-400'
+          : 'text-muted-foreground',
+    );
+  const caption = (value: StartChoice): string | null => {
+    switch (choiceCaption(value, firstMonthOffer)) {
+      case 'trialOffer':
+        return tOffer('choice.trialCaption', { percent: FIRST_MONTH_OFFER.percentOff });
+      case 'trial':
+        return tOffer('choice.trialCaptionPlain');
+      case 'monthOffer':
+        return tOffer('choice.monthCaption', { percent: FIRST_MONTH_OFFER.percentOff });
+      case 'year':
+        return saving > 0 ? tSettings('savePercent', { percent: saving }) : null;
+      default:
+        return null;
+    }
+  };
 
-  // In a narrow space (Billing beside the settings menu, a phone) the choices
-  // keep one row, each with its word under its name, rather than wrapping;
-  // the demo, if offered, takes a row of its own under them.
+  // In a narrow space (Billing beside the settings menu, a phone) the two
+  // choices share one row, half each; the demo, if offered, takes a row of
+  // its own under them.
   return (
     <div className={cn('@container min-w-0 flex-1', centered && 'text-center')}>
       <div
         role="group"
         aria-label={tOffer('choice.label')}
         data-slot="start-choice"
-        className={cn(
-          'inline-flex rounded-lg border bg-muted/40 p-0.5 @max-lg:grid @max-lg:w-full',
-          !demo
-            ? '@max-lg:auto-cols-fr @max-lg:grid-flow-col'
-            : trialOffered
-              ? '@max-lg:grid-cols-3'
-              : '@max-lg:grid-cols-2',
-        )}
+        className="inline-flex items-stretch gap-0.5 rounded-lg border bg-muted/40 p-0.5 @max-lg:grid @max-lg:w-full @max-lg:grid-cols-2"
       >
-        {choices.map((value) => (
-          <button
-            key={value}
-            type="button"
-            data-choice={value}
-            aria-pressed={chosen(value)}
-            onClick={() => onChange(value)}
-            className={cn(
-              choiceClass(chosen(value)),
-              '@max-lg:flex-col @max-lg:gap-0.5 @max-lg:px-1.5',
-            )}
-          >
-            {value === 'trial'
-              ? tOffer('choice.trial', { days: TRIAL_DAYS })
-              : value === 'month'
-                ? tOffer('choice.month')
-                : tOffer('choice.year')}
-            {value === 'year' && saving > 0 && (
-              <span className={pill(chosen(value))}>
-                {tSettings('savePercent', { percent: saving })}
+        {choices.map((value) => {
+          const line = caption(value);
+          return (
+            <button
+              key={value}
+              type="button"
+              data-choice={value}
+              aria-pressed={chosen(value)}
+              onClick={() => onChange(value)}
+              className={choiceClass(chosen(value))}
+            >
+              <span>
+                {value === 'trial'
+                  ? tOffer('choice.trial', { days: TRIAL_DAYS })
+                  : value === 'month'
+                    ? tOffer('choice.month')
+                    : tOffer('choice.year')}
               </span>
-            )}
-          </button>
-        ))}
+              {/* Monthly with no offer keeps the line's room: every button is as tall. */}
+              <span data-slot="choice-caption" className={captionClass(chosen(value))}>
+                {line}
+              </span>
+            </button>
+          );
+        })}
         {demo && (
           <>
             <span
               aria-hidden
               data-slot="start-choice-divider"
-              className="mx-1 my-1.5 w-px bg-border @max-lg:col-span-full @max-lg:mx-1.5 @max-lg:my-0.5 @max-lg:h-px @max-lg:w-auto"
+              className="mx-1 my-2 w-px bg-border @max-lg:col-span-full @max-lg:mx-1.5 @max-lg:my-0.5 @max-lg:h-px @max-lg:w-auto"
             />
             <button
               type="button"
@@ -336,19 +408,12 @@ export function StartChoicePicker({
                 '@max-lg:col-span-full',
               )}
             >
-              <CirclePlay className="size-3.5 shrink-0" aria-hidden />
-              <span>
-                {tOffer.rich('choice.demo', {
-                  note: (chunks) => (
-                    <span
-                      className={
-                        demo.chosen ? 'text-primary-foreground/70' : 'text-muted-foreground'
-                      }
-                    >
-                      {chunks}
-                    </span>
-                  ),
-                })}
+              <span className="inline-flex items-center gap-1.5">
+                <CirclePlay className="size-3.5 shrink-0" aria-hidden />
+                {tOffer('choice.demo')}
+              </span>
+              <span data-slot="choice-caption" className={captionClass(demo.chosen, 'muted')}>
+                {tOffer('choice.demoCaption')}
               </span>
             </button>
           </>
@@ -358,20 +423,39 @@ export function StartChoicePicker({
   );
 }
 
+/** The Limited offer badge: neutral grey, beside the offer's emerald words. */
+function LimitedOfferBadge() {
+  const tOffer = useTranslations('planOffer');
+  return (
+    <Badge
+      data-slot="limited-offer"
+      variant="outline"
+      className="h-5 border-border bg-muted px-1.5 text-[10px] text-muted-foreground"
+    >
+      {tOffer('limitedOffer')}
+    </Badge>
+  );
+}
+
 /**
  * A plan's price on its card: a year up front against twelve months; with a
  * code on a monthly plan (`discounted`), the first month's price, marked
- * Limited offer for the first-month offer's code; otherwise its monthly price.
+ * Limited offer for the first-month offer's code; for the free trial with the
+ * first-month offer (`trialOffer`), the offer's line over the monthly price;
+ * otherwise its monthly price.
  */
 export function PlanPrice({
   planId,
   period,
   discounted,
+  trialOffer = null,
 }: {
   planId: PlanId;
   period: BillingInterval;
   /** The code that lowers this period's price: a monthly plan, for an admin. */
   discounted: PromoOffer | null;
+  /** The first-month offer the free trial carries into its first paid month. */
+  trialOffer?: PromoOffer | null;
 }) {
   const tSettings = useTranslations('settings');
   const tPlans = useTranslations('readOnly.plans');
@@ -379,6 +463,9 @@ export function PlanPrice({
   const monthly = periodPrice(planId, 'month');
   const price = periodPrice(planId, period);
   const firstPrice = discounted && monthly != null ? discountedPrice(monthly, discounted) : null;
+  // Room above and below, so the offer doesn't crowd the plan's name or its price.
+  const offerLineClass =
+    'mt-2 mb-2.5 inline-flex w-full flex-wrap items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400';
 
   return (
     // Tall enough for the offer's line with its room around it, so a choice never moves the button.
@@ -400,18 +487,20 @@ export function PlanPrice({
             })}
           </span>
         </>
+      ) : trialOffer && monthly != null ? (
+        <>
+          <span data-slot="offer-line" className={offerLineClass}>
+            <LimitedOfferBadge />
+            {tOffer('trialDeal', offerValues(trialOffer))}
+          </span>
+          <span className="text-3xl font-bold tracking-tight">{money(monthly)}</span>
+          <span className="text-sm text-muted-foreground">/{tSettings('month')}</span>
+        </>
       ) : discounted && firstPrice != null && monthly != null ? (
         <>
-          {/* Room above and below, so the offer doesn't crowd the plan's name or its price. */}
-          <span className="mt-2 mb-2.5 inline-flex w-full flex-wrap items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
-            {firstMonthOfferOn() && discounted.code.toUpperCase() === FIRST_MONTH_CODE ? (
-              <Badge
-                data-slot="limited-offer"
-                variant="outline"
-                className="h-5 border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[10px] text-emerald-700 dark:text-emerald-400"
-              >
-                {tOffer('limitedOffer')}
-              </Badge>
+          <span data-slot="offer-line" className={offerLineClass}>
+            {isFirstMonthOffer(discounted) ? (
+              <LimitedOfferBadge />
             ) : (
               <Check className="size-3" aria-hidden />
             )}
@@ -446,9 +535,10 @@ export function PlanPrice({
 /**
  * How a plan starts with the choice made above the cards, for an admin: what
  * is due today (nothing for the free trial, which says when it ends and what
- * it costs then; the first month with the code on a monthly plan), one
- * button to Stripe Checkout, and a word on that checkout beside it — or,
- * once Checkout didn't open, why.
+ * it costs then, its first month with the first-month offer; the first month
+ * with the code on a monthly plan), one button to Stripe Checkout, and a
+ * word on that checkout beside it — or, once Checkout didn't open, why. The
+ * trial's AI limit isn't named here: the card says what it costs.
  */
 export function PlanStart({
   planId,
@@ -480,6 +570,9 @@ export function PlanStart({
   const mode = choiceMode(choice);
   const due = dueToday(planId, choice, offer);
   const monthly = periodPrice(planId, 'month');
+  // The trial carries the first-month offer only, never another code.
+  const trialOffer = choice === 'trial' && isFirstMonthOffer(offer) ? offer : null;
+  const trialFirst = trialOffer && monthly != null ? discountedPrice(monthly, trialOffer) : null;
 
   return (
     <div className="space-y-2">
@@ -494,13 +587,23 @@ export function PlanStart({
             {due != null ? money(due) : '—'}
           </span>
         </p>
-        {choice === 'trial' ? (
+        {choice === 'trial' && trialFirst != null && monthly != null ? (
+          <p data-slot="start-terms" className="mt-0.5">
+            {tOffer.rich('freeUntilOffer', {
+              date: formatMonthDay(trialEndDate().toISOString()),
+              price: money(trialFirst),
+              em: (chunks) => (
+                <span className="font-medium text-emerald-700 dark:text-emerald-400">{chunks}</span>
+              ),
+            })}
+            <span className="block">{tOffer('thenMonthly', { price: money(monthly) })}</span>
+          </p>
+        ) : choice === 'trial' ? (
           <p data-slot="start-terms" className="mt-0.5">
             {tOffer('freeUntil', {
               date: formatMonthDay(trialEndDate().toISOString()),
               price: monthly != null ? money(monthly) : '—',
             })}
-            <span className="block">{tOffer('limitedAi', { days: TRIAL_DAYS })}</span>
           </p>
         ) : (
           trialOffered && (
@@ -688,9 +791,30 @@ export function PlanStartCard({
           planId={planId}
           period={choicePeriod(choice)}
           discounted={choice === 'month' ? offer : null}
+          trialOffer={choice === 'trial' && isFirstMonthOffer(offer) ? offer : null}
         />
         {children}
       </PlanDetailsStack>
     </section>
+  );
+}
+
+/**
+ * During a trial that carries the first-month offer (its subscription has the
+ * app's coupon): the first paid month is 50% off whether the plan starts now
+ * or when the trial ends. Shown only when the coupon is really on it.
+ */
+export function FirstMonthEitherWay({ className }: { className?: string }) {
+  const tOffer = useTranslations('planOffer');
+  return (
+    <p
+      data-slot="first-month-either-way"
+      className={cn(
+        'rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200',
+        className,
+      )}
+    >
+      {tOffer('eitherWay', { percent: FIRST_MONTH_OFFER.percentOff })}
+    </p>
   );
 }

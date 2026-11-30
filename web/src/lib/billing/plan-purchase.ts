@@ -12,17 +12,20 @@ import { discountedPrice, type PromoOffer } from './promo-code';
 export type BillingInterval = 'month' | 'year';
 
 /**
- * The first-month offer's code (FIRST_MONTH_OFFER): a Stripe promotion code
- * for a 50% off, once-only coupon on Starter and Growth. Billing fills it in
- * when a trial is bought monthly, and "Buy now" applies it at Checkout.
+ * The first-month offer's code (FIRST_MONTH_OFFER), as the pages name it.
+ * Asked for with a monthly plan (Checkout, Buy now during a trial), the
+ * server applies the app's own coupon (lib/billing/first-month-coupon.ts) to
+ * a customer who never paid; the free trial carries the same coupon by
+ * itself. Typed by a customer who paid before, it is looked up as a Stripe
+ * promotion code like any other.
  */
 export const FIRST_MONTH_CODE: string = FIRST_MONTH_OFFER.code;
 
 /**
  * How a new subscription starts at Checkout, both with a card: `buy` bills
  * the full plan from day one (the first-month offer on a monthly plan);
- * `trial` starts the free trial, with no offer, for an organization that
- * never had a subscription.
+ * `trial` starts the free trial for an organization that never had a
+ * subscription, its first paid month with the first-month offer.
  */
 export const CHECKOUT_MODES = ['buy', 'trial'] as const;
 export type CheckoutMode = (typeof CHECKOUT_MODES)[number];
@@ -40,6 +43,30 @@ export type OfferChoice = 'both' | 'trial' | 'discount' | 'none';
  * (where a code such as the first-month offer applies) or a year up front.
  */
 export type StartChoice = 'trial' | 'month' | 'year';
+
+/**
+ * The choices above the plan cards. A workspace that may have the free trial
+ * picks the trial (monthly after it, its first paid month 50% off) or a year
+ * up front: no separate Monthly. Once the trial is used: Monthly (with the
+ * first-month offer for a customer who never paid) or a year. The first one
+ * is chosen at first.
+ */
+export function startChoices(trialOffered: boolean): StartChoice[] {
+  return trialOffered ? ['trial', 'year'] : ['month', 'year'];
+}
+
+/**
+ * The small line under a start choice: the trial's first month after it 50%
+ * off (`trialOffer`) or plainly (`trial`), Monthly's first month 50% off
+ * (`monthOffer`) or nothing (`month`), the year's saving (`year`).
+ */
+export type ChoiceCaption = 'trialOffer' | 'trial' | 'monthOffer' | 'month' | 'year';
+
+export function choiceCaption(choice: StartChoice, firstMonthOffer: boolean): ChoiceCaption {
+  if (choice === 'year') return 'year';
+  if (choice === 'trial') return firstMonthOffer ? 'trialOffer' : 'trial';
+  return firstMonthOffer ? 'monthOffer' : 'month';
+}
 
 /** The billing period a start choice subscribes to. */
 export function choicePeriod(choice: StartChoice): BillingInterval {

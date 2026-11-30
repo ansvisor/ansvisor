@@ -1,11 +1,11 @@
 ---
 title: Your free trial's AI credit, and starting your plan now
 route: /dashboard/settings/billing
-keywords: [trial ai credit, free trial, start my plan now, ai usage, trial ends, buy now, trial reminder email]
+keywords: [trial ai credit, free trial, start my plan now, ai usage, trial ends, buy now, trial reminder email, first-month offer]
 synonyms: [trial ai limit, out of ai credit, end my trial, upgrade from trial, ai used up]
 plan: starter
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -25,6 +25,8 @@ Once the credit is almost or all used, an admin can click **Start my plan now**:
 
 Click **Start my plan now** in the dialog. The trial ends, the card pays the plan's first period, and the plan's full monthly AI usage starts from zero. On a monthly plan, the first-month offer applies while it's on.
 
+If your trial came with the first-month offer, the dialog and the Billing page say so: your first paid month is discounted either way, whether you start now or when the trial ends. A year up front has its own saving instead.
+
 ## If the card is declined
 
 Nothing changes and the trial carries on. Click **Update card** in the message to change the card, then try again.
@@ -39,4 +41,4 @@ AI features stop until the plan starts, now or when the trial ends. Chat keeps w
 
 ## Before your trial ends
 
-We email you 3 days before your free trial ends, with what will be charged and a link to change or cancel your plan.
+We email you 3 days before your free trial ends, with what will be charged and a link to change or cancel your plan. The email names the first month's discounted price only when your trial carries the first-month offer; otherwise it gives the plan's usual price.

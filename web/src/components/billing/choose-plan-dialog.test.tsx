@@ -147,10 +147,21 @@ async function apply(code: string) {
   await click('Apply');
 }
 
-/** The promo route answers with this; Checkout with a URL. */
+/** How the server says this workspace can start: the trial used, never paid (the offer on Monthly). */
+let startOffer: Record<string, unknown> = {
+  trialAvailable: false,
+  trialDays: 7,
+  firstMonthOffer: true,
+};
+
+/** The promo route answers with this, the start route with `startOffer`; Checkout with a URL. */
 function answer(promo: unknown) {
   fetchMock.mockImplementation(async (url: string) =>
-    url === '/api/stripe/promo-code' ? Response.json(promo) : Response.json({ url: '#checkout' }),
+    url === '/api/stripe/promo-code'
+      ? Response.json(promo)
+      : url === '/api/stripe/trial'
+        ? Response.json(startOffer)
+        : Response.json({ url: '#checkout' }),
   );
 }
 
@@ -161,6 +172,7 @@ const sent = (url: string) =>
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('fetch', fetchMock);
+  startOffer = { trialAvailable: false, trialDays: 7, firstMonthOffer: true };
   answer(save50);
   useBrandStore.setState({ brands: [], activeBrandId: null });
   container = document.createElement('div');
@@ -273,7 +285,7 @@ describe('ChoosePlanDialog', () => {
     // The offer is on the cards, not by Monthly.
     expect(choiceButton('month')?.textContent).toBe('Monthly');
     expect(price('starter')).toBe(
-      'SAVE50: first month 50% offRegular price $49$24.50first monththen $49/mo',
+      'SAVE50 applied: first month 50% offRegular price $49$24.50first monththen $49/mo',
     );
     expect(price('growth')).toContain('$124.50first month');
     expect(due('starter')).toBe('$24.50');
@@ -479,48 +491,86 @@ describe('ChoosePlanDialog', () => {
 });
 
 describe('ChoosePlanDialog with the first-month offer on', () => {
-  it('shows the offer on the first frame, before Stripe answers', async () => {
-    // Stripe hasn't answered yet, and won't in this test.
-    fetchMock.mockImplementation(() => new Promise(() => {}));
+  it('gives a used trial never paid for 50% off the first month on Monthly, applied for them', async () => {
     await render();
-    expect(dialog().querySelector('[data-slot="promo-applied"]')?.textContent).toBe(
-      'SAVE50 · 50% off your first month',
+    await vi.waitFor(() => expect(price('starter')).toContain('$24.50first month'));
+    expect(dialog().querySelector('h2')?.textContent).toBe('Choose how to start');
+    expect(dialog().textContent).toContain(
+      'Your free trial has ended. You never paid for a plan, so your first month is still 50% off, applied for you.',
     );
-    // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
-    expect(price('starter')).toContain('$24.50first month');
-    expect(due('starter')).toBe('$24.50');
-    expect(startButton('starter').textContent).toBe('Buy now');
-    expect(sent('/api/stripe/promo-code')).toEqual({ code: 'SAVE50' });
-  });
-
-  it('applies the offer in the read-only dialog too: Buy now, its first month and a Limited offer mark', async () => {
-    await render();
-    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(dialog().querySelector('[data-slot="promo-applied"]')?.textContent).toContain(
-      'SAVE50 · 50% off your first month',
+    // No code to type: applied automatically, "Have a code?" for another one.
+    expect(dialog().querySelector('[data-slot="offer-automatic"]')?.textContent).toBe(
+      'SAVE50 applied automatically',
     );
-    expect(startButton('starter').textContent).toBe('Buy now');
-    // The first month's price shows once, on the card; due today, the same.
-    expect(due('starter')).toBe('$24.50');
-    expect(card('starter').querySelector('[data-slot="limited-offer"]')?.textContent).toBe(
-      'Limited offer',
-    );
-    // A plan that ended: no trial, and the offer's own word only on the choice.
+    expect(dialog().querySelector('[data-slot="promo-applied"]')).toBeNull();
+    expect(button('Have a code?')).toBeDefined();
+    expect(choices()).toEqual(['Monthly1st month 50% off', 'YearlySave 20%']);
     expect(choiceButton('trial')).toBeNull();
+    expect(startButton('starter').textContent).toBe('Buy now');
+    expect(due('starter')).toBe('$24.50');
+    // The Limited offer badge: neutral grey beside the offer's emerald words.
+    const badge = card('starter').querySelector('[data-slot="limited-offer"]')!;
+    expect(badge.textContent).toBe('Limited offer');
+    expect(badge.className).toContain('bg-muted');
+    expect(badge.className).toContain('text-muted-foreground');
+    expect(badge.className).not.toContain('emerald');
+    expect(card('starter').querySelector('[data-slot="offer-line"]')?.className).toContain(
+      'emerald',
+    );
     expect(dialog().textContent).not.toContain('Free until');
     expect(note()).toBe('');
+    await press(startButton('starter'));
+    expect(sent('/api/stripe/checkout')).toMatchObject({ mode: 'buy', promotionCode: 'SAVE50' });
   });
 
-  it('keeps the offer as configured when its code could not be checked', async () => {
-    fetchMock.mockResolvedValue(Response.json({ error: 'Internal error' }, { status: 500 }));
+  it('promises nothing before the server answers: the customer may have paid before', async () => {
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    await render();
+    expect(price('starter')).toBe('$49/mo');
+    expect(startButton('starter').textContent).toBe('Choose Starter');
+    expect(dialog().querySelector('[data-slot="limited-offer"]')).toBeNull();
+  });
+
+  it('makes no promise when the server cannot say whether the offer goes', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url === '/api/stripe/trial'
+        ? Response.json({ error: 'Internal error' }, { status: 500 })
+        : Response.json({ url: '#checkout' }),
+    );
     await render();
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
     await act(async () => {});
-    expect(price('starter')).toContain('$24.50first month');
-    expect(startButton('starter').textContent).toBe('Buy now');
+    expect(price('starter')).toBe('$49/mo');
+    expect(startButton('starter').textContent).toBe('Choose Starter');
     await press(startButton('starter'));
-    expect(sent('/api/stripe/checkout')).toMatchObject({ promotionCode: 'SAVE50' });
+    expect(sent('/api/stripe/checkout')).not.toHaveProperty('promotionCode');
+  });
+
+  it('shows a customer who paid before the plain prices, a code box only', async () => {
+    startOffer = { trialAvailable: false, trialDays: 7, firstMonthOffer: false };
+    await render();
+    await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await act(async () => {});
+    expect(dialog().querySelector('h2')?.textContent).toBe('Choose a plan to keep going');
+    expect(startButton('starter').textContent).toBe('Choose Starter');
+    expect(price('starter')).toBe('$49/mo');
+    expect(choices()).toEqual(['Monthly', 'YearlySave 20%']);
+    expect(dialog().querySelector('[data-slot="offer-automatic"]')).toBeNull();
+    expect(button('Have a code?')).toBeDefined();
+    expect(dialog().textContent).not.toContain('50%');
+  });
+
+  it('takes another code in place of the offer, and gives the offer back when it is removed', async () => {
+    answer({ ...save50, code: 'WELCOME', percentOff: 20 });
+    await render();
+    await vi.waitFor(() => expect(price('starter')).toContain('$24.50first month'));
+    await apply('WELCOME');
+    expect(dialog().querySelector('[data-slot="promo-applied"]')?.textContent).toContain(
+      'WELCOME · 20% off your first month',
+    );
+    expect(price('starter')).toContain('$39.20first month');
+    await press(document.querySelector<HTMLButtonElement>('[aria-label="Remove the code"]')!);
+    expect(price('starter')).toContain('$24.50first month');
   });
 
   it('buys a year at its price: Choose, no offer', async () => {
@@ -540,17 +590,6 @@ describe('ChoosePlanDialog with the first-month offer on', () => {
     });
   });
 
-  it('takes the offer away, with no error, when its code does not apply', async () => {
-    answer({ valid: false });
-    await render();
-    await vi.waitFor(() => expect(startButton('starter').textContent).toBe('Choose Starter'));
-    expect(dialog().querySelector('[data-slot="promo-applied"]')).toBeNull();
-    expect(button('Have a code?')).toBeDefined();
-    expect(note()).toBe('');
-    expect(price('starter')).toBe('$49/mo');
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
-  });
-
   it("doesn't try the offer for a member, who can't buy", async () => {
     await render({ role: 'analyst' });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -568,22 +607,25 @@ describe('ChoosePlanDialog from the demo brand', () => {
     vi.useRealTimers();
   });
 
-  it('offers a workspace that never subscribed three ways to start, Monthly first', async () => {
+  it('offers a workspace that never subscribed the trial or a year, the trial first', async () => {
+    startOffer = { trialAvailable: true, trialDays: 7, firstMonthOffer: true };
     await render({ demo: 'trial', action: 'Adding prompts works on your own brand' });
     expect(dialog().querySelector('[data-slot="upgrade-action"]')?.textContent).toBe(
       'Adding prompts works on your own brand',
     );
     expect(dialog().querySelector('h2')?.textContent).toBe('Use Ansvisor for your own brand');
     expect(dialog().textContent).toContain(demoBody);
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
+    // No separate Monthly: the trial is monthly, its first paid month 50% off.
+    expect(choices()).toEqual(['7-day free trialthen 1st month 50% off', 'YearlySave 20%']);
+    expect(choiceButton('month')).toBeNull();
     // The demo is onboarding's way in, not a choice here.
     expect(dialog().querySelector('[data-choice="demo"]')).toBeNull();
-    expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
-    // Monthly: the first month at half price, the full plan today.
-    expect(startButton('starter').textContent).toBe('Buy now');
-    expect(due('starter')).toBe('$24.50');
-    expect(terms('starter')).toBe('Full plan from day one');
-    expect(price('starter')).toContain('$24.50first monththen $49/mo');
+    expect(choiceButton('trial')?.getAttribute('aria-pressed')).toBe('true');
+    expect(startButton('starter').textContent).toBe('Start 7-day free trial');
+    expect(due('starter')).toBe('$0');
+    expect(price('starter')).toBe('Limited offerSAVE50 applied: first paid month 50% off$49/mo');
+    // Neither the trial nor a year takes a code.
+    expect(button('Have a code?')).toBeUndefined();
     expect(dialog().querySelector('[data-slot="card-note"]')?.textContent).toBe(
       'Card required for both.',
     );
@@ -597,14 +639,18 @@ describe('ChoosePlanDialog from the demo brand', () => {
     expect(mode('starter')).toBe('trial');
     expect(startButton('starter').textContent).toBe('Start 7-day free trial');
     expect(startButton('growth').textContent).toBe('Start 7-day free trial');
-    // No offer with the trial: the plain price.
-    expect(price('starter')).toBe('$49/mo');
     expect(due('starter')).toBe('$0');
-    expect(terms('starter')).toBe('Free until Nov 4, then $49/monthLimited AI usage for 7 days');
-    expect(terms('growth')).toBe('Free until Nov 4, then $249/monthLimited AI usage for 7 days');
+    expect(terms('starter')).toBe(
+      'Free until Nov 4, then $24.50 for the first monththen $49/month',
+    );
+    expect(terms('growth')).toBe(
+      'Free until Nov 4, then $124.50 for the first monththen $249/month',
+    );
+    // The trial's AI limit isn't named on the card.
+    expect(dialog().textContent).not.toContain('Limited AI usage');
   });
 
-  it('opens Checkout for the trial without the offer', async () => {
+  it('opens Checkout for the trial with no code: the server applies the offer', async () => {
     await render({ demo: 'trial' });
     await choose('trial');
     await press(startButton('growth'));
@@ -617,8 +663,9 @@ describe('ChoosePlanDialog from the demo brand', () => {
     });
   });
 
-  it('opens Checkout for Buy now with the code', async () => {
-    await render({ demo: 'trial' });
+  it('opens Checkout for Buy now with the offer once the trial was used', async () => {
+    await render({ demo: 'first_month' });
+    await vi.waitFor(() => expect(startButton('starter').textContent).toBe('Buy now'));
     await press(startButton('starter'));
     expect(sent('/api/stripe/checkout')).toEqual({
       planId: 'starter',
@@ -660,7 +707,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     await render({ demo: 'first_month' });
     expect(dialog().querySelector('h2')?.textContent).toBe('Use Ansvisor for your own brand');
     expect(choiceButton('trial')).toBeNull();
-    expect(startButton('starter').textContent).toBe('Buy now');
+    await vi.waitFor(() => expect(startButton('starter').textContent).toBe('Buy now'));
     expect(terms('starter')).toBeUndefined();
     expect(dialog().querySelector('[data-slot="card-note"]')?.textContent).toBe('Card required.');
   });
@@ -683,10 +730,11 @@ describe('ChoosePlanDialog from the demo brand', () => {
     try {
       await render({ demo: 'trial' });
       expect(fetchMock).not.toHaveBeenCalled();
-      expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
-      expect(startButton('starter').textContent).toBe('Choose Starter');
-      expect(due('starter')).toBe('$49');
-      expect(terms('starter')).toBe('Full plan from day one');
+      expect(choices()).toEqual(['7-day free trialCancel any time', 'YearlySave 20%']);
+      expect(startButton('starter').textContent).toBe('Start 7-day free trial');
+      expect(price('starter')).toBe('$49/mo');
+      expect(due('starter')).toBe('$0');
+      expect(terms('starter')).toContain('then $49/month');
       expect(dialog().textContent).not.toContain('50%');
       expect(dialog().querySelector('[data-slot="limited-offer"]')).toBeNull();
       await press(startButton('starter'));
@@ -705,16 +753,16 @@ describe('ChoosePlanDialog from the demo brand', () => {
 });
 
 describe("ChoosePlanDialog for a brand that isn't tracked yet", () => {
-  it('asks how to start: the trial, monthly or a year', async () => {
+  it('asks how to start: the trial or a year', async () => {
     await render({ pitch: { from: 'own_brand', offer: 'trial' }, action: null });
     expect(dialog().querySelector('h2')?.textContent).toBe('Choose how to start');
     expect(dialog().textContent).toContain(
       'Everything you set up is here. Pick a plan and Ansvisor starts tracking, writing and fixing for your brand.',
     );
     expect(dialog().textContent).not.toContain('demo brand');
-    expect(startButton('starter').textContent).toBe('Buy now');
-    await choose('trial');
     expect(startButton('starter').textContent).toBe('Start 7-day free trial');
+    await choose('year');
+    expect(startButton('starter').textContent).toBe('Choose Starter');
   });
 
   it('names the brand on screen', async () => {

@@ -143,9 +143,16 @@ describe('handleTrialWillEnd', () => {
       trial_ends_on: 'November 20, 2026',
       amount: '$199.00',
       currency: 'USD',
+      // No first-month coupon on it: the normal price only.
+      first_month_offer: 'no',
+      price_line: 'Then $199.00 a month.',
       manage_url: 'https://app.example.com/dashboard/settings/billing',
     });
     expect(TRIAL_ENDING_EVENT).toBe('trial.ending');
+    // Read with its discounts, to know whether the first-month price can be said.
+    expect(stripe.subscriptions.retrieve).toHaveBeenCalledWith('sub_1', {
+      expand: ['discounts'],
+    });
     // The first charge from the invoice Stripe raises at the trial's end.
     expect(stripe.invoices.createPreview).toHaveBeenCalledWith({ subscription: 'sub_1' });
     // Marked on the subscription: when, and for which trial end.
@@ -162,6 +169,35 @@ describe('handleTrialWillEnd', () => {
     // Never an address in the log.
     expect(logged().join('\n')).not.toContain('@');
     expect(logged()).toContain('[trial-ending] sent: accepted sub=sub_1');
+  });
+
+  it('states the first-month price only when the subscription carries the discount', async () => {
+    sub.items = {
+      data: [{ price: { unit_amount: 24900, currency: 'usd', recurring: { interval: 'month' } } }],
+    };
+    sub.discounts = [
+      { id: 'di_1', source: { type: 'coupon', coupon: { id: 'ansvisor_first_month_50' } } },
+    ];
+    stripe.invoices.createPreview.mockResolvedValue({ amount_due: 12450, currency: 'usd' });
+    await deliver();
+    expect(sendEvent.mock.calls[0][2]).toMatchObject({
+      amount: '$124.50',
+      first_month_offer: 'yes',
+      regular_amount: '$249.00',
+      price_line: 'Your first month is 50% off: $124.50, then $249.00 a month.',
+    });
+  });
+
+  it('says the normal price when the discount is missing, never the offer', async () => {
+    sub.items = {
+      data: [{ price: { unit_amount: 24900, currency: 'usd', recurring: { interval: 'month' } } }],
+    };
+    sub.discounts = [];
+    stripe.invoices.createPreview.mockResolvedValue({ amount_due: 24900, currency: 'usd' });
+    await deliver();
+    const props = sendEvent.mock.calls[0][2];
+    expect(props).toMatchObject({ first_month_offer: 'no', price_line: 'Then $249.00 a month.' });
+    expect(JSON.stringify(props)).not.toContain('50%');
   });
 
   it('sends PostHog trial_ending_notified as the person who started it, with plan and outcome', async () => {

@@ -249,7 +249,11 @@
       },
       "notNow": "Şimdi değil",
       "readOnlyLabel": "Çalışma alanınız salt okunur",
-      "memberNote": "Çalışma alanınız için yalnızca bir yönetici plan seçebilir."
+      "memberNote": "Çalışma alanınız için yalnızca bir yönetici plan seçebilir.",
+      "offerAfterTrial": {
+        "title": "Nasıl başlayacağınızı seçin",
+        "body": "Ücretsiz denemeniz sona erdi. Henüz bir plan için ödeme yapmadığınız için ilk ayınız hâlâ %{percent} indirimli ve sizin için uygulandı."
+      }
     },
     "ask": {
       "ended": "Yöneticinizden bir plan seçmesini isteyin.",
@@ -465,7 +469,7 @@
         "checking": "Kontrol ediliyor…",
         "remove": "Kodu kaldır",
         "applied": "{code} · {duration, select, once {ilk ayınızda} repeating {ilk {months, plural, one {ayınızda} other {# ayınızda}}} other {her ay}} {discount} indirim",
-        "deal": "{code}: {duration, select, once {ilk ay} repeating {ilk {months, plural, one {ay} other {# ay}}} other {her ay}} {discount} indirim",
+        "deal": "{code} uygulandı: {duration, select, once {ilk ay} repeating {ilk {months, plural, one {ay} other {# ay}}} other {her ay}} {discount} indirim",
         "per": "{duration, select, once {ilk ay} repeating {{months, plural, one {# ay} other {# ay}} boyunca /ay} other {/ay}}",
         "then": "ardından {price}/ay",
         "appliedNote": "{duration, select, once {Kod uygulandı. İlk ay {discount} daha az ödersiniz, ardından her ay planın normal fiyatını ödersiniz.} repeating {Kod uygulandı. İlk {months, plural, one {ay} other {# ay}} {discount} daha az ödersiniz, ardından her ay planın normal fiyatını ödersiniz.} other {Kod uygulandı. Her ay {discount} daha az ödersiniz.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Planınızı yönetin",
     "start": {
       "title": "Nasıl başlamak istersiniz?",
-      "intro": "{trial, select, yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz.} other {Bir plan seçin ve bir kart ekleyin.}} İstediğiniz zaman iptal edin. Ardından markanızı kurun ve takibi başlasın.",
+      "intro": "{trial, select, yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz.} other {Bir plan seçin ve bir kart ekleyin.}}{offer, select, yes { Denemeden sonraki ilk ayınız %{percent} indirimli.} other {}} İstediğiniz zaman iptal edin. Ardından markanızı kurun ve takibi başlasın.",
       "workspaceName": "Çalışma alanım",
       "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin."
     },
@@ -573,19 +577,19 @@
       "label": "Neden Ansvisor",
       "answers": {
         "title": "Tahmin değil, gerçek yanıtlar",
-        "body": "Her sayının arkasındaki AI yanıtlarını ve nasıl hesaplandığını görün. Açık kaynak."
+        "body": "Her sayı, arkasındaki AI yanıtlarını açar."
       },
       "actions": {
         "title": "Sadece rapor değil, aksiyon",
-        "body": "Her bulgu bir göreve dönüşür. Birçoğunu ajanlar sizin için yapar."
+        "body": "Bulgular, ajanların yapabileceği görevlere dönüşür."
       },
       "price": {
         "title": "Net fiyat",
-        "body": "Her platformda takip ettiğiniz Prompt'lar için ödersiniz. Gerektiğinde artırın."
+        "body": "Takip edilen Prompt başına ödersiniz. İstediğiniz zaman artırın."
       },
       "results": {
         "title": "Gösterebileceğiniz sonuçlar",
-        "body": "Zaman içinde görünürlük ve AI ziyaretleri, paylaşabileceğiniz raporlarda."
+        "body": "Görünürlük ve AI ziyaretleri paylaşılabilir raporlarda."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Satın alın",
     "startTrial": "{days} günlük ücretsiz denemeyi başlatın",
     "fullPlan": "İlk günden itibaren tam plan",
-    "limitedAi": "{days} gün boyunca sınırlı AI kullanımı",
     "cardNote": "{both, select, yes {Her ikisi için de kart gereklidir.} other {Kart gereklidir.}}",
     "limitedOffer": "Sınırlı teklif",
     "trialUsed": "Bu çalışma alanının ücretsiz deneme süresi kullanıldı. Planı başlatmak için şimdi satın alın.",
@@ -604,10 +607,14 @@
     "choosePlan": "Planınızı Seçin",
     "choice": {
       "label": "Başlama şekli",
-      "trial": "{days} günlük deneme",
+      "trial": "{days} günlük ücretsiz deneme",
       "month": "Aylık",
       "year": "Yıllık",
-      "demo": "Demo <note>· kart gerekmez</note>"
+      "demo": "Demo",
+      "demoCaption": "Kart gerekmez",
+      "trialCaption": "sonra ilk ay %{percent} indirimli",
+      "trialCaptionPlain": "İstediğiniz zaman iptal edin",
+      "monthCaption": "İlk ay %{percent} indirimli"
     },
     "dueToday": "Bugün ödenecek tutar",
     "freeUntil": "{date} tarihine kadar ücretsiz, ardından {price}/ay",
@@ -615,7 +622,12 @@
     "haveCode": "Kodunuz var mı?",
     "showDetails": "Plan ayrıntılarını göster",
     "hideDetails": "Plan ayrıntılarını gizle",
-    "readyToTrack": "<b>{brand}</b> için takibe hazır: {prompts, plural, one {# Prompt} other {# Prompt}} · {topics, plural, one {# konu} other {# konu}} · {competitors, plural, one {# rakip} other {# rakip}}"
+    "readyToTrack": "<b>{brand}</b> için takibe hazır: {prompts, plural, one {# Prompt} other {# Prompt}} · {topics, plural, one {# konu} other {# konu}} · {competitors, plural, one {# rakip} other {# rakip}}",
+    "trialDeal": "{code} uygulandı: ilk ücretli ay {discount} indirimli",
+    "freeUntilOffer": "{date} tarihine kadar ücretsiz, sonra <em>ilk ay {price}</em>",
+    "thenMonthly": "ardından {price}/ay",
+    "appliedAutomatically": "{code} otomatik uygulandı",
+    "eitherWay": "İlk ayınız her iki durumda da %{percent} indirimli: şimdi ya da deneme bittiğinde."
   },
   "demo": {
     "band": {
@@ -19450,7 +19462,7 @@
     "choosePlanTitle": "Bir plan seçin",
     "choosePlanFor": "{plan} seçin",
     "planEnded": "Planınız aktif değil. Yeniden başlatmak için bir plan seçin; ödemeyi Stripe'ın güvenli ödeme sayfasında yapacaksınız.",
-    "planNotStarted": "Hemen bir plan satın alın veya önce {days} gün ücretsiz deneyin. Her iki durumda da kartınızı Stripe'ın güvenli ödeme sayfasında eklersiniz.",
+    "planNotStarted": "{days} günlük ücretsiz denemeyle başlayın veya bir yılı peşin ödeyin. Her iki durumda da kartınızı Stripe'ın güvenli ödeme sayfasında eklersiniz.",
     "checkoutFailed": "Ödeme sayfası açılamadı. Tekrar deneyin.",
     "planAdminOnly": "Yalnızca yöneticiler plan satın alabilir veya değiştirebilir. Kuruluşunuzdaki bir yöneticiye danışın.",
     "seeAllPlanFeatures": "Her planın neleri içerdiğini görün",

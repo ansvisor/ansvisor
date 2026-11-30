@@ -4,7 +4,18 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { stripe, priceIdFor } from '@/lib/stripe';
 import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
 import { periodEndIso } from '@/lib/billing/period-end';
-import { planChange, planRequestSchema, type BillingInterval } from '@/lib/billing/plan-purchase';
+import {
+  FIRST_MONTH_CODE,
+  planChange,
+  planRequestSchema,
+  type BillingInterval,
+} from '@/lib/billing/plan-purchase';
+import { firstMonthOfferOn } from '@/config/plans';
+import {
+  FIRST_MONTH_OFFER_META,
+  carriesFirstMonthCoupon,
+  ensureFirstMonthCoupon,
+} from '@/lib/billing/first-month-coupon';
 import { planItemOf } from '@/lib/billing/add-ons';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { resolveAddOnPrice, type ResolvableRow } from '@/lib/billing/add-on-prices';
@@ -29,6 +40,8 @@ type SubscriptionRaw = {
   status: string;
   cancel_at_period_end: boolean;
   metadata: Record<string, string>;
+  // Expanded where the first-month offer is read (carriesFirstMonthCoupon).
+  discounts?: Parameters<typeof carriesFirstMonthCoupon>[0]['discounts'];
   items: { data: SubscriptionItem[] };
   // Some older API versions still return this on the subscription itself.
   // Newer versions (2025-03-31+) moved it to subscription items.
@@ -123,15 +136,17 @@ export async function GET() {
       });
     }
 
-    const sub = (await stripe.subscriptions.retrieve(
-      org.stripe_subscription_id as string,
-    )) as unknown as SubscriptionRaw;
+    const sub = (await stripe.subscriptions.retrieve(org.stripe_subscription_id as string, {
+      expand: ['discounts'],
+    })) as unknown as SubscriptionRaw;
 
     const item = planItemOf(sub.items.data);
     const price = item?.price;
 
     return NextResponse.json({
       addOns: addOnsOf(org),
+      // The app's first-month coupon is on it: a trial's first paid month is 50% off.
+      firstMonthDiscount: carriesFirstMonthCoupon(sub),
       planId: org.plan ?? 'starter',
       status: sub.status,
       currentPeriodEnd: periodEndIso(sub),
@@ -216,9 +231,10 @@ export async function PATCH(req: NextRequest) {
       });
     }
 
-    const currentSub = (await stripe.subscriptions.retrieve(
-      subscriptionId,
-    )) as unknown as SubscriptionRaw;
+    const currentSub = (await stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ['discounts'],
+    })) as unknown as SubscriptionRaw;
+    const hasFirstMonth = carriesFirstMonthCoupon(currentSub);
     // The plan's item: a storage pack's (CHAT-18) stays as it is.
     const itemId = planItemOf(currentSub.items.data)?.id;
 
@@ -245,20 +261,39 @@ export async function PATCH(req: NextRequest) {
 
     let updated: SubscriptionRaw;
     if (change.kind === 'buy_now') {
-      let promotionCodeId: string | null = null;
-      if (change.promoCode) {
+      // The discount the first period is bought with. A year: never the
+      // first-month coupon (a trial carrying it drops it). Monthly with the
+      // offer's code: the app's coupon (kept if the trial carries it already,
+      // attached otherwise while the offer is on). Any other code: a Stripe
+      // promotion code.
+      let discounts: '' | { coupon: string }[] | { promotion_code: string }[] | undefined;
+      let firstMonth = false;
+      if (change.interval === 'year') {
+        if (hasFirstMonth) discounts = '';
+      } else if (change.promoCode?.toUpperCase() === FIRST_MONTH_CODE && hasFirstMonth) {
+        firstMonth = true;
+      } else if (change.promoCode?.toUpperCase() === FIRST_MONTH_CODE && firstMonthOfferOn()) {
+        // A trial is a first subscription: nothing was paid before it.
+        const coupon = await ensureFirstMonthCoupon(stripe);
+        if (coupon) {
+          discounts = [{ coupon }];
+          firstMonth = true;
+        }
+      }
+      if (change.promoCode && !firstMonth && discounts === undefined) {
         const { data: codes } = await stripe.promotionCodes.list({
           code: change.promoCode,
           active: true,
           limit: 1,
         });
-        promotionCodeId = codes[0]?.id ?? null;
+        const promotionCodeId = codes[0]?.id ?? null;
         if (!promotionCodeId) {
           return NextResponse.json(
             { error: "That promo code isn't valid", code: 'invalid_promo_code' },
             { status: 400 },
           );
         }
+        discounts = [{ promotion_code: promotionCodeId }];
       }
       try {
         // The trial ends today and the first period is invoiced at once on
@@ -271,8 +306,12 @@ export async function PATCH(req: NextRequest) {
           cancel_at_period_end: false,
           proration_behavior: 'none',
           payment_behavior: 'error_if_incomplete',
-          ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : {}),
-          metadata: { plan_id: change.planId, organization_id: org.id },
+          ...(discounts !== undefined ? { discounts } : {}),
+          metadata: {
+            plan_id: change.planId,
+            organization_id: org.id,
+            ...(firstMonth ? { [FIRST_MONTH_OFFER_META]: 'yes' } : {}),
+          },
         })) as unknown as SubscriptionRaw;
       } catch (err) {
         return paymentFailed(err);
@@ -292,12 +331,29 @@ export async function PATCH(req: NextRequest) {
           { status: 400 },
         );
       }
+      // The first-month coupon is for a monthly plan only: a move to a year
+      // drops it, so the year isn't billed at half price. A trial that was
+      // promised it and moves back to monthly gets it again.
+      let discounts: '' | { coupon: string }[] | undefined;
+      if (change.interval === 'year' && hasFirstMonth) {
+        discounts = '';
+      } else if (
+        change.interval === 'month' &&
+        !hasFirstMonth &&
+        currentSub.status === 'trialing' &&
+        currentSub.metadata?.[FIRST_MONTH_OFFER_META] === 'yes' &&
+        firstMonthOfferOn()
+      ) {
+        const coupon = await ensureFirstMonthCoupon(stripe);
+        if (coupon) discounts = [{ coupon }];
+      }
       try {
         // A new billing period is invoiced at once: as when buying, nothing
         // changes unless it's paid, so a declined card leaves the plan as it
         // was rather than on the new period and past due.
         updated = (await stripe.subscriptions.update(subscriptionId, {
           items: [{ id: itemId, price: priceId }, ...addOnChanges],
+          ...(discounts !== undefined ? { discounts } : {}),
           metadata: { plan_id: change.planId, organization_id: org.id },
           proration_behavior: 'create_prorations',
           payment_behavior: 'error_if_incomplete',

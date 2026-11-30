@@ -249,7 +249,11 @@
       },
       "notNow": "Nicht jetzt",
       "readOnlyLabel": "Ihr Workspace ist schreibgeschützt",
-      "memberNote": "Nur Admins können einen Tarif für Ihren Workspace auswählen."
+      "memberNote": "Nur Admins können einen Tarif für Ihren Workspace auswählen.",
+      "offerAfterTrial": {
+        "title": "Wählen Sie, wie Sie starten möchten",
+        "body": "Ihre kostenlose Testphase ist beendet. Sie haben noch nie für einen Tarif bezahlt, daher ist Ihr erster Monat weiterhin {percent} % günstiger, automatisch angewendet."
+      }
     },
     "ask": {
       "ended": "Bitten Sie Ihren Admin, einen Tarif auszuwählen.",
@@ -465,7 +469,7 @@
         "checking": "Wird überprüft…",
         "remove": "Code entfernen",
         "applied": "{code} · {discount} Rabatt auf {duration, select, once {Ihren ersten Monat} repeating {Ihre ersten {months, plural, one {Monat} other {# Monate}}} other {jeden Monat}}",
-        "deal": "{code}: {duration, select, once {erster Monat} repeating {erste {months, plural, one {Monat} other {# Monate}}} other {jeder Monat}} {discount} Rabatt",
+        "deal": "{code} angewendet: {duration, select, once {erster Monat} repeating {erste {months, plural, one {Monat} other {# Monate}}} other {jeder Monat}} {discount} Rabatt",
         "per": "{duration, select, once {erster Monat} repeating {/Monat für {months, plural, one {# Monat} other {# Monate}}} other {/Monat}}",
         "then": "danach {price}/Monat",
         "appliedNote": "{duration, select, once {Code angewendet. Sie zahlen im ersten Monat {discount} weniger, danach den regulären Monatspreis des Abos.} repeating {Code angewendet. Sie zahlen für {months, plural, one {den ersten Monat} other {die ersten # Monate}} {discount} weniger, danach den regulären Monatspreis des Abos.} other {Code angewendet. Sie zahlen jeden Monat {discount} weniger.}}",
@@ -553,7 +557,7 @@
     "managePlan": "Ihr Paket verwalten",
     "start": {
       "title": "Wie möchten Sie starten?",
-      "intro": "{trial, select, yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet.} other {Wählen Sie ein Paket und hinterlegen Sie eine Karte.}} Jederzeit kündbar. Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
+      "intro": "{trial, select, yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet.} other {Wählen Sie ein Paket und hinterlegen Sie eine Karte.}}{offer, select, yes { Ihr erster Monat nach der Testphase ist {percent} % günstiger.} other {}} Jederzeit kündbar. Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
       "workspaceName": "Mein Workspace",
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut."
     },
@@ -573,19 +577,19 @@
       "label": "Warum Ansvisor",
       "answers": {
         "title": "Echte Antworten statt Schätzungen",
-        "body": "Sehen Sie die KI-Antworten hinter jeder Zahl und wie sie berechnet wird. Open Source."
+        "body": "Jede Zahl öffnet die KI-Antworten dahinter."
       },
       "actions": {
         "title": "Aufgaben, nicht nur Berichte",
-        "body": "Jeder Befund wird zur Aufgabe. Viele davon erledigen Agents für Sie."
+        "body": "Befunde werden zu Aufgaben für Agents."
       },
       "price": {
         "title": "Klarer Preis",
-        "body": "Sie zahlen für die Prompts, die Sie auf jeder Plattform tracken. Mehr, wenn Sie es brauchen."
+        "body": "Sie zahlen pro getracktem Prompt. Jederzeit mehr."
       },
       "results": {
         "title": "Ergebnisse zum Vorzeigen",
-        "body": "Sichtbarkeit und KI-Besuche im Zeitverlauf, in Berichten zum Teilen."
+        "body": "Sichtbarkeit und KI-Besuche in teilbaren Berichten."
       }
     },
     "checkoutCanceled": {
@@ -596,7 +600,6 @@
     "buyNow": "Jetzt kaufen",
     "startTrial": "{days}-tägige kostenlose Testversion starten",
     "fullPlan": "Vollständiger Tarif ab dem ersten Tag",
-    "limitedAi": "Eingeschränkte KI-Nutzung für {days} Tage",
     "cardNote": "{both, select, yes {Kreditkarte für beides erforderlich.} other {Kreditkarte erforderlich.}}",
     "limitedOffer": "Befristetes Angebot",
     "trialUsed": "Die kostenlose Testversion dieses Workspaces wurde bereits genutzt. Kaufen Sie jetzt, um den Tarif zu starten.",
@@ -604,10 +607,14 @@
     "choosePlan": "Wählen Sie Ihren Tarif",
     "choice": {
       "label": "Startoption",
-      "trial": "{days}-tägige Testversion",
+      "trial": "{days} Tage kostenlos testen",
       "month": "Monatlich",
       "year": "Jährlich",
-      "demo": "Demo <note>· keine Kreditkarte</note>"
+      "demo": "Demo",
+      "demoCaption": "Keine Kreditkarte nötig",
+      "trialCaption": "danach 1. Monat {percent} % günstiger",
+      "trialCaptionPlain": "Jederzeit kündbar",
+      "monthCaption": "1. Monat {percent} % günstiger"
     },
     "dueToday": "Heute fällig",
     "freeUntil": "Kostenlos bis {date}, danach {price}/Monat",
@@ -615,7 +622,12 @@
     "haveCode": "Haben Sie einen Code?",
     "showDetails": "Tarifdetails anzeigen",
     "hideDetails": "Tarifdetails ausblenden",
-    "readyToTrack": "Bereit zum Tracken für <b>{brand}</b>: {prompts, plural, one {# Prompt} other {# Prompts}} · {topics, plural, one {# Thema} other {# Themen}} · {competitors, plural, one {# Mitbewerber} other {# Mitbewerber}}"
+    "readyToTrack": "Bereit zum Tracken für <b>{brand}</b>: {prompts, plural, one {# Prompt} other {# Prompts}} · {topics, plural, one {# Thema} other {# Themen}} · {competitors, plural, one {# Mitbewerber} other {# Mitbewerber}}",
+    "trialDeal": "{code} angewendet: erster bezahlter Monat {discount} Rabatt",
+    "freeUntilOffer": "Kostenlos bis {date}, danach <em>{price} für den ersten Monat</em>",
+    "thenMonthly": "danach {price}/Monat",
+    "appliedAutomatically": "{code} automatisch angewendet",
+    "eitherWay": "Ihr erster Monat ist so oder so {percent} % günstiger: jetzt oder wenn die Testphase endet."
   },
   "demo": {
     "band": {
@@ -19462,7 +19474,7 @@
     "choosePlanTitle": "Tarif auswählen",
     "choosePlanFor": "{plan} wählen",
     "planEnded": "Ihr Tarif ist nicht aktiv. Wählen Sie einen aus, um ihn wieder zu aktivieren; die Zahlung erfolgt über den sicheren Checkout von Stripe.",
-    "planNotStarted": "Kaufen Sie jetzt einen Tarif oder testen Sie ihn zuerst {days} Tage kostenlos. In beiden Fällen hinterlegen Sie eine Karte im sicheren Checkout von Stripe.",
+    "planNotStarted": "Starten Sie mit der {days}-tägigen kostenlosen Testphase oder zahlen Sie ein Jahr im Voraus. In beiden Fällen hinterlegen Sie eine Karte im sicheren Checkout von Stripe.",
     "checkoutFailed": "Checkout konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
     "planAdminOnly": "Nur Admins können den Tarif kaufen oder ändern. Wenden Sie sich an einen Admin in Ihrer Organisation.",
     "seeAllPlanFeatures": "Alle Leistungen der einzelnen Tarife ansehen",

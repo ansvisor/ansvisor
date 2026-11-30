@@ -479,27 +479,19 @@ describe('topic suggestions', () => {
 });
 
 describe('the plan step', () => {
-  // The trial check, the first-month code's check, and Checkout's answer.
+  // How the server says the workspace can start (the trial, the first-month
+  // offer), and Checkout's answer.
   const trialAvailable = { value: true };
-  const promo = { status: 200 };
+  const start = { status: 200 };
   const answer = async (url: string) =>
     url === '/api/stripe/trial'
-      ? Response.json({ trialAvailable: trialAvailable.value, trialDays: 7 })
-      : url === '/api/stripe/promo-code'
-        ? Response.json(
-            promo.status === 200
-              ? {
-                  valid: true,
-                  code: 'SAVE50',
-                  percentOff: 50,
-                  amountOff: null,
-                  duration: 'once',
-                  durationInMonths: null,
-                }
-              : { error: 'Internal error' },
-            { status: promo.status },
-          )
-        : Response.json({ url: '#checkout' });
+      ? Response.json(
+          start.status === 200
+            ? { trialAvailable: trialAvailable.value, trialDays: 7, firstMonthOffer: true }
+            : { error: 'Internal error' },
+          { status: start.status },
+        )
+      : Response.json({ url: '#checkout' });
   const fetchMock = vi.fn(answer);
   /** What was sent to Checkout. */
   const checkoutBody = () =>
@@ -524,7 +516,7 @@ describe('the plan step', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     trialAvailable.value = true;
-    promo.status = 200;
+    start.status = 200;
     fetchMock.mockClear();
     fetchMock.mockImplementation(answer);
     vi.stubGlobal('fetch', fetchMock);
@@ -587,7 +579,7 @@ describe('the plan step', () => {
   it('offers the demo as the last choice: its card in place of the plans, the same action', async () => {
     await render();
     expect(container.querySelector('[data-slot="start-choice-divider"]')).not.toBeNull();
-    expect(container.querySelector('[data-choice="demo"]')?.textContent).toBe('Demo · no card');
+    expect(container.querySelector('[data-choice="demo"]')?.textContent).toBe('DemoNo card needed');
     expect(container.querySelector('[data-slot="demo-choice"]')).toBeNull();
 
     await choose('demo');
@@ -615,11 +607,11 @@ describe('the plan step', () => {
     // No Checkout for the demo.
     expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/stripe/checkout');
 
-    // Monthly again: the plans are back, as they were.
-    await choose('month');
-    expect(pressed()).toEqual(['month']);
+    // The trial again: the plans are back, as they were.
+    await choose('trial');
+    expect(pressed()).toEqual(['trial']);
     expect(container.querySelector('[data-slot="demo-choice"]')).toBeNull();
-    expect(slots('due-amount')).toEqual(['$24.50', '$124.50']);
+    expect(slots('due-amount')).toEqual(['$0', '$0']);
     expect(container.querySelector('[data-slot="explore-demo"]')).not.toBeNull();
   });
 
@@ -650,20 +642,29 @@ describe('the plan step', () => {
 
   it('offers one choice of how to start, then one button on each plan, a card for both', async () => {
     await render();
-    await choose('month');
     expect(text()).toContain('Choose how to start');
     expect(text()).not.toContain('Start Your 7-Day Free Trial');
     expect(text()).not.toContain('No charge today');
-    // The first-month offer is on the cards, not by Monthly; the demo comes last.
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
-    expect(text()).not.toContain('50% off the first month');
-    // Monthly, with the first-month offer: its price large on the card.
-    expect(modeButtons('buy').map((b) => b.textContent)).toEqual(['Buy now', 'Buy now']);
-    expect(modeButtons('trial')).toEqual([]);
-    expect(slots('plan-price')[0]).toContain('$24.50first month');
-    expect(slots('due-amount')).toEqual(['$24.50', '$124.50']);
-    expect(slots('start-terms')).toEqual(['Full plan from day one', 'Full plan from day one']);
+    // The trial (its first paid month 50% off) or a year; no separate Monthly; the demo last.
+    expect(choices()).toEqual([
+      '7-day free trialthen 1st month 50% off',
+      'YearlySave 20%',
+      'DemoNo card needed',
+    ]);
+    expect(container.querySelector('[data-choice="month"]')).toBeNull();
+    // The trial with the first-month offer: the offer's line over the monthly price.
+    expect(modeButtons('trial').map((b) => b.textContent)).toEqual([
+      'Start 7-day free trial',
+      'Start 7-day free trial',
+    ]);
+    expect(modeButtons('buy')).toEqual([]);
+    expect(slots('plan-price')).toEqual([
+      'Limited offerSAVE50 applied: first paid month 50% off$49/mo',
+      'Limited offerSAVE50 applied: first paid month 50% off$249/mo',
+    ]);
+    expect(slots('due-amount')).toEqual(['$0', '$0']);
     expect(slots('limited-offer')).toEqual(['Limited offer', 'Limited offer']);
+    expect(text()).not.toContain('Limited AI usage');
     expect(slots('trust-line')).toEqual([
       'Secure checkout with Stripe · Cancel any time',
       'Secure checkout with Stripe · Cancel any time',
@@ -713,28 +714,14 @@ describe('the plan step', () => {
     ]);
     expect(slots('due-amount')).toEqual(['$0', '$0']);
     expect(slots('start-terms')).toEqual([
-      'Free until Nov 4, then $49/monthLimited AI usage for 7 days',
-      'Free until Nov 4, then $249/monthLimited AI usage for 7 days',
+      'Free until Nov 4, then $24.50 for the first monththen $49/month',
+      'Free until Nov 4, then $124.50 for the first monththen $249/month',
     ]);
-    // No offer with the trial: the plain price.
-    expect(text()).not.toContain('Limited offer');
+    // The trial's AI limit isn't named on the card.
+    expect(text()).not.toContain('Limited AI usage');
   });
 
-  it('buys now with the first-month offer, and starts the trial without it', async () => {
-    await render();
-    await choose('month');
-    await act(async () => modeButtons('buy')[0].click());
-    expect(checkoutBody()).toEqual({
-      planId: 'starter',
-      organizationId: 'org-1',
-      interval: 'month',
-      mode: 'buy',
-      promotionCode: 'SAVE50',
-    });
-
-    act(() => root.unmount());
-    root = createRoot(container);
-    fetchMock.mockClear();
+  it('starts the trial with no code (the server applies the offer), and buys Monthly with it once the trial was used', async () => {
     await render();
     await act(async () => modeButtons('trial')[1].click());
     expect(checkoutBody()).toEqual({
@@ -742,6 +729,21 @@ describe('the plan step', () => {
       organizationId: 'org-1',
       interval: 'month',
       mode: 'trial',
+    });
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    fetchMock.mockClear();
+    trialAvailable.value = false;
+    await render();
+    await vi.waitFor(() => expect(modeButtons('buy')[0]?.textContent).toBe('Buy now'));
+    await act(async () => modeButtons('buy')[0].click());
+    expect(checkoutBody()).toEqual({
+      planId: 'starter',
+      organizationId: 'org-1',
+      interval: 'month',
+      mode: 'buy',
+      promotionCode: 'SAVE50',
     });
   });
 
@@ -764,7 +766,7 @@ describe('the plan step', () => {
 
   it('says by the button when Checkout would not open, and stops waiting', async () => {
     await render();
-    await choose('month');
+    await choose('year');
     fetchMock.mockImplementation(async (url: string) =>
       url === '/api/stripe/checkout'
         ? Response.json({ error: 'Price not configured for this plan' }, { status: 400 })
@@ -775,7 +777,10 @@ describe('the plan step', () => {
     expect(growth.querySelector('[role="alert"]')?.textContent).toBe(
       "Couldn't open the checkout. Try again.",
     );
-    expect(modeButtons('buy').map((b) => b.textContent)).toEqual(['Buy now', 'Buy now']);
+    expect(modeButtons('buy').map((b) => b.textContent)).toEqual([
+      'Choose Starter',
+      'Choose Growth',
+    ]);
     expect(modeButtons('buy').every((b) => !b.disabled)).toBe(true);
   });
 
@@ -788,28 +793,29 @@ describe('the plan step', () => {
         : answer(url),
     );
     await act(async () => modeButtons('trial')[0].click());
-    expect(choices()).toEqual(['Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly1st month 50% off', 'YearlySave 20%', 'DemoNo card needed']);
     expect(container.querySelector('[data-plan="starter"] [role="alert"]')?.textContent).toBe(
       "This workspace's free trial has been used. Buy now to start the plan.",
     );
     expect(text()).toContain('Choose Your Plan');
   });
 
-  it('keeps the offer as configured when its code could not be checked', async () => {
-    promo.status = 500;
+  it('promises no offer when the server cannot say whether it goes', async () => {
+    start.status = 500;
     await render();
-    await choose('month');
     await act(async () => {});
-    expect(slots('due-amount')).toEqual(['$24.50', '$124.50']);
-    await act(async () => modeButtons('buy')[0].click());
-    expect(checkoutBody()).toMatchObject({ promotionCode: 'SAVE50' });
+    expect(text()).not.toContain('Limited offer');
+    expect(text()).not.toContain('50%');
+    expect(choices()[0]).toBe('7-day free trialCancel any time');
+    await act(async () => modeButtons('trial')[0].click());
+    expect(checkoutBody()).not.toHaveProperty('promotionCode');
   });
 
   it('offers only buying once the trial was used', async () => {
     trialAvailable.value = false;
     await render();
     expect(text()).toContain('Choose Your Plan');
-    expect(choices()).toEqual(['Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly1st month 50% off', 'YearlySave 20%', 'DemoNo card needed']);
     expect(modeButtons('trial')).toEqual([]);
     expect(slots('start-terms')).toEqual([]);
     expect(container.querySelector('[data-slot="card-note"]')?.textContent).toBe('Card required.');
@@ -818,8 +824,18 @@ describe('the plan step', () => {
   it('shows the plain price with the first-month offer off', async () => {
     vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
     await render();
-    await choose('month');
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual([
+      '7-day free trialCancel any time',
+      'YearlySave 20%',
+      'DemoNo card needed',
+    ]);
+    expect(text()).not.toContain('50%');
+    act(() => root.unmount());
+    root = createRoot(container);
+    trialAvailable.value = false;
+    await render();
+    await act(async () => {});
+    expect(choices()).toEqual(['Monthly', 'YearlySave 20%', 'DemoNo card needed']);
     expect(modeButtons('buy').map((b) => b.textContent)).toEqual([
       'Choose Starter',
       'Choose Growth',
@@ -910,9 +926,13 @@ describe('the plan step', () => {
       expect(text()).toContain('How do you want to start?');
       // A new person may have the free trial: no organization needed to say so.
       expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
-        'With the 7-day free trial, you add a card and nothing is charged until it ends. Cancel any time. Then set up your brand, and its tracking starts.',
+        'With the 7-day free trial, you add a card and nothing is charged until it ends. Your first month after the trial is 50% off. Cancel any time. Then set up your brand, and its tracking starts.',
       );
-      expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
+      expect(choices()).toEqual([
+        '7-day free trialthen 1st month 50% off',
+        'YearlySave 20%',
+        'DemoNo card needed',
+      ]);
       expect(modeButtons('trial').map((b) => b.textContent)).toEqual([
         'Start 7-day free trial',
         'Start 7-day free trial',
@@ -927,7 +947,8 @@ describe('the plan step', () => {
       // none behind), and nothing reads one: the demo is built ahead once it exists.
       expect(inserted()).toEqual([]);
       expect(db.log).toEqual([]);
-      expect(fetchMock).not.toHaveBeenCalled();
+      // Only how a new person can start is asked (the first-month offer), no organization's data.
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/stripe/trial']);
       expect(prepareDemoBrand).not.toHaveBeenCalled();
       // The plan step's event, first.
       expect(
@@ -993,19 +1014,19 @@ describe('the plan step', () => {
       ).toBe(false);
     });
 
-    it.each([
-      ['month', 'monthly', 0, { mode: 'buy', interval: 'month', promotionCode: 'SAVE50' }],
-      ['year', 'yearly', 1, { mode: 'buy', interval: 'year' }],
-    ] as const)('buys %s now, its event naming it %s', async (pick, name, card, sent) => {
-      await render();
-      await choose(pick);
-      await act(async () => modeButtons('buy')[card].click());
-      expect(checkoutBody()).toMatchObject({ organizationId: db.orgId, ...sent });
-      expect(track).toHaveBeenCalledWith(
-        'onboarding_plan_selected',
-        expect.objectContaining({ checkout_mode: 'buy', choice: name, position: 'first' }),
-      );
-    });
+    it.each([['year', 'yearly', 1, { mode: 'buy', interval: 'year' }]] as const)(
+      'buys %s now, its event naming it %s',
+      async (pick, name, card, sent) => {
+        await render();
+        await choose(pick);
+        await act(async () => modeButtons('buy')[card].click());
+        expect(checkoutBody()).toMatchObject({ organizationId: db.orgId, ...sent });
+        expect(track).toHaveBeenCalledWith(
+          'onboarding_plan_selected',
+          expect.objectContaining({ checkout_mode: 'buy', choice: name, position: 'first' }),
+        );
+      },
+    );
 
     it('opens the sample brand with no setup: onboarding marked completed, then the demo', async () => {
       exploreDemo.explore.mockImplementationOnce(async () => {
