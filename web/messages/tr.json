@@ -10687,7 +10687,7 @@
     "and": "ve",
     "privacyPolicy": "Gizlilik Politikası",
     "errors": {
-      "invalidCredentials": "Geçersiz e-posta veya şifre.",
+      "invalidCredentials": "Yanlış e-posta ya da şifre girdiniz.",
       "emailRequired": "E-posta gereklidir.",
       "passwordRequired": "Şifre gereklidir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
