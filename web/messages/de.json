@@ -1010,6 +1010,7 @@
       "gaps": "Die Mitbewerberlücken konnten nicht geladen werden",
       "sections": "Einige Abschnitte konnten nicht geladen werden und werden daher ausgelassen."
     },
+    "askWhy": "Im Chat nach dem Grund fragen",
     "trackingStopped": "Tracking gestoppt"
   },
   "actionCenter": {
@@ -10971,7 +10972,6 @@
       "upMost": "Stärkster Anstieg:",
       "downMost": "Stärkster Rückgang:",
       "vs": "vs. {from} – {to}",
-      "askWhy": "Im Chat nach dem Grund fragen",
       "askWhyText": "Warum hat sich unsere Sichtbarkeit verändert? {summary}",
       "copy": "Zusammenfassung kopieren",
       "copied": "Zusammenfassung kopiert",
@@ -17865,6 +17865,7 @@
         "moverUp": "Der größte Teil des Anstiegs entfällt auf <b>{platform} ({change})</b>.",
         "companionsOne": "Die KI nennt {brand} meist neben <b>{first}</b>.",
         "companionsTwo": "Die KI nennt {brand} meist neben <b>{first}</b> und <b>{second}</b>.",
+        "askWhyText": "Warum haben sich unsere Erwähnungen verändert? {summary}",
         "period": "{days, plural, one {Tag} other {# Tagen}}",
         "period24h": "24 Stunden",
         "basis": "Erstellt aus Aggregaten mit fester Vorlage, kein LLM-Aufruf · {range} · {answers, plural, one {# erfasste Antwort} other {# erfasste Antworten}} · {mentions, plural, one {# Erwähnung} other {# Erwähnungen}}"
@@ -18332,6 +18333,13 @@
     "kpiUniqueDomainsSub": "{urls} eindeutige URLs",
     "kpiAvgPerResult": "Durchschn. Zitierungen pro Ergebnis",
     "kpiAvgPerResultSub": "Anzahl der Links pro KI-Antwort",
+    "summary": {
+      "label": "Zusammenfassung",
+      "citations": "{count, plural, one {<b>#</b> Zitierung} other {<b>#</b> Zitierungen}} in {results, plural, one {# getracktem Ergebnis} other {# getrackten Ergebnissen}}",
+      "domains": "{count, plural, one {<b>#</b> Domain} other {<b>#</b> Domains}}",
+      "topSource": "die am häufigsten zitierte Quelle ist <b>{domain}</b> ({share})",
+      "askWhyText": "Warum haben sich unsere Zitierungen verändert? {summary}"
+    },
     "sourcesTitle": "Top-Quellen",
     "sourceTypesTitle": "Quellentypen",
     "tabDomains": "Domains",

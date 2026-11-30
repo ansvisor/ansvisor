@@ -1010,6 +1010,7 @@
       "gaps": "競合ギャップを読み込めませんでした",
       "sections": "一部のセクションを読み込めなかったため、除外されています。"
     },
+    "askWhy": "理由をチャットで質問",
     "trackingStopped": "追跡を停止しました"
   },
   "actionCenter": {
@@ -10960,7 +10961,6 @@
       "upMost": "最大上昇:",
       "downMost": "最大下落:",
       "vs": "vs {from} – {to}",
-      "askWhy": "理由をチャットで質問",
       "askWhyText": "可視性が変化した理由は？ {summary}",
       "copy": "サマリーをコピー",
       "copied": "サマリーをコピーしました",
@@ -17854,6 +17854,7 @@
         "moverUp": "増加の大部分は<b>{platform}（{change}）</b>によるものです。",
         "companionsOne": "AIは通常、{brand}を<b>{first}</b>と並べて言及します。",
         "companionsTwo": "AIは通常、{brand}を<b>{first}</b>や<b>{second}</b>と並べて言及します。",
+        "askWhyText": "言及が変化した理由は？ {summary}",
         "period": "{days, plural, other {#日間}}",
         "period24h": "24時間",
         "basis": "固定テンプレートの集計から生成（LLM呼び出しなし） · {range} · {answers, plural, other {#件の追跡された回答}} · {mentions, plural, other {#回のメンション}}"
@@ -18321,6 +18322,13 @@
     "kpiUniqueDomainsSub": "{urls}件のユニークURL",
     "kpiAvgPerResult": "結果あたりの平均引用数",
     "kpiAvgPerResultSub": "AIの回答あたりのリンク数",
+    "summary": {
+      "label": "概要",
+      "citations": "追跡された{results, plural, other {#件}}の結果で{count, plural, other {<b>#</b>件}}の引用",
+      "domains": "{count, plural, other {<b>#</b>ドメイン}}",
+      "topSource": "最も引用されたソースは<b>{domain}</b>（{share}）",
+      "askWhyText": "引用が変化した理由は？ {summary}"
+    },
     "sourcesTitle": "上位の参照元",
     "sourceTypesTitle": "参照元タイプ",
     "tabDomains": "ドメイン",

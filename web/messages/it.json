@@ -1010,6 +1010,7 @@
       "gaps": "Impossibile caricare i gap rispetto ai concorrenti",
       "sections": "Impossibile caricare alcune sezioni, quindi sono state omesse."
     },
+    "askWhy": "Chiedi il perché alla Chat",
     "trackingStopped": "Monitoraggio interrotto"
   },
   "actionCenter": {
@@ -10967,7 +10968,6 @@
       "upMost": "Crescita maggiore:",
       "downMost": "Calo maggiore:",
       "vs": "rispetto a {from} – {to}",
-      "askWhy": "Chiedi il perché alla Chat",
       "askWhyText": "Perché la nostra Visibilità è cambiata? {summary}",
       "copy": "Copia riepilogo",
       "copied": "Riepilogo copiato",
@@ -17861,6 +17861,7 @@
         "moverUp": "La maggior parte dell'aumento è su <b>{platform} ({change})</b>.",
         "companionsOne": "L'IA di solito menziona {brand} insieme a <b>{first}</b>.",
         "companionsTwo": "L'IA di solito menziona {brand} insieme a <b>{first}</b> e <b>{second}</b>.",
+        "askWhyText": "Perché le nostre menzioni sono cambiate? {summary}",
         "period": "{days, plural, one {giorno} other {# giorni}}",
         "period24h": "24 ore",
         "basis": "Generato da dati aggregati con un modello fisso, nessuna chiamata LLM · {range} · {answers, plural, one {# risposta monitorata} other {# risposte monitorate}} · {mentions, plural, one {# menzione} other {# menzioni}}"
@@ -18328,6 +18329,13 @@
     "kpiUniqueDomainsSub": "{urls} URL unici",
     "kpiAvgPerResult": "Media citazioni per risultato",
     "kpiAvgPerResultSub": "Numero di link per risposta IA",
+    "summary": {
+      "label": "Riepilogo",
+      "citations": "{count, plural, one {<b>#</b> citazione} other {<b>#</b> citazioni}} su {results, plural, one {# risultato monitorato} other {# risultati monitorati}}",
+      "domains": "{count, plural, one {<b>#</b> dominio} other {<b>#</b> domini}}",
+      "topSource": "la fonte più citata è <b>{domain}</b> ({share})",
+      "askWhyText": "Perché le nostre citazioni sono cambiate? {summary}"
+    },
     "sourcesTitle": "Fonti principali",
     "sourceTypesTitle": "Tipi di fonti",
     "tabDomains": "Domini",

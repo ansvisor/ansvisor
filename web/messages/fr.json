@@ -1010,6 +1010,7 @@
       "gaps": "Impossible de charger les écarts concurrentiels",
       "sections": "Certaines sections n'ont pas pu être chargées et ont été omises."
     },
+    "askWhy": "Demander pourquoi au Chat",
     "trackingStopped": "Suivi arrêté"
   },
   "actionCenter": {
@@ -10971,7 +10972,6 @@
       "upMost": "Plus forte hausse :",
       "downMost": "Plus forte baisse :",
       "vs": "vs {from} – {to}",
-      "askWhy": "Demander pourquoi au Chat",
       "askWhyText": "Pourquoi notre Visibilité a-t-elle changé ? {summary}",
       "copy": "Copier le résumé",
       "copied": "Résumé copié",
@@ -17865,6 +17865,7 @@
         "moverUp": "La majeure partie de la hausse provient de <b>{platform} ({change})</b>.",
         "companionsOne": "L'IA mentionne généralement {brand} aux côtés de <b>{first}</b>.",
         "companionsTwo": "L'IA mentionne généralement {brand} aux côtés de <b>{first}</b> et <b>{second}</b>.",
+        "askWhyText": "Pourquoi nos mentions ont-elles changé ? {summary}",
         "period": "{days, plural, one {jour} other {# jours}}",
         "period24h": "24 heures",
         "basis": "Généré à partir d'agrégats avec un modèle fixe, sans appel LLM · {range} · {answers, plural, one {# réponse suivie} other {# réponses suivies}} · {mentions, plural, one {# mention} other {# mentions}}"
@@ -18332,6 +18333,13 @@
     "kpiUniqueDomainsSub": "{urls} URL uniques",
     "kpiAvgPerResult": "Moy. de citations par résultat",
     "kpiAvgPerResultSub": "Nombre de liens par réponse de l'IA",
+    "summary": {
+      "label": "Résumé",
+      "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} sur {results, plural, one {# résultat suivi} other {# résultats suivis}}",
+      "domains": "{count, plural, one {<b>#</b> domaine} other {<b>#</b> domaines}}",
+      "topSource": "la source la plus citée est <b>{domain}</b> ({share})",
+      "askWhyText": "Pourquoi nos citations ont-elles changé ? {summary}"
+    },
     "sourcesTitle": "Meilleures sources",
     "sourceTypesTitle": "Types de sources",
     "tabDomains": "Domaines",

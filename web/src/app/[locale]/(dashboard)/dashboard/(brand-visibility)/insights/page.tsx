@@ -50,6 +50,7 @@ import { mentionsHref } from '@/lib/mentions-filters';
 import type { Topic } from '@/types';
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { getDateRange } from '@/lib/date-range';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -65,13 +66,6 @@ import {
   Download,
   RotateCw,
 } from 'lucide-react';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { cn } from '@/lib/utils';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { toast } from 'sonner';
@@ -195,54 +189,6 @@ const INSIGHT_EXPORT_HEADERS = [
 /** An AI model filter's name: its provider family's, as the filter shows it. */
 function modelName(value: string): string {
   return modelLabel(value.split(',')[0]);
-}
-
-/** A filter's "all" choice, for the selects. */
-const ALL = '__all__';
-
-/**
- * One of the filter row's choices as a compact button with its name inside
- * ("Topic: All", the redesign): the name is also the button's accessible
- * name; the list keeps its "All topics" first. `display` names the value
- * chosen, as the address may hold one the list doesn't (yet).
- */
-function FilterSelect({
-  label,
-  value,
-  allLabel,
-  options,
-  display,
-  onChange,
-}: {
-  label: string;
-  /** The value chosen; empty for all. */
-  value: string;
-  allLabel: string;
-  options: { value: string; label: string }[];
-  display: (value: string) => string;
-  onChange: (value: string) => void;
-}) {
-  const t = useTranslations('common');
-  const items = [{ value: ALL, label: allLabel }, ...options];
-  return (
-    <Select
-      value={value || ALL}
-      onValueChange={(v) => onChange(!v || v === ALL ? '' : String(v))}
-      items={items}
-    >
-      <SelectTrigger aria-label={label} className="h-8 max-w-64 bg-card text-xs">
-        <span className="text-muted-foreground">{label}:</span>
-        <SelectValue>{(v) => (!v || v === ALL ? t('all') : display(String(v)))}</SelectValue>
-      </SelectTrigger>
-      <SelectContent>
-        {items.map((item) => (
-          <SelectItem key={item.value} value={item.value}>
-            {item.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
 }
 
 /**

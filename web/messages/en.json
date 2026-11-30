@@ -1010,6 +1010,7 @@
       "gaps": "Couldn't load the competitor gaps",
       "sections": "Some sections couldn't load, so they're left out."
     },
+    "askWhy": "Ask why in Chat",
     "trackingStopped": "Tracking stopped"
   },
   "actionCenter": {
@@ -10602,7 +10603,6 @@
       "upMost": "Up most:",
       "downMost": "Down most:",
       "vs": "vs {from} – {to}",
-      "askWhy": "Ask why in Chat",
       "askWhyText": "Why did our visibility change? {summary}",
       "copy": "Copy summary",
       "copied": "Summary copied",
@@ -17466,6 +17466,7 @@
         "moverUp": "Most of the rise is on <b>{platform} ({change})</b>.",
         "companionsOne": "AI usually names {brand} next to <b>{first}</b>.",
         "companionsTwo": "AI usually names {brand} next to <b>{first}</b> and <b>{second}</b>.",
+        "askWhyText": "Why did our mentions change? {summary}",
         "period": "{days, plural, one {day} other {# days}}",
         "period24h": "24 hours",
         "basis": "Built from aggregates with a fixed template, no LLM call · {range} · {answers, plural, one {# tracked response} other {# tracked responses}} · {mentions, plural, one {# mention} other {# mentions}}"
@@ -17933,6 +17934,13 @@
     "kpiUniqueDomainsSub": "{urls} unique URLs",
     "kpiAvgPerResult": "Avg citations per result",
     "kpiAvgPerResultSub": "Number of links per AI answer",
+    "summary": {
+      "label": "Summary",
+      "citations": "{count, plural, one {<b>#</b> citation} other {<b>#</b> citations}} across {results, plural, one {# tracked result} other {# tracked results}}",
+      "domains": "{count, plural, one {<b>#</b> domain} other {<b>#</b> domains}}",
+      "topSource": "the most cited source is <b>{domain}</b> ({share})",
+      "askWhyText": "Why did our citations change? {summary}"
+    },
     "sourcesTitle": "Top Sources",
     "sourceTypesTitle": "Source Types",
     "tabDomains": "Domains",

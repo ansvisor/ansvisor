@@ -1010,6 +1010,7 @@
       "gaps": "Kon de hiaten met concurrenten niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
     },
+    "askWhy": "Vraag Chat waarom",
     "trackingStopped": "Tracking gestopt"
   },
   "actionCenter": {
@@ -10967,7 +10968,6 @@
       "upMost": "Grootste stijger:",
       "downMost": "Grootste daler:",
       "vs": "vs. {from} – {to}",
-      "askWhy": "Vraag Chat waarom",
       "askWhyText": "Waarom is onze zichtbaarheid veranderd? {summary}",
       "copy": "Samenvatting kopiëren",
       "copied": "Samenvatting gekopieerd",
@@ -17861,6 +17861,7 @@
         "moverUp": "Het grootste deel van de stijging is te zien op <b>{platform} ({change})</b>.",
         "companionsOne": "AI noemt {brand} meestal samen met <b>{first}</b>.",
         "companionsTwo": "AI noemt {brand} meestal samen met <b>{first}</b> en <b>{second}</b>.",
+        "askWhyText": "Waarom zijn onze vermeldingen veranderd? {summary}",
         "period": "{days, plural, one {dag} other {# dagen}}",
         "period24h": "24 uur",
         "basis": "Opgebouwd uit aggregaten met een vast sjabloon, geen LLM-aanroep · {range} · {answers, plural, one {# bijgehouden respons} other {# bijgehouden responsen}} · {mentions, plural, one {# vermelding} other {# vermeldingen}}"
@@ -18328,6 +18329,13 @@
     "kpiUniqueDomainsSub": "{urls} unieke URL's",
     "kpiAvgPerResult": "Gem. citaten per resultaat",
     "kpiAvgPerResultSub": "Aantal links per AI-antwoord",
+    "summary": {
+      "label": "Samenvatting",
+      "citations": "{count, plural, one {<b>#</b> citaat} other {<b>#</b> citaten}} over {results, plural, one {# gevolgd resultaat} other {# gevolgde resultaten}}",
+      "domains": "{count, plural, one {<b>#</b> domein} other {<b>#</b> domeinen}}",
+      "topSource": "de meest geciteerde bron is <b>{domain}</b> ({share})",
+      "askWhyText": "Waarom zijn onze citaties veranderd? {summary}"
+    },
     "sourcesTitle": "Belangrijkste bronnen",
     "sourceTypesTitle": "Brontypen",
     "tabDomains": "Domeinen",

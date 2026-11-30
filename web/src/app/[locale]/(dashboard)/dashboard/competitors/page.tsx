@@ -1283,9 +1283,10 @@ function groupGapStrengthByPrompt(items: HeadToHeadGroup[]): GapStrengthGroup[] 
 
 /**
  * A gap's next steps (UX audit CP-09): Create action and Ask Chat open Chat's
- * side panel with the gap written in its box, for the person to send. Chat's
- * Send to Action Center writes the action's tasks, checks for an action that
- * already covers it and asks before creating. Nothing where the panel isn't.
+ * side panel (when it is closed) with the gap written in its box, for the
+ * person to send. Chat's Send to Action Center writes the action's tasks,
+ * checks for an action that already covers it and asks before creating.
+ * Nothing where the panel isn't.
  */
 function GapNextSteps({
   promptText,
@@ -1323,6 +1324,7 @@ function GapNextSteps({
         onClick={(e) => {
           e.stopPropagation();
           panel.fill(t('h2h.gapCreateText', values));
+          if (!panel.open) panel.toggle();
         }}
       >
         <Plus className="h-3.5 w-3.5" aria-hidden />
@@ -1338,6 +1340,7 @@ function GapNextSteps({
         onClick={(e) => {
           e.stopPropagation();
           panel.fill(t('h2h.gapAskText', values));
+          if (!panel.open) panel.toggle();
         }}
       >
         <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />

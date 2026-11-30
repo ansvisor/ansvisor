@@ -72,7 +72,14 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { chatPage, chatPanel } = vi.hoisted(() => ({
   chatPage: vi.fn(),
-  chatPanel: vi.fn((): { available: boolean; fill: (text: string) => void } | null => null),
+  chatPanel: vi.fn(
+    (): {
+      available: boolean;
+      open: boolean;
+      fill: (text: string) => void;
+      toggle: () => void;
+    } | null => null,
+  ),
 }));
 vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -613,7 +620,8 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
 
   it('offers Create action and Ask Chat on each gap, which write the gap in Chat’s box', async () => {
     const fill = vi.fn();
-    chatPanel.mockReturnValue({ available: true, fill });
+    const toggle = vi.fn();
+    chatPanel.mockReturnValue({ available: true, open: false, fill, toggle });
     await openGaps();
     const create = container.querySelector<HTMLButtonElement>(
       '[data-action="competitors.gapCreateAction"]',
@@ -625,10 +633,25 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     );
     expect(fill.mock.lastCall![0]).toContain('“Best CRM for startups”');
     expect(fill.mock.lastCall![0]).toContain('platforms: ChatGPT, Gemini');
+    // "Opens Chat…": the closed panel opens with the gap in its box.
+    expect(toggle).toHaveBeenCalledTimes(1);
     await act(async () =>
       container.querySelector<HTMLButtonElement>('[data-action="competitors.gapAskChat"]')!.click(),
     );
     expect(fill.mock.lastCall![0]).toMatch(/^Why does Rival score \d+ and we score \d+/);
+    expect(toggle).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves an open panel open', async () => {
+    const fill = vi.fn();
+    const toggle = vi.fn();
+    chatPanel.mockReturnValue({ available: true, open: true, fill, toggle });
+    await openGaps();
+    await act(async () =>
+      container.querySelector<HTMLButtonElement>('[data-action="competitors.gapAskChat"]')!.click(),
+    );
+    expect(fill).toHaveBeenCalledTimes(1);
+    expect(toggle).not.toHaveBeenCalled();
   });
 
   it('shows neither where Chat’s panel isn’t', async () => {
