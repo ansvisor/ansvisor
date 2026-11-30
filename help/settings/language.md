@@ -2,14 +2,14 @@
 title: Change the language of Ansvisor
 route: /dashboard/settings/account
 keywords: [language, interface language, change language, translate, my language, display language]
-synonyms: [switch language, app language, screen language, use Ansvisor in another language]
+synonyms: [switch language, app language, screen language, use Ansvisor in another language, language on the sign-up page, language on the log-in page]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [web/messages/en.json, web/src/components/settings/language-field.tsx, web/src/components/settings/suggest-translation.tsx, web/src/components/auth/sign-up-form.tsx, server/messages/en.json]
+sources: [web/messages/en.json, web/src/components/settings/language-field.tsx, web/src/components/settings/suggest-translation.tsx, web/src/components/auth/auth-language-menu.tsx, server/messages/en.json]
 ---
 Each person picks the language of their own Ansvisor screens. Find it in **Settings › Account › Language**, or in the **Language** item of the account menu at the bottom left, so you can change it from any page. It never changes anyone else's screens.
 
@@ -19,7 +19,9 @@ Open **Language** and choose one. Each language is written in its own name, such
 
 The languages are English, Türkçe, Deutsch, Français, Español, Italiano, Português, Nederlands, 日本語, Polski, 简体中文, 한국어 and العربية. In Arabic, the screens read right to left.
 
-You can also pick a language while you sign up, in the **Language** field of the sign-up form, once more than one is ready. The sign-up page switches to it, and it is saved as your language the first time you sign in, unless you have already chosen one.
+## Before you sign in
+
+You can also pick a language before you sign in, with the language button at the top of the **Sign up** and **Log in** pages: a globe and the name of the current language. It lists the languages in their own names, with a check on the current one. The page switches to the one you pick, and it is saved as your language the first time you sign in, unless you have already chosen one.
 
 ## Dates and numbers
 

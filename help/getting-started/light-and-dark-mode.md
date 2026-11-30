@@ -15,7 +15,7 @@ Ansvisor has a light and a dark mode. You can switch between them at any time, f
 
 ## Which mode you start in
 
-On Ansvisor Cloud, new people start in dark mode for now. The sign-up, sign-in and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode.
+On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log in** and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode.
 
 ## Switch the mode
 

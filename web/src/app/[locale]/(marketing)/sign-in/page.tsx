@@ -1,10 +1,11 @@
 import { useTranslations } from 'next-intl';
 import { SignInForm } from '@/components/auth/sign-in-form';
-import { AuthCard, AuthShell } from '@/components/auth/auth-shell';
+import { AuthShell, AuthTitleLink } from '@/components/auth/auth-shell';
 import { NewUserTheme } from '@/components/theme/new-user-theme';
 import { Link2, MailCheck } from 'lucide-react';
 import { mcpOAuthEnabled } from '@/lib/mcp-oauth/config';
 import { appForSignIn, type ConsentApp } from '@/lib/mcp-oauth/consent';
+import { getSignUpLanguageState } from '@/lib/i18n/sign-up-language';
 
 export default async function SignInPage({
   searchParams,
@@ -14,17 +15,28 @@ export default async function SignInPage({
   const params = await searchParams;
   const showVerificationBanner = params.verified === 'pending';
   // On the way to connecting an app (MCP over OAuth): the line names it.
-  const connecting = mcpOAuthEnabled() ? await appForSignIn(params.next) : null;
+  const [connecting, languages] = await Promise.all([
+    mcpOAuthEnabled() ? appForSignIn(params.next) : null,
+    getSignUpLanguageState(),
+  ]);
 
-  return <SignInView showVerificationBanner={showVerificationBanner} connecting={connecting} />;
+  return (
+    <SignInView
+      showVerificationBanner={showVerificationBanner}
+      connecting={connecting}
+      languages={languages}
+    />
+  );
 }
 
 function SignInView({
   showVerificationBanner,
   connecting,
+  languages,
 }: {
   showVerificationBanner: boolean;
   connecting: ConsentApp | null;
+  languages: Awaited<ReturnType<typeof getSignUpLanguageState>>;
 }) {
   const t = useTranslations('auth');
 
@@ -34,17 +46,18 @@ function SignInView({
           (config/theme.ts). New and returning people look the same here. */}
       <NewUserTheme />
       <AuthShell
-        prompt={t('noAccount')}
-        cta={{ href: '/sign-up', label: t('signUp') }}
-        brandAboveCard
+        title={t('logInTitle')}
+        subtitle={t.rich('noAccountLine', {
+          link: (chunks) => <AuthTitleLink href="/sign-up">{chunks}</AuthTitleLink>,
+        })}
+        languages={languages}
         backdrop="agent"
       >
+        {/* The notes about this visit, under the title and before the form. */}
         <div className="flex flex-col gap-6">
           {connecting && <ConnectingBanner app={connecting} />}
           {showVerificationBanner && <VerificationBanner />}
-          <AuthCard title={t('signIn')} subtitle={t('signInSubtitle')}>
-            <SignInForm />
-          </AuthCard>
+          <SignInForm />
         </div>
       </AuthShell>
     </>

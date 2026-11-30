@@ -10261,21 +10261,25 @@
   },
   "auth": {
     "signIn": "Sign in",
-    "signUp": "Sign up",
-    "signInSubtitle": "Welcome back! Continue to your workspace.",
-    "signUpHeadline": "Be the answer AI gives.",
+    "logIn": "Log in",
+    "logInTitle": "Log in to Ansvisor",
+    "signUpTitle": "Create an Ansvisor account",
+    "noAccountLine": "Don't have an account? <link>Sign up</link>.",
+    "hasAccountLine": "Already have an account? <link>Log in</link>.",
+    "logInWith": "Log in with {provider}",
+    "signUpWith": "Sign up with {provider}",
+    "or": "or",
+    "home": "Home",
     "signOut": "Sign out",
     "email": "Email",
     "workEmail": "Work email",
     "workEmailSuggested": "Work email suggested",
-    "language": "Language",
+    "languageCurrent": "Language: {language}",
     "languageFailed": "Couldn't change the language. Try again.",
     "password": "Password",
     "forgotPassword": "Forgot password?",
-    "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?",
     "createAccount": "Create account",
-    "signingIn": "Signing in...",
+    "loggingIn": "Logging in...",
     "signingUp": "Creating account...",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
@@ -10285,7 +10289,7 @@
     "magicLink": "Send magic link",
     "magicLinkSent": "Check your email for the sign-in link.",
     "verificationEmailSent": "We sent you a verification email. Check your inbox to confirm your account.",
-    "verificationPending": "We sent a verification email to your inbox. Please click the link to verify your account before signing in.",
+    "verificationPending": "We sent a verification email to your inbox. Please click the link to verify your account before logging in.",
     "forgotPasswordTitle": "Reset your password",
     "forgotPasswordSubtitle": "Enter your email and we'll send you a link to reset your password.",
     "sendResetLink": "Send reset link",
@@ -10299,7 +10303,6 @@
     "updatePassword": "Update password",
     "updatingPassword": "Updating...",
     "passwordUpdated": "Your password has been updated. You can now sign in.",
-    "orContinueWith": "Or continue with",
     "termsAgreement": "By creating an account, you agree to our",
     "termsOfService": "Terms of Service",
     "and": "and",
@@ -10314,7 +10317,6 @@
       "emailNotConfirmed": "Please verify your email address first. Check your inbox for the confirmation link.",
       "signOutError": "Failed to sign out. Please try again."
     },
-    "tracksEngines": "Tracks ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10343,8 +10345,8 @@
       "terms": "Terms",
       "privacy": "Privacy"
     },
-    "oauthSignInLine": "<b>Sign in to connect {app} to Ansvisor.</b> Next, you'll choose what it can do.",
-    "oauthSignInLineUnchecked": "<b>Sign in to connect an app to Ansvisor.</b> Next, you'll choose what it can do."
+    "oauthSignInLine": "<b>Log in to connect {app} to Ansvisor.</b> Next, you'll choose what it can do.",
+    "oauthSignInLineUnchecked": "<b>Log in to connect an app to Ansvisor.</b> Next, you'll choose what it can do."
   },
   "oauthConsent": {
     "metaTitle": "Connect an app",
