@@ -314,3 +314,43 @@ describe("CitationsPage: what Chat's side panel sees", () => {
     });
   });
 });
+
+describe('CitationsPage: Export CSV', () => {
+  const exportIcon = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+  const description = (el: Element) =>
+    (el.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ')
+      .trim();
+
+  it('is an icon named on hover, and on Source Types says why it can’t export', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const icon = exportIcon();
+    // An icon: its name is its aria-label, which its tooltip repeats.
+    expect(icon.textContent).toBe('');
+    expect(icon.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    expect(icon.disabled).toBe(false);
+    expect(icon.hasAttribute('aria-describedby')).toBe(false);
+
+    const types = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (tab) => tab.textContent === messages.citations.sourceTypesTitle,
+    )!;
+    await act(async () => types.click());
+    expect(exportIcon().disabled).toBe(true);
+    // The reason stays reachable: as the button's description, and in the
+    // tooltip of the span that takes the focus.
+    expect(description(exportIcon())).toBe(messages.citations.page.typesNotExportable);
+    const span = exportIcon().closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span.tabIndex).toBe(0);
+    await act(async () => {
+      span.focus();
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    });
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(
+      `Export CSV${messages.citations.page.typesNotExportable}`,
+    );
+  });
+});

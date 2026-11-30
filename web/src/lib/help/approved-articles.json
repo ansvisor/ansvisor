@@ -798,11 +798,11 @@
         "log shipper"
       ],
       "plan": "growth",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **AI bots reading your site** section of **AI Traffic Analytics** shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
+          "text": "The **AI bots reading your site** section, on the **AI bots** tab of **AI Traffic Analytics**, shows which AI bots read your pages, from your own Cloudflare, Vercel or any server's logs. Only verified bots count: the bot's name and its operator's published addresses must both match. Today that's the bots of OpenAI, Anthropic and Perplexity."
         },
         {
           "heading": "What the section shows",
@@ -810,7 +810,7 @@
         },
         {
           "heading": "Connect AI bots",
-          "text": "Click **Connect** on the **AI bots** card in the Data sources strip, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one."
+          "text": "Click **Connect** on the **AI bots** card in the Data sources strip, on the **Overview** tab, and choose how your site sends AI-bot requests: **Cloudflare Worker** (recommended), **Cloudflare Logpush**, **Vercel Drain** (Vercel Pro and Enterprise only) or **Any server (webhook)**. Each option says what it costs on your own bill before you connect, and none of them changes your site's speed. Only admins and managers can connect a source.\n\nClick **Create connection** and follow the numbered steps. Copy the settings right away: the secret in them isn't shown again. If you lose it, revoke the connection and create a new one."
         },
         {
           "heading": "Send logs from any server",
@@ -854,19 +854,23 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
           "text": "**AI Referral Traffic** in the sidebar opens the **AI Traffic Analytics** page. It measures real visits to your site from AI assistants, what those visits are worth, and whether AI is changing your Google traffic. Most analytics tools count these visits as direct or referral traffic; Ansvisor tells each assistant apart."
         },
         {
+          "heading": "The tabs",
+          "text": "The page has six tabs under its header. The one open is kept in the page's address, so a link or a reload opens it again; the page opens on **Overview**.\n\n- **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.\n- **Pages**: **Top Landing Pages** and the pages by status.\n- **Conversions**: where AI visitors convert, and the AI-sourced pipeline.\n- **Google Search**: the Search Console tables.\n- **AI bots**: which AI bots read your site.\n- **Visits**: **Recent AI Referral Visits**.\n\nThe date range and **Export** sit at the right of the tabs. Each tab loads its data when you open it."
+        },
+        {
           "heading": "Date range and changes",
-          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every section follows it.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
+          "text": "Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every tab follows it.\n\nEach figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period."
         },
         {
           "heading": "How visits are counted",
-          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, at the bottom, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
+          "text": "- **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.\n- **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.\n- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.\n- **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same."
         },
         {
           "heading": "Summary line and cards",
@@ -886,11 +890,11 @@
         },
         {
           "heading": "Trend and platforms",
-          "text": "- **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.\n- **Platform Breakdown**: each AI platform's share of visits.\n- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.\n- **Top Landing Pages**: the pages with the most AI visits, and how often tracked answers cite them.\n\nAI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated."
+          "text": "- **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.\n- **Platform Breakdown**: each AI platform's share of visits.\n- **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.\n- **Top Landing Pages**, on the **Pages** tab: the pages with the most AI visits, and how often tracked answers cite them.\n\nAI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated."
         },
         {
           "heading": "Where AI visitors convert",
-          "text": "With Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
+          "text": "On the **Conversions** tab, with Google Analytics connected, two tables show what AI visits bring:\n\n- **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.\n- **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.\n\nA range with fewer than 30 AI visits uses the last 30 days here, and says so."
         },
         {
           "heading": "Which AI assistants count",
@@ -898,7 +902,7 @@
         },
         {
           "heading": "Export the page",
-          "text": "**Export** gives the whole page as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once."
+          "text": "**Export**, the download icon beside the date range (point at it to see its name), gives the whole page, every tab, as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once."
         },
         {
           "heading": "Weekly AI Traffic e-mail",
@@ -926,11 +930,11 @@
         "pipeline by ai engine"
       ],
       "plan": "growth",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**AI-sourced pipeline** on the AI Traffic page shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
+          "text": "**AI-sourced pipeline**, on the **Conversions** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above."
         },
         {
           "heading": "What the numbers mean",
@@ -964,11 +968,11 @@
         "ai taking google clicks"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Pages** section of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why. Below it, the Google Search Console tables show whether AI is changing your Google traffic."
+          "text": "The **Pages** tab of **AI Traffic Analytics** answers which pages get AI visits, which don't, and why: **Top Landing Pages**, then the pages by status. The **Google Search** tab's Search Console tables show whether AI is changing your Google traffic."
         },
         {
           "heading": "The Pages tabs",
@@ -1017,7 +1021,7 @@
         "first touch"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -1041,7 +1045,7 @@
         },
         {
           "heading": "Where you see the results",
-          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
+          "text": "The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.\n\nOn **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type."
         },
         {
           "heading": "Ask Chat",
@@ -1075,11 +1079,11 @@
         "send the snippet to my developer"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Data sources** strip at the top of **AI Traffic Analytics** shows the four sources the page reads, and each one's state. A section whose source isn't connected stays on the page with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
+          "text": "The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, and each one's state. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source."
         },
         {
           "heading": "What each source adds",
@@ -1087,7 +1091,7 @@
         },
         {
           "heading": "Add the tracking snippet",
-          "text": "Until the snippet is seen on your site, the page opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nOn the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab."
+          "text": "Until the snippet is seen on your site, the **Overview** tab opens with **Tracking code not detected on** your domain, the steps to add it and the snippet itself. **Install** in the Data sources strip opens it too; once the snippet is seen, the button reads **Code**. The page fills in your own address and tracking code, so copy it rather than typing it.\n\nAdd it to the head of every page you want to track, your 404 page included, so **Broken AI links** can see visitors who land on a missing page. **Email this to my developer** opens your email app with the snippet and steps; **Copy message** copies the same text.\n\nOn the cloud, the same snippet is offered at the end of brand setup, on **Connect your site**. Until its first visit, it's also the first step of **Finish setting up** on the Action Center's **Today** tab."
         },
         {
           "heading": "Check that the snippet works",
@@ -2979,7 +2983,7 @@
         "citations page"
       ],
       "plan": "all",
-      "updated": "2026-11-23",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3007,7 +3011,7 @@
         },
         {
           "heading": "Export CSV",
-          "text": "**Export CSV**, in Visibility's header while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n\n**Source Types** has no export."
+          "text": "**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:\n\n- **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.\n- **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.\n- **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.\n\n**Source Types** has no export: there the icon is greyed out, and says so when you point at it."
         },
         {
           "heading": "Source types",
@@ -3096,7 +3100,7 @@
         "sites that skip us"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3116,7 +3120,7 @@
         },
         {
           "heading": "Filters and export",
-          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
+          "text": "Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.\n\n**Export CSV**, the download icon at the right of Visibility's tabs, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength."
         },
         {
           "heading": "Close a gap with these sources",
@@ -3149,7 +3153,7 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3161,7 +3165,7 @@
         },
         {
           "heading": "Add a competitor",
-          "text": "Click **Add Competitor** and fill in:\n\n- **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.\n- **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.\n- **Type** (optional): what kind of competitor it is. See **Competitor types** below.\n\nClick **Add**."
+          "text": "Click **Add**, at the right of the date range under the page's title, and fill in:\n\n- **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.\n- **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.\n- **Type** (optional): what kind of competitor it is. See **Competitor types** below.\n\nClick **Add**."
         },
         {
           "heading": "Competitor types",
@@ -3169,7 +3173,7 @@
         },
         {
           "heading": "Suggest competitors",
-          "text": "**Suggest competitors** researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
+          "text": "**Suggest competitors**, the sparkle icon beside **Add** (point at it to see its name), researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.\n\nAll suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first."
         },
         {
           "heading": "Add a competitor from Citations",
@@ -3189,7 +3193,7 @@
         },
         {
           "heading": "When the workspace is read-only",
-          "text": "On Ansvisor Cloud, while the workspace is read-only, **Add Competitor**, **Suggest competitors** and removing a competitor open the plan dialog instead."
+          "text": "On Ansvisor Cloud, while the workspace is read-only, **Add**, **Suggest competitors** and removing a competitor open the plan dialog instead."
         }
       ]
     },
@@ -3217,7 +3221,7 @@
         "group competitors"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3225,7 +3229,7 @@
         },
         {
           "heading": "Tracked Competitors",
-          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" **Export CSV** on the card downloads every brand's scores, visible prompts, mentions and citations."
+          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
         },
         {
           "heading": "Order and rank",
@@ -3296,7 +3300,7 @@
         "also known as"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -3304,7 +3308,7 @@
         },
         {
           "heading": "Merge competitors",
-          "text": "Click **Merge** in **Tracked Competitors** (point at it: \"Merge duplicate competitors\", such as two domains of one brand). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.\n\nThe one you keep keeps its name, type and logo. The names and domains of the others become its other names, shown as **Also:** on its card. From the merge on, an answer that names any of them, or cites their sites, counts for the one you kept.\n\nThe others leave your list, comparisons, share of voice, Chat and the Action Center. A merged competitor can't be added again: unmerge it instead.\n\nWhen two competitors share a website or a name, the page asks **These may be the same company**. Click **Merge…** to start with both, or close it."
+          "text": "In **Tracked Competitors**, click the merge icon (point at it: **Merge duplicate competitors (e.g. two domains of one brand)**). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.\n\nThe one you keep keeps its name, type and logo. The names and domains of the others become its other names, shown as **Also:** on its card. From the merge on, an answer that names any of them, or cites their sites, counts for the one you kept.\n\nThe others leave your list, comparisons, share of voice, Chat and the Action Center. A merged competitor can't be added again: unmerge it instead.\n\nWhen two competitors share a website or a name, the page asks **These may be the same company**. Click **Merge…** to start with both, or close it."
         },
         {
           "heading": "Numbers from before the merge",
@@ -4638,7 +4642,7 @@
         },
         {
           "heading": "Copy summary and Export CSV",
-          "text": "Visibility's header has these buttons on this tab. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page."
+          "text": "On this tab, two icons sit at the right of Visibility's tabs; point at one to see its name. **Copy summary** copies the Summary as plain text: the filters, the summary line, the four figures and the period, ready to paste into a doc or a ticket. **Export CSV** downloads the answers that name your brand under the filters, one row per answer, up to 5,000 rows per file. From the Mentions view, the file also follows the table's sentiment and co-mention filters and its sort. Lines above the rows record the filters, the period and the counts. **Reports** opens the Reports page."
         }
       ]
     },
@@ -6865,7 +6869,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6877,7 +6881,7 @@
         },
         {
           "heading": "The header",
-          "text": "The header is the same on every tab. It shows the brand's name, when the last run finished and when the next one is due. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
+          "text": "The header is the same on every tab: the brand's name, when the last run finished and when the next is due. At the right of the tabs, the page's actions are icons; point at one for its name, or for why it can't be used yet. **Reports** opens the Reports page. On the Overview, **Formulas** explains how every number is calculated, and **Export CSV** downloads the answers behind the tab, with its filters.\n\nA self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run by hand. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question; **Cancel** starts nothing."
         },
         {
           "heading": "The summary line",
@@ -6961,7 +6965,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6977,7 +6981,7 @@
         },
         {
           "heading": "Filters, market and sources",
-          "text": "Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. **Why Ansvisor Product Visibility?** in the header explains what the tab does."
+          "text": "Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
         },
         {
           "heading": "Loading",

@@ -15345,6 +15345,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AI Traffic",
+      "overview": "Overview",
+      "pages": "Pages",
+      "conversions": "Conversions",
+      "google": "Google Search",
+      "bots": "AI bots",
+      "visits": "Visits"
+    },
     "page": {
       "subtitle": "AI-referred visits to your website",
       "range": "{start}–{end} of {total}",

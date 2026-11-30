@@ -150,10 +150,15 @@ function render(tab: MentionsTab = 'overview', filters = DEFAULT_MENTIONS_FILTER
   });
 }
 
+// Icons named on hover: found by their aria-label, which the tooltip repeats.
 const button = (label: string) =>
-  [...container.querySelectorAll('button')].find((b) => b.textContent === label) as
-    | HTMLButtonElement
-    | undefined;
+  container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`) ?? undefined;
+const description = (el: Element) =>
+  (el.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent)
+    .join(' ')
+    .trim();
 
 async function click(label: string) {
   await act(async () => {
@@ -362,8 +367,37 @@ describe('MentionsHeaderActions', () => {
     render('overview', { ...DEFAULT_MENTIONS_FILTERS, range: 'custom' });
     expect(button('Copy summary')!.disabled).toBe(true);
     expect(button('Export CSV')!.disabled).toBe(true);
-    expect(button('Export CSV')!.parentElement!.title).toBe('Choose a start or end date first.');
+    // Each says why, to screen readers and in its tooltip, which its span
+    // takes the focus to show.
+    for (const name of ['Copy summary', 'Export CSV']) {
+      expect(description(button(name)!)).toBe('Choose a start or end date first.');
+      const span = button(name)!.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      expect(span.tabIndex).toBe(0);
+    }
     // Brand Visibility's header links Reports once for every tab.
     expect(container.querySelector('a[href="/dashboard/reports"]')).toBeNull();
+  });
+
+  it('are icons named on hover, with no reason once the dates are there', async () => {
+    render();
+    for (const name of ['Copy summary', 'Export CSV']) {
+      const icon = button(name)!;
+      expect(icon.textContent).toBe('');
+      expect(icon.disabled).toBe(false);
+      expect(icon.hasAttribute('aria-describedby')).toBe(false);
+      const span = icon.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      await act(async () => {
+        span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+        span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+      expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(name);
+      await act(async () => {
+        span.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        span.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    }
   });
 });

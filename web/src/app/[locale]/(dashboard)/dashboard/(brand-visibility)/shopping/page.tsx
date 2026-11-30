@@ -65,6 +65,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -445,12 +446,20 @@ export default function ShoppingPage() {
 
   return (
     <div className="space-y-6">
-      {/* "Why Ansvisor Product Visibility?" (ECOM-010), beside Reports in the shared header. */}
+      {/* "Why Ansvisor Product Visibility?" (ECOM-010), an icon named on hover
+          beside Reports in the shared header. */}
       <TabHeaderActions>
-        <Button variant="outline" className="gap-2" onClick={() => setWhyOpen(true)}>
-          <HelpCircle className="h-4 w-4" aria-hidden />
-          {t('why.button')}
-        </Button>
+        <HeaderIconAction label={t('why.button')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('why.button')}
+            className="text-muted-foreground"
+            onClick={() => setWhyOpen(true)}
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden />
+          </Button>
+        </HeaderIconAction>
       </TabHeaderActions>
       <WhyDialog
         open={whyOpen}

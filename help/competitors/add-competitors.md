@@ -4,8 +4,8 @@ route: /dashboard/competitors
 keywords: [add competitor, track competitors, suggest competitors, remove competitor, competitor domain, competitors page, competitor type]
 synonyms: [new competitor, follow a rival, competitor list, delete a competitor, where is the competitors page, find competitors, kind of competitor, competitor category, set type]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -27,7 +27,7 @@ Only admins and managers add, suggest and remove competitors; other members see 
 
 ## Add a competitor
 
-Click **Add Competitor** and fill in:
+Click **Add**, at the right of the date range under the page's title, and fill in:
 
 - **Name**: as AI answers write it, not the web address. Ansvisor looks for the name in every answer.
 - **Domain** (optional): Ansvisor also looks for the domain in answers, counts citations of the competitor's pages, and marks those pages **Competitor** on Visibility's **Citations** tab. The card that follows the competitor's pages over time needs it too.
@@ -45,7 +45,7 @@ A type is only a label: it doesn't change how Ansvisor finds the competitor in a
 
 ## Suggest competitors
 
-**Suggest competitors** researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
+**Suggest competitors**, the sparkle icon beside **Add** (point at it to see its name), researches your brand on the web, from its website, region and language, and lists competitors with their domains. The ones you already track are left out.
 
 All suggestions come ticked: untick the ones you don't want and click **Add N competitors**. **Refresh suggestions** asks again. The brand needs a website first.
 
@@ -71,4 +71,4 @@ Hover the competitor's card in **Tracked Competitors**, click the bin icon, then
 
 ## When the workspace is read-only
 
-On Ansvisor Cloud, while the workspace is read-only, **Add Competitor**, **Suggest competitors** and removing a competitor open the plan dialog instead.
+On Ansvisor Cloud, while the workspace is read-only, **Add**, **Suggest competitors** and removing a competitor open the plan dialog instead.

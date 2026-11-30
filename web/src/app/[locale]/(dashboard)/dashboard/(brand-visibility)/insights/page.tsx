@@ -54,6 +54,7 @@ import {
   type DateRangePreset,
 } from '@/components/filters/date-range-filter';
 import { getDateRange } from '@/lib/date-range';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   BarChart3,
@@ -904,14 +905,23 @@ export default function InsightsPage() {
   const headerActions = (
     <TabHeaderActions>
       <FormulaDialog />
-      <Button variant="outline" className="gap-2" onClick={handleExportCsv} disabled={isExporting}>
-        {isExporting ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
-        ) : (
-          <Download className="h-4 w-4" />
-        )}
-        {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
-      </Button>
+      <HeaderIconAction label={tCommon('exportCsv')}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={tCommon('exportCsv')}
+          aria-busy={isExporting || undefined}
+          className="text-muted-foreground"
+          onClick={handleExportCsv}
+          disabled={isExporting}
+        >
+          {isExporting ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+        </Button>
+      </HeaderIconAction>
     </TabHeaderActions>
   );
 

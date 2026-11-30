@@ -105,10 +105,11 @@ async function render(isLocked: boolean, role: TeamRole = 'manager') {
   await act(async () => {});
 }
 
-// The header's buttons: the empty state below repeats Add and Suggest.
+// The header's buttons, by name: an icon's aria-label (its tooltip repeats
+// it), or a word button's text. The empty state below repeats Add and Suggest.
 const headerButton = (name: string) =>
   [...container.querySelectorAll<HTMLButtonElement>('button')].find(
-    (b) => b.textContent?.trim() === name,
+    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
   )!;
 const dialog = () => document.querySelector('[role="dialog"]');
 
@@ -634,5 +635,124 @@ describe('a gap’s next steps (UX audit CP-09)', () => {
     await openGaps();
     expect(container.textContent).toContain('Best CRM for startups');
     expect(container.querySelector('[data-action="competitors.gapCreateAction"]')).toBeNull();
+  });
+});
+
+describe('the header’s buttons (the redesign’s header)', () => {
+  const hoverName = async (el: HTMLElement) => {
+    const span = el.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    const name = document.querySelector('[data-slot="tooltip-content"]')?.textContent;
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    return name;
+  };
+
+  it('puts Suggest as an icon and Add as the one word button at the date range row’s right', async () => {
+    await render(false);
+    const actions = container.querySelector('[data-slot="competitors-actions"]')!;
+    // Beside the date range, not in the title's row.
+    expect(
+      actions.parentElement!.contains(container.querySelector('[data-slot="competitors-filters"]')),
+    ).toBe(true);
+    expect(container.querySelector('h1')!.parentElement!.contains(actions)).toBe(false);
+    const [suggest, add] = [...actions.querySelectorAll<HTMLButtonElement>('button')];
+    expect(suggest.getAttribute('aria-label')).toBe('Suggest competitors');
+    expect(suggest.textContent).toBe('');
+    expect(await hoverName(suggest)).toBe('Suggest competitors');
+    // "Add" on the button, its full name for screen readers.
+    expect(add.textContent).toBe('Add');
+    expect(add.getAttribute('aria-label')).toBe('Add Competitor');
+    await act(async () => add.click());
+    expect(dialog()?.textContent).toContain('Add Competitor');
+  });
+
+  it('makes Merge and Export CSV in Tracked Competitors icons named on hover', async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
+    competitorActions.getCompetitors.mockResolvedValue([
+      { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.com', createdAt: '2026-10-01' },
+      { id: 'c2', brandId: 'b1', name: 'Other', domain: 'other.com', createdAt: '2026-10-01' },
+    ]);
+    await render(false);
+    const merge = headerButton('Merge duplicate competitors (e.g. two domains of one brand)');
+    const exportCsv = headerButton('Export CSV');
+    for (const icon of [merge, exportCsv]) {
+      expect(icon.textContent).toBe('');
+      expect(icon.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    }
+    expect(await hoverName(merge)).toBe(
+      'Merge duplicate competitors (e.g. two domains of one brand)',
+    );
+    // With nothing compared yet it waits, still named on hover.
+    expect(exportCsv.disabled).toBe(true);
+    expect(await hoverName(exportCsv)).toBe('Export CSV');
+    await act(async () => merge.click());
+    expect(dialog()).not.toBeNull();
+  });
+});
+
+describe('the competitor card’s name and score', () => {
+  it('end a long name and domain in an ellipsis, with the full text on hover, and never shrink the score', async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    const name = 'An Extraordinarily Long Competitor Name That Never Ends';
+    const domain = 'an-extraordinarily-long-competitor-domain.example.com';
+    competitorActions.getCompetitors.mockResolvedValue([
+      { id: 'c1', brandId: 'b1', name, domain, createdAt: '2026-10-01' },
+    ]);
+    const entry = (entryName: string, isOwnBrand: boolean) => ({
+      name: entryName,
+      isOwnBrand,
+      avgVisibilityScore: 0,
+      visibilityRate: 0,
+      visiblePrompts: 228,
+      promptCount: 233,
+      change: null,
+      score: 44.1,
+      scoreChange: null,
+      mentionAnswers: 40,
+      citationAnswers: 5,
+      positionFactor: 0.5,
+      totalMentions: 60,
+      totalCitations: 5,
+      resultCount: 300,
+    });
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({
+      brands: [entry('Acme', true), entry(name, false)],
+      providerRows: [],
+    });
+    await render(false);
+    const card = [...container.querySelectorAll<HTMLElement>('.group')].find((el) =>
+      el.textContent?.includes(name),
+    )!;
+    expect(card.className).toContain('min-w-0');
+    const nameEl = card.querySelector<HTMLElement>('[data-slot="card-name"]')!;
+    const domainEl = card.querySelector<HTMLElement>('[data-slot="card-domain"]')!;
+    for (const [el, text] of [
+      [nameEl, name],
+      [domainEl, domain],
+    ] as const) {
+      expect(el.className).toContain('truncate');
+      expect(el.className).toContain('min-w-0');
+      expect(el.title).toBe(text);
+    }
+    const score = card.querySelector<HTMLElement>('[data-slot="card-score"]')!;
+    expect(score.className).toContain('shrink-0');
+    expect(score.className).toContain('whitespace-nowrap');
+    expect(score.textContent).toContain('228/233 prompts');
+    // The brand's own card too.
+    const you = container.querySelector<HTMLElement>('[data-slot="you-card"]')!;
+    expect(you.querySelector('[data-slot="card-name"]')!.className).toContain('truncate');
+    expect(you.querySelector<HTMLElement>('[data-slot="card-name"]')!.title).toBe('Acme');
+    expect(you.querySelector('[data-slot="card-score"]')!.className).toContain('shrink-0');
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 });

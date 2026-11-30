@@ -107,8 +107,13 @@ async function render(isLocked = false, role: TeamRole = 'manager') {
 const buttons = (root: ParentNode = document) => [
   ...root.querySelectorAll<HTMLButtonElement>('button'),
 ];
+// A button by name: an icon's aria-label (its tooltip repeats it), or a word button's text.
 const button = (name: string, root: ParentNode = document) =>
-  buttons(root).find((b) => b.textContent?.trim() === name);
+  buttons(root).find(
+    (b) => b.getAttribute('aria-label') === name || b.textContent?.trim() === name,
+  );
+// Merge in Tracked Competitors: an icon named on hover.
+const MERGE = 'Merge duplicate competitors (e.g. two domains of one brand)';
 const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
 const click = async (el: HTMLElement | undefined | null) => {
   expect(el).toBeTruthy();
@@ -132,16 +137,16 @@ afterEach(() => {
 describe('Merge', () => {
   it('is there for a manager with two or more competitors, not for an analyst', async () => {
     await render(false, 'manager');
-    expect(button('Merge', container)).toBeTruthy();
+    expect(button(MERGE, container)).toBeTruthy();
     act(() => root.unmount());
     root = createRoot(container);
     await render(false, 'analyst');
-    expect(button('Merge', container)).toBeUndefined();
+    expect(button(MERGE, container)).toBeUndefined();
   });
 
   it('opens the upgrade dialog on a read-only workspace', async () => {
     await render(true);
-    await click(button('Merge', container));
+    await click(button(MERGE, container));
     expect(openUpgrade).toHaveBeenCalledWith('Merging competitors needs a plan');
     expect(dialog()).toBeNull();
   });
@@ -154,7 +159,7 @@ describe('Merge', () => {
       already: [],
     });
     await render();
-    await click(button('Merge', container));
+    await click(button(MERGE, container));
     const box = dialog()!;
     expect(box.textContent).toContain('Pick the competitors that are the same company');
     const merge = button('Merge 1 competitor', box)!;
@@ -190,7 +195,7 @@ describe('Merge', () => {
       already: [{ id: 'c1', name: 'Rival', mergedIntoId: 'c3' }],
     });
     await render();
-    await click(button('Merge', container));
+    await click(button(MERGE, container));
     const pick = () => [
       ...dialog()!.querySelectorAll<HTMLButtonElement>('button[role="checkbox"]'),
     ];
@@ -205,7 +210,7 @@ describe('Merge', () => {
       reason: 'forbidden_role',
       message: 'Only an admin or a manager can merge competitors.',
     });
-    await click(button('Merge', container));
+    await click(button(MERGE, container));
     await click(pick()[0]);
     await click(pick()[1]);
     await click(button('Merge 1 competitor', dialog()!));

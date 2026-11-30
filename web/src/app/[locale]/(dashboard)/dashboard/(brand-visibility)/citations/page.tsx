@@ -77,6 +77,7 @@ import {
 import { PAGE_SIZE, TablePager, usePagination } from '@/components/table-pager';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -1413,12 +1414,19 @@ export default function CitationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* This tab's Export CSV, in the shared header beside Reports. */}
+      {/* This tab's Export CSV, an icon named on hover in the shared header
+          beside Reports; on Source Types it says why it can't export. */}
       <TabHeaderActions>
-        <span title={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}>
+        <HeaderIconAction
+          label={tCommon('exportCsv')}
+          reason={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}
+        >
           <Button
-            variant="outline"
-            className="gap-2"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon('exportCsv')}
+            aria-busy={isExporting || undefined}
+            className="text-muted-foreground"
             onClick={handleExportCsv}
             disabled={exportDisabled}
           >
@@ -1427,10 +1435,8 @@ export default function CitationsPage() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-
-            {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
           </Button>
-        </span>
+        </HeaderIconAction>
       </TabHeaderActions>
 
       <CitationsFilterBar
