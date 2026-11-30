@@ -20103,6 +20103,8 @@
     "planNotStarted": "اشترِ خطة الآن، أو جرب إحداها مجانًا لمدة {days} يومًا أولاً. في كلتا الحالتين، ستضيف بطاقة عبر صفحة الدفع الآمنة في Stripe.",
     "checkoutFailed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
     "planAdminOnly": "يمكن للمسؤولين فقط شراء الخطة أو تغييرها. اطلب ذلك من مسؤول في مؤسستك.",
+    "planManaged": "تُدار خطتك بموجب عقد. لتغييرها، اتصل بنا.",
+    "contactToChangeOrCancel": "اتصل بنا لتغيير خطتك أو إلغائها",
     "seeAllPlanFeatures": "عرض كل ما تتضمنه كل خطة",
     "switchToAnnual": "التحويل إلى الفوترة السنوية",
     "switchToMonthly": "التحويل إلى الفوترة الشهرية",
@@ -20167,15 +20169,6 @@
     "subscriptionCanceled": "تم إلغاء اشتراكك.",
     "needCustomPlan": "هل تحتاج إلى خطة مخصصة؟",
     "customPlanDescription": "للشركات الكبيرة والوكالات التي تدير حضورها في الذكاء الاصطناعي على نطاق واسع. ابتداءً من ${price} شهريًا.",
-    "customPlanPoints": [
-      "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
-      "جميع محركات الإجابة، وClaude بموجب عقد",
-      "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
-      "SSO / SAML ودعم ذو أولوية واتفاقية مستوى خدمة",
-      "الفوترة بالفاتورة والوصول إلى API",
-      "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
-    ],
-    "customPlanPointsChat": ["المحادثة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون بمفردهم"],
     "planCards": {
       "expandable": "+ إضافات",
       "expandableHint": "يمكن لخطة Growth إضافة المزيد من ذلك في أي وقت من الإعدادات › الفوترة: تتبع إضافي وعلامات تجارية إضافية وشحن رصيد استخدام الذكاء الاصطناعي.",
@@ -20186,19 +20179,29 @@
       "customName": "مخصص",
       "customTagline": "للشركات الكبيرة والوكالات التي تدير ظهور الذكاء الاصطناعي على نطاق واسع.",
       "customFrom": "ابتداءً من",
+      "lines": {
+        "chatAgents": "الدردشة والوكلاء",
+        "fullAuto": "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم",
+        "mcpApi": "الوصول إلى MCP وAPI",
+        "multiRegion": "تتبع متعدد المناطق",
+        "whiteLabel": "تقارير وتصديرات بعلامة تجارية مخصصة",
+        "lookerStudio": "Looker Studio",
+        "customStart": "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
+        "allEngines": "جميع محركات الإجابة، وClaude بموجب عقد",
+        "unlimitedContent": "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
+        "ssoSupport": "SSO / SAML ودعم ذو أولوية وSLA",
+        "invoiceApi": "الدفع بالفاتورة والوصول إلى API",
+        "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
+      },
       "starter": {
         "tagline": "للفرق الصغيرة التي تبدأ في مراقبة ظهور الذكاء الاصطناعي وتحسينه.",
         "engines": "منصتان للذكاء الاصطناعي",
-        "enginesHint": "ChatGPT وGoogle Gemini",
-        "extras": ["الوصول إلى MCP وAPI"],
-        "extrasChat": ["الدردشة والوكلاء"]
+        "enginesHint": "ChatGPT وGoogle Gemini"
       },
       "growth": {
         "tagline": "للفرق الآخذة في النمو التي ترغب في مراقبة الظهور على منصات الذكاء الاصطناعي وتحسين المحتوى للبحث بالذكاء الاصطناعي.",
         "engines": "5 منصات للذكاء الاصطناعي",
-        "enginesHint": "ChatGPT وGoogle Gemini وGoogle AI Overviews وGoogle AI Mode وBing AI Mode",
-        "extras": ["تتبع متعدد المناطق", "تقارير وتصديرات بعلامة تجارية مخصصة", "Looker Studio"],
-        "extrasChat": ["الدردشة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم"]
+        "enginesHint": "ChatGPT وGoogle Gemini وGoogle AI Overviews وGoogle AI Mode وBing AI Mode"
       },
       "brands": "{count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتان تجاريتان} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}}",
       "unlimitedBrands": "علامات تجارية غير محدودة",

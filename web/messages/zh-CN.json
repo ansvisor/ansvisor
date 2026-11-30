@@ -20069,6 +20069,8 @@
     "planNotStarted": "立即购买方案，或先免费试用 {days} 天。无论选择哪种方式，您都需要在 Stripe 的安全结账页面添加银行卡。",
     "checkoutFailed": "无法打开结账页面。请重试。",
     "planAdminOnly": "仅管理员可以购买或更改方案。请联系您组织中的管理员。",
+    "planManaged": "您的方案由合同管理。如需更改，请联系我们。",
+    "contactToChangeOrCancel": "如需更改或取消方案，请联系我们",
     "seeAllPlanFeatures": "查看每个方案包含的全部权益",
     "switchToAnnual": "切换为按年结算",
     "switchToMonthly": "切换为按月结算",
@@ -20133,15 +20135,6 @@
     "subscriptionCanceled": "您的订阅已取消。",
     "needCustomPlan": "需要定制方案？",
     "customPlanDescription": "适用于大规模管理 AI 可见度的大型企业和代理机构。起价每月 ${price}。",
-    "customPlanPoints": [
-      "起步包含 1 个品牌和 3,000 个 Prompts,更多可通过合同约定",
-      "所有答案引擎,Claude 需通过合同约定",
-      "不限量的内容简报、优化机会和网站审核",
-      "SSO / SAML、优先支持和 SLA",
-      "发票结算和 API 访问",
-      "使用您自己的 AI 密钥:OpenAI、Anthropic、Google、Azure 或 OpenRouter"
-    ],
-    "customPlanPointsChat": ["Chat 与 Agent", "全自动模式，支持 Agent 独立发布"],
     "planCards": {
       "expandable": "+ 附加项",
       "expandableHint": "Growth 可随时在“设置 › 账单”中添加更多:额外追踪、额外品牌和 AI 用量充值。",
@@ -20152,19 +20145,29 @@
       "customName": "定制版",
       "customTagline": "适用于大规模管理 AI 可见度的大型企业和代理商。",
       "customFrom": "起",
+      "lines": {
+        "chatAgents": "Chat 与 Agent",
+        "fullAuto": "全自动模式，支持 Agent 独立发布",
+        "mcpApi": "MCP 和 API 访问权限",
+        "multiRegion": "多区域追踪",
+        "whiteLabel": "白标报告与导出",
+        "lookerStudio": "Looker Studio",
+        "customStart": "起步包含 1 个品牌和 3,000 个 Prompts，更多可通过合同约定",
+        "allEngines": "所有答案引擎，Claude 需通过合同约定",
+        "unlimitedContent": "不限量的内容简报、优化机会和网站审核",
+        "ssoSupport": "SSO / SAML、优先支持和 SLA",
+        "invoiceApi": "发票结算和 API 访问",
+        "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter"
+      },
       "starter": {
         "tagline": "适合刚开始进行 AI 可见度监测与优化的小型团队。",
         "engines": "2 个 AI 平台",
-        "enginesHint": "ChatGPT 和 Google Gemini",
-        "extras": ["MCP 和 API 访问权限"],
-        "extrasChat": ["Chat 与 Agent"]
+        "enginesHint": "ChatGPT 和 Google Gemini"
       },
       "growth": {
         "tagline": "适合希望监测 AI 可见度并针对 AI 搜索优化内容的发展中团队。",
         "engines": "5 个 AI 平台",
-        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode 和 Bing AI Mode",
-        "extras": ["多区域追踪", "白标报告与导出", "Looker Studio"],
-        "extrasChat": ["Chat 与 Agent", "全自动模式，支持 Agent 独立发布"]
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode 和 Bing AI Mode"
       },
       "brands": "{count, plural, other {# 个品牌}}",
       "unlimitedBrands": "无限制品牌数",

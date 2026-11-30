@@ -20110,6 +20110,8 @@
     "planNotStarted": "Hemen bir plan satın alın veya önce {days} gün ücretsiz deneyin. Her iki durumda da kartınızı Stripe'ın güvenli ödeme sayfasında eklersiniz.",
     "checkoutFailed": "Ödeme sayfası açılamadı. Tekrar deneyin.",
     "planAdminOnly": "Yalnızca yöneticiler plan satın alabilir veya değiştirebilir. Kuruluşunuzdaki bir yöneticiye danışın.",
+    "planManaged": "Planınız sözleşmeyle yönetiliyor. Değiştirmek için bize ulaşın.",
+    "contactToChangeOrCancel": "Planınızı değiştirmek veya iptal etmek için bize ulaşın",
     "seeAllPlanFeatures": "Her planın neleri içerdiğini görün",
     "switchToAnnual": "Yıllık faturalandırmaya geçin",
     "switchToMonthly": "Aylık faturalandırmaya geçin",
@@ -20174,18 +20176,6 @@
     "subscriptionCanceled": "Aboneliğiniz iptal edildi.",
     "needCustomPlan": "Özel bir plana mı ihtiyacınız var?",
     "customPlanDescription": "AI görünürlüğünü büyük ölçekte yöneten büyük şirketler ve ajanslar için. Aylık ${price} fiyatından başlayan fiyatlarla.",
-    "customPlanPoints": [
-      "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
-      "Tüm yanıt motorları, Claude sözleşmeyle",
-      "Sınırsız içerik brief'i, fırsat ve site denetimi",
-      "SSO / SAML, öncelikli destek ve SLA",
-      "Faturayla ödeme ve API erişimi",
-      "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Sohbet ve Ajanlar",
-      "Kendi kendine yayın yapan ajanlarla tam otomatik"
-    ],
     "planCards": {
       "expandable": "+ eklentiler",
       "expandableHint": "Growth, Ayarlar › Faturalandırma bölümünden istediği zaman bunlardan daha fazlasını ekleyebilir: ek takip, ek markalar ve AI kullanım yüklemeleri.",
@@ -20196,23 +20186,29 @@
       "customName": "Özel",
       "customTagline": "AI görünürlüğünü geniş ölçekte yöneten büyük şirketler ve ajanslar için.",
       "customFrom": "Başlangıç fiyatı",
+      "lines": {
+        "chatAgents": "Sohbet ve Ajanlar",
+        "fullAuto": "Kendi başına yayın yapan ajanlarla tam otomatik",
+        "mcpApi": "MCP ve API erişimi",
+        "multiRegion": "Çoklu bölge takibi",
+        "whiteLabel": "White-label raporlar ve dışa aktarmalar",
+        "lookerStudio": "Looker Studio",
+        "customStart": "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
+        "allEngines": "Tüm yanıt motorları, Claude sözleşmeyle",
+        "unlimitedContent": "Sınırsız içerik brief'i, fırsat ve site denetimi",
+        "ssoSupport": "SSO / SAML, öncelikli destek ve SLA",
+        "invoiceApi": "Faturayla ödeme ve API erişimi",
+        "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
+      },
       "starter": {
         "tagline": "AI Görünürlük takibi ve optimizasyonuna yeni başlayan küçük ekipler için.",
         "engines": "2 AI platformu",
-        "enginesHint": "ChatGPT ve Google Gemini",
-        "extras": ["MCP ve API erişimi"],
-        "extrasChat": ["Sohbet ve Ajanlar"]
+        "enginesHint": "ChatGPT ve Google Gemini"
       },
       "growth": {
         "tagline": "AI Görünürlük takibi yapmak ve içeriklerini AI araması için optimize etmek isteyen büyüyen ekipler için.",
         "engines": "5 AI platformu",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode ve Bing AI Mode",
-        "extras": [
-          "Çoklu bölge takibi",
-          "White-label Raporlar ve dışa aktarmalar",
-          "Looker Studio"
-        ],
-        "extrasChat": ["Sohbet ve Ajanlar", "Kendi başına yayın yapan ajanlarla tam otomatik"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode ve Bing AI Mode"
       },
       "brands": "{count, plural, one {# marka} other {# marka}}",
       "unlimitedBrands": "Sınırsız marka",

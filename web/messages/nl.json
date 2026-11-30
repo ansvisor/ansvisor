@@ -20118,6 +20118,8 @@
     "planNotStarted": "Koop nu een abonnement of probeer er eerst een {days} dagen gratis. In beide gevallen voegt u een kaart toe via de beveiligde checkout van Stripe.",
     "checkoutFailed": "Kan de checkout niet openen. Probeer het opnieuw.",
     "planAdminOnly": "Alleen beheerders kunnen het abonnement kopen of wijzigen. Vraag het een beheerder in uw organisatie.",
+    "planManaged": "Uw abonnement wordt via een contract beheerd. Neem contact met ons op om het te wijzigen.",
+    "contactToChangeOrCancel": "Neem contact met ons op om uw abonnement te wijzigen of op te zeggen",
     "seeAllPlanFeatures": "Bekijk wat elk abonnement bevat",
     "switchToAnnual": "Overstappen naar jaarlijkse facturering",
     "switchToMonthly": "Overstappen naar maandelijkse facturering",
@@ -20182,18 +20184,6 @@
     "subscriptionCanceled": "Uw abonnement is geannuleerd.",
     "needCustomPlan": "Een op maat gemaakt abonnement nodig?",
     "customPlanDescription": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren. Vanaf ${price}/maand.",
-    "customPlanPoints": [
-      "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
-      "Elke antwoord-engine, Claude via contract",
-      "Onbeperkte contentbriefings, kansen en site-audits",
-      "SSO / SAML, prioriteitsondersteuning en een SLA",
-      "Facturatie op rekening en API-toegang",
-      "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat en agents",
-      "Volledig automatisch, met agents die zelfstandig publiceren"
-    ],
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth kan op elk moment meer hiervan toevoegen, via Instellingen › Facturatie: extra tracking, extra merken en opwaarderingen van AI-gebruik.",
@@ -20204,26 +20194,29 @@
       "customName": "Aangepast",
       "customTagline": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren.",
       "customFrom": "Vanaf",
+      "lines": {
+        "chatAgents": "Chat en agents",
+        "fullAuto": "Volledig automatisch, met agents die zelfstandig publiceren",
+        "mcpApi": "MCP- en API-toegang",
+        "multiRegion": "Tracking voor meerdere regio's",
+        "whiteLabel": "White-label rapporten en exports",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 merk en 3.000 Prompts om mee te beginnen, meer via contract",
+        "allEngines": "Elke antwoord-engine, Claude via contract",
+        "unlimitedContent": "Onbeperkte contentbriefings, kansen en site-audits",
+        "ssoSupport": "SSO / SAML, prioriteitsondersteuning en een SLA",
+        "invoiceApi": "Betalen op factuur en API-toegang",
+        "ownKeys": "Uw eigen AI-sleutels: OpenAI, Anthropic, Google, Azure of OpenRouter"
+      },
       "starter": {
         "tagline": "Voor kleine teams die beginnen met het monitoren en optimaliseren van AI-zichtbaarheid.",
         "engines": "2 AI-platforms",
-        "enginesHint": "ChatGPT en Google Gemini",
-        "extras": ["MCP- en API-toegang"],
-        "extrasChat": ["Chat en agents"]
+        "enginesHint": "ChatGPT en Google Gemini"
       },
       "growth": {
         "tagline": "Voor groeiende teams die AI-zichtbaarheid willen monitoren en content willen optimaliseren voor AI-zoekopdrachten.",
         "engines": "5 AI-platforms",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode en Bing AI Mode",
-        "extras": [
-          "Tracking voor meerdere regio's",
-          "White-label rapporten en exports",
-          "Looker Studio"
-        ],
-        "extrasChat": [
-          "Chat en agents",
-          "Volledig automatisch, met agents die zelfstandig publiceren"
-        ]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode en Bing AI Mode"
       },
       "brands": "{count, plural, one {# merk} other {# merken}}",
       "unlimitedBrands": "Onbeperkt aantal merken",
