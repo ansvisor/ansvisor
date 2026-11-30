@@ -17730,6 +17730,8 @@
       "scoreTip": "Mentioned in {mentionAnswers} answers · cited in {citationAnswers} · position factor {position} · {mentions} mentions · {citations} citations"
     },
     "selected": "Selected",
+    "showMore": "{count, plural, other {Show # more}}",
+    "showFewer": "Show fewer",
     "rank": {
       "short": "#{rank}",
       "label": "Rank {rank} by Visibility score",

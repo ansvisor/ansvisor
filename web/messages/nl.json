@@ -18125,6 +18125,8 @@
       "scoreTip": "Genoemd in {mentionAnswers} antwoorden · geciteerd in {citationAnswers} · positiefactor {position} · {mentions} vermeldingen · {citations} citaten"
     },
     "selected": "Geselecteerd",
+    "showMore": "{count, plural, other {Nog # tonen}}",
+    "showFewer": "Minder tonen",
     "rank": {
       "short": "#{rank}",
       "label": "Positie {rank} op Zichtbaarheidsscore",

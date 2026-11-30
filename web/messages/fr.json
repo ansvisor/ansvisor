@@ -18129,6 +18129,8 @@
       "scoreTip": "Mentionné dans {mentionAnswers} réponses · cité dans {citationAnswers} · facteur de position {position} · {mentions} mentions · {citations} citations"
     },
     "selected": "Sélectionné",
+    "showMore": "{count, plural, other {Afficher # de plus}}",
+    "showFewer": "Afficher moins",
     "rank": {
       "short": "N° {rank}",
       "label": "Rang {rank} selon le score de Visibilité",

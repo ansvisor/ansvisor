@@ -18117,6 +18117,8 @@
       "scoreTip": "{mentionAnswers} yanıtta bahsedildi · {citationAnswers} yanıtta atıfta bulunuldu · konum faktörü {position} · {mentions} bahsedilme · {citations} atıf"
     },
     "selected": "Seçildi",
+    "showMore": "{count, plural, other {# tane daha göster}}",
+    "showFewer": "Daha az göster",
     "rank": {
       "short": "#{rank}",
       "label": "Görünürlük puanına göre {rank}. sırada",
