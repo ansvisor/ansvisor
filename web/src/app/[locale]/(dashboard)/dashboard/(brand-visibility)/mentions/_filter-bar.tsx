@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Search, X } from 'lucide-react';
 import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { Button } from '@/components/ui/button';
@@ -52,13 +52,14 @@ export function MentionsFilterBar({
   searchIcon?: string;
 }) {
   const t = useTranslations('mentions.filters');
+  const locale = useLocale();
   const platformItems = [
     { value: ALL, label: t('allPlatforms') },
     ...POSITION_PLATFORMS.map((p) => ({ value: p.id as string, label: p.label as string })),
   ];
   const regionItems = [
     { value: ALL, label: t('allCountries') },
-    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r) })),
+    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) })),
   ];
   const topicItems = [
     { value: ALL, label: t('allTopics') },

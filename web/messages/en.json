@@ -64,7 +64,8 @@
     "description": "Pick a prompt to test. Only that prompt will run across your enabled platforms.",
     "empty": "No active prompts found. Add prompts in brand settings first.",
     "loadFailed": "Couldn't load your prompts. Try again.",
-    "runFailed": "Couldn't run the prompt. Try again."
+    "runFailed": "Couldn't run the prompt. Try again.",
+    "run": "Run"
   },
   "responseDetail": {
     "response": "AI Response",
@@ -1008,7 +1009,8 @@
       "trend": "Couldn't load the visibility trend",
       "gaps": "Couldn't load the competitor gaps",
       "sections": "Some sections couldn't load, so they're left out."
-    }
+    },
+    "trackingStopped": "Tracking stopped"
   },
   "actionCenter": {
     "dismissReason": {
@@ -11045,7 +11047,9 @@
       "avgCompetitor": "Avg. Competitor",
       "noShareOfVoice": "No share of voice data available",
       "moreInfo": "More information",
-      "overallShareOfVoice": "Overall Share of Voice"
+      "overallShareOfVoice": "Overall Share of Voice",
+      "sovTooltip": "Your share of voice: <strong>{sov}%</strong> — your brand accounts for {brand} of the {total} brand + competitor mentions here",
+      "sovSlice": "{share}% of all tracked mentions happened on {provider} (slice size)"
     }
   },
   "topics": {
@@ -11102,7 +11106,41 @@
       "deleted": "Topic deleted",
       "undo": "Undo",
       "failed": "Couldn't delete \"{name}\", so it's back in the list."
-    }
+    },
+    "addTopicPlaceholder": "e.g. Industry, Comparison...",
+    "detail": {
+      "competitorsAvg": "Competitors avg",
+      "brand": "Brand",
+      "pts": "pts",
+      "noData": "No data yet for this topic.",
+      "loadFailed": "Failed to load this topic",
+      "noBrandBody": "Select a brand from the top switcher first.",
+      "loadErrorTitle": "Couldn't load this topic",
+      "retry": "Retry",
+      "back": "Topics",
+      "notFound": "Topic not found",
+      "visibilityHint": "Mentioned in {mentions} answers · cited in {citations} · appeared in {visible} of {total} prompts",
+      "brandMentions": "Brand mentions",
+      "positiveSentiment": "Positive sentiment",
+      "trendTitle": "Visibility trend",
+      "trendSub": "Daily average visibility for this topic vs. competitor average",
+      "sovTitle": "Share of voice by platform",
+      "sovSub": "Brand vs. competitors on answer engines",
+      "noPlatform": "No platform data yet.",
+      "competitorsTitle": "Competitor comparison",
+      "competitorsSub": "Your brand vs. direct competitors on this topic",
+      "competitorHint": "Appeared in {visible} of {total} prompts · avg score {score}%",
+      "you": "YOU",
+      "noCompetitors": "No competitor mentions yet.",
+      "performanceTitle": "Prompt performance",
+      "performanceSub": "Best & worst performing prompts in this topic (last 50 runs)",
+      "noResults": "No prompt results yet.",
+      "top": "Top performers",
+      "weak": "Needs improvement",
+      "runs": "{count} runs",
+      "viewAll": "View all prompt results for this topic →"
+    },
+    "sortBy": "Sort by {column}"
   },
   "contentEditor": {
     "publish": {
@@ -15996,7 +16034,16 @@
       "notMentioned": "Not mentioned",
       "notMentionedTitle": "Not mentioned in any of {count, plural, one {# answer} other {# answers}} in this period",
       "citedOnly": "Cited only",
-      "citedOnlyTitle": "Cited in {cited} of {count, plural, one {# answer} other {# answers}} in this period, named in none"
+      "citedOnlyTitle": "Cited in {cited} of {count, plural, one {# answer} other {# answers}} in this period, named in none",
+      "dot": {
+        "early": "named early",
+        "late": "named further down",
+        "mentioned": "mentioned, position unknown",
+        "missing": "not mentioned",
+        "no_runs": "no runs",
+        "missingRate": "not mentioned · mentioned in {mentioned} of {runs, plural, one {{runs} run} other {{runs} runs}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
@@ -16010,7 +16057,23 @@
     "description": "Discover query volumes and trends across AI platforms.",
     "similarTopics": {
       "aiTitle": "Est. AI Volume",
-      "aiSub": "monthly AI searches, across prompts"
+      "aiSub": "monthly AI searches, across prompts",
+      "title": "Similar Topics",
+      "cardHint": "Most-searched keyword clusters across all prompts",
+      "seeAll": "See all",
+      "keywordIn": "{keyword} (in {count} prompts)",
+      "noKeywords": "No keyword data yet",
+      "back": "Back to Prompt Insights",
+      "description": "Keyword clusters aggregated across analyzed prompts.",
+      "clustersTitle": "Topic Clusters",
+      "clustersSub": "unique keywords",
+      "googleTitle": "Google Volume",
+      "googleSub": "monthly searches, across prompts",
+      "allTitle": "All Similar Topics",
+      "search": "Search topics...",
+      "googleColumn": "Google Vol.",
+      "topPrompt": "Top Prompt",
+      "empty": "No similar topics found."
     },
     "volumesFailed": {
       "title": "Volume data couldn't be loaded.",
@@ -16029,7 +16092,32 @@
       "aiTip": "Estimated monthly AI searches, as a range: the related keywords' Google searches × the AI adoption rate. Grey when the confidence is low.",
       "footnote": "* Est. AI Volume is an estimate, shown as a range: the median Google searches of the prompt's related keywords × the AI adoption rate. Hover a range for its sources, confidence and date. For planning, not a measured count.",
       "opportunityVolumeTip": "Estimated monthly AI searches, highest first. Low-confidence estimates aren't listed on their own.",
-      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself."
+      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
+      "analyzing": "Analyzing...",
+      "analyzingProgress": "Analyzing {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analyses left",
+      "refreshing": "Refreshing...",
+      "refresh": "Refresh Volumes",
+      "reanalyze": "Re-analyze Keywords",
+      "analyzeNew": "Analyze New Prompts",
+      "emptyTitle": "No volume data yet",
+      "emptyHint": "Click \"Analyze Volumes\" to fetch search volume data for your prompts.",
+      "emptyNoPrompts": "Add prompts to your brand first, then analyze their volumes.",
+      "analyze": "Analyze Volumes",
+      "limitReached": "Monthly analysis limit reached. Resets when your subscription renews.",
+      "analysesRemaining": "{remaining}/{limit} analyses remaining this month",
+      "analyzedTitle": "Prompts Analyzed",
+      "analyzedSub": "across {count} keywords",
+      "adoptionTitle": "AI Adoption Rate",
+      "adoptionSub": "of Google search volume",
+      "intent": "Intent",
+      "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
+      "intentTipShort": "The detected search intent.",
+      "opportunityTitle": "High Opportunity Prompts",
+      "opportunitySub": "Prompts with highest estimated AI search demand",
+      "opportunity": "Opportunity",
+      "levelHigh": "High",
+      "levelMedium": "Medium"
     },
     "totalVolume": "Total Volume",
     "trending": "Trending",
@@ -16146,14 +16234,82 @@
         "addFailed": "Couldn't add the prompts. Try again.",
         "trackingNow": "Tracking them now.",
         "trackingNext": "They get their first answers with the next tracking run."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI assistants",
+        "aiLabel": "AI traffic · {sessions} sessions",
+        "aiTooltip": "{engines} already sent {sessions} visits to {page} in the last 28 days. That topic is demonstrably answerable by an AI engine and you are already a candidate source for it — tracking a prompt around it turns an accident into a measured position.",
+        "earnsRevenue": "{amount} in revenue",
+        "earnsConversions": "{count} conversions",
+        "rankLabel": "#{rank} by {by, select, revenue {revenue} other {conversions}}",
+        "blindTooltip": "{page} produced {earns} from {sessions} sessions in the last 28 days, and nothing you track would surface it in an AI answer. Anyone asking an assistant about this has no way to find you."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Protect traffic",
+          "tooltip": "This query drives real clicks to your site today. People increasingly ask AI assistants the same questions — track it so AI answers don’t erode traffic you already earn."
+        },
+        "capture_demand": {
+          "label": "Capture demand",
+          "tooltip": "People search this heavily on Google and you appear in results, but almost nobody clicks through. Being cited in AI answers is a second chance to capture this proven demand."
+        },
+        "low_competition": {
+          "label": "Low competition",
+          "tooltip": "Advertiser competition on this term is low — becoming the answer AI assistants cite is a cheap win here."
+        }
+      },
+      "sources": {
+        "gscTip": "From your Google Search Console data — the query \"{query}\" got {impressions} impressions in the last 28 days.",
+        "dataForSeoTip": "DataForSEO scored advertiser competition for this query at {index}/100.",
+        "gaTip": "From your Google Analytics — derived from {page}, read from the page itself rather than from its URL or product name.",
+        "gaTipTitled": "From your Google Analytics — derived from \"{title}\" ({page}), read from the page itself rather than from its URL or product name.",
+        "agentsTip": "Phrased by Ansvisor from your brand, the prompts you already track, and the competitors cited in your AI answers."
+      },
+      "filters": {
+        "all": "All sources",
+        "data": "From your data",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agents only"
+      },
+      "notice": {
+        "join": "{first} and {last}",
+        "ready": "Your {names} data is ready. These suggestions were generated before it arrived — generate new ones to include it.",
+        "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
+      },
+      "refreshed": "Suggestions refreshed",
+      "dismissFailed": "Failed to dismiss",
+      "title": "Prompt Suggestions",
+      "description": "AI-driven suggestions based on your data and industry trends.",
+      "clearAllTitle": "Dismiss every suggestion listed below",
+      "clearAll": "Clear All",
+      "generateNew": "Generate new suggestions",
+      "emptyTitle": "No suggestions right now",
+      "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
+      "generate": "Generate Suggestions",
+      "source": "Source",
+      "noMatch": "No suggestions match this filter.",
+      "impressions": "{impressions} impr/mo",
+      "dismissOne": "Dismiss suggestion"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Your catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
-      }
+      },
+      "refreshed": "Topic suggestions refreshed",
+      "refreshFailed": "Refresh failed",
+      "added": "\"{name}\" added to your topics",
+      "addFailed": "Failed to add",
+      "title": "Topic Suggestions",
+      "info": "AI-generated topic ideas for your brand. Topics you already track and dismissed ideas never reappear.",
+      "noNewIdeas": "no new ideas — expand",
+      "expandHint": "expand for AI topic ideas",
+      "refresh": "Refresh",
+      "emptyBody": "Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.",
+      "emptyBodyReadOnly": "No topic suggestions have been generated for this brand yet.",
+      "addOne": "Add to tracked topics"
     },
     "header": {
       "title": "Prompts",
@@ -16404,7 +16560,26 @@
       "tracked": "Added as a tracked prompt",
       "trackFailed": "Couldn't track this query. Try again.",
       "trackedBadge": "Tracked",
-      "trackQuery": "Track “{query}” as a prompt"
+      "trackQuery": "Track “{query}” as a prompt",
+      "loadFailed": "Failed to load query fan-out — please retry.",
+      "byPrompt": "By prompt",
+      "highFrequency": "High frequency",
+      "truncated": "This brand has more tracked answers in this window than one read covers, so the most recent ones are missing — counts and coverage here are a lower bound.",
+      "searchSubQueries": "Search sub-queries…",
+      "noSubQueryMatch": "No sub-queries match your search",
+      "noPromptMatch": "No prompts match your search",
+      "noAnswersInRange": "No tracked answers in the {range}",
+      "columns": {
+        "subQuery": "Sub-query",
+        "engine": "Engine",
+        "timesSearched": "Times searched",
+        "sourcedPrompts": "Sourced prompts",
+        "track": "Track",
+        "answersWithFanout": "Answers with fan-out",
+        "subQueries": "Sub-queries"
+      },
+      "showFanout": "Show fan-out for \"{prompt}\"",
+      "hideFanout": "Hide fan-out for \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -16849,7 +17024,8 @@
       "done": "Done",
       "set": "Set status",
       "setLabel": "Set work status",
-      "none": "No status"
+      "none": "No status",
+      "updateFailed": "Failed to update status"
     },
     "detail": {
       "presets": {
@@ -17000,6 +17176,129 @@
         "allFailed": "Couldn't write content suggestions",
         "none": "No new content suggestions"
       }
+    },
+    "form": {
+      "placeholder": "e.g. Best project management tools for startups",
+      "noTopics": "No topics defined yet. Add topics in brand settings.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Saving…"
+    },
+    "addDialog": {
+      "title": "Add Prompt",
+      "description": "Track a new prompt for this brand across the selected platforms.",
+      "single": "Single",
+      "bulk": "Bulk import",
+      "addToList": "Add to list",
+      "readyToSave": "Ready to save ({count})",
+      "removeStaged": "Remove \"{text}\" from the list",
+      "saveAndMore": "Save & add more",
+      "saveAndClose": "Save & close",
+      "saveCountAndClose": "Save {count} & close",
+      "duplicate": "This prompt is already tracked or in the list.",
+      "noneAdded": "Nothing was added: your plan limit is reached, or these prompts are already tracked.",
+      "addFailed": "Failed to add prompts. Please try again.",
+      "added": "{count, plural, one {{count} prompt} other {{count} prompts}} added",
+      "addedSkipped": "{count, plural, one {{count} prompt} other {{count} prompts}} added · {skipped} not added (plan limit or duplicate)",
+      "analyzingNow": "Analyzing them now.",
+      "nextRun": "They will be picked up by the next tracking run."
+    },
+    "editDialog": {
+      "title": "Edit Prompt",
+      "description": "Changes apply from the next tracking run; past results stay attached to this prompt.",
+      "active": "Active — included in tracking runs",
+      "confirmDelete": "Delete this prompt and its tracking history?",
+      "keep": "Keep it",
+      "save": "Save changes",
+      "updated": "Prompt updated.",
+      "deleted": "Prompt deleted.",
+      "deleteFailed": "Failed to delete prompt. Please try again."
+    },
+    "page": {
+      "loadFailed": "Failed to load prompt data",
+      "volumesUnavailable": "Volume data is temporarily unavailable — showing prompts without it.",
+      "selectBrand": "Select a brand to view prompts."
+    },
+    "intent": {
+      "comparison": "Comparison",
+      "how-to": "How-to",
+      "what-is": "What is",
+      "best-top": "Best / Top",
+      "vs-review": "vs. / Review",
+      "recommendation": "Recommendation",
+      "problem-solving": "Problem Solving",
+      "other": "Other"
+    },
+    "noSearchMatch": "No prompts match your search.",
+    "rowMenu": {
+      "label": "Actions for {prompt}",
+      "pause": "Pause tracking",
+      "resume": "Resume tracking",
+      "improve": "Improve position…",
+      "openSuggestion": "Open content suggestion",
+      "suggesting": "Writing a suggestion…",
+      "suggest": "Suggest content",
+      "paused": "Tracking paused",
+      "resumed": "Tracking resumed"
+    },
+    "workFilter": {
+      "all": "All work"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt deleted} other {{count} prompts deleted}}",
+      "bulkDone": "{action, select, resume {Tracking resumed for {count, plural, one {{count} prompt} other {{count} prompts}}} other {Tracking paused for {count, plural, one {{count} prompt} other {{count} prompts}}}}",
+      "emptyTitle": "No prompts yet",
+      "emptyBody": "Add prompts to your brand to start tracking their AI visibility.",
+      "selectPage": "Select every prompt on this page",
+      "actions": "Actions",
+      "citedTitle": "{cited} of {total} target URLs cited in AI answers",
+      "cited": "{cited}/{total} cited",
+      "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · coverage {rate}% ({visible}/{runs} runs)",
+      "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor} · coverage {rate}% ({visible}/{runs} runs)",
+      "viewPositions": "View positions for {prompt}",
+      "seePositions": "See positions",
+      "selectRow": "Select {prompt}",
+      "waitForSelected": "Wait for the selected prompts",
+      "waitForSuggestion": "Wait for the suggestion being written",
+      "sortBy": "Sort by {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Delete prompt and its history?",
+      "titleMany": "Delete {count} prompts and their history?",
+      "bodyOne": "“{text}” and its tracking results will be removed.",
+      "bodyMany": "These prompts and their tracking results will be removed.",
+      "undoHint": "You can undo for 10 seconds.",
+      "keepThem": "Keep them"
+    },
+    "bulkBar": {
+      "label": "Actions for the selected prompts",
+      "pause": "Pause",
+      "pauseCount": "Pause {count}",
+      "resume": "Resume",
+      "resumeCount": "Resume {count}",
+      "clear": "Clear selection"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "See query and impression data to find high-opportunity prompts.",
+        "ga": "Understand user intent and behaviour to uncover relevant prompts.",
+        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+      },
+      "hide": "Hide data sources",
+      "title": "Enable smarter prompt suggestions",
+      "body": "Connect your data sources to surface the most valuable prompt opportunities.",
+      "connectAll": "Connect data sources",
+      "secure": "Your data is secure and never shared.",
+      "connected": "Connected",
+      "enabled": "Enabled",
+      "syncing": "Connected · first sync in progress",
+      "mapProperty": "Map property",
+      "connect": "Connect"
+    },
+    "volumeChart": {
+      "empty": "No volume data available",
+      "estQueries": "Est. queries:",
+      "share": "Share:"
     }
   },
   "volumeEstimate": {
@@ -17582,7 +17881,14 @@
         "noMatch": "No prompt matches.",
         "more": "Show {count} more",
         "caseRepeats": "{count, plural, one {# prompt repeats another but for letter case} other {# prompts repeat others but for letter case}}: pause the extra copy on Prompts so their answers count once."
-      }
+      },
+      "viewLatest": "View latest AI response",
+      "previousRuns": "Previous runs",
+      "date": "Date",
+      "sentiment": "Sentiment",
+      "viewResponse": "View AI response",
+      "models": "{count} models",
+      "sentimentValue": "{sentiment, select, positive {positive} neutral {neutral} negative {negative} other {{sentiment}}}"
     },
     "timeline": {
       "title": "{competitor}'s pages over time",

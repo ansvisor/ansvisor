@@ -1,5 +1,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../../../../messages/en.json';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getPlatformColor, PLATFORM_FALLBACK_COLOR } from '@/lib/platform-colors';
 import { getColor as trafficColor } from '../traffic/_charts';
@@ -21,6 +23,13 @@ globalThis.ResizeObserver ??= class {
   disconnect() {}
 } as unknown as typeof ResizeObserver;
 const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth');
+
+/** The component under test, with the app's English messages. */
+const withIntl = (ui: React.ReactNode) => (
+  <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+    {ui}
+  </NextIntlClientProvider>
+);
 
 let container: HTMLDivElement;
 let root: Root;
@@ -61,10 +70,12 @@ describe('the Prompt Volumes chart', () => {
     try {
       act(() => {
         root.render(
-          <PlatformVolumeChart
-            totalVolume={1_000_000}
-            totalRange={{ low: 700_000, high: 1_400_000 }}
-          />,
+          withIntl(
+            <PlatformVolumeChart
+              totalVolume={1_000_000}
+              totalRange={{ low: 700_000, high: 1_400_000 }}
+            />,
+          ),
         );
       });
       act(() => vi.advanceTimersByTime(5_000));

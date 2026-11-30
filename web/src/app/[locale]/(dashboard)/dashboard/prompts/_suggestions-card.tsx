@@ -99,45 +99,45 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
+type Translate = (key: string, values?: Record<string, string | number>) => string;
+
 /**
  * Analytics evidence, in the customer's own numbers (#705). A blind spot is
  * argued from money, momentum from the engines already sending visitors —
  * showing the wrong one would make a true statement about the wrong thing.
+ * `t` reads prompts.suggestions.evidence.
  */
-function gaEvidence(d: GaSuggestionSourceData): { label: string; tooltip: string } {
+function gaEvidence(d: GaSuggestionSourceData, t: Translate): { label: string; tooltip: string } {
   if (d.kind === 'ai_momentum') {
-    const engines = d.aiPlatforms.length ? d.aiPlatforms.join(', ') : 'AI assistants';
+    const engines = d.aiPlatforms.length ? d.aiPlatforms.join(', ') : t('aiAssistants');
     return {
-      label: `AI traffic · ${formatNumber(d.aiSessions)} sessions`,
-      tooltip: `${engines} already sent ${formatNumber(d.aiSessions)} visits to ${d.landingPage} in the last 28 days. That topic is demonstrably answerable by an AI engine and you are already a candidate source for it — tracking a prompt around it turns an accident into a measured position.`,
+      label: t('aiLabel', { sessions: formatNumber(d.aiSessions) }),
+      tooltip: t('aiTooltip', {
+        engines,
+        sessions: formatNumber(d.aiSessions),
+        page: d.landingPage,
+      }),
     };
   }
   const earns =
     d.revenue > 0
-      ? `${formatNumber(d.revenue)} in revenue`
-      : `${formatNumber(d.keyEvents)} conversions`;
+      ? t('earnsRevenue', { amount: formatNumber(d.revenue) })
+      : t('earnsConversions', { count: formatNumber(d.keyEvents) });
   return {
-    label: `#${d.rank} by ${d.revenue > 0 ? 'revenue' : 'conversions'}`,
-    tooltip: `${d.landingPage} produced ${earns} from ${formatNumber(d.sessions)} sessions in the last 28 days, and nothing you track would surface it in an AI answer. Anyone asking an assistant about this has no way to find you.`,
+    label: t('rankLabel', { rank: d.rank, by: d.revenue > 0 ? 'revenue' : 'conversions' }),
+    tooltip: t('blindTooltip', {
+      page: d.landingPage,
+      earns,
+      sessions: formatNumber(d.sessions),
+    }),
   };
 }
 
-const GSC_BADGES: Record<GscSuggestionBadge, { label: string; tooltip: string }> = {
-  protect_traffic: {
-    label: 'Protect traffic',
-    tooltip:
-      'This query drives real clicks to your site today. People increasingly ask AI assistants the same questions — track it so AI answers don\u2019t erode traffic you already earn.',
-  },
-  capture_demand: {
-    label: 'Capture demand',
-    tooltip:
-      'People search this heavily on Google and you appear in results, but almost nobody clicks through. Being cited in AI answers is a second chance to capture this proven demand.',
-  },
-  low_competition: {
-    label: 'Low competition',
-    tooltip:
-      'Advertiser competition on this term is low \u2014 becoming the answer AI assistants cite is a cheap win here.',
-  },
+/** Each Search Console badge's label and tooltip, under prompts.suggestions.gscBadges. */
+const GSC_BADGES: Record<GscSuggestionBadge, string> = {
+  protect_traffic: 'gscBadges.protect_traffic',
+  capture_demand: 'gscBadges.capture_demand',
+  low_competition: 'gscBadges.low_competition',
 };
 
 /**
@@ -198,6 +198,7 @@ function HoverTip({ content, children }: { content: string; children: React.Reac
 function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
   const tCatalog = useTranslations('prompts.suggestions.catalog');
   const tHub = useTranslations('prompts.suggestions.businessHub');
+  const tSource = useTranslations('prompts.suggestions.sources');
   const format = useFormatter();
   const hub = businessHubSourceData(suggestion);
   // The period's last day is a date; when it was entered, a moment.
@@ -235,7 +236,10 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
     <div className="flex flex-wrap items-center gap-1.5">
       {gsc && (
         <HoverTip
-          content={`From your Google Search Console data — the query "${gsc.query}" got ${formatNumber(gsc.impressions)} impressions in the last 28 days.`}
+          content={tSource('gscTip', {
+            query: gsc.query,
+            impressions: formatNumber(gsc.impressions),
+          })}
         >
           <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
             <SearchCheck className="h-3.5 w-3.5 text-blue-500" />
@@ -247,9 +251,7 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
           competition index it returned for that query. A badge on a row it
           never touched would be decoration claiming to be provenance. */}
       {gsc?.competitionIndex != null && (
-        <HoverTip
-          content={`DataForSEO scored advertiser competition for this query at ${gsc.competitionIndex}/100.`}
-        >
+        <HoverTip content={tSource('dataForSeoTip', { index: gsc.competitionIndex })}>
           <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
             <Radar className="h-3.5 w-3.5 text-violet-500" />
             DataForSEO
@@ -258,7 +260,11 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
       )}
       {ga && (
         <HoverTip
-          content={`From your Google Analytics — derived from ${ga.pageTitle ? `"${ga.pageTitle}" (${ga.landingPage})` : ga.landingPage}, read from the page itself rather than from its URL or product name.`}
+          content={
+            ga.pageTitle
+              ? tSource('gaTipTitled', { title: ga.pageTitle, page: ga.landingPage })
+              : tSource('gaTip', { page: ga.landingPage })
+          }
         >
           <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
             <BarChart3 className="h-3.5 w-3.5 text-amber-500" />
@@ -282,7 +288,7 @@ function SourceBadges({ suggestion }: { suggestion: PromptSuggestion }) {
           </Badge>
         </HoverTip>
       )}
-      <HoverTip content="Phrased by Ansvisor from your brand, the prompts you already track, and the competitors cited in your AI answers.">
+      <HoverTip content={tSource('agentsTip')}>
         <Badge variant="outline" className="gap-1.5 bg-card text-xs font-normal">
           <Shield className="h-3.5 w-3.5 text-muted-foreground" />
           Ansvisor Agents
@@ -305,16 +311,16 @@ const SOURCE_FILTERS: SourceFilter[] = [
   'agents',
 ];
 
-// Shopping's and Business Hub's labels are translated
-// (prompts.suggestions.catalog.filter, prompts.suggestions.businessHub.filter).
+// Each filter's label, under prompts.suggestions; Shopping's and Business
+// Hub's have their own (catalog.filter, businessHub.filter).
 const SOURCE_FILTER_LABELS: Record<Exclude<SourceFilter, 'shopping' | 'business_hub'>, string> = {
-  all: 'All sources',
+  all: 'filters.all',
   // Either Google source: Getting started's high-value prompts step links here
   // with ?source=data.
-  data: 'From your data',
-  gsc: 'Google Search Console',
-  ga: 'Google Analytics (GA4)',
-  agents: 'Ansvisor Agents only',
+  data: 'filters.data',
+  gsc: 'filters.gsc',
+  ga: 'filters.ga',
+  agents: 'filters.agents',
 };
 
 function isMeasuredSuggestion(s: PromptSuggestion): boolean {
@@ -337,8 +343,11 @@ const TRACK_BATCH = 25;
 
 const SOURCE_NAMES = { gsc: 'Search Console', ga: 'Analytics' } as const;
 
-function joinNames(names: string[]): string {
-  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+/** `t` reads prompts.suggestions. */
+function joinNames(names: string[], t: Translate): string {
+  return names.length > 1
+    ? t('notice.join', { first: names.slice(0, -1).join(', '), last: names.at(-1) ?? '' })
+    : names[0];
 }
 
 /**
@@ -384,6 +393,8 @@ export function SuggestionsCard({
   limitActions,
 }: Props) {
   const t = useTranslations('prompts.suggestions');
+  const tEvidence = useTranslations('prompts.suggestions.evidence');
+  const tCommon = useTranslations('common');
   const serverError = useServerErrorText();
   // A read-only workspace (plan not active): generating, adding and
   // dismissing open the upgrade dialog instead.
@@ -504,7 +515,7 @@ export function SuggestionsCard({
       setSuggestions(fresh.suggestions);
       setLoaded(true);
       setError(null);
-      toast.success('Suggestions refreshed');
+      toast.success(t('refreshed'));
     } catch {
       // The request to Next itself failed: production hides why.
       failureToast('failed');
@@ -548,7 +559,7 @@ export function SuggestionsCard({
       ? t('catalog.filter')
       : key === 'business_hub'
         ? t('businessHub.filter')
-        : SOURCE_FILTER_LABELS[key];
+        : t(SOURCE_FILTER_LABELS[key]);
 
   const notice = useMemo(
     () => sourceNotice(sourceStates, suggestions),
@@ -682,7 +693,7 @@ export function SuggestionsCard({
       .catch(() => {
         // Roll back on failure
         setSuggestions((prev) => [...prev, s]);
-        toast.error('Failed to dismiss');
+        toast.error(t('dismissFailed'));
       })
       .finally(() => setPendingId(null));
   };
@@ -693,7 +704,7 @@ export function SuggestionsCard({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <CardTitle className="text-base font-semibold">Prompt Suggestions</CardTitle>
+              <CardTitle className="text-base font-semibold">{t('title')}</CardTitle>
               {loading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />
               ) : (
@@ -705,9 +716,7 @@ export function SuggestionsCard({
                 )
               )}
             </div>
-            <p className="text-xs text-muted-foreground">
-              AI-driven suggestions based on your data and industry trends.
-            </p>
+            <p className="text-xs text-muted-foreground">{t('description')}</p>
           </div>
 
           {loaded && suggestions.length > 0 && (
@@ -718,7 +727,7 @@ export function SuggestionsCard({
               >
                 <SelectTrigger className="h-8 w-44 text-xs">
                   <Filter className="h-3.5 w-3.5 text-muted-foreground" />
-                  <SelectValue placeholder="All sources">
+                  <SelectValue placeholder={t('filters.all')}>
                     {(value) => filterLabel((value as SourceFilter) ?? 'all')}
                   </SelectValue>
                 </SelectTrigger>
@@ -734,7 +743,7 @@ export function SuggestionsCard({
               <div className="relative w-52">
                 <SearchIcon className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
-                  placeholder="Search prompts…"
+                  placeholder={tCommon('searchPrompts')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="h-8 ps-8 text-xs"
@@ -812,14 +821,14 @@ export function SuggestionsCard({
                   size="sm"
                   variant="outline"
                   className="gap-2 text-muted-foreground"
-                  title="Dismiss every suggestion listed below"
+                  title={t('clearAllTitle')}
                 >
                   {clearing ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
                   ) : (
                     <Trash2 className="h-3.5 w-3.5" />
                   )}
-                  Clear All
+                  {t('clearAll')}
                 </Button>
               )}
             </div>
@@ -929,8 +938,8 @@ export function SuggestionsCard({
               )}
               <p className={notice.kind === 'ready' ? '' : 'text-muted-foreground'}>
                 {notice.kind === 'ready'
-                  ? `Your ${joinNames(notice.names)} data is ready. These suggestions were generated before it arrived — generate new ones to include it.`
-                  : `${joinNames(notice.names)} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes.`}
+                  ? t('notice.ready', { names: joinNames(notice.names, t) })
+                  : t('notice.waiting', { names: joinNames(notice.names, t) })}
               </p>
             </div>
             {notice.kind === 'ready' && canManage && (
@@ -945,7 +954,7 @@ export function SuggestionsCard({
                 ) : (
                   <RefreshCw className="h-3.5 w-3.5" />
                 )}
-                {refreshing ? 'Generating…' : 'Generate new suggestions'}
+                {refreshing ? t('generatingSuggestions') : t('generateNew')}
               </Button>
             )}
           </div>
@@ -959,13 +968,10 @@ export function SuggestionsCard({
         ) : suggestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium mb-1">No suggestions right now</p>
+            <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
             {canManage ? (
               <>
-                <p className="text-xs text-muted-foreground mb-3 max-w-sm">
-                  Click refresh to generate new prompt ideas tailored to your brand and competitor
-                  activity.
-                </p>
+                <p className="text-xs text-muted-foreground mb-3 max-w-sm">{t('emptyBody')}</p>
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
                   disabled={refreshing}
@@ -977,7 +983,7 @@ export function SuggestionsCard({
                   ) : (
                     <Sparkles className="h-3.5 w-3.5" />
                   )}
-                  Generate Suggestions
+                  {t('generate')}
                 </Button>
                 <Button
                   onClick={guard(() => setByTopicOpen(true), {
@@ -1017,15 +1023,13 @@ export function SuggestionsCard({
                 than as loose badges beside the text. */}
             <div className="hidden gap-3 px-3 text-xs text-muted-foreground sm:grid sm:grid-cols-[2.25rem_1fr_18rem_5rem]">
               <span />
-              <span>Prompt</span>
-              <span>Source</span>
+              <span>{tCommon('prompt')}</span>
+              <span>{t('source')}</span>
               <span />
             </div>
 
             {visible.length === 0 ? (
-              <p className="py-8 text-center text-sm text-muted-foreground">
-                No suggestions match this filter.
-              </p>
+              <p className="py-8 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
             ) : (
               <ul className="space-y-2">
                 {visible.map((s, index) => {
@@ -1098,16 +1102,16 @@ export function SuggestionsCard({
                               className="gap-1 text-xs font-normal tabular-nums"
                             >
                               <TrendingUp className="h-3 w-3" />
-                              {formatNumber(gsc.impressions)} impr/mo
+                              {t('impressions', { impressions: formatNumber(gsc.impressions) })}
                             </Badge>
                           ) : ga ? (
-                            <HoverTip content={gaEvidence(ga).tooltip}>
+                            <HoverTip content={gaEvidence(ga, tEvidence).tooltip}>
                               <Badge
                                 variant="outline"
                                 className="gap-1 text-xs font-normal tabular-nums"
                               >
                                 <TrendingUp className="h-3 w-3" />
-                                {gaEvidence(ga).label}
+                                {gaEvidence(ga, tEvidence).label}
                               </Badge>
                             </HoverTip>
                           ) : (
@@ -1128,9 +1132,9 @@ export function SuggestionsCard({
                             )
                           )}
                           {gsc?.badge && (
-                            <HoverTip content={GSC_BADGES[gsc.badge].tooltip}>
+                            <HoverTip content={t(`${GSC_BADGES[gsc.badge]}.tooltip`)}>
                               <Badge variant="outline" className="text-xs font-normal">
-                                {GSC_BADGES[gsc.badge].label}
+                                {t(`${GSC_BADGES[gsc.badge]}.label`)}
                               </Badge>
                             </HoverTip>
                           )}
@@ -1174,8 +1178,8 @@ export function SuggestionsCard({
                               action: tActions('dismissSuggestions'),
                             })}
                             disabled={busy}
-                            title="Dismiss suggestion"
-                            aria-label="Dismiss suggestion"
+                            title={t('dismissOne')}
+                            aria-label={t('dismissOne')}
                           >
                             <X className="h-3.5 w-3.5" />
                           </Button>

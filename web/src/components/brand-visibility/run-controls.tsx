@@ -118,7 +118,7 @@ export function RunSinglePromptDialog({
                   ) : (
                     <Play className="h-3.5 w-3.5" />
                   )}
-                  Run
+                  {t('run')}
                 </Button>
               </div>
             ))}

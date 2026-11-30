@@ -100,6 +100,9 @@ export function BulkActionBar({
   const tPlatforms = useTranslations('prompts.bulkPlatforms');
   const tTrack = useTranslations('prompts.trackNow');
   const tResume = useTranslations('prompts.bulkResume');
+  const tBar = useTranslations('prompts.bulkBar');
+  const tPrompts = useTranslations('prompts');
+  const tCommon = useTranslations('common');
   const pausedCount = count - activeCount;
   const progress = deleting && (
     <span role="status" className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -114,10 +117,12 @@ export function BulkActionBar({
   return (
     <div
       role="toolbar"
-      aria-label="Actions for the selected prompts"
+      aria-label={tBar('label')}
       className="flex flex-wrap items-center gap-2 border-b bg-muted/50 px-4 py-2"
     >
-      <span className="text-xs font-medium">{count} selected</span>
+      <span className="text-xs font-medium">
+        {tPrompts('suggestions.selectedCount', { count })}
+      </span>
       {progress}
       <div className="ms-auto flex flex-wrap items-center justify-end gap-1">
         {onTrackNow && trackNowCount > 0 && (
@@ -146,7 +151,7 @@ export function BulkActionBar({
             disabled={busy}
           >
             <Pause className="h-3 w-3" />
-            Pause{pausedCount > 0 ? ` ${activeCount}` : ''}
+            {pausedCount > 0 ? tBar('pauseCount', { count: activeCount }) : tBar('pause')}
           </Button>
         )}
         {pausedCount > 0 && resumeQuota && (
@@ -173,7 +178,7 @@ export function BulkActionBar({
             disabled={busy || (resumeQuota !== null && !resumeQuota.fits)}
           >
             <Play className="h-3 w-3" />
-            Resume{activeCount > 0 ? ` ${pausedCount}` : ''}
+            {activeCount > 0 ? tBar('resumeCount', { count: pausedCount }) : tBar('resume')}
           </Button>
         )}
         <DropdownMenu>
@@ -239,7 +244,7 @@ export function BulkActionBar({
           ) : (
             <Lightbulb className="h-3 w-3" />
           )}
-          Suggest content
+          {tPrompts('rowMenu.suggest')}
         </Button>
         <Button
           variant="outline"
@@ -249,14 +254,14 @@ export function BulkActionBar({
           disabled={busy}
         >
           <Trash2 className="h-3 w-3" />
-          Delete
+          {tCommon('delete')}
         </Button>
         <Button
           variant="ghost"
           size="sm"
           className="h-7 w-7 p-0"
           onClick={onClear}
-          aria-label="Clear selection"
+          aria-label={tBar('clear')}
         >
           <X className="h-3.5 w-3.5" />
         </Button>

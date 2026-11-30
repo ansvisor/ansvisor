@@ -208,7 +208,9 @@ export function ResponseDrawer({
                   />
                   {row.model ? `${platform} · ${row.model}` : platform}
                 </span>
-                {row.region && <span className={chip}>{formatRegionDisplay(row.region)}</span>}
+                {row.region && (
+                  <span className={chip}>{formatRegionDisplay(row.region, locale)}</span>
+                )}
                 <span className={chip}>{when}</span>
               </SheetDescription>
               <SheetTitle className="text-base leading-snug break-words">

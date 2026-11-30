@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 const DynamicPlatformCardRateChart = dynamic(
   () => import('./shopping_charts').then((m) => m.PlatformCardRateChartView),
@@ -152,6 +152,7 @@ const NO_SUMMARIES: CompetitorShoppingSummary[] = [];
 export default function ShoppingPage() {
   const t = useTranslations('shopping');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const { shown } = useBrandVisibilityShell();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
@@ -428,7 +429,7 @@ export default function ShoppingPage() {
               ? [{ key: 'platform', label: PLATFORM_LABELS[platform] ?? platform, value: platform }]
               : []),
             ...(region !== 'all'
-              ? [{ key: 'region', label: formatRegionDisplay(region), value: region }]
+              ? [{ key: 'region', label: formatRegionDisplay(region, locale), value: region }]
               : []),
           ],
           view: {
@@ -834,6 +835,7 @@ function FilterBar({
   platformOpts: string[];
   regionOpts: string[];
 }) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
       <FilterField label={t('filterDateRange')}>
@@ -884,7 +886,7 @@ function FilterBar({
               {(value) =>
                 value === 'all' || !value
                   ? t('page.allRegions')
-                  : formatRegionDisplay(String(value))
+                  : formatRegionDisplay(String(value), locale)
               }
             </SelectValue>
           </SelectTrigger>
@@ -892,7 +894,7 @@ function FilterBar({
             <SelectItem value="all">{t('page.allRegions')}</SelectItem>
             {regionOpts.map((r) => (
               <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
+                {formatRegionDisplay(r, locale)}
               </SelectItem>
             ))}
           </SelectContent>

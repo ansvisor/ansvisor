@@ -104,7 +104,7 @@ export function useMentionsExport({
       platform: filters.platform
         ? mentionPlatformLabel(filters.platform)
         : tFilters('allPlatforms'),
-      country: filters.region ? regionLabel(filters.region) : tFilters('allCountries'),
+      country: filters.region ? regionLabel(filters.region, locale) : tFilters('allCountries'),
       topic: filters.topic ? topic : tFilters('allTopics'),
       search: filters.q.trim(),
     };

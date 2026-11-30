@@ -176,6 +176,7 @@ function LowSampleBadge() {
 }
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
+  const t = useTranslations('competitors.h2h');
   return (
     <Badge
       variant="outline"
@@ -189,7 +190,7 @@ function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'ne
           'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
       )}
     >
-      {sentiment}
+      {t('sentimentValue', { sentiment })}
     </Badge>
   );
 }
@@ -907,13 +908,13 @@ function ModelSubGroup({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            title="View latest AI response"
+            title={t('h2h.viewLatest')}
             disabled={openingLatest}
             onClick={(e) => {
               e.stopPropagation();
               void viewLatest();
             }}
-            aria-label="View latest AI response"
+            aria-label={t('h2h.viewLatest')}
           >
             {openingLatest ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -927,7 +928,7 @@ function ModelSubGroup({
       {expanded && hasHistory && (
         <div className="border-t bg-muted/20 px-3 py-2">
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium mb-1.5">
-            Previous runs
+            {t('h2h.previousRuns')}
           </p>
           {runsFailed ? (
             <p className="py-2 text-xs text-muted-foreground">{t('h2h.loadError')}</p>
@@ -939,11 +940,13 @@ function ModelSubGroup({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[10px] h-7">Date</TableHead>
+                  <TableHead className="text-[10px] h-7">{t('h2h.date')}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{brandName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{competitorName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{t('h2h.diff')}</TableHead>
-                  <TableHead className="text-[10px] h-7 text-center">Sentiment</TableHead>
+                  <TableHead className="text-[10px] h-7 text-center">
+                    {t('h2h.sentiment')}
+                  </TableHead>
                   <TableHead className="text-[10px] h-7 w-[60px]" />
                 </TableRow>
               </TableHeader>
@@ -972,12 +975,12 @@ function ModelSubGroup({
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6"
-                        title="View AI response"
+                        title={t('h2h.viewResponse')}
                         onClick={(e) => {
                           e.stopPropagation();
                           onViewResult(row.resultId);
                         }}
-                        aria-label="View AI response"
+                        aria-label={t('h2h.viewResponse')}
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
@@ -1438,7 +1441,7 @@ function GapStrengthList({
                     {t('h2h.them')}: {group.avgCompetitorScore}
                   </span>
                   {hasMultiple ? (
-                    <span>{group.items.length} models</span>
+                    <span>{t('h2h.models', { count: group.items.length })}</span>
                   ) : group.items[0].modelUsed || group.items[0].platform ? (
                     <ModelBadge
                       model={group.items[0].modelUsed || group.items[0].platform}
