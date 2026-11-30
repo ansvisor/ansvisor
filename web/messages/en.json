@@ -18546,6 +18546,19 @@
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
     "chatSettings": "Chat",
+    "nav": {
+      "label": "Settings sections",
+      "back": "Settings",
+      "backLabel": "Leave Settings and go back to your home page",
+      "billing": "Plans & billing",
+      "rolesAccess": "Team & access",
+      "groups": {
+        "account": "Account",
+        "workspace": "Workspace",
+        "brandData": "Brand & data",
+        "chatApi": "Chat & API"
+      }
+    },
     "whiteLabel": {
       "title": "White label",
       "description": "Your agency's brand on what you send clients: your logo, main color, company name and footer instead of Ansvisor's.",
@@ -18987,7 +19000,7 @@
       "trialNote": "Your free trial comes with a starter AI credit. Starting your plan gives its full monthly AI usage.",
       "trialWarning": "Your trial AI credit is almost used. Starting your plan now gives its full monthly AI usage.",
       "trialEnds": "The trial ends on {date}",
-      "morePlans": "A bigger plan below comes with more.",
+      "morePlans": "A bigger plan, under Plans, comes with more.",
       "features": {
         "improve": "Improve suggestions",
         "content": "Content Editor (briefs, Content Agent, quality checks)",
@@ -19009,7 +19022,11 @@
       },
       "chat": "Agent Chat runs on your own AI key, so it doesn't use this allowance.",
       "chatMetered": "Chat uses this allowance too. Chat on your own AI key isn't counted.",
-      "failed": "Couldn't read this period's AI usage. Try again later."
+      "failed": "Couldn't read this period's AI usage. Try again later.",
+      "short": "Shared by the app's AI features",
+      "shortChat": "Shared by Chat and the app's AI features",
+      "howShared": "How AI usage is shared",
+      "breakdown": "What used it"
     },
     "addOns": {
       "title": "Add-ons",
@@ -19094,7 +19111,10 @@
           "stepsLead": "Each step takes its rate off the part above it:",
           "step": "{percent}% off above {from}/{interval, select, year {yr} other {mo}}",
           "yours": "· yours",
-          "nextTag": "· next"
+          "nextTag": "· next",
+          "how": "How the volume discount works",
+          "base": "base",
+          "markPercent": "{percent}% off"
         },
         "unit": "<b>1 slot</b> = 1 prompt tracked in 1 location on that platform, every day.",
         "unitInfo": "What is a slot?",
@@ -19111,6 +19131,8 @@
         "extraOn": "Extra slots on {platform}",
         "was": "was {slots}",
         "undo": "Undo",
+        "groupIncluded": "Included in your plan",
+        "groupAdd": "Add a platform",
         "footer": "Prices follow what each platform costs to track: some answers take more work (for example Perplexity). Yearly: 2 months free."
       },
       "tracking": {
@@ -19134,6 +19156,9 @@
         "title": "AI usage top-up",
         "description": "One payment. Adds AI usage, briefs and opportunities until your plan renews on {date}; it doesn't renew.",
         "descriptionNoDate": "One payment. Adds AI usage, briefs and opportunities until your plan renews; it doesn't renew.",
+        "short": "One payment · until {date} · doesn't renew",
+        "shortNoDate": "One payment · until your plan renews · doesn't renew",
+        "what": "What a top-up adds",
         "label": "AI usage top-ups",
         "none": "None",
         "option": "+{multiplier}x",
@@ -19306,6 +19331,13 @@
     "invoiceAmount": "Amount",
     "invoiceStatus": "Status",
     "invoiceDownload": "Download",
+    "invoiceDownloadOne": "Download invoice {number}",
+    "billingTabs": {
+      "label": "Billing views",
+      "addOns": "Add-ons",
+      "plans": "Plans",
+      "invoices": "Invoices"
+    },
     "noInvoices": "No invoices yet.",
     "noSubscription": "No active subscription found.",
     "planChanged": "Plan updated successfully.",
@@ -19324,15 +19356,24 @@
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth can add more of this any time, on Settings › Billing: extra tracking, extra brands and AI usage top-ups.",
+      "includes": "This includes:",
+      "everythingIn": "Everything in {plan}, plus:",
+      "mostPopular": "Most popular",
+      "yourPlan": "Your plan",
+      "customName": "Custom",
+      "customTagline": "For large companies and agencies managing AI visibility at scale.",
+      "customFrom": "From",
       "starter": {
         "tagline": "For small teams getting started with AI visibility monitoring and optimization.",
-        "engines": "ChatGPT & Gemini tracking",
+        "engines": "2 AI platforms",
+        "enginesHint": "ChatGPT and Google Gemini",
         "extras": ["MCP & API access"],
         "extrasChat": ["Chat and Agents"]
       },
       "growth": {
         "tagline": "For growing teams that want to monitor AI visibility and optimize content for AI search.",
-        "engines": "ChatGPT, Gemini, Google AI Mode and Google AI Overviews tracking",
+        "engines": "5 AI platforms",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode",
         "extras": ["Multi-region tracking", "White-label reports & exports", "Looker Studio"],
         "extrasChat": ["Chat and Agents", "Full auto, with agents that publish on their own"]
       },
@@ -19424,14 +19465,22 @@
       "zed": "Add to your Zed settings.json."
     },
     "apiKeys_name": "Name",
-    "agent_description": "Ansvisor's Chat answers with an AI model on your own account with its provider, so the usage is billed to that account rather than to Ansvisor. Add a key for one or more providers and choose the one Chat uses. Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_description": "Ansvisor's Chat answers with an AI model on your own account with its provider, so the usage is billed to that account rather than to Ansvisor. Add a key for one or more providers and choose the one Chat uses.",
+    "agent_tagline": "Run Chat on your own AI account",
+    "agent_taglineMetered": "Run Chat and agents on your own AI account",
+    "agent_howItWorks": "How your own AI key works",
+    "agent_encrypted": "Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_keyInUse": "Key in use",
+    "agent_otherProviders": "Other providers",
+    "agent_allProviders": "Providers",
+    "agent_otherProvidersNote": "Billed to your own account with each provider",
     "agent_usedByChat": "Used by Chat",
     "agent_keySaved": "Key saved",
     "agent_savedAt": "Saved {date}",
     "agent_savedBy": "by {email}",
     "agent_modelInUse": "Model {model}",
     "agent_noKey": "No key yet. Chat stays locked for everyone in this organization until a key is saved.",
-    "agent_descriptionMetered": "Chat runs on your plan's monthly AI limit. On the Enterprise plan, an admin can connect your own account with an AI provider instead: Chat then runs on it, and the provider bills that account. Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_descriptionMetered": "Chat runs on your plan's monthly AI limit. On the Enterprise plan, an admin can connect your own account with an AI provider instead: Chat then runs on it, and the provider bills that account.",
     "agent_kept": "Your saved key keeps running Chat until {date}. After that, Chat uses your plan's monthly AI limit. Own AI keys come with the Enterprise plan.",
     "agent_locked": "Own AI keys come with the Enterprise plan. Chat runs on your plan's monthly AI limit.",
     "agent_comparePlans": "Compare plans",
@@ -19487,6 +19536,8 @@
       "month": "This month: about <b>{used}</b> of {cap} · renews {date}",
       "monthNoDate": "This month: about <b>{used}</b> of {cap}",
       "estimated": "Estimated",
+      "how": "How the agent limit works",
+      "pauses": "Agents pause at the limit and start again next month.",
       "progress": "This month's agent use of the limit",
       "unreadable": "This month's use couldn't be read just now. Reload the page in a minute.",
       "unavailable": "This limit can't be changed yet. Try again after the next update.",

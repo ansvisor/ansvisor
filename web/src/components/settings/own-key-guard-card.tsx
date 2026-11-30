@@ -16,6 +16,7 @@ import {
   type OwnKeyGuard,
 } from '@/lib/chat/own-key-guard';
 import { cn } from '@/lib/utils';
+import { InfoTip } from './info-tip';
 
 /** From this share of the guard the bar turns amber, as the notices say (PR 10). */
 const WARN_AT = 0.8;
@@ -101,15 +102,26 @@ export function OwnKeyGuardCard({
 
   return (
     <Card data-slot="own-key-guard">
-      <CardHeader>
-        <CardTitle className="text-base">{t('title')}</CardTitle>
-        <CardDescription>{t('description', range)}</CardDescription>
+      <CardHeader className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="text-base">{t('title')}</CardTitle>
+          <CardDescription className="flex flex-wrap items-center gap-1.5">
+            <span>{t('description', range)}</span>
+            {/* How the estimate and the pause work, on hover. */}
+            <InfoTip label={t('how')} text={t('note')} />
+          </CardDescription>
+        </div>
+        {guard !== null && (
+          <Badge variant="outline" className="font-normal text-muted-foreground">
+            {t('estimated')}
+          </Badge>
+        )}
       </CardHeader>
-      <CardContent className="space-y-3">
+      <CardContent>
         {guard === null ? (
           <p className="text-sm text-muted-foreground">{t('unreadable')}</p>
         ) : (
-          <>
+          <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="own-key-guard" className="text-sm font-medium">
                 {t('label')}
@@ -138,23 +150,16 @@ export function OwnKeyGuardCard({
                   {t('save')}
                 </Button>
               </div>
-              <p className={cn('text-xs', valid ? 'text-muted-foreground' : 'text-destructive')}>
-                {valid ? t('note') : t('range', range)}
-              </p>
+              {!valid && <p className="text-xs text-destructive">{t('range', range)}</p>}
             </div>
-            <div className="space-y-1.5 border-t pt-3">
-              <p className="flex flex-wrap items-center gap-2 text-sm">
-                <span>
-                  {t.rich(renews ? 'month' : 'monthNoDate', {
-                    used: dollars(guard.usedUsd),
-                    cap: limitOf(guard.capUsd),
-                    date: renews ?? '',
-                    b: (chunks) => <b className="font-semibold">{chunks}</b>,
-                  })}
-                </span>
-                <Badge variant="outline" className="font-normal text-muted-foreground">
-                  {t('estimated')}
-                </Badge>
+            <div className="space-y-1.5">
+              <p className="text-sm">
+                {t.rich(renews ? 'month' : 'monthNoDate', {
+                  used: dollars(guard.usedUsd),
+                  cap: limitOf(guard.capUsd),
+                  date: renews ?? '',
+                  b: (chunks) => <b className="font-semibold">{chunks}</b>,
+                })}
               </p>
               <div
                 role="progressbar"
@@ -176,8 +181,9 @@ export function OwnKeyGuardCard({
                   style={{ width: `${Math.round(share * 100)}%` }}
                 />
               </div>
+              <p className="text-xs text-muted-foreground">{t('pauses')}</p>
             </div>
-          </>
+          </div>
         )}
       </CardContent>
     </Card>

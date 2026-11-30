@@ -21,6 +21,8 @@ vi.mock('@/lib/when-idle', () => ({
  * and managers only, and none off the menu.
  */
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));

@@ -1371,7 +1371,7 @@
         },
         {
           "heading": "Which agent used the most AI",
-          "text": "To compare agents, open **Settings › Billing**. Under **This period's AI usage**, **By agent** lists the 5 agents that used the most this period, highest first, then **Other agents** and what used the rest: **Chat (no agent)**, the Content Editor, the Action Center and Improve. Click an agent to open its page. A deleted agent's use shows as **Deleted agent**, and an agent you can't see counts in **Other agents**. The AI usage meter's panel names the top one, for example **Top agent this period: Weekly report · 12%**."
+          "text": "To compare agents, open **Settings › Plans & billing**. In the plan summary at the top, under **This period's AI usage**, click **What used it**: **By agent** lists the 5 agents that used the most this period, highest first, then **Other agents** and what used the rest: **Chat (no agent)**, the Content Editor, the Action Center and Improve. Click an agent to open its page. A deleted agent's use shows as **Deleted agent**, and an agent you can't see counts in **Other agents**. The AI usage meter's panel names the top one, for example **Top agent this period: Weekly report · 12%**."
         },
         {
           "heading": "What this agent did",
@@ -5647,15 +5647,15 @@
         "credit pack"
       ],
       "plan": "starter",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Settings › Billing** sells more for your plan. On Growth, **Add more to your plan** adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
+          "text": "**Settings › Plans & billing** sells more for your plan, under **Add-ons**, the view it opens on. On Growth, it adds slots, extra brands and AI usage top-ups, picked together and paid once. Enterprise buys the same slots, extra brands and AI usage top-ups, at the same prices; extra brands add to the brands your contract includes. A contract with unlimited brands isn't offered extra brands. **Add-ons** shows AI credit you have left and the packs you bought. Everything is paid with Stripe, added only after the payment goes through, and shown on your invoice."
         },
         {
           "heading": "Slots",
-          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. **Current Plan** shows the most answers a month your plan and slots give and the price of 1,000; the cart shows the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). Under **Slots**, each platform shows how many slots are used, your total and what is included. Click **+** or **−** to add or remove 100 slots on it.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
+          "text": "A slot tracks one prompt in one location on one platform, every day. Hover the **(i)** next to **Extra slots** to see this again. The plan summary shows the most answers a month your plan and slots give and the price of 1,000; the cart, the same for your pick. Your plan includes slots on its own platforms (Growth: 250 on each standard platform). The table lists them under **Included in your plan**, the rest under **Add a platform**. Click **+** or **−** to add or remove 100 slots.\n\nPrices per 100 slots a month: $15 on the standard platforms, $45 on ChatGPT Ads and Meta AI, $60 on Perplexity, Claude, Grok and Microsoft Copilot. On a yearly plan, prices are yearly, with 2 months free. Add-ons follow your plan's billing period.\n\nYou can't go below the slots a platform uses: remove it from some prompts first."
         },
         {
           "heading": "Meta AI slots",
@@ -5663,7 +5663,7 @@
         },
         {
           "heading": "Volume discount",
-          "text": "The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. The card shows your discount and what to add for the next step. It applies to slots only; a plan discount code stays on your plan."
+          "text": "The more slots you add, the less each costs: 5% off the part of your monthly slots price above $500, 10% above $1,000, 15% above $2,000 and 20% above $4,000. A bar with marks at $500, $1k, $2k and $4k fills as you add slots, and a line says your discount and what to add for the next step; its **(i)** lists the steps. It applies to slots only; a plan discount code stays on your plan."
         },
         {
           "heading": "Add more to your plan (Growth)",
@@ -5671,7 +5671,7 @@
         },
         {
           "heading": "Review and pay",
-          "text": "Pick what you want. The cart then shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added or removed and what was charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit for your next invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if your plan is set to end, keep it first."
+          "text": "Pick what you want. The cart, **Your add-ons**, stays in view and shows what you pay today, also on the button, and marks your plan as already paid. Click **Review and pay**. The window shows your new slots and limits, the volume discount, what is **Due today** (the rest of this period for slots and brands, and a top-up in full) and your total from the next renewal. **Pay** charges the card on file once. The cart then says what was added, removed and charged, or why it failed, changing nothing. Payment not confirmed? Check **Invoices** before retrying. Fewer slots or brands leave a credit on later invoices. You can't go below what you use: pause prompts or remove brands first.\n\nOnly admins of an active Growth or Enterprise plan buy. In a free trial, start your plan first; if it is set to end, keep it first."
         },
         {
           "heading": "AI credit packs (no longer sold)",
@@ -5703,7 +5703,7 @@
         },
         {
           "heading": "What the monthly AI allowance covers",
-          "text": "The plan cards in **Settings › Billing** give a rough guide: Starter's monthly AI allowance writes up to 25 new pages or optimizes up to 50 pages, and Growth's up to 125 or 250. The allowance is shared with Chat, agents and the other AI features, so using those leaves fewer pages. Longer pages and a costlier AI model use more of it."
+          "text": "The plan cards under **Plans** in **Settings › Plans & billing** give a rough guide: Starter's monthly AI allowance writes up to 25 new pages or optimizes up to 50 pages, and Growth's up to 125 or 250. The allowance is shared with Chat, agents and the other AI features, so using those leaves fewer pages. Longer pages and a costlier AI model use more of it."
         }
       ]
     },
@@ -5730,7 +5730,7 @@
         "connect my ai account"
       ],
       "plan": "enterprise",
-      "updated": "2026-11-01",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5738,11 +5738,11 @@
         },
         {
           "heading": "Add a key",
-          "text": "1. Open **Settings › AI Providers**. Only admins can add, replace or remove keys.\n2. Click **Add key** next to the provider and paste the key.\n3. If you save keys for more than one provider, click **Use for Chat** next to the one Chat should run on.\n\nKeys are stored encrypted, and nobody can read a saved key back. If the server can no longer read the saved key, Chat stops rather than run on your plan's monthly AI limit: save the key again."
+          "text": "1. Open **Settings › AI Providers**. Only admins can add, replace or remove keys.\n2. Under **Other providers**, find the provider's card and click **Add key**, then paste the key.\n3. If you save keys for more than one provider, click **Use for Chat** on the one Chat should run on.\n\nThe key Chat uses sits on its own card at the top, marked **Used by Chat**, with its model, its last four characters, when and by whom it was saved, and whether it works. Its **Test**, **Replace** and the bin icon to remove it are on that card. Hover the **(i)** next to the page's title for how own keys work.\n\nKeys are stored encrypted, and nobody can read a saved key back. If the server can no longer read the saved key, Chat stops rather than run on your plan's monthly AI limit: save the key again."
         },
         {
           "heading": "Agents on your key",
-          "text": "Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use next to it. Chat you use yourself doesn't count toward it.\n\nAnsvisor measures what agents use at the providers' list prices, so these numbers are estimates of your bill. At the limit, agents pause, and they can't be run by hand either. They start again by themselves when the month renews or when an admin raises the limit. Set a spending limit with your provider too: its bill is the real one."
+          "text": "Agents run on the key too. Each agent's **Max per run** and **Monthly cap** still apply, and one more limit covers all agents on the key together: **Agents on your key**, under the keys. It starts at $250 a month; an admin can set it from $10 to $10,000, but can't turn it off. Only admins see it, with this month's use, marked **Estimated**; its **(i)** explains the estimate. Chat you use yourself doesn't count toward it.\n\nAnsvisor measures what agents use at the providers' list prices, so these numbers are estimates of your bill. At the limit, agents pause, and they can't be run by hand either. They start again by themselves when the month renews or when an admin raises the limit. Set a spending limit with your provider too: its bill is the real one."
         },
         {
           "heading": "When agents near the limit",
@@ -5785,7 +5785,7 @@
         "when does my plan end"
       ],
       "plan": "starter",
-      "updated": "2026-11-18",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5793,11 +5793,11 @@
         },
         {
           "heading": "Cancel",
-          "text": "In **Settings › Billing**, an admin clicks **Cancel Subscription**. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period."
+          "text": "In **Settings › Plans & billing**, an admin opens **Plans** and clicks **Cancel Subscription**, the small link at the bottom of the plans. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period."
         },
         {
           "heading": "While the plan runs out",
-          "text": "A thin band at the top of every page reads **Your plan ends on** and the date. For a canceled free trial, it says the trial ends on that date and the plan won't start.\n\nAn admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** in **Settings › Billing** does the same. Other members see a note to ask an admin.\n\nThe band's close button hides it in that browser tab. It comes back in a new tab, after the browser is closed, and when the plan is canceled to another date."
+          "text": "A thin band at the top of every page reads **Your plan ends on** and the date. For a canceled free trial, it says the trial ends on that date and the plan won't start.\n\nAn admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** under **Plans** in **Settings › Plans & billing** does the same; while the plan runs out, the page opens on **Plans**. Other members see a note to ask an admin.\n\nThe band's close button hides it in that browser tab. It comes back in a new tab, after the browser is closed, and when the plan is canceled to another date."
         },
         {
           "heading": "When the plan has ended",
@@ -6418,7 +6418,7 @@
         "ai used up"
       ],
       "plan": "starter",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6426,7 +6426,7 @@
         },
         {
           "heading": "Where you see it",
-          "text": "- The **AI** button at the top right of each page reads **Trial credit**, then **Almost used** from 80%, and **Used up** once it's spent. Click it to see what the credit covers and when the trial ends.\n- The AI usage card in **Settings › Billing** shows the same.\n- From 80%, a note under the page header says the credit is almost used."
+          "text": "- The **AI** button at the top right of each page reads **Trial credit**, then **Almost used** from 80%, and **Used up** once it's spent. Click it to see what the credit covers and when the trial ends.\n- The plan summary at the top of **Settings › Plans & billing** shows the same.\n- From 80%, a note under the page header says the credit is almost used."
         },
         {
           "heading": "Start your plan now",

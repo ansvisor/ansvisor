@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Download, AlertCircle, RotateCw } from 'lucide-react';
 import {
@@ -25,12 +25,21 @@ interface Invoice {
   pdfUrl: string | null;
 }
 
-export function InvoiceList() {
+/**
+ * The workspace's Stripe invoices, each with its PDF. `onCount` is told how
+ * many there are once they are read (Billing's Invoices tab shows it).
+ */
+export function InvoiceList({ onCount }: { onCount?: (count: number) => void } = {}) {
   const t = useTranslations('settings');
   const tCommon = useTranslations('common');
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // The latest `onCount`, so a new one from the page doesn't read the invoices again.
+  const countTo = useRef(onCount);
+  useEffect(() => {
+    countTo.current = onCount;
+  });
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -42,7 +51,9 @@ export function InvoiceList() {
         const message = !Array.isArray(body) ? body.error : undefined;
         throw new Error(message || 'Failed to load invoices');
       }
-      setInvoices(Array.isArray(body) ? body : []);
+      const list = Array.isArray(body) ? body : [];
+      setInvoices(list);
+      countTo.current?.(list.length);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load invoices');
     } finally {
@@ -136,6 +147,7 @@ export function InvoiceList() {
                   href={inv.pdfUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  aria-label={t('invoiceDownloadOne', { number: inv.number ?? '—' })}
                   className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                 >
                   <Download className="h-4 w-4" />

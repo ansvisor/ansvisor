@@ -77,7 +77,8 @@ export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
             : tCards('seats', { count: limits.maxTeamMembers }),
       },
       { text: tCards('prompts', { count: limits.maxPrompts }), expandable },
-      { text: tCards(`${planId}.engines`) },
+      // How many AI platforms it tracks, the platforms named on hover.
+      { text: tCards(`${planId}.engines`), hint: tCards(`${planId}.enginesHint`) },
       { text: tCards('briefs', { count: limits.maxBriefGenerations }) },
       { text: tCards('audits', { count: limits.maxSiteAudits }) },
     ];

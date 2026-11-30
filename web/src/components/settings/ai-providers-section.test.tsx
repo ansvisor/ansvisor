@@ -137,6 +137,89 @@ describe('AiProvidersSection', () => {
     expect(container.textContent).not.toContain('No key yet');
   });
 
+  it('shows the key Chat uses on its own card on top, every other provider in a grid', async () => {
+    access = { state: 'plan' };
+    await render();
+    const inUse = container.querySelector<HTMLElement>('section[data-slot="key-in-use"]')!;
+    expect(inUse.getAttribute('aria-label')).toBe('Key in use');
+    // Only the key in use is in it: provider, Used by Chat, model, masked key, saved by.
+    expect(
+      [...inUse.querySelectorAll('[data-provider]')].map((el) => el.getAttribute('data-provider')),
+    ).toEqual(['anthropic']);
+    expect(inUse.textContent).toContain('Anthropic');
+    expect(inUse.textContent).toContain('Used by Chat');
+    expect(inUse.textContent).toContain('…abcd');
+    expect(inUse.textContent).toContain('Model claude-sonnet-5');
+    expect(inUse.textContent).toContain('by ada@acme.test');
+    expect(inUse.querySelector('[data-slot="key-health"]')?.textContent).toBe('Not checked yet');
+    expect(button(inUse, 'Test')).toBeDefined();
+    expect(button(inUse, 'Replace')).toBeDefined();
+    expect(inUse.querySelector('button[aria-label="Remove key: Anthropic"]')).not.toBeNull();
+    // Never more of the key than its last four characters.
+    expect([...container.querySelectorAll('code')].map((c) => c.textContent)).toEqual([
+      '…abcd',
+      '…wxyz',
+    ]);
+
+    const grid = container.querySelector<HTMLElement>(
+      'section[aria-labelledby="ai-providers-others"]',
+    )!;
+    expect(grid.querySelector('h3')?.textContent).toBe('Other providers');
+    expect(
+      [...grid.querySelectorAll('[data-provider]')].map((el) => el.getAttribute('data-provider')),
+    ).toEqual(['openai', 'google', 'azure', 'openrouter']);
+    expect(grid.querySelector('.md\\:grid-cols-2')).not.toBeNull();
+    expect(button(row('google'), 'Add key')).toBeDefined();
+    expect(button(row('openai'), 'Use for Chat')).toBeDefined();
+  });
+
+  it('says in short what own keys are for, the rest on the (i), and that keys are stored encrypted', async () => {
+    await render();
+    const tip = container.querySelector<HTMLElement>(
+      'button[aria-label="How your own AI key works"]',
+    )!;
+    expect(tip.closest('p')?.textContent?.startsWith('Run Chat on your own AI account')).toBe(true);
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)!.textContent).toContain(
+      'Add a key for one or more providers and choose the one Chat uses.',
+    );
+    expect(container.textContent).toContain(
+      'Keys are stored encrypted; Ansvisor support cannot read them.',
+    );
+  });
+
+  it('wires the key in use’s buttons as before: Test, Replace and Remove', async () => {
+    access = { state: 'plan' };
+    await render();
+    const inUse = () => container.querySelector<HTMLElement>('section[data-slot="key-in-use"]')!;
+    await act(async () => button(inUse(), 'Test').click());
+    expect(fetchMock).toHaveBeenCalledWith('/api/settings/ai-providers/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider: 'anthropic' }),
+    });
+    act(() => button(inUse(), 'Replace').click());
+    expect(inUse().querySelector('form #ai-provider-anthropic-key')).not.toBeNull();
+    act(() => button(inUse(), 'Cancel').click());
+    act(() =>
+      inUse().querySelector<HTMLElement>('button[aria-label="Remove key: Anthropic"]')!.click(),
+    );
+    await act(async () => button(document.body, 'Remove').click());
+    expect(fetchMock).toHaveBeenCalledWith('/api/settings/ai-providers?provider=anthropic', {
+      method: 'DELETE',
+    });
+  });
+
+  it('shows no key in use below Enterprise: every provider in the grid', async () => {
+    access = { state: 'locked' };
+    await render();
+    expect(container.querySelector('section[data-slot="key-in-use"]')).toBeNull();
+    const grid = container.querySelector<HTMLElement>(
+      'section[aria-labelledby="ai-providers-others"]',
+    )!;
+    expect(grid.querySelector('h3')?.textContent).toBe('Providers');
+    expect(grid.querySelectorAll('[data-provider]')).toHaveLength(5);
+  });
+
   it('switches Chat to another saved provider', async () => {
     await render();
     await act(async () => button(row('openai'), 'Use for Chat').click());

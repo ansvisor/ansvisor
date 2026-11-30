@@ -395,6 +395,79 @@ describe('the add-ons card', () => {
     expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
   });
 
+  it('shows the volume discount as a step bar, filled to the extra tracking picked, with the next step', async () => {
+    await render({ slots: SLOTS });
+    const fill = () =>
+      document.querySelector<HTMLElement>('[data-slot="slots-step-fill"]')!.style.width;
+    const steps = () =>
+      [...document.querySelectorAll('[data-slot="slots-step-bar"] ol li')].map((li) => [
+        li.textContent,
+        li.getAttribute('aria-current'),
+      ]);
+    expect(fill()).toBe('0%');
+    expect(steps()).toEqual([
+      ['$0base', null],
+      ['$5005% off', null],
+      ['$1,00010% off', null],
+      ['$2,00015% off', null],
+      ['$4,00020% off', null],
+    ]);
+    expect(container.textContent).toContain(
+      'Add $500 more a month for 5% off the part above $500.',
+    );
+
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    for (let i = 0; i < 9; i++) await click(more);
+    // $540 a month: the first stretch full, then $40 of the $500 to the next step.
+    expect(fill()).toBe('21.6%');
+    expect(steps()[1]).toEqual(['$5005% off', 'step']);
+    expect(container.textContent).toContain(
+      'Add $460 more a month for 10% off the part above $1,000.',
+    );
+    // How the steps work, on the (i) beside it, a step a sentence.
+    const how = document.querySelector<HTMLElement>(
+      'button[aria-label="How the volume discount works"]',
+    )!;
+    expect(document.getElementById(how.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Each step takes its rate off the part above it: 5% off above $500/mo. 10% off above $1,000/mo. 15% off above $2,000/mo. 20% off above $4,000/mo.',
+    );
+  });
+
+  it('lists the platforms in the plan, then those to add, with the same columns and steppers', async () => {
+    await render({ slots: SLOTS });
+    const group = (slot: string) =>
+      [...document.querySelectorAll(`tbody[data-slot="${slot}"] tr`)].map(
+        (tr) => tr.getAttribute('data-platform') ?? tr.textContent,
+      );
+    expect(group('slots-included')).toEqual(['Included in your plan', 'chatgpt-web']);
+    expect(group('slots-add')).toEqual(['Add a platform', 'claude-web']);
+    for (const platform of ['ChatGPT', 'Claude']) {
+      expect(document.querySelector(`[aria-label="100 more ${platform} slots"]`)).not.toBeNull();
+      expect(document.querySelector(`[aria-label="100 fewer ${platform} slots"]`)).not.toBeNull();
+      expect(document.querySelector(`[aria-label="Extra slots on ${platform}"]`)).not.toBeNull();
+    }
+    expect(document.querySelectorAll('thead th')).toHaveLength(5);
+  });
+
+  it('says the slots in short, what a slot is on the (i), and asks to pay once', async () => {
+    await render({ slots: SLOTS });
+    const description = container.querySelector(
+      '[data-slot="plan-slots"] [data-slot="card-description"]',
+    )!;
+    expect(description.querySelector('span')?.textContent).toBe(
+      'Growth includes 250 slots on each standard platform.',
+    );
+    const tip = description.querySelector<HTMLElement>('button[aria-label="What is a slot?"]')!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Choose extra slots on any platform; you can lower any of them, down to 0. 1 slot = 1 prompt tracked in 1 location on that platform, every day.',
+    );
+    expect(
+      [...document.querySelectorAll('button')].filter((b) =>
+        b.textContent?.startsWith('Review and pay'),
+      ),
+    ).toHaveLength(1);
+  });
+
   it('shows the answers a month and price per 1,000 the picked slots give', async () => {
     await render({ slots: SLOTS });
     expect(container.textContent).not.toContain('answers a month');
@@ -551,5 +624,19 @@ describe('the add-ons card', () => {
   it('says when it can’t be read', async () => {
     await render(null);
     expect(container.textContent).toContain('Couldn’t read your add-ons.'.replace('’', "'"));
+  });
+});
+
+describe('stepBarFill', () => {
+  it('gives each stretch between two steps an equal part of the bar', async () => {
+    const { stepBarFill } = await import('./plan-slots-section');
+    expect(stepBarFill(0)).toBe(0);
+    expect(stepBarFill(25_000)).toBe(10);
+    expect(stepBarFill(50_000)).toBe(20);
+    expect(stepBarFill(75_000)).toBe(30);
+    expect(stepBarFill(300_000)).toBe(70);
+    expect(stepBarFill(400_000)).toBe(80);
+    expect(stepBarFill(800_000)).toBe(100);
+    expect(stepBarFill(5_000_000)).toBe(100);
   });
 });

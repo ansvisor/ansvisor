@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { refusalError } from '@/lib/server-error';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,6 +30,7 @@ import { formatDate } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import type { KeyFailureClass } from '@/lib/agent/key-errors';
 import { cn } from '@/lib/utils';
+import { InfoTip } from './info-tip';
 import {
   AI_PROVIDERS,
   DEFAULT_MODELS,
@@ -321,234 +321,268 @@ export function AiProvidersSection() {
   // Chat runs on the key (Enterprise, or a kept key): its health and Test show.
   const metered = access.state === 'plan' || access.state === 'kept';
 
+  /**
+   * One provider: its name and the key saved for it, or what it is, with the
+   * buttons an admin has (Use for Chat, Test, Add key or Replace, Remove) and
+   * the key's form while it is open. The key Chat uses is drawn larger, on top.
+   */
+  const renderProvider = (provider: AiProvider, prominent = false) => {
+    const row = byProvider.get(provider);
+    return (
+      <div
+        key={provider}
+        className={cn('@container space-y-4 p-4', !prominent && 'rounded-xl border bg-card')}
+        data-provider={provider}
+      >
+        <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/50">
+              <ProviderIcon provider={provider} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className={cn('text-sm font-medium', prominent && 'text-base font-semibold')}>
+                  {name(provider)}
+                </p>
+                {row && locked ? (
+                  <Badge variant="secondary">{t('agent_notUsed')}</Badge>
+                ) : row?.active ? (
+                  <Badge
+                    variant="outline"
+                    className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                  >
+                    <CheckCircle2 className="h-3 w-3" />
+                    {t('agent_usedByChat')}
+                  </Badge>
+                ) : (
+                  row && <Badge variant="secondary">{t('agent_keySaved')}</Badge>
+                )}
+              </div>
+              {row ? (
+                <p className="text-xs text-muted-foreground">
+                  {row.last4 && <code className="font-mono">…{row.last4}</code>}
+                  {' · '}
+                  {t('agent_modelInUse', {
+                    model: chatModelId(provider, row.settings),
+                  })}
+                  {' · '}
+                  {t('agent_savedAt', { date: formatDate(row.setAt) })}
+                  {row.setByEmail && ` ${t('agent_savedBy', { email: row.setByEmail })}`}
+                </p>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  {t(`agent_providers.${provider}.about`)}
+                </p>
+              )}
+              {row && metered && <KeyHealthLine provider={provider} row={row} />}
+            </div>
+          </div>
+
+          {canAdmin && editing !== provider && (
+            <div className="flex shrink-0 items-center gap-2 ps-13 @lg:ps-0">
+              {row && !row.active && !locked && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={switching !== null}
+                  onClick={guard(() => void handleUse(provider), {
+                    action: tActions('switchAiProvider'),
+                  })}
+                >
+                  {switching === provider && <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />}
+                  {t('agent_useForChat')}
+                </Button>
+              )}
+              {row && metered && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  data-action="aiKey.test"
+                  disabled={testing !== null}
+                  onClick={guard(() => void handleTest(provider), {
+                    action: tActions('testAiKey'),
+                  })}
+                >
+                  {testing === provider && <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />}
+                  {testing === provider ? t('agent_testing') : t('agent_test')}
+                </Button>
+              )}
+              {/* A kept key is replaced, not joined by another provider's. */}
+              {!locked && (row || access.state !== 'kept') && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={guard(() => setEditing(provider), {
+                    action: tActions('saveAiKeys'),
+                  })}
+                >
+                  {row ? t('agent_replace') : t('agent_addKey')}
+                </Button>
+              )}
+              {row && (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`${t('agent_removeKey')}: ${name(provider)}`}
+                  className="text-muted-foreground hover:text-destructive"
+                  onClick={() => {
+                    setConfirmRemove(provider);
+                    setRemoveOpen(true);
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {canAdmin && editing === provider && (
+          <ProviderKeyForm
+            provider={provider}
+            saved={row?.settings ?? {}}
+            onCancel={() => setEditing(null)}
+            onSaved={async () => {
+              // Closed once the row shows the new key, not before.
+              await load();
+              setEditing(null);
+            }}
+          />
+        )}
+      </div>
+    );
+  };
+
+  // The key Chat uses, on its own card on top; every other provider below,
+  // two to a row. Below Enterprise (locked) no key is in use: each shows in
+  // the grid, as Not used on your plan.
+  const inUse = locked ? null : ((saved ?? []).find((row) => row.active)?.provider ?? null);
+  const others = AI_PROVIDERS.filter((provider) => provider !== inUse);
+
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4" />
-            {t('aiProviders')}
-          </CardTitle>
-          <CardDescription>
-            {t(access.state === 'open' ? 'agent_description' : 'agent_descriptionMetered')}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {saved === null ? (
-            <Skeleton className="h-64 w-full" />
-          ) : (
-            <>
-              {/* Only today's Agent Chat stays locked without a key. */}
-              {access.state === 'open' && !saved.some((row) => row.active) && (
-                <p className="text-sm text-muted-foreground">{t('agent_noKey')}</p>
-              )}
-              {access.state === 'kept' && (
-                <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <p>
-                    {t('agent_kept', { date: formatDate(access.until) })}{' '}
-                    <Link
-                      href="/dashboard/settings/billing"
-                      className="font-medium underline underline-offset-4"
-                    >
-                      {t('agent_comparePlans')}
-                    </Link>
-                  </p>
-                </div>
-              )}
-              {locked && (
-                <div className="flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                  <p>
-                    {t('agent_locked')}{' '}
-                    <Link
-                      href="/dashboard/settings/billing"
-                      className="font-medium underline underline-offset-4"
-                    >
-                      {t('agent_comparePlans')}
-                    </Link>
-                  </p>
-                </div>
-              )}
-              <div className="divide-y rounded-lg border bg-card">
-                {AI_PROVIDERS.map((provider) => {
-                  const row = byProvider.get(provider);
-                  return (
-                    <div
-                      key={provider}
-                      className="@container space-y-4 p-4"
-                      data-provider={provider}
-                    >
-                      <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border bg-muted/50">
-                            <ProviderIcon provider={provider} />
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-sm font-medium">{name(provider)}</p>
-                              {row && locked ? (
-                                <Badge variant="secondary">{t('agent_notUsed')}</Badge>
-                              ) : row?.active ? (
-                                <Badge
-                                  variant="outline"
-                                  className="gap-1 border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                                >
-                                  <CheckCircle2 className="h-3 w-3" />
-                                  {t('agent_usedByChat')}
-                                </Badge>
-                              ) : (
-                                row && <Badge variant="secondary">{t('agent_keySaved')}</Badge>
-                              )}
-                            </div>
-                            {row ? (
-                              <p className="text-xs text-muted-foreground">
-                                {row.last4 && <code className="font-mono">…{row.last4}</code>}
-                                {' · '}
-                                {t('agent_modelInUse', {
-                                  model: chatModelId(provider, row.settings),
-                                })}
-                                {' · '}
-                                {t('agent_savedAt', { date: formatDate(row.setAt) })}
-                                {row.setByEmail &&
-                                  ` ${t('agent_savedBy', { email: row.setByEmail })}`}
-                              </p>
-                            ) : (
-                              <p className="text-xs text-muted-foreground">
-                                {t(`agent_providers.${provider}.about`)}
-                              </p>
-                            )}
-                            {row && metered && <KeyHealthLine provider={provider} row={row} />}
-                          </div>
-                        </div>
+      <div className="space-y-1.5">
+        <h2 className="flex items-center gap-2 text-lg font-semibold">
+          <Sparkles className="h-4 w-4" />
+          {t('aiProviders')}
+        </h2>
+        <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground">
+          <span>{t(access.state === 'open' ? 'agent_tagline' : 'agent_taglineMetered')}</span>
+          <InfoTip
+            label={t('agent_howItWorks')}
+            text={t(access.state === 'open' ? 'agent_description' : 'agent_descriptionMetered')}
+          />
+        </p>
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <Lock className="h-3 w-3 shrink-0" aria-hidden />
+          {t('agent_encrypted')}
+        </p>
+      </div>
 
-                        {canAdmin && editing !== provider && (
-                          <div className="flex shrink-0 items-center gap-2 ps-13 @lg:ps-0">
-                            {row && !row.active && !locked && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                disabled={switching !== null}
-                                onClick={guard(() => void handleUse(provider), {
-                                  action: tActions('switchAiProvider'),
-                                })}
-                              >
-                                {switching === provider && (
-                                  <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />
-                                )}
-                                {t('agent_useForChat')}
-                              </Button>
-                            )}
-                            {row && metered && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                data-action="aiKey.test"
-                                disabled={testing !== null}
-                                onClick={guard(() => void handleTest(provider), {
-                                  action: tActions('testAiKey'),
-                                })}
-                              >
-                                {testing === provider && (
-                                  <Loader2 className="me-2 h-3.5 w-3.5 animate-spin" />
-                                )}
-                                {testing === provider ? t('agent_testing') : t('agent_test')}
-                              </Button>
-                            )}
-                            {/* A kept key is replaced, not joined by another provider's. */}
-                            {!locked && (row || access.state !== 'kept') && (
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={guard(() => setEditing(provider), {
-                                  action: tActions('saveAiKeys'),
-                                })}
-                              >
-                                {row ? t('agent_replace') : t('agent_addKey')}
-                              </Button>
-                            )}
-                            {row && (
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label={`${t('agent_removeKey')}: ${name(provider)}`}
-                                className="text-muted-foreground hover:text-destructive"
-                                onClick={() => {
-                                  setConfirmRemove(provider);
-                                  setRemoveOpen(true);
-                                }}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-
-                      {canAdmin && editing === provider && (
-                        <ProviderKeyForm
-                          provider={provider}
-                          saved={row?.settings ?? {}}
-                          onCancel={() => setEditing(null)}
-                          onSaved={async () => {
-                            // Closed once the row shows the new key, not before.
-                            await load();
-                            setEditing(null);
-                          }}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </>
+      {saved === null ? (
+        <Skeleton className="h-64 w-full" />
+      ) : (
+        <>
+          {/* Only today's Agent Chat stays locked without a key. */}
+          {access.state === 'open' && !saved.some((row) => row.active) && (
+            <p className="text-sm text-muted-foreground">{t('agent_noKey')}</p>
           )}
-
-          {!canAdmin && (
-            // Server-side, `/api/settings/ai-providers` PUT/PATCH/DELETE
-            // already refuse a non-admin role with a 403 — say so up front
-            // instead of offering buttons that end in an unhelpful toast.
+          {access.state === 'kept' && (
+            <div className="flex items-start gap-2 rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <p>
+                {t('agent_kept', { date: formatDate(access.until) })}{' '}
+                <Link
+                  href="/dashboard/settings/billing"
+                  className="font-medium underline underline-offset-4"
+                >
+                  {t('agent_comparePlans')}
+                </Link>
+              </p>
+            </div>
+          )}
+          {locked && (
             <div className="flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm">
               <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-              <div>
-                <p className="font-medium">{t('agent_adminOnly')}</p>
-                <p className="mt-1 text-muted-foreground">{t('agent_adminOnlyHint')}</p>
-              </div>
+              <p>
+                {t('agent_locked')}{' '}
+                <Link
+                  href="/dashboard/settings/billing"
+                  className="font-medium underline underline-offset-4"
+                >
+                  {t('agent_comparePlans')}
+                </Link>
+              </p>
             </div>
           )}
 
-          <Dialog open={removeOpen} onOpenChange={setRemoveOpen}>
-            <DialogContent className="sm:max-w-sm">
-              <DialogHeader>
-                <DialogTitle>{t('agent_removeKey')}</DialogTitle>
-                <DialogDescription>
-                  {confirmRemove &&
-                    t(metered ? 'agent_removeKeyConfirmChat' : 'agent_removeKeyConfirm', {
-                      provider: name(confirmRemove),
-                    })}
-                </DialogDescription>
-              </DialogHeader>
+          {inUse && (
+            <section
+              aria-label={t('agent_keyInUse')}
+              data-slot="key-in-use"
+              className="rounded-xl border-2 border-primary/30 bg-card shadow-sm"
+            >
+              {renderProvider(inUse, true)}
+            </section>
+          )}
 
-              <DialogFooter>
-                <DialogClose render={<Button variant="outline" />}>{tCommon('cancel')}</DialogClose>
+          <section aria-labelledby="ai-providers-others" className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h3 id="ai-providers-others" className="text-sm font-medium">
+                {inUse ? t('agent_otherProviders') : t('agent_allProviders')}
+              </h3>
+              <span className="text-xs text-muted-foreground">{t('agent_otherProvidersNote')}</span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {others.map((provider) => renderProvider(provider))}
+            </div>
+          </section>
+        </>
+      )}
 
-                <Button
-                  type="button"
-                  variant="destructive"
-                  disabled={removing}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (confirmRemove) void handleRemove(confirmRemove);
-                  }}
-                >
-                  {removing && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                  {t('remove')}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </CardContent>
-      </Card>
+      {!canAdmin && (
+        // Server-side, `/api/settings/ai-providers` PUT/PATCH/DELETE
+        // already refuse a non-admin role with a 403 — say so up front
+        // instead of offering buttons that end in an unhelpful toast.
+        <div className="flex items-start gap-3 rounded-md border bg-muted/40 p-3 text-sm">
+          <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+          <div>
+            <p className="font-medium">{t('agent_adminOnly')}</p>
+            <p className="mt-1 text-muted-foreground">{t('agent_adminOnlyHint')}</p>
+          </div>
+        </div>
+      )}
+
+      <Dialog open={removeOpen} onOpenChange={setRemoveOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('agent_removeKey')}</DialogTitle>
+            <DialogDescription>
+              {confirmRemove &&
+                t(metered ? 'agent_removeKeyConfirmChat' : 'agent_removeKeyConfirm', {
+                  provider: name(confirmRemove),
+                })}
+            </DialogDescription>
+          </DialogHeader>
+
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>{tCommon('cancel')}</DialogClose>
+
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={removing}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (confirmRemove) void handleRemove(confirmRemove);
+              }}
+            >
+              {removing && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+              {t('remove')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       {keyGuard !== undefined && (
         <OwnKeyGuardCard
           key={keyGuard ? 'read' : 'unread'}

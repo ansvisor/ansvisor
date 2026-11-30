@@ -35,7 +35,6 @@ import { updateAccountName } from '@/lib/actions/organization';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  SETTINGS_SECTIONS,
   hasSettingsSection,
   settingsSectionPath,
   teamSection,
@@ -49,6 +48,8 @@ import {
   useJoinedNames,
   useSettingsDots,
 } from '@/components/layout/settings-dots';
+import { useSettingsNav } from '@/components/settings/settings-nav';
+import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 import { SETTINGS_SEEN_KEYS, type SettingsState } from '@/lib/settings-dots';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -92,6 +93,11 @@ export function SettingsView({
       live = false;
     };
   }, [chatAgentic, requestsRead]);
+  // The sidebar's Settings menu shows the same count on Team & access.
+  const setNavPendingRequests = useSettingsNavStore((s) => s.setPendingRequests);
+  useEffect(() => {
+    setNavPendingRequests(pendingRequests);
+  }, [pendingRequests, setNavPendingRequests]);
   // Roles & access and Chat are the new Chat's: with it off, their addresses open Account.
   // With it on, Team's address opens Team, roles & access, where the team now is.
   const opened: SettingsSection =
@@ -114,9 +120,16 @@ export function SettingsView({
     }
   }, [opened, section, extensionSection, openedExtension]);
   const activeExtension = extensionSections.find((x) => x.key === active);
+  // The sidebar's Settings menu marks the section shown, also after an in-page
+  // jump that only replaced the address; none once Settings closes.
+  const setNavActive = useSettingsNavStore((s) => s.setActive);
+  useEffect(() => {
+    setNavActive(active);
+    return () => setNavActive(null);
+  }, [active, setNavActive]);
 
   // Settings' dots on the tabs (admins and managers); opening a tab clears its green.
-  const { dots, state: dotState } = useSettingsDots();
+  const { state: dotState } = useSettingsDots();
   const { canManage } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const place = settingsPlaceOf(active);
@@ -171,39 +184,8 @@ export function SettingsView({
     }
   }
 
-  const labels: Record<SettingsSection, string> = {
-    account: t('account'),
-    organization: t('organization'),
-    'white-label': t('whiteLabel.title'),
-    team: t('team'),
-    // The team is in it with the new Chat on (owner, 2026-11-09).
-    'roles-access': t('teamRolesAccess'),
-    'menu-access': t('menuAccess.title'),
-    authors: t('authors.title'),
-    content: t('content.title'),
-    notifications: t('notifications'),
-    integrations: t('integrations'),
-    'api-keys': t('apiKeys'),
-    'ai-providers': t('aiProviders'),
-    billing: t('billing'),
-    chat: t('chatSettings'),
-  };
-  // AI Providers (bring your own key) and Billing are cloud-only: self-host
-  // operators set ANTHROPIC_API_KEY in their own env.
-  // Menu access is listed for admins and the managers they let change menus,
-  // Roles & access and Chat for everyone while the new Chat is on.
-  const navItems = SETTINGS_SECTIONS.filter(
-    (id) =>
-      hasSettingsSection(id, { isCloud }) &&
-      (id !== 'menu-access' || canManageMenus) &&
-      ((id !== 'roles-access' && id !== 'chat') || chatAgentic) &&
-      // With the new Chat on, Team is in Team, roles & access.
-      (id !== 'team' || !chatAgentic),
-  ).map((id) => {
-    const at = settingsPlaceOf(id);
-    return { id, label: labels[id], dot: at ? (dots[at] ?? null) : null };
-  });
-  const extensionItems = extensionSections.map((x) => ({ id: x.key, label: x.label }));
+  // The sections in their groups, as the sidebar's Settings menu lists them.
+  const navGroups = useSettingsNav();
 
   return (
     <div className="space-y-6">
@@ -216,53 +198,53 @@ export function SettingsView({
 
       <Separator />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Sidebar nav */}
-        <nav className="space-y-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => show(item.id)}
-              className={cn(
-                'w-full text-start rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                active === item.id
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+      <div className="space-y-6">
+        {/* The sections, on narrow screens only: from md up the sidebar lists
+            them (its Settings menu), and below md the sidebar is hidden. */}
+        <nav
+          aria-label={t('nav.label')}
+          data-slot="settings-page-nav"
+          className="space-y-4 md:hidden"
+        >
+          {navGroups.map((group) => (
+            <div key={group.id} className="space-y-1">
+              {group.title && (
+                <div className="px-3 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  {group.title}
+                </div>
               )}
-            >
-              {item.label}
-              {item.dot && <SettingsDotMark dot={item.dot} className="ms-2 align-middle" />}
-              {item.id === 'roles-access' && pendingRequests > 0 && (
-                <Badge className="ms-2 px-1.5 py-0 text-[10px] tabular-nums">
-                  {pendingRequests}
-                </Badge>
-              )}
-              {item.id === 'menu-access' && (
-                <Badge variant="secondary" className="ms-2 px-1.5 py-0 text-[10px]">
-                  {t('menuAccess.new')}
-                </Badge>
-              )}
-            </button>
-          ))}
-          {extensionItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => show(item.id)}
-              aria-current={active === item.id ? 'page' : undefined}
-              className={cn(
-                'w-full text-start rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                active === item.id
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )}
-            >
-              {item.label}
-            </button>
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => show(item.id)}
+                  aria-current={active === item.id ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 py-2 text-start text-sm font-medium transition-colors',
+                    active === item.id
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  )}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                  {item.dot && <SettingsDotMark dot={item.dot} className="align-middle" />}
+                  {item.count > 0 && (
+                    <Badge className="px-1.5 py-0 text-[10px] tabular-nums">{item.count}</Badge>
+                  )}
+                  {item.isNew && (
+                    <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                      {t('menuAccess.new')}
+                    </Badge>
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 
         {/* Main content — only active section shown */}
-        <div className="lg:col-span-2">
+        <div>
           {/* Who joined since the last visit, with the way to their role and menu access. */}
           {place === 'members' && joinedNote && (
             <p

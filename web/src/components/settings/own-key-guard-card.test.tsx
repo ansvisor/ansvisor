@@ -83,6 +83,16 @@ describe('OwnKeyGuardCard', () => {
     expect(container.textContent).toContain('This month: about $182 of $250 · renews Nov 20');
     expect(container.textContent).toContain('Estimated');
     expect(container.textContent).toContain("An estimate at the providers' list prices.");
+    // That explanation is behind the (i) beside the title, read on hover.
+    const tip = container.querySelector<HTMLElement>(
+      'button[aria-label="How the agent limit works"]',
+    )!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)!.textContent).toContain(
+      "An estimate at the providers' list prices.",
+    );
+    expect(container.textContent).toContain(
+      'Agents pause at the limit and start again next month.',
+    );
     expect(bar().getAttribute('aria-valuenow')).toBe('73');
     expect(bar().firstElementChild!.className).not.toMatch(/amber|destructive/);
     expect(save().disabled).toBe(true);

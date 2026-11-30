@@ -81,6 +81,9 @@ afterEach(() => {
   container.remove();
 });
 
+/** A button that does something: not the (i) beside the short line. */
+const ACTION = 'button:not([data-slot="info-tip"])';
+
 describe('AiUsageCard', () => {
   it('shows the share used, when it resets, and what used it', async () => {
     vi.mocked(getAiUsage).mockResolvedValue(usage());
@@ -185,7 +188,7 @@ describe('AiUsageCard', () => {
     await render();
     expect(container.textContent).toContain('100% used');
     expect(container.textContent).toContain(
-      "This period's AI usage is used up. AI features resume on November 20, 2026. A bigger plan below comes with more.",
+      "This period's AI usage is used up. AI features resume on November 20, 2026. A bigger plan, under Plans, comes with more.",
     );
     expect(container.querySelector('[role="progressbar"] > div')!.className).toContain(
       'bg-red-500',
@@ -203,14 +206,14 @@ describe('AiUsageCard', () => {
     expect(text).not.toContain('%');
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
     // Nothing to start yet below 80%.
-    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector(ACTION)).toBeNull();
   });
 
   it('offers an admin to start the plan once the trial credit is almost or all used', async () => {
     vi.mocked(getAiUsage).mockResolvedValue(usage({ trial: true, percentUsed: 85 }));
     await render();
     expect(container.textContent).toContain('Trial AI credit almost used');
-    expect(container.querySelector('button')!.textContent).toBe('Start my plan now');
+    expect(container.querySelector(ACTION)!.textContent).toBe('Start my plan now');
 
     vi.mocked(getAiUsage).mockResolvedValue(usage({ trial: true, percentUsed: 100 }));
     act(() => root.unmount());
@@ -220,7 +223,7 @@ describe('AiUsageCard', () => {
       'Your trial AI credit is used up. Start your plan now for its full monthly AI usage.',
     );
     expect(container.textContent).not.toContain('A bigger plan');
-    expect(container.querySelector('button')!.textContent).toBe('Start my plan now');
+    expect(container.querySelector(ACTION)!.textContent).toBe('Start my plan now');
 
     act(() => root.unmount());
     root = createRoot(container);
@@ -228,7 +231,7 @@ describe('AiUsageCard', () => {
     expect(container.textContent).toContain(
       'To start the plan now, ask an admin of your workspace.',
     );
-    expect(container.querySelector('button')).toBeNull();
+    expect(container.querySelector(ACTION)).toBeNull();
   });
 
   it('offers no bigger plan on Enterprise', async () => {
@@ -259,6 +262,8 @@ describe('AiUsageCard', () => {
 
     await render();
     expect(scroll).not.toHaveBeenCalled();
+    // What used it, on request.
+    expect(container.querySelector('details')?.open).toBe(false);
 
     window.history.replaceState(null, '', '#ai-usage');
     act(() => root.unmount());
@@ -266,9 +271,42 @@ describe('AiUsageCard', () => {
     await render();
     expect(scroll).toHaveBeenCalledWith({ block: 'start' });
     expect(scroll.mock.contexts[0]).toBe(container.querySelector('#ai-usage'));
+    // "See details" opens what used it.
+    expect(container.querySelector('details')?.open).toBe(true);
     window.history.replaceState(null, '', '#');
     // jsdom has no scrollIntoView of its own.
     delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('says in short what shares it, the whole of it behind the (i), sentence by sentence', async () => {
+    vi.mocked(getAiUsage).mockResolvedValue(usage({ chatMetered: true }));
+    await render();
+    const tip = container.querySelector<HTMLButtonElement>('button[data-slot="info-tip"]')!;
+    expect(
+      tip.closest('p')?.textContent?.startsWith("Shared by Chat and the app's AI features"),
+    ).toBe(true);
+    expect(tip.getAttribute('aria-label')).toBe('How AI usage is shared');
+    const described = document.getElementById(tip.getAttribute('aria-describedby')!)!;
+    expect(described.textContent).toBe(
+      "Chat, Improve suggestions, the Content Editor's AI and the Action Center's task writing share your plan's monthly AI allowance. Chat uses this allowance too. Chat on your own AI key isn't counted.",
+    );
+    // Shown on hover only, a sentence a line.
+    expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+    const trigger = tip;
+    await act(async () => {
+      trigger.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      trigger.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      trigger.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    const lines = [...document.querySelectorAll('[data-slot="tooltip-content"] span span')].map(
+      (line) => line.textContent,
+    );
+    expect(lines).toEqual([
+      "Chat, Improve suggestions, the Content Editor's AI and the Action Center's task writing share your plan's monthly AI allowance.",
+      'Chat uses this allowance too.',
+      "Chat on your own AI key isn't counted.",
+    ]);
   });
 
   it('says it couldn’t read the usage', async () => {
