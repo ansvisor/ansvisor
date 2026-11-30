@@ -37,7 +37,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));

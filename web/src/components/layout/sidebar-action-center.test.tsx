@@ -6,7 +6,8 @@ import messages from '../../../messages/en.json';
 
 /**
  * The left menu, on the real menus, analytics before execution (the owner's
- * mockup, 2026-11-17): Chat; ANALYTICS (Prompts, Visibility, Competitors,
+ * mockup, 2026-11-17): Chat (with the new Chat on, the Chat / Workspace
+ * switch at the top, not a row); ANALYTICS (Prompts, Visibility, Competitors,
  * AI Referral Traffic, Ads last); EXECUTION (the Action Center, Content,
  * Audit, Reports); Connect AI apps at its foot. One line per area: the
  * Action Center's Today, Actions, Signals, Agents and History are the tabs
@@ -43,7 +44,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
@@ -133,10 +134,13 @@ const groupHeader = (title: string) =>
   container.querySelector<HTMLElement>(`[data-nav-group="${title}"]`);
 
 describe('the menu', () => {
-  it('is Chat, ANALYTICS with Prompts first, EXECUTION with the Action Center first, and MCP at its foot', async () => {
+  it('is ANALYTICS with Prompts first, EXECUTION with the Action Center first, and MCP at its foot, Chat the switch above', async () => {
     await render();
+    // With the new Chat on, Chat is a mode beside the logo, not a row (the redesign).
+    expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
+      '/dashboard/chat',
+    );
     expect(rows()).toEqual([
-      'Chat',
       '# Analytics',
       'Prompts',
       'Visibility',
@@ -168,9 +172,11 @@ describe('the menu', () => {
     expect(link('/dashboard/ads')).toBeNull();
   });
 
-  it('keeps the Action Center one link without the new Chat too', async () => {
+  it('keeps the Action Center one link without the new Chat too, Chat the first row then', async () => {
     await render({ chatAgentic: false });
     const all = rows();
+    expect(all[0]).toBe('Chat');
+    expect(container.querySelector('[data-mode]')).toBeNull();
     const at = all.indexOf('Action Center');
     expect(all.slice(at - 1, at + 2)).toEqual(['# Execution', 'Action Center', 'Content']);
     expect(link('/dashboard/action-center')?.dataset.navItem).toBe('link');
@@ -299,7 +305,6 @@ describe('the menu', () => {
       (a) => a.getAttribute('href'),
     );
     expect(icons).toEqual([
-      '/dashboard/chat',
       '/dashboard/prompts',
       '/dashboard/insights',
       '/dashboard/competitors',

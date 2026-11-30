@@ -8,9 +8,10 @@ import { useSearchParams } from 'next/navigation';
 import { usePathname, useRouter, Link } from '@/i18n/navigation';
 import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
-import { saveChatRailOpen } from '@/lib/actions/chat-prefs';
+import { saveChatMenuOpen } from '@/lib/actions/chat-prefs';
 import {
   CHAT_AGENTIC_HREF,
+  CHAT_HREF,
   dashboardNavBadge,
   getDashboardNavLabel,
   getDashboardNavGroupLabel,
@@ -44,7 +45,8 @@ import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { menuSectionOf } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
-import { ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
+import { ChevronsLeft, ChevronsRight, Crown, LayoutGrid, Lock, Pin, Sparkles } from 'lucide-react';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { revealInMenu } from './reveal-in-menu';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
@@ -95,6 +97,54 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
   next.focus();
 }
 
+/**
+ * Chat and Workspace, the two modes (the redesign): two icons, each named on
+ * hover. Chat opens Chat Home; Workspace, the person's home among the areas.
+ */
+function ModeSwitch({ onChat, vertical = false }: { onChat: boolean; vertical?: boolean }) {
+  const t = useTranslations('nav');
+  const modes = [
+    { key: 'chat', href: CHAT_AGENTIC_HREF, icon: Sparkles, label: t('modeChat'), active: onChat },
+    {
+      key: 'workspace',
+      href: '/dashboard',
+      icon: LayoutGrid,
+      label: t('modeWorkspace'),
+      active: !onChat,
+    },
+  ];
+  return (
+    <div
+      role="group"
+      aria-label={t('modes')}
+      className={cn(
+        'flex shrink-0 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5',
+        vertical && 'flex-col',
+      )}
+    >
+      {modes.map(({ key, href, icon: Icon, label, active }) => (
+        <HeaderIconAction key={key} label={label}>
+          <Link
+            href={href}
+            prefetch={false}
+            data-mode={key}
+            aria-label={label}
+            aria-current={active ? 'true' : undefined}
+            className={cn(
+              'flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
+              active
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <Icon className="h-4 w-4" />
+          </Link>
+        </HeaderIconAction>
+      ))}
+    </div>
+  );
+}
+
 export function Sidebar() {
   const pathname = usePathname();
   // The menu's pages are read ahead only when the pointer or the keyboard
@@ -130,7 +180,9 @@ export function Sidebar() {
   const peekTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const asideRef = useRef<HTMLElement>(null);
   const canPeek = isCollapsed && !onChat;
-  const compact = isCollapsed && !(peeking && canPeek) && !menuOpen;
+  // The brand menu opens a narrow sidebar over the page, except on Chat: its
+  // place there holds Chat's menu, shown or not by Chat's own switch.
+  const compact = isCollapsed && !(peeking && canPeek) && !(menuOpen && !onChat);
   const t = useTranslations('nav');
   const { canUse, requiredPlanFor, isCloud } = useFeatureGate();
   // Probe once per session whether the org has a provider key for Chat.
@@ -152,11 +204,23 @@ export function Sidebar() {
   // sections are all off their menu goes, title and all. Ads only with Ads on.
   const hiddenSections = useHiddenMenuSections();
   const ads = useAdsEnabled();
+  // Chat and the areas are two modes (the redesign): with the new Chat on, and
+  // Chat on this person's menu and plan, the icons at the top switch between
+  // them and Chat leaves the areas' list. Otherwise Chat stays an item, as before.
+  const chatItem = nav.flatMap((group) => group.items).find((item) => item.href === CHAT_HREF);
+  const showModes =
+    chatAgentic &&
+    !!chatItem &&
+    shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
+    !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature));
+  const setChatSlot = useChatRailStore((s) => s.setSlot);
   const visibleNav = nav
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) =>
-        shouldShowDashboardNavItem(item, brandPrefs, hiddenSections, chatAgentic, canUse, ads),
+      items: group.items.filter(
+        (item) =>
+          !(showModes && item.href === CHAT_HREF) &&
+          shouldShowDashboardNavItem(item, brandPrefs, hiddenSections, chatAgentic, canUse, ads),
       ),
     }))
     .filter((group) => group.items.length > 0);
@@ -250,7 +314,7 @@ export function Sidebar() {
     setPeeking(false);
     if (onChat) {
       setRailOpen(!railOpen);
-      void saveChatRailOpen(!railOpen);
+      void saveChatMenuOpen(!railOpen);
     } else {
       toggleCollapse();
     }
@@ -263,7 +327,10 @@ export function Sidebar() {
           changes width at once, never in steps: animating it reflowed the
           page and redrew its charts on every frame (9 layouts in 200ms).
           Only the sidebar laid over it slides. */}
-      <div aria-hidden className={cn('shrink-0', isCollapsed ? 'w-16' : 'w-60')} />
+      <div
+        aria-hidden
+        className={cn('shrink-0', isCollapsed ? 'w-16' : onChat ? 'w-64' : 'w-60')}
+      />
       <aside
         ref={asideRef}
         onMouseEnter={handleMouseEnter}
@@ -279,7 +346,8 @@ export function Sidebar() {
         data-icons-only={compact || undefined}
         className={cn(
           'absolute inset-y-0 start-0 z-40 flex flex-col border-e bg-sidebar transition-[width] duration-200',
-          compact ? 'w-16' : 'w-60',
+          // Chat's menu is as wide as it was as a column of its own.
+          compact ? 'w-16' : onChat ? 'w-64' : 'w-60',
           isCollapsed && !compact && 'shadow-xl',
         )}
       >
@@ -289,226 +357,224 @@ export function Sidebar() {
             compact && 'justify-center px-0',
           )}
         >
-          {onChat ? (
-            // On Chat's screens the logo expands the rail, and collapses it again (CHAT-23 rail.toggle).
-            <button
-              type="button"
-              data-action="rail.toggle"
-              onClick={handleToggleCollapse}
-              aria-expanded={!isCollapsed}
-              aria-label={isCollapsed ? t('expandRail') : t('collapseRail')}
-              title={t('railTip')}
-              className={cn(
-                'flex items-center gap-2 overflow-hidden rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50',
-                !compact && 'min-w-0 flex-1',
-              )}
-            >
-              <Image
-                src={logoSrc}
-                alt=""
-                width={24}
-                height={24}
-                className="h-6 w-6 shrink-0"
-                priority
-              />
-              {!compact && <span className="truncate font-semibold">{siteConfig.name}</span>}
-            </button>
-          ) : (
-            <Link
-              href="/dashboard"
-              className={cn(
-                'flex items-center gap-2 overflow-hidden',
-                !compact && 'min-w-0 flex-1',
-              )}
-            >
-              <Image
-                src={logoSrc}
-                alt={siteConfig.name}
-                width={24}
-                height={24}
-                className="h-6 w-6 shrink-0"
-                priority
-              />
-              {!compact && <span className="truncate font-semibold">{siteConfig.name}</span>}
-            </Link>
-          )}
+          <Link
+            href="/dashboard"
+            className={cn('flex items-center gap-2 overflow-hidden', !compact && 'min-w-0 flex-1')}
+          >
+            <Image
+              src={logoSrc}
+              alt={siteConfig.name}
+              width={24}
+              height={24}
+              className="h-6 w-6 shrink-0"
+              priority
+            />
+            {!compact && <span className="truncate font-semibold">{siteConfig.name}</span>}
+          </Link>
+          {showModes && !compact && <ModeSwitch onChat={onChat} />}
         </div>
+
+        {/* Icons alone: the two modes under the logo, one above the other. */}
+        {showModes && compact && (
+          <div className="flex justify-center border-b py-2">
+            <ModeSwitch onChat={onChat} vertical />
+          </div>
+        )}
 
         <div className={cn('border-b px-2 py-2', compact && 'px-1')}>
           <BrandSwitcher collapsed={compact} onOpenChange={handleMenuOpenChange} />
         </div>
 
-        {/* Only the menu scrolls; the logo, the brand switcher and the footer
+        {onChat ? (
+          // Chat's own menu (New chat, Inbox, the chats…), drawn here by the Chat
+          // shell while it is shown; icons alone, the sidebar keeps no list and
+          // Chat's header shows its strip.
+          compact ? (
+            <div className="flex-1" />
+          ) : (
+            <div
+              ref={setChatSlot}
+              data-slot="sidebar-chat-menu"
+              className="min-h-0 flex-1 overflow-hidden"
+            />
+          )
+        ) : (
+          <>
+            {/* Only the menu scrolls; the logo, the brand switcher and the footer
             stay put. min-h-0 lets it shrink below its content in the column. */}
-        <ScrollArea
-          className="min-h-0 flex-1"
-          viewportClassName={NAV_VIEWPORT}
-          scrollbarClassName={NAV_SCROLLBAR}
-          onWheel={markMenuScrolled}
-          onTouchMove={markMenuScrolled}
-          onPointerDown={(e) => {
-            // Dragging the scrollbar counts; clicking an item doesn't.
-            if ((e.target as Element).closest('[data-slot="scroll-area-scrollbar"]')) {
-              markMenuScrolled();
-            }
-          }}
-        >
-          {visibleNav.map((group, i) => (
-            <div key={i} className="mb-4">
-              {/* A titled group's label. Groups don't fold: the menu is short,
+            <ScrollArea
+              className="min-h-0 flex-1"
+              viewportClassName={NAV_VIEWPORT}
+              scrollbarClassName={NAV_SCROLLBAR}
+              onWheel={markMenuScrolled}
+              onTouchMove={markMenuScrolled}
+              onPointerDown={(e) => {
+                // Dragging the scrollbar counts; clicking an item doesn't.
+                if ((e.target as Element).closest('[data-slot="scroll-area-scrollbar"]')) {
+                  markMenuScrolled();
+                }
+              }}
+            >
+              {visibleNav.map((group, i) => (
+                <div key={i} className="mb-4">
+                  {/* A titled group's label. Groups don't fold: the menu is short,
                 every area one line. Icons alone (compact) have no titles. */}
-              {group.title && !compact && (
-                <div
-                  data-nav-group={group.title}
-                  className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground"
-                >
-                  {getDashboardNavGroupLabel(group.title, t)}
-                </div>
-              )}
-              {/* A group with no title has no header to set it apart, so it
+                  {group.title && !compact && (
+                    <div
+                      data-nav-group={group.title}
+                      className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                    >
+                      {getDashboardNavGroupLabel(group.title, t)}
+                    </div>
+                  )}
+                  {/* A group with no title has no header to set it apart, so it
                 carries a rule instead — without one its items read as the tail
                 of the group above. The first group needs neither: nothing
                 precedes it. */}
-              {!group.title && i > 0 && <Separator className="mb-2" />}
-              {group.title && compact && i > 0 && <Separator className="my-2" />}
-              <nav id={`nav-group-${i}`} className="space-y-0.5">
-                {group.items.map((item) => {
-                  const href = navItemHref(item, chatAgentic);
-                  const isActive = isNavItemActive(item, pathname, href);
-                  const label = getDashboardNavLabel(item.title, t);
-                  // The entries this person's menu shows (menu access).
-                  const children = visibleNavChildren(item, hiddenSections, childGates);
+                  {!group.title && i > 0 && <Separator className="mb-2" />}
+                  {group.title && compact && i > 0 && <Separator className="my-2" />}
+                  <nav id={`nav-group-${i}`} className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const href = navItemHref(item, chatAgentic);
+                      const isActive = isNavItemActive(item, pathname, href);
+                      const label = getDashboardNavLabel(item.title, t);
+                      // The entries this person's menu shows (menu access).
+                      const children = visibleNavChildren(item, hiddenSections, childGates);
 
-                  // Chat's own badge: "Set up" when the org has no provider key for
-                  // it (cloud only, never with the new Chat on).
-                  const effectiveBadge = dashboardNavBadge(item, { chatAgentic, chatSetUp });
+                      // Chat's own badge: "Set up" when the org has no provider key for
+                      // it (cloud only, never with the new Chat on).
+                      const effectiveBadge = dashboardNavBadge(item, { chatAgentic, chatSetUp });
 
-                  const isLocked =
-                    isCloud && item.requiredFeature != null && !canUse(item.requiredFeature);
-                  // Its dot (a locked item has none): its own, or its pages' strongest.
-                  const dot = dots.itemDot(item);
+                      const isLocked =
+                        isCloud && item.requiredFeature != null && !canUse(item.requiredFeature);
+                      // Its dot (a locked item has none): its own, or its pages' strongest.
+                      const dot = dots.itemDot(item);
 
-                  if (isLocked) {
-                    return (
-                      <span
-                        key={item.href}
-                        className={cn(
-                          'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
-                          compact && 'justify-center',
-                        )}
-                        title={
-                          compact
-                            ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
-                            : undefined
-                        }
-                      >
-                        <item.icon className="h-4 w-4 shrink-0" />
-                        {!compact && (
-                          <>
-                            <span className="flex-1 truncate">{label}</span>
-                            <Badge
-                              variant="outline"
-                              className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
-                            >
-                              <Crown className="h-2.5 w-2.5" />
-                              {requiredPlanFor(item.requiredFeature!)}
-                            </Badge>
-                          </>
-                        )}
-                        {compact && (
-                          <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
-                        )}
-                      </span>
-                    );
-                  }
+                      if (isLocked) {
+                        return (
+                          <span
+                            key={item.href}
+                            className={cn(
+                              'flex cursor-not-allowed items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium text-muted-foreground/50',
+                              compact && 'justify-center',
+                            )}
+                            title={
+                              compact
+                                ? `${label} (${requiredPlanFor(item.requiredFeature!)})`
+                                : undefined
+                            }
+                          >
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            {!compact && (
+                              <>
+                                <span className="flex-1 truncate">{label}</span>
+                                <Badge
+                                  variant="outline"
+                                  className="ms-auto h-5 shrink-0 gap-0.5 px-1.5 text-[10px] font-normal"
+                                >
+                                  <Crown className="h-2.5 w-2.5" />
+                                  {requiredPlanFor(item.requiredFeature!)}
+                                </Badge>
+                              </>
+                            )}
+                            {compact && (
+                              <Lock className="absolute end-1 top-1 h-2.5 w-2.5 text-muted-foreground/40" />
+                            )}
+                          </span>
+                        );
+                      }
 
-                  const ownSection = menuSectionOf(item.href);
-                  const linkHref =
-                    children.length > 0 && ownSection && hiddenSections.has(ownSection)
-                      ? children[0].href
-                      : href;
-                  // Icons only, the item's name says its dot ("Visibility, New results").
-                  const iconName = compact && dot ? dotLabel(dot, label) : undefined;
-                  const name =
-                    iconName ??
-                    (compact
-                      ? effectiveBadge
-                        ? `${label} (${effectiveBadge})`
-                        : label
-                      : undefined);
-                  const linkProps = {
-                    'data-nav-item': 'link',
-                    'aria-current': isActive ? ('page' as const) : undefined,
-                    // Icons alone: the link's name, as its tooltip says it.
-                    'aria-label': name,
-                    onClick: dot ? () => dots.clicked(dot, compact) : undefined,
-                  };
-                  const content = (
-                    <span
-                      className={cn(
-                        'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
-                        isActive
-                          ? 'bg-primary/10 text-primary'
-                          : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-                        compact && 'justify-center',
-                        iconName && 'relative',
-                      )}
-                      title={name}
-                    >
-                      <NavIcon icon={item.icon} />
-                      {iconName && dot && <MenuDot dot={dot} className={cn(ICON_DOT, 'start-7')} />}
-                      {!compact && (
-                        <>
-                          <span className={dot ? 'truncate' : 'flex-1 truncate'}>{label}</span>
-                          {dot && <MenuDot dot={dot} className="me-auto" />}
-                          {effectiveBadge && (
-                            <Badge
-                              variant="secondary"
-                              className="ms-auto h-5 shrink-0 px-1.5 text-[10px] font-normal"
-                            >
-                              {effectiveBadge}
-                            </Badge>
+                      const ownSection = menuSectionOf(item.href);
+                      const linkHref =
+                        children.length > 0 && ownSection && hiddenSections.has(ownSection)
+                          ? children[0].href
+                          : href;
+                      // Icons only, the item's name says its dot ("Visibility, New results").
+                      const iconName = compact && dot ? dotLabel(dot, label) : undefined;
+                      const name =
+                        iconName ??
+                        (compact
+                          ? effectiveBadge
+                            ? `${label} (${effectiveBadge})`
+                            : label
+                          : undefined);
+                      const linkProps = {
+                        'data-nav-item': 'link',
+                        'aria-current': isActive ? ('page' as const) : undefined,
+                        // Icons alone: the link's name, as its tooltip says it.
+                        'aria-label': name,
+                        onClick: dot ? () => dots.clicked(dot, compact) : undefined,
+                      };
+                      const content = (
+                        <span
+                          className={cn(
+                            'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
+                            isActive
+                              ? 'bg-primary/10 text-primary'
+                              : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                            compact && 'justify-center',
+                            iconName && 'relative',
                           )}
-                          {item.newPill && <NewPill className="ms-auto" />}
-                        </>
-                      )}
-                    </span>
-                  );
-                  // Visibility keeps the date range, engine, country and topic
-                  // from one of its tabs to another, as its tabs do; Prompts
-                  // carries its own across its sections. The submenu did both.
-                  const visibilityTab = brandVisibilityTabOf(linkHref);
-                  if (visibilityTab) {
-                    return (
-                      <BrandVisibilityTabLink
-                        key={item.href}
-                        tab={visibilityTab}
-                        {...prefetchOnIntent(linkHref)}
-                        {...linkProps}
-                      >
-                        {content}
-                      </BrandVisibilityTabLink>
-                    );
-                  }
-                  const carry =
-                    item.href === PROMPTS_BASE && pathname.startsWith(PROMPTS_BASE)
-                      ? carriedParams(searchParams.toString())
-                      : '';
-                  return (
-                    <Link
-                      key={item.href}
-                      href={`${linkHref}${carry}`}
-                      {...prefetchOnIntent(`${linkHref}${carry}`)}
-                      {...linkProps}
-                    >
-                      {content}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
-          ))}
-        </ScrollArea>
+                          title={name}
+                        >
+                          <NavIcon icon={item.icon} />
+                          {iconName && dot && (
+                            <MenuDot dot={dot} className={cn(ICON_DOT, 'start-7')} />
+                          )}
+                          {!compact && (
+                            <>
+                              <span className={dot ? 'truncate' : 'flex-1 truncate'}>{label}</span>
+                              {dot && <MenuDot dot={dot} className="me-auto" />}
+                              {effectiveBadge && (
+                                <Badge
+                                  variant="secondary"
+                                  className="ms-auto h-5 shrink-0 px-1.5 text-[10px] font-normal"
+                                >
+                                  {effectiveBadge}
+                                </Badge>
+                              )}
+                              {item.newPill && <NewPill className="ms-auto" />}
+                            </>
+                          )}
+                        </span>
+                      );
+                      // Visibility keeps the date range, engine, country and topic
+                      // from one of its tabs to another, as its tabs do; Prompts
+                      // carries its own across its sections. The submenu did both.
+                      const visibilityTab = brandVisibilityTabOf(linkHref);
+                      if (visibilityTab) {
+                        return (
+                          <BrandVisibilityTabLink
+                            key={item.href}
+                            tab={visibilityTab}
+                            {...prefetchOnIntent(linkHref)}
+                            {...linkProps}
+                          >
+                            {content}
+                          </BrandVisibilityTabLink>
+                        );
+                      }
+                      const carry =
+                        item.href === PROMPTS_BASE && pathname.startsWith(PROMPTS_BASE)
+                          ? carriedParams(searchParams.toString())
+                          : '';
+                      return (
+                        <Link
+                          key={item.href}
+                          href={`${linkHref}${carry}`}
+                          {...prefetchOnIntent(`${linkHref}${carry}`)}
+                          {...linkProps}
+                        >
+                          {content}
+                        </Link>
+                      );
+                    })}
+                  </nav>
+                </div>
+              ))}
+            </ScrollArea>
+          </>
+        )}
 
         <div className="space-y-1 p-2">
           {/* Menu access: how much is off the viewer's menu, and where they change it. */}
@@ -552,7 +618,8 @@ export function Sidebar() {
             )}
             <div className={cn('flex items-center gap-1', compact && 'flex-col')}>
               <ThemeToggle className={BOTTOM_BUTTON} tooltip={false} />
-              {!compact && (
+              {/* No pin on Chat: it never opens over the page there. */}
+              {!compact && !onChat && (
                 <Button
                   variant="ghost"
                   size="icon"

@@ -37,9 +37,16 @@ const useAgentKeyStatus = vi.hoisted(() =>
   vi.fn((probe: boolean) => (probe ? agentKey.status : 'configured')),
 );
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus }));
-const saveChatRailOpen = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
-vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatRailOpen }));
-vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
+const saveChatMenuOpen = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
+vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatMenuOpen }));
+// The brand menu's open/close, as the switcher reports it to the sidebar.
+const brand = vi.hoisted(() => ({ onOpenChange: null as null | ((open: boolean) => void) }));
+vi.mock('@/components/layout/brand-switcher', () => ({
+  BrandSwitcher: (props: { onOpenChange?: (open: boolean) => void }) => {
+    brand.onOpenChange = props.onOpenChange ?? null;
+    return null;
+  },
+}));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
 // The theme button is the real one: the bottom row draws it with no hover label.
 // A menu of its own, so the test pins how the sidebar shows a badge, not
@@ -133,13 +140,13 @@ beforeEach(() => {
   // Expanded: a collapsed sidebar shows icons alone.
   useSidebarStore.setState({ isCollapsed: false });
   useBrandStore.setState({ activeBrandId: null });
-  useChatRailStore.setState({ open: false });
+  useChatRailStore.setState({ open: false, slot: null });
   nav.pathname = '/dashboard/action-center';
   gate.isCloud = false;
   gate.features = null;
   agentKey.status = 'configured';
   useAgentKeyStatus.mockClear();
-  saveChatRailOpen.mockClear();
+  saveChatMenuOpen.mockClear();
   getTrackedPromptCount.mockClear();
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -318,9 +325,12 @@ describe('Sidebar', () => {
     expect(getTrackedPromptCount).not.toHaveBeenCalled();
   });
 
-  it("is the rail on Chat's screens until the logo expands it, kept on the person; elsewhere as pinned", async () => {
-    nav.pathname = '/dashboard/chat/all';
-    const render = async (chatOn: boolean) =>
+  // On Chat's screens (the new Chat on) Chat's own menu (New chat, Inbox, the
+  // chats…) is the sidebar's, in place of the areas' list: shown, or the icon
+  // rail, as the person left it on any device (chat_user_prefs.menu_open). The
+  // Chat shell draws the menu in the place the sidebar keeps for it.
+  describe("on Chat's screens", () => {
+    const render = (chatOn = true) =>
       act(async () => {
         root.render(
           <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -330,29 +340,101 @@ describe('Sidebar', () => {
           </NextIntlClientProvider>,
         );
       });
-    // Pinned open elsewhere (beforeEach), the rail here.
-    await render(true);
-    const logo = container.querySelector<HTMLButtonElement>('[data-action="rail.toggle"]')!;
-    expect(logo.getAttribute('aria-expanded')).toBe('false');
-    expect(logo.getAttribute('aria-label')).toBe('Expand the Ansvisor menu');
-    expect(container.querySelector('aside')?.className).toContain('w-16');
+    const aside = () => container.querySelector('aside')!;
+    const slot = () =>
+      container.querySelector<HTMLElement>('aside [data-slot="sidebar-chat-menu"]');
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
+    const areas = () => container.querySelectorAll('aside nav a[data-nav-item]');
 
-    await act(async () => logo.click());
-    expect(saveChatRailOpen).toHaveBeenCalledWith(true);
-    expect(useChatRailStore.getState().open).toBe(true);
-    expect(logo.getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('aside')?.className).toContain('w-60');
-    // The pinned state elsewhere is untouched.
-    expect(useSidebarStore.getState().isCollapsed).toBe(false);
+    beforeEach(() => {
+      nav.pathname = '/dashboard/chat/all';
+    });
 
-    await act(async () => logo.click());
-    expect(saveChatRailOpen).toHaveBeenLastCalledWith(false);
-    expect(container.querySelector('aside')?.className).toContain('w-16');
+    it("keeps the menu's place, as wide as Chat's menu, in place of the areas' list while shown", async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      expect(slot()).not.toBeNull();
+      // Where the Chat shell draws its menu.
+      expect(useChatRailStore.getState().slot).toBe(slot());
+      expect(areas()).toHaveLength(0);
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).toBeNull();
+      expect(aside().className).toContain('w-64');
+      // The page's room beside it is as wide.
+      expect(aside().previousElementSibling!.className).toContain('w-64');
+    });
 
-    // With the new Chat off, the logo goes home as before.
-    await render(false);
-    expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
-    expect(container.querySelector('a[href="/dashboard"]')).not.toBeNull();
+    it('stays the icon rail while the brand menu is open, the menu hidden: no empty panel', async () => {
+      await render();
+      expect(aside().className).toContain('w-16');
+      await act(async () => brand.onOpenChange!(true));
+      expect(aside().className).toContain('w-16');
+      expect(slot()).toBeNull();
+      await act(async () => brand.onOpenChange!(false));
+      expect(aside().className).toContain('w-16');
+    });
+
+    it('is the icon rail, with no list and no place for the menu, while the menu is hidden', async () => {
+      // Pinned open elsewhere (beforeEach), the rail here.
+      await render();
+      expect(aside().className).toContain('w-16');
+      expect(aside().previousElementSibling!.className).toContain('w-16');
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      expect(areas()).toHaveLength(0);
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).toBeNull();
+
+      // The menu's own toggle (or its shortcut) shows it: one switch.
+      await act(async () => useChatRailStore.getState().setOpen(true));
+      expect(slot()).not.toBeNull();
+      expect(aside().className).toContain('w-64');
+      expect(saveChatMenuOpen).not.toHaveBeenCalled();
+    });
+
+    it('hides the menu with the collapse button and shows it again, kept on the person (menu_open)', async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      await act(async () => button('Collapse sidebar')!.click());
+      expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
+      expect(useChatRailStore.getState().open).toBe(false);
+      expect(aside().className).toContain('w-16');
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      // The pinned state elsewhere is untouched.
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
+      expect(saveChatMenuOpen).toHaveBeenCalledTimes(2);
+      expect(useChatRailStore.getState().open).toBe(true);
+      expect(useChatRailStore.getState().slot).toBe(slot());
+      expect(aside().className).toContain('w-64');
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+    });
+
+    it('has no pin, and its logo goes home as everywhere', async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      expect(container.querySelector('aside button[aria-pressed]')).toBeNull();
+      expect(button('Let the sidebar hide')).toBeNull();
+      expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
+      const logo = () => container.querySelector('aside [data-image]')!.closest('a')!;
+      expect(logo().getAttribute('href')).toBe('/dashboard');
+      await act(async () => useChatRailStore.getState().setOpen(false));
+      expect(logo().getAttribute('href')).toBe('/dashboard');
+    });
+
+    it('is the usual sidebar there with the new Chat off', async () => {
+      useChatRailStore.setState({ open: false });
+      await render(false);
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      // Pinned open, with the areas' list, Chat an item on it.
+      expect(aside().className).toContain('w-60');
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+      expect(container.querySelector('a[data-nav-item][href="/dashboard/agent"]')).not.toBeNull();
+      expect(container.querySelector('aside button[aria-pressed]')).not.toBeNull();
+    });
   });
   describe('a collapsed sidebar opening over the page (UX audit CH-01)', () => {
     const render = async () =>
@@ -375,20 +457,21 @@ describe('Sidebar', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    it("never opens over Chat's own menu: the rail stays icons on Chat's screens", async () => {
+    it("never opens over the page on Chat's screens: the rail stays icons, Chat's menu hidden", async () => {
       nav.pathname = '/dashboard/chat/all';
       await render();
       await hover(1000);
       expect(aside().className).toContain('w-16');
-      // Its icons say their names.
-      expect(
-        container.querySelector('a[href="/dashboard/action-center"]')?.getAttribute('aria-label'),
-      ).toBe('Action Center (New)');
+      expect(container.querySelector('[data-slot="sidebar-chat-menu"]')).toBeNull();
     });
 
     it('elsewhere opens after the pointer rests on it, and closes on Escape or a click outside', async () => {
       useSidebarStore.setState({ isCollapsed: true });
       await render();
+      // Its icons say their names.
+      expect(
+        container.querySelector('a[href="/dashboard/action-center"]')?.getAttribute('aria-label'),
+      ).toBe('Action Center (New)');
       // Passing over it opens nothing.
       await hover(200);
       expect(aside().className).toContain('w-16');
@@ -424,7 +507,7 @@ describe('Sidebar', () => {
       });
     const link = (href: string) => container.querySelector<HTMLElement>(`a[href="${href}"]`);
 
-    it('sits right under Chat, there only with the new Chat on', async () => {
+    it('heads the list with the new Chat on (Chat being the switch above it), and is off it otherwise', async () => {
       await render(false);
       expect(link('/dashboard/agents')).toBeNull();
       expect(container.textContent).not.toContain('Agent Center');
@@ -433,16 +516,22 @@ describe('Sidebar', () => {
       const items = [...container.querySelectorAll('a[data-nav-item]')].map((a) =>
         a.getAttribute('href'),
       );
-      expect(items.slice(0, 2)).toEqual(['/dashboard/chat', '/dashboard/agents']);
+      expect(items[0]).toBe('/dashboard/agents');
+      expect(items).not.toContain('/dashboard/chat');
       expect(link('/dashboard/agents')?.textContent).toBe('Agent Center');
     });
 
-    it('is its own page: current on its pages, and the sidebar no rail there', async () => {
+    it("is its own page: current on its pages, in Workspace, and no Chat's menu there", async () => {
       nav.pathname = '/dashboard/agents/aaaaaaaa-0000-4000-8000-000000000001';
       await render(true);
       expect(link('/dashboard/agents')?.getAttribute('aria-current')).toBe('page');
-      expect(link('/dashboard/chat')?.getAttribute('aria-current')).toBeNull();
-      expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
+      expect(container.querySelector('[data-mode="workspace"]')?.getAttribute('aria-current')).toBe(
+        'true',
+      );
+      expect(
+        container.querySelector('[data-mode="chat"]')?.getAttribute('aria-current'),
+      ).toBeNull();
+      expect(container.querySelector('[data-slot="sidebar-chat-menu"]')).toBeNull();
       expect(container.querySelector('aside')?.className).toContain('w-60');
     });
 
@@ -461,7 +550,9 @@ describe('Sidebar', () => {
     it('leaves the menu when the viewer’s menu hides it, Chat staying', async () => {
       await render(true, ['agents']);
       expect(link('/dashboard/agents')).toBeNull();
-      expect(link('/dashboard/chat')).not.toBeNull();
+      expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
+        '/dashboard/chat',
+      );
     });
   });
 
@@ -551,7 +642,10 @@ describe('Sidebar', () => {
       gate.isCloud = true;
       agentKey.status = 'missing';
       await render(true);
-      expect(chatLink('/dashboard/chat')?.textContent).toBe('Chat');
+      // Chat is the mode switch's icon, named Chat alone.
+      expect(chatLink('/dashboard/chat')?.dataset.mode).toBe('chat');
+      expect(chatLink('/dashboard/chat')?.getAttribute('aria-label')).toBe('Chat');
+      expect(container.textContent).not.toContain('Set up');
       expect(useAgentKeyStatus).not.toHaveBeenCalledWith(true);
     });
   });
@@ -584,8 +678,123 @@ describe('Sidebar', () => {
       await render(false);
       expect(chatLink('/dashboard/agent')?.textContent).toBe('ChatSet up');
       await render(true);
-      expect(chatLink('/dashboard/chat')?.textContent).toBe('Chat');
+      // With the new Chat on, the mode switch's Chat, as on any brand.
+      expect(chatLink('/dashboard/chat')?.dataset.mode).toBe('chat');
+      expect(chatLink('/dashboard/chat')?.getAttribute('aria-label')).toBe('Chat');
+      expect(container.textContent).not.toContain('Set up');
       expect(container.textContent).not.toContain('Soon');
+    });
+  });
+
+  // Chat and Workspace, the two modes (the redesign): with the new Chat on, and
+  // Chat on the person's menu and plan, two icons at the top switch between
+  // them, and Chat leaves the areas' list. Otherwise nothing changes.
+  describe('Chat and Workspace', () => {
+    const render = (chatOn: boolean, hidden: string[] = []) =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <ChatAgenticProvider enabled={chatOn}>
+                <Sidebar />
+              </ChatAgenticProvider>
+            </MenuAccessProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    const modes = () =>
+      container.querySelector<HTMLElement>('aside [role="group"][aria-label="Chat or Workspace"]');
+    const mode = (key: string) => modes()?.querySelector<HTMLElement>(`a[data-mode="${key}"]`);
+    const chatItem = () =>
+      container.querySelector(
+        'aside nav [href="/dashboard/chat"], aside nav [href="/dashboard/agent"]',
+      );
+
+    it("switches between Chat and Workspace beside the logo, and takes Chat off the areas' list", async () => {
+      await render(true);
+      expect(
+        [...modes()!.querySelectorAll('a')].map((a) => [
+          a.dataset.mode,
+          a.getAttribute('href'),
+          a.getAttribute('aria-label'),
+        ]),
+      ).toEqual([
+        ['chat', '/dashboard/chat', 'Chat'],
+        ['workspace', '/dashboard', 'Workspace'],
+      ]);
+      // At the top, with the logo; side by side.
+      expect(modes()!.closest('aside > div:first-child')).not.toBeNull();
+      expect(modes()!.className).not.toContain('flex-col');
+      expect(chatItem()).toBeNull();
+      expect(container.querySelector('a[data-nav-item][href="/dashboard/chat"]')).toBeNull();
+      expect(container.querySelector('a[href="/dashboard/agents"]')).not.toBeNull();
+    });
+
+    it("marks Workspace current among the areas, and Chat on Chat's pages", async () => {
+      await render(true);
+      expect(mode('workspace')?.getAttribute('aria-current')).toBe('true');
+      expect(mode('chat')?.getAttribute('aria-current')).toBeNull();
+
+      useChatRailStore.setState({ open: true });
+      for (const path of ['/dashboard/chat', '/dashboard/chat/all', '/dashboard/chat/settings']) {
+        nav.pathname = path;
+        await render(true);
+        expect(mode('chat')?.getAttribute('aria-current'), path).toBe('true');
+        expect(mode('workspace')?.getAttribute('aria-current'), path).toBeNull();
+      }
+    });
+
+    it('sits under the logo, one above the other, as icons alone', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await render(true);
+      expect(modes()!.className).toContain('flex-col');
+      expect(modes()!.closest('aside > div:first-child')).toBeNull();
+      // Right under the logo's row, above the brand switcher's.
+      const logoRow = container.querySelector('aside')!.firstElementChild!;
+      expect(logoRow.nextElementSibling!.contains(modes())).toBe(true);
+      expect(
+        container.querySelectorAll('aside [role="group"][aria-label="Chat or Workspace"]'),
+      ).toHaveLength(1);
+
+      // The rail on Chat's pages: the same.
+      nav.pathname = '/dashboard/chat';
+      useSidebarStore.setState({ isCollapsed: false });
+      await render(true);
+      expect(modes()!.className).toContain('flex-col');
+      expect(mode('chat')?.getAttribute('aria-current')).toBe('true');
+    });
+
+    it('is not there with the new Chat off: Chat stays an item', async () => {
+      await render(false);
+      expect(modes()).toBeNull();
+      expect(container.querySelector('[data-mode]')).toBeNull();
+      expect(
+        container.querySelector('a[data-nav-item][href="/dashboard/agent"]')?.textContent,
+      ).toBe('Chat');
+    });
+
+    it("is not there with Chat off the person's menu", async () => {
+      await render(true, ['agent']);
+      expect(modes()).toBeNull();
+      expect(chatItem()).toBeNull();
+      // The rest of the menu as before.
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+    });
+
+    it('is not there with Chat locked on the plan: Chat stays an item, with its crown', async () => {
+      gate.isCloud = true;
+      gate.features = [];
+      await render(true);
+      expect(modes()).toBeNull();
+      const locked = [...container.querySelectorAll<HTMLElement>('aside nav .cursor-not-allowed')];
+      const chat = locked.find((item) => item.textContent?.startsWith('Chat'));
+      expect(chat).toBeDefined();
+      expect(chat!.querySelector('[data-slot="badge"] svg')).not.toBeNull();
+
+      // Self-hosted, nothing is locked: the switch.
+      gate.isCloud = false;
+      await render(true);
+      expect(modes()).not.toBeNull();
     });
   });
 
