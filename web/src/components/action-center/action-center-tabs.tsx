@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import {
   ACTION_CENTER_TABS,
   AGENTS_SECTION,
@@ -34,6 +35,8 @@ import { FirstRunNote } from './first-run-note';
  */
 export function ActionCenterTabs() {
   const pathname = usePathname();
+  // The menu's dot for each tab (Actions' yellow, Agents' red), as its submenu showed it.
+  const dots = useTabDots();
   const t = useTranslations('actionCenter.tabs');
   const chatAgentic = useChatAgentic();
   const { canUse } = useFeatureGate();
@@ -84,6 +87,7 @@ export function ActionCenterTabs() {
               )}
             >
               {t(tab.key)}
+              <TabDot dot={dots.dotOf(tab.href)} />
               {/* The count sits in the gap after its tab, taking no width: every
                   tab keeps the same gap (UX audit GL-03), and the row doesn't
                   move under an early click when the count arrives. */}

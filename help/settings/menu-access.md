@@ -1,11 +1,11 @@
 ---
 title: Choose who sees which menu sections
 route: /dashboard/settings/menu-access
-keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, fold menu group]
+keywords: [menu access, hide menu sections, role menu, customize menu, sidebar sections, page tabs]
 synonyms: [hide pages from users, left menu per role, restrict menu, simplify sidebar]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -13,9 +13,9 @@ sources: [docs/guides/menu-access.mdx]
 ---
 **Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team**.
 
-## Fold a group on your menu
+## One line per area
 
-Click a group's title on the left menu, **Analytics** or **Execution**, to fold it, and again to open it; the arrow on its right shows which. This browser remembers it, and a folded group opens by itself when you go to one of its pages. **Chat** sits above the groups, so it doesn't fold. **Action Center** is first in **Execution** and folds with it; its own tabs also fold under it.
+The left menu has one line per area, under **Analytics** and **Execution**, and no submenus. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too.
 
 ## Who can change menus
 

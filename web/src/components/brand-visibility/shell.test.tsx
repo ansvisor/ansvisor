@@ -188,6 +188,23 @@ describe('Visibility’s header and tabs', () => {
     expect(container.textContent).not.toContain('Brand Visibility');
   });
 
+  // The left menu has one line for Visibility: its tabs say which page shows.
+  it('mark the tab shown as current, on each tab', async () => {
+    for (const [path, tab] of [
+      ['/dashboard/insights', 'Overview'],
+      ['/dashboard/mentions', 'Mentions'],
+      ['/dashboard/citations', 'Citations'],
+    ] as const) {
+      await render(path);
+      expect(
+        [...container.querySelectorAll('nav[aria-label="Visibility"] a[aria-current="page"]')].map(
+          (a) => a.textContent,
+        ),
+        path,
+      ).toEqual([tab]);
+    }
+  });
+
   it('leave off a tab whose section the person’s menu hides, as the menu does', async () => {
     await render('/dashboard/mentions', <Tab />, ['citations']);
     expect(

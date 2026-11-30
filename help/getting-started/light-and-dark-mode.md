@@ -4,8 +4,8 @@ route: /dashboard
 keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut]
 synonyms: [change colors, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-11-16
-last_checked: 2026-11-16
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -19,7 +19,7 @@ On Ansvisor Cloud, new people start in dark mode for now. The sign-up, sign-in a
 
 ## Switch the mode
 
-Open the main menu: its sun or moon button sits beside the Ansvisor logo, at the top. When the menu is folded to icons, the button is hidden until you open it. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.
+The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.
 
 While you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.
 

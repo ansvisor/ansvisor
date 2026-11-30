@@ -4,8 +4,8 @@ route: /dashboard
 keywords: [menu dot, green dot, yellow dot, red dot, grey dot, new results, needs you, needs attention, working on it, settings dot, account menu dot]
 synonyms: [what does the dot mean, colored dot, notification dot, badge in the menu, unread]
 plan: all
-updated: 2026-11-14
-last_checked: 2026-11-14
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ Small dots in the main menu show where something is new since you last opened a 
 
 ## Green: New results
 
-A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Overview**, **Mentions** and **Citations** under **Visibility**, and on **Tracked Prompts** under **Prompts**. **Visibility** also says **New results** beside its name. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page.
+A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page.
 
 ## Yellow: Needs you
 
@@ -29,9 +29,9 @@ A red dot with a **!** means something broke and needs fixing. It shows on **AI 
 
 A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), today's tracking is running (**Visibility** and **Tracked Prompts**), or an audit is running (**Audit**). It goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still.
 
-## When a menu is folded
+## Areas and their tabs
 
-When a submenu, a group such as **Analytics** or the whole menu is folded, the dot shows on the item's icon or the group's name. Red wins over yellow, yellow over green and green over grey. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too.
+The menu has one line per area, and an area's dot is the strongest of its pages': red wins over yellow, yellow over green and green over grey. The tabs at the top of the area's page show which page it is, with the same dot beside the tab's name. When the menu is folded to icons, the dot shows on the area's icon. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too.
 
 ## In Chat and on agent cards
 

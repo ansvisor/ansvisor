@@ -23,6 +23,7 @@ import { tabsListVariants } from '@/components/ui/tabs';
 import { sectionFor, type PromptsListView } from '@/lib/prompts-routes';
 import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
 
 /**
@@ -149,6 +150,7 @@ export function PromptsListSwitch({
 }) {
   const t = useTranslations('prompts.header.view');
   const format = useFormatter();
+  const dots = useTabDots();
   const items: { id: PromptsListView; label: string; count?: number }[] = [
     { id: 'tracked', label: t('tracked'), count: trackedCount },
     { id: 'suggestions', label: t('suggestions') },
@@ -157,10 +159,11 @@ export function PromptsListSwitch({
     <nav aria-label={t('label')} className={cn(tabsListVariants(), 'h-8')}>
       {items.map(({ id, label, count }) => {
         const active = view === id;
+        const href = sectionFor('all', id).href;
         return (
           <Link
             key={id}
-            href={sectionFor('all', id).href}
+            href={href}
             prefetch={false}
             aria-current={active ? 'page' : undefined}
             onClick={(e: MouseEvent) => {
@@ -181,6 +184,8 @@ export function PromptsListSwitch({
                 {format.number(count)}
               </span>
             )}
+            {/* The menu's dot (Tracked Prompts' green or yellow, Suggestions' yellow). */}
+            <TabDot dot={dots.dotOf(href)} />
           </Link>
         );
       })}

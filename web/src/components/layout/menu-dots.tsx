@@ -185,17 +185,3 @@ export function NewResultsWords() {
     </span>
   );
 }
-
-/**
- * A titled group's name (ANALYTICS, MORE), with its items' dot while it is
- * folded; the name alone otherwise, as it was.
- */
-export function FoldedGroupLabel({ label, dot }: { label: string; dot: Dot | null }) {
-  if (!dot) return <>{label}</>;
-  return (
-    <span className="flex items-center gap-2">
-      {label}
-      <MenuDot dot={dot} />
-    </span>
-  );
-}

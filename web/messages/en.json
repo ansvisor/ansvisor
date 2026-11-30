@@ -770,6 +770,8 @@
     "toggleMenu": "Toggle navigation menu",
     "keepSidebarOpen": "Keep sidebar open",
     "collapseSidebar": "Collapse sidebar",
+    "unpinSidebar": "Let the sidebar hide",
+    "sectionTabs": "{section} pages",
     "switchToDark": "Switch to dark mode",
     "switchToLight": "Switch to light mode",
     "feedback": "Send feedback",

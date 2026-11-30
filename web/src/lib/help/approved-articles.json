@@ -4302,7 +4302,7 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-11-14",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4310,7 +4310,7 @@
         },
         {
           "heading": "Green: New results",
-          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Overview**, **Mentions** and **Citations** under **Visibility**, and on **Tracked Prompts** under **Prompts**. **Visibility** also says **New results** beside its name. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
+          "text": "A green dot means new results since you last opened the page. After each nightly tracking run, it shows on **Visibility** and **Prompts** in the menu, and on the page's tabs that have them: **Overview**, **Mentions** and **Citations**, and **Tracked** in **Prompts**. On **AI Referral Traffic**, a green dot means the snippet or Google Analytics is now connected. Each dot goes once you open its page."
         },
         {
           "heading": "Yellow: Needs you",
@@ -4325,8 +4325,8 @@
           "text": "A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), today's tracking is running (**Visibility** and **Tracked Prompts**), or an audit is running (**Audit**). It goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still."
         },
         {
-          "heading": "When a menu is folded",
-          "text": "When a submenu, a group such as **Analytics** or the whole menu is folded, the dot shows on the item's icon or the group's name. Red wins over yellow, yellow over green and green over grey. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too."
+          "heading": "Areas and their tabs",
+          "text": "The menu has one line per area, and an area's dot is the strongest of its pages': red wins over yellow, yellow over green and green over grey. The tabs at the top of the area's page show which page it is, with the same dot beside the tab's name. When the menu is folded to icons, the dot shows on the area's icon. Point at a dot to read what it means, such as **Needs attention: Search Console disconnected**; screen readers say it too."
         },
         {
           "heading": "In Chat and on agent cards",
@@ -4445,7 +4445,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-11-16",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -4457,7 +4457,7 @@
         },
         {
           "heading": "Switch the mode",
-          "text": "Open the main menu: its sun or moon button sits beside the Ansvisor logo, at the top. When the menu is folded to icons, the button is hidden until you open it. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
+          "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
         {
           "heading": "The account menu",
@@ -6087,7 +6087,7 @@
         "role menu",
         "customize menu",
         "sidebar sections",
-        "fold menu group"
+        "page tabs"
       ],
       "synonyms": [
         "hide pages from users",
@@ -6096,15 +6096,15 @@
         "simplify sidebar"
       ],
       "plan": "all",
-      "updated": "2026-11-17",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
           "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team**."
         },
         {
-          "heading": "Fold a group on your menu",
-          "text": "Click a group's title on the left menu, **Analytics** or **Execution**, to fold it, and again to open it; the arrow on its right shows which. This browser remembers it, and a folded group opens by itself when you go to one of its pages. **Chat** sits above the groups, so it doesn't fold. **Action Center** is first in **Execution** and folds with it; its own tabs also fold under it."
+          "heading": "One line per area",
+          "text": "The left menu has one line per area, under **Analytics** and **Execution**, and no submenus. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
           "heading": "Who can change menus",

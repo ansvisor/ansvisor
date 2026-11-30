@@ -8,6 +8,7 @@ import { useServerErrorText } from '@/hooks/use-server-error';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { PROMPTS_BASE, sectionFor, sectionFromPath } from '@/lib/prompts-routes';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import dynamic from 'next/dynamic';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -1356,6 +1357,12 @@ function volumeErrorMessage(
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function PromptsPage() {
+  // The menu's dot for the Prompts tab: its two lists' strongest (Tracked, Suggestions).
+  const tabDots = useTabDots();
+  const promptsDot = tabDots.strongestOf([
+    sectionFor('all', 'tracked').href,
+    sectionFor('all', 'suggestions').href,
+  ]);
   const [search, setSearch] = useState('');
   const [volumes, setVolumes] = useState<PromptVolume[]>([]);
   const [allPrompts, setAllPrompts] = useState<Prompt[]>([]);
@@ -2235,7 +2242,11 @@ export default function PromptsPage() {
       <Tabs value={tab} onValueChange={(v) => showSection(v as TabId, view)}>
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <TabsList data-tour="prompts">
-            <TabsTrigger value="all">{tHeader('tabs.prompts')}</TabsTrigger>
+            <TabsTrigger value="all">
+              {tHeader('tabs.prompts')}
+              {/* Its lists' strongest dot, seen from Topics or Query Fan-out. */}
+              {tab !== 'all' && <TabDot dot={promptsDot} />}
+            </TabsTrigger>
             <TabsTrigger value="topics">{tNav('topics')}</TabsTrigger>
             <TabsTrigger value="fanout">{tHeader('tabs.fanout')}</TabsTrigger>
             <TabsTrigger value="insights">{tHeader('tabs.insights')}</TabsTrigger>

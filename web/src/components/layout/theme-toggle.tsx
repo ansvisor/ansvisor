@@ -9,13 +9,21 @@ import { Button } from '@/components/ui/button';
 const emptySubscribe = () => () => {};
 
 /**
- * Switches the dashboard between light and dark, beside the logo in the
- * sidebar and the mobile menu. Light is the default (the ThemeProvider in
+ * Switches the dashboard between light and dark, in the sidebar's bottom row
+ * and the mobile menu. Light is the default (the ThemeProvider in
  * [locale]/layout.tsx); next-themes remembers the choice per browser. The
  * theme isn't known before mount, so it shows the light state until then,
- * as the logo does.
+ * as the logo does. `tooltip={false}` drops the hover label (the sidebar's
+ * bottom row, where the owner asked for none); the button keeps its name for
+ * screen readers either way.
  */
-export function ThemeToggle({ className }: { className?: string }) {
+export function ThemeToggle({
+  className,
+  tooltip = true,
+}: {
+  className?: string;
+  tooltip?: boolean;
+}) {
   const t = useTranslations('nav');
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(
@@ -33,7 +41,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       className={className}
       onClick={() => setTheme(dark ? 'light' : 'dark')}
       aria-label={label}
-      title={label}
+      title={tooltip ? label : undefined}
     >
       {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>
