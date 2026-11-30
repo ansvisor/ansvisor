@@ -16,9 +16,19 @@ const mocks = vi.hoisted(() => {
     upsert: vi.fn(),
     select: vi.fn(),
     single: vi.fn(),
+    eq: vi.fn(),
+    like: vi.fn(),
+    limit: vi.fn(),
+    then: vi.fn(),
   };
   query.upsert.mockReturnValue(query);
   query.select.mockReturnValue(query);
+  query.eq.mockReturnValue(query);
+  query.like.mockReturnValue(query);
+  query.limit.mockReturnValue(query);
+  query.then.mockImplementation((resolve, reject) =>
+    Promise.resolve({ data: [], error: null }).then(resolve, reject),
+  );
   return {
     authenticateMcpRequest: vi.fn(),
     listBrandsFor: vi.fn(),
@@ -64,6 +74,9 @@ beforeEach(() => {
   mocks.query.upsert.mockClear().mockReturnValue(mocks.query);
   mocks.query.select.mockClear().mockReturnValue(mocks.query);
   mocks.query.single.mockReset().mockResolvedValue({ data: { id: 'config-1' }, error: null });
+  mocks.query.then.mockReset().mockImplementation((resolve, reject) =>
+    Promise.resolve({ data: [], error: null }).then(resolve, reject),
+  );
 });
 
 describe('POST /api/mcp/webhooks', () => {
@@ -83,6 +96,39 @@ describe('POST /api/mcp/webhooks', () => {
       }),
       { onConflict: 'brand_id,name' },
     );
+  });
+
+  it('caps new subscriptions per brand', async () => {
+    const existing = Array.from({ length: 20 }, (_, index) => ({
+      name: 'Zapier:' + String(index).padStart(32, '0'),
+    }));
+    mocks.query.then.mockImplementationOnce((resolve, reject) =>
+      Promise.resolve({ data: existing, error: null }).then(resolve, reject),
+    );
+
+    const response = await post(body({ subscription_id: 'b'.repeat(32) }));
+    expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({
+      error: 'This brand has reached the maximum number of Zapier subscriptions.',
+    });
+    expect(mocks.query.upsert).not.toHaveBeenCalled();
+  });
+
+  it('allows an existing subscription to refresh when the brand is at the cap', async () => {
+    const existingName = 'Zapier:' + 'a'.repeat(32);
+    const existing = [
+      { name: existingName },
+      ...Array.from({ length: 19 }, (_, index) => ({
+        name: 'Zapier:' + String(index).padStart(32, '0'),
+      })),
+    ];
+    mocks.query.then.mockImplementationOnce((resolve, reject) =>
+      Promise.resolve({ data: existing, error: null }).then(resolve, reject),
+    );
+
+    const response = await post(body());
+    expect(response.status).toBe(201);
+    expect(mocks.query.upsert).toHaveBeenCalled();
   });
 
   it('rejects unsupported events, non-HTTPS targets and malformed subscription IDs', async () => {
