@@ -25,6 +25,8 @@ const day = z.iso.date();
 const args = z.object({
   dayFrom: day.optional(),
   dayTo: day.optional(),
+  completeTo: day.optional(),
+  askedBefore: z.iso.datetime({ offset: true }).optional(),
   region: z.string().min(1).max(64).optional(),
   topicId: z.guid().optional(),
 });
@@ -35,7 +37,7 @@ export async function getDataHealth(
 ): Promise<DataHealth> {
   const parsed = args.safeParse(opts);
   if (!z.guid().safeParse(brandId).success || !parsed.success) throw new Error('invalid');
-  const { dayFrom, dayTo, region, topicId } = parsed.data;
+  const { dayFrom, dayTo, completeTo, askedBefore, region, topicId } = parsed.data;
   const supabase = await dbClient();
   const { data, error } = await supabase.rpc('brand_data_health', {
     p_brand_id: brandId,
@@ -45,6 +47,8 @@ export async function getDataHealth(
     p_topic_id: topicId,
     p_platform_models: PLATFORM_MODELS,
     p_known_cities: CITIES.map((c) => cityCode(c.country, c.id)),
+    p_complete_to: completeTo,
+    p_asked_before: askedBefore,
   });
   if (error) throw new Error(error.message);
   return parseDataHealth(data);

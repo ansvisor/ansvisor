@@ -10974,6 +10974,9 @@
       "loadFailed": "데이터 상태를 불러오지 못했습니다",
       "footnote": "예상 = 현재 추적 중인 Prompt × 위치 × 각 Prompt를 추가한 후의 일수. 답변이 없는 날은 '추적 안 됨'으로 계산되며, '언급 없음'으로 계산되지 않습니다.",
       "pausedNote": "한동안 일시 중지된 Prompt는 그 기간 동안 누락으로 표시될 수 있습니다. 오늘의 답변은 도착하는 대로 계산되며, 누락으로 계산되지 않습니다.",
+      "runNote": "지난 24시간은 마지막으로 완료된 실행을 기준으로 합니다. 그 실행에서 받지 못한 답변은 누락으로 계산됩니다.",
+      "scopePrompts": "{prompts, plural, other {Prompt #개}}",
+      "scopeLocations": "{prompts, plural, other {Prompt #개}}, {locations, plural, other {Prompt 위치 #개}}",
       "range": {
         "24h": "최근 24시간",
         "7d": "최근 7일",

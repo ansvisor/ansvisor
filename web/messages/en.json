@@ -10634,6 +10634,9 @@
       "loadFailed": "Couldn't load data health",
       "footnote": "Expected = today's tracked prompts × locations × days since each prompt was added. A day with no answer counts as not tracked, never as not mentioned.",
       "pausedNote": "A prompt paused for a while can show as missing on those days. Today's answers count as they arrive, never as missing.",
+      "runNote": "Last 24 hours counts the last finished run: an answer that run didn't bring in counts as missing.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompts}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompts}} in {locations, plural, one {# prompt location} other {# prompt locations}}",
       "range": {
         "24h": "Last 24 hours",
         "7d": "Last 7 days",

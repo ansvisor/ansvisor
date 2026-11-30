@@ -10993,6 +10993,9 @@
       "loadFailed": "Nie udało się wczytać kondycji danych",
       "footnote": "Oczekiwane = dzisiaj śledzone Prompty × lokalizacje × dni od dodania każdego Promptu. Dzień bez odpowiedzi liczy się jako nieśledzony, nigdy jako bez wzmianki.",
       "pausedNote": "Prompt wstrzymany na jakiś czas może w te dni pokazywać się jako brakujący. Dzisiejsze odpowiedzi liczą się w miarę napływania, nigdy jako brakujące.",
+      "runNote": "Ostatnie 24 godziny liczą ostatnie zakończone uruchomienie: odpowiedź, której ono nie przyniosło, liczy się jako brakująca.",
+      "scopePrompts": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} few {# prompty} many {# promptów} other {# promptu}} w {locations, plural, one {# lokalizacji promptów} few {# lokalizacjach promptów} many {# lokalizacjach promptów} other {# lokalizacji promptów}}",
       "range": {
         "24h": "Ostatnie 24 godziny",
         "7d": "Ostatnie 7 dni",

@@ -11003,6 +11003,9 @@
       "loadFailed": "Datenqualität konnte nicht geladen werden",
       "footnote": "Erwartet = heute verfolgte Prompts × Standorte × Tage seit dem Hinzufügen des jeweiligen Prompts. Ein Tag ohne Antwort zählt als nicht verfolgt, nie als nicht erwähnt.",
       "pausedNote": "Ein Prompt, der eine Zeit lang pausiert war, kann an diesen Tagen als fehlend erscheinen. Die heutigen Antworten zählen, sobald sie eintreffen, nie als fehlend.",
+      "runNote": "Die letzten 24 Stunden zählen den letzten abgeschlossenen Lauf: Eine Antwort, die dieser Lauf nicht gebracht hat, gilt als fehlend.",
+      "scopePrompts": "{prompts, plural, one {# Prompt} other {# Prompts}}",
+      "scopeLocations": "{prompts, plural, one {# Prompt} other {# Prompts}} an {locations, plural, one {# Prompt-Standort} other {# Prompt-Standorten}}",
       "range": {
         "24h": "Letzte 24 Stunden",
         "7d": "Letzte 7 Tage",

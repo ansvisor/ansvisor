@@ -10992,6 +10992,9 @@
       "loadFailed": "データの健全性を読み込めませんでした",
       "footnote": "想定 = 現在トラッキング中のPrompt × ロケーション × 各Promptを追加してからの日数。回答のない日は「トラッキングなし」として数え、「言及なし」とは数えません。",
       "pausedNote": "しばらく一時停止していたPromptは、その期間が不足として表示されることがあります。今日の回答は届き次第数え、不足とは数えません。",
+      "runNote": "過去24時間は最後に完了した実行を数えます。その実行で得られなかった回答は欠落として数えます。",
+      "scopePrompts": "{prompts, plural, other {#件のPrompt}}",
+      "scopeLocations": "{prompts, plural, other {#件のPrompt}}（{locations, plural, other {Promptロケーション#か所}}）",
       "range": {
         "24h": "過去24時間",
         "7d": "過去7日間",

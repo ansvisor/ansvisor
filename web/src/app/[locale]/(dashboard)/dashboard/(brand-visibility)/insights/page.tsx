@@ -89,6 +89,7 @@ import { KpiRows } from './_kpi-cards';
 import { SummaryLine } from './_summary-line';
 import { PlatformTable } from './_platform-table';
 import { DataHealthCard } from './_data-health';
+import type { DataHealthRun } from '@/lib/data-health';
 import { Leaderboard } from './_leaderboard';
 import { TrendCard } from './_trend-card';
 import { trendLines, type TrendMarkerData } from '@/lib/insights-trend';
@@ -460,6 +461,8 @@ export default function InsightsPage() {
   const [loadFailed, setLoadFailed] = useState(false);
   // Sections whose own read failed, standing in empty: said, not shown as "none".
   const [failedSections, setFailedSections] = useState<InsightsSection[]>([]);
+  // The last finished run, for Data health's 24-hour view; undefined until read.
+  const [runWindow, setRunWindow] = useState<DataHealthRun | null | undefined>(undefined);
   // The failed sections are being read again (by themselves a moment after
   // they failed, or on Retry): they show as loading, and say they failed only
   // if that read fails too.
@@ -512,6 +515,12 @@ export default function InsightsPage() {
   // Keyed on the id, not the brand object: the store hands out a new object
   // for the same brand, and a new loadData re-runs the load effect below.
   const brandId = brand?.id;
+  // Another brand's last run is not this one's: forget it until the read says.
+  const [runWindowBrand, setRunWindowBrand] = useState(brandId);
+  if (runWindowBrand !== brandId) {
+    setRunWindowBrand(brandId);
+    setRunWindow(undefined);
+  }
 
   // The figures on screen, from a read or from what the tab kept. Only a
   // fresh read tells the header about the run and the brand's answers: kept
@@ -527,6 +536,14 @@ export default function InsightsPage() {
       }
       setLoadFailed(false);
       setFailedSections(insights.failedSections ?? []);
+      setRunWindow(
+        insights.trackingWindow
+          ? {
+              runDays: insights.trackingWindow.runDays ?? null,
+              lastRunAt: insights.trackingWindow.lastRunAt,
+            }
+          : null,
+      );
       setLoadedFilters(read);
       const trend = insights.trend;
       setRateTrend(trend && trend.points.length > 0 ? trend : null);
@@ -1180,7 +1197,7 @@ export default function InsightsPage() {
 
               {/* Data health, under By AI platform: expected vs received answers per platform,
                   over the page's window, region and topic. Its own read. */}
-              <DataHealthCard key={brand.id} brandId={brand.id} filters={filters} />
+              <DataHealthCard key={brand.id} brandId={brand.id} filters={filters} run={runWindow} />
 
               {/* Topics vs competitors (VIS-010): the trend's brands, topic by topic. */}
               {/* Its columns are the trend's lines, so it needs the trend's points. */}

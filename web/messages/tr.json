@@ -10991,6 +10991,9 @@
       "loadFailed": "Veri sağlığı yüklenemedi",
       "footnote": "Beklenen = bugün takip edilen Prompt'lar × konumlar × her Prompt eklendiğinden beri geçen günler. Yanıt gelmeyen bir gün \"takip edilmedi\" sayılır, asla \"bahsedilmedi\" sayılmaz.",
       "pausedNote": "Bir süre duraklatılan bir Prompt o günlerde eksik görünebilir. Bugünün yanıtları geldikçe sayılır, asla eksik sayılmaz.",
+      "runNote": "Son 24 saat, son tamamlanan çalıştırmayı sayar: o çalıştırmada gelmeyen bir yanıt eksik sayılır.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompt}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompt}}, {locations, plural, one {# prompt konumu} other {# prompt konumu}}",
       "range": {
         "24h": "Son 24 saat",
         "7d": "Son 7 gün",
