@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
 const DynamicPlatformCardRateChart = dynamic(
   () => import('./shopping_charts').then((m) => m.PlatformCardRateChartView),
@@ -65,6 +65,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Link } from '@/i18n/navigation';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { UpgradeCard } from '@/components/billing/upgrade-card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -94,7 +95,7 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { RECHECK_TARGETS } from '@/lib/shopping/recheck';
 import { readinessChecklist } from '@/lib/shopping/readiness';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { CatalogNote } from './_catalog-note';
@@ -151,6 +152,7 @@ const NO_SUMMARIES: CompetitorShoppingSummary[] = [];
 export default function ShoppingPage() {
   const t = useTranslations('shopping');
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const { shown } = useBrandVisibilityShell();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
@@ -427,7 +429,7 @@ export default function ShoppingPage() {
               ? [{ key: 'platform', label: PLATFORM_LABELS[platform] ?? platform, value: platform }]
               : []),
             ...(region !== 'all'
-              ? [{ key: 'region', label: formatRegionDisplay(region), value: region }]
+              ? [{ key: 'region', label: formatRegionDisplay(region, locale), value: region }]
               : []),
           ],
           view: {
@@ -445,12 +447,20 @@ export default function ShoppingPage() {
 
   return (
     <div className="space-y-6">
-      {/* "Why Ansvisor Product Visibility?" (ECOM-010), beside Reports in the shared header. */}
+      {/* "Why Ansvisor Product Visibility?" (ECOM-010), an icon named on hover
+          beside Reports in the shared header. */}
       <TabHeaderActions>
-        <Button variant="outline" className="gap-2" onClick={() => setWhyOpen(true)}>
-          <HelpCircle className="h-4 w-4" aria-hidden />
-          {t('why.button')}
-        </Button>
+        <HeaderIconAction label={t('why.button')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('why.button')}
+            className="text-muted-foreground"
+            onClick={() => setWhyOpen(true)}
+          >
+            <HelpCircle className="h-4 w-4" aria-hidden />
+          </Button>
+        </HeaderIconAction>
       </TabHeaderActions>
       <WhyDialog
         open={whyOpen}
@@ -825,6 +835,7 @@ function FilterBar({
   platformOpts: string[];
   regionOpts: string[];
 }) {
+  const locale = useLocale();
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-card p-3 text-sm">
       <FilterField label={t('filterDateRange')}>
@@ -875,7 +886,7 @@ function FilterBar({
               {(value) =>
                 value === 'all' || !value
                   ? t('page.allRegions')
-                  : formatRegionDisplay(String(value))
+                  : formatRegionDisplay(String(value), locale)
               }
             </SelectValue>
           </SelectTrigger>
@@ -883,7 +894,7 @@ function FilterBar({
             <SelectItem value="all">{t('page.allRegions')}</SelectItem>
             {regionOpts.map((r) => (
               <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r)}
+                {formatRegionDisplay(r, locale)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -1055,6 +1066,8 @@ function ProductTable({
   onRowClick,
   showCompetitorName = false,
 }: ProductTableProps) {
+  const locale = intlLocaleOf(useLocale());
+
   if (loading) {
     return (
       <div className="space-y-2">
@@ -1105,7 +1118,7 @@ function ProductTable({
             const lastPriceStr =
               p.last_price !== null ? `${formattedPrice} ${p.price_currency || ''}` : '—';
             const formattedDate = p.last_seen
-              ? new Date(p.last_seen).toLocaleDateString('en-US', {
+              ? new Date(p.last_seen).toLocaleDateString(locale, {
                   month: 'short',
                   day: 'numeric',
                 })
@@ -1276,6 +1289,7 @@ function ProductAppearancesDrawer({
   brandId,
   filters,
 }: ProductAppearancesDrawerProps) {
+  const locale = intlLocaleOf(useLocale());
   const isOpen = product !== null;
 
   return (
@@ -1301,7 +1315,7 @@ function ProductAppearancesDrawer({
             <ProductMatchScores brandId={brandId} filters={filters} product={product} />
           )}
           {product?.appearances.map((app) => {
-            const dateStr = new Date(app.created_at).toLocaleDateString('en-US', {
+            const dateStr = new Date(app.created_at).toLocaleDateString(locale, {
               month: 'short',
               day: 'numeric',
               hour: '2-digit',

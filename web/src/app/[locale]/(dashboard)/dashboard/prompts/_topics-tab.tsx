@@ -199,6 +199,7 @@ function SortableHead({
   dir: SortDir;
   onSort: (key: TopicSortKey) => void;
 }) {
+  const t = useTranslations('topics');
   const active = activeSort === sortKey;
   return (
     <TableHead
@@ -208,7 +209,7 @@ function SortableHead({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        aria-label={`Sort by ${typeof children === 'string' ? children : sortKey}`}
+        aria-label={t('sortBy', { column: typeof children === 'string' ? children : sortKey })}
         className={cn(
           'inline-flex items-center gap-1 transition-colors hover:text-foreground',
           active ? 'text-foreground' : 'text-muted-foreground',
@@ -666,7 +667,7 @@ export function TopicsTab({
             </DialogHeader>
             <div className="flex gap-2">
               <Input
-                placeholder="e.g. Industry, Comparison..."
+                placeholder={t('addTopicPlaceholder')}
                 maxLength={TOPIC_NAME_CHARS}
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}

@@ -12,8 +12,11 @@ import { sentencesOf } from './readability';
  * it.
  */
 
-/** Where a brand's product feed is connected: Settings › Integrations' product catalog (#1263). */
-export const CATALOG_SETTINGS_PATH = '/dashboard/settings/integrations';
+/**
+ * Where a brand's product feed is connected: Settings › Integrations' product
+ * catalog (#1263), its panel open in the drawer.
+ */
+export const CATALOG_SETTINGS_PATH = '/dashboard/settings/integrations?integration=product-catalog';
 
 /** A variant of the page's product as the feed gives it. */
 export interface FeedVariant {

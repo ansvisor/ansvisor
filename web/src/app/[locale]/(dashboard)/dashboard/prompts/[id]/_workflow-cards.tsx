@@ -7,7 +7,7 @@
  * collaboration surface.
  */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { ContentOpportunity } from '@/types';
 import { useCallback, useState } from 'react';
@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { toast } from 'sonner';
 import {
   addPromptNote,
@@ -40,10 +41,10 @@ import {
   type PromptTargetUrl,
 } from '@/lib/actions/prompt-workflow';
 
-function formatShortDate(iso: string): string {
+function formatShortDate(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 /**
@@ -52,6 +53,7 @@ function formatShortDate(iso: string): string {
  */
 function CitedBadge({ target }: { target: PromptTargetUrl }) {
   const t = useTranslations('prompts.detail.targets');
+  const locale = intlLocaleOf(useLocale());
   if (target.citedCount === 0) {
     return (
       <Badge
@@ -66,8 +68,8 @@ function CitedBadge({ target }: { target: PromptTargetUrl }) {
     target.firstCitedAt !== null && new Date(target.firstCitedAt) < new Date(target.createdAt);
   const tooltip = [
     t('citedIn', { count: target.citedCount }),
-    target.firstCitedAt ? t('first', { date: formatShortDate(target.firstCitedAt) }) : null,
-    target.lastCitedAt ? t('last', { date: formatShortDate(target.lastCitedAt) }) : null,
+    target.firstCitedAt ? t('first', { date: formatShortDate(target.firstCitedAt, locale) }) : null,
+    target.lastCitedAt ? t('last', { date: formatShortDate(target.lastCitedAt, locale) }) : null,
     alreadyCited ? t('alreadyCited') : null,
   ]
     .filter(Boolean)
@@ -88,10 +90,10 @@ function CitedBadge({ target }: { target: PromptTargetUrl }) {
 }
 
 /** A note's time on the viewer's clock, written as the answer times above it. */
-function formatNoteDate(iso: string): string {
+function formatNoteDate(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -114,6 +116,7 @@ export function NotesCard({
   canManage: boolean;
 }) {
   const t = useTranslations('prompts.detail.notes');
+  const locale = intlLocaleOf(useLocale());
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -199,7 +202,8 @@ export function NotesCard({
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{note.body}</p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <p className="text-[11px] text-muted-foreground">
-                    {note.authorName ?? t('unknownAuthor')} · {formatNoteDate(note.createdAt)}
+                    {note.authorName ?? t('unknownAuthor')} ·{' '}
+                    {formatNoteDate(note.createdAt, locale)}
                   </p>
                   {canManage && (
                     <button

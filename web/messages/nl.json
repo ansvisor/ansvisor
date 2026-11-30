@@ -41,6 +41,8 @@
     "cityNote": "Een stad wordt bevraagd door Google AI Mode, AI Overview en de API-modellen. ChatGPT, Gemini en Grok antwoorden per land, dus volg ook het land om ze te zien."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Wijzigingen opslaan",
     "cancelEdit": "Bewerken annuleren",
     "edit": "Prompt bewerken",
@@ -62,7 +64,8 @@
     "description": "Kies een Prompt om te testen. Alleen deze Prompt wordt uitgevoerd op uw ingeschakelde platforms.",
     "empty": "Geen actieve Prompts gevonden. Voeg eerst Prompts toe in de merkinstellingen.",
     "loadFailed": "Kan uw prompts niet laden. Probeer het opnieuw.",
-    "runFailed": "Kan de prompt niet uitvoeren. Probeer het opnieuw."
+    "runFailed": "Kan de prompt niet uitvoeren. Probeer het opnieuw.",
+    "run": "Uitvoeren"
   },
   "responseDetail": {
     "response": "AI-antwoord",
@@ -446,6 +449,7 @@
       "setByline": "Voor het wijzigen van de auteursregel is een abonnement vereist",
       "changeContentSettings": "Voor het wijzigen van inhoudsinstellingen is een abonnement vereist",
       "disconnectIntegrations": "Voor het loskoppelen van een integratie is een abonnement vereist",
+      "requestIntegrations": "Een integratie aanvragen vereist een abonnement",
       "changeChatSettings": "Voor het wijzigen van de chatinstellingen is een abonnement vereist",
       "changeTags": "Voor het wijzigen van tags is een abonnement vereist",
       "removeTags": "Voor het verwijderen van tags is een abonnement vereist"
@@ -696,6 +700,11 @@
     "close": "Sluiten"
   },
   "common": {
+    "pager": {
+      "next": "Volgende",
+      "previous": "Vorige",
+      "range": "{start}–{end} van {total}"
+    },
     "loading": "Laden...",
     "error": "Er is iets misgegaan.",
     "retry": "Opnieuw proberen",
@@ -767,9 +776,15 @@
     "agents": "Agents",
     "history": "Geschiedenis",
     "agentsInActionCenter": "Agents · in Actiecentrum",
+    "connectAiAppsSection": "AI-apps koppelen (MCP)",
     "toggleMenu": "Navigatiemenu in-/uitschakelen",
     "keepSidebarOpen": "Zijbalk openhouden",
     "collapseSidebar": "Zijbalk inklappen",
+    "unpinSidebar": "Zijbalk laten verbergen",
+    "modes": "Chat of Werkruimte",
+    "modeChat": "Chat",
+    "modeWorkspace": "Werkruimte",
+    "sectionTabs": "Pagina's van {section}",
     "switchToDark": "Overschakelen naar donkere modus",
     "switchToLight": "Overschakelen naar lichte modus",
     "feedback": "Feedback verzenden",
@@ -866,6 +881,7 @@
   "accountMenu": {
     "open": "Accountmenu",
     "openFor": "{name}, accountmenu",
+    "userNameFallback": "Gebruikersnaam",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {Proefperiode · eindigt vandaag} one {Proefperiode · nog # dag} other {Proefperiode · nog # dagen}}",
     "settings": "Instellingen",
@@ -993,7 +1009,8 @@
       "trend": "Kon de zichtbaarheidstrend niet laden",
       "gaps": "Kon de hiaten met concurrenten niet laden",
       "sections": "Sommige secties konden niet worden geladen en zijn daarom weggelaten."
-    }
+    },
+    "trackingStopped": "Tracking gestopt"
   },
   "actionCenter": {
     "dismissReason": {
@@ -1029,6 +1046,7 @@
     },
     "header": {
       "title": "Actiecentrum",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "Agents doen terugkerend werk voor u. Ze vragen altijd eerst om bevestiging voordat er iets live gaat."
     },
     "today": {
@@ -2158,7 +2176,12 @@
         "inProgress": "In behandeling",
         "inProgressSub": "Acties die momenteel lopen",
         "priority": "Hoogste prioriteit",
-        "prioritySub": "Onder openstaande acties"
+        "prioritySub": "Onder openstaande acties",
+        "startHere": "Begin hier",
+        "topLabel": "{count, plural, one {topactie} other {topacties}}",
+        "topNext": "Eerstvolgende hoogste prioriteit",
+        "highest": "Hoogste prioriteit onder open acties: {level}",
+        "share": "{percent}% van open"
       },
       "allActions": "Alle",
       "fromProducts": "Van producten",
@@ -2266,7 +2289,11 @@
         "open": "{count} open",
         "closed": "{count} gesloten deze week",
         "closedHint": "Voltooid of genegeerd in de afgelopen {days} dagen. Klik om ze weer te geven.",
-        "new": "{count} nieuw sinds uw laatste bezoek"
+        "new": "{count} nieuw sinds uw laatste bezoek",
+        "openLabel": "{count, plural, one {open actie} other {open acties}}",
+        "inProgress": "{count} in uitvoering",
+        "inProgressHint": "Acties waar iemand aan werkt. Klik om ze te tonen.",
+        "bar": "{atRisk} risico, {opportunities} kansen, {other} overig"
       },
       "newMark": {
         "label": "Nieuw",
@@ -4060,6 +4087,7 @@
     "reviewPage": {
       "title": "Beoordeling vereist",
       "subtitle": "Taken die een agent heeft geschreven zonder de exacte pagina, de wijziging, 'Klaar wanneer' of hoe we dit controleren. Vul aan wat ontbreekt en keur ze goed voor hun actie, of wijs ze af.",
+      "subtitleNamed": "<name>Beoordeling vereist</name> · Taken die een agent schreef zonder de exacte pagina, de wijziging, Klaar wanneer of hoe we het controleren. Vul aan wat ontbreekt en keur ze goed voor hun actie, of wijs ze af.",
       "noBrand": "Kies een merk om de taken te zien die wachten op beoordeling.",
       "managersOnly": "Alleen beheerders en managers beoordelen taken.",
       "empty": "Er wacht niets op beoordeling. Taken die een agent schrijft zonder de pagina, de wijziging, 'Voltooid wanneer' of hoe we dit controleren, verschijnen hier.",
@@ -4416,7 +4444,8 @@
     "keyMissingBody": "De chat gebruikt uw eigen sleutel voor Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI of OpenRouter — het verbruik wordt in rekening gebracht op dat account, niet bij Ansvisor. Voeg een sleutel toe in de Instellingen om de chat te ontgrendelen.",
     "goToSettings": "Ga naar Instellingen",
     "planGateTitle": "Agent is een {plan}-functie",
-    "planGateBody": "Upgrade uw abonnement om met uw dashboard te chatten over zichtbaarheid, concurrenten, citaten en hiaten in content."
+    "planGateBody": "Upgrade uw abonnement om met uw dashboard te chatten over zichtbaarheid, concurrenten, citaten en hiaten in content.",
+    "sendFailed": "Bericht verzenden mislukt"
   },
   "chatWhy": {
     "aria": "Waarom is dit veranderd",
@@ -7117,6 +7146,7 @@
       "perMonth": "{price}/mnd",
       "trial": "Proefperiode",
       "custom": "Maatwerkcontract",
+      "includes": "Uw abonnement bevat {list}.",
       "chips": {
         "platforms": "{count, plural, one {# AI-platform} other {# AI-platformen}}",
         "fullAuto": "Volledig automatisch",
@@ -7151,8 +7181,14 @@
       }
     },
     "roles": {
-      "title": "Rollen en toegang",
-      "lead": "Wie wat kan doen in deze werkruimte, in de app en via Chat. Chat handelt als de ingelogde persoon en heeft nooit meer rechten dan diegene.",
+      "leadShort": "Chat handelt namens de ingelogde persoon en heeft nooit meer rechten dan die persoon.",
+      "cards": {
+        "label": "Waarvoor elke rol dient",
+        "admin": "Alles in de tabel, inclusief facturering, team, Chat-beleid en sleutels.",
+        "manager": "Wijzigt de werkruimte, start tracking en AI en publiceert na een klik; geen facturering, team, beleid of sleutels.",
+        "analyst": "Ziet alles en doet het dagelijkse werk; geen wijzigingen aan de werkruimte.",
+        "agency_partner": "Als Analist: ziet alles en doet het dagelijkse werk; geen wijzigingen aan de werkruimte."
+      },
       "readOnly": "U bent {role, select, manager {een Manager} analyst {een analist} other {een partnerbureau}} · hier alleen-lezen",
       "readOnlyNote": "Alleen Beheerders wijzigen rollen",
       "members": "Leden",
@@ -7177,6 +7213,12 @@
         "manager": "SCHRIJVEN met goedkeuring · UITVOEREN na klik",
         "analyst": "Alleen-lezen opsteller · vraagt een Beheerder",
         "agency_partner": "Alleen-lezen opsteller · vraagt een Beheerder"
+      },
+      "throughChatShort": {
+        "admin": "Alles",
+        "manager": "Met goedkeuring",
+        "analyst": "Alleen-lezen",
+        "agency_partner": "Alleen-lezen"
       },
       "matrix": {
         "title": "Wat elke rol kan doen",
@@ -7272,6 +7314,7 @@
       "switches": {
         "title": "Schakelaars voor Beheerders",
         "onlyAdmins": "Alleen Beheerders kunnen dit wijzigen",
+        "managerExecuteShort": "Managers kunnen publiceren en verzenden",
         "managerExecute": "Managers kunnen publiceren, PR's openen en externe e-mails versturen na de klik",
         "managerExecuteNote": "EXECUTE vereist altijd een klik, ongeacht wie het uitvoert",
         "fullAuto": "Leden kunnen Volledig automatisch gebruiken",
@@ -7281,6 +7324,7 @@
         "offFor": "Uit voor {groups}",
         "needsPlan": "Vereist {plan}",
         "setBy": "Ingesteld door {name}",
+        "more": "Meer over: {name}",
         "groups": {
           "publishing": "publiceren",
           "email_outreach": "e-mail en outreach",
@@ -7313,6 +7357,8 @@
       "yours": "Uw verzoeken",
       "lead": "Verzoeken aan uw Beheerder vanuit Chat en Instellingen. De eerste Beheerder die reageert, beslist.",
       "leadYours": "Wat u aan uw Beheerders hebt gevraagd en wat zij hebben besloten.",
+      "source": "uit Chat en Instellingen",
+      "how": "Hoe verzoeken werken",
       "empty": "Geen verzoeken.",
       "emptyYours": "U hebt niets aangevraagd.",
       "loadError": "Kon de verzoeken niet laden.",
@@ -10266,7 +10312,13 @@
       "recommend": "AI-aanbevelingen genereren…"
     },
     "emptyTitle": "Audit elke pagina op gereedheid voor AI-zoeken",
-    "emptyBody": "Voer hierboven een URL in om deze te scoren op basis van 48 AEO/GEO-signalen en AI-gegenereerde oplossingen te ontvangen."
+    "emptyBody": "Voer hierboven een URL in om deze te scoren op basis van 48 AEO/GEO-signalen en AI-gegenereerde oplossingen te ontvangen.",
+    "urlAria": "Website-URL",
+    "chartScore": "Score: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (mislukt)",
+      "warning": "{label} (waarschuwing)"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10591,31 +10643,37 @@
   },
   "auth": {
     "signIn": "Inloggen",
-    "signUp": "Aanmelden",
-    "signInSubtitle": "Welkom terug! Ga verder naar uw werkruimte.",
-    "signUpHeadline": "Wees het antwoord dat AI geeft.",
+    "logIn": "Inloggen",
+    "logInTitle": "Inloggen bij Ansvisor",
+    "signUpTitle": "Maak een Ansvisor-account aan",
+    "noAccountLine": "Nog geen account? <link>Aanmelden</link>.",
+    "hasAccountLine": "Heeft u al een account? <link>Inloggen</link>.",
+    "logInWith": "Inloggen met {provider}",
+    "signUpWith": "Aanmelden met {provider}",
+    "or": "of",
+    "home": "Home",
     "signOut": "Uitloggen",
     "email": "E-mailadres",
     "workEmail": "Zakelijk e-mailadres",
     "workEmailSuggested": "Zakelijk e-mailadres aanbevolen",
-    "language": "Taal",
+    "languageCurrent": "Taal: {language}",
     "languageFailed": "Kan de taal niet wijzigen. Probeer het opnieuw.",
     "password": "Wachtwoord",
     "forgotPassword": "Wachtwoord vergeten?",
-    "noAccount": "Nog geen account?",
-    "hasAccount": "Heeft u al een account?",
     "createAccount": "Account aanmaken",
-    "signingIn": "Inloggen...",
+    "loggingIn": "Inloggen...",
     "signingUp": "Account aanmaken...",
     "emailPlaceholder": "u@bedrijf.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
     "passwordRuleLength": "Ten minste 8 tekens",
     "fullName": "Volledige naam",
     "fullNamePlaceholder": "Jan Jansen",
     "magicLink": "Magische link verzenden",
     "magicLinkSent": "Controleer uw e-mail voor de inloglink.",
     "verificationEmailSent": "We hebben u een verificatiemail gestuurd. Controleer uw inbox om uw account te bevestigen.",
-    "verificationPending": "We hebben een verificatiemail naar uw inbox gestuurd. Klik op de link om uw account te verifiëren voordat u inlogt.",
+    "verificationPending": "We hebben een verificatie-e-mail naar uw inbox gestuurd. Klik op de link om uw account te verifiëren voordat u inlogt.",
     "forgotPasswordTitle": "Stel uw wachtwoord opnieuw in",
     "forgotPasswordSubtitle": "Voer uw e-mailadres in en we sturen u een link om uw wachtwoord opnieuw in te stellen.",
     "sendResetLink": "Herstellink verzenden",
@@ -10629,7 +10687,6 @@
     "updatePassword": "Wachtwoord bijwerken",
     "updatingPassword": "Bijwerken...",
     "passwordUpdated": "Uw wachtwoord is bijgewerkt. U kunt nu inloggen.",
-    "orContinueWith": "Of ga door met",
     "termsAgreement": "Door een account aan te maken, gaat u akkoord met onze",
     "termsOfService": "Servicevoorwaarden",
     "and": "en",
@@ -10644,7 +10701,6 @@
       "emailNotConfirmed": "Verifieer eerst uw e-mailadres. Controleer uw inbox voor de bevestigingslink.",
       "signOutError": "Uitloggen mislukt. Probeer het opnieuw."
     },
-    "tracksEngines": "Volgt ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10673,8 +10729,8 @@
       "terms": "Voorwaarden",
       "privacy": "Privacy"
     },
-    "oauthSignInLine": "<b>Meld u aan om {app} met Ansvisor te verbinden.</b> Vervolgens kiest u wat deze mag doen.",
-    "oauthSignInLineUnchecked": "<b>Meld u aan om een app met Ansvisor te verbinden.</b> Vervolgens kiest u wat deze mag doen."
+    "oauthSignInLine": "<b>Log in om {app} met Ansvisor te koppelen.</b> Daarna kiest u wat het mag doen.",
+    "oauthSignInLineUnchecked": "<b>Log in om een app met Ansvisor te koppelen.</b> Daarna kiest u wat die mag doen."
   },
   "oauthConsent": {
     "metaTitle": "App verbinden",
@@ -11356,7 +11412,9 @@
       "avgCompetitor": "Gem. concurrent",
       "noShareOfVoice": "Geen share of voice-gegevens beschikbaar",
       "moreInfo": "Meer informatie",
-      "overallShareOfVoice": "Totale share of voice"
+      "overallShareOfVoice": "Totale share of voice",
+      "sovTooltip": "Uw share of voice: <strong>{sov}%</strong> — uw merk heeft {brand} van de {total} vermeldingen van merk + concurrenten hier",
+      "sovSlice": "{share}% van alle gevolgde vermeldingen vond plaats op {provider} (deelgrootte)"
     }
   },
   "topics": {
@@ -11413,7 +11471,41 @@
       "deleted": "Onderwerp verwijderd",
       "undo": "Ongedaan maken",
       "failed": "Kan \"{name}\" niet verwijderen, dus het staat weer in de lijst."
-    }
+    },
+    "addTopicPlaceholder": "bijv. Branche, Vergelijking...",
+    "detail": {
+      "competitorsAvg": "Gem. concurrenten",
+      "brand": "Merk",
+      "pts": "pnt",
+      "noData": "Nog geen gegevens voor dit onderwerp.",
+      "loadFailed": "Dit onderwerp laden mislukt",
+      "noBrandBody": "Kies eerst een merk in de schakelaar bovenaan.",
+      "loadErrorTitle": "Dit onderwerp kon niet worden geladen",
+      "retry": "Opnieuw proberen",
+      "back": "Onderwerpen",
+      "notFound": "Onderwerp niet gevonden",
+      "visibilityHint": "Vermeld in {mentions} antwoorden · geciteerd in {citations} · verschenen in {visible} van {total} Prompts",
+      "brandMentions": "Merkvermeldingen",
+      "positiveSentiment": "Positief sentiment",
+      "trendTitle": "Zichtbaarheidstrend",
+      "trendSub": "Dagelijks gemiddelde zichtbaarheid voor dit onderwerp vs. gemiddelde van concurrenten",
+      "sovTitle": "Share of voice per platform",
+      "sovSub": "Merk vs. concurrenten op antwoordengines",
+      "noPlatform": "Nog geen platformgegevens.",
+      "competitorsTitle": "Concurrentievergelijking",
+      "competitorsSub": "Uw merk vs. directe concurrenten op dit onderwerp",
+      "competitorHint": "Verscheen in {visible} van {total} Prompts · gem. score {score}%",
+      "you": "U",
+      "noCompetitors": "Nog geen vermeldingen van concurrenten.",
+      "performanceTitle": "Prompt-prestaties",
+      "performanceSub": "Best en slechtst presterende Prompts in dit onderwerp (laatste 50 runs)",
+      "noResults": "Nog geen Prompt-resultaten.",
+      "top": "Beste presteerders",
+      "weak": "Kan beter",
+      "runs": "{count} runs",
+      "viewAll": "Alle Prompt-resultaten voor dit onderwerp bekijken →"
+    },
+    "sortBy": "Sorteren op {column}"
   },
   "contentEditor": {
     "publish": {
@@ -14354,6 +14446,10 @@
     },
     "title": "Contentkansen",
     "description": "AI-gestuurde contentaanbevelingen om uw zichtbaarheid in door AI gegenereerde antwoorden te verbeteren.",
+    "header": {
+      "title": "Content",
+      "pageSuffix": ": {page}"
+    },
     "opportunities": "Kansen",
     "autoGeneratedHint": "Kansen worden automatisch gegenereerd naarmate uw trackinggegevens binnenkomen.",
     "flowNote": {
@@ -14691,7 +14787,34 @@
       "primaryAsset": "Primair",
       "resultsTitle": "Resultaten",
       "resultsPending": "Voltooid. Gemeten vanaf {date}, zodra een volledige periode is verstreken.",
-      "resultsUnavailable": "De acties die vanuit deze kans zijn verzonden, zijn niet meer beschikbaar."
+      "resultsUnavailable": "De acties die vanuit deze kans zijn verzonden, zijn niet meer beschikbaar.",
+      "notFound": "Kans niet gevonden.",
+      "backAria": "Terug naar de contentlijst",
+      "scoreBadge": "Score: {score}",
+      "intents": {
+        "comparison": "Vergelijking",
+        "howTo": "Hoe-doe-je",
+        "whatIs": "Wat is",
+        "bestTop": "Beste / Top",
+        "vsReview": "vs. / Review",
+        "recommendation": "Aanbeveling",
+        "problemSolving": "Probleemoplossing",
+        "other": "Overig"
+      },
+      "fanoutTitle": "Waargenomen fan-out-zoekopdrachten",
+      "fanoutSearched": "{count}× gezocht door antwoordengines",
+      "brief": {
+        "title": "Contentbriefing",
+        "words": "~{count} woorden",
+        "cta": "CTA",
+        "limitTitle": "Maandlimiet voor briefings bereikt",
+        "limitBody": "U hebt alle {limit} contentbriefings van uw abonnement in deze factureringsperiode gebruikt. Upgrade voor een hogere limiet, of wacht tot uw abonnement wordt verlengd en het quotum wordt gereset.",
+        "upgrade": "Abonnement upgraden",
+        "emptyTitle": "Nog geen contentbriefing",
+        "remaining": "Nog {remaining}/{limit} briefings in deze factureringsperiode",
+        "outline": "Briefingoverzicht",
+        "competitorInsights": "Inzichten over concurrenten"
+      }
     },
     "webhook": {
       "title": "Webhook-instellingen",
@@ -14789,7 +14912,8 @@
     "newSignal": "Nieuw signaal gedetecteerd",
     "newSignalScoreRose": "Eerder voltooid en de kans is sindsdien gegroeid: de score steeg van {from} naar {to}.",
     "newSignalGainLost": "Eerder voltooid, maar de winst bleef niet behouden: de zichtbaarheid op deze prompts was {after}% na het werk en is nu {now}%.",
-    "noWorkflowConnected": "Geen workflow gekoppeld."
+    "noWorkflowConnected": "Geen workflow gekoppeld.",
+    "selectBrand": "Selecteer een merk om contentkansen te bekijken."
   },
   "traffic": {
     "chat": {
@@ -14855,6 +14979,7 @@
       "failed": "De export is mislukt. Probeer het opnieuw.",
       "tooLarge": "Dit bereik bevat meer dan {max} bezoeken; te veel om in één keer te exporteren. Kies een korter bereik.",
       "sheets": {
+        "aiValue": "Omzet uit AI",
         "filters": "Filters",
         "kpis": "KPI's",
         "trend": "Trend",
@@ -14869,10 +14994,14 @@
         "bots": "AI-bots",
         "botPages": "Pagina's gelezen door AI-bots",
         "uncrawledPages": "Geciteerde pagina's die door geen enkele zoekbot zijn gelezen",
-        "visits": "Bezoeken",
-        "aiValue": "Omzet uit AI"
+        "visits": "Bezoeken"
       },
       "columns": {
+        "orders": "Bestellingen",
+        "currency": "Valuta",
+        "snippetConversions": "Conversies (Ansvisor-tracking)",
+        "revenuePerSession": "Omzet per sessie",
+        "purchases": "Aankopen",
         "setting": "Instelling",
         "metric": "Statistiek",
         "value": "Waarde",
@@ -14932,12 +15061,7 @@
         "redirectType": "Type omleiding",
         "redirectReason": "Waarom deze pagina",
         "lastVisit": "Laatste bezoek (UTC)",
-        "landingStatus": "Wat de bezoeker te zien kreeg",
-        "purchases": "Aankopen",
-        "revenuePerSession": "Omzet per sessie",
-        "snippetConversions": "Conversies (Ansvisor-tracking)",
-        "currency": "Valuta",
-        "orders": "Bestellingen"
+        "landingStatus": "Wat de bezoeker te zien kreeg"
       },
       "metrics": {
         "visits": "Bezoeken via AI",
@@ -14949,6 +15073,10 @@
         "platforms": "Platforms"
       },
       "notes": {
+        "sameDays": "Dezelfde dagen, ter vergelijking",
+        "googleOrganic": "Google organisch",
+        "otherAssistants": "Overig",
+        "noAiValue": "Nog geen omzet of conversies uit AI-bezoeken",
         "lowSample": "Kleine steekproef: minder dan 30 bezoeken in deze periode of de vorige",
         "new": "Nieuw: geen bezoeken in de vorige periode",
         "noPreviousPeriod": "Geen vorige periode voor alle tijden",
@@ -14969,11 +15097,7 @@
         "noUncrawled": "Elke geciteerde pagina is in de afgelopen 30 dagen gelezen door een AI-zoekbot",
         "uncrawledMore": "{count, plural, one {Nog # pagina niet vermeld} other {Nog # pagina's niet vermeld}}",
         "noBrokenLinks": "Geen enkele AI-bezoeker is in dit bereik op een ontbrekende pagina terechtgekomen",
-        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld",
-        "noAiValue": "Nog geen omzet of conversies uit AI-bezoeken",
-        "otherAssistants": "Overig",
-        "googleOrganic": "Google organisch",
-        "sameDays": "Dezelfde dagen, ter vergelijking"
+        "partOfPlatform": "Onderdeel van de bezoeken van {platform}, niet erbij opgeteld"
       },
       "surfaceNames": {
         "shopping": "{platform} Shopping"
@@ -15068,6 +15192,15 @@
         "until": "Google-klikken tot {day}: Google rapporteert met ongeveer twee dagen vertraging.",
         "legend": "Elke lijn begint bij 100 op de eerste dag met gegevens. Klikken vanuit AI Overviews en AI Mode maken deel uit van organische Google-klikken en kunnen niet worden gescheiden.",
         "markers": "Onderbroken oranje lijnen markeren de dagen waarop acties aan het Actiecentrum zijn toegevoegd of prompts zijn toegevoegd."
+      },
+      "titles": {
+        "24h": "Trend AI-verwijzingen — afgelopen 24 uur",
+        "7d": "Trend AI-verwijzingen — afgelopen 7 dagen",
+        "30d": "Trend AI-verwijzingen — afgelopen 30 dagen",
+        "90d": "Trend AI-verwijzingen — afgelopen 90 dagen",
+        "all": "Trend AI-verwijzingen — alle tijd",
+        "custom": "Trend AI-verwijzingen — {from} – {to}",
+        "plain": "Trend AI-verwijzingen"
       }
     },
     "platforms": {
@@ -15289,6 +15422,11 @@
           "what": "Fastly stuurt verzoeklogboeken via HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user-agent en bron-IP worden geteld.",
           "cost": "Alle inkomende logboekrecords tellen mee voor het maandelijkse limiet voor ruwe logs, inclusief verzoeken die geen AI-bots zijn."
         },
+        "netlify_log_drain": {
+          "name": "Netlify-logdrain",
+          "what": "Netlify stuurt de verzoeklogs van uw site via HTTPS naar Ansvisor; alleen AI-bots met een geverifieerde user agent en bron-IP worden geteld.",
+          "cost": "Netlify-logdrains zijn beschikbaar in Enterprise-abonnementen. Alle binnenkomende logrecords tellen mee voor de maandelijkse limiet voor ruwe logs, ook verzoeken die geen AI-bots zijn."
+        },
         "log_webhook": {
           "name": "Elke server (webhook)",
           "what": "Elke server of elk CDN: uw log-shipper verstuurt uw toegangslogboek als JSON-regels; Ansvisor bewaart de AI-bots en verwijdert de rest.",
@@ -15316,6 +15454,11 @@
           "Open in Fastly uw dienst en voeg een HTTPS-logboek-eindpunt toe.",
           "Stel de onderstaande eindpunt-URL in, gebruik POST, stel Content-Type in op application/json en voeg de onderstaande aangepaste header toe (Authorization met de Bearer-waarde).",
           "Kies JSON log entries met Newline delimited uitvoer en een aangepaste logboekregelindeling. Plak de onderstaande indeling en activeer vervolgens de dienstconfiguratie. Ansvisor beantwoordt automatisch Fastly's domeincontrole-uitdaging voor zijn API-eindpunt; u hoeft geen DNS-record toe te voegen."
+        ],
+        "netlify_log_drain": [
+          "Open in Netlify de Log drains van uw site (Enterprise-abonnementen) en voeg een General HTTP endpoint-drain toe.",
+          "Stel hieronder de endpoint-URL in en kies JSON als formaat. Voeg daarna de onderstaande aangepaste Authorization-header toe.",
+          "Ansvisor leest user_agent, client_ip, url, status_code, timestamp en country van elk record en bewaart alleen de AI-bots."
         ],
         "log_webhook": [
           "Voeg in uw log-shipper (Vector, Fluent Bit, Logstash of uw eigen script) een HTTP-uitvoer toe die via POST naar het onderstaande eindpunt verstuurt.",
@@ -15402,6 +15545,7 @@
       "noData": "Geen gegevens voor deze periode in {source}",
       "showAllTime": "Alles weergeven",
       "sections": {
+        "aiRevenue": "omzet uit AI",
         "aiShare": "AI-aandeel van verkeer",
         "engagedVisits": "bezoeken met betrokkenheid",
         "keyEvents": "belangrijke gebeurtenissen vanuit AI",
@@ -15410,8 +15554,7 @@
         "pageValue": "welke waardevolle pagina's geen AI-verkeer krijgen",
         "googleTrend": "AI-bezoeken afgezet tegen Google-klikken",
         "googlePages": "van welke pagina's AI mogelijk Google-klikken afsnoept",
-        "googleQueries": "Google-zoekopdrachten die u nog niet volgt",
-        "aiRevenue": "omzet uit AI"
+        "googleQueries": "Google-zoekopdrachten die u nog niet volgt"
       }
     },
     "google": {
@@ -15719,6 +15862,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AI-verkeer",
+      "overview": "Overzicht",
+      "pages": "Pagina's",
+      "conversions": "Conversies",
+      "google": "Google Search",
+      "bots": "AI-bots",
+      "visits": "Bezoeken"
+    },
     "page": {
       "subtitle": "Door AI doorverwezen bezoeken aan uw website",
       "range": "{start}–{end} van {total}",
@@ -15736,6 +15888,16 @@
         "time": "Tijd",
         "country": "Land"
       }
+    },
+    "range": {
+      "24h": "afgelopen 24 uur",
+      "7d": "afgelopen 7 dagen",
+      "30d": "afgelopen 30 dagen",
+      "90d": "afgelopen 90 dagen",
+      "custom": "{from} – {to}",
+      "customFrom": "vanaf {from}",
+      "customTo": "tot en met {to}",
+      "selected": "geselecteerde periode"
     }
   },
   "ads": {
@@ -16267,14 +16429,46 @@
       "notMentioned": "Niet vermeld",
       "notMentionedTitle": "Niet vermeld in {count, plural, one {# antwoord} other {# antwoorden}} in deze periode",
       "citedOnly": "Alleen geciteerd",
-      "citedOnlyTitle": "Geciteerd in {cited} van de {count, plural, one {# antwoord} other {# antwoorden}} in deze periode, in geen enkele genoemd"
+      "citedOnlyTitle": "Geciteerd in {cited} van de {count, plural, one {# antwoord} other {# antwoorden}} in deze periode, in geen enkele genoemd",
+      "dot": {
+        "early": "vroeg genoemd",
+        "late": "verderop genoemd",
+        "mentioned": "vermeld, positie onbekend",
+        "missing": "niet vermeld",
+        "no_runs": "geen runs",
+        "missingRate": "niet vermeld · vermeld in {mentioned} van {runs, plural, one {{runs} run} other {{runs} runs}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
+    "textView": {
+      "label": "Prompttekst",
+      "full": "Volledige tekst",
+      "fullHint": "Toon elke Prompt volledig",
+      "compact": "Compact",
+      "compactHint": "Kap elke Prompt af na twee regels; wijs aan voor de rest"
+    },
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
     "similarTopics": {
       "aiTitle": "Geschat AI-volume",
-      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen"
+      "aiSub": "maandelijkse AI-zoekopdrachten, over prompts heen",
+      "title": "Vergelijkbare onderwerpen",
+      "cardHint": "Meest gezochte zoekwoordclusters over alle Prompts",
+      "seeAll": "Alles bekijken",
+      "keywordIn": "{keyword} (in {count} Prompts)",
+      "noKeywords": "Nog geen zoekwoordgegevens",
+      "back": "Terug naar Prompt-inzichten",
+      "description": "Zoekwoordclusters, samengevoegd over geanalyseerde Prompts.",
+      "clustersTitle": "Onderwerpclusters",
+      "clustersSub": "unieke zoekwoorden",
+      "googleTitle": "Google-volume",
+      "googleSub": "maandelijkse zoekopdrachten, over alle Prompts",
+      "allTitle": "Alle vergelijkbare onderwerpen",
+      "search": "Onderwerpen zoeken...",
+      "googleColumn": "Google-vol.",
+      "topPrompt": "Top-Prompt",
+      "empty": "Geen vergelijkbare onderwerpen gevonden."
     },
     "volumesFailed": {
       "title": "Volumedata kon niet worden geladen.",
@@ -16293,7 +16487,32 @@
       "aiTip": "Geschatte maandelijkse AI-zoekopdrachten, als bereik: de Google-zoekopdrachten van de gerelateerde zoekwoorden × het AI-adoptiepercentage. Grijs wanneer de betrouwbaarheid laag is.",
       "footnote": "* Geschat AI-volume is een schatting, weergegeven als een bereik: de mediane Google-zoekopdrachten van de gerelateerde zoekwoorden van de prompt × het AI-adoptiepercentage. Beweeg de cursor over een bereik voor de bronnen, betrouwbaarheid en datum. Bedoeld voor planning, geen gemeten aantal.",
       "opportunityVolumeTip": "Geschatte maandelijkse AI-zoekopdrachten, hoogste eerst. Schattingen met een lage betrouwbaarheid worden niet afzonderlijk vermeld.",
-      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau."
+      "opportunityLevelTip": "Kansniveau op basis van het geschatte AI-volume: Hoog = {high}+/mnd, Gemiddeld = {min}–{high}/mnd. Een schatting met een lage betrouwbaarheid krijgt op zichzelf geen niveau.",
+      "analyzing": "Analyseren...",
+      "analyzingProgress": "Analyseren {done}/{total}...",
+      "analysesLeft": "Nog {remaining}/{limit} analyses",
+      "refreshing": "Vernieuwen...",
+      "refresh": "Volumes vernieuwen",
+      "reanalyze": "Zoekwoorden opnieuw analyseren",
+      "analyzeNew": "Nieuwe Prompts analyseren",
+      "emptyTitle": "Nog geen volumegegevens",
+      "emptyHint": "Klik op \"Volumes analyseren\" om zoekvolumegegevens voor uw Prompts op te halen.",
+      "emptyNoPrompts": "Voeg eerst Prompts aan uw merk toe en analyseer daarna hun volumes.",
+      "analyze": "Volumes analyseren",
+      "limitReached": "Maandelijkse analyselimiet bereikt. Wordt gereset wanneer uw abonnement wordt verlengd.",
+      "analysesRemaining": "Nog {remaining}/{limit} analyses deze maand",
+      "analyzedTitle": "Geanalyseerde Prompts",
+      "analyzedSub": "over {count} zoekwoorden",
+      "adoptionTitle": "AI-adoptiegraad",
+      "adoptionSub": "van het Google-zoekvolume",
+      "intent": "Intentie",
+      "intentTip": "De zoekintentie die door AI-analyse is gedetecteerd. Verschillende intenties laten zien hoe gebruikers hun vragen formuleren.",
+      "intentTipShort": "De gedetecteerde zoekintentie.",
+      "opportunityTitle": "Prompts met hoge kans",
+      "opportunitySub": "Prompts met de hoogste geschatte vraag naar AI-zoekopdrachten",
+      "opportunity": "Kans",
+      "levelHigh": "Hoog",
+      "levelMedium": "Gemiddeld"
     },
     "totalVolume": "Totaal volume",
     "trending": "Trending",
@@ -16410,14 +16629,82 @@
         "addFailed": "Kon de prompts niet toevoegen. Probeer het opnieuw.",
         "trackingNow": "Worden nu gevolgd.",
         "trackingNext": "Ze krijgen hun eerste antwoorden bij de volgende trackingsessie."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI-assistenten",
+        "aiLabel": "AI-verkeer · {sessions} sessies",
+        "aiTooltip": "{engines} stuurde de afgelopen 28 dagen al {sessions} bezoeken naar {page}. Dat onderwerp kan aantoonbaar door een AI-engine worden beantwoord en u bent er al een kandidaatbron voor — een Prompt eromheen volgen maakt van toeval een gemeten positie.",
+        "earnsRevenue": "{amount} omzet",
+        "earnsConversions": "{count} conversies",
+        "rankLabel": "#{rank} op {by, select, revenue {omzet} other {conversies}}",
+        "blindTooltip": "{page} leverde {earns} op uit {sessions} sessies in de afgelopen 28 dagen, en niets wat u volgt zou het in een AI-antwoord laten verschijnen. Wie hier een assistent naar vraagt, kan u niet vinden."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Verkeer beschermen",
+          "tooltip": "Deze zoekopdracht levert vandaag echte klikken naar uw site op. Steeds meer mensen stellen dezelfde vragen aan AI-assistenten — volg hem zodat AI-antwoorden het verkeer dat u al verdient niet uithollen."
+        },
+        "capture_demand": {
+          "label": "Vraag benutten",
+          "tooltip": "Mensen zoeken hier veel op in Google en u verschijnt in de resultaten, maar bijna niemand klikt door. Geciteerd worden in AI-antwoorden is een tweede kans om deze bewezen vraag te benutten."
+        },
+        "low_competition": {
+          "label": "Weinig concurrentie",
+          "tooltip": "De adverteerderconcurrentie voor deze term is laag — het antwoord worden dat AI-assistenten citeren is hier een goedkope winst."
+        }
+      },
+      "sources": {
+        "gscTip": "Uit uw Google Search Console-gegevens — de zoekopdracht \"{query}\" kreeg de afgelopen 28 dagen {impressions} vertoningen.",
+        "dataForSeoTip": "DataForSEO beoordeelde de adverteerderconcurrentie voor deze zoekopdracht op {index}/100.",
+        "gaTip": "Uit uw Google Analytics — afgeleid van {page}, gelezen van de pagina zelf in plaats van van de URL of productnaam.",
+        "gaTipTitled": "Uit uw Google Analytics — afgeleid van \"{title}\" ({page}), gelezen van de pagina zelf in plaats van van de URL of productnaam.",
+        "agentsTip": "Door Ansvisor geformuleerd op basis van uw merk, de Prompts die u al volgt en de concurrenten die in uw AI-antwoorden worden geciteerd."
+      },
+      "filters": {
+        "all": "Alle bronnen",
+        "data": "Uit uw gegevens",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Alleen Ansvisor Agents"
+      },
+      "notice": {
+        "join": "{first} en {last}",
+        "ready": "Uw {names}-gegevens zijn klaar. Deze suggesties zijn gegenereerd voordat ze binnenkwamen — genereer nieuwe om ze mee te nemen.",
+        "waiting": "{names} is gekoppeld en de eerste synchronisatie loopt. Suggesties ervan zijn beschikbaar zodra die klaar is, meestal binnen enkele minuten."
+      },
+      "refreshed": "Suggesties vernieuwd",
+      "dismissFailed": "Negeren mislukt",
+      "title": "Prompt-suggesties",
+      "description": "AI-gestuurde suggesties op basis van uw gegevens en branchetrends.",
+      "clearAllTitle": "Alle hieronder vermelde suggesties negeren",
+      "clearAll": "Alles wissen",
+      "generateNew": "Nieuwe suggesties genereren",
+      "emptyTitle": "Nu geen suggesties",
+      "emptyBody": "Klik op vernieuwen om nieuwe Prompt-ideeën te genereren, afgestemd op uw merk en de activiteit van concurrenten.",
+      "generate": "Suggesties genereren",
+      "source": "Bron",
+      "noMatch": "Geen suggesties komen overeen met dit filter.",
+      "impressions": "{impressions} vert./mnd",
+      "dismissOne": "Suggestie negeren"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Uw catalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
-      }
+      },
+      "refreshed": "Onderwerpsuggesties vernieuwd",
+      "refreshFailed": "Vernieuwen mislukt",
+      "added": "\"{name}\" toegevoegd aan uw onderwerpen",
+      "addFailed": "Toevoegen mislukt",
+      "title": "Onderwerpsuggesties",
+      "info": "AI-gegenereerde onderwerpideeën voor uw merk. Onderwerpen die u al volgt en genegeerde ideeën verschijnen nooit opnieuw.",
+      "noNewIdeas": "geen nieuwe ideeën — uitklappen",
+      "expandHint": "uitklappen voor AI-onderwerpideeën",
+      "refresh": "Vernieuwen",
+      "emptyBody": "Genereer AI-onderwerpideeën, afgestemd op uw merk en branche. Onderwerpen die u al volgt worden automatisch uitgesloten.",
+      "emptyBodyReadOnly": "Voor dit merk zijn nog geen onderwerpsuggesties gegenereerd.",
+      "addOne": "Toevoegen aan gevolgde onderwerpen"
     },
     "header": {
       "title": "Prompts",
@@ -16652,9 +16939,15 @@
       "silentTitleNoDate": "{engine} deelt gewoonlijk de zoekopdrachten achter zijn antwoorden, maar er zijn er geen binnengekomen in dit venster.",
       "silentBody": "De antwoorden worden nog steeds zoals gewoonlijk bijgehouden; alleen de lijst met zoekopdrachten ontbreekt.",
       "notSharedNote": "{engines} delen de zoekopdrachten achter hun antwoorden niet, dus ze kunnen hier niet worden weergegeven.",
+      "notSharedAbout": "Waarom deze engines niet worden getoond",
       "enginesLegend": "Gekleurd: gedeelde zoekopdrachten voor deze prompt in het venster. Vervaagd: bijgehouden, maar geen gedeeld.",
       "engineEmptyTitle": "Geen zoekopdrachten van {engine} in het bereik {range}",
       "engineEmptyBody": "{engine} deelt gewoonlijk de zoekopdrachten achter zijn antwoorden. Probeer een groter datumbereik.",
+      "about": "Over Query fan-out",
+      "byPromptShort": "Uw gevolgde Prompts, gegroepeerd op de subquery's die hun antwoorden daadwerkelijk activeerden. Klap een Prompt open om de fan-out te zien.",
+      "byPromptLong": "Uw gevolgde Prompts, gegroepeerd op de subquery's die hun antwoorden daadwerkelijk activeerden. Klap een Prompt open om de waargenomen fan-out te zien. \"Antwoorden met fan-out\" is het aantal gevolgde antwoorden van die Prompt dat een live zoekopdracht uitvoerde.",
+      "frequencyShort": "De subquery's die antwoordengines het vaakst uitvoerden ({range}), waargenomen, nooit voorspeld. Volg ze met +.",
+      "frequencyLong": "De subquery's die antwoordengines daadwerkelijk uitvoerden bij het opstellen van uw antwoorden ({range}), waargenomen, nooit voorspeld. Gesorteerd op hoe vaak ze werden gezocht. Volg er een met de + om de eigen zichtbaarheid te meten.",
       "sourceNote": "Perplexity wordt niet meer gevolgd en Bing AI Mode deelt zijn zoekopdrachten niet, dus deze komen alleen van ChatGPT, dat ze op sommige dagen deelt. Het zijn er minder dan voorheen.",
       "emptyTitle": "Nog geen fan-out vastgelegd",
       "emptyBody": "De zoekopdrachten van ChatGPT worden op sommige dagen als steekproef verzameld, en de ChatGPT API deelt ze wanneer deze zoekt. Google AI Overviews, AI Mode en Gemini delen ze niet. Zodra die zoekmachines voor uw prompts worden uitgevoerd, verschijnen de zoekopdrachten hier.",
@@ -16662,7 +16955,26 @@
       "tracked": "Toegevoegd als gevolgde prompt",
       "trackFailed": "Kan deze zoekopdracht niet volgen. Probeer het opnieuw.",
       "trackedBadge": "Gevolgd",
-      "trackQuery": "“{query}” volgen als prompt"
+      "trackQuery": "“{query}” volgen als prompt",
+      "loadFailed": "Query fan-out laden mislukt — probeer het opnieuw.",
+      "byPrompt": "Per Prompt",
+      "highFrequency": "Hoge frequentie",
+      "truncated": "Dit merk heeft in dit venster meer gevolgde antwoorden dan één leesactie dekt, dus de meest recente ontbreken — aantallen en dekking hier zijn een ondergrens.",
+      "searchSubQueries": "Subquery's zoeken…",
+      "noSubQueryMatch": "Geen subquery's komen overeen met uw zoekopdracht",
+      "noPromptMatch": "Geen Prompts komen overeen met uw zoekopdracht",
+      "noAnswersInRange": "Geen gevolgde antwoorden in de {range}",
+      "columns": {
+        "subQuery": "Subquery",
+        "engine": "Engine",
+        "timesSearched": "Aantal keer gezocht",
+        "sourcedPrompts": "Brongebonden Prompts",
+        "track": "Volgen",
+        "answersWithFanout": "Antwoorden met fan-out",
+        "subQueries": "Subquery's"
+      },
+      "showFanout": "Fan-out tonen voor \"{prompt}\"",
+      "hideFanout": "Fan-out verbergen voor \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -17107,7 +17419,8 @@
       "done": "Klaar",
       "set": "Status instellen",
       "setLabel": "Werkstatus instellen",
-      "none": "Geen status"
+      "none": "Geen status",
+      "updateFailed": "Status bijwerken mislukt"
     },
     "detail": {
       "presets": {
@@ -17258,6 +17571,129 @@
         "allFailed": "De contentsuggesties konden niet worden geschreven",
         "none": "Geen nieuwe contentsuggesties"
       }
+    },
+    "form": {
+      "placeholder": "bijv. Beste projectmanagementtools voor startups",
+      "noTopics": "Nog geen onderwerpen gedefinieerd. Voeg onderwerpen toe in de merkinstellingen.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Opslaan…"
+    },
+    "addDialog": {
+      "title": "Prompt toevoegen",
+      "description": "Volg een nieuwe Prompt voor dit merk op de geselecteerde platforms.",
+      "single": "Enkel",
+      "bulk": "Bulkimport",
+      "addToList": "Aan lijst toevoegen",
+      "readyToSave": "Klaar om op te slaan ({count})",
+      "removeStaged": "\"{text}\" uit de lijst verwijderen",
+      "saveAndMore": "Opslaan en meer toevoegen",
+      "saveAndClose": "Opslaan en sluiten",
+      "saveCountAndClose": "{count} opslaan en sluiten",
+      "duplicate": "Deze Prompt wordt al gevolgd of staat al in de lijst.",
+      "noneAdded": "Er is niets toegevoegd: uw abonnementslimiet is bereikt, of deze Prompts worden al gevolgd.",
+      "addFailed": "Prompts toevoegen mislukt. Probeer het opnieuw.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompts}} toegevoegd · {skipped} niet toegevoegd (abonnementslimiet of duplicaat)",
+      "analyzingNow": "Ze worden nu geanalyseerd.",
+      "nextRun": "Ze worden meegenomen in de volgende trackingrun."
+    },
+    "editDialog": {
+      "title": "Prompt bewerken",
+      "description": "Wijzigingen gelden vanaf de volgende trackingrun; eerdere resultaten blijven aan deze Prompt gekoppeld.",
+      "active": "Actief — opgenomen in trackingruns",
+      "confirmDelete": "Deze Prompt en zijn trackinggeschiedenis verwijderen?",
+      "keep": "Behouden",
+      "save": "Wijzigingen opslaan",
+      "updated": "Prompt bijgewerkt.",
+      "deleted": "Prompt verwijderd.",
+      "deleteFailed": "Prompt verwijderen mislukt. Probeer het opnieuw."
+    },
+    "page": {
+      "loadFailed": "Promptgegevens laden mislukt",
+      "volumesUnavailable": "Volumegegevens zijn tijdelijk niet beschikbaar — Prompts worden zonder getoond.",
+      "selectBrand": "Selecteer een merk om Prompts te bekijken."
+    },
+    "intent": {
+      "comparison": "Vergelijking",
+      "how-to": "Hoe-doe-je",
+      "what-is": "Wat is",
+      "best-top": "Beste / Top",
+      "vs-review": "vs. / Review",
+      "recommendation": "Aanbeveling",
+      "problem-solving": "Probleemoplossing",
+      "other": "Overig"
+    },
+    "noSearchMatch": "Geen Prompts komen overeen met uw zoekopdracht.",
+    "rowMenu": {
+      "label": "Acties voor {prompt}",
+      "pause": "Tracking pauzeren",
+      "resume": "Tracking hervatten",
+      "improve": "Positie verbeteren…",
+      "openSuggestion": "Contentsuggestie openen",
+      "suggesting": "Suggestie schrijven…",
+      "suggest": "Content voorstellen",
+      "paused": "Tracking gepauzeerd",
+      "resumed": "Tracking hervat"
+    },
+    "workFilter": {
+      "all": "Al het werk"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt verwijderd} other {{count} Prompts verwijderd}}",
+      "bulkDone": "{action, select, resume {Tracking hervat voor {count, plural, one {{count} Prompt} other {{count} Prompts}}} other {Tracking gepauzeerd voor {count, plural, one {{count} Prompt} other {{count} Prompts}}}}",
+      "emptyTitle": "Nog geen Prompts",
+      "emptyBody": "Voeg Prompts toe aan uw merk om hun AI-zichtbaarheid te volgen.",
+      "selectPage": "Alle Prompts op deze pagina selecteren",
+      "actions": "Acties",
+      "citedTitle": "{cited} van {total} doel-URL's geciteerd in AI-antwoorden",
+      "cited": "{cited}/{total} geciteerd",
+      "visibilityTitle": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · dekking {rate}% ({visible}/{runs} runs)",
+      "visibilityTitleFactor": "Vermeld in {mentioned} van {runs} antwoorden ({range}) · geciteerd in {cited} · positiefactor {factor} · dekking {rate}% ({visible}/{runs} runs)",
+      "viewPositions": "Posities voor {prompt} bekijken",
+      "seePositions": "Posities bekijken",
+      "selectRow": "{prompt} selecteren",
+      "waitForSelected": "Wacht op de geselecteerde Prompts",
+      "waitForSuggestion": "Wacht op de suggestie die wordt geschreven",
+      "sortBy": "Sorteren op {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt en geschiedenis verwijderen?",
+      "titleMany": "{count} Prompts en hun geschiedenis verwijderen?",
+      "bodyOne": "“{text}” en de trackingresultaten ervan worden verwijderd.",
+      "bodyMany": "Deze Prompts en hun trackingresultaten worden verwijderd.",
+      "undoHint": "U kunt 10 seconden ongedaan maken.",
+      "keepThem": "Behouden"
+    },
+    "bulkBar": {
+      "label": "Acties voor de geselecteerde Prompts",
+      "pause": "Pauzeren",
+      "pauseCount": "{count} pauzeren",
+      "resume": "Hervatten",
+      "resumeCount": "{count} hervatten",
+      "clear": "Selectie wissen"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
+        "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+      },
+      "hide": "Gegevensbronnen verbergen",
+      "title": "Schakel slimmere Prompt-suggesties in",
+      "body": "Koppel uw gegevensbronnen om de meest waardevolle Prompt-kansen te vinden.",
+      "connectAll": "Gegevensbronnen koppelen",
+      "secure": "Uw gegevens zijn veilig en worden nooit gedeeld.",
+      "connected": "Gekoppeld",
+      "enabled": "Ingeschakeld",
+      "syncing": "Gekoppeld · eerste synchronisatie bezig",
+      "mapProperty": "Property koppelen",
+      "connect": "Koppelen"
+    },
+    "volumeChart": {
+      "empty": "Geen volumegegevens beschikbaar",
+      "estQueries": "Gesch. zoekopdrachten:",
+      "share": "Aandeel:"
     }
   },
   "volumeEstimate": {
@@ -17401,7 +17837,11 @@
       "allTopics": "Alle onderwerpen",
       "search": "Zoeken",
       "searchPlaceholder": "Prompts zoeken…",
-      "searchPlaceholderPerception": "Zoekwoorden zoeken…"
+      "searchPlaceholderPerception": "Zoekwoorden zoeken…",
+      "searchPlaceholderSummary": "Filter op Prompttekst…",
+      "searchSummary": "Filter op Prompttekst",
+      "searchPerception": "Zoekwoorden zoeken",
+      "closeSearch": "Zoeken sluiten"
     },
     "overview": {
       "sectionLabel": "Overzicht van vermeldingen",
@@ -17836,7 +18276,14 @@
         "noMatch": "Geen Prompt gevonden.",
         "more": "{count} meer tonen",
         "caseRepeats": "{count, plural, one {# Prompt herhaalt een andere Prompt, alleen met een ander hoofdlettergebruik} other {# Prompts herhalen andere Prompts, alleen met een ander hoofdlettergebruik}}: pauzeer de extra kopie bij Prompts zodat de antwoorden één keer meetellen."
-      }
+      },
+      "viewLatest": "Laatste AI-antwoord bekijken",
+      "previousRuns": "Eerdere runs",
+      "date": "Datum",
+      "sentiment": "Sentiment",
+      "viewResponse": "AI-antwoord bekijken",
+      "models": "{count} modellen",
+      "sentimentValue": "{sentiment, select, positive {positief} neutral {neutraal} negative {negatief} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Pagina's van {competitor} in de loop van de tijd",
@@ -18872,9 +19319,12 @@
     "mentionEvidenceDescription": "De antwoorden waarin u in deze periode het vaakst werd genoemd, inclusief het tekstfragment rond de vermelding.",
     "newestFirst": "Nieuwste eerst.",
     "citationEvidence": "Bewijs van citaten",
-    "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen."
+    "citationEvidenceDescription": "De URL's die in deze periode het vaakst zijn geciteerd in AI-antwoorden, en via welke gevolgde prompts ze naar voren kwamen.",
+    "newCount": "+{count} nieuw"
   },
   "settings": {
+    "integrations_timedOut": "Verbinding verlopen — probeer het opnieuw.",
+    "integrations_connectedToast": "{label} gekoppeld",
     "title": "Instellingen",
     "description": "Beheer uw project- en accountinstellingen.",
     "account": "Account",
@@ -18884,7 +19334,26 @@
     "team": "Team",
     "rolesAccess": "Rollen en toegang",
     "teamRolesAccess": "Team, rollen en toegang",
+    "teamViews": {
+      "label": "Teamweergaven",
+      "members": "Leden",
+      "roles": "Rollen en rechten",
+      "requests": "Verzoeken"
+    },
     "chatSettings": "Chat",
+    "nav": {
+      "label": "Instellingensecties",
+      "back": "Instellingen",
+      "backLabel": "Instellingen verlaten en terug naar uw startpagina",
+      "billing": "Abonnementen en facturering",
+      "rolesAccess": "Team en toegang",
+      "groups": {
+        "account": "Account",
+        "workspace": "Werkruimte",
+        "brandData": "Merk en gegevens",
+        "chatApi": "Chat en API"
+      }
+    },
     "whiteLabel": {
       "title": "Whitelabel",
       "description": "De merkidentiteit van uw bureau op alles wat u naar klanten stuurt: uw logo, hoofdkleur, bedrijfsnaam en voettekst in plaats van die van Ansvisor.",
@@ -18936,27 +19405,56 @@
       "title": "Menutoegang",
       "new": "Nieuw",
       "notAllowed": "Alleen Beheerders, en Managers met toestemming van een Beheerder, bepalen wat elke rol in het menu ziet.",
-      "note": "Het verbergen van een sectie verwijdert deze alleen uit het menu. De pagina's blijven toegankelijk via een link en wat elke rol daar kan doen, verandert niet. Niemand kan een sectie uit het menu van een Beheerder verwijderen (alleen hun eigen werkruimten kunnen dit beperken) en Action Center staat in ieders menu.",
+      "subtitle": "Kies wat elke rol in het linkermenu ziet",
+      "whatHidingDoes": "Wat verbergen doet",
+      "points": {
+        "hideOnly": "Verbergen haalt een sectie alleen uit het menu; de pagina's openen nog steeds via een link.",
+        "rights": "Wat elke rol daar mag doen, verandert niet.",
+        "admins": "Niemand kan een sectie uit het menu van een beheerder halen (alleen hun eigen werkgebieden beperken het).",
+        "actionCenter": "Actiecentrum staat in ieders menu."
+      },
+      "views": {
+        "label": "Weergaven van menutoegang",
+        "roles": "Rollen",
+        "people": "Personen",
+        "who": "Wie kan wijzigen"
+      },
       "rolesTitle": "Secties die elke rol ziet",
-      "rolesDescription": "Kies wat er in het linkermenu staat voor iedereen met een rol. Begin met een kant-en-klare set en pas deze aan.",
       "section": "Sectie",
+      "footGroup": "Onderaan het menu",
+      "tabTag": "tab",
+      "onEveryMenu": "In ieders menu",
+      "connectAiAppsNote": "Verbergen verwijdert alleen de MCP-knop uit het menu. MCP blijft werken, met de rechten van elke rol.",
+      "tabNote": "Een tab verbergen haalt hem uit de tabs van zijn gebied; de pagina opent nog steeds via een link.",
+      "columnCount": "{count} van {total}",
+      "preview": {
+        "label": "Menuvoorbeeld",
+        "title": "Voorbeeld",
+        "live": "Wordt bijgewerkt terwijl u aanvinkt",
+        "as": "Menu bekijken van",
+        "locked": "Niet in uw abonnement"
+      },
       "everything": "Alles",
       "useSet": "Gebruik een set…",
       "useSetLabel": "Vul {role} in vanuit een kant-en-klare set",
       "sees": "{role} ziet {section}",
       "alwaysOn": "Iedereen ziet {section}",
       "adminSees": "Beheerders zien {section}",
-      "otherGroup": "Overig",
       "saveFailed": "Kon het menu niet opslaan. Probeer het opnieuw.",
       "loadFailed": "Kon menutoegang niet laden.",
       "managersTitle": "Wie menu's kan wijzigen",
       "managersDescription": "Beheerders kunnen dit altijd. Geef een Manager ook toegang: zij zien deze pagina en niets anders van de instellingen voor Beheerders.",
       "managersAdminOnly": "Alleen Beheerders bepalen wie menu's kan wijzigen.",
+      "aboutManagers": "Over wie menu's kan wijzigen",
+      "adminsAlways": "Beheerders · altijd",
+      "openTeam": "Team openen",
       "noManagers": "Nog geen Managers. Wijs eerst aan iemand de rol Manager toe in Team.",
       "canChangeMenus": "Kan menu's wijzigen",
       "canChangeMenusLabel": "{name} kan menu's wijzigen",
       "peopleTitle": "Personen",
       "peopleDescription": "Het menu van elke persoon bevat de secties van diens rol, eventueel met een uitzondering die u hier instelt, beperkt tot de werkgebieden die ze zelf hebben gekozen.",
+      "peopleShort": "uitzonderingen voor één persoon",
+      "aboutPeople": "Hoe het menu van een persoon wordt opgebouwd",
       "noPeople": "Tot nu toe alleen Beheerders. Nodig personen uit in Team.",
       "person": "Persoon",
       "workAreas": "Hun werkgebieden",
@@ -19253,6 +19751,7 @@
     "billing": "Facturering",
     "danger": "Gevarenzone",
     "displayName": "Weergavenaam",
+    "displayNamePlaceholder": "Uw naam",
     "email": "E-mailadres",
     "timeZone": {
       "label": "Tijdzone",
@@ -19326,7 +19825,7 @@
       "trialNote": "Uw gratis proefperiode bevat een starttegoed voor AI. Als u uw abonnement start, krijgt u het volledige maandelijkse AI-tegoed.",
       "trialWarning": "Uw AI-tegoed voor de proefperiode is bijna op. Start nu uw abonnement voor het volledige maandelijkse AI-tegoed.",
       "trialEnds": "De proefperiode eindigt op {date}",
-      "morePlans": "Een groter abonnement hieronder bevat meer.",
+      "morePlans": "Een groter abonnement, onder Abonnementen, bevat meer.",
       "features": {
         "improve": "Verbetersuggesties",
         "content": "Content Editor (briefings, Content Agent, kwaliteitscontroles)",
@@ -19348,7 +19847,11 @@
       },
       "chat": "Agent Chat draait op uw eigen AI-sleutel en verbruikt dit tegoed dus niet.",
       "chatMetered": "Chat verbruikt ook dit tegoed. Chat via uw eigen AI-sleutel telt niet mee.",
-      "failed": "Kan het AI-verbruik van deze periode niet laden. Probeer het later opnieuw."
+      "failed": "Kan het AI-verbruik van deze periode niet laden. Probeer het later opnieuw.",
+      "short": "Gedeeld door de AI-functies van de app",
+      "shortChat": "Gedeeld door Chat en de AI-functies van de app",
+      "howShared": "Hoe AI-verbruik wordt gedeeld",
+      "breakdown": "Wat het verbruikte"
     },
     "addOns": {
       "title": "Add-ons",
@@ -19433,7 +19936,10 @@
           "stepsLead": "Elk niveau trekt zijn percentage af van het deel erboven:",
           "step": "{percent}% korting boven {from}/{interval, select, year {jr} other {mnd}}",
           "yours": "· uw niveau",
-          "nextTag": "· volgende"
+          "nextTag": "· volgende",
+          "how": "Hoe de volumekorting werkt",
+          "base": "basis",
+          "markPercent": "{percent}% korting"
         },
         "unit": "<b>1 slot</b> = 1 Prompt die dagelijks wordt gevolgd in 1 locatie op dat platform.",
         "unitInfo": "Wat is een slot?",
@@ -19450,6 +19956,8 @@
         "extraOn": "Extra slots voor {platform}",
         "was": "was {slots}",
         "undo": "Ongedaan maken",
+        "groupIncluded": "Inbegrepen in uw abonnement",
+        "groupAdd": "Platform toevoegen",
         "footer": "De prijzen volgen de kosten om elk platform te volgen: sommige antwoorden vergen meer werk (bijvoorbeeld Perplexity). Jaarlijks: 2 maanden gratis."
       },
       "tracking": {
@@ -19473,6 +19981,9 @@
         "title": "AI-gebruikstopper",
         "description": "Eén betaling. Voegt AI-gebruik, briefings en kansen toe tot uw abonnement wordt verlengd op {date}; wordt zelf niet verlengd.",
         "descriptionNoDate": "Eén betaling. Voegt AI-gebruik, briefings en kansen toe tot uw abonnement wordt verlengd; wordt zelf niet verlengd.",
+        "short": "Eenmalige betaling · tot {date} · wordt niet verlengd",
+        "shortNoDate": "Eenmalige betaling · tot uw abonnement wordt verlengd · wordt niet verlengd",
+        "what": "Wat een top-up toevoegt",
         "label": "AI-gebruikstoppers",
         "none": "Geen",
         "option": "+{multiplier}x",
@@ -19645,7 +20156,15 @@
     "invoiceAmount": "Bedrag",
     "invoiceStatus": "Status",
     "invoiceDownload": "Downloaden",
+    "invoiceDownloadOne": "Factuur {number} downloaden",
+    "billingTabs": {
+      "label": "Factureringsweergaven",
+      "addOns": "Add-ons",
+      "plans": "Abonnementen",
+      "invoices": "Facturen"
+    },
     "noInvoices": "Nog geen facturen.",
+    "invoicesLoadFailed": "Facturen laden mislukt",
     "noSubscription": "Geen actief abonnement gevonden.",
     "planChanged": "Abonnement succesvol bijgewerkt.",
     "subscriptionCanceled": "Uw abonnement is geannuleerd.",
@@ -19666,15 +20185,24 @@
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth kan op elk moment meer hiervan toevoegen, via Instellingen › Facturatie: extra tracking, extra merken en opwaarderingen van AI-gebruik.",
+      "includes": "Dit is inbegrepen:",
+      "everythingIn": "Alles in {plan}, plus:",
+      "mostPopular": "Meest gekozen",
+      "yourPlan": "Uw abonnement",
+      "customName": "Aangepast",
+      "customTagline": "Voor grote bedrijven en bureaus die AI-zichtbaarheid op schaal beheren.",
+      "customFrom": "Vanaf",
       "starter": {
         "tagline": "Voor kleine teams die beginnen met het monitoren en optimaliseren van AI-zichtbaarheid.",
-        "engines": "ChatGPT- & Gemini-tracking",
+        "engines": "2 AI-platforms",
+        "enginesHint": "ChatGPT en Google Gemini",
         "extras": ["MCP- en API-toegang"],
         "extrasChat": ["Chat en agents"]
       },
       "growth": {
         "tagline": "Voor groeiende teams die AI-zichtbaarheid willen monitoren en content willen optimaliseren voor AI-zoekopdrachten.",
-        "engines": "Tracking voor ChatGPT, Gemini, Google AI Mode en Google AI Overviews",
+        "engines": "5 AI-platforms",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode en Bing AI Mode",
         "extras": [
           "Tracking voor meerdere regio's",
           "White-label rapporten en exports",
@@ -19714,6 +20242,11 @@
     "apiKeys_mcpEndpoint": "MCP-eindpunt",
     "apiKeys_mcpEndpointHint": "Maak een sleutel aan voor een kant-en-klare configuratie voor Claude, Codex, Cursor en andere MCP-clients. Bekijk de <link>MCP-handleiding</link>.",
     "apiKeys_planNote": "Bij Starter en tijdens de gratis proefperiode kunnen MCP-tools en de API alleen lezen. Voor wijzigingen is Growth vereist.",
+    "apiKeys_loadFailed": "Laden mislukt",
+    "apiKeys_createFailed": "Aanmaken mislukt",
+    "apiKeys_revokeFailed": "Intrekken mislukt",
+    "apiKeys_revokedToast": "Sleutel ingetrokken",
+    "apiKeys_copied": "Gekopieerd naar klembord",
     "apiKeys_noKeys": "Nog geen API-sleutels. Maak er een aan om de MCP-server te verbinden.",
     "apiKeys_revoked": "ingetrokken",
     "apiKeys_created": "Aangemaakt op {date} · Laatst gebruikt {lastUsed}",
@@ -19773,14 +20306,22 @@
       "zed": "Voeg toe aan uw Zed settings.json."
     },
     "apiKeys_name": "Naam",
-    "agent_description": "De Chat van Ansvisor antwoordt met een AI-model op uw eigen account bij de betreffende provider, zodat het verbruik aan dat account wordt gefactureerd in plaats van aan Ansvisor. Voeg een sleutel toe voor een of meer providers en kies degene die Chat gebruikt. Sleutels worden versleuteld opgeslagen; Ansvisor-ondersteuning kan ze niet lezen.",
+    "agent_description": "Chat van Ansvisor antwoordt met een AI-model via uw eigen account bij de aanbieder, dus het verbruik wordt op dat account gefactureerd in plaats van aan Ansvisor. Voeg een sleutel toe voor een of meer aanbieders en kies welke Chat gebruikt.",
+    "agent_tagline": "Gebruik Chat met uw eigen AI-account",
+    "agent_taglineMetered": "Gebruik Chat en agents met uw eigen AI-account",
+    "agent_howItWorks": "Hoe uw eigen AI-sleutel werkt",
+    "agent_encrypted": "Sleutels worden versleuteld opgeslagen; de support van Ansvisor kan ze niet lezen.",
+    "agent_keyInUse": "Sleutel in gebruik",
+    "agent_otherProviders": "Andere aanbieders",
+    "agent_allProviders": "Aanbieders",
+    "agent_otherProvidersNote": "Gefactureerd op uw eigen account bij elke aanbieder",
     "agent_usedByChat": "Gebruikt door Chat",
     "agent_keySaved": "Sleutel opgeslagen",
     "agent_savedAt": "Opgeslagen op {date}",
     "agent_savedBy": "door {email}",
     "agent_modelInUse": "Model {model}",
     "agent_noKey": "Nog geen sleutel. Chat blijft vergrendeld voor iedereen in deze organisatie totdat er een sleutel is opgeslagen.",
-    "agent_descriptionMetered": "Chat werkt via de maandelijkse AI-limiet van uw abonnement. Met het Enterprise-abonnement kan een Beheerder in plaats daarvan uw eigen account bij een AI-provider koppelen: Chat draait daar dan op en de provider factureert dat account. Sleutels worden versleuteld opgeslagen; Ansvisor-ondersteuning kan ze niet lezen.",
+    "agent_descriptionMetered": "Chat draait op de maandelijkse AI-limiet van uw abonnement. In het Enterprise-abonnement kan een beheerder in plaats daarvan uw eigen account bij een AI-aanbieder koppelen: Chat draait dan daarop en de aanbieder factureert dat account.",
     "agent_kept": "Uw opgeslagen sleutel blijft Chat aandrijven tot {date}. Daarna gebruikt Chat de maandelijkse AI-limiet van uw abonnement. Eigen AI-sleutels zijn inbegrepen bij het Enterprise-abonnement.",
     "agent_locked": "Eigen AI-sleutels zijn inbegrepen bij het Enterprise-abonnement. Chat werkt via de maandelijkse AI-limiet van uw abonnement.",
     "agent_comparePlans": "Abonnementen vergelijken",
@@ -19836,6 +20377,8 @@
       "month": "Deze maand: ongeveer <b>{used}</b> van {cap} · vernieuwt op {date}",
       "monthNoDate": "Deze maand: ongeveer <b>{used}</b> van {cap}",
       "estimated": "Geschat",
+      "how": "Hoe de agentlimiet werkt",
+      "pauses": "Agents pauzeren bij de limiet en starten volgende maand weer.",
       "progress": "Agentgebruik van de limiet deze maand",
       "unreadable": "Het gebruik van deze maand kon zojuist niet worden gelezen. Laad de pagina over een minuut opnieuw.",
       "unavailable": "Deze limiet kan nog niet worden gewijzigd. Probeer het opnieuw na de volgende update.",
@@ -19888,11 +20431,6 @@
     "integrations_propertyMapping": "Property-toewijzing",
     "integrations_notMapped": "Niet toegewezen",
     "integrations_selectProperty": "Selecteer een property",
-    "integrations_stores": "Winkels en marktplaatsen",
-    "integrations_cms": "Contentmanagementsystemen",
-    "integrations_team": "Team en meldingen",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "Bedrijfsprofielen",
     "integrations_description": "Koppel externe gegevensbronnen. Koppelingen worden gedeeld met uw hele organisatie.",
     "catalog": {
       "title": "Productcatalogus",
@@ -20582,37 +21120,167 @@
     "integrations_connected": "Verbonden",
     "integrations_notConfigured": "Niet geconfigureerd",
     "integrations_comingSoon": "Binnenkort beschikbaar",
-    "demoIntegrations": {
-      "sampleData": "Voorbeeldgegevens",
-      "shopify": {
-        "label": "Shopify",
-        "description": "De producten van uw Shopify-winkel, voor Product Visibility en bijbehorende pagina's."
+    "integrationCards": {
+      "howItWorks": "Hoe integraties werken",
+      "about": "Elke kaart toont de status van een integratie voor het merk waarop u zit. Klik op een kaart om te koppelen of de instellingen in een zijpaneel te wijzigen. Google Search Console en Analytics worden één keer voor de werkruimte gekoppeld en elk merk kiest zijn property. Winkels, CMS'en, IndexNow, Slack en HubSpot stelt u per merk in.",
+      "filters": {
+        "label": "Integraties tonen",
+        "all": "Alle",
+        "connected": "Gekoppeld",
+        "builtin": "Ingebouwd",
+        "data": "Gegevens",
+        "stores": "Winkels",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Meldingen en CRM",
+        "soon": "Binnenkort"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "Waar Send to CMS pagina's van een merk op uw WordPress-site plaatst."
+      "categories": {
+        "data": "Gegevensbron",
+        "stores": "Winkel",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Meldingen en CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "Waar Send to CMS pagina's van een merk op uw Framer-site plaatst."
+      "status": {
+        "checking": "Controleren…",
+        "unavailable": "Controle mislukt",
+        "no_brand": "Geen merk gekozen",
+        "connected": "Gekoppeld",
+        "not_connected": "Niet gekoppeld",
+        "not_configured": "Niet geconfigureerd",
+        "attention": "Aandacht vereist",
+        "off": "Uit",
+        "locked": "Niet in uw abonnement",
+        "manual": "Handmatige installatie",
+        "empty": "Nog geen catalogus",
+        "offForBrand": "Uit voor dit merk",
+        "notSetUp": "Niet ingesteld",
+        "noDomain": "Nog geen domein",
+        "planNeeded": "Abonnement {plan}"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "Waar Send to CMS pagina's van een merk op uw Wix-site plaatst."
+      "meta": {
+        "onThisServer": "op deze server",
+        "sampleData": "Voorbeeldgegevens",
+        "mapped": "{mapped} van {total, plural, one {# merk} other {# merken}} gekoppeld",
+        "catalog": "{sources, plural, one {# bron} other {# bronnen}} · {products, plural, one {# product} other {# producten}}"
+      },
+      "actions": {
+        "manage": "Beheren",
+        "connect": "Koppelen",
+        "addFeed": "Feed toevoegen",
+        "details": "Details"
+      },
+      "empty": "Hier is nog niets.",
+      "emptyConnected": "Er is nog niets gekoppeld. Kies een kaart onder Alle om te koppelen.",
+      "storeHint": "Koppel {store} onder Winkel koppelen, hieronder. De producten komen in de productcatalogus van het merk.",
+      "items": {
+        "google-search-console": "Echte zoekopdrachten en vertoningen voor uw site.",
+        "google-analytics": "Sessies en conversies uit uw GA4-property.",
+        "chatgpt-business-hub": "Claim uw bedrijf in ChatGPT en corrigeer wat het zegt.",
+        "merchant-center": "Uw producten en de problemen die Merchant Center ervoor meldt.",
+        "product-catalog": "Een productfeed-URL die dagelijks wordt gelezen, of een bestand dat u uploadt.",
+        "store": "Koppel uw {store}-winkel om de producten te lezen.",
+        "webflow": "Verzenden naar CMS zet pagina's als concept in een Webflow-collectie.",
+        "wordpress": "Verzenden naar CMS zet pagina's als conceptberichten op uw site.",
+        "framer": "Verzenden naar CMS zet pagina's als concept in een Framer CMS-collectie.",
+        "wix": "Verzenden naar CMS zet pagina's als concept op de blog van uw site.",
+        "indexnow": "Laat zoekmachines weten wanneer een pagina live gaat.",
+        "slack": "Dagelijkse Pulse en meldingen in een Slack-kanaal.",
+        "hubspot": "Contacten, deals en omzet uit AI-antwoorden."
+      },
+      "builtIn": {
+        "title": "Ingebouwd",
+        "tag": "Geen installatie nodig",
+        "line": "Werkt al voor elk merk in uw abonnement.",
+        "included": "Inbegrepen",
+        "available": "Beschikbaar",
+        "learnMore": "Meer informatie",
+        "setUp": "Instellen",
+        "openGuide": "Gids openen",
+        "items": {
+          "dataforseo": "Zoekvraag- en zoekwoordgegevens voor Prompts en kansen.",
+          "keyword-planner": "Google-zoekvraag voor Prompts en onderwerpen.",
+          "mcp": "Koppel Claude, ChatGPT, Cursor en andere AI-agents.",
+          "looker-studio": "Ansvisor-gegevens in uw eigen dashboards en rapporten."
+        }
+      },
+      "soon": {
+        "title": "Binnenkort beschikbaar",
+        "tag": "In ontwikkeling",
+        "line": "Laat weten welke u het eerst nodig hebt: verzoeken zetten ze hoger op de lijst.",
+        "lineSelfHosted": "In ontwikkeling voor Ansvisor. Volg er een op GitHub om te horen wanneer hij klaar is.",
+        "badge": "Binnenkort",
+        "want": "Ik wil dit",
+        "requested": "Aangevraagd",
+        "wantLabel": "Ik wil dit: {name}",
+        "requestedLabel": "Aangevraagd: {name}",
+        "requestFailed": "Uw verzoek kon niet worden opgeslagen. Probeer het opnieuw.",
+        "followOnGitHub": "Volgen op GitHub",
+        "other": {
+          "title": "Staat de uwe er niet bij?",
+          "label": "Welke tool moeten we koppelen?",
+          "placeholder": "bijv. Shopware, Klaviyo",
+          "send": "Verzoek versturen",
+          "sent": "Bedankt, we hebben het ontvangen.",
+          "short": "Schrijf de naam van de tool.",
+          "long": "Houd het onder 200 tekens.",
+          "tooMany": "U hebt vandaag 5 verzoeken verstuurd. Verstuur er morgen meer.",
+          "failed": "Versturen mislukt. Probeer het opnieuw.",
+          "selfHosted": "Vraag het aan op GitHub, waar de integraties worden gepland.",
+          "askOnGitHub": "Vragen op GitHub"
+        },
+        "items": {
+          "google-merchant-center": "Product- en shoppinggegevens voor AI Shopping-zichtbaarheid.",
+          "shopify": "Cataloguissynchronisatie, bestellingen en AI-omzet per product.",
+          "amazon": "Aanbiedingen en bestellingen, zonder kopersgegevens.",
+          "ebay": "Voorraad en bestellingen.",
+          "walmart": "Marktplaatsitems en bestellingen.",
+          "etsy": "Aanbiedingen en bonnen.",
+          "trendyol": "Producten en bestellingen.",
+          "hepsiburada": "Producten en bestellingen.",
+          "ghost": "Verzenden naar CMS als conceptberichten.",
+          "contentful": "Verzenden naar CMS als conceptitems.",
+          "strapi": "Verzenden naar CMS als conceptitems.",
+          "sanity": "Verzenden naar CMS als conceptdocumenten.",
+          "drupal": "Verzenden naar CMS als conceptnodes.",
+          "payload": "Verzenden naar CMS als conceptdocumenten.",
+          "directus": "Verzenden naar CMS als conceptitems.",
+          "hubspot-pages": "Site- en landingspagina's als doelen voor Verzenden naar CMS.",
+          "bing-webmaster-tools": "Live pagina's per merk indienen bij Bing.",
+          "posthog": "Productgebruikssignalen naast kansen voor AI Search.",
+          "akamai": "AI-botbezoeken uit uw CDN-logs.",
+          "aws-cloudfront": "AI-botbezoeken uit uw CDN-logs.",
+          "google-cloud-cdn": "AI-botbezoeken uit uw CDN-logs.",
+          "wordpress-plugin": "AI-botbezoeken gelogd door uw site.",
+          "google-sheets": "Exporteer Prompts, citaten en kansen.",
+          "google-docs": "Stuur een briefing of concept naar Google Docs.",
+          "notion": "Stuur een briefing of concept naar Notion.",
+          "zapier": "Koppel Ansvisor aan duizenden apps."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Voorbeeldgegevens"
     },
     "integrations_disconnect": "Verbinding verbreken",
     "integrations_disconnectDescription": "De opgeslagen verbinding wordt voor de hele organisatie verwijderd. U kunt op elk gewenst moment opnieuw verbinding maken.",
     "removeMember": "Teamlid verwijderen",
     "invitationActions": "Uitnodigingsacties",
     "team_description": "Beheer teamleden en hun toegang.",
+    "team_subtitleAccess": "Wie er is en wat elke rol mag doen.",
     "team_seatsUsedUnlimited": "{count, plural, one {# stoel} other {# stoelen}} gebruikt",
     "team_seatsUsed": "{used} van {max} stoelen gebruikt",
+    "team_seatsUnlimitedOn": "Onbeperkt aantal plekken op {plan}",
+    "team_seatsOn": "Abonnement {plan}",
+    "team_planIncludesLabel": "Wat uw abonnement bevat",
+    "team_membersLabel": "Leden",
     "team_seatLimitTitle": "Stoellimiet bereikt",
     "team_seatLimitDescription": "Uw {plan}-abonnement bevat {count, plural, one {# stoel} other {# stoelen}}. Upgrade om meer teamleden uit te nodigen.",
     "team_upgrade": "Upgraden",
     "team_pendingInvitations": "Openstaande uitnodigingen",
     "team_pendingInvitationsDescription": "Uitnodigingen die nog niet zijn geaccepteerd.",
+    "team_pendingInvitationsAbout": "Over openstaande uitnodigingen",
     "team_role_admin": "Beheerder",
     "team_role_manager": "Manager",
     "team_role_analyst": "Analist",
@@ -20714,6 +21382,14 @@
     "agent_testFailed": "De sleutel kon niet worden getest. Probeer het opnieuw.",
     "agent_clearFailed": "De sleutel kon niet worden verwijderd. Probeer het opnieuw.",
     "integrations_disconnectFailed": "Verbinding verbreken is mislukt. Probeer het opnieuw.",
+    "integrations_disconnected": "{label} ontkoppeld",
+    "integrations_notConfiguredHint": "Deze server heeft geen Composio-inloggegevens voor {label}. Stel <code>COMPOSIO_API_KEY</code> en <code>{env}</code> in de serveromgeving in om het in te schakelen.",
+    "integrations_gscDescription": "Echte zoekopdrachten en vertoningen voor uw site — voedt Prompt-suggesties en inzichten over zoeken versus AI.",
+    "integrations_gaDescription": "Sessies en conversies uit uw GA4-property — de basis voor AI-verkeersgeschiedenis zonder het trackingscript te installeren.",
+    "integrations_gscMappingDescription": "Kies uit welke Search Console-property de gegevens van elk merk komen. Merken die op domein overeenkomen met een property worden automatisch gekoppeld.",
+    "integrations_gscNoProperties": "Het gekoppelde account heeft geen Search Console-properties. Voeg eerst uw site toe in Search Console en probeer het opnieuw.",
+    "integrations_gaMappingDescription": "Kies uit welke GA4-property de gegevens van elk merk komen. Merken waarvan het domein overeenkomt met de webdatastream van een property worden automatisch gekoppeld.",
+    "integrations_gaNoProperties": "Het gekoppelde account heeft geen GA4-properties. Maak er eerst een aan in Google Analytics en probeer het opnieuw.",
     "integrations_propertySaveFailed": "De property kon niet worden opgeslagen. Probeer het opnieuw.",
     "integrations_propertiesLoadFailed": "De properties konden niet worden geladen."
   },
@@ -20828,6 +21504,7 @@
     "switchBrand": "Van merk wisselen",
     "opensPromptsPage": "Opent de Prompts-pagina",
     "selectBrand": "Selecteer een merk",
+    "paused": "Gepauzeerd",
     "brand": "Merk",
     "domains": "Domeinen",
     "domain": "Domein",
@@ -21130,6 +21807,8 @@
       }
     },
     "card": {
+      "paused": "Gepauzeerd",
+      "active": "Actief",
       "visibility": "Zichtbaarheidsscore",
       "mentions": "Vermeldingen",
       "citations": "Citaties",
@@ -21249,6 +21928,10 @@
       },
       "woocommerce": {
         "name": "WooCommerce",
+        "description": "De producten van uw winkel, gelezen met een eigen aanmelding."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
         "description": "De producten van uw winkel, gelezen met een eigen aanmelding."
       },
       "product_feed": {

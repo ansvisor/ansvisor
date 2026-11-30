@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -29,7 +29,7 @@ import {
   type RivalMove,
 } from '@/lib/chat/focus-home';
 import { dayPartOf, endOfWeek } from '@/lib/chat/home';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import type { ShortcutId } from '@/lib/chat/shortcuts';
 import type { SinceMove, SinceYouLeft } from '@/lib/chat/since';
 import { platformName } from '@/lib/signals/names';
@@ -256,8 +256,8 @@ function StartWithQuestion({
   );
 }
 
-const shortDay = (date: Date, utc = false) =>
-  date.toLocaleDateString('en-US', {
+const shortDay = (date: Date, locale: string, utc = false) =>
+  date.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
     ...(utc ? { timeZone: 'UTC' } : {}),
@@ -284,11 +284,12 @@ function SinceBlock({
   onAsk: (message: string) => void;
 }) {
   const t = useTranslations('chatShell.home.since');
+  const locale = intlLocaleOf(useLocale());
   const engine = platformName(move.engine);
-  const day = shortDay(new Date(`${since.from}T00:00:00Z`), true);
+  const day = shortDay(new Date(`${since.from}T00:00:00Z`), locale, true);
   const count = Math.abs(move.now - move.before);
   const Arrow = kind === 'drop' ? ArrowDownRight : ArrowUpRight;
-  const lastVisit = new Date(since.seenAt).toLocaleDateString('en-US', {
+  const lastVisit = new Date(since.seenAt).toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

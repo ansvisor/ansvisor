@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -45,6 +45,7 @@ import { usePlanContext } from '@/components/providers/plan-provider';
 import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
 import type { Competitor } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,6 +69,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { BrandAvatar } from '@/components/brand-avatar';
@@ -175,6 +177,7 @@ function LowSampleBadge() {
 }
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
+  const t = useTranslations('competitors.h2h');
   return (
     <Badge
       variant="outline"
@@ -188,7 +191,7 @@ function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'ne
           'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
       )}
     >
-      {sentiment}
+      {t('sentimentValue', { sentiment })}
     </Badge>
   );
 }
@@ -440,16 +443,18 @@ function CardScore({
 }) {
   const t = useTranslations('competitors');
   const tMetrics = useTranslations('metrics');
+  // Never shrinks or wraps: the name and domain beside it give way instead.
   if (!stats) {
     return (
-      <div className="text-end">
+      <div data-slot="card-score" className="shrink-0 whitespace-nowrap text-end">
         <span className="text-xs text-muted-foreground">{t('noData')}</span>
       </div>
     );
   }
   return (
     <div
-      className="text-end"
+      data-slot="card-score"
+      className="shrink-0 whitespace-nowrap text-end"
       title={t('card.scoreTip', {
         mentionAnswers: stats.mentionAnswers,
         citationAnswers: stats.citationAnswers,
@@ -497,13 +502,15 @@ function YouCard({
   return (
     <div
       data-slot="you-card"
-      className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/30 p-3"
+      className="flex min-w-0 items-center gap-3 rounded-lg border border-dashed bg-muted/30 p-3"
     >
       <RankNumber rank={rank} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{name}</span>
-          <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+        <div className="flex min-w-0 items-center gap-2">
+          <span data-slot="card-name" className="min-w-0 truncate text-sm font-medium" title={name}>
+            {name}
+          </span>
+          <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">
             {t('rank.you')}
           </Badge>
         </div>
@@ -548,7 +555,7 @@ function CompetitorCard({
   return (
     <div
       className={cn(
-        'group relative flex items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer hover:bg-accent/50',
+        'group relative flex min-w-0 items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer hover:bg-accent/50',
         isSelected && 'border-primary bg-primary/5 ring-1 ring-primary/20',
       )}
       onClick={onSelect}
@@ -564,14 +571,25 @@ function CompetitorCard({
 
       <div className="flex-1 min-w-0">
         {/* Selected shows as the card's border, so the name keeps its width (UX audit CP-10). */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium truncate" title={competitor.name}>
+        {/* Name and domain end in an ellipsis, never under the score (full text on hover). */}
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            data-slot="card-name"
+            className="min-w-0 text-sm font-medium truncate"
+            title={competitor.name}
+          >
             {competitor.name}
           </span>
           {isSelected && <span className="sr-only">{t('selected')}</span>}
         </div>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="text-xs text-muted-foreground truncate">{competitor.domain || '—'}</span>
+          <span
+            data-slot="card-domain"
+            className="min-w-0 text-xs text-muted-foreground truncate"
+            title={competitor.domain || undefined}
+          >
+            {competitor.domain || '—'}
+          </span>
           <CompetitorTypeBadge type={competitor.type} className="shrink-0" />
         </div>
         <CompetitorAliases name={competitor.name} aliases={aliases} />
@@ -771,9 +789,9 @@ function groupH2HByPrompt(groups: HeadToHeadGroup[]): PromptComparisonGroup[] {
     .sort((a, b) => b.latestAt.localeCompare(a.latestAt));
 }
 
-function formatTimestamp(iso: string): string {
+function formatTimestamp(iso: string, locale = 'en-US'): string {
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
@@ -804,6 +822,7 @@ function ModelSubGroup({
   showModel?: boolean;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const hasHistory = group.runs > 1;
   const model = MODEL_LABELS[group.modelUsed] ?? group.modelUsed;
   const [runs, setRuns] = useState<HeadToHeadRun[] | null>(null);
@@ -891,13 +910,13 @@ function ModelSubGroup({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            title="View latest AI response"
+            title={t('h2h.viewLatest')}
             disabled={openingLatest}
             onClick={(e) => {
               e.stopPropagation();
               void viewLatest();
             }}
-            aria-label="View latest AI response"
+            aria-label={t('h2h.viewLatest')}
           >
             {openingLatest ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -911,7 +930,7 @@ function ModelSubGroup({
       {expanded && hasHistory && (
         <div className="border-t bg-muted/20 px-3 py-2">
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium mb-1.5">
-            Previous runs
+            {t('h2h.previousRuns')}
           </p>
           {runsFailed ? (
             <p className="py-2 text-xs text-muted-foreground">{t('h2h.loadError')}</p>
@@ -923,11 +942,13 @@ function ModelSubGroup({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[10px] h-7">Date</TableHead>
+                  <TableHead className="text-[10px] h-7">{t('h2h.date')}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{brandName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{competitorName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{t('h2h.diff')}</TableHead>
-                  <TableHead className="text-[10px] h-7 text-center">Sentiment</TableHead>
+                  <TableHead className="text-[10px] h-7 text-center">
+                    {t('h2h.sentiment')}
+                  </TableHead>
                   <TableHead className="text-[10px] h-7 w-[60px]" />
                 </TableRow>
               </TableHeader>
@@ -935,7 +956,7 @@ function ModelSubGroup({
                 {runs.map((row) => (
                   <TableRow key={row.resultId} className="hover:bg-muted/30">
                     <TableCell className="text-xs text-muted-foreground py-1.5">
-                      {formatTimestamp(row.createdAt)}
+                      {formatTimestamp(row.createdAt, locale)}
                     </TableCell>
                     <TableCell className="text-center py-1.5 text-xs font-semibold tabular-nums">
                       {row.brandScore}
@@ -956,12 +977,12 @@ function ModelSubGroup({
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6"
-                        title="View AI response"
+                        title={t('h2h.viewResponse')}
                         onClick={(e) => {
                           e.stopPropagation();
                           onViewResult(row.resultId);
                         }}
-                        aria-label="View AI response"
+                        aria-label={t('h2h.viewResponse')}
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
@@ -1336,6 +1357,7 @@ function GapStrengthList({
   competitorName: string;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const isGap = type === 'gap';
   const groups = groupGapStrengthByPrompt(items);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -1422,7 +1444,7 @@ function GapStrengthList({
                     {t('h2h.them')}: {group.avgCompetitorScore}
                   </span>
                   {hasMultiple ? (
-                    <span>{group.items.length} models</span>
+                    <span>{t('h2h.models', { count: group.items.length })}</span>
                   ) : group.items[0].modelUsed || group.items[0].platform ? (
                     <ModelBadge
                       model={group.items[0].modelUsed || group.items[0].platform}
@@ -1433,7 +1455,7 @@ function GapStrengthList({
                   )}
                   {!hasMultiple && group.items[0].latestAt && (
                     <span className="text-muted-foreground">
-                      {new Date(group.items[0].latestAt).toLocaleDateString('en-US', {
+                      {new Date(group.items[0].latestAt).toLocaleDateString(locale, {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -1492,7 +1514,7 @@ function GapStrengthList({
                     </span>
                     {item.latestAt && (
                       <span className="text-muted-foreground whitespace-nowrap">
-                        {new Date(item.latestAt).toLocaleDateString('en-US', {
+                        {new Date(item.latestAt).toLocaleDateString(locale, {
                           day: 'numeric',
                           month: 'short',
                         })}
@@ -2162,40 +2184,50 @@ export default function CompetitorsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header as on Visibility (UX audit CP-11): the title and the page's buttons on
-          its row, the meter and Ask Chat at its end; the date range on its own row under it. */}
+      {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
+          at its end. Under it the date range, and at that row's right the page's
+          buttons (the redesign's header): Suggest as an icon named on hover, Add
+          the one word button. */}
       <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground">{t('description')}</p>
-          </div>
-          {canManage && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Button variant="outline" className="gap-2" onClick={openSuggest}>
-                <Sparkles className="h-4 w-4" />
-                {t('suggestCompetitors')}
-              </Button>
-              <Button className="gap-2" onClick={openAdd}>
-                <Plus className="h-4 w-4" />
-                {t('addCompetitor')}
-              </Button>
-            </div>
-          )}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('description')}</p>
         </div>
       </HeaderWithAiUsage>
-      <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
-        <DateRangeFilter
-          value={datePreset}
-          presets={COMPETITOR_DATE_PRESETS}
-          onChange={setDatePreset}
-          from={dateFrom}
-          to={dateTo}
-          onFromChange={setDateFrom}
-          onToChange={setDateTo}
-        />
-        {comparisonLoading && (
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter
+            value={datePreset}
+            presets={COMPETITOR_DATE_PRESETS}
+            onChange={setDatePreset}
+            from={dateFrom}
+            to={dateTo}
+            onFromChange={setDateFrom}
+            onToChange={setDateTo}
+          />
+          {comparisonLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          )}
+        </div>
+        {canManage && (
+          <div data-slot="competitors-actions" className="flex shrink-0 items-center gap-1">
+            <HeaderIconAction label={t('suggestCompetitors')}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('suggestCompetitors')}
+                className="text-muted-foreground"
+                onClick={openSuggest}
+              >
+                <Sparkles className="h-4 w-4" />
+              </Button>
+            </HeaderIconAction>
+            {/* "Add" on the button; its full name for screen readers. */}
+            <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
+              <Plus className="h-4 w-4" />
+              {t('add')}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -2217,29 +2249,33 @@ export default function CompetitorsPage() {
                     {competitors.length}
                   </Badge>
                 </CardTitle>
-                <div className="flex items-center gap-2">
+                {/* Icons named on hover (the redesign's header). */}
+                <div className="flex items-center gap-1">
                   {canManage && competitors.length >= 2 && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      title={t('merge.openHint')}
-                      onClick={() => openMerge()}
-                    >
-                      <Merge className="h-4 w-4" />
-                      {t('merge.open')}
-                    </Button>
+                    <HeaderIconAction label={t('merge.openHint')}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('merge.openHint')}
+                        className="text-muted-foreground"
+                        onClick={() => openMerge()}
+                      >
+                        <Merge className="h-4 w-4" />
+                      </Button>
+                    </HeaderIconAction>
                   )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={exportBenchmark}
-                    disabled={!comparisonData?.brands.length}
-                  >
-                    <Download className="h-4 w-4" />
-                    {common('exportCsv')}
-                  </Button>
+                  <HeaderIconAction label={common('exportCsv')}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={common('exportCsv')}
+                      className="text-muted-foreground"
+                      onClick={exportBenchmark}
+                      disabled={!comparisonData?.brands.length}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </HeaderIconAction>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">

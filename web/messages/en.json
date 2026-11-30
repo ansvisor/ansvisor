@@ -41,6 +41,8 @@
     "cityNote": "A city is asked by Google AI Mode, AI Overview and the API models. ChatGPT, Gemini and Grok answer per country, so track the country too to see them."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Save changes",
     "cancelEdit": "Cancel edit",
     "edit": "Edit prompt",
@@ -62,7 +64,8 @@
     "description": "Pick a prompt to test. Only that prompt will run across your enabled platforms.",
     "empty": "No active prompts found. Add prompts in brand settings first.",
     "loadFailed": "Couldn't load your prompts. Try again.",
-    "runFailed": "Couldn't run the prompt. Try again."
+    "runFailed": "Couldn't run the prompt. Try again.",
+    "run": "Run"
   },
   "responseDetail": {
     "response": "AI Response",
@@ -446,6 +449,7 @@
       "setByline": "Changing the byline setting needs a plan",
       "changeContentSettings": "Changing content settings needs a plan",
       "disconnectIntegrations": "Disconnecting an integration needs a plan",
+      "requestIntegrations": "Asking for an integration needs a plan",
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan"
@@ -696,6 +700,11 @@
     "close": "Close"
   },
   "common": {
+    "pager": {
+      "next": "Next",
+      "previous": "Previous",
+      "range": "{start}–{end} of {total}"
+    },
     "loading": "Loading...",
     "error": "Something went wrong.",
     "retry": "Try again",
@@ -767,9 +776,15 @@
     "agents": "Agents",
     "history": "History",
     "agentsInActionCenter": "Agents · in Action Center",
+    "connectAiAppsSection": "Connect AI apps (MCP)",
     "toggleMenu": "Toggle navigation menu",
     "keepSidebarOpen": "Keep sidebar open",
     "collapseSidebar": "Collapse sidebar",
+    "unpinSidebar": "Let the sidebar hide",
+    "modes": "Chat or Workspace",
+    "modeChat": "Chat",
+    "modeWorkspace": "Workspace",
+    "sectionTabs": "{section} pages",
     "switchToDark": "Switch to dark mode",
     "switchToLight": "Switch to light mode",
     "feedback": "Send feedback",
@@ -866,6 +881,7 @@
   "accountMenu": {
     "open": "Account menu",
     "openFor": "{name}, account menu",
+    "userNameFallback": "User Name",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {Trial · ends today} one {Trial · # day left} other {Trial · # days left}}",
     "settings": "Settings",
@@ -993,7 +1009,8 @@
       "trend": "Couldn't load the visibility trend",
       "gaps": "Couldn't load the competitor gaps",
       "sections": "Some sections couldn't load, so they're left out."
-    }
+    },
+    "trackingStopped": "Tracking stopped"
   },
   "actionCenter": {
     "dismissReason": {
@@ -1029,6 +1046,7 @@
     },
     "header": {
       "title": "Action Center",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "Agents do recurring work for you. Each one asks before anything goes live."
     },
     "today": {
@@ -2158,7 +2176,12 @@
         "inProgress": "In Progress",
         "inProgressSub": "Actions currently running",
         "priority": "Highest Priority",
-        "prioritySub": "Across open actions"
+        "prioritySub": "Across open actions",
+        "startHere": "Start here",
+        "topLabel": "{count, plural, one {top action} other {top actions}}",
+        "topNext": "Highest priority to work on next",
+        "highest": "Highest priority across open actions: {level}",
+        "share": "{percent}% of open"
       },
       "allActions": "All",
       "fromProducts": "From Products",
@@ -2266,7 +2289,11 @@
         "open": "{count} open",
         "closed": "{count} closed this week",
         "closedHint": "Completed or dismissed in the last {days} days. Click to list them.",
-        "new": "{count} new since your last visit"
+        "new": "{count} new since your last visit",
+        "openLabel": "{count, plural, one {open action} other {open actions}}",
+        "inProgress": "{count} in progress",
+        "inProgressHint": "Actions someone is working on. Click to list them.",
+        "bar": "{atRisk} at risk, {opportunities} opportunities, {other} other"
       },
       "newMark": {
         "label": "New",
@@ -4039,6 +4066,7 @@
     "reviewPage": {
       "title": "Needs review",
       "subtitle": "Tasks an agent wrote without the exact page, the change, Done when or how we check it. Fill what's missing and approve them onto their action, or dismiss them.",
+      "subtitleNamed": "<name>Needs review</name> · Tasks an agent wrote without the exact page, the change, Done when or how we check it. Fill what's missing and approve them onto their action, or dismiss them.",
       "noBrand": "Pick a brand to see its tasks waiting for review.",
       "managersOnly": "Only admins and managers review tasks.",
       "empty": "Nothing waits for review. Tasks an agent writes without the page, the change, Done when or how we check it show up here.",
@@ -4395,7 +4423,8 @@
     "keyMissingBody": "Chat uses your own key for Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI or OpenRouter — usage is billed to that account, not to Ansvisor. Add a key in Settings to unlock the chat.",
     "goToSettings": "Go to Settings",
     "planGateTitle": "Agent is a {plan} feature",
-    "planGateBody": "Upgrade your plan to chat with your dashboard about visibility, competitors, citations, and content gaps."
+    "planGateBody": "Upgrade your plan to chat with your dashboard about visibility, competitors, citations, and content gaps.",
+    "sendFailed": "Failed to send message"
   },
   "chatWhy": {
     "aria": "Why did it move",
@@ -6779,6 +6808,7 @@
       "perMonth": "{price}/mo",
       "trial": "Trial",
       "custom": "Custom contract",
+      "includes": "Your plan includes {list}.",
       "chips": {
         "platforms": "{count, plural, one {# AI platform} other {# AI platforms}}",
         "fullAuto": "Full auto",
@@ -6813,8 +6843,14 @@
       }
     },
     "roles": {
-      "title": "Roles & access",
-      "lead": "Who can do what in this workspace, in the app and through Chat. Chat acts as the signed-in person and never has more rights than they do.",
+      "leadShort": "Chat acts as the signed-in person and never has more rights than they do.",
+      "cards": {
+        "label": "What each role is for",
+        "admin": "Everything in the table, including billing, the team, Chat policy and keys.",
+        "manager": "Changes the workspace, runs tracking and AI, and publishes after a click; no billing, team, policy or keys.",
+        "analyst": "Sees everything and does the daily work; no workspace changes.",
+        "agency_partner": "As an Analyst: sees everything and does the daily work; no workspace changes."
+      },
       "readOnly": "You're {role, select, manager {a Manager} analyst {an Analyst} other {an Agency partner}} · read-only here",
       "readOnlyNote": "Only Admins change roles",
       "members": "Members",
@@ -6839,6 +6875,12 @@
         "manager": "WRITE with approval · EXECUTE after click",
         "analyst": "Read-only composer · asks an Admin",
         "agency_partner": "Read-only composer · asks an Admin"
+      },
+      "throughChatShort": {
+        "admin": "Everything",
+        "manager": "With approval",
+        "analyst": "Read-only",
+        "agency_partner": "Read-only"
       },
       "matrix": {
         "title": "What each role can do",
@@ -6925,6 +6967,7 @@
       "switches": {
         "title": "Admin switches",
         "onlyAdmins": "Only Admins change these",
+        "managerExecuteShort": "Managers can publish and send",
         "managerExecute": "Managers can publish, open PRs and send external email after the click",
         "managerExecuteNote": "EXECUTE always needs a click, whoever runs it",
         "fullAuto": "Members can use Full auto",
@@ -6934,6 +6977,7 @@
         "offFor": "Off for {groups}",
         "needsPlan": "Needs {plan}",
         "setBy": "Set by {name}",
+        "more": "More about: {name}",
         "groups": {
           "publishing": "publishing",
           "email_outreach": "email and outreach",
@@ -6966,6 +7010,8 @@
       "yours": "Your requests",
       "lead": "Ask your Admin requests from Chat and Settings. The first Admin who acts decides it.",
       "leadYours": "What you asked your Admins for, and what they decided.",
+      "source": "from Chat and Settings",
+      "how": "How requests work",
       "empty": "No requests.",
       "emptyYours": "You haven't asked for anything.",
       "loadError": "Couldn't load the requests.",
@@ -9901,7 +9947,13 @@
       "recommend": "Generating AI recommendations…"
     },
     "emptyTitle": "Audit any page for AI search readiness",
-    "emptyBody": "Enter a URL above to score it against 48 AEO/GEO signals and get AI-written fixes."
+    "emptyBody": "Enter a URL above to score it against 48 AEO/GEO signals and get AI-written fixes.",
+    "urlAria": "Website URL",
+    "chartScore": "Score: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (failed)",
+      "warning": "{label} (warning)"
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10226,31 +10278,37 @@
   },
   "auth": {
     "signIn": "Sign in",
-    "signUp": "Sign up",
-    "signInSubtitle": "Welcome back! Continue to your workspace.",
-    "signUpHeadline": "Be the answer AI gives.",
+    "logIn": "Log in",
+    "logInTitle": "Log in to Ansvisor",
+    "signUpTitle": "Create an Ansvisor account",
+    "noAccountLine": "Don't have an account? <link>Sign up</link>.",
+    "hasAccountLine": "Already have an account? <link>Log in</link>.",
+    "logInWith": "Log in with {provider}",
+    "signUpWith": "Sign up with {provider}",
+    "or": "or",
+    "home": "Home",
     "signOut": "Sign out",
     "email": "Email",
     "workEmail": "Work email",
     "workEmailSuggested": "Work email suggested",
-    "language": "Language",
+    "languageCurrent": "Language: {language}",
     "languageFailed": "Couldn't change the language. Try again.",
     "password": "Password",
     "forgotPassword": "Forgot password?",
-    "noAccount": "Don't have an account?",
-    "hasAccount": "Already have an account?",
     "createAccount": "Create account",
-    "signingIn": "Signing in...",
+    "loggingIn": "Logging in...",
     "signingUp": "Creating account...",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "passwordRuleLength": "At least 8 characters",
     "fullName": "Full name",
     "fullNamePlaceholder": "John Doe",
     "magicLink": "Send magic link",
     "magicLinkSent": "Check your email for the sign-in link.",
     "verificationEmailSent": "We sent you a verification email. Check your inbox to confirm your account.",
-    "verificationPending": "We sent a verification email to your inbox. Please click the link to verify your account before signing in.",
+    "verificationPending": "We sent a verification email to your inbox. Please click the link to verify your account before logging in.",
     "forgotPasswordTitle": "Reset your password",
     "forgotPasswordSubtitle": "Enter your email and we'll send you a link to reset your password.",
     "sendResetLink": "Send reset link",
@@ -10264,7 +10322,6 @@
     "updatePassword": "Update password",
     "updatingPassword": "Updating...",
     "passwordUpdated": "Your password has been updated. You can now sign in.",
-    "orContinueWith": "Or continue with",
     "termsAgreement": "By creating an account, you agree to our",
     "termsOfService": "Terms of Service",
     "and": "and",
@@ -10279,7 +10336,6 @@
       "emailNotConfirmed": "Please verify your email address first. Check your inbox for the confirmation link.",
       "signOutError": "Failed to sign out. Please try again."
     },
-    "tracksEngines": "Tracks ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10308,8 +10364,8 @@
       "terms": "Terms",
       "privacy": "Privacy"
     },
-    "oauthSignInLine": "<b>Sign in to connect {app} to Ansvisor.</b> Next, you'll choose what it can do.",
-    "oauthSignInLineUnchecked": "<b>Sign in to connect an app to Ansvisor.</b> Next, you'll choose what it can do."
+    "oauthSignInLine": "<b>Log in to connect {app} to Ansvisor.</b> Next, you'll choose what it can do.",
+    "oauthSignInLineUnchecked": "<b>Log in to connect an app to Ansvisor.</b> Next, you'll choose what it can do."
   },
   "oauthConsent": {
     "metaTitle": "Connect an app",
@@ -10991,7 +11047,9 @@
       "avgCompetitor": "Avg. Competitor",
       "noShareOfVoice": "No share of voice data available",
       "moreInfo": "More information",
-      "overallShareOfVoice": "Overall Share of Voice"
+      "overallShareOfVoice": "Overall Share of Voice",
+      "sovTooltip": "Your share of voice: <strong>{sov}%</strong> — your brand accounts for {brand} of the {total} brand + competitor mentions here",
+      "sovSlice": "{share}% of all tracked mentions happened on {provider} (slice size)"
     }
   },
   "topics": {
@@ -11048,7 +11106,41 @@
       "deleted": "Topic deleted",
       "undo": "Undo",
       "failed": "Couldn't delete \"{name}\", so it's back in the list."
-    }
+    },
+    "addTopicPlaceholder": "e.g. Industry, Comparison...",
+    "detail": {
+      "competitorsAvg": "Competitors avg",
+      "brand": "Brand",
+      "pts": "pts",
+      "noData": "No data yet for this topic.",
+      "loadFailed": "Failed to load this topic",
+      "noBrandBody": "Select a brand from the top switcher first.",
+      "loadErrorTitle": "Couldn't load this topic",
+      "retry": "Retry",
+      "back": "Topics",
+      "notFound": "Topic not found",
+      "visibilityHint": "Mentioned in {mentions} answers · cited in {citations} · appeared in {visible} of {total} prompts",
+      "brandMentions": "Brand mentions",
+      "positiveSentiment": "Positive sentiment",
+      "trendTitle": "Visibility trend",
+      "trendSub": "Daily average visibility for this topic vs. competitor average",
+      "sovTitle": "Share of voice by platform",
+      "sovSub": "Brand vs. competitors on answer engines",
+      "noPlatform": "No platform data yet.",
+      "competitorsTitle": "Competitor comparison",
+      "competitorsSub": "Your brand vs. direct competitors on this topic",
+      "competitorHint": "Appeared in {visible} of {total} prompts · avg score {score}%",
+      "you": "YOU",
+      "noCompetitors": "No competitor mentions yet.",
+      "performanceTitle": "Prompt performance",
+      "performanceSub": "Best & worst performing prompts in this topic (last 50 runs)",
+      "noResults": "No prompt results yet.",
+      "top": "Top performers",
+      "weak": "Needs improvement",
+      "runs": "{count} runs",
+      "viewAll": "View all prompt results for this topic →"
+    },
+    "sortBy": "Sort by {column}"
   },
   "contentEditor": {
     "publish": {
@@ -13965,6 +14057,10 @@
     },
     "title": "Content Opportunities",
     "description": "AI-powered content recommendations to improve your visibility in AI-generated answers.",
+    "header": {
+      "title": "Content",
+      "pageSuffix": ": {page}"
+    },
     "opportunities": "Opportunities",
     "autoGeneratedHint": "Opportunities are generated automatically as your tracking data comes in.",
     "flowNote": {
@@ -14302,7 +14398,34 @@
       "primaryAsset": "Primary",
       "resultsTitle": "Results",
       "resultsPending": "Completed. Measured from {date}, once a full window has passed.",
-      "resultsUnavailable": "The actions sent from this opportunity are no longer available."
+      "resultsUnavailable": "The actions sent from this opportunity are no longer available.",
+      "notFound": "Opportunity not found.",
+      "backAria": "Go back to content list",
+      "scoreBadge": "Score: {score}",
+      "intents": {
+        "comparison": "Comparison",
+        "howTo": "How-to",
+        "whatIs": "What is",
+        "bestTop": "Best / Top",
+        "vsReview": "vs. / Review",
+        "recommendation": "Recommendation",
+        "problemSolving": "Problem Solving",
+        "other": "Other"
+      },
+      "fanoutTitle": "Observed fan-out queries",
+      "fanoutSearched": "Searched {count}× by answer engines",
+      "brief": {
+        "title": "Content Brief",
+        "words": "~{count} words",
+        "cta": "CTA",
+        "limitTitle": "Monthly Brief Limit Reached",
+        "limitBody": "You've used all {limit} content briefs included in your plan this billing period. Upgrade for a higher limit, or wait until your subscription renews and the quota resets.",
+        "upgrade": "Upgrade Plan",
+        "emptyTitle": "No Content Brief Yet",
+        "remaining": "{remaining}/{limit} briefs remaining this billing period",
+        "outline": "Brief Outline",
+        "competitorInsights": "Competitor Insights"
+      }
     },
     "webhook": {
       "title": "Webhook Settings",
@@ -14400,7 +14523,8 @@
     "newSignal": "New signal detected",
     "newSignalScoreRose": "Completed earlier, and its opportunity has grown since: the score rose from {from} to {to}.",
     "newSignalGainLost": "Completed earlier, but the gain did not hold: visibility on these prompts was {after}% after the work and is {now}% now.",
-    "noWorkflowConnected": "No workflow connected."
+    "noWorkflowConnected": "No workflow connected.",
+    "selectBrand": "Select a brand to view content opportunities."
   },
   "traffic": {
     "chat": {
@@ -14679,6 +14803,15 @@
         "until": "Google clicks until {day}: Google reports about two days late.",
         "legend": "Each line starts at 100 on its first day with data. AI Overviews and AI Mode clicks are part of Google organic clicks and can't be separated.",
         "markers": "Dashed amber lines mark the days actions entered the Action Center or prompts were added."
+      },
+      "titles": {
+        "24h": "AI Referral Trend — Last 24 Hours",
+        "7d": "AI Referral Trend — Last 7 Days",
+        "30d": "AI Referral Trend — Last 30 Days",
+        "90d": "AI Referral Trend — Last 90 Days",
+        "all": "AI Referral Trend — All Time",
+        "custom": "AI Referral Trend — {from} – {to}",
+        "plain": "AI Referral Trend"
       }
     },
     "platforms": {
@@ -15340,6 +15473,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AI Traffic",
+      "overview": "Overview",
+      "pages": "Pages",
+      "conversions": "Conversions",
+      "google": "Google Search",
+      "bots": "AI bots",
+      "visits": "Visits"
+    },
     "page": {
       "subtitle": "AI-referred visits to your website",
       "range": "{start}–{end} of {total}",
@@ -15357,6 +15499,16 @@
         "time": "Time",
         "country": "Country"
       }
+    },
+    "range": {
+      "24h": "last 24 hours",
+      "7d": "last 7 days",
+      "30d": "last 30 days",
+      "90d": "last 90 days",
+      "custom": "{from} – {to}",
+      "customFrom": "from {from}",
+      "customTo": "through {to}",
+      "selected": "selected period"
     }
   },
   "ads": {
@@ -15882,14 +16034,46 @@
       "notMentioned": "Not mentioned",
       "notMentionedTitle": "Not mentioned in any of {count, plural, one {# answer} other {# answers}} in this period",
       "citedOnly": "Cited only",
-      "citedOnlyTitle": "Cited in {cited} of {count, plural, one {# answer} other {# answers}} in this period, named in none"
+      "citedOnlyTitle": "Cited in {cited} of {count, plural, one {# answer} other {# answers}} in this period, named in none",
+      "dot": {
+        "early": "named early",
+        "late": "named further down",
+        "mentioned": "mentioned, position unknown",
+        "missing": "not mentioned",
+        "no_runs": "no runs",
+        "missingRate": "not mentioned · mentioned in {mentioned} of {runs, plural, one {{runs} run} other {{runs} runs}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
+    "textView": {
+      "label": "Prompt text",
+      "full": "Full text",
+      "fullHint": "Show each prompt in full",
+      "compact": "Compact",
+      "compactHint": "Cut each prompt at two lines; hover it for the rest"
+    },
     "description": "Discover query volumes and trends across AI platforms.",
     "similarTopics": {
       "aiTitle": "Est. AI Volume",
-      "aiSub": "monthly AI searches, across prompts"
+      "aiSub": "monthly AI searches, across prompts",
+      "title": "Similar Topics",
+      "cardHint": "Most-searched keyword clusters across all prompts",
+      "seeAll": "See all",
+      "keywordIn": "{keyword} (in {count} prompts)",
+      "noKeywords": "No keyword data yet",
+      "back": "Back to Prompt Insights",
+      "description": "Keyword clusters aggregated across analyzed prompts.",
+      "clustersTitle": "Topic Clusters",
+      "clustersSub": "unique keywords",
+      "googleTitle": "Google Volume",
+      "googleSub": "monthly searches, across prompts",
+      "allTitle": "All Similar Topics",
+      "search": "Search topics...",
+      "googleColumn": "Google Vol.",
+      "topPrompt": "Top Prompt",
+      "empty": "No similar topics found."
     },
     "volumesFailed": {
       "title": "Volume data couldn't be loaded.",
@@ -15908,7 +16092,32 @@
       "aiTip": "Estimated monthly AI searches, as a range: the related keywords' Google searches × the AI adoption rate. Grey when the confidence is low.",
       "footnote": "* Est. AI Volume is an estimate, shown as a range: the median Google searches of the prompt's related keywords × the AI adoption rate. Hover a range for its sources, confidence and date. For planning, not a measured count.",
       "opportunityVolumeTip": "Estimated monthly AI searches, highest first. Low-confidence estimates aren't listed on their own.",
-      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself."
+      "opportunityLevelTip": "Opportunity level from the estimated AI volume: High = {high}+/mo, Medium = {min}–{high}/mo. A low-confidence estimate gets no level by itself.",
+      "analyzing": "Analyzing...",
+      "analyzingProgress": "Analyzing {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analyses left",
+      "refreshing": "Refreshing...",
+      "refresh": "Refresh Volumes",
+      "reanalyze": "Re-analyze Keywords",
+      "analyzeNew": "Analyze New Prompts",
+      "emptyTitle": "No volume data yet",
+      "emptyHint": "Click \"Analyze Volumes\" to fetch search volume data for your prompts.",
+      "emptyNoPrompts": "Add prompts to your brand first, then analyze their volumes.",
+      "analyze": "Analyze Volumes",
+      "limitReached": "Monthly analysis limit reached. Resets when your subscription renews.",
+      "analysesRemaining": "{remaining}/{limit} analyses remaining this month",
+      "analyzedTitle": "Prompts Analyzed",
+      "analyzedSub": "across {count} keywords",
+      "adoptionTitle": "AI Adoption Rate",
+      "adoptionSub": "of Google search volume",
+      "intent": "Intent",
+      "intentTip": "The search intent detected by AI analysis. Different intents indicate how users frame their queries.",
+      "intentTipShort": "The detected search intent.",
+      "opportunityTitle": "High Opportunity Prompts",
+      "opportunitySub": "Prompts with highest estimated AI search demand",
+      "opportunity": "Opportunity",
+      "levelHigh": "High",
+      "levelMedium": "Medium"
     },
     "totalVolume": "Total Volume",
     "trending": "Trending",
@@ -16025,14 +16234,82 @@
         "addFailed": "Couldn't add the prompts. Try again.",
         "trackingNow": "Tracking them now.",
         "trackingNext": "They get their first answers with the next tracking run."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI assistants",
+        "aiLabel": "AI traffic · {sessions} sessions",
+        "aiTooltip": "{engines} already sent {sessions} visits to {page} in the last 28 days. That topic is demonstrably answerable by an AI engine and you are already a candidate source for it — tracking a prompt around it turns an accident into a measured position.",
+        "earnsRevenue": "{amount} in revenue",
+        "earnsConversions": "{count} conversions",
+        "rankLabel": "#{rank} by {by, select, revenue {revenue} other {conversions}}",
+        "blindTooltip": "{page} produced {earns} from {sessions} sessions in the last 28 days, and nothing you track would surface it in an AI answer. Anyone asking an assistant about this has no way to find you."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Protect traffic",
+          "tooltip": "This query drives real clicks to your site today. People increasingly ask AI assistants the same questions — track it so AI answers don’t erode traffic you already earn."
+        },
+        "capture_demand": {
+          "label": "Capture demand",
+          "tooltip": "People search this heavily on Google and you appear in results, but almost nobody clicks through. Being cited in AI answers is a second chance to capture this proven demand."
+        },
+        "low_competition": {
+          "label": "Low competition",
+          "tooltip": "Advertiser competition on this term is low — becoming the answer AI assistants cite is a cheap win here."
+        }
+      },
+      "sources": {
+        "gscTip": "From your Google Search Console data — the query \"{query}\" got {impressions} impressions in the last 28 days.",
+        "dataForSeoTip": "DataForSEO scored advertiser competition for this query at {index}/100.",
+        "gaTip": "From your Google Analytics — derived from {page}, read from the page itself rather than from its URL or product name.",
+        "gaTipTitled": "From your Google Analytics — derived from \"{title}\" ({page}), read from the page itself rather than from its URL or product name.",
+        "agentsTip": "Phrased by Ansvisor from your brand, the prompts you already track, and the competitors cited in your AI answers."
+      },
+      "filters": {
+        "all": "All sources",
+        "data": "From your data",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agents only"
+      },
+      "notice": {
+        "join": "{first} and {last}",
+        "ready": "Your {names} data is ready. These suggestions were generated before it arrived — generate new ones to include it.",
+        "waiting": "{names} is connected and its first sync is in progress. Suggestions from it will be available once it finishes, usually within a few minutes."
+      },
+      "refreshed": "Suggestions refreshed",
+      "dismissFailed": "Failed to dismiss",
+      "title": "Prompt Suggestions",
+      "description": "AI-driven suggestions based on your data and industry trends.",
+      "clearAllTitle": "Dismiss every suggestion listed below",
+      "clearAll": "Clear All",
+      "generateNew": "Generate new suggestions",
+      "emptyTitle": "No suggestions right now",
+      "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
+      "generate": "Generate Suggestions",
+      "source": "Source",
+      "noMatch": "No suggestions match this filter.",
+      "impressions": "{impressions} impr/mo",
+      "dismissOne": "Dismiss suggestion"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Your catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
-      }
+      },
+      "refreshed": "Topic suggestions refreshed",
+      "refreshFailed": "Refresh failed",
+      "added": "\"{name}\" added to your topics",
+      "addFailed": "Failed to add",
+      "title": "Topic Suggestions",
+      "info": "AI-generated topic ideas for your brand. Topics you already track and dismissed ideas never reappear.",
+      "noNewIdeas": "no new ideas — expand",
+      "expandHint": "expand for AI topic ideas",
+      "refresh": "Refresh",
+      "emptyBody": "Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.",
+      "emptyBodyReadOnly": "No topic suggestions have been generated for this brand yet.",
+      "addOne": "Add to tracked topics"
     },
     "header": {
       "title": "Prompts",
@@ -16267,9 +16544,15 @@
       "silentTitleNoDate": "{engine} usually shares the searches behind its answers, but none arrived in this window.",
       "silentBody": "Its answers are still tracked as usual; only the list of searches is missing.",
       "notSharedNote": "{engines} don't come with the searches behind their answers, so they can't appear here.",
+      "notSharedAbout": "Why these engines aren't listed",
       "enginesLegend": "Coloured: shared searches for this prompt in the window. Faded: tracked, but shared none.",
       "engineEmptyTitle": "No {engine} searches in the {range}",
       "engineEmptyBody": "{engine} usually shares the searches behind its answers. Try a longer date range.",
+      "about": "About Query Fan-out",
+      "byPromptShort": "Your tracked prompts, grouped by the sub-queries their answers actually triggered. Expand a prompt to see its fan-out.",
+      "byPromptLong": "Your tracked prompts grouped by the sub-queries their answers actually triggered — expand a prompt to see its observed fan-out. \"Answers with fan-out\" is how many of that prompt’s tracked answers ran a live search at all.",
+      "frequencyShort": "The sub-queries answer engines ran most often ({range}), observed, never predicted. Track any of them with +.",
+      "frequencyLong": "The sub-queries answer engines actually ran while building your answers ({range}) — observed, never predicted. Sorted by how often they were searched. Track any of them with the + to measure its own visibility.",
       "sourceNote": "Perplexity is no longer tracked and Bing AI Mode doesn't share its searches, so these come from ChatGPT only, which shares them on some days. There are fewer of them than before.",
       "emptyTitle": "No fan-out captured yet",
       "emptyBody": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode and Gemini don't share them. Once those engines run for your prompts, the searches will appear here.",
@@ -16277,7 +16560,26 @@
       "tracked": "Added as a tracked prompt",
       "trackFailed": "Couldn't track this query. Try again.",
       "trackedBadge": "Tracked",
-      "trackQuery": "Track “{query}” as a prompt"
+      "trackQuery": "Track “{query}” as a prompt",
+      "loadFailed": "Failed to load query fan-out — please retry.",
+      "byPrompt": "By prompt",
+      "highFrequency": "High frequency",
+      "truncated": "This brand has more tracked answers in this window than one read covers, so the most recent ones are missing — counts and coverage here are a lower bound.",
+      "searchSubQueries": "Search sub-queries…",
+      "noSubQueryMatch": "No sub-queries match your search",
+      "noPromptMatch": "No prompts match your search",
+      "noAnswersInRange": "No tracked answers in the {range}",
+      "columns": {
+        "subQuery": "Sub-query",
+        "engine": "Engine",
+        "timesSearched": "Times searched",
+        "sourcedPrompts": "Sourced prompts",
+        "track": "Track",
+        "answersWithFanout": "Answers with fan-out",
+        "subQueries": "Sub-queries"
+      },
+      "showFanout": "Show fan-out for \"{prompt}\"",
+      "hideFanout": "Hide fan-out for \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -16722,7 +17024,8 @@
       "done": "Done",
       "set": "Set status",
       "setLabel": "Set work status",
-      "none": "No status"
+      "none": "No status",
+      "updateFailed": "Failed to update status"
     },
     "detail": {
       "presets": {
@@ -16873,6 +17176,129 @@
         "allFailed": "Couldn't write content suggestions",
         "none": "No new content suggestions"
       }
+    },
+    "form": {
+      "placeholder": "e.g. Best project management tools for startups",
+      "noTopics": "No topics defined yet. Add topics in brand settings.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Saving…"
+    },
+    "addDialog": {
+      "title": "Add Prompt",
+      "description": "Track a new prompt for this brand across the selected platforms.",
+      "single": "Single",
+      "bulk": "Bulk import",
+      "addToList": "Add to list",
+      "readyToSave": "Ready to save ({count})",
+      "removeStaged": "Remove \"{text}\" from the list",
+      "saveAndMore": "Save & add more",
+      "saveAndClose": "Save & close",
+      "saveCountAndClose": "Save {count} & close",
+      "duplicate": "This prompt is already tracked or in the list.",
+      "noneAdded": "Nothing was added: your plan limit is reached, or these prompts are already tracked.",
+      "addFailed": "Failed to add prompts. Please try again.",
+      "added": "{count, plural, one {{count} prompt} other {{count} prompts}} added",
+      "addedSkipped": "{count, plural, one {{count} prompt} other {{count} prompts}} added · {skipped} not added (plan limit or duplicate)",
+      "analyzingNow": "Analyzing them now.",
+      "nextRun": "They will be picked up by the next tracking run."
+    },
+    "editDialog": {
+      "title": "Edit Prompt",
+      "description": "Changes apply from the next tracking run; past results stay attached to this prompt.",
+      "active": "Active — included in tracking runs",
+      "confirmDelete": "Delete this prompt and its tracking history?",
+      "keep": "Keep it",
+      "save": "Save changes",
+      "updated": "Prompt updated.",
+      "deleted": "Prompt deleted.",
+      "deleteFailed": "Failed to delete prompt. Please try again."
+    },
+    "page": {
+      "loadFailed": "Failed to load prompt data",
+      "volumesUnavailable": "Volume data is temporarily unavailable — showing prompts without it.",
+      "selectBrand": "Select a brand to view prompts."
+    },
+    "intent": {
+      "comparison": "Comparison",
+      "how-to": "How-to",
+      "what-is": "What is",
+      "best-top": "Best / Top",
+      "vs-review": "vs. / Review",
+      "recommendation": "Recommendation",
+      "problem-solving": "Problem Solving",
+      "other": "Other"
+    },
+    "noSearchMatch": "No prompts match your search.",
+    "rowMenu": {
+      "label": "Actions for {prompt}",
+      "pause": "Pause tracking",
+      "resume": "Resume tracking",
+      "improve": "Improve position…",
+      "openSuggestion": "Open content suggestion",
+      "suggesting": "Writing a suggestion…",
+      "suggest": "Suggest content",
+      "paused": "Tracking paused",
+      "resumed": "Tracking resumed"
+    },
+    "workFilter": {
+      "all": "All work"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt deleted} other {{count} prompts deleted}}",
+      "bulkDone": "{action, select, resume {Tracking resumed for {count, plural, one {{count} prompt} other {{count} prompts}}} other {Tracking paused for {count, plural, one {{count} prompt} other {{count} prompts}}}}",
+      "emptyTitle": "No prompts yet",
+      "emptyBody": "Add prompts to your brand to start tracking their AI visibility.",
+      "selectPage": "Select every prompt on this page",
+      "actions": "Actions",
+      "citedTitle": "{cited} of {total} target URLs cited in AI answers",
+      "cited": "{cited}/{total} cited",
+      "visibilityTitle": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · coverage {rate}% ({visible}/{runs} runs)",
+      "visibilityTitleFactor": "Mentioned in {mentioned} of {runs} answers ({range}) · cited in {cited} · position factor {factor} · coverage {rate}% ({visible}/{runs} runs)",
+      "viewPositions": "View positions for {prompt}",
+      "seePositions": "See positions",
+      "selectRow": "Select {prompt}",
+      "waitForSelected": "Wait for the selected prompts",
+      "waitForSuggestion": "Wait for the suggestion being written",
+      "sortBy": "Sort by {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "Delete prompt and its history?",
+      "titleMany": "Delete {count} prompts and their history?",
+      "bodyOne": "“{text}” and its tracking results will be removed.",
+      "bodyMany": "These prompts and their tracking results will be removed.",
+      "undoHint": "You can undo for 10 seconds.",
+      "keepThem": "Keep them"
+    },
+    "bulkBar": {
+      "label": "Actions for the selected prompts",
+      "pause": "Pause",
+      "pauseCount": "Pause {count}",
+      "resume": "Resume",
+      "resumeCount": "Resume {count}",
+      "clear": "Clear selection"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "See query and impression data to find high-opportunity prompts.",
+        "ga": "Understand user intent and behaviour to uncover relevant prompts.",
+        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+      },
+      "hide": "Hide data sources",
+      "title": "Enable smarter prompt suggestions",
+      "body": "Connect your data sources to surface the most valuable prompt opportunities.",
+      "connectAll": "Connect data sources",
+      "secure": "Your data is secure and never shared.",
+      "connected": "Connected",
+      "enabled": "Enabled",
+      "syncing": "Connected · first sync in progress",
+      "mapProperty": "Map property",
+      "connect": "Connect"
+    },
+    "volumeChart": {
+      "empty": "No volume data available",
+      "estQueries": "Est. queries:",
+      "share": "Share:"
     }
   },
   "volumeEstimate": {
@@ -17016,7 +17442,11 @@
       "allTopics": "All topics",
       "search": "Search",
       "searchPlaceholder": "Search prompts…",
-      "searchPlaceholderPerception": "Search keywords…"
+      "searchPlaceholderPerception": "Search keywords…",
+      "searchPlaceholderSummary": "Filter by prompt text…",
+      "searchSummary": "Filter by prompt text",
+      "searchPerception": "Search keywords",
+      "closeSearch": "Close search"
     },
     "overview": {
       "sectionLabel": "Mentions overview",
@@ -17451,7 +17881,14 @@
         "noMatch": "No prompt matches.",
         "more": "Show {count} more",
         "caseRepeats": "{count, plural, one {# prompt repeats another but for letter case} other {# prompts repeat others but for letter case}}: pause the extra copy on Prompts so their answers count once."
-      }
+      },
+      "viewLatest": "View latest AI response",
+      "previousRuns": "Previous runs",
+      "date": "Date",
+      "sentiment": "Sentiment",
+      "viewResponse": "View AI response",
+      "models": "{count} models",
+      "sentimentValue": "{sentiment, select, positive {positive} neutral {neutral} negative {negative} other {{sentiment}}}"
     },
     "timeline": {
       "title": "{competitor}'s pages over time",
@@ -18487,9 +18924,12 @@
     "mentionEvidenceDescription": "The answers that mentioned you most in this period, with the passage around the mention.",
     "newestFirst": "Newest first.",
     "citationEvidence": "Citation Evidence",
-    "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them."
+    "citationEvidenceDescription": "The URLs AI answers cited most in this period, and which tracked prompts surfaced them.",
+    "newCount": "+{count} new"
   },
   "settings": {
+    "integrations_timedOut": "Connection timed out — try again.",
+    "integrations_connectedToast": "{label} connected",
     "title": "Settings",
     "description": "Manage your project and account settings.",
     "account": "Account",
@@ -18499,7 +18939,26 @@
     "team": "Team",
     "rolesAccess": "Roles & access",
     "teamRolesAccess": "Team, roles & access",
+    "teamViews": {
+      "label": "Team views",
+      "members": "Members",
+      "roles": "Roles & permissions",
+      "requests": "Requests"
+    },
     "chatSettings": "Chat",
+    "nav": {
+      "label": "Settings sections",
+      "back": "Settings",
+      "backLabel": "Leave Settings and go back to your home page",
+      "billing": "Plans & billing",
+      "rolesAccess": "Team & access",
+      "groups": {
+        "account": "Account",
+        "workspace": "Workspace",
+        "brandData": "Brand & data",
+        "chatApi": "Chat & API"
+      }
+    },
     "whiteLabel": {
       "title": "White label",
       "description": "Your agency's brand on what you send clients: your logo, main color, company name and footer instead of Ansvisor's.",
@@ -18551,27 +19010,56 @@
       "title": "Menu access",
       "new": "New",
       "notAllowed": "Only admins, and managers an admin lets, choose what each role sees on the menu.",
-      "note": "Hiding a section only takes it off the menu. Its pages still open from a link, and what each role can do there doesn't change. Nobody can take a section off an admin's menu (only their own work areas narrow it), and Action Center is on everyone's menu.",
+      "subtitle": "Choose what each role sees on the left menu",
+      "whatHidingDoes": "What hiding does",
+      "points": {
+        "hideOnly": "Hiding a section only takes it off the menu; its pages still open from a link.",
+        "rights": "What each role can do there doesn't change.",
+        "admins": "Nobody can take a section off an admin's menu (only their own work areas narrow it).",
+        "actionCenter": "Action Center is on everyone's menu."
+      },
+      "views": {
+        "label": "Menu access views",
+        "roles": "Roles",
+        "people": "People",
+        "who": "Who can change"
+      },
       "rolesTitle": "Sections each role sees",
-      "rolesDescription": "Pick what's on the left menu for everyone with a role. Start from a ready-made set, then adjust.",
       "section": "Section",
+      "footGroup": "Bottom of the menu",
+      "tabTag": "tab",
+      "onEveryMenu": "On everyone's menu",
+      "connectAiAppsNote": "Hiding it removes only the menu's MCP button. MCP keeps working, with each role's rights.",
+      "tabNote": "Hiding a tab takes it off its area's tabs; its page still opens from a link.",
+      "columnCount": "{count} of {total}",
+      "preview": {
+        "label": "Menu preview",
+        "title": "Preview",
+        "live": "Updates as you tick",
+        "as": "Preview the menu of",
+        "locked": "Not on your plan"
+      },
       "everything": "Everything",
       "useSet": "Use a set…",
       "useSetLabel": "Fill {role} from a ready-made set",
       "sees": "{role} sees {section}",
       "alwaysOn": "Everyone sees {section}",
       "adminSees": "Admins see {section}",
-      "otherGroup": "Other",
       "saveFailed": "Couldn't save the menu. Try again.",
       "loadFailed": "Couldn't load menu access.",
       "managersTitle": "Who can change menus",
       "managersDescription": "Admins always can. Let a manager do it too: they see this page, and nothing else of the admins' settings.",
       "managersAdminOnly": "Only admins choose who can change menus.",
+      "aboutManagers": "About who can change menus",
+      "adminsAlways": "Admins · always",
+      "openTeam": "Open Team",
       "noManagers": "No managers yet. Give someone the Manager role in Team first.",
       "canChangeMenus": "Can change menus",
       "canChangeMenusLabel": "{name} can change menus",
       "peopleTitle": "People",
       "peopleDescription": "Each person's menu is their role's sections, with an exception you set here, narrowed by the work areas they picked themselves.",
+      "peopleShort": "exceptions for one person",
+      "aboutPeople": "How a person's menu is built",
       "noPeople": "Only admins so far. Invite people in Team.",
       "person": "Person",
       "workAreas": "Their work areas",
@@ -18868,6 +19356,7 @@
     "billing": "Billing",
     "danger": "Danger Zone",
     "displayName": "Display Name",
+    "displayNamePlaceholder": "Your name",
     "email": "Email",
     "timeZone": {
       "label": "Time zone",
@@ -18941,7 +19430,7 @@
       "trialNote": "Your free trial comes with a starter AI credit. Starting your plan gives its full monthly AI usage.",
       "trialWarning": "Your trial AI credit is almost used. Starting your plan now gives its full monthly AI usage.",
       "trialEnds": "The trial ends on {date}",
-      "morePlans": "A bigger plan below comes with more.",
+      "morePlans": "A bigger plan, under Plans, comes with more.",
       "features": {
         "improve": "Improve suggestions",
         "content": "Content Editor (briefs, Content Agent, quality checks)",
@@ -18963,7 +19452,11 @@
       },
       "chat": "Agent Chat runs on your own AI key, so it doesn't use this allowance.",
       "chatMetered": "Chat uses this allowance too. Chat on your own AI key isn't counted.",
-      "failed": "Couldn't read this period's AI usage. Try again later."
+      "failed": "Couldn't read this period's AI usage. Try again later.",
+      "short": "Shared by the app's AI features",
+      "shortChat": "Shared by Chat and the app's AI features",
+      "howShared": "How AI usage is shared",
+      "breakdown": "What used it"
     },
     "addOns": {
       "title": "Add-ons",
@@ -19048,7 +19541,10 @@
           "stepsLead": "Each step takes its rate off the part above it:",
           "step": "{percent}% off above {from}/{interval, select, year {yr} other {mo}}",
           "yours": "· yours",
-          "nextTag": "· next"
+          "nextTag": "· next",
+          "how": "How the volume discount works",
+          "base": "base",
+          "markPercent": "{percent}% off"
         },
         "unit": "<b>1 slot</b> = 1 prompt tracked in 1 location on that platform, every day.",
         "unitInfo": "What is a slot?",
@@ -19065,6 +19561,8 @@
         "extraOn": "Extra slots on {platform}",
         "was": "was {slots}",
         "undo": "Undo",
+        "groupIncluded": "Included in your plan",
+        "groupAdd": "Add a platform",
         "footer": "Prices follow what each platform costs to track: some answers take more work (for example Perplexity). Yearly: 2 months free."
       },
       "tracking": {
@@ -19088,6 +19586,9 @@
         "title": "AI usage top-up",
         "description": "One payment. Adds AI usage, briefs and opportunities until your plan renews on {date}; it doesn't renew.",
         "descriptionNoDate": "One payment. Adds AI usage, briefs and opportunities until your plan renews; it doesn't renew.",
+        "short": "One payment · until {date} · doesn't renew",
+        "shortNoDate": "One payment · until your plan renews · doesn't renew",
+        "what": "What a top-up adds",
         "label": "AI usage top-ups",
         "none": "None",
         "option": "+{multiplier}x",
@@ -19260,7 +19761,15 @@
     "invoiceAmount": "Amount",
     "invoiceStatus": "Status",
     "invoiceDownload": "Download",
+    "invoiceDownloadOne": "Download invoice {number}",
+    "billingTabs": {
+      "label": "Billing views",
+      "addOns": "Add-ons",
+      "plans": "Plans",
+      "invoices": "Invoices"
+    },
     "noInvoices": "No invoices yet.",
+    "invoicesLoadFailed": "Failed to load invoices",
     "noSubscription": "No active subscription found.",
     "planChanged": "Plan updated successfully.",
     "subscriptionCanceled": "Your subscription has been canceled.",
@@ -19278,15 +19787,24 @@
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth can add more of this any time, on Settings › Billing: extra tracking, extra brands and AI usage top-ups.",
+      "includes": "This includes:",
+      "everythingIn": "Everything in {plan}, plus:",
+      "mostPopular": "Most popular",
+      "yourPlan": "Your plan",
+      "customName": "Custom",
+      "customTagline": "For large companies and agencies managing AI visibility at scale.",
+      "customFrom": "From",
       "starter": {
         "tagline": "For small teams getting started with AI visibility monitoring and optimization.",
-        "engines": "ChatGPT & Gemini tracking",
+        "engines": "2 AI platforms",
+        "enginesHint": "ChatGPT and Google Gemini",
         "extras": ["MCP & API access"],
         "extrasChat": ["Chat and Agents"]
       },
       "growth": {
         "tagline": "For growing teams that want to monitor AI visibility and optimize content for AI search.",
-        "engines": "ChatGPT, Gemini, Google AI Mode and Google AI Overviews tracking",
+        "engines": "5 AI platforms",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode",
         "extras": ["Multi-region tracking", "White-label reports & exports", "Looker Studio"],
         "extrasChat": ["Chat and Agents", "Full auto, with agents that publish on their own"]
       },
@@ -19319,6 +19837,11 @@
     "apiKeys_mcpEndpoint": "MCP endpoint",
     "apiKeys_mcpEndpointHint": "Create a key to get a ready-to-paste setup for Claude, Codex, Cursor and other MCP clients. See the <link>MCP guide</link>.",
     "apiKeys_planNote": "On Starter and in the free trial, MCP tools and the API can read. Changes need Growth.",
+    "apiKeys_loadFailed": "Failed to load",
+    "apiKeys_createFailed": "Failed to create",
+    "apiKeys_revokeFailed": "Failed to revoke",
+    "apiKeys_revokedToast": "Key revoked",
+    "apiKeys_copied": "Copied to clipboard",
     "apiKeys_noKeys": "No API keys yet. Create one to connect the MCP server.",
     "apiKeys_revoked": "revoked",
     "apiKeys_created": "Created {date} · Last used {lastUsed}",
@@ -19378,14 +19901,22 @@
       "zed": "Add to your Zed settings.json."
     },
     "apiKeys_name": "Name",
-    "agent_description": "Ansvisor's Chat answers with an AI model on your own account with its provider, so the usage is billed to that account rather than to Ansvisor. Add a key for one or more providers and choose the one Chat uses. Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_description": "Ansvisor's Chat answers with an AI model on your own account with its provider, so the usage is billed to that account rather than to Ansvisor. Add a key for one or more providers and choose the one Chat uses.",
+    "agent_tagline": "Run Chat on your own AI account",
+    "agent_taglineMetered": "Run Chat and agents on your own AI account",
+    "agent_howItWorks": "How your own AI key works",
+    "agent_encrypted": "Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_keyInUse": "Key in use",
+    "agent_otherProviders": "Other providers",
+    "agent_allProviders": "Providers",
+    "agent_otherProvidersNote": "Billed to your own account with each provider",
     "agent_usedByChat": "Used by Chat",
     "agent_keySaved": "Key saved",
     "agent_savedAt": "Saved {date}",
     "agent_savedBy": "by {email}",
     "agent_modelInUse": "Model {model}",
     "agent_noKey": "No key yet. Chat stays locked for everyone in this organization until a key is saved.",
-    "agent_descriptionMetered": "Chat runs on your plan's monthly AI limit. On the Enterprise plan, an admin can connect your own account with an AI provider instead: Chat then runs on it, and the provider bills that account. Keys are stored encrypted; Ansvisor support cannot read them.",
+    "agent_descriptionMetered": "Chat runs on your plan's monthly AI limit. On the Enterprise plan, an admin can connect your own account with an AI provider instead: Chat then runs on it, and the provider bills that account.",
     "agent_kept": "Your saved key keeps running Chat until {date}. After that, Chat uses your plan's monthly AI limit. Own AI keys come with the Enterprise plan.",
     "agent_locked": "Own AI keys come with the Enterprise plan. Chat runs on your plan's monthly AI limit.",
     "agent_comparePlans": "Compare plans",
@@ -19441,6 +19972,8 @@
       "month": "This month: about <b>{used}</b> of {cap} · renews {date}",
       "monthNoDate": "This month: about <b>{used}</b> of {cap}",
       "estimated": "Estimated",
+      "how": "How the agent limit works",
+      "pauses": "Agents pause at the limit and start again next month.",
       "progress": "This month's agent use of the limit",
       "unreadable": "This month's use couldn't be read just now. Reload the page in a minute.",
       "unavailable": "This limit can't be changed yet. Try again after the next update.",
@@ -19493,11 +20026,6 @@
     "integrations_propertyMapping": "Property mapping",
     "integrations_notMapped": "Not mapped",
     "integrations_selectProperty": "Select a property",
-    "integrations_stores": "Stores and marketplaces",
-    "integrations_cms": "Content management systems",
-    "integrations_team": "Team and alerts",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "Business profiles",
     "integrations_description": "Connect external data sources. Connections are shared with your whole organization.",
     "catalog": {
       "title": "Product catalog",
@@ -20187,37 +20715,167 @@
     "integrations_connected": "Connected",
     "integrations_notConfigured": "Not configured",
     "integrations_comingSoon": "Coming soon",
-    "demoIntegrations": {
-      "sampleData": "Sample data",
-      "shopify": {
-        "label": "Shopify",
-        "description": "Your Shopify store's products, for Product Visibility and its pages."
+    "integrationCards": {
+      "howItWorks": "How integrations work",
+      "about": "Each card shows an integration's state for the brand you're on. Click a card to connect it or change its settings in a panel on the side. Google Search Console and Analytics are connected once for the workspace, and each brand picks its property. Stores, CMSs, IndexNow, Slack and HubSpot are set up per brand.",
+      "filters": {
+        "label": "Show integrations",
+        "all": "All",
+        "connected": "Connected",
+        "builtin": "Built in",
+        "data": "Data",
+        "stores": "Stores",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM",
+        "soon": "Soon"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "Where Send to CMS puts a brand's pages on your WordPress site."
+      "categories": {
+        "data": "Data source",
+        "stores": "Store",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "Where Send to CMS puts a brand's pages on your Framer site."
+      "status": {
+        "checking": "Checking…",
+        "unavailable": "Couldn't check",
+        "no_brand": "No brand picked",
+        "connected": "Connected",
+        "not_connected": "Not connected",
+        "not_configured": "Not configured",
+        "attention": "Needs attention",
+        "off": "Off",
+        "locked": "Not on your plan",
+        "manual": "Manual setup",
+        "empty": "No catalog yet",
+        "offForBrand": "Off for this brand",
+        "notSetUp": "Not set up",
+        "noDomain": "No domain yet",
+        "planNeeded": "{plan} plan"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "Where Send to CMS puts a brand's pages on your Wix site."
+      "meta": {
+        "onThisServer": "on this server",
+        "sampleData": "Sample data",
+        "mapped": "{mapped} of {total, plural, one {# brand} other {# brands}} mapped",
+        "catalog": "{sources, plural, one {# source} other {# sources}} · {products, plural, one {# product} other {# products}}"
+      },
+      "actions": {
+        "manage": "Manage",
+        "connect": "Connect",
+        "addFeed": "Add feed",
+        "details": "Details"
+      },
+      "empty": "Nothing here yet.",
+      "emptyConnected": "Nothing is connected yet. Pick a card under All to connect it.",
+      "storeHint": "Connect {store} under Connect a store, below. Its products join the brand's product catalog.",
+      "items": {
+        "google-search-console": "Real search queries and impressions for your site.",
+        "google-analytics": "Sessions and conversions from your GA4 property.",
+        "chatgpt-business-hub": "Claim your business in ChatGPT and correct what it says.",
+        "merchant-center": "Your products and the issues Merchant Center reports for them.",
+        "product-catalog": "A product feed URL read every day, or a file you upload.",
+        "store": "Connect your {store} store to read its products.",
+        "webflow": "Send to CMS puts pages in a Webflow collection as drafts.",
+        "wordpress": "Send to CMS puts pages on your site as draft posts.",
+        "framer": "Send to CMS puts pages in a Framer CMS collection as drafts.",
+        "wix": "Send to CMS puts pages on your site's Blog as drafts.",
+        "indexnow": "Tells search engines when a page goes live.",
+        "slack": "Daily Pulse and alerts in a Slack channel.",
+        "hubspot": "Contacts, deals and revenue from AI answers."
+      },
+      "builtIn": {
+        "title": "Built in",
+        "tag": "No setup needed",
+        "line": "Already working for every brand on your plan.",
+        "included": "Included",
+        "available": "Available",
+        "learnMore": "Learn more",
+        "setUp": "Set up",
+        "openGuide": "Open the guide",
+        "items": {
+          "dataforseo": "Search demand and keyword data for prompts and opportunities.",
+          "keyword-planner": "Google search demand for prompts and topics.",
+          "mcp": "Connect Claude, ChatGPT, Cursor and other AI agents.",
+          "looker-studio": "Ansvisor data in your own dashboards and reports."
+        }
+      },
+      "soon": {
+        "title": "Coming soon",
+        "tag": "In the works",
+        "line": "Tell us which one you need first: requests move them up the list.",
+        "lineSelfHosted": "In the works for Ansvisor. Follow one on GitHub to hear when it's ready.",
+        "badge": "Soon",
+        "want": "I want this",
+        "requested": "Requested",
+        "wantLabel": "I want this: {name}",
+        "requestedLabel": "Requested: {name}",
+        "requestFailed": "Couldn't save your request. Try again.",
+        "followOnGitHub": "Follow on GitHub",
+        "other": {
+          "title": "Don't see yours?",
+          "label": "Which tool should we connect?",
+          "placeholder": "e.g. Shopware, Klaviyo",
+          "send": "Send request",
+          "sent": "Thanks, we got it.",
+          "short": "Write the tool's name.",
+          "long": "Keep it under 200 characters.",
+          "tooMany": "You've sent 5 requests today. Send more tomorrow.",
+          "failed": "Couldn't send it. Try again.",
+          "selfHosted": "Ask for it on GitHub, where the integrations are planned.",
+          "askOnGitHub": "Ask on GitHub"
+        },
+        "items": {
+          "google-merchant-center": "Product and shopping data for AI Shopping visibility.",
+          "shopify": "Catalog sync, orders and AI-referred revenue per product.",
+          "amazon": "Listings and orders, without buyer data.",
+          "ebay": "Inventory and orders.",
+          "walmart": "Marketplace items and orders.",
+          "etsy": "Listings and receipts.",
+          "trendyol": "Products and orders.",
+          "hepsiburada": "Products and orders.",
+          "ghost": "Send to CMS as draft posts.",
+          "contentful": "Send to CMS as draft entries.",
+          "strapi": "Send to CMS as draft entries.",
+          "sanity": "Send to CMS as draft documents.",
+          "drupal": "Send to CMS as draft nodes.",
+          "payload": "Send to CMS as draft documents.",
+          "directus": "Send to CMS as draft items.",
+          "hubspot-pages": "Site and landing pages as Send to CMS targets.",
+          "bing-webmaster-tools": "Submit live pages to Bing, per brand.",
+          "posthog": "Product usage signals next to AI Search opportunities.",
+          "akamai": "AI bot visits from your CDN logs.",
+          "aws-cloudfront": "AI bot visits from your CDN logs.",
+          "google-cloud-cdn": "AI bot visits from your CDN logs.",
+          "wordpress-plugin": "AI bot visits logged by your site.",
+          "google-sheets": "Export prompts, citations and opportunities.",
+          "google-docs": "Send a brief or draft to Google Docs.",
+          "notion": "Send a brief or draft to Notion.",
+          "zapier": "Connect Ansvisor to thousands of apps."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Sample data"
     },
     "integrations_disconnect": "Disconnect",
     "integrations_disconnectDescription": "The stored connection is removed for the whole organization. You can reconnect at any time.",
     "removeMember": "Remove team member",
     "invitationActions": "Invitation actions",
     "team_description": "Manage team members and their access.",
+    "team_subtitleAccess": "Who's here and what each role can do.",
     "team_seatsUsedUnlimited": "{count, plural, one {# seat} other {# seats}} used",
     "team_seatsUsed": "{used} of {max} seats used",
+    "team_seatsUnlimitedOn": "Unlimited seats on {plan}",
+    "team_seatsOn": "{plan} plan",
+    "team_planIncludesLabel": "What your plan includes",
+    "team_membersLabel": "Members",
     "team_seatLimitTitle": "Seat limit reached",
     "team_seatLimitDescription": "Your {plan} plan includes {count, plural, one {# seat} other {# seats}}. Upgrade to invite more teammates.",
     "team_upgrade": "Upgrade",
     "team_pendingInvitations": "Pending invitations",
     "team_pendingInvitationsDescription": "Invitations that haven't been accepted yet.",
+    "team_pendingInvitationsAbout": "About pending invitations",
     "team_role_admin": "Admin",
     "team_role_manager": "Manager",
     "team_role_analyst": "Analyst",
@@ -20319,6 +20977,14 @@
     "agent_testFailed": "Couldn't test the key. Try again.",
     "agent_clearFailed": "Couldn't remove the key. Try again.",
     "integrations_disconnectFailed": "Couldn't disconnect. Try again.",
+    "integrations_disconnected": "{label} disconnected",
+    "integrations_notConfiguredHint": "This server has no Composio credentials for {label}. Set <code>COMPOSIO_API_KEY</code> and <code>{env}</code> in the server environment to enable it.",
+    "integrations_gscDescription": "Real search queries and impressions for your site — powers prompt suggestions and search-vs-AI insights.",
+    "integrations_gaDescription": "Sessions and conversions from your GA4 property — the basis for AI traffic history without installing the tracking snippet.",
+    "integrations_gscMappingDescription": "Pick which Search Console property each brand's data comes from. Brands matching a property by domain are mapped automatically.",
+    "integrations_gscNoProperties": "The connected account has no Search Console properties. Add your site in Search Console first, then retry.",
+    "integrations_gaMappingDescription": "Pick which GA4 property each brand's data comes from. Brands whose domain matches a property's web data stream are mapped automatically.",
+    "integrations_gaNoProperties": "The connected account has no GA4 properties. Create one in Google Analytics first, then retry.",
     "integrations_propertySaveFailed": "Couldn't save the property. Try again.",
     "integrations_propertiesLoadFailed": "Couldn't load the properties."
   },
@@ -20433,6 +21099,7 @@
     "switchBrand": "Switch brand",
     "opensPromptsPage": "Opens the Prompts page",
     "selectBrand": "Select a brand",
+    "paused": "Paused",
     "brand": "Brand",
     "domains": "Domains",
     "domain": "Domain",
@@ -20735,6 +21402,8 @@
       }
     },
     "card": {
+      "paused": "Paused",
+      "active": "Active",
       "visibility": "Visibility Score",
       "mentions": "Mentions",
       "citations": "Citations",

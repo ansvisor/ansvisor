@@ -99,6 +99,28 @@ describe('location codes', () => {
     expect(isValidLocation('ZA')).toBe(true);
   });
 
+  it("names a country in the reader's language, and keeps English, cities and states as they are", () => {
+    expect(regionLabel('DE', 'tr')).toBe('Almanya');
+    expect(regionLabel('ES', 'de')).toBe('Spanien');
+    expect(formatRegionDisplay('DE', 'tr')).toBe(`${regionFlag('DE')} Almanya`);
+    // English reads as without a locale: the product's own names.
+    expect(regionLabel('TR', 'en')).toBe('Türkiye');
+    expect(regionLabel('US', 'en')).toBe('United States');
+    expect(regionLabel('KR', 'en-XA')).toBe('South Korea');
+    // A city keeps its own name, a state its English one.
+    expect(regionLabel('TR~ISTANBUL', 'de')).toBe('İstanbul');
+    expect(regionLabel('US-CA', 'tr')).toBe('California');
+    // A code that isn't a location, and a locale the runtime can't read.
+    expect(regionLabel('ZZ', 'tr')).toBe('ZZ');
+    expect(regionLabel('DE', 'not a locale!')).toBe('Germany');
+    // The picker's search finds a country by its name in the reader's language too.
+    expect(locationSearchText('DE', 'tr')).toBe('Germany Almanya');
+    expect(locationSearchText('TR~IZMIR', 'de')).toBe(
+      'İzmir Izmir Türkiye Turkiye Turkey Türkei Turkei',
+    );
+    expect(locationSearchText('DE', 'en')).toBe('Germany');
+  });
+
   it('builds codes from a country and optional state', () => {
     expect(locationCode('US')).toBe('US');
     expect(locationCode('US', null)).toBe('US');

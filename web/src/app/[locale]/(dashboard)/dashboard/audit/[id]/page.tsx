@@ -166,7 +166,9 @@ export default function AuditDetailPage() {
                     ),
                     (s) => ({
                       ref: s.key,
-                      label: `${s.label} (${s.status === 'fail' ? 'failed' : 'warning'})`,
+                      label: t(s.status === 'fail' ? 'viewRow.failed' : 'viewRow.warning', {
+                        label: s.label,
+                      }),
                     }),
                   ),
                 }

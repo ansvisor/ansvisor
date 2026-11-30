@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { getPromptResultById, type PromptResultWithText } from '@/lib/actions/tracking';
 import { Badge } from '@/components/ui/badge';
@@ -54,6 +54,7 @@ export default function ResultDetailPage() {
   const t = useTranslations('insights');
   const tDetail = useTranslations('insights.resultDetail');
   const common = useTranslations('common');
+  const locale = useLocale();
 
   const [result, setResult] = useState<PromptResultWithText | null>(null);
   const [loading, setLoading] = useState(true);
@@ -184,7 +185,7 @@ export default function ResultDetailPage() {
               </Badge>
               {result.region && (
                 <Badge variant="outline" className="text-xs">
-                  {formatRegionDisplay(result.region)}
+                  {formatRegionDisplay(result.region, locale)}
                 </Badge>
               )}
             </div>

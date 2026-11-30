@@ -4,8 +4,8 @@ route: /dashboard/competitors
 keywords: [merge competitors, duplicate competitor, same company, unmerge, merged competitors, competitor alias, other names]
 synonyms: [combine competitors, two competitors are the same, competitor added twice, join competitors, undo a merge, alternate name, also known as]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ When one company is tracked as two competitors, say under two names or two websi
 
 ## Merge competitors
 
-Click **Merge** in **Tracked Competitors** (point at it: "Merge duplicate competitors", such as two domains of one brand). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.
+In **Tracked Competitors**, click the merge icon (point at it: **Merge duplicate competitors (e.g. two domains of one brand)**). Tick the competitors that are the same company, choose **Keep this one** on the one to keep, read what will happen and click **Merge**.
 
 The one you keep keeps its name, type and logo. The names and domains of the others become its other names, shown as **Also:** on its card. From the merge on, an answer that names any of them, or cites their sites, counts for the one you kept.
 

@@ -56,7 +56,7 @@ import {
 import { formatDate, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel } from '@/lib/chat/page-context';
 import { formatRegionDisplay } from '@/lib/region';
@@ -112,6 +112,7 @@ function SentimentBadge({ sentiment }: { sentiment: string | null }) {
 
 export default function CitationUrlDetailPage() {
   const { getActiveBrand } = useBrandStore();
+  const locale = useLocale();
   const brand = getActiveBrand();
   const searchParams = useSearchParams();
   const targetUrl = searchParams.get('u') ?? '';
@@ -214,7 +215,7 @@ export default function CitationUrlDetailPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]

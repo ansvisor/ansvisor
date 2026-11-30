@@ -84,6 +84,10 @@ describe('presets', () => {
     expect(rangeWords('2025-12-20/2026-01-05', say, { now: NOW })).toBe(
       'Dec 20, 2025 – Jan 5, 2026',
     );
+    // A custom range's days in the interface language, when given.
+    expect(rangeWords('2026-10-01/2026-10-15', say, { now: NOW, locale: 'tr' })).toBe(
+      '1 Eki – 15 Eki',
+    );
     // As the models are told it, in English.
     expect(rangePhrase('7d', NOW)).toBe('the last 7 days');
     expect(rangePhrase('24h', NOW)).toBe('the last 24 hours');

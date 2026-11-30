@@ -79,10 +79,10 @@ afterEach(() => {
 const onTracked = vi.fn();
 const openUpgrade = vi.fn();
 
-async function render(canTrack = true, isLocked = false) {
+async function render(canTrack = true, isLocked = false, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -123,6 +123,11 @@ describe('UntrackedQueriesCard', () => {
     );
     expect(text()).toContain('each uses a prompt location.');
     expect(text()).not.toContain('slot');
+  });
+
+  it('writes the days read in the interface language', async () => {
+    await render(true, false, 'tr');
+    expect(text()).toContain('11 Eki – 17 Eki');
   });
 
   it('tracks one query as a prompt, then reads the list again', async () => {

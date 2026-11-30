@@ -1,8 +1,10 @@
 'use client';
 
+import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { AlertTriangle, Info } from 'lucide-react';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { FANOUT_MIN_SILENT_ANSWERS, fanoutSharing } from '@/config/fanout-platforms';
 import type { FanoutEngineCoverage } from '@/lib/actions/fanout';
@@ -36,6 +38,48 @@ function useShortDate() {
   return (iso: string) => format.dateTime(new Date(iso), { month: 'short', day: 'numeric' });
 }
 
+/** An engine that never shares the searches behind its answers, and shared none here. */
+function isNotShared(e: FanoutEngineCoverage): boolean {
+  return fanoutSharing(e.platform) === 'not-shared' && e.answersWithFanout === 0;
+}
+
+/**
+ * An ⓘ button whose tooltip holds text that used to sit on the page in full
+ * (on hover and keyboard focus); screen readers read the same text as the
+ * button's description.
+ */
+export function FanoutInfo({ label, paragraphs }: { label: string; paragraphs: string[] }) {
+  const descriptionId = useId();
+  return (
+    <>
+      <Tooltip>
+        <TooltipTrigger
+          delay={200}
+          closeDelay={0}
+          render={
+            <button
+              type="button"
+              aria-label={label}
+              aria-describedby={descriptionId}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+          }
+        >
+          <Info className="h-3.5 w-3.5" aria-hidden="true" />
+        </TooltipTrigger>
+        <TooltipContent className="max-w-80 space-y-1.5">
+          {paragraphs.map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </TooltipContent>
+      </Tooltip>
+      <span id={descriptionId} hidden>
+        {paragraphs.join(' ')}
+      </span>
+    </>
+  );
+}
+
 /** An engine that shares its searches, answered often enough to tell, and shared none. */
 export function isSilentEngine(e: FanoutEngineCoverage): boolean {
   return (
@@ -48,7 +92,8 @@ export function isSilentEngine(e: FanoutEngineCoverage): boolean {
 /**
  * One chip per engine that answered in the window, after "All engines". A
  * chip filters the lists below; an engine that never shares searches has
- * nothing to filter to, so its chip is a label only.
+ * nothing to filter to, so its chip is a label only. Those come last, with
+ * an ⓘ whose tooltip says why they can't appear here.
  */
 export function FanoutEngineStrip({
   engines,
@@ -69,6 +114,7 @@ export function FanoutEngineStrip({
   const chip =
     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs whitespace-nowrap';
   const on = 'border-foreground bg-foreground text-background';
+  const notShared = engines.filter(isNotShared);
 
   return (
     <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t('engines')}>
@@ -83,75 +129,91 @@ export function FanoutEngineStrip({
           {format.number(totalSubQueries)}
         </span>
       </button>
-      {engines.map((e) => {
-        const label = platformLabel(e.platform);
-        const avatar = (
-          <AIProviderAvatar
-            provider={resolveAIProvider(e.platform, e.platform)}
-            className="h-4 w-4"
-          />
-        );
-        if (fanoutSharing(e.platform) === 'not-shared' && e.answersWithFanout === 0) {
+      {engines
+        .filter((e) => !isNotShared(e))
+        .map((e) => {
+          const label = platformLabel(e.platform);
+          const avatar = (
+            <AIProviderAvatar
+              provider={resolveAIProvider(e.platform, e.platform)}
+              className="h-4 w-4"
+            />
+          );
+          const silent = isSilentEngine(e);
+          const isOn = selected === e.platform;
           return (
+            <button
+              key={e.platform}
+              type="button"
+              aria-pressed={isOn}
+              onClick={() => onSelect(isOn ? null : e.platform)}
+              className={cn(
+                chip,
+                isOn
+                  ? on
+                  : silent
+                    ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300'
+                    : 'bg-background hover:bg-muted',
+              )}
+            >
+              {avatar}
+              {label}
+              <span className={isOn ? 'opacity-70' : silent ? '' : 'text-muted-foreground'}>
+                {silent
+                  ? e.lastFanoutAt
+                    ? t('noneSince', { date: shortDate(e.lastFanoutAt) })
+                    : t('noneInWindow')
+                  : `${t('share', { percent: share(e.answersWithFanout, e.answers) })} · ${format.number(e.subQueries)}`}
+              </span>
+              {silent && <AlertTriangle className="h-3 w-3" aria-hidden="true" />}
+            </button>
+          );
+        })}
+      {notShared.length > 0 && (
+        <span className="inline-flex flex-wrap items-center gap-1.5" data-not-shared>
+          {notShared.map((e) => (
             <span
               key={e.platform}
               className={cn(chip, 'border-dashed bg-muted/50 text-muted-foreground')}
             >
-              <span className="opacity-50">{avatar}</span>
-              {label} · {t('notShared')}
+              <span className="opacity-50">
+                <AIProviderAvatar
+                  provider={resolveAIProvider(e.platform, e.platform)}
+                  className="h-4 w-4"
+                />
+              </span>
+              {platformLabel(e.platform)} · {t('notShared')}
             </span>
-          );
-        }
-        const silent = isSilentEngine(e);
-        const isOn = selected === e.platform;
-        return (
-          <button
-            key={e.platform}
-            type="button"
-            aria-pressed={isOn}
-            onClick={() => onSelect(isOn ? null : e.platform)}
-            className={cn(
-              chip,
-              isOn
-                ? on
-                : silent
-                  ? 'border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-300'
-                  : 'bg-background hover:bg-muted',
-            )}
-          >
-            {avatar}
-            {label}
-            <span className={isOn ? 'opacity-70' : silent ? '' : 'text-muted-foreground'}>
-              {silent
-                ? e.lastFanoutAt
-                  ? t('noneSince', { date: shortDate(e.lastFanoutAt) })
-                  : t('noneInWindow')
-                : `${t('share', { percent: share(e.answersWithFanout, e.answers) })} · ${format.number(e.subQueries)}`}
-            </span>
-            {silent && <AlertTriangle className="h-3 w-3" aria-hidden="true" />}
-          </button>
-        );
-      })}
+          ))}
+          <FanoutInfo
+            label={t('notSharedAbout')}
+            paragraphs={[
+              t('notSharedNote', {
+                engines: format.list(
+                  notShared.map((e) => platformLabel(e.platform)),
+                  { type: 'conjunction' },
+                ),
+              }),
+            ]}
+          />
+        </span>
+      )}
     </div>
   );
 }
 
 /**
  * Says why an engine is missing: one that usually shares its searches and
- * sent none (generic, so it clears itself once they arrive again), and the
- * engines that never share them.
+ * sent none (generic, so it clears itself once they arrive again). The
+ * engines that never share them say so in their chips' ⓘ (FanoutEngineStrip).
  */
 export function FanoutEngineNotices({ engines }: { engines: FanoutEngineCoverage[] }) {
   const t = useTranslations('prompts.fanout');
-  const format = useFormatter();
   const shortDate = useShortDate();
 
   const silent = engines.filter(isSilentEngine);
-  const notShared = engines
-    .filter((e) => fanoutSharing(e.platform) === 'not-shared' && e.answersWithFanout === 0)
-    .map((e) => platformLabel(e.platform));
 
-  if (silent.length === 0 && notShared.length === 0) return null;
+  if (silent.length === 0) return null;
   return (
     <div className="space-y-2">
       {silent.map((e) => (
@@ -173,12 +235,6 @@ export function FanoutEngineNotices({ engines }: { engines: FanoutEngineCoverage
           </p>
         </div>
       ))}
-      {notShared.length > 0 && (
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-          {t('notSharedNote', { engines: format.list(notShared, { type: 'conjunction' }) })}
-        </p>
-      )}
     </div>
   );
 }

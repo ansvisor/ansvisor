@@ -38,6 +38,31 @@ async function openIn(words: typeof messages) {
 }
 
 describe('FormulaDialog', () => {
+  it('opens from an icon in the header, named Formulas on hover', async () => {
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <FormulaDialog />
+        </NextIntlClientProvider>,
+      );
+    });
+    const icon = container.querySelector('button')!;
+    expect(icon.getAttribute('aria-label')).toBe('Formulas');
+    expect(icon.textContent).toBe('');
+    const span = icon.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe('Formulas');
+    await act(async () => icon.click());
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+      'How metrics are calculated',
+    );
+  });
+
   it('shows the weights in the formula and bolds each part', async () => {
     const text = await openIn(messages);
     expect(text).toContain('How metrics are calculated');

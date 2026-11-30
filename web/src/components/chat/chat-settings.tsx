@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -19,6 +19,7 @@ import { PAGE_OPENS } from '@/lib/chat/page-open';
 import type { ChatMode } from '@/lib/chat/precedence';
 import { RANGE_PRESETS, customDays, isRangePreset, rangeWords } from '@/lib/chat/range';
 import { CHAT_POLICY_HREF } from '@/lib/chat/settings-tabs';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useFocusLabel } from './focus-picker';
 import { CustomRangeFields, useRangeT } from './range/range-picker';
@@ -102,6 +103,7 @@ function Switch({
 function RangeRow() {
   const t = useTranslations('chatRange');
   const say = useRangeT();
+  const locale = intlLocaleOf(useLocale());
   const { range, available, save } = useChatRange();
   const [customOpen, setCustomOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -135,7 +137,7 @@ function RangeRow() {
             </option>
           ))}
           <option value="custom">
-            {range && custom ? rangeWords(range, say) : t('customButton')}
+            {range && custom ? rangeWords(range, say, { locale }) : t('customButton')}
           </option>
         </select>
       </Row>

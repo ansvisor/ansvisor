@@ -4,8 +4,8 @@ route: /dashboard/shopping
 keywords: [product visibility, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,7 +31,7 @@ A second row of tabs holds its views, as on the Mentions tab:
 
 ## Filters, market and sources
 
-Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. **Why Ansvisor Product Visibility?** in the header explains what the tab does.
+Under the views: **Date range** (7, 30 or 90 days, or All time), **Platform** and **Region**, shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does.
 
 ## Loading
 

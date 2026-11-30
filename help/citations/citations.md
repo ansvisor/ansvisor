@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources]
 synonyms: [which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-11-23
-last_checked: 2026-11-23
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -63,13 +63,13 @@ The tab lists up to the 2,000 most-cited URLs, and its count gives the full numb
 
 ## Export CSV
 
-**Export CSV**, in Visibility's header while this tab is open, downloads the open table, with the filters applied:
+**Export CSV**, the download icon at the right of Visibility's tabs while this tab is open, downloads the open table, with the filters applied:
 
 - **Domains**: each domain with its source type, citations, the answers citing it, its usage and the AI platforms.
 - **URLs**: each page with its domain, source type, title, citations, the answers citing it and its usage.
 - **Competitor Gaps**: the gap list, with each domain's source type, competitor answers, competitors and strength.
 
-**Source Types** has no export.
+**Source Types** has no export: there the icon is greyed out, and says so when you point at it.
 
 ## Source types
 

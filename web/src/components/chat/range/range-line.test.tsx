@@ -46,10 +46,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(running = false) {
+async function render(running = false, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <RangeChip running={running} />
       </NextIntlClientProvider>,
     );
@@ -73,6 +73,16 @@ describe('RangeChip', () => {
     act(() => useChatRangeStore.setState({ state: undefined }));
     await render();
     expect(line()!.textContent).toBe('Oct 1 – Oct 15×');
+  });
+
+  it("writes a custom range's days in the interface language, on the chip and in its choices", async () => {
+    server.read.mockResolvedValue({ ok: true, range: '2026-10-01/2026-10-15' });
+    await render(false, 'tr');
+    expect(line()!.textContent).toBe('1 Eki – 15 Eki×');
+    await act(async () => change().click());
+    expect(document.querySelector('[data-action="range.custom"]')?.textContent).toBe(
+      '1 Eki – 15 Eki',
+    );
   });
 
   it('offers Add date range, with no ×, before the first pick', async () => {

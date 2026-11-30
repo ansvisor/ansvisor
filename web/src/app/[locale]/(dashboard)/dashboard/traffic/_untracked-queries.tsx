@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
@@ -18,12 +18,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { getLocationQuota } from '@/lib/actions/prompt';
 import { trackPagePrompts } from '@/lib/actions/prompt-suggestions';
 import { type TrafficDateWindow, type TrafficUntrackedQueries } from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_charts';
 import { getUntrackedGoogleQueries } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -56,6 +57,7 @@ export function UntrackedQueriesCard({
   actions?: ReactNode;
 }) {
   const t = useTranslations('traffic.google.untracked');
+  const locale = intlLocaleOf(useLocale());
   // A read-only workspace (plan not active): Track and Track all open the
   // upgrade dialog instead.
   const { guard } = useUpgradeGate();
@@ -71,7 +73,12 @@ export function UntrackedQueriesCard({
   const [loaded, setLoaded] = useState<{
     key: string;
     result: TrafficUntrackedQueries | null;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('untrackedQueries', [brandId, dateWindow], (result: TrafficUntrackedQueries) => ({
+      key,
+      result,
+    })),
+  );
   // The prompt locations left don't depend on the range: read again only
   // after a Track.
   const quotaKey = `${brandId}|${reloads}`;
@@ -142,6 +149,8 @@ export function UntrackedQueriesCard({
         );
       }
       if (tracked > 0) {
+        // The page's kept reads are out of date (traffic-read-cache.ts).
+        forgetTrafficReads();
         setReloads((n) => n + 1);
         onTracked?.();
       }
@@ -223,8 +232,8 @@ export function UntrackedQueriesCard({
             {result?.until && (
               <span className="text-xs text-muted-foreground">
                 {result.since
-                  ? `${formatTrafficBucketDate(result.since)} – ${formatTrafficBucketDate(result.until)}`
-                  : t('untilDay', { day: formatTrafficBucketDate(result.until) })}
+                  ? `${formatTrafficBucketDate(result.since, { locale })} – ${formatTrafficBucketDate(result.until, { locale })}`
+                  : t('untilDay', { day: formatTrafficBucketDate(result.until, { locale }) })}
               </span>
             )}
           </div>

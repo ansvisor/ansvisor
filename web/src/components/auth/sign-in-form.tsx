@@ -16,6 +16,10 @@ import { OrDivider } from '@/components/auth/or-divider';
 import { track } from '@/lib/analytics';
 import { safeNextPath } from '@/lib/auth-next';
 
+/**
+ * The log-in form, top to bottom (the approved mockup, 2026-11-30): Google
+ * and GitHub, "or", then e-mail and password with Log in last.
+ */
 export function SignInForm() {
   const t = useTranslations('auth');
   const router = useRouter();
@@ -60,6 +64,9 @@ export function SignInForm() {
 
   return (
     <div className="space-y-5">
+      <OAuthButtons next={searchParams.get('next') ? nextPath : null} intent="logIn" />
+      <OrDivider label={t('or')} />
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">{t('email')}</Label>
@@ -77,7 +84,7 @@ export function SignInForm() {
         </div>
 
         <div className="space-y-2">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-3">
             <Label htmlFor="password">{t('password')}</Label>
             <Link
               href="/forgot-password"
@@ -102,19 +109,16 @@ export function SignInForm() {
           {isLoading ? (
             <>
               <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t('signingIn')}
+              {t('loggingIn')}
             </>
           ) : (
             <>
-              {t('signIn')}
+              {t('logIn')}
               <ArrowRight className="h-4 w-4" />
             </>
           )}
         </Button>
       </form>
-
-      <OrDivider label={t('orContinueWith')} />
-      <OAuthButtons next={searchParams.get('next') ? nextPath : null} />
     </div>
   );
 }

@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -13,9 +13,22 @@ sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
 **AI Referral Traffic** in the sidebar opens the **AI Traffic Analytics** page. It measures real visits to your site from AI assistants, what those visits are worth, and whether AI is changing your Google traffic. Most analytics tools count these visits as direct or referral traffic; Ansvisor tells each assistant apart.
 
+## The tabs
+
+The page has six tabs under its header. The one open is kept in the page's address, so a link or a reload opens it again; the page opens on **Overview**.
+
+- **Overview**: the Data sources strip, the summary line, the cards, the trend, **Platform Breakdown** and **Referrals by Platform**.
+- **Pages**: **Top Landing Pages** and the pages by status.
+- **Conversions**: where AI visitors convert, and the AI-sourced pipeline.
+- **Google Search**: the Search Console tables.
+- **AI bots**: which AI bots read your site.
+- **Visits**: **Recent AI Referral Visits**.
+
+The date range and **Export** sit at the right of the tabs. Each tab loads its data when you open it.
+
 ## Date range and changes
 
-Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every section follows it.
+Pick a range: 24h, 7d, 30d, 90d, All or Custom. The page opens on the last 24 hours, then on the range you last picked in this browser, and every tab follows it.
 
 Each figure is compared with the period of the same length just before. Below 30 visits in either period, the change reads **Low sample** instead of a percentage. A platform or page with no visits before reads **new**. All time has no previous period.
 
@@ -23,7 +36,7 @@ Each figure is compared with the period of the same length just before. Below 30
 
 - **One visit per session**: a reload, or a further link from the same answer, continues the visit. The visits card gives the pageviews beside the visits.
 - **Snippet or Google Analytics, never both**: on days the tracking snippet sent any visit, the page counts the snippet's; on other days, Google Analytics'. The visits card says how many days came from Google Analytics.
-- **Recent AI Referral Visits**, at the bottom, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.
+- **Recent AI Referral Visits**, on the **Visits** tab, shows only the snippet's visits, one row per visit. Search it by address and filter by platform.
 - **No snippet, no zero**: until the tracking snippet is seen on your site, the page says **Tracking code not detected** and how to add it, rather than showing 0 visits. Chat and the MCP tools say the same.
 
 ## Summary line and cards
@@ -67,13 +80,13 @@ Without it, the first card shows **Demand from AI**, and **Send purchase revenue
 - **AI Referral Trend**: **By platform** shows visits per day, or per hour on 24h. **vs Google clicks** sets AI visits beside Google clicks; it needs Search Console and a range of 7 days or longer. On **vs Google clicks**, dashed lines mark the days actions entered the Action Center or prompts were added.
 - **Platform Breakdown**: each AI platform's share of visits.
 - **Referrals by Platform**: visits and change per platform, with **Engaged** and **Key events** from Google Analytics.
-- **Top Landing Pages**: the pages with the most AI visits, and how often tracked answers cite them.
+- **Top Landing Pages**, on the **Pages** tab: the pages with the most AI visits, and how often tracked answers cite them.
 
 AI Overviews and AI Mode clicks are part of Google organic clicks, and Google doesn't let them be separated.
 
 ## Where AI visitors convert
 
-With Google Analytics connected, two tables show what AI visits bring:
+On the **Conversions** tab, with Google Analytics connected, two tables show what AI visits bring:
 
 - **Top converting pages from AI**: landing pages ranked by key events from AI visits, or by revenue when the property reports it, with the best platform.
 - **Which answers bring buyers**: the topics of your tracked prompts whose answers cite those converting pages, by AI platform.
@@ -86,7 +99,7 @@ ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok, DeepSeek, Meta AI, You.com, 
 
 ## Export the page
 
-**Export** gives the whole page as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once.
+**Export**, the download icon beside the date range (point at it to see its name), gives the whole page, every tab, as **Excel (.xlsx)**, one sheet per section, or **CSV (.zip)**, one file per section. Each table also has its own Excel and CSV buttons. A range with more than 100,000 visits is too large to export at once.
 
 ## Weekly AI Traffic e-mail
 

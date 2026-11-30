@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { CalendarDays, Plus } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { rangeWords } from '@/lib/chat/range';
+import { intlLocaleOf } from '@/lib/format';
 import { RangeChoices, useRangeT } from './range-picker';
 import { useChatRange } from './use-chat-range';
 
@@ -20,6 +21,7 @@ import { useChatRange } from './use-chat-range';
 export function RangeChip({ running = false }: { running?: boolean }) {
   const t = useTranslations('chatRange');
   const say = useRangeT();
+  const locale = intlLocaleOf(useLocale());
   const { range, available, save } = useChatRange(running);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -30,7 +32,7 @@ export function RangeChip({ running = false }: { running?: boolean }) {
     setBusy(false);
     if (kept) setOpen(false);
   };
-  const words = range ? rangeWords(range, say) : null;
+  const words = range ? rangeWords(range, say, { locale }) : null;
   return (
     <span
       data-slot="composer-range"

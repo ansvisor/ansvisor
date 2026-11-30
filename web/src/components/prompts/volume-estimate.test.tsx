@@ -46,10 +46,10 @@ afterEach(() => {
   container.remove();
 });
 
-function render(node: React.ReactNode) {
+function render(node: React.ReactNode, locale = 'en') {
   act(() =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         {node}
       </NextIntlClientProvider>,
     ),
@@ -64,6 +64,13 @@ async function noteOf(trigger: HTMLElement) {
 }
 
 describe('EstimateRange', () => {
+  it('dates the note in the interface language', async () => {
+    render(<EstimateRange estimate={medium} />, 'tr');
+    const note = await noteOf(container.querySelector('button')!);
+    expect(note).toContain('(Eki 2026)');
+    expect(note).toContain('updated 10 Eki 2026');
+  });
+
   it('shows the range, not a bare number, and says how it was built on focus', async () => {
     render(<EstimateRange estimate={medium} />);
     const trigger = container.querySelector('button')!;

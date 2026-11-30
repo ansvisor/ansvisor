@@ -155,10 +155,10 @@ function Opener({ tab }: { tab?: 'ai' | 'storage' }) {
   );
 }
 
-async function render(children: ReactNode) {
+async function render(children: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <GetMoreProvider>{children}</GetMoreProvider>
       </NextIntlClientProvider>,
     );
@@ -170,8 +170,8 @@ async function click(el: Element | null | undefined) {
   });
   await act(async () => {});
 }
-async function openWindow(tab?: 'ai' | 'storage') {
-  await render(<Opener tab={tab} />);
+async function openWindow(tab?: 'ai' | 'storage', locale = 'en') {
+  await render(<Opener tab={tab} />, locale);
   await click(container.querySelector('[data-test="open"]'));
 }
 const dialog = () => document.querySelector('[data-slot="get-more"]') as HTMLElement | null;
@@ -225,6 +225,11 @@ describe('the Get more window', () => {
     expect(button('Continue to payment')).toBeUndefined();
     // Growth: no own key (Enterprise only while Chat draws on the AI budget).
     expect(button('Use your own key')).toBeUndefined();
+  });
+
+  it('writes the top-ups’ renewal day in the interface language', async () => {
+    await openWindow(undefined, 'tr');
+    expect(text()).toContain('until your plan renews on 29 Kas 2026');
   });
 
   it('buys a top-up at once, the plan’s tracking and brands left as they are', async () => {

@@ -148,26 +148,26 @@ afterEach(() => {
 });
 
 describe('the plan cards', () => {
-  it('list what each plan includes, as the pricing page does', async () => {
+  it('list what each plan includes, as the pricing page does: each the one before, plus', async () => {
     await render();
     expect(cards()).toEqual({
       Starter: [
         '1 brand',
         'Unlimited seats',
         '50 prompts tracked',
-        'ChatGPT & Gemini tracking',
+        '2 AI platforms',
         '10 content briefs a month',
         '100 site audits a month',
         '1x AI usage',
         'Up to 25 new pages or 50 page optimizations a month',
         'MCP & API access',
       ],
-      // Growth's brands, prompts and AI usage grow with add-ons (00546).
+      // Growth's brands, prompts and AI usage grow with add-ons (00546). Its
+      // seats are Starter's, in "Everything in Starter".
       Growth: [
         '4 brands+ add-ons',
-        'Unlimited seats',
         '250 prompts tracked+ add-ons',
-        'ChatGPT, Gemini, Google AI Mode and Google AI Overviews tracking',
+        '5 AI platforms',
         '50 content briefs a month',
         '500 site audits a month',
         '5x AI usage+ add-ons',
@@ -176,50 +176,95 @@ describe('the plan cards', () => {
         'White-label reports & exports',
         'Looker Studio',
       ],
+      Custom: [
+        'Custom AI usage, from 10x',
+        '1 brand and 3,000 prompts to start, more by contract',
+        'Every answer engine, Claude by contract',
+        'Unlimited content briefs, opportunities and site audits',
+        'SSO / SAML, priority support and an SLA',
+        'Invoice billing and API access',
+        'Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter',
+      ],
     });
+    expect(cardText().Starter).toContain('This includes:');
+    expect(cardText().Growth).toContain('Everything in Starter, plus:');
+    expect(cardText().Custom).toContain('Everything in Growth, plus:');
     expect(container.textContent).not.toContain('8 answer engines');
     // Starter's lines grow by upgrading, not by add-ons.
     expect(cards().Starter.some((line: string) => line.includes('+ add-ons'))).toBe(false);
     const mark = container.querySelector('[data-slot="expandable-mark"]');
     expect(mark?.getAttribute('title')).toContain('on Settings › Billing');
-    // AI usage says what it covers on hover.
+    // AI usage says what it covers on hover, its line underlined dashed.
     const ai = [...container.querySelectorAll('li span')].find(
       (el) => el.textContent === '5x AI usage',
     );
-    expect(ai?.getAttribute('title')).toContain(
+    expect(ai?.getAttribute('data-slot')).toBe('hover-detail');
+    expect(ai?.className).toContain('decoration-dashed');
+    expect(ai?.getAttribute('aria-description')).toContain(
       "Improve suggestions, the Content Editor's AI and the Action Center",
     );
     expect(container.textContent).toContain(
       'For small teams getting started with AI visibility monitoring and optimization.',
     );
+    // The platforms each plan tracks, named on hover.
+    const platforms = (text: string) =>
+      [...container.querySelectorAll('li span')]
+        .find((el) => el.textContent === text)
+        ?.getAttribute('aria-description');
+    expect(platforms('2 AI platforms')).toBe('ChatGPT and Google Gemini');
+    expect(platforms('5 AI platforms')).toBe(
+      'ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode',
+    );
     // The content estimate says it shares the AI allowance.
     const pages = [...container.querySelectorAll('li span')].find((el) =>
       el.textContent?.startsWith('Up to 125 new pages'),
     );
-    expect(pages?.getAttribute('title')).toContain('shared with Chat and agents');
+    expect(pages?.getAttribute('aria-description')).toContain('shared with Chat and agents');
+  });
+
+  it('shows a line’s full wording on hover only, a sentence a line', async () => {
+    await render();
+    const ai = [...container.querySelectorAll<HTMLElement>('li span')].find(
+      (el) => el.textContent === '5x AI usage',
+    )!;
+    expect(document.querySelector('[data-slot="tooltip-content"]')).toBeNull();
+    await act(async () => {
+      ai.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      ai.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      ai.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    const lines = [...document.querySelectorAll('[data-slot="tooltip-content"] span span')].map(
+      (line) => line.textContent,
+    );
+    expect(lines[0]).toBe(
+      "A monthly allowance for Ansvisor's AI features: Improve suggestions, the Content Editor's AI and the Action Center's task writing.",
+    );
+    expect(lines).toContain('Agent Chat runs on your own AI key.');
   });
 
   it('lists Chat and Agents once the new Chat is on, Full auto from Growth up', async () => {
     await render('starter', { chatAgentic: true });
-    const { Starter, Growth } = cards();
+    const { Starter, Growth, Custom } = cards();
     expect(Starter.slice(6)).toEqual([
       '1x AI usage',
       'Up to 25 new pages or 50 page optimizations a month',
       'Chat and Agents',
       'MCP & API access',
     ]);
-    expect(Growth.slice(6)).toEqual([
+    // Chat and Agents is Starter's too, in "Everything in Starter".
+    expect(Growth.slice(5)).toEqual([
       '5x AI usage+ add-ons',
       'Up to 125 new pages or 250 page optimizations a month',
-      'Chat and Agents',
       'Full auto, with agents that publish on their own',
       'Multi-region tracking',
       'White-label reports & exports',
       'Looker Studio',
     ]);
-    const custom = container.textContent;
-    expect(custom).toContain('Custom AI usage, from 10xChat and Agents');
-    expect(custom).toContain('Full auto, with agents that publish on their own');
+    // The custom plan's Chat points are Growth's, in "Everything in Growth".
+    expect(Custom[0]).toBe('Custom AI usage, from 10x');
+    expect(Custom).not.toContain('Chat and Agents');
+    expect(Custom).not.toContain('Full auto, with agents that publish on their own');
   });
 
   it('leaves Chat off the cards while the new Chat is off', async () => {
@@ -232,7 +277,7 @@ describe('the plan cards', () => {
     const hint = (text: string) =>
       [...container.querySelectorAll('li span')]
         .find((el) => el.textContent === text)
-        ?.getAttribute('title');
+        ?.getAttribute('aria-description');
     await render('growth');
     expect(hint('5x AI usage')).toContain('Agent Chat runs on your own AI key.');
 
@@ -250,10 +295,11 @@ describe('the plan cards', () => {
   });
 
   it('says the same with the new Chat on where no AI usage is read, as once the plan ended', async () => {
+    const found = (text: string) =>
+      [...container.querySelectorAll('li span')].find((el) => el.textContent === text);
+    // The cards a new plan starts from are the plan dialog's: a title on hover.
     const hint = (text: string) =>
-      [...container.querySelectorAll('li span')]
-        .find((el) => el.textContent === text)
-        ?.getAttribute('title');
+      found(text)?.getAttribute('aria-description') ?? found(text)?.getAttribute('title');
     await render('growth', { status: 'canceled', chatAgentic: true });
     expect(hint('5x AI usage')).toContain('Chat and agents');
     expect(hint('5x AI usage')).toContain('Your own AI key comes with Enterprise only.');
@@ -264,18 +310,18 @@ describe('the plan cards', () => {
 
   it('says what a custom plan adds, with a way to ask', async () => {
     await render('growth');
-    expect(container.textContent).toContain('Need a custom plan?');
-    expect(container.textContent).toContain(
-      'For large companies and agencies managing AI visibility at scale. Starting at $1,999/month.',
+    expect(cardText().Custom).toContain(
+      'For large companies and agencies managing AI visibility at scale.',
     );
+    expect(cardText().Custom).toContain('From$1,999/mo');
     // Its AI usage is set per customer, from Enterprise's $50 (10x Starter's).
     const ai = [...container.querySelectorAll('li span')].find(
       (el) => el.textContent === 'Custom AI usage, from 10x',
     );
-    expect(ai?.getAttribute('title')).toContain('A monthly allowance for Ansvisor');
+    expect(ai?.getAttribute('aria-description')).toContain('A monthly allowance for Ansvisor');
     // The trial's smaller allowance isn't Enterprise's.
-    expect(ai?.getAttribute('title')).not.toContain('free trial');
-    expect(ai?.getAttribute('title')).toContain('Ansvisor sets the amount with you.');
+    expect(ai?.getAttribute('aria-description')).not.toContain('free trial');
+    expect(ai?.getAttribute('aria-description')).toContain('Ansvisor sets the amount with you.');
     expect(container.textContent).not.toContain('10x AI usage');
     for (const point of [
       '1 brand and 3,000 prompts to start, more by contract',
@@ -288,6 +334,19 @@ describe('the plan cards', () => {
     expect(
       container.querySelector('a[href="https://www.ansvisor.com/contact-us"]')?.textContent,
     ).toBe('Contact Us');
+    // Not this workspace's plan: no "Your plan" on it.
+    expect(cardText().Custom).not.toContain('Your plan');
+  });
+
+  it('marks the plan the workspace has as Your plan, the custom one for Enterprise', async () => {
+    await render('growth');
+    expect(cardText().Growth).toContain('Your plan');
+    expect(cardText().Starter).not.toContain('Your plan');
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render('enterprise');
+    expect(cardText().Custom).toContain('Your plan');
+    expect(cardText().Growth).not.toContain('Your plan');
   });
 
   it('links to every feature on the pricing page, in a new tab, for any role', async () => {
@@ -303,8 +362,8 @@ describe('the billing period', () => {
   it('shows a year up front with the full year struck through and the saving', async () => {
     await render();
     expect(cardText().Starter).toContain('$49/mo');
-    expect(cardText().Growth).toContain('Popular');
-    expect(cardText().Starter).not.toContain('Popular');
+    expect(cardText().Growth).toContain('Most popular');
+    expect(cardText().Starter).not.toContain('Most popular');
 
     await click('AnnualSave 20%');
 
@@ -499,7 +558,7 @@ describe('choosing a plan once the old one has ended', () => {
       "Your plan isn't active. Choose one to start it again; you'll pay on Stripe's secure checkout.",
     );
     // No plan is current, and nothing to cancel or reactivate.
-    expect(cardText().Starter).not.toContain('Current Plan');
+    expect(cardText().Starter).not.toContain('Your plan');
     expect(button('Reactivate')).toBeUndefined();
     expect(button('Cancel Subscription')).toBeUndefined();
 

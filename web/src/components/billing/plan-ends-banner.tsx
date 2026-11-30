@@ -2,21 +2,22 @@
 
 import { useEffect, useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
 import { isDemoSelected } from '@/lib/demo/demo-brand';
+import { intlLocaleOf } from '@/lib/format';
 import { useBrandStore } from '@/stores/use-brand-store';
 
 /** sessionStorage: the end date of the band closed in this browser session. */
 export const PLAN_ENDS_CLOSED_KEY = 'aeo:plan-ends-closed';
 
-/** As Billing writes a plan's dates: "November 20, 2026". */
-const longDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+/** As Billing writes a plan's dates: "November 20, 2026", in `locale`. */
+const longDate = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' });
 
 /**
  * A thin band across the top of the dashboard while a canceled plan runs to
@@ -30,6 +31,7 @@ const longDate = (iso: string) =>
 export function PlanEndsBanner() {
   const t = useTranslations('planEnds');
   const tSettings = useTranslations('settings');
+  const locale = intlLocaleOf(useLocale());
   const { planEndsAt, subscriptionActive, subscriptionStatus } = usePlanContext();
   const { canAdmin } = useUserRole();
   const router = useRouter();
@@ -85,7 +87,7 @@ export function PlanEndsBanner() {
     }
   }
 
-  const date = longDate(planEndsAt);
+  const date = longDate(planEndsAt, locale);
   return (
     <div
       role="status"

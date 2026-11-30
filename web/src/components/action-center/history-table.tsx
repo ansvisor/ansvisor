@@ -1,6 +1,6 @@
 'use client';
 
-import { useFormatter, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -19,6 +19,7 @@ import {
 import type { ActionStatus } from '@/lib/action-center/registry';
 import { ActionIcon, PriorityBadge } from './action-table';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
 
 /** Low-saturation per type, the way the Signals table tints its categories —
@@ -165,6 +166,7 @@ export function HistoryTable({
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tTypes = useTranslations('actionCenter.actionCategories');
   const tAffected = useTranslations('actionCenter.historyPage.affected');
+  const locale = intlLocaleOf(useLocale());
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
@@ -240,7 +242,7 @@ export function HistoryTable({
                   <HistoryStatusBadge status={item.status} />
                 </TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
-                  {new Date(date).toLocaleDateString('en-US', {
+                  {new Date(date).toLocaleDateString(locale, {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',

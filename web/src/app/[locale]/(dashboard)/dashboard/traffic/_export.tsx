@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
-import { ChevronDown, Download, FileArchive, FileSpreadsheet, Loader2 } from 'lucide-react';
+import { Download, FileArchive, FileSpreadsheet, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -93,7 +94,10 @@ export function useTrafficExport({
   return { busy, run };
 }
 
-/** The header's Export menu: the whole page as Excel, or as a zip of CSVs. */
+/**
+ * The header's Export menu: the whole page as Excel, or as a zip of CSVs.
+ * An icon named on hover (the redesign's header), opening the same menu.
+ */
 export function ExportMenu({
   exporter,
   disabled,
@@ -105,19 +109,26 @@ export function ExportMenu({
   const working = exporter.busy === 'xlsx' || exporter.busy === 'zip';
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="outline"
-            className="gap-2"
-            disabled={disabled || exporter.busy !== null}
-          />
-        }
-      >
-        {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-        {working ? t('exporting') : t('button')}
-        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
+      <HeaderIconAction label={t('button')}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('button')}
+              aria-busy={working || undefined}
+              className="text-muted-foreground"
+              disabled={disabled || exporter.busy !== null}
+            />
+          }
+        >
+          {working ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4" />
+          )}
+        </DropdownMenuTrigger>
+      </HeaderIconAction>
       <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuItem onClick={() => void exporter.run('xlsx')}>
           <FileSpreadsheet className="me-2 h-4 w-4 shrink-0" />

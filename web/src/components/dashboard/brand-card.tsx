@@ -52,7 +52,7 @@ export function BrandCard({ brand }: BrandCardProps) {
                 className="gap-1 border-primary/30 bg-primary/15 text-[10px] text-primary"
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                Active
+                {tCard('active')}
               </Badge>
             )}
             {!brand.isActive && (
@@ -60,7 +60,7 @@ export function BrandCard({ brand }: BrandCardProps) {
                 variant="secondary"
                 className="gap-1 border-amber-500/30 bg-amber-500/15 text-[10px] text-amber-700 dark:text-amber-400"
               >
-                Paused
+                {tCard('paused')}
               </Badge>
             )}
           </div>

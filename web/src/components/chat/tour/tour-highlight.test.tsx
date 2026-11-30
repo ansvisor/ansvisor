@@ -90,9 +90,10 @@ describe('the elements the tour explains', () => {
     prompts: [`${app}/prompts/page.tsx`, 'data-tour="prompts"'],
     positions: [`${app}/prompts/page.tsx`, 'data-tour="positions"'],
     content: [`${app}/content/page.tsx`, 'data-tour="content"'],
+    // Search Console's card: its key is its id on the page (the card's anchor).
     connections: [
       path.join(__dirname, '../../settings/integrations-section.tsx'),
-      'anchor="google-search-console"',
+      "key: 'google-search-console'",
     ],
   };
 

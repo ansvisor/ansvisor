@@ -7,6 +7,7 @@ import { RoleProvider } from '@/components/providers/role-provider';
 import type { SettingsState } from '@/lib/settings-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useSettingsStateStore } from '@/stores/use-settings-state-store';
+import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 
 // Background reads run at once here; in the browser they wait for idle (lib/when-idle).
 vi.mock('@/lib/when-idle', () => ({
@@ -61,9 +62,16 @@ vi.mock('@/lib/actions/chat-access-requests', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+// Team & access's props, as the view hands them over: the tabs and the requests' count.
+const teamProps = vi.hoisted(() => ({ last: null as Record<string, unknown> | null }));
+vi.doMock('@/components/settings/team-section', () => ({
+  TeamSection: (props: Record<string, unknown>) => {
+    teamProps.last = props;
+    return <div data-mock="TeamSection" />;
+  },
+}));
 for (const [path, name] of [
   ['@/components/settings/billing-section', 'BillingSection'],
-  ['@/components/settings/team-section', 'TeamSection'],
   ['@/components/settings/authors-section', 'AuthorsSection'],
   ['@/components/settings/content-section', 'ContentSection'],
   ['@/components/settings/api-keys-section', 'ApiKeysSection'],
@@ -75,7 +83,6 @@ for (const [path, name] of [
   ['@/components/settings/menu-access-section', 'MenuAccessSection'],
   ['@/components/settings/work-areas-card', 'WorkAreasCard'],
   ['@/components/settings/time-zone-field', 'TimeZoneField'],
-  ['@/components/chat-access/roles-access-section', 'RolesAccessSection'],
   ['@/components/chat-access/your-access-card', 'YourAccessSlot'],
   ['@/components/chat-access/chat-settings-section', 'ChatSettingsSection'],
 ]) {
@@ -172,47 +179,100 @@ describe('SettingsView', () => {
     expect(list.some((s) => s?.startsWith('Menu access'))).toBe(false);
   });
 
-  it('lists Team, roles & access in place of Team only while the new Chat is on', async () => {
+  it('lists Team & access in place of Team only while the new Chat is on', async () => {
     chatAgentic = true;
     const list = await sections();
-    expect(list).toContain('Team, roles & access');
+    expect(list).toContain('Team & access');
     expect(list).not.toContain('Team');
     chatAgentic = false;
     const off = await sections();
     expect(off).toContain('Team');
-    expect(off).not.toContain('Team, roles & access');
+    expect(off).not.toContain('Team & access');
     expect(off).not.toContain('Chat');
   });
 
-  it('orders the sections: yours, the workspace and its bill, people, Chat, then keys (2026-11-09)', async () => {
+  it('orders the sections in their groups: account, workspace, brand and data, Chat and API (2026-11-30)', async () => {
     chatAgentic = true;
     isCloud = true;
+    canManageMenus = true;
     const order = [
       'Account',
       'Notifications',
       'Organization',
-      'Billing',
-      'Team, roles & access',
-      'Chat',
+      'Team & access',
+      'Menu accessNew',
+      'Plans & billing',
       'Integrations',
       'AI Providers',
+      'Content',
+      'White label',
+      'Chat',
       'MCP & API Keys',
     ];
     expect((await sections()).filter((s) => order.includes(s ?? ''))).toEqual(order);
+    const titles = [
+      ...container.querySelectorAll('[data-slot="settings-page-nav"] > div > div:first-child'),
+    ].map((el) => el.textContent);
+    expect(titles).toEqual(['Account', 'Workspace', 'Brand & data', 'Chat & API']);
     chatAgentic = false;
     isCloud = false;
+    canManageMenus = false;
   });
 
-  it('lists White label after the keys, with brand and content, on the cloud and on a self-host', async () => {
+  it('lists White label with brand and data, before Chat and the keys, on the cloud and on a self-host', async () => {
     for (const cloud of [true, false]) {
       isCloud = cloud;
       const list = await sections();
-      expect(list.indexOf('White label'), String(cloud)).toBe(list.indexOf('MCP & API Keys') + 1);
+      expect(list.indexOf('White label'), String(cloud)).toBeGreaterThan(list.indexOf('Content'));
+      expect(list.indexOf('White label'), String(cloud)).toBeLessThan(
+        list.indexOf('MCP & API Keys'),
+      );
     }
     isCloud = false;
   });
 
-  it("opens Team's address on Team, roles & access, the team above the roles, with the new Chat on", async () => {
+  it('keeps its own list for narrow screens only, where the sidebar is hidden, and every section opens from it', async () => {
+    chatAgentic = true;
+    isCloud = true;
+    canManageMenus = true;
+    window.history.replaceState(null, '', '/dashboard/settings/account');
+    await sections();
+    const nav = container.querySelector('[data-slot="settings-page-nav"]')!;
+    expect(nav.className).toContain('md:hidden');
+    const shown = new Set<string>();
+    for (const button of [...nav.querySelectorAll<HTMLButtonElement>('button')]) {
+      await act(async () => button.click());
+      expect(button.getAttribute('aria-current')).toBe('page');
+      // The sidebar's Settings menu marks the same section.
+      expect(useSettingsNavStore.getState().active).toBe(window.location.pathname.split('/').pop());
+      // Each icon is there.
+      expect(button.querySelector('svg')).not.toBeNull();
+      shown.add(
+        container.querySelector('#name')
+          ? 'Account'
+          : (container.querySelector('[data-mock]')?.getAttribute('data-mock') ?? ''),
+      );
+    }
+    expect([...shown]).toEqual([
+      'Account',
+      'NotificationsSection',
+      'OrganizationSection',
+      'TeamSection',
+      'MenuAccessSection',
+      'BillingSection',
+      'IntegrationsSection',
+      'AiProvidersSection',
+      'ContentSection',
+      'WhiteLabelSection',
+      'ChatSettingsSection',
+      'ApiKeysSection',
+    ]);
+    chatAgentic = false;
+    isCloud = false;
+    canManageMenus = false;
+  });
+
+  it("opens Team's address on Team & access, its tabs in one section, with the new Chat on", async () => {
     chatAgentic = true;
     window.history.replaceState(null, '', '/dashboard/settings/team');
     await act(async () => {
@@ -225,8 +285,11 @@ describe('SettingsView', () => {
     const mocks = [...container.querySelectorAll('[data-mock]')].map((m) =>
       m.getAttribute('data-mock'),
     );
-    expect(mocks.indexOf('TeamSection')).toBeGreaterThanOrEqual(0);
-    expect(mocks.indexOf('RolesAccessSection')).toBeGreaterThan(mocks.indexOf('TeamSection'));
+    // Members, Roles & permissions and Requests are its tabs.
+    expect(mocks).toEqual(['TeamSection']);
+    expect(teamProps.last?.withChatAccess).toBe(true);
+    expect(teamProps.last?.pendingRequests).toBe(0);
+    expect(typeof teamProps.last?.onRequestsChanged).toBe('function');
     expect(window.location.pathname).toBe('/dashboard/settings/roles-access');
     chatAgentic = false;
   });
@@ -241,7 +304,23 @@ describe('SettingsView', () => {
   it("counts an Admin's waiting access requests on Team, roles & access", async () => {
     chatAgentic = true;
     pendingRequests = 2;
-    expect(await sections()).toContain('Team, roles & access2');
+    expect(await sections()).toContain('Team & access2');
+    // The sidebar's Settings menu shows the same count.
+    expect(useSettingsNavStore.getState().pendingRequests).toBe(2);
+    // So does Team & access's Requests tab.
+    act(() => root.unmount());
+    root = createRoot(container);
+    teamProps.last = null;
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SettingsView section="roles-access" />
+        </NextIntlClientProvider>,
+      );
+    });
+    // Set by the render, which TypeScript can't see: read it afresh.
+    const props = teamProps.last as Record<string, unknown> | null;
+    expect(props?.pendingRequests).toBe(2);
     chatAgentic = false;
     pendingRequests = 0;
   });

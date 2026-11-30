@@ -201,10 +201,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         {node}
       </NextIntlClientProvider>,
     );
@@ -257,6 +257,20 @@ describe('SuggestionDetailView', () => {
       "Not nowBack in a week if it's still open",
       'Remove this suggestionThe action stays in Action Center',
     ]);
+  });
+
+  it('writes the day it was sent in the interface language', async () => {
+    await render(
+      <SuggestionDetailView
+        detail={detailOf()}
+        now={new Date('2026-10-29T09:30:00Z')}
+        why="Five of your pages come up in 14 prompts."
+        modeLabel="Auto, ask before changes"
+        moves={moves()}
+      />,
+      'tr',
+    );
+    expect(text()).toContain('fromDaily suggestion · 29 Eki · Action Center AC-2841');
   });
 
   it('says the day it was picked, the priority’s reason, and leaves out what it hasn’t', async () => {
@@ -373,6 +387,11 @@ describe('ChatSuggestion', () => {
         },
       ],
     });
+  });
+
+  it('names the day in the breadcrumb in the interface language', async () => {
+    await render(<ChatSuggestion detail={detailOf()} setup={setup} />, 'tr');
+    expect(crumb.tail).toBe('Daily suggestion · 29 Eki');
   });
 
   it('tells its Why from the action’s description when no signal tells it', async () => {

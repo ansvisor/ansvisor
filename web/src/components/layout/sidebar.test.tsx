@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
@@ -37,11 +39,18 @@ const useAgentKeyStatus = vi.hoisted(() =>
   vi.fn((probe: boolean) => (probe ? agentKey.status : 'configured')),
 );
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus }));
-const saveChatRailOpen = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
-vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatRailOpen }));
-vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
+const saveChatMenuOpen = vi.hoisted(() => vi.fn(async () => ({ ok: true })));
+vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatMenuOpen }));
+// The brand menu's open/close, as the switcher reports it to the sidebar.
+const brand = vi.hoisted(() => ({ onOpenChange: null as null | ((open: boolean) => void) }));
+vi.mock('@/components/layout/brand-switcher', () => ({
+  BrandSwitcher: (props: { onOpenChange?: (open: boolean) => void }) => {
+    brand.onOpenChange = props.onOpenChange ?? null;
+    return null;
+  },
+}));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
-vi.mock('@/components/layout/theme-toggle', () => ({ ThemeToggle: () => null }));
+// The theme button is the real one: the bottom row draws it with no hover label.
 // A menu of its own, so the test pins how the sidebar shows a badge, not
 // which items the product marks new today.
 vi.mock('@/config/dashboard', () => {
@@ -109,7 +118,12 @@ vi.stubGlobal('localStorage', {
   removeItem: (key: string) => void stored.delete(key),
 });
 
+// Menu access's preview, beside the sidebar it previews: no settings to read.
+vi.mock('@/lib/actions/menu-access', () => ({}));
+
 const { Sidebar } = await import('./sidebar');
+const { MenuPreview } = await import('@/components/settings/menu-access-section');
+const { menuSectionsFor } = await import('@/lib/menu-access');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
 const { useSidebarStore } = await import('@/stores/use-sidebar-store');
 const { useChatRailStore } = await import('@/stores/use-chat-rail-store');
@@ -133,13 +147,13 @@ beforeEach(() => {
   // Expanded: a collapsed sidebar shows icons alone.
   useSidebarStore.setState({ isCollapsed: false });
   useBrandStore.setState({ activeBrandId: null });
-  useChatRailStore.setState({ open: false });
+  useChatRailStore.setState({ open: false, slot: null });
   nav.pathname = '/dashboard/action-center';
   gate.isCloud = false;
   gate.features = null;
   agentKey.status = 'configured';
   useAgentKeyStatus.mockClear();
-  saveChatRailOpen.mockClear();
+  saveChatMenuOpen.mockClear();
   getTrackedPromptCount.mockClear();
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -151,7 +165,7 @@ afterEach(() => {
 });
 
 describe('Sidebar', () => {
-  it('marks a submenu’s parent new, as a plain item, inside its button (#1603)', async () => {
+  it('marks an item with pages new, as a plain item (#1603)', async () => {
     await act(async () => {
       root.render(
         <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -159,8 +173,8 @@ describe('Sidebar', () => {
         </NextIntlClientProvider>,
       );
     });
-    const content = container.querySelector('button[data-submenu="/dashboard/content"]');
-    expect(content).not.toBeNull();
+    const content = container.querySelector<HTMLElement>('a[href="/dashboard/content"]');
+    expect(content?.dataset.navItem).toBe('link');
     expect(content!.querySelector('[data-slot="badge"]')?.textContent).toBe('New');
     // A plain item keeps its own.
     const actions = container.querySelector('a[href="/dashboard/action-center"]');
@@ -177,7 +191,7 @@ describe('Sidebar', () => {
         </NextIntlClientProvider>,
       );
     });
-    expect(container.querySelector('[data-submenu="/dashboard/content"]')).toBeNull();
+    expect(container.querySelector('a[href="/dashboard/content"]')).toBeNull();
     expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
     expect(container.textContent).toContain('1 section off your menu. Change');
     expect(container.querySelector('a[href="/dashboard/settings/account"]')?.textContent).toBe(
@@ -228,9 +242,71 @@ describe('Sidebar', () => {
         </NextIntlClientProvider>,
       );
     });
-    expect(container.querySelector('[data-submenu="/dashboard/content"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/dashboard/content"]')).not.toBeNull();
     expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
     expect(container.textContent).not.toContain('off your menu');
+  });
+
+  // The menu has no submenus: an area's pages are the tabs on its own page
+  // (SectionTabs, ActionCenterTabs, BrandVisibilityTabs, Prompts' tabs).
+  describe('an item with pages', () => {
+    const renderSidebar = () =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <Sidebar />
+          </NextIntlClientProvider>,
+        );
+      });
+
+    it('is one link, like any other item, with no submenu to open', async () => {
+      await renderSidebar();
+      for (const href of ['/dashboard/content', '/dashboard/prompts']) {
+        const links = container.querySelectorAll<HTMLElement>(`a[href="${href}"]`);
+        expect(links, href).toHaveLength(1);
+        expect(links[0].dataset.navItem, href).toBe('link');
+      }
+      // Its pages aren't on the menu.
+      expect(container.querySelector('a[href="/dashboard/content/plan"]')).toBeNull();
+      expect(container.querySelector('a[href="/dashboard/prompts/tracked"]')).toBeNull();
+      // Nothing opens or folds.
+      expect(container.querySelector('aside ul')).toBeNull();
+      expect(container.querySelector('aside [aria-expanded]')).toBeNull();
+      expect(
+        container.querySelector(
+          '[data-nav-item="parent"], [data-nav-item="child"], [data-submenu]',
+        ),
+      ).toBeNull();
+    });
+
+    it('is the current item on any of its pages', async () => {
+      nav.pathname = '/dashboard/content/plan';
+      await renderSidebar();
+      expect(
+        [...container.querySelectorAll('[aria-current="page"]')].map((a) => a.getAttribute('href')),
+      ).toEqual(['/dashboard/content']);
+    });
+
+    it('moves between the links with the up and down arrows alone', async () => {
+      await renderSidebar();
+      const press = (key: string) =>
+        act(async () => {
+          document.activeElement!.dispatchEvent(
+            new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+          );
+        });
+      const focused = () => document.activeElement?.getAttribute('href');
+      container.querySelector<HTMLElement>('a[href="/dashboard/action-center"]')!.focus();
+      await press('ArrowDown');
+      expect(focused()).toBe('/dashboard/content');
+      // Right and left open nothing, and leave the focus where it is.
+      await press('ArrowRight');
+      expect(focused()).toBe('/dashboard/content');
+      await press('ArrowLeft');
+      expect(focused()).toBe('/dashboard/content');
+      await press('ArrowUp');
+      expect(focused()).toBe('/dashboard/action-center');
+    });
   });
 
   it('reads no tracked prompts’ count, with Prompts on the menu or off it', async () => {
@@ -256,9 +332,12 @@ describe('Sidebar', () => {
     expect(getTrackedPromptCount).not.toHaveBeenCalled();
   });
 
-  it("is the rail on Chat's screens until the logo expands it, kept on the person; elsewhere as pinned", async () => {
-    nav.pathname = '/dashboard/chat/all';
-    const render = async (chatOn: boolean) =>
+  // On Chat's screens (the new Chat on) Chat's own menu (New chat, Inbox, the
+  // chats…) is the sidebar's, in place of the areas' list: shown, or the icon
+  // rail, as the person left it on any device (chat_user_prefs.menu_open). The
+  // Chat shell draws the menu in the place the sidebar keeps for it.
+  describe("on Chat's screens", () => {
+    const render = (chatOn = true) =>
       act(async () => {
         root.render(
           <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -268,29 +347,101 @@ describe('Sidebar', () => {
           </NextIntlClientProvider>,
         );
       });
-    // Pinned open elsewhere (beforeEach), the rail here.
-    await render(true);
-    const logo = container.querySelector<HTMLButtonElement>('[data-action="rail.toggle"]')!;
-    expect(logo.getAttribute('aria-expanded')).toBe('false');
-    expect(logo.getAttribute('aria-label')).toBe('Expand the Ansvisor menu');
-    expect(container.querySelector('aside')?.className).toContain('w-16');
+    const aside = () => container.querySelector('aside')!;
+    const slot = () =>
+      container.querySelector<HTMLElement>('aside [data-slot="sidebar-chat-menu"]');
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
+    const areas = () => container.querySelectorAll('aside nav a[data-nav-item]');
 
-    await act(async () => logo.click());
-    expect(saveChatRailOpen).toHaveBeenCalledWith(true);
-    expect(useChatRailStore.getState().open).toBe(true);
-    expect(logo.getAttribute('aria-expanded')).toBe('true');
-    expect(container.querySelector('aside')?.className).toContain('w-60');
-    // The pinned state elsewhere is untouched.
-    expect(useSidebarStore.getState().isCollapsed).toBe(false);
+    beforeEach(() => {
+      nav.pathname = '/dashboard/chat/all';
+    });
 
-    await act(async () => logo.click());
-    expect(saveChatRailOpen).toHaveBeenLastCalledWith(false);
-    expect(container.querySelector('aside')?.className).toContain('w-16');
+    it("keeps the menu's place, as wide as Chat's menu, in place of the areas' list while shown", async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      expect(slot()).not.toBeNull();
+      // Where the Chat shell draws its menu.
+      expect(useChatRailStore.getState().slot).toBe(slot());
+      expect(areas()).toHaveLength(0);
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).toBeNull();
+      expect(aside().className).toContain('w-64');
+      // The page's room beside it is as wide.
+      expect(aside().previousElementSibling!.className).toContain('w-64');
+    });
 
-    // With the new Chat off, the logo goes home as before.
-    await render(false);
-    expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
-    expect(container.querySelector('a[href="/dashboard"]')).not.toBeNull();
+    it('stays the icon rail while the brand menu is open, the menu hidden: no empty panel', async () => {
+      await render();
+      expect(aside().className).toContain('w-16');
+      await act(async () => brand.onOpenChange!(true));
+      expect(aside().className).toContain('w-16');
+      expect(slot()).toBeNull();
+      await act(async () => brand.onOpenChange!(false));
+      expect(aside().className).toContain('w-16');
+    });
+
+    it('is the icon rail, with no list and no place for the menu, while the menu is hidden', async () => {
+      // Pinned open elsewhere (beforeEach), the rail here.
+      await render();
+      expect(aside().className).toContain('w-16');
+      expect(aside().previousElementSibling!.className).toContain('w-16');
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      expect(areas()).toHaveLength(0);
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).toBeNull();
+
+      // The menu's own toggle (or its shortcut) shows it: one switch.
+      await act(async () => useChatRailStore.getState().setOpen(true));
+      expect(slot()).not.toBeNull();
+      expect(aside().className).toContain('w-64');
+      expect(saveChatMenuOpen).not.toHaveBeenCalled();
+    });
+
+    it('hides the menu with the collapse button and shows it again, kept on the person (menu_open)', async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      await act(async () => button('Collapse sidebar')!.click());
+      expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
+      expect(useChatRailStore.getState().open).toBe(false);
+      expect(aside().className).toContain('w-16');
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      // The pinned state elsewhere is untouched.
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
+      expect(saveChatMenuOpen).toHaveBeenCalledTimes(2);
+      expect(useChatRailStore.getState().open).toBe(true);
+      expect(useChatRailStore.getState().slot).toBe(slot());
+      expect(aside().className).toContain('w-64');
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+    });
+
+    it('has no pin, and its logo goes home as everywhere', async () => {
+      useChatRailStore.setState({ open: true });
+      await render();
+      expect(container.querySelector('aside button[aria-pressed]')).toBeNull();
+      expect(button('Let the sidebar hide')).toBeNull();
+      expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
+      const logo = () => container.querySelector('aside [data-image]')!.closest('a')!;
+      expect(logo().getAttribute('href')).toBe('/dashboard');
+      await act(async () => useChatRailStore.getState().setOpen(false));
+      expect(logo().getAttribute('href')).toBe('/dashboard');
+    });
+
+    it('is the usual sidebar there with the new Chat off', async () => {
+      useChatRailStore.setState({ open: false });
+      await render(false);
+      expect(slot()).toBeNull();
+      expect(useChatRailStore.getState().slot).toBeNull();
+      // Pinned open, with the areas' list, Chat an item on it.
+      expect(aside().className).toContain('w-60');
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+      expect(container.querySelector('a[data-nav-item][href="/dashboard/agent"]')).not.toBeNull();
+      expect(container.querySelector('aside button[aria-pressed]')).not.toBeNull();
+    });
   });
   describe('a collapsed sidebar opening over the page (UX audit CH-01)', () => {
     const render = async () =>
@@ -313,20 +464,21 @@ describe('Sidebar', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    it("never opens over Chat's own menu: the rail stays icons on Chat's screens", async () => {
+    it("never opens over the page on Chat's screens: the rail stays icons, Chat's menu hidden", async () => {
       nav.pathname = '/dashboard/chat/all';
       await render();
       await hover(1000);
       expect(aside().className).toContain('w-16');
-      // Its icons say their names.
-      expect(
-        container.querySelector('a[href="/dashboard/action-center"]')?.getAttribute('aria-label'),
-      ).toBe('Action Center (New)');
+      expect(container.querySelector('[data-slot="sidebar-chat-menu"]')).toBeNull();
     });
 
     it('elsewhere opens after the pointer rests on it, and closes on Escape or a click outside', async () => {
       useSidebarStore.setState({ isCollapsed: true });
       await render();
+      // Its icons say their names.
+      expect(
+        container.querySelector('a[href="/dashboard/action-center"]')?.getAttribute('aria-label'),
+      ).toBe('Action Center (New)');
       // Passing over it opens nothing.
       await hover(200);
       expect(aside().className).toContain('w-16');
@@ -362,7 +514,7 @@ describe('Sidebar', () => {
       });
     const link = (href: string) => container.querySelector<HTMLElement>(`a[href="${href}"]`);
 
-    it('sits right under Chat, there only with the new Chat on', async () => {
+    it('heads the list with the new Chat on (Chat being the switch above it), and is off it otherwise', async () => {
       await render(false);
       expect(link('/dashboard/agents')).toBeNull();
       expect(container.textContent).not.toContain('Agent Center');
@@ -371,16 +523,22 @@ describe('Sidebar', () => {
       const items = [...container.querySelectorAll('a[data-nav-item]')].map((a) =>
         a.getAttribute('href'),
       );
-      expect(items.slice(0, 2)).toEqual(['/dashboard/chat', '/dashboard/agents']);
+      expect(items[0]).toBe('/dashboard/agents');
+      expect(items).not.toContain('/dashboard/chat');
       expect(link('/dashboard/agents')?.textContent).toBe('Agent Center');
     });
 
-    it('is its own page: current on its pages, and the sidebar no rail there', async () => {
+    it("is its own page: current on its pages, in Workspace, and no Chat's menu there", async () => {
       nav.pathname = '/dashboard/agents/aaaaaaaa-0000-4000-8000-000000000001';
       await render(true);
       expect(link('/dashboard/agents')?.getAttribute('aria-current')).toBe('page');
-      expect(link('/dashboard/chat')?.getAttribute('aria-current')).toBeNull();
-      expect(container.querySelector('[data-action="rail.toggle"]')).toBeNull();
+      expect(container.querySelector('[data-mode="workspace"]')?.getAttribute('aria-current')).toBe(
+        'true',
+      );
+      expect(
+        container.querySelector('[data-mode="chat"]')?.getAttribute('aria-current'),
+      ).toBeNull();
+      expect(container.querySelector('[data-slot="sidebar-chat-menu"]')).toBeNull();
       expect(container.querySelector('aside')?.className).toContain('w-60');
     });
 
@@ -399,7 +557,9 @@ describe('Sidebar', () => {
     it('leaves the menu when the viewer’s menu hides it, Chat staying', async () => {
       await render(true, ['agents']);
       expect(link('/dashboard/agents')).toBeNull();
-      expect(link('/dashboard/chat')).not.toBeNull();
+      expect(container.querySelector('[data-mode="chat"]')?.getAttribute('href')).toBe(
+        '/dashboard/chat',
+      );
     });
   });
 
@@ -489,7 +649,10 @@ describe('Sidebar', () => {
       gate.isCloud = true;
       agentKey.status = 'missing';
       await render(true);
-      expect(chatLink('/dashboard/chat')?.textContent).toBe('Chat');
+      // Chat is the mode switch's icon, named Chat alone.
+      expect(chatLink('/dashboard/chat')?.dataset.mode).toBe('chat');
+      expect(chatLink('/dashboard/chat')?.getAttribute('aria-label')).toBe('Chat');
+      expect(container.textContent).not.toContain('Set up');
       expect(useAgentKeyStatus).not.toHaveBeenCalledWith(true);
     });
   });
@@ -522,8 +685,123 @@ describe('Sidebar', () => {
       await render(false);
       expect(chatLink('/dashboard/agent')?.textContent).toBe('ChatSet up');
       await render(true);
-      expect(chatLink('/dashboard/chat')?.textContent).toBe('Chat');
+      // With the new Chat on, the mode switch's Chat, as on any brand.
+      expect(chatLink('/dashboard/chat')?.dataset.mode).toBe('chat');
+      expect(chatLink('/dashboard/chat')?.getAttribute('aria-label')).toBe('Chat');
+      expect(container.textContent).not.toContain('Set up');
       expect(container.textContent).not.toContain('Soon');
+    });
+  });
+
+  // Chat and Workspace, the two modes (the redesign): with the new Chat on, and
+  // Chat on the person's menu and plan, two icons at the top switch between
+  // them, and Chat leaves the areas' list. Otherwise nothing changes.
+  describe('Chat and Workspace', () => {
+    const render = (chatOn: boolean, hidden: string[] = []) =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <ChatAgenticProvider enabled={chatOn}>
+                <Sidebar />
+              </ChatAgenticProvider>
+            </MenuAccessProvider>
+          </NextIntlClientProvider>,
+        );
+      });
+    const modes = () =>
+      container.querySelector<HTMLElement>('aside [role="group"][aria-label="Chat or Workspace"]');
+    const mode = (key: string) => modes()?.querySelector<HTMLElement>(`a[data-mode="${key}"]`);
+    const chatItem = () =>
+      container.querySelector(
+        'aside nav [href="/dashboard/chat"], aside nav [href="/dashboard/agent"]',
+      );
+
+    it("switches between Chat and Workspace beside the logo, and takes Chat off the areas' list", async () => {
+      await render(true);
+      expect(
+        [...modes()!.querySelectorAll('a')].map((a) => [
+          a.dataset.mode,
+          a.getAttribute('href'),
+          a.getAttribute('aria-label'),
+        ]),
+      ).toEqual([
+        ['chat', '/dashboard/chat', 'Chat'],
+        ['workspace', '/dashboard', 'Workspace'],
+      ]);
+      // At the top, with the logo; side by side.
+      expect(modes()!.closest('aside > div:first-child')).not.toBeNull();
+      expect(modes()!.className).not.toContain('flex-col');
+      expect(chatItem()).toBeNull();
+      expect(container.querySelector('a[data-nav-item][href="/dashboard/chat"]')).toBeNull();
+      expect(container.querySelector('a[href="/dashboard/agents"]')).not.toBeNull();
+    });
+
+    it("marks Workspace current among the areas, and Chat on Chat's pages", async () => {
+      await render(true);
+      expect(mode('workspace')?.getAttribute('aria-current')).toBe('true');
+      expect(mode('chat')?.getAttribute('aria-current')).toBeNull();
+
+      useChatRailStore.setState({ open: true });
+      for (const path of ['/dashboard/chat', '/dashboard/chat/all', '/dashboard/chat/settings']) {
+        nav.pathname = path;
+        await render(true);
+        expect(mode('chat')?.getAttribute('aria-current'), path).toBe('true');
+        expect(mode('workspace')?.getAttribute('aria-current'), path).toBeNull();
+      }
+    });
+
+    it('sits under the logo, one above the other, as icons alone', async () => {
+      useSidebarStore.setState({ isCollapsed: true });
+      await render(true);
+      expect(modes()!.className).toContain('flex-col');
+      expect(modes()!.closest('aside > div:first-child')).toBeNull();
+      // Right under the logo's row, above the brand switcher's.
+      const logoRow = container.querySelector('aside')!.firstElementChild!;
+      expect(logoRow.nextElementSibling!.contains(modes())).toBe(true);
+      expect(
+        container.querySelectorAll('aside [role="group"][aria-label="Chat or Workspace"]'),
+      ).toHaveLength(1);
+
+      // The rail on Chat's pages: the same.
+      nav.pathname = '/dashboard/chat';
+      useSidebarStore.setState({ isCollapsed: false });
+      await render(true);
+      expect(modes()!.className).toContain('flex-col');
+      expect(mode('chat')?.getAttribute('aria-current')).toBe('true');
+    });
+
+    it('is not there with the new Chat off: Chat stays an item', async () => {
+      await render(false);
+      expect(modes()).toBeNull();
+      expect(container.querySelector('[data-mode]')).toBeNull();
+      expect(
+        container.querySelector('a[data-nav-item][href="/dashboard/agent"]')?.textContent,
+      ).toBe('Chat');
+    });
+
+    it("is not there with Chat off the person's menu", async () => {
+      await render(true, ['agent']);
+      expect(modes()).toBeNull();
+      expect(chatItem()).toBeNull();
+      // The rest of the menu as before.
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+    });
+
+    it('is not there with Chat locked on the plan: Chat stays an item, with its crown', async () => {
+      gate.isCloud = true;
+      gate.features = [];
+      await render(true);
+      expect(modes()).toBeNull();
+      const locked = [...container.querySelectorAll<HTMLElement>('aside nav .cursor-not-allowed')];
+      const chat = locked.find((item) => item.textContent?.startsWith('Chat'));
+      expect(chat).toBeDefined();
+      expect(chat!.querySelector('[data-slot="badge"] svg')).not.toBeNull();
+
+      // Self-hosted, nothing is locked: the switch.
+      gate.isCloud = false;
+      await render(true);
+      expect(modes()).not.toBeNull();
     });
   });
 
@@ -536,49 +814,42 @@ describe('Sidebar', () => {
           </NextIntlClientProvider>,
         );
       });
-    const header = (title: string) =>
-      container.querySelector<HTMLButtonElement>(`button[data-nav-group="${title}"]`)!;
+    /** The keys where the sidebar used to remember its folds. */
+    const foldKeys = () => [...stored.keys()].filter((key) => key.startsWith('ansvisor.sidebar.'));
     afterEach(() => {
-      stored.delete('ansvisor.sidebar.group.analyticsOpen');
+      for (const key of foldKeys()) stored.delete(key);
     });
 
-    it('folds under its title with the chevron, and is remembered in this browser', async () => {
-      await renderSidebar();
-      expect(header('Analytics').getAttribute('aria-expanded')).toBe('true');
-      expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
-
-      await act(async () => header('Analytics').click());
-      expect(header('Analytics').getAttribute('aria-expanded')).toBe('false');
-      expect(container.querySelector('a[href="/dashboard/mentions"]')).toBeNull();
-      expect(stored.get('ansvisor.sidebar.group.analyticsOpen')).toBe('0');
-      // The other group stays open.
-      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
-    });
-
-    it('comes back folded, and opens when one of its pages shows', async () => {
+    it('is a plain title that never folds, and a fold stored before hides nothing', async () => {
+      // Folds remembered by the menu before it stopped folding.
       stored.set('ansvisor.sidebar.group.analyticsOpen', '0');
+      stored.set('ansvisor.sidebar.contentOpen', '0');
       await renderSidebar();
-      expect(header('Analytics').getAttribute('aria-expanded')).toBe('false');
-
-      act(() => root.unmount());
-      root = createRoot(container);
-      nav.pathname = '/dashboard/mentions';
-      await renderSidebar();
-      expect(header('Analytics').getAttribute('aria-expanded')).toBe('true');
+      const title = container.querySelector('[data-nav-group="Analytics"]')!;
+      expect(title.tagName).toBe('DIV');
+      expect(title.textContent).toBe('Analytics');
+      // No chevron, nothing to press.
+      expect(title.querySelector('svg')).toBeNull();
+      expect(container.querySelector('button[data-nav-group]')).toBeNull();
       expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/dashboard/content"]')).not.toBeNull();
+      // Nothing more is stored.
+      expect(foldKeys().sort()).toEqual([
+        'ansvisor.sidebar.contentOpen',
+        'ansvisor.sidebar.group.analyticsOpen',
+      ]);
     });
 
-    it('shows every item as icons alone, where there are no titles to fold', async () => {
-      stored.set('ansvisor.sidebar.group.analyticsOpen', '0');
+    it('shows every item as icons alone, with no titles', async () => {
       useSidebarStore.setState({ isCollapsed: true });
       await renderSidebar();
-      expect(container.querySelector('button[data-nav-group]')).toBeNull();
+      expect(container.querySelector('[data-nav-group]')).toBeNull();
       expect(container.querySelector('a[href="/dashboard/mentions"]')).not.toBeNull();
     });
   });
 
-  // Connect AI apps (MCP), right under Chat: a button that opens its window,
-  // not a page, hovering like the menu's links.
+  // Connect AI apps (MCP), at the foot of the sidebar above its bottom row:
+  // a button that opens its window, not a page, hovering like the menu's links.
   describe('Connect AI apps', () => {
     const renderWith = async (hidden: string[] = []) => {
       await act(async () => {
@@ -597,11 +868,15 @@ describe('Sidebar', () => {
 
     beforeEach(() => useConnectAiAppsStore.setState({ open: false }));
 
-    it('comes right after Chat as MCP, with no tooltip, and opens the window', async () => {
+    it('sits at the foot as MCP, under the menu and above the bottom row, with no tooltip, and opens the window', async () => {
       await renderWith();
-      const order = items();
-      const chat = order.findIndex((el) => el.getAttribute('href') === '/dashboard/agent');
-      expect(order[chat + 1]).toBe(connect());
+      // Last of the links the arrow keys reach, out of the menu that scrolls.
+      expect(items().at(-1)).toBe(connect());
+      expect(connect()!.closest('[data-slot="scroll-area"]')).toBeNull();
+      expect(connect()!.closest('nav')).toBeNull();
+      // Above the bottom row's buttons.
+      const collapse = container.querySelector('button[aria-label="Collapse sidebar"]')!;
+      expect(connect()!.compareDocumentPosition(collapse)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
       expect(connect()!.textContent).toBe('MCP');
       expect(connect()!.getAttribute('title')).toBeNull();
       expect(connect()!.getAttribute('aria-haspopup')).toBe('dialog');
@@ -609,10 +884,23 @@ describe('Sidebar', () => {
       expect(useConnectAiAppsStore.getState().open).toBe(true);
     });
 
-    it('still leads the menu when Chat is off it', async () => {
+    it('stays at the foot when Chat is off the menu', async () => {
       await renderWith(['agent']);
       expect(container.querySelector('a[href="/dashboard/agent"]')).toBeNull();
-      expect(items()[0]).toBe(connect());
+      expect(items().at(-1)).toBe(connect());
+    });
+
+    // Menu access (Connect AI apps (MCP)): off the viewer's menu, only the
+    // button goes; it counts as a section off the menu.
+    it('is off a menu that leaves its section out, the rest of the foot staying', async () => {
+      await renderWith(['connect-ai-apps']);
+      expect(connect()).toBeNull();
+      expect(container.querySelector('button[aria-label="Collapse sidebar"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+      expect(container.textContent).toContain('1 section off your menu. Change');
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderWith(['connect-ai-apps']);
+      expect(connect()).toBeNull();
     });
 
     it('is its icon alone when collapsed, named by its label', async () => {
@@ -621,6 +909,260 @@ describe('Sidebar', () => {
       expect(connect()!.textContent).toBe('');
       expect(connect()!.getAttribute('aria-label')).toBe('MCP, Connect AI apps');
       expect(connect()!.getAttribute('title')).toBe('MCP');
+    });
+  });
+
+  // Settings › Menu access previews a role's menu from the same rules the
+  // sidebar hides by: for the same sections off, the same items, and the
+  // Connect AI apps button or none.
+  describe("Menu access's preview", () => {
+    const sidebarItems = () =>
+      [...container.querySelectorAll<HTMLElement>('aside nav [data-nav-item]')].map((a) =>
+        a.getAttribute('href'),
+      );
+    const previewItems = () =>
+      [...container.querySelectorAll('[data-slot="menu-preview"] [data-preview-item]')].map((el) =>
+        el.getAttribute('data-preview-item'),
+      );
+    const renderBoth = async (hidden: string[]) => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <Sidebar />
+            </MenuAccessProvider>
+            <MenuPreview
+              settings={{
+                roles: { manager: [], analyst: hidden, agency_partner: [] },
+                members: [],
+                viewerIsAdmin: true,
+              }}
+              sections={menuSectionsFor(false, false)}
+            />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+
+    it.each([
+      [[]],
+      [['mentions', 'content']],
+      [['agent', 'prompts', 'connect-ai-apps']],
+      [['mentions', 'prompts']],
+    ])('shows the menu the sidebar shows with %j off it', async (hidden) => {
+      await renderBoth(hidden);
+      const shown = sidebarItems();
+      expect(previewItems().filter((item) => item !== 'connect-ai-apps')).toEqual(shown);
+      // The button and its preview line come and go together.
+      expect(previewItems().includes('connect-ai-apps')).toBe(
+        container.querySelector('[data-action="connect-ai-apps.open"]') !== null,
+      );
+    });
+  });
+
+  // Collapse, theme and pin, side by side at the foot (one under another as
+  // icons alone), named for screen readers only: no hover labels.
+  describe('the bottom row', () => {
+    const renderSidebar = () =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <Sidebar />
+          </NextIntlClientProvider>,
+        );
+      });
+    const aside = () => container.querySelector('aside')!;
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
+    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const hover = () =>
+      act(async () => {
+        aside().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(300);
+      });
+
+    afterEach(() => vi.useRealTimers());
+
+    it('collapses a pinned sidebar to icons, and the expand button opens it again', async () => {
+      await renderSidebar();
+      const collapse = button('Collapse sidebar')!;
+      expect(collapse.getAttribute('title')).toBeNull();
+      await act(async () => collapse.click());
+      expect(useSidebarStore.getState().isCollapsed).toBe(true);
+      expect(aside().className).toContain('w-16');
+
+      // Icons alone: the expand button in its place, and no pin.
+      expect(button('Collapse sidebar')).toBeNull();
+      expect(pin()).toBeNull();
+      const expand = button('Keep sidebar open')!;
+      expect(expand.getAttribute('title')).toBeNull();
+      await act(async () => expand.click());
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+      expect(aside().className).toContain('w-60');
+    });
+
+    it('pins with the pin, pressed while pinned: the state the collapse button sets', async () => {
+      vi.useFakeTimers();
+      await renderSidebar();
+      expect(pin()!.getAttribute('aria-pressed')).toBe('true');
+      expect(pin()!.getAttribute('aria-label')).toBe('Let the sidebar hide');
+      expect(pin()!.getAttribute('title')).toBeNull();
+      await act(async () => pin()!.click());
+      expect(useSidebarStore.getState().isCollapsed).toBe(true);
+      expect(aside().className).toContain('w-16');
+
+      // Open over the page, it isn't pressed, and pins the sidebar open.
+      await hover();
+      expect(aside().className).toContain('w-60');
+      expect(pin()!.getAttribute('aria-pressed')).toBe('false');
+      expect(pin()!.getAttribute('aria-label')).toBe('Keep sidebar open');
+      await act(async () => pin()!.click());
+      expect(useSidebarStore.getState().isCollapsed).toBe(false);
+      expect(pin()!.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('closes a sidebar open over the page with the collapse button, leaving it unpinned', async () => {
+      vi.useFakeTimers();
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderSidebar();
+      await hover();
+      expect(aside().className).toContain('w-60');
+      await act(async () => button('Collapse sidebar')!.click());
+      expect(aside().className).toContain('w-16');
+      expect(useSidebarStore.getState().isCollapsed).toBe(true);
+    });
+
+    it('holds the theme button, with no hover label, open or as icons alone', async () => {
+      await renderSidebar();
+      const theme = button('Switch to dark mode')!;
+      expect(theme).not.toBeNull();
+      expect(theme.getAttribute('title')).toBeNull();
+      // In the bottom row, not beside the logo.
+      expect(theme.compareDocumentPosition(button('Collapse sidebar')!)).toBe(
+        Node.DOCUMENT_POSITION_PRECEDING,
+      );
+      expect(container.querySelector('aside > div:first-child button')).toBeNull();
+
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderSidebar();
+      expect(button('Switch to dark mode')?.getAttribute('title')).toBeNull();
+    });
+
+    it('widens the page’s room at once, only the sidebar over it sliding', async () => {
+      await renderSidebar();
+      // Animating the room reflowed the page on every frame (9 layouts in 200ms).
+      const room = container.querySelector('aside')!.previousElementSibling!;
+      expect(room.getAttribute('aria-hidden')).toBe('true');
+      expect(room.className).toContain('w-60');
+      expect(room.className).not.toContain('transition');
+      expect(aside().className).toContain('transition-[width]');
+    });
+  });
+
+  // Focus mode: a draft open in the editor starts with the sidebar as the icon
+  // rail, the person's pinned choice untouched; opened for the visit, it is
+  // their usual sidebar again once they leave the editor.
+  describe('focus mode in the Content Editor', () => {
+    const DRAFT = '/dashboard/content/editor/d1';
+    const renderAt = (path: string) => {
+      nav.pathname = path;
+      return act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <Sidebar />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    const aside = () => container.querySelector('aside')!;
+    // The page's room beside it: the editor gets the width the sidebar leaves.
+    const room = () => aside().previousElementSibling!;
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
+    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pinned = () => useSidebarStore.getState().isCollapsed;
+
+    afterEach(() => vi.useRealTimers());
+
+    it('folds a pinned sidebar to the icon rail while a draft is open, leaving the pin as it is', async () => {
+      // Pinned open (beforeEach).
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      expect(room().className).toContain('w-16');
+      expect(aside().dataset.iconsOnly).toBe('true');
+      expect(pinned()).toBe(false);
+    });
+
+    it('opens for the visit with the expand button, and folds again with collapse, the pin untouched', async () => {
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(aside().className).toContain('w-60');
+      expect(room().className).toContain('w-60');
+      expect(pinned()).toBe(false);
+      // The pin says it is open, and folds it for the visit too.
+      expect(pin()!.getAttribute('aria-pressed')).toBe('true');
+      await act(async () => button('Collapse sidebar')!.click());
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+      await act(async () => button('Keep sidebar open')!.click());
+      await act(async () => pin()!.click());
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+    });
+
+    it('returns to the person’s usual state on leaving the editor, and folds on each new visit', async () => {
+      // Pinned open: opened for the visit, then elsewhere, still open as pinned.
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      await renderAt('/dashboard/content/library');
+      expect(aside().className).toContain('w-60');
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      await renderAt('/dashboard/action-center');
+      expect(aside().className).toContain('w-60');
+
+      // Left to hide: opened for the visit, then folded again elsewhere, as they keep it.
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(aside().className).toContain('w-60');
+      expect(pinned()).toBe(true);
+      await renderAt('/dashboard/content/library');
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(true);
+    });
+
+    it('stays open for the visit from one draft to another', async () => {
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      await renderAt('/dashboard/content/editor/d2');
+      expect(aside().className).toContain('w-60');
+    });
+
+    it('still opens over the page while the pointer rests on the rail', async () => {
+      vi.useFakeTimers();
+      await renderAt(DRAFT);
+      await act(async () => {
+        aside().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(300);
+      });
+      expect(aside().className).toContain('w-60');
+      // Over the page: the editor keeps its room.
+      expect(room().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+    });
+
+    it('is the usual sidebar on Content’s own pages, the Editor tab among them', async () => {
+      for (const path of [
+        '/dashboard/content/editor',
+        '/dashboard/content',
+        '/dashboard/content/library',
+        '/dashboard/content/123',
+      ]) {
+        await renderAt(path);
+        expect(aside().className, path).toContain('w-60');
+      }
     });
   });
 });

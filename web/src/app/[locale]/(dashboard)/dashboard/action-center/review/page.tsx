@@ -18,9 +18,9 @@ import {
 import type { TaskDetailsEdit } from '@/lib/action-center/task-details';
 import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
 import { actionCode } from '@/lib/action-center/action-ref';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
 import { TaskDetailForm, TaskDetailView } from '@/components/action-center/task-detail';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -48,12 +48,14 @@ export default function ActionCenterReviewPage() {
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
         {tToday('backToToday')}
       </Link>
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('subtitle')}</p>
-        </div>
-      </HeaderWithAiUsage>
+      {/* One title for the Action Center (the redesign); this page's line under it,
+          led by its name, since no tab shows it. */}
+      <ActionCenterHeader
+        page={t('title')}
+        subtitle={t.rich('subtitleNamed', {
+          name: (chunks) => <span className="font-medium text-foreground">{chunks}</span>,
+        })}
+      />
       <ActionCenterTabs />
       {brand ? (
         <ReviewContent key={brand.id} brandId={brand.id} />

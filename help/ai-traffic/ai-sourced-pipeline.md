@@ -4,14 +4,14 @@ route: /dashboard/traffic
 keywords: [ai-sourced pipeline, ai-sourced contacts, ai revenue, hubspot deals, revenue from ai answers, ai-influenced deals]
 synonyms: [which deals came from chatgpt, crm revenue from ai, contacts from ai answers, hubspot ai report, pipeline by ai engine]
 plan: growth
-updated: 2026-11-10
-last_checked: 2026-11-10
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [web/messages/en.json]
 ---
-**AI-sourced pipeline** on the AI Traffic page shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above.
+**AI-sourced pipeline**, on the **Conversions** tab of the AI Traffic page, shows which HubSpot contacts, deals and revenue came from AI answers, by AI engine and landing page. It needs HubSpot connected for the brand, with **Mark contacts who came from an AI answer** allowed, and the Growth plan or above.
 
 ## What the numbers mean
 
@@ -28,6 +28,6 @@ HubSpot marks some contacts with its own **AI Referrals** traffic source. Those 
 
 ## When it updates
 
-Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** on the HubSpot card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.
+Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** in HubSpot's panel: click the **HubSpot** card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.
 
 When the brand switches to another HubSpot account, or disconnects HubSpot, the contacts and deals read from the old account are removed at once. With a new account, the section fills again after its first read.
