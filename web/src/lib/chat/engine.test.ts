@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { APICallError } from 'ai';
 import { MockLanguageModelV3, simulateReadableStream } from 'ai/test';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { z } from 'zod';
 import type { FakeSupabase } from './testing/fake-supabase';
 import {
@@ -1925,6 +1925,13 @@ describe('the fact check (W1-21)', () => {
   });
 
   it('keeps the period the app reads, named with its unit, as no metric', async () => {
+    // A fixed day that isn't the 30th: on the 30th of a month today's date in
+    // the data holds a 30, and the bare "30 visits" would pass as read.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-12T12:00:00Z'));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     useModels([READY], [text('Over the last 30 days you are up 37%, with 30 visits.')]);
     const runId = await turn(ADMIN, 'How are we doing?');
     const streamed = ofType(await eventsOf(runId), 'text.delta')
