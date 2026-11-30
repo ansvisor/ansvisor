@@ -26,6 +26,7 @@ function query(table) {
   const filters = [];
   const matchingRows = () => {
     const source = rows[table] ?? null;
+    if (table !== 'webhook_configs') return source;
     if (Array.isArray(source)) {
       return source.filter((row) => filters.every((matches) => matches(row)));
     }
