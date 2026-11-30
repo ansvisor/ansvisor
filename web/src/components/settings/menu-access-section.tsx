@@ -56,7 +56,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { MenuManagersCard, MenuPeopleCard } from '@/components/settings/menu-access-people';
 import { InfoTip } from '@/components/settings/info-tip';
-import { RoleDot } from '@/components/settings/role-dot';
+import { ROLE_CHECKBOX, RoleDot } from '@/components/settings/role-dot';
 import { cn } from '@/lib/utils';
 
 const MENU_ROLES: MenuRole[] = ['manager', 'analyst', 'agency_partner'];
@@ -429,13 +429,19 @@ function RolesView({
                         )}
                       </TableCell>
                       <TableCell className="px-1 text-center">
-                        <Checkbox checked disabled aria-label={t('adminSees', { section: name })} />
+                        <Checkbox
+                          checked
+                          disabled
+                          className={ROLE_CHECKBOX.admin}
+                          aria-label={t('adminSees', { section: name })}
+                        />
                       </TableCell>
                       {MENU_ROLES.map((role) => (
                         <TableCell key={role} className="px-1 text-center">
                           <Checkbox
                             checked={always || !settings.roles[role].includes(entry.section)}
                             disabled={always}
+                            className={ROLE_CHECKBOX[role]}
                             onCheckedChange={(checked) =>
                               toggle(role, entry.section, checked === true)
                             }
