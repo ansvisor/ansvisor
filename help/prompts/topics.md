@@ -4,14 +4,14 @@ route: /dashboard/prompts/topics
 keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-21
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx]
 ---
-**Topics** is a tab of the **Prompts** page. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
+**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
 
 The **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).
 
@@ -40,6 +40,8 @@ The **Topic leaderboard** has a row per topic:
 Click **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Last run** to sort by it; the table opens sorted by Visibility. Click a topic to open its page.
 
 ## The buttons beside the tabs
+
+At the right of the tabs, after the date range:
 
 - **Add Topic** creates a new, empty topic.
 - **Export CSV** downloads the leaderboard as a CSV file.

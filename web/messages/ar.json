@@ -804,7 +804,7 @@
     "promptSuggestions": "اقتراحات الـ Prompts",
     "topics": "المواضيع",
     "queryFanouts": "عمليات fan-out للاستعلامات",
-    "promptsInsights": "الرؤى",
+    "promptsInsights": "الأحجام",
     "contentOpportunities": "الفرص",
     "contentLibrary": "المكتبة",
     "contentPlan": "الخطة",
@@ -987,7 +987,7 @@
       "overview": "نظرة عامة",
       "mentions": "الإشارات",
       "citations": "الإحالات",
-      "products": "ظهور المنتج"
+      "products": "المنتجات"
     },
     "pageName": {
       "mentions": "الظهور · الإشارات",
@@ -1022,6 +1022,7 @@
       "gaps": "تعذر تحميل فجوات المنافسين",
       "sections": "تعذر تحميل بعض الأقسام، لذا تم استبعادها."
     },
+    "askWhy": "اسأل Chat عن السبب",
     "trackingStopped": "توقف التتبع"
   },
   "actionCenter": {
@@ -4771,8 +4772,8 @@
       "step": "قراءة إجابات الذكاء الاصطناعي"
     },
     "promptInsights": {
-      "name": "قراءة تحليلات الـ Prompt",
-      "step": "قراءة Prompts · التحليلات"
+      "name": "قراءة أحجام الـ Prompt",
+      "step": "قراءة Prompts · الأحجام"
     },
     "overviewSummary": {
       "name": "قراءة النظرة العامة للعلامة التجارية",
@@ -10964,6 +10965,7 @@
       "upMost": "الأكثر ارتفاعًا:",
       "downMost": "الأكثر انخفاضًا:",
       "vs": "مقابل {from} – {to}",
+      "askWhyText": "لماذا تغيّر معدل ظهورنا؟ {summary}",
       "copy": "نسخ الملخص",
       "copied": "تم نسخ الملخص",
       "copyFailed": "تعذر نسخ الملخص. حدد النص وانسخه يدويًا."
@@ -10996,6 +10998,9 @@
       "loadFailed": "تعذّر تحميل سلامة البيانات",
       "footnote": "المتوقعة = Prompts المتتبَّعة اليوم × المواقع × الأيام منذ إضافة كل Prompt. اليوم الذي لا توجد فيه إجابة يُحتسب غير متتبَّع، ولا يُحتسب أبدًا بلا ذكر.",
       "pausedNote": "قد يظهر Prompt متوقف مؤقتًا لفترة على أنه مفقود في تلك الأيام. تُحتسب إجابات اليوم فور وصولها، ولا تُحتسب أبدًا مفقودة.",
+      "runNote": "تحسب آخر 24 ساعة آخر تشغيل مكتمل: الإجابة التي لم يجلبها ذلك التشغيل تُحسب مفقودة.",
+      "scopePrompts": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}}",
+      "scopeLocations": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}} في {locations, plural, zero {# موقع Prompt} one {موقع Prompt واحد} two {# موقعا Prompt} few {# مواقع Prompt} many {# موقع Prompt} other {# موقع Prompt}}",
       "range": {
         "24h": "آخر 24 ساعة",
         "7d": "آخر 7 أيام",
@@ -11055,7 +11060,7 @@
       "pin": "تثبيت",
       "pinTitle": "تثبيت ما يصل إلى 5 منافسين",
       "pinMenu": "المنافسون على المخطط",
-      "pinLimit": "ما يصل إلى 5 منافسين",
+      "pinLimit": "حتى 5 · الاختيار الجديد يحل محل الأقدم",
       "pinFailed": "تعذر حفظ المنافسين المثبتين.",
       "promptsAdded": "{count, plural, zero {تمت إضافة # Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة اثنين من Prompts} few {تمت إضافة # Prompts} many {تمت إضافة # Prompts} other {تمت إضافة # Prompts}} · {date}",
       "windowRolling": "فترة متجددة مدتها {days} يومًا تنتهي في {date} · {count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
@@ -16455,7 +16460,7 @@
       "seeAll": "عرض الكل",
       "keywordIn": "{keyword} (في {count} Prompt)",
       "noKeywords": "لا توجد بيانات كلمات مفتاحية بعد",
-      "back": "العودة إلى رؤى الـ Prompts",
+      "back": "العودة إلى الأحجام",
       "description": "مجموعات كلمات مفتاحية مجمّعة عبر الـ Prompts التي تم تحليلها.",
       "clustersTitle": "مجموعات المواضيع",
       "clustersSub": "كلمات مفتاحية فريدة",
@@ -16705,10 +16710,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "المُتتبَّعة: {count, number}",
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك} zero {لم يتبقَّ أي موقع Prompt في خطتك} one {تبقّى موقع Prompt واحد في خطتك} two {تبقّى موقعا Prompt في خطتك} few {تبقّت # مواقع Prompt في خطتك} many {تبقّى # موقع Prompt في خطتك} other {تبقّى # موقع Prompt في خطتك}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "الرؤى"
+        "fanouts": "عمليات fan-out",
+        "volumes": "الأحجام"
       },
       "addPrompt": "إضافة Prompt",
       "moreActions": "المزيد من الإجراءات",
@@ -16718,7 +16728,6 @@
       "locationsUsed": "تم استخدام {used} / {limit} من مواقع الـ Prompt",
       "planEnded": "انتهت خطتك: لا يتم تتبع Prompts حتى تختار خطة",
       "view": {
-        "label": "قائمة الـ Prompts",
         "tracked": "المُتتبَّعة",
         "suggestions": "الاقتراحات"
       },
@@ -17806,7 +17815,7 @@
     "paid": {
       "pending": "تتم القراءة الآن. ستكون جاهزة خلال يوم.",
       "noVolume": "حلل الحجم أولاً. تتم قراءة المؤشرات وقسم \"طرح الناس أسئلة أيضًا\" وYouTube للكلمة المفتاحية التي يجدها تحليل الحجم.",
-      "noVolumeLink": "فتح تحليلات Prompts",
+      "noVolumeLink": "فتح Prompts · الأحجام",
       "noKeyword": "لا يوجد شيء لقراءته: لا يعرض Google أي عمليات بحث للكلمات المفتاحية الخاصة بهذا الـ Prompt.",
       "off": "لم تتم القراءة بعد. لم يتم تفعيل عمليات القراءة الأسبوعية بعد.",
       "notRead": "لم تتم القراءة بعد. تتم قراءته مرة واحدة تقريباً في الأسبوع."
@@ -17856,6 +17865,7 @@
         "moverUp": "يعود معظم الارتفاع إلى <b>{platform} ({change})</b>.",
         "companionsOne": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b>.",
         "companionsTwo": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b> و<b>{second}</b>.",
+        "askWhyText": "لماذا تغيّرت الإشارات إلينا؟ {summary}",
         "period": "{days, plural, zero {أيام} one {يوم} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
         "period24h": "24 ساعة",
         "basis": "تم إنشاؤه من الإجماليات باستخدام قالب ثابت، دون استدعاء LLM · {range} · {answers, plural, zero {# إجابة متتبعة} one {إجابة متتبعة واحدة} two {إجابتان متتبعتان} few {# إجابات متتبعة} many {# إجابة متتبعة} other {# إجابة متتبعة}} · {mentions, plural, zero {# إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}"
@@ -18122,6 +18132,8 @@
       "scoreTip": "مذكور في {mentionAnswers} من الإجابات · تمت الإشارة إليه في {citationAnswers} · عامل الموضع {position} · {mentions} من الإشارات · {citations} من الاقتباسات"
     },
     "selected": "محدد",
+    "showMore": "{count, plural, zero {إظهار المزيد} one {إظهار منافس آخر} two {إظهار منافسَين آخرَين} few {إظهار # منافسين آخرين} many {إظهار # منافسًا آخر} other {إظهار # منافس آخر}}",
+    "showFewer": "عرض أقل",
     "rank": {
       "short": "#{rank}",
       "label": "المرتبة {rank} حسب نتيجة الظهور",
@@ -18323,6 +18335,13 @@
     "kpiUniqueDomainsSub": "{urls} من عناوين URL الفريدة",
     "kpiAvgPerResult": "متوسط الاستشهادات لكل نتيجة",
     "kpiAvgPerResultSub": "عدد الروابط لكل إجابة ذكاء اصطناعي",
+    "summary": {
+      "label": "الملخص",
+      "citations": "{count, plural, other {<b>#</b> من الاستشهادات}} عبر {results, plural, other {# من النتائج المتتبعة}}",
+      "domains": "{count, plural, other {<b>#</b> من النطاقات}}",
+      "topSource": "المصدر الأكثر استشهادًا به هو <b>{domain}</b> ({share})",
+      "askWhyText": "لماذا تغيّرت استشهاداتنا؟ {summary}"
+    },
     "sourcesTitle": "أهم المصادر",
     "sourceTypesTitle": "أنواع المصادر",
     "tabDomains": "النطاقات",
@@ -18956,8 +18975,6 @@
       "verifiedDetail": "لم توضح OpenAI كيفية منح شارة البائع المعتمد، وفي الاختبارات المبكرة تم استبعاد المتاجر التي لا تملكها من الإجابات. حتى تقدم مزيداً من التفاصيل، أرسل خلاصة منتجات مباشرة."
     },
     "page": {
-      "allTime": "كل الأوقات",
-      "last": "آخر {period}",
       "allPlatforms": "كل المنصات",
       "allRegions": "كل المناطق",
       "noProducts": "لم يتم العثور على منتجات تطابق عوامل التصفية.",
@@ -19320,12 +19337,19 @@
     "newCount": "+{count} جديد"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "ملغى",
+      "pastDue": "متأخر السداد",
+      "trialing": "تجربة",
+      "active": "نشط"
+    },
     "integrations_timedOut": "انتهت مهلة الاتصال — حاول مجددًا.",
     "integrations_connectedToast": "تم ربط {label}",
     "title": "الإعدادات",
     "description": "إدارة إعدادات مشروعك وحسابك.",
     "account": "الحساب",
     "accountDescription": "ملفك الشخصي وتفاصيل تسجيل الدخول.",
+    "profile": "الملف الشخصي",
     "general": "عام",
     "apiKeys": "مفاتيح MCP وAPI",
     "team": "الفريق",
@@ -19795,6 +19819,37 @@
         }
       }
     },
+    "languageTime": {
+      "title": "اللغة والوقت",
+      "description": "منطقتك الزمنية ولغة شاشاتك، لك وحدك."
+    },
+    "appearance": {
+      "title": "المظهر",
+      "theme": {
+        "title": "السمة",
+        "hint": "متاحة أيضاً بنقرة واحدة أسفل القائمة الجانبية (رمز الشمس / القمر).",
+        "system": "النظام",
+        "light": "فاتح",
+        "dark": "داكن"
+      },
+      "sidebar": {
+        "title": "الشريط الجانبي",
+        "hint": "مثل زر التثبيت أسفل القائمة.",
+        "keepOpen": "إبقاؤه مفتوحاً",
+        "keepOpenHint": "تبقى القائمة مثبّتة بجانب الصفحة.",
+        "autoHide": "إخفاء تلقائي",
+        "autoHideHint": "يتقلّص إلى أيقونات عند ابتعاد المؤشر، ويُفتح مجدداً عند المرور فوقه."
+      },
+      "openIn": {
+        "title": "افتح Ansvisor على",
+        "hint": "المكان الذي تصل إليه بعد تسجيل الدخول.",
+        "chat": "الدردشة",
+        "workspace": "مساحة العمل",
+        "last": "آخر استخدام",
+        "saved": "تم الحفظ لتسجيل دخولك التالي",
+        "saveFailed": "تعذر الحفظ. يُرجى إعادة المحاولة."
+      }
+    },
     "save": "حفظ التغييرات",
     "saved": "تم حفظ التغييرات!",
     "signOut": "تسجيل الخروج",
@@ -20103,6 +20158,8 @@
     "planNotStarted": "ابدأ بالفترة التجريبية المجانية لمدة {days} يومًا، أو ادفع سنة مقدمًا. في الحالتين تضيف بطاقة في صفحة الدفع الآمنة من Stripe.",
     "checkoutFailed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
     "planAdminOnly": "يمكن للمسؤولين فقط شراء الخطة أو تغييرها. اطلب ذلك من مسؤول في مؤسستك.",
+    "planManaged": "تُدار خطتك بموجب عقد. لتغييرها، اتصل بنا.",
+    "contactToChangeOrCancel": "اتصل بنا لتغيير خطتك أو إلغائها",
     "seeAllPlanFeatures": "عرض كل ما تتضمنه كل خطة",
     "switchToAnnual": "التحويل إلى الفوترة السنوية",
     "switchToMonthly": "التحويل إلى الفوترة الشهرية",
@@ -20167,15 +20224,6 @@
     "subscriptionCanceled": "تم إلغاء اشتراكك.",
     "needCustomPlan": "هل تحتاج إلى خطة مخصصة؟",
     "customPlanDescription": "للشركات الكبيرة والوكالات التي تدير حضورها في الذكاء الاصطناعي على نطاق واسع. ابتداءً من ${price} شهريًا.",
-    "customPlanPoints": [
-      "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
-      "جميع محركات الإجابة، وClaude بموجب عقد",
-      "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
-      "SSO / SAML ودعم ذو أولوية واتفاقية مستوى خدمة",
-      "الفوترة بالفاتورة والوصول إلى API",
-      "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
-    ],
-    "customPlanPointsChat": ["المحادثة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون بمفردهم"],
     "planCards": {
       "expandable": "+ إضافات",
       "expandableHint": "يمكن لخطة Growth إضافة المزيد من ذلك في أي وقت من الإعدادات › الفوترة: تتبع إضافي وعلامات تجارية إضافية وشحن رصيد استخدام الذكاء الاصطناعي.",
@@ -20186,19 +20234,29 @@
       "customName": "مخصص",
       "customTagline": "للشركات الكبيرة والوكالات التي تدير ظهور الذكاء الاصطناعي على نطاق واسع.",
       "customFrom": "ابتداءً من",
+      "lines": {
+        "chatAgents": "الدردشة والوكلاء",
+        "fullAuto": "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم",
+        "mcpApi": "الوصول إلى MCP وAPI",
+        "multiRegion": "تتبع متعدد المناطق",
+        "whiteLabel": "تقارير وتصديرات بعلامة تجارية مخصصة",
+        "lookerStudio": "Looker Studio",
+        "customStart": "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
+        "allEngines": "جميع محركات الإجابة، وClaude بموجب عقد",
+        "unlimitedContent": "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
+        "ssoSupport": "SSO / SAML ودعم ذو أولوية وSLA",
+        "invoiceApi": "الدفع بالفاتورة والوصول إلى API",
+        "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
+      },
       "starter": {
         "tagline": "للفرق الصغيرة التي تبدأ في مراقبة ظهور الذكاء الاصطناعي وتحسينه.",
         "engines": "منصتان للذكاء الاصطناعي",
-        "enginesHint": "ChatGPT وGoogle Gemini",
-        "extras": ["الوصول إلى MCP وAPI"],
-        "extrasChat": ["الدردشة والوكلاء"]
+        "enginesHint": "ChatGPT وGoogle Gemini"
       },
       "growth": {
         "tagline": "للفرق الآخذة في النمو التي ترغب في مراقبة الظهور على منصات الذكاء الاصطناعي وتحسين المحتوى للبحث بالذكاء الاصطناعي.",
         "engines": "5 منصات للذكاء الاصطناعي",
-        "enginesHint": "ChatGPT وGoogle Gemini وGoogle AI Overviews وGoogle AI Mode وBing AI Mode",
-        "extras": ["تتبع متعدد المناطق", "تقارير وتصديرات بعلامة تجارية مخصصة", "Looker Studio"],
-        "extrasChat": ["الدردشة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم"]
+        "enginesHint": "ChatGPT وGoogle Gemini وGoogle AI Overviews وGoogle AI Mode وBing AI Mode"
       },
       "brands": "{count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتان تجاريتان} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}}",
       "unlimitedBrands": "علامات تجارية غير محدودة",

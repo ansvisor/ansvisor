@@ -12,7 +12,7 @@ import {
 import { useTranslations } from 'next-intl';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
 import { useSearchParams } from 'next/navigation';
-import { FileText, FlaskConical, Loader2, Play } from 'lucide-react';
+import { FileChartColumn, FlaskConical, Loader2, Play } from 'lucide-react';
 import { toast } from 'sonner';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -87,6 +87,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   }, [tInsights]);
 
   const [actionsSlot, setActionsSlot] = useState<HTMLElement | null>(null);
+  const [dateRangeSlot, setDateRangeSlot] = useState<HTMLElement | null>(null);
   const [refreshes, setRefreshes] = useState(0);
   const refresh = useCallback(() => setRefreshes((n) => n + 1), []);
 
@@ -315,6 +316,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   const value = useMemo<BrandVisibilityShell>(
     () => ({
       actionsSlot,
+      dateRangeSlot,
       refreshes,
       isRunning,
       runAll: canRun ? stableRunAll : undefined,
@@ -326,6 +328,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
     }),
     [
       actionsSlot,
+      dateRangeSlot,
       refreshes,
       isRunning,
       canRun,
@@ -378,18 +381,21 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
           />
         )}
 
-        {/* The tabs, and on their row's right the actions (the redesign's
-            header): the tab's own and Reports as icons named on hover, then
-            Run All, the one word button. */}
+        {/* The tabs, and on their row's right the tab's date range, a thin
+            divider and the actions (the redesign's header): the tab's own and
+            Reports as icons named on hover, then Run All, the one word button. */}
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="min-w-0 max-w-full">
             <BrandVisibilityTabs current={tab} prefetch={warm} />
           </div>
           <div
             data-slot="visibility-actions"
-            className="flex shrink-0 flex-wrap items-center gap-1"
+            // On a line of its own when the tabs leave no room, still at the right.
+            className="ms-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1"
           >
-            {/* The tab's own actions (Formulas, Export CSV, Copy summary) land here. */}
+            {/* The tab's date range lands here (TabDateRange), then its own
+                actions (Formulas, Export CSV, Copy summary). */}
+            <div ref={setDateRangeSlot} className="contents" data-testid="tab-date-range" />
             <div ref={setActionsSlot} className="contents" data-testid="tab-actions" />
             <HeaderIconAction label={t('actions.reports')}>
               <Link
@@ -400,7 +406,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
                   'text-muted-foreground',
                 )}
               >
-                <FileText className="h-4 w-4" />
+                <FileChartColumn className="h-4 w-4" />
               </Link>
             </HeaderIconAction>
             {/* Self-host only, for admins and managers. */}

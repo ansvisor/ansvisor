@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import trMessages from '../../../messages/tr.json';
+import { mergeMessages, type Messages } from '@/i18n/messages';
 import { DemoBrandProvider } from '@/components/providers/demo-brand-provider';
 import { PlanProvider } from '@/components/providers/plan-provider';
 import { BillingSection } from './billing-section';
@@ -80,10 +82,15 @@ let root: Root;
 /** Stripe's subscription, when a test has one; else the organization's row stands. */
 let stripe: Record<string, unknown> | null = null;
 
-async function render(everSubscribed: boolean) {
+async function render(everSubscribed: boolean, locale: 'en' | 'tr' = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={
+          locale === 'tr' ? mergeMessages(messages as unknown as Messages, trMessages) : messages
+        }
+      >
         <PlanProvider planId="starter" subscriptionActive={false}>
           <DemoBrandProvider everSubscribed={everSubscribed}>
             <BillingSection />
@@ -149,6 +156,17 @@ describe('BillingSection', () => {
     expect(container.textContent).not.toContain('No plan yet');
     expect(container.textContent).toContain('Choose a plan');
     expect(switcher).toHaveBeenLastCalledWith(expect.objectContaining({ trialOffered: false }));
+  });
+
+  // Owner (30 Nov 2026): the status badge read "Active" in Turkish too.
+  it('names the subscription status in the interface language', async () => {
+    org = { plan: 'starter', subscription_status: 'trialing' };
+    await render(true, 'tr');
+    await act(async () => {
+      switcher.mock.lastCall![0].onUpdate({ planId: 'starter', status: 'active' });
+    });
+    expect(container.textContent).toContain('Aktif');
+    expect(container.textContent).not.toContain('Active');
   });
 
   it('reads the AI usage again once the plan changes, as a trial bought starts at 0', async () => {

@@ -26,18 +26,16 @@ import { writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { listMentions } from '@/lib/visibility-reads';
 import type { Competitor } from '@/types';
-import { FilterSelect } from './_filter-bar';
 import type { MentionNames } from './_mention-parts';
 import { MentionsTable } from './_mentions-table';
 import { ResponseDrawer } from './_response-drawer';
 import { useMentionActions } from './_use-mention-actions';
 import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
+import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { readKey } from '@/components/brand-visibility/read-cache';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
-
-const ANY = '__any__';
 
 type Loaded =
   | { brandId: string; key: string; status: 'ok'; list: MentionsList | null }
@@ -248,60 +246,55 @@ export function MentionsListTab({
     [brandKey, competitors],
   );
 
+  // The table's own choices, compact as the filters above (the redesign): "Sort: Newest".
   const controls = (
-    <div className="flex flex-wrap items-end gap-3">
+    <div className="flex flex-wrap items-center gap-2">
       <FilterSelect
         label={t('sentiment')}
-        value={table.sentiment || ANY}
-        items={[
-          { value: ANY, label: t('allSentiments') },
+        value={table.sentiment}
+        allLabel={t('allSentiments')}
+        options={[
           { value: 'positive', label: tSentiment('positive') },
           { value: 'neutral', label: tSentiment('neutral') },
           { value: 'negative', label: tSentiment('negative') },
         ]}
-        onChange={(v) =>
-          patch({ sentiment: !v || v === ANY ? '' : (v as MentionsTableState['sentiment']) })
-        }
-        className="w-36"
+        onChange={(v) => patch({ sentiment: v as MentionsTableState['sentiment'] })}
       />
       <FilterSelect
         label={t('coMentioned')}
-        value={table.competitor || ANY}
-        items={[
-          { value: ANY, label: t('anyCompetitor') },
+        value={table.competitor}
+        allLabel={t('anyCompetitor')}
+        allShown={t('anyCompetitor')}
+        options={[
           { value: NO_COMPETITOR, label: t('noCompetitor') },
           ...competitors.map((c) => ({ value: c.id, label: c.name })),
         ]}
-        onChange={(v) => patch({ competitor: !v || v === ANY ? '' : v })}
-        className="w-44"
+        onChange={(competitor) => patch({ competitor })}
       />
       <FilterSelect
         label={t('groupBy')}
-        value={table.group || ANY}
-        items={[
-          { value: ANY, label: t('noGrouping') },
+        value={table.group}
+        allLabel={t('noGrouping')}
+        allShown={t('noGrouping')}
+        options={[
           { value: 'prompt', label: t('groupPrompt') },
           { value: 'platform', label: t('groupPlatform') },
         ]}
-        onChange={(v) =>
-          patch({ group: !v || v === ANY ? '' : (v as MentionsTableState['group']) })
-        }
-        className="w-32"
+        onChange={(v) => patch({ group: v as MentionsTableState['group'] })}
       />
       <FilterSelect
         label={t('sort')}
         value={table.sort}
-        items={[
+        options={[
           { value: 'newest', label: t('sortNewest') },
           { value: 'oldest', label: t('sortOldest') },
           { value: 'co_mentions', label: t('sortCoMentions') },
           { value: 'negative', label: t('sortNegative') },
         ]}
         onChange={(v) => patch({ sort: (v as MentionsTableState['sort']) || 'newest' })}
-        className="w-40"
       />
       {loaded?.status === 'ok' && loaded.list && (
-        <span className="ms-auto pb-1.5 text-xs text-muted-foreground tabular-nums">
+        <span className="ms-auto text-xs text-muted-foreground tabular-nums">
           {t('summary', { responses: loaded.list.total, prompts: loaded.list.prompts })}
         </span>
       )}

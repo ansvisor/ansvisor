@@ -4,6 +4,9 @@ import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Copy, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
+import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TONE_TEXT } from './kpi-format';
 import { summaryContext, summaryFacts, summaryText, type SummaryInput } from './summary-format';
@@ -12,8 +15,10 @@ import { summaryContext, summaryFacts, summaryText, type SummaryInput } from './
  * The summary line above the KPI cards (VIS-006), as in the v2 mockup: the
  * Visibility score and change, the rank and the gap to the neighbouring
  * brand, the platforms that moved most, and what the change compares. A fixed
- * template over numbers the page already shows; Copy puts the same line on
- * the clipboard as text.
+ * template over numbers the page already shows. At its end (the redesign),
+ * "Ask why in Chat" opens Chat's side panel with the question and this line
+ * in its box, unsent, and Copy, an icon named on hover, puts the same line
+ * on the clipboard as text.
  */
 export function SummaryLine(props: SummaryInput) {
   const t = useTranslations('insights.summary');
@@ -24,11 +29,12 @@ export function SummaryLine(props: SummaryInput) {
   const context = summaryContext(input, t, tCompare);
   if (facts.length === 0 && !context) return null;
 
+  const text = summaryText(facts, context);
   const copy = async () => {
     try {
       // Missing outside a secure context (e.g. a self-hosted install over http).
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(summaryText(facts, context));
+      await navigator.clipboard.writeText(text);
       toast.success(t('copied'));
     } catch {
       toast.error(t('copyFailed'));
@@ -72,15 +78,18 @@ export function SummaryLine(props: SummaryInput) {
           {context}
         </span>
       )}
-      <button
-        type="button"
-        onClick={copy}
-        aria-label={t('copy')}
-        title={t('copy')}
-        className="inline-flex h-7 w-7 items-center justify-center rounded-md border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <Copy className="h-3.5 w-3.5" />
-      </button>
+      <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
+      <HeaderIconAction label={t('copy')}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={copy}
+          aria-label={t('copy')}
+          className="text-muted-foreground"
+        >
+          <Copy className="h-3.5 w-3.5" />
+        </Button>
+      </HeaderIconAction>
     </section>
   );
 }

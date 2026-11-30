@@ -70,6 +70,20 @@ export function trendLines<E extends Entity>(
   ];
 }
 
+/**
+ * The pins after a competitor is ticked or unticked in the chart's menu.
+ * Unticking drops it, but never the last one: an empty list brings back the
+ * automatic four. Ticking adds it at the end, and with the chart full the
+ * oldest pick leaves, so a new one needs no untick first (owner, 30 Nov 2026).
+ * Null when nothing changes.
+ */
+export function nextPins(onChart: readonly string[], key: string): string[] | null {
+  if (onChart.includes(key)) {
+    return onChart.length > 1 ? onChart.filter((k) => k !== key) : null;
+  }
+  return [...onChart.slice(Math.max(0, onChart.length - MAX_PINNED_COMPETITORS + 1)), key];
+}
+
 export interface TrendMarkerData {
   promptsAdded: { day: string; count: number }[];
   /** The active "AI visibility" Action Center KPI's target; null without one. */

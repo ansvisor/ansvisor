@@ -4269,11 +4269,13 @@ export type Database = {
           focus_prompted_at: string | null
           home_seen_at: string | null
           home_view: string
+          last_mode: string | null
           legacy_imported_at: string | null
           memory_enabled: boolean
           menu_open: boolean
           model: string | null
           notify_via: string
+          open_in: string
           page_open: string
           panel_on_pages: boolean
           panel_size: string
@@ -4297,11 +4299,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -4325,11 +4329,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -9163,7 +9169,9 @@ export type Database = {
       }
       brand_data_health: {
         Args: {
+          p_asked_before?: string
           p_brand_id: string
+          p_complete_to?: string
           p_day_from?: string
           p_day_to?: string
           p_known_cities?: string[]
@@ -9175,6 +9183,8 @@ export type Database = {
           expected: number
           last_answer_at: string | null
           platform: string
+          prompt_locations: number
+          prompts: number
           received: number
         }[]
       }

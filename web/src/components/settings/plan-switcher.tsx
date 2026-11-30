@@ -19,6 +19,7 @@ import {
 } from '@/components/billing/plan-start';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -31,6 +32,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   CONTACT_SALES_URL,
+  PLAN_ORDER,
   PLANS,
   PRICING_URL,
   SUBSCRIBABLE_PLANS,
@@ -58,9 +60,12 @@ import { HoverDetail } from './info-tip';
 import { useBillingPortal } from './use-billing-portal';
 import { trackCancelOpened, trackReactivated } from '@/lib/billing/cancel-events';
 import {
+  CUSTOM_PLAN_LINES,
+  CUSTOM_PLAN_LINES_CHAT,
   aiUsageMultiple,
   usePlanCardsChatMetered,
   usePlanFeatures,
+  usePlanLines,
   type PlanFeature,
 } from './plan-features';
 
@@ -101,6 +106,7 @@ export function PlanSwitcher({
   const locale = intlLocaleOf(useLocale());
   const caughtError = useCaughtErrorText();
   const planFeatures = usePlanFeatures();
+  const planLines = usePlanLines();
   // Buying or changing the plan charges the organization's card: admins only,
   // as the subscription route checks.
   const { canAdmin } = useUserRole();
@@ -128,6 +134,10 @@ export function PlanSwitcher({
   // starts a new one through Stripe Checkout (the workspace is read-only
   // until then).
   const ended = subscriptionEnded(subscription.status);
+  // A plan the app doesn't sell (Enterprise, a custom contract): it changes
+  // or ends through us, never from a card (owner, 2026-11-30). The cards
+  // show the other plans for reference, with a way to contact us.
+  const managed = !ended && !SUBSCRIBABLE_PLANS.includes(currentPlanId);
   // With no plan active, a plan starts as the plan dialog does: one choice
   // above the cards (the free trial for a workspace that never had a plan,
   // monthly with the first-month offer, or a year), then a card's button.
@@ -261,31 +271,37 @@ export function PlanSwitcher({
       ...(aiUsage
         ? [{ text: tCards('aiUsageCustom', { count: aiUsage }), hint: tCards(hint) }]
         : []),
-      ...(chatMetered ? (t.raw('customPlanPointsChat') as string[]) : []).map((text) => ({ text })),
-      ...(t.raw('customPlanPoints') as string[]).map((text) => ({ text })),
+      ...planLines(chatMetered ? CUSTOM_PLAN_LINES_CHAT : []),
+      ...planLines(CUSTOM_PLAN_LINES),
     ];
   }
 
+  /**
+   * Whether a plan is above the current one. A plan missing from the order
+   * is never taken as below the others, so it never makes every plan an upgrade.
+   */
   function isUpgrade(targetPlan: PlanId): boolean {
-    const order = SUBSCRIBABLE_PLANS;
-    return order.indexOf(targetPlan) > order.indexOf(currentPlanId);
+    const from = PLAN_ORDER.indexOf(currentPlanId);
+    const to = PLAN_ORDER.indexOf(targetPlan);
+    return from !== -1 && to > from;
   }
 
   /**
    * The cards' lists, as the pricing page puts them: the first plan's in
    * full ("This includes"), each next one's "Everything in {plan}, plus" what
-   * the plan before it doesn't list word for word. The custom plan's follow
-   * the last paid plan's. Nothing is left out: a line both plans have is in
-   * the one before.
+   * the plan before it doesn't list (the same worded line, else the same
+   * words). The custom plan's follow the last paid plan's. Nothing is left
+   * out: a line both plans have is in the one before.
    */
   function featureList(planId: PlanId | 'custom') {
     const at = planId === 'custom' ? SUBSCRIBABLE_PLANS.length : SUBSCRIBABLE_PLANS.indexOf(planId);
     const before = at > 0 ? SUBSCRIBABLE_PLANS[at - 1] : null;
-    const shown = new Set(before ? planFeatures(before).map((f) => f.text) : []);
+    const lineOf = (f: PlanFeature) => f.id ?? f.text;
+    const shown = new Set(before ? planFeatures(before).map(lineOf) : []);
     const list = planId === 'custom' ? customPlanPoints() : planFeatures(planId);
     return {
       heading: before ? tCards('everythingIn', { plan: PLANS[before].name }) : tCards('includes'),
-      items: list.filter((f) => !shown.has(f.text)),
+      items: list.filter((f) => !shown.has(lineOf(f))),
     };
   }
 
@@ -314,7 +330,26 @@ export function PlanSwitcher({
 
   return (
     <div className="space-y-5">
-      {!canAdmin && <p className="text-sm text-muted-foreground">{t('planAdminOnly')}</p>}
+      {/* A contract plan changes through us, whoever asks: the way to reach us. */}
+      {managed ? (
+        <div
+          data-slot="plan-managed"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3"
+        >
+          <p className="text-sm">{t('planManaged')}</p>
+          <a
+            href={CONTACT_SALES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            <Mail />
+            {t('contactUs')}
+          </a>
+        </div>
+      ) : (
+        !canAdmin && <p className="text-sm text-muted-foreground">{t('planAdminOnly')}</p>
+      )}
       {ended && canAdmin && (
         <p className="text-sm text-muted-foreground">
           {trialOffered ? t('planNotStarted', { days: TRIAL_DAYS }) : t('planEnded')}
@@ -368,7 +403,7 @@ export function PlanSwitcher({
               ))}
             </div>
           )}
-          {trialing && period === 'month' && !subscription.firstMonthDiscount && (
+          {trialing && !managed && period === 'month' && !subscription.firstMonthDiscount && (
             <p className="text-xs text-muted-foreground">
               {t('firstMonthOffer', { code: FIRST_MONTH_CODE })}
             </p>
@@ -436,14 +471,17 @@ export function PlanSwitcher({
           const fullYear = plan.pricing ? plan.pricing.monthly * 12 : null;
           const planSaving = annualSaving(planId);
           // What its button does: buy it now during a trial; otherwise switch
-          // the period of the current plan, or change to this one.
-          const action = trialing
-            ? 'buy'
-            : isCurrent
-              ? period === currentInterval
-                ? null
-                : 'period'
-              : 'change';
+          // the period of the current plan, or change to this one. None on a
+          // contract plan: the note above the cards says to contact us.
+          const action = managed
+            ? null
+            : trialing
+              ? 'buy'
+              : isCurrent
+                ? period === currentInterval
+                  ? null
+                  : 'period'
+                : 'change';
 
           return (
             <Card
@@ -696,23 +734,37 @@ export function PlanSwitcher({
           )}
         </div>
       )}
-      {/* Cancelling is the admins', as changing the plan is: a quiet word at the bottom. */}
+      {/* Cancelling is the admins', as changing the plan is: a quiet word at
+          the bottom. A contract plan ends through us: the word says to contact us. */}
       {!(subscription.cancelAtPeriodEnd || !canAdmin || ended) && (
         <div className="flex justify-center border-t pt-4">
-          <button
-            type="button"
-            data-slot="cancel-subscription"
-            className="rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
-            onClick={() => {
-              trackCancelOpened(
-                { plan: currentPlanId, interval: currentInterval },
-                subscription.currentPeriodEnd,
-              );
-              setCancelOpen(true);
-            }}
-          >
-            {t('cancelSubscription')}
-          </button>
+          {managed ? (
+            <a
+              href={CONTACT_SALES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-slot="contact-to-cancel"
+              className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              {t('contactToChangeOrCancel')}
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-slot="cancel-subscription"
+              className="rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              onClick={() => {
+                trackCancelOpened(
+                  { plan: currentPlanId, interval: currentInterval },
+                  subscription.currentPeriodEnd,
+                );
+                setCancelOpen(true);
+              }}
+            >
+              {t('cancelSubscription')}
+            </button>
+          )}
         </div>
       )}
       {/* Mounted outside the button's branch: it still sends the answer once

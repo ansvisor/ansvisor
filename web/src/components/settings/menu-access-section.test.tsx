@@ -125,6 +125,17 @@ describe('MenuAccessSection', () => {
     expect(container.textContent).toContain('Analytics');
   });
 
+  // Owner (30 Nov 2026): each column's ticks take its role's colour, as its dot.
+  it('ticks each role column in the role’s colour', async () => {
+    await render();
+    expect(box('Admins see Visibility')?.className).toContain('data-[state=checked]:bg-violet-500');
+    expect(box('Manager sees Content')?.className).toContain('data-[state=checked]:bg-sky-500');
+    expect(box('Analyst sees Visibility')?.className).toContain(
+      'data-[state=checked]:bg-emerald-500',
+    );
+    expect(box('Manager sees Content')?.className).not.toContain('data-[state=checked]:bg-primary');
+  });
+
   it('lists Agents under the Action Center, every role seeing it until it is hidden', async () => {
     await render();
     for (const role of ['Manager', 'Analyst', 'Agency Partner']) {

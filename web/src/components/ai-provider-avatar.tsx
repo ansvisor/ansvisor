@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
+import { ENGINE_NAMES, platformLabel } from '@/config/platform-labels';
 import { cn } from '@/lib/utils';
 
-export type AIProviderKey =
+/** The engines with a mark of their own. */
+type KnownAIProvider =
   | 'openai'
   | 'anthropic'
   | 'google'
@@ -10,92 +12,104 @@ export type AIProviderKey =
   | 'perplexity'
   | 'copilot'
   | 'xai'
-  | 'meta';
+  | 'meta'
+  | 'naver'
+  | 'wenxin';
 
 /**
- * Each platform's mark lives in `/public/platforms/` as a one-colour SVG with
- * a square viewBox cut to the mark's own bounds, so every logo fills its box
- * the same way. Meta AI has no mark and keeps a letter badge.
+ * An engine with a mark, or `other:{id}` for a platform or model not known
+ * here: it shows its own name's initial, never another engine's mark.
  */
-const AI_PROVIDER_META: Record<AIProviderKey, { label: string; shortLabel: string; icon: string }> =
-  {
-    openai: { label: 'ChatGPT', shortLabel: 'O', icon: '/platforms/chatgpt.svg' },
-    anthropic: { label: 'Claude', shortLabel: 'A', icon: '/platforms/claude.svg' },
-    google: { label: 'Gemini', shortLabel: 'G', icon: '/platforms/gemini.svg' },
-    googleAio: { label: 'Google AI Overviews', shortLabel: 'G', icon: '/platforms/google.svg' },
-    // AI Mode runs on Gemini, so it shows the Gemini mark.
-    googleAiMode: { label: 'Google AI Mode', shortLabel: 'G', icon: '/platforms/gemini.svg' },
-    perplexity: { label: 'Perplexity', shortLabel: 'P', icon: '/platforms/perplexity.svg' },
-    copilot: { label: 'Microsoft Copilot', shortLabel: 'C', icon: '/platforms/copilot.svg' },
-    xai: { label: 'Grok', shortLabel: 'X', icon: '/platforms/grok.svg' },
-    meta: { label: 'Meta AI', shortLabel: 'M', icon: '' },
-  };
+export type AIProviderKey = KnownAIProvider | `other:${string}`;
 
-export function resolveAIProvider(model: string, platform?: string): AIProviderKey {
+/**
+ * Each platform's mark lives in `/public/platforms/` as an SVG with a square
+ * viewBox cut close to the mark's bounds, so every logo fills its box the
+ * same way. Only its shape counts: it is drawn as a mask in one colour.
+ */
+const AI_PROVIDER_META: Record<KnownAIProvider, { label: string; icon: string }> = {
+  openai: { label: 'ChatGPT', icon: '/platforms/chatgpt.svg' },
+  anthropic: { label: 'Claude', icon: '/platforms/claude.svg' },
+  google: { label: 'Gemini', icon: '/platforms/gemini.svg' },
+  googleAio: { label: 'Google AI Overviews', icon: '/platforms/google.svg' },
+  // AI Mode runs on Gemini, so it shows the Gemini mark.
+  googleAiMode: { label: 'Google AI Mode', icon: '/platforms/gemini.svg' },
+  perplexity: { label: 'Perplexity', icon: '/platforms/perplexity.svg' },
+  copilot: { label: 'Microsoft Copilot', icon: '/platforms/copilot.svg' },
+  xai: { label: 'Grok', icon: '/platforms/grok.svg' },
+  meta: { label: 'Meta AI', icon: '/platforms/meta.svg' },
+  naver: { label: ENGINE_NAMES['naver-web'], icon: '/platforms/naver.svg' },
+  wenxin: { label: ENGINE_NAMES['wenxin-web'], icon: '/platforms/wenxin.svg' },
+};
+
+const OTHER = 'other:';
+
+/**
+ * The engine a platform id, model id or engine name belongs to, or null.
+ * Case doesn't count, so a name ("ChatGPT with ads", "Claude Sonnet 5")
+ * reads as its id does.
+ */
+function knownProvider(id: string): KnownAIProvider | null {
   // An API platform's name ("Gemini API") is its engine's.
-  const key = (platform || model).replace(/ API$/, '');
+  const key = id.toLowerCase().replace(/ api$/, '');
 
-  if (key === 'ChatGPT' || key === 'chatgpt' || key === 'chatgpt-web' || key.startsWith('gpt-')) {
+  // ChatGPT's app, Shopping and ads, and OpenAI's models (gpt-…, o3, o4-mini).
+  if (
+    key.startsWith('chatgpt') ||
+    key.startsWith('gpt-') ||
+    key.startsWith('openai') ||
+    /^o\d/.test(key)
+  ) {
     return 'openai';
   }
-  if (key === 'Claude' || key === 'claude' || key.startsWith('claude-')) {
-    return 'anthropic';
-  }
-  if (
-    key === 'Perplexity' ||
-    key === 'perplexity' ||
-    key === 'perplexity-web' ||
-    key.startsWith('sonar')
-  ) {
-    return 'perplexity';
-  }
-  if (
-    key === 'Microsoft Copilot' ||
-    key === 'Bing AI Mode' ||
-    key === 'Copilot' ||
-    key === 'copilot' ||
-    key === 'copilot-web' ||
-    key === 'copilot-app'
-  ) {
+  if (key.startsWith('claude')) return 'anthropic';
+  if (key.startsWith('perplexity') || key.startsWith('sonar')) return 'perplexity';
+  if (key.startsWith('copilot') || key === 'microsoft copilot' || key === 'bing ai mode') {
     return 'copilot';
   }
-  if (key === 'Grok' || key === 'grok' || key === 'grok-web' || key.startsWith('grok-')) {
-    return 'xai';
-  }
+  if (key.startsWith('grok')) return 'xai';
   if (
-    key === 'Google AI Overviews' ||
-    key === 'Google AI Overview' ||
+    key === 'google ai overviews' ||
+    key === 'google ai overview' ||
     key === 'google-aio' ||
     key === 'google-ai-overviews'
   ) {
     return 'googleAio';
   }
   if (
-    key === 'Google AI Mode' ||
+    key === 'google ai mode' ||
     key === 'google-ai-mode' ||
     key === 'google-aimode' ||
     key === 'ai-mode'
   ) {
     return 'googleAiMode';
   }
-  if (
-    key === 'Gemini' ||
-    key === 'Google Gemini' ||
-    key === 'gemini' ||
-    key === 'gemini-web' ||
-    key.startsWith('gemini-')
-  ) {
-    return 'google';
-  }
-  if (key === 'Meta AI' || key === 'meta-ai' || key === 'meta-ai-web' || key.startsWith('llama-')) {
-    return 'meta';
-  }
+  if (key.startsWith('gemini') || key === 'google gemini') return 'google';
+  if (key.startsWith('meta-ai') || key === 'meta ai' || key.startsWith('llama-')) return 'meta';
+  if (key.startsWith('naver')) return 'naver';
+  // Baidu's Wenxin app answers with its ERNIE models.
+  if (key.startsWith('wenxin') || key.startsWith('ernie')) return 'wenxin';
+  return null;
+}
 
-  return platform ? resolveAIProvider(platform) : 'openai';
+/**
+ * The engine whose mark to show. The platform decides when there is one;
+ * the model only stands in without it. One not known here is `other:{id}`,
+ * drawn as its name's initial: it must not pass for ChatGPT.
+ */
+export function resolveAIProvider(model: string, platform?: string): AIProviderKey {
+  const id = platform || model;
+  return knownProvider(id) ?? `${OTHER}${id}`;
 }
 
 export function getAIProviderDisplayName(provider: AIProviderKey): string {
-  return AI_PROVIDER_META[provider].label;
+  if (provider.startsWith(OTHER)) return platformLabel(provider.slice(OTHER.length));
+  return AI_PROVIDER_META[provider as KnownAIProvider].label;
+}
+
+/** The first letter or digit of a name, for a platform without a mark. */
+function initialOf(name: string): string {
+  return name.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?';
 }
 
 /**
@@ -130,27 +144,29 @@ export function AIProviderAvatar({
    */
   plain?: boolean;
 }) {
-  const meta = AI_PROVIDER_META[provider];
+  const label = getAIProviderDisplayName(provider);
 
-  if (!meta.icon) {
+  // A platform without a mark: its initial in a round badge, plain or not.
+  if (provider.startsWith(OTHER)) {
     return (
       <span
-        title={meta.label}
-        aria-label={meta.label}
+        title={label}
+        aria-label={label}
         className={cn(
           'flex h-5 w-5 shrink-0 items-center justify-center rounded-full border bg-background text-[10px] font-bold text-foreground',
           className,
         )}
       >
-        {meta.shortLabel}
+        {initialOf(label)}
       </span>
     );
   }
 
+  const { icon } = AI_PROVIDER_META[provider as KnownAIProvider];
   return (
     <span
-      title={meta.label}
-      aria-label={meta.label}
+      title={label}
+      aria-label={label}
       className={cn(
         'flex h-5 w-5 shrink-0 items-center justify-center text-foreground',
         !plain && 'rounded-full border bg-background',
@@ -160,7 +176,7 @@ export function AIProviderAvatar({
       <span
         aria-hidden="true"
         className={cn('block bg-current', plain ? 'h-full w-full' : 'h-3/5 w-3/5')}
-        style={logoMask(meta.icon)}
+        style={logoMask(icon)}
       />
     </span>
   );

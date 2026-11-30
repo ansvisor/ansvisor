@@ -41,7 +41,7 @@ Above the cards, **Goal**, **Business type** and **Role** sit side by side, each
 
 ## Agents for your site and your work
 
-Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Account › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet.
+Agents made for the site type of the brand you have open are marked **For your site type**, and agents made for one of your work areas **For your role**. They come first among the agents you can use. A brand's site type is **E-commerce**, **B2B SaaS** or **B2C**, under **Site type** in the brand's settings; until someone sets it, Ansvisor guesses it. Change your work areas in **Settings › Profile › Your work areas**. **Mobile app** agents show under **Business type** only: a brand can't be set to Mobile app yet.
 
 ## Onboarding & Help
 
@@ -176,7 +176,7 @@ Signals within 15 minutes join one run, and a brand gets at most one signal run 
 
 ## A schedule's time zone
 
-A new **Schedule** trigger starts on your time zone from **Settings › Account** (your browser's when that's **Automatic**), shown beside its time. Changing your time zone later doesn't move a trigger you already have.
+A new **Schedule** trigger starts on your time zone from **Settings › Language & time** (your browser's when that's **Automatic**), shown beside its time. Changing your time zone later doesn't move a trigger you already have.
 
 ## How a run works
 

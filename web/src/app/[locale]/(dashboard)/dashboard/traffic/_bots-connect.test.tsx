@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import { PlanProvider } from '@/components/providers/plan-provider';
+import { loadMessages } from '@/i18n/messages';
 import type { PlanId } from '@/config/plans';
 import type { BotConnections, NewBotConnection } from '@/lib/actions/ai-bots';
 
@@ -401,6 +402,48 @@ describe('BotsDialog: any server, by webhook or a log file (#2170)', () => {
     );
     expect(JSON.parse(example!.textContent!)).toMatchObject({ ip: '20.171.207.12', status: 200 });
     expect(page()).not.toContain('traffic.bots.');
+  });
+
+  it("lists a connection's setup steps in the screen's language (Turkish), not English", async () => {
+    // The messages as the app loads them: tr.json laid over English.
+    const tr = (await loadMessages('tr')) as unknown as typeof messages;
+    createBotConnection.mockResolvedValue({
+      connection: { id: 'c5', kind: 'netlify_log_drain', createdAt: 't', lastEventAt: null },
+      secret: 'abot_s3cret',
+      endpoint: 'https://api.example/bots/ingest',
+      workerScript: null,
+      workerSecretName: null,
+      logpushJob: null,
+      vercelDrain: null,
+      fastlyLogFormat: null,
+      netlifyDrain: {
+        endpoint: 'https://api.example/bots/ingest',
+        format: 'json',
+        headers: ['Authorization: Bearer abot_s3cret'],
+      },
+    } satisfies NewBotConnection);
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="tr" messages={tr} timeZone="UTC">
+          <UpgradeDialogContext.Provider
+            value={{ isLocked: false, reason: 'ended', adminName: null, openUpgrade }}
+          >
+            <BotsSource brandId="b1" canConnect />
+          </UpgradeDialogContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    await act(async () => button(tr.traffic.sources.connect)!.click());
+    const netlify = [...document.querySelectorAll('[role="radio"]')].find((r) =>
+      r.textContent?.includes(tr.traffic.bots.kinds.netlify_log_drain.name),
+    ) as HTMLElement;
+    await act(async () => netlify.click());
+    await act(async () => button(tr.traffic.bots.create)!.click());
+    expect(createBotConnection).toHaveBeenCalledWith('b1', 'netlify_log_drain');
+    const steps = [...document.querySelectorAll('ol > li')].map((li) => li.textContent);
+    expect(steps).toEqual(tr.traffic.bots.steps.netlify_log_drain);
+    expect(steps[0]).toContain("Netlify'da");
+    expect(steps).not.toEqual(messages.traffic.bots.steps.netlify_log_drain);
   });
 
   it('uploads a log file and says what it held, then reads the report again', async () => {

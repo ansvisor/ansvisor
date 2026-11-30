@@ -113,6 +113,7 @@ import {
   type IntegrationReporter,
 } from './integration-status';
 import { BuiltInTile, IntegrationMark, IntegrationTile } from './integration-tile';
+import { integrationLogo } from '@/config/integration-logos';
 import { SoonIntegrations } from './integrations-soon';
 import { useIntegrationConnect } from '@/hooks/use-integration-connect';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
@@ -213,7 +214,7 @@ const BUILT_IN: readonly BuiltInIntegration[] = [
     key: 'keyword-planner',
     name: 'Google Keyword Planner',
     category: 'data',
-    mark: <IntegrationMark name="Google Keyword Planner" />,
+    mark: <IntegrationMark name="Google Keyword Planner" {...integrationLogo('keyword-planner')} />,
     badge: 'included',
     action: 'learnMore',
     href: `${siteConfig.links.docs}/guides/prompts`,
@@ -233,7 +234,7 @@ const BUILT_IN: readonly BuiltInIntegration[] = [
     key: 'looker-studio',
     name: 'Looker Studio',
     category: 'workflow',
-    mark: <IntegrationMark name="Looker Studio" />,
+    mark: <IntegrationMark name="Looker Studio" {...integrationLogo('looker-studio')} />,
     badge: 'available',
     action: 'openGuide',
     href: `${siteConfig.links.docs}/guides/looker-studio`,
@@ -421,7 +422,13 @@ export function IntegrationsSection() {
             name: t('businessHub.title'),
             category: 'data' as const,
             description: tCards('items.chatgpt-business-hub'),
-            mark: <IntegrationMark name="ChatGPT" icon={<Store className={ICON} />} />,
+            mark: (
+              <IntegrationMark
+                name="ChatGPT"
+                {...integrationLogo('chatgpt')}
+                icon={<Store className={ICON} />}
+              />
+            ),
           },
         ]
       : []),
@@ -455,7 +462,13 @@ export function IntegrationsSection() {
         name: connector.label,
         category: 'stores' as const,
         description: tCards('items.store', { store: connector.label }),
-        mark: <IntegrationMark name={connector.label} icon={<Store className={ICON} />} />,
+        mark: (
+          <IntegrationMark
+            name={connector.label}
+            {...integrationLogo(connector.kind)}
+            icon={<Store className={ICON} />}
+          />
+        ),
         store: true as const,
       })),
     {
@@ -463,49 +476,87 @@ export function IntegrationsSection() {
       name: 'Webflow',
       category: 'cms',
       description: tCards('items.webflow'),
-      mark: <IntegrationMark name="Webflow" icon={<Globe className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="Webflow"
+          {...integrationLogo('webflow')}
+          icon={<Globe className={ICON} />}
+        />
+      ),
     },
     {
       key: 'wordpress',
       name: 'WordPress',
       category: 'cms',
       description: tCards('items.wordpress'),
-      mark: <IntegrationMark name="WordPress" icon={<Newspaper className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="WordPress"
+          {...integrationLogo('wordpress')}
+          icon={<Newspaper className={ICON} />}
+        />
+      ),
     },
     {
       key: 'framer',
       name: 'Framer',
       category: 'cms',
       description: tCards('items.framer'),
-      mark: <IntegrationMark name="Framer" icon={<LayoutTemplate className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="Framer"
+          {...integrationLogo('framer')}
+          icon={<LayoutTemplate className={ICON} />}
+        />
+      ),
     },
     {
       key: 'wix',
       name: 'Wix',
       category: 'cms',
       description: tCards('items.wix'),
-      mark: <IntegrationMark name="Wix" icon={<Globe className={ICON} />} />,
+      mark: (
+        <IntegrationMark name="Wix" {...integrationLogo('wix')} icon={<Globe className={ICON} />} />
+      ),
     },
     {
       key: 'indexnow',
       name: 'IndexNow',
       category: 'cms',
       description: tCards('items.indexnow'),
-      mark: <IntegrationMark name="IndexNow" icon={<Radar className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="IndexNow"
+          {...integrationLogo('indexnow')}
+          icon={<Radar className={ICON} />}
+        />
+      ),
     },
     {
       key: 'slack',
       name: 'Slack',
       category: 'alerts',
       description: tCards('items.slack'),
-      mark: <IntegrationMark name="Slack" icon={<Slack className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="Slack"
+          {...integrationLogo('slack')}
+          icon={<Slack className={ICON} />}
+        />
+      ),
     },
     {
       key: 'hubspot',
       name: 'HubSpot',
       category: 'alerts',
       description: tCards('items.hubspot'),
-      mark: <IntegrationMark name="HubSpot" icon={<Users className={ICON} />} />,
+      mark: (
+        <IntegrationMark
+          name="HubSpot"
+          {...integrationLogo('hubspot')}
+          icon={<Users className={ICON} />}
+        />
+      ),
     },
   ];
 

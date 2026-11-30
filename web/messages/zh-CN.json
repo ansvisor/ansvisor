@@ -804,7 +804,7 @@
     "promptSuggestions": "Prompt 建议",
     "topics": "主题",
     "queryFanouts": "查询 fan-out",
-    "promptsInsights": "洞察",
+    "promptsInsights": "搜索量",
     "contentOpportunities": "机会",
     "contentLibrary": "内容库",
     "contentPlan": "计划",
@@ -987,7 +987,7 @@
       "overview": "概览",
       "mentions": "提及",
       "citations": "引用",
-      "products": "产品可见度"
+      "products": "产品"
     },
     "pageName": {
       "mentions": "可见度 · 提及",
@@ -1022,6 +1022,7 @@
       "gaps": "无法加载竞品差距",
       "sections": "部分内容无法加载，已暂时略过。"
     },
+    "askWhy": "向 Chat 咨询原因",
     "trackingStopped": "追踪已停止"
   },
   "actionCenter": {
@@ -4737,8 +4738,8 @@
       "step": "读取 AI 回答"
     },
     "promptInsights": {
-      "name": "读取 Prompt 洞察",
-      "step": "读取 Prompts · 洞察"
+      "name": "读取 Prompt 搜索量",
+      "step": "读取 Prompts · 搜索量"
     },
     "overviewSummary": {
       "name": "读取品牌概览",
@@ -10930,6 +10931,7 @@
       "upMost": "涨幅最大：",
       "downMost": "降幅最大：",
       "vs": "对比 {from} – {to}",
+      "askWhyText": "为什么我们的可见度发生了变化？{summary}",
       "copy": "复制摘要",
       "copied": "摘要已复制",
       "copyFailed": "无法复制摘要。请选中文本后手动复制。"
@@ -10962,6 +10964,9 @@
       "loadFailed": "无法加载数据健康度",
       "footnote": "预期 = 当前跟踪的 Prompt × 地区 × 每个 Prompt 添加以来的天数。没有回答的日子算作未跟踪，绝不算作未提及。",
       "pausedNote": "暂停过一段时间的 Prompt 在那些日子可能显示为缺失。今天的回答到达后即计入，绝不算作缺失。",
+      "runNote": "过去 24 小时统计最近一次完成的运行：该次运行未取得的回答计为缺失。",
+      "scopePrompts": "{prompts, plural, other {# 个 Prompt}}",
+      "scopeLocations": "{prompts, plural, other {# 个 Prompt}}，{locations, plural, other {# 个 Prompt 监测位置}}",
       "range": {
         "24h": "过去 24 小时",
         "7d": "过去 7 天",
@@ -11021,7 +11026,7 @@
       "pin": "固定",
       "pinTitle": "最多固定 5 个竞争对手",
       "pinMenu": "图表中的竞争对手",
-      "pinLimit": "最多 5 个竞争对手",
+      "pinLimit": "最多 5 个 · 新选择会替换最早的一个",
       "pinFailed": "无法保存固定的竞争对手。",
       "promptsAdded": "已添加 {count, plural, other {# 个 Prompt}} · {date}",
       "windowRolling": "截至 {date} 的滑动 {days} 天窗口 · {count, plural, other {# 条回答}}",
@@ -16421,7 +16426,7 @@
       "seeAll": "查看全部",
       "keywordIn": "{keyword}（出现在 {count} 个 Prompt 中）",
       "noKeywords": "暂无关键词数据",
-      "back": "返回 Prompt 洞察",
+      "back": "返回搜索量",
       "description": "汇总所有已分析 Prompt 的关键词集群。",
       "clustersTitle": "主题集群",
       "clustersSub": "个唯一关键词",
@@ -16671,10 +16676,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {已跟踪 # 个}}",
+        "locationsLeft": "{count, plural, =0 {您的套餐已没有剩余的 Prompt 监测位置} other {套餐还剩 # 个 Prompt 监测位置}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "查询 fan-out",
-        "insights": "洞察"
+        "fanouts": "Fan-out",
+        "volumes": "搜索量"
       },
       "addPrompt": "添加 Prompt",
       "moreActions": "更多操作",
@@ -16684,7 +16694,6 @@
       "locationsUsed": "已使用 {used} / {limit} 个 Prompt 位置",
       "planEnded": "您的套餐已到期:选择套餐前将不会追踪 Prompts",
       "view": {
-        "label": "Prompt 列表",
         "tracked": "已跟踪",
         "suggestions": "建议"
       },
@@ -17772,7 +17781,7 @@
     "paid": {
       "pending": "正在读取中。预计一天内就绪。",
       "noVolume": "请先分析搜索量。Trends、“其他用户还搜索了”和 YouTube 将针对搜索量分析找到的关键词进行读取。",
-      "noVolumeLink": "打开 Prompts Insights",
+      "noVolumeLink": "打开 Prompts · 搜索量",
       "noKeyword": "无内容可读取：Google 未显示此 Prompt 关键词的任何搜索。",
       "off": "尚未读取。每周读取功能尚未开启。",
       "notRead": "尚未读取。大约每周读取一次。"
@@ -17822,6 +17831,7 @@
         "moverUp": "大部分增幅来自 <b>{platform} ({change})</b>。",
         "companionsOne": "AI 通常将 {brand} 与 <b>{first}</b> 一同提及。",
         "companionsTwo": "AI 通常将 {brand} 与 <b>{first}</b> 和 <b>{second}</b> 一同提及。",
+        "askWhyText": "为什么我们的提及发生了变化？{summary}",
         "period": "{days, plural, other {# 天}}",
         "period24h": "24 小时",
         "basis": "基于聚合数据及固定模板生成，未调用 LLM · {range} · {answers, plural, other {# 条跟踪回答}} · {mentions, plural, other {# 次提及}}"
@@ -18088,6 +18098,8 @@
       "scoreTip": "在 {mentionAnswers} 个回答中被提及 · 在 {citationAnswers} 个回答中被引用 · 排名位置因素 {position} · {mentions} 次提及 · {citations} 次引用"
     },
     "selected": "已选择",
+    "showMore": "{count, plural, other {再显示 # 个}}",
+    "showFewer": "收起",
     "rank": {
       "short": "#{rank}",
       "label": "按可见度得分排名第 {rank} 位",
@@ -18289,6 +18301,13 @@
     "kpiUniqueDomainsSub": "{urls} 个独立 URL",
     "kpiAvgPerResult": "每个结果平均引用数",
     "kpiAvgPerResultSub": "每个 AI 回答的链接数",
+    "summary": {
+      "label": "摘要",
+      "citations": "覆盖 {results, plural, other {# 个已追踪的结果}}，共 {count, plural, other {<b>#</b> 次引用}}",
+      "domains": "{count, plural, other {<b>#</b> 个域名}}",
+      "topSource": "被引用最多的来源是 <b>{domain}</b>（{share}）",
+      "askWhyText": "为什么我们的引用发生了变化？{summary}"
+    },
     "sourcesTitle": "热门来源",
     "sourceTypesTitle": "来源类型",
     "tabDomains": "域名",
@@ -18922,8 +18941,6 @@
       "verifiedDetail": "OpenAI 尚未公布认证卖家标识的发放规则，且在早期测试中，未获得该标识的店铺未出现在回答中。在官方公布更多信息之前，建议直接提交商品 Feed。"
     },
     "page": {
-      "allTime": "全部时间",
-      "last": "最近 {period}",
       "allPlatforms": "所有平台",
       "allRegions": "所有地区",
       "noProducts": "未找到符合筛选条件的产品。",
@@ -19286,12 +19303,19 @@
     "newCount": "新增 {count}"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "已取消",
+      "pastDue": "逾期未付",
+      "trialing": "试用",
+      "active": "有效"
+    },
     "integrations_timedOut": "连接超时，请重试。",
     "integrations_connectedToast": "已关联 {label}",
     "title": "设置",
     "description": "管理您的项目与账户设置。",
     "account": "账户",
     "accountDescription": "您的个人资料与登录详情。",
+    "profile": "个人资料",
     "general": "通用",
     "apiKeys": "MCP 与 API 密钥",
     "team": "团队",
@@ -19761,6 +19785,37 @@
         }
       }
     },
+    "languageTime": {
+      "title": "语言和时间",
+      "description": "仅对您生效的时区和界面语言。"
+    },
+    "appearance": {
+      "title": "外观",
+      "theme": {
+        "title": "主题",
+        "hint": "也可在左侧菜单底部一键切换（太阳/月亮图标）。",
+        "system": "跟随系统",
+        "light": "浅色",
+        "dark": "深色"
+      },
+      "sidebar": {
+        "title": "侧边栏",
+        "hint": "与菜单底部的固定按钮相同。",
+        "keepOpen": "保持展开",
+        "keepOpenHint": "菜单固定在页面旁边。",
+        "autoHide": "自动隐藏",
+        "autoHideHint": "鼠标移开时收起为图标，悬停时再次展开。"
+      },
+      "openIn": {
+        "title": "Ansvisor 打开位置",
+        "hint": "登录后进入的位置。",
+        "chat": "聊天",
+        "workspace": "工作区",
+        "last": "上次使用",
+        "saved": "已保存，下次登录时生效",
+        "saveFailed": "无法保存。请重试。"
+      }
+    },
     "save": "保存更改",
     "saved": "更改已保存！",
     "signOut": "退出登录",
@@ -20069,6 +20124,8 @@
     "planNotStarted": "从 {days} 天免费试用开始，或预付一年。无论哪种方式，您都需要在 Stripe 的安全结账页面添加银行卡。",
     "checkoutFailed": "无法打开结账页面。请重试。",
     "planAdminOnly": "仅管理员可以购买或更改方案。请联系您组织中的管理员。",
+    "planManaged": "您的方案由合同管理。如需更改，请联系我们。",
+    "contactToChangeOrCancel": "如需更改或取消方案，请联系我们",
     "seeAllPlanFeatures": "查看每个方案包含的全部权益",
     "switchToAnnual": "切换为按年结算",
     "switchToMonthly": "切换为按月结算",
@@ -20133,15 +20190,6 @@
     "subscriptionCanceled": "您的订阅已取消。",
     "needCustomPlan": "需要定制方案？",
     "customPlanDescription": "适用于大规模管理 AI 可见度的大型企业和代理机构。起价每月 ${price}。",
-    "customPlanPoints": [
-      "起步包含 1 个品牌和 3,000 个 Prompts,更多可通过合同约定",
-      "所有答案引擎,Claude 需通过合同约定",
-      "不限量的内容简报、优化机会和网站审核",
-      "SSO / SAML、优先支持和 SLA",
-      "发票结算和 API 访问",
-      "使用您自己的 AI 密钥:OpenAI、Anthropic、Google、Azure 或 OpenRouter"
-    ],
-    "customPlanPointsChat": ["Chat 与 Agent", "全自动模式，支持 Agent 独立发布"],
     "planCards": {
       "expandable": "+ 附加项",
       "expandableHint": "Growth 可随时在“设置 › 账单”中添加更多:额外追踪、额外品牌和 AI 用量充值。",
@@ -20152,19 +20200,29 @@
       "customName": "定制版",
       "customTagline": "适用于大规模管理 AI 可见度的大型企业和代理商。",
       "customFrom": "起",
+      "lines": {
+        "chatAgents": "Chat 与 Agent",
+        "fullAuto": "全自动模式，支持 Agent 独立发布",
+        "mcpApi": "MCP 和 API 访问权限",
+        "multiRegion": "多区域追踪",
+        "whiteLabel": "白标报告与导出",
+        "lookerStudio": "Looker Studio",
+        "customStart": "起步包含 1 个品牌和 3,000 个 Prompts，更多可通过合同约定",
+        "allEngines": "所有答案引擎，Claude 需通过合同约定",
+        "unlimitedContent": "不限量的内容简报、优化机会和网站审核",
+        "ssoSupport": "SSO / SAML、优先支持和 SLA",
+        "invoiceApi": "发票结算和 API 访问",
+        "ownKeys": "使用您自己的 AI 密钥：OpenAI、Anthropic、Google、Azure 或 OpenRouter"
+      },
       "starter": {
         "tagline": "适合刚开始进行 AI 可见度监测与优化的小型团队。",
         "engines": "2 个 AI 平台",
-        "enginesHint": "ChatGPT 和 Google Gemini",
-        "extras": ["MCP 和 API 访问权限"],
-        "extrasChat": ["Chat 与 Agent"]
+        "enginesHint": "ChatGPT 和 Google Gemini"
       },
       "growth": {
         "tagline": "适合希望监测 AI 可见度并针对 AI 搜索优化内容的发展中团队。",
         "engines": "5 个 AI 平台",
-        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode 和 Bing AI Mode",
-        "extras": ["多区域追踪", "白标报告与导出", "Looker Studio"],
-        "extrasChat": ["Chat 与 Agent", "全自动模式，支持 Agent 独立发布"]
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode 和 Bing AI Mode"
       },
       "brands": "{count, plural, other {# 个品牌}}",
       "unlimitedBrands": "无限制品牌数",

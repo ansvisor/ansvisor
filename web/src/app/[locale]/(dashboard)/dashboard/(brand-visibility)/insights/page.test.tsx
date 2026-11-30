@@ -150,6 +150,7 @@ let root: Root;
 function shellWith(over: Partial<Shell> = {}): Shell {
   return {
     actionsSlot: undefined,
+    dateRangeSlot: undefined,
     refreshes: 0,
     isRunning: false,
     reportRunWindow: () => {},
@@ -273,6 +274,62 @@ describe('the Overview tab while it loads', () => {
     );
     await render();
     expect(container.textContent).toContain('No tracking data yet');
+  });
+});
+
+// The redesign: the date range at the right of Visibility's tabs, and under the tabs
+// compact buttons with their name inside ("Region: All") instead of a label above each.
+describe('the Overview’s filters', () => {
+  const trigger = (name: string) =>
+    container.querySelector<HTMLElement>(`[role="combobox"][aria-label="${name}"]`);
+
+  it('are compact buttons named Topic, Region and AI model, showing All', async () => {
+    actions.getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }] as never);
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    for (const name of ['Topic', 'Region', 'AI Model']) {
+      const button = trigger(name)!;
+      expect(button, name).not.toBeNull();
+      // Its name, then the choice (then the select's arrow).
+      expect(button.querySelector('[data-slot="select-value"]')!.textContent).toBe('All');
+      expect(button.textContent!.startsWith(`${name}:All`)).toBe(true);
+      expect(button.className).toContain('h-8');
+    }
+    // In that order, and with no label above them.
+    expect(
+      [...container.querySelectorAll('[role="combobox"]')].map((b) => b.getAttribute('aria-label')),
+    ).toEqual(['Topic', 'Region', 'AI Model']);
+    expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
+      'Region',
+    );
+  });
+
+  it('leave Topic out when the brand has no topics, and show the value picked', async () => {
+    window.history.replaceState(null, '', '/dashboard/insights?region=us');
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(trigger('Topic')).toBeNull();
+    expect(trigger('Region')!.textContent).toMatch(/^Region:.*United States/);
+  });
+
+  it('put the date range on Visibility’s tabs row, with no label, and keep it working', async () => {
+    const slot = document.createElement('div');
+    document.body.appendChild(slot);
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render(shellWith({ dateRangeSlot: slot }));
+    const group = slot.querySelector<HTMLElement>('[role="group"][aria-label="Date Range"]')!;
+    expect(group).not.toBeNull();
+    expect(slot.querySelector('label')).toBeNull();
+    expect(container.querySelector('[role="group"][aria-label="Date Range"]')).toBeNull();
+    expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('24h');
+    const sevenDays = [...group.querySelectorAll('button')].find((b) => b.textContent === '7d')!;
+    await act(async () => sevenDays.click());
+    expect(window.location.search).toBe('?range=7d');
+    expect(actions.getInsightsData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ anchor24h: false }),
+    );
+    slot.remove();
   });
 });
 

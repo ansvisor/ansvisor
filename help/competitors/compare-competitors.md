@@ -28,6 +28,8 @@ The **Date Range** under the page's title (7d, 30d by default, 90d, All or Custo
 
 The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.
 
+With more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison.
+
 ## Filter and group by type
 
 Once one of your competitors has a type, each card shows it under the domain, and two controls sit above the list:
@@ -39,7 +41,7 @@ They only change which cards show and in what order: scores, the date range and 
 
 ## Open a head-to-head comparison
 
-Click a competitor's card to compare it with your brand under **Your brand vs competitor**, with both names filled in. The selected card has a dark border. Click the card again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.
+Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.
 
 The comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.
 

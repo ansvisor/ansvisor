@@ -19,8 +19,9 @@ vi.mock('@/lib/when-idle', () => ({
 
 /**
  * Settings' list of sections: Menu access is listed for admins and the
- * managers they let change menus, and nobody else. Account has the
- * person's time zone (00468).
+ * managers they let change menus, and nobody else. Account is Profile on the
+ * menu; the person's time zone (00468) and language are in Language & time,
+ * the theme, sidebar and landing in Appearance (2026-11-30).
  */
 
 vi.mock('@/i18n/navigation', () => ({
@@ -83,6 +84,7 @@ for (const [path, name] of [
   ['@/components/settings/menu-access-section', 'MenuAccessSection'],
   ['@/components/settings/work-areas-card', 'WorkAreasCard'],
   ['@/components/settings/time-zone-field', 'TimeZoneField'],
+  ['@/components/settings/appearance-section', 'AppearanceSection'],
   ['@/components/chat-access/your-access-card', 'YourAccessSlot'],
   ['@/components/chat-access/chat-settings-section', 'ChatSettingsSection'],
 ]) {
@@ -196,8 +198,10 @@ describe('SettingsView', () => {
     isCloud = true;
     canManageMenus = true;
     const order = [
-      'Account',
+      'Profile',
       'Notifications',
+      'Language & time',
+      'Appearance',
       'Organization',
       'Team & access',
       'Menu accessNew',
@@ -256,6 +260,8 @@ describe('SettingsView', () => {
     expect([...shown]).toEqual([
       'Account',
       'NotificationsSection',
+      'TimeZoneField',
+      'AppearanceSection',
       'OrganizationSection',
       'TeamSection',
       'MenuAccessSection',
@@ -294,11 +300,44 @@ describe('SettingsView', () => {
     chatAgentic = false;
   });
 
-  it('shows the time zone on Account, with the name and sign-in details', async () => {
+  it('shows Profile on Account’s address: the name and sign-in details, without the time zone or language', async () => {
     await sections();
-    const card = container.querySelector('[data-mock="TimeZoneField"]');
-    expect(card).not.toBeNull();
     expect(container.querySelector('#name')).not.toBeNull();
+    expect(container.querySelector('#email')).not.toBeNull();
+    expect(container.textContent).toContain('Sign out');
+    expect(container.querySelector('[data-mock="WorkAreasCard"]')).not.toBeNull();
+    expect(container.querySelector('[data-mock="TimeZoneField"]')).toBeNull();
+    expect(container.querySelector('[data-slot="account-language"]')).toBeNull();
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toBe('Profile');
+  });
+
+  it('keeps Your access on Profile while the new Chat is on', async () => {
+    chatAgentic = true;
+    await sections();
+    expect(container.querySelector('[data-mock="YourAccessSlot"]')).not.toBeNull();
+    chatAgentic = false;
+  });
+
+  it('opens Language & time and Appearance at their own addresses', async () => {
+    const open = async (section: 'language' | 'appearance') => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages}>
+            <SettingsView key={section} section={section} />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    await open('language');
+    const languageTime = container.querySelector('[data-slot="settings-language-time"]');
+    expect(languageTime?.querySelector('[data-mock="TimeZoneField"]')).not.toBeNull();
+    expect(languageTime?.querySelector('[data-slot="account-language"]')).not.toBeNull();
+    expect(container.querySelector('#name')).toBeNull();
+    expect(useSettingsNavStore.getState().active).toBe('language');
+    await open('appearance');
+    expect(container.querySelector('[data-mock="AppearanceSection"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="settings-language-time"]')).toBeNull();
+    expect(useSettingsNavStore.getState().active).toBe('appearance');
   });
 
   it("counts an Admin's waiting access requests on Team, roles & access", async () => {

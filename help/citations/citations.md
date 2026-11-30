@@ -15,13 +15,18 @@ The **Citations** tab of **Visibility** (it used to be the Citations page) lists
 
 ## Filters
 
-- **Date Range**: 24h (the default), 7d, 30d, 90d, All or Custom.
+The date range sits at the right of Visibility's tabs: 24h (the default), 7d, 30d, 90d, All or Custom. With Custom, **From** and **To** appear in the filter row. Each filter is a button showing its choice, such as **Topic: All**:
+
 - **Topic**: one topic. It's shown only when the brand has topics.
 - **Prompt**: one tracked prompt; type to search the list.
 - **Platform**: one AI platform, or all of them.
 - **Region**: one region the answers were tracked in, or all of them.
 
 The filters are kept in the page's address, so a refresh or a shared link opens the same view. The date range, platform, region and topic come with you from Visibility's other tabs, and go with you to them. When a table is empty for the window but the brand has citations outside it, **Show all data** clears the filters and shows all dates and all sources.
+
+## The summary line
+
+Under the filters, one line sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
 
 ## Summary cards
 

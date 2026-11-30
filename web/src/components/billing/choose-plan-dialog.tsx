@@ -13,7 +13,13 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { aiUsageMultiple, usePlanCardsChatMetered } from '@/components/settings/plan-features';
+import {
+  CUSTOM_PLAN_LINES,
+  CUSTOM_PLAN_LINES_CHAT,
+  aiUsageMultiple,
+  usePlanCardsChatMetered,
+  usePlanLines,
+} from '@/components/settings/plan-features';
 import {
   CONTACT_SALES_URL,
   CUSTOM_PLAN_STARTING_PRICE,
@@ -100,6 +106,7 @@ export function ChoosePlanDialog({
   const tPlans = useTranslations('readOnly.plans');
   const tSettings = useTranslations('settings');
   const chatMetered = usePlanCardsChatMetered();
+  const planLines = usePlanLines();
   const tOffer = useTranslations('planOffer');
   const { canAdmin } = useUserRole();
   // The workspace's own brand, named in the demo's and a new brand's pitch.
@@ -213,14 +220,14 @@ export function ChoosePlanDialog({
     ) : null;
 
   const aiMultiple = aiUsageMultiple('enterprise');
-  const customPoints = tSettings.raw('customPlanPoints') as string[];
+  const customPoints = planLines(CUSTOM_PLAN_LINES);
   // With the new Chat on, its points follow the AI usage they draw on.
-  const customChatPoints = chatMetered ? (tSettings.raw('customPlanPointsChat') as string[]) : [];
+  const customChatPoints = planLines(chatMetered ? CUSTOM_PLAN_LINES_CHAT : []);
   // Custom's list as the pricing page has it: its AI usage after the data points.
   const customFeatures = aiMultiple
     ? [
         ...customPoints.slice(0, 4),
-        tPlans('customAiUsage', { count: aiMultiple }),
+        { text: tPlans('customAiUsage', { count: aiMultiple }) },
         ...customChatPoints,
         ...customPoints.slice(4),
       ]
@@ -415,12 +422,7 @@ export function ChoosePlanDialog({
             </h3>
             <PlanDetailsStack
               details={details}
-              info={
-                <PlanDetailsList
-                  tagline={tPlans('customTagline')}
-                  points={customFeatures.map((text) => ({ text }))}
-                />
-              }
+              info={<PlanDetailsList tagline={tPlans('customTagline')} points={customFeatures} />}
             >
               <div className="flex flex-wrap content-end items-baseline gap-x-1.5 lg:min-h-20">
                 <span className="w-full text-sm text-muted-foreground">{tPlans('startingAt')}</span>

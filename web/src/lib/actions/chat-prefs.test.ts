@@ -19,6 +19,9 @@ const db = vi.hoisted(() => ({
     fullAutoLock: null,
     slack: false,
   } as ChatGeneralAccess | null,
+  // The person's own chat_user_prefs row, as a read finds it.
+  prefs: null as Record<string, unknown> | null,
+  prefsError: null as { message: string } | null,
 }));
 
 vi.mock('@/lib/supabase/server', () => ({
@@ -29,7 +32,10 @@ vi.mock('@/lib/supabase/server', () => ({
       from: (table: string) => ({
         select: () => ({
           eq: () => ({
-            maybeSingle: async () => ({ data: { organization_id: 'org-1' }, error: null }),
+            maybeSingle: async () =>
+              table === 'chat_user_prefs'
+                ? { data: db.prefs, error: db.prefsError }
+                : { data: { organization_id: 'org-1' }, error: null },
           }),
         }),
         upsert: async (row: unknown, options: unknown) => {
@@ -60,6 +66,9 @@ const {
   saveHomeSeen,
   saveUsageNoticePeriod,
   skipChatFocus,
+  getOpenIn,
+  saveOpenIn,
+  saveLastMode,
 } = await import('./chat-prefs');
 const { readChatGeneral } = await import('@/lib/chat/general-settings');
 
@@ -72,6 +81,8 @@ beforeEach(() => {
   db.error = null;
   db.throws = false;
   db.access = { modes: true, fullAutoLock: null, slack: false };
+  db.prefs = null;
+  db.prefsError = null;
   errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => {
@@ -309,5 +320,38 @@ describe('saveChatFocus, saveDefaultHome, skipChatFocus and markFocusPrompted (C
     expect(await saveChatFocus(['lead'])).toEqual({ ok: false });
     db.throws = true;
     expect(await markFocusPrompted()).toEqual({ ok: false });
+  });
+});
+
+describe('Open Ansvisor in (00572)', () => {
+  it("keeps the choice and the last mode on the person's own row", async () => {
+    expect(await saveOpenIn('chat')).toEqual({ ok: true });
+    expect(await saveOpenIn('last')).toEqual({ ok: true });
+    expect(await saveLastMode('workspace')).toEqual({ ok: true });
+    expect(db.upserts).toEqual([
+      { row: { user_id: 'user-1', open_in: 'chat' }, options: { onConflict: 'user_id' } },
+      { row: { user_id: 'user-1', open_in: 'last' }, options: { onConflict: 'user_id' } },
+      { row: { user_id: 'user-1', last_mode: 'workspace' }, options: { onConflict: 'user_id' } },
+    ]);
+  });
+
+  it('refuses a value it doesn’t know, and does nothing while the new Chat is off', async () => {
+    expect(await saveOpenIn('home')).toEqual({ ok: false });
+    expect(await saveLastMode('last')).toEqual({ ok: false });
+    vi.stubEnv('CHAT_AGENTIC', 'false');
+    expect(await saveOpenIn('chat')).toEqual({ ok: false });
+    expect(await saveLastMode('chat')).toEqual({ ok: false });
+    expect(db.upserts).toEqual([]);
+  });
+
+  it('reads the choice: Workspace before one, or unread; nothing while the new Chat is off', async () => {
+    db.prefs = { open_in: 'last', last_mode: 'chat' };
+    expect(await getOpenIn()).toBe('last');
+    db.prefs = null;
+    expect(await getOpenIn()).toBe('workspace');
+    db.prefsError = { message: 'column "open_in" does not exist' };
+    expect(await getOpenIn()).toBe('workspace');
+    vi.stubEnv('CHAT_AGENTIC', 'false');
+    expect(await getOpenIn()).toBeNull();
   });
 });

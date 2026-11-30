@@ -1,17 +1,17 @@
 ---
 title: Set your time zone
-route: /dashboard/settings/account
+route: /dashboard/settings/language
 keywords: [time zone, timezone, my time zone, automatic time zone, wrong time, schedule time zone]
 synonyms: [change my clock, times are off, local time, set my region time]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [web/messages/en.json, help/chat/scheduling.md, help/chat/agents.md]
 ---
-Each person has their own time zone. Find it in **Settings › Account › Time zone**. It starts on **Automatic**, which uses your browser's time zone and shows it beside the word, such as **Automatic (Europe/Istanbul)**.
+Each person has their own time zone. Find it in **Settings › Language & time › Time zone**, beside your language. It starts on **Automatic**, which uses your browser's time zone and shows it beside the word, such as **Automatic (Europe/Istanbul)**.
 
 ## Pick a fixed time zone
 

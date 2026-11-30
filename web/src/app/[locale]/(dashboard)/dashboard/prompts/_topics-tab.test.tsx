@@ -68,7 +68,13 @@ afterEach(() => {
   slot.remove();
 });
 
-async function render(addTopic: { openAddTopic?: boolean; onAddTopicOpened?: () => void } = {}) {
+async function render(
+  addTopic: {
+    openAddTopic?: boolean;
+    onAddTopicOpened?: () => void;
+    onCountChange?: (count: number) => void;
+  } = {},
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -105,6 +111,40 @@ describe('TopicsTab buttons', () => {
     canManage = false;
     await render();
     expect(labels(slot)).toEqual(['Export CSV', 'Manage topics']);
+  });
+});
+
+describe('the count beside the Topics tab', () => {
+  const row = (id: string, name: string) => ({
+    id,
+    name,
+    promptCount: 1,
+    visibilityRate: 50,
+    visiblePrompts: 1,
+    activePrompts: 1,
+    visibilityChange: null,
+    totalMentions: 0,
+    totalCitations: 0,
+    shareOfVoice: 0,
+    topCompetitor: null,
+    lastRunAt: null,
+    trendSparkline: [],
+  });
+
+  it("tells the page how many topics the brand has once they're read", async () => {
+    topicRows = [row('t1', 'Espresso'), row('t2', 'Cold brew')];
+    const onCountChange = vi.fn();
+    await render({ onCountChange });
+    expect(onCountChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('says nothing when the read fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getTopicsOverview.mockRejectedValueOnce(new Error('down'));
+    const onCountChange = vi.fn();
+    await render({ onCountChange });
+    expect(onCountChange).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });
 

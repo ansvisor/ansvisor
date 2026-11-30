@@ -307,7 +307,7 @@ describe('SuggestionsCard — Clear All', () => {
     source,
   });
 
-  async function renderList(list: PromptSuggestion[]) {
+  async function renderList(list: PromptSuggestion[], onCountChange?: (count: number) => void) {
     actions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: list, stale: false });
     await act(async () => {
       root.render(
@@ -315,7 +315,12 @@ describe('SuggestionsCard — Clear All', () => {
           <UpgradeDialogContext.Provider
             value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
           >
-            <SuggestionsCard brandId="b1" onAccepted={onAccepted} sourceStates={null} />
+            <SuggestionsCard
+              brandId="b1"
+              onAccepted={onAccepted}
+              sourceStates={null}
+              onCountChange={onCountChange}
+            />
           </UpgradeDialogContext.Provider>
         </NextIntlClientProvider>,
       );
@@ -370,6 +375,16 @@ describe('SuggestionsCard — Clear All', () => {
     expect([...rows()].map((r) => r.textContent).join()).toContain('Prompt 2');
     expect(rows()).toHaveLength(1);
     expect(toast.error).toHaveBeenCalledWith("1 suggestion couldn't be dismissed. Try again.");
+  });
+
+  it('tells the page how many are listed once read, and again once cleared', async () => {
+    actions.dismissSuggestions.mockResolvedValue({ ok: true, dismissed: ['s1', 's2'], failed: [] });
+    const onCountChange = vi.fn();
+    await renderList([suggestion(1), suggestion(2)], onCountChange);
+    expect(onCountChange).toHaveBeenLastCalledWith(2);
+    await click(button('Clear All'));
+    await click(button('Clear all', dialog()!));
+    expect(onCountChange).toHaveBeenLastCalledWith(0);
   });
 
   it('puts every one back when the dismiss could not run', async () => {

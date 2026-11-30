@@ -45,8 +45,9 @@ describe('GET /auth/callback', () => {
       const res = await callback(`code=c1&next=${encodeURIComponent(next)}`);
       expect(res.headers.get('location'), next).toBe('https://app.example.com/dashboard');
     }
+    // No page asked for: the landing the person chose (Settings › Appearance).
     const res = await callback('code=c1');
-    expect(res.headers.get('location')).toBe('https://app.example.com/dashboard');
+    expect(res.headers.get('location')).toBe('https://app.example.com/dashboard?start=1');
   });
 
   it('sends a failed sign-in back to the sign-in page', async () => {

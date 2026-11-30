@@ -4,8 +4,8 @@ route: /dashboard/settings/account
 keywords: [work areas, what do you work on, my menu, hidden sections, sections off your menu, agents for you]
 synonyms: [missing menu item, where is a page, simplify my menu, my role focus]
 plan: all
-updated: 2026-11-11
-last_checked: 2026-11-11
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -33,6 +33,6 @@ For your first 14 days in the workspace, Chat Home shows **Agents for you**: rea
 
 ## Change your work areas
 
-Pick or change them any time in **Settings › Account › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.
+Pick or change them any time in **Settings › Profile › Your work areas**; **Everything** shows every section. It also shows your menu, and why a section is off it: **Hidden by your admin** or **Not in your work areas**.
 
 When something is off your menu, the bottom of the sidebar says how much, such as **3 sections off your menu**, with **Change** leading to your work areas.

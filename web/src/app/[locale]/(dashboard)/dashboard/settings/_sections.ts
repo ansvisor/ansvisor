@@ -10,8 +10,13 @@ import { whiteLabelOffered } from '@/lib/white-label/kit';
 export const SETTINGS_SECTIONS = [
   // Yours (owner, 2026-11-09: personal, then the workspace and its bill, then
   // people and access, Chat, connections and keys, then brand and content).
+  // Account is Profile on the menu (the redesign, 2026-11-30); its address
+  // stays, so links keep working. Language & time and Appearance are the
+  // person's own too.
   'account',
   'notifications',
+  'language',
+  'appearance',
   // The workspace and its plan.
   'organization',
   'billing',
@@ -51,7 +56,7 @@ const RENAMED: Record<string, SettingsSection> = {
 
 /**
  * The section an address names (the path's last part, or the older ?tab=),
- * or Account for none, an unknown one, or one this install doesn't have.
+ * or Account (Profile) for none, an unknown one, or one this install doesn't have.
  */
 export function resolveSettingsSection(
   value: string | null | undefined,

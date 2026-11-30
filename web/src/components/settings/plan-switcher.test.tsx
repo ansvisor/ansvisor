@@ -3,6 +3,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import trMessages from '../../../messages/tr.json';
+import { mergeMessages, type Messages } from '@/i18n/messages';
 import { toast } from 'sonner';
 import { RoleProvider } from '@/components/providers/role-provider';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
@@ -46,6 +48,7 @@ async function render(
     chatAgentic = false,
     addOns,
     firstMonthDiscount,
+    locale = 'en',
   }: {
     status?: string;
     interval?: string;
@@ -58,11 +61,18 @@ async function render(
     addOns?: { prompts: number; brands: number };
     /** The trial's subscription carries the app's first-month coupon. */
     firstMonthDiscount?: boolean;
+    /** The interface language: Turkish over English, as the app loads it. */
+    locale?: 'en' | 'tr';
   } = {},
 ) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider
+        locale={locale}
+        messages={
+          locale === 'tr' ? mergeMessages(messages as unknown as Messages, trMessages) : messages
+        }
+      >
         <ChatAgenticProvider enabled={chatAgentic}>
           <RoleProvider role={role}>
             <PlanSwitcher
@@ -894,5 +904,119 @@ describe('Growth add-ons through a plan change (00546)', () => {
     await render('growth');
     await click('Downgrade to Starter');
     expect(document.body.textContent).not.toContain('Your add-ons end with Growth');
+  });
+});
+
+describe('the plan cards in another language', () => {
+  it('words every line in Turkish, and leaves out the plan before’s lines all the same', async () => {
+    await render('starter', { locale: 'tr', chatAgentic: true });
+    const { Starter, Growth, Özel: Custom } = cards();
+    expect(Starter.slice(-2)).toEqual(['Sohbet ve Ajanlar', 'MCP ve API erişimi']);
+    // Chat and Agents is Starter's too: Growth lists only what it adds.
+    expect(Growth.slice(-4)).toEqual([
+      'Kendi başına yayın yapan ajanlarla tam otomatik',
+      'Çoklu bölge takibi',
+      'White-label raporlar ve dışa aktarmalar',
+      'Looker Studio',
+    ]);
+    expect(Custom).toContain('Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle');
+    expect(Custom).toContain('SSO / SAML, öncelikli destek ve SLA');
+    expect(Custom).toContain(
+      'Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter',
+    );
+    // The custom plan's Chat points are Growth's, in "Everything in Growth".
+    expect(Custom).not.toContain('Sohbet ve Ajanlar');
+    expect(Custom).not.toContain('Kendi başına yayın yapan ajanlarla tam otomatik');
+    for (const english of [
+      'Chat and Agents',
+      'MCP & API access',
+      'Multi-region tracking',
+      'White-label reports & exports',
+      '1 brand and 3,000 prompts to start, more by contract',
+      'Invoice billing and API access',
+    ]) {
+      expect(container.textContent).not.toContain(english);
+    }
+  });
+});
+
+describe('changing a self-serve plan', () => {
+  /** A plan card's button, if it has one. */
+  const cardButton = (plan: string) =>
+    planCard(plan)?.querySelector<HTMLButtonElement>('button[data-slot="button"]') ?? null;
+
+  it('offers Growth on Starter as an upgrade, and nothing on Starter’s own card', async () => {
+    await render('starter');
+    expect(cardButton('Starter')).toBeNull();
+    const upgrade = cardButton('Growth')!;
+    expect(upgrade.textContent).toBe('Upgrade to Growth');
+    expect(upgrade.className).toContain('bg-primary');
+    expect(upgrade.querySelector('svg')?.getAttribute('class')).toContain('lucide-arrow-up');
+    expect(container.querySelector('[data-slot="plan-managed"]')).toBeNull();
+  });
+
+  it('offers Starter on Growth as a downgrade', async () => {
+    await render('growth');
+    expect(cardButton('Growth')).toBeNull();
+    const downgrade = cardButton('Starter')!;
+    expect(downgrade.textContent).toBe('Downgrade to Starter');
+    expect(downgrade.className).not.toContain('bg-primary');
+    expect(downgrade.querySelector('svg')?.getAttribute('class')).toContain('lucide-arrow-down');
+    expect(button('Upgrade to Starter')).toBeUndefined();
+  });
+});
+
+describe('a plan under contract (Enterprise)', () => {
+  const CONTACT = 'https://www.ansvisor.com/contact-us';
+  /** The buttons that would buy, change or switch a plan. */
+  const changeButtons = () =>
+    [...document.querySelectorAll('button')].filter((b) =>
+      /^(Buy|Upgrade|Downgrade|Switch)/.test(b.textContent?.trim() ?? ''),
+    );
+
+  it('shows Starter and Growth with no button to change to them, and says to contact us', async () => {
+    await render('enterprise', { interval: 'year' });
+    expect(changeButtons()).toEqual([]);
+    expect(planCard('Starter')?.querySelector('button')).toBeNull();
+    expect(planCard('Growth')?.querySelector('button')).toBeNull();
+    const note = container.querySelector('[data-slot="plan-managed"]')!;
+    expect(note.textContent).toContain(
+      'Your plan is managed by contract. To change it, contact us.',
+    );
+    const contact = note.querySelector('a')!;
+    expect(contact.getAttribute('href')).toBe(CONTACT);
+    expect(contact.getAttribute('target')).toBe('_blank');
+    expect(contact.textContent).toBe('Contact Us');
+    expect(cardText().Custom).toContain('Your plan');
+    // The period changes the prices shown, for reference: still no button.
+    await click('Monthly');
+    expect(cardText().Starter).toContain('$49/mo');
+    expect(changeButtons()).toEqual([]);
+  });
+
+  it('offers to contact us in place of cancelling, never the cancel form', async () => {
+    await render('enterprise');
+    expect(button('Cancel Subscription')).toBeUndefined();
+    const contact = container.querySelector<HTMLAnchorElement>('a[data-slot="contact-to-cancel"]')!;
+    expect(contact.textContent).toBe('Contact us to change or cancel your plan');
+    expect(contact.getAttribute('href')).toBe(CONTACT);
+    expect(contact.getAttribute('target')).toBe('_blank');
+    // A link out, not the cancel form's button: nothing opens here, nothing is counted.
+    expect(container.querySelector('[data-slot="cancel-subscription"]')).toBeNull();
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(track).not.toHaveBeenCalled();
+  });
+
+  it('says the same to a member, without the admins-only line', async () => {
+    await render('enterprise', { role: 'manager' });
+    expect(container.querySelector('[data-slot="plan-managed"]')).not.toBeNull();
+    expect(container.textContent).not.toContain('Only admins can buy or change the plan.');
+    expect(container.querySelector('[data-slot="contact-to-cancel"]')).toBeNull();
+  });
+
+  it('treats any plan the app doesn’t sell as a contract, never as an upgrade to everything', async () => {
+    await render('legacy_custom');
+    expect(changeButtons()).toEqual([]);
+    expect(container.querySelector('[data-slot="plan-managed"]')).not.toBeNull();
   });
 });
