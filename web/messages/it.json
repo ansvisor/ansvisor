@@ -19894,7 +19894,8 @@
         "hint": "A un clic anche in fondo al menu a sinistra (icona sole / luna).",
         "system": "Sistema",
         "light": "Chiaro",
-        "dark": "Scuro"
+        "dark": "Scuro",
+        "systemHint": "Segue l'impostazione del tuo computer"
       },
       "sidebar": {
         "title": "Barra laterale",

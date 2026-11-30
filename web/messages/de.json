@@ -19898,7 +19898,8 @@
         "hint": "Auch mit einem Klick unten im linken Menü (Sonne/Mond-Symbol).",
         "system": "System",
         "light": "Hell",
-        "dark": "Dunkel"
+        "dark": "Dunkel",
+        "systemHint": "Folgt der Einstellung Ihres Computers"
       },
       "sidebar": {
         "title": "Seitenleiste",

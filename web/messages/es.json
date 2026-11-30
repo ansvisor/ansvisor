@@ -19892,7 +19892,8 @@
         "hint": "También a un clic en la parte inferior del menú izquierdo (icono de sol / luna).",
         "system": "Sistema",
         "light": "Claro",
-        "dark": "Oscuro"
+        "dark": "Oscuro",
+        "systemHint": "Sigue la configuración de su equipo"
       },
       "sidebar": {
         "title": "Barra lateral",
