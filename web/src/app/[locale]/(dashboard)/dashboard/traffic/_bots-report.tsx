@@ -27,6 +27,7 @@ import { type BotTypeRow, type TrafficBots, type TrafficDateWindow } from '@/lib
 import { formatTrafficBucketDate } from './_charts';
 import { BotsDialog } from './_bots-connect';
 import { getBotConnections, getTrafficBots } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { usePlanContext } from '@/components/providers/plan-provider';
@@ -224,13 +225,22 @@ export function BotsReportSection({
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}|${revision}`;
   // The connections don't depend on the range: read again only on a change.
   const infoKey = `${brandId}|${revision}`;
-  const [loaded, setLoaded] = useState<{ key: string; report: TrafficBots | null } | null>(null);
+  // Back on its tab, it starts on what it read a moment ago (traffic-read-cache.ts).
+  const [loaded, setLoaded] = useState<{ key: string; report: TrafficBots | null } | null>(() =>
+    fromKeptRead('bots', [brandId, dateWindow], (report: TrafficBots) => ({ key, report })),
+  );
   const [connections, setConnections] = useState<{
     key: string;
     info: BotConnections | null;
     /** The last connections read without an error, for the dialog. */
     lastInfo: BotConnections | null;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('botConnections', [brandId], (info: BotConnections) => ({
+      key: infoKey,
+      info,
+      lastInfo: info,
+    })),
+  );
   const [preview, setPreview] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   // Without an active plan the caps read 0: the plan it was on decides the lock.

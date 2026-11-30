@@ -96,6 +96,7 @@ import {
   getTrafficSummary,
   getTrafficTrend,
 } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import { RangeReadyProvider, rangeKeyOf, useRangeGate } from './_range-ready';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 
@@ -508,6 +509,18 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
     void loadSources();
   }, [loadSources]);
 
+  // What the tabs read is kept while the page is open (traffic-read-cache.ts):
+  // a connection or the AI bots changing forgets it, and so does leaving.
+  useEffect(() => () => forgetTrafficReads(), []);
+  const refreshSources = useCallback(() => {
+    forgetTrafficReads();
+    void loadSources();
+  }, [loadSources]);
+  const botsChanged = useCallback(() => {
+    forgetTrafficReads();
+    setBotsRevision((n) => n + 1);
+  }, []);
+
   const [filters, setFilters] = useState<TrafficFilters>({ platform: '', search: '' });
   const [searchInput, setSearchInput] = useState(filters.search);
   const [page, setPage] = useState(0);
@@ -679,7 +692,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       source={sourcesFailed ? null : (sources?.ga ?? null)}
       domain={primaryDomain}
       canConnect={canManage}
-      onConnected={() => void loadSources()}
+      onConnected={refreshSources}
       pagesActions={<TableExport exporter={exporter} section="convertingPages" />}
       answersActions={<TableExport exporter={exporter} section="buyerAnswers" />}
     />
@@ -724,9 +737,12 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       source={sourcesFailed ? null : (sources?.gsc ?? null)}
       domain={primaryDomain}
       canConnect={canManage}
-      onConnected={() => void loadSources()}
+      onConnected={refreshSources}
       canTrack={canManage}
-      onQueriesTracked={() => setQueriesRevision((n) => n + 1)}
+      onQueriesTracked={() => {
+        forgetTrafficReads();
+        setQueriesRevision((n) => n + 1);
+      }}
       pagesActions={<TableExport exporter={exporter} section="googlePages" />}
       queriesActions={<TableExport exporter={exporter} section="googleQueries" />}
     />
@@ -742,7 +758,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
       rangeLabel={datePreset === '24h' ? t('botReport.yesterdayAndToday') : rangeSubLabel}
       canConnect={canManage}
       revision={botsRevision}
-      onChanged={() => setBotsRevision((n) => n + 1)}
+      onChanged={botsChanged}
       typesActions={<TableExport exporter={exporter} section="bots" />}
       pagesActions={<TableExport exporter={exporter} section="botPages" />}
     />
@@ -879,9 +895,9 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                   hasTrackingCode={Boolean(brand.trackingCode)}
                   canConnect={canManage}
                   onShowCode={() => setCodeOpen(true)}
-                  onConnected={() => void loadSources()}
+                  onConnected={refreshSources}
                   botsRevision={botsRevision}
-                  onBotsChanged={() => setBotsRevision((n) => n + 1)}
+                  onBotsChanged={botsChanged}
                 />
               )}
               {/* The code stays open only while the snippet isn't seen on the site (F3, 00433). */}
@@ -917,7 +933,7 @@ function TrafficPageContent({ brand }: { brand: Brand }) {
                     sources={sources}
                     sourcesFailed={sourcesFailed}
                     canConnect={canManage}
-                    onConnected={() => void loadSources()}
+                    onConnected={refreshSources}
                     onRangeChange={handleDatePresetChange}
                     queriesRevision={queriesRevision}
                     conversionsOn={Boolean(brand.conversionsEnabled)}

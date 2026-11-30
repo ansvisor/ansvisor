@@ -28,6 +28,7 @@ import { PagePromptsDialog } from './_page-prompts-dialog';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { UntrackedQueriesCard } from './_untracked-queries';
 import { getTrafficGooglePages } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -93,7 +94,11 @@ export function GoogleSection({
   const key = `${brandId}|${dateWindow.dateFrom ?? ''}|${dateWindow.dateTo ?? ''}|${reloads}`;
   // The result carries the range it answers, as the other sections' do.
   const [loaded, setLoaded] = useState<{ key: string; result: TrafficGooglePages | null } | null>(
-    null,
+    () =>
+      fromKeptRead('googlePages', [brandId, dateWindow], (result: TrafficGooglePages) => ({
+        key,
+        result,
+      })),
   );
   // The page whose suggested prompts are open; each opening starts afresh.
   const [promptsFor, setPromptsFor] = useState<string | null>(null);
@@ -304,7 +309,11 @@ export function GoogleSection({
         domain={domain}
         page={promptsFor}
         onClose={() => setPromptsFor(null)}
-        onTracked={() => setReloads((n) => n + 1)}
+        onTracked={() => {
+          // Tracked: the page's kept reads are out of date (traffic-read-cache.ts).
+          forgetTrafficReads();
+          setReloads((n) => n + 1);
+        }}
       />
     </section>
   );

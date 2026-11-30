@@ -34,6 +34,7 @@ import {
 } from '@/lib/actions/ai-bots';
 import { SourceCard } from './_source-card';
 import { getBotConnections } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import {
   BOT_LOG_UPLOAD_ACCEPT,
   BOT_LOG_UPLOAD_MAX_BYTES,
@@ -646,7 +647,12 @@ export function BotsSource({
           info={info}
           canConnect={canConnect}
           onOpenChange={setOpen}
-          onChanged={() => (onChanged ? onChanged() : load())}
+          onChanged={() => {
+            // A connection changed: the page's kept reads are out of date.
+            forgetTrafficReads();
+            if (onChanged) onChanged();
+            else load();
+          }}
         />
       )}
     </>

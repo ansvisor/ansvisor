@@ -23,6 +23,7 @@ import type { SourceState } from '@/lib/actions/integrations';
 import { type TrafficConversions, type TrafficDateWindow } from '@/lib/actions/traffic';
 import { NeedsTag, SourceUnavailable } from './_source-gate';
 import { getTrafficConversions } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 
 /**
@@ -117,7 +118,12 @@ export function ConversionsSection({
   const [loaded, setLoaded] = useState<{
     key: string;
     result: TrafficConversions | null;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('conversions', [brandId, dateWindow], (result: TrafficConversions) => ({
+      key,
+      result,
+    })),
+  );
 
   const gaReady = source === null || googleSourceStatus(source) === 'connected';
 

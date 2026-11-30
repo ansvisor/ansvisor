@@ -24,6 +24,7 @@ import { trackPagePrompts } from '@/lib/actions/prompt-suggestions';
 import { type TrafficDateWindow, type TrafficUntrackedQueries } from '@/lib/actions/traffic';
 import { formatTrafficBucketDate } from './_charts';
 import { getUntrackedGoogleQueries } from '@/lib/traffic-reads';
+import { forgetTrafficReads, fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -71,7 +72,12 @@ export function UntrackedQueriesCard({
   const [loaded, setLoaded] = useState<{
     key: string;
     result: TrafficUntrackedQueries | null;
-  } | null>(null);
+  } | null>(() =>
+    fromKeptRead('untrackedQueries', [brandId, dateWindow], (result: TrafficUntrackedQueries) => ({
+      key,
+      result,
+    })),
+  );
   // The prompt locations left don't depend on the range: read again only
   // after a Track.
   const quotaKey = `${brandId}|${reloads}`;
@@ -142,6 +148,8 @@ export function UntrackedQueriesCard({
         );
       }
       if (tracked > 0) {
+        // The page's kept reads are out of date (traffic-read-cache.ts).
+        forgetTrafficReads();
         setReloads((n) => n + 1);
         onTracked?.();
       }
