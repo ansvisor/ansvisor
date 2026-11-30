@@ -82,13 +82,13 @@ const SLOTS_PRICE = { listCents: 0, percentOff: 0, discountCents: 0, next: null 
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(view: Partial<PlanAddOnsView> | null = {}) {
+async function render(view: Partial<PlanAddOnsView> | null = {}, locale = 'en') {
   api.read.mockResolvedValue(
     view === null ? { ok: false, failure: 'failed' } : { ok: true, addOns: { ...VIEW, ...view } },
   );
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <PlanAddOnsCard />
       </NextIntlClientProvider>,
     );
@@ -129,6 +129,11 @@ describe('the add-ons card', () => {
     expect(text).toContain('$25 a month per brand');
     expect(text).toContain('until your plan renews on Nov 29, 2026');
     expect(text).toContain('10x AI usage');
+  });
+
+  it('writes the renewal day in the interface language', async () => {
+    await render({}, 'tr');
+    expect(container.textContent).toContain('until your plan renews on 29 Kas 2026');
   });
 
   it('says what is due today on the button, and marks the plan as already paid', async () => {

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -69,6 +69,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
 import { BrandAvatar } from '@/components/brand-avatar';
@@ -788,9 +789,9 @@ function groupH2HByPrompt(groups: HeadToHeadGroup[]): PromptComparisonGroup[] {
     .sort((a, b) => b.latestAt.localeCompare(a.latestAt));
 }
 
-function formatTimestamp(iso: string): string {
+function formatTimestamp(iso: string, locale = 'en-US'): string {
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
@@ -821,6 +822,7 @@ function ModelSubGroup({
   showModel?: boolean;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const hasHistory = group.runs > 1;
   const model = MODEL_LABELS[group.modelUsed] ?? group.modelUsed;
   const [runs, setRuns] = useState<HeadToHeadRun[] | null>(null);
@@ -954,7 +956,7 @@ function ModelSubGroup({
                 {runs.map((row) => (
                   <TableRow key={row.resultId} className="hover:bg-muted/30">
                     <TableCell className="text-xs text-muted-foreground py-1.5">
-                      {formatTimestamp(row.createdAt)}
+                      {formatTimestamp(row.createdAt, locale)}
                     </TableCell>
                     <TableCell className="text-center py-1.5 text-xs font-semibold tabular-nums">
                       {row.brandScore}
@@ -1355,6 +1357,7 @@ function GapStrengthList({
   competitorName: string;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const isGap = type === 'gap';
   const groups = groupGapStrengthByPrompt(items);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -1452,7 +1455,7 @@ function GapStrengthList({
                   )}
                   {!hasMultiple && group.items[0].latestAt && (
                     <span className="text-muted-foreground">
-                      {new Date(group.items[0].latestAt).toLocaleDateString('en-US', {
+                      {new Date(group.items[0].latestAt).toLocaleDateString(locale, {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -1511,7 +1514,7 @@ function GapStrengthList({
                     </span>
                     {item.latestAt && (
                       <span className="text-muted-foreground whitespace-nowrap">
-                        {new Date(item.latestAt).toLocaleDateString('en-US', {
+                        {new Date(item.latestAt).toLocaleDateString(locale, {
                           day: 'numeric',
                           month: 'short',
                         })}

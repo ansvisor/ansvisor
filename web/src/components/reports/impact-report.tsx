@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { ArrowLeft, ChevronLeft, ChevronRight, Download, Info } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -18,6 +18,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sh
 import { Skeleton } from '@/components/ui/skeleton';
 import { readImpactReport, type ImpactRange, type ImpactReport } from '@/lib/actions/impact-report';
 import { saveBlob } from '@/lib/download';
+import { intlLocaleOf } from '@/lib/format';
 import {
   CHECKPOINT_DAYS,
   baselineDays,
@@ -54,18 +55,25 @@ function rangeOf(month: Month): ImpactRange {
   };
 }
 
-const monthName = (month: Month, shift = 0, style: 'long' | 'short' = 'long') =>
-  monthStart(month, shift).toLocaleDateString('en-US', {
-    month: style,
+// Dates in the interface language (`locale` is an Intl locale: intlLocaleOf).
+/** "October 2026" (long), "October" (name) or "Oct" (short). */
+const monthName = (
+  month: Month,
+  locale: string,
+  shift = 0,
+  style: 'long' | 'name' | 'short' = 'long',
+) =>
+  monthStart(month, shift).toLocaleDateString(locale, {
+    month: style === 'short' ? 'short' : 'long',
     ...(style === 'long' ? { year: 'numeric' } : {}),
   });
-const dayOf = (iso: string) =>
-  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString('en-US', {
+const dayOf = (iso: string, locale: string) =>
+  new Date(iso.length === 10 ? `${iso}T12:00:00` : iso).toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
-const timeOf = (iso: string) =>
-  new Date(iso).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+const timeOf = (iso: string, locale: string) =>
+  new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hour12: false });
 
 /**
  * Reports › "What Ansvisor did for you" (CHAT-22 feature 2 item 5, mockup
@@ -79,6 +87,7 @@ const timeOf = (iso: string) =>
 export function ImpactReportView() {
   const t = useTranslations('reports.impact');
   const tReports = useTranslations('reports');
+  const locale = intlLocaleOf(useLocale());
   const brandId = useBrandStore((s) => s.activeBrandId);
   const brands = useBrandStore((s) => s.brands);
   const brandName = brands.find((b) => b.id === brandId)?.name ?? null;
@@ -180,11 +189,11 @@ export function ImpactReportView() {
             {report && (
               <p className="mt-1 text-xs text-muted-foreground">
                 {t('generated', {
-                  date: dayOf(report.generatedAt),
-                  time: timeOf(report.generatedAt),
+                  date: dayOf(report.generatedAt, locale),
+                  time: timeOf(report.generatedAt, locale),
                 })}
                 {report.dataAsOf &&
-                  ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf), time: timeOf(report.dataAsOf) })}`}
+                  ` · ${t('dataAsOf', { date: dayOf(report.dataAsOf, locale), time: timeOf(report.dataAsOf, locale) })}`}
               </p>
             )}
           </div>
@@ -200,7 +209,7 @@ export function ImpactReportView() {
                 <ChevronLeft aria-hidden />
               </Button>
               <span data-slot="month" className="min-w-[120px] px-1 text-center text-sm">
-                {monthName(month)}
+                {monthName(month, locale)}
               </span>
               <Button
                 variant="ghost"
@@ -268,7 +277,7 @@ export function ImpactReportView() {
           <Kpis report={report} month={month} />
           {report.capped && (
             <p data-slot="impact-capped" className="text-xs text-muted-foreground">
-              {t('capped', { count: report.rows.length, month: monthName(month) })}
+              {t('capped', { count: report.rows.length, month: monthName(month, locale) })}
             </p>
           )}
           <HowWeMeasure />
@@ -299,7 +308,7 @@ export function ImpactReportView() {
               report.rows.length === 0 ? (
                 // Nothing shipped yet: say what starts it, and where (RP-15).
                 <>
-                  <span className="block">{t('empty', { month: monthName(month) })}</span>
+                  <span className="block">{t('empty', { month: monthName(month, locale) })}</span>
                   <span className="mt-1 block">
                     {t('emptyNext')}{' '}
                     <Link
@@ -312,7 +321,7 @@ export function ImpactReportView() {
                   </span>
                 </>
               ) : (
-                t('emptyFilter', { month: monthName(month) })
+                t('emptyFilter', { month: monthName(month, locale) })
               )
             }
             onOpen={setOpened}
@@ -375,6 +384,7 @@ function normalize(month: Month, shift: number): Month {
 /** The headline (item 5): changes shipped, Improved X of Y (Medium and High only), AI traffic. */
 function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const { summary, traffic } = report;
   const card = 'rounded-xl border bg-card p-3.5';
   const label = 'text-xs text-muted-foreground';
@@ -392,7 +402,7 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
         {summary.previous !== null && (
           <em className={cn(sub, 'not-italic')}>
             {t('kpi.shippedBefore', {
-              month: monthName(month, -1, 'short'),
+              month: monthName(month, locale, -1, 'short'),
               count: summary.previous,
             })}
           </em>
@@ -419,7 +429,7 @@ function Kpis({ report, month }: { report: ImpactReport; month: Month }) {
                 : `${signed(change)}%`}
             </b>
             <em className={cn(sub, 'not-italic')}>
-              {t('kpi.trafficSub', { month: monthName(month, -1, 'long').split(' ')[0] })}
+              {t('kpi.trafficSub', { month: monthName(month, locale, -1, 'name') })}
             </em>
           </>
         ) : (
@@ -491,6 +501,7 @@ function ImpactTable({
 
 function ImpactTableRow({ row, onOpen }: { row: ImpactRow; onOpen: (row: ImpactRow) => void }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const percent = (value: number | null) => (value === null ? '–' : t('percent', { value }));
   const measured = row.before !== null && row.after !== null;
   return (
@@ -506,7 +517,7 @@ function ImpactTableRow({ row, onOpen }: { row: ImpactRow; onOpen: (row: ImpactR
         </button>
         <span className="block text-xs text-muted-foreground">{sourceLine(row, t)}</span>
         <span className="block text-xs text-muted-foreground">
-          {t('shipped', { date: dayOf(row.shippedAt) })} ·{' '}
+          {t('shipped', { date: dayOf(row.shippedAt, locale) })} ·{' '}
           {t('prompts', { count: row.targetPrompts })}
         </span>
       </td>
@@ -580,6 +591,7 @@ const CHECKPOINT =
 /** The 7d · 14d · 30d · 90d strip: each checkpoint's effect, its due day, or none. */
 function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   return (
     <span
       role="group"
@@ -589,7 +601,7 @@ function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
       {marks.map((mark) => {
         const day = CHECKPOINT_DAYS[mark.checkpoint];
         if (mark.state === 'due') {
-          const label = t('checkpoint.due', { day, date: dayOf(mark.dueOn) });
+          const label = t('checkpoint.due', { day, date: dayOf(mark.dueOn, locale) });
           return (
             <span
               key={mark.checkpoint}
@@ -600,7 +612,7 @@ function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
               aria-label={label}
               className={cn(CHECKPOINT, 'border border-dashed text-muted-foreground')}
             >
-              {dayOf(mark.dueOn)}
+              {dayOf(mark.dueOn, locale)}
             </span>
           );
         }
@@ -652,6 +664,7 @@ function CheckpointStrip({ marks }: { marks: readonly CheckpointMark[] }) {
 /** A row's evidence (item 5's row detail): its windows, numbers, outcome, other changes and checkpoints. */
 function Evidence({ row }: { row: ImpactRow }) {
   const t = useTranslations('reports.impact');
+  const locale = intlLocaleOf(useLocale());
   const percent = (value: number | null) => (value === null ? '–' : t('percent', { value }));
   const baseline = row.window
     ? { from: row.window.preStart, to: row.window.preEnd }
@@ -659,7 +672,10 @@ function Evidence({ row }: { row: ImpactRow }) {
   const items: [string, string][] = [
     [
       t('drawer.baseline'),
-      t('drawer.baselineValue', { from: dayOf(baseline.from), to: dayOf(baseline.to) }),
+      t('drawer.baselineValue', {
+        from: dayOf(baseline.from, locale),
+        to: dayOf(baseline.to, locale),
+      }),
     ],
     [t('drawer.targets'), t('drawer.targetsValue', { count: row.targetPrompts })],
     ...(row.pages.length
@@ -716,7 +732,7 @@ function Evidence({ row }: { row: ImpactRow }) {
       <SheetHeader className="pe-12">
         <SheetTitle>{row.title}</SheetTitle>
         <p className="text-xs text-muted-foreground">
-          {t('shipped', { date: dayOf(row.shippedAt) })}
+          {t('shipped', { date: dayOf(row.shippedAt, locale) })}
         </p>
       </SheetHeader>
       <dl className="grid grid-cols-[120px_minmax(0,1fr)] gap-x-3 gap-y-2 px-4 text-sm">
@@ -742,7 +758,7 @@ function Evidence({ row }: { row: ImpactRow }) {
             <span>{t(`drawer.checkpointRow.${mark.checkpoint}`)}</span>
             <span className="text-xs text-muted-foreground tabular-nums">
               {mark.state === 'due'
-                ? t('drawer.dueOn', { date: dayOf(mark.dueOn) })
+                ? t('drawer.dueOn', { date: dayOf(mark.dueOn, locale) })
                 : mark.state === 'none'
                   ? '–'
                   : [

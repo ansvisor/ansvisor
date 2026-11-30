@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ChatListItem } from '@/lib/chat/conversations';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { useChatList } from './chat-list-provider';
 import { chatLineOf } from './chat-row';
@@ -135,6 +136,7 @@ export function ChatSearchPalette({
 }: ChatSearchPaletteProps) {
   const t = useTranslations('chatShell.search');
   const tMenu = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const isMac = useIsMac();
   const router = useRouter();
   const { chats: recent } = useChatList();
@@ -260,7 +262,7 @@ export function ChatSearchPalette({
           )}
           <div className={HEAD}>{t('chats')}</div>
           {chats.map((chat, i) => {
-            const { line } = chatLineOf(chat, tMenu);
+            const { line } = chatLineOf(chat, tMenu, undefined, locale);
             return row(
               items[i + 1],
               i + 1,

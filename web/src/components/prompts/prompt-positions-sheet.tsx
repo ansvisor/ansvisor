@@ -49,6 +49,7 @@ import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-av
 import { PositionLabel } from '@/components/position-label';
 import { cn } from '@/lib/utils';
 import { formatRegionDisplay } from '@/lib/region';
+import { intlLocaleOf } from '@/lib/format';
 import { positionTone } from '@/lib/position-tone';
 import { CONTACT_SALES_URL, type PlanId } from '@/config/plans';
 import { PROMPT_RANGE_PRESETS, type PromptRangePreset } from '@/config/prompt-options';
@@ -105,34 +106,60 @@ const HISTORY_PAGE = 7;
 
 // Days arrive as YYYY-MM-DD already in the viewer's time zone, so they are
 // printed as plain calendar dates (read at UTC midnight, never shifted).
-const DAY_FMT = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC',
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-});
-const SHORT_DAY_FMT = new Intl.DateTimeFormat('en-US', {
-  timeZone: 'UTC',
-  month: 'short',
-  day: 'numeric',
-});
-// Answer times are instants, shown on the viewer's clock with its zone.
-const DATE_FMT = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  year: 'numeric',
-});
-const TIME_FMT = new Intl.DateTimeFormat('en-US', {
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
-  timeZoneName: 'short',
-});
+// Answer times are instants, shown on the viewer's clock with its zone. Both
+// follow the interface language; each language's formats are made once.
+interface DateFormats {
+  /** "Nov 3, 2026" */
+  day: (day: string) => string;
+  /** "Nov 3" */
+  shortDay: (day: string) => string;
+  /** "16:28 GMT+5:30" */
+  time: (iso: string) => string;
+  /** "Nov 3, 2026, 16:28 GMT+5:30" */
+  dateTime: (iso: string) => string;
+}
 
-const formatDay = (day: string) => DAY_FMT.format(new Date(`${day}T00:00:00Z`));
-const formatTime = (iso: string) => TIME_FMT.format(new Date(iso));
-const formatDateTime = (iso: string) =>
-  `${DATE_FMT.format(new Date(iso))}, ${TIME_FMT.format(new Date(iso))}`;
+const DATE_FORMATS = new Map<string, DateFormats>();
+
+function dateFormatsOf(uiLocale: string): DateFormats {
+  const locale = intlLocaleOf(uiLocale);
+  const made = DATE_FORMATS.get(locale);
+  if (made) return made;
+  const dayFmt = new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const shortDayFmt = new Intl.DateTimeFormat(locale, {
+    timeZone: 'UTC',
+    month: 'short',
+    day: 'numeric',
+  });
+  const dateFmt = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const timeFmt = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+    timeZoneName: 'short',
+  });
+  const formats: DateFormats = {
+    day: (day) => dayFmt.format(new Date(`${day}T00:00:00Z`)),
+    shortDay: (day) => shortDayFmt.format(new Date(`${day}T00:00:00Z`)),
+    time: (iso) => timeFmt.format(new Date(iso)),
+    dateTime: (iso) => `${dateFmt.format(new Date(iso))}, ${timeFmt.format(new Date(iso))}`,
+  };
+  DATE_FORMATS.set(locale, formats);
+  return formats;
+}
+
+/** The panel's dates in the interface language. */
+const useDateFormats = () => dateFormatsOf(useLocale());
+
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : '—');
 
 /** The panel's own copy (prompts.positionsSheet). */
@@ -157,6 +184,7 @@ export function PromptPositionsSheet({
 }: Props) {
   const locale = useLocale();
   const t = useTranslations('prompts.positionsSheet');
+  const dates = useDateFormats();
   const preset = range.preset;
   // A range change asked for while the Improve tab has unsent edits waits here
   // until the user confirms discarding them.
@@ -289,14 +317,14 @@ export function PromptPositionsSheet({
             {data && latestMode && (
               <span>
                 {t('lastRun', {
-                  at: data.summary.lastAnswerAt ? formatDateTime(data.summary.lastAnswerAt) : '—',
+                  at: data.summary.lastAnswerAt ? dates.dateTime(data.summary.lastAnswerAt) : '—',
                 })}
               </span>
             )}
             {data && !latestMode && data.summary.days.length > 0 && (
               <span>
-                {SHORT_DAY_FMT.format(new Date(`${data.summary.days[0]}T00:00:00Z`))} –{' '}
-                {formatDay(data.summary.days[data.summary.days.length - 1])}
+                {dates.shortDay(data.summary.days[0])} –{' '}
+                {dates.day(data.summary.days[data.summary.days.length - 1])}
               </span>
             )}
             {region && <span>· {formatRegionDisplay(region, locale)}</span>}
@@ -525,12 +553,13 @@ function CitationStatus({ answer }: { answer: AnswerView }) {
 /** One answer: its mention and its citation side by side. */
 function AnswerLine({ answer, showTime }: { answer: AnswerView; showTime: boolean }) {
   const locale = useLocale();
+  const dates = useDateFormats();
   return (
     <div className="grid grid-cols-1 gap-1 text-xs sm:grid-cols-[6rem_1fr_1fr] sm:gap-3">
       {showTime ? (
         <span className="tabular-nums text-muted-foreground">
           {/* The time keeps its zone on one line ("16:28 GMT+5:30"). */}
-          <span className="block whitespace-nowrap">{formatTime(answer.at)}</span>
+          <span className="block whitespace-nowrap">{dates.time(answer.at)}</span>
           {answer.region && (
             <span className="block">{formatRegionDisplay(answer.region, locale)}</span>
           )}
@@ -729,13 +758,14 @@ function LatestView({
  */
 function LatestRow({ platform: p }: { platform: PlatformPositions }) {
   const t = useTranslations('prompts.positionsSheet');
+  const dates = useDateFormats();
   return (
     <div data-platform={p.id} className="px-3 py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PlatformName platform={p} />
         {p.latest && (
           <span className="text-xs text-muted-foreground">
-            {t('runAt', { at: formatDateTime(p.latest.at) })}
+            {t('runAt', { at: dates.dateTime(p.latest.at) })}
           </span>
         )}
       </div>
@@ -918,8 +948,13 @@ function cellTone(entry: PlatformDay | undefined): CellTone {
   return 'none';
 }
 
-function dayTooltip(day: string, entry: PlatformDay | undefined, t: SheetT): string {
-  if (!entry) return `${formatDay(day)}\n${t('legend.untracked')}`;
+function dayTooltip(
+  day: string,
+  entry: PlatformDay | undefined,
+  t: SheetT,
+  dates: DateFormats,
+): string {
+  if (!entry) return `${dates.day(day)}\n${t('legend.untracked')}`;
   const runs = entry.answers.length;
   const mentioned = entry.answers.filter((a) => a.mentioned).length;
   const cited = entry.answers.filter((a) => a.cited).length;
@@ -942,7 +977,7 @@ function dayTooltip(day: string, entry: PlatformDay | undefined, t: SheetT): str
           : ''
       }`
     : t('notCited');
-  return `${formatDay(day)} · ${t('runs', { count: runs })}\n${mentionLine}\n${citationLine}`;
+  return `${dates.day(day)} · ${t('runs', { count: runs })}\n${mentionLine}\n${citationLine}`;
 }
 
 function Heatmap({ platform, days }: { platform: PlatformPositions; days: string[] }) {
@@ -953,6 +988,7 @@ function Heatmap({ platform, days }: { platform: PlatformPositions; days: string
   // order (a row of 90 stops); the platform's day list says the same.
   const tooltip = useMemo(() => createTooltipHandle<string>(), []);
   const t = useTranslations('prompts.positionsSheet');
+  const dates = useDateFormats();
   return (
     <div
       role="img"
@@ -970,7 +1006,7 @@ function Heatmap({ platform, days }: { platform: PlatformPositions; days: string
           <TooltipTrigger
             key={day}
             handle={tooltip}
-            payload={dayTooltip(day, entry, t)}
+            payload={dayTooltip(day, entry, t, dates)}
             delay={0}
             closeDelay={0}
             render={
@@ -1037,6 +1073,7 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(DAYS_PAGE);
   const t = useTranslations('prompts.positionsSheet');
+  const dates = useDateFormats();
 
   if (p.runs === 0) {
     return (
@@ -1093,7 +1130,7 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
             {p.days.slice(0, shown).map((d) => (
               <li key={d.day} className="rounded-md bg-muted/40 px-3 py-2">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium">{formatDay(d.day)}</span>
+                  <span className="font-medium">{dates.day(d.day)}</span>
                   <span className="text-muted-foreground">{runsNote(d, t)}</span>
                 </div>
                 <div className="mt-1.5 space-y-1.5">
@@ -1123,6 +1160,7 @@ function PlatformPeriodRow({ platform: p, days }: { platform: PlatformPositions;
 function DailyHistory({ platforms }: { platforms: PlatformPositions[] }) {
   const [shown, setShown] = useState(HISTORY_PAGE);
   const t = useTranslations('prompts.positionsSheet');
+  const dates = useDateFormats();
   const days = useMemo(() => {
     const byDay = new Map<string, { platform: PlatformPositions; answers: AnswerView[] }[]>();
     for (const p of platforms) {
@@ -1142,7 +1180,7 @@ function DailyHistory({ platforms }: { platforms: PlatformPositions[] }) {
       {days.slice(0, shown).map(([day, entries]) => (
         <div key={day} className="rounded-lg border">
           <div className="flex items-center justify-between border-b px-3 py-2 text-xs">
-            <span className="font-medium">{formatDay(day)}</span>
+            <span className="font-medium">{dates.day(day)}</span>
             <span className="text-muted-foreground">
               {t('platformsAnswered', { count: entries.length })}
             </span>

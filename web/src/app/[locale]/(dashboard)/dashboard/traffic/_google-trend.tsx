@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocaleOf } from '@/lib/format';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatTrafficBucketDate, GoogleTrendChart } from './_charts';
@@ -42,6 +43,7 @@ export function GoogleTrendView({
   onShowWeek: () => void;
 }) {
   const t = useTranslations('traffic.trend.google');
+  const locale = intlLocaleOf(useLocale());
   const days = useMemo(() => googleTrendDays(trend, rangeStart), [trend, rangeStart]);
   const since = days?.[0];
   const until = days?.[days.length - 1];
@@ -98,7 +100,7 @@ export function GoogleTrendView({
       : !view.hasGoogle
         ? t('noClicks')
         : view.googleUntil
-          ? t('until', { day: formatTrafficBucketDate(view.googleUntil) })
+          ? t('until', { day: formatTrafficBucketDate(view.googleUntil, { locale }) })
           : null;
 
   return (

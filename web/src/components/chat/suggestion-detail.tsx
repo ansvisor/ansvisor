@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Check, Inbox } from 'lucide-react';
 import { toast } from 'sonner';
 import { useServerErrorText } from '@/hooks/use-server-error';
@@ -27,7 +27,7 @@ import { actionPromptCount, sentDay } from '@/lib/chat/daily-suggestions';
 import { actionPages } from '@/lib/content/action-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
-import { formatMonthDay } from '@/lib/format';
+import { formatMonthDay, intlLocaleOf } from '@/lib/format';
 import type { Signal } from '@/lib/signals/map';
 import { actionCode } from '@/lib/action-center/action-ref';
 import { cn } from '@/lib/utils';
@@ -89,12 +89,13 @@ export function SuggestionDetailView({
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
   const tPage = useTranslations('chatPage');
+  const locale = intlLocaleOf(useLocale());
   const cardId = useId();
   const { suggestion, action, pick, start, auditedAt, today } = detail;
   const closed = suggestion.closed;
   const number = actionCode(action);
   const title = actionTexts(action, tTexts).title;
-  const sent = sentDay(suggestion.sentOn, today);
+  const sent = sentDay(suggestion.sentOn, today, locale);
   // The person's own day once their clock is known; the server's (UTC) until then.
   const day = (iso: string) => formatMonthDay(iso, now ? undefined : 'UTC');
   const pages = actionPages(action.payload);
@@ -397,6 +398,7 @@ export function ChatSuggestion({
   const tModes = useTranslations('chatComposer.mode');
   const tReadOnly = useTranslations('readOnly.actions');
   const tDrawer = useTranslations('actionCenter.actionsPage.drawer');
+  const locale = intlLocaleOf(useLocale());
   const serverError = useServerErrorText();
   const router = useRouter();
   const now = useNow();
@@ -417,7 +419,7 @@ export function ChatSuggestion({
   const opened = useRef(false);
   const firstStart = useFirstTime();
 
-  useChatCrumb(t('crumb', { date: sentDay(suggestion.sentOn, detail.today).date }));
+  useChatCrumb(t('crumb', { date: sentDay(suggestion.sentOn, detail.today, locale).date }));
 
   // The suggestion's brand on screen as the page opens, so a chat started
   // here runs on it; a brand the person picks afterwards stays theirs.

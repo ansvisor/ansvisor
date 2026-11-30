@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import {
@@ -57,6 +57,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
@@ -168,6 +169,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
   const common = useTranslations('common');
   const tTexts = useTranslations('actionCenter.signalTexts');
   const tCategories = useTranslations('actionCenter.signalCategories');
+  const locale = intlLocaleOf(useLocale());
 
   const [signals, setSignals] = useState<Signal[] | null>(null);
   const [summary, setSummary] = useState<SignalsSummary | null>(null);
@@ -407,13 +409,13 @@ function SignalsContent({ brand }: { brand: Brand }) {
   // like the mockup rather than as a relative phrase.
   const prevRangeLabel = useMemo(() => {
     const fmt = (day: string) =>
-      new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+      new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric',
         timeZone: 'UTC',
       });
     return `${fmt(utcDay(windowDays * 2 - 1))} – ${fmt(utcDay(windowDays))}`;
-  }, [windowDays]);
+  }, [windowDays, locale]);
 
   const countsNote =
     allGroups.length < (signals?.length ?? 0) ? t('grouped.countsNote') : undefined;

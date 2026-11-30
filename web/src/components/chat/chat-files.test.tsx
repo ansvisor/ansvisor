@@ -67,10 +67,10 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => answer(url, i
 async function settle() {
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
-async function render() {
+async function render(locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <ChatFiles />
       </NextIntlClientProvider>,
     );
@@ -155,6 +155,13 @@ describe('ChatFiles', () => {
     expect(b.querySelector('[data-action="files.open"]')).toBeNull();
     // All carries the workspace's count.
     expect(action('files.filter')[0].textContent).toBe('All24');
+  });
+
+  it('writes the time line in the interface language', async () => {
+    await render('tr');
+    const [a] = rows();
+    expect(a.textContent).toContain('26 Eki 2026 · 14:30');
+    expect(a.textContent).toContain('Data as of 26 Eki, 08:00');
   });
 
   it('asks again under a chip and the words typed', async () => {

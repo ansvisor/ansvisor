@@ -60,9 +60,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function wrap(node: React.ReactNode, withPanel = true) {
+function wrap(node: React.ReactNode, withPanel = true, locale = 'en') {
   return (
-    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+    <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
       {withPanel ? (
         <ChatPanelContext.Provider value={panel}>{node}</ChatPanelContext.Provider>
       ) : (
@@ -74,7 +74,7 @@ function wrap(node: React.ReactNode, withPanel = true) {
 
 async function renderCard(
   value: TrafficAiValue | null | undefined,
-  { gaConnected = true, snippetVisits = null as number | null } = {},
+  { gaConnected = true, snippetVisits = null as number | null, locale = 'en' } = {},
 ) {
   const mode = value ? aiValueMode(value, { gaConnected }) : null;
   await act(async () => {
@@ -87,17 +87,21 @@ async function renderCard(
           gaConnected={gaConnected}
           snippetVisits={snippetVisits}
         />,
+        true,
+        locale,
       ),
     );
   });
   return container.textContent ?? '';
 }
 
-async function renderSection(value: TrafficAiValue, { gaConnected = true } = {}) {
+async function renderSection(value: TrafficAiValue, { gaConnected = true, locale = 'en' } = {}) {
   await act(async () => {
     root.render(
       wrap(
         <AiValueSection value={value} mode={aiValueMode(value, { gaConnected })} range={RANGE} />,
+        true,
+        locale,
       ),
     );
   });
@@ -119,6 +123,11 @@ describe('AiValueCard', () => {
     expect(text).toContain('24 purchases · 3.00 per AI session');
     // From the latest synced day, not today.
     expect(fresh()).toBe('Google Analytics · updated daily · data through Nov 28');
+  });
+
+  it("writes Analytics' last day in the interface language", async () => {
+    await renderCard(gaRevenueValue(), { locale: 'tr' });
+    expect(fresh()).toBe('Google Analytics · updated daily · data through 28 Kas');
   });
 
   it("says a real zero plainly, with the range's AI sessions", async () => {
@@ -230,6 +239,11 @@ describe('AiValueSection', () => {
     expect(container.querySelector('[data-slot="ai-value-bars"]')?.textContent).toBe(
       'chatgpt.com,perplexity.ai',
     );
+  });
+
+  it("writes Analytics' last day in the interface language", async () => {
+    const text = await renderSection(gaRevenueValue(), { locale: 'tr' });
+    expect(text).toContain('updated daily, data through 28 Kas');
   });
 
   it('switches to landing pages, and says how many there are', async () => {

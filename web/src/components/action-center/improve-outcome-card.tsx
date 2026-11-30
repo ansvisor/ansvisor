@@ -1,8 +1,9 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, Check, Minus, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import {
   readLabel,
   type ImproveOutcome,
@@ -17,7 +18,7 @@ const VERDICT_CLASS: Record<OutcomeVerdict, string> = {
   not_enough_data: 'text-muted-foreground',
 };
 
-const DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' });
+const DATE_OPTIONS: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
 
 /**
  * Did the Improve action move the prompt's positions? (PROMPT-008) The
@@ -33,6 +34,7 @@ export function ImproveOutcomeCard({
   labels: Record<string, string>;
 }) {
   const t = useTranslations('actionCenter.actionsPage.drawer.improve.outcome');
+  const locale = intlLocaleOf(useLocale());
 
   const read = (r: PlatformRead | null) => {
     const label = readLabel(r);
@@ -46,7 +48,7 @@ export function ImproveOutcomeCard({
         <p className="text-xs font-medium text-muted-foreground">{t('title')}</p>
         <p className="text-xs text-muted-foreground">
           {t(outcome.final ? 'final' : 'updated', {
-            date: DATE_FMT.format(new Date(outcome.measuredAt)),
+            date: new Date(outcome.measuredAt).toLocaleDateString(locale, DATE_OPTIONS),
           })}
         </p>
       </div>

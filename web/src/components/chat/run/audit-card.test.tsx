@@ -53,10 +53,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         {node}
       </NextIntlClientProvider>,
     );
@@ -83,6 +83,12 @@ describe('AuditCard', () => {
     const open = host.querySelector('a[data-action="audit.openReport"]')!;
     expect(open.getAttribute('href')).toBe(HREF);
     expect(open.textContent).toBe('Open report');
+  });
+
+  it('writes the dates in the interface language', async () => {
+    await render(<AuditCard card={card()} timeZone="UTC" />, 'tr');
+    expect(host.textContent).toContain('Audited 30 Eki 2026');
+    expect(change()?.textContent).toBe('+3 since 21 Eki');
   });
 
   it('says the audits scored the same when the range is ± 0, and shows a fall', async () => {

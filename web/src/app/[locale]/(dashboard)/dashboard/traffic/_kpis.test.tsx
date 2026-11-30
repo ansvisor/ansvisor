@@ -137,6 +137,7 @@ async function render({
   sourcesFailed = false,
   canConnect = true,
   conversionsOn = false,
+  locale = 'en',
 }: {
   preset?: DateRangePreset;
   dateWindow?: TrafficDateWindow;
@@ -146,10 +147,11 @@ async function render({
   sourcesFailed?: boolean;
   canConnect?: boolean;
   conversionsOn?: boolean;
+  locale?: string;
 } = {}) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <TrafficKpis
           brandId="b1"
           dateWindow={dateWindow}
@@ -288,6 +290,19 @@ describe('TrafficKpis', () => {
     expect(card('Key events from AI')).toContain('1Low sample25% of AI sessions');
     expect(card('Google clicks')).toContain('412−6%');
     expect(card('Google clicks')).toContain('Oct 16 · latest reported day');
+  });
+
+  it("writes Google's latest days in the interface language", async () => {
+    getTrafficGoogleTotals.mockResolvedValue({
+      ...TOTALS,
+      gsc: { ...TOTALS.gsc!, since: '2026-10-10', until: '2026-10-16' },
+    });
+    await render({
+      preset: '7d',
+      dateWindow: { dateFrom: '2026-10-11T12:30:00.000Z' },
+      locale: 'tr',
+    });
+    expect(card('Google clicks')).toContain('10 Eki – 16 Eki · latest reported days');
   });
 
   it("names a week's latest days, and a longer range's previous period", async () => {

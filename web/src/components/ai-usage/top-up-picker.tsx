@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -13,6 +13,7 @@ import {
   type AddOnChangeRefusal,
   type PlanAddOnsRead,
 } from '@/lib/actions/plan-add-ons';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /**
@@ -25,6 +26,7 @@ import { cn } from '@/lib/utils';
 export function TopUpPicker({ onBought }: { onBought?: () => void }) {
   const t = useTranslations('aiUsage.getMoreWindow.topUp');
   const tPlan = useTranslations('settings.planAddOns');
+  const locale = intlLocaleOf(useLocale());
   const [read, setRead] = useState<PlanAddOnsRead | undefined>(undefined);
   const [picked, setPicked] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -101,7 +103,7 @@ export function TopUpPicker({ onBought }: { onBought?: () => void }) {
     <div className="space-y-3" data-slot="top-up-picker">
       <p className="text-sm text-muted-foreground">
         {view.renewsOn
-          ? tPlan('topUp.description', { date: formatDate(view.renewsOn) })
+          ? tPlan('topUp.description', { date: formatDate(view.renewsOn, locale) })
           : tPlan('topUp.descriptionNoDate')}
       </p>
       {!open && (

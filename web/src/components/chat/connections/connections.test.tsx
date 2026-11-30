@@ -128,10 +128,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         {node}
       </NextIntlClientProvider>,
     );
@@ -211,6 +211,12 @@ describe('ConnectionsMenu', () => {
 });
 
 describe('ChatConnections', () => {
+  it('writes when a tool was connected in the interface language', async () => {
+    await render(<ChatConnections />, 'tr');
+    const webflow = q('article[data-connection="webflow"]')!;
+    expect(webflow.textContent).toContain('by Sam Lee · 9 Eki ·');
+  });
+
   it('shows the tabs with their counts, each card’s state, and Connect for an Admin', async () => {
     await render(<ChatConnections />);
     expect(host.querySelector('h1')?.textContent).toBe('Connections');

@@ -46,10 +46,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function render(guard: OwnKeyGuard | null, isLocked = false) {
+function render(guard: OwnKeyGuard | null, isLocked = false, locale = 'en') {
   act(() => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -75,6 +75,11 @@ function type(value: string) {
 }
 
 describe('OwnKeyGuardCard', () => {
+  it('writes the renewal day in the interface language, the dollars as before', () => {
+    render(GUARD, false, 'tr');
+    expect(container.textContent).toContain('This month: about $182 of $250 · renews 20 Kas');
+  });
+
   it('shows the limit and this month’s estimate, with when it renews', () => {
     render(GUARD);
     expect(container.textContent).toContain('Agents on your key');

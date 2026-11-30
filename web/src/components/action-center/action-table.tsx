@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import {
   ArrowDown,
@@ -91,6 +91,7 @@ import {
 } from '@/lib/action-center/sort';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 
@@ -489,6 +490,7 @@ export function ActionTable({
   const shownAction = useActionAiText(actions);
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const viewer = useDotViewer();
   const today = localDay(new Date());
 
@@ -608,7 +610,7 @@ export function ActionTable({
                 </TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
                   {action.dueDate
-                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString('en-US', {
+                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',
