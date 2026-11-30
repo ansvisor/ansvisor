@@ -792,7 +792,7 @@
     "promptSuggestions": "اقتراحات الـ Prompts",
     "topics": "المواضيع",
     "queryFanouts": "عمليات fan-out للاستعلامات",
-    "promptsInsights": "الرؤى",
+    "promptsInsights": "الأحجام",
     "contentOpportunities": "الفرص",
     "contentLibrary": "المكتبة",
     "contentPlan": "الخطة",
@@ -4759,8 +4759,8 @@
       "step": "قراءة إجابات الذكاء الاصطناعي"
     },
     "promptInsights": {
-      "name": "قراءة تحليلات الـ Prompt",
-      "step": "قراءة Prompts · التحليلات"
+      "name": "قراءة أحجام الـ Prompt",
+      "step": "قراءة Prompts · الأحجام"
     },
     "overviewSummary": {
       "name": "قراءة النظرة العامة للعلامة التجارية",
@@ -16443,7 +16443,7 @@
       "seeAll": "عرض الكل",
       "keywordIn": "{keyword} (في {count} Prompt)",
       "noKeywords": "لا توجد بيانات كلمات مفتاحية بعد",
-      "back": "العودة إلى رؤى الـ Prompts",
+      "back": "العودة إلى الأحجام",
       "description": "مجموعات كلمات مفتاحية مجمّعة عبر الـ Prompts التي تم تحليلها.",
       "clustersTitle": "مجموعات المواضيع",
       "clustersSub": "كلمات مفتاحية فريدة",
@@ -16693,10 +16693,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "المُتتبَّعة: {count, number}",
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك} zero {لم يتبقَّ أي موقع Prompt في خطتك} one {تبقّى موقع Prompt واحد في خطتك} two {تبقّى موقعا Prompt في خطتك} few {تبقّت # مواقع Prompt في خطتك} many {تبقّى # موقع Prompt في خطتك} other {تبقّى # موقع Prompt في خطتك}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "الرؤى"
+        "fanouts": "عمليات fan-out",
+        "volumes": "الأحجام"
       },
       "addPrompt": "إضافة Prompt",
       "moreActions": "المزيد من الإجراءات",
@@ -16706,7 +16711,6 @@
       "locationsUsed": "تم استخدام {used} / {limit} من مواقع الـ Prompt",
       "planEnded": "انتهت خطتك: لا يتم تتبع Prompts حتى تختار خطة",
       "view": {
-        "label": "قائمة الـ Prompts",
         "tracked": "المُتتبَّعة",
         "suggestions": "الاقتراحات"
       },
@@ -17794,7 +17798,7 @@
     "paid": {
       "pending": "تتم القراءة الآن. ستكون جاهزة خلال يوم.",
       "noVolume": "حلل الحجم أولاً. تتم قراءة المؤشرات وقسم \"طرح الناس أسئلة أيضًا\" وYouTube للكلمة المفتاحية التي يجدها تحليل الحجم.",
-      "noVolumeLink": "فتح تحليلات Prompts",
+      "noVolumeLink": "فتح Prompts · الأحجام",
       "noKeyword": "لا يوجد شيء لقراءته: لا يعرض Google أي عمليات بحث للكلمات المفتاحية الخاصة بهذا الـ Prompt.",
       "off": "لم تتم القراءة بعد. لم يتم تفعيل عمليات القراءة الأسبوعية بعد.",
       "notRead": "لم تتم القراءة بعد. تتم قراءته مرة واحدة تقريباً في الأسبوع."

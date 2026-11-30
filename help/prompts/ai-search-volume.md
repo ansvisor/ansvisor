@@ -4,8 +4,8 @@ route: /dashboard/prompts/insights
 keywords: [ai search volume, estimate, confidence, volume range, estimate badge, head terms, opportunity volume]
 synonyms: [how many people ask, monthly AI searches, AI volume, est. ai volume]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -17,7 +17,7 @@ AI assistants don't publish how often people ask them something, so every AI sea
 
 The estimate is the median monthly Google searches for the prompt's related keywords, times the share of Google searches that now get an AI answer (45% by default; a self-hosted server can change it).
 
-When a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The Insights tab shows the AI share as **AI Adoption Rate**.
+When a prompt's volume is analyzed, Ansvisor picks five short Google keywords for its category and reads their monthly Google searches. Keywords Google has no data for are left out, and the median of the rest is the prompt's **Google Vol. (head terms)**. The **Volumes** tab of **Prompts** shows the AI share as **AI Adoption Rate**.
 
 ## How the range is set
 
@@ -29,7 +29,7 @@ The range is the AI share of the middle half of the keywords, kept within half t
 - **Medium**: at least 2 have data, within 15× of each other.
 - **Low**: anything else, including an estimate of 0.
 
-Volumes fetched over six months ago count one level less; **Refresh Volumes** on the Insights tab gets newer ones.
+Volumes fetched over six months ago count one level less; **Refresh Volumes** on the **Volumes** tab gets newer ones.
 
 ## Low-confidence estimates
 

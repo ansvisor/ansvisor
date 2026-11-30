@@ -792,7 +792,7 @@
     "promptSuggestions": "Promptの提案",
     "topics": "トピック",
     "queryFanouts": "クエリ fan-out",
-    "promptsInsights": "インサイト",
+    "promptsInsights": "ボリューム",
     "contentOpportunities": "オポチュニティ",
     "contentLibrary": "ライブラリ",
     "contentPlan": "プラン",
@@ -4767,8 +4767,8 @@
       "step": "AI回答を読み込み中"
     },
     "promptInsights": {
-      "name": "Promptインサイトを読み取る",
-      "step": "Prompts・インサイトを読み込み中"
+      "name": "Promptのボリュームを読み取る",
+      "step": "Prompts・ボリュームを読み込み中"
     },
     "overviewSummary": {
       "name": "ブランド概要を読み取る",
@@ -16451,7 +16451,7 @@
       "seeAll": "すべて表示",
       "keywordIn": "{keyword}（{count}件のPromptに含まれる）",
       "noKeywords": "キーワードデータはまだありません",
-      "back": "Promptインサイトに戻る",
+      "back": "ボリュームに戻る",
       "description": "分析済みPrompt全体で集計したキーワードクラスター。",
       "clustersTitle": "トピッククラスター",
       "clustersSub": "ユニークなキーワード",
@@ -16701,10 +16701,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {#件を追跡中}}",
+        "locationsLeft": "{count, plural, =0 {プランにPromptロケーションの空きはありません} other {プランのPromptロケーションは残り#か所}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "クエリ fan-out",
-        "insights": "インサイト"
+        "fanouts": "Fan-out",
+        "volumes": "ボリューム"
       },
       "addPrompt": "Prompt を追加",
       "moreActions": "その他の操作",
@@ -16714,7 +16719,6 @@
       "locationsUsed": "{used} / {limit} 件のPrompt地域を使用中",
       "planEnded": "プランが終了しました。プランを選択するまでPromptはトラッキングされません",
       "view": {
-        "label": "Prompt一覧",
         "tracked": "追跡中",
         "suggestions": "候補"
       },
@@ -17802,7 +17806,7 @@
     "paid": {
       "pending": "読み取り中。1日以内に準備が完了します。",
       "noVolume": "まずボリュームを分析してください。ボリューム分析で特定されたキーワードに基づいて、トレンド、「他の人はこちらも質問」、YouTubeが読み取られます。",
-      "noVolumeLink": "Prompts Insightsを開く",
+      "noVolumeLink": "Prompts・ボリュームを開く",
       "noKeyword": "読み取るデータがありません: このPromptのキーワードに関するGoogle検索はありません。",
       "off": "まだ読み取られていません。週次での読み取りが有効になっていません。",
       "notRead": "まだ読み取られていません。週に1回程度読み取られます。"

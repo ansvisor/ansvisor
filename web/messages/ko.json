@@ -792,7 +792,7 @@
     "promptSuggestions": "Prompt 추천",
     "topics": "주제",
     "queryFanouts": "쿼리 fan-out",
-    "promptsInsights": "인사이트",
+    "promptsInsights": "검색량",
     "contentOpportunities": "기회",
     "contentLibrary": "라이브러리",
     "contentPlan": "플랜",
@@ -4749,8 +4749,8 @@
       "step": "AI 답변 읽기"
     },
     "promptInsights": {
-      "name": "Prompt 인사이트 읽기",
-      "step": "Prompts 읽기 · 인사이트"
+      "name": "Prompt 검색량 읽기",
+      "step": "Prompts 읽기 · 검색량"
     },
     "overviewSummary": {
       "name": "브랜드 개요 읽기",
@@ -16433,7 +16433,7 @@
       "seeAll": "모두 보기",
       "keywordIn": "{keyword} (Prompt {count}개에 포함)",
       "noKeywords": "아직 키워드 데이터가 없습니다",
-      "back": "Prompt 인사이트로 돌아가기",
+      "back": "검색량으로 돌아가기",
       "description": "분석된 Prompt 전체에서 집계한 키워드 클러스터.",
       "clustersTitle": "주제 클러스터",
       "clustersSub": "고유 키워드",
@@ -16683,10 +16683,15 @@
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {#개 추적 중}}",
+        "locationsLeft": "{count, plural, =0 {플랜에 남은 Prompt 위치가 없습니다} other {플랜에 Prompt 위치 #개 남음}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "쿼리 fan-out",
-        "insights": "인사이트"
+        "fanouts": "Fan-out",
+        "volumes": "검색량"
       },
       "addPrompt": "Prompt 추가",
       "moreActions": "추가 작업",
@@ -16696,7 +16701,6 @@
       "locationsUsed": "사용 중인 Prompt 위치 {used} / {limit}개",
       "planEnded": "요금제가 종료되었습니다. 요금제를 선택하기 전까지 Prompts가 추적되지 않습니다",
       "view": {
-        "label": "Prompt 목록",
         "tracked": "추적됨",
         "suggestions": "추천"
       },
@@ -17784,7 +17788,7 @@
     "paid": {
       "pending": "조회 중입니다. 하루 내에 준비됩니다.",
       "noVolume": "먼저 검색량을 분석하세요. 검색량 분석에서 발견된 키워드에 대해 트렌드, 다른 사용자가 함께 찾은 검색어 및 YouTube를 조회합니다.",
-      "noVolumeLink": "Prompts Insights 열기",
+      "noVolumeLink": "Prompts · 검색량 열기",
       "noKeyword": "조회할 데이터가 없습니다: 이 Prompt의 키워드에 대해 Google 검색 결과가 없습니다.",
       "off": "아직 조회되지 않았습니다. 주간 조회가 아직 켜지지 않았습니다.",
       "notRead": "아직 조회되지 않았습니다. 약 주 1회 조회됩니다."

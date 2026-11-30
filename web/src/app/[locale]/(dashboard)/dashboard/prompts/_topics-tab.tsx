@@ -267,6 +267,7 @@ export function TopicsTab({
   customFrom,
   customTo,
   onLoaded,
+  onCountChange,
   openAddTopic: addTopicRequested = false,
   onAddTopicOpened,
   onChatView,
@@ -284,6 +285,8 @@ export function TopicsTab({
   customTo: string;
   /** Called once the first read has finished, so the page can load the rest. */
   onLoaded?: () => void;
+  /** The brand's topics, counted after each read: the count beside the page's Topics tab. */
+  onCountChange?: (count: number) => void;
   /**
    * The page asks for Add Topic: "Add a topic" in Add prompt, Suggestions or
    * Query Fan-out on a brand without topics switched to this tab. It opens
@@ -342,9 +345,11 @@ export function TopicsTab({
   // land after the 24-hour one picked since.
   const requestRef = useRef(0);
   const onLoadedRef = useRef(onLoaded);
+  const onCountRef = useRef(onCountChange);
   useEffect(() => {
     onLoadedRef.current = onLoaded;
-  }, [onLoaded]);
+    onCountRef.current = onCountChange;
+  }, [onLoaded, onCountChange]);
 
   const handleSort = useCallback(
     (key: TopicSortKey) => {
@@ -373,6 +378,7 @@ export function TopicsTab({
       if (request !== requestRef.current) return;
       setTopics(data.topics);
       setUnassignedPromptCount(data.unassignedPromptCount);
+      onCountRef.current?.(data.topics.length);
     } catch (err) {
       if (request !== requestRef.current) return;
       console.error('Failed to load topics overview', err);
