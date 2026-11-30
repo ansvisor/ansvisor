@@ -118,7 +118,12 @@ vi.stubGlobal('localStorage', {
   removeItem: (key: string) => void stored.delete(key),
 });
 
+// Menu access's preview, beside the sidebar it previews: no settings to read.
+vi.mock('@/lib/actions/menu-access', () => ({}));
+
 const { Sidebar } = await import('./sidebar');
+const { MenuPreview } = await import('@/components/settings/menu-access-section');
+const { menuSectionsFor } = await import('@/lib/menu-access');
 const { MenuAccessProvider } = await import('@/components/providers/menu-access-provider');
 const { useSidebarStore } = await import('@/stores/use-sidebar-store');
 const { useChatRailStore } = await import('@/stores/use-chat-rail-store');
@@ -885,12 +890,73 @@ describe('Sidebar', () => {
       expect(items().at(-1)).toBe(connect());
     });
 
+    // Menu access (Connect AI apps (MCP)): off the viewer's menu, only the
+    // button goes; it counts as a section off the menu.
+    it('is off a menu that leaves its section out, the rest of the foot staying', async () => {
+      await renderWith(['connect-ai-apps']);
+      expect(connect()).toBeNull();
+      expect(container.querySelector('button[aria-label="Collapse sidebar"]')).not.toBeNull();
+      expect(container.querySelector('a[href="/dashboard/action-center"]')).not.toBeNull();
+      expect(container.textContent).toContain('1 section off your menu. Change');
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderWith(['connect-ai-apps']);
+      expect(connect()).toBeNull();
+    });
+
     it('is its icon alone when collapsed, named by its label', async () => {
       useSidebarStore.setState({ isCollapsed: true });
       await renderWith();
       expect(connect()!.textContent).toBe('');
       expect(connect()!.getAttribute('aria-label')).toBe('MCP, Connect AI apps');
       expect(connect()!.getAttribute('title')).toBe('MCP');
+    });
+  });
+
+  // Settings › Menu access previews a role's menu from the same rules the
+  // sidebar hides by: for the same sections off, the same items, and the
+  // Connect AI apps button or none.
+  describe("Menu access's preview", () => {
+    const sidebarItems = () =>
+      [...container.querySelectorAll<HTMLElement>('aside nav [data-nav-item]')].map((a) =>
+        a.getAttribute('href'),
+      );
+    const previewItems = () =>
+      [...container.querySelectorAll('[data-slot="menu-preview"] [data-preview-item]')].map((el) =>
+        el.getAttribute('data-preview-item'),
+      );
+    const renderBoth = async (hidden: string[]) => {
+      await act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <MenuAccessProvider hidden={hidden} canManageMenus={false}>
+              <Sidebar />
+            </MenuAccessProvider>
+            <MenuPreview
+              settings={{
+                roles: { manager: [], analyst: hidden, agency_partner: [] },
+                members: [],
+                viewerIsAdmin: true,
+              }}
+              sections={menuSectionsFor(false, false)}
+            />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+
+    it.each([
+      [[]],
+      [['mentions', 'content']],
+      [['agent', 'prompts', 'connect-ai-apps']],
+      [['mentions', 'prompts']],
+    ])('shows the menu the sidebar shows with %j off it', async (hidden) => {
+      await renderBoth(hidden);
+      const shown = sidebarItems();
+      expect(previewItems().filter((item) => item !== 'connect-ai-apps')).toEqual(shown);
+      // The button and its preview line come and go together.
+      expect(previewItems().includes('connect-ai-apps')).toBe(
+        container.querySelector('[data-action="connect-ai-apps.open"]') !== null,
+      );
     });
   });
 

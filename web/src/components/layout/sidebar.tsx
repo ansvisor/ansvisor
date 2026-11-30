@@ -19,6 +19,7 @@ import {
   navItemHref,
   shouldShowDashboardNavItem,
   visibleNavChildren,
+  visibleNavGroups,
 } from '@/lib/dashboard-navigation';
 import { brandVisibilityTabOf, isEcommerceBrand } from '@/lib/brand-visibility';
 import { BrandVisibilityTabLink } from '@/components/brand-visibility/tabs';
@@ -43,7 +44,7 @@ import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
-import { menuSectionOf } from '@/lib/menu-access';
+import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
 import { ChevronsLeft, ChevronsRight, Crown, LayoutGrid, Lock, Pin, Sparkles } from 'lucide-react';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -253,14 +254,10 @@ export function Sidebar() {
     shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
     !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature));
   const setChatSlot = useChatRailStore((s) => s.setSlot);
-  const visibleNav = nav
+  const visibleNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
     .map((group) => ({
       ...group,
-      items: group.items.filter(
-        (item) =>
-          !(showModes && item.href === CHAT_HREF) &&
-          shouldShowDashboardNavItem(item, brandPrefs, hiddenSections, chatAgentic, canUse, ads),
-      ),
+      items: group.items.filter((item) => !(showModes && item.href === CHAT_HREF)),
     }))
     .filter((group) => group.items.length > 0);
   // The menu's dots and the Action Center's count.
@@ -638,7 +635,8 @@ export function Sidebar() {
               </Link>
             </p>
           )}
-          <ConnectAiAppsItem compact={compact} />
+          {/* Off the viewer's menu (menu access), only the button goes: MCP still works. */}
+          {showsConnectAiApps(hiddenSections) && <ConnectAiAppsItem compact={compact} />}
           {/* Collapse, theme and pin, side by side (one under another as icons
               alone). Named for screen readers only: the owner asked for no
               hover labels on these. */}

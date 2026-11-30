@@ -7,7 +7,7 @@ import { buttonVariants } from '@/components/ui/button-variants';
 import { PLANS } from '@/config/plans';
 import { aiUsageTone, percentLabel } from '@/lib/billing/ai-usage';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
-import type { PlanCard, PlanChip } from '@/lib/chat/access';
+import type { PlanBenefit, PlanCard, PlanChip } from '@/lib/chat/access';
 import { cn } from '@/lib/utils';
 import { AskAdminButton } from './ask-admin-button';
 
@@ -19,10 +19,14 @@ const BILLING = '/dashboard/settings/billing';
  * add. No upsell on Enterprise. Admins get Upgrade; the others Ask your
  * Admin in its place.
  */
-export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boolean }) {
+/**
+ * The plan card's words, for the card and for the short line that keeps them
+ * behind an (i) (Settings › Team & access › Members): the price, each chip
+ * and what locks it, the AI limit used, and what the next plan adds.
+ */
+function usePlanWords(plan: PlanCard) {
   const t = useTranslations('chatAccess.plan');
   const tUsage = useTranslations('aiUsage');
-  const tAsk = useTranslations('chatAccess.askAdmin');
   const format = useFormatter();
   const { usage } = useAiUsage();
   const money = (value: number) =>
@@ -45,6 +49,82 @@ export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boole
         ? t('lockedTrial', { plan: planName(chip.locked) })
         : t('locked', { plan: planName(chip.locked), current: plan.planName })
       : undefined;
+  // The AI limit used, when the workspace's usage is read (cloud only).
+  const aiUsed =
+    usage?.percentUsed !== null && usage?.percentUsed !== undefined
+      ? // The trial credit names no share (trial AI credit, 2026-10-29).
+        usage.trial && aiUsageTone(usage) !== 'unlimited'
+        ? tUsage(`popover.trialState.${aiUsageTone(usage)}`)
+        : t('aiUsed', { percent: percentLabel(usage.percentUsed) })
+      : null;
+  const price = plan.isTrial
+    ? t('trial')
+    : plan.priceMonthly !== null
+      ? t('perMonth', { price: money(plan.priceMonthly) })
+      : t('custom');
+  const next = plan.next;
+  const benefit = (benefit: PlanBenefit) =>
+    benefit.key === 'morePlatforms'
+      ? t('benefits.morePlatforms', { count: benefit.count })
+      : benefit.key === 'aiLimit'
+        ? t('benefits.aiLimit', { times: benefit.times })
+        : t(`benefits.${benefit.key}`);
+  const nextPrice = !next
+    ? null
+    : next.afterTrial
+      ? next.priceMonthly !== null
+        ? t('afterTrialPrice', { plan: next.planName, price: money(next.priceMonthly) })
+        : null
+      : next.priceDiff !== null
+        ? t('priceDiff', { price: money(next.priceDiff) })
+        : t('customPrice');
+  return { t, money, chipLabel, lockText, aiUsed, price, benefit, nextPrice };
+}
+
+/**
+ * The plan card's facts as lines for an (i): what the plan includes, what it
+ * locks and why, the AI limit used, and what the next plan would add.
+ */
+export function usePlanTipLines(plan: PlanCard | null): string[] {
+  const words = usePlanWords(plan ?? EMPTY_PLAN);
+  if (!plan) return [];
+  const { t, chipLabel, lockText, aiUsed, benefit, nextPrice } = words;
+  const included = plan.chips.filter((chip) => !chip.locked).map(chipLabel);
+  const locked = plan.chips.filter((chip) => chip.locked);
+  const next = plan.next;
+  return [
+    ...(included.length ? [`${t('includes', { list: included.join(' · ') })}`] : []),
+    ...locked.map((chip) => `${chipLabel(chip)}: ${lockText(chip)}.`),
+    ...(aiUsed ? [`${t('aiLimit')}: ${aiUsed}.`] : []),
+    ...(next
+      ? [
+          `${next.afterTrial ? t('afterTrial') : t('next', { plan: next.planName })}: ${next.benefits
+            .map(benefit)
+            .join('; ')}${nextPrice ? ` (${nextPrice})` : ''}.`,
+        ]
+      : []),
+  ];
+}
+
+/** A stand-in while there is no plan to read, so the hooks run the same each render. */
+const EMPTY_PLAN: PlanCard = {
+  planId: 'starter',
+  planName: '',
+  priceMonthly: null,
+  isTrial: false,
+  chips: [],
+  next: null,
+};
+
+/** The plan's price line: "$249/mo", "Custom contract", or "Trial". */
+export function usePlanPrice(plan: PlanCard | null): string | null {
+  const { price } = usePlanWords(plan ?? EMPTY_PLAN);
+  return plan ? price : null;
+}
+
+export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boolean }) {
+  const tAsk = useTranslations('chatAccess.askAdmin');
+  const { t, money, chipLabel, lockText, aiUsed, benefit, nextPrice } = usePlanWords(plan);
 
   const next = plan.next;
   return (
@@ -83,15 +163,10 @@ export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boole
           ))}
         </ul>
         <div className="flex items-center gap-4">
-          {usage?.percentUsed !== null && usage?.percentUsed !== undefined && (
+          {aiUsed !== null && (
             <div className="text-end">
               <p className="text-xs text-muted-foreground">{t('aiLimit')}</p>
-              <p className="text-sm font-medium tabular-nums">
-                {/* The trial credit names no share (trial AI credit, 2026-10-29). */}
-                {usage.trial && aiUsageTone(usage) !== 'unlimited'
-                  ? tUsage(`popover.trialState.${aiUsageTone(usage)}`)
-                  : t('aiUsed', { percent: percentLabel(usage.percentUsed) })}
-              </p>
+              <p className="text-sm font-medium tabular-nums">{aiUsed}</p>
             </div>
           )}
           <Link href={BILLING} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
@@ -105,25 +180,11 @@ export function YourPlanCard({ plan, isAdmin }: { plan: PlanCard; isAdmin: boole
             {next.afterTrial ? t('afterTrial') : t('next', { plan: next.planName })}
           </p>
           <ul className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
-            {next.benefits.map((benefit) => (
-              <li key={benefit.key}>
-                {benefit.key === 'morePlatforms'
-                  ? t('benefits.morePlatforms', { count: benefit.count })
-                  : benefit.key === 'aiLimit'
-                    ? t('benefits.aiLimit', { times: benefit.times })
-                    : t(`benefits.${benefit.key}`)}
-              </li>
+            {next.benefits.map((item) => (
+              <li key={item.key}>{benefit(item)}</li>
             ))}
           </ul>
-          <span className="shrink-0 font-medium tabular-nums">
-            {next.afterTrial
-              ? next.priceMonthly !== null
-                ? t('afterTrialPrice', { plan: next.planName, price: money(next.priceMonthly) })
-                : null
-              : next.priceDiff !== null
-                ? t('priceDiff', { price: money(next.priceDiff) })
-                : t('customPrice')}
-          </span>
+          <span className="shrink-0 font-medium tabular-nums">{nextPrice}</span>
           {isAdmin ? (
             <Link href={BILLING} className={cn(buttonVariants({ size: 'sm' }), 'shrink-0')}>
               {next.afterTrial ? t('choosePlan') : t('upgrade')}

@@ -26,7 +26,6 @@ import { TimeZoneField } from '@/components/settings/time-zone-field';
 import { LanguageField } from '@/components/settings/language-field';
 import { useCanManageMenus } from '@/components/providers/menu-access-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
-import { RolesAccessSection } from '@/components/chat-access/roles-access-section';
 import { YourAccessSlot } from '@/components/chat-access/your-access-card';
 import { ChatSettingsSection } from '@/components/chat-access/chat-settings-section';
 import { countPendingAccessRequests } from '@/lib/actions/chat-access-requests';
@@ -351,13 +350,13 @@ export function SettingsView({
             </div>
           )}
 
-          {/* Team, roles & access: the team and its invitations, then the roles and access. */}
+          {/* Team & access: Members (the team, with the roles' columns, and its
+              invitations), Roles & permissions and Requests, as tabs. */}
           {active === 'roles-access' && chatAgentic && (
-            <div ref={membersRef} className="space-y-6">
-              {/* One members table: the team's, with the roles' columns (owner, 2026-11-09). */}
-              <TeamSection withChatAccess />
-              <RolesAccessSection
-                showMembers={false}
+            <div ref={membersRef}>
+              <TeamSection
+                withChatAccess
+                pendingRequests={pendingRequests}
                 onRequestsChanged={() => setRequestsRead((n) => n + 1)}
               />
             </div>

@@ -1,6 +1,6 @@
-import type { BrandPrefKey, NavChild, NavItem } from '@/config/dashboard';
+import type { BrandPrefKey, NavChild, NavGroup, NavItem } from '@/config/dashboard';
 import type { Feature } from '@/config/plans';
-import { menuSectionOf } from '@/lib/menu-access';
+import { CONNECT_AI_APPS_ENTRY, menuSectionOf } from '@/lib/menu-access';
 
 type Translator = (key: string) => string;
 
@@ -56,8 +56,16 @@ export function getDashboardNavGroupLabel(title: string, t: Translator): string 
   return key ? t(key) : title;
 }
 
+/**
+ * Lines that list the menu's sections name beyond dashboardNav's titles:
+ * Connect AI apps (MCP), the button at the menu's foot (menu access).
+ */
+const menuSectionLabelKeys: Record<string, string> = {
+  [CONNECT_AI_APPS_ENTRY.title]: 'connectAiAppsSection',
+};
+
 export function getDashboardNavLabel(title: string, t: Translator): string {
-  const key = dashboardNavLabelKeys[title];
+  const key = dashboardNavLabelKeys[title] ?? menuSectionLabelKeys[title];
   return key ? t(key) : title;
 }
 
@@ -166,6 +174,29 @@ export function shouldShowDashboardNavItem(
     if (section && hiddenSections.has(section)) return false;
   }
   return !item.requiresBrandPref || brandPrefs[item.requiresBrandPref];
+}
+
+/**
+ * The menu's groups with the items a menu shows (shouldShowDashboardNavItem),
+ * a group with none left out, title and all: the sidebar's list, and the
+ * preview of a role's menu in Settings › Menu access, from the same rules.
+ */
+export function visibleNavGroups(
+  nav: readonly NavGroup[],
+  brandPrefs: Record<BrandPrefKey, boolean>,
+  hiddenSections: ReadonlySet<string> = new Set(),
+  chatAgentic = false,
+  canUse?: (feature: Feature) => boolean,
+  ads = false,
+): NavGroup[] {
+  return nav
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) =>
+        shouldShowDashboardNavItem(item, brandPrefs, hiddenSections, chatAgentic, canUse, ads),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 /** Chat's menu item: its route stays /dashboard/agent. */

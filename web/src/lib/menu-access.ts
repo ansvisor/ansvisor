@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { Plug } from 'lucide-react';
 import { dashboardNav, type NavItem } from '@/config/dashboard';
 import type { UserRole } from '@/types';
 
@@ -26,6 +27,12 @@ export interface MenuSectionEntry {
   /** The entry's title in config/dashboard.ts (getDashboardNavLabel names it). */
   title: string;
   icon: NavItem['icon'];
+  /**
+   * For a tab of an area with a section of its own (Visibility's Mentions,
+   * Citations and Products, the Action Center's Agents): the area's title
+   * and the tab's own, as its page names it.
+   */
+  tab?: { of: string; title: string };
 }
 
 /**
@@ -37,30 +44,65 @@ export interface MenuSectionEntry {
  */
 export function menuSectionEntries(items: readonly NavItem[]): MenuSectionEntry[] {
   const entries: MenuSectionEntry[] = [];
-  const add = (href: string, title: string, icon: NavItem['icon']) => {
+  const add = (
+    href: string,
+    title: string,
+    icon: NavItem['icon'],
+    tab?: MenuSectionEntry['tab'],
+  ) => {
     const section = menuSectionOf(href);
     if (section && !entries.some((entry) => entry.section === section)) {
-      entries.push({ section, title, icon });
+      entries.push(tab ? { section, title, icon, tab } : { section, title, icon });
     }
   };
   for (const item of items) {
     add(item.href, item.title, item.icon);
     for (const child of item.children ?? []) {
-      add(child.href, child.sectionTitle ?? child.title, child.icon ?? item.icon);
+      add(child.href, child.sectionTitle ?? child.title, child.icon ?? item.icon, {
+        of: item.title,
+        title: child.title,
+      });
     }
   }
   return entries;
 }
 
 /**
- * Every section of the left menu, in its order: Chat, then Analytics', then
- * Execution's, the Action Center and Agents under it first. Agents keeps
- * Agent Center's section name, so every menu saved for a role, a person or a
- * work area keeps working.
+ * The sidebar's Connect AI apps (MCP) button, at the foot of the menu: a
+ * section of its own, though no page, so a role or a person can have it off
+ * their menu. Off, only the button goes: MCP keeps working, with each
+ * person's role's rights, and Settings › MCP & API Keys still connects apps.
  */
-export const MENU_SECTIONS: string[] = menuSectionEntries(
-  dashboardNav.flatMap((group) => group.items),
-).map((entry) => entry.section);
+export const CONNECT_AI_APPS_SECTION = 'connect-ai-apps';
+
+/** Its line where the sections are listed (getDashboardNavLabel names it). */
+export const CONNECT_AI_APPS_ENTRY: MenuSectionEntry = {
+  section: CONNECT_AI_APPS_SECTION,
+  title: 'Connect AI apps (MCP)',
+  icon: Plug,
+};
+
+/** Whether a menu leaving these sections out shows the Connect AI apps button. */
+export function showsConnectAiApps(hidden: ReadonlySet<string>): boolean {
+  return !hidden.has(CONNECT_AI_APPS_SECTION);
+}
+
+/**
+ * Every section of the left menu with its entry, in its order: Chat, then
+ * Analytics', then Execution's, the Action Center and Agents under it first;
+ * last, Connect AI apps at the foot.
+ */
+export const MENU_SECTION_ENTRIES: MenuSectionEntry[] = [
+  ...menuSectionEntries(dashboardNav.flatMap((group) => group.items)),
+  CONNECT_AI_APPS_ENTRY,
+];
+
+/**
+ * Every section of the left menu, in its order. Agents keeps Agent Center's
+ * section name, so every menu saved for a role, a person or a work area
+ * keeps working.
+ */
+export const MENU_SECTIONS: string[] = MENU_SECTION_ENTRIES.map((entry) => entry.section);
 
 /**
  * Sections only the new Chat has (CHAT_AGENTIC): Action Center › Agents.
@@ -215,6 +257,14 @@ export const WORK_AREA_IDS: WorkAreaId[] = WORK_AREAS.map((area) => area.id);
 
 /** Sections some work area names: work areas narrow only these. */
 const AREA_SECTIONS = new Set<string>(WORK_AREAS.flatMap((area) => area.sections));
+
+/**
+ * Whether some work area names the section: work areas, and the ready-made
+ * sets made of them, decide only these. Connect AI apps is in none.
+ */
+export function isWorkAreaSection(section: string): boolean {
+  return AREA_SECTIONS.has(section);
+}
 
 export function isWorkAreaId(value: string): value is WorkAreaId {
   return (WORK_AREA_IDS as string[]).includes(value);

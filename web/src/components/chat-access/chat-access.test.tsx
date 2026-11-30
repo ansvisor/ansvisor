@@ -16,6 +16,13 @@ vi.mock('@/lib/actions/chat-access', () => ({
   listRoleMembers: () => listRoleMembers(),
 }));
 vi.mock('@/lib/actions/team', () => ({ updateMemberRole: vi.fn() }));
+// The Admin switches save as Settings › Chat's do.
+const setChatSwitch = vi.fn();
+const setManagerExecute = vi.fn();
+vi.mock('@/lib/actions/chat-settings', () => ({
+  setChatSwitch: (...args: unknown[]) => setChatSwitch(...args),
+  setManagerExecute: (...args: unknown[]) => setManagerExecute(...args),
+}));
 const requestAccess = vi.fn();
 const listAccessRequests = vi.fn();
 const decideAccessRequest = vi.fn();
@@ -42,7 +49,9 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
-const { RolesAccessSection } = await import('./roles-access-section');
+const { RolesAccessSection, RolesPanel } = await import('./roles-access-section');
+const { usePlanTipLines } = await import('./plan-card');
+const { ROLE_MATRIX, ROLE_ORDER } = await import('@/lib/chat/access');
 const { YourAccessCard } = await import('./your-access-card');
 const { YourPlanCard } = await import('./plan-card');
 const { CapabilitiesView } = await import('./capabilities-view');
@@ -69,6 +78,10 @@ beforeEach(() => {
   }
   listAccessRequests.mockReset();
   listAccessRequests.mockResolvedValue({ ok: true, isAdmin: false, requests: [] });
+  setChatSwitch.mockReset();
+  setManagerExecute.mockReset();
+  setChatSwitch.mockResolvedValue({ ok: true });
+  setManagerExecute.mockResolvedValue({ ok: true });
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -196,6 +209,34 @@ describe('YourPlanCard', () => {
   });
 });
 
+describe('usePlanTipLines', () => {
+  function Lines({ plan }: { plan: PlanCard | null }) {
+    const lines = usePlanTipLines(plan);
+    return (
+      <ul>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    );
+  }
+
+  it("keeps the plan card's facts as lines for an (i): included, locked, AI limit, next plan", async () => {
+    await render(<Lines plan={starter} />);
+    expect([...container.querySelectorAll('li')].map((li) => li.textContent)).toEqual([
+      'Your plan includes 2 AI platforms.',
+      "Full auto: Needs Growth · you're on Starter.",
+      'AI limit: 18% used.',
+      "With Growth you'd also get: See your brand in 2 more AI platforms; 5× the monthly AI limit (+$200/mo).",
+    ]);
+  });
+
+  it('has none without a plan (off the cloud)', async () => {
+    await render(<Lines plan={null} />);
+    expect(container.querySelectorAll('li')).toHaveLength(0);
+  });
+});
+
 describe('YourAccessCard', () => {
   it("says the person's role and what Chat may do as them", async () => {
     await render(<YourAccessCard access={access()} />);
@@ -304,6 +345,178 @@ describe('RolesAccessSection', () => {
     await render(<RolesAccessSection />);
     expect(text()).toContain("Couldn't load the requests.");
     expect(text()).toContain('What each role can do');
+  });
+});
+
+/** Settings › Team & access › Roles & permissions (the redesign). */
+describe('RolesPanel', () => {
+  const onChanged = vi.fn();
+  beforeEach(() => onChanged.mockReset());
+
+  it('sums up each role in a card, the viewer’s marked You', async () => {
+    await render(<RolesPanel access={access({ role: 'admin' })} onChanged={onChanged} />);
+    const cards = [...container.querySelectorAll('[data-role-card]')];
+    expect(cards.map((card) => card.getAttribute('data-role-card'))).toEqual([...ROLE_ORDER]);
+    for (const card of cards) {
+      const role = card.getAttribute(
+        'data-role-card',
+      ) as keyof typeof messages.chatAccess.roleNames;
+      expect(card.textContent).toContain(messages.chatAccess.roleNames[role]);
+      expect(card.textContent).toContain(messages.chatAccess.roles.cards[role]);
+      expect(card.querySelector(`[data-role-dot="${role}"]`)).not.toBeNull();
+    }
+    expect(cards[0].textContent).toContain('You');
+    expect(cards[1].textContent).not.toContain('You');
+    expect(text()).toContain(messages.chatAccess.roles.leadShort);
+    expect(container.querySelector('a[href="/dashboard/chat/capabilities"]')).not.toBeNull();
+  });
+
+  it('keeps every row of what each role can do, with its class and every cell', async () => {
+    await render(<RolesPanel access={access({ role: 'admin' })} onChanged={onChanged} />);
+    const cells = messages.chatAccess.roles.matrix.cells;
+    const rows = ROLE_MATRIX.flatMap((group) => group.rows);
+    expect([...container.querySelectorAll('[data-capability]')]).toHaveLength(rows.length);
+    for (const group of ROLE_MATRIX) {
+      expect(text()).toContain(
+        messages.chatAccess.roles.matrix.groups[
+          group.key as keyof typeof messages.chatAccess.roles.matrix.groups
+        ],
+      );
+    }
+    for (const row of rows) {
+      const tr = container.querySelector(`[data-capability="${row.key}"]`)!;
+      const words =
+        messages.chatAccess.roles.matrix.rows[
+          row.key as keyof typeof messages.chatAccess.roles.matrix.rows
+        ];
+      expect(tr.textContent).toContain(words.name);
+      expect(tr.textContent).toContain(words.scope);
+      expect(tr.textContent).toContain(messages.chatAccess.classes[row.class]);
+      const tds = [...tr.querySelectorAll('td')].slice(1);
+      expect(tds).toHaveLength(ROLE_ORDER.length);
+      ROLE_ORDER.forEach((role, i) => {
+        // "No" is a dash on screen, its word for screen readers.
+        expect(tds[i].textContent?.replace('–', '')).toBe(cells[row.cells[role]]);
+      });
+    }
+    // The approvals and Not a tool, as the table says them.
+    expect(container.querySelector('[data-capability="shared"]')?.textContent).toContain(
+      'approvesRequest',
+    );
+    expect(container.querySelector('[data-capability="execute"]')?.textContent).toContain(
+      'after clickafter click',
+    );
+  });
+
+  it("gives an Admin real switches that save as Settings › Chat's do", async () => {
+    await render(
+      <RolesPanel
+        access={access({
+          role: 'admin',
+          switches: {
+            managerExecuteOff: ['publishing', 'feeds'],
+            fullAutoForMembers: false,
+            fullAutoLocked: null,
+            setBy: null,
+          },
+        })}
+        onChanged={onChanged}
+      />,
+    );
+    const execute = container.querySelector<HTMLButtonElement>(
+      '[data-switch="managerExecute"] [role="switch"]',
+    )!;
+    const fullAuto = container.querySelector<HTMLButtonElement>(
+      '[data-switch="fullAuto"] [role="switch"]',
+    )!;
+    expect(execute.getAttribute('aria-checked')).toBe('false');
+    expect(execute.getAttribute('aria-label')).toBe('Managers can publish and send');
+    // Some groups off: which, beside the switch.
+    expect(text()).toContain('Off for publishing, feed pushes');
+    expect(fullAuto.getAttribute('aria-checked')).toBe('false');
+
+    await act(async () => execute.click());
+    expect(setManagerExecute.mock.calls).toEqual([
+      ['publishing', true],
+      ['feeds', true],
+    ]);
+    expect(toast.success).toHaveBeenCalledWith('Saved');
+    expect(onChanged).toHaveBeenCalledTimes(1);
+
+    await act(async () => fullAuto.click());
+    expect(setChatSwitch).toHaveBeenCalledWith('fullAutoForMembers', true);
+    expect(onChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it('turns every go-live group off from on, and says why a save failed', async () => {
+    setManagerExecute.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({
+      ok: false,
+      failure: 'forbidden',
+    });
+    await render(
+      <RolesPanel
+        access={access({
+          role: 'admin',
+          switches: {
+            managerExecuteOff: [],
+            fullAutoForMembers: true,
+            fullAutoLocked: null,
+            setBy: 'Ayşe',
+          },
+        })}
+        onChanged={onChanged}
+      />,
+    );
+    await act(async () =>
+      container
+        .querySelector<HTMLButtonElement>('[data-switch="managerExecute"] [role="switch"]')!
+        .click(),
+    );
+    // Stops at the first refusal.
+    expect(setManagerExecute.mock.calls).toEqual([
+      ['publishing', false],
+      ['email_outreach', false],
+    ]);
+    expect(toast.error).toHaveBeenCalledWith("Only Admins change Chat's settings.");
+    expect(text()).toContain('Set by Ayşe');
+  });
+
+  it('keeps each switch’s explanation behind an (i), and locks Full auto below Growth', async () => {
+    await render(<RolesPanel access={access({ role: 'admin' })} onChanged={onChanged} />);
+    const tip = container.querySelector('[aria-label="More about: Members can use Full auto"]')!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent).toBe(
+      messages.chatAccess.roles.switches.fullAutoNote,
+    );
+    expect(
+      container.querySelector('[aria-label="More about: Managers can publish and send"]'),
+    ).not.toBeNull();
+    // Below Growth: no switch, the plan it needs.
+    expect(container.querySelector('[data-switch="fullAuto"] [role="switch"]')).toBeNull();
+    expect(container.querySelector('[data-switch="fullAuto"]')?.textContent).toContain(
+      'Needs Growth',
+    );
+  });
+
+  it('shows anyone else how the switches stand, without letting them flip one', async () => {
+    await render(
+      <RolesPanel
+        access={access({
+          switches: {
+            managerExecuteOff: [],
+            fullAutoForMembers: true,
+            fullAutoLocked: null,
+            setBy: null,
+          },
+        })}
+        onChanged={onChanged}
+      />,
+    );
+    const switches = [...container.querySelectorAll<HTMLButtonElement>('[role="switch"]')];
+    expect(switches.map((s) => [s.getAttribute('aria-checked'), s.disabled])).toEqual([
+      ['true', true],
+      ['true', true],
+    ]);
+    expect(text()).toContain("You're a Manager · read-only here");
   });
 });
 
@@ -455,10 +668,14 @@ describe('Requests', () => {
       'From Taylor Brooks · Your role is Analyst. · 1 hour ago',
     );
     expect(section.textContent).toContain('Approved');
-    expect([...section.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-      'Approve',
-      'Dismiss',
-    ]);
+    expect(
+      [...section.querySelectorAll('button:not([data-slot="info-tip"])')].map((b) => b.textContent),
+    ).toEqual(['Approve', 'Dismiss']);
+    // How requests work, behind an (i).
+    const tip = section.querySelector('[aria-label="How requests work"]')!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent).toBe(
+      messages.chatAccess.requests.lead,
+    );
     await act(async () => button('Approve', section)!.click());
     expect(decideAccessRequest).toHaveBeenCalledWith('r1', 'approved');
     expect(changed).toHaveBeenCalled();

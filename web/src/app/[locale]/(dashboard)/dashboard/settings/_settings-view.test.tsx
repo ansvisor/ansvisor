@@ -62,9 +62,16 @@ vi.mock('@/lib/actions/chat-access-requests', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
+// Team & access's props, as the view hands them over: the tabs and the requests' count.
+const teamProps = vi.hoisted(() => ({ last: null as Record<string, unknown> | null }));
+vi.doMock('@/components/settings/team-section', () => ({
+  TeamSection: (props: Record<string, unknown>) => {
+    teamProps.last = props;
+    return <div data-mock="TeamSection" />;
+  },
+}));
 for (const [path, name] of [
   ['@/components/settings/billing-section', 'BillingSection'],
-  ['@/components/settings/team-section', 'TeamSection'],
   ['@/components/settings/authors-section', 'AuthorsSection'],
   ['@/components/settings/content-section', 'ContentSection'],
   ['@/components/settings/api-keys-section', 'ApiKeysSection'],
@@ -76,7 +83,6 @@ for (const [path, name] of [
   ['@/components/settings/menu-access-section', 'MenuAccessSection'],
   ['@/components/settings/work-areas-card', 'WorkAreasCard'],
   ['@/components/settings/time-zone-field', 'TimeZoneField'],
-  ['@/components/chat-access/roles-access-section', 'RolesAccessSection'],
   ['@/components/chat-access/your-access-card', 'YourAccessSlot'],
   ['@/components/chat-access/chat-settings-section', 'ChatSettingsSection'],
 ]) {
@@ -266,7 +272,7 @@ describe('SettingsView', () => {
     canManageMenus = false;
   });
 
-  it("opens Team's address on Team, roles & access, the team above the roles, with the new Chat on", async () => {
+  it("opens Team's address on Team & access, its tabs in one section, with the new Chat on", async () => {
     chatAgentic = true;
     window.history.replaceState(null, '', '/dashboard/settings/team');
     await act(async () => {
@@ -279,8 +285,11 @@ describe('SettingsView', () => {
     const mocks = [...container.querySelectorAll('[data-mock]')].map((m) =>
       m.getAttribute('data-mock'),
     );
-    expect(mocks.indexOf('TeamSection')).toBeGreaterThanOrEqual(0);
-    expect(mocks.indexOf('RolesAccessSection')).toBeGreaterThan(mocks.indexOf('TeamSection'));
+    // Members, Roles & permissions and Requests are its tabs.
+    expect(mocks).toEqual(['TeamSection']);
+    expect(teamProps.last?.withChatAccess).toBe(true);
+    expect(teamProps.last?.pendingRequests).toBe(0);
+    expect(typeof teamProps.last?.onRequestsChanged).toBe('function');
     expect(window.location.pathname).toBe('/dashboard/settings/roles-access');
     chatAgentic = false;
   });
@@ -298,6 +307,20 @@ describe('SettingsView', () => {
     expect(await sections()).toContain('Team & access2');
     // The sidebar's Settings menu shows the same count.
     expect(useSettingsNavStore.getState().pendingRequests).toBe(2);
+    // So does Team & access's Requests tab.
+    act(() => root.unmount());
+    root = createRoot(container);
+    teamProps.last = null;
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <SettingsView section="roles-access" />
+        </NextIntlClientProvider>,
+      );
+    });
+    // Set by the render, which TypeScript can't see: read it afresh.
+    const props = teamProps.last as Record<string, unknown> | null;
+    expect(props?.pendingRequests).toBe(2);
     chatAgentic = false;
     pendingRequests = 0;
   });

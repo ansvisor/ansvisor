@@ -3,21 +3,23 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
+import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
-import { dashboardNav } from '@/config/dashboard';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
 import {
   ALWAYS_ON_SECTION,
   MENU_SECTIONS,
+  MENU_SECTION_ENTRIES,
   hiddenMenuSections,
-  menuSectionEntries,
 } from '@/lib/menu-access';
 import { useMenuSections } from '@/components/providers/menu-access-provider';
+import { InfoTip } from '@/components/settings/info-tip';
+import { RoleDot } from '@/components/settings/role-dot';
 import {
   setMemberMenu,
   setMenuManager,
@@ -26,8 +28,11 @@ import {
   type MenuRole,
 } from '@/lib/actions/menu-access';
 
-/** The menu's sections with their nav titles, in its order: Agents is "Agents · in Action Center". */
-const SECTION_TITLES = menuSectionEntries(dashboardNav.flatMap((group) => group.items));
+/**
+ * The menu's sections with their nav titles, in its order: Agents is "Agents
+ * · in Action Center", and Connect AI apps (MCP) closes it.
+ */
+const SECTION_TITLES = MENU_SECTION_ENTRIES;
 
 function initials(member: MenuMember): string {
   const source = member.fullName?.trim() || member.email;
@@ -91,11 +96,12 @@ const withMember = (
 });
 
 /**
- * Settings › Menu access › Who can change menus: an admin lets a manager
- * change menus too (setMenuManager). Others see who can.
+ * Settings › Menu access › Who can change menus: admins always can; an admin
+ * lets a manager change menus too (setMenuManager). Others see who can.
  */
 export function MenuManagersCard({ settings, onChange, onFailed }: Props) {
   const t = useTranslations('settings.menuAccess');
+  const tSettings = useTranslations('settings');
   const managers = settings.members.filter((m) => m.role === 'manager');
 
   const toggle = async (member: MenuMember) => {
@@ -110,56 +116,75 @@ export function MenuManagersCard({ settings, onChange, onFailed }: Props) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('managersTitle')}</CardTitle>
-        <CardDescription>
-          {t('managersDescription')}
-          {!settings.viewerIsAdmin && ` ${t('managersAdminOnly')}`}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        {managers.length === 0 ? (
+    <section
+      aria-labelledby="menu-managers-title"
+      className="space-y-3.5 rounded-xl border bg-card px-4 py-4"
+    >
+      <div className="flex items-center gap-1.5">
+        <h3 id="menu-managers-title" className="text-sm font-semibold">
+          {t('managersTitle')}
+        </h3>
+        <InfoTip
+          label={t('aboutManagers')}
+          text={[
+            t('managersDescription'),
+            ...(settings.viewerIsAdmin ? [] : [t('managersAdminOnly')]),
+          ]}
+        />
+      </div>
+      <p className="flex items-center gap-2 text-sm">
+        <RoleDot role="admin" />
+        {t('adminsAlways', { role: tSettings('team_role_admin') })}
+      </p>
+      {managers.length === 0 ? (
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-lg border border-dashed px-4 py-3.5">
           <p className="text-sm text-muted-foreground">{t('noManagers')}</p>
-        ) : (
-          <ul className="divide-y">
-            {managers.map((member) => (
-              <li key={member.userId} className="flex items-center gap-3 py-2">
-                <div className="min-w-0 flex-1">
-                  <PersonCell member={member} sub={member.email} />
-                </div>
-                <span className="hidden text-xs text-muted-foreground sm:inline">
-                  {t('canChangeMenus')}
-                </span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={member.canManageMenus}
-                  aria-label={t('canChangeMenusLabel', {
-                    name: member.fullName || member.email,
-                  })}
-                  disabled={!settings.viewerIsAdmin}
-                  onClick={() => void toggle(member)}
+          <Link
+            href="/dashboard/settings/team"
+            className="inline-flex items-center gap-1 rounded-md border px-3 py-1.5 text-sm font-medium hover:bg-muted"
+          >
+            {t('openTeam')}
+            <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+          </Link>
+        </div>
+      ) : (
+        <ul className="divide-y">
+          {managers.map((member) => (
+            <li key={member.userId} className="flex items-center gap-3 py-2">
+              <div className="min-w-0 flex-1">
+                <PersonCell member={member} sub={member.email} />
+              </div>
+              <span className="hidden text-xs text-muted-foreground sm:inline">
+                {t('canChangeMenus')}
+              </span>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={member.canManageMenus}
+                aria-label={t('canChangeMenusLabel', {
+                  name: member.fullName || member.email,
+                })}
+                disabled={!settings.viewerIsAdmin}
+                onClick={() => void toggle(member)}
+                className={cn(
+                  'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                  member.canManageMenus ? 'bg-primary' : 'bg-muted',
+                )}
+              >
+                <span
                   className={cn(
-                    'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                    member.canManageMenus ? 'bg-primary' : 'bg-muted',
+                    'pointer-events-none block h-3.5 w-3.5 rounded-full bg-background shadow-lg transition-transform',
+                    member.canManageMenus
+                      ? 'translate-x-4 rtl:-translate-x-4' // rtl-ok
+                      : 'translate-x-0.5 rtl:-translate-x-0.5', // rtl-ok: the thumb flips
                   )}
-                >
-                  <span
-                    className={cn(
-                      'pointer-events-none block h-3.5 w-3.5 rounded-full bg-background shadow-lg transition-transform',
-                      member.canManageMenus
-                        ? 'translate-x-4 rtl:-translate-x-4' // rtl-ok
-                        : 'translate-x-0.5 rtl:-translate-x-0.5', // rtl-ok: the thumb flips
-                    )}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
+                />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -189,14 +214,20 @@ export function MenuPeopleCard({ settings, onChange, onFailed }: Props) {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('peopleTitle')}</CardTitle>
-        <CardDescription>{t('peopleDescription')}</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section
+      aria-labelledby="menu-people-title"
+      className="overflow-hidden rounded-xl border bg-card"
+    >
+      <div className="flex flex-wrap items-center gap-1.5 border-b px-4 py-3">
+        <h3 id="menu-people-title" className="text-sm font-semibold">
+          {t('peopleTitle')}
+        </h3>
+        <span className="text-xs text-muted-foreground">· {t('peopleShort')}</span>
+        <InfoTip label={t('aboutPeople')} text={t('peopleDescription')} />
+      </div>
+      <div className="px-4 py-1">
         {people.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('noPeople')}</p>
+          <p className="py-3 text-sm text-muted-foreground">{t('noPeople')}</p>
         ) : (
           <ul className="divide-y">
             {people.map((member) => {
@@ -318,7 +349,7 @@ export function MenuPeopleCard({ settings, onChange, onFailed }: Props) {
             })}
           </ul>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }

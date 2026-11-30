@@ -1,17 +1,31 @@
 ---
 title: Roles: who can do what
 route: /dashboard/settings/roles-access
-keywords: [roles, who can do what, admin, manager, analyst, agency partner, permissions, roles and access, team roles and access, team, invite member, pending invitations]
-synonyms: [user roles, team permissions, why is a button missing, read-only role, access levels]
+keywords: [roles, who can do what, admin, manager, analyst, agency partner, permissions, roles and access, team and access, team, invite member, pending invitations, remove member, admin switches, requests]
+synonyms: [user roles, team permissions, why is a button missing, read-only role, access levels, change someone's role]
 plan: all
-updated: 2026-11-09
-last_checked: 2026-11-09
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [CONTRIBUTING.md]
 ---
-Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team, roles & access** (**Team** where Chat is off). With Chat on, one table there lists each person with their role, brands, what the role does through Chat and when they last signed in, above the invitations and a table of what each role can do in the app and in Chat. A button your role can't use isn't shown.
+Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team & access** (**Team** where Chat is off). A button your role can't use isn't shown.
+
+## Team & access
+
+The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top.
+
+**Members** says how many seats are used and on which plan; point at its **(i)** for what the plan includes and how much of the AI limit is used. Each person's row shows their role, brands, what the role does through Chat (point at it for the full words) and when they last signed in. An admin changes someone's role from the picker in their row; **Remove**, the bin icon, shows when you point at a row. Nobody changes or removes themselves. Pending invitations are listed below.
+
+**Requests** lists the Ask your Admin requests from Chat and Settings, with how many wait for an admin; its **(i)** explains how they work.
+
+## Roles & permissions
+
+Four cards sum up each role in a sentence. Below them, a table lists what each role can do in the app and in Chat, marked **READ**, **WRITE**, **EXECUTE** or **NEVER**.
+
+**Admin switches** sit under the table: **Managers can publish and send** and **Members can use Full auto**. Only admins flip them; everyone else sees how they stand. Point at a switch's **(i)** for what it does. When some publishing groups are off, the switch says which; turning it on allows them all. **Settings › Chat** has a switch for each group.
 
 ## What everyone can do
 

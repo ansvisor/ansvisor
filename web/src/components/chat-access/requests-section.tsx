@@ -12,6 +12,7 @@ import {
   type DecideAccessResult,
 } from '@/lib/actions/chat-access-requests';
 import type { AccessRequest } from '@/lib/chat/access-requests';
+import { InfoTip } from '@/components/settings/info-tip';
 import { cn } from '@/lib/utils';
 
 const STATUS_TONE: Record<AccessRequest['status'], string> = {
@@ -100,9 +101,9 @@ export function RequestsSection({
             {pending}
           </Badge>
         )}
-        <span className="text-xs text-muted-foreground">
-          {data.isAdmin ? t('lead') : t('leadYours')}
-        </span>
+        {data.isAdmin && <span className="text-xs text-muted-foreground">· {t('source')}</span>}
+        {/* How requests work, on hover or focus (the redesign). */}
+        <InfoTip label={t('how')} text={data.isAdmin ? t('lead') : t('leadYours')} />
       </div>
       {data.requests.length === 0 ? (
         <p className="rounded-xl border bg-card px-3.5 py-3 text-sm text-muted-foreground">

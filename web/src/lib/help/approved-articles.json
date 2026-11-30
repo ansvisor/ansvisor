@@ -6056,7 +6056,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6064,7 +6064,11 @@
         },
         {
           "heading": "Connect from the menu",
-          "text": "Click **MCP** in the left menu, right under **Chat**. The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in, in the free trial, after the plan ends or on a self-hosted Ansvisor without app sign-in, the window says why and shows the key setup."
+          "text": "Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:\n\n1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.\n2. Follow its steps. Each has the server address or a setup with a **Copy** button.\n3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.\n\nThe menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup."
+        },
+        {
+          "heading": "Hide the MCP button",
+          "text": "An admin can take the **MCP** button off a role's menu, or one person's, in **Settings › Menu access**. Only the button goes: MCP still works for them, with their role's rights, and **Settings › MCP & API Keys** still connects apps."
         },
         {
           "heading": "Connect Claude or ChatGPT by signing in",
@@ -6126,40 +6130,52 @@
         "role menu",
         "customize menu",
         "sidebar sections",
-        "page tabs"
+        "page tabs",
+        "menu preview",
+        "connect ai apps",
+        "mcp button"
       ],
       "synonyms": [
         "hide pages from users",
         "left menu per role",
         "restrict menu",
-        "simplify sidebar"
+        "simplify sidebar",
+        "hide the mcp button"
       ],
       "plan": "all",
       "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team**."
+          "text": "**Menu access** in Settings decides which sections are on each person's left menu, so everyone sees the part of Ansvisor they use. It only hides: a section off someone's menu still opens from a link, and what their role can do there doesn't change. Point at the **(i)** beside the page's subtitle for these rules. Ansvisor opens on **Prompts › Tracked Prompts**, or on the Action Center's **Today** tab for someone whose menu leaves Prompts off. To change what someone can do, change their role in **Settings › Team & access**.\n\nThe page has three tabs: **Roles**, **People** (with how many people it lists) and **Who can change**."
         },
         {
           "heading": "One line per area",
           "text": "The left menu has one line per area, under **Analytics** and **Execution**, and no submenus. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
-          "heading": "Who can change menus",
-          "text": "Admins change menus, and can let managers do it too: under **Who can change menus**, switch a manager on. That manager then sees **Menu access** in Settings, and nothing else of the admins' settings. They change what each role sees and every non-admin's menu, never an admin's.\n\nOnly admins choose who changes menus. A manager who becomes another role stops changing menus."
+          "heading": "Choose what each role sees",
+          "text": "The **Roles** tab lists the menu's sections in its groups: **Chat**, **Analytics**, **Execution** and **Bottom of the menu**. Pages that are tabs now (**Mentions**, **Citations** and **Products** under **Visibility**, **Agents** under **Action Center**) sit indented under their area, marked **tab**. Each role has a column, headed by how many sections it sees, such as **12 of 14**. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there.\n\nUntil an admin hides something, every role sees every section."
         },
         {
-          "heading": "Choose what each role sees",
-          "text": "**Sections each role sees** lists the left menu's sections, by group, with a column for each role. Tick what a role sees; each box is saved as you click it.\n\n- **Admin** always sees **Everything**.\n- **Action Center** is on everyone's menu and can't be turned off. **Agents · in Action Center**, under it, can be hidden on its own.\n- **Use a set…** fills a role's column from a work area's ready-made set, or **Everything**. Adjust it from there. **Agents** is in every set.\n\nUntil an admin hides something, every role sees every section."
+          "heading": "Connect AI apps (MCP)",
+          "text": "**Connect AI apps (MCP)**, under **Bottom of the menu**, is the **MCP** button at the foot of the left menu. Untick it to take the button off a role's menu. Only the button goes: MCP keeps working for that role, with the role's own rights, and **Settings › MCP & API Keys** still connects apps. A ready-made set leaves this box as it is."
+        },
+        {
+          "heading": "Preview a role's menu",
+          "text": "**Preview**, beside the table, shows the left menu a role ends up with. Pick **Manager**, **Analyst** or **Agency Partner**. It lists each area with the tabs it keeps, and the **MCP** button when it stays, and changes as you tick boxes.\n\nIt follows the same rules as the left menu, for the brand you have open and your plan. A person's own changes and work areas can change their menu further."
         },
         {
           "heading": "Change one person's menu",
-          "text": "**People** lists everyone but the admins, with their role, the work areas they picked, their menu and how many sections it keeps. A menu reads like **Analyst's menu**, or **Custom: +Prompts, −Content** when it differs from their role's.\n\nClick **Customize** to tick or untick a section for that person alone, even one their role hides. Each change is marked **shown for them** or **hidden for them**, and saved as you click. **Use Analyst's menu**, named after their role, takes their changes back."
+          "text": "The **People** tab lists everyone but the admins, with their role, the work areas they picked, their menu and how many sections it keeps. A menu reads like **Analyst's menu**, or **Custom: +Prompts, −Content** when it differs from their role's. The **(i)** explains how a menu is built.\n\nClick **Customize** to tick or untick a section for that person alone, even one their role hides. Each change is marked **shown for them** or **hidden for them**, and saved as you click. **Use Analyst's menu**, named after their role, takes their changes back."
+        },
+        {
+          "heading": "Who can change menus",
+          "text": "Admins always change menus, and can let managers do it too: in the **Who can change** tab, switch a manager on. That manager then sees **Menu access** in Settings, and nothing else of the admins' settings. They change what each role sees and every non-admin's menu, never an admin's. With no managers yet, **Open Team** takes you to **Team & access** to give someone the Manager role.\n\nOnly admins choose who changes menus. A manager who becomes another role stops changing menus."
         },
         {
           "heading": "How a menu is worked out",
-          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
+          "text": "A person's menu is their role's sections, changed by their own exceptions from **People**, then narrowed to the sections of their work areas, when they picked any. Work areas never take **Connect AI apps** off.\n\n**Action Center** always stays, and nobody takes a section off an admin's menu; only an admin's own work areas narrow it. A section added to Ansvisor later is on everyone's menu until someone hides it."
         }
       ]
     },
@@ -6176,24 +6192,36 @@
         "agency partner",
         "permissions",
         "roles and access",
-        "team roles and access",
+        "team and access",
         "team",
         "invite member",
-        "pending invitations"
+        "pending invitations",
+        "remove member",
+        "admin switches",
+        "requests"
       ],
       "synonyms": [
         "user roles",
         "team permissions",
         "why is a button missing",
         "read-only role",
-        "access levels"
+        "access levels",
+        "change someone's role"
       ],
       "plan": "all",
-      "updated": "2026-11-09",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team, roles & access** (**Team** where Chat is off). With Chat on, one table there lists each person with their role, brands, what the role does through Chat and when they last signed in, above the invitations and a table of what each role can do in the app and in Chat. A button your role can't use isn't shown."
+          "text": "Everyone in your workspace has one of four roles: **Admin**, **Manager**, **Analyst** or **Agency partner**. Admins set roles in **Settings › Team & access** (**Team** where Chat is off). A button your role can't use isn't shown."
+        },
+        {
+          "heading": "Team & access",
+          "text": "The page has three tabs: **Members**, **Roles & permissions** and **Requests**. Admins invite people with **Invite member** at the top.\n\n**Members** says how many seats are used and on which plan; point at its **(i)** for what the plan includes and how much of the AI limit is used. Each person's row shows their role, brands, what the role does through Chat (point at it for the full words) and when they last signed in. An admin changes someone's role from the picker in their row; **Remove**, the bin icon, shows when you point at a row. Nobody changes or removes themselves. Pending invitations are listed below.\n\n**Requests** lists the Ask your Admin requests from Chat and Settings, with how many wait for an admin; its **(i)** explains how they work."
+        },
+        {
+          "heading": "Roles & permissions",
+          "text": "Four cards sum up each role in a sentence. Below them, a table lists what each role can do in the app and in Chat, marked **READ**, **WRITE**, **EXECUTE** or **NEVER**.\n\n**Admin switches** sit under the table: **Managers can publish and send** and **Members can use Full auto**. Only admins flip them; everyone else sees how they stand. Point at a switch's **(i)** for what it does. When some publishing groups are off, the switch says which; turning it on allows them all. **Settings › Chat** has a switch for each group."
         },
         {
           "heading": "What everyone can do",
@@ -6295,11 +6323,11 @@
         "per brand access"
       ],
       "plan": "growth",
-      "updated": "2026-11-09",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "When several teams or agencies work in one workspace, each person can see every brand or only the brands they work on. Admins choose it in **Settings › Team, roles & access** (**Team** where Chat is off), when they invite someone and later with **Edit brands**. The plan, billing and the AI limit stay the workspace's."
+          "text": "When several teams or agencies work in one workspace, each person can see every brand or only the brands they work on. Admins choose it in **Settings › Team & access** (**Team** where Chat is off), when they invite someone and later with **Edit brands**. The plan, billing and the AI limit stay the workspace's."
         },
         {
           "heading": "All brands or Selected brands",
@@ -6307,15 +6335,15 @@
         },
         {
           "heading": "Invite someone to some brands",
-          "text": "In **Settings › Team, roles & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out."
+          "text": "In **Settings › Team & access**, click **Invite member**, enter their e-mail and role, then choose **All brands** or **Selected brands** and tick their brands. Pick at least one. The invitation keeps the choice until it's accepted; a brand deleted in the meantime is left out."
         },
         {
           "heading": "Change someone's brands",
-          "text": "Each person's row in **Settings › Team, roles & access** shows **All brands** or how many brands they see, for admins. Click it to open **Edit brands**, change the choice and click **Save**. They see the change on their next page.\n\nOnly admins change brand access, a manager's included. The roles table under it and **Your access** show each person's brands too."
+          "text": "Each person's row in the **Members** tab of **Settings › Team & access** shows **All brands** or how many brands they see, for admins. Click it to open **Edit brands**, change the choice and click **Save**. They see the change on their next page.\n\nOnly admins change brand access, a manager's included. **Your access** shows each person's own brands too."
         },
         {
           "heading": "See who can see a brand",
-          "text": "A brand's **Settings › People** lists everyone who can see it, with their role. Admins also see why: **All brands**, or **Shared with them**. To change it, use **Edit brands** in **Settings › Team, roles & access**."
+          "text": "A brand's **Settings › People** lists everyone who can see it, with their role. Admins also see why: **All brands**, or **Shared with them**. To change it, use **Edit brands** in **Settings › Team & access**."
         }
       ]
     },

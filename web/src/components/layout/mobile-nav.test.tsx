@@ -256,5 +256,19 @@ describe('MobileNav', () => {
         navConfig.dashboardNav.unshift(...untitled);
       }
     });
+
+    // Menu access can take the button off a menu; the rest of the menu stays.
+    it('is off a menu that leaves its section out, in either place', async () => {
+      await open(['connect-ai-apps']);
+      expect(connect()).toBeNull();
+      expect(link('/dashboard/agent')).not.toBeNull();
+      const untitled = navConfig.dashboardNav.splice(0, 1);
+      try {
+        await open(['connect-ai-apps']);
+        expect(connect()).toBeNull();
+      } finally {
+        navConfig.dashboardNav.unshift(...untitled);
+      }
+    });
   });
 });

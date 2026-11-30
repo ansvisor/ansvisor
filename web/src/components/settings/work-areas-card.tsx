@@ -9,20 +9,22 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserRole } from '@/hooks/use-user-role';
 import { cn } from '@/lib/utils';
-import { dashboardNav } from '@/config/dashboard';
 import { getDashboardNavLabel } from '@/lib/dashboard-navigation';
 import {
   MENU_SECTIONS,
+  MENU_SECTION_ENTRIES,
   WORK_AREA_IDS,
   hiddenWithWorkAreas,
-  menuSectionEntries,
   type WorkAreaId,
 } from '@/lib/menu-access';
 import { useMenuSections } from '@/components/providers/menu-access-provider';
 import { getMyMenu, setMyWorkAreas, type MyMenu } from '@/lib/actions/menu-access';
 
-/** The menu's sections with their icons and nav titles, in its order: Agents under the Action Center. */
-const SECTIONS = menuSectionEntries(dashboardNav.flatMap((group) => group.items));
+/**
+ * The menu's sections with their icons and nav titles, in its order: Agents
+ * under the Action Center, Connect AI apps (MCP) last.
+ */
+const SECTIONS = MENU_SECTION_ENTRIES;
 
 /**
  * The menu with other work areas: what the admin takes off stays off, and the

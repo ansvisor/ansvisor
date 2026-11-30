@@ -16,6 +16,13 @@ vi.mock('sonner', () => ({ toast }));
 
 const actions = vi.hoisted(() => ({ setMemberMenu: vi.fn(), setMenuManager: vi.fn() }));
 vi.mock('@/lib/actions/menu-access', () => actions);
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
 
 const { MenuManagersCard, MenuPeopleCard, memberMenuWith } = await import('./menu-access-people');
 const { ChatAgenticProvider } = await import('@/components/providers/chat-agentic-provider');
@@ -157,6 +164,18 @@ describe('MenuManagersCard', () => {
     expect(toast.error).toHaveBeenCalledWith("Couldn't save the menu. Try again.");
   });
 
+  it('says admins always can, and sends to Team while there is no manager to let', async () => {
+    settings.members = settings.members.filter((m) => m.role !== 'manager');
+    await render();
+    expect(container.textContent).toContain('Admins · always');
+    expect(container.textContent).toContain(
+      'No managers yet. Give someone the Manager role in Team first.',
+    );
+    expect(el('a[href="/dashboard/settings/team"]').textContent).toBe('Open Team');
+    // Its explanation behind an (i), read to screen readers.
+    expect(el('[aria-label="About who can change menus"]')).not.toBeNull();
+  });
+
   it('is read-only for a manager who changes menus', async () => {
     settings.viewerIsAdmin = false;
     await render();
@@ -175,9 +194,9 @@ describe('MenuPeopleCard', () => {
     expect(row('deniz').textContent).toContain("Manager's menu");
     // Manager's 10 sections narrowed to Brand & PR's: Action Center, Chat,
     // Brand Visibility, Competitors, Mentions, Citations, Reports.
-    expect(row('deniz').textContent).toContain('7 of 12 sections');
+    expect(row('deniz').textContent).toContain('8 of 13 sections');
     expect(row('ece').textContent).toContain('Custom: +Audit');
-    expect(row('ece').textContent).toContain('11 of 12 sections');
+    expect(row('ece').textContent).toContain('12 of 13 sections');
     expect(row('mert').textContent).toContain('All sections');
   });
 
@@ -211,6 +230,30 @@ describe('MenuPeopleCard', () => {
     });
   });
 
+  // Connect AI apps (MCP): off one person's menu, or on it over their role's.
+  it('lets one person have Connect AI apps on or off, as any section', async () => {
+    settings.roles.analyst = ['content', 'connect-ai-apps'];
+    await render();
+    await act(async () => buttonIn(row('mert'), 'Customize').click());
+    const box = () => el('[aria-label="Mert Aydın sees Connect AI apps (MCP)"]');
+    expect(box().getAttribute('aria-checked')).toBe('false');
+    await act(async () => box().click());
+    expect(actions.setMemberMenu).toHaveBeenCalledWith('mert', {
+      shown: ['connect-ai-apps'],
+      hidden: [],
+    });
+    expect(row('mert').textContent).toContain('Custom: +Connect AI apps (MCP)');
+  });
+
+  it('keeps how a person’s menu is built behind an (i)', async () => {
+    await render();
+    const tip = el('[aria-label="How a person\'s menu is built"]');
+    expect(tip).not.toBeNull();
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)?.textContent).toBe(
+      messages.settings.menuAccess.peopleDescription,
+    );
+  });
+
   it('goes back to the role’s menu', async () => {
     await render();
     await act(async () => buttonIn(row('ece'), 'Customize').click());
@@ -233,7 +276,7 @@ describe('MenuPeopleCard', () => {
 describe('MenuPeopleCard and Agents', () => {
   it('names Agent Center Agents · in Action Center, the same section counted the same', async () => {
     await render(true);
-    expect(row('deniz').textContent).toContain('8 of 13 sections');
+    expect(row('deniz').textContent).toContain('9 of 14 sections');
     await act(async () => buttonIn(row('mert'), 'Customize').click());
     expect(
       el('[aria-label="Mert Aydın sees Agents · in Action Center"]').getAttribute('aria-checked'),
