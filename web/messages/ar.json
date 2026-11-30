@@ -19156,6 +19156,42 @@
     "dateRange": "النطاق الزمني",
     "platforms": "المنصات",
     "libraryTitle": "التقارير التي تم إنشاؤها",
+    "tabs": {
+      "generated": "المُنشأة",
+      "scheduled": "المجدولة"
+    },
+    "cards": {
+      "generate": "إنشاء",
+      "generateLabel": "إنشاء {name}"
+    },
+    "types": {
+      "weekly_visibility": "أسبوعي",
+      "executive_summary": "تنفيذي",
+      "competitor_benchmark": "المنافسون",
+      "citation_sources": "الاقتباسات",
+      "custom": "مخصص"
+    },
+    "scheduled": {
+      "label": "التقارير المجدولة",
+      "columns": {
+        "name": "الاسم",
+        "schedule": "الجدول",
+        "status": "الحالة",
+        "nextRun": "التشغيل التالي",
+        "lastReport": "آخر تقرير",
+        "manage": "إدارة"
+      },
+      "source": {
+        "agent": "وكيل",
+        "job": "مجدول في الدردشة"
+      },
+      "manageAgent": "الإدارة في الوكلاء",
+      "manageJob": "الإدارة في المجدولة",
+      "empty": "لا توجد تقارير مجدولة لهذه العلامة التجارية بعد. يمكن لوكيل أن يكتب لك تقريراً وفق جدول، مثل كل يوم جمعة.",
+      "setUp": "إعداد وكيل {name}",
+      "openAgents": "فتح الوكلاء",
+      "loadFailed": "تعذر تحميل التقارير المجدولة."
+    },
     "emptyLibrary": "لا توجد تقارير بعد. أنشئ تقريرك الأول ليظهر هنا.",
     "loadFailed": "فشل تحميل التقارير",
     "generated": "تم إنشاء التقرير",
@@ -19234,6 +19270,7 @@
       "custom": "مخصص"
     },
     "columns": {
+      "type": "النوع",
       "title": "العنوان",
       "period": "الفترة",
       "created": "تاريخ الإنشاء",

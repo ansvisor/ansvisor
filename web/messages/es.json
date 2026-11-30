@@ -19169,6 +19169,42 @@
     "dateRange": "Rango de fechas",
     "platforms": "Plataformas",
     "libraryTitle": "Informes generados",
+    "tabs": {
+      "generated": "Generados",
+      "scheduled": "Programados"
+    },
+    "cards": {
+      "generate": "Generar",
+      "generateLabel": "Generar {name}"
+    },
+    "types": {
+      "weekly_visibility": "Semanal",
+      "executive_summary": "Ejecutivo",
+      "competitor_benchmark": "Competidores",
+      "citation_sources": "Citas",
+      "custom": "Personalizado"
+    },
+    "scheduled": {
+      "label": "Informes programados",
+      "columns": {
+        "name": "Nombre",
+        "schedule": "Programación",
+        "status": "Estado",
+        "nextRun": "Próxima ejecución",
+        "lastReport": "Último informe",
+        "manage": "Gestionar"
+      },
+      "source": {
+        "agent": "Agente",
+        "job": "Programado en Chat"
+      },
+      "manageAgent": "Gestionar en Agentes",
+      "manageJob": "Gestionar en Programadas",
+      "empty": "Aún no hay informes programados para esta marca. Un agente puede redactar uno por usted de forma periódica, por ejemplo cada viernes.",
+      "setUp": "Configurar el agente {name}",
+      "openAgents": "Abrir Agentes",
+      "loadFailed": "No se pudieron cargar los informes programados."
+    },
     "emptyLibrary": "Aún no hay informes. Genere su primer informe para verlo aquí.",
     "loadFailed": "Error al cargar los informes",
     "generated": "Informe generado",
@@ -19247,6 +19283,7 @@
       "custom": "Personalizado"
     },
     "columns": {
+      "type": "Tipo",
       "title": "Título",
       "period": "Periodo",
       "created": "Creado",

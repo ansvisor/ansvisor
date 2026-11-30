@@ -19175,6 +19175,42 @@
     "dateRange": "Datumsbereich",
     "platforms": "Plattformen",
     "libraryTitle": "Erstellte Berichte",
+    "tabs": {
+      "generated": "Erstellt",
+      "scheduled": "Geplant"
+    },
+    "cards": {
+      "generate": "Erstellen",
+      "generateLabel": "{name} erstellen"
+    },
+    "types": {
+      "weekly_visibility": "Wöchentlich",
+      "executive_summary": "Executive",
+      "competitor_benchmark": "Wettbewerber",
+      "citation_sources": "Zitierungen",
+      "custom": "Benutzerdefiniert"
+    },
+    "scheduled": {
+      "label": "Geplante Berichte",
+      "columns": {
+        "name": "Name",
+        "schedule": "Zeitplan",
+        "status": "Status",
+        "nextRun": "Nächste Ausführung",
+        "lastReport": "Letzter Bericht",
+        "manage": "Verwalten"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "In Chat geplant"
+      },
+      "manageAgent": "In Agenten verwalten",
+      "manageJob": "In Geplant verwalten",
+      "empty": "Für diese Marke gibt es noch keine geplanten Berichte. Ein Agent kann Ihnen regelmäßig einen schreiben, zum Beispiel jeden Freitag.",
+      "setUp": "Agent „{name}“ einrichten",
+      "openAgents": "Agenten öffnen",
+      "loadFailed": "Die geplanten Berichte konnten nicht geladen werden."
+    },
     "emptyLibrary": "Noch keine Berichte vorhanden. Erstellen Sie Ihren ersten Bericht, um ihn hier zu sehen.",
     "loadFailed": "Berichte konnten nicht geladen werden",
     "generated": "Bericht erstellt",
@@ -19253,6 +19289,7 @@
       "custom": "Benutzerdefiniert"
     },
     "columns": {
+      "type": "Typ",
       "title": "Titel",
       "period": "Zeitraum",
       "created": "Erstellt",

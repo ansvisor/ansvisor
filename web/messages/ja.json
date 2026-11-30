@@ -19164,6 +19164,42 @@
     "dateRange": "期間",
     "platforms": "プラットフォーム",
     "libraryTitle": "生成済みレポート",
+    "tabs": {
+      "generated": "生成済み",
+      "scheduled": "スケジュール済み"
+    },
+    "cards": {
+      "generate": "生成",
+      "generateLabel": "{name}を生成"
+    },
+    "types": {
+      "weekly_visibility": "週次",
+      "executive_summary": "エグゼクティブ",
+      "competitor_benchmark": "競合",
+      "citation_sources": "引用",
+      "custom": "カスタム"
+    },
+    "scheduled": {
+      "label": "スケジュール済みレポート",
+      "columns": {
+        "name": "名前",
+        "schedule": "スケジュール",
+        "status": "ステータス",
+        "nextRun": "次回の実行",
+        "lastReport": "前回のレポート",
+        "manage": "管理"
+      },
+      "source": {
+        "agent": "エージェント",
+        "job": "チャットでスケジュール"
+      },
+      "manageAgent": "エージェントで管理",
+      "manageJob": "スケジュール済みで管理",
+      "empty": "このブランドのスケジュール済みレポートはまだありません。エージェントが、毎週金曜日など定期的にレポートを作成できます。",
+      "setUp": "{name}エージェントを設定",
+      "openAgents": "エージェントを開く",
+      "loadFailed": "スケジュール済みレポートを読み込めませんでした。"
+    },
     "emptyLibrary": "レポートはまだありません。最初のレポートを生成するとここに表示されます。",
     "loadFailed": "レポートの読み込みに失敗しました",
     "generated": "レポートが生成されました",
@@ -19242,6 +19278,7 @@
       "custom": "カスタム"
     },
     "columns": {
+      "type": "種類",
       "title": "タイトル",
       "period": "期間",
       "created": "作成日",

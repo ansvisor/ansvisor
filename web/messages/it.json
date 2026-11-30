@@ -19171,6 +19171,42 @@
     "dateRange": "Intervallo di date",
     "platforms": "Piattaforme",
     "libraryTitle": "Report generati",
+    "tabs": {
+      "generated": "Generati",
+      "scheduled": "Pianificati"
+    },
+    "cards": {
+      "generate": "Genera",
+      "generateLabel": "Genera {name}"
+    },
+    "types": {
+      "weekly_visibility": "Settimanale",
+      "executive_summary": "Direzionale",
+      "competitor_benchmark": "Concorrenza",
+      "citation_sources": "Citazioni",
+      "custom": "Personalizzato"
+    },
+    "scheduled": {
+      "label": "Report pianificati",
+      "columns": {
+        "name": "Nome",
+        "schedule": "Pianificazione",
+        "status": "Stato",
+        "nextRun": "Prossima esecuzione",
+        "lastReport": "Ultimo report",
+        "manage": "Gestisci"
+      },
+      "source": {
+        "agent": "Agente",
+        "job": "Pianificato in Chat"
+      },
+      "manageAgent": "Gestisci in Agenti",
+      "manageJob": "Gestisci in Pianificate",
+      "empty": "Non ci sono ancora report pianificati per questo brand. Un agente può scriverne uno per te a intervalli regolari, ad esempio ogni venerdì.",
+      "setUp": "Configura l'agente {name}",
+      "openAgents": "Apri Agenti",
+      "loadFailed": "Impossibile caricare i report pianificati."
+    },
     "emptyLibrary": "Ancora nessun report. Genera il tuo primo report per visualizzarlo qui.",
     "loadFailed": "Impossibile caricare i report",
     "generated": "Report generato",
@@ -19249,6 +19285,7 @@
       "custom": "Personalizzato"
     },
     "columns": {
+      "type": "Tipo",
       "title": "Titolo",
       "period": "Periodo",
       "created": "Creato",
