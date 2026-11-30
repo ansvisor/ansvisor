@@ -769,7 +769,7 @@
     "reports": "Raporlar",
     "settings": "Ayarlar",
     "analytics": "Analitik",
-    "execution": "Yürütme",
+    "execution": "Aksiyonlar",
     "today": "Bugün",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
@@ -6390,7 +6390,7 @@
         "hours": "İlk sonuçlarınız henüz hazırlanıyor (yaklaşık {n} sa.); bu sayfa sonuçlar geldikçe dolacaktır."
       },
       "endAsk": "Turu sonlandır",
-      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Yürütme ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
+      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
     }
   },
   "chatShell": {
