@@ -1935,6 +1935,21 @@ describe('the fact check (W1-21)', () => {
     );
   });
 
+  it('takes no figure from today’s date: on November 30, 30 and 11 are still metrics', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-11-30T12:00:00.000Z'));
+    try {
+      useModels([READY], [text('Today you had 30 visits and 11 sign-ups.')]);
+      const runId = await turn(ADMIN, 'How are we doing?');
+      const streamed = ofType(await eventsOf(runId), 'text.delta')
+        .map((e) => e.data.text)
+        .join('');
+      expect(streamed).toBe('Today you had [real metric] visits and [real metric] sign-ups.');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('keeps a link whole when the stream is cut just before its figure', async () => {
     const lead = `${'Visibility is up 12% on ChatGPT. '.repeat(5)}Read https://example.com/blog/`;
     useModels(
