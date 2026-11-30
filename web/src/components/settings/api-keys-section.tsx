@@ -73,14 +73,14 @@ export function ApiKeysSection() {
     try {
       const res = await fetch('/api/keys');
       const body = (await res.json()) as { keys?: ApiKey[]; error?: string };
-      if (!res.ok) throw new Error(body.error || 'Failed to load');
+      if (!res.ok) throw new Error(body.error || t('apiKeys_loadFailed'));
       setKeys(body.keys ?? []);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -99,13 +99,13 @@ export function ApiKeysSection() {
         key?: ApiKey & { token: string };
         error?: string;
       };
-      if (!res.ok || !body.key) throw new Error(body.error || 'Failed to create');
+      if (!res.ok || !body.key) throw new Error(body.error || t('apiKeys_createFailed'));
       setRevealedToken(body.key.token);
       setNewName('');
       setCreateOpen(false);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_createFailed'));
     } finally {
       setCreating(false);
     }
@@ -116,18 +116,18 @@ export function ApiKeysSection() {
       const res = await fetch(`/api/keys/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || 'Failed to revoke');
+        throw new Error(body.error || t('apiKeys_revokeFailed'));
       }
-      toast.success('Key revoked');
+      toast.success(t('apiKeys_revokedToast'));
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_revokeFailed'));
     }
   };
 
   const copy = async (text: string) => {
     await navigator.clipboard.writeText(text);
-    toast.success('Copied to clipboard');
+    toast.success(t('apiKeys_copied'));
   };
 
   const keysCard = (

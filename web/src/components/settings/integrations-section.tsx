@@ -796,7 +796,7 @@ export function IntegrationsSection() {
                 reportKey="google-search-console"
                 provider="google-search-console"
                 label="Google Search Console"
-                description="Real search queries and impressions for your site — powers prompt suggestions and search-vs-AI insights."
+                description={t('integrations_gscDescription')}
                 icon={<Search className="h-5 w-5 text-muted-foreground" />}
                 authConfigEnv="COMPOSIO_GSC_AUTH_CONFIG_ID"
               >
@@ -809,7 +809,7 @@ export function IntegrationsSection() {
                 reportKey="google-analytics"
                 provider="google-analytics"
                 label="Google Analytics"
-                description="Sessions and conversions from your GA4 property — the basis for AI traffic history without installing the tracking snippet."
+                description={t('integrations_gaDescription')}
                 icon={<BarChart3 className="h-5 w-5 text-muted-foreground" />}
                 authConfigEnv="COMPOSIO_GA_AUTH_CONFIG_ID"
               >
@@ -1014,7 +1014,7 @@ function IntegrationCard({
     try {
       await disconnectIntegration(provider);
       setStatus('not_connected');
-      toast.success(`${label} disconnected`);
+      toast.success(t('integrations_disconnected', { label }));
     } catch (err) {
       toast.error(caughtError(err, t('integrations_disconnectFailed')));
     } finally {
@@ -1145,10 +1145,11 @@ function IntegrationCard({
 
       {status === 'not_configured' && !soon && (
         <p className="text-xs text-muted-foreground">
-          This server has no Composio credentials for {label}. Set{' '}
-          <code className="rounded bg-muted px-1">COMPOSIO_API_KEY</code> and{' '}
-          <code className="rounded bg-muted px-1">{authConfigEnv}</code> in the server environment
-          to enable it.
+          {t.rich('integrations_notConfiguredHint', {
+            label,
+            env: authConfigEnv,
+            code: (chunks) => <code className="rounded bg-muted px-1">{chunks}</code>,
+          })}
         </p>
       )}
 
@@ -1350,7 +1351,7 @@ function PropertyMapping({
       <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-medium">{t('integrations_propertyMapping')}</p>
         <span className="text-xs text-muted-foreground">
-          {mappedCount} of {rows.length} brand{rows.length !== 1 ? 's' : ''} mapped
+          {tCards('meta.mapped', { mapped: mappedCount, total: rows.length })}
         </span>
       </div>
       <p className="text-xs text-muted-foreground">{description}</p>
@@ -1470,6 +1471,7 @@ function demoGaProperty(brand: Brand): PropertyOption {
 }
 
 function GscPropertyMapping() {
+  const t = useTranslations('settings');
   const { isDemo } = useDemoBrand();
   const demo = useDemoMapping(demoGscProperty);
   return (
@@ -1477,8 +1479,8 @@ function GscPropertyMapping() {
       key={isDemo ? 'demo' : 'live'}
       reportKey="google-search-console"
       sourceName="Search Console"
-      description="Pick which Search Console property each brand's data comes from. Brands matching a property by domain are mapped automatically."
-      emptyMessage="The connected account has no Search Console properties. Add your site in Search Console first, then retry."
+      description={t('integrations_gscMappingDescription')}
+      emptyMessage={t('integrations_gscNoProperties')}
       loadOptions={isDemo ? demo.loadOptions : loadGscOptions}
       loadRows={isDemo ? demo.loadRows : loadGscRows}
       save={isDemo ? saveNothing : setBrandGscProperty}
@@ -1513,6 +1515,7 @@ async function loadGaRows(): Promise<BrandPropertyRow[]> {
 }
 
 function GaPropertyMapping() {
+  const t = useTranslations('settings');
   const { isDemo } = useDemoBrand();
   const demo = useDemoMapping(demoGaProperty);
   return (
@@ -1520,8 +1523,8 @@ function GaPropertyMapping() {
       key={isDemo ? 'demo' : 'live'}
       reportKey="google-analytics"
       sourceName="Analytics"
-      description="Pick which GA4 property each brand's data comes from. Brands whose domain matches a property's web data stream are mapped automatically."
-      emptyMessage="The connected account has no GA4 properties. Create one in Google Analytics first, then retry."
+      description={t('integrations_gaMappingDescription')}
+      emptyMessage={t('integrations_gaNoProperties')}
       loadOptions={isDemo ? demo.loadOptions : loadGaOptions}
       loadRows={isDemo ? demo.loadRows : loadGaRows}
       save={isDemo ? saveNothing : setBrandGaProperty}
