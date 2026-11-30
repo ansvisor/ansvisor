@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import type { IndexNowError, IndexNowState } from '@/lib/indexnow-client';
+import { IntegrationReportContext, type IntegrationReport } from './integration-status';
 
 const client = vi.hoisted(() => ({
   readIndexNow: vi.fn(),
@@ -87,12 +88,23 @@ afterEach(() => {
   container.remove();
 });
 
+/** What the card reports for its own card on Settings › Integrations (integration-status.tsx). */
+let reported: IntegrationReport | null = null;
+const reporter = {
+  report: (_key: string, report: IntegrationReport | null) => {
+    reported = report;
+  },
+  meta: () => {},
+};
+
 const render = async (state: IndexNowState) => {
   client.readIndexNow.mockResolvedValue({ ok: true, indexnow: state });
   await act(async () =>
     root.render(
       <NextIntlClientProvider locale="en" messages={messages}>
-        <IndexNowCard />
+        <IntegrationReportContext.Provider value={reporter}>
+          <IndexNowCard />
+        </IntegrationReportContext.Provider>
       </NextIntlClientProvider>,
     ),
   );
@@ -101,6 +113,22 @@ const button = (name: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent?.trim() === name);
 
 describe('IndexNowCard', () => {
+  it('reports its state to its card on Settings › Integrations, from what it read', async () => {
+    const anew = async (state: IndexNowState) => {
+      act(() => root.unmount());
+      root = createRoot(container);
+      await render(state);
+    };
+    await render(OFF);
+    expect(reported).toEqual({ state: 'off', label: 'Not set up', meta: null });
+    await anew(WAITING);
+    expect(reported).toEqual({ state: 'attention', label: 'Waiting for the file', meta: null });
+    await anew(ON);
+    expect(reported).toEqual({ state: 'connected', label: 'On', meta: 'www.acme.example' });
+    await anew({ ...OFF, blockedBy: 'webflow' });
+    expect(reported).toEqual({ state: 'off', label: 'Off for this brand', meta: 'Webflow' });
+  });
+
   it('has words for every reason it can be refused', () => {
     expect(Object.keys(ERROR_TEXTS).length).toBeGreaterThan(0);
   });

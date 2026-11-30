@@ -49,7 +49,9 @@ describe('CatalogNote', () => {
     );
     const link = container.querySelector('a')!;
     expect(link.textContent).toBe('Settings › Integrations');
-    expect(link.getAttribute('href')).toBe('/dashboard/settings/integrations');
+    expect(link.getAttribute('href')).toBe(
+      '/dashboard/settings/integrations?integration=product-catalog',
+    );
   });
 
   it('says nothing once the brand has a catalog source, or while they are read or cannot be', async () => {

@@ -446,6 +446,7 @@
       "setByline": "Changing the byline setting needs a plan",
       "changeContentSettings": "Changing content settings needs a plan",
       "disconnectIntegrations": "Disconnecting an integration needs a plan",
+      "requestIntegrations": "Asking for an integration needs a plan",
       "changeChatSettings": "Changing Chat's settings needs a plan",
       "changeTags": "Changing tags needs a plan",
       "removeTags": "Removing tags needs a plan"
@@ -19643,11 +19644,6 @@
     "integrations_propertyMapping": "Property mapping",
     "integrations_notMapped": "Not mapped",
     "integrations_selectProperty": "Select a property",
-    "integrations_stores": "Stores and marketplaces",
-    "integrations_cms": "Content management systems",
-    "integrations_team": "Team and alerts",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "Business profiles",
     "integrations_description": "Connect external data sources. Connections are shared with your whole organization.",
     "catalog": {
       "title": "Product catalog",
@@ -20337,24 +20333,148 @@
     "integrations_connected": "Connected",
     "integrations_notConfigured": "Not configured",
     "integrations_comingSoon": "Coming soon",
-    "demoIntegrations": {
-      "sampleData": "Sample data",
-      "shopify": {
-        "label": "Shopify",
-        "description": "Your Shopify store's products, for Product Visibility and its pages."
+    "integrationCards": {
+      "howItWorks": "How integrations work",
+      "about": "Each card shows an integration's state for the brand you're on. Click a card to connect it or change its settings in a panel on the side. Google Search Console and Analytics are connected once for the workspace, and each brand picks its property. Stores, CMSs, IndexNow, Slack and HubSpot are set up per brand.",
+      "filters": {
+        "label": "Show integrations",
+        "all": "All",
+        "connected": "Connected",
+        "builtin": "Built in",
+        "data": "Data",
+        "stores": "Stores",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM",
+        "soon": "Soon"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "Where Send to CMS puts a brand's pages on your WordPress site."
+      "categories": {
+        "data": "Data source",
+        "stores": "Store",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "Where Send to CMS puts a brand's pages on your Framer site."
+      "status": {
+        "checking": "Checking…",
+        "unavailable": "Couldn't check",
+        "no_brand": "No brand picked",
+        "connected": "Connected",
+        "not_connected": "Not connected",
+        "not_configured": "Not configured",
+        "attention": "Needs attention",
+        "off": "Off",
+        "locked": "Not on your plan",
+        "manual": "Manual setup",
+        "empty": "No catalog yet",
+        "offForBrand": "Off for this brand",
+        "notSetUp": "Not set up",
+        "noDomain": "No domain yet",
+        "planNeeded": "{plan} plan"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "Where Send to CMS puts a brand's pages on your Wix site."
+      "meta": {
+        "onThisServer": "on this server",
+        "sampleData": "Sample data",
+        "mapped": "{mapped} of {total, plural, one {# brand} other {# brands}} mapped",
+        "catalog": "{sources, plural, one {# source} other {# sources}} · {products, plural, one {# product} other {# products}}"
+      },
+      "actions": {
+        "manage": "Manage",
+        "connect": "Connect",
+        "addFeed": "Add feed",
+        "details": "Details"
+      },
+      "empty": "Nothing here yet.",
+      "emptyConnected": "Nothing is connected yet. Pick a card under All to connect it.",
+      "storeHint": "Connect {store} under Connect a store, below. Its products join the brand's product catalog.",
+      "items": {
+        "google-search-console": "Real search queries and impressions for your site.",
+        "google-analytics": "Sessions and conversions from your GA4 property.",
+        "chatgpt-business-hub": "Claim your business in ChatGPT and correct what it says.",
+        "merchant-center": "Your products and the issues Merchant Center reports for them.",
+        "product-catalog": "A product feed URL read every day, or a file you upload.",
+        "store": "Connect your {store} store to read its products.",
+        "webflow": "Send to CMS puts pages in a Webflow collection as drafts.",
+        "wordpress": "Send to CMS puts pages on your site as draft posts.",
+        "framer": "Send to CMS puts pages in a Framer CMS collection as drafts.",
+        "wix": "Send to CMS puts pages on your site's Blog as drafts.",
+        "indexnow": "Tells search engines when a page goes live.",
+        "slack": "Daily Pulse and alerts in a Slack channel.",
+        "hubspot": "Contacts, deals and revenue from AI answers."
+      },
+      "builtIn": {
+        "title": "Built in",
+        "tag": "No setup needed",
+        "line": "Already working for every brand on your plan.",
+        "included": "Included",
+        "available": "Available",
+        "learnMore": "Learn more",
+        "setUp": "Set up",
+        "openGuide": "Open the guide",
+        "items": {
+          "dataforseo": "Search demand and keyword data for prompts and opportunities.",
+          "keyword-planner": "Google search demand for prompts and topics.",
+          "mcp": "Connect Claude, ChatGPT, Cursor and other AI agents.",
+          "looker-studio": "Ansvisor data in your own dashboards and reports."
+        }
+      },
+      "soon": {
+        "title": "Coming soon",
+        "tag": "In the works",
+        "line": "Tell us which one you need first: requests move them up the list.",
+        "lineSelfHosted": "In the works for Ansvisor. Follow one on GitHub to hear when it's ready.",
+        "badge": "Soon",
+        "want": "I want this",
+        "requested": "Requested",
+        "wantLabel": "I want this: {name}",
+        "requestedLabel": "Requested: {name}",
+        "requestFailed": "Couldn't save your request. Try again.",
+        "followOnGitHub": "Follow on GitHub",
+        "other": {
+          "title": "Don't see yours?",
+          "label": "Which tool should we connect?",
+          "placeholder": "e.g. Shopware, Klaviyo",
+          "send": "Send request",
+          "sent": "Thanks, we got it.",
+          "short": "Write the tool's name.",
+          "long": "Keep it under 200 characters.",
+          "tooMany": "You've sent 5 requests today. Send more tomorrow.",
+          "failed": "Couldn't send it. Try again.",
+          "selfHosted": "Ask for it on GitHub, where the integrations are planned.",
+          "askOnGitHub": "Ask on GitHub"
+        },
+        "items": {
+          "google-merchant-center": "Product and shopping data for AI Shopping visibility.",
+          "shopify": "Catalog sync, orders and AI-referred revenue per product.",
+          "amazon": "Listings and orders, without buyer data.",
+          "ebay": "Inventory and orders.",
+          "walmart": "Marketplace items and orders.",
+          "etsy": "Listings and receipts.",
+          "trendyol": "Products and orders.",
+          "hepsiburada": "Products and orders.",
+          "ghost": "Send to CMS as draft posts.",
+          "contentful": "Send to CMS as draft entries.",
+          "strapi": "Send to CMS as draft entries.",
+          "sanity": "Send to CMS as draft documents.",
+          "drupal": "Send to CMS as draft nodes.",
+          "payload": "Send to CMS as draft documents.",
+          "directus": "Send to CMS as draft items.",
+          "hubspot-pages": "Site and landing pages as Send to CMS targets.",
+          "bing-webmaster-tools": "Submit live pages to Bing, per brand.",
+          "posthog": "Product usage signals next to AI Search opportunities.",
+          "akamai": "AI bot visits from your CDN logs.",
+          "aws-cloudfront": "AI bot visits from your CDN logs.",
+          "google-cloud-cdn": "AI bot visits from your CDN logs.",
+          "wordpress-plugin": "AI bot visits logged by your site.",
+          "google-sheets": "Export prompts, citations and opportunities.",
+          "google-docs": "Send a brief or draft to Google Docs.",
+          "notion": "Send a brief or draft to Notion.",
+          "zapier": "Connect Ansvisor to thousands of apps."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Sample data"
     },
     "integrations_disconnect": "Disconnect",
     "integrations_disconnectDescription": "The stored connection is removed for the whole organization. You can reconnect at any time.",

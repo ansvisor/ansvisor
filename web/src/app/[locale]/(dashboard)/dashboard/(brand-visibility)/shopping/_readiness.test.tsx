@@ -81,9 +81,11 @@ describe('ReadinessTab', () => {
     expect(text).toContain(
       'Wrong price in AI answers · 2 productsAI shows $139 for Trail Runner X, your price is $129.',
     );
-    expect(container.querySelector('a[href="/dashboard/settings/integrations"]')?.textContent).toBe(
-      'Connect',
-    );
+    expect(
+      container.querySelector(
+        'a[href="/dashboard/settings/integrations?integration=product-catalog"]',
+      )?.textContent,
+    ).toBe('Connect');
     act(() => (container.querySelector('button') as HTMLButtonElement).click());
     expect(onProducts).toHaveBeenCalled();
   });

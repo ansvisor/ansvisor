@@ -42,6 +42,8 @@ export const SKIPPED = {
     "A brand's merged competitors (00543): a merge is a person's own click, refused on a demo brand, whose competitors are the sample ones.",
   user_brand_state:
     "A person's own Today and menu state on a brand (00529): their visits, focus and hidden cards, made by their own clicks, never sample data; on the demo brand everyone starts with none.",
+  integration_requests:
+    "A person's own requests for integrations still to come (00571), made with their own clicks and refused on a demo brand, whose I want this opens the plan dialog.",
 
   // demo-site
   brand_cms_connections:

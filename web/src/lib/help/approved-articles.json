@@ -954,7 +954,7 @@
         },
         {
           "heading": "When it updates",
-          "text": "Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** on the HubSpot card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.\n\nWhen the brand switches to another HubSpot account, or disconnects HubSpot, the contacts and deals read from the old account are removed at once. With a new account, the section fills again after its first read."
+          "text": "Ansvisor reads HubSpot once a day. Admins and managers can read it again with **Sync now** in HubSpot's panel: click the **HubSpot** card in **Settings › Integrations**. Until the first read, the section says it's reading HubSpot.\n\nWhen the brand switches to another HubSpot account, or disconnects HubSpot, the contacts and deals read from the old account are removed at once. With a new account, the section fills again after its first read."
         }
       ]
     },
@@ -1347,7 +1347,7 @@
         },
         {
           "heading": "Shopping Feed Advisor",
-          "text": "**Shopping Feed Advisor** runs every Monday at 09:00 on **Auto, ask before changes**. It is made for e-commerce brands and needs a product catalog: connect one in **Settings › Integrations › Catalog**. Each run checks every live product in your catalog for what AI shopping answers need: a GTIN, a photo, a price, stock, a full description that says early on what the product is, a category and a brand. It lists the gaps by impact, the readiness points your catalog loses on each, and gives example products and a fix for each gap. It never changes your store or feed. Sending a fix to the Action Center is a card you approve. In Chat, the same skill is **/feed-advisor**."
+          "text": "**Shopping Feed Advisor** runs every Monday at 09:00 on **Auto, ask before changes**. It is made for e-commerce brands and needs a product catalog: connect one on the **Product catalog** card in **Settings › Integrations**. Each run checks every live product in your catalog for what AI shopping answers need: a GTIN, a photo, a price, stock, a full description that says early on what the product is, a category and a brand. It lists the gaps by impact, the readiness points your catalog loses on each, and gives example products and a fix for each gap. It never changes your store or feed. Sending a fix to the Action Center is a card you approve. In Chat, the same skill is **/feed-advisor**."
         },
         {
           "heading": "Crawler & Technical Fixer",
@@ -2150,7 +2150,7 @@
         "hook up"
       ],
       "plan": "all",
-      "updated": "2026-11-29",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -2166,7 +2166,7 @@
         },
         {
           "heading": "Connect, reconnect and disconnect",
-          "text": "Only Admins connect tools. **Connect** opens the tool's card in Settings, Integrations, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.\n\n**Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.\n\nIf you're not an Admin, click **Ask your Admin to connect** to send them a request."
+          "text": "Only Admins connect tools. **Connect** opens the tool's panel in **Settings › Integrations**, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.\n\n**Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.\n\nIf you're not an Admin, click **Ask your Admin to connect** to send them a request."
         },
         {
           "heading": "Tools that aren't listed",
@@ -3404,11 +3404,11 @@
         "connect my website"
       ],
       "plan": "all",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go."
+          "text": "To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected: click its card, under **CMS**, and its panel opens on the side. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go."
         },
         {
           "heading": "Connect Webflow",
@@ -3432,7 +3432,7 @@
         },
         {
           "heading": "Send to your HubSpot blog",
-          "text": "HubSpot is connected on its own card, under **CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot."
+          "text": "HubSpot is connected on its own card, under **Alerts & CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot."
         },
         {
           "heading": "Replace or disconnect",
@@ -5882,7 +5882,7 @@
         "sync product variants"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5890,7 +5890,7 @@
         },
         {
           "heading": "Connect your store",
-          "text": "An Ansvisor admin or manager with access to the brand can connect its catalog. Create a store API account in BigCommerce with **Products** set to **read-only**. From its API path, copy the store hash between **/stores/** and the next slash. Keep the access token handy.\n\nIn **Settings › Integrations › Product catalog**, select the brand and choose **Connect BigCommerce**. Enter the public storefront address shoppers use, the store hash and the access token. If the sign-in is refused, check that the token belongs to that store and has permission to read products."
+          "text": "An Ansvisor admin or manager with access to the brand can connect its catalog. Create a store API account in BigCommerce with **Products** set to **read-only**. From its API path, copy the store hash between **/stores/** and the next slash. Keep the access token handy.\n\nSelect the brand, open **Settings › Integrations** and click the **BigCommerce** card, under **Stores**. Its panel opens on the product catalog: choose **Connect BigCommerce**. Enter the public storefront address shoppers use, the store hash and the access token. If the sign-in is refused, check that the token belongs to that store and has permission to read products."
         },
         {
           "heading": "Refresh the catalog",
@@ -5916,7 +5916,7 @@
         "switch google account"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5928,7 +5928,7 @@
         },
         {
           "heading": "See which brand uses which account",
-          "text": "In **Settings › Integrations**, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings."
+          "text": "In **Settings › Integrations**, click the **Google Search Console** or **Google Analytics** card. In its panel, **Google per brand** lists each brand with its Search Console and Analytics account. Click **Change** to open that brand's settings."
         },
         {
           "heading": "When the properties can't be read",
@@ -5956,7 +5956,7 @@
         "disconnect hubspot"
       ],
       "plan": "growth",
-      "updated": "2026-11-10",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5964,7 +5964,7 @@
         },
         {
           "heading": "Connect HubSpot",
-          "text": "Open **Settings › Integrations** and find **HubSpot** under **CRM**. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:\n\n- **Mark contacts who came from an AI answer**: Ansvisor creates a property group called **Ansvisor** with six contact properties, fills them on contacts who first came from an AI answer and then converted, and reads those contacts and their deals for its report. A contact that already has an AI source keeps it.\n- **Send pages to HubSpot as drafts**: lets Send to CMS create draft pages. You publish them in HubSpot.\n\nTick at least one, click **Continue to HubSpot**, then sign in to HubSpot and approve the access in the window that opens."
+          "text": "Open **Settings › Integrations** and click the **HubSpot** card, under **Alerts & CRM**: its panel opens on the side. Admins and managers click **Connect HubSpot**. Ansvisor first asks what it may do in HubSpot:\n\n- **Mark contacts who came from an AI answer**: Ansvisor creates a property group called **Ansvisor** with six contact properties, fills them on contacts who first came from an AI answer and then converted, and reads those contacts and their deals for its report. A contact that already has an AI source keeps it.\n- **Send pages to HubSpot as drafts**: lets Send to CMS create draft pages. You publish them in HubSpot.\n\nTick at least one, click **Continue to HubSpot**, then sign in to HubSpot and approve the access in the window that opens."
         },
         {
           "heading": "Send pages to your HubSpot blog",
@@ -6008,7 +6008,7 @@
         "crawl my new page"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6016,7 +6016,7 @@
         },
         {
           "heading": "Set it up",
-          "text": "In **Settings › Integrations**, find **IndexNow** under the CMS cards, for the brand open now, and click **Set up IndexNow**. Admins and managers can do this.\n\n1. Ansvisor makes a key. Make a text file named after it, ending in .txt, that holds only the key. **Copy key** puts it on your clipboard.\n2. Put the file at your site's root, on the domain the card shows, so it opens at the address under the key.\n3. Click **Check**. When Ansvisor finds the file, the card says **On**."
+          "text": "In **Settings › Integrations**, click the **IndexNow** card, under **CMS**, for the brand open now. In its panel, click **Set up IndexNow**. Admins and managers can do this.\n\n1. Ansvisor makes a key. Make a text file named after it, ending in .txt, that holds only the key. **Copy key** puts it on your clipboard.\n2. Put the file at your site's root, on the domain the card shows, so it opens at the address under the key.\n3. Click **Check**. When Ansvisor finds the file, the card says **On**."
         },
         {
           "heading": "What happens next",
@@ -6264,7 +6264,7 @@
         "slack buttons"
       ],
       "plan": "starter",
-      "updated": "2026-11-20",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6272,7 +6272,7 @@
         },
         {
           "heading": "Connect Slack",
-          "text": "In **Settings › Integrations**, find **Slack** under **Team and alerts**, for the brand open now. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
+          "text": "In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.\n\n1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.\n2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.\n3. Click **Send a test message** to check it arrives.\n\nA public channel works right away. A private channel shows in the list once the Ansvisor app is in it: in Slack, type /invite @Ansvisor in that channel.\n\nIf another brand already posts to a Slack workspace, **Use the same workspace as…** uses it without connecting again."
         },
         {
           "heading": "When the Pulse is posted",
@@ -6405,7 +6405,7 @@
         "store categories"
       ],
       "plan": "all",
-      "updated": "2026-11-07",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6413,7 +6413,7 @@
         },
         {
           "heading": "Where to find it",
-          "text": "Open **Settings › Integrations** and go to **Product catalog**. **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories."
+          "text": "Open **Settings › Integrations** and click the **Product catalog** card, under **Stores**. In its panel, **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories."
         },
         {
           "heading": "How they're linked",

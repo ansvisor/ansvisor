@@ -4,8 +4,8 @@ route: /dashboard/settings/integrations
 keywords: [slack, slack channel, connect slack, pulse in slack, daily pulse, drop alert, daily suggestion, agent needs me, notifications, approve from slack, reject from slack]
 synonyms: [post to slack, slack integration, send updates to a channel, slack app, team chat alerts, approve in slack, slack buttons]
 plan: starter
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ Each brand can post to one Slack channel: its **Daily Pulse**, with the same num
 
 ## Connect Slack
 
-In **Settings › Integrations**, find **Slack** under **Team and alerts**, for the brand open now. Admins and managers can connect it.
+In **Settings › Integrations**, click the **Slack** card, under **Alerts & CRM**, for the brand open now: its panel opens on the side. Admins and managers can connect it.
 
 1. Click **Connect Slack**. Slack opens in a new window: pick your workspace and allow the Ansvisor app.
 2. Back in Ansvisor, pick the **Channel** the brand's messages go to. Search by name.

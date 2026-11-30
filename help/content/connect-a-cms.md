@@ -4,14 +4,14 @@ route: /dashboard/settings/integrations
 keywords: [connect cms, webflow, wordpress, framer, wix, hubspot blog, integrations, application password]
 synonyms: [cms integration, link my blog, set up send to cms, connect my website]
 plan: all
-updated: 2026-11-10
-last_checked: 2026-11-10
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/send-to-cms.mdx]
 ---
-To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go.
+To send Content Editor pages straight to your CMS, connect it in **Settings › Integrations** with the brand selected: click its card, under **CMS**, and its panel opens on the side. Each brand connects its own Webflow site, WordPress site, Framer project or Wix site. Only admins and managers can connect, change or disconnect a CMS; members see where the brand's pages go.
 
 ## Connect Webflow
 
@@ -47,7 +47,7 @@ The site needs the Wix Blog: pages go there as draft posts. In Wix, the site's o
 
 ## Send to your HubSpot blog
 
-HubSpot is connected on its own card, under **CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot.
+HubSpot is connected on its own card, under **Alerts & CRM** (see **Connect HubSpot**), and comes with the Growth plan. To send pages there, turn on **Send pages to HubSpot as drafts** on that card, then pick the blog under **Blog posts go to** and click **Save**. If the card says HubSpot didn't give Ansvisor access to its blogs, click **Connect again** and approve the access in HubSpot.
 
 ## Replace or disconnect
 

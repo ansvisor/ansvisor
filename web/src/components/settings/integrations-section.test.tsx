@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
+import { SOON_INTEGRATIONS } from '@/config/integrations-soon';
+import type { IntegrationReport } from './integration-status';
 import type { Brand } from '@/types';
 
 // An in-memory localStorage for the brand store, before it loads: the test environment has none.
@@ -46,10 +48,12 @@ const integrations = vi.hoisted(() => ({
   getGoogleAccountsOverview: vi.fn(async () => []),
 }));
 vi.mock('@/lib/actions/integrations', () => integrations);
-// The Google-per-brand overview links to each brand's settings.
+// The Built in cards and the Google-per-brand overview link with it.
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ href, children }: { href: string; children: React.ReactNode }) => (
-    <a href={href}>{children}</a>
+  Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
   ),
 }));
 const client = vi.hoisted(() => ({
@@ -66,14 +70,38 @@ vi.mock('@/hooks/use-integration-connect', () => ({
   useIntegrationConnect: () => ({ connecting: false, connect: vi.fn() }),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
-// The cards read on their own (tested beside them): here they stand by their names,
-// the catalog card keeping how it reports its reads, the category pages showing their key.
+const plan = vi.hoisted(() => ({ isCloud: true }));
+vi.mock('@/components/providers/plan-provider', () => ({ usePlanContext: () => plan }));
+// Coming soon's requests (tested beside them): none asked for yet.
+const requests = vi.hoisted(() => ({
+  readIntegrationRequests: vi.fn(),
+  setIntegrationRequest: vi.fn(),
+  sendIntegrationRequest: vi.fn(),
+}));
+vi.mock('@/lib/actions/integration-requests', () => requests);
+
+/**
+ * The panels read on their own (tested beside them): here they stand by their
+ * names and report the state each test gives them, as the real ones report
+ * theirs. The catalog card keeps how it reports its reads and its stores.
+ */
+const panelStates = vi.hoisted(
+  () => ({}) as Record<string, { state: string; label?: string; meta?: string } | null>,
+);
 const catalogCard = vi.hoisted(() => ({
-  onSources: null as null | ((read: { brandId: string; sources: [] | null } | null) => void),
+  onSources: null as null | ((read: { brandId: string; sources: unknown[] | null } | null) => void),
+  onStores: null as null | ((stores: unknown) => void),
 }));
 vi.mock('./catalog-sources-card', () => ({
-  CatalogSourcesCard: ({ onSources }: { onSources: typeof catalogCard.onSources }) => {
+  CatalogSourcesCard: ({
+    onSources,
+    onStores,
+  }: {
+    onSources: typeof catalogCard.onSources;
+    onStores: typeof catalogCard.onStores;
+  }) => {
     catalogCard.onSources = onSources;
+    catalogCard.onStores = onStores;
     return <div data-card="catalog">Product catalog</div>;
   },
 }));
@@ -83,12 +111,30 @@ vi.mock('./catalog-category-pages', () => ({
     <div data-card="categories">{refreshKey}</div>
   ),
 }));
-vi.mock('./webflow-card', () => ({ WebflowCard: () => <div data-card="webflow">Webflow</div> }));
-vi.mock('./wix-card', () => ({ WixCard: () => <div data-card="wix">Wix</div> }));
-vi.mock('./slack-card', () => ({ SlackCard: () => <div data-card="slack">Slack</div> }));
-vi.mock('./hubspot-card', () => ({
-  HubspotCard: () => <div data-card="hubspot">HubSpot</div>,
-}));
+vi.mock('./topic-categories', () => ({ TopicCategories: () => null }));
+for (const [file, name, key] of [
+  ['./webflow-card', 'WebflowCard', 'webflow'],
+  ['./wordpress-card', 'WordPressCard', 'wordpress'],
+  ['./framer-card', 'FramerCard', 'framer'],
+  ['./wix-card', 'WixCard', 'wix'],
+  ['./indexnow-card', 'IndexNowCard', 'indexnow'],
+  ['./slack-card', 'SlackCard', 'slack'],
+  ['./hubspot-card', 'HubspotCard', 'hubspot'],
+] as const) {
+  vi.doMock(file, async () => {
+    const { useReportIntegration } = await import('./integration-status');
+    return {
+      [name]: () => {
+        useReportIntegration(key, (panelStates[key] as IntegrationReport | undefined) ?? null);
+        return (
+          <div data-card={key}>
+            <a href={`#${key}`}>{key}</a>
+          </div>
+        );
+      },
+    };
+  });
+}
 // ChatGPT Business Hub (BUSINESS_HUB_ENABLED, read on the server): off unless a test turns it on.
 const businessHub = vi.hoisted(() => ({ readBusinessHubSetup: vi.fn() }));
 vi.mock('@/lib/actions/business-hub-setup', () => businessHub);
@@ -101,7 +147,24 @@ const { toast } = await import('sonner');
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-/** Settings › Integrations: its cards in groups a screen reader finds by their headings. */
+/**
+ * Settings › Integrations as cards and a drawer: a card per live integration
+ * with its state as its panel read it, filter tabs, the panels in a drawer
+ * (kept mounted, each reading on its own), Built in and Coming soon.
+ */
+
+const brand: Brand = {
+  id: '11111111-1111-4111-8111-111111111111',
+  organizationId: 'org1',
+  name: 'Acme',
+  slug: 'acme',
+  shoppingModeEnabled: false,
+  isActive: true,
+  isDemo: false,
+  domains: [{ id: 'd1', brandId: 'b1', domain: 'acme.example', isPrimary: true }],
+  createdAt: '2026-10-01T00:00:00Z',
+  updatedAt: '2026-10-01T00:00:00Z',
+};
 
 let container: HTMLDivElement;
 let root: Root;
@@ -110,14 +173,21 @@ const openUpgrade = vi.fn();
 beforeEach(() => {
   vi.clearAllMocks();
   for (const key of Object.keys(statuses)) delete statuses[key];
+  for (const key of Object.keys(panelStates)) delete panelStates[key];
+  catalogCard.onSources = null;
+  catalogCard.onStores = null;
+  plan.isCloud = true;
   config.answer = { googleMerchantCenter: true };
   client.readIntegrationsConfig.mockImplementation(async () => config.answer);
   businessHub.readBusinessHubSetup.mockResolvedValue({ enabled: false });
+  requests.readIntegrationRequests.mockResolvedValue({ ok: true, keys: [], sentToday: 0 });
   client.readIntegrationStatus.mockImplementation(async (provider: string) => {
     const status = statuses[provider] ?? 'not_connected';
     if (typeof status === 'string') return { ok: true, value: status };
     return status;
   });
+  useBrandStore.setState({ brands: [brand], activeBrandId: brand.id });
+  window.history.replaceState(null, '', '/dashboard/settings/integrations');
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -152,154 +222,415 @@ async function render(isLocked = false, isDemo = false) {
     );
   });
 }
-/** The elements a screen reader lists as headings. */
-const headings = () => [
-  ...container.querySelectorAll<HTMLElement>('h1, h2, h3, h4, h5, h6, [role="heading"]'),
-];
-/** The heading that names the group an element is in. */
-function groupOf(element: Element | null) {
-  const section = element?.closest('section');
-  const id = section?.getAttribute('aria-labelledby');
-  return id ? document.getElementById(id)?.textContent : null;
-}
-const byText = (text: string) =>
-  [...container.querySelectorAll('p')].find((p) => p.textContent === text) ?? null;
-/** A card by its name: its row and the lines under it. */
-const cardOf = (label: string) => byText(label)?.closest('.space-y-4') ?? null;
-const merchantCenter = () => cardOf('Google Merchant Center');
-/** A group's section, by its heading. */
-const groupNamed = (title: string) =>
-  headings()
-    .find((h) => h.textContent === title)
-    ?.closest('section') ?? null;
-/** The badges a card shows, by their words. */
-const badges = (card: Element) =>
-  [...card.querySelectorAll('[class*="group/badge"]')].map((b) => b.textContent);
 
-describe('IntegrationsSection', () => {
-  it('names its groups with headings, each group labelled by its own', async () => {
+/** A card on the page, by its key. */
+const tile = (key: string) =>
+  container.querySelector<HTMLButtonElement>(`[data-integration-tile="${key}"]`);
+const tileKeys = () =>
+  [...container.querySelectorAll<HTMLElement>('[data-integration-tile]')].map(
+    (t) => t.dataset.integrationTile,
+  );
+/** A card's state: its badge's state, its words and its meta line. */
+const stateOf = (key: string) => {
+  const card = tile(key)!;
+  const badge = card.querySelector<HTMLElement>('[data-slot="integration-status"]')!;
+  return {
+    state: badge.dataset.state,
+    badge: badge.textContent,
+    meta: card.querySelector('[data-slot="integration-meta"]')?.textContent ?? null,
+  };
+};
+/** A panel in the drawer, by its first key. */
+const panel = (key: string) =>
+  document.querySelector<HTMLElement>(`[data-integration-panel="${key}"]`);
+const drawer = () => document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
+const drawerOpen = () => !!drawer() && !drawer()!.hasAttribute('hidden');
+/** The filter tabs: each one's words and count. */
+const filters = () =>
+  [...container.querySelectorAll<HTMLButtonElement>('[data-filter]')].map((b) => b.textContent);
+const filter = (name: string) =>
+  container.querySelector<HTMLButtonElement>(`[data-filter="${name}"]`)!;
+const byText = (root: ParentNode, text: string) =>
+  [...root.querySelectorAll('p')].find((p) => p.textContent === text) ?? null;
+
+describe('IntegrationsSection cards', () => {
+  it('shows a card per live integration, in its group, with the filter tabs and their counts', async () => {
     await render();
-    expect(headings().map((h) => [h.tagName, h.textContent])).toEqual([
-      ['H3', 'Stores and marketplaces'],
-      ['H3', 'Content management systems'],
-      ['H3', 'Team and alerts'],
-      ['H3', 'CRM'],
+    expect(tileKeys()).toEqual([
+      'google-search-console',
+      'google-analytics',
+      'merchant-center',
+      'product-catalog',
+      'webflow',
+      'wordpress',
+      'framer',
+      'wix',
+      'indexnow',
+      'slack',
+      'hubspot',
     ]);
-    for (const heading of headings()) {
-      expect(heading.closest('section')?.getAttribute('aria-labelledby')).toBe(heading.id);
+    expect(tile('webflow')!.textContent).toContain('CMS');
+    expect(tile('slack')!.textContent).toContain('Alerts & CRM');
+    expect(tile('product-catalog')!.textContent).toContain('Store');
+    expect(filters()).toEqual([
+      'All11',
+      'Connected0',
+      'Built in4',
+      'Data',
+      'Stores',
+      'CMS',
+      'Workflow',
+      'Alerts & CRM',
+      `Soon${SOON_INTEGRATIONS.length - 1}`,
+    ]);
+    expect(filter('all').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('says each card’s state from what its panel read', async () => {
+    statuses['google-search-console'] = 'connected';
+    statuses['google-analytics'] = 'not_configured';
+    panelStates.webflow = { state: 'connected', meta: 'Site: Acme · Blog Posts' };
+    panelStates.slack = { state: 'not_configured' };
+    panelStates.indexnow = { state: 'off', label: 'Off for this brand', meta: 'Webflow' };
+    panelStates.hubspot = { state: 'attention', label: 'Reconnect' };
+    await render();
+    expect(stateOf('google-search-console')).toMatchObject({
+      state: 'connected',
+      badge: 'Connected',
+    });
+    expect(stateOf('google-analytics')).toEqual({
+      state: 'not_configured',
+      badge: 'Not configured',
+      meta: 'on this server',
+    });
+    expect(stateOf('merchant-center')).toMatchObject({
+      state: 'not_connected',
+      badge: 'Not connected',
+    });
+    expect(tile('merchant-center')!.textContent).toContain('Connect');
+    expect(stateOf('webflow')).toEqual({
+      state: 'connected',
+      badge: 'Connected',
+      meta: 'Site: Acme · Blog Posts',
+    });
+    expect(tile('webflow')!.textContent).toContain('Manage');
+    expect(stateOf('slack')).toMatchObject({ state: 'not_configured', meta: 'on this server' });
+    expect(stateOf('indexnow')).toMatchObject({ badge: 'Off for this brand', meta: 'Webflow' });
+    expect(stateOf('hubspot')).toMatchObject({ state: 'attention', badge: 'Reconnect' });
+    // Coloured by state, with a dark-theme pair.
+    const ok = tile('webflow')!.querySelector('[data-slot="integration-status"]')!;
+    expect(ok.className).toContain('dark:text-emerald-400');
+    const warn = tile('slack')!.querySelector('[data-slot="integration-status"]')!;
+    expect(warn.className).toContain('dark:text-amber-400');
+    // Connected: Search Console and Webflow.
+    expect(filter('connected').textContent).toBe('Connected2');
+  });
+
+  it("says the product catalog's state and each store's from the catalog card's reads", async () => {
+    await render();
+    expect(stateOf('product-catalog').state).toBe('checking');
+    await act(async () => {
+      catalogCard.onStores!({
+        connectors: [
+          { kind: 'woocommerce', label: 'WooCommerce', fields: [] },
+          { kind: 'bigcommerce', label: 'BigCommerce', fields: [] },
+        ],
+        ready: true,
+        signIns: [],
+      });
+      catalogCard.onSources!({ brandId: brand.id, sources: [] });
+    });
+    expect(stateOf('product-catalog')).toMatchObject({ state: 'empty', badge: 'No catalog yet' });
+    expect(tile('product-catalog')!.textContent).toContain('Add feed');
+    expect(stateOf('woocommerce')).toMatchObject({ state: 'not_connected' });
+    expect(tileKeys()).toContain('bigcommerce');
+
+    await act(async () =>
+      catalogCard.onSources!({
+        brandId: brand.id,
+        sources: [
+          { id: 's1', kind: 'feed_url', products: 3, lastStatus: 'ok' },
+          {
+            id: 's2',
+            kind: 'woocommerce',
+            account: 'shop.acme.example',
+            products: 2,
+            lastStatus: 'ok',
+          },
+        ],
+      }),
+    );
+    expect(stateOf('product-catalog')).toEqual({
+      state: 'connected',
+      badge: 'Connected',
+      meta: '2 sources · 5 products',
+    });
+    expect(stateOf('woocommerce')).toEqual({
+      state: 'connected',
+      badge: 'Connected',
+      meta: 'shop.acme.example',
+    });
+    expect(stateOf('bigcommerce').state).toBe('not_connected');
+  });
+
+  it('filters by group, Connected, Built in and Soon, and keeps the filter in the address', async () => {
+    panelStates.slack = { state: 'connected' };
+    await render();
+    await act(async () => filter('cms').click());
+    expect(tileKeys()).toEqual(['webflow', 'wordpress', 'framer', 'wix', 'indexnow']);
+    expect(window.location.search).toBe('?filter=cms');
+    // Built in has no CMS; Soon's CMSs are there, without "Don't see yours?".
+    expect(container.querySelector('[data-built-in]')).toBeNull();
+    const soonCms = [...container.querySelectorAll<HTMLElement>('[data-soon]')].map(
+      (s) => s.dataset.soon,
+    );
+    expect(soonCms).toEqual(
+      SOON_INTEGRATIONS.filter((item) => item.category === 'cms').map((item) => item.key),
+    );
+
+    await act(async () => filter('connected').click());
+    expect(tileKeys()).toEqual(['slack']);
+    expect(container.querySelector('[data-soon]')).toBeNull();
+
+    await act(async () => filter('builtin').click());
+    expect(tileKeys()).toEqual([]);
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
+    ).toEqual(['dataforseo', 'keyword-planner', 'mcp', 'looker-studio']);
+
+    await act(async () => filter('soon').click());
+    expect(tileKeys()).toEqual([]);
+    expect(container.querySelector('[data-soon="other"]')).not.toBeNull();
+
+    await act(async () => filter('all').click());
+    expect(window.location.search).toBe('');
+  });
+
+  it('opens on the filter the address names', async () => {
+    window.history.replaceState(null, '', '/dashboard/settings/integrations?filter=alerts');
+    await render();
+    expect(tileKeys()).toEqual(['slack', 'hubspot']);
+    expect(filter('alerts').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('says so when nothing is connected yet', async () => {
+    await render();
+    await act(async () => filter('connected').click());
+    expect(container.textContent).toContain('Nothing is connected yet.');
+  });
+});
+
+describe('IntegrationsSection drawer', () => {
+  it('keeps every panel mounted, hidden, and opens a card’s own panel in the drawer', async () => {
+    await render();
+    // Every panel read already, before any is open.
+    expect(client.readIntegrationStatus).toHaveBeenCalledWith('google-search-console');
+    expect(client.readIntegrationStatus).toHaveBeenCalledWith('google-analytics');
+    expect(document.querySelector('[data-card="webflow"]')).not.toBeNull();
+    expect(drawerOpen()).toBe(false);
+
+    await act(async () => tile('webflow')!.click());
+    expect(drawerOpen()).toBe(true);
+    expect(drawer()!.querySelector('[data-slot="sheet-title"]')!.textContent).toBe('Webflow');
+    expect(panel('webflow')!.hidden).toBe(false);
+    expect(panel('webflow')!.querySelector('[data-card="webflow"]')).not.toBeNull();
+    // The others stay mounted, hidden.
+    expect(panel('slack')!.hidden).toBe(true);
+    expect(panel('google-search-console')!.hidden).toBe(true);
+    expect(window.location.search).toBe('?integration=webflow');
+    expect(tile('webflow')!.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it("shows Search Console's own panel: its Connect, set-up line and Google per brand", async () => {
+    statuses['google-search-console'] = 'not_configured';
+    await render();
+    await act(async () => tile('google-search-console')!.click());
+    const gsc = panel('google-search-console')!;
+    expect(gsc.textContent).toContain('COMPOSIO_GSC_AUTH_CONFIG_ID');
+    expect(gsc.textContent).toContain('Real search queries and impressions');
+    // Google per brand is under both Google panels.
+    expect(panel('google-accounts')!.hidden).toBe(false);
+    await act(async () => tile('google-analytics')!.click());
+    expect(panel('google-accounts')!.hidden).toBe(false);
+    expect(panel('google-search-console')!.hidden).toBe(true);
+    await act(async () => tile('webflow')!.click());
+    expect(panel('google-accounts')!.hidden).toBe(true);
+  });
+
+  it('opens the product catalog, with Merchant Center’s panel above it, and a store’s card on it', async () => {
+    await render();
+    await act(async () => {
+      catalogCard.onStores!({
+        connectors: [{ kind: 'woocommerce', label: 'WooCommerce', fields: [] }],
+        ready: true,
+        signIns: [],
+      });
+    });
+    await act(async () => tile('merchant-center')!.click());
+    expect(panel('merchant-center')!.hidden).toBe(false);
+    expect(panel('product-catalog')!.hidden).toBe(false);
+    // The catalog's card opens the same group: Merchant Center, then the catalog.
+    await act(async () => tile('product-catalog')!.click());
+    expect(panel('merchant-center')!.hidden).toBe(false);
+    expect(panel('product-catalog')!.hidden).toBe(false);
+
+    await act(async () => tile('woocommerce')!.click());
+    expect(panel('merchant-center')!.hidden).toBe(true);
+    expect(panel('product-catalog')!.hidden).toBe(false);
+    expect(drawer()!.textContent).toContain('Connect WooCommerce under Connect a store, below.');
+  });
+
+  it.each([
+    ['?integration=hubspot', 'hubspot'],
+    ['#slack', 'slack'],
+    ['#google-analytics', 'google-analytics'],
+    ['#product-catalog', 'product-catalog'],
+  ])('opens the panel an address names (%s)', async (address, key) => {
+    window.history.replaceState(null, '', `/dashboard/settings/integrations${address}`);
+    await render();
+    expect(drawerOpen()).toBe(true);
+    expect(panel(key)!.hidden).toBe(false);
+    // The address names it as ?integration=, with no anchor left.
+    expect(window.location.search).toBe(`?integration=${key}`);
+    expect(window.location.hash).toBe('');
+  });
+
+  it("opens Merchant Center's panel once the server's config offers it", async () => {
+    let offer!: (answer: { googleMerchantCenter: boolean }) => void;
+    config.answer = new Promise((resolve) => (offer = resolve));
+    window.history.replaceState(null, '', '/dashboard/settings/integrations#merchant-center');
+    await render();
+    expect(drawerOpen()).toBe(false);
+    await act(async () => offer({ googleMerchantCenter: true }));
+    expect(drawerOpen()).toBe(true);
+    expect(panel('merchant-center')!.hidden).toBe(false);
+  });
+
+  it('opens the product catalog for a store link when the store has no card here', async () => {
+    window.history.replaceState(null, '', '/dashboard/settings/integrations#woocommerce');
+    await render();
+    expect(drawerOpen()).toBe(false);
+    await act(async () => catalogCard.onStores!(null));
+    expect(drawerOpen()).toBe(true);
+    expect(panel('product-catalog')!.hidden).toBe(false);
+  });
+
+  it("opens a panel from a link to its anchor on this page (Chat's Connections)", async () => {
+    await render();
+    const link = document.createElement('a');
+    link.href = '/dashboard/settings/integrations#hubspot';
+    link.textContent = 'Connect HubSpot';
+    // As Next's Link does: the router changes the address, not the browser.
+    link.addEventListener('click', (event) => event.preventDefault());
+    container.appendChild(link);
+    await act(async () =>
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })),
+    );
+    expect(drawerOpen()).toBe(true);
+    expect(panel('hubspot')!.hidden).toBe(false);
+  });
+
+  it('closes, taking the integration out of the address', async () => {
+    window.history.replaceState(null, '', '/dashboard/settings/integrations?integration=slack');
+    await render();
+    const close = drawer()!.querySelector<HTMLButtonElement>('[data-slot="sheet-close"]')!;
+    await act(async () => close.click());
+    expect(window.location.search).toBe('');
+    expect(tile('slack')!.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('carries each card’s old anchor, which the tour outlines', async () => {
+    await render();
+    for (const key of ['google-search-console', 'webflow', 'slack', 'hubspot', 'product-catalog']) {
+      expect(document.getElementById(key)).toBe(tile(key));
     }
   });
+});
 
-  it('puts Merchant Center and the catalog with the stores, and Webflow with the CMSs', async () => {
-    await render();
-    expect(groupOf(byText('Google Merchant Center'))).toBe('Stores and marketplaces');
-    expect(groupOf(container.querySelector('[data-card="catalog"]'))).toBe(
-      'Stores and marketplaces',
-    );
-    expect(groupOf(container.querySelector('[data-card="webflow"]'))).toBe(
-      'Content management systems',
-    );
-    // Where a brand's alerts go (#2139), with its anchor for Chat's Connections.
-    expect(groupOf(container.querySelector('[data-card="slack"]'))).toBe('Team and alerts');
-    expect(container.querySelector('#slack [data-card="slack"]')).not.toBeNull();
-    // HubSpot (#2140) in a group of its own, last.
-    expect(groupOf(container.querySelector('[data-card="hubspot"]'))).toBe('CRM');
-    // The Google data sources come first, in no group.
-    expect(groupOf(byText('Google Search Console'))).toBeNull();
-    expect(groupOf(byText('Google Analytics'))).toBeNull();
-  });
-
-  it('has no ChatGPT Business Hub group or card with the flag off', async () => {
+describe('IntegrationsSection panels, as before', () => {
+  it('has no ChatGPT Business Hub card or panel with the flag off', async () => {
     await render();
     expect(businessHub.readBusinessHubSetup).toHaveBeenCalled();
-    expect(groupNamed('Business profiles')).toBeNull();
-    expect(container.querySelector('[data-integration="chatgpt-business-hub"]')).toBeNull();
-    expect(container.textContent).not.toContain('ChatGPT Business Hub');
+    expect(tile('chatgpt-business-hub')).toBeNull();
+    expect(document.querySelector('[data-integration="chatgpt-business-hub"]')).toBeNull();
+    expect(document.body.textContent).not.toContain('ChatGPT Business Hub');
   });
 
-  it('shows ChatGPT Business Hub last, in Business profiles, with the flag on', async () => {
+  it('shows ChatGPT Business Hub as a manual setup with the flag on', async () => {
     businessHub.readBusinessHubSetup.mockResolvedValue({
       enabled: true,
       actionHref: '/dashboard/action-center/actions/AC-7',
       failed: false,
     });
     await render();
-    expect(headings().map((h) => h.textContent)).toEqual([
-      'Stores and marketplaces',
-      'Content management systems',
-      'Team and alerts',
-      'CRM',
-      'Business profiles',
-    ]);
-    const hub = container.querySelector(
-      '#chatgpt-business-hub [data-integration="chatgpt-business-hub"]',
-    );
-    expect(groupOf(hub)).toBe('Business profiles');
-    expect(byText('ChatGPT Business Hub')).not.toBeNull();
+    expect(stateOf('chatgpt-business-hub')).toMatchObject({
+      state: 'manual',
+      badge: 'Manual setup',
+    });
+    await act(async () => tile('chatgpt-business-hub')!.click());
+    const hub = panel('chatgpt-business-hub')!;
+    expect(hub.hidden).toBe(false);
+    expect(hub.querySelector('[data-integration="chatgpt-business-hub"]')).not.toBeNull();
     // A manual setup: no Connect, no Connected.
-    expect(badges(hub!)).toEqual(['Manual: Business Hub has no API yet']);
-    expect(hub!.querySelector('button')).toBeNull();
-    expect(hub!.textContent).not.toMatch(/\bConnect(ed)?\b/);
+    expect(hub.textContent).not.toMatch(/\bConnect(ed)?\b/);
   });
 
-  it("hides Merchant Center's card where the server doesn't offer it, with no Coming soon", async () => {
+  it("has no Merchant Center card where the server doesn't offer it; on Cloud it's in Coming soon", async () => {
     config.answer = { googleMerchantCenter: false };
     await render();
-    expect(byText('Google Merchant Center')).toBeNull();
-    expect(container.textContent).not.toContain('Coming soon');
-    expect(container.textContent).not.toContain('COMPOSIO_GMC_AUTH_CONFIG_ID');
+    expect(tile('merchant-center')).toBeNull();
+    expect(panel('merchant-center')).toBeNull();
+    expect(document.body.textContent).not.toContain('COMPOSIO_GMC_AUTH_CONFIG_ID');
     // Its status isn't read at all.
     expect(client.readIntegrationStatus).not.toHaveBeenCalledWith('google-merchant-center');
-    // The group keeps its heading, with the product catalog alone in it.
-    const stores = groupNamed('Stores and marketplaces')!;
-    expect(stores.querySelector('[data-card="catalog"]')).not.toBeNull();
-    expect(stores.querySelector('[data-slot="skeleton"]')).toBeNull();
+    expect(container.querySelector('[data-soon="google-merchant-center"]')).not.toBeNull();
+    expect(filter('soon').textContent).toBe(`Soon${SOON_INTEGRATIONS.length}`);
   });
 
-  it("hides Merchant Center's card when the config can't be read: an older API offers nothing", async () => {
+  it('lists no Merchant Center anywhere on a self-hosted server without it', async () => {
+    plan.isCloud = false;
+    config.answer = { googleMerchantCenter: false };
+    await render();
+    expect(tile('merchant-center')).toBeNull();
+    expect(container.querySelector('[data-soon="google-merchant-center"]')).toBeNull();
+  });
+
+  it("has no Merchant Center card when the config can't be read: an older API offers nothing", async () => {
     config.answer = null;
     await render();
-    expect(byText('Google Merchant Center')).toBeNull();
-    expect(byText('Google Search Console')).not.toBeNull();
-    expect(container.querySelector('[data-card="catalog"]')).not.toBeNull();
+    expect(tile('merchant-center')).toBeNull();
+    expect(tile('google-search-console')).not.toBeNull();
+    expect(tile('product-catalog')).not.toBeNull();
   });
 
-  it("shows no skeleton for Merchant Center while the config is read, and doesn't wait on a status", async () => {
+  it("shows no Merchant Center card while the config is read, and doesn't wait on a status", async () => {
     let offer!: (answer: { googleMerchantCenter: boolean }) => void;
     config.answer = new Promise((resolve) => (offer = resolve));
     // Search Console's status still on its way: the config doesn't wait for it.
     statuses['google-search-console'] = new Promise(() => {});
     await render();
-    const stores = groupNamed('Stores and marketplaces')!;
-    expect(byText('Google Merchant Center')).toBeNull();
-    expect(stores.querySelector('[data-slot="skeleton"]')).toBeNull();
-    expect(stores.querySelector('[data-card="catalog"]')).not.toBeNull();
+    expect(tile('merchant-center')).toBeNull();
+    // Nor in Coming soon until the config says.
+    expect(container.querySelector('[data-soon="google-merchant-center"]')).toBeNull();
 
     await act(async () => offer({ googleMerchantCenter: true }));
-    expect(groupOf(byText('Google Merchant Center'))).toBe('Stores and marketplaces');
-    expect(cardOf('Google Search Console')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(tile('merchant-center')).not.toBeNull();
+    expect(stateOf('google-search-console').state).toBe('checking');
+    expect(panel('google-search-console')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
-  it('keeps the set-up line on a server without credentials for a provider', async () => {
-    statuses['google-search-console'] = 'not_configured';
-    await render();
-    const gsc = cardOf('Google Search Console')!;
-    expect(badges(gsc)).toEqual(['Not configured']);
-    expect(gsc.textContent).toContain('COMPOSIO_GSC_AUTH_CONFIG_ID');
-  });
-
-  it('reads each card on its own: a status that hangs leaves the others ready', async () => {
+  it('reads each panel on its own: a status that hangs leaves the others ready', async () => {
     statuses['google-analytics'] = new Promise(() => {});
     await render();
-    // Analytics waits on its own skeleton…
-    expect(cardOf('Google Analytics')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
-    // …while Search Console and Merchant Center can connect, and the catalog is there.
-    for (const label of ['Google Search Console', 'Google Merchant Center']) {
-      expect([...cardOf(label)!.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
+    // Analytics waits on its own skeleton, its card checking…
+    expect(panel('google-analytics')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
+    expect(stateOf('google-analytics')).toMatchObject({ state: 'checking', badge: 'Checking…' });
+    // …while Search Console and Merchant Center can connect.
+    for (const key of ['google-search-console', 'merchant-center']) {
+      expect([...panel(key)!.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
         'Connect',
       ]);
     }
-    expect(container.querySelector('[data-card="catalog"]')).not.toBeNull();
   });
 
   it.each([
@@ -310,9 +641,10 @@ describe('IntegrationsSection', () => {
     async (reason, message) => {
       statuses['google-analytics'] = { ok: false, reason };
       await render();
-      const ga = cardOf('Google Analytics')!;
+      const ga = panel('google-analytics')!;
       expect(ga.querySelector('[data-slot="skeleton"]')).toBeNull();
       expect(ga.querySelector('[role="status"]')?.textContent).toBe(message);
+      expect(stateOf('google-analytics')).toMatchObject({ state: 'unavailable' });
       // Not a Connect that may not be needed, nor a toast.
       const retry = [...ga.querySelectorAll('button')];
       expect(retry.map((b) => b.textContent)).toEqual(['Try again']);
@@ -324,29 +656,30 @@ describe('IntegrationsSection', () => {
       expect(client.readIntegrationStatus).toHaveBeenLastCalledWith('google-analytics');
       expect([...ga.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Connect']);
       expect(ga.querySelector('[role="status"]')).toBeNull();
+      expect(stateOf('google-analytics').state).toBe('not_connected');
     },
   );
 
   it('connects Merchant Center as before where the server offers it', async () => {
     statuses['google-merchant-center'] = 'not_connected';
     await render();
-    const card = merchantCenter()!;
-    expect(badges(card)).toEqual([]);
-    expect([...card.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Connect']);
-    expect(card.textContent).not.toContain('Coming soon');
-    expect(card.textContent).not.toContain('Until it');
+    const gmc = () => panel('merchant-center')!;
+    expect([...gmc().querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Connect']);
+    expect(gmc().textContent).not.toContain('Coming soon');
 
     act(() => root.unmount());
     root = createRoot(container);
     statuses['google-merchant-center'] = 'connected';
     await render();
-    expect(badges(merchantCenter()!)).toEqual(['Connected']);
-    expect(merchantCenter()!.textContent).toContain('Disconnect');
+    expect(byText(gmc(), 'Google Merchant Center')).not.toBeNull();
+    expect(gmc().textContent).toContain('Connected');
+    expect(gmc().textContent).toContain('Disconnect');
+    expect(stateOf('merchant-center').state).toBe('connected');
   });
 
   it("reads the category pages again on each read of a brand's sources after its first", async () => {
     await render();
-    const key = () => container.querySelector('[data-card="categories"]')?.textContent;
+    const key = () => document.querySelector('[data-card="categories"]')?.textContent;
     const report = async (read: { brandId: string; sources: [] | null } | null) => {
       await act(async () => catalogCard.onSources!(read));
     };
@@ -369,10 +702,129 @@ describe('IntegrationsSection', () => {
   });
 });
 
+describe('IntegrationsSection Built in and Coming soon', () => {
+  it('shows the Built in cards with their links, and the Cloud-only ones only on Cloud', async () => {
+    await render();
+    const builtIn = (key: string) => container.querySelector(`[data-built-in="${key}"]`)!;
+    expect(builtIn('mcp').querySelector('a')!.getAttribute('href')).toBe(
+      '/dashboard/settings/api-keys',
+    );
+    expect(builtIn('looker-studio').querySelector('a')!.getAttribute('href')).toBe(
+      'https://docs.ansvisor.com/guides/looker-studio',
+    );
+    expect(builtIn('looker-studio').querySelector('a')!.getAttribute('target')).toBe('_blank');
+    expect(builtIn('dataforseo').textContent).toContain('Included');
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    plan.isCloud = false;
+    await render();
+    expect(
+      [...container.querySelectorAll<HTMLElement>('[data-built-in]')].map((b) => b.dataset.builtIn),
+    ).toEqual(['mcp', 'looker-studio']);
+    expect(filter('builtin').textContent).toBe('Built in2');
+  });
+
+  it('lists Coming soon from its config, each with I want this, then Don’t see yours?', async () => {
+    await render();
+    const soon = [...container.querySelectorAll<HTMLElement>('[data-soon]')].map(
+      (s) => s.dataset.soon,
+    );
+    // Merchant Center is live here, so not in Coming soon.
+    expect(soon).toEqual([
+      ...SOON_INTEGRATIONS.filter((item) => !item.whereNotOffered).map((item) => item.key),
+      'other',
+    ]);
+    const shopify = container.querySelector('[data-soon="shopify"]')!;
+    expect(shopify.textContent).toContain('Shopify');
+    expect(shopify.textContent).toContain('Soon');
+    expect(shopify.querySelector('button')!.textContent).toBe('I want this');
+  });
+
+  it('names no Cloro anywhere: cards, panels, Built in or Coming soon', async () => {
+    businessHub.readBusinessHubSetup.mockResolvedValue({
+      enabled: true,
+      actionHref: null,
+      failed: false,
+    });
+    config.answer = { googleMerchantCenter: false };
+    await render();
+    expect(document.body.textContent).not.toMatch(/cloro/i);
+    expect(document.body.innerHTML).not.toMatch(/cloro/i);
+  });
+});
+
+describe('IntegrationsSection on the demo brand', () => {
+  const demoBrand: Brand = {
+    id: 'demo',
+    organizationId: 'org1',
+    name: 'Brewline Coffee',
+    slug: 'brewline-coffee',
+    shoppingModeEnabled: true,
+    isActive: true,
+    isDemo: true,
+    domains: [{ id: 'd1', brandId: 'demo', domain: 'brewline.example', isPrimary: true }],
+    createdAt: '2026-10-01T00:00:00Z',
+    updatedAt: '2026-10-01T00:00:00Z',
+  };
+  /** A panel's badges, by their words. */
+  const badges = (element: Element) =>
+    [...element.querySelectorAll('[class*="group/badge"]')].map((b) => b.textContent);
+
+  beforeEach(() => {
+    useBrandStore.setState({ brands: [demoBrand], activeBrandId: 'demo' });
+  });
+
+  it('shows Search Console and Analytics connected with sample data, read from nowhere', async () => {
+    await render(false, true);
+    for (const key of ['google-search-console', 'google-analytics']) {
+      expect(badges(panel(key)!)).toEqual(['Connected', 'Sample data']);
+      expect(stateOf(key)).toEqual({ state: 'connected', badge: 'Connected', meta: 'Sample data' });
+    }
+    expect(client.readIntegrationStatus).not.toHaveBeenCalled();
+    expect(client.readGscProperties).not.toHaveBeenCalled();
+    expect(document.body.textContent).not.toContain('Composio');
+    // Each is mapped to the demo brand's sample property.
+    const gsc = panel('google-search-console')!;
+    await vi.waitFor(() => expect(gsc.textContent).toContain('1 of 1 brand mapped'));
+    expect(gsc.textContent).toContain('Brewline Coffee');
+    expect(gsc.textContent).toContain('sc-domain:brewline.example');
+    expect(panel('google-analytics')!.textContent).toContain('Brewline Coffee · GA4 (100000000)');
+  });
+
+  it('opens the plan dialog from Disconnect, which ends nothing', async () => {
+    await render(false, true);
+    await act(async () => tile('google-analytics')!.click());
+    const disconnect = [...panel('google-analytics')!.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Disconnect',
+    )!;
+    await act(async () => disconnect.click());
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith(
+      'Disconnecting an integration needs a plan',
+    );
+    expect(integrations.disconnectIntegration).not.toHaveBeenCalled();
+  });
+
+  it('shows the integrations still to come (Merchant Center, Shopify) in Coming soon', async () => {
+    await render(false, true);
+    expect(tile('merchant-center')).toBeNull();
+    expect(panel('merchant-center')).toBeNull();
+    expect(container.querySelector('[data-soon="google-merchant-center"]')).not.toBeNull();
+    expect(container.querySelector('[data-soon="shopify"]')).not.toBeNull();
+    // Live now, with cards of their own.
+    for (const key of ['wordpress', 'framer', 'wix']) expect(tile(key)).not.toBeNull();
+    // I want this opens the plan dialog: the demo asks for nothing.
+    const want = container.querySelector<HTMLButtonElement>('[data-soon="shopify"] button')!;
+    await act(async () => want.click());
+    expect(openUpgrade).toHaveBeenCalledWith('Asking for an integration needs a plan');
+    expect(requests.setIntegrationRequest).not.toHaveBeenCalled();
+  });
+});
+
 /** Picks a property for the nth brand row's picker. */
 async function pick(row: number, label: string) {
   await act(async () => {
-    container.querySelectorAll<HTMLElement>('[role="combobox"]')[row].click();
+    document.querySelectorAll<HTMLElement>('[role="combobox"]')[row].click();
   });
   // A picker with a value keeps its list mounted: the one just opened is the last.
   const option = [
@@ -389,7 +841,8 @@ async function pick(row: number, label: string) {
 /**
  * A connected Search Console on a read-only workspace (plan not active): no
  * brand is mapped to a property by itself, and picking one opens the upgrade
- * dialog instead of saving it. On an active plan both save.
+ * dialog instead of saving it. On an active plan both save. Its card counts
+ * the brands mapped.
  */
 describe('IntegrationsSection property mapping', () => {
   beforeEach(() => {
@@ -414,8 +867,10 @@ describe('IntegrationsSection property mapping', () => {
 
   it('maps nothing on a read-only workspace: no auto-match, and a pick opens the upgrade dialog', async () => {
     await render(true);
-    expect(container.querySelectorAll('[role="combobox"]')).toHaveLength(2);
+    await act(async () => tile('google-search-console')!.click());
+    expect(document.querySelectorAll('[role="combobox"]')).toHaveLength(2);
     expect(integrations.setBrandGscProperty).not.toHaveBeenCalled();
+    expect(stateOf('google-search-console').meta).toBe('0 of 2 brands mapped');
 
     await pick(1, 'https://other.example/');
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Choosing a property needs a plan');
@@ -428,27 +883,29 @@ describe('IntegrationsSection property mapping', () => {
       'b1',
       'https://acme.com/',
     );
+    expect(stateOf('google-search-console').meta).toBe('1 of 2 brands mapped');
 
+    await act(async () => tile('google-search-console')!.click());
     await pick(1, 'https://other.example/');
     expect(integrations.setBrandGscProperty).toHaveBeenLastCalledWith(
       'b2',
       'https://other.example/',
     );
     expect(openUpgrade).not.toHaveBeenCalled();
+    expect(stateOf('google-search-console').meta).toBe('2 of 2 brands mapped');
   });
 
   it('says the properties took too long, and reads them again on Try again', async () => {
     client.readGscProperties.mockResolvedValueOnce({ ok: false, reason: 'timeout' });
     await render(false);
-    expect(container.textContent).toContain("Couldn't load Search Console properties.");
-    expect(container.textContent).toContain(
+    const gsc = panel('google-search-console')!;
+    expect(gsc.textContent).toContain("Couldn't load Search Console properties.");
+    expect(gsc.textContent).toContain(
       'Reading the properties took too long. Try again in a moment.',
     );
-    const retry = [...container.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Try again',
-    )!;
+    const retry = [...gsc.querySelectorAll('button')].find((b) => b.textContent === 'Try again')!;
     await act(async () => retry.click());
-    expect(container.querySelectorAll('[role="combobox"]')).toHaveLength(2);
+    expect(gsc.querySelectorAll('[role="combobox"]')).toHaveLength(2);
   });
 
   it('says how to give Google access when a box was left unticked, not Google’s JSON', async () => {
@@ -458,80 +915,8 @@ describe('IntegrationsSection property mapping', () => {
         '{ "error": { "code": 403, "message": "Request had insufficient authentication scopes.", "status": "PERMISSION_DENIED", "details": [ { "reason": "ACCESS_TOKEN_SCOPE_INSUFFICIENT" } ] } }',
     });
     await render(false);
-    expect(container.querySelector('[data-load-failed]')?.textContent).toBe(
+    expect(document.querySelector('[data-load-failed]')?.textContent).toBe(
       "Google didn't give Ansvisor access to Search Console: a box on Google's screen was left unticked. Disconnect it above, then connect again and tick every box.",
     );
-  });
-});
-
-describe('IntegrationsSection on the demo brand', () => {
-  const demoBrand: Brand = {
-    id: 'demo',
-    organizationId: 'org1',
-    name: 'Brewline Coffee',
-    slug: 'brewline-coffee',
-    shoppingModeEnabled: true,
-    isActive: true,
-    isDemo: true,
-    domains: [{ id: 'd1', brandId: 'demo', domain: 'brewline.example', isPrimary: true }],
-    createdAt: '2026-10-01T00:00:00Z',
-    updatedAt: '2026-10-01T00:00:00Z',
-  };
-  const card = (label: string) => byText(label)?.closest('.space-y-4') ?? null;
-  const row = (id: string) => container.querySelector(`[data-integration="${id}"]`);
-
-  beforeEach(() => {
-    useBrandStore.setState({ brands: [demoBrand], activeBrandId: 'demo' });
-  });
-
-  it('shows Search Console and Analytics connected with sample data, read from nowhere', async () => {
-    await render(false, true);
-    for (const label of ['Google Search Console', 'Google Analytics']) {
-      expect(badges(card(label)!)).toEqual(['Connected', 'Sample data']);
-    }
-    expect(client.readIntegrationStatus).not.toHaveBeenCalled();
-    expect(client.readGscProperties).not.toHaveBeenCalled();
-    expect(container.textContent).not.toContain('Composio');
-    // Each is mapped to the demo brand's sample property.
-    await vi.waitFor(() =>
-      expect(card('Google Search Console')!.textContent).toContain('1 of 1 brand mapped'),
-    );
-    expect(card('Google Search Console')!.textContent).toContain('Brewline Coffee');
-    expect(card('Google Search Console')!.textContent).toContain('sc-domain:brewline.example');
-    expect(card('Google Analytics')!.textContent).toContain('Brewline Coffee · GA4 (100000000)');
-  });
-
-  it('opens the plan dialog from Disconnect, which ends nothing', async () => {
-    await render(false, true);
-    const disconnect = [...card('Google Analytics')!.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Disconnect',
-    )!;
-    await act(async () => disconnect.click());
-    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith(
-      'Disconnecting an integration needs a plan',
-    );
-    expect(integrations.disconnectIntegration).not.toHaveBeenCalled();
-    expect(document.querySelector('[role="dialog"]')).toBeNull();
-  });
-
-  it('shows the integrations still to come as Coming soon, in their groups', async () => {
-    await render(false, true);
-    expect(badges(merchantCenter()!)).toEqual(['Coming soon']);
-    expect(groupOf(row('shopify'))).toBe('Stores and marketplaces');
-    expect(row('shopify')!.textContent).toContain('Shopify');
-    // Live now, with cards of their own: no Coming soon row.
-    expect(row('wordpress')).toBeNull();
-    expect(row('framer')).toBeNull();
-    expect(row('wix')).toBeNull();
-    expect(groupOf(container.querySelector('[data-card="wix"]'))).toBe(
-      'Content management systems',
-    );
-  });
-
-  it('shows none of those rows on another brand', async () => {
-    await render();
-    expect(row('shopify')).toBeNull();
-    expect(row('wix')).toBeNull();
-    expect(client.readIntegrationStatus).toHaveBeenCalled();
   });
 });
