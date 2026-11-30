@@ -27,7 +27,7 @@ export function dateRangePresetLabel(preset: DateRangePreset, t: (key: string) =
   return preset;
 }
 
-interface DateRangeFilterProps<P extends string = DateRangePreset> {
+export interface DateRangeFilterProps<P extends string = DateRangePreset> {
   value: P;
   onChange: (preset: P) => void;
   /** Presets this page offers, in display order. */
@@ -109,31 +109,56 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
       </div>
 
       {showCustom && (
-        <>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              {t('from')}
-            </label>
-            <DatePicker
-              aria-label={t('from')}
-              value={from || null}
-              onChange={(day) => onFromChange(day ?? '')}
-              className="w-36"
-            />
-          </div>
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-              {t('to')}
-            </label>
-            <DatePicker
-              aria-label={t('to')}
-              value={to || null}
-              onChange={(day) => onToChange(day ?? '')}
-              className="w-36"
-            />
-          </div>
-        </>
+        <CustomRangeInputs
+          from={from}
+          to={to}
+          onFromChange={onFromChange}
+          onToChange={onToChange}
+        />
       )}
+    </>
+  );
+}
+
+/**
+ * A custom range's From and To, as sibling blocks: under DateRangeFilter's
+ * buttons, or by themselves where the buttons sit elsewhere (Visibility's
+ * tabs row, whose tab keeps the dates in its filter row).
+ */
+export function CustomRangeInputs({
+  from,
+  to,
+  onFromChange,
+  onToChange,
+}: {
+  from?: string;
+  to?: string;
+  onFromChange: (value: string) => void;
+  onToChange: (value: string) => void;
+}) {
+  const t = useTranslations('common');
+  return (
+    <>
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          {t('from')}
+        </label>
+        <DatePicker
+          aria-label={t('from')}
+          value={from || null}
+          onChange={(day) => onFromChange(day ?? '')}
+          className="w-36"
+        />
+      </div>
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">{t('to')}</label>
+        <DatePicker
+          aria-label={t('to')}
+          value={to || null}
+          onChange={(day) => onToChange(day ?? '')}
+          className="w-36"
+        />
+      </div>
     </>
   );
 }

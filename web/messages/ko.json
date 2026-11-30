@@ -975,7 +975,7 @@
       "overview": "개요",
       "mentions": "멘션",
       "citations": "인용",
-      "products": "제품 가시성"
+      "products": "제품"
     },
     "pageName": {
       "mentions": "가시성 · 멘션",
@@ -10942,6 +10942,8 @@
       "upMost": "최대 상승:",
       "downMost": "최대 하락:",
       "vs": "대비 {from} – {to}",
+      "askWhy": "Chat에 이유 문의",
+      "askWhyText": "가시성이 바뀐 이유는 무엇인가요? {summary}",
       "copy": "요약 복사",
       "copied": "요약이 복사되었습니다",
       "copyFailed": "요약을 복사하지 못했습니다. 대신 텍스트를 선택하여 복사해 주세요."
@@ -18934,8 +18936,6 @@
       "verifiedDetail": "OpenAI는 인증 판매자 표시 부여 방식을 밝히지 않았으며, 초기 테스트에서는 이 표시가 없는 상점은 답변에서 제외되었습니다. 추가 안내가 있을 때까지는 직접 제품 피드를 전송하세요."
     },
     "page": {
-      "allTime": "전체 기간",
-      "last": "최근 {period}",
       "allPlatforms": "모든 플랫폼",
       "allRegions": "모든 지역",
       "noProducts": "필터와 일치하는 제품이 없습니다.",

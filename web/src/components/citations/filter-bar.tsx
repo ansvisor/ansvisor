@@ -13,7 +13,7 @@ import type { Topic } from '@/types';
 import { cn } from '@/lib/utils';
 import type { CitationsDatePreset } from '@/lib/actions/citations';
 import { modelLabel } from '@/lib/model-families';
-import { DateRangeFilter } from '@/components/filters/date-range-filter';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import {
   Select,
   SelectContent,
@@ -256,7 +256,9 @@ export function CitationsFilterBar({
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+      {/* On Visibility's Citations tab its buttons sit on the tabs' row; on a
+          cited URL's page, here. */}
+      <TabDateRange
         value={filters.datePreset}
         presets={DATE_PRESETS}
         onChange={(datePreset) => onChange({ datePreset })}

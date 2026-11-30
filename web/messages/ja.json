@@ -975,7 +975,7 @@
       "overview": "概要",
       "mentions": "言及",
       "citations": "引用",
-      "products": "製品の可視性"
+      "products": "製品"
     },
     "pageName": {
       "mentions": "可視性 · 言及",
@@ -10960,6 +10960,8 @@
       "upMost": "最大上昇:",
       "downMost": "最大下落:",
       "vs": "vs {from} – {to}",
+      "askWhy": "理由をチャットで質問",
+      "askWhyText": "可視性が変化した理由は？ {summary}",
       "copy": "サマリーをコピー",
       "copied": "サマリーをコピーしました",
       "copyFailed": "サマリーをコピーできませんでした。テキストを選択してコピーしてください。"
@@ -18952,8 +18954,6 @@
       "verifiedDetail": "OpenAIは認証済みセラーフラグの付与基準を公表しておらず、初期のテストではこのフラグを持たないショップが回答から除外されていました。詳細が発表されるまでは、ダイレクト製品フィードを送信してください。"
     },
     "page": {
-      "allTime": "全期間",
-      "last": "過去{period}",
       "allPlatforms": "すべてのプラットフォーム",
       "allRegions": "すべての地域",
       "noProducts": "フィルターに一致する商品が見つかりません。",

@@ -975,7 +975,7 @@
       "overview": "Przegląd",
       "mentions": "Wzmianki",
       "citations": "Cytowania",
-      "products": "Widoczność produktów"
+      "products": "Produkty"
     },
     "pageName": {
       "mentions": "Widoczność · Wzmianki",
@@ -10961,6 +10961,8 @@
       "upMost": "Największy wzrost:",
       "downMost": "Największy spadek:",
       "vs": "vs {from} – {to}",
+      "askWhy": "Zapytaj na czacie o przyczynę",
+      "askWhyText": "Dlaczego zmieniła się nasza widoczność? {summary}",
       "copy": "Kopiuj podsumowanie",
       "copied": "Podsumowanie skopiowane",
       "copyFailed": "Nie udało się skopiować podsumowania. Zaznacz tekst i skopiuj go ręcznie."
@@ -18953,8 +18955,6 @@
       "verifiedDetail": "OpenAI nie ujawniło, w jaki sposób przyznawany jest status zweryfikowanego sprzedawcy, a we wczesnych testach sklepy bez niego były pomijane w odpowiedziach. Dopóki nie podadzą więcej informacji, przesyłaj bezpośredni plik produktowy."
     },
     "page": {
-      "allTime": "Cały okres",
-      "last": "Ostatnie {period}",
       "allPlatforms": "Wszystkie platformy",
       "allRegions": "Wszystkie regiony",
       "noProducts": "Nie znaleziono produktów pasujących do filtrów.",

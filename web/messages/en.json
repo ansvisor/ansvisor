@@ -975,7 +975,7 @@
       "overview": "Overview",
       "mentions": "Mentions",
       "citations": "Citations",
-      "products": "Product Visibility"
+      "products": "Products"
     },
     "pageName": {
       "mentions": "Visibility · Mentions",
@@ -10602,6 +10602,8 @@
       "upMost": "Up most:",
       "downMost": "Down most:",
       "vs": "vs {from} – {to}",
+      "askWhy": "Ask why in Chat",
+      "askWhyText": "Why did our visibility change? {summary}",
       "copy": "Copy summary",
       "copied": "Summary copied",
       "copyFailed": "Couldn't copy the summary. Select the text and copy it instead."
@@ -18564,8 +18566,6 @@
       "verifiedDetail": "OpenAI hasn't said how the verified-seller flag is granted, and in early tests shops without it were left out of answers. Until it says more, send a direct product feed."
     },
     "page": {
-      "allTime": "All time",
-      "last": "Last {period}",
       "allPlatforms": "All platforms",
       "allRegions": "All regions",
       "noProducts": "No products found matching filters.",

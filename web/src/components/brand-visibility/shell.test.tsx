@@ -1,4 +1,4 @@
-import { act, useEffect } from 'react';
+import { act, useEffect, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -79,6 +79,7 @@ vi.hoisted(() => {
 
 const { BrandVisibilityShellView } = await import('./shell');
 const { TabHeaderActions, useBrandRead, useBrandVisibilityShell } = await import('./shell-context');
+const { TabDateRange } = await import('./tab-date-range');
 const { TabError } = await import('./tab-error');
 const { CitationsSkeleton, MentionsSkeleton, OverviewSkeleton } = await import('./tab-skeleton');
 const { useBrandStore } = await import('@/stores/use-brand-store');
@@ -240,6 +241,10 @@ describe('Visibility’s header and tabs', () => {
     const reports = actions.querySelector<HTMLAnchorElement>('a[href="/dashboard/reports"]')!;
     expect(reports.getAttribute('aria-label')).toBe('Reports');
     expect(reports.textContent).toBe('');
+    // A report's icon (a page with a chart), not a plain page.
+    expect(reports.querySelector('svg')!.getAttribute('class')).toContain(
+      'lucide-file-chart-column',
+    );
     // The run buttons: admins and managers on a self-hosted install. Test
     // Single Prompt is an icon; Run All keeps its word, the one word button.
     const test = actions.querySelector<HTMLButtonElement>(
@@ -253,6 +258,58 @@ describe('Visibility’s header and tabs', () => {
       (el) => el.getAttribute('aria-label') ?? el.textContent,
     );
     expect(order).toEqual(['Export CSV', 'Reports', 'Test Single Prompt', 'Run All']);
+  });
+
+  it('put the tab’s date range at the right of the tabs, before a divider and its actions', async () => {
+    function Dated() {
+      const [range, setRange] = useState<'7d' | '30d' | 'custom'>('7d');
+      return (
+        <>
+          <TabDateRange
+            value={range}
+            presets={['7d', '30d', 'custom'] as const}
+            onChange={setRange}
+            from=""
+            to=""
+            onFromChange={() => {}}
+            onToChange={() => {}}
+          />
+          <TabHeaderActions>
+            <button type="button">Export CSV</button>
+          </TabHeaderActions>
+          <p>TAB CONTENT</p>
+        </>
+      );
+    }
+    await render('/dashboard/citations', <Dated />);
+    const actions = container.querySelector('[data-slot="visibility-actions"]')!;
+    const group = actions.querySelector<HTMLElement>('[role="group"][aria-label="Date Range"]')!;
+    expect(group).not.toBeNull();
+    // No label above it on the tabs' row; the group keeps the name.
+    expect(actions.querySelector('label')).toBeNull();
+    // The range, a thin divider, the tab's actions, then Reports.
+    const order = [
+      ...actions.querySelectorAll(
+        '[role="group"], [data-slot="date-range-divider"], [data-testid="tab-actions"] button, a',
+      ),
+    ].map((el) =>
+      el === group
+        ? 'range'
+        : el.matches('[data-slot="date-range-divider"]')
+          ? 'divider'
+          : (el.getAttribute('aria-label') ?? el.textContent),
+    );
+    expect(order).toEqual(['range', 'divider', 'Export CSV', 'Reports']);
+    expect(
+      actions.querySelector('[data-slot="date-range-divider"]')!.getAttribute('aria-hidden'),
+    ).toBe('true');
+    // Custom: its From and To stay in the tab, not on the tabs' row.
+    const custom = [...group.querySelectorAll('button')].find((b) => b.textContent === 'Custom')!;
+    await act(async () => custom.click());
+    expect(custom.getAttribute('aria-pressed')).toBe('true');
+    expect(actions.querySelector('[aria-label^="From:"]')).toBeNull();
+    expect(container.querySelector('[aria-label^="From:"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label^="To:"]')).not.toBeNull();
   });
 
   it('name Reports and Test Single Prompt on hover', async () => {
@@ -391,13 +448,14 @@ describe('Product Visibility, the fourth tab', () => {
       ['Overview', '/dashboard/insights', 'page'],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
-      ['Product Visibility', '/dashboard/shopping', null],
+      // Named Products on the tab (the redesign), as the menu's entry.
+      ['Products', '/dashboard/shopping', null],
     ]);
   });
 
   it('shows for an e-commerce brand whose Shopping mode is still off', async () => {
     await withBrand({ shoppingModeEnabled: false, siteType: 'ecommerce' });
-    expect(tabs().map(([name]) => name)).toContain('Product Visibility');
+    expect(tabs().map(([name]) => name)).toContain('Products');
   });
 
   it('is not there when the member’s menu hides Product Visibility', async () => {
@@ -418,7 +476,7 @@ describe('Product Visibility, the fourth tab', () => {
       ['Overview', '/dashboard/insights', null],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
-      ['Product Visibility', '/dashboard/shopping?tab=readiness', 'page'],
+      ['Products', '/dashboard/shopping?tab=readiness', 'page'],
     ]);
   });
 });

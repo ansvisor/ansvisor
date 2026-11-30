@@ -975,7 +975,7 @@
       "overview": "Overzicht",
       "mentions": "Vermeldingen",
       "citations": "Citaties",
-      "products": "Productzichtbaarheid"
+      "products": "Producten"
     },
     "pageName": {
       "mentions": "Zichtbaarheid · Vermeldingen",
@@ -10967,6 +10967,8 @@
       "upMost": "Grootste stijger:",
       "downMost": "Grootste daler:",
       "vs": "vs. {from} – {to}",
+      "askWhy": "Vraag Chat waarom",
+      "askWhyText": "Waarom is onze zichtbaarheid veranderd? {summary}",
       "copy": "Samenvatting kopiëren",
       "copied": "Samenvatting gekopieerd",
       "copyFailed": "Kon de samenvatting niet kopiëren. Selecteer de tekst en kopieer deze handmatig."
@@ -18959,8 +18961,6 @@
       "verifiedDetail": "OpenAI heeft niet bekendgemaakt hoe de status van geverifieerde verkoper wordt toegekend, en in vroege tests werden winkels zonder deze status weggelaten uit antwoorden. Stuur een directe productfeed totdat er meer bekend is."
     },
     "page": {
-      "allTime": "Altijd",
-      "last": "Laatste {period}",
       "allPlatforms": "Alle platforms",
       "allRegions": "Alle regio's",
       "noProducts": "Geen producten gevonden die overeenkomen met de filters.",

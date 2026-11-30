@@ -975,7 +975,7 @@
       "overview": "Genel Bakış",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
-      "products": "Ürün Görünürlüğü"
+      "products": "Ürünler"
     },
     "pageName": {
       "mentions": "Görünürlük · Bahsedilmeler",
@@ -10959,6 +10959,8 @@
       "upMost": "En çok artan:",
       "downMost": "En çok düşen:",
       "vs": "vs. {from} – {to}",
+      "askWhy": "Nedenini Chat'e sor",
+      "askWhyText": "Görünürlük seviyemiz neden değişti? {summary}",
       "copy": "Özeti kopyala",
       "copied": "Özet kopyalandı",
       "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın."
@@ -18951,8 +18953,6 @@
       "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün akışı gönderin."
     },
     "page": {
-      "allTime": "Tüm zamanlar",
-      "last": "Son {period}",
       "allPlatforms": "Tüm platformlar",
       "allRegions": "Tüm bölgeler",
       "noProducts": "Filtrelerle eşleşen ürün bulunamadı.",

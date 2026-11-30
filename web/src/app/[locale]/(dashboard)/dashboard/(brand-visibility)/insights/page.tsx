@@ -48,11 +48,8 @@ import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from '@/li
 import { formatRegionDisplay } from '@/lib/region';
 import { mentionsHref } from '@/lib/mentions-filters';
 import type { Topic } from '@/types';
-import {
-  ALL_DATE_PRESETS,
-  DateRangeFilter,
-  type DateRangePreset,
-} from '@/components/filters/date-range-filter';
+import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { getDateRange } from '@/lib/date-range';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -200,6 +197,59 @@ function modelName(value: string): string {
   return modelLabel(value.split(',')[0]);
 }
 
+/** A filter's "all" choice, for the selects. */
+const ALL = '__all__';
+
+/**
+ * One of the filter row's choices as a compact button with its name inside
+ * ("Topic: All", the redesign): the name is also the button's accessible
+ * name; the list keeps its "All topics" first. `display` names the value
+ * chosen, as the address may hold one the list doesn't (yet).
+ */
+function FilterSelect({
+  label,
+  value,
+  allLabel,
+  options,
+  display,
+  onChange,
+}: {
+  label: string;
+  /** The value chosen; empty for all. */
+  value: string;
+  allLabel: string;
+  options: { value: string; label: string }[];
+  display: (value: string) => string;
+  onChange: (value: string) => void;
+}) {
+  const t = useTranslations('common');
+  const items = [{ value: ALL, label: allLabel }, ...options];
+  return (
+    <Select
+      value={value || ALL}
+      onValueChange={(v) => onChange(!v || v === ALL ? '' : String(v))}
+      items={items}
+    >
+      <SelectTrigger aria-label={label} className="h-8 max-w-64 bg-card text-xs">
+        <span className="text-muted-foreground">{label}:</span>
+        <SelectValue>{(v) => (!v || v === ALL ? t('all') : display(String(v)))}</SelectValue>
+      </SelectTrigger>
+      <SelectContent>
+        {items.map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/**
+ * The Overview's filters (the redesign): the date range on Visibility's tabs
+ * row (TabDateRange), a custom range's dates and the compact Topic, Region
+ * and AI model buttons here, under the tabs.
+ */
 function FilterBar({
   filters,
   onChange,
@@ -218,8 +268,8 @@ function FilterBar({
   const set = (patch: Partial<InsightsFilters>) => onChange({ ...filters, ...patch });
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+    <div className="flex flex-wrap items-end gap-2">
+      <TabDateRange
         value={filters.datePreset}
         presets={ALL_DATE_PRESETS as readonly DatePreset[]}
         onChange={(datePreset) => set({ datePreset })}
@@ -231,92 +281,35 @@ function FilterBar({
 
       {/* Topic filter */}
       {availableTopics.length > 0 && (
-        <div>
-          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-            {t('topic')}
-          </label>
-          <Select
-            value={filters.topic || null}
-            onValueChange={(v) => set({ topic: !v || v === '__all__' ? '' : v })}
-          >
-            <SelectTrigger className="h-8 w-40 text-xs">
-              <SelectValue placeholder={t('allTopics')}>
-                {(value) =>
-                  value && value !== '__all__'
-                    ? (availableTopics.find((topic) => topic.id === value)?.name ?? t('allTopics'))
-                    : t('allTopics')
-                }
-              </SelectValue>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all__">{t('allTopics')}</SelectItem>
-              {availableTopics.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+        <FilterSelect
+          label={t('topic')}
+          value={filters.topic}
+          allLabel={t('allTopics')}
+          options={availableTopics.map((topic) => ({ value: topic.id, label: topic.name }))}
+          display={(id) => availableTopics.find((topic) => topic.id === id)?.name ?? t('allTopics')}
+          onChange={(topic) => set({ topic })}
+        />
       )}
 
       {/* Region filter */}
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('region')}
-        </label>
-        <Select
-          value={filters.region || null}
-          onValueChange={(v) => set({ region: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-48 text-xs">
-            <SelectValue placeholder={t('allRegions')}>
-              {(value) =>
-                value && value !== '__all__'
-                  ? formatRegionDisplay(String(value), locale)
-                  : t('allRegions')
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allRegions')}</SelectItem>
-            {availableRegions.map((r) => (
-              <SelectItem key={r} value={r}>
-                {formatRegionDisplay(r, locale)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <FilterSelect
+        label={t('region')}
+        value={filters.region}
+        allLabel={t('allRegions')}
+        options={availableRegions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) }))}
+        display={(r) => formatRegionDisplay(r, locale)}
+        onChange={(region) => set({ region })}
+      />
 
-      {/* Model filter */}
-      <div>
-        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
-          {t('aiModel')}
-        </label>
-        <Select
-          value={filters.model || null}
-          onValueChange={(v) => set({ model: !v || v === '__all__' ? '' : v })}
-        >
-          <SelectTrigger className="h-8 w-44 text-xs">
-            <SelectValue placeholder={t('allPlatforms')}>
-              {(value) => {
-                if (!value || value === '__all__') return t('allPlatforms');
-                return modelName(String(value));
-              }}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="__all__">{t('allPlatforms')}</SelectItem>
-            {/* Each value is a comma-separated slug list: a provider family. */}
-            {availableModels.map((m) => (
-              <SelectItem key={m} value={m}>
-                {modelName(m)}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      {/* Model filter: each value is a comma-separated slug list, a provider family. */}
+      <FilterSelect
+        label={t('aiModel')}
+        value={filters.model}
+        allLabel={t('allPlatforms')}
+        options={availableModels.map((m) => ({ value: m, label: modelName(m) }))}
+        display={modelName}
+        onChange={(model) => set({ model })}
+      />
     </div>
   );
 }

@@ -21,8 +21,18 @@ function Loading({ children, testId }: { children: React.ReactNode; testId: stri
   );
 }
 
-/** A filter bar's dropdowns. */
-function FilterBarSkeleton({ count = 4 }: { count?: number }) {
+/** A filter bar's dropdowns (their date range is on the tabs' row). */
+function FilterBarSkeleton({ count = 4, compact = false }: { count?: number; compact?: boolean }) {
+  if (compact) {
+    // The Overview's: compact buttons with their name inside, no label above.
+    return (
+      <div className="flex flex-wrap items-end gap-2" aria-hidden>
+        {Array.from({ length: count }, (_, i) => (
+          <Skeleton key={i} className="h-8 w-32" />
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="flex flex-wrap items-end gap-3" aria-hidden>
       {Array.from({ length: count }, (_, i) => (
@@ -55,7 +65,7 @@ function KpiCardsSkeleton({ count, className }: { count: number; className: stri
 export function OverviewSkeleton() {
   return (
     <Loading testId="overview-skeleton">
-      <FilterBarSkeleton count={4} />
+      <FilterBarSkeleton count={3} compact />
       <Skeleton className="h-5 w-2/3" aria-hidden />
       {/* Four larger cards, then five smaller, in the cards' own grids. */}
       <div className="flex flex-col gap-3">
@@ -100,7 +110,7 @@ export function MentionsSkeleton() {
 export function CitationsSkeleton({ filters = true }: { filters?: boolean }) {
   return (
     <Loading testId="citations-skeleton">
-      {filters && <FilterBarSkeleton count={5} />}
+      {filters && <FilterBarSkeleton count={4} />}
       <KpiCardsSkeleton count={3} className="grid gap-4 sm:grid-cols-3" />
       <Card aria-hidden>
         <CardContent className="pt-6">

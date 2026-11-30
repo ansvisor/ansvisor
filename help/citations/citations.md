@@ -15,7 +15,8 @@ The **Citations** tab of **Visibility** (it used to be the Citations page) lists
 
 ## Filters
 
-- **Date Range**: 24h (the default), 7d, 30d, 90d, All or Custom.
+The date range sits at the right of Visibility's tabs: 24h (the default), 7d, 30d, 90d, All or Custom. With Custom, **From** and **To** appear in the filter row, beside these filters:
+
 - **Topic**: one topic. It's shown only when the brand has topics.
 - **Prompt**: one tracked prompt; type to search the list.
 - **Platform**: one AI platform, or all of them.

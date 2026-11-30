@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Search, X } from 'lucide-react';
-import { DateRangeFilter } from '@/components/filters/date-range-filter';
+import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,7 +24,9 @@ const ALL = '__all__';
 
 /**
  * The filter bar every Mentions & Sentiment tab shares (MS-05): the date
- * range, AI platform, country, topic and a search over the prompts' text.
+ * range (its buttons on Visibility's tabs row, TabDateRange; a custom
+ * range's dates here), AI platform, country, topic and a search over the
+ * prompts' text.
  * The brand is the app's active brand, chosen in the sidebar. A tab may word
  * the search its own way (Perception: "Search keywords…"); it still matches
  * the prompts' text. Answers shows the search as a full-width field; a tab
@@ -69,7 +71,7 @@ export function MentionsFilterBar({
 
   return (
     <div className="flex flex-wrap items-end gap-3">
-      <DateRangeFilter
+      <TabDateRange
         value={filters.range}
         presets={PROMPT_RANGE_PRESETS}
         onChange={(range) => onChange({ range })}

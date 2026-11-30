@@ -975,7 +975,7 @@
       "overview": "概览",
       "mentions": "提及",
       "citations": "引用",
-      "products": "产品可见度"
+      "products": "产品"
     },
     "pageName": {
       "mentions": "可见度 · 提及",
@@ -10918,6 +10918,8 @@
       "upMost": "涨幅最大：",
       "downMost": "降幅最大：",
       "vs": "对比 {from} – {to}",
+      "askWhy": "向 Chat 咨询原因",
+      "askWhyText": "为什么我们的可见度发生了变化？{summary}",
       "copy": "复制摘要",
       "copied": "摘要已复制",
       "copyFailed": "无法复制摘要。请选中文本后手动复制。"
@@ -18910,8 +18912,6 @@
       "verifiedDetail": "OpenAI 尚未公布认证卖家标识的发放规则，且在早期测试中，未获得该标识的店铺未出现在回答中。在官方公布更多信息之前，建议直接提交商品 Feed。"
     },
     "page": {
-      "allTime": "全部时间",
-      "last": "最近 {period}",
       "allPlatforms": "所有平台",
       "allRegions": "所有地区",
       "noProducts": "未找到符合筛选条件的产品。",

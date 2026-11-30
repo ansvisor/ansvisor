@@ -975,7 +975,7 @@
       "overview": "Resumen",
       "mentions": "Menciones",
       "citations": "Citas",
-      "products": "Visibilidad del producto"
+      "products": "Productos"
     },
     "pageName": {
       "mentions": "Visibilidad · Menciones",
@@ -10965,6 +10965,8 @@
       "upMost": "Mayor subida:",
       "downMost": "Mayor bajada:",
       "vs": "vs. {from} – {to}",
+      "askWhy": "Preguntar por qué al Chat",
+      "askWhyText": "¿Por qué cambió nuestra Visibilidad? {summary}",
       "copy": "Copiar resumen",
       "copied": "Resumen copiado",
       "copyFailed": "No se pudo copiar el resumen. Seleccione el texto y cópielo manualmente."
@@ -18957,8 +18959,6 @@
       "verifiedDetail": "OpenAI no ha indicado cómo se otorga la etiqueta de vendedor verificado y, en las primeras pruebas, las tiendas sin ella quedaron fuera de las respuestas. Hasta que se informe de más detalles, envíe un feed de productos directo."
     },
     "page": {
-      "allTime": "Todo el periodo",
-      "last": "Últimos {period}",
       "allPlatforms": "Todas las plataformas",
       "allRegions": "Todas las regiones",
       "noProducts": "No se encontraron productos que coincidan con los filtros.",

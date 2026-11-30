@@ -975,7 +975,7 @@
       "overview": "Vue d'ensemble",
       "mentions": "Mentions",
       "citations": "Citations",
-      "products": "Visibilité des produits"
+      "products": "Produits"
     },
     "pageName": {
       "mentions": "Visibilité · Mentions",
@@ -10971,6 +10971,8 @@
       "upMost": "Plus forte hausse :",
       "downMost": "Plus forte baisse :",
       "vs": "vs {from} – {to}",
+      "askWhy": "Demander pourquoi au Chat",
+      "askWhyText": "Pourquoi notre Visibilité a-t-elle changé ? {summary}",
       "copy": "Copier le résumé",
       "copied": "Résumé copié",
       "copyFailed": "Impossible de copier le résumé. Sélectionnez le texte et copiez-le manuellement."
@@ -18963,8 +18965,6 @@
       "verifiedDetail": "OpenAI n'a pas précisé comment le badge de vendeur vérifié est attribué, et lors des premiers tests, les boutiques sans ce badge étaient exclues des réponses. En attendant d'en savoir plus, envoyez un flux de produits direct."
     },
     "page": {
-      "allTime": "Depuis le début",
-      "last": "{period} derniers jours",
       "allPlatforms": "Toutes les plateformes",
       "allRegions": "Toutes les régions",
       "noProducts": "Aucun produit ne correspond aux filtres.",
