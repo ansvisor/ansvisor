@@ -20116,6 +20116,8 @@
     "planNotStarted": "Achetez un forfait dès maintenant ou essayez-en un gratuitement pendant {days} jours. Dans les deux cas, vous ajouterez une carte sur la page de paiement sécurisée de Stripe.",
     "checkoutFailed": "Impossible d'ouvrir le paiement. Réessayez.",
     "planAdminOnly": "Seuls les Administrateurs peuvent acheter ou modifier le forfait. Adressez-vous à un Administrateur de votre organisation.",
+    "planManaged": "Votre forfait est géré par contrat. Pour le modifier, contactez-nous.",
+    "contactToChangeOrCancel": "Contactez-nous pour modifier ou résilier votre forfait",
     "seeAllPlanFeatures": "Voir tout ce que chaque forfait comprend",
     "switchToAnnual": "Passer à la facturation annuelle",
     "switchToMonthly": "Passer à la facturation mensuelle",
@@ -20180,18 +20182,6 @@
     "subscriptionCanceled": "Votre abonnement a été résilié.",
     "needCustomPlan": "Besoin d'un forfait sur mesure ?",
     "customPlanDescription": "Pour les grandes entreprises et les agences qui gèrent la visibilité IA à grande échelle. À partir de ${price}/mois.",
-    "customPlanPoints": [
-      "1 marque et 3 000 Prompts pour commencer, davantage par contrat",
-      "Tous les moteurs de réponse, Claude selon contrat",
-      "Briefs de contenu, opportunités et audits de site illimités",
-      "SSO / SAML, support prioritaire et SLA",
-      "Facturation sur facture et accès API",
-      "Vos propres clés IA : OpenAI, Anthropic, Google, Azure ou OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat et agents",
-      "Entièrement automatique, avec des agents qui publient de manière autonome"
-    ],
     "planCards": {
       "expandable": "+ modules complémentaires",
       "expandableHint": "Growth peut en ajouter à tout moment, dans Paramètres › Facturation : suivi supplémentaire, marques supplémentaires et recharges d'usage IA.",
@@ -20202,22 +20192,29 @@
       "customName": "Sur mesure",
       "customTagline": "Pour les grandes entreprises et agences qui gèrent la visibilité IA à grande échelle.",
       "customFrom": "À partir de",
+      "lines": {
+        "chatAgents": "Chat et agents",
+        "fullAuto": "Entièrement automatique, avec des agents qui publient de manière autonome",
+        "mcpApi": "Accès MCP & API",
+        "multiRegion": "Suivi multi-régions",
+        "whiteLabel": "Rapports en marque blanche et exports",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 marque et 3 000 Prompts pour commencer, davantage par contrat",
+        "allEngines": "Tous les moteurs de réponse, Claude selon contrat",
+        "unlimitedContent": "Briefs de contenu, opportunités et audits de site illimités",
+        "ssoSupport": "SSO / SAML, support prioritaire et SLA",
+        "invoiceApi": "Paiement sur facture et accès API",
+        "ownKeys": "Vos propres clés IA : OpenAI, Anthropic, Google, Azure ou OpenRouter"
+      },
       "starter": {
         "tagline": "Pour les petites équipes qui débutent dans le suivi et l'optimisation de la Visibilité IA.",
         "engines": "2 plateformes IA",
-        "enginesHint": "ChatGPT et Google Gemini",
-        "extras": ["Accès MCP & API"],
-        "extrasChat": ["Chat et Agents"]
+        "enginesHint": "ChatGPT et Google Gemini"
       },
       "growth": {
         "tagline": "Pour les équipes en pleine croissance souhaitant surveiller la visibilité IA et optimiser le contenu pour la recherche IA.",
         "engines": "5 plateformes IA",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode et Bing AI Mode",
-        "extras": ["Suivi multi-régions", "Rapports en marque blanche et exports", "Looker Studio"],
-        "extrasChat": [
-          "Chat et Agents",
-          "Entièrement automatique, avec des agents qui publient de manière autonome"
-        ]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode et Bing AI Mode"
       },
       "brands": "{count, plural, one {# marque} other {# marques}}",
       "unlimitedBrands": "Marques illimitées",

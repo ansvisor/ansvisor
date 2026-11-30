@@ -19717,6 +19717,8 @@
     "planNotStarted": "Buy a plan now, or try one free for {days} days first. Either way you add a card on Stripe's secure checkout.",
     "checkoutFailed": "Couldn't open the checkout. Try again.",
     "planAdminOnly": "Only admins can buy or change the plan. Ask an admin in your organization.",
+    "planManaged": "Your plan is managed by contract. To change it, contact us.",
+    "contactToChangeOrCancel": "Contact us to change or cancel your plan",
     "seeAllPlanFeatures": "See everything each plan includes",
     "switchToAnnual": "Switch to annual billing",
     "switchToMonthly": "Switch to monthly billing",
@@ -19781,15 +19783,6 @@
     "subscriptionCanceled": "Your subscription has been canceled.",
     "needCustomPlan": "Need a custom plan?",
     "customPlanDescription": "For large companies and agencies managing AI visibility at scale. Starting at ${price}/month.",
-    "customPlanPoints": [
-      "1 brand and 3,000 prompts to start, more by contract",
-      "Every answer engine, Claude by contract",
-      "Unlimited content briefs, opportunities and site audits",
-      "SSO / SAML, priority support and an SLA",
-      "Invoice billing and API access",
-      "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
-    ],
-    "customPlanPointsChat": ["Chat and Agents", "Full auto, with agents that publish on their own"],
     "planCards": {
       "expandable": "+ add-ons",
       "expandableHint": "Growth can add more of this any time, on Settings › Billing: extra tracking, extra brands and AI usage top-ups.",
@@ -19800,19 +19793,29 @@
       "customName": "Custom",
       "customTagline": "For large companies and agencies managing AI visibility at scale.",
       "customFrom": "From",
+      "lines": {
+        "chatAgents": "Chat and Agents",
+        "fullAuto": "Full auto, with agents that publish on their own",
+        "mcpApi": "MCP & API access",
+        "multiRegion": "Multi-region tracking",
+        "whiteLabel": "White-label reports & exports",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 brand and 3,000 prompts to start, more by contract",
+        "allEngines": "Every answer engine, Claude by contract",
+        "unlimitedContent": "Unlimited content briefs, opportunities and site audits",
+        "ssoSupport": "SSO / SAML, priority support and an SLA",
+        "invoiceApi": "Invoice billing and API access",
+        "ownKeys": "Your own AI keys: OpenAI, Anthropic, Google, Azure or OpenRouter"
+      },
       "starter": {
         "tagline": "For small teams getting started with AI visibility monitoring and optimization.",
         "engines": "2 AI platforms",
-        "enginesHint": "ChatGPT and Google Gemini",
-        "extras": ["MCP & API access"],
-        "extrasChat": ["Chat and Agents"]
+        "enginesHint": "ChatGPT and Google Gemini"
       },
       "growth": {
         "tagline": "For growing teams that want to monitor AI visibility and optimize content for AI search.",
         "engines": "5 AI platforms",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode",
-        "extras": ["Multi-region tracking", "White-label reports & exports", "Looker Studio"],
-        "extrasChat": ["Chat and Agents", "Full auto, with agents that publish on their own"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode and Bing AI Mode"
       },
       "brands": "{count, plural, one {# brand} other {# brands}}",
       "unlimitedBrands": "Unlimited brands",

@@ -20105,6 +20105,8 @@
     "planNotStarted": "今すぐプランを購入するか、まずは{days}日間の無料トライアルをお試しください。どちらの場合も、Stripeの安全な決済ページでカードをご登録いただきます。",
     "checkoutFailed": "決済ページを開けませんでした。もう一度お試しください。",
     "planAdminOnly": "プランの購入や変更ができるのは管理者のみです。組織の管理者にお問い合わせください。",
+    "planManaged": "お客様のプランは契約により管理されています。変更をご希望の場合はお問い合わせください。",
+    "contactToChangeOrCancel": "プランの変更・解約はお問い合わせください",
     "seeAllPlanFeatures": "各プランに含まれるすべての機能を見る",
     "switchToAnnual": "年払いに切り替える",
     "switchToMonthly": "月払いに切り替える",
@@ -20169,18 +20171,6 @@
     "subscriptionCanceled": "サブスクリプションがキャンセルされました。",
     "needCustomPlan": "カスタムプランが必要ですか？",
     "customPlanDescription": "AIの可視性を大規模に管理する大企業や代理店向けです。月額${price}から。",
-    "customPlanPoints": [
-      "最初は1ブランドと3,000 Prompts、追加は契約により対応",
-      "すべての回答エンジンに対応、Claudeは契約により対応",
-      "コンテンツブリーフ、機会、サイト監査が無制限",
-      "SSO / SAML、優先サポート、SLA",
-      "請求書払いとAPIアクセス",
-      "独自のAIキーを利用可能:OpenAI、Anthropic、Google、Azure、OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "チャットとエージェント",
-      "自律的に公開するエージェントによるフルオートメーション"
-    ],
     "planCards": {
       "expandable": "+ アドオン",
       "expandableHint": "Growthでは、設定 › 請求から、トラッキング、ブランド、AI使用量のチャージをいつでも追加できます。",
@@ -20191,19 +20181,29 @@
       "customName": "カスタム",
       "customTagline": "AIの可視性を大規模に管理する大企業・代理店向け。",
       "customFrom": "開始価格",
+      "lines": {
+        "chatAgents": "チャットとエージェント",
+        "fullAuto": "エージェントが自動で公開する完全自動化",
+        "mcpApi": "MCPおよびAPIアクセス",
+        "multiRegion": "マルチリージョン追跡",
+        "whiteLabel": "ホワイトラベルレポート＆エクスポート",
+        "lookerStudio": "Looker Studio",
+        "customStart": "最初は1ブランドと3,000 Prompts、追加は契約により対応",
+        "allEngines": "すべての回答エンジンに対応、Claudeは契約により対応",
+        "unlimitedContent": "コンテンツブリーフ、機会、サイト監査が無制限",
+        "ssoSupport": "SSO / SAML、優先サポート、SLA",
+        "invoiceApi": "請求書払いとAPIアクセス",
+        "ownKeys": "独自のAIキーを利用可能：OpenAI、Anthropic、Google、Azure、OpenRouter"
+      },
       "starter": {
         "tagline": "AI可視性のモニタリングと最適化を始める小規模チーム向け。",
         "engines": "AIプラットフォーム2つ",
-        "enginesHint": "ChatGPTとGoogle Gemini",
-        "extras": ["MCPおよびAPIアクセス"],
-        "extrasChat": ["チャットとエージェント"]
+        "enginesHint": "ChatGPTとGoogle Gemini"
       },
       "growth": {
         "tagline": "AIでの露出度をモニタリングし、AI検索向けにコンテンツを最適化したい成長中のチーム向け。",
         "engines": "AIプラットフォーム5つ",
-        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode、Bing AI Mode",
-        "extras": ["マルチリージョン追跡", "ホワイトラベルレポート＆エクスポート", "Looker Studio"],
-        "extrasChat": ["チャットとエージェント", "エージェントが自動で公開する完全自動化"]
+        "enginesHint": "ChatGPT、Google Gemini、Google AI Overviews、Google AI Mode、Bing AI Mode"
       },
       "brands": "{count, plural, other {#ブランド}}",
       "unlimitedBrands": "無制限のブランド",

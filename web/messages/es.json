@@ -20110,6 +20110,8 @@
     "planNotStarted": "Compre un plan ahora o pruebe uno gratis durante {days} días. En ambos casos, añadirá una tarjeta en la pasarela segura de Stripe.",
     "checkoutFailed": "No se pudo abrir la página de pago. Inténtelo de nuevo.",
     "planAdminOnly": "Solo los Administradores pueden comprar o cambiar el plan. Pídaselo a un Administrador de su organización.",
+    "planManaged": "Su plan se gestiona por contrato. Para cambiarlo, contáctenos.",
+    "contactToChangeOrCancel": "Contáctenos para cambiar o cancelar su plan",
     "seeAllPlanFeatures": "Ver todo lo que incluye cada plan",
     "switchToAnnual": "Cambiar a facturación anual",
     "switchToMonthly": "Cambiar a facturación mensual",
@@ -20174,18 +20176,6 @@
     "subscriptionCanceled": "Su suscripción ha sido cancelada.",
     "needCustomPlan": "¿Necesita un plan personalizado?",
     "customPlanDescription": "Para grandes empresas y agencias que gestionan la visibilidad en IA a gran escala. Desde ${price}/mes.",
-    "customPlanPoints": [
-      "1 marca y 3000 Prompts para empezar, más por contrato",
-      "Todos los motores de respuesta, Claude por contrato",
-      "Briefs de contenido, oportunidades y auditorías de sitio ilimitados",
-      "SSO / SAML, soporte prioritario y un SLA",
-      "Facturación por factura y acceso a la API",
-      "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat y agentes",
-      "Totalmente automático, con agentes que publican por su cuenta"
-    ],
     "planCards": {
       "expandable": "+ complementos",
       "expandableHint": "Growth puede añadir más en cualquier momento, en Ajustes › Facturación: seguimiento adicional, marcas adicionales y recargas de uso de IA.",
@@ -20196,26 +20186,29 @@
       "customName": "A medida",
       "customTagline": "Para grandes empresas y agencias que gestionan la visibilidad en IA a gran escala.",
       "customFrom": "Desde",
+      "lines": {
+        "chatAgents": "Chat y agentes",
+        "fullAuto": "Totalmente automático, con agentes que publican por sí mismos",
+        "mcpApi": "Acceso a MCP y API",
+        "multiRegion": "Seguimiento multirregión",
+        "whiteLabel": "Informes de marca blanca y exportaciones",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 marca y 3000 Prompts para empezar, más por contrato",
+        "allEngines": "Todos los motores de respuesta, Claude por contrato",
+        "unlimitedContent": "Briefs de contenido, oportunidades y auditorías de sitio ilimitados",
+        "ssoSupport": "SSO / SAML, soporte prioritario y un SLA",
+        "invoiceApi": "Pago por factura y acceso a la API",
+        "ownKeys": "Sus propias claves de IA: OpenAI, Anthropic, Google, Azure u OpenRouter"
+      },
       "starter": {
         "tagline": "Para equipos pequeños que se inician en la monitorización y optimización de la Visibilidad de IA.",
         "engines": "2 plataformas de IA",
-        "enginesHint": "ChatGPT y Google Gemini",
-        "extras": ["Acceso a MCP y API"],
-        "extrasChat": ["Chat y agentes"]
+        "enginesHint": "ChatGPT y Google Gemini"
       },
       "growth": {
         "tagline": "Para equipos en crecimiento que quieren monitorizar la Visibilidad en IA y optimizar el Contenido para búsquedas con IA.",
         "engines": "5 plataformas de IA",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode y Bing AI Mode",
-        "extras": [
-          "Seguimiento multirregión",
-          "Informes de marca blanca y exportaciones",
-          "Looker Studio"
-        ],
-        "extrasChat": [
-          "Chat y agentes",
-          "Totalmente automático, con agentes que publican por sí mismos"
-        ]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode y Bing AI Mode"
       },
       "brands": "{count, plural, one {# marca} other {# marcas}}",
       "unlimitedBrands": "Marcas ilimitadas",

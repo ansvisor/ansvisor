@@ -20116,6 +20116,8 @@
     "planNotStarted": "Kaufen Sie jetzt einen Tarif oder testen Sie ihn zuerst {days} Tage kostenlos. In beiden Fällen hinterlegen Sie eine Karte im sicheren Checkout von Stripe.",
     "checkoutFailed": "Checkout konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
     "planAdminOnly": "Nur Admins können den Tarif kaufen oder ändern. Wenden Sie sich an einen Admin in Ihrer Organisation.",
+    "planManaged": "Ihr Tarif wird per Vertrag verwaltet. Für Änderungen kontaktieren Sie uns.",
+    "contactToChangeOrCancel": "Kontaktieren Sie uns, um Ihren Tarif zu ändern oder zu kündigen",
     "seeAllPlanFeatures": "Alle Leistungen der einzelnen Tarife ansehen",
     "switchToAnnual": "Zu jährlicher Abrechnung wechseln",
     "switchToMonthly": "Zu monatlicher Abrechnung wechseln",
@@ -20180,18 +20182,6 @@
     "subscriptionCanceled": "Ihr Abonnement wurde gekündigt.",
     "needCustomPlan": "Benötigen Sie einen individuellen Tarif?",
     "customPlanDescription": "Für große Unternehmen und Agenturen, die KI-Sichtbarkeit im großen Maßstab verwalten. Ab ${price}/Monat.",
-    "customPlanPoints": [
-      "1 Marke und 3.000 Prompts zu Beginn, mehr per Vertrag",
-      "Alle Antwort-Engines, Claude per Vertrag",
-      "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
-      "SSO / SAML, Prioritäts-Support und ein SLA",
-      "Rechnungszahlung und API-Zugang",
-      "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat und Agenten",
-      "Vollautomatisch, mit Agenten, die selbstständig veröffentlichen"
-    ],
     "planCards": {
       "expandable": "+ Add-ons",
       "expandableHint": "Growth kann jederzeit mehr davon hinzufügen, unter Einstellungen › Abrechnung: zusätzliches Tracking, zusätzliche Marken und Aufladungen der KI-Nutzung.",
@@ -20202,26 +20192,29 @@
       "customName": "Individuell",
       "customTagline": "Für große Unternehmen und Agenturen, die KI-Sichtbarkeit in großem Maßstab verwalten.",
       "customFrom": "Ab",
+      "lines": {
+        "chatAgents": "Chat und Agenten",
+        "fullAuto": "Vollautomatisch, mit Agenten, die eigenständig veröffentlichen",
+        "mcpApi": "MCP- & API-Zugriff",
+        "multiRegion": "Tracking für mehrere Regionen",
+        "whiteLabel": "White-Label-Berichte & Exporte",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 Marke und 3.000 Prompts zu Beginn, mehr per Vertrag",
+        "allEngines": "Alle Antwort-Engines, Claude per Vertrag",
+        "unlimitedContent": "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
+        "ssoSupport": "SSO / SAML, Prioritäts-Support und ein SLA",
+        "invoiceApi": "Rechnungszahlung und API-Zugang",
+        "ownKeys": "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
+      },
       "starter": {
         "tagline": "Für kleine Teams, die mit dem Monitoring und der Optimierung der KI-Sichtbarkeit beginnen.",
         "engines": "2 KI-Plattformen",
-        "enginesHint": "ChatGPT und Google Gemini",
-        "extras": ["MCP- & API-Zugriff"],
-        "extrasChat": ["Chat und Agenten"]
+        "enginesHint": "ChatGPT und Google Gemini"
       },
       "growth": {
         "tagline": "Für wachsende Teams, die die KI-Sichtbarkeit überwachen und Inhalte für die KI-Suche optimieren möchten.",
         "engines": "5 KI-Plattformen",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode und Bing AI Mode",
-        "extras": [
-          "Tracking für mehrere Regionen",
-          "White-Label-Berichte & Exporte",
-          "Looker Studio"
-        ],
-        "extrasChat": [
-          "Chat und Agenten",
-          "Vollautomatisch, mit Agenten, die eigenständig veröffentlichen"
-        ]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode und Bing AI Mode"
       },
       "brands": "{count, plural, one {# Marke} other {# Marken}}",
       "unlimitedBrands": "Unbegrenzte Marken",

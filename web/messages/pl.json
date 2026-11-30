@@ -20106,6 +20106,8 @@
     "planNotStarted": "Kup plan teraz lub wypróbuj go najpierw bezpłatnie przez {days} dni. W obu przypadkach dodajesz kartę w bezpiecznym module płatności Stripe.",
     "checkoutFailed": "Nie udało się otworzyć strony płatności. Spróbuj ponownie.",
     "planAdminOnly": "Tylko Administratorzy mogą kupić lub zmienić plan. Skontaktuj się z Administratorem w swojej organizacji.",
+    "planManaged": "Twój plan jest zarządzany na podstawie umowy. Aby go zmienić, skontaktuj się z nami.",
+    "contactToChangeOrCancel": "Skontaktuj się z nami, aby zmienić lub anulować plan",
     "seeAllPlanFeatures": "Zobacz, co zawiera każdy plan",
     "switchToAnnual": "Przejdź na rozliczenie roczne",
     "switchToMonthly": "Przejdź na rozliczenie miesięczne",
@@ -20170,18 +20172,6 @@
     "subscriptionCanceled": "Twoja subskrypcja została anulowana.",
     "needCustomPlan": "Potrzebujesz planu niestandardowego?",
     "customPlanDescription": "Dla dużych firm i agencji zarządzających widocznością w AI na dużą skalę. Od ${price}/miesiąc.",
-    "customPlanPoints": [
-      "1 marka i 3000 Prompts na start, więcej na mocy umowy",
-      "Wszystkie silniki odpowiedzi, Claude na mocy umowy",
-      "Nielimitowane briefy treści, szanse i audyty witryn",
-      "SSO / SAML, priorytetowe wsparcie i SLA",
-      "Rozliczenie na podstawie faktury i dostęp do API",
-      "Własne klucze AI: OpenAI, Anthropic, Google, Azure lub OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Czat i agenci",
-      "Pełna automatyzacja z agentami publikującymi samodzielnie"
-    ],
     "planCards": {
       "expandable": "+ dodatki",
       "expandableHint": "W planie Growth możesz w każdej chwili dokupić więcej w Ustawienia › Rozliczenia: dodatkowe śledzenie, dodatkowe marki i doładowania zużycia AI.",
@@ -20192,23 +20182,29 @@
       "customName": "Niestandardowy",
       "customTagline": "Dla dużych firm i agencji zarządzających widocznością AI na dużą skalę.",
       "customFrom": "Od",
+      "lines": {
+        "chatAgents": "Czat i agenci",
+        "fullAuto": "Pełna automatyzacja z agentami publikującymi samodzielnie",
+        "mcpApi": "Dostęp do MCP i API",
+        "multiRegion": "Śledzenie w wielu regionach",
+        "whiteLabel": "Raporty i eksporty white-label",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 marka i 3000 Prompts na start, więcej na mocy umowy",
+        "allEngines": "Wszystkie silniki odpowiedzi, Claude na mocy umowy",
+        "unlimitedContent": "Nielimitowane briefy treści, szanse i audyty witryn",
+        "ssoSupport": "SSO / SAML, priorytetowe wsparcie i SLA",
+        "invoiceApi": "Płatność na fakturę i dostęp do API",
+        "ownKeys": "Własne klucze AI: OpenAI, Anthropic, Google, Azure lub OpenRouter"
+      },
       "starter": {
         "tagline": "Dla małych zespołów rozpoczynających monitorowanie i optymalizację widoczności w AI.",
         "engines": "2 platformy AI",
-        "enginesHint": "ChatGPT i Google Gemini",
-        "extras": ["Dostęp do MCP i API"],
-        "extrasChat": ["Czat i agenci"]
+        "enginesHint": "ChatGPT i Google Gemini"
       },
       "growth": {
         "tagline": "Dla rozwijających się zespołów, które chcą monitorować widoczność w AI i optymalizować treści pod kątem wyszukiwania AI.",
         "engines": "5 platform AI",
-        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode i Bing AI Mode",
-        "extras": [
-          "Śledzenie w wielu regionach",
-          "Raporty i eksporty white-label",
-          "Looker Studio"
-        ],
-        "extrasChat": ["Czat i agenci", "Pełna automatyzacja z agentami publikującymi samodzielnie"]
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode i Bing AI Mode"
       },
       "brands": "{count, plural, one {# marka} few {# marki} many {# marek} other {# marek}}",
       "unlimitedBrands": "Nielimitowane marki",
