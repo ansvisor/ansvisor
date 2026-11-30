@@ -1,6 +1,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import messages from '../../../messages/en.json';
 import { Input } from './input';
 import { PasswordInput } from './password-input';
 
@@ -39,12 +41,21 @@ describe('password fields in session replays', () => {
   });
 
   it('leaves a PasswordInput out, also once the password is shown', () => {
-    act(() => root.render(<PasswordInput />));
+    act(() =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <PasswordInput />
+        </NextIntlClientProvider>,
+      ),
+    );
+    const toggle = () => container.querySelector('button')!;
     expect(input().type).toBe('password');
     expect(input().classList.contains('ph-no-capture')).toBe(true);
+    expect(toggle().getAttribute('aria-label')).toBe('Show password');
 
-    act(() => container.querySelector('button')!.click());
+    act(() => toggle().click());
     expect(input().type).toBe('text');
     expect(input().classList.contains('ph-no-capture')).toBe(true);
+    expect(toggle().getAttribute('aria-label')).toBe('Hide password');
   });
 });

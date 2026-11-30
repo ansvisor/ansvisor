@@ -288,7 +288,7 @@ export function SettingsView({
                   <Label htmlFor="name">{t('displayName')}</Label>
                   <Input
                     id="name"
-                    placeholder="Your name"
+                    placeholder={t('displayNamePlaceholder')}
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                   />
@@ -298,7 +298,7 @@ export function SettingsView({
                   <Input
                     id="email"
                     type="email"
-                    placeholder="you@company.com"
+                    placeholder={tAuth('emailPlaceholder')}
                     value={email}
                     onChange={() => {}}
                     disabled

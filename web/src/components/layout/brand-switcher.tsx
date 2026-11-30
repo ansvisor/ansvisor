@@ -290,6 +290,7 @@ export function BrandSwitchItems({
   currentId: string | null;
   onSelect: (brandId: string) => void;
 }) {
+  const t = useTranslations('brands');
   const tDemo = useTranslations('demo.switcher');
   const { neverSubscribed } = useDemoBrand();
   const { subscriptionActive } = usePlanContext();
@@ -320,7 +321,7 @@ export function BrandSwitchItems({
             <span className="truncate">{brand.name}</span>
             {!brand.isActive && (
               <span className="shrink-0 rounded bg-amber-500/15 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                Paused
+                {t('paused')}
               </span>
             )}
           </p>

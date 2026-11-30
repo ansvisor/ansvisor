@@ -49,17 +49,17 @@ export function InvoiceList({ onCount }: { onCount?: (count: number) => void } =
       const body = (await res.json().catch(() => ({}))) as Invoice[] | { error?: string };
       if (!res.ok) {
         const message = !Array.isArray(body) ? body.error : undefined;
-        throw new Error(message || 'Failed to load invoices');
+        throw new Error(message || t('invoicesLoadFailed'));
       }
       const list = Array.isArray(body) ? body : [];
       setInvoices(list);
       countTo.current?.(list.length);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load invoices');
+      setError(err instanceof Error ? err.message : t('invoicesLoadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void load();
