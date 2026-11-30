@@ -18076,6 +18076,8 @@
       "scoreTip": "在 {mentionAnswers} 个回答中被提及 · 在 {citationAnswers} 个回答中被引用 · 排名位置因素 {position} · {mentions} 次提及 · {citations} 次引用"
     },
     "selected": "已选择",
+    "showMore": "{count, plural, other {再显示 # 个}}",
+    "showFewer": "收起",
     "rank": {
       "short": "#{rank}",
       "label": "按可见度得分排名第 {rank} 位",

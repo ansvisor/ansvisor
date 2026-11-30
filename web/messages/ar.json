@@ -18110,6 +18110,8 @@
       "scoreTip": "مذكور في {mentionAnswers} من الإجابات · تمت الإشارة إليه في {citationAnswers} · عامل الموضع {position} · {mentions} من الإشارات · {citations} من الاقتباسات"
     },
     "selected": "محدد",
+    "showMore": "{count, plural, zero {إظهار المزيد} one {إظهار منافس آخر} two {إظهار منافسَين آخرَين} few {إظهار # منافسين آخرين} many {إظهار # منافسًا آخر} other {إظهار # منافس آخر}}",
+    "showFewer": "عرض أقل",
     "rank": {
       "short": "#{rank}",
       "label": "المرتبة {rank} حسب نتيجة الظهور",

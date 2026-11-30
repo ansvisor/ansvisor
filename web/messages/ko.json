@@ -18100,6 +18100,8 @@
       "scoreTip": "답변 {mentionAnswers}개에서 언급됨 · {citationAnswers}개에서 인용됨 · 순위 가중치 {position} · 언급 {mentions}회 · 인용 {citations}회"
     },
     "selected": "선택됨",
+    "showMore": "{count, plural, other {#개 더 보기}}",
+    "showFewer": "간략히 보기",
     "rank": {
       "short": "#{rank}",
       "label": "가시성 점수 기준 {rank}위",

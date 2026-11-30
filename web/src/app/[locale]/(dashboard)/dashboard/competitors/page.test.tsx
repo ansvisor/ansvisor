@@ -756,3 +756,159 @@ describe('the competitor card’s name and score', () => {
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
   });
 });
+
+// The owner's mockup (30 Nov 2026): with many competitors the grid folds to
+// its first 12, and a pick brings the head-to-head under it into view.
+describe('the folded grid, and the head-to-head brought into view on a pick', () => {
+  const rivals = Array.from({ length: 19 }, (_, i) => ({
+    id: `c${i + 1}`,
+    brandId: 'b1',
+    name: `Rival ${i + 1}`,
+    domain: `rival${i + 1}.example`,
+    type: null,
+  }));
+  const entry = (name: string, isOwnBrand: boolean, score: number) => ({
+    name,
+    isOwnBrand,
+    avgVisibilityScore: 0,
+    visibilityRate: 0,
+    visiblePrompts: 20,
+    promptCount: 233,
+    change: null,
+    score,
+    scoreChange: null,
+    mentionAnswers: 10,
+    citationAnswers: 1,
+    positionFactor: 0.5,
+    totalMentions: 10,
+    totalCitations: 1,
+    resultCount: 100,
+  });
+  const scrollIntoView = vi.fn();
+  const withScores = async (own: number) => {
+    const tracking = await import('@/lib/actions/tracking');
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({
+      brands: [entry('Acme', true, own), ...rivals.map((r, i) => entry(r.name, false, 90 - i))],
+      providerRows: [],
+    });
+  };
+  const cards = () => [...container.querySelectorAll<HTMLElement>('.group')];
+  const cardOf = (name: string) =>
+    cards().find((el) => el.querySelector('[data-slot="card-name"]')?.textContent === name)!;
+  const toggle = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="competitors.showMore"]');
+  const heading = () => container.querySelector<HTMLElement>('h2[tabindex="-1"]');
+
+  beforeEach(() => {
+    competitorActions.getCompetitors.mockResolvedValue(rivals);
+    // The competitor's timeline chart sizes itself; jsdom has no ResizeObserver
+    // and no scrollIntoView.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    Object.defineProperty(Element.prototype, 'scrollIntoView', {
+      value: scrollIntoView,
+      configurable: true,
+      writable: true,
+    });
+  });
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+    window.history.replaceState(null, '', '/');
+    const tracking = await import('@/lib/actions/tracking');
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
+  });
+
+  it('shows the first 12 and You, and Show 7 more reveals all 19', async () => {
+    await withScores(85);
+    await render(false);
+    expect(cards()).toHaveLength(12);
+    expect(cards().at(-1)!.textContent).toContain('Rival 12');
+    expect(container.querySelector('[data-slot="you-card"]')).not.toBeNull();
+    expect(toggle()!.textContent).toBe('Show 7 more');
+    expect(toggle()!.getAttribute('aria-expanded')).toBe('false');
+
+    await act(async () => toggle()!.click());
+    expect(cards()).toHaveLength(19);
+    expect(toggle()!.textContent).toBe('Show fewer');
+    expect(toggle()!.getAttribute('aria-expanded')).toBe('true');
+
+    await act(async () => toggle()!.click());
+    expect(cards()).toHaveLength(12);
+  });
+
+  it('always shows your own brand, even ranked below the first 12', async () => {
+    await withScores(1);
+    await render(false);
+    expect(cards()).toHaveLength(12);
+    const grid = container.querySelector('[data-slot="you-card"]')!.parentElement!;
+    expect(grid.lastElementChild!.getAttribute('data-slot')).toBe('you-card');
+    expect(toggle()!.textContent).toBe('Show 7 more');
+  });
+
+  it('keeps the open competitor in view when it is folded away, without scrolling to it', async () => {
+    await withScores(85);
+    window.history.replaceState(null, '', '/?competitor=c19');
+    await render(false);
+    expect(cards()).toHaveLength(13);
+    expect(cardOf('Rival 19').className).toContain('border-primary');
+    expect(toggle()!.textContent).toBe('Show 6 more');
+    // Opened from the address: the page stays where it is.
+    expect(heading()).not.toBeNull();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+    expect(document.activeElement).not.toBe(heading());
+  });
+
+  it('scrolls the head-to-head’s heading to the top on a click, and moves focus there', async () => {
+    await withScores(85);
+    await render(false);
+    await act(async () => cardOf('Rival 3').click());
+    expect(cardOf('Rival 3').getAttribute('aria-pressed')).toBe('true');
+    expect(heading()!.textContent).toContain('Rival 3');
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'smooth', block: 'start' });
+    expect(scrollIntoView.mock.contexts[0]).toBe(heading());
+    expect(document.activeElement).toBe(heading());
+    // A second click closes it: nothing to scroll to.
+    await act(async () => cardOf('Rival 3').click());
+    expect(heading()).toBeNull();
+    expect(scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('picks with Enter on a focused card, and jumps without motion when asked for less', async () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query === '(prefers-reduced-motion: reduce)',
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+    }));
+    await withScores(85);
+    await render(false);
+    const card = cardOf('Rival 5');
+    expect(card.tabIndex).toBe(0);
+    await act(async () => {
+      card.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(heading()!.textContent).toContain('Rival 5');
+    expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ behavior: 'auto', block: 'start' });
+    expect(document.activeElement).toBe(heading());
+  });
+
+  it('leaves the card alone when Enter is pressed on its own buttons', async () => {
+    await withScores(85);
+    await render(false);
+    const setType = cardOf('Rival 2').querySelector<HTMLButtonElement>(
+      'button[aria-label="Set type for Rival 2"]',
+    )!;
+    await act(async () => {
+      setType.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(heading()).toBeNull();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+  });
+});

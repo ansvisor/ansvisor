@@ -30,7 +30,7 @@ import {
   type HeadToHeadGroup,
   type HeadToHeadRun,
 } from '@/lib/head-to-head';
-import { rankWithYou } from '@/lib/competitors/grid-rank';
+import { foldGrid, rankWithYou } from '@/lib/competitors/grid-rank';
 import { toCsv } from '@/lib/csv';
 import { slugify } from '@/lib/slug';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -552,13 +552,23 @@ function CompetitorCard({
 }) {
   const t = useTranslations('competitors');
 
+  // Picked with a click, or Enter or Space once focused; not with the keys
+  // of its own buttons (Set type, Delete).
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
       className={cn(
-        'group relative flex min-w-0 items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer hover:bg-accent/50',
+        'group relative flex min-w-0 items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring',
         isSelected && 'border-primary bg-primary/5 ring-1 ring-primary/20',
       )}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        onSelect();
+      }}
     >
       <RankNumber rank={rank} />
       {/* Its favicon, then its initials: never a generic globe (UX audit CP-14). */}
@@ -1794,6 +1804,27 @@ export default function CompetitorsPage() {
     setSelectedCompetitorId(id);
     writeUrlParams({ competitor: id });
   }, []);
+  // A competitor picked on its card brings the head-to-head under the grid
+  // into view, its heading at the top, and moves focus there: with many
+  // competitors it starts below the screen. Not one opened from the address
+  // (?competitor=) or kept by a merge; a second click closes it.
+  const comparisonHeading = useRef<HTMLHeadingElement>(null);
+  const revealComparison = useRef(false);
+  const pickCompetitor = (id: string) => {
+    const next = selectedCompetitorId === id ? null : id;
+    revealComparison.current = next !== null;
+    selectCompetitor(next);
+  };
+  useEffect(() => {
+    const heading = comparisonHeading.current;
+    if (!revealComparison.current || !selectedCompetitorId || !heading) return;
+    revealComparison.current = false;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  }, [selectedCompetitorId]);
+  // The grid's groups shown whole ("Show N more"), by their key; folded at first.
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [h2hData, setH2hData] = useState<HeadToHeadData | null>(null);
   const [h2hLoading, setH2hLoading] = useState(false);
   // The selected competitor's pages over time (learning C3), kept with whose they are.
@@ -2099,6 +2130,27 @@ export default function CompetitorsPage() {
   const listedCompetitors = competitors.filter((c) =>
     matchesCompetitorType(c.type, activeTypeFilter === ALL_TYPES ? '' : activeTypeFilter),
   );
+  // The grid's list, or one per type: by Visibility score, You in its place,
+  // each ranked (UX audit CP-06). Its first 12 show until "Show N more"; You
+  // and the open competitor always do (the owner's mockup).
+  const gridGroups = (
+    groupByType && anyTyped
+      ? groupCompetitorsByType(listedCompetitors)
+      : [{ type: undefined, items: listedCompetitors }]
+  ).map((group) => {
+    const key = group.type === undefined ? ' all' : (group.type ?? ' none');
+    const open = openGroups.includes(key);
+    const ranked = rankWithYou(
+      group.items,
+      (comp) => scoreMap.get(comp.name) ?? null,
+      (comp) => comp.name,
+      ownStats,
+    );
+    const folded = foldGrid(ranked, (comp) => comp.id === selectedCompetitorId, open);
+    return { ...group, key, open, ...folded };
+  });
+  const toggleGroup = (key: string) =>
+    setOpenGroups((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   const typeOf = (competitorId: string | undefined) =>
     competitors.find((c) => c.id === competitorId)?.type ?? null;
 
@@ -2338,12 +2390,9 @@ export default function CompetitorsPage() {
                 </p>
               ) : (
                 <div className="space-y-4">
-                  {(groupByType && anyTyped
-                    ? groupCompetitorsByType(listedCompetitors)
-                    : [{ type: undefined, items: listedCompetitors }]
-                  ).map((group) => (
+                  {gridGroups.map((group) => (
                     <section
-                      key={group.type === undefined ? ' all' : (group.type ?? ' none')}
+                      key={group.key}
                       className="space-y-2"
                       aria-label={
                         group.type === undefined
@@ -2359,14 +2408,8 @@ export default function CompetitorsPage() {
                           </span>
                         </h3>
                       )}
-                      {/* By Visibility score, You in its place, each ranked (UX audit CP-06). */}
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {rankWithYou(
-                          group.items,
-                          (comp) => scoreMap.get(comp.name) ?? null,
-                          (comp) => comp.name,
-                          ownStats,
-                        ).map(({ item: comp, rank, lowSample }) =>
+                        {group.shown.map(({ item: comp, rank, lowSample }) =>
                           comp === null ? (
                             <YouCard
                               key=" you"
@@ -2386,9 +2429,7 @@ export default function CompetitorsPage() {
                               aliases={aliasesOf(comp.id)}
                               stats={scoreMap.get(comp.name) ?? null}
                               isSelected={selectedCompetitorId === comp.id}
-                              onSelect={() =>
-                                selectCompetitor(selectedCompetitorId === comp.id ? null : comp.id)
-                              }
+                              onSelect={() => pickCompetitor(comp.id)}
                               onSetType={
                                 canManage
                                   ? guard(() => setTypeFor(comp), {
@@ -2408,6 +2449,17 @@ export default function CompetitorsPage() {
                           ),
                         )}
                       </div>
+                      {group.hidden > 0 && (
+                        <button
+                          type="button"
+                          data-action="competitors.showMore"
+                          aria-expanded={group.open}
+                          onClick={() => toggleGroup(group.key)}
+                          className="rounded-sm text-sm text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {group.open ? t('showFewer') : t('showMore', { count: group.hidden })}
+                        </button>
+                      )}
                     </section>
                   ))}
                 </div>
@@ -2428,7 +2480,12 @@ export default function CompetitorsPage() {
             <>
               <div className="flex items-center gap-2 pt-2">
                 <Swords className="h-5 w-5 text-primary" />
-                <h2 className="text-lg font-semibold">
+                {/* Where a card's pick scrolls to and moves focus. */}
+                <h2
+                  ref={comparisonHeading}
+                  tabIndex={-1}
+                  className="scroll-mt-6 text-lg font-semibold outline-none"
+                >
                   {t('h2h.title', {
                     brand: brand.name,
                     competitor: selectedCompetitor?.name ?? '',

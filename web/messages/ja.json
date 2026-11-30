@@ -18118,6 +18118,8 @@
       "scoreTip": "{mentionAnswers}件の回答で言及 · {citationAnswers}件で引用 · 掲載順位係数 {position} · 言及 {mentions}回 · 引用 {citations}回"
     },
     "selected": "選択中",
+    "showMore": "{count, plural, other {さらに#件表示}}",
+    "showFewer": "表示を減らす",
     "rank": {
       "short": "#{rank}",
       "label": "可視性スコア順位: {rank}位",

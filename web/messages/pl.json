@@ -18119,6 +18119,8 @@
       "scoreTip": "Wzmianka w {mentionAnswers} odpowiedziach · cytowanie w {citationAnswers} · współczynnik pozycji {position} · {mentions} wzmianek · {citations} cytowań"
     },
     "selected": "Wybrano",
+    "showMore": "{count, plural, one {Pokaż # więcej} few {Pokaż # więcej} many {Pokaż # więcej} other {Pokaż # więcej}}",
+    "showFewer": "Pokaż mniej",
     "rank": {
       "short": "#{rank}",
       "label": "Pozycja {rank} według wyniku widoczności",

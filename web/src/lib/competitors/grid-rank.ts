@@ -56,3 +56,30 @@ export function rankWithYou<T>(
     })),
   ];
 }
+
+/** The grid shows this many competitors at first; the rest wait behind "Show N more". */
+export const GRID_FOLD = 12;
+
+/**
+ * The ranked grid folded (the owner's mockup, 30 Nov 2026): its first
+ * GRID_FOLD competitors and "Show N more" for the rest, so the head-to-head
+ * under it isn't pushed far down. The brand ("You") always shows, wherever it
+ * ranks, and so does a competitor `kept` (the one open in the head-to-head).
+ * Open, every entry shows; `hidden` is what folding hides either way, 0 when
+ * there is nothing to fold.
+ */
+export function foldGrid<T>(
+  entries: readonly GridEntry<T>[],
+  kept: (item: T) => boolean,
+  open: boolean,
+  limit = GRID_FOLD,
+): { shown: GridEntry<T>[]; hidden: number } {
+  let competitors = 0;
+  const folded = entries.filter(({ item }) => {
+    if (item === null) return true;
+    competitors += 1;
+    return competitors <= limit || kept(item);
+  });
+  const hidden = entries.length - folded.length;
+  return { shown: open ? [...entries] : folded, hidden };
+}
