@@ -18085,8 +18085,8 @@
       },
       "gap": {
         "title": "En büyük fark",
-        "unplaced": "“{term}”: Adının geçtiği yanıtların %{competitorShare}'inde {competitor} yer alıyor; AI bunu {brand} için kullanmıyor.",
-        "ranked": "“{term}”: Adının geçtiği yanıtların %{competitorShare}'inde {competitor}, %{brandShare}'inde {brand} yer alıyor (#{rank})."
+        "unplaced": "“{term}”: Adının geçtiği yanıtların {competitorShare}'inde {competitor} yer alıyor; AI bunu {brand} için kullanmıyor.",
+        "ranked": "“{term}”: Adının geçtiği yanıtların {competitorShare}'inde {competitor}, {brandShare}'inde {brand} yer alıyor (#{rank})."
       },
       "heatmap": {
         "title": "Marka × nitelik",
