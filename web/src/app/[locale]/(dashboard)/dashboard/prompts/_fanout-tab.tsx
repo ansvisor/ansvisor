@@ -28,7 +28,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Check, ChevronRight, Info, Plus, Loader2, Search } from 'lucide-react';
+import { Check, ChevronRight, Plus, Loader2, Search } from 'lucide-react';
 import { usePagination, TablePager } from '@/components/table-pager';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { useTopicFirstDialog } from '@/components/prompts/topic-first';
@@ -38,6 +38,7 @@ import { isNoTopics } from '@/lib/topics-required';
 import {
   FanoutEngineNotices,
   FanoutEngineStrip,
+  FanoutInfo,
   PromptEnginesCell,
   platformLabel,
 } from './_fanout-engines';
@@ -378,7 +379,20 @@ export function QueryFanoutTab({
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-4">
-          <CardTitle className="text-sm font-medium">Query Fan-out</CardTitle>
+          <div className="flex items-center gap-1">
+            <CardTitle className="text-sm font-medium">Query Fan-out</CardTitle>
+            {/* The view's full explanation and where the searches come from, on
+                hover or focus; the line under the title says it in short. */}
+            <FanoutInfo
+              label={t('about')}
+              paragraphs={[
+                view === 'by-prompt'
+                  ? t('byPromptLong')
+                  : t('frequencyLong', { range: rangeLabel }),
+                t('sourceNote'),
+              ]}
+            />
+          </div>
           {!loading && !isEmpty && (
             <div className="flex rounded-md border p-0.5">
               <button
@@ -406,14 +420,8 @@ export function QueryFanoutTab({
             </div>
           )}
         </div>
-        <p className="text-xs text-muted-foreground">
-          {view === 'by-prompt'
-            ? 'Your tracked prompts grouped by the sub-queries their answers actually triggered — expand a prompt to see its observed fan-out. "Answers with fan-out" is how many of that prompt’s tracked answers ran a live search at all.'
-            : `The sub-queries answer engines actually ran while building your answers (${rangeLabel}) — observed, never predicted. Sorted by how often they were searched. Track any of them with the + to measure its own visibility.`}
-        </p>
-        <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          {t('sourceNote')}
+        <p className="text-xs text-muted-foreground" data-fanout-intro>
+          {view === 'by-prompt' ? t('byPromptShort') : t('frequencyShort', { range: rangeLabel })}
         </p>
         {!loading && !isEmpty && <PromptRoomLeft left={room.left} className="block" />}
       </CardHeader>

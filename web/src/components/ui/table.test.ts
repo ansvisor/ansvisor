@@ -35,6 +35,13 @@ describe('stickyTableClasses', () => {
     expect(c.table).not.toContain('[&_thead_th]:sticky');
   });
 
+  test("the pinned cell has the card's background and repaints the row's hover and selected tints", () => {
+    const c = stickyTableClasses({ stickyFirstColumn: true });
+    expect(c.table).toContain('[&_tr>*:first-child]:bg-card');
+    expect(c.table).toContain('[&_tbody_tr:hover>*:first-child]:bg-');
+    expect(c.table).toContain('[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted');
+  });
+
   test('with both, the top-left header cell sits above the other sticky cells', () => {
     const c = stickyTableClasses({ stickyHeader: true, stickyFirstColumn: true });
     expect(c.table).toContain('[&_thead_th:first-child]:z-20');

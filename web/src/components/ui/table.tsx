@@ -16,7 +16,8 @@ interface TableProps extends React.ComponentProps<'table'> {
  * nearest scrolling ancestor, so a sticky table scrolls inside its own
  * height-capped container: that keeps both the header (vertical) and the first
  * column (horizontal) pinned. Sticky cells need an opaque background so rows
- * don't show through, and the first column repaints the row hover tint itself.
+ * don't show through, and the first column repaints the row hover and
+ * selected tints itself.
  */
 export function stickyTableClasses({
   stickyHeader = false,
@@ -30,7 +31,7 @@ export function stickyTableClasses({
       stickyHeader &&
         '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_thead_th]:shadow-[inset_0_-1px_0_var(--border)] data-[scrolled-y]:[&_thead_th]:shadow-[inset_0_-1px_0_var(--border),0_2px_4px_-2px_rgb(0_0_0/0.12)]',
       stickyFirstColumn &&
-        '[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:z-[5] [&_tr>*:first-child]:bg-card [&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
+        '[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:z-[5] [&_tr>*:first-child]:bg-card [&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] [&_tbody_tr[data-state=selected]>*:first-child]:bg-muted data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
       stickyHeader && stickyFirstColumn && '[&_thead_th:first-child]:z-20',
     ),
   };

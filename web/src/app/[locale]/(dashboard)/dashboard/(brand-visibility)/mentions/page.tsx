@@ -175,7 +175,20 @@ export default function MentionsPage() {
             regions={regions}
             topics={topics}
             searchPlaceholder={
-              tab === 'perception' ? t('filters.searchPlaceholderPerception') : undefined
+              tab === 'perception'
+                ? t('filters.searchPlaceholderPerception')
+                : tab === 'overview'
+                  ? t('filters.searchPlaceholderSummary')
+                  : undefined
+            }
+            // Answers keeps the full-width field; Summary and Perception keep their
+            // search as a small icon that opens it.
+            searchIcon={
+              tab === 'perception'
+                ? t('filters.searchPerception')
+                : tab === 'overview'
+                  ? t('filters.searchSummary')
+                  : undefined
             }
           />
         </div>

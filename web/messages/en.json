@@ -15891,6 +15891,13 @@
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
+    "textView": {
+      "label": "Prompt text",
+      "full": "Full text",
+      "fullHint": "Show each prompt in full",
+      "compact": "Compact",
+      "compactHint": "Cut each prompt at two lines; hover it for the rest"
+    },
     "description": "Discover query volumes and trends across AI platforms.",
     "similarTopics": {
       "aiTitle": "Est. AI Volume",
@@ -16272,9 +16279,15 @@
       "silentTitleNoDate": "{engine} usually shares the searches behind its answers, but none arrived in this window.",
       "silentBody": "Its answers are still tracked as usual; only the list of searches is missing.",
       "notSharedNote": "{engines} don't come with the searches behind their answers, so they can't appear here.",
+      "notSharedAbout": "Why these engines aren't listed",
       "enginesLegend": "Coloured: shared searches for this prompt in the window. Faded: tracked, but shared none.",
       "engineEmptyTitle": "No {engine} searches in the {range}",
       "engineEmptyBody": "{engine} usually shares the searches behind its answers. Try a longer date range.",
+      "about": "About Query Fan-out",
+      "byPromptShort": "Your tracked prompts, grouped by the sub-queries their answers actually triggered. Expand a prompt to see its fan-out.",
+      "byPromptLong": "Your tracked prompts grouped by the sub-queries their answers actually triggered — expand a prompt to see its observed fan-out. \"Answers with fan-out\" is how many of that prompt’s tracked answers ran a live search at all.",
+      "frequencyShort": "The sub-queries answer engines ran most often ({range}), observed, never predicted. Track any of them with +.",
+      "frequencyLong": "The sub-queries answer engines actually ran while building your answers ({range}) — observed, never predicted. Sorted by how often they were searched. Track any of them with the + to measure its own visibility.",
       "sourceNote": "Perplexity is no longer tracked and Bing AI Mode doesn't share its searches, so these come from ChatGPT only, which shares them on some days. There are fewer of them than before.",
       "emptyTitle": "No fan-out captured yet",
       "emptyBody": "ChatGPT's searches are sampled on some days, and the ChatGPT API shares them when it searches. Google AI Overviews, AI Mode and Gemini don't share them. Once those engines run for your prompts, the searches will appear here.",
@@ -17021,7 +17034,11 @@
       "allTopics": "All topics",
       "search": "Search",
       "searchPlaceholder": "Search prompts…",
-      "searchPlaceholderPerception": "Search keywords…"
+      "searchPlaceholderPerception": "Search keywords…",
+      "searchPlaceholderSummary": "Filter by prompt text…",
+      "searchSummary": "Filter by prompt text",
+      "searchPerception": "Search keywords",
+      "closeSearch": "Close search"
     },
     "overview": {
       "sectionLabel": "Mentions overview",

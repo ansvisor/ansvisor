@@ -243,6 +243,7 @@ export function LocationMatrix({
   rows,
   pageRows,
   window,
+  compactText = false,
   onOpenCell,
   onTrack,
   onStopTracking,
@@ -255,6 +256,11 @@ export function LocationMatrix({
   pageRows: Prompt[];
   /** The table's window. */
   window: { from: string; to?: string };
+  /**
+   * The table's Full text | Compact choice: the prompt wraps in full, or is
+   * cut at two lines with the whole text in the cell's title.
+   */
+  compactText?: boolean;
   onOpenCell: (promptId: string, region: string) => void;
   /** Adds the location to the prompt; undefined for members who can't edit. */
   onTrack?: (prompt: Prompt, region: string) => void;
@@ -501,8 +507,19 @@ export function LocationMatrix({
             );
             return (
               <TableRow key={p.id}>
-                <TableCell className="max-w-[320px] ps-6 text-sm font-medium">
-                  <span className="line-clamp-2" title={p.text}>
+                {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
+                <TableCell
+                  className="ps-6 text-sm font-medium"
+                  title={compactText ? p.text : undefined}
+                  data-prompt-cell
+                >
+                  <span
+                    data-prompt-text={compactText ? 'compact' : 'full'}
+                    className={cn(
+                      'block min-w-[320px] wrap-break-word whitespace-normal',
+                      compactText && 'line-clamp-2',
+                    )}
+                  >
                     {p.text}
                   </span>
                 </TableCell>

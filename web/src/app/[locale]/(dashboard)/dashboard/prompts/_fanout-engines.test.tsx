@@ -88,7 +88,9 @@ describe('FanoutEngineStrip', () => {
       />,
     );
 
-    const buttons = [...container.querySelectorAll('button')].map((b) => b.textContent);
+    const buttons = [...container.querySelectorAll('button[aria-pressed]')].map(
+      (b) => b.textContent,
+    );
     expect(buttons).toEqual([
       'All engines706',
       'Bing AI Mode21% of answers · 706',
@@ -105,6 +107,45 @@ describe('FanoutEngineStrip', () => {
     expect(onSelect).toHaveBeenCalledWith('perplexity-web');
   });
 
+  it('puts the engines that never share last, with an ⓘ whose tooltip says why', async () => {
+    render(
+      <FanoutEngineStrip
+        engines={engines}
+        totalSubQueries={706}
+        selected={null}
+        onSelect={vi.fn()}
+      />,
+    );
+    const group = container.querySelector<HTMLElement>('[data-not-shared]')!;
+    expect(group.textContent).toContain('Google AI Overviews · not shared');
+    expect(group.textContent).toContain('Gemini · not shared');
+    expect(container.querySelector('[role="group"]')!.lastElementChild).toBe(group);
+    const note =
+      "Google AI Overviews and Gemini don't come with the searches behind their answers, so they can't appear here.";
+    const info = group.querySelector<HTMLButtonElement>(
+      'button[aria-label="Why these engines aren\'t listed"]',
+    )!;
+    // Screen readers read the note as the ⓘ's description.
+    expect(document.getElementById(info.getAttribute('aria-describedby')!)!.textContent).toBe(note);
+    // No longer a line of its own under the chips.
+    render(<FanoutEngineNotices engines={engines} />);
+    expect(container.textContent).not.toContain("don't come with the searches");
+    render(
+      <FanoutEngineStrip
+        engines={engines}
+        totalSubQueries={706}
+        selected={null}
+        onSelect={vi.fn()}
+      />,
+    );
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      container.querySelector<HTMLButtonElement>('[data-not-shared] button')!.focus();
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+    expect(document.querySelector('[data-slot="tooltip-content"]')!.textContent).toBe(note);
+  });
+
   it('lets ChatGPT filter a window that holds its sampled searches', () => {
     render(
       <FanoutEngineStrip
@@ -116,6 +157,8 @@ describe('FanoutEngineStrip', () => {
     );
     const buttons = [...container.querySelectorAll('button')].map((b) => b.textContent);
     expect(buttons).toEqual(['All engines30', 'ChatGPT12% of answers · 30']);
+    // No engine that never shares: no ⓘ about them.
+    expect(container.querySelector('[data-not-shared]')).toBeNull();
   });
 
   it('clears the filter when the picked engine is clicked again', () => {
@@ -134,19 +177,19 @@ describe('FanoutEngineStrip', () => {
 });
 
 describe('FanoutEngineNotices', () => {
-  it('explains a silent engine and names the engines that never share', () => {
+  it('explains a silent engine; the engines that never share say so in their chips’ ⓘ', () => {
     render(<FanoutEngineNotices engines={engines} />);
     expect(container.textContent).toContain(
       'Perplexity usually shares the searches behind its answers, but none arrived since Sep 29.',
     );
-    expect(container.textContent).toContain(
-      "Google AI Overviews and Gemini don't come with the searches behind their answers",
-    );
+    expect(container.textContent).not.toContain('Google AI Overviews');
     expect(container.textContent).not.toContain('ChatGPT');
   });
 
   it('says nothing once every sharing engine shares again', () => {
     render(<FanoutEngineNotices engines={[engine({})]} />);
+    expect(container.textContent).toBe('');
+    render(<FanoutEngineNotices engines={[engine({}), engines[3], engines[4]]} />);
     expect(container.textContent).toBe('');
   });
 });
