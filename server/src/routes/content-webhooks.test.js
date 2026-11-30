@@ -23,7 +23,15 @@ let baseUrl;
 
 /** A query on `table`: every filter returns it, and it reads as the table's rows. */
 function query(table) {
-  const answer = () => ({ data: rows[table] ?? null, error: null });
+  const filters = [];
+  const matchingRows = () => {
+    const source = rows[table] ?? null;
+    if (Array.isArray(source)) {
+      return source.filter((row) => filters.every((matches) => matches(row)));
+    }
+    return source && filters.every((matches) => matches(source)) ? source : null;
+  };
+  const answer = () => ({ data: matchingRows(), error: null });
   const chain = new Proxy(
     {},
     {
@@ -32,8 +40,14 @@ function query(table) {
           return (resolve, reject) => Promise.resolve(answer()).then(resolve, reject);
         if (op === 'maybeSingle' || op === 'single') {
           return async () => {
-            const data = rows[table] ?? null;
+            const data = matchingRows();
             return { data: Array.isArray(data) ? (data[0] ?? null) : data, error: null };
+          };
+        }
+        if (op === 'eq') {
+          return (column, value) => {
+            filters.push((row) => row[column] === value);
+            return chain;
           };
         }
         if (op === 'update') {
@@ -132,12 +146,24 @@ beforeEach(async () => {
   vi.clearAllMocks();
   updates = [];
   rows = {
-    webhook_configs: {
-      id: 'w1',
-      webhook_url: 'https://hooks.example/abc',
-      webhook_secret: 'shh',
-      events: ['opportunity.sent'],
-    },
+    webhook_configs: [
+      {
+        id: 'zapier-1',
+        name: 'Zapier:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        is_active: true,
+        webhook_url: 'https://hooks.zapier.com/hooks/catch/123/456',
+        webhook_secret: 'zapier-secret',
+        events: ['daily_pulse.created'],
+      },
+      {
+        id: 'w1',
+        name: 'Default',
+        is_active: true,
+        webhook_url: 'https://hooks.example/abc',
+        webhook_secret: 'shh',
+        events: ['opportunity.sent'],
+      },
+    ],
     brands: { name: 'Acme', industry: 'SaaS' },
     brand_domains: [{ domain: 'acme.example' }],
     competitors: [],
