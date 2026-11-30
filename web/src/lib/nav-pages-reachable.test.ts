@@ -23,19 +23,43 @@ interface TabSource {
   reachable: (item: NavItem) => string[];
 }
 
-/** The Content layout: SectionTabs over each of Content's pages. */
-const CONTENT_LAYOUT = join(DASHBOARD, 'content/layout.tsx');
+/** Content's header: its title, then SectionTabs and the page's actions in one row. */
+const CONTENT_HEADER = join(__dirname, '../components/content/content-header.tsx');
+
+/** The page file at a dashboard address: /dashboard/content/plan → content/plan/page.tsx. */
+const pageFile = (href: string) => join(DASHBOARD, href.replace(/^\/dashboard\/?/, ''), 'page.tsx');
 
 /**
- * Whether the area's own layout draws SectionTabs for it. SectionTabs reads
- * the area's list from the menu's config, so every page on it is a tab.
+ * Whether the header draws SectionTabs for the area. SectionTabs reads the
+ * area's list from the menu's config, so every page on it is a tab.
  */
-function drawsSectionTabs(layout: string, section: string) {
-  const source = read(layout);
+function drawsSectionTabs(header: string, section: string) {
+  const source = read(header);
   return (
     source.includes("from '@/components/layout/section-tabs'") &&
     source.includes(`<SectionTabs section="${section}"`)
   );
+}
+
+/** Whether a page draws Content's header, and so its tabs. */
+function drawsContentHeader(page: string) {
+  const source = read(page);
+  return (
+    source.includes("from '@/components/content/content-header'") &&
+    source.includes('<ContentHeader')
+  );
+}
+
+/**
+ * Content's pages the tabs reach: with the header drawing SectionTabs for
+ * Content, each page on its list whose own page draws the header, so the
+ * tabs are on every one of them, as the left menu's single line needs.
+ */
+function contentTabsReach(item: NavItem, header = CONTENT_HEADER) {
+  if (!drawsSectionTabs(header, item.href)) return [];
+  return (item.children ?? [])
+    .map(({ href }) => href)
+    .filter((href) => drawsContentHeader(pageFile(href)));
 }
 
 /** Each area with pages, by its address, and its page tabs. */
@@ -65,11 +89,8 @@ const TAB_SOURCES: Record<string, TabSource> = {
     reachable: () => ACTION_CENTER_TABS.map(({ href }) => href),
   },
   '/dashboard/content': {
-    name: 'SectionTabs in dashboard/content/layout.tsx',
-    reachable: (item) =>
-      drawsSectionTabs(CONTENT_LAYOUT, item.href)
-        ? (item.children ?? []).map(({ href }) => href)
-        : [],
+    name: 'SectionTabs in ContentHeader, drawn by each of Content’s pages',
+    reachable: (item) => contentTabsReach(item),
   },
 };
 
@@ -109,9 +130,14 @@ describe('every page of an area is reachable from its page tabs', () => {
     expect(strandedPages(item)).toEqual([]);
   });
 
-  it('has Content’s layout draw SectionTabs for it', () => {
-    expect(existsSync(CONTENT_LAYOUT)).toBe(true);
-    expect(drawsSectionTabs(CONTENT_LAYOUT, '/dashboard/content')).toBe(true);
+  it('has Content’s header draw SectionTabs for it, and each of its pages draw the header', () => {
+    expect(existsSync(CONTENT_HEADER)).toBe(true);
+    expect(drawsSectionTabs(CONTENT_HEADER, '/dashboard/content')).toBe(true);
+    const content = areas.find((item) => item.href === '/dashboard/content')!;
+    for (const { href } of content.children!) {
+      expect(existsSync(pageFile(href)), href).toBe(true);
+      expect(drawsContentHeader(pageFile(href)), href).toBe(true);
+    }
   });
 });
 
@@ -146,13 +172,22 @@ describe('the guard itself', () => {
     const unwired = {
       ...TAB_SOURCES,
       '/dashboard/content': {
-        name: 'SectionTabs in a missing layout',
+        name: 'SectionTabs in a missing header',
         reachable: (item: NavItem) =>
-          drawsSectionTabs(join(DASHBOARD, 'content/missing-layout.tsx'), item.href)
-            ? (item.children ?? []).map(({ href }) => href)
-            : [],
+          contentTabsReach(item, join(__dirname, '../components/content/missing-header.tsx')),
       },
     };
     expect(strandedPages(content, unwired)).toHaveLength(content.children!.length);
+  });
+
+  it('names a Content page that doesn’t draw the header', () => {
+    const content = areas.find((item) => item.href === '/dashboard/content')!;
+    const withNewPage: NavItem = {
+      ...content,
+      children: [...content.children!, { title: 'Drafts', href: '/dashboard/content/drafts' }],
+    };
+    expect(strandedPages(withNewPage)).toEqual([
+      'Content: /dashboard/content/drafts is on its menu list but no tab reaches it (SectionTabs in ContentHeader, drawn by each of Content’s pages)',
+    ]);
   });
 });

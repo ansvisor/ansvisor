@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
@@ -45,7 +45,7 @@ import { AssignDialog } from './_assign-dialog';
 import { AiResultsStrip, PageTypeMix } from './_plan-insights';
 import { PlanTable } from './_plan-table';
 import { ShoppingOpportunities } from './_shopping-opportunities';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { ContentHeader } from '@/components/content/content-header';
 
 type PlanRead = {
   brandId: string;
@@ -99,6 +99,7 @@ function presetFor(row: PlanRow): DialogPreset {
  */
 export default function ContentPlanPage() {
   const t = useTranslations('contentEditor.plan');
+  const tNav = useTranslations('nav');
   const format = useFormatter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
@@ -326,10 +327,18 @@ export default function ContentPlanPage() {
       : null,
   );
 
+  // Content's header: its title, this page's line, and the tabs row.
+  const header = (actions?: ReactNode) => (
+    <ContentHeader page={tNav('contentPlan')} subtitle={t('description')} actions={actions} />
+  );
+
   if (!activeBrandId) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-muted-foreground">{t('selectBrand')}</p>
+      <div className="space-y-6">
+        {header()}
+        <div className="flex min-h-[400px] items-center justify-center">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
       </div>
     );
   }
@@ -339,56 +348,51 @@ export default function ContentPlanPage() {
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('description')}</p>
+      {/* At the tabs' right: the period, then New content, the one word button. */}
+      {header(
+        <>
+          <div
+            role="group"
+            aria-label={t('period')}
+            className="inline-flex h-8 rounded-lg border bg-muted/40 p-0.5"
+          >
+            {/* "Last" once, then the lengths: the full name stays each button's label. */}
+            <span aria-hidden className="self-center px-2 text-sm text-muted-foreground">
+              {t('periodLast')}
+            </span>
+            {PLAN_PERIODS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={t('periods', { days: value })}
+                aria-pressed={days === value}
+                onClick={() => changeDays(value)}
+                className={cn(
+                  'rounded-md px-3 text-sm transition-colors',
+                  days === value
+                    ? 'bg-background font-medium shadow-sm'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                {t('periodDays', { days: value })}
+              </button>
+            ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label={t('period')}
-              className="inline-flex h-8 rounded-lg border bg-muted/40 p-0.5"
-            >
-              {/* "Last" once, then the lengths: the full name stays each button's label. */}
-              <span aria-hidden className="self-center px-2 text-sm text-muted-foreground">
-                {t('periodLast')}
-              </span>
-              {PLAN_PERIODS.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-label={t('periods', { days: value })}
-                  aria-pressed={days === value}
-                  onClick={() => changeDays(value)}
-                  className={cn(
-                    'rounded-md px-3 text-sm transition-colors',
-                    days === value
-                      ? 'bg-background font-medium shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
-                  )}
-                >
-                  {t('periodDays', { days: value })}
-                </button>
-              ))}
-            </div>
-            <Button
-              className="gap-2"
-              onClick={guard(
-                () => {
-                  setPreset(null);
-                  setStarting(true);
-                },
-                { action: tActions('createContent') },
-              )}
-            >
-              <Plus className="h-4 w-4" />
-              {t('newContent')}
-            </Button>
-          </div>
-        </div>
-      </HeaderWithAiUsage>
+          <Button
+            className="ms-1 gap-2"
+            onClick={guard(
+              () => {
+                setPreset(null);
+                setStarting(true);
+              },
+              { action: tActions('createContent') },
+            )}
+          >
+            <Plus className="h-4 w-4" />
+            {t('newContent')}
+          </Button>
+        </>,
+      )}
       <NewContentDialog
         open={starting}
         onOpenChange={(open) => {

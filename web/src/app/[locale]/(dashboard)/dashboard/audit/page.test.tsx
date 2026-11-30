@@ -90,7 +90,14 @@ vi.mock('./_opportunities-table', async (importOriginal) => ({
   },
   opportunityAuditUrls: () => [],
 }));
-vi.mock('./_settings-dialog', () => ({ AuditSettingsDialog: () => null }));
+// The settings are _settings-dialog.test.tsx's; here, that the header's icon opens them.
+const settings = vi.hoisted(() => ({ open: false }));
+vi.mock('./_settings-dialog', () => ({
+  AuditSettingsDialog: ({ open }: { open: boolean }) => {
+    settings.open = open;
+    return null;
+  },
+}));
 vi.mock('./_auto-run-notice', () => ({ AutoRunNotice: () => null }));
 vi.mock('./_summary-strip', () => ({ AuditSummaryStrip: () => null }));
 vi.mock('./_quota-meter', () => ({ EmptyPoolMessage: () => null }));
@@ -576,5 +583,37 @@ describe('SiteAuditPage opening', () => {
       }),
     );
     expect(container.querySelector('[role="tablist"]')).not.toBeNull();
+  });
+});
+
+/**
+ * The redesign's header: Site Audit's settings as an icon named on hover,
+ * never pinned open, opening the same settings.
+ */
+describe('SiteAuditPage header', () => {
+  it('shows Site Audit settings as an icon named on hover, opening the settings', async () => {
+    await render(false);
+    const button = container.querySelector<HTMLButtonElement>(
+      'button[aria-label="Site Audit settings"]',
+    )!;
+    expect(button.textContent).toBe('');
+    expect(button.dataset.action).toBe('audit.settings');
+    const span = button.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span).not.toBeNull();
+    // In the header, beside the title.
+    expect(container.querySelector('h1')?.textContent).toBe('Site Audit');
+    const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+    expect(tip()).toBeNull();
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(tip()?.textContent).toBe('Site Audit settings');
+
+    expect(settings.open).toBe(false);
+    await act(async () => button.click());
+    expect(settings.open).toBe(true);
   });
 });

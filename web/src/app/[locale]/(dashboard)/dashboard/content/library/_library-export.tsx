@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { ChevronDown, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { ExportFormatIcon } from '@/components/content/export-format-icon';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -143,7 +144,11 @@ export function useLibraryExport(brandId: string | null) {
 /** The formats, in the order the editor's Export lists them. */
 const FORMATS = ['docx', 'xlsx', 'csv'] as const satisfies readonly LibraryExportFormat[];
 
-/** Export in the Library's header: the drafts listed, as Word, Excel or CSV. */
+/**
+ * Export in the Library's header: the drafts listed, as Word, Excel or CSV.
+ * An icon named on hover, with what it downloads under its name (the
+ * redesign's header), opening the same menu.
+ */
 export function LibraryExportMenu({
   disabled,
   exporting,
@@ -156,15 +161,22 @@ export function LibraryExportMenu({
   const t = useTranslations('contentEditor.library.export');
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="outline" className="gap-2" />}
-        disabled={disabled || exporting}
-        title={t('hint')}
-      >
-        {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
-        {t('button')}
-        <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-      </DropdownMenuTrigger>
+      <HeaderIconAction label={t('button')} hint={t('hint')}>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={t('button')}
+              aria-busy={exporting || undefined}
+              className="text-muted-foreground"
+            />
+          }
+          disabled={disabled || exporting}
+        >
+          {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
+        </DropdownMenuTrigger>
+      </HeaderIconAction>
       <DropdownMenuContent align="end" className="w-44">
         {FORMATS.map((format) => (
           <DropdownMenuItem key={format} className="gap-2" onClick={() => onExport(format)}>

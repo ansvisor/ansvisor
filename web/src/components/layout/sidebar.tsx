@@ -47,6 +47,7 @@ import { menuSectionOf } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
 import { ChevronsLeft, ChevronsRight, Crown, LayoutGrid, Lock, Pin, Sparkles } from 'lucide-react';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
@@ -56,6 +57,14 @@ import { revealInMenu } from './reveal-in-menu';
  * CH-01).
  */
 const PEEK_DELAY_MS = 300;
+
+/** A draft open in the Content Editor: /dashboard/content/editor/<draftId>. */
+function isEditorDraftPath(pathname: string) {
+  return (
+    pathname.startsWith(`${CONTENT_EDITOR_PATH}/`) &&
+    pathname.length > CONTENT_EDITOR_PATH.length + 1
+  );
+}
 
 /** The bottom row's buttons (collapse, theme, pin): the menu items' gray, not the button's black. */
 const BOTTOM_BUTTON =
@@ -169,7 +178,19 @@ export function Sidebar() {
     chatAgentic && (pathname === CHAT_AGENTIC_HREF || pathname.startsWith(`${CHAT_AGENTIC_HREF}/`));
   const railOpen = useChatRailStore((s) => s.open);
   const setRailOpen = useChatRailStore((s) => s.setOpen);
-  const isCollapsed = onChat ? !railOpen : pinnedClosed;
+  // Focus mode: with a draft open in the editor, the sidebar starts as the
+  // icon rail so the page has the room, whatever the person pinned, and their
+  // pinned choice stays as it is. Its expand button (or the pin) opens it for
+  // this visit to the editor; leaving the editor returns to their usual state.
+  const inEditor = isEditorDraftPath(pathname);
+  const [editorOpen, setEditorOpen] = useState(false);
+  // Adjust-state-during-render: each visit to the editor starts folded.
+  const [wasInEditor, setWasInEditor] = useState(inEditor);
+  if (wasInEditor !== inEditor) {
+    setWasInEditor(inEditor);
+    setEditorOpen(false);
+  }
+  const isCollapsed = onChat ? !railOpen : inEditor ? !editorOpen : pinnedClosed;
   // A collapsed sidebar opens over the page while the pointer rests on it
   // ("peeking") and while its brand menu is open, and closes again after, on
   // Escape or on a click outside it. Never on Chat's screens: there the rail
@@ -315,6 +336,9 @@ export function Sidebar() {
     if (onChat) {
       setRailOpen(!railOpen);
       void saveChatMenuOpen(!railOpen);
+    } else if (inEditor) {
+      // For this visit only: the pinned choice is kept for the other pages.
+      setEditorOpen(!editorOpen);
     } else {
       toggleCollapse();
     }

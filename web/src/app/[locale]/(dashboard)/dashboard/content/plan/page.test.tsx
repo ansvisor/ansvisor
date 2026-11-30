@@ -68,6 +68,12 @@ vi.mock('@/i18n/navigation', () => ({
   ),
   useRouter: () => ({ push }),
 }));
+// Content's tabs are section-tabs.test.tsx's: here, where the header draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
+}));
 const brandState = vi.hoisted(() => ({
   activeBrandId: 'brand-1' as string | null,
   brands: [
@@ -912,5 +918,54 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
     getContentPlan.mockReturnValue(new Promise(() => {}));
     await renderPage();
     expect(sent().view).toEqual({});
+  });
+});
+
+/**
+ * The redesign's header: "Content" with the Plan's line under it, then
+ * Content's tabs and, at their right, the period and New content.
+ */
+describe('the header', () => {
+  const row = () => container.querySelector<HTMLElement>('[data-slot="content-tabs-row"]')!;
+  const actions = () => row().querySelector<HTMLElement>('[data-slot="content-actions"]')!;
+
+  it('titles the area Content, names the Plan for screen readers, and keeps its line', async () => {
+    await renderPage();
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Plan');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Plan');
+    expect(container.textContent).toContain('What to create, optimize or protect next.');
+    expect(container.textContent).not.toContain('Content plan');
+  });
+
+  it('puts the tabs, the period and New content in one row, New content last', async () => {
+    await renderPage();
+    expect(row().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section')).toBe(
+      '/dashboard/content',
+    );
+    const period = actions().querySelector('[role="group"][aria-label="Period"]')!;
+    expect(
+      [...period.querySelectorAll('button')].map((b) => [
+        b.getAttribute('aria-label'),
+        b.getAttribute('aria-pressed'),
+      ]),
+    ).toEqual([
+      ['Last 7 days', 'false'],
+      ['Last 30 days', 'true'],
+      ['Last 90 days', 'false'],
+    ]);
+    const buttons = [...actions().querySelectorAll('button')];
+    expect(buttons.at(-1)?.textContent).toBe('New content');
+    await act(async () => buttons.at(-1)!.click());
+    expect(dialog.props?.open).toBe(true);
+    expect(dialog.props?.preset).toBeNull();
+  });
+
+  it('keeps the title and the tabs without a brand', async () => {
+    brandState.activeBrandId = null;
+    await renderPage();
+    expect(container.querySelector('h1')?.textContent).toBe('Content: Plan');
+    expect(row().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
+    expect(container.textContent).toContain('Select a brand to see its content plan.');
   });
 });

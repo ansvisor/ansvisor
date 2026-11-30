@@ -990,4 +990,111 @@ describe('Sidebar', () => {
       expect(aside().className).toContain('transition-[width]');
     });
   });
+
+  // Focus mode: a draft open in the editor starts with the sidebar as the icon
+  // rail, the person's pinned choice untouched; opened for the visit, it is
+  // their usual sidebar again once they leave the editor.
+  describe('focus mode in the Content Editor', () => {
+    const DRAFT = '/dashboard/content/editor/d1';
+    const renderAt = (path: string) => {
+      nav.pathname = path;
+      return act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+            <Sidebar />
+          </NextIntlClientProvider>,
+        );
+      });
+    };
+    const aside = () => container.querySelector('aside')!;
+    // The page's room beside it: the editor gets the width the sidebar leaves.
+    const room = () => aside().previousElementSibling!;
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`aside button[aria-label="${label}"]`);
+    const pin = () => container.querySelector<HTMLButtonElement>('aside button[aria-pressed]');
+    const pinned = () => useSidebarStore.getState().isCollapsed;
+
+    afterEach(() => vi.useRealTimers());
+
+    it('folds a pinned sidebar to the icon rail while a draft is open, leaving the pin as it is', async () => {
+      // Pinned open (beforeEach).
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      expect(room().className).toContain('w-16');
+      expect(aside().dataset.iconsOnly).toBe('true');
+      expect(pinned()).toBe(false);
+    });
+
+    it('opens for the visit with the expand button, and folds again with collapse, the pin untouched', async () => {
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(aside().className).toContain('w-60');
+      expect(room().className).toContain('w-60');
+      expect(pinned()).toBe(false);
+      // The pin says it is open, and folds it for the visit too.
+      expect(pin()!.getAttribute('aria-pressed')).toBe('true');
+      await act(async () => button('Collapse sidebar')!.click());
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+      await act(async () => button('Keep sidebar open')!.click());
+      await act(async () => pin()!.click());
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+    });
+
+    it('returns to the person’s usual state on leaving the editor, and folds on each new visit', async () => {
+      // Pinned open: opened for the visit, then elsewhere, still open as pinned.
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      await renderAt('/dashboard/content/library');
+      expect(aside().className).toContain('w-60');
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      await renderAt('/dashboard/action-center');
+      expect(aside().className).toContain('w-60');
+
+      // Left to hide: opened for the visit, then folded again elsewhere, as they keep it.
+      useSidebarStore.setState({ isCollapsed: true });
+      await renderAt(DRAFT);
+      expect(aside().className).toContain('w-16');
+      await act(async () => button('Keep sidebar open')!.click());
+      expect(aside().className).toContain('w-60');
+      expect(pinned()).toBe(true);
+      await renderAt('/dashboard/content/library');
+      expect(aside().className).toContain('w-16');
+      expect(pinned()).toBe(true);
+    });
+
+    it('stays open for the visit from one draft to another', async () => {
+      await renderAt(DRAFT);
+      await act(async () => button('Keep sidebar open')!.click());
+      await renderAt('/dashboard/content/editor/d2');
+      expect(aside().className).toContain('w-60');
+    });
+
+    it('still opens over the page while the pointer rests on the rail', async () => {
+      vi.useFakeTimers();
+      await renderAt(DRAFT);
+      await act(async () => {
+        aside().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        vi.advanceTimersByTime(300);
+      });
+      expect(aside().className).toContain('w-60');
+      // Over the page: the editor keeps its room.
+      expect(room().className).toContain('w-16');
+      expect(pinned()).toBe(false);
+    });
+
+    it('is the usual sidebar on Content’s own pages, the Editor tab among them', async () => {
+      for (const path of [
+        '/dashboard/content/editor',
+        '/dashboard/content',
+        '/dashboard/content/library',
+        '/dashboard/content/123',
+      ]) {
+        await renderAt(path);
+        expect(aside().className, path).toContain('w-60');
+      }
+    });
+  });
 });

@@ -3539,11 +3539,15 @@
         "finish a page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. **Editor** in the sidebar takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write."
+          "text": "The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. The **Editor** tab of **Content** takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write."
+        },
+        {
+          "heading": "More room while you write",
+          "text": "While a draft is open, the sidebar folds to its icons so the page has the room. Point at the icons to open it over the page for a moment, or click **»** at their bottom to keep it open while you stay in the editor. Leaving the editor puts the sidebar back the way you keep it: whether you keep it open elsewhere doesn't change."
         },
         {
           "heading": "The header",
@@ -3654,11 +3658,11 @@
         "draft list"
       ],
       "plan": "all",
-      "updated": "2026-11-11",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Library**, under **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor."
+          "text": "The **Library**, a tab of **Content** in the sidebar, lists every page you, your teammates and the Content Agent wrote or changed in Ansvisor. Click a row to open the draft in the editor."
         },
         {
           "heading": "The tabs",
@@ -3682,7 +3686,7 @@
         },
         {
           "heading": "Export the list",
-          "text": "**Export** in the header downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:\n\n- **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.\n- **Export Word**: one document, each draft starting on a page of its own."
+          "text": "**Export**, the download icon at the right of Content's tabs beside **New content** (point at it to see its name), downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:\n\n- **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.\n- **Export Word**: one document, each draft starting on a page of its own."
         },
         {
           "heading": "Shopping path check for online shops",
@@ -3711,11 +3715,15 @@
         "content suggestions"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Opportunities** page, under **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on."
+          "text": "**Opportunities**, the first tab of **Content** in the sidebar, lists content opportunities: what to write or change so AI answers name you where they don't yet. Ansvisor suggests them on its own as tracking data comes in. An opportunity is built for a group of related prompts that one piece of content can answer, or for a single prompt. From each one you can start writing, plan it, brief it or send it on."
+        },
+        {
+          "heading": "The header and the tabs",
+          "text": "Each Content page has the **Content** title, with the page's own line under it. Under that, one row holds Content's tabs, **Opportunities**, **Plan**, **Editor** and **Library**, and on its right the page's buttons. On Opportunities these are **Export CSV** (the download icon), **Webhook Settings** (the settings icon) and **New opportunities**. Point at an icon, or tab to it, to see its name."
         },
         {
           "heading": "What the counts count",
@@ -3731,7 +3739,7 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the top right, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",
@@ -3809,11 +3817,11 @@
         "editorial plan"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Content plan**, **Plan** under **Content** in the sidebar, ranks what to create, optimize or protect next. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the top right."
+          "text": "The **Content plan**, the **Plan** tab of **Content** in the sidebar, ranks what to create, optimize or protect next. The page keeps its line under the **Content** title. It covers the last 7, 30 or 90 days: pick **7**, **30** or **90 days** at the right of Content's tabs, beside **New content**."
         },
         {
           "heading": "The four cards",
@@ -4173,11 +4181,11 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. **Editor** in the sidebar opens it too when you have no draft to go back to, or when that draft was deleted or archived."
+          "text": "**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. The **Editor** tab of **Content** opens it too when you have no draft to go back to, or when that draft was deleted or archived."
         },
         {
           "heading": "Create a new page",
@@ -5578,11 +5586,11 @@
         "what changed after publishing"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with **What Ansvisor did for you**, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe button appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change."
+          "text": "**What Ansvisor did for you** lists the changes you shipped in a month, such as a page published to your CMS, and what each one did in AI answers. Open it from **Reports** with the trophy icon beside **Generate Report**, named **What Ansvisor did for you** when you point at it, and go back with **Back to Reports**. It shows the brand you have open.\n\nThe icon appears once the brand has shipped its first change: a page your CMS confirmed after **Send to CMS**, or an agent's first go-live. Until then the page says it fills in after that first change."
         },
         {
           "heading": "What shipped means",
@@ -6730,7 +6738,7 @@
         "AI readiness check"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -6782,7 +6790,7 @@
         },
         {
           "heading": "Site Audit settings",
-          "text": "**Settings**, at the top right of the Site Audit page, holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.\n- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
+          "text": "**Site Audit settings**, the settings icon at the top right of the Site Audit page (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.\n- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
         }
       ]
     },

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
+import { ContentHeader } from '@/components/content/content-header';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { getContentDraft } from '@/lib/actions/content-drafts';
 import { CONTENT_NEW_PATH, contentEditorPath } from '@/lib/content/drafts';
@@ -12,10 +13,12 @@ import { useBrandStore } from '@/stores/use-brand-store';
 /**
  * Content › Editor: the brand's draft last opened in the editor, in this
  * browser; with none (or one deleted or archived since), a new page's start,
- * the Library with New content open.
+ * the Library with New content open. Content's header and tabs show while it
+ * looks, as on Content's other pages.
  */
 export default function ContentEditorStartPage() {
   const t = useTranslations('contentEditor.library');
+  const tNav = useTranslations('nav');
   const router = useRouter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
 
@@ -49,16 +52,18 @@ export default function ContentEditorStartPage() {
     };
   }, [activeBrandId, router]);
 
-  if (!activeBrandId) {
-    return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-muted-foreground">{t('selectBrand')}</p>
-      </div>
-    );
-  }
   return (
-    <div className="flex min-h-[400px] items-center justify-center" aria-busy="true">
-      <LoadingDots size="md" className="text-muted-foreground" />
+    <div className="space-y-6">
+      <ContentHeader page={tNav('contentEditor')} />
+      {activeBrandId ? (
+        <div className="flex min-h-[400px] items-center justify-center" aria-busy="true">
+          <LoadingDots size="md" className="text-muted-foreground" />
+        </div>
+      ) : (
+        <div className="flex min-h-[400px] items-center justify-center">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
+      )}
     </div>
   );
 }

@@ -253,9 +253,27 @@ describe('Reports', () => {
     expect(brandHasShipped).not.toHaveBeenCalled();
     await render(false, true);
     expect(brandHasShipped).toHaveBeenCalledWith('b1');
-    const link = container.querySelector('[data-action="reports.openImpact"]')!;
-    expect(link.textContent).toBe('What Ansvisor did for you');
+    const link = container.querySelector<HTMLElement>('[data-action="reports.openImpact"]')!;
     expect(link.getAttribute('href')).toBe('/dashboard/reports/impact');
+    // An icon named on hover (the redesign's header), and to screen readers by its label.
+    expect(link.getAttribute('aria-label')).toBe('What Ansvisor did for you');
+    expect(link.textContent).toBe('');
+    const span = link.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span).not.toBeNull();
+    const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+    expect(tip()).toBeNull();
+    await act(async () => {
+      span.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      span.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      span.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    expect(tip()?.textContent).toBe('What Ansvisor did for you');
+    // Generate Report stays the one word button, after it.
+    expect(
+      link.compareDocumentPosition(generate()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(generate().textContent).toBe('Generate Report');
   });
 
   it('hides What Ansvisor did for you until the brand has shipped something', async () => {

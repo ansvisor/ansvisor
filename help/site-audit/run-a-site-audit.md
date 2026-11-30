@@ -4,8 +4,8 @@ route: /dashboard/audit
 keywords: [site audit, run audit, audit a page, auto-audit, audit settings, audit again, bulk audit, audit all, your language]
 synonyms: [page audit, check my page, scan a page, AI readiness check]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -77,7 +77,7 @@ The report's categories and checks (each check's name, what it looks for, why it
 
 ## Site Audit settings
 
-**Settings**, at the top right of the Site Audit page, holds:
+**Site Audit settings**, the settings icon at the top right of the Site Audit page (point at it, or tab to it, to see its name), holds:
 
 - **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.
 - **E-mail the team after each run**: a summary e-mail after each auto-audit run.

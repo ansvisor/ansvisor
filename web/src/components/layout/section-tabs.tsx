@@ -13,7 +13,6 @@ import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
-import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 
@@ -28,7 +27,8 @@ export function sectionItemOf(section: string): NavItem | undefined {
  * added to the area's list there shows here without touching this file, and
  * the entries this person can't see (menu access, plan, brand) are left out
  * as the menu leaves them out. Shown on the area's own pages only, not on a
- * page under one (a draft open in the Editor).
+ * page under one (a draft open in the Editor). Content's header draws it on
+ * the left of its tabs row (ContentHeader), the page's actions on the right.
  */
 export function SectionTabs({ section }: { section: string }) {
   const pathname = usePathname().replace(/\/+$/, '');
@@ -51,8 +51,7 @@ export function SectionTabs({ section }: { section: string }) {
 
   return (
     <nav
-      // Its own gap below: the layout adds no wrapper (an open draft fills the page).
-      className={cn(AREA_TABS, 'mb-6')}
+      className={AREA_TABS}
       aria-label={t('sectionTabs', { section: getDashboardNavLabel(item.title, t) })}
     >
       {tabs.map((tab) => {

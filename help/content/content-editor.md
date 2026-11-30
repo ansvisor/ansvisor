@@ -4,14 +4,18 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-editor.mdx]
 ---
-The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. **Editor** in the sidebar takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write.
+The Content Editor is where pages are written. It opens from the Library, from the Plan, or when you start a page in New content. The **Editor** tab of **Content** takes you back to the draft you last opened for this brand in this browser; with none, or if that draft was deleted or archived, it opens New content. The page saves as you write.
+
+## More room while you write
+
+While a draft is open, the sidebar folds to its icons so the page has the room. Point at the icons to open it over the page for a moment, or click **»** at their bottom to keep it open while you stay in the editor. Leaving the editor puts the sidebar back the way you keep it: whether you keep it open elsewhere doesn't change.
 
 ## The header
 
