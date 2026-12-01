@@ -14,7 +14,8 @@ import type { Brand } from '@/types';
 
 /**
  * Where the demo opens: the page the product starts on, which /dashboard
- * picks: Prompts › Tracked Prompts, as for everyone (config/home.ts).
+ * picks (config/home.ts): Visibility, as the demo has a month of answers.
+ * The setup screen says only that the demo opens, not which page.
  */
 export const DEMO_START_HREF = '/dashboard';
 
@@ -33,7 +34,8 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
  * "Explore the demo" (onboarding's plan step) and "See the demo" (the
  * read-only band): the organization's demo brand, made or brought up to
  * date (POST /api/demo), shown again if it was hidden, selected, and opened
- * on the person's start page (Prompts › Tracked Prompts, as for everyone).
+ * on the person's start page (config/home.ts: Visibility for a brand with
+ * answers, as the demo is).
  * When the API can't be asked (a member's call refused), a demo brand
  * already in the list still opens. The setup started ahead (usePreloadDemo)
  * is the one waited for.
