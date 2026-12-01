@@ -21794,6 +21794,13 @@
         "finishing": "Configuratie voltooien...",
         "start": "Start met volgen met {count, plural, one {# concurrent} other {# concurrenten}}",
         "skip": "Overslaan en starten met volgen"
+      },
+      "feed": {
+        "title": "Uw productfeed",
+        "value": "Prijzen, voorraad en uw producten in AI-shoppingantwoorden vanaf dag één.",
+        "hint": "Optioneel: een Google-productfeed (XML) of een CSV-export van uw winkel, elke dag gelezen. U kunt hem ook later toevoegen via Instellingen › Integraties › Productcatalogus.",
+        "add": "Feed toevoegen en starten met volgen",
+        "skip": "Overslaan en starten met volgen"
       }
     },
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",

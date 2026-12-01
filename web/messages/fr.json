@@ -21798,6 +21798,13 @@
         "finishing": "Finalisation de la configuration...",
         "start": "Commencer le suivi avec {count, plural, one {# concurrent} other {# concurrents}}",
         "skip": "Ignorer et commencer le suivi"
+      },
+      "feed": {
+        "title": "Votre flux de produits",
+        "value": "Vos prix, vos stocks et vos produits dans les réponses shopping de l'IA dès le premier jour.",
+        "hint": "Facultatif : un flux de produits Google (XML) ou un export CSV de votre boutique, lu chaque jour. Vous pourrez aussi l'ajouter plus tard dans Paramètres › Intégrations › Catalogue de produits.",
+        "add": "Ajouter le flux et commencer le suivi",
+        "skip": "Ignorer et commencer le suivi"
       }
     },
     "description": "Gérez toutes les marques que vous suivez sur les plateformes d'IA.",

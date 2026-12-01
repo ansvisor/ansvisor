@@ -23,8 +23,12 @@ vi.mock('@/lib/actions/topic', () => ({ createTopics: vi.fn() }));
 const promptActions = vi.hoisted(() => ({ getPromptCapacity: vi.fn(), savePromptSet: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitor: vi.fn() }));
-const triggerTrackingCheck = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/tracking', () => ({ triggerTrackingCheck }));
+const catalog = vi.hoisted(() => ({ addFeedSource: vi.fn(), syncCatalogSource: vi.fn() }));
+vi.mock('@/lib/actions/catalog', () => ({ addFeedSource: catalog.addFeedSource }));
+vi.mock('@/lib/catalog-client', () => ({ syncCatalogSource: catalog.syncCatalogSource }));
+const tracking = vi.hoisted(() => ({ triggerTrackingCheck: vi.fn() }));
+vi.mock('@/lib/actions/tracking', () => tracking);
+const triggerTrackingCheck = tracking.triggerTrackingCheck;
 vi.mock('@/lib/actions/volumes', () => ({ bootstrapBrandVolumes: vi.fn() }));
 const suggestTopics = vi.hoisted(() => vi.fn());
 const detectSiteType = vi.hoisted(() => vi.fn());
@@ -347,6 +351,72 @@ describe("the new brand page's brand_add flow", () => {
       ['flow_started', { flow: 'brand_add' }],
       ['flow_failed', { flow: 'brand_add', error_code: null }],
     ]);
+  });
+});
+
+describe("an online store's product feed step", () => {
+  async function reachCompetitors(isEcommerce: boolean) {
+    suggestTopics.mockResolvedValue({ topics: ['Polo'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Polo', prompts: ['best polo shirt brands'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
+    suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce });
+    brandActions.markBrandAsEcommerce.mockResolvedValue({ industry: null, siteType: 'ecommerce' });
+    catalog.addFeedSource.mockResolvedValue({ ok: true, id: 'src1' });
+    catalog.syncCatalogSource.mockResolvedValue({ ok: true, status: 'ok' });
+    tracking.triggerTrackingCheck.mockResolvedValue({ jobId: 'j1' });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    await clickContinue();
+  }
+  const feedUrl = 'https://www.lacoste.com.tr/feed.xml';
+
+  it('is not offered to a site that is not a store', async () => {
+    await reachCompetitors(false);
+    await clickButton('Skip & start tracking');
+    expect(container.textContent).not.toContain('Your product feed');
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('comes after the competitors and adds the feed to the new brand', async () => {
+    await reachCompetitors(true);
+    await clickContinue();
+    expect(container.textContent).toContain('Your product feed');
+    expect(container.textContent).toContain(
+      'Prices, stock and your products in AI shopping answers from day one.',
+    );
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+    await type('feedUrl', feedUrl);
+    await clickButton('Add feed & start tracking');
+    expect(catalog.addFeedSource).toHaveBeenCalledExactlyOnceWith('b1', feedUrl);
+    // Read now, so its products are in the first run.
+    expect(catalog.syncCatalogSource).toHaveBeenCalledExactlyOnceWith('src1');
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('can be skipped', async () => {
+    await reachCompetitors(true);
+    await clickContinue();
+    await clickButton('Skip & start tracking');
+    expect(catalog.addFeedSource).not.toHaveBeenCalled();
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('says why a feed is refused and stays on the step', async () => {
+    await reachCompetitors(true);
+    catalog.addFeedSource.mockResolvedValue({ ok: false, code: 'invalid' });
+    await clickContinue();
+    await type('feedUrl', 'ftp://www.lacoste.com.tr/feed.xml');
+    await clickButton('Add feed & start tracking');
+    expect(container.textContent).toContain(
+      'Enter a feed address starting with http:// or https://.',
+    );
+    expect(catalog.syncCatalogSource).not.toHaveBeenCalled();
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
   });
 });
 

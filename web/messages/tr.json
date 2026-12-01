@@ -21786,6 +21786,13 @@
         "finishing": "Kurulum tamamlanıyor...",
         "start": "{count, plural, one {# rakip} other {# rakip}} ile takibe başlayın",
         "skip": "Atla ve takibe başla"
+      },
+      "feed": {
+        "title": "Ürün feed'iniz",
+        "value": "Fiyatlarınız, stok durumunuz ve ürünleriniz ilk günden AI alışveriş yanıtlarında.",
+        "hint": "İsteğe bağlı: Google ürün feed'i (XML) ya da mağazanızın CSV dışa aktarımı; her gün okunur. Daha sonra Ayarlar › Entegrasyonlar › Ürün kataloğu'ndan da ekleyebilirsiniz.",
+        "add": "Feed'i ekle ve takibe başla",
+        "skip": "Atla ve takibe başla"
       }
     },
     "description": "Yapay zeka platformlarında takip ettiğiniz tüm markaları yönetin.",

@@ -11,6 +11,8 @@ import { syncDomains } from '@/lib/actions/brand-domain';
 import { createTopics } from '@/lib/actions/topic';
 import { getPromptCapacity, savePromptSet } from '@/lib/actions/prompt';
 import { addCompetitor } from '@/lib/actions/competitor';
+import { addFeedSource } from '@/lib/actions/catalog';
+import { syncCatalogSource } from '@/lib/catalog-client';
 import { addCompetitorChoice, mergeCompetitorSuggestions } from '@/lib/competitor-list';
 import { triggerTrackingCheck } from '@/lib/actions/tracking';
 import { bootstrapBrandVolumes } from '@/lib/actions/volumes';
@@ -125,6 +127,8 @@ const COMPETITOR_LOADING_MESSAGES = [
 ] as const;
 
 const TOTAL_STEPS = 5;
+/** An online store's optional last step, its product feed (FEED_STEP), makes six. */
+const FEED_STEP = 6;
 
 /** brand_add: from this page's first step to Finish. */
 const BRAND_ADD = frictionFlow('brand_add');
@@ -144,6 +148,7 @@ export default function NewBrandPage() {
   const serverError = useServerErrorText();
   const caughtError = useCaughtErrorText();
   const tPrompts = useTranslations('onboarding.prompts');
+  const tCatalog = useTranslations('settings.catalog');
   // The state picker's own "no state" choice, ahead of the states themselves.
   const stateItems = [{ value: 'nationwide', label: t('step2.nationwide') }, ...US_STATE_ITEMS];
 
@@ -217,6 +222,13 @@ export default function NewBrandPage() {
   const [savingCompetitors, setSavingCompetitors] = useState(false);
   const [competitorLoadingMsg, setCompetitorLoadingMsg] = useState('');
   const competitorMsgIdx = useRef(0);
+  // The competitor research found the brand sells online (isEcommerce).
+  const [sellsOnline, setSellsOnline] = useState(false);
+
+  // Step 6, an online store's only
+  const [feedUrl, setFeedUrl] = useState('');
+  const [feedError, setFeedError] = useState<string | null>(null);
+  const [addingFeed, setAddingFeed] = useState(false);
 
   const currentPlan = getPlan(currentPlanId);
   const allowedScraperIds = currentPlan.limits.allowedScrapers;
@@ -550,6 +562,7 @@ export default function NewBrandPage() {
         region,
       });
       setSuggestedCompetitors((prev) => mergeCompetitorSuggestions(prev, competitors));
+      if (isEcommerce) setSellsOnline(true);
       // Kept, so Finish waits for it: it updates the prompts one by one.
       if (isEcommerce) ecommerceSetup.current = turnOnProductVisibility();
     } catch (err) {
@@ -636,7 +649,43 @@ export default function NewBrandPage() {
     return list;
   };
 
-  // ── Step 5: final save ──
+  // An online store, by the competitor research or its home page: its
+  // product feed is asked for last (step 6), and can be skipped.
+  const isOnlineStore =
+    sellsOnline ||
+    createdBrand?.shoppingModeEnabled === true ||
+    createdBrand?.siteType === 'ecommerce';
+  const totalSteps = isOnlineStore ? FEED_STEP : TOTAL_STEPS;
+
+  // ── Step 6: the product feed, as Settings › Integrations › Product catalog adds one ──
+
+  const handleAddFeed = async () => {
+    if (!createdBrand) return;
+    setAddingFeed(true);
+    setFeedError(null);
+    try {
+      const added = await addFeedSource(createdBrand.id, feedUrl);
+      // Already added: a Finish that failed after adding it, tried again.
+      if (!added.ok && added.code !== 'duplicate') {
+        setFeedError(tCatalog(`errors.${added.code}`));
+        return;
+      }
+      // Read now, so its products are in the first run; the API reads it
+      // daily from then on. Not awaited: a large feed takes a while.
+      if (added.ok) void syncCatalogSource(added.id);
+    } catch {
+      setFeedError(tCatalog('errors.failed'));
+      return;
+    } finally {
+      setAddingFeed(false);
+    }
+    await handleFinish();
+  };
+
+  // A read-only workspace opens the upgrade dialog, as Settings does.
+  const addFeed = guard(() => void handleAddFeed(), { action: tActions('addCatalogSources') });
+
+  // ── Step 5 (or 6): final save ──
 
   const handleFinish = async () => {
     if (!createdBrand) return;
@@ -806,7 +855,7 @@ export default function NewBrandPage() {
           </div>
         </div>
 
-        <StepDots current={1} total={TOTAL_STEPS} />
+        <StepDots current={1} total={totalSteps} />
       </div>
     );
   }
@@ -923,7 +972,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={2} total={TOTAL_STEPS} />
+          <StepDots current={2} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1076,7 +1125,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={3} total={TOTAL_STEPS} />
+          <StepDots current={3} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1188,7 +1237,7 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={4} total={TOTAL_STEPS} />
+          <StepDots current={4} total={totalSteps} />
           <div className="w-12" />
         </div>
       </div>
@@ -1316,12 +1365,18 @@ export default function NewBrandPage() {
                 </div>
               )}
 
-              <Button className="w-full" onClick={handleFinish} disabled={savingCompetitors}>
+              <Button
+                className="w-full"
+                onClick={isOnlineStore ? () => setStep(FEED_STEP) : handleFinish}
+                disabled={savingCompetitors}
+              >
                 {savingCompetitors ? (
                   <>
                     <Loader2 className="me-2 h-4 w-4 animate-spin" />
                     {t('step5.finishing')}
                   </>
+                ) : isOnlineStore ? (
+                  t('continue')
                 ) : selectedCompetitorCount > 0 ? (
                   t('step5.start', { count: selectedCompetitorCount })
                 ) : (
@@ -1340,7 +1395,86 @@ export default function NewBrandPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             {t('back')}
           </button>
-          <StepDots current={5} total={TOTAL_STEPS} />
+          <StepDots current={5} total={totalSteps} />
+          <div className="w-12" />
+        </div>
+      </div>
+    );
+  }
+
+  // ── Step 6: Product feed (online stores, optional) ──
+
+  if (step === FEED_STEP) {
+    const busy = addingFeed || savingCompetitors;
+    return (
+      <div className="flex min-h-svh flex-col p-6 md:p-10">
+        <div className="mx-auto w-full max-w-lg flex-1">
+          <BrandHeader name={brandName} domain={domain} />
+
+          <div className="mb-6">
+            <h1 className="text-2xl font-bold tracking-tight">{t('feed.title')}</h1>
+            <p className="text-sm text-muted-foreground mt-1">{t('feed.value')}</p>
+          </div>
+
+          <form
+            className="space-y-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addFeed();
+            }}
+          >
+            <div className="space-y-2">
+              <Label htmlFor="feedUrl">{tCatalog('urlLabel')}</Label>
+              <Input
+                id="feedUrl"
+                type="url"
+                inputMode="url"
+                placeholder={tCatalog('urlPlaceholder')}
+                maxLength={2048}
+                value={feedUrl}
+                onChange={(e) => setFeedUrl(e.target.value)}
+                autoFocus
+              />
+              <p className="text-xs text-muted-foreground">{t('feed.hint')}</p>
+            </div>
+
+            {feedError && (
+              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm">
+                {feedError}
+              </div>
+            )}
+
+            <Button type="submit" className="w-full" disabled={!feedUrl.trim() || busy}>
+              {busy ? (
+                <>
+                  <Loader2 className="me-2 h-4 w-4 animate-spin" />
+                  {t('step5.finishing')}
+                </>
+              ) : (
+                t('feed.add')
+              )}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              className="w-full"
+              onClick={handleFinish}
+              disabled={busy}
+            >
+              {t('feed.skip')}
+            </Button>
+          </form>
+        </div>
+
+        <div className="flex mx-auto w-full max-w-lg items-center justify-between mt-8">
+          <button
+            onClick={() => setStep(5)}
+            className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {t('back')}
+          </button>
+          <StepDots current={FEED_STEP} total={FEED_STEP} />
           <div className="w-12" />
         </div>
       </div>
