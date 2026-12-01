@@ -19155,6 +19155,35 @@
       "appearances": "{count, plural, one {# pojawienie się} few {# pojawienia się} many {# pojawień się} other {# pojawienia się}}",
       "brandAppearances": "{brand} • {count, plural, one {# pojawienie się} few {# pojawienia się} many {# pojawień się} other {# pojawienia się}}",
       "viewPrompt": "Zobacz szczegóły Prompt"
+    },
+    "addFeed": {
+      "title": "Dodaj feed produktowy",
+      "value": "Twoje ceny, stany magazynowe i strony produktów w odpowiedziach AI.",
+      "button": "Dodaj feed",
+      "askAdmin": "Administratorzy i Menedżerowie mogą go dodać w Ustawienia › Integracje."
+    },
+    "noCards": {
+      "collecting": "Zbieramy odpowiedzi. Karty zakupowe pojawią się tutaj, gdy tylko dotrą.",
+      "shelf": {
+        "title": "Tu pojawi się Twoja półka AI",
+        "description": "Twój udział w miejscach na produkty w zakupowych odpowiedziach AI i to, które Twoje produkty trafiły na półkę."
+      },
+      "categories": {
+        "title": "Tu pojawią się Twoje kategorie",
+        "description": "Każda kategoria Twojego katalogu, jej udział w półce i główny konkurent."
+      },
+      "products": {
+        "title": "Tu pojawią się Twoje produkty",
+        "description": "Produkty pokazane w zakupowych odpowiedziach AI albo produkty z Twojego katalogu po dodaniu feedu."
+      },
+      "readiness": {
+        "title": "Tu pojawi się lista gotowości",
+        "description": "Czego zakupy z AI potrzebują od Twojego katalogu i feedu oraz od czego zaczyna się każda poprawka."
+      },
+      "competitors": {
+        "title": "Tu pojawią się produkty konkurentów",
+        "description": "Które produkty Twoich konkurentów pokazują zakupowe odpowiedzi AI i jak często."
+      }
     }
   },
   "reports": {

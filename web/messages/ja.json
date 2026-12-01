@@ -19154,6 +19154,35 @@
       "appearances": "{count, plural, other {#件の表示}}",
       "brandAppearances": "{brand} • {count, plural, other {#件の表示}}",
       "viewPrompt": "Promptの詳細を見る"
+    },
+    "addFeed": {
+      "title": "商品フィードを追加",
+      "value": "価格、在庫、商品ページがAIの回答に反映されます。",
+      "button": "フィードを追加",
+      "askAdmin": "管理者とマネージャーは、設定 › 連携から追加できます。"
+    },
+    "noCards": {
+      "collecting": "回答を収集中です。ショッピングカードは届きしだいここに表示されます。",
+      "shelf": {
+        "title": "AIシェルフはここに表示されます",
+        "description": "AIショッピング回答の商品枠に占める貴社のシェアと、シェルフに並んだ商品です。"
+      },
+      "categories": {
+        "title": "カテゴリーはここに表示されます",
+        "description": "カタログの各カテゴリー、そのシェルフシェアと最大の競合です。"
+      },
+      "products": {
+        "title": "製品はここに表示されます",
+        "description": "AIショッピング回答に表示された商品です。フィードを追加すると、カタログの商品が表示されます。"
+      },
+      "readiness": {
+        "title": "準備状況のチェックリストはここに表示されます",
+        "description": "AIショッピングがカタログとフィードに求めることと、各修正の始め方です。"
+      },
+      "competitors": {
+        "title": "競合の製品はここに表示されます",
+        "description": "AIショッピング回答に競合のどの商品がどれくらい表示されるかです。"
+      }
     }
   },
   "reports": {

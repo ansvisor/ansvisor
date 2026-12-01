@@ -19153,6 +19153,35 @@
       "appearances": "{count, plural, one {# görünüm} other {# görünüm}}",
       "brandAppearances": "{brand} • {count, plural, one {# görünüm} other {# görünüm}}",
       "viewPrompt": "Prompt Ayrıntılarını Görüntüle"
+    },
+    "addFeed": {
+      "title": "Ürün feed'inizi ekleyin",
+      "value": "Fiyatlarınız, stok durumunuz ve ürün sayfalarınız AI yanıtlarında.",
+      "button": "Feed ekle",
+      "askAdmin": "Adminler ve yöneticiler bunu Ayarlar › Entegrasyonlar'dan ekleyebilir."
+    },
+    "noCards": {
+      "collecting": "Yanıtlar toplanıyor. Alışveriş kartları geldikçe burada görünür.",
+      "shelf": {
+        "title": "AI rafınız burada görünecek",
+        "description": "AI alışveriş yanıtlarındaki ürün yerlerinden payınız ve hangi ürünlerinizin rafa girdiği."
+      },
+      "categories": {
+        "title": "Kategorileriniz burada görünecek",
+        "description": "Kataloğunuzdaki her kategori, raf payı ve en güçlü rakibi."
+      },
+      "products": {
+        "title": "Ürünleriniz burada görünecek",
+        "description": "AI alışveriş yanıtlarının gösterdiği ürünler; feed'inizi ekleyince kataloğunuzdaki ürünler."
+      },
+      "readiness": {
+        "title": "Hazırlık listeniz burada görünecek",
+        "description": "AI alışverişin kataloğunuzdan ve feed'inizden neye ihtiyaç duyduğu ve her düzeltmenin nereden başladığı."
+      },
+      "competitors": {
+        "title": "Rakiplerinizin ürünleri burada görünecek",
+        "description": "AI alışveriş yanıtlarının rakiplerinizin hangi ürünlerini ne sıklıkla gösterdiği."
+      }
     }
   },
   "reports": {

@@ -19163,6 +19163,35 @@
       "appearances": "{count, plural, one {# aparição} other {# aparições}}",
       "brandAppearances": "{brand} • {count, plural, one {# aparição} other {# aparições}}",
       "viewPrompt": "Ver detalhes do Prompt"
+    },
+    "addFeed": {
+      "title": "Adicione seu feed de produtos",
+      "value": "Seus preços, estoque e páginas de produto nas respostas da IA.",
+      "button": "Adicionar feed",
+      "askAdmin": "Administradores e gerentes podem adicioná-lo em Configurações › Integrações."
+    },
+    "noCards": {
+      "collecting": "As respostas estão sendo coletadas. Os cards de compras aparecem aqui à medida que chegam.",
+      "shelf": {
+        "title": "Sua prateleira de IA aparecerá aqui",
+        "description": "Sua participação nos espaços de produto das respostas de compras da IA e quais dos seus produtos chegaram à prateleira."
+      },
+      "categories": {
+        "title": "Suas categorias aparecerão aqui",
+        "description": "Cada categoria do seu catálogo, sua participação na prateleira e o principal concorrente."
+      },
+      "products": {
+        "title": "Seus produtos aparecerão aqui",
+        "description": "Os produtos que as respostas de compras da IA mostraram, ou os do seu catálogo depois que você adicionar seu feed."
+      },
+      "readiness": {
+        "title": "Sua checklist de prontidão aparecerá aqui",
+        "description": "O que as compras com IA precisam do seu catálogo e feed, e onde começa cada correção."
+      },
+      "competitors": {
+        "title": "Os produtos dos seus concorrentes aparecerão aqui",
+        "description": "Quais produtos dos seus concorrentes as respostas de compras da IA mostram, e com que frequência."
+      }
     }
   },
   "reports": {

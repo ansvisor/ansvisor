@@ -19136,6 +19136,35 @@
       "appearances": "{count, plural, other {#회 노출}}",
       "brandAppearances": "{brand} • {count, plural, other {#회 노출}}",
       "viewPrompt": "Prompt 상세 보기"
+    },
+    "addFeed": {
+      "title": "제품 피드 추가",
+      "value": "가격, 재고, 제품 페이지가 AI 답변에 반영됩니다.",
+      "button": "피드 추가",
+      "askAdmin": "관리자와 매니저는 설정 › 연동에서 추가할 수 있습니다."
+    },
+    "noCards": {
+      "collecting": "답변을 수집하고 있습니다. 쇼핑 카드는 도착하는 대로 여기에 표시됩니다.",
+      "shelf": {
+        "title": "AI 진열대가 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변의 제품 자리 중 내 점유율과 진열대에 오른 내 제품입니다."
+      },
+      "categories": {
+        "title": "카테고리가 여기에 표시됩니다",
+        "description": "카탈로그의 각 카테고리와 진열대 점유율, 가장 강한 경쟁사입니다."
+      },
+      "products": {
+        "title": "제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 노출된 제품이며, 피드를 추가하면 카탈로그의 제품이 표시됩니다."
+      },
+      "readiness": {
+        "title": "준비 상태 체크리스트가 여기에 표시됩니다",
+        "description": "AI 쇼핑이 카탈로그와 피드에 필요로 하는 것과 각 수정의 시작점입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 경쟁사의 어떤 제품이 얼마나 자주 노출되는지 보여줍니다."
+      }
     }
   },
   "reports": {

@@ -18766,6 +18766,35 @@
       "appearances": "{count, plural, one {# appearance} other {# appearances}}",
       "brandAppearances": "{brand} • {count, plural, one {# appearance} other {# appearances}}",
       "viewPrompt": "View Prompt Details"
+    },
+    "addFeed": {
+      "title": "Add your product feed",
+      "value": "Your prices, stock and product pages in AI answers.",
+      "button": "Add feed",
+      "askAdmin": "Admins and managers can add it in Settings › Integrations."
+    },
+    "noCards": {
+      "collecting": "Answers are being collected. Shopping cards show here as they arrive.",
+      "shelf": {
+        "title": "Your AI shelf will show here",
+        "description": "Your share of the product slots in AI shopping answers, and which of your products made the shelf."
+      },
+      "categories": {
+        "title": "Your categories will show here",
+        "description": "Each category of your catalog, its shelf share and its top rival."
+      },
+      "products": {
+        "title": "Your products will show here",
+        "description": "The products AI shopping answers showed, or your catalog's products once your feed is added."
+      },
+      "readiness": {
+        "title": "Your readiness checklist will show here",
+        "description": "What AI shopping needs from your catalog and feed, and where each fix starts."
+      },
+      "competitors": {
+        "title": "Your competitors' products will show here",
+        "description": "Which of your competitors' products AI shopping answers show, and how often."
+      }
     }
   },
   "reports": {
