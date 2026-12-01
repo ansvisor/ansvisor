@@ -21128,7 +21128,6 @@
           "aws-cloudfront": "AI bot visits from your CDN logs.",
           "google-cloud-cdn": "AI bot visits from your CDN logs.",
           "wordpress-plugin": "AI bot visits logged by your site.",
-          "google-sheets": "Export prompts, citations and opportunities.",
           "google-docs": "Send a brief or draft to Google Docs.",
           "notion": "Send a brief or draft to Notion.",
           "zapier": "Connect Ansvisor to thousands of apps."
