@@ -54,7 +54,7 @@ export function useFirstMovesHidden(brandId: string | undefined): {
       live = false;
     };
   }, [brandId]);
-  const hidden = kept?.brandId === brandId ? kept.hidden : false;
+  const hidden = kept !== null && kept.brandId === brandId ? kept.hidden : false;
 
   const change = async (next: boolean) => {
     if (!brandId) return;
