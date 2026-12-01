@@ -398,6 +398,8 @@ export function Sidebar() {
             compact && 'justify-center px-0',
           )}
         >
+          {/* The logo alone, as the brand switcher under it names the brand
+              (owner, 2026-12-01): it still goes home, its alt names the product. */}
           <Link
             href="/dashboard"
             className={cn('flex items-center gap-2 overflow-hidden', !compact && 'min-w-0 flex-1')}
@@ -410,7 +412,6 @@ export function Sidebar() {
               className="h-6 w-6 shrink-0"
               priority
             />
-            {!compact && <span className="truncate font-semibold">{siteConfig.name}</span>}
           </Link>
           {showModes && !compact && <ModeSwitch current={mode} />}
         </div>
