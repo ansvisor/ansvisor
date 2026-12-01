@@ -543,7 +543,12 @@
       "title": "Prompt 선택",
       "intro": "추적하려는 질문을 선택하세요. 각 주제별로 일부 질문이 미리 선택되어 있습니다. 추적이 시작되면 Ansvisor가 매일 AI 플랫폼에서 해당 질문들을 실행합니다. 원하는 주제에 나만의 질문을 추가할 수도 있습니다.",
       "count": "선택됨: {total, plural, other {#개 Prompt}} 중 {picked}개",
-      "topicCount": "선택됨: {total}개 중 {picked}개"
+      "topicCount": "선택됨: {total}개 중 {picked}개",
+      "selectAll": "모두 선택",
+      "clear": "모두 해제",
+      "selectAllRoom": "'모두 선택'은 플랜에 남은 한도인 최대 {room}개의 Prompt까지 선택합니다.",
+      "selectTopic": "{topic}에서 모두 선택",
+      "clearTopic": "{topic}에서 모두 해제"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",

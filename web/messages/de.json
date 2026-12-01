@@ -543,7 +543,12 @@
       "title": "Wählen Sie Ihre Prompts",
       "intro": "Markieren Sie die Fragen, die Sie erfassen möchten: Einige aus jedem Thema sind bereits ausgewählt. Sobald das Tracking beginnt, stellt Ansvisor diese täglich auf den KI-Plattformen. Fügen Sie unter jedem Thema eigene hinzu.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
-      "topicCount": "{picked} von {total} ausgewählt"
+      "topicCount": "{picked} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "selectAllRoom": "„Alle auswählen“ markiert bis zu {room, plural, one {# Prompt} other {# Prompts}} – so viel Platz ist noch in Ihrem Tarif.",
+      "selectTopic": "Alle auswählen: {topic}",
+      "clearTopic": "Auswahl aufheben: {topic}"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",

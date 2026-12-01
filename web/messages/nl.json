@@ -543,7 +543,12 @@
       "title": "Kies uw prompts",
       "intro": "Vink de vragen aan die u wilt volgen: per onderwerp zijn er al enkele aangevinkt. Zodra het volgen start, stelt Ansvisor ze dagelijks op de AI-platforms. Voeg gerust uw eigen vragen toe onder elk onderwerp.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
-      "topicCount": "{picked} van {total} aangevinkt"
+      "topicCount": "{picked} van {total} aangevinkt",
+      "selectAll": "Alles aanvinken",
+      "clear": "Alles uitvinken",
+      "selectAllRoom": "‘Alles aanvinken’ vinkt tot {room, plural, one {# prompt} other {# prompts}} aan: zoveel ruimte heeft uw abonnement nog.",
+      "selectTopic": "Alles aanvinken in {topic}",
+      "clearTopic": "Alles uitvinken in {topic}"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",

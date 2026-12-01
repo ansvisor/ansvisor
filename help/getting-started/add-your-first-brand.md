@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
+keywords: [add brand, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-01
@@ -69,6 +69,12 @@ On **Choose your prompts**, Ansvisor writes five starter prompts for each topic 
 Tick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.
 
 Keep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own.
+
+## Tick or untick every prompt at once
+
+When you add a brand with **Add Brand**, **Select all** and **Clear** above the prompt list tick or untick every prompt. Each topic has its own **Select all** and **Clear** beside its count, so you don't have to open it first.
+
+**Select all** ticks only as many prompts as your plan has room for, a topic at a time, and says how many that is. Tick more by hand, and the rest are saved as waiting.
 
 ## Step 5: Competitors
 

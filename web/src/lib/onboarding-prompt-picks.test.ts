@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canPickMore,
+  clearPicks,
   defaultPickCount,
+  pickAll,
   pickedCount,
   promptRoom,
   withDefaultPicks,
@@ -54,5 +57,71 @@ describe('the default ticks and the plan', () => {
       defaultPickCount(10),
     );
     expect(tickedPerTopic(picks)).toEqual([2, 2, 2, 1, 1, 1, 1]);
+  });
+});
+
+describe('Select all and Clear', () => {
+  const picks = (ticked: boolean[][]) =>
+    ticked.map((row, i) => ({
+      topic: `t${i}`,
+      prompts: row.map((picked, j) => ({ text: `t${i} ${j + 1}`, picked })),
+    }));
+
+  it('ticks every prompt when the plan has room or no limit', () => {
+    const groups = picks([
+      [true, false, false],
+      [false, false],
+    ]);
+    expect(tickedPerTopic(pickAll(groups, null))).toEqual([3, 2]);
+    expect(tickedPerTopic(pickAll(groups, 50))).toEqual([3, 2]);
+  });
+
+  it("ticks up to the plan's room, a topic at a time, keeping the ticked ones", () => {
+    const groups = picks([
+      [true, false, false],
+      [false, false, false],
+      [false, false],
+    ]);
+    const all = pickAll(groups, 4);
+    expect(pickedCount(all)).toBe(4);
+    expect(all.map((g) => g.prompts.map((p) => p.picked))).toEqual([
+      [true, true, false],
+      [true, false, false],
+      [true, false],
+    ]);
+    // Nothing more past the room.
+    expect(pickAll(all, 4)).toEqual(all);
+  });
+
+  it("ticks one topic's prompts in order, within the room", () => {
+    const groups = picks([
+      [true, false],
+      [false, false, false],
+    ]);
+    expect(tickedPerTopic(pickAll(groups, null, 1))).toEqual([1, 3]);
+    expect(pickAll(groups, 3, 1)[1].prompts.map((p) => p.picked)).toEqual([true, true, false]);
+  });
+
+  it('unticks every prompt, or one topic’s', () => {
+    const groups = picks([
+      [true, true],
+      [true, false],
+    ]);
+    expect(pickedCount(clearPicks(groups))).toBe(0);
+    expect(tickedPerTopic(clearPicks(groups, 0))).toEqual([0, 1]);
+    // The prompts offered stay.
+    expect(clearPicks(groups).map((g) => g.prompts.length)).toEqual([2, 2]);
+  });
+
+  it('says whether Select all would tick anything', () => {
+    const groups = picks([
+      [true, true],
+      [true, false],
+    ]);
+    expect(canPickMore(groups, null)).toBe(true);
+    expect(canPickMore(groups, 3)).toBe(false);
+    expect(canPickMore(groups, 50, 0)).toBe(false);
+    expect(canPickMore(groups, 50, 1)).toBe(true);
+    expect(canPickMore(pickAll(groups, null), null)).toBe(false);
   });
 });

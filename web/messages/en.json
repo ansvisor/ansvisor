@@ -543,7 +543,12 @@
       "title": "Choose your prompts",
       "intro": "Tick the questions you want to track: some from each topic come ticked. Once tracking starts, Ansvisor asks them on the AI platforms daily. Add your own under any topic.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
-      "topicCount": "{picked} of {total} ticked"
+      "topicCount": "{picked} of {total} ticked",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
+      "selectTopic": "Select all prompts in {topic}",
+      "clearTopic": "Clear the prompts in {topic}"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",

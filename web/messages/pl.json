@@ -543,7 +543,12 @@
       "title": "Wybierz swoje Prompty",
       "intro": "Zaznacz pytania, które chcesz śledzić: część z każdego tematu jest już zaznaczona. Po rozpoczęciu śledzenia Ansvisor zadaje je na platformach AI codziennie. Możesz dodać własne w dowolnym temacie.",
       "count": "Zaznaczono {picked} z {total, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptów}}",
-      "topicCount": "Zaznaczono {picked} z {total}"
+      "topicCount": "Zaznaczono {picked} z {total}",
+      "selectAll": "Zaznacz wszystko",
+      "clear": "Odznacz wszystko",
+      "selectAllRoom": "„Zaznacz wszystko” zaznacza najwyżej {room} – tyle Promptów zmieści jeszcze Twój plan.",
+      "selectTopic": "Zaznacz wszystko w temacie {topic}",
+      "clearTopic": "Odznacz wszystko w temacie {topic}"
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",

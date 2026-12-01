@@ -543,7 +543,12 @@
       "title": "Choisissez vos prompts",
       "intro": "Cochez les questions que vous souhaitez suivre : certaines sont déjà cochées pour chaque sujet. Dès que le suivi démarre, Ansvisor les pose quotidiennement sur les plateformes d'IA. Ajoutez les vôtres sous n'importe quel sujet.",
       "count": "{picked} sur {total, plural, one {# prompt coché} other {# prompts cochés}}",
-      "topicCount": "{picked} sur {total} cochés"
+      "topicCount": "{picked} sur {total} cochés",
+      "selectAll": "Tout cocher",
+      "clear": "Tout décocher",
+      "selectAllRoom": "« Tout cocher » coche jusqu'à {room, plural, one {# prompt} other {# prompts}}, la place restante de votre forfait.",
+      "selectTopic": "Tout cocher dans {topic}",
+      "clearTopic": "Tout décocher dans {topic}"
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",

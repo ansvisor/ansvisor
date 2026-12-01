@@ -543,7 +543,12 @@
       "title": "Prompt'larınızı seçin",
       "intro": "Takip etmek istediğiniz soruları işaretleyin: her konudan bazıları işaretli gelir. Takip başladığında Ansvisor bu soruları AI platformlarında günlük olarak sorar. Herhangi bir konunun altına kendi sorularınızı ekleyin.",
       "count": "{picked} / {total, plural, one {# prompt} other {# prompt}} işaretlendi",
-      "topicCount": "{picked} / {total} işaretlendi"
+      "topicCount": "{picked} / {total} işaretlendi",
+      "selectAll": "Tümünü seç",
+      "clear": "Temizle",
+      "selectAllRoom": "“Tümünü seç” en fazla {room, plural, one {# Prompt} other {# Prompt}} işaretler: planınızda kalan yer bu kadar.",
+      "selectTopic": "{topic} konusunda tümünü seç",
+      "clearTopic": "{topic} konusundaki işaretleri temizle"
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",

@@ -210,14 +210,14 @@ describe("the new brand page's market step", () => {
 });
 
 describe("the new brand page's prompts step", () => {
-  async function reachPrompts() {
+  async function reachPrompts(capacity = { maxPrompts: 50, used: 0 }) {
     suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
     generatePromptsFromTopics.mockResolvedValue({
       topicPrompts: [
         { topic: 'Coffee', prompts: ['best coffee beans', 'cheapest coffee grinder'] },
       ],
     });
-    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.getPromptCapacity.mockResolvedValue(capacity);
     promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
     suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce: false });
     await render(false);
@@ -231,6 +231,35 @@ describe("the new brand page's prompts step", () => {
     await reachPrompts();
     expect(container.textContent).toContain('2 of 2 prompts ticked');
     expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true']);
+  });
+
+  it('clears and selects every prompt at once', async () => {
+    await reachPrompts();
+    await clickButton('Clear');
+    expect(container.textContent).toContain('0 of 2 prompts ticked');
+    expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    await clickButton('Select all');
+    expect(container.textContent).toContain('2 of 2 prompts ticked');
+  });
+
+  it("selects all within the plan's room", async () => {
+    await reachPrompts({ maxPrompts: 10, used: 9 });
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect(container.textContent).toContain('Select all ticks up to 1 prompt, the room left');
+    await clickButton('Clear');
+    await clickButton('Select all');
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect(container.textContent).not.toContain('saved as waiting');
+  });
+
+  it("selects and clears one topic's prompts from its header", async () => {
+    await reachPrompts();
+    const byLabel = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    await act(async () => byLabel('Clear the prompts in Coffee').click());
+    expect(container.textContent).toContain('0 of 2 prompts ticked');
+    await act(async () => byLabel('Select all prompts in Coffee').click());
+    expect(container.textContent).toContain('2 of 2 prompts ticked');
   });
 
   it('saves only the ticked prompts', async () => {
