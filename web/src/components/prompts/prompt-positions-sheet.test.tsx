@@ -52,7 +52,7 @@ const answer = (over: Partial<PositionAnswer> & { createdAt: string }): Position
   ...over,
 });
 
-function data({ locked = false, unanswered = false } = {}): PromptPositionsData {
+function data({ locked = false, unanswered = false, slots = false } = {}): PromptPositionsData {
   const { summary, platforms } = summarizePositions(
     [
       answer({
@@ -86,6 +86,18 @@ function data({ locked = false, unanswered = false } = {}): PromptPositionsData 
               access: { state: 'locked' as const, requiredPlan: 'growth' as const },
             },
           ]
+        : []),
+      // Platforms sold as tracking slots: Grok's sentence is short, Claude's long.
+      ...(slots
+        ? (['grok-web', 'claude-web'] as const).map((id) => ({
+            id,
+            label: id === 'grok-web' ? 'Grok' : 'Claude',
+            access: {
+              state: 'locked' as const,
+              requiredPlan: 'growth' as const,
+              addSlots: true as const,
+            },
+          }))
         : []),
     ],
     WEEK,
@@ -242,6 +254,25 @@ describe('PromptPositionsSheet', () => {
       'Answer counts cover the platforms your plan includes.',
     );
   });
+
+  it.each(['7d', '24h'] as const)(
+    'puts Add slots on its own row under the sentence, however short (%s)',
+    async (preset) => {
+      getPromptPositions.mockResolvedValue(data({ slots: true }));
+      await open(preset);
+      for (const id of ['grok-web', 'claude-web']) {
+        const row = document.querySelector<HTMLElement>(`[data-locked="${id}"]`)!;
+        // A column: the sentence first, the button under it at the start.
+        expect(row.className).toContain('flex-col');
+        expect(row.className).toContain('items-start');
+        expect(row.className).not.toContain('justify-between');
+        const [sentence, button] = [...row.children];
+        expect(sentence.textContent).toContain('Not in your plan yet');
+        expect(button.textContent).toBe('Add slots');
+        expect(button.getAttribute('href')).toBe('/dashboard/settings/billing#plan-add-ons');
+      }
+    },
+  );
 
   it("shows a day's positions in a tooltip when its block is hovered", async () => {
     await open();
