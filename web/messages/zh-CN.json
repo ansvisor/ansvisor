@@ -11228,7 +11228,11 @@
       "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议。",
       "trackTopicTitle": "追踪“{topic}”的 Prompt",
       "trackPromptTitle": "追踪“{prompt}”",
-      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}"
+      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}",
+      "hide": "隐藏建议",
+      "show": "显示建议",
+      "hideFailed": "无法隐藏建议，请重试。",
+      "showFailed": "无法显示建议，请重试。"
     },
     "opportunities": {
       "title": "机会",

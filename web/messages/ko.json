@@ -11255,7 +11255,11 @@
       "createContentHint": "추적 중인 Prompt가 받은 답변을 바탕으로 이 주제의 콘텐츠 제안을 작성합니다.",
       "trackTopicTitle": "“{topic}” Prompt 추적하기",
       "trackPromptTitle": "“{prompt}” 추적하기",
-      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}"
+      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}",
+      "hide": "제안 숨기기",
+      "show": "제안 보기",
+      "hideFailed": "제안을 숨기지 못했습니다. 다시 시도하세요.",
+      "showFailed": "제안을 표시하지 못했습니다. 다시 시도하세요."
     },
     "opportunities": {
       "title": "기회",

@@ -246,6 +246,22 @@ describe('hideCard', () => {
   });
 });
 
+describe('the Overview’s "What to do first" band', () => {
+  it('hides for good, beside the person’s other cards, and shows again', async () => {
+    db.row = { hidden: { setup: null } };
+    expect(await hideCard(BRAND, 'first-moves', null)).toEqual({ ok: true });
+    expect(db.upserts[0].row.hidden).toEqual({ setup: null, 'first-moves': null });
+    db.row = { hidden: db.upserts[0].row.hidden };
+    expect(await showCard(BRAND, 'first-moves')).toEqual({ ok: true });
+    expect(db.upserts[1].row.hidden).toEqual({ setup: null });
+  });
+
+  it('is read back as hidden', async () => {
+    db.row = { nav_seen: {}, focus: [], hidden: { 'first-moves': null } };
+    expect((await readUserBrandState(BRAND))!.hidden).toEqual({ 'first-moves': null });
+  });
+});
+
 describe('showCard', () => {
   it('shows a hidden card again, keeping the other cards hidden and dropping expired ones', async () => {
     db.row = { hidden: { setup: null, prompts_check: null, [`skip:${A1}`]: later(-1) } };

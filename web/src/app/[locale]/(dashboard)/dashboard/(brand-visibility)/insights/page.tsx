@@ -78,7 +78,7 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import { formatWindowBound } from './kpi-format';
 import { KpiRows } from './_kpi-cards';
-import { FirstMovesBand } from './_first-moves';
+import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
 import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { DataHealthCard } from './_data-health';
@@ -461,6 +461,8 @@ export default function InsightsPage() {
   // Keyed on the id, not the brand object: the store hands out a new object
   // for the same brand, and a new loadData re-runs the load effect below.
   const brandId = brand?.id;
+  // Whether the person hid "What to do first" on this brand, read with the page's data.
+  const firstMoves = useFirstMovesHidden(brandId);
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -1032,7 +1034,7 @@ export default function InsightsPage() {
 
               {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
                   summary line (VIS-006) as "Since yesterday", and up to three moves, from
-                  what the page already read. */}
+                  what the page already read. Hidden, the summary line alone. */}
               <FirstMovesBand
                 brandId={brand.id}
                 period={sincePeriod(filters.datePreset)}
@@ -1046,6 +1048,9 @@ export default function InsightsPage() {
                 opportunities={opportunities ?? null}
                 handled={handledSuggestions}
                 onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
+                hidden={firstMoves.hidden}
+                onHide={firstMoves.hide}
+                onShow={firstMoves.show}
               />
 
               {/* KPI cards (VIS-003): four larger ones, then five smaller. */}

@@ -11273,7 +11273,11 @@
       "createContentHint": "追跡中のPromptが得た回答から、このトピックのコンテンツ提案を作成します。",
       "trackTopicTitle": "「{topic}」のPromptを追跡",
       "trackPromptTitle": "「{prompt}」を追跡",
-      "untracked": "{count, plural, other {未追跡のPrompt #件}}"
+      "untracked": "{count, plural, other {未追跡のPrompt #件}}",
+      "hide": "提案を非表示",
+      "show": "提案を表示",
+      "hideFailed": "提案を非表示にできませんでした。もう一度お試しください。",
+      "showFailed": "提案を表示できませんでした。もう一度お試しください。"
     },
     "opportunities": {
       "title": "機会",

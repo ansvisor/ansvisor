@@ -11280,7 +11280,11 @@
       "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts.",
       "trackTopicTitle": "Volg de prompts van “{topic}”",
       "trackPromptTitle": "Volg “{prompt}”",
-      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}"
+      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}",
+      "hide": "Suggesties verbergen",
+      "show": "Suggesties tonen",
+      "hideFailed": "De suggesties konden niet worden verborgen. Probeer het opnieuw.",
+      "showFailed": "De suggesties konden niet worden getoond. Probeer het opnieuw."
     },
     "opportunities": {
       "title": "Kansen",

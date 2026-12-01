@@ -68,6 +68,18 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn(), warning: vi.fn() } }));
+// The person's own UI state: whether they hid "What to do first".
+const userState = vi.hoisted(() => ({
+  hidden: {} as Record<string, string | null>,
+  readUserBrandState: vi.fn(),
+  hideCard: vi.fn(),
+  showCard: vi.fn(),
+}));
+vi.mock('@/lib/actions/user-brand-state', () => ({
+  readUserBrandState: userState.readUserBrandState,
+  hideCard: userState.hideCard,
+  showCard: userState.showCard,
+}));
 // The sections themselves have their own tests: here, which of them shows.
 vi.mock('./_kpi-cards', () => ({ KpiRows: () => <div>KPI CARDS</div> }));
 vi.mock('./_summary-line', () => ({ SummaryLine: () => <p>SUMMARY</p> }));
@@ -233,6 +245,17 @@ beforeEach(() => {
   actions.getTopics.mockClear();
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
+  userState.hidden = {};
+  userState.readUserBrandState.mockReset();
+  userState.readUserBrandState.mockImplementation(async () => ({
+    navSeen: {},
+    focus: [],
+    hidden: userState.hidden,
+  }));
+  userState.hideCard.mockReset();
+  userState.hideCard.mockResolvedValue({ ok: true });
+  userState.showCard.mockReset();
+  userState.showCard.mockResolvedValue({ ok: true });
   window.history.replaceState(null, '', '/dashboard/insights');
   useBrandStore.setState({
     brands: [{ id: 'b1', name: 'Brewline Coffee', slug: 'brewline', domains: [] } as never],
@@ -908,5 +931,50 @@ describe('what to do first', () => {
     await render();
     expect(band()).toBeNull();
     expect(container.textContent).toContain('SUMMARY');
+  });
+
+  describe('hidden by the person', () => {
+    const hidden = () => container.querySelector('[data-slot="first-moves-hidden"]');
+    const hide = () =>
+      container.querySelector<HTMLButtonElement>('button[aria-label="Hide suggestions"]');
+
+    it('Hide folds the whole band, the goal too, into the summary line, kept for the person', async () => {
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(userState.readUserBrandState).toHaveBeenCalledWith('b1');
+      expect(hide()!.getAttribute('data-action')).toBe('visibility.firstMovesHide');
+      await act(async () => hide()!.click());
+      expect(userState.hideCard).toHaveBeenCalledWith('b1', 'first-moves', null);
+      expect(band()).toBeNull();
+      expect(container.querySelector('[data-slot="first-moves-goal"]')).toBeNull();
+      expect(container.textContent).not.toContain('Your next goal');
+      expect(hidden()!.textContent).toContain('SUMMARY');
+      expect(container.textContent!.match(/SUMMARY/g)).toHaveLength(1);
+      // The keyboard lands on what brings it back.
+      expect(document.activeElement).toBe(action('firstMovesShow'));
+    });
+
+    it('stays hidden on the next visit, and Show suggestions brings it back', async () => {
+      userState.hidden = { 'first-moves': null };
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(band()).toBeNull();
+      expect(action('firstMovesShow')!.textContent).toBe('Show suggestions');
+      await act(async () => action('firstMovesShow')!.click());
+      expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves');
+      expect(hidden()).toBeNull();
+      expect(band()).not.toBeNull();
+      expect(document.activeElement).toBe(hide());
+    });
+
+    it('goes back, with a toast, when the choice does not save', async () => {
+      const { toast } = await import('sonner');
+      userState.hideCard.mockResolvedValue({ ok: false, error: 'failed' });
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      await act(async () => hide()!.click());
+      expect(band()).not.toBeNull();
+      expect(toast.error).toHaveBeenCalledWith("Couldn't hide the suggestions. Try again.");
+    });
   });
 });

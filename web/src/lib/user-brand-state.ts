@@ -70,9 +70,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  *   topic:<key>    "New area to track", Not now; the key names the topic:
  *                  1–120 characters, no control characters, trimmed
  *   skip:<id>      a focus card's "Skip for now"; the id is the action's
+ *   first-moves    Brand Visibility › Overview's "What to do first" band
  */
 const HIDDEN_KEY =
-  /^(?:setup|prompts_check|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
+  /^(?:setup|prompts_check|first-moves|topic:[^\s\p{Cc}](?:[^\p{Cc}]{0,118}[^\s\p{Cc}])?|skip:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/u;
 
 export function isNavArea(value: unknown): value is NavArea {
   return typeof value === 'string' && (NAV_AREAS as readonly string[]).includes(value);
@@ -87,6 +88,9 @@ export const isUuid = (value: unknown): value is string =>
 
 /** The key a focus card's "Skip for now" hides. */
 export const skipKey = (actionId: string) => `skip:${actionId.toLowerCase()}`;
+
+/** The key the Overview's "What to do first" band hides under, for good until shown again. */
+export const FIRST_MOVES_CARD = 'first-moves';
 
 /** The key "New area to track"'s Not now snoozes. */
 export const topicKey = (key: string) => `topic:${key.trim()}`;

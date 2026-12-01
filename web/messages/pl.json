@@ -11274,7 +11274,11 @@
       "createContentHint": "Pisze propozycję treści dla tego tematu na podstawie odpowiedzi na jego śledzone Prompty.",
       "trackTopicTitle": "Śledź Prompty z tematu „{topic}”",
       "trackPromptTitle": "Śledź „{prompt}”",
-      "untracked": "{count, plural, one {# Prompt, którego nie śledzisz} few {# Prompty, których nie śledzisz} many {# Promptów, których nie śledzisz} other {# Promptu, których nie śledzisz}}"
+      "untracked": "{count, plural, one {# Prompt, którego nie śledzisz} few {# Prompty, których nie śledzisz} many {# Promptów, których nie śledzisz} other {# Promptu, których nie śledzisz}}",
+      "hide": "Ukryj sugestie",
+      "show": "Pokaż sugestie",
+      "hideFailed": "Nie udało się ukryć sugestii. Spróbuj ponownie.",
+      "showFailed": "Nie udało się pokazać sugestii. Spróbuj ponownie."
     },
     "opportunities": {
       "title": "Szanse",

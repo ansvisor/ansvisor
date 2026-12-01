@@ -11278,7 +11278,11 @@
       "createContentHint": "Escribe una sugerencia de contenido para este tema a partir de las respuestas que obtienen sus prompts rastreados.",
       "trackTopicTitle": "Rastree los prompts de «{topic}»",
       "trackPromptTitle": "Rastree «{prompt}»",
-      "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}"
+      "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}",
+      "hide": "Ocultar sugerencias",
+      "show": "Mostrar sugerencias",
+      "hideFailed": "No se pudieron ocultar las sugerencias. Inténtalo de nuevo.",
+      "showFailed": "No se pudieron mostrar las sugerencias. Inténtalo de nuevo."
     },
     "opportunities": {
       "title": "Oportunidades",

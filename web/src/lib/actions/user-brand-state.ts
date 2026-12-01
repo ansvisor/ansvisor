@@ -193,8 +193,8 @@ export async function setFocus(
 /**
  * Hides a card for the person on the brand until `until`, or for good with
  * null: "Finish setting up" (setup), the first day's prompt check
- * (prompts_check), "New area to track" (topic:<key>) or a focus card
- * (skip:<action id>). `until` must be ahead. Cards whose time has passed
+ * (prompts_check), "New area to track" (topic:<key>), a focus card
+ * (skip:<action id>) or the Overview's "What to do first" band (first-moves). `until` must be ahead. Cards whose time has passed
  * are dropped as it is kept.
  */
 export async function hideCard(
