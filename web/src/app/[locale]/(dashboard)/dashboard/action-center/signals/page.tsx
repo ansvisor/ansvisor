@@ -57,6 +57,7 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { intlLocaleOf } from '@/lib/format';
 import { toCsv } from '@/lib/csv';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -491,7 +492,7 @@ function SignalsContent({ brand }: { brand: Brand }) {
                 : 'bg-card text-foreground hover:bg-muted',
             )}
           >
-            {preset}
+            {rangePresetShortLabel(preset, common)}
           </button>
         ))}
       </div>

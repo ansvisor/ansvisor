@@ -762,7 +762,16 @@
     "sourceCompetitors": "Competitors",
     "sourceThirdParty": "Third-Party",
     "all": "All",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "rangePhrase": {
+      "hours": "last {count, plural, one {hour} other {# hours}}",
+      "days": "last {count, plural, one {day} other {# days}}",
+      "selected": "selected range"
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -16858,9 +16867,13 @@
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
         "volume": "Estimated monthly AI searches for this prompt, as a range. Grey when the confidence is low; those sort after the rest.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
-        "runs": "AI answers collected over the {range}. One run is one AI platform answering this prompt once.",
+        "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
         "lastRun": "When this prompt was last checked."
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# answer} other {# answers}} from {platforms, plural, one {# platform} other {# platforms}}"
       },
       "improving": {
         "label": "{code} · Improving",
@@ -17235,12 +17248,6 @@
       "updateFailed": "Failed to update status"
     },
     "detail": {
-      "presets": {
-        "24h": "24h",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Unknown",
       "sentiment": {
         "positive": "positive",

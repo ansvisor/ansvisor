@@ -762,7 +762,16 @@
     "sourceCompetitors": "Mitbewerber",
     "sourceThirdParty": "Drittanbieter",
     "all": "Alle",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count} Std.",
+      "days": "{count} T."
+    },
+    "rangePhrase": {
+      "hours": "letzte {count, plural, one {Stunde} other {# Stunden}}",
+      "days": "letzte {count, plural, one {Tag} other {# Tage}}",
+      "selected": "gewählter Zeitraum"
+    }
   },
   "nav": {
     "overview": "Übersicht",
@@ -17257,7 +17266,7 @@
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
         "volume": "Geschätzte monatliche KI-Suchanfragen für diesen Prompt als Spanne. Grau bei geringer Konfidenz; diese werden nach den übrigen sortiert.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
-        "runs": "KI-Antworten, die über den {range} erfasst wurden. Ein Durchlauf entspricht der einmaligen Beantwortung dieses Prompts durch eine KI-Plattform.",
+        "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde."
       },
@@ -17265,6 +17274,10 @@
         "label": "{code} · Verbessern",
         "title": "Tab „Verbessern“ öffnen · {code} wird weiterhin getrackt",
         "aria": "{code} · Verbessern: Tab „Verbessern“ öffnen"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# Plattform} other {# Plattformen}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# Antwort} other {# Antworten}} von {platforms, plural, one {# Plattform} other {# Plattformen}}"
       }
     },
     "locations": {
@@ -17634,12 +17647,6 @@
       "updateFailed": "Status konnte nicht aktualisiert werden"
     },
     "detail": {
-      "presets": {
-        "24h": "24 Std.",
-        "7d": "7 T.",
-        "30d": "30 T.",
-        "90d": "90 T."
-      },
       "unknownModel": "Unbekannt",
       "sentiment": {
         "positive": "positiv",

@@ -762,7 +762,16 @@
     "sourceCompetitors": "경쟁사",
     "sourceThirdParty": "서드파티",
     "all": "전체",
-    "upgrade": "업그레이드"
+    "upgrade": "업그레이드",
+    "rangePreset": {
+      "hours": "{count}시간",
+      "days": "{count}일"
+    },
+    "rangePhrase": {
+      "hours": "지난 {count}시간",
+      "days": "지난 {count}일",
+      "selected": "선택한 기간"
+    }
   },
   "nav": {
     "overview": "개요",
@@ -17228,7 +17237,7 @@
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
         "volume": "이 프롬프트의 월간 예상 AI 검색량 범위입니다. 신뢰도가 낮으면 회색으로 표시되며, 다른 항목 뒤에 정렬됩니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
-        "runs": "{range} 동안 수집된 AI 답변 수입니다. 1회 실행은 하나의 AI 플랫폼이 이 프롬프트에 한 번 답변한 것을 의미합니다.",
+        "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다."
       },
@@ -17236,6 +17245,10 @@
         "label": "{code} · 개선 중",
         "title": "개선 탭 열기 · {code}은(는) 계속 추적 중입니다",
         "aria": "{code} · 개선 중: 개선 탭 열기"
+      },
+      "runsCell": {
+        "even": "플랫폼 {platforms}개 × {times}회 = {runs}",
+        "uneven": "플랫폼 {platforms}개에서 답변 {runs}개"
       }
     },
     "locations": {
@@ -17605,12 +17618,6 @@
       "updateFailed": "상태를 업데이트하지 못했습니다"
     },
     "detail": {
-      "presets": {
-        "24h": "24시간",
-        "7d": "7일",
-        "30d": "30일",
-        "90d": "90일"
-      },
       "unknownModel": "알 수 없음",
       "sentiment": {
         "positive": "긍정",

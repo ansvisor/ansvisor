@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { DatePicker } from '@/components/ui/date-picker';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import type { DateRangePreset } from '@/config/date-presets';
 
 /**
@@ -20,12 +21,6 @@ import type { DateRangePreset } from '@/config/date-presets';
  */
 
 export { ALL_DATE_PRESETS, type DateRangePreset } from '@/config/date-presets';
-
-export function dateRangePresetLabel(preset: DateRangePreset, t: (key: string) => string): string {
-  if (preset === 'custom') return t('custom');
-  if (preset === 'all') return t('all');
-  return preset;
-}
 
 export interface DateRangeFilterProps<P extends string = DateRangePreset> {
   value: P;
@@ -102,7 +97,7 @@ export function DateRangeFilter<P extends string = DateRangePreset>({
                   : 'bg-card hover:bg-muted text-foreground',
               )}
             >
-              {dateRangePresetLabel(preset as DateRangePreset, t)}
+              {rangePresetShortLabel(preset, t)}
             </button>
           ))}
         </div>

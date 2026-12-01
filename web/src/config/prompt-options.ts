@@ -290,10 +290,3 @@ export function resolvePromptRange(
   const days = preset === '24h' ? 1 : Number(preset.slice(0, -1));
   return { from: new Date(now - days * dayMs).toISOString(), days };
 }
-
-/** Human label for the resolved window, used in table tooltips and exports. */
-export function promptRangeLabel(preset: PromptRangePreset): string {
-  if (preset === '24h') return 'last 24 hours';
-  if (preset === 'custom') return 'the selected range';
-  return `last ${preset.slice(0, -1)} days`;
-}

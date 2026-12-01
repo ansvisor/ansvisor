@@ -762,7 +762,16 @@
     "sourceCompetitors": "Concorrentes",
     "sourceThirdParty": "Terceiros",
     "all": "Tudo",
-    "upgrade": "Fazer upgrade"
+    "upgrade": "Fazer upgrade",
+    "rangePreset": {
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {última hora} other {últimas # horas}}",
+      "days": "{count, plural, one {último dia} other {últimos # dias}}",
+      "selected": "período selecionado"
+    }
   },
   "nav": {
     "overview": "Visão geral",
@@ -17255,7 +17264,7 @@
         "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
         "volume": "Estimativa de pesquisas mensais de IA para este prompt, como um intervalo. Em cinza quando a confiança for baixa; esses são ordenados após os demais.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
-        "runs": "Respostas de IA coletadas durante o {range}. Uma execução é uma plataforma de IA respondendo a este prompt uma vez.",
+        "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
         "added": "Quando este prompt foi adicionado.",
         "lastRun": "Quando este prompt foi verificado pela última vez."
       },
@@ -17263,6 +17272,10 @@
         "label": "{code} · Otimizando",
         "title": "Abrir a aba Otimizar · {code} ainda está sendo monitorado",
         "aria": "{code} · Otimizando: abrir a aba Otimizar"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plataforma} other {# plataformas}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# resposta} other {# respostas}} de {platforms, plural, one {# plataforma} other {# plataformas}}"
       }
     },
     "locations": {
@@ -17632,12 +17645,6 @@
       "updateFailed": "Não foi possível atualizar o status"
     },
     "detail": {
-      "presets": {
-        "24h": "24h",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Desconhecido",
       "sentiment": {
         "positive": "positivo",

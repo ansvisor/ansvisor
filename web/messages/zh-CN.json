@@ -762,7 +762,16 @@
     "sourceCompetitors": "竞品",
     "sourceThirdParty": "第三方",
     "all": "全部",
-    "upgrade": "升级"
+    "upgrade": "升级",
+    "rangePreset": {
+      "hours": "{count}小时",
+      "days": "{count}天"
+    },
+    "rangePhrase": {
+      "hours": "过去 {count} 小时",
+      "days": "过去 {count} 天",
+      "selected": "所选时间范围"
+    }
   },
   "nav": {
     "overview": "概览",
@@ -17201,7 +17210,7 @@
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
         "volume": "此 Prompt 的预估每月 AI 搜索量（区间范围）。置信度低时显示为灰色，排序时排在其他项之后。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
-        "runs": "在 {range} 内收集的 AI 回答。一次运行代表一个 AI 平台对此 Prompt 回答一次。",
+        "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
         "lastRun": "此 Prompt 上次检查的时间。"
       },
@@ -17209,6 +17218,10 @@
         "label": "{code} · 优化中",
         "title": "打开“优化”标签页 · 仍在追踪 {code}",
         "aria": "{code} · 优化中：打开“优化”标签页"
+      },
+      "runsCell": {
+        "even": "{platforms} 个平台 × {times} 次 = {runs}",
+        "uneven": "来自 {platforms} 个平台的 {runs} 个回答"
       }
     },
     "locations": {
@@ -17578,12 +17591,6 @@
       "updateFailed": "更新状态失败"
     },
     "detail": {
-      "presets": {
-        "24h": "24小时",
-        "7d": "7天",
-        "30d": "30天",
-        "90d": "90天"
-      },
       "unknownModel": "未知",
       "sentiment": {
         "positive": "正面",
