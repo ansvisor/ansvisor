@@ -19607,6 +19607,24 @@
       "requests": "الطلبات"
     },
     "chatSettings": "الدردشة",
+    "brandsSection": {
+      "title": "العلامات التجارية",
+      "description": "اسم كل علامة تجارية ونطاقاتها وتتبّعها ومنافسوها والأشخاص.",
+      "breadcrumb": "مسار التنقل",
+      "columns": {
+        "brand": "العلامة التجارية",
+        "domain": "النطاق",
+        "market": "السوق",
+        "prompts": "Prompts",
+        "status": "الحالة",
+        "open": "فتح"
+      },
+      "tracking": "قيد التتبّع",
+      "paused": "متوقف مؤقتًا",
+      "open": "فتح",
+      "openLabel": "فتح إعدادات {name}",
+      "planLine": "{count} من {max} علامات تجارية في خطتك."
+    },
     "nav": {
       "label": "أقسام الإعدادات",
       "back": "الإعدادات",

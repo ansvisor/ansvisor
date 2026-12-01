@@ -19,6 +19,7 @@ import { isPageType, type PageType } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
 import { SITE_PAGE_TYPES, SITE_TYPES, isSiteType, type SiteType } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { brandSettingsPath } from '@/lib/brand-path';
 
 /**
  * The draft's page type in the editor's header (CE-023): detected from the
@@ -137,10 +138,7 @@ export function PageTypeMenu({
         <p className="px-1.5 py-1 text-xs text-muted-foreground">
           {detected ? t('pageType.detectedHint') : t('pageType.pickedHint')}
         </p>
-        <DropdownMenuItem
-          render={<Link href={`/dashboard/brands/${brandId}/settings`} />}
-          className="text-xs"
-        >
+        <DropdownMenuItem render={<Link href={brandSettingsPath(brandId)} />} className="text-xs">
           <Settings className="h-3.5 w-3.5" />
           {t('pageType.siteSettings')}
         </DropdownMenuItem>

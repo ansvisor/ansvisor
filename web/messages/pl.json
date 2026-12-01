@@ -19616,6 +19616,24 @@
       "requests": "Prośby"
     },
     "chatSettings": "Czat",
+    "brandsSection": {
+      "title": "Marki",
+      "description": "Nazwa, domeny, śledzenie, konkurenci i osoby każdej marki.",
+      "breadcrumb": "Ścieżka nawigacji",
+      "columns": {
+        "brand": "Marka",
+        "domain": "Domena",
+        "market": "Rynek",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Otwórz"
+      },
+      "tracking": "Śledzona",
+      "paused": "Wstrzymano",
+      "open": "Otwórz",
+      "openLabel": "Otwórz ustawienia marki {name}",
+      "planLine": "{count} z {max, plural, one {# marki} few {# marek} many {# marek} other {# marki}} w Twoim planie."
+    },
     "nav": {
       "label": "Sekcje ustawień",
       "back": "Ustawienia",

@@ -5780,7 +5780,7 @@ describe('the side panel', () => {
         li.textContent?.includes('Approve 1 brand fact'),
       )!;
       expect(todo.querySelector('a')!.getAttribute('href')).toBe(
-        `/dashboard/brands/${draft().brandId}/settings?tab=facts`,
+        `/dashboard/settings/brands/${draft().brandId}?tab=facts`,
       );
     });
 

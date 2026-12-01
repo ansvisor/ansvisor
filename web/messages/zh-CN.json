@@ -19573,6 +19573,24 @@
       "requests": "申请"
     },
     "chatSettings": "聊天",
+    "brandsSection": {
+      "title": "品牌",
+      "description": "每个品牌的名称、域名、跟踪、竞争对手和成员。",
+      "breadcrumb": "面包屑导航",
+      "columns": {
+        "brand": "品牌",
+        "domain": "域名",
+        "market": "市场",
+        "prompts": "Prompts",
+        "status": "状态",
+        "open": "打开"
+      },
+      "tracking": "跟踪中",
+      "paused": "已暂停",
+      "open": "打开",
+      "openLabel": "打开 {name} 的设置",
+      "planLine": "已使用套餐中 {max} 个品牌里的 {count} 个。"
+    },
     "nav": {
       "label": "设置分区",
       "back": "设置",

@@ -19626,6 +19626,24 @@
       "requests": "Demandes"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Marques",
+      "description": "Le nom, les domaines, le suivi, les concurrents et les personnes de chaque marque.",
+      "breadcrumb": "Fil d'Ariane",
+      "columns": {
+        "brand": "Marque",
+        "domain": "Domaine",
+        "market": "Marché",
+        "prompts": "Prompts",
+        "status": "Statut",
+        "open": "Ouvrir"
+      },
+      "tracking": "Suivie",
+      "paused": "En pause",
+      "open": "Ouvrir",
+      "openLabel": "Ouvrir les paramètres de {name}",
+      "planLine": "{count} sur {max, plural, one {# marque} other {# marques}} de votre forfait."
+    },
     "nav": {
       "label": "Sections des paramètres",
       "back": "Paramètres",

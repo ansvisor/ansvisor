@@ -49,7 +49,6 @@ export interface ChatRoute {
 const navT = createTranslator({ locale: 'en', messages, namespace: 'nav' });
 const settingsT = createTranslator({ locale: 'en', messages, namespace: 'settings' });
 const actionCenterT = createTranslator({ locale: 'en', messages, namespace: 'actionCenter' });
-const brandsT = createTranslator({ locale: 'en', messages, namespace: 'brands' });
 
 /** The platform ids the pages filter by: the answer engines tracked. */
 export const PLATFORM_IDS = SCRAPER_GROUPS.flatMap((group) => group.scrapers.map((s) => s.id));
@@ -110,7 +109,8 @@ const SYNONYMS: Record<string, readonly string[]> = {
   shopping: ['product visibility', 'shopping'],
   traffic: ['ai traffic', 'referral traffic', 'traffic'],
   competitors: ['competitors', 'competitor comparison', 'head to head'],
-  brands: ['brands', 'all brands', 'my brands'],
+  // Settings › Brands, the brands list since 2026-12-01.
+  'settings/brands': ['brands', 'all brands', 'my brands'],
   settings: ['settings'],
   'settings/billing': ['plan', 'subscription'],
   'settings/api-keys': ['api key', 'mcp'],
@@ -156,7 +156,6 @@ const EXTRA_PAGES: ExtraPage[] = [
     section: null,
     requiredFeature: 'competitor_tracking',
   },
-  { href: '/dashboard/brands', name: brandsT('title'), section: null },
 ];
 
 /** Settings sections by their Settings name. */
@@ -173,6 +172,7 @@ const SETTINGS_NAMES: Partial<Record<(typeof SETTINGS_SECTIONS)[number], string>
   'api-keys': settingsT('apiKeys'),
   'ai-providers': settingsT('aiProviders'),
   billing: settingsT('billing'),
+  brands: settingsT('brandsSection.title'),
 };
 
 const idOf = (href: string) => href.replace(/^\/dashboard\/?/, '');

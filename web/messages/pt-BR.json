@@ -19624,6 +19624,24 @@
       "requests": "Solicitações"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Marcas",
+      "description": "O nome, os domínios, o rastreamento, os concorrentes e as pessoas de cada marca.",
+      "breadcrumb": "Trilha de navegação",
+      "columns": {
+        "brand": "Marca",
+        "domain": "Domínio",
+        "market": "Mercado",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Abrir"
+      },
+      "tracking": "Rastreando",
+      "paused": "Pausada",
+      "open": "Abrir",
+      "openLabel": "Abrir as configurações de {name}",
+      "planLine": "{count} de {max, plural, one {# marca} other {# marcas}} do seu plano."
+    },
     "nav": {
       "label": "Seções das configurações",
       "back": "Configurações",

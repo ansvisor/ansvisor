@@ -19614,6 +19614,24 @@
       "requests": "İstekler"
     },
     "chatSettings": "Sohbet",
+    "brandsSection": {
+      "title": "Markalar",
+      "description": "Her markanın adı, alan adları, izleme, rakipler ve kişiler.",
+      "breadcrumb": "Gezinme yolu",
+      "columns": {
+        "brand": "Marka",
+        "domain": "Alan Adı",
+        "market": "Pazar",
+        "prompts": "Prompts",
+        "status": "Durum",
+        "open": "Aç"
+      },
+      "tracking": "İzleniyor",
+      "paused": "Duraklatıldı",
+      "open": "Aç",
+      "openLabel": "{name} ayarlarını aç",
+      "planLine": "Planınızdaki {max} markanın {count} tanesi kullanılıyor."
+    },
     "nav": {
       "label": "Ayar bölümleri",
       "back": "Ayarlar",

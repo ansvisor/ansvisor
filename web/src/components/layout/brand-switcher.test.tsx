@@ -137,7 +137,7 @@ describe('BrandSwitcher', () => {
     await render();
     expect(trigger().textContent).toContain('Acme');
     const link = settings()!;
-    expect(link.getAttribute('href')).toBe('/dashboard/brands/b1/settings');
+    expect(link.getAttribute('href')).toBe('/dashboard/settings/brands/b1');
     expect(trigger().contains(link)).toBe(false);
     // jsdom can't follow a link: keep the click, not the navigation.
     link.addEventListener('click', (e) => e.preventDefault());
@@ -157,7 +157,7 @@ describe('BrandSwitcher', () => {
       'Show the demo brand',
     ]);
     await act(async () => items[2].click());
-    expect(push).toHaveBeenCalledWith('/dashboard/brands');
+    expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
     expect(onNavigate).toHaveBeenCalled();
   });
 
@@ -171,11 +171,11 @@ describe('BrandSwitcher', () => {
     act(() => root.unmount());
     document.body.replaceChildren(container);
     root = createRoot(container);
-    nav.pathname = '/dashboard/brands/b1/settings';
+    nav.pathname = '/dashboard/settings/brands/b1';
     await render();
     items = await openMenu();
     await act(async () => items[1].click());
-    expect(push).toHaveBeenCalledWith('/dashboard/brands/b2/settings');
+    expect(push).toHaveBeenCalledWith('/dashboard/settings/brands/b2');
   });
 
   it('adds a brand on its own page', async () => {
@@ -237,7 +237,7 @@ describe('BrandSwitcher', () => {
     );
     // All brands is reading: it stays open.
     await act(async () => (await openMenu())[2].click());
-    expect(push).toHaveBeenCalledWith('/dashboard/brands');
+    expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
 
     // With no brand yet, the menu is the Add Brand button.
     act(() => root.unmount());

@@ -19622,6 +19622,24 @@
       "requests": "Richieste"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Brand",
+      "description": "Nome, domini, tracciamento, concorrenti e persone di ogni brand.",
+      "breadcrumb": "Percorso",
+      "columns": {
+        "brand": "Brand",
+        "domain": "Dominio",
+        "market": "Mercato",
+        "prompts": "Prompts",
+        "status": "Stato",
+        "open": "Apri"
+      },
+      "tracking": "Monitorato",
+      "paused": "In pausa",
+      "open": "Apri",
+      "openLabel": "Apri le impostazioni di {name}",
+      "planLine": "{count} di {max, plural, one {# brand} other {# brand}} del tuo piano."
+    },
     "nav": {
       "label": "Sezioni delle impostazioni",
       "back": "Impostazioni",

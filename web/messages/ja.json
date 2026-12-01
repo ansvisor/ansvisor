@@ -19615,6 +19615,24 @@
       "requests": "リクエスト"
     },
     "chatSettings": "チャット",
+    "brandsSection": {
+      "title": "ブランド",
+      "description": "各ブランドの名前、ドメイン、トラッキング、競合、メンバー。",
+      "breadcrumb": "パンくずリスト",
+      "columns": {
+        "brand": "ブランド",
+        "domain": "ドメイン",
+        "market": "市場",
+        "prompts": "Prompts",
+        "status": "ステータス",
+        "open": "開く"
+      },
+      "tracking": "トラッキング中",
+      "paused": "一時停止中",
+      "open": "開く",
+      "openLabel": "{name} の設定を開く",
+      "planLine": "プランの {max} ブランド中 {count} ブランドを使用中。"
+    },
     "nav": {
       "label": "設定のセクション",
       "back": "設定",

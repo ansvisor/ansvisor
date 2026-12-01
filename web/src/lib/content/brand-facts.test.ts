@@ -26,7 +26,7 @@ describe('factValueText', () => {
     expect(factValueText('trial', { days: 14 })).toBe('14');
     expect(factValueText('founded', { year: 2015 })).toBe('2015');
     expect(factValueText('claim', {}, 'SOC 2 certified')).toBe('SOC 2 certified');
-    expect(brandFactsPath('b1')).toBe('/dashboard/brands/b1/settings?tab=facts');
+    expect(brandFactsPath('b1')).toBe('/dashboard/settings/brands/b1?tab=facts');
   });
 });
 

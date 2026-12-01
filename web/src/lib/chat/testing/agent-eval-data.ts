@@ -1152,7 +1152,7 @@ export interface EvalReadContext {
 // Customers from AI: conversions from AI visits are on, with a week of them, but on the
 // `conversions_off` workspace (EvalWorkspace), where they were never turned on.
 
-const TRACKING = `/dashboard/brands/${EVAL_IDS.brand}/settings?tab=tracking`;
+const TRACKING = `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking`;
 const GA_STEP = {
   next_step:
     "Connect Google Analytics and pick the brand's property in Settings › Integrations. Its key events and revenue from AI sessions then show on AI Traffic.",

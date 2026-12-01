@@ -24,8 +24,9 @@ vi.mock('@/lib/when-idle', () => ({
  * the theme, sidebar and landing in Appearance (2026-11-30).
  */
 
+const push = vi.hoisted(() => vi.fn());
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push, replace: vi.fn(), refresh: vi.fn() }),
   usePathname: () => '/dashboard/settings',
 }));
 // Settings' dots: read for admins and managers (lib/actions/settings-state).
@@ -245,6 +246,14 @@ describe('SettingsView', () => {
     expect(nav.className).toContain('md:hidden');
     const shown = new Set<string>();
     for (const button of [...nav.querySelectorAll<HTMLButtonElement>('button')]) {
+      // Brands' list is read on its own page (settings/brands): it opens there.
+      if (button.textContent?.startsWith('Brands')) {
+        push.mockClear();
+        await act(async () => button.click());
+        expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
+        expect(button.querySelector('svg')).not.toBeNull();
+        continue;
+      }
       await act(async () => button.click());
       expect(button.getAttribute('aria-current')).toBe('page');
       // The sidebar's Settings menu marks the same section.
