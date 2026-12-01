@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [add brand, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -39,6 +39,8 @@ There's no separate industry field: put your industry in the description.
 ## Step 2: Region and language
 
 On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.
+
+When you add a brand with **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish, a .de site on Germany and German. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.
 
 Your choice decides:
 
