@@ -755,7 +755,16 @@
     "sourceCompetitors": "Concurrents",
     "sourceThirdParty": "Tiers",
     "all": "Tout",
-    "upgrade": "Mettre à niveau"
+    "upgrade": "Mettre à niveau",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} j"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {dernière heure} other {# dernières heures}}",
+      "days": "{count, plural, one {dernier jour} other {# derniers jours}}",
+      "selected": "période sélectionnée"
+    }
   },
   "nav": {
     "overview": "Vue d'ensemble",
@@ -17250,7 +17259,7 @@
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
         "volume": "Nombre estimé de recherches mensuelles par IA pour ce prompt, sous forme de fourchette. En gris lorsque l'indice de confiance est faible ; ces valeurs sont triées après les autres.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
-        "runs": "Réponses de l'IA collectées sur la période suivante : {range}. Une exécution correspond à une plateforme d'IA répondant une fois à ce prompt.",
+        "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
         "lastRun": "Date de la dernière vérification de ce prompt."
       },
@@ -17258,6 +17267,10 @@
         "label": "{code} · En cours d'amélioration",
         "title": "Ouvrir l'onglet Améliorer · {code} est toujours suivi",
         "aria": "{code} · En cours d'amélioration : ouvrir l'onglet Améliorer"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plateforme} other {# plateformes}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# réponse} other {# réponses}} de {platforms, plural, one {# plateforme} other {# plateformes}}"
       }
     },
     "locations": {
@@ -17627,12 +17640,6 @@
       "updateFailed": "Échec de la mise à jour du statut"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 j",
-        "30d": "30 j",
-        "90d": "90 j"
-      },
       "unknownModel": "Inconnu",
       "sentiment": {
         "positive": "positif",

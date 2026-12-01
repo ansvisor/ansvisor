@@ -1,7 +1,7 @@
 ---
 title: Tracked Prompts list, statuses and columns
 route: /dashboard/prompts/tracked
-keywords: [tracked prompts, prompts tabs, prompt locations left, positions panel, claude api, full text, compact, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
+keywords: [tracked prompts, runs column, what runs means, prompts tabs, prompt locations left, positions panel, claude api, full text, compact, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
 updated: 2026-12-01
@@ -78,6 +78,10 @@ The **Prompt** column shows each prompt's whole text, on as many lines as it nee
 **Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.
 
 Your columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**.
+
+## What the Runs column counts
+
+The **Runs** column counts the answers collected in the date range: one from each AI platform every time the prompt is asked, so 5 platforms asked once a day make 5 a day. Hover a number to see its sum, such as **5 platforms × 2 = 10**.
 
 ## Share a column view with the brand
 

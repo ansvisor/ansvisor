@@ -755,7 +755,16 @@
     "sourceCompetitors": "Rakipler",
     "sourceThirdParty": "Üçüncü Taraf",
     "all": "Tümü",
-    "upgrade": "Yükselt"
+    "upgrade": "Yükselt",
+    "rangePreset": {
+      "hours": "{count}s",
+      "days": "{count}g"
+    },
+    "rangePhrase": {
+      "hours": "son {count} saat",
+      "days": "son {count} gün",
+      "selected": "seçili aralık"
+    }
   },
   "nav": {
     "overview": "Genel Bakış",
@@ -17238,7 +17247,7 @@
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
         "volume": "Bu prompt için bir aralık olarak tahmini aylık AI aramaları. Güven düzeyi düşük olduğunda gri görünür; bunlar diğerlerinden sonra sıralanır.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
-        "runs": "{range} boyunca toplanan AI yanıtları. Bir çalıştırma, bir AI platformunun bu promptu bir kez yanıtlamasıdır.",
+        "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
         "lastRun": "Bu promptun en son kontrol edildiği tarih."
       },
@@ -17246,6 +17255,10 @@
         "label": "{code} · İyileştiriliyor",
         "title": "İyileştir sekmesini aç · {code} hâlâ takip ediliyor",
         "aria": "{code} · İyileştiriliyor: İyileştir sekmesini aç"
+      },
+      "runsCell": {
+        "even": "{platforms} platform × {times} kez = {runs}",
+        "uneven": "{platforms} platformdan {runs} yanıt"
       }
     },
     "locations": {
@@ -17615,12 +17628,6 @@
       "updateFailed": "Durum güncellenemedi"
     },
     "detail": {
-      "presets": {
-        "24h": "24 sa",
-        "7d": "7g",
-        "30d": "30g",
-        "90d": "90g"
-      },
       "unknownModel": "Bilinmiyor",
       "sentiment": {
         "positive": "olumlu",

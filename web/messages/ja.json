@@ -755,7 +755,16 @@
     "sourceCompetitors": "競合他社",
     "sourceThirdParty": "サードパーティ",
     "all": "すべて",
-    "upgrade": "アップグレード"
+    "upgrade": "アップグレード",
+    "rangePreset": {
+      "hours": "{count}時間",
+      "days": "{count}日"
+    },
+    "rangePhrase": {
+      "hours": "過去{count}時間",
+      "days": "過去{count}日間",
+      "selected": "選択した期間"
+    }
   },
   "nav": {
     "overview": "概要",
@@ -17239,7 +17248,7 @@
         "positions": "{range}でAIの回答があなたのブランドに言及した平均順位です。数字が小さいほど優れています。",
         "volume": "このPromptの月間推定AI検索数の範囲です。信頼度が低いものはグレー表示され、末尾にソートされます。",
         "competition": "キーワードのGoogle広告の競合度: 低、中、高。",
-        "runs": "{range}で収集されたAI回答数です。1回の実行は、1つのAIプラットフォームがこのPromptに1回答えることに相当します。",
+        "runs": "{range}に集めた回答の数です。プロンプトを1回聞くたびに、AIプラットフォームごとに1件ずつ回答が届きます。5つのプラットフォームを1日1回 = 1日5件。",
         "added": "このPromptが追加された日時です。",
         "lastRun": "このPromptが最後に確認された日時です。"
       },
@@ -17247,6 +17256,10 @@
         "label": "{code} · 改善中",
         "title": "「改善」タブを開く · {code}は現在も追跡中です",
         "aria": "{code} · 改善中: 「改善」タブを開く"
+      },
+      "runsCell": {
+        "even": "{platforms}プラットフォーム × {times}回 = {runs}",
+        "uneven": "{platforms}プラットフォームから{runs}件の回答"
       }
     },
     "locations": {
@@ -17616,12 +17629,6 @@
       "updateFailed": "ステータスを更新できませんでした"
     },
     "detail": {
-      "presets": {
-        "24h": "24時間",
-        "7d": "7日間",
-        "30d": "30日間",
-        "90d": "90日間"
-      },
       "unknownModel": "不明",
       "sentiment": {
         "positive": "ポジティブ",

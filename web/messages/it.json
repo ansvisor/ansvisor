@@ -755,7 +755,16 @@
     "sourceCompetitors": "Competitor",
     "sourceThirdParty": "Terze parti",
     "all": "Tutti",
-    "upgrade": "Effettua l'upgrade"
+    "upgrade": "Effettua l'upgrade",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} g"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {ultima ora} other {ultime # ore}}",
+      "days": "{count, plural, one {ultimo giorno} other {ultimi # giorni}}",
+      "selected": "periodo selezionato"
+    }
   },
   "nav": {
     "overview": "Panoramica",
@@ -17246,7 +17255,7 @@
         "positions": "Posizione media in cui le risposte dell'IA menzionano il tuo brand nell'intervallo {range}. Più bassa è, meglio è.",
         "volume": "Ricerche IA mensili stimate per questo prompt, espresse come intervallo. In grigio quando l'affidabilità è bassa; queste vengono ordinate dopo le altre.",
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
-        "runs": "Risposte dell'IA raccolte nell'intervallo {range}. Un'esecuzione corrisponde a una piattaforma IA che risponde a questo prompt una volta.",
+        "runs": "Risposte raccolte ({range}): una per piattaforma di IA ogni volta che il prompt viene posto. 5 piattaforme una volta al giorno = 5 al giorno.",
         "added": "Data di aggiunta di questo prompt.",
         "lastRun": "Data dell'ultima verifica di questo prompt."
       },
@@ -17254,6 +17263,10 @@
         "label": "{code} · In miglioramento",
         "title": "Apri la scheda Migliora · {code} è ancora monitorato",
         "aria": "{code} · In miglioramento: apri la scheda Migliora"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# piattaforma} other {# piattaforme}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# risposta} other {# risposte}} da {platforms, plural, one {# piattaforma} other {# piattaforme}}"
       }
     },
     "locations": {
@@ -17623,12 +17636,6 @@
       "updateFailed": "Impossibile aggiornare lo stato"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 g",
-        "30d": "30 g",
-        "90d": "90 g"
-      },
       "unknownModel": "Sconosciuto",
       "sentiment": {
         "positive": "positivo",
