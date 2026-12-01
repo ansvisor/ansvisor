@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "Stai esplorando <b>{brand}</b>, un brand demo con dati di esempio. {offer, select, both {Inizia una prova gratuita di {days} giorni o ottieni il 50% di sconto sul primo mese.} trial {Inizia una prova gratuita di {days} giorni.} discount {Ottieni il 50% di sconto sul primo mese.} other {Scegli un piano per utilizzarlo con il tuo brand.}}",
-      "textFor": "Stai esplorando <b>{brand}</b>, un brand demo con dati di esempio. {offer, select, both {Inizia a monitorare <b>{ownBrand}</b> con una prova gratuita di {days} giorni o ottieni il 50% di sconto sul primo mese.} trial {Inizia a monitorare <b>{ownBrand}</b> con una prova gratuita di {days} giorni.} discount {Ottieni il 50% di sconto sul primo mese di monitoraggio di <b>{ownBrand}</b>.} other {Scegli un piano per monitorare <b>{ownBrand}</b>.}}",
-      "textPlanActive": "Stai esplorando <b>{brand}</b>, un brand demo con dati di esempio. Nulla qui esegue o utilizza l'IA.",
+      "title": "Questi sono dati di esempio. Provalo con il tuo brand.",
+      "titleFor": "Questi sono dati di esempio. Provalo con <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} giorni gratis · poi 50% di sconto sul primo mese} trial {{days} giorni gratis} discount {50% di sconto sul primo mese} other {Scegli un piano per usarlo con il tuo brand.}}",
+      "titlePlanActive": "Questi sono dati di esempio. Qui non viene eseguito nulla né usata l'IA.",
+      "startTrial": "Inizia la prova gratuita",
+      "getDiscount": "Ottieni il 50% di sconto",
       "switchToOwnBrand": "Passa al tuo brand",
       "switchToBrand": "Passa a {brand}"
     },

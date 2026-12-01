@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. {offer, select, both {Start een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} trial {Start een gratis proefperiode van {days} dagen.} discount {Ontvang 50% korting op uw eerste maand.} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
-      "textFor": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. {offer, select, both {Start met het volgen van <b>{ownBrand}</b> met een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} trial {Start met het volgen van <b>{ownBrand}</b> met een gratis proefperiode van {days} dagen.} discount {Ontvang 50% korting op uw eerste maand voor het volgen van <b>{ownBrand}</b>.} other {Kies een abonnement om <b>{ownBrand}</b> te volgen.}}",
-      "textPlanActive": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. Niets hier voert uit of gebruikt AI.",
+      "title": "Dit zijn voorbeeldgegevens. Probeer het met uw eigen merk.",
+      "titleFor": "Dit zijn voorbeeldgegevens. Probeer het met <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} dagen gratis · daarna 50% korting op uw eerste maand} trial {{days} dagen gratis} discount {50% korting op uw eerste maand} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
+      "titlePlanActive": "Dit zijn voorbeeldgegevens. Hier draait niets en wordt geen AI gebruikt.",
+      "startTrial": "Gratis proefperiode starten",
+      "getDiscount": "50% korting krijgen",
       "switchToOwnBrand": "Overschakelen naar uw merk",
       "switchToBrand": "Overschakelen naar {brand}"
     },

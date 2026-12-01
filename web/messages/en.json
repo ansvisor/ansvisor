@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "You're exploring <b>{brand}</b>, a demo brand with sample data. {offer, select, both {Start a {days}-day free trial, or get 50% off your first month.} trial {Start a {days}-day free trial.} discount {Get 50% off your first month.} other {Pick a plan to use it for your own brand.}}",
-      "textFor": "You're exploring <b>{brand}</b>, a demo brand with sample data. {offer, select, both {Start tracking <b>{ownBrand}</b> with a {days}-day free trial, or get 50% off your first month.} trial {Start tracking <b>{ownBrand}</b> with a {days}-day free trial.} discount {Get 50% off your first month of tracking <b>{ownBrand}</b>.} other {Pick a plan to track <b>{ownBrand}</b>.}}",
-      "textPlanActive": "You're exploring <b>{brand}</b>, a demo brand with sample data. Nothing here runs or uses AI.",
+      "title": "This is sample data. Try it on your own brand.",
+      "titleFor": "This is sample data. Try it on <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} days free · then 50% off your first month} trial {{days} days free} discount {50% off your first month} other {Pick a plan to use it for your own brand.}}",
+      "titlePlanActive": "This is sample data. Nothing here runs or uses AI.",
+      "startTrial": "Start free trial",
+      "getDiscount": "Get 50% off",
       "switchToOwnBrand": "Switch to your brand",
       "switchToBrand": "Switch to {brand}"
     },

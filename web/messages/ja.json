@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。{offer, select, both {{days}日間の無料トライアルを開始するか、初月50%オフをご利用ください。} trial {{days}日間の無料トライアルを開始してください。} discount {初月50%オフをご利用ください。} other {ご自身のブランドで利用するにはプランを選択してください。}}",
-      "textFor": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。{offer, select, both {{days}日間の無料トライアルで<b>{ownBrand}</b>の追跡を開始するか、初月50%オフをご利用ください。} trial {{days}日間の無料トライアルで<b>{ownBrand}</b>の追跡を開始してください。} discount {初月50%オフで<b>{ownBrand}</b>の追跡を開始してください。} other {プランを選択して<b>{ownBrand}</b>を追跡しましょう。}}",
-      "textPlanActive": "現在、サンプルデータを含むデモブランドの<b>{brand}</b>を表示しています。ここでは何も実行されず、AIも使用されません。",
+      "title": "これはサンプルデータです。ご自身のブランドでお試しください。",
+      "titleFor": "これはサンプルデータです。<b>{ownBrand}</b>でお試しください。",
+      "offer": "{offer, select, both {{days}日間無料・その後初月50%オフ} trial {{days}日間無料} discount {初月50%オフ} other {ご自身のブランドで使うにはプランを選択してください。}}",
+      "titlePlanActive": "これはサンプルデータです。ここでは何も実行されず、AIも使われません。",
+      "startTrial": "無料トライアルを開始",
+      "getDiscount": "50%オフで始める",
       "switchToOwnBrand": "ご自身のブランドに切り替える",
       "switchToBrand": "{brand}に切り替える"
     },

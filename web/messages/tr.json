@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "Örnek veriler içeren bir demo marka olan <b>{brand}</b> markasını inceliyorsunuz. {offer, select, both {{days} günlük ücretsiz deneme başlatın veya ilk ayınızda %50 indirim kazanın.} trial {{days} günlük ücretsiz deneme başlatın.} discount {İlk ayınızda %50 indirim kazanın.} other {Kendi markanız için kullanmak üzere bir plan seçin.}}",
-      "textFor": "Örnek veriler içeren bir demo marka olan <b>{brand}</b> markasını inceliyorsunuz. {offer, select, both {<b>{ownBrand}</b> takibine {days} günlük ücretsiz deneme ile başlayın veya ilk ayınızda %50 indirim kazanın.} trial {<b>{ownBrand}</b> takibine {days} günlük ücretsiz deneme ile başlayın.} discount {<b>{ownBrand}</b> takibinde ilk ayınız için %50 indirim kazanın.} other {<b>{ownBrand}</b> takibini başlatmak için bir plan seçin.}}",
-      "textPlanActive": "Örnek veriler içeren bir demo marka olan <b>{brand}</b> markasını inceliyorsunuz. Burada hiçbir şey çalışmaz veya AI kullanmaz.",
+      "title": "Bu örnek veri. Kendi markanızda deneyin.",
+      "titleFor": "Bu örnek veri. <b>{ownBrand}</b> markanızda deneyin.",
+      "offer": "{offer, select, both {{days} gün ücretsiz · sonra ilk ay %50 indirim} trial {{days} gün ücretsiz} discount {İlk ay %50 indirim} other {Kendi markanızda kullanmak için bir plan seçin.}}",
+      "titlePlanActive": "Bu örnek veri. Burada hiçbir şey çalışmaz ve AI kullanmaz.",
+      "startTrial": "Ücretsiz denemeyi başlat",
+      "getDiscount": "%50 indirim al",
       "switchToOwnBrand": "Kendi markanıza geçin",
       "switchToBrand": "{brand} markasına geçin"
     },

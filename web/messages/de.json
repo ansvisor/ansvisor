@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. {offer, select, both {Starten Sie eine {days}-tägige kostenlose Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} trial {Starten Sie eine {days}-tägige kostenlose Testversion.} discount {Erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} other {Wählen Sie einen Tarif, um ihn für Ihre eigene Marke zu nutzen.}}",
-      "textFor": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. {offer, select, both {Starten Sie das Tracking für <b>{ownBrand}</b> mit einer {days}-tägigen kostenlosen Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} trial {Starten Sie das Tracking für <b>{ownBrand}</b> mit einer {days}-tägigen kostenlosen Testversion.} discount {Erhalten Sie 50 % Rabatt auf Ihren ersten Monat beim Tracking von <b>{ownBrand}</b>.} other {Wählen Sie einen Tarif, um <b>{ownBrand}</b> zu tracken.}}",
-      "textPlanActive": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. Hier wird nichts ausgeführt und keine KI genutzt.",
+      "title": "Das sind Beispieldaten. Probieren Sie es mit Ihrer eigenen Marke aus.",
+      "titleFor": "Das sind Beispieldaten. Probieren Sie es mit <b>{ownBrand}</b> aus.",
+      "offer": "{offer, select, both {{days} Tage kostenlos · dann 50 % Rabatt auf Ihren ersten Monat} trial {{days} Tage kostenlos} discount {50 % Rabatt auf Ihren ersten Monat} other {Wählen Sie einen Tarif, um es für Ihre eigene Marke zu nutzen.}}",
+      "titlePlanActive": "Das sind Beispieldaten. Hier läuft nichts und es wird keine KI genutzt.",
+      "startTrial": "Kostenlos testen",
+      "getDiscount": "50 % Rabatt sichern",
       "switchToOwnBrand": "Zu Ihrer Marke wechseln",
       "switchToBrand": "Zu {brand} wechseln"
     },

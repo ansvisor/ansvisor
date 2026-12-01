@@ -631,9 +631,12 @@
   },
   "demo": {
     "band": {
-      "text": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。{offer, select, both {开启 {days} 天免费试用，或首月享 5 折优惠。} trial {开启 {days} 天免费试用。} discount {首月享 5 折优惠。} other {选择方案以用于您自己的品牌。}}",
-      "textFor": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。{offer, select, both {开启 {days} 天免费试用以开始追踪 <b>{ownBrand}</b>，或首月享 5 折优惠。} trial {开启 {days} 天免费试用以开始追踪 <b>{ownBrand}</b>。} discount {首月追踪 <b>{ownBrand}</b> 享 5 折优惠。} other {选择方案以开始追踪 <b>{ownBrand}</b>。}}",
-      "textPlanActive": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。此处不会实际运行或使用 AI。",
+      "title": "这是示例数据。在您自己的品牌上试试吧。",
+      "titleFor": "这是示例数据。在 <b>{ownBrand}</b> 上试试吧。",
+      "offer": "{offer, select, both {{days} 天免费 · 之后首月 5 折} trial {{days} 天免费} discount {首月 5 折} other {选择方案以用于您自己的品牌。}}",
+      "titlePlanActive": "这是示例数据。这里不会运行任何内容，也不会使用 AI。",
+      "startTrial": "开始免费试用",
+      "getDiscount": "享 5 折优惠",
       "switchToOwnBrand": "切换至您的品牌",
       "switchToBrand": "切换至 {brand}"
     },
