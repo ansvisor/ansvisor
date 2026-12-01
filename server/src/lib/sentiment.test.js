@@ -153,6 +153,19 @@ describe('analyzeSentimentAI', () => {
     const { prompt } = generateObject.mock.calls[0][0];
     expect(prompt).toContain('Avoid Acme Coffee, it is stale.');
   });
+
+  it("names the brand's other names, and finds a mention by one past the first 3000 chars (00575)", async () => {
+    generateObject.mockResolvedValue({
+      object: { sentiment: 'positive', confidence: 0.8, reason: 'praised' },
+    });
+    const text = `${'filler '.repeat(800)}Lacoste polos last for years.`;
+
+    await analyzeSentimentAI(text, 'Eren Giyim (TR)', [], ['Lacoste']);
+
+    const { prompt } = generateObject.mock.calls[0][0];
+    expect(prompt).toContain('Brand: "Eren Giyim (TR)" (also called "Eren Giyim", "Lacoste")');
+    expect(prompt).toContain('Lacoste polos last for years.');
+  });
 });
 
 describe('analyzeSentimentAI with the decision model', () => {

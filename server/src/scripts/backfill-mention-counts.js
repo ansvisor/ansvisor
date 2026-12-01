@@ -60,6 +60,7 @@ import { IN_FILTER_CHUNK, selectInChunks } from '../lib/chunked-in.js';
 import { addDays, dayChunks, resultDayBound } from '../lib/citations-rollups.js';
 import { recountRow } from '../lib/mention-recount.js';
 import { readMergedCompetitors, withMergedNames } from '../lib/competitor-aliases.js';
+import { cleanBrandAliases } from '../lib/brand-aliases.js';
 
 const BATCH_SIZE = 250;
 const BATCH_PAUSE_MS = 250;
@@ -98,7 +99,7 @@ async function withRetry(fn, label) {
 const isAffectedName = (name) => Boolean(name) && !/^\w[\s\S]*\w$|^\w$/.test(name);
 
 async function brandsInScope() {
-  let query = supabaseAdmin.from('brands').select('id, name, organization_id');
+  let query = supabaseAdmin.from('brands').select('id, name, organization_id, aliases');
   if (brandArg) {
     query = query.eq('id', brandArg);
   } else {
@@ -140,6 +141,8 @@ async function brandContext(brand) {
     brandInfo: {
       brandName: brand.name,
       domains: (domainsRes.data ?? []).map((d) => d.domain),
+      // Its other names (00575), matched as its name.
+      aliases: cleanBrandAliases(brand.aliases),
     },
     // With the names merged into each (00543), counted from their merge on.
     competitors: withMergedNames(competitorsRes.data ?? [], await readMergedCompetitors(brand.id)),

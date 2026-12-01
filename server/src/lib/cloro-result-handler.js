@@ -37,7 +37,8 @@ import { catalogIndexFor, matchCard } from './catalog/card-match.js';
  * @param {string} args.promptId
  * @param {string} args.brandId
  * @param {string|null} args.region
- * @param {{ brandName: string, domains: string[] }} args.brandInfo
+ * @param {{ brandName: string, domains: string[], aliases?: string[] }} args.brandInfo
+ *   aliases: the brand's other names (00575), matched as its name
  * @param {Array<{ id: string, name: string, domain: string }>} args.competitors
  * @returns {Promise<{ inserted: boolean }>}
  */
@@ -53,7 +54,12 @@ export async function handleScraperResult({
   const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
   const sentimentResult =
     mentionCount > 0
-      ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+      ? await analyzeSentimentAI(
+          aiResponse.text,
+          brandInfo.brandName,
+          brandInfo.domains,
+          brandInfo.aliases,
+        )
       : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
 
   const metrics = parseResponse(aiResponse, brandInfo, sentimentResult.sentiment, competitors);
@@ -97,7 +103,7 @@ export async function handleScraperResult({
     region,
     rawCards: aiResponse.shopping_cards ?? [],
     rawInlineProducts: aiResponse.inline_products ?? [],
-    brandInfo: { brandId, brandName: brandInfo.brandName, domains: brandInfo.domains },
+    brandInfo: { brandId, ...brandInfo },
     competitors,
   });
 

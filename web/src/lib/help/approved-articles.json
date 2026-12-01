@@ -4601,16 +4601,19 @@
         "net sentiment",
         "low sample",
         "position",
-        "prompts with mentions"
+        "prompts with mentions",
+        "other names"
       ],
       "synonyms": [
         "what does net sentiment mean",
         "times named",
         "mention count",
-        "sentiment score"
+        "sentiment score",
+        "brand alias",
+        "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4618,7 +4621,11 @@
         },
         {
           "heading": "Total mentions and mentions",
-          "text": "**Total mentions** counts every time an answer names your brand, by its name or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+          "text": "**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+        },
+        {
+          "heading": "Your brand's other names",
+          "text": "An answer names your brand when it uses your brand name, that name without a note in brackets (\"Lacoste (Eren)\" also counts \"Lacoste\"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix (\"Acme\" for \"Acme Inc.\"). A name counts only as a whole word, so \"Acme\" never counts inside \"Acmeville\". Answers are counted with them from the save on."
         },
         {
           "heading": "Rates, sentiment and position",
