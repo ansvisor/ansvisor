@@ -204,12 +204,18 @@ export async function POST(req: NextRequest) {
       cancel_url: `${appUrl}${returnTo === 'billing' ? '/dashboard/settings/billing' : '/dashboard/onboarding'}?${CHECKOUT_CANCELED_PARAM}=${CHECKOUT_CANCELED_VALUE}`,
       // Stripe takes either a code applied here or its own code box, not both.
       // The trial takes neither: a code applied here would be used up on the
-      // trial's $0 invoice, so its offer waits in the metadata above.
+      // trial's $0 invoice, so its offer waits in the metadata above. A year
+      // gets no code box either: a code lasting some months covers every
+      // invoice in those months, and a year's one invoice is in the first, so
+      // a month's offer would take its share off the whole year (codes are for
+      // buying monthly, as takesPromoCode says).
       ...(trial
         ? {}
         : promotionCodeId
           ? { discounts: [{ promotion_code: promotionCodeId }] }
-          : { allow_promotion_codes: true }),
+          : takesPromoCode(interval ?? 'month')
+            ? { allow_promotion_codes: true }
+            : {}),
       // Collect billing address + VAT/tax ID up front so invoices are
       // complete; later edits happen in the Customer Portal (/api/stripe/portal).
       billing_address_collection: 'required',
