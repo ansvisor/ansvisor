@@ -547,7 +547,12 @@
       "title": "Choose your prompts",
       "intro": "Tick the questions you want to track: some from each topic come ticked. Once tracking starts, Ansvisor asks them on the AI platforms daily. Add your own under any topic.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
-      "topicCount": "{picked} of {total} ticked"
+      "topicCount": "{picked} of {total} ticked",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
+      "selectTopic": "Select all prompts in {topic}",
+      "clearTopic": "Clear the prompts in {topic}"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
@@ -692,7 +697,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
-    "ready": "Your first results are ready"
+    "ready": "Your first results are ready",
+    "moreArriving": "New answers are arriving",
+    "moreQueued": "Your tracking starts as soon as its turn comes",
+    "updates": "The numbers here update when tracking finishes."
   },
   "managersOnly": {
     "suggestPrompts": "Ask an admin or a manager to generate prompt suggestions.",
@@ -948,7 +956,8 @@
       "agentWorking": "it is running now",
       "agentNeedsOk": "it is waiting for your OK",
       "agentRunFailed": "its last run failed"
-    }
+    },
+    "waitingForAnswers": "Sent · waiting for answers"
   },
   "pageDots": {
     "reasons": {
@@ -6152,6 +6161,8 @@
       "files": "Files",
       "scheduled": "Scheduled",
       "scheduledLabel": "Scheduled, {count, plural, one {# job} other {# jobs}} on",
+      "more": "More",
+      "toggleMore": "Show or hide Connections, Files and Scheduled",
       "agents": "Agents",
       "agentsShort": "Agents",
       "agentsLabel": "Agents · in Action Center",
@@ -9499,7 +9510,7 @@
   },
   "audit": {
     "title": "Site Audit",
-    "description": "Score any page against the 49-signal AEO/GEO",
+    "description": "Score any page against the 49-signal AEO/GEO checklist",
     "runAudit": "Run Audit",
     "running": "Auditing…",
     "pages": {
@@ -9537,6 +9548,8 @@
     },
     "lists": {
       "label": "Site Audit lists",
+      "overview": "Overview",
+      "issues": "Issues",
       "opportunities": "Opportunities",
       "pages": "Pages",
       "noPages": "No pages audited yet. Audit an opportunity or enter a URL above.",
@@ -9702,12 +9715,17 @@
     },
     "autoRun": {
       "label": "Auto-audit",
+      "last": "Last auto-audit <b>{date}</b>",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "critical": "{count, plural, one {# critical issue} other {# critical issues}}",
+      "nextRunPages": "next run {date} ({count, plural, one {# page} other {# pages}})",
       "done": "{pages, plural, one {# page} other {# pages}} audited · {issues, plural, one {# critical issue} other {# critical issues}}",
       "running": "Auditing {pages, plural, one {# page} other {# pages}} · {completed} done",
       "nextRun": "next run {date}",
       "nextRunSoon": "next run within a day",
       "failed": "{count, plural, one {# page} other {# pages}} couldn't be audited",
       "viewPages": "View pages",
+      "viewIssues": "View issues →",
       "setUp": "Set up",
       "dismiss": "Dismiss"
     },
@@ -9966,6 +9984,114 @@
     "viewRow": {
       "failed": "{label} (failed)",
       "warning": "{label} (warning)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews & AI Mode eligibility",
+    "notScored": "Not part of the score",
+    "intro": "Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet. Nothing else is needed.",
+    "info": "Make sure the site is included in Search Console › generative AI features.",
+    "cantVerify": "Can't verify",
+    "status": {
+      "pass": "Passed",
+      "warn": "Warning",
+      "fail": "Failed",
+      "na": "Not checked"
+    },
+    "finding": "Finding",
+    "fix": "Fix",
+    "copyCode": "Copy code",
+    "markFixed": "Mark fixed",
+    "rechecking": "Checking the page again…",
+    "recheckPassed": "{label} passes now.",
+    "recheckStill": "{status, select, fail {{label} still fails.} warn {{label} still has a warning.} other {{label} couldn't be checked.}}",
+    "recheckFailed": "The page couldn't be checked again. Try again later.",
+    "recheckUnreadable": "The page couldn't be read. Try again later, or audit it again.",
+    "recheckedAt": "Checked again {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexable",
+        "what": "The page answers 200, nothing tells Google not to index it (a robots meta tag or the X-Robots-Tag header, googlebot's own included), and its canonical tag points to the page itself or to a valid page."
+      },
+      "google-snippet": {
+        "label": "Snippet allowed",
+        "what": "Google may show a snippet of the page: no nosnippet, no max-snippet of 0 or under 50 characters, and no data-nosnippet over the main text. AI Overviews and AI Mode only use text a snippet may show."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot can read the page",
+        "what": "robots.txt lets Googlebot read this address (its own group, else the * group), and the page answers a request as Googlebot with the page, not a block or a challenge."
+      },
+      "google-main-text": {
+        "label": "Main text in the page's HTML",
+        "what": "The page's main text is text in the HTML the server sends, not only added by JavaScript later or shown inside images."
+      },
+      "google-date-consistency": {
+        "label": "Dates agree",
+        "what": "The date shown on the page, datePublished and dateModified, and the sitemap's lastmod tell the same story, and dateModified only moves when the main text changes."
+      }
+    },
+    "findings": {
+      "http_ok": "The page answered {status}.",
+      "http_not_ok": "The page answered {status}, not 200, so Google won't index it.",
+      "meta_noindex": "{source, select, googlebot {The googlebot meta tag} other {The robots meta tag}} says {directive}: Google won't index the page.",
+      "header_noindex": "The X-Robots-Tag header says {directive}: Google won't index the page.",
+      "no_noindex": "No noindex in the robots or googlebot meta tags, or in the X-Robots-Tag header.",
+      "header_unread": "The X-Robots-Tag header couldn't be read: the page didn't answer the test requests.",
+      "canonical_missing": "No canonical tag: Google picks the page's canonical address itself.",
+      "canonical_self": "The canonical tag points to the page itself.",
+      "canonical_other_page": "The canonical tag points to another live page of the site, {target}: Google will most likely show that page instead.",
+      "canonical_invalid": "The canonical tag isn't a valid address, so Google ignores it.",
+      "canonical_other_host": "The canonical tag points to another site: {target}.",
+      "canonical_redirect": "The canonical tag points to {target}, which redirects.",
+      "canonical_noindex": "The canonical tag points to {target}, which asks not to be indexed.",
+      "canonical_not_found": "The canonical tag points to {target}, which isn't there.",
+      "canonical_error_status": "The canonical tag points to {target}, which answered {status}.",
+      "canonical_unreadable": "The canonical tag points to {target}, which couldn't be read.",
+      "nosnippet": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} says nosnippet: Google shows no snippet and won't use the page's text in AI Overviews or AI Mode.",
+      "max_snippet_zero": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} sets max-snippet to 0: Google can't quote any of the page.",
+      "max_snippet_low": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} sets max-snippet to {value} characters: AI answers can quote very little of the page.",
+      "snippet_ok": "No nosnippet, and no max-snippet under 50 characters.",
+      "data_nosnippet_main": "data-nosnippet covers {percent}% of the main text: Google won't use that text.",
+      "data_nosnippet_side": "data-nosnippet marks {count, plural, one {# block} other {# blocks}}, not the main text.",
+      "robots_none": "No robots.txt: Googlebot may read every page.",
+      "robots_allowed": "robots.txt lets Googlebot read this page{group, select, googlebot { (by Googlebot's own rules)} star { (by the rules for every crawler)} other {}}.",
+      "robots_blocked": "robots.txt keeps Googlebot off this page: {rule}, in {group, select, googlebot {Googlebot's own rules} other {the rules for every crawler}}.",
+      "live_not_tested": "The page wasn't asked as Googlebot, so only robots.txt was read.",
+      "live_ok": "Asked as Googlebot, the page answered {status}.",
+      "cant_verify_refused": "Can't verify: asked as Googlebot, the page answered {status}, while Ansvisor's own request got in. Firewalls often refuse requests that only claim to be Googlebot and still let the real one in.",
+      "cant_verify_challenge": "Can't verify: asked as Googlebot, the page answered with a bot check, while Ansvisor's own request got in. Firewalls often challenge requests that only claim to be Googlebot and still let the real one in.",
+      "cant_verify_no_answer": "Can't verify: asked as Googlebot, the page didn't answer in time, while Ansvisor's own request got in.",
+      "cant_verify_all": "Can't verify: the site refused both Ansvisor's own request and the request as Googlebot. It may still let the real Googlebot in.",
+      "main_images_only": "The page has almost no text ({words, plural, one {# word} other {# words}}) and {images, plural, one {# image} other {# images}}: its main content looks like it's inside images.",
+      "main_too_short": "Too little main text to check ({words, plural, one {# word} other {# words}}).",
+      "main_in_html": "{percent}% of the main text is in the HTML before JavaScript runs.",
+      "main_js_only": "{percent}% of the main text only appears after JavaScript runs.",
+      "main_not_compared": "There's no HTML from before JavaScript to compare with: no test request got the page.",
+      "modified_before_published": "dateModified ({modified}) is earlier than datePublished ({published}).",
+      "visible_vs_jsonld": "The date on the page ({visible}) matches neither datePublished ({published}) nor dateModified ({modified}).",
+      "lastmod_vs_modified": "The sitemap's lastmod ({lastmod}) doesn't match the page's latest date ({modified}).",
+      "lastmod_vs_visible": "The sitemap's lastmod ({lastmod}) doesn't match the date on the page ({visible}).",
+      "modified_without_change": "dateModified moved from {previous} to {modified} since the last audit, but the main text didn't change.",
+      "not_in_sitemap": "The page isn't in the sitemap files read, so its lastmod wasn't compared.",
+      "dates_match": "The dates agree: {date}.",
+      "one_date": "Only one date found ({date}): nothing to compare it with.",
+      "no_dates": "No dates to compare: no date on the page, and no datePublished or dateModified.",
+      "check_error": "This check couldn't run on the page."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Remove noindex from the page's robots meta tag, or set it to index, so Google can index the page.",
+      "remove_noindex_header": "Remove noindex from the X-Robots-Tag header your server or CDN sends for this page.",
+      "serve_ok": "Make the page load without an error: fix the server error, or link to the page's live address instead.",
+      "fix_canonical": "Point the canonical tag at this page's own address, or at a live page of your site that loads without an error.",
+      "remove_nosnippet": "Remove nosnippet from the robots meta tag or the X-Robots-Tag header, so Google can quote the page.",
+      "raise_max_snippet": "Remove max-snippet, or set it to no limit, so AI answers can quote enough of the page.",
+      "remove_data_nosnippet": "Remove data-nosnippet from the main text. Keep it only on blocks Google shouldn't quote, such as a sidebar.",
+      "allow_googlebot": "In robots.txt, remove the Disallow rule that keeps Googlebot off this page, or add this Allow line to the same group.",
+      "verify_in_search_console": "Open Search Console › URL Inspection, run Live test on this page and check that Googlebot gets the page.",
+      "server_render_main": "Put the main text in the HTML your server sends, with server-side rendering or prerendering, not only after JavaScript runs.",
+      "text_not_images": "Write the main content as text on the page. Keep images for illustration, each with alt text.",
+      "align_dates": "Show the same last-updated date on the page, in dateModified and in the sitemap's lastmod.",
+      "modified_only_on_change": "Change dateModified only when the main text changes, not on every publish or rebuild."
     }
   },
   "auditRubric": {
@@ -10547,7 +10673,9 @@
     "compare": {
       "hint": "Changes compare only prompts tracked in both periods",
       "newExcluded": "{count, plural, one {# new prompt excluded} other {# new prompts excluded}}",
-      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}"
+      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}",
+      "firstMeasurement": "First measurement · no earlier period to compare",
+      "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
       "sectionLabel": "Key metrics",
@@ -11071,7 +11199,6 @@
   },
   "topics": {
     "addTopic": "Add Topic",
-    "addTopicDescription": "Create a new topic for this brand.",
     "topicAlreadyExists": "This topic already exists",
     "topicAdded": "\"{name}\" added. Assign prompts to this topic to start tracking it.",
     "failedToAddTopic": "Failed to add topic",
@@ -11079,6 +11206,19 @@
     "noBrandBody": "Select a brand from the top switcher to view topic analytics.",
     "exportHint": "No topics yet - add topics or run a tracking job first.",
     "manageTopics": "Manage topics",
+    "manage": {
+      "description": "Add, rename or delete the topics that group this brand's prompts.",
+      "add": "Add",
+      "count": "{count, plural, one {# topic} other {# topics}}",
+      "empty": "No topics yet.",
+      "rename": "Rename {name}",
+      "renameInput": "New name for {name}",
+      "delete": "Delete {name}",
+      "renamed": "Renamed to \"{name}\"",
+      "renameFailed": "Couldn't rename the topic",
+      "readOnlyTitle": "Read-only access",
+      "readOnlyBody": "Your role can view topics but not add, rename or delete them. Ask an admin or a manager to make changes."
+    },
     "kpi": {
       "trackedTopics": "Tracked topics",
       "unassignedPrompts": "{count, plural, one {# prompt without a topic} other {# prompts without a topic}}",
@@ -11093,7 +11233,7 @@
     "leaderboardTitle": "Topic leaderboard",
     "leaderboardHint": "Click a topic to drill into detailed analytics",
     "emptyTitle": "No topics defined yet.",
-    "emptyBody": "Add topics from brand settings to enable topic-based analytics.",
+    "emptyBody": "Add topics to enable topic-based analytics.",
     "loadError": "Failed to load topics",
     "columns": {
       "topic": "Topic",
@@ -16160,7 +16300,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}.",
         "tooltipPrice": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}, most under {price}.",
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
@@ -16303,6 +16443,9 @@
       "generateNew": "Generate new suggestions",
       "emptyTitle": "No suggestions right now",
       "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
+      "firstListTitle": "Writing your first suggestions",
+      "firstListBody": "Ansvisor is writing your first list from your brand, your competitors and your data. It takes about a minute.",
+      "firstListReady": "Your first suggestions are ready",
       "generate": "Generate Suggestions",
       "source": "Source",
       "noMatch": "No suggestions match this filter.",
@@ -16311,7 +16454,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
       },
@@ -16324,6 +16467,9 @@
       "noNewIdeas": "no new ideas — expand",
       "expandHint": "expand for AI topic ideas",
       "refresh": "Refresh",
+      "refreshLabel": "Refresh topic suggestions",
+      "more": "{count, plural, one {# more suggestion} other {# more suggestions}}",
+      "fewer": "Show fewer",
       "emptyBody": "Generate AI topic ideas tailored to your brand and industry. Topics you already track are excluded automatically.",
       "emptyBodyReadOnly": "No topic suggestions have been generated for this brand yet.",
       "addOne": "Add to tracked topics"
@@ -17001,15 +17147,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
     "bulkImport": {
-      "intro": "Put your prompts in <b>one column</b>, one prompt per row, going down. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single and the brand's location; set each one's topic and location afterwards with Edit in All Prompts.",
+      "intro": "Paste prompts one per line, or use a file with them in <b>one column</b>, one per row. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single, the topic you pick here and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",
       "template": "Download template",
+      "topic": "Topic",
+      "noTopic": "No topic",
+      "fileLabel": "Upload a file",
+      "pasteLabel": "Paste prompts",
+      "pastePlaceholder": "One prompt per line",
+      "pasteHint": "Up to {max} lines",
       "chooseFile": "Choose an .xlsx or .csv file.",
       "unreadable": "This file could not be read. Check that it is a valid .xlsx or .csv file.",
       "counts": "<b>{valid} valid</b> · {duplicates, plural, one {# duplicate} other {# duplicates}} · {errors, plural, one {# error} other {# errors}}",
       "inUse": "· {used} / {max} prompt locations in use",
       "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
+      "truncatedLines": "Only the first {max} lines were read; {more} more were left out.",
       "extraColumns": "Only the prompt column is read; the file's other columns were ignored.",
       "noneImportable": "No prompts can be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use.",
       "someImportable": "Only {valid} of {total} prompts will be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use. The remaining {count, plural, one {# prompt} other {# prompts}} (from row {row}) won't be imported.",
@@ -17303,7 +17456,8 @@
       "blurbs": {
         "gsc": "See query and impression data to find high-opportunity prompts.",
         "ga": "Understand user intent and behaviour to uncover relevant prompts.",
-        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+        "dataforseo": "Uncover keyword and SERP data to find content gaps.",
+        "catalog": "Find the buying questions shoppers ask about your categories and best-selling products."
       },
       "hide": "Hide data sources",
       "title": "Enable smarter prompt suggestions",
@@ -17314,6 +17468,8 @@
       "enabled": "Enabled",
       "syncing": "Connected · first sync in progress",
       "mapProperty": "Map property",
+      "catalogName": "Product catalog",
+      "addFeed": "Add feed",
       "connect": "Connect"
     },
     "volumeChart": {
@@ -17759,7 +17915,46 @@
       "label": "Rank {rank} by Visibility score",
       "you": "You",
       "lowSample": "Low sample",
-      "lowSampleTip": "Named in fewer than 10 prompts in this period: not ranked yet."
+      "lowSampleTip": "Named in fewer than 10 prompts in this period: not ranked yet.",
+      "change": "{period, select, week {{change} this week} month {{change} this month} other {{change} this period}}",
+      "changeTip": "Change in Visibility score against the period of the same length just before"
+    },
+    "goal": {
+      "eyebrow": "Your next goal",
+      "pass": "Pass {competitor} for #{rank}",
+      "level": "Level with {competitor} at #{rank}",
+      "top": "Stay #1",
+      "away": "You're {gap} pts away · {you} → {them}",
+      "levelLine": "You're both on {score} — pull ahead to hold #{rank} on your own",
+      "topLine": "Your nearest follower, {competitor}, is {gap} pts behind",
+      "you": "#{rank} You · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "{percent} of the way",
+      "progressLabel": "Your score is {percent} of {competitor}'s",
+      "lowSample": "You're named in fewer than 10 prompts in this period, so you're not ranked yet. Your next goal appears as soon as you are.",
+      "fastest": "Fastest way up",
+      "platform": "names you in {you} of prompts, {competitor} in {them}",
+      "platformTip": "Of your prompts this platform answered in this period, the share whose answers name each brand",
+      "topics": "Topics where you can pass them",
+      "topicTip": "{topic}: you {you}, {competitor} {them}",
+      "topicsLoading": "Finding the topics where they lead you",
+      "plan": "Build my plan to pass them",
+      "planTip": "Opens Chat with this goal in the box, ready to send",
+      "compare": "Compare head-to-head",
+      "planIntro": "{kind, select, level {On Competitors we're level with {competitor} at #{rank}: both on a Visibility score of {you}.} other {On Competitors {competitor} is #{rank} with a Visibility score of {them}; we're on {you}, {gap} pts behind.}}",
+      "planPlatform": "On {platform}, answers name {competitor} in {them} of our prompts and us in {you}.",
+      "planTopics": "{count, plural, one {They score higher than us on the topic {topics}.} other {They score higher than us on the topics {topics}.}}",
+      "planAsk": "Build me a plan to pass them: the steps that close the gap fastest, ready to send to the Action Center."
+    },
+    "road": {
+      "title": "Road to #1",
+      "near": "{count, plural, one {# rival is within {points} pts — a place within reach} other {# rivals are within {points} pts — # places within reach}}",
+      "you": "#{rank} You",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, {gap} pts ahead of you",
+      "passedBadge": "{period, select, week {This week} month {This month} other {This period}}",
+      "passed": "You passed {names}.",
+      "passedMore": "{count, plural, one {You passed {names} and # more.} other {You passed {names} and # more.}}"
     },
     "noData": "No data",
     "emptyTitle": "No competitors yet",
@@ -18179,11 +18374,11 @@
         "unread": "Couldn't read"
       },
       "sources": {
-        "chatgpt_us": "OpenAI product index",
-        "chatgpt_europe": "Google Shopping · via Merchant Center",
-        "google-aio": "Via Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Products come from: OpenAI's product index",
+        "chatgpt_europe": "Products come from: Google Shopping, via Merchant Center",
+        "google-aio": "Products come from: Google Merchant Center",
+        "google-aimode": "Products come from: Google Shopping Graph",
+        "gemini-web": "Products come from: Google Shopping Graph"
       },
       "view": "View products",
       "connect": "Connect",
@@ -18601,6 +18796,35 @@
       "appearances": "{count, plural, one {# appearance} other {# appearances}}",
       "brandAppearances": "{brand} • {count, plural, one {# appearance} other {# appearances}}",
       "viewPrompt": "View Prompt Details"
+    },
+    "addFeed": {
+      "title": "Add your product feed",
+      "value": "Your prices, stock and product pages in AI answers.",
+      "button": "Add feed",
+      "askAdmin": "Admins and managers can add it in Settings › Integrations."
+    },
+    "noCards": {
+      "collecting": "Answers are being collected. Shopping cards show here as they arrive.",
+      "shelf": {
+        "title": "Your AI shelf will show here",
+        "description": "Your share of the product slots in AI shopping answers, and which of your products made the shelf."
+      },
+      "categories": {
+        "title": "Your categories will show here",
+        "description": "Each category of your catalog, its shelf share and its top rival."
+      },
+      "products": {
+        "title": "Your products will show here",
+        "description": "The products AI shopping answers showed, or your catalog's products once your feed is added."
+      },
+      "readiness": {
+        "title": "Your readiness checklist will show here",
+        "description": "What AI shopping needs from your catalog and feed, and where each fix starts."
+      },
+      "competitors": {
+        "title": "Your competitors' products will show here",
+        "description": "Which of your competitors' products AI shopping answers show, and how often."
+      }
     }
   },
   "reports": {
@@ -18786,6 +19010,42 @@
     "dateRange": "Date Range",
     "platforms": "Platforms",
     "libraryTitle": "Generated Reports",
+    "tabs": {
+      "generated": "Generated",
+      "scheduled": "Scheduled"
+    },
+    "cards": {
+      "generate": "Generate",
+      "generateLabel": "Generate {name}"
+    },
+    "types": {
+      "weekly_visibility": "Weekly",
+      "executive_summary": "Executive",
+      "competitor_benchmark": "Competitors",
+      "citation_sources": "Citations",
+      "custom": "Custom"
+    },
+    "scheduled": {
+      "label": "Scheduled reports",
+      "columns": {
+        "name": "Name",
+        "schedule": "Schedule",
+        "status": "Status",
+        "nextRun": "Next run",
+        "lastReport": "Last report",
+        "manage": "Manage"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Scheduled in Chat"
+      },
+      "manageAgent": "Manage in Agents",
+      "manageJob": "Manage in Scheduled",
+      "empty": "No scheduled reports for this brand yet. An agent can write one for you on a schedule, such as every Friday.",
+      "setUp": "Set up the {name} agent",
+      "openAgents": "Open Agents",
+      "loadFailed": "Couldn't load the scheduled reports."
+    },
     "emptyLibrary": "No reports yet. Generate your first report to see it here.",
     "loadFailed": "Failed to load reports",
     "generated": "Report generated",
@@ -18864,6 +19124,7 @@
       "custom": "Custom"
     },
     "columns": {
+      "type": "Type",
       "title": "Title",
       "period": "Period",
       "created": "Created",
@@ -19450,7 +19711,8 @@
         "hint": "Also one click away at the bottom of the left menu (sun / moon icon).",
         "system": "System",
         "light": "Light",
-        "dark": "Dark"
+        "dark": "Dark",
+        "systemHint": "Follows your computer's setting"
       },
       "sidebar": {
         "title": "Sidebar",
@@ -21340,6 +21602,11 @@
       "siteTypeHint": "Sets the page types the Content Editor offers: feature and comparison pages for B2B SaaS; product and category pages for e-commerce; destination and help pages for B2C; feature, pricing and help pages for a mobile app.",
       "siteTypeGuessed": "Guessed from the industry and Shopping mode until you pick one.",
       "siteTypeDetected": "Detected automatically from your website. Pick another if it's wrong.",
+      "otherNames": "Other names",
+      "otherNamesPlaceholder": "e.g. Nike Inc., Nike Store",
+      "otherNamesHint": "Names AI may use for your brand, e.g. without a legal suffix. Separate them with commas; answers using any of them count as mentions.",
+      "recounting": "Saved. Counting your existing answers again with the new name; Visibility updates in a few minutes.",
+      "recountFailed": "Saved, but your existing answers couldn't be counted again. New answers use the new name.",
       "deleteWarning": "This action cannot be undone. All data for this brand (insights, content, competitors) will be permanently deleted.",
       "confirmDelete": "Type the brand name to confirm:",
       "deleteConfirmPlaceholder": "Brand name",

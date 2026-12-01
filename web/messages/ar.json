@@ -547,7 +547,12 @@
       "title": "اختر Prompts الخاصة بك",
       "intro": "حدد الأسئلة التي تريد تتبعها: تم تحديد بعضها مسبقًا من كل موضوع. بمجرد بدء التتبع، يطرحها Ansvisor على منصات الذكاء الاصطناعي يوميًا. يمكنك إضافة أسئلتك الخاصة تحت أي موضوع.",
       "count": "تم تحديد {picked} من أصل {total, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompts} other {# Prompt}}",
-      "topicCount": "تم تحديد {picked} من أصل {total}"
+      "topicCount": "تم تحديد {picked} من أصل {total}",
+      "selectAll": "تحديد الكل",
+      "clear": "إلغاء تحديد الكل",
+      "selectAllRoom": "يحدد «تحديد الكل» حتى {room} من الـ Prompts، وهي المساحة المتبقية في خطتك.",
+      "selectTopic": "تحديد الكل في {topic}",
+      "clearTopic": "إلغاء تحديد الكل في {topic}"
     },
     "competitors": {
       "continue": "المتابعة مع {count, plural, zero {# منافس} one {منافس واحد} two {منافسين} few {# منافسين} many {# منافسًا} other {# منافس}}",
@@ -692,7 +697,10 @@
     "minutesLeft": "~{minutes} دقيقة",
     "hoursLeft": "{hours, plural, zero {~# ساعة} one {~ساعة واحدة} two {~ساعتان} few {~# ساعات} many {~# ساعة} other {~# ساعة}}",
     "fillsIn": "سيتم ملء هذا عند اكتمال التتبع.",
-    "ready": "نتائجك الأولى جاهزة"
+    "ready": "نتائجك الأولى جاهزة",
+    "moreArriving": "إجابات جديدة قيد الوصول",
+    "moreQueued": "سيبدأ التتبع بمجرد أن يحين دوره",
+    "updates": "تُحدَّث الأرقام هنا عند اكتمال التتبع."
   },
   "managersOnly": {
     "suggestPrompts": "اطلب من مسؤول أو مدير إنشاء اقتراحات Prompts.",
@@ -948,7 +956,8 @@
       "agentWorking": "قيد التشغيل الآن",
       "agentNeedsOk": "في انتظار موافقتك",
       "agentRunFailed": "فشل آخر تشغيل له"
-    }
+    },
+    "waitingForAnswers": "تم الإرسال · بانتظار الإجابات"
   },
   "pageDots": {
     "reasons": {
@@ -6470,6 +6479,8 @@
       "files": "الملفات",
       "scheduled": "المجدولة",
       "scheduledLabel": "مجدولة، {count, plural, zero {لا توجد مهام} one {مهمة واحدة قيد التشغيل} two {مهمتان قيد التشغيل} few {# مهام قيد التشغيل} many {# مهمة قيد التشغيل} other {# مهمة قيد التشغيل}}",
+      "more": "المزيد",
+      "toggleMore": "إظهار الاتصالات والملفات والمجدولة أو إخفاؤها",
       "agents": "الوكلاء",
       "agentsShort": "الوكلاء",
       "agentsLabel": "الوكلاء · في مركز الإجراءات",
@@ -9887,6 +9898,8 @@
     },
     "lists": {
       "label": "قوائم تدقيق الموقع",
+      "overview": "نظرة عامة",
+      "issues": "المشكلات",
       "opportunities": "الفرص",
       "pages": "الصفحات",
       "noPages": "لم يتم تدقيق أي صفحات بعد. قم بتدقيق إحدى الفرص أو أدخل عنوان URL أعلاه.",
@@ -10052,12 +10065,17 @@
     },
     "autoRun": {
       "label": "تدقيق تلقائي",
+      "last": "آخر تدقيق تلقائي <b>{date}</b>",
+      "pages": "{count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
+      "critical": "{count, plural, zero {0 مشكلة حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
+      "nextRunPages": "التشغيل التالي: {date} ({count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}})",
       "done": "تم تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {issues, plural, zero {مشكلات حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
       "running": "جارٍ تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · اكتمل {completed}",
       "nextRun": "التشغيل التالي: {date}",
       "nextRunSoon": "التشغيل التالي خلال يوم واحد",
       "failed": "تعذر تدقيق {count, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
       "viewPages": "عرض الصفحات",
+      "viewIssues": "عرض المشكلات ←",
       "setUp": "إعداد",
       "dismiss": "تجاهل"
     },
@@ -10316,6 +10334,114 @@
     "viewRow": {
       "failed": "{label} (فشل)",
       "warning": "{label} (تحذير)"
+    }
+  },
+  "auditGoogle": {
+    "title": "أهلية الظهور في Google AI Overviews وAI Mode",
+    "notScored": "ليس ضمن النتيجة",
+    "intro": "يمكن أن تعرض Google الصفحة في AI Overviews وAI Mode عندما تكون مفهرسة ويُسمح بعرض مقتطف منها. لا يلزم أي شيء آخر.",
+    "info": "تأكد من أن الموقع مُدرج في Search Console › generative AI features (ميزات الذكاء الاصطناعي التوليدي).",
+    "cantVerify": "يتعذر التحقق",
+    "status": {
+      "pass": "ناجح",
+      "warn": "تحذير",
+      "fail": "فاشل",
+      "na": "لم يُفحص"
+    },
+    "finding": "النتيجة",
+    "fix": "إصلاح",
+    "copyCode": "نسخ الكود",
+    "markFixed": "وضع علامة تم الإصلاح",
+    "rechecking": "جارٍ فحص الصفحة مجددًا…",
+    "recheckPassed": "{label}: ناجح الآن.",
+    "recheckStill": "{status, select, fail {{label}: لا يزال فاشلًا.} warn {{label}: لا يزال فيه تحذير.} other {{label}: تعذر فحصه.}}",
+    "recheckFailed": "تعذر فحص الصفحة مجددًا. حاول لاحقًا.",
+    "recheckUnreadable": "تعذرت قراءة الصفحة. حاول لاحقًا، أو أعد تدقيقها.",
+    "recheckedAt": "فُحصت مجددًا: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "قابلة للفهرسة",
+        "what": "تستجيب الصفحة بالرمز 200، ولا شيء يطلب من Google عدم فهرستها (وسم meta robots أو ترويسة X-Robots-Tag، بما فيها الخاصة بـ googlebot)، ووسم canonical يشير إلى الصفحة نفسها أو إلى صفحة صالحة."
+      },
+      "google-snippet": {
+        "label": "المقتطف مسموح",
+        "what": "يمكن لـ Google عرض مقتطف من الصفحة: لا nosnippet، ولا max-snippet بقيمة 0 أو أقل من 50 حرفًا، ولا data-nosnippet على النص الرئيسي. لا تستخدم AI Overviews وAI Mode إلا النص الذي يمكن عرضه في مقتطف."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot يستطيع قراءة الصفحة",
+        "what": "يسمح robots.txt لـ Googlebot بقراءة هذا العنوان (مجموعته الخاصة، وإلا فمجموعة *)، وتستجيب الصفحة لطلب بصفة Googlebot بالصفحة نفسها، لا بحظر أو تحقق."
+      },
+      "google-main-text": {
+        "label": "النص الرئيسي في HTML الصفحة",
+        "what": "النص الرئيسي للصفحة موجود كنص في HTML الذي يرسله الخادم، ولا يُضاف لاحقًا بواسطة JavaScript فقط ولا يظهر داخل الصور فقط."
+      },
+      "google-date-consistency": {
+        "label": "التواريخ متطابقة",
+        "what": "التاريخ المعروض في الصفحة وdatePublished وdateModified وlastmod في خريطة الموقع متطابقة، ولا يتغير dateModified إلا عند تغير النص الرئيسي."
+      }
+    },
+    "findings": {
+      "http_ok": "استجابت الصفحة بالرمز {status}.",
+      "http_not_ok": "استجابت الصفحة بالرمز {status} بدلًا من 200، لذا لن تفهرسها Google.",
+      "meta_noindex": "{source, select, googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد {directive}: لن تفهرس Google الصفحة.",
+      "header_noindex": "ترويسة X-Robots-Tag تحدد {directive}: لن تفهرس Google الصفحة.",
+      "no_noindex": "لا يوجد noindex في وسمي meta robots وgooglebot ولا في ترويسة X-Robots-Tag.",
+      "header_unread": "تعذرت قراءة ترويسة X-Robots-Tag: لم تستجب الصفحة لطلبات الاختبار.",
+      "canonical_missing": "لا يوجد وسم canonical: تختار Google العنوان الأساسي للصفحة بنفسها.",
+      "canonical_self": "وسم canonical يشير إلى الصفحة نفسها.",
+      "canonical_other_page": "وسم canonical يشير إلى صفحة منشورة أخرى في الموقع، {target}: على الأرجح ستعرض Google تلك الصفحة بدلًا منها.",
+      "canonical_invalid": "وسم canonical ليس عنوانًا صالحًا، لذا تتجاهله Google.",
+      "canonical_other_host": "وسم canonical يشير إلى موقع آخر: {target}.",
+      "canonical_redirect": "وسم canonical يشير إلى {target}، وهو يعيد التوجيه.",
+      "canonical_noindex": "وسم canonical يشير إلى {target}، وهو يطلب عدم فهرسته.",
+      "canonical_not_found": "وسم canonical يشير إلى {target}، وهو غير موجود.",
+      "canonical_error_status": "وسم canonical يشير إلى {target}، الذي استجاب بالرمز {status}.",
+      "canonical_unreadable": "وسم canonical يشير إلى {target}، الذي تعذرت قراءته.",
+      "nosnippet": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد nosnippet: لا تعرض Google أي مقتطف ولن تستخدم نص الصفحة في AI Overviews أو AI Mode.",
+      "max_snippet_zero": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على 0: لا تستطيع Google اقتباس أي شيء من الصفحة.",
+      "max_snippet_low": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على {value} حرفًا: لا تستطيع إجابات الذكاء الاصطناعي اقتباس إلا القليل جدًا من الصفحة.",
+      "snippet_ok": "لا يوجد nosnippet، ولا max-snippet أقل من 50 حرفًا.",
+      "data_nosnippet_main": "يغطي data-nosnippet {percent}% من النص الرئيسي: لن تستخدم Google هذا النص.",
+      "data_nosnippet_side": "يحدد data-nosnippet {count, plural, zero {# كتلة} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}}، لا النص الرئيسي.",
+      "robots_none": "لا يوجد robots.txt: يستطيع Googlebot قراءة كل الصفحات.",
+      "robots_allowed": "يسمح robots.txt لـ Googlebot بقراءة هذه الصفحة{group, select, googlebot { (وفق القواعد الخاصة بـ Googlebot)} star { (وفق القواعد لكل الزواحف)} other {}}.",
+      "robots_blocked": "يمنع robots.txt Googlebot من هذه الصفحة: {rule}، في {group, select, googlebot {القواعد الخاصة بـ Googlebot} other {القواعد لكل الزواحف}}.",
+      "live_not_tested": "لم تُطلب الصفحة بصفة Googlebot، لذا قُرئ robots.txt فقط.",
+      "live_ok": "عند طلبها بصفة Googlebot، استجابت الصفحة بالرمز {status}.",
+      "cant_verify_refused": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بالرمز {status}، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما ترفض جدران الحماية الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_challenge": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بتحقق من الروبوتات، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما تتحقق جدران الحماية من الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_no_answer": "يتعذر التحقق: عند طلبها بصفة Googlebot لم تستجب الصفحة في الوقت المحدد، بينما مرّ طلب Ansvisor نفسه.",
+      "cant_verify_all": "يتعذر التحقق: رفض الموقع طلب Ansvisor نفسه والطلب بصفة Googlebot معًا. قد يسمح مع ذلك بـ Googlebot الحقيقي.",
+      "main_images_only": "لا تكاد الصفحة تحتوي على نص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}) وفيها {images, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}: يبدو أن محتواها الرئيسي داخل الصور.",
+      "main_too_short": "النص الرئيسي أقل من أن يُفحص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}).",
+      "main_in_html": "{percent}% من النص الرئيسي موجود في HTML قبل تشغيل JavaScript.",
+      "main_js_only": "{percent}% من النص الرئيسي لا يظهر إلا بعد تشغيل JavaScript.",
+      "main_not_compared": "لا يوجد HTML سابق لـ JavaScript للمقارنة به: لم يحصل أي طلب اختبار على الصفحة.",
+      "modified_before_published": "dateModified ({modified}) أقدم من datePublished ({published}).",
+      "visible_vs_jsonld": "التاريخ في الصفحة ({visible}) لا يطابق datePublished ({published}) ولا dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod في خريطة الموقع ({lastmod}) لا يطابق أحدث تاريخ للصفحة ({modified}).",
+      "lastmod_vs_visible": "lastmod في خريطة الموقع ({lastmod}) لا يطابق التاريخ في الصفحة ({visible}).",
+      "modified_without_change": "تغيّر dateModified من {previous} إلى {modified} منذ آخر تدقيق، لكن النص الرئيسي لم يتغير.",
+      "not_in_sitemap": "الصفحة غير موجودة في ملفات خريطة الموقع المقروءة، لذا لم يُقارن lastmod الخاص بها.",
+      "dates_match": "التواريخ متطابقة: {date}.",
+      "one_date": "عُثر على تاريخ واحد فقط ({date}): لا شيء للمقارنة به.",
+      "no_dates": "لا توجد تواريخ للمقارنة: لا تاريخ في الصفحة ولا datePublished ولا dateModified.",
+      "check_error": "تعذر تشغيل هذا الفحص على الصفحة."
+    },
+    "fixes": {
+      "remove_noindex_meta": "أزل noindex من وسم meta robots في الصفحة، أو اضبطه على index، لكي تتمكن Google من فهرسة الصفحة.",
+      "remove_noindex_header": "أزل noindex من ترويسة X-Robots-Tag التي يرسلها خادمك أو شبكة CDN لهذه الصفحة.",
+      "serve_ok": "اجعل الصفحة تُحمّل دون خطأ: أصلح خطأ الخادم، أو اربط بدلًا من ذلك بالعنوان المنشور للصفحة.",
+      "fix_canonical": "اجعل وسم canonical يشير إلى عنوان هذه الصفحة نفسها، أو إلى صفحة منشورة في موقعك تُحمّل دون خطأ.",
+      "remove_nosnippet": "أزل nosnippet من وسم meta robots أو ترويسة X-Robots-Tag، لكي تتمكن Google من الاقتباس من الصفحة.",
+      "raise_max_snippet": "أزل max-snippet، أو اضبطه على بلا حد، لكي تتمكن إجابات الذكاء الاصطناعي من اقتباس ما يكفي من الصفحة.",
+      "remove_data_nosnippet": "أزل data-nosnippet من النص الرئيسي. أبقه فقط على الكتل التي لا ينبغي أن تقتبسها Google، مثل الشريط الجانبي.",
+      "allow_googlebot": "في robots.txt، أزل قاعدة Disallow التي تمنع Googlebot من هذه الصفحة، أو أضف سطر Allow هذا إلى المجموعة نفسها.",
+      "verify_in_search_console": "افتح Search Console › فحص عنوان URL، وشغّل اختبارًا مباشرًا على هذه الصفحة، وتحقق من أن Googlebot يحصل على الصفحة.",
+      "server_render_main": "ضع النص الرئيسي في HTML الذي يرسله خادمك، بالعرض من جهة الخادم أو بالعرض المسبق، لا بعد تشغيل JavaScript فقط.",
+      "text_not_images": "اكتب المحتوى الرئيسي كنص في الصفحة. استخدم الصور للتوضيح فقط، مع نص بديل لكل منها.",
+      "align_dates": "اعرض تاريخ آخر تحديث نفسه في الصفحة وفي dateModified وفي lastmod بخريطة الموقع.",
+      "modified_only_on_change": "غيّر dateModified فقط عندما يتغير النص الرئيسي، لا عند كل نشر أو بناء."
     }
   },
   "auditRubric": {
@@ -10897,7 +11023,9 @@
     "compare": {
       "hint": "تقارن التغييرات فقط الـ Prompts التي تم تتبعها في كلتا الفترتين",
       "newExcluded": "{count, plural, zero {تم استبعاد # Prompt جديد} one {تم استبعاد Prompt جديد واحد} two {تم استبعاد Promptين جديدين} few {تم استبعاد # Prompts جديدة} many {تم استبعاد # Prompt جديد} other {تم استبعاد # Prompt جديد}}",
-      "newIncluded": "{count, plural, zero {يتضمن # Prompt جديد} one {يتضمن Prompt جديد واحد} two {يتضمن Promptين جديدين} few {يتضمن # Prompts جديدة} many {يتضمن # Prompt جديد} other {يتضمن # Prompt جديد}}"
+      "newIncluded": "{count, plural, zero {يتضمن # Prompt جديد} one {يتضمن Prompt جديد واحد} two {يتضمن Promptين جديدين} few {يتضمن # Prompts جديدة} many {يتضمن # Prompt جديد} other {يتضمن # Prompt جديد}}",
+      "firstMeasurement": "أول قياس · لا توجد فترة سابقة للمقارنة",
+      "firstMeasurementHint": "تظهر التغييرات عندما تتوفر في فترة سابقة إجابات للمقارنة."
     },
     "kpi": {
       "sectionLabel": "المقاييس الرئيسية",
@@ -11421,7 +11549,6 @@
   },
   "topics": {
     "addTopic": "إضافة موضوع",
-    "addTopicDescription": "إنشاء موضوع جديد لهذه العلامة التجارية.",
     "topicAlreadyExists": "هذا الموضوع موجود بالفعل",
     "topicAdded": "تمت إضافة \"{name}\". عيّن Prompts لهذا الموضوع لبدء تتبعه.",
     "failedToAddTopic": "فشلت إضافة الموضوع",
@@ -11429,6 +11556,19 @@
     "noBrandBody": "حدد علامة تجارية من أداة التبديل العلوية لعرض تحليلات الموضوع.",
     "exportHint": "لا توجد مواضيع بعد - أضف مواضيع أو شغّل مهمة تتبع أولاً.",
     "manageTopics": "إدارة المواضيع",
+    "manage": {
+      "description": "أضف المواضيع التي تجمع Prompts هذه العلامة التجارية، أو أعد تسميتها أو احذفها.",
+      "add": "إضافة",
+      "count": "{count, plural, zero {لا مواضيع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعًا} other {# موضوع}}",
+      "empty": "لا توجد مواضيع بعد.",
+      "rename": "إعادة تسمية {name}",
+      "renameInput": "اسم جديد لـ {name}",
+      "delete": "حذف {name}",
+      "renamed": "تمت إعادة التسمية إلى \"{name}\"",
+      "renameFailed": "تعذّرت إعادة تسمية الموضوع",
+      "readOnlyTitle": "وصول للقراءة فقط",
+      "readOnlyBody": "يمكن لدورك عرض المواضيع، لكن لا يمكنه إضافتها أو إعادة تسميتها أو حذفها. اطلب من مسؤول أو مدير إجراء التغييرات."
+    },
     "kpi": {
       "trackedTopics": "المواضيع المتبعة",
       "unassignedPrompts": "{count, plural, zero {# من Prompts بدون موضوع} one {Prompt واحد بدون موضوع} two {اثنان من Prompts بدون موضوع} few {# من Prompts بدون موضوع} many {# من Prompts بدون موضوع} other {# من Prompts بدون موضوع}}",
@@ -11443,7 +11583,7 @@
     "leaderboardTitle": "لوحة صدارة الموضوعات",
     "leaderboardHint": "انقر على موضوع للتعمق في التحليلات المفصلة",
     "emptyTitle": "لم يتم تحديد أي موضوعات بعد.",
-    "emptyBody": "أضف موضوعات من إعدادات العلامة التجارية لتمكين التحليلات المستندة إلى الموضوعات.",
+    "emptyBody": "أضف موضوعات لتمكين التحليلات المستندة إلى الموضوعات.",
     "loadError": "فشل تحميل الموضوعات",
     "columns": {
       "topic": "الموضوع",
@@ -16540,7 +16680,7 @@
       "clearAllPartial": "تعذر تجاهل {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}. يُرجى المحاولة مرة أخرى.",
       "clearAllFailed": "تعذر مسح الاقتراحات. يُرجى المحاولة مرة أخرى.",
       "catalog": {
-        "badge": "كتالوجك",
+        "badge": "كتالوج المنتجات",
         "tooltip": "سؤال تسوق من فئة \"{category}\" في كتالوجك، التي تضم {products, plural, zero {# منتج} one {منتجًا واحدًا} two {منتجين} few {# منتجات} many {# منتجًا} other {# منتج}}.",
         "tooltipPrice": "سؤال تسوق من فئة \"{category}\" في كتالوجك، التي تضم {products, plural, zero {# منتج} one {منتجًا واحدًا} two {منتجين} few {# منتجات} many {# منتجًا} other {# منتج}}، معظمها بسعر أقل من {price}.",
         "tooltipProduct": "سؤال مشترٍ حول \"{product}\"، وهو أحد المنتجات الأكثر مبيعًا في كتالوجك أو الأكثر ظهورًا في إجابات التسوق المستندة إلى الذكاء الاصطناعي.",
@@ -16683,6 +16823,9 @@
       "generateNew": "إنشاء اقتراحات جديدة",
       "emptyTitle": "لا توجد اقتراحات حاليًا",
       "emptyBody": "انقر على تحديث لإنشاء أفكار Prompt جديدة مخصّصة لعلامتك التجارية ونشاط المنافسين.",
+      "firstListTitle": "نكتب اقتراحاتك الأولى",
+      "firstListBody": "يُعدّ Ansvisor قائمتك الأولى من علامتك التجارية ومنافسيك وبياناتك. يستغرق ذلك نحو دقيقة.",
+      "firstListReady": "اقتراحاتك الأولى جاهزة",
       "generate": "إنشاء اقتراحات",
       "source": "المصدر",
       "noMatch": "لا توجد اقتراحات تطابق هذا المرشّح.",
@@ -16691,7 +16834,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "كتالوج منتجاتك",
+        "badge": "كتالوج المنتجات",
         "tooltip": "اقتُرح من كتالوج منتجاتك: فئة تحتوي على منتجات متوفرة في المخزون ولا يغطيها أي من مواضيعك بعد.",
         "evidence": "من فئة \"{category}\" في كتالوجك: {inStock, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} في المخزون، ولا يغطيها أي موضوع بعد."
       },
@@ -16704,6 +16847,9 @@
       "noNewIdeas": "لا أفكار جديدة — وسّع",
       "expandHint": "وسّع لعرض أفكار المواضيع من الذكاء الاصطناعي",
       "refresh": "تحديث",
+      "refreshLabel": "تحديث اقتراحات المواضيع",
+      "more": "{count, plural, zero {لا اقتراحات أخرى} one {اقتراح واحد آخر} two {اقتراحان آخران} few {# اقتراحات أخرى} many {# اقتراحًا آخر} other {# اقتراح آخر}}",
+      "fewer": "عرض أقل",
       "emptyBody": "أنشئ أفكار مواضيع بالذكاء الاصطناعي مخصّصة لعلامتك التجارية وقطاعك. تُستبعد تلقائيًا المواضيع التي تتتبعها بالفعل.",
       "emptyBodyReadOnly": "لم يتم إنشاء اقتراحات مواضيع لهذه العلامة التجارية بعد.",
       "addOne": "إضافة إلى المواضيع المتتبَّعة"
@@ -17381,15 +17527,22 @@
       "platformsAnswered": "{count, plural, zero {لم تُجب أي منصة} one {أجابت منصة واحدة} two {أجابت منصتان} few {أجابت # منصات} many {أجابت # منصة} other {أجابت # منصة}}"
     },
     "bulkImport": {
-      "intro": "ضع الـ Prompts في <b>عمود واحد</b>، بحيث يكون في كل صف Prompt واحد، من الأعلى إلى الأسفل. يُقرأ الصف الأول المعنون <b>Prompt</b> على أنه صف العناوين (اختياري). تستخدم الـ Prompts المستوردة المنصات المحددة ضمن «فردي» وموقع العلامة التجارية؛ حدّد موضوع كل منها وموقعه لاحقًا عبر «تعديل» في «كل الـ Prompts».",
+      "intro": "الصق الـ Prompts بواقع Prompt واحد في كل سطر، أو استخدم ملفًا تكون فيه في <b>عمود واحد</b>، Prompt واحد في كل صف. يُقرأ الصف الأول المعنون <b>Prompt</b> على أنه صف العناوين (اختياري). تستخدم الـ Prompts المستوردة المنصات المحددة ضمن «فردي» والموضوع الذي تختاره هنا وموقع العلامة التجارية؛ يمكنك تغييرها لاحقًا عبر «تعديل» في «كل الـ Prompts».",
       "drop": "أفلت ملف .xlsx أو .csv، أو انقر للاستعراض",
       "perRow": "Prompt واحد في كل صف · حتى {max} صف",
       "template": "تنزيل القالب",
+      "topic": "الموضوع",
+      "noTopic": "بلا موضوع",
+      "fileLabel": "ارفع ملفًا",
+      "pasteLabel": "الصق الـ Prompts",
+      "pastePlaceholder": "Prompt واحد في كل سطر",
+      "pasteHint": "حتى {max} سطر",
       "chooseFile": "اختر ملف .xlsx أو .csv.",
       "unreadable": "تعذرت قراءة هذا الملف. تأكد من أنه ملف .xlsx أو .csv صالح.",
       "counts": "<b>{valid} صالح</b> · {duplicates, plural, zero {# مكرر} one {# مكرر} two {# مكرران} few {# مكررة} many {# مكررًا} other {# مكرر}} · {errors, plural, zero {# أخطاء} one {# خطأ} two {# خطآن} few {# أخطاء} many {# خطأً} other {# خطأ}}",
       "inUse": "· {used} / {max} من مواقع الـ Prompts قيد الاستخدام",
       "truncated": "تمت قراءة أول {max} صف فقط؛ وتم استبعاد {more} صف إضافي. يرجى تقسيم الملفات الأكبر.",
+      "truncatedLines": "تمت قراءة أول {max} سطر فقط؛ وتم استبعاد {more} سطر إضافي.",
       "extraColumns": "تتم قراءة عمود الـ Prompt فقط؛ وتم تجاهل بقية أعمدة الملف.",
       "noneImportable": "لا يمكن استيراد أي Prompts. تتيح باقتك {plan} تتبع ما يصل إلى {max} من مواقع الـ Prompts، و{used} منها قيد الاستخدام بالفعل.",
       "someImportable": "سيتم استيراد {valid} فقط من أصل {total} من Prompts. تتيح باقتك {plan} تتبّع ما يصل إلى {max} من مواقع Prompts، وقد تم استخدام {used} منها بالفعل. لن يتم استيراد {count, plural, zero {# من Prompts} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompts}} المتبقية (بدءًا من الصف {row}).",
@@ -17683,7 +17836,8 @@
       "blurbs": {
         "gsc": "اطلع على بيانات الاستعلامات ومرات الظهور لإيجاد Prompts عالية الفرصة.",
         "ga": "افهم نية المستخدمين وسلوكهم لاكتشاف Prompts ذات صلة.",
-        "dataforseo": "اكتشف بيانات الكلمات المفتاحية وSERP لإيجاد فجوات المحتوى."
+        "dataforseo": "اكتشف بيانات الكلمات المفتاحية وSERP لإيجاد فجوات المحتوى.",
+        "catalog": "اكتشف أسئلة الشراء حول فئاتك ومنتجاتك الأكثر مبيعًا."
       },
       "hide": "إخفاء مصادر البيانات",
       "title": "فعّل اقتراحات Prompts أذكى",
@@ -17694,6 +17848,8 @@
       "enabled": "مفعّل",
       "syncing": "مربوط · المزامنة الأولى جارية",
       "mapProperty": "ربط الخاصية",
+      "catalogName": "كتالوج المنتجات",
+      "addFeed": "إضافة خلاصة",
       "connect": "ربط"
     },
     "volumeChart": {
@@ -18139,7 +18295,46 @@
       "label": "المرتبة {rank} حسب نتيجة الظهور",
       "you": "أنت",
       "lowSample": "عينة منخفضة",
-      "lowSampleTip": "ورد اسمه في أقل من 10 Prompts في هذه الفترة: لم يُصنّف بعد."
+      "lowSampleTip": "ورد اسمه في أقل من 10 Prompts في هذه الفترة: لم يُصنّف بعد.",
+      "change": "{period, select, week {{change} هذا الأسبوع} month {{change} هذا الشهر} other {{change} في هذه الفترة}}",
+      "changeTip": "تغيّر نتيجة الظهور مقارنةً بالفترة السابقة مباشرةً وبالطول نفسه"
+    },
+    "goal": {
+      "eyebrow": "هدفك التالي",
+      "pass": "تجاوز {competitor} واحصل على المرتبة #{rank}",
+      "level": "متعادل مع {competitor} في المرتبة #{rank}",
+      "top": "حافظ على المرتبة #1",
+      "away": "يفصلك {gap} نقطة · {you} ← {them}",
+      "levelLine": "كلاكما عند {score} — تقدّم خطوة لتنفرد بالمرتبة #{rank}",
+      "topLine": "أقرب ملاحقيك، {competitor}، متأخر عنك بـ {gap} نقطة",
+      "you": "#{rank} أنت · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "قطعت {percent} من الطريق",
+      "progressLabel": "نتيجتك تساوي {percent} من نتيجة {competitor}",
+      "lowSample": "ورد اسمك في أقل من 10 Prompts في هذه الفترة، لذا لم تُصنَّف بعد. سيظهر هدفك التالي فور تصنيفك.",
+      "fastest": "أسرع طريق للصعود",
+      "platform": "يذكرك في {you} من الـ Prompts ويذكر {competitor} في {them}",
+      "platformTip": "من بين Prompts التي أجابت عنها هذه المنصة في هذه الفترة، نسبة الإجابات التي تذكر كل علامة تجارية",
+      "topics": "مواضيع يمكنك فيها تجاوزهم",
+      "topicTip": "{topic}: أنت {you}، {competitor} {them}",
+      "topicsLoading": "جارٍ البحث عن المواضيع التي يتقدمون فيها",
+      "plan": "أنشئ خطتي لتجاوزهم",
+      "planTip": "يفتح Chat مع هذا الهدف في مربع الكتابة، جاهزًا للإرسال",
+      "compare": "قارن وجهًا لوجه",
+      "planIntro": "{kind, select, level {في صفحة المنافسين نحن متعادلون مع {competitor} في المرتبة #{rank}: كلانا بنتيجة ظهور {you}.} other {في صفحة المنافسين يحتل {competitor} المرتبة #{rank} بنتيجة ظهور {them}؛ ونحن عند {you}، متأخرين بـ {gap} نقطة.}}",
+      "planPlatform": "على {platform}، تذكر الإجابات {competitor} في {them} من Prompts الخاصة بنا، وتذكرنا في {you}.",
+      "planTopics": "{count, plural, zero {يتفوقون علينا في المواضيع: {topics}.} one {يتفوقون علينا في موضوع {topics}.} two {يتفوقون علينا في الموضوعين: {topics}.} few {يتفوقون علينا في المواضيع: {topics}.} many {يتفوقون علينا في المواضيع: {topics}.} other {يتفوقون علينا في المواضيع: {topics}.}}",
+      "planAsk": "أنشئ لي خطة لتجاوزهم: الخطوات التي تسد الفجوة بأسرع ما يمكن، جاهزة للإرسال إلى مركز الإجراءات."
+    },
+    "road": {
+      "title": "الطريق إلى المرتبة #1",
+      "near": "{count, plural, zero {لا منافس على بُعد {points} نقاط أو أقل} one {منافس واحد على بُعد {points} نقاط أو أقل — مرتبة واحدة في المتناول} two {منافسان على بُعد {points} نقاط أو أقل — مرتبتان في المتناول} few {# منافسين على بُعد {points} نقاط أو أقل — # مراتب في المتناول} many {# منافسًا على بُعد {points} نقاط أو أقل — # مرتبة في المتناول} other {# منافس على بُعد {points} نقاط أو أقل — # مرتبة في المتناول}}",
+      "you": "#{rank} أنت",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}، يتقدم عليك بـ {gap} نقطة",
+      "passedBadge": "{period, select, week {هذا الأسبوع} month {هذا الشهر} other {في هذه الفترة}}",
+      "passed": "تجاوزت {names}.",
+      "passedMore": "{count, plural, zero {تجاوزت {names}.} one {تجاوزت {names} ومنافسًا آخر.} two {تجاوزت {names} ومنافسَين آخرَين.} few {تجاوزت {names} و# منافسين آخرين.} many {تجاوزت {names} و# منافسًا آخر.} other {تجاوزت {names} و# منافس آخر.}}"
     },
     "noData": "لا توجد بيانات",
     "emptyTitle": "لا يوجد منافسون بعد",
@@ -18559,11 +18754,11 @@
         "unread": "تعذرت القراءة"
       },
       "sources": {
-        "chatgpt_us": "فهرس منتجات OpenAI",
-        "chatgpt_europe": "Google Shopping · عبر Merchant Center",
-        "google-aio": "عبر Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "مصدر المنتجات: فهرس منتجات OpenAI",
+        "chatgpt_europe": "مصدر المنتجات: Google Shopping عبر Merchant Center",
+        "google-aio": "مصدر المنتجات: Google Merchant Center",
+        "google-aimode": "مصدر المنتجات: Google Shopping Graph",
+        "gemini-web": "مصدر المنتجات: Google Shopping Graph"
       },
       "view": "عرض المنتجات",
       "connect": "ربط",
@@ -18981,6 +19176,35 @@
       "appearances": "{count, plural, zero {لا ظهور} one {ظهور واحد} two {ظهوران} few {# ظهورات} many {# ظهورًا} other {# ظهور}}",
       "brandAppearances": "{brand} • {count, plural, zero {لا ظهور} one {ظهور واحد} two {ظهوران} few {# ظهورات} many {# ظهورًا} other {# ظهور}}",
       "viewPrompt": "عرض تفاصيل الـ Prompt"
+    },
+    "addFeed": {
+      "title": "أضف موجز منتجاتك",
+      "value": "أسعارك ومخزونك وصفحات منتجاتك في إجابات الذكاء الاصطناعي.",
+      "button": "إضافة موجز",
+      "askAdmin": "يمكن للمسؤولين والمديرين إضافته من الإعدادات › عمليات الربط."
+    },
+    "noCards": {
+      "collecting": "يجري جمع الإجابات. ستظهر بطاقات التسوق هنا فور وصولها.",
+      "shelf": {
+        "title": "سيظهر رف الذكاء الاصطناعي الخاص بك هنا",
+        "description": "حصتك من أماكن المنتجات في إجابات التسوق بالذكاء الاصطناعي، وأي من منتجاتك وصل إلى الرف."
+      },
+      "categories": {
+        "title": "ستظهر فئاتك هنا",
+        "description": "كل فئة في الكتالوج الخاص بك، وحصتها من الرف، وأقوى منافس فيها."
+      },
+      "products": {
+        "title": "ستظهر منتجاتك هنا",
+        "description": "المنتجات التي عرضتها إجابات التسوق بالذكاء الاصطناعي، أو منتجات الكتالوج بعد إضافة موجزك."
+      },
+      "readiness": {
+        "title": "ستظهر قائمة الجاهزية هنا",
+        "description": "ما يحتاجه التسوق بالذكاء الاصطناعي من الكتالوج والموجز، ومن أين يبدأ كل إصلاح."
+      },
+      "competitors": {
+        "title": "ستظهر منتجات منافسيك هنا",
+        "description": "أي منتجات منافسيك تعرضها إجابات التسوق بالذكاء الاصطناعي، وكم مرة."
+      }
     }
   },
   "reports": {
@@ -19166,6 +19390,42 @@
     "dateRange": "النطاق الزمني",
     "platforms": "المنصات",
     "libraryTitle": "التقارير التي تم إنشاؤها",
+    "tabs": {
+      "generated": "المُنشأة",
+      "scheduled": "المجدولة"
+    },
+    "cards": {
+      "generate": "إنشاء",
+      "generateLabel": "إنشاء {name}"
+    },
+    "types": {
+      "weekly_visibility": "أسبوعي",
+      "executive_summary": "تنفيذي",
+      "competitor_benchmark": "المنافسون",
+      "citation_sources": "الاقتباسات",
+      "custom": "مخصص"
+    },
+    "scheduled": {
+      "label": "التقارير المجدولة",
+      "columns": {
+        "name": "الاسم",
+        "schedule": "الجدول",
+        "status": "الحالة",
+        "nextRun": "التشغيل التالي",
+        "lastReport": "آخر تقرير",
+        "manage": "إدارة"
+      },
+      "source": {
+        "agent": "وكيل",
+        "job": "مجدول في الدردشة"
+      },
+      "manageAgent": "الإدارة في الوكلاء",
+      "manageJob": "الإدارة في المجدولة",
+      "empty": "لا توجد تقارير مجدولة لهذه العلامة التجارية بعد. يمكن لوكيل أن يكتب لك تقريراً وفق جدول، مثل كل يوم جمعة.",
+      "setUp": "إعداد وكيل {name}",
+      "openAgents": "فتح الوكلاء",
+      "loadFailed": "تعذر تحميل التقارير المجدولة."
+    },
     "emptyLibrary": "لا توجد تقارير بعد. أنشئ تقريرك الأول ليظهر هنا.",
     "loadFailed": "فشل تحميل التقارير",
     "generated": "تم إنشاء التقرير",
@@ -19244,6 +19504,7 @@
       "custom": "مخصص"
     },
     "columns": {
+      "type": "النوع",
       "title": "العنوان",
       "period": "الفترة",
       "created": "تاريخ الإنشاء",
@@ -19830,7 +20091,8 @@
         "hint": "متاحة أيضاً بنقرة واحدة أسفل القائمة الجانبية (رمز الشمس / القمر).",
         "system": "النظام",
         "light": "فاتح",
-        "dark": "داكن"
+        "dark": "داكن",
+        "systemHint": "يتبع إعداد جهاز الكمبيوتر لديك"
       },
       "sidebar": {
         "title": "الشريط الجانبي",
@@ -21720,6 +21982,11 @@
       "siteTypeHint": "تحديد أنواع الصفحات التي يوفرها محرر المحتوى: صفحات الميزات والمقارنة لشركات B2B SaaS؛ صفحات المنتجات والفئات للتجارة الإلكترونية؛ صفحات الوجهات والمساعدة لشركات B2C؛ صفحات الميزات والأسعار والمساعدة لتطبيقات الأجهزة المحمولة.",
       "siteTypeGuessed": "تم تخمينه من مجال العمل ووضع التسوق حتى تختار واحداً.",
       "siteTypeDetected": "تم اكتشافه تلقائياً من موقعك الإلكتروني. اختر نوعاً آخر إذا كان غير صحيح.",
+      "otherNames": "أسماء أخرى",
+      "otherNamesPlaceholder": "مثال: Nike Inc.، Nike Store",
+      "otherNamesHint": "أسماء قد يستخدمها الذكاء الاصطناعي لعلامتك، مثلًا دون الشكل القانوني للشركة. افصل بينها بفواصل؛ الإجابات التي تستخدم أيًّا منها تُحتسب إشارات.",
+      "recounting": "تم الحفظ. نعيد عدّ إجاباتك الحالية بالاسم الجديد؛ يتحدّث قسم الظهور خلال بضع دقائق.",
+      "recountFailed": "تم الحفظ، لكن تعذّرت إعادة عدّ إجاباتك الحالية. تستخدم الإجابات الجديدة الاسم الجديد.",
       "deleteWarning": "لا يمكن التراجع عن هذا الإجراء. سيتم حذف جميع بيانات هذه العلامة التجارية (الرؤى، المحتوى، المنافسون) نهائياً.",
       "confirmDelete": "اكتب اسم العلامة التجارية للتأكيد:",
       "deleteConfirmPlaceholder": "اسم العلامة التجارية",

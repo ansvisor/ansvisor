@@ -547,7 +547,12 @@
       "title": "Wählen Sie Ihre Prompts",
       "intro": "Markieren Sie die Fragen, die Sie erfassen möchten: Einige aus jedem Thema sind bereits ausgewählt. Sobald das Tracking beginnt, stellt Ansvisor diese täglich auf den KI-Plattformen. Fügen Sie unter jedem Thema eigene hinzu.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
-      "topicCount": "{picked} von {total} ausgewählt"
+      "topicCount": "{picked} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "selectAllRoom": "„Alle auswählen“ markiert bis zu {room, plural, one {# Prompt} other {# Prompts}} – so viel Platz ist noch in Ihrem Tarif.",
+      "selectTopic": "Alle auswählen: {topic}",
+      "clearTopic": "Auswahl aufheben: {topic}"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
@@ -692,7 +697,10 @@
     "minutesLeft": "~{minutes} Min.",
     "hoursLeft": "{hours, plural, one {~# Stunde} other {~# Stunden}}",
     "fillsIn": "Dies wird ausgefüllt, sobald das Tracking abgeschlossen ist.",
-    "ready": "Ihre ersten Ergebnisse sind bereit"
+    "ready": "Ihre ersten Ergebnisse sind bereit",
+    "moreArriving": "Neue Antworten treffen ein",
+    "moreQueued": "Ihr Tracking beginnt, sobald es an der Reihe ist",
+    "updates": "Die Zahlen hier werden aktualisiert, sobald das Tracking abgeschlossen ist."
   },
   "managersOnly": {
     "suggestPrompts": "Bitten Sie einen Administrator oder Manager, Prompt-Vorschläge zu generieren.",
@@ -948,7 +956,8 @@
       "agentWorking": "wird gerade ausgeführt",
       "agentNeedsOk": "wartet auf Ihre Freigabe",
       "agentRunFailed": "sein letzter Durchlauf ist fehlgeschlagen"
-    }
+    },
+    "waitingForAnswers": "Gesendet · Antworten stehen aus"
   },
   "pageDots": {
     "reasons": {
@@ -6489,6 +6498,8 @@
       "files": "Dateien",
       "scheduled": "Geplant",
       "scheduledLabel": "Geplant, {count, plural, one {# Job} other {# Jobs}} aktiv",
+      "more": "Mehr",
+      "toggleMore": "Verbindungen, Dateien und Geplant ein- oder ausblenden",
       "agents": "Agenten",
       "agentsShort": "Agenten",
       "agentsLabel": "Agenten · im Aktionszentrum",
@@ -9906,6 +9917,8 @@
     },
     "lists": {
       "label": "Website-Audit-Listen",
+      "overview": "Übersicht",
+      "issues": "Probleme",
       "opportunities": "Chancen",
       "pages": "Seiten",
       "noPages": "Noch keine Seiten auditiert. Auditieren Sie eine Chance oder geben Sie oben eine URL ein.",
@@ -10071,12 +10084,17 @@
     },
     "autoRun": {
       "label": "Automatisches Audit",
+      "last": "Letztes automatisches Audit <b>{date}</b>",
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "critical": "{count, plural, one {# kritisches Problem} other {# kritische Probleme}}",
+      "nextRunPages": "nächster Durchlauf {date} ({count, plural, one {# Seite} other {# Seiten}})",
       "done": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · {issues, plural, one {# kritisches Problem} other {# kritische Probleme}}",
       "running": "{pages, plural, one {# Seite wird} other {# Seiten werden}} geprüft · {completed} abgeschlossen",
       "nextRun": "nächster Durchlauf {date}",
       "nextRunSoon": "nächster Durchlauf innerhalb eines Tages",
       "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden",
       "viewPages": "Seiten anzeigen",
+      "viewIssues": "Probleme anzeigen →",
       "setUp": "Einrichten",
       "dismiss": "Verwerfen"
     },
@@ -10335,6 +10353,114 @@
     "viewRow": {
       "failed": "{label} (fehlgeschlagen)",
       "warning": "{label} (Warnung)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Eignung für Google AI Overviews & AI Mode",
+    "notScored": "Nicht in der Bewertung",
+    "intro": "Google kann eine Seite in AI Overviews und AI Mode zeigen, wenn sie indexiert ist und ein Snippet zeigen darf. Mehr ist nicht nötig.",
+    "info": "Stellen Sie sicher, dass die Website in Search Console › generative AI features (generative KI-Funktionen) einbezogen ist.",
+    "cantVerify": "Nicht überprüfbar",
+    "status": {
+      "pass": "Bestanden",
+      "warn": "Warnung",
+      "fail": "Nicht bestanden",
+      "na": "Nicht geprüft"
+    },
+    "finding": "Befund",
+    "fix": "Behebung",
+    "copyCode": "Code kopieren",
+    "markFixed": "Als behoben markieren",
+    "rechecking": "Seite wird erneut geprüft…",
+    "recheckPassed": "{label} ist jetzt bestanden.",
+    "recheckStill": "{status, select, fail {{label} ist weiterhin nicht bestanden.} warn {{label} zeigt weiterhin eine Warnung.} other {{label} konnte nicht geprüft werden.}}",
+    "recheckFailed": "Die Seite konnte nicht erneut geprüft werden. Versuchen Sie es später noch einmal.",
+    "recheckUnreadable": "Die Seite konnte nicht gelesen werden. Versuchen Sie es später noch einmal oder prüfen Sie die Seite erneut mit einem Audit.",
+    "recheckedAt": "Erneut geprüft: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexierbar",
+        "what": "Die Seite antwortet mit 200, nichts verbietet Google die Indexierung (ein robots-Meta-Tag oder der X-Robots-Tag-Header, auch nur für googlebot), und ihr Canonical-Tag verweist auf die Seite selbst oder auf eine gültige Seite."
+      },
+      "google-snippet": {
+        "label": "Snippet erlaubt",
+        "what": "Google darf ein Snippet der Seite zeigen: kein nosnippet, kein max-snippet von 0 oder unter 50 Zeichen und kein data-nosnippet über dem Haupttext. AI Overviews und AI Mode nutzen nur Text, den ein Snippet zeigen darf."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot kann die Seite lesen",
+        "what": "robots.txt erlaubt Googlebot diese Adresse (seine eigene Gruppe, sonst die *-Gruppe), und die Seite beantwortet eine Anfrage als Googlebot mit der Seite, nicht mit einer Sperre oder einer Prüfung."
+      },
+      "google-main-text": {
+        "label": "Haupttext im HTML der Seite",
+        "what": "Der Haupttext der Seite steht als Text im HTML, das der Server sendet, und wird nicht erst später per JavaScript eingefügt oder nur in Bildern gezeigt."
+      },
+      "google-date-consistency": {
+        "label": "Daten stimmen überein",
+        "what": "Das auf der Seite gezeigte Datum, datePublished und dateModified sowie lastmod in der Sitemap passen zusammen, und dateModified ändert sich nur, wenn sich der Haupttext ändert."
+      }
+    },
+    "findings": {
+      "http_ok": "Die Seite antwortete mit {status}.",
+      "http_not_ok": "Die Seite antwortete mit {status} statt 200, daher indexiert Google sie nicht.",
+      "meta_noindex": "{source, select, googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} sagt {directive}: Google indexiert die Seite nicht.",
+      "header_noindex": "Der X-Robots-Tag-Header sagt {directive}: Google indexiert die Seite nicht.",
+      "no_noindex": "Kein noindex in den robots- oder googlebot-Meta-Tags und nicht im X-Robots-Tag-Header.",
+      "header_unread": "Der X-Robots-Tag-Header konnte nicht gelesen werden: Die Seite hat auf die Testanfragen nicht geantwortet.",
+      "canonical_missing": "Kein Canonical-Tag: Google wählt die kanonische Adresse der Seite selbst.",
+      "canonical_self": "Das Canonical-Tag verweist auf die Seite selbst.",
+      "canonical_other_page": "Das Canonical-Tag verweist auf eine andere aktive Seite der Website, {target}: Google zeigt höchstwahrscheinlich stattdessen diese Seite.",
+      "canonical_invalid": "Das Canonical-Tag ist keine gültige Adresse, daher ignoriert Google es.",
+      "canonical_other_host": "Das Canonical-Tag verweist auf eine andere Website: {target}.",
+      "canonical_redirect": "Das Canonical-Tag verweist auf {target}, eine Weiterleitung.",
+      "canonical_noindex": "Das Canonical-Tag verweist auf {target}, eine Seite, die nicht indexiert werden möchte.",
+      "canonical_not_found": "Das Canonical-Tag verweist auf {target}, eine Seite, die es nicht gibt.",
+      "canonical_error_status": "Das Canonical-Tag verweist auf {target}, das mit {status} antwortete.",
+      "canonical_unreadable": "Das Canonical-Tag verweist auf {target}, das nicht gelesen werden konnte.",
+      "nosnippet": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} sagt nosnippet: Google zeigt kein Snippet und nutzt den Text der Seite nicht in AI Overviews oder AI Mode.",
+      "max_snippet_zero": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} setzt max-snippet auf 0: Google kann nichts von der Seite zitieren.",
+      "max_snippet_low": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} setzt max-snippet auf {value} Zeichen: KI-Antworten können nur sehr wenig von der Seite zitieren.",
+      "snippet_ok": "Kein nosnippet und kein max-snippet unter 50 Zeichen.",
+      "data_nosnippet_main": "data-nosnippet deckt {percent} % des Haupttexts ab: Google nutzt diesen Text nicht.",
+      "data_nosnippet_side": "data-nosnippet markiert {count, plural, one {# Block} other {# Blöcke}}, nicht den Haupttext.",
+      "robots_none": "Keine robots.txt: Googlebot darf jede Seite lesen.",
+      "robots_allowed": "robots.txt erlaubt Googlebot, diese Seite zu lesen{group, select, googlebot { (nach den eigenen Regeln für Googlebot)} star { (nach den Regeln für alle Crawler)} other {}}.",
+      "robots_blocked": "robots.txt sperrt Googlebot für diese Seite: {rule}, in {group, select, googlebot {den eigenen Regeln für Googlebot} other {den Regeln für alle Crawler}}.",
+      "live_not_tested": "Die Seite wurde nicht als Googlebot abgerufen, daher wurde nur robots.txt gelesen.",
+      "live_ok": "Als Googlebot abgerufen, antwortete die Seite mit {status}.",
+      "cant_verify_refused": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite mit {status}, während die eigene Anfrage von Ansvisor durchkam. Firewalls lehnen oft Anfragen ab, die sich nur als Googlebot ausgeben, und lassen den echten Googlebot trotzdem herein.",
+      "cant_verify_challenge": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite mit einer Bot-Prüfung, während die eigene Anfrage von Ansvisor durchkam. Firewalls prüfen oft Anfragen, die sich nur als Googlebot ausgeben, und lassen den echten Googlebot trotzdem herein.",
+      "cant_verify_no_answer": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite nicht rechtzeitig, während die eigene Anfrage von Ansvisor durchkam.",
+      "cant_verify_all": "Nicht überprüfbar: Die Website lehnte sowohl die eigene Anfrage von Ansvisor als auch die Anfrage als Googlebot ab. Den echten Googlebot lässt sie möglicherweise trotzdem herein.",
+      "main_images_only": "Die Seite hat kaum Text ({words, plural, one {# Wort} other {# Wörter}}) und {images, plural, one {# Bild} other {# Bilder}}: Ihr Hauptinhalt scheint in Bildern zu stecken.",
+      "main_too_short": "Zu wenig Haupttext für die Prüfung ({words, plural, one {# Wort} other {# Wörter}}).",
+      "main_in_html": "{percent} % des Haupttexts stehen im HTML, bevor JavaScript läuft.",
+      "main_js_only": "{percent} % des Haupttexts erscheinen erst, nachdem JavaScript läuft.",
+      "main_not_compared": "Es gibt kein HTML vor JavaScript zum Vergleich: Keine Testanfrage hat die Seite erhalten.",
+      "modified_before_published": "dateModified ({modified}) liegt vor datePublished ({published}).",
+      "visible_vs_jsonld": "Das Datum auf der Seite ({visible}) passt weder zu datePublished ({published}) noch zu dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod in der Sitemap ({lastmod}) passt nicht zum neuesten Datum der Seite ({modified}).",
+      "lastmod_vs_visible": "lastmod in der Sitemap ({lastmod}) passt nicht zum Datum auf der Seite ({visible}).",
+      "modified_without_change": "dateModified hat sich seit dem letzten Audit von {previous} auf {modified} geändert, der Haupttext aber nicht.",
+      "not_in_sitemap": "Die Seite steht in keiner gelesenen Sitemap-Datei, daher wurde ihr lastmod nicht verglichen.",
+      "dates_match": "Die Daten stimmen überein: {date}.",
+      "one_date": "Nur ein Datum gefunden ({date}): nichts zum Vergleichen.",
+      "no_dates": "Keine Daten zum Vergleichen: kein Datum auf der Seite und weder datePublished noch dateModified.",
+      "check_error": "Diese Prüfung konnte auf der Seite nicht laufen."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Entfernen Sie noindex aus dem robots-Meta-Tag der Seite oder setzen Sie es auf index, damit Google die Seite indexieren kann.",
+      "remove_noindex_header": "Entfernen Sie noindex aus dem X-Robots-Tag-Header, den Ihr Server oder CDN für diese Seite sendet.",
+      "serve_ok": "Sorgen Sie dafür, dass die Seite ohne Fehler lädt: Beheben Sie den Serverfehler oder verlinken Sie stattdessen die aktive Adresse der Seite.",
+      "fix_canonical": "Lassen Sie das Canonical-Tag auf die eigene Adresse dieser Seite verweisen oder auf eine aktive Seite Ihrer Website, die ohne Fehler lädt.",
+      "remove_nosnippet": "Entfernen Sie nosnippet aus dem robots-Meta-Tag oder dem X-Robots-Tag-Header, damit Google die Seite zitieren kann.",
+      "raise_max_snippet": "Entfernen Sie max-snippet oder setzen Sie es auf kein Limit, damit KI-Antworten genug von der Seite zitieren können.",
+      "remove_data_nosnippet": "Entfernen Sie data-nosnippet aus dem Haupttext. Nutzen Sie es nur für Blöcke, die Google nicht zitieren soll, etwa eine Seitenleiste.",
+      "allow_googlebot": "Entfernen Sie in robots.txt die Disallow-Regel, die Googlebot von dieser Seite fernhält, oder fügen Sie diese Allow-Zeile in dieselbe Gruppe ein.",
+      "verify_in_search_console": "Öffnen Sie Search Console › URL-Prüfung, führen Sie für diese Seite einen Live-Test aus und prüfen Sie, ob Googlebot die Seite erhält.",
+      "server_render_main": "Liefern Sie den Haupttext im HTML Ihres Servers aus, mit Server-Side Rendering oder Prerendering, nicht erst nachdem JavaScript läuft.",
+      "text_not_images": "Schreiben Sie den Hauptinhalt als Text auf die Seite. Nutzen Sie Bilder zur Veranschaulichung, jeweils mit Alt-Text.",
+      "align_dates": "Zeigen Sie dasselbe Aktualisierungsdatum auf der Seite, in dateModified und in lastmod der Sitemap.",
+      "modified_only_on_change": "Ändern Sie dateModified nur, wenn sich der Haupttext ändert, nicht bei jeder Veröffentlichung oder jedem Build."
     }
   },
   "auditRubric": {
@@ -10916,7 +11042,9 @@
     "compare": {
       "hint": "Änderungen vergleichen nur Prompts, die in beiden Zeiträumen getrackt wurden",
       "newExcluded": "{count, plural, one {# neuer Prompt ausgeschlossen} other {# neue Prompts ausgeschlossen}}",
-      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}"
+      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}",
+      "firstMeasurement": "Erste Messung · kein früherer Zeitraum zum Vergleich",
+      "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
       "sectionLabel": "Wichtigste Kennzahlen",
@@ -11440,7 +11568,6 @@
   },
   "topics": {
     "addTopic": "Thema hinzufügen",
-    "addTopicDescription": "Erstellen Sie ein neues Thema für diese Marke.",
     "topicAlreadyExists": "Dieses Thema existiert bereits",
     "topicAdded": "\"{name}\" hinzugefügt. Weisen Sie diesem Thema Prompts zu, um das Tracking zu starten.",
     "failedToAddTopic": "Thema konnte nicht hinzugefügt werden",
@@ -11448,6 +11575,19 @@
     "noBrandBody": "Wählen Sie im oberen Umschalter eine Marke aus, um Themenanalysen anzuzeigen.",
     "exportHint": "Noch keine Themen – fügen Sie Themen hinzu oder führen Sie zuerst einen Tracking-Auftrag aus.",
     "manageTopics": "Themen verwalten",
+    "manage": {
+      "description": "Fügen Sie die Themen hinzu, die die Prompts dieser Marke gruppieren, benennen Sie sie um oder löschen Sie sie.",
+      "add": "Hinzufügen",
+      "count": "{count, plural, one {# Thema} other {# Themen}}",
+      "empty": "Noch keine Themen.",
+      "rename": "{name} umbenennen",
+      "renameInput": "Neuer Name für {name}",
+      "delete": "{name} löschen",
+      "renamed": "Umbenannt in „{name}“",
+      "renameFailed": "Thema konnte nicht umbenannt werden",
+      "readOnlyTitle": "Nur Lesezugriff",
+      "readOnlyBody": "Ihre Rolle kann Themen ansehen, aber nicht hinzufügen, umbenennen oder löschen. Bitten Sie einen Administrator oder Manager, die Änderungen vorzunehmen."
+    },
     "kpi": {
       "trackedTopics": "Getrackte Themen",
       "unassignedPrompts": "{count, plural, one {# Prompt ohne Thema} other {# Prompts ohne Thema}}",
@@ -11462,7 +11602,7 @@
     "leaderboardTitle": "Themen-Bestenliste",
     "leaderboardHint": "Klicken Sie auf ein Thema, um detaillierte Analysen aufzurufen",
     "emptyTitle": "Noch keine Themen definiert.",
-    "emptyBody": "Fügen Sie Themen in den Markeneinstellungen hinzu, um themenbasierte Analysen zu aktivieren.",
+    "emptyBody": "Fügen Sie Themen hinzu, um themenbasierte Analysen zu aktivieren.",
     "loadError": "Themen konnten nicht geladen werden",
     "columns": {
       "topic": "Thema",
@@ -16559,7 +16699,7 @@
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}.",
         "tooltipPrice": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}, die meisten unter {price}.",
         "tooltipProduct": "Eine Käuferfrage zu „{product}“, einem der meistverkauften Produkte Ihres Katalogs oder einem, das in KI-Shopping-Antworten am häufigsten angezeigt wird.",
@@ -16702,6 +16842,9 @@
       "generateNew": "Neue Vorschläge erzeugen",
       "emptyTitle": "Gerade keine Vorschläge",
       "emptyBody": "Klicken Sie auf Aktualisieren, um neue Prompt-Ideen passend zu Ihrer Marke und den Wettbewerbsaktivitäten zu erzeugen.",
+      "firstListTitle": "Ihre ersten Vorschläge werden geschrieben",
+      "firstListBody": "Ansvisor erstellt Ihre erste Liste aus Ihrer Marke, Ihren Mitbewerbern und Ihren Daten. Das dauert etwa eine Minute.",
+      "firstListReady": "Ihre ersten Vorschläge sind fertig",
       "generate": "Vorschläge erzeugen",
       "source": "Quelle",
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
@@ -16710,7 +16853,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
       },
@@ -16723,6 +16866,9 @@
       "noNewIdeas": "keine neuen Ideen — aufklappen",
       "expandHint": "für KI-Themenideen aufklappen",
       "refresh": "Aktualisieren",
+      "refreshLabel": "Themenvorschläge aktualisieren",
+      "more": "{count, plural, one {# weiterer Vorschlag} other {# weitere Vorschläge}}",
+      "fewer": "Weniger anzeigen",
       "emptyBody": "Erzeugen Sie KI-Themenideen passend zu Ihrer Marke und Branche. Bereits getrackte Themen werden automatisch ausgeschlossen.",
       "emptyBodyReadOnly": "Für diese Marke wurden noch keine Themenvorschläge erzeugt.",
       "addOne": "Zu getrackten Themen hinzufügen"
@@ -17400,15 +17546,22 @@
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
     "bulkImport": {
-      "intro": "Tragen Sie Ihre Prompts in <b>eine Spalte</b> ein, ein Prompt pro Zeile, untereinander. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; legen Sie Thema und Standort anschließend jeweils über „Bearbeiten“ in „Alle Prompts“ fest.",
+      "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit den Prompts in <b>einer Spalte</b>, einem pro Zeile. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen, das hier gewählte Thema und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",
       "template": "Vorlage herunterladen",
+      "topic": "Thema",
+      "noTopic": "Kein Thema",
+      "fileLabel": "Datei hochladen",
+      "pasteLabel": "Prompts einfügen",
+      "pastePlaceholder": "Ein Prompt pro Zeile",
+      "pasteHint": "Bis zu {max} Zeilen",
       "chooseFile": "Wählen Sie eine .xlsx- oder .csv-Datei aus.",
       "unreadable": "Diese Datei konnte nicht gelesen werden. Prüfen Sie, ob es sich um eine gültige .xlsx- oder .csv-Datei handelt.",
       "counts": "<b>{valid} gültig</b> · {duplicates, plural, one {# Duplikat} other {# Duplikate}} · {errors, plural, one {# Fehler} other {# Fehler}}",
       "inUse": "· {used} / {max} Prompt-Standorte belegt",
       "truncated": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen. Teilen Sie größere Dateien auf.",
+      "truncatedLines": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen.",
       "extraColumns": "Nur die Prompt-Spalte wird gelesen; die übrigen Spalten der Datei wurden ignoriert.",
       "noneImportable": "Es können keine Prompts importiert werden. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt.",
       "someImportable": "Nur {valid} von {total} Prompts werden importiert. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt. Die übrigen {count, plural, one {# Prompt} other {# Prompts}} (ab Zeile {row}) werden nicht importiert.",
@@ -17702,7 +17855,8 @@
       "blurbs": {
         "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
         "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
-        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden.",
+        "catalog": "Finden Sie die Kauffragen zu Ihren Kategorien und meistverkauften Produkten."
       },
       "hide": "Datenquellen ausblenden",
       "title": "Intelligentere Prompt-Vorschläge aktivieren",
@@ -17713,6 +17867,8 @@
       "enabled": "Aktiv",
       "syncing": "Verbunden · erste Synchronisierung läuft",
       "mapProperty": "Property zuordnen",
+      "catalogName": "Produktkatalog",
+      "addFeed": "Feed hinzufügen",
       "connect": "Verbinden"
     },
     "volumeChart": {
@@ -18158,7 +18314,46 @@
       "label": "Rang {rank} nach Sichtbarkeits-Score",
       "you": "Sie",
       "lowSample": "Kleine Stichprobe",
-      "lowSampleTip": "In weniger als 10 Prompts in diesem Zeitraum genannt: noch nicht eingestuft."
+      "lowSampleTip": "In weniger als 10 Prompts in diesem Zeitraum genannt: noch nicht eingestuft.",
+      "change": "{period, select, week {{change} diese Woche} month {{change} diesen Monat} other {{change} in diesem Zeitraum}}",
+      "changeTip": "Veränderung des Sichtbarkeitswerts gegenüber dem gleich langen Zeitraum davor"
+    },
+    "goal": {
+      "eyebrow": "Ihr nächstes Ziel",
+      "pass": "{competitor} überholen und auf #{rank} klettern",
+      "level": "Gleichauf mit {competitor} auf #{rank}",
+      "top": "Bleiben Sie auf #1",
+      "away": "Nur noch {gap} Pkt. · {you} → {them}",
+      "levelLine": "Beide bei {score} – ziehen Sie vorbei und halten Sie #{rank} allein",
+      "topLine": "Ihr nächster Verfolger, {competitor}, liegt {gap} Pkt. zurück",
+      "you": "#{rank} Sie · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "{percent} des Weges geschafft",
+      "progressLabel": "Ihr Wert liegt bei {percent} des Werts von {competitor}",
+      "lowSample": "Sie werden in diesem Zeitraum in weniger als 10 Prompts genannt und sind daher noch nicht gerankt. Ihr nächstes Ziel erscheint, sobald Sie es sind.",
+      "fastest": "Schnellster Weg nach oben",
+      "platform": "nennt Sie bei {you} der Prompts, {competitor} bei {them}",
+      "platformTip": "Anteil Ihrer Prompts, die diese Plattform in diesem Zeitraum beantwortet hat und deren Antworten die jeweilige Marke nennen",
+      "topics": "Themen, in denen Sie vorbeiziehen können",
+      "topicTip": "{topic}: Sie {you}, {competitor} {them}",
+      "topicsLoading": "Themen werden gesucht, in denen sie vorn liegen",
+      "plan": "Meinen Überholplan erstellen",
+      "planTip": "Öffnet Chat mit diesem Ziel im Eingabefeld, bereit zum Senden",
+      "compare": "Direkt vergleichen",
+      "planIntro": "{kind, select, level {Auf der Seite Mitbewerber liegen wir mit {competitor} gleichauf auf #{rank}: beide mit einem Sichtbarkeitswert von {you}.} other {Auf der Seite Mitbewerber liegt {competitor} mit einem Sichtbarkeitswert von {them} auf #{rank}; wir liegen bei {you}, {gap} Pkt. dahinter.}}",
+      "planPlatform": "Auf {platform} nennen die Antworten {competitor} bei {them} unserer Prompts und uns bei {you}.",
+      "planTopics": "{count, plural, one {Beim Thema {topics} erzielen sie mehr als wir.} other {Bei den Themen {topics} erzielen sie mehr als wir.}}",
+      "planAsk": "Erstelle mir einen Plan, um sie zu überholen: die Schritte, die die Lücke am schnellsten schließen, bereit zum Senden an das Aktionszentrum."
+    },
+    "road": {
+      "title": "Weg zu #1",
+      "near": "{count, plural, one {# Mitbewerber liegt höchstens {points} Pkt. vor Ihnen – ein Platz in Reichweite} other {# Mitbewerber liegen höchstens {points} Pkt. vor Ihnen – # Plätze in Reichweite}}",
+      "you": "#{rank} Sie",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, {gap} Pkt. vor Ihnen",
+      "passedBadge": "{period, select, week {Diese Woche} month {Diesen Monat} other {In diesem Zeitraum}}",
+      "passed": "Sie haben {names} überholt.",
+      "passedMore": "{count, plural, one {Sie haben {names} und # weiteren überholt.} other {Sie haben {names} und # weitere überholt.}}"
     },
     "noData": "Keine Daten",
     "emptyTitle": "Noch keine Mitbewerber",
@@ -18578,11 +18773,11 @@
         "unread": "Konnte nicht gelesen werden"
       },
       "sources": {
-        "chatgpt_us": "OpenAI-Produktindex",
-        "chatgpt_europe": "Google Shopping · über Merchant Center",
-        "google-aio": "Über Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Produkte stammen aus: dem Produktindex von OpenAI",
+        "chatgpt_europe": "Produkte stammen aus: Google Shopping, über das Merchant Center",
+        "google-aio": "Produkte stammen aus: Google Merchant Center",
+        "google-aimode": "Produkte stammen aus: Google Shopping Graph",
+        "gemini-web": "Produkte stammen aus: Google Shopping Graph"
       },
       "view": "Produkte anzeigen",
       "connect": "Verbinden",
@@ -19000,6 +19195,35 @@
       "appearances": "{count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "brandAppearances": "{brand} • {count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "viewPrompt": "Prompt-Details anzeigen"
+    },
+    "addFeed": {
+      "title": "Produkt-Feed hinzufügen",
+      "value": "Ihre Preise, Ihr Lagerbestand und Ihre Produktseiten in KI-Antworten.",
+      "button": "Feed hinzufügen",
+      "askAdmin": "Admins und Manager können ihn unter Einstellungen › Integrationen hinzufügen."
+    },
+    "noCards": {
+      "collecting": "Antworten werden gesammelt. Shopping-Cards erscheinen hier, sobald sie eintreffen.",
+      "shelf": {
+        "title": "Ihr KI-Regal erscheint hier",
+        "description": "Ihr Anteil an den Produktplätzen in KI-Shopping-Antworten und welche Ihrer Produkte ins Regal kamen."
+      },
+      "categories": {
+        "title": "Ihre Kategorien erscheinen hier",
+        "description": "Jede Kategorie Ihres Katalogs, ihr Regalanteil und ihr stärkster Wettbewerber."
+      },
+      "products": {
+        "title": "Ihre Produkte erscheinen hier",
+        "description": "Die Produkte, die KI-Shopping-Antworten zeigten, oder die Produkte Ihres Katalogs, sobald Ihr Feed hinzugefügt ist."
+      },
+      "readiness": {
+        "title": "Ihre Bereitschafts-Checkliste erscheint hier",
+        "description": "Was KI-Shopping von Ihrem Katalog und Feed braucht und wo jede Korrektur beginnt."
+      },
+      "competitors": {
+        "title": "Die Produkte Ihrer Wettbewerber erscheinen hier",
+        "description": "Welche Produkte Ihrer Wettbewerber KI-Shopping-Antworten zeigen und wie oft."
+      }
     }
   },
   "reports": {
@@ -19185,6 +19409,42 @@
     "dateRange": "Datumsbereich",
     "platforms": "Plattformen",
     "libraryTitle": "Erstellte Berichte",
+    "tabs": {
+      "generated": "Erstellt",
+      "scheduled": "Geplant"
+    },
+    "cards": {
+      "generate": "Erstellen",
+      "generateLabel": "{name} erstellen"
+    },
+    "types": {
+      "weekly_visibility": "Wöchentlich",
+      "executive_summary": "Executive",
+      "competitor_benchmark": "Wettbewerber",
+      "citation_sources": "Zitierungen",
+      "custom": "Benutzerdefiniert"
+    },
+    "scheduled": {
+      "label": "Geplante Berichte",
+      "columns": {
+        "name": "Name",
+        "schedule": "Zeitplan",
+        "status": "Status",
+        "nextRun": "Nächste Ausführung",
+        "lastReport": "Letzter Bericht",
+        "manage": "Verwalten"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "In Chat geplant"
+      },
+      "manageAgent": "In Agenten verwalten",
+      "manageJob": "In Geplant verwalten",
+      "empty": "Für diese Marke gibt es noch keine geplanten Berichte. Ein Agent kann Ihnen regelmäßig einen schreiben, zum Beispiel jeden Freitag.",
+      "setUp": "Agent „{name}“ einrichten",
+      "openAgents": "Agenten öffnen",
+      "loadFailed": "Die geplanten Berichte konnten nicht geladen werden."
+    },
     "emptyLibrary": "Noch keine Berichte vorhanden. Erstellen Sie Ihren ersten Bericht, um ihn hier zu sehen.",
     "loadFailed": "Berichte konnten nicht geladen werden",
     "generated": "Bericht erstellt",
@@ -19263,6 +19523,7 @@
       "custom": "Benutzerdefiniert"
     },
     "columns": {
+      "type": "Typ",
       "title": "Titel",
       "period": "Zeitraum",
       "created": "Erstellt",
@@ -19849,7 +20110,8 @@
         "hint": "Auch mit einem Klick unten im linken Menü (Sonne/Mond-Symbol).",
         "system": "System",
         "light": "Hell",
-        "dark": "Dunkel"
+        "dark": "Dunkel",
+        "systemHint": "Folgt der Einstellung Ihres Computers"
       },
       "sidebar": {
         "title": "Seitenleiste",
@@ -21739,6 +22001,11 @@
       "siteTypeHint": "Legt die Seitentypen fest, die der Content-Editor anbietet: Feature- und Vergleichsseiten für B2B-SaaS; Produkt- und Kategorieseiten für den E-Commerce; Ziel- und Hilfeseiten für B2C; Feature-, Preis- und Hilfeseiten für eine mobile App.",
       "siteTypeGuessed": "Wird anhand der Branche und des Shopping-Modus geschätzt, bis Sie einen Typ auswählen.",
       "siteTypeDetected": "Automatisch anhand Ihrer Website erkannt. Wählen Sie einen anderen aus, falls dies nicht zutrifft.",
+      "otherNames": "Weitere Namen",
+      "otherNamesPlaceholder": "z. B. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen, die KI für Ihre Marke verwenden kann, z. B. ohne Rechtsform. Mit Kommas trennen; Antworten mit einem dieser Namen zählen als Erwähnungen.",
+      "recounting": "Gespeichert. Ihre bisherigen Antworten werden mit dem neuen Namen neu gezählt; Sichtbarkeit aktualisiert sich in wenigen Minuten.",
+      "recountFailed": "Gespeichert, aber Ihre bisherigen Antworten konnten nicht neu gezählt werden. Neue Antworten nutzen den neuen Namen.",
       "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Alle Daten für diese Marke (Insights, Inhalte, Mitbewerber) werden dauerhaft gelöscht.",
       "confirmDelete": "Geben Sie zur Bestätigung den Markennamen ein:",
       "deleteConfirmPlaceholder": "Markenname",

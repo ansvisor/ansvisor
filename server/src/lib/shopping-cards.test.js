@@ -453,4 +453,49 @@ describe('shopping-cards – matchCardBrand', () => {
     const card = { product_title: 'ACME product', merchant_domain: null };
     expect(matchCardBrand(card, brand, competitors).matched_brand_role).toBe('own');
   });
+
+  it("matches the brand's shop when its domain is saved with www, or the shop is on a subdomain", () => {
+    const shop = { brandId: 'b', brandName: 'Lacoste (Eren)', domains: ['www.lacoste.com.tr'] };
+    const card = {
+      product_brand: 'Lacoste',
+      product_title: 'Kids polo',
+      merchant_domain: 'lacoste.com.tr',
+    };
+    expect(matchCardBrand(card, shop, competitors)).toEqual({
+      matched_brand_id: 'b',
+      matched_brand_role: 'own',
+    });
+    const sub = { product_title: 'Polo', merchant_domain: 'shop.acme.com' };
+    expect(matchCardBrand(sub, brand, competitors).matched_brand_role).toBe('own');
+    const lookalike = { product_title: 'Polo', merchant_domain: 'notacme.com' };
+    expect(matchCardBrand(lookalike, { ...brand, brandName: 'Zzz' }, []).matched_brand_role).toBe(
+      'other',
+    );
+  });
+
+  it('matches the brand by its name without a note in brackets', () => {
+    const shop = { brandId: 'b', brandName: 'Lacoste (Eren)', domains: [] };
+    const card = { product_brand: 'Lacoste', product_title: 'Kids polo', merchant_domain: null };
+    expect(matchCardBrand(card, shop, competitors).matched_brand_role).toBe('own');
+  });
+
+  it('matches the brand by one of its other names (00575)', () => {
+    const shop = { brandId: 'b', brandName: 'Eren Giyim A.Ş.', domains: [], aliases: ['Lacoste'] };
+    const card = { product_brand: 'LACOSTE', product_title: 'Kids polo', merchant_domain: null };
+    expect(matchCardBrand(card, shop, competitors)).toEqual({
+      matched_brand_id: 'b',
+      matched_brand_role: 'own',
+    });
+    const other = { product_brand: 'Tommy', product_title: 'Polo', merchant_domain: null };
+    expect(matchCardBrand(other, shop, []).matched_brand_role).toBe('other');
+  });
+
+  it("matches a competitor's shop saved with www", () => {
+    const comps = [{ id: 'c', name: 'Tommy Hilfiger', domain: 'www.tommy.com' }];
+    const card = { product_title: 'Polo', merchant_domain: 'tr.tommy.com' };
+    expect(matchCardBrand(card, brand, comps)).toEqual({
+      matched_brand_id: 'c',
+      matched_brand_role: 'competitor',
+    });
+  });
 });

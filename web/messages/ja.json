@@ -547,7 +547,12 @@
       "title": "Promptを選択",
       "intro": "追跡したい質問にチェックを入れます。各トピックからいくつかがあらかじめ選択されています。追跡が開始されると、Ansvisorが毎日AIプラットフォーム上でそれらを質問します。どのトピックの下にでも独自に追加できます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
-      "topicCount": "{total}件中{picked}件選択済み"
+      "topicCount": "{total}件中{picked}件選択済み",
+      "selectAll": "すべて選択",
+      "clear": "選択を解除",
+      "selectAllRoom": "「すべて選択」で選択されるのは最大{room}件のPromptです（プランの残り枠）。",
+      "selectTopic": "{topic}ですべて選択",
+      "clearTopic": "{topic}で選択を解除"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
@@ -692,7 +697,10 @@
     "minutesLeft": "約{minutes}分",
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
-    "ready": "最初の結果の準備ができました"
+    "ready": "最初の結果の準備ができました",
+    "moreArriving": "新しい回答が届いています",
+    "moreQueued": "順番が来次第、トラッキングが開始されます",
+    "updates": "トラッキング完了後、ここの数値が更新されます。"
   },
   "managersOnly": {
     "suggestPrompts": "Promptの提案を生成するには、管理者またはマネージャーに依頼してください。",
@@ -948,7 +956,8 @@
       "agentWorking": "現在実行中です",
       "agentNeedsOk": "あなたの承認を待っています",
       "agentRunFailed": "前回の実行が失敗しました"
-    }
+    },
+    "waitingForAnswers": "送信済み · 回答を待っています"
   },
   "pageDots": {
     "reasons": {
@@ -6478,6 +6487,8 @@
       "files": "ファイル",
       "scheduled": "スケジュール設定済み",
       "scheduledLabel": "スケジュール設定済み、{count, plural, other {#件のジョブ}}が有効",
+      "more": "その他",
+      "toggleMore": "連携、ファイル、スケジュール設定済みを表示または非表示",
       "agents": "エージェント",
       "agentsShort": "エージェント",
       "agentsLabel": "エージェント · アクションセンター",
@@ -9895,6 +9906,8 @@
     },
     "lists": {
       "label": "サイト監査リスト",
+      "overview": "概要",
+      "issues": "問題",
       "opportunities": "改善機会",
       "pages": "ページ",
       "noPages": "監査済みのページはまだありません。改善機会を監査するか、上にURLを入力してください。",
@@ -10060,12 +10073,17 @@
     },
     "autoRun": {
       "label": "自動監査",
+      "last": "前回の自動監査 <b>{date}</b>",
+      "pages": "{count, plural, other {# ページ}}",
+      "critical": "{count, plural, other {# 件の重大な問題}}",
+      "nextRunPages": "次回実行: {date}（{count, plural, other {# ページ}}）",
       "done": "{pages, plural, other {# ページ}}を監査完了 · {issues, plural, other {# 件の重大な問題}}",
       "running": "{pages, plural, other {# ページ}}を監査中 · {completed} 完了",
       "nextRun": "次回実行: {date}",
       "nextRunSoon": "次回実行: 24時間以内",
       "failed": "{count, plural, other {# ページ}}を監査できませんでした",
       "viewPages": "ページを表示",
+      "viewIssues": "問題を表示 →",
       "setUp": "設定する",
       "dismiss": "閉じる"
     },
@@ -10324,6 +10342,114 @@
     "viewRow": {
       "failed": "{label}（失敗）",
       "warning": "{label}（警告）"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews と AI Mode の表示対象条件",
+    "notScored": "スコア対象外",
+    "intro": "Google は、インデックスに登録され、スニペットを表示できるページを AI Overviews と AI Mode に表示できます。それ以外の条件はありません。",
+    "info": "Search Console › generative AI features（生成 AI 機能）でサイトが対象に含まれていることを確認してください。",
+    "cantVerify": "確認できません",
+    "status": {
+      "pass": "合格",
+      "warn": "警告",
+      "fail": "不合格",
+      "na": "未確認"
+    },
+    "finding": "検出結果",
+    "fix": "修正",
+    "copyCode": "コードをコピー",
+    "markFixed": "修正済みにする",
+    "rechecking": "ページを再確認しています…",
+    "recheckPassed": "{label}：合格になりました。",
+    "recheckStill": "{status, select, fail {{label}：まだ不合格です。} warn {{label}：まだ警告があります。} other {{label}：確認できませんでした。}}",
+    "recheckFailed": "ページを再確認できませんでした。後でもう一度お試しください。",
+    "recheckUnreadable": "ページを読み取れませんでした。後でもう一度試すか、ページを再監査してください。",
+    "recheckedAt": "再確認：{date}",
+    "checks": {
+      "google-indexable": {
+        "label": "インデックス登録可能",
+        "what": "ページが 200 を返し、Google にインデックス登録しないよう伝える指定（robots メタタグや X-Robots-Tag ヘッダー。googlebot 専用のものを含む）がなく、canonical タグがページ自身か有効なページを指していること。"
+      },
+      "google-snippet": {
+        "label": "スニペット可",
+        "what": "Google がページのスニペットを表示できること：nosnippet がなく、max-snippet が 0 や 50 文字未満でなく、本文に data-nosnippet がかかっていないこと。AI Overviews と AI Mode は、スニペットに表示できるテキストだけを使います。"
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot がページを読める",
+        "what": "robots.txt で Googlebot がこのアドレスを読めること（Googlebot 用のグループ、なければ * のグループ）、そして Googlebot としてのリクエストに、ブロックや確認画面ではなくページ自体が返ること。"
+      },
+      "google-main-text": {
+        "label": "本文がページの HTML にある",
+        "what": "ページの本文が、サーバーが送る HTML にテキストとして含まれていること。後から JavaScript で追加されるだけだったり、画像の中にだけあったりしないこと。"
+      },
+      "google-date-consistency": {
+        "label": "日付が一致している",
+        "what": "ページに表示された日付、datePublished と dateModified、サイトマップの lastmod が一致し、dateModified は本文が変わったときだけ更新されること。"
+      }
+    },
+    "findings": {
+      "http_ok": "ページは {status} を返しました。",
+      "http_not_ok": "ページは 200 ではなく {status} を返したため、Google はインデックスに登録しません。",
+      "meta_noindex": "{source, select, googlebot {googlebot メタタグ} other {robots メタタグ}}が {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "header_noindex": "X-Robots-Tag ヘッダーが {directive} を指定しています。Google はこのページをインデックスに登録しません。",
+      "no_noindex": "robots・googlebot メタタグにも X-Robots-Tag ヘッダーにも noindex はありません。",
+      "header_unread": "X-Robots-Tag ヘッダーを読み取れませんでした。ページがテストリクエストに応答しませんでした。",
+      "canonical_missing": "canonical タグはありません。ページの正規アドレスは Google が選びます。",
+      "canonical_self": "canonical タグはページ自身を指しています。",
+      "canonical_other_page": "canonical タグはサイト内の別の公開ページ {target} を指しています。Google はおそらく代わりにそのページを表示します。",
+      "canonical_invalid": "canonical タグが有効なアドレスではないため、Google は無視します。",
+      "canonical_other_host": "canonical タグは別のサイトを指しています：{target}",
+      "canonical_redirect": "canonical タグはリダイレクトする {target} を指しています。",
+      "canonical_noindex": "canonical タグは、インデックス登録しないよう求めている {target} を指しています。",
+      "canonical_not_found": "canonical タグは存在しない {target} を指しています。",
+      "canonical_error_status": "canonical タグは {status} を返す {target} を指しています。",
+      "canonical_unreadable": "canonical タグは読み取れなかった {target} を指しています。",
+      "nosnippet": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が nosnippet を指定しています。Google はスニペットを表示せず、ページのテキストを AI Overviews や AI Mode で使いません。",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を 0 にしています。Google はページを一切引用できません。",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag ヘッダー} googlebot {googlebot メタタグ} other {robots メタタグ}}が max-snippet を {value} 文字にしています。AI の回答はページをほとんど引用できません。",
+      "snippet_ok": "nosnippet はなく、50 文字未満の max-snippet もありません。",
+      "data_nosnippet_main": "data-nosnippet が本文の {percent}% にかかっています。Google はそのテキストを使いません。",
+      "data_nosnippet_side": "data-nosnippet は本文ではなく {count, plural, other {# 個のブロック}}に付いています。",
+      "robots_none": "robots.txt はありません。Googlebot はすべてのページを読めます。",
+      "robots_allowed": "robots.txt は Googlebot にこのページの読み取りを許可しています{group, select, googlebot {（Googlebot 専用のルールによる）} star {（すべてのクローラー向けのルールによる）} other {}}。",
+      "robots_blocked": "robots.txt が Googlebot をこのページから締め出しています：{group, select, googlebot {Googlebot 専用のルール} other {すべてのクローラー向けのルール}}の {rule}。",
+      "live_not_tested": "Googlebot としてページを取得していないため、robots.txt だけを読みました。",
+      "live_ok": "Googlebot として取得すると、ページは {status} を返しました。",
+      "cant_verify_refused": "確認できません：Googlebot として取得するとページは {status} を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストを拒否しつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_challenge": "確認できません：Googlebot として取得するとページはボット確認画面を返しましたが、Ansvisor 自身のリクエストは通りました。ファイアウォールは、Googlebot を名乗るだけのリクエストに確認を求めつつ、本物の Googlebot は通すことがよくあります。",
+      "cant_verify_no_answer": "確認できません：Googlebot として取得するとページは時間内に応答しませんでしたが、Ansvisor 自身のリクエストは通りました。",
+      "cant_verify_all": "確認できません：サイトは Ansvisor 自身のリクエストも Googlebot としてのリクエストも拒否しました。本物の Googlebot は通している可能性があります。",
+      "main_images_only": "ページにはテキストがほとんどなく（{words, plural, other {# 語}}）、画像が {images, plural, other {# 枚}}あります。本文が画像の中にあるようです。",
+      "main_too_short": "確認できるほどの本文がありません（{words, plural, other {# 語}}）。",
+      "main_in_html": "本文の {percent}% が、JavaScript 実行前の HTML にあります。",
+      "main_js_only": "本文の {percent}% は、JavaScript 実行後にしか表示されません。",
+      "main_not_compared": "比較できる JavaScript 実行前の HTML がありません。どのテストリクエストもページを取得できませんでした。",
+      "modified_before_published": "dateModified（{modified}）が datePublished（{published}）より前になっています。",
+      "visible_vs_jsonld": "ページ上の日付（{visible}）が datePublished（{published}）とも dateModified（{modified}）とも一致しません。",
+      "lastmod_vs_modified": "サイトマップの lastmod（{lastmod}）が、ページの最新の日付（{modified}）と一致しません。",
+      "lastmod_vs_visible": "サイトマップの lastmod（{lastmod}）が、ページ上の日付（{visible}）と一致しません。",
+      "modified_without_change": "前回の監査以降、dateModified は {previous} から {modified} に変わりましたが、本文は変わっていません。",
+      "not_in_sitemap": "読み取ったサイトマップにこのページがないため、lastmod は比較していません。",
+      "dates_match": "日付は一致しています：{date}",
+      "one_date": "日付が 1 つ（{date}）しか見つからず、比較するものがありません。",
+      "no_dates": "比較する日付がありません。ページ上の日付も datePublished も dateModified もありません。",
+      "check_error": "このページではこのチェックを実行できませんでした。"
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google がページをインデックスに登録できるよう、robots メタタグから noindex を削除するか、index にしてください。",
+      "remove_noindex_header": "サーバーや CDN がこのページに送る X-Robots-Tag ヘッダーから noindex を削除してください。",
+      "serve_ok": "ページがエラーなく読み込まれるようにしてください。サーバーエラーを直すか、代わりにページの公開中のアドレスにリンクしてください。",
+      "fix_canonical": "canonical タグを、このページ自身のアドレスか、エラーなく読み込まれるサイト内の公開ページに向けてください。",
+      "remove_nosnippet": "Google がページを引用できるよう、robots メタタグや X-Robots-Tag ヘッダーから nosnippet を削除してください。",
+      "raise_max_snippet": "AI の回答がページを十分に引用できるよう、max-snippet を削除するか、制限なしにしてください。",
+      "remove_data_nosnippet": "本文から data-nosnippet を削除してください。サイドバーなど、Google に引用させたくないブロックにだけ残してください。",
+      "allow_googlebot": "robots.txt で、Googlebot をこのページから締め出している Disallow ルールを削除するか、同じグループにこの Allow 行を追加してください。",
+      "verify_in_search_console": "Search Console › URL 検査を開き、このページで公開 URL をテストして、Googlebot がページを取得できるか確認してください。",
+      "server_render_main": "本文は JavaScript 実行後だけでなく、サーバーが送る HTML に含めてください。サーバーサイドレンダリングかプリレンダリングを使います。",
+      "text_not_images": "本文はページ上のテキストとして書いてください。画像は説明用にし、それぞれに代替テキストを付けてください。",
+      "align_dates": "ページ上、dateModified、サイトマップの lastmod で、同じ最終更新日を示してください。",
+      "modified_only_on_change": "dateModified は公開やビルドのたびではなく、本文が変わったときだけ更新してください。"
     }
   },
   "auditRubric": {
@@ -10905,7 +11031,9 @@
     "compare": {
       "hint": "変更の比較には、両方の期間で追跡されたPromptsのみが含まれます",
       "newExcluded": "{count, plural, other {# 件の新しいPromptを除外}}",
-      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}"
+      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}",
+      "firstMeasurement": "初回の計測 · 比較できる前の期間はありません",
+      "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
       "sectionLabel": "主要指標",
@@ -11429,7 +11557,6 @@
   },
   "topics": {
     "addTopic": "トピックを追加",
-    "addTopicDescription": "このブランドの新しいトピックを作成します。",
     "topicAlreadyExists": "このトピックは既に存在します",
     "topicAdded": "「{name}」を追加しました。追跡を開始するには、このトピックにPromptを割り当ててください。",
     "failedToAddTopic": "トピックの追加に失敗しました",
@@ -11437,6 +11564,19 @@
     "noBrandBody": "トピック分析を表示するには、上部のスイッチャーからブランドを選択してください。",
     "exportHint": "トピックがまだありません。まずトピックを追加するか、追跡ジョブを実行してください。",
     "manageTopics": "トピックを管理",
+    "manage": {
+      "description": "このブランドのPromptをグループ化するトピックを追加、名前変更、削除します。",
+      "add": "追加",
+      "count": "{count, plural, other {#件のトピック}}",
+      "empty": "トピックはまだありません。",
+      "rename": "{name}の名前を変更",
+      "renameInput": "{name}の新しい名前",
+      "delete": "{name}を削除",
+      "renamed": "「{name}」に名前を変更しました",
+      "renameFailed": "トピックの名前を変更できませんでした",
+      "readOnlyTitle": "閲覧のみのアクセス",
+      "readOnlyBody": "あなたのロールではトピックを閲覧できますが、追加・名前変更・削除はできません。変更は管理者またはマネージャーに依頼してください。"
+    },
     "kpi": {
       "trackedTopics": "追跡中のトピック",
       "unassignedPrompts": "{count, plural, other {トピック未設定のPrompt #件}}",
@@ -11451,7 +11591,7 @@
     "leaderboardTitle": "トピックのリーダーボード",
     "leaderboardHint": "トピックをクリックして詳細なアナリティクスを確認できます",
     "emptyTitle": "トピックがまだ定義されていません。",
-    "emptyBody": "ブランド設定からトピックを追加すると、トピックごとのアナリティクスが有効になります。",
+    "emptyBody": "トピックを追加すると、トピックごとのアナリティクスが有効になります。",
     "loadError": "トピックの読み込みに失敗しました",
     "columns": {
       "topic": "トピック",
@@ -16548,7 +16688,7 @@
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
-        "badge": "あなたのカタログ",
+        "badge": "商品カタログ",
         "tooltip": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}）からのショッピングに関する質問です。",
         "tooltipPrice": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}、大半が {price} 未満）からのショッピングに関する質問です。",
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
@@ -16691,6 +16831,9 @@
       "generateNew": "新しい提案を生成",
       "emptyTitle": "現在、提案はありません",
       "emptyBody": "更新をクリックすると、ブランドと競合の動きに合わせた新しいPromptのアイデアを生成します。",
+      "firstListTitle": "最初の提案を作成中",
+      "firstListBody": "Ansvisorがブランド、競合、データをもとに最初のリストを作成しています。1分ほどかかります。",
+      "firstListReady": "最初の提案ができました",
       "generate": "提案を生成",
       "source": "ソース",
       "noMatch": "このフィルターに一致する提案はありません。",
@@ -16699,7 +16842,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "カタログ",
+        "badge": "商品カタログ",
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
       },
@@ -16712,6 +16855,9 @@
       "noNewIdeas": "新しいアイデアなし — 展開",
       "expandHint": "展開してAIのトピック案を表示",
       "refresh": "更新",
+      "refreshLabel": "トピックの提案を更新",
+      "more": "{count, plural, other {ほか#件の提案}}",
+      "fewer": "表示を減らす",
       "emptyBody": "ブランドと業界に合わせたAIのトピック案を生成します。すでに追跡中のトピックは自動的に除外されます。",
       "emptyBodyReadOnly": "このブランドのトピック提案はまだ生成されていません。",
       "addOne": "追跡トピックに追加"
@@ -17389,15 +17535,22 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "bulkImport": {
-      "intro": "Prompt を<b>1列</b>に、1行につき1つ、上から下へ入力してください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、単一で選択したプラットフォームとブランドの地域が適用されます。トピックと地域は、あとから「すべての Prompts」の編集で設定してください。",
+      "intro": "Prompt を1行に1つずつ貼り付けるか、Prompt を<b>1列</b>に1行1つずつ入力したファイルを使ってください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、「単体」で選択したプラットフォーム、ここで選んだトピック、ブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",
       "template": "テンプレートをダウンロード",
+      "topic": "トピック",
+      "noTopic": "トピックなし",
+      "fileLabel": "ファイルをアップロード",
+      "pasteLabel": "Prompt を貼り付け",
+      "pastePlaceholder": "1行に1つの Prompt",
+      "pasteHint": "最大{max}行",
       "chooseFile": ".xlsx または .csv ファイルを選択してください。",
       "unreadable": "このファイルを読み込めませんでした。有効な .xlsx または .csv ファイルか確認してください。",
       "counts": "<b>{valid}件が有効</b> · {duplicates, plural, other {重複 #件}} · {errors, plural, other {エラー #件}}",
       "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
+      "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
       "extraColumns": "Prompt の列のみ読み込まれます。ファイルのその他の列は無視されました。",
       "noneImportable": "Prompt をインポートできません。{plan}プランでは最大{max}件の Prompt の地域を追跡でき、すでに{used}件が使用中です。",
       "someImportable": "{total}件中{valid}件のPromptのみインポートされます。ご利用の{plan}プランでは最大{max}件のPromptロケーションを追跡でき、すでに{used}件が使用されています。残りの{count, plural, other {#件のPrompt}}（{row}行目以降）はインポートされません。",
@@ -17691,7 +17844,8 @@
       "blurbs": {
         "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
         "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
-        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。"
+        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。",
+        "catalog": "カテゴリーや売れ筋商品について、購入前の質問を見つけます。"
       },
       "hide": "データソースを非表示",
       "title": "より賢いPrompt提案を有効にする",
@@ -17702,6 +17856,8 @@
       "enabled": "有効",
       "syncing": "連携済み · 初回同期中",
       "mapProperty": "プロパティをマッピング",
+      "catalogName": "商品カタログ",
+      "addFeed": "フィードを追加",
       "connect": "連携"
     },
     "volumeChart": {
@@ -18147,7 +18303,46 @@
       "label": "可視性スコア順位: {rank}位",
       "you": "自社",
       "lowSample": "サンプル不足",
-      "lowSampleTip": "この期間中に10件未満のPromptで言及されているため、まだランク付けされていません。"
+      "lowSampleTip": "この期間中に10件未満のPromptで言及されているため、まだランク付けされていません。",
+      "change": "{period, select, week {今週 {change}} month {今月 {change}} other {この期間 {change}}}",
+      "changeTip": "直前の同じ長さの期間と比べた可視性スコアの変化"
+    },
+    "goal": {
+      "eyebrow": "次の目標",
+      "pass": "{competitor}を抜いて#{rank}へ",
+      "level": "{competitor}と#{rank}で並んでいます",
+      "top": "#1をキープ",
+      "away": "あと{gap}pt · {you} → {them}",
+      "levelLine": "どちらも{score} — 一歩抜け出して#{rank}を単独で確保しましょう",
+      "topLine": "最も近い追走者の{competitor}は{gap}pt後ろです",
+      "you": "#{rank} 自社 · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "道のりの{percent}を達成",
+      "progressLabel": "自社のスコアは{competitor}の{percent}です",
+      "lowSample": "この期間に自社名が挙がったPromptは10件未満のため、まだランク外です。ランク入りするとすぐに次の目標が表示されます。",
+      "fastest": "最短で上がる道",
+      "platform": "Promptの{you}で自社に、{them}で{competitor}に言及",
+      "platformTip": "この期間にこのプラットフォームが回答した自社のPromptのうち、回答で各ブランドに言及した割合",
+      "topics": "追い抜けるトピック",
+      "topicTip": "{topic}：自社 {you}、{competitor} {them}",
+      "topicsLoading": "相手がリードしているトピックを探しています",
+      "plan": "追い抜くプランを作成",
+      "planTip": "この目標を入力欄に入れた状態でChatを開きます。そのまま送信できます",
+      "compare": "直接比較する",
+      "planIntro": "{kind, select, level {競合他社ページで、自社は{competitor}と#{rank}で並んでいます。どちらも可視性スコアは{you}です。} other {競合他社ページで、{competitor}は可視性スコア{them}で#{rank}です。自社は{you}で、{gap}pt差です。}}",
+      "planPlatform": "{platform}では、回答が{competitor}に言及したのは自社Promptの{them}、自社に言及したのは{you}です。",
+      "planTopics": "{count, plural, other {相手のスコアが自社より高いトピック：{topics}。}}",
+      "planAsk": "相手を追い抜くためのプランを作成してください。差を最も早く縮めるステップを、アクションセンターに送れる形でお願いします。"
+    },
+    "road": {
+      "title": "#1への道",
+      "near": "{count, plural, other {#社のライバルが{points}pt以内 — #つ上の順位まで射程圏内です}}",
+      "you": "#{rank} 自社",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}、自社より{gap}pt上",
+      "passedBadge": "{period, select, week {今週} month {今月} other {この期間}}",
+      "passed": "{names}を追い抜きました。",
+      "passedMore": "{count, plural, other {{names}ほか#社を追い抜きました。}}"
     },
     "noData": "データなし",
     "emptyTitle": "競合他社がまだありません",
@@ -18567,11 +18762,11 @@
         "unread": "読み込めませんでした"
       },
       "sources": {
-        "chatgpt_us": "OpenAI商品インデックス",
-        "chatgpt_europe": "Googleショッピング · Merchant Center経由",
-        "google-aio": "Merchant Center経由",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品の出どころ: OpenAIの商品インデックス",
+        "chatgpt_europe": "商品の出どころ: Google ショッピング（Merchant Center 経由）",
+        "google-aio": "商品の出どころ: Google Merchant Center",
+        "google-aimode": "商品の出どころ: Google Shopping Graph",
+        "gemini-web": "商品の出どころ: Google Shopping Graph"
       },
       "view": "商品を表示",
       "connect": "連携",
@@ -18989,6 +19184,35 @@
       "appearances": "{count, plural, other {#件の表示}}",
       "brandAppearances": "{brand} • {count, plural, other {#件の表示}}",
       "viewPrompt": "Promptの詳細を見る"
+    },
+    "addFeed": {
+      "title": "商品フィードを追加",
+      "value": "価格、在庫、商品ページがAIの回答に反映されます。",
+      "button": "フィードを追加",
+      "askAdmin": "管理者とマネージャーは、設定 › 連携から追加できます。"
+    },
+    "noCards": {
+      "collecting": "回答を収集中です。ショッピングカードは届きしだいここに表示されます。",
+      "shelf": {
+        "title": "AIシェルフはここに表示されます",
+        "description": "AIショッピング回答の商品枠に占める貴社のシェアと、シェルフに並んだ商品です。"
+      },
+      "categories": {
+        "title": "カテゴリーはここに表示されます",
+        "description": "カタログの各カテゴリー、そのシェルフシェアと最大の競合です。"
+      },
+      "products": {
+        "title": "製品はここに表示されます",
+        "description": "AIショッピング回答に表示された商品です。フィードを追加すると、カタログの商品が表示されます。"
+      },
+      "readiness": {
+        "title": "準備状況のチェックリストはここに表示されます",
+        "description": "AIショッピングがカタログとフィードに求めることと、各修正の始め方です。"
+      },
+      "competitors": {
+        "title": "競合の製品はここに表示されます",
+        "description": "AIショッピング回答に競合のどの商品がどれくらい表示されるかです。"
+      }
     }
   },
   "reports": {
@@ -19174,6 +19398,42 @@
     "dateRange": "期間",
     "platforms": "プラットフォーム",
     "libraryTitle": "生成済みレポート",
+    "tabs": {
+      "generated": "生成済み",
+      "scheduled": "スケジュール済み"
+    },
+    "cards": {
+      "generate": "生成",
+      "generateLabel": "{name}を生成"
+    },
+    "types": {
+      "weekly_visibility": "週次",
+      "executive_summary": "エグゼクティブ",
+      "competitor_benchmark": "競合",
+      "citation_sources": "引用",
+      "custom": "カスタム"
+    },
+    "scheduled": {
+      "label": "スケジュール済みレポート",
+      "columns": {
+        "name": "名前",
+        "schedule": "スケジュール",
+        "status": "ステータス",
+        "nextRun": "次回の実行",
+        "lastReport": "前回のレポート",
+        "manage": "管理"
+      },
+      "source": {
+        "agent": "エージェント",
+        "job": "チャットでスケジュール"
+      },
+      "manageAgent": "エージェントで管理",
+      "manageJob": "スケジュール済みで管理",
+      "empty": "このブランドのスケジュール済みレポートはまだありません。エージェントが、毎週金曜日など定期的にレポートを作成できます。",
+      "setUp": "{name}エージェントを設定",
+      "openAgents": "エージェントを開く",
+      "loadFailed": "スケジュール済みレポートを読み込めませんでした。"
+    },
     "emptyLibrary": "レポートはまだありません。最初のレポートを生成するとここに表示されます。",
     "loadFailed": "レポートの読み込みに失敗しました",
     "generated": "レポートが生成されました",
@@ -19252,6 +19512,7 @@
       "custom": "カスタム"
     },
     "columns": {
+      "type": "種類",
       "title": "タイトル",
       "period": "期間",
       "created": "作成日",
@@ -19838,7 +20099,8 @@
         "hint": "左メニュー下部の太陽/月アイコンからもワンクリックで変更できます。",
         "system": "システム",
         "light": "ライト",
-        "dark": "ダーク"
+        "dark": "ダーク",
+        "systemHint": "お使いのコンピューターの設定に従います"
       },
       "sidebar": {
         "title": "サイドバー",
@@ -21728,6 +21990,11 @@
       "siteTypeHint": "コンテンツエディターで提案されるページタイプを設定します：B2B SaaS向けには機能ページや比較ページ、Eコマース向けには商品ページやカテゴリーページ、B2C向けには目的地ページやヘルプページ、モバイルアプリ向けには機能、価格、ヘルプページ。",
       "siteTypeGuessed": "選択するまでは、業界やショッピングモードから推測されます。",
       "siteTypeDetected": "Webサイトから自動検出されました。誤っている場合は別の一覧から選択してください。",
+      "otherNames": "別名",
+      "otherNamesPlaceholder": "例: Nike Inc.、Nike Store",
+      "otherNamesHint": "AIがブランドを呼ぶときに使う名前（法人格なしの表記など）。カンマで区切ってください。いずれかを含む回答は言及として数えます。",
+      "recounting": "保存しました。既存の回答を新しい名前で数え直しています。可視性は数分で更新されます。",
+      "recountFailed": "保存しましたが、既存の回答を数え直せませんでした。新しい回答には新しい名前が使われます。",
       "deleteWarning": "この操作は取り消せません。このブランドのすべてのデータ（インサイト、コンテンツ、競合）が完全に削除されます。",
       "confirmDelete": "確認のためブランド名を入力してください：",
       "deleteConfirmPlaceholder": "ブランド名",

@@ -226,11 +226,11 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once your brands have answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
+          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
         },
         {
           "heading": "The tabs",
@@ -731,11 +731,11 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "**Today** is the first tab of the **Action Center**: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once your brands have answers, and on **Prompts › Tracked Prompts** before that; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
+          "text": "**Today** is the first tab of the **Action Center**: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
         },
         {
           "heading": "The tabs",
@@ -1566,6 +1566,11 @@
         "governance",
         "open governance",
         "settings in the chat menu",
+        "more",
+        "more in the chat menu",
+        "where is files",
+        "where is scheduled",
+        "where are connections",
         "general settings",
         "agents at work",
         "hide menu",
@@ -1986,7 +1991,7 @@
         },
         {
           "heading": "The chat menu",
-          "text": "In Chat, the main menu on the left becomes the chat menu and lists your chats. **New chat** starts a new one. **Home** and **Inbox** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**."
+          "text": "In Chat, the main menu on the left becomes the chat menu and lists your chats. **New chat** starts a new one. **Home**, **Inbox**, **Agents**, **Skills** and **Settings** come first. **Settings**, closed until you click it, holds **General** (your own Chat settings), the **Activity** log, **What Chat can do** and the **Tool policy**. **More**, under it, holds **Connections**, **Files** and **Scheduled**, so your chats start higher up."
         },
         {
           "heading": "Agents at work and Chats",
@@ -2001,6 +2006,10 @@
           "text": "Click **Settings** in the chat menu to show or hide its pages: **General**, your own Chat settings, then Chat's governance pages, **Activity**, **What Chat can do** and **Tool policy**. The **▾** beside it turns to **▴** while they show, as beside **Menu** and **Chats**. They stay hidden until you open them, and they show by themselves while you are on one of them. Chat remembers whether you left them open or closed, in this browser. Each opens on the **Settings** page, whose own tabs on the left are the same four: **General**, **Activity**, **What Chat can do** and **Tool policy**."
         },
         {
+          "heading": "Open and close More in the chat menu",
+          "text": "Click **More** in the chat menu to show or hide **Connections**, **Files** and **Scheduled**. The **▸** before it turns down while they show. They stay hidden until you open them, and they show by themselves while you are on one of them. Chat remembers whether you left them open or closed, in this browser. You can also press Ctrl K (⌘K on a Mac) in Chat and type a page's name, such as \"Files\", to open it."
+        },
+        {
           "heading": "Hide the chat menu",
           "text": "Click the panel button next to **New chat**, the **«** at the bottom of the menu, or press Ctrl+\\ (⌘\\ on a Mac), to fold the menu to a narrow bar of icons and give the chat the room. A small bar at the top then keeps **New chat**, search, your runs and **Inbox** at hand; **»** opens the menu again. The runs button, at the top right while the menu shows, reads **Runs · 2 running**, or **Runs · none running**; click it to see each run. Chat remembers your choice on every device. On a narrow window the menu opens over the page instead. Ctrl+Shift+O (⌘⇧O) starts a new chat from anywhere in Chat."
         },
@@ -2010,7 +2019,7 @@
         },
         {
           "heading": "Chat and Workspace",
-          "text": "Two icons at the top of the main menu switch between **Chat** and **Workspace**; point at one to see its name. **Chat** shows the chat menu and opens Chat Home. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
+          "text": "Two icons at the top of the main menu switch between **Workspace** (left) and **Chat** (right); point at one to see its name. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. **Chat** shows the chat menu and opens Chat Home. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
         },
         {
           "heading": "Manage a chat",
@@ -2158,7 +2167,7 @@
         },
         {
           "heading": "In the chat menu",
-          "text": "Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
+          "text": "Under **More** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open."
         },
         {
           "heading": "The Connections page",
@@ -2249,7 +2258,7 @@
         "storage limit"
       ],
       "plan": "all",
-      "updated": "2026-11-15",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -2257,7 +2266,7 @@
         },
         {
           "heading": "Open Files",
-          "text": "Click **Files** in the chat menu, under **Scheduled**. You can also press Ctrl K (⌘K on a Mac) in Chat and type \"Files\". The newest files come first, 50 at a time; click **Show more** at the bottom to see older ones.\n\nEach row shows:\n\n- The file's name and the formats it comes in, and **Used in Content draft** when it was opened in the Content Editor.\n- **Made by**: you, a teammate, **Agent** (an Action Center task) or **Scheduled** (a scheduled job).\n- **From chat**: the chat it was made in. Click it to open that chat. It shows only for chats you can open.\n- **Updated**: when it was made, and **Data as of** when it used your workspace data. Hover over it to see the time zone."
+          "text": "Click **More** in the chat menu, then **Files**, between **Connections** and **Scheduled**. You can also press Ctrl K (⌘K on a Mac) in Chat and type \"Files\". The newest files come first, 50 at a time; click **Show more** at the bottom to see older ones.\n\nEach row shows:\n\n- The file's name and the formats it comes in, and **Used in Content draft** when it was opened in the Content Editor.\n- **Made by**: you, a teammate, **Agent** (an Action Center task) or **Scheduled** (a scheduled job).\n- **From chat**: the chat it was made in. Click it to open that chat. It shows only for chats you can open.\n- **Updated**: when it was made, and **Data as of** when it used your workspace data. Hover over it to see the time zone."
         },
         {
           "heading": "Find a file",
@@ -2744,7 +2753,7 @@
         },
         {
           "heading": "The Scheduled page",
-          "text": "**Scheduled**, in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.\n\n**New schedule** opens a new chat with \"Every Monday at 9:00, \" ready to finish."
+          "text": "**Scheduled**, under **More** in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.\n\n**New schedule** opens a new chat with \"Every Monday at 9:00, \" ready to finish."
         },
         {
           "heading": "A job's page",
@@ -3221,7 +3230,10 @@
         "strengths",
         "platform breakdown",
         "prompt-by-prompt",
-        "competitor types"
+        "competitor types",
+        "next goal",
+        "road to #1",
+        "rank"
       ],
       "synonyms": [
         "benchmark competitors",
@@ -3230,14 +3242,25 @@
         "us versus them",
         "competitor score",
         "filter competitors",
-        "group competitors"
+        "group competitors",
+        "how do I climb",
+        "pass a competitor",
+        "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
           "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
+        },
+        {
+          "heading": "Your next goal",
+          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Peec AI for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
+        },
+        {
+          "heading": "Road to #1",
+          "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
         },
         {
           "heading": "Tracked Competitors",
@@ -3245,7 +3268,7 @@
         },
         {
           "heading": "Order and rank",
-          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.\n\nWith more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison."
+          "text": "The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them in its place as **You**, with its logo (the one in the sidebar's brand menu), its primary domain and a thicker border. Beside the domain, its score's change against the period of the same length before, such as **+0.1 this month**. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.\n\nWith more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison."
         },
         {
           "heading": "Filter and group by type",
@@ -4227,6 +4250,7 @@
       "route": "/dashboard/brands/new",
       "keywords": [
         "add brand",
+        "select all prompts",
         "onboarding",
         "setup wizard",
         "first brand",
@@ -4253,7 +4277,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4273,19 +4297,23 @@
         },
         {
           "heading": "Step 2: Region and language",
-          "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nYour choice decides:\n\n- the language your suggested topics and prompts are written in, and so the language AI engines answer in;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nYou can track prompts in more locations later."
+          "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWhen you add a brand with **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish, a .de site on Germany and German. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your suggested topics and prompts are written in, and so the language AI engines answer in;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nYou can track prompts in more locations later."
         },
         {
           "heading": "Step 3: Topics",
-          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.\n\nCheck the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nAim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read."
+          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.\n\nCheck the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nFor an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.\n\nAim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read."
         },
         {
           "heading": "Step 4: Prompts",
           "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
         },
         {
+          "heading": "Tick or untick every prompt at once",
+          "text": "When you add a brand with **Add Brand**, **Select all** and **Clear** above the prompt list tick or untick every prompt. Each topic has its own **Select all** and **Clear** beside its count, so you don't have to open it first.\n\n**Select all** ticks only as many prompts as your plan has room for, a topic at a time, and says how many that is. Tick more by hand, and the rest are saved as waiting."
+        },
+        {
           "heading": "Step 5: Competitors",
-          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
+          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
         },
         {
           "heading": "Last, optional: Connect your site",
@@ -4315,10 +4343,12 @@
         "yellow dot",
         "red dot",
         "grey dot",
+        "grey ring",
         "new results",
         "needs you",
         "needs attention",
         "working on it",
+        "waiting for answers",
         "settings dot",
         "account menu dot"
       ],
@@ -4330,7 +4360,7 @@
         "unread"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4350,7 +4380,7 @@
         },
         {
           "heading": "Grey: Working on it",
-          "text": "A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), today's tracking is running (**Visibility** and **Tracked Prompts**), or an audit is running (**Audit**). It goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still."
+          "text": "A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), or an audit is running (**Audit**).\n\nWhile tracking runs, **Visibility** and **Tracked Prompts** show a pulsing grey ring instead, **Sent · waiting for answers**: your prompts were sent to the AI engines and their answers are on the way. Visibility then says how many are in.\n\nGrey goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still."
         },
         {
           "heading": "Areas and their tabs",
@@ -4366,7 +4396,7 @@
         },
         {
           "heading": "Dots on pages",
-          "text": "The same dots show inside some pages, beside a title: on actions in **Actions**, on rows in **Content Plan** and **Library**, and on the **Auto-audit** line and **Opportunities** tab in **Audit**. They follow the same colours and rules, and never replace a row's status."
+          "text": "The same dots show inside some pages, beside a title: on actions in **Actions**, on rows in **Content Plan** and **Library**, and on the status line and **Issues** tab in **Site Audit**. They follow the same colours and rules, and never replace a row's status."
         },
         {
           "heading": "Who sees which dots",
@@ -4395,7 +4425,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4411,7 +4441,7 @@
         },
         {
           "heading": "Add another brand",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. In the prompts step, tick the prompts you want to track: only ticked ones are saved. Its first run starts when you finish. Your plan sets how many brands you can have."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. In the prompts step, tick the prompts you want to track: only ticked ones are saved. Its first run starts when you finish, and Ansvisor opens on the new brand's **Prompts › Tracked Prompts**, where the run's progress shows, even when your other brands already have answers. Your plan sets how many brands you can have."
         },
         {
           "heading": "Add the tracking snippet",
@@ -4419,7 +4449,7 @@
         },
         {
           "heading": "While the first tracking runs",
-          "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
+          "text": "The **Visibility** page says **First tracking in progress** at the top until its first results are in, or, for a run started in your browser, **Your first answers are arriving** with how many are in; its tabs and **Competitors** say the same where they have nothing to show yet. Above the **Tracked Prompts** table, a note says \"Your first answers are arriving\", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**."
         },
         {
           "heading": "Visibility says No tracking data yet",
@@ -4582,16 +4612,19 @@
         "net sentiment",
         "low sample",
         "position",
-        "prompts with mentions"
+        "prompts with mentions",
+        "other names"
       ],
       "synonyms": [
         "what does net sentiment mean",
         "times named",
         "mention count",
-        "sentiment score"
+        "sentiment score",
+        "brand alias",
+        "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4599,7 +4632,11 @@
         },
         {
           "heading": "Total mentions and mentions",
-          "text": "**Total mentions** counts every time an answer names your brand, by its name or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+          "text": "**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+        },
+        {
+          "heading": "Your brand's other names",
+          "text": "An answer names your brand when it uses your brand name, that name without a note in brackets (\"Lacoste (Eren)\" also counts \"Lacoste\"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix (\"Acme\" for \"Acme Inc.\"). A name counts only as a whole word, so \"Acme\" never counts inside \"Acmeville\". When you save a new brand name or new other names, your answers of the last 90 days are counted again with them, and Visibility shows the new figures within a few minutes."
         },
         {
           "heading": "Rates, sentiment and position",
@@ -4714,6 +4751,7 @@
       "keywords": [
         "add prompt",
         "bulk import",
+        "paste prompts",
         "track prompts",
         "new prompt",
         "generate by topic",
@@ -4725,7 +4763,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-11-18",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4737,11 +4775,11 @@
         },
         {
           "heading": "Add one prompt",
-          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. It is tracked in the brand's location; add more later with **Track in more locations**."
+          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**."
+          "text": "In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**."
         },
         {
           "heading": "Add from suggestions",
@@ -4749,7 +4787,7 @@
         },
         {
           "heading": "When the first results come",
-          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
+          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
         },
         {
           "heading": "What counts on your plan",
@@ -5040,19 +5078,23 @@
         "prompts for a topic"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason."
+          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself."
         },
         {
           "heading": "Where suggestions come from",
-          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Your catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+        },
+        {
+          "heading": "Your data sources",
+          "text": "The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**."
         },
         {
           "heading": "Shopping suggestions from your catalog",
-          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Your catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band;\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEach row names the category or the product it's about; hover **Your catalog** for more. A product one of your prompts already names isn't asked about again."
+          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band;\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEach row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
         },
         {
           "heading": "A brand without topics",
@@ -5060,11 +5102,11 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions expire after 48 hours. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "New suggestions on their own",
-          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new."
+          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.\n\nA full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting."
         },
         {
           "heading": "Edit a suggestion before adding it",
@@ -5159,6 +5201,7 @@
         "delete topic",
         "rename topic",
         "manage topics",
+        "export topics",
         "topic suggestions",
         "topic leaderboard",
         "topic visibility",
@@ -5172,11 +5215,11 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
+          "text": "**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.\n\nThe **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).\n\nThe tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location."
         },
         {
           "heading": "The cards at the top",
@@ -5188,7 +5231,7 @@
         },
         {
           "heading": "The buttons beside the tabs",
-          "text": "At the right of the tabs, after the date range:\n\n- **Add Topic** creates a new, empty topic.\n- **Export CSV** downloads the leaderboard as a CSV file.\n- **Manage topics** opens the brand's topic settings."
+          "text": "At the right of the tabs, after the date range:\n\n- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.\n- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.\n- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.\n\nThe two icons show their names when you point at them or move to them with the keyboard."
         },
         {
           "heading": "A topic's page",
@@ -5196,7 +5239,7 @@
         },
         {
           "heading": "Topic Suggestions",
-          "text": "The **Topic Suggestions** card on the Topics tab starts folded, and remembers whether you left it open. Open it to see AI-generated topic ideas for your brand. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers can **Refresh** for new ideas, add an idea to your topics, or dismiss it. A new topic starts empty: assign prompts to it to start tracking it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Your catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
+          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
         },
         {
           "heading": "New area to track",
@@ -5204,11 +5247,11 @@
         },
         {
           "heading": "Add and rename topics",
-          "text": "Only admins and managers can change topics; other roles can view them.\n\n- **Add Topic** creates a new, empty topic.\n- To rename a topic, click **Manage topics** and use the pencil icon beside it in the brand's topic settings. Its prompts stay attached.\n\nKeep topic names short (two to four words) and intent-driven: \"Pricing\" works better than a long descriptive phrase."
+          "text": "Only admins and managers can change topics; other roles can open **Manage topics** to view them.\n\n- **Add Topic**, or the field at the top of **Manage topics**: type a name, then press Enter or click **Add**. The new topic starts empty.\n- To rename a topic, click the pencil beside it in **Manage topics**, type the new name, then press Enter or click away. Esc keeps the old name. Its prompts stay attached.\n\nThe leaderboard, the cards and the count beside the tab update after each change.\n\nKeep topic names short (two to four words) and intent-driven: \"Pricing\" works better than a long descriptive phrase."
         },
         {
           "heading": "Delete a topic",
-          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds."
+          "text": "Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.\n\nThe prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds."
         },
         {
           "heading": "Use topics for planning",
@@ -5264,7 +5307,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -5292,7 +5335,7 @@
         },
         {
           "heading": "Track new prompts now",
-          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either."
+          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts without answers.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which counts the answers as they arrive, such as **New answers are arriving (3 of 40)**. They arrive over the next minutes, and every Visibility tab, in any date range, counts them within a minute. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
         },
         {
           "heading": "Rows without figures",
@@ -5316,7 +5359,7 @@
         },
         {
           "heading": "Platforms in the positions panel",
-          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on shows **Add slots**, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
+          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
         },
         {
           "heading": "Organize with tags",
@@ -5512,6 +5555,8 @@
         "reports",
         "generate report",
         "report templates",
+        "template cards",
+        "scheduled reports",
         "PDF",
         "executive summary",
         "snapshot",
@@ -5526,10 +5571,13 @@
         "download PDF",
         "report for my boss",
         "score range",
-        "plus or minus"
+        "plus or minus",
+        "weekly report agent",
+        "automatic report",
+        "recurring report"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
@@ -5537,7 +5585,19 @@
         },
         {
           "heading": "Generate a report",
-          "text": "Click **Generate Report** and pick a template. A template is a default set of sections, and you can switch any section on or off before generating. The template sets the **Date Range** right under it (last 7, 30 or 90 days, or Custom); change it there if you like. Then pick the **Brand**, check the **Sections** and give the report a title if you like. **Generate Report** stays at the bottom of the window as you scroll. Without a title, a report is named after its template, such as Weekly Visibility Summary; its period shows beside it. Generated reports appear under **Generated Reports** on the same page, newest first.\n\nWhen the brand already has a report of the same template and days, **Generate Report** asks first: **Open it** opens that report, **Generate anyway** makes a second one."
+          "text": "Click **Generate Report**, at the right of the tabs, and pick a template. A template is a default set of sections, and you can switch any section on or off before generating. The template sets the **Date Range** right under it (last 7, 30 or 90 days, or Custom); change it there if you like. Then pick the **Brand**, check the **Sections** and give the report a title if you like. **Generate Report** stays at the bottom of the window as you scroll. Without a title, a report is named after its template, such as Weekly Visibility Summary; its period shows beside it. Generated reports are listed on the **Generated** tab, newest first.\n\nWhen the brand already has a report of the same template and days, **Generate Report** asks first: **Open it** opens that report, **Generate anyway** makes a second one."
+        },
+        {
+          "heading": "Start from a template card",
+          "text": "Above the list, three cards start the most used templates in one click: **Weekly Visibility Summary** over the last 7 days, and **Monthly Executive Report** and **Citation & Sources Report** over the last 30 days. **Generate** on a card makes the report for the brand you have open, with the template's period and sections, then opens it. When the brand already has a report of the same template and days, the **Generate Report** window opens on that template and asks first: **Open it** or **Generate anyway**. **Competitor Benchmark**, and another period, brand, set of sections or title, are in **Generate Report**."
+        },
+        {
+          "heading": "The list",
+          "text": "Each row shows the report's **Title**, its **Type** (Weekly, Executive, Competitors or Citations, from its template, or Custom), its **Period**, such as Aug 14 — Aug 21, 2026, and when it was **Created**, in your interface language. Older reports whose names end in their dates show without them, since **Period** says it; the saved name doesn't change. **View** opens a report, and its **⋯** menu holds the rest."
+        },
+        {
+          "heading": "Scheduled reports",
+          "text": "With Agents in your workspace, Reports has two tabs, **Generated** and **Scheduled**, each with its count. **Scheduled** lists the reports made for the brand on a schedule: agents whose skills write a report, such as the **Weekly Report** agent, and scheduled work in Chat that runs one. Each row shows when it runs, such as Every Fri 16:00, **Active** or **Paused**, its next run and its last report, which opens when you may see it. **Manage in Agents** or **Manage in Scheduled** opens it where you change it. You see the ones you can see in Agents and Scheduled. With none yet, Admins and Managers can set up the **Weekly Report** agent from the tab."
         },
         {
           "heading": "Rename or delete a report",
@@ -6611,7 +6671,7 @@
         "raise page score"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6635,7 +6695,7 @@
         },
         {
           "heading": "Send a page to the Action Center",
-          "text": "On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.\n\nOnce you complete the action, it is judged by the page's next audit: the checks it failed now passing."
+          "text": "On a page that fails checks, **Send to Action Center** sends the page and the checks it fails as one Fix action, without waiting for the nightly pass. Failed **Google AI Overviews & AI Mode eligibility** checks go with them. Sent again while that action is open, it doesn't add another: a notice names the open action, with **Open**. Only a page's latest report can be sent; an older one offers **Open the latest report**.\n\nOnce you complete the action, it is judged by the page's next audit: the checks it failed now passing."
         },
         {
           "heading": "How audits feed the Action Center",
@@ -6671,7 +6731,11 @@
         "robots.txt",
         "firewall",
         "JavaScript",
-        "server-side rendering"
+        "server-side rendering",
+        "AI Overviews",
+        "AI Mode",
+        "Googlebot",
+        "Mark fixed"
       ],
       "synonyms": [
         "audit results",
@@ -6701,10 +6765,21 @@
         "JS rendering",
         "SSR",
         "prerender",
-        "hidden content"
+        "hidden content",
+        "Google AI eligibility",
+        "noindex",
+        "nosnippet",
+        "max-snippet",
+        "data-nosnippet",
+        "X-Robots-Tag",
+        "can't verify",
+        "Search Console",
+        "generative AI features",
+        "dateModified",
+        "lastmod"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6737,6 +6812,14 @@
         {
           "heading": "When the scoring changes",
           "text": "A change to how the score is worked out counts like a change to the page. Since llms.txt left the score and **Main text without JavaScript** joined it, a page's next audit can move by a point or two with no change to the page. Its range and its change badge show that move until the older scores leave the last five."
+        },
+        {
+          "heading": "Google AI Overviews & AI Mode eligibility",
+          "text": "This section, below **Category breakdown**, checks Google's basics. Google can show a page in AI Overviews and AI Mode when it's indexed and may show a snippet; nothing else is needed, so its fixes never suggest llms.txt or special markup. It isn't part of the score or the 49 signals.\n\n- **Indexable**: the page answers 200, no noindex in a robots or googlebot meta tag or the X-Robots-Tag header, and a canonical tag pointing to the page itself or a valid page.\n- **Snippet allowed**: no nosnippet; max-snippet of 0 fails and under 50 warns; no data-nosnippet over the main text.\n- **Googlebot can read the page**: robots.txt lets it in, and a request as Googlebot gets the page.\n- **Main text in the page's HTML**: not added by JavaScript only, or shown in images.\n- **Dates agree**: the date on the page, datePublished, dateModified and the sitemap's lastmod."
+        },
+        {
+          "heading": "Can't verify and Mark fixed",
+          "text": "Firewalls such as Cloudflare's often refuse a request that only claims to be Googlebot and still let the real one in. So when the request as Googlebot is refused or gets a bot check while Ansvisor's own request gets in, **Googlebot can read the page** says **Can't verify**: a warning, never a fail. Run a live test in Search Console's URL Inspection to confirm. The section also reminds you to include the site in Search Console's generative AI features setting, which no request can check.\n\nOn a failing or warning check, **Mark fixed** reads the page again right away, without using one of your monthly audits, and shows what each check says now."
         },
         {
           "heading": "Signals",
@@ -6798,7 +6881,7 @@
         },
         {
           "heading": "Start an audit",
-          "text": "The field at the top of the Site Audit page is filled in with your brand's primary domain. Replace it with the page you want to check and click **Run Audit**.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
+          "text": "The field under the tabs already holds your brand's own address, ready to run, on every tab. Replace it with the page you want to check and click **Run Audit**. Switch brands and it shows that brand's address; a brand without a domain leaves it empty.\n\nYou can audit any page: your own, or a competitor's page to see what it does better. Audits of other sites are listed with your pages but kept out of your site's score."
         },
         {
           "heading": "While it runs",
@@ -6806,7 +6889,7 @@
         },
         {
           "heading": "Other ways to start an audit",
-          "text": "- **Audit selected** on the **Opportunities** tab, or **Audit all** under its **Not audited** filter;\n- **Re-audit** on the pages you select on the **Pages** tab;\n- **Audit page** on a landing page of the **AI Referral Traffic** page, or **Audit pages** for several;\n- the re-run icon at the top of a report, to audit the same page again;\n- auto-audit, which audits your top-priority pages on its own.\n\nAudits started in bulk run a few at a time."
+          "text": "- **Audit selected** on the **Issues** tab, or **Audit all** under its **Not audited** filter;\n- **Re-audit** on the pages you select on the **Pages** tab;\n- **Audit page** on a landing page of the **AI Referral Traffic** page, or **Audit pages** for several;\n- the re-run icon at the top of a report, to audit the same page again;\n- auto-audit, which audits your top-priority pages on its own.\n\nAudits started in bulk run a few at a time."
         },
         {
           "heading": "Before a bulk audit",
@@ -6814,7 +6897,7 @@
         },
         {
           "heading": "Following a bulk audit",
-          "text": "While a bulk audit runs, a bar above the lists shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
+          "text": "While a bulk audit runs, a bar under **Run Audit**, on every tab, shows **12 of 235 done · about 70 min left**. The time left is worked out from how fast the audits have finished since you opened the page, so it appears once the first one is done and settles as more finish. Audits run a few at a time, so a large batch takes a while.\n\nClick **This batch** to list only the pages in the bulk audit on **Pages**, and **All pages** to go back. When every audit is done the bar says so until you dismiss it."
         },
         {
           "heading": "The Pages list during a bulk audit",
@@ -6834,7 +6917,7 @@
         },
         {
           "heading": "How auto-audit works",
-          "text": "Auto-audit spends a quarter of your monthly audits on the top pages of the **Opportunities** tab, in five runs on days 1, 7, 14, 21 and 28 of your billing month. On a plan without a monthly limit, auto-audit is off until you turn it on.\n\nPages you fixed go first: a page whose Site Audit fix you completed in the Action Center in the last 30 days, and that hasn't been audited since, so the action's result says whether the fix took. Pinned pages come next. Pages audited in the last 30 days wait for a later run. After a run, a notice sums it up with **View pages**, and its audits show **Auto** in the Pages list."
+          "text": "Auto-audit spends a quarter of your monthly audits on the top pages of the **Issues** tab, in five runs on days 1, 7, 14, 21 and 28 of your billing month. On a plan without a monthly limit, auto-audit is off until you turn it on.\n\nPages you fixed go first: a page whose Site Audit fix you completed in the Action Center in the last 30 days, and that hasn't been audited since, so the action's result says whether the fix took. Pinned pages come next. Pages audited in the last 30 days wait for a later run. After a run, the status line on **Overview** sums it up, with **View pages** and **View issues →**, and its audits show **Auto** in the Pages list."
         },
         {
           "heading": "Reports in your language",
@@ -6842,7 +6925,7 @@
         },
         {
           "heading": "Site Audit settings",
-          "text": "**Site Audit settings**, the settings icon at the top right of the Site Audit page (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Opportunities and auto-audits.\n- **Pinned pages**: the pages you pinned from Opportunities, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
+          "text": "**Site Audit settings**, the sliders icon at the right end of the tabs (point at it, or tab to it, to see its name), holds:\n\n- **Auto-audit**: on or off for every brand in your organization. Turned off, all your monthly audits are yours to spend.\n- **E-mail the team after each run**: a summary e-mail after each auto-audit run.\n- **Excluded pages**: one path per line, where an asterisk stands for anything. These pages stay out of Issues and auto-audits.\n- **Pinned pages**: the pages you pinned from Issues, with **Unpin**.\n\nOnly admins and managers can change auto-audit, the e-mail and excluded pages; other members see them read-only."
         }
       ]
     },
@@ -6854,8 +6937,13 @@
         "site score",
         "pages audited",
         "audit opportunities",
+        "audit issues",
+        "issues tab",
+        "overview tab",
         "audited pages",
         "score over time",
+        "category breakdown",
+        "critical issues",
         "first score",
         "current score",
         "not audited",
@@ -6869,27 +6957,31 @@
         "audit priority"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-11-30",
       "sections": [
         {
           "heading": null,
-          "text": "The **Site Audit** page sums up your audits: a summary line, four cards and a chart, then two tabs. **Opportunities** lists the pages worth auditing next, and **Pages** lists every page you audited.\n\nThe page opens in one go: until its numbers are in, grey placeholders hold the place of the summary line, the chart and the lists, so nothing moves when they fill in."
+          "text": "The **Site Audit** page has three tabs. **Overview** sums up your audits: a status line, four cards, **Score over time** and **Category breakdown**. **Pages** lists every page you audited, and **Issues** lists the pages worth auditing or fixing next, the list once called Opportunities. Each tab has its own address, so a reload or a shared link opens the same tab.\n\nThe page opens in one go: until its numbers are in, grey placeholders hold the place of the status line, the chart and the lists, so nothing moves when they fill in."
         },
         {
-          "heading": "Summary and cards",
-          "text": "A summary line gives your site score, pages audited, lowest category and next auto-audit. The first three cards, the summary line and **Score over time** count the same pages: your site's, as your sitemap, Google Analytics and AI citations list them, less those you exclude.\n\n- **Site score**: the average score of each of those pages' latest audit, and its change from each page's previous audit.\n- **Pages audited**: how many of them have an audit, how many were never audited, and how many weren't in the last 90 days. **See the … not audited** opens those in Opportunities.\n- **Authority · E-E-A-T**: those two category scores averaged over your pages, and the signals that fail or warn on the most pages.\n- **Audits this month**: audits left this billing month, with the share auto-audit keeps for its next runs."
+          "heading": "Status line",
+          "text": "The status line under **Run Audit** sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
-          "heading": "Dots on Auto-audit and Opportunities",
-          "text": "The **Auto-audit** line and the **Opportunities** tab can carry a dot:\n\n- **Auto-audit**: grey while a scheduled audit runs; green when one finished since your last visit, with a summary such as **Score 72 → 78 · 3 issues fixed**; red when the latest run found a critical issue the run before didn't (AI crawlers blocked, broken structured data, a canonical or noindex problem), or couldn't reach your site; yellow while auto-audit is off or paused by your plan, with **Set up**.\n- **Opportunities**: yellow for pages to fix audited since you last opened the tab; green when a later audit confirmed fixes.\n\nRed and yellow are for admins and managers."
+          "heading": "Cards",
+          "text": "The first three cards and **Score over time** count the same pages: your site's, as your sitemap, Google Analytics and AI citations list them, less those you exclude.\n\n- **Site score**: the average score of each of those pages' latest audit, and its change from each page's previous audit.\n- **Pages audited**: how many of them have an audit, how many were never audited, and how many weren't in the last 90 days. **See the … not audited** opens those in Issues.\n- **Authority · E-E-A-T**: those two category scores averaged over your pages, and the signals that fail or warn on the most pages.\n- **Audits this month**: audits left this billing month, with the share auto-audit keeps for its next runs."
+        },
+        {
+          "heading": "Dots on the status line and Issues",
+          "text": "The status line and the **Issues** tab can carry a dot:\n\n- **Auto-audit**: grey while a scheduled audit runs; green when one finished since your last visit, with a summary such as **Score 72 → 78 · 3 issues fixed**; red when the latest run found a critical issue the run before didn't (AI crawlers blocked, broken structured data, a canonical or noindex problem), or couldn't reach your site; yellow while auto-audit is off or paused by your plan, with **Set up**.\n- **Issues**: yellow for pages to fix audited since you last opened the tab; green when a later audit confirmed fixes.\n\nRed and yellow are for admins and managers."
         },
         {
           "heading": "Score over time",
-          "text": "**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All. Its latest point is the site score at the top, and the category breakdown beside it averages the same pages. The chart needs audits on at least two days.\n\nWith the Content Editor's Quality on, a **Site trust** card, out of 5, reads your site's trust pages. It counts toward Quality's Trust, not the audit score."
+          "text": "**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. The chart needs audits on at least two days.\n\nWith the Content Editor's Quality on, a **Site trust** card, out of 5, reads your site's trust pages. It counts toward Quality's Trust, not the audit score."
         },
         {
-          "heading": "Why a page is in Opportunities",
-          "text": "The **Opportunities** tab is an inbox of pages worth auditing next. Each row shows a **Priority** from 0 to 100, the page, **Why** it's listed, its **AI visits** over the last 30 days and its **Last audit**. A page is listed when:\n\n- **No AI traffic**: it ranks high on your site in Google Analytics but gets no visitors from AI engines. **Targeted, not cited** adds that a tracked prompt points at it and no AI answer cites it;\n- a competitor is cited on prompts where you never are, and this is your closest page;\n- it was **Never audited**, or not in the last 90 days.\n\nAI visits need Google Analytics or the tracking snippet.\n\nChips above the list show one reason at a time: **All**, **Not audited**, **No AI traffic** or **Competitor cited**, each with its count."
+          "heading": "Why a page is in Issues",
+          "text": "The **Issues** tab is an inbox of pages worth auditing next. Its count turns red while the latest auto-audit found critical issues. Each row shows a **Priority** from 0 to 100, the page, **Why** it's listed, its **AI visits** over the last 30 days and its **Last audit**. A page is listed when:\n\n- **No AI traffic**: it ranks high on your site in Google Analytics but gets no visitors from AI engines. **Targeted, not cited** adds that a tracked prompt points at it and no AI answer cites it;\n- a competitor is cited on prompts where you never are, and this is your closest page;\n- it was **Never audited**, or not in the last 90 days.\n\nAI visits need Google Analytics or the tracking snippet.\n\nChips above the list show one reason at a time: **All**, **Not audited**, **No AI traffic** or **Competitor cited**, each with its count."
         },
         {
           "heading": "Priority and templates",
@@ -6911,6 +7003,8 @@
       "route": "/dashboard/insights",
       "keywords": [
         "brand visibility",
+        "waiting for answers",
+        "answers arriving",
         "overview tab",
         "mentions tab",
         "citations tab",
@@ -6937,7 +7031,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6953,7 +7047,7 @@
         },
         {
           "heading": "The summary line",
-          "text": "Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report."
+          "text": "Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. On a brand's first measurement, when no prompt had answers in the period before, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report."
         },
         {
           "heading": "The key metric cards",
@@ -6985,7 +7079,7 @@
         },
         {
           "heading": "Why it changed",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "Topics vs competitors",
@@ -7006,6 +7100,10 @@
         {
           "heading": "A weekly review",
           "text": "1. Set the range to **7d**. Is your Visibility up or down? If it's down, **Why it changed** shows which platforms, topics and prompts moved it.\n2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.\n3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.\n4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**."
+        },
+        {
+          "heading": "While answers arrive",
+          "text": "While a tracking run goes on, a band under the tabs says so on every tab. For a run started in your browser, such as the first run after setup, **Track now** or **Run All**, it counts the answers in of those expected: **Your first answers are arriving (16 of 300)**, or **New answers are arriving (3 of 40)** for a brand that has answers. Once the pace shows, it adds about how long is left. A tab with nothing to show yet, such as Mentions or Citations, says the same instead of an empty state. The figures update when the run finishes. In the menu, a pulsing grey ring beside **Visibility** means **Sent · waiting for answers**."
         }
       ]
     },
@@ -7033,7 +7131,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -7045,7 +7143,7 @@
         },
         {
           "heading": "Its views",
-          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed.\n- **Competitors**: your competitors' products in AI answers."
+          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
         },
         {
           "heading": "Filters, market and sources",
@@ -7054,6 +7152,10 @@
         {
           "heading": "Loading",
           "text": "The tab opens on the view in its address, the Shelf by default, and loads only that view's figures, all at once. Each other view loads when you open it. A view you opened before shows its figures at once while they're refreshed. A shelf that can't be read says so, with **Try again**, and the rest keeps working."
+        },
+        {
+          "heading": "Before your first shopping cards",
+          "text": "Until AI answers show a shopping card for your brand, as on its first day, each view says what it will show. Under that, while the brand's first run goes on, you see how many answers are in, such as **Your first answers are arriving (16 of 300)**, and about how long is left once that can be told. While a run you started goes on, it says answers are being collected. Otherwise it explains which prompts bring shopping cards.\n\nWhile the brand has no product catalog, **Add feed** shows there too, and on **Products** and **Categories**: a feed brings your prices, stock and product pages into AI answers. It opens **Settings › Integrations › Product catalog**. Admins and managers can add one; others are told who can."
         }
       ]
     },
@@ -7198,7 +7300,7 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -7210,7 +7312,7 @@
         },
         {
           "heading": "The Why it changed card",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "The Visibility Breakdown panel",

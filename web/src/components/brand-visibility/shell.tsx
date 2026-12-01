@@ -36,7 +36,8 @@ import {
   loadTrackingJob,
   saveTrackingJob,
 } from '@/lib/tracking-job-store';
-import { withSample, type ProgressSample } from '@/lib/tracking-eta';
+import type { ArrivingRun } from '@/components/first-run/first-run-empty-state';
+import { etaParts, minutesLeft, withSample, type ProgressSample } from '@/lib/tracking-eta';
 import { writeUrlParams } from '@/lib/url-state';
 import { cn } from '@/lib/utils';
 import { getTrackingWindow } from '@/lib/visibility-reads';
@@ -45,7 +46,11 @@ import { createReadCache } from './read-cache';
 import { RunAllDialog } from './run-all-dialog';
 import { RunLine } from './run-line';
 import { RunSinglePromptDialog, ServerRunBanner, TrackingProgressBanner } from './run-controls';
-import { BrandVisibilityShellContext, type BrandVisibilityShell } from './shell-context';
+import {
+  AnswersArrivingContext,
+  BrandVisibilityShellContext,
+  type BrandVisibilityShell,
+} from './shell-context';
 import { BrandVisibilityTabs } from './tabs';
 
 /** How often the run ledger is read for the run line and a run going on. */
@@ -313,12 +318,50 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
   const stableRunAll = useCallback(() => actionsRef.current.runAll(), []);
   const stableOpenSinglePrompt = useCallback(() => actionsRef.current.openSinglePrompt(), []);
 
+  // The band this browser's job draws (with progress and Stop) wins; the
+  // ledger's covers every other run.
+  const liveJob =
+    jobStatus !== null && (jobStatus.status === 'active' || jobStatus.status === 'waiting')
+      ? jobStatus
+      : null;
+  const localJobActive = liveJob !== null;
+  const times = runTimes && runTimes.brandId === brandId ? runTimes : null;
+  const known = facts && facts.brandId === brandId ? facts : null;
+  // No completed run yet: the brand's first answers.
+  const firstRun = !times?.lastRunAt;
+
+  // Answers on their way, for the band and a tab with nothing to show yet:
+  // this browser's job, with how many are in of those expected and the time
+  // left at its pace; else the ledger's run, with neither.
+  const jobProgress = liveJob?.progress ?? null;
+  const arrivingCurrent = jobProgress && jobProgress.total > 0 ? jobProgress.current : null;
+  const arrivingTotal = jobProgress && jobProgress.total > 0 ? jobProgress.total : null;
+  const arrivingEta = arrivingTotal === null ? null : minutesLeft(pace, arrivingTotal);
+  const arrivingQueued = liveJob?.status === 'waiting';
+  const arrivingOn = localJobActive || cronRun !== null;
+  const arrivingRun = useMemo<ArrivingRun | null>(
+    () =>
+      arrivingOn
+        ? {
+            first: firstRun,
+            queued: arrivingQueued,
+            progress:
+              arrivingCurrent !== null && arrivingTotal !== null
+                ? { current: arrivingCurrent, total: arrivingTotal }
+                : null,
+            left: arrivingEta === null ? null : etaParts(arrivingEta),
+          }
+        : null,
+    [arrivingOn, firstRun, arrivingQueued, arrivingCurrent, arrivingTotal, arrivingEta],
+  );
+
   const value = useMemo<BrandVisibilityShell>(
     () => ({
       actionsSlot,
       dateRangeSlot,
       refreshes,
       isRunning,
+      arriving: arrivingOn,
       runAll: canRun ? stableRunAll : undefined,
       openSinglePrompt: canRun ? stableOpenSinglePrompt : undefined,
       reportRunWindow,
@@ -331,6 +374,7 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
       dateRangeSlot,
       refreshes,
       isRunning,
+      arrivingOn,
       canRun,
       stableRunAll,
       stableOpenSinglePrompt,
@@ -340,13 +384,6 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
       shown,
     ],
   );
-
-  // The band this browser's job draws (with progress and Stop) wins; the
-  // ledger's covers every other run.
-  const localJobActive =
-    jobStatus !== null && (jobStatus.status === 'active' || jobStatus.status === 'waiting');
-  const times = runTimes && runTimes.brandId === brandId ? runTimes : null;
-  const known = facts && facts.brandId === brandId ? facts : null;
 
   return (
     <BrandVisibilityShellContext.Provider value={value}>
@@ -439,11 +476,15 @@ export function BrandVisibilityShellView({ children }: { children: ReactNode }) 
         <TrackingProgressBanner
           jobStatus={jobStatus}
           pace={pace}
+          firstRun={firstRun}
           onStop={canManage ? handleStopTracking : undefined}
         />
-        {!localJobActive && <ServerRunBanner run={cronRun} firstRun={!times?.lastRunAt} />}
+        {!localJobActive && <ServerRunBanner run={cronRun} firstRun={firstRun} />}
 
-        {children}
+        {/* A tab with nothing to show yet says how far the run is (AnswersArrivingNote). */}
+        <AnswersArrivingContext.Provider value={arrivingRun}>
+          {children}
+        </AnswersArrivingContext.Provider>
       </div>
 
       {brandId && (

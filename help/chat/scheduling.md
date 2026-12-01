@@ -59,7 +59,7 @@ When everything is ready, or when the due time comes, Chat posts what is ready i
 
 ## The Scheduled page
 
-**Scheduled**, in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.
+**Scheduled**, under **More** in the Chat menu with the number of your jobs that are on, lists the work Chat does on a date or on repeat. Each row shows the job, when it runs, its last run, where its result goes and its mode, with a switch to turn it on or off. A job turned back on runs from now on: missed runs aren't made up. Your agents' schedules are listed too, with **Edit** in Action Center › Agents.
 
 **New schedule** opens a new chat with "Every Monday at 9:00, " ready to finish.
 

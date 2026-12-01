@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [tracked prompts, prompts tabs, prompt locations left, positions panel, claude api, full text, compact, read the whole prompt, what is a prompt, how to find the best prompts, prompts guide, prompt status, columns, performance filter, paused prompts, waiting because the plan is full, make room, prompt tags, tag filter, bulk tags, export csv, manage prompts, plan and usage, location filter, analyze volume, track now, no answers yet, tracking slots, add a platform, bulk platforms, waiting platform, bulk resume, resume prompts, skip a guide step, finish the guide]
 synonyms: [prompt list, my prompts, prompt table, tracked queries]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -57,9 +57,9 @@ While prompts wait, a yellow banner says how many, and why; admins and managers 
 
 ## Track new prompts now
 
-A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.
+A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts without answers.
 
-The line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either.
+The line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which counts the answers as they arrive, such as **New answers are arriving (3 of 40)**. They arrive over the next minutes, and every Visibility tab, in any date range, counts them within a minute. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either.
 
 ## Rows without figures
 
@@ -96,7 +96,7 @@ Late and Missing list the furthest behind first. A prompt with no answers in the
 
 ## Platforms in the positions panel
 
-The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on shows **Add slots**, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
+The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
 
 ## Organize with tags
 

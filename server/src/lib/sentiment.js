@@ -26,6 +26,7 @@ import { z } from 'zod';
 import { resolveModel } from './ai-provider.js';
 import { decide, isDeciderConfigured } from './decider.js';
 import { brandMentionRanges } from './response-parser.js';
+import { ownBrandNames } from './brand-aliases.js';
 import { logger } from './logger.js';
 
 /** Preserves the pre-existing default so upgrades are a no-op. */
@@ -80,7 +81,7 @@ export const SENTIMENT_SYSTEM_PROMPT =
  * is cut to its first `budget` characters.
  *
  * @param {string} text
- * @param {{ brandName: string, domains?: string[] }} brand
+ * @param {{ brandName: string, domains?: string[], aliases?: string[] }} brand
  * @param {number} budget
  */
 export function brandExcerpt(text, brand, budget) {
@@ -113,6 +114,17 @@ export function brandExcerpt(text, brand, budget) {
   return excerpt;
 }
 
+/**
+ * The brand as the models are told it: its name, and the other names an
+ * answer may call it by (00575), so a mention by one of those is read as the
+ * brand's.
+ */
+function brandLabel(brand) {
+  const others = ownBrandNames(brand).slice(1);
+  const name = `"${brand.brandName}"`;
+  return others.length ? `${name} (also called ${others.map((n) => `"${n}"`).join(', ')})` : name;
+}
+
 async function sentimentByDecider(responseText, brand) {
   const answers = await decide({
     state: {
@@ -122,7 +134,7 @@ async function sentimentByDecider(responseText, brand) {
     questions: {
       sentiment: {
         type: 'choice',
-        instructions: `How does the AI response treat the brand "${brand.brandName}"? Judge only how it treats this brand, not other brands or the response's overall tone.`,
+        instructions: `How does the AI response treat the brand ${brandLabel(brand)}? Judge only how it treats this brand, not other brands or the response's overall tone.`,
         criteria: SENTIMENT_CRITERIA,
       },
     },
@@ -142,7 +154,7 @@ async function sentimentByChatModel(responseText, brand) {
     model,
     schema: sentimentSchema,
     system: SENTIMENT_SYSTEM_PROMPT,
-    prompt: `Brand: "${brand.brandName}"\n\nAI Response:\n${brandExcerpt(responseText, brand, MAX_RESPONSE_CHARS)}`,
+    prompt: `Brand: ${brandLabel(brand)}\n\nAI Response:\n${brandExcerpt(responseText, brand, MAX_RESPONSE_CHARS)}`,
   });
 
   return { ...object, confidence: clampConfidence(object.confidence) };
@@ -158,10 +170,11 @@ async function sentimentByChatModel(responseText, brand) {
  * @param {string} responseText - The AI-generated response text
  * @param {string} brandName - The brand name to analyze sentiment for
  * @param {string[]} [domains] - The brand's domains, which also count as mentions
+ * @param {string[]} [aliases] - The brand's other names (00575), which also count as mentions
  * @returns {Promise<{ sentiment: 'positive'|'neutral'|'negative', confidence: number, reason: string }>}
  */
-export async function analyzeSentimentAI(responseText, brandName, domains = []) {
-  const brand = { brandName, domains };
+export async function analyzeSentimentAI(responseText, brandName, domains = [], aliases = []) {
+  const brand = { brandName, domains, aliases };
 
   // An explicit SENTIMENT_MODEL is a choice of chat model, and wins.
   if (!process.env.SENTIMENT_MODEL && isDeciderConfigured()) {

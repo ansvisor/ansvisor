@@ -547,7 +547,12 @@
       "title": "选择您的 Prompt",
       "intro": "勾选您想要跟踪的问题：每个主题下已预先勾选部分问题。跟踪启动后，Ansvisor 将每天在各大 AI 平台上提问这些问题。您也可以在任何主题下添加自定义问题。",
       "count": "已勾选 {picked} / {total, plural, other {# 个 Prompt}}",
-      "topicCount": "已勾选 {picked} / {total} 个"
+      "topicCount": "已勾选 {picked} / {total} 个",
+      "selectAll": "全选",
+      "clear": "全部取消",
+      "selectAllRoom": "“全选”最多勾选 {room} 个 Prompt，即您套餐的剩余额度。",
+      "selectTopic": "全选：{topic}",
+      "clearTopic": "全部取消：{topic}"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
@@ -692,7 +697,10 @@
     "minutesLeft": "约 {minutes} 分钟",
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
-    "ready": "您的首批结果已就绪"
+    "ready": "您的首批结果已就绪",
+    "moreArriving": "新的回答正在生成中",
+    "moreQueued": "轮到时将立即开始您的跟踪",
+    "updates": "跟踪完成后，此处的数据会更新。"
   },
   "managersOnly": {
     "suggestPrompts": "请联系管理员或经理生成 Prompt 建议。",
@@ -948,7 +956,8 @@
       "agentWorking": "当前正在运行",
       "agentNeedsOk": "正在等待您的确认",
       "agentRunFailed": "上次运行失败"
-    }
+    },
+    "waitingForAnswers": "已发送 · 等待回答"
   },
   "pageDots": {
     "reasons": {
@@ -6436,6 +6445,8 @@
       "files": "文件",
       "scheduled": "已计划",
       "scheduledLabel": "已计划，已开启 {count, plural, other {# 项任务}}",
+      "more": "更多",
+      "toggleMore": "显示或隐藏“连接”“文件”和“已计划”",
       "agents": "Agent",
       "agentsShort": "Agent",
       "agentsLabel": "Agent · 位于操作中心",
@@ -9853,6 +9864,8 @@
     },
     "lists": {
       "label": "网站审计列表",
+      "overview": "概览",
+      "issues": "问题",
       "opportunities": "机会",
       "pages": "页面",
       "noPages": "尚未审计任何页面。审计机会或在上方输入 URL。",
@@ -10018,12 +10031,17 @@
     },
     "autoRun": {
       "label": "自动审核",
+      "last": "上次自动审核：<b>{date}</b>",
+      "pages": "{count, plural, other {# 个页面}}",
+      "critical": "{count, plural, other {# 个严重问题}}",
+      "nextRunPages": "下次运行时间：{date}（{count, plural, other {# 个页面}}）",
       "done": "已审核 {pages, plural, other {# 个页面}} · {issues, plural, other {# 个严重问题}}",
       "running": "正在审核 {pages, plural, other {# 个页面}} · 已完成 {completed} 个",
       "nextRun": "下次运行时间：{date}",
       "nextRunSoon": "将于一天内再次运行",
       "failed": "有 {count, plural, other {# 个页面}}无法审核",
       "viewPages": "查看页面",
+      "viewIssues": "查看问题 →",
       "setUp": "设置",
       "dismiss": "忽略"
     },
@@ -10282,6 +10300,114 @@
     "viewRow": {
       "failed": "{label}（未通过）",
       "warning": "{label}（警告）"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews 和 AI Mode 资格",
+    "notScored": "不计入评分",
+    "intro": "页面已被编入索引且可以显示摘要时，Google 就能在 AI Overviews 和 AI Mode 中展示它。无需其他条件。",
+    "info": "请确认网站已包含在 Search Console › generative AI features（生成式 AI 功能）中。",
+    "cantVerify": "无法验证",
+    "status": {
+      "pass": "通过",
+      "warn": "警告",
+      "fail": "未通过",
+      "na": "未检查"
+    },
+    "finding": "发现",
+    "fix": "修复方案",
+    "copyCode": "复制代码",
+    "markFixed": "标记为已修复",
+    "rechecking": "正在重新检查页面…",
+    "recheckPassed": "{label}：现已通过。",
+    "recheckStill": "{status, select, fail {{label}：仍未通过。} warn {{label}：仍有警告。} other {{label}：无法检查。}}",
+    "recheckFailed": "无法重新检查页面。请稍后再试。",
+    "recheckUnreadable": "无法读取页面。请稍后再试，或重新审核该页面。",
+    "recheckedAt": "已重新检查：{date}",
+    "checks": {
+      "google-indexable": {
+        "label": "可编入索引",
+        "what": "页面返回 200，没有任何内容要求 Google 不编入索引（robots meta 标签或 X-Robots-Tag 标头，包括仅针对 googlebot 的），且 canonical 标签指向页面本身或有效页面。"
+      },
+      "google-snippet": {
+        "label": "允许显示摘要",
+        "what": "Google 可以显示页面摘要：没有 nosnippet，没有为 0 或低于 50 个字符的 max-snippet，正文上也没有 data-nosnippet。AI Overviews 和 AI Mode 只使用摘要可以显示的文字。"
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot 可以读取页面",
+        "what": "robots.txt 允许 Googlebot 读取此地址（其专属组，否则为 * 组），且以 Googlebot 身份请求时，页面返回的是页面本身，而不是拦截或验证页。"
+      },
+      "google-main-text": {
+        "label": "正文在页面 HTML 中",
+        "what": "页面正文以文字形式存在于服务器发送的 HTML 中，而不是之后才由 JavaScript 添加，或只显示在图片里。"
+      },
+      "google-date-consistency": {
+        "label": "日期一致",
+        "what": "页面上显示的日期、datePublished 和 dateModified 以及站点地图的 lastmod 相互一致，且 dateModified 只在正文变化时才更新。"
+      }
+    },
+    "findings": {
+      "http_ok": "页面返回了 {status}。",
+      "http_not_ok": "页面返回了 {status} 而不是 200，因此 Google 不会将其编入索引。",
+      "meta_noindex": "{source, select, googlebot {googlebot meta 标签} other {robots meta 标签}}指定了 {directive}：Google 不会将页面编入索引。",
+      "header_noindex": "X-Robots-Tag 标头指定了 {directive}：Google 不会将页面编入索引。",
+      "no_noindex": "robots 或 googlebot meta 标签以及 X-Robots-Tag 标头中都没有 noindex。",
+      "header_unread": "无法读取 X-Robots-Tag 标头：页面没有响应测试请求。",
+      "canonical_missing": "没有 canonical 标签：Google 会自行选择页面的规范地址。",
+      "canonical_self": "canonical 标签指向页面本身。",
+      "canonical_other_page": "canonical 标签指向网站的另一个在线页面 {target}：Google 很可能会改为展示那个页面。",
+      "canonical_invalid": "canonical 标签不是有效地址，因此 Google 会忽略它。",
+      "canonical_other_host": "canonical 标签指向另一个网站：{target}。",
+      "canonical_redirect": "canonical 标签指向会重定向的 {target}。",
+      "canonical_noindex": "canonical 标签指向要求不被编入索引的 {target}。",
+      "canonical_not_found": "canonical 标签指向不存在的 {target}。",
+      "canonical_error_status": "canonical 标签指向返回 {status} 的 {target}。",
+      "canonical_unreadable": "canonical 标签指向无法读取的 {target}。",
+      "nosnippet": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}指定了 nosnippet：Google 不显示摘要，也不会在 AI Overviews 或 AI Mode 中使用页面文字。",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}将 max-snippet 设为 0：Google 无法引用页面的任何内容。",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag 标头} googlebot {googlebot meta 标签} other {robots meta 标签}}将 max-snippet 设为 {value} 个字符：AI 回答只能引用页面的极少内容。",
+      "snippet_ok": "没有 nosnippet，也没有低于 50 个字符的 max-snippet。",
+      "data_nosnippet_main": "data-nosnippet 覆盖了 {percent}% 的正文：Google 不会使用这些文字。",
+      "data_nosnippet_side": "data-nosnippet 标记了 {count, plural, other {# 个区块}}，而不是正文。",
+      "robots_none": "没有 robots.txt：Googlebot 可以读取所有页面。",
+      "robots_allowed": "robots.txt 允许 Googlebot 读取此页面{group, select, googlebot {（依据 Googlebot 专属规则）} star {（依据适用于所有爬虫的规则）} other {}}。",
+      "robots_blocked": "robots.txt 阻止 Googlebot 读取此页面：{group, select, googlebot {Googlebot 专属规则} other {适用于所有爬虫的规则}}中的 {rule}。",
+      "live_not_tested": "未以 Googlebot 身份请求页面，因此只读取了 robots.txt。",
+      "live_ok": "以 Googlebot 身份请求时，页面返回了 {status}。",
+      "cant_verify_refused": "无法验证：以 Googlebot 身份请求时页面返回了 {status}，而 Ansvisor 自身的请求可以访问。防火墙常会拒绝只是自称 Googlebot 的请求，同时仍放行真正的 Googlebot。",
+      "cant_verify_challenge": "无法验证：以 Googlebot 身份请求时页面返回了机器人验证，而 Ansvisor 自身的请求可以访问。防火墙常会对只是自称 Googlebot 的请求进行验证，同时仍放行真正的 Googlebot。",
+      "cant_verify_no_answer": "无法验证：以 Googlebot 身份请求时页面未及时响应，而 Ansvisor 自身的请求可以访问。",
+      "cant_verify_all": "无法验证：网站同时拒绝了 Ansvisor 自身的请求和以 Googlebot 身份发出的请求。它仍可能放行真正的 Googlebot。",
+      "main_images_only": "页面几乎没有文字（{words, plural, other {# 个词}}），却有 {images, plural, other {# 张图片}}：主要内容似乎在图片中。",
+      "main_too_short": "正文太少，无法检查（{words, plural, other {# 个词}}）。",
+      "main_in_html": "{percent}% 的正文在 JavaScript 运行前的 HTML 中。",
+      "main_js_only": "{percent}% 的正文只在 JavaScript 运行后才出现。",
+      "main_not_compared": "没有 JavaScript 运行前的 HTML 可供比较：没有任何测试请求获取到页面。",
+      "modified_before_published": "dateModified（{modified}）早于 datePublished（{published}）。",
+      "visible_vs_jsonld": "页面上的日期（{visible}）既不符合 datePublished（{published}），也不符合 dateModified（{modified}）。",
+      "lastmod_vs_modified": "站点地图的 lastmod（{lastmod}）与页面的最新日期（{modified}）不一致。",
+      "lastmod_vs_visible": "站点地图的 lastmod（{lastmod}）与页面上的日期（{visible}）不一致。",
+      "modified_without_change": "自上次审核以来，dateModified 从 {previous} 变为 {modified}，但正文没有变化。",
+      "not_in_sitemap": "读取的站点地图文件中没有此页面，因此没有比较其 lastmod。",
+      "dates_match": "日期一致：{date}。",
+      "one_date": "只找到一个日期（{date}）：没有可比较的对象。",
+      "no_dates": "没有可比较的日期：页面上没有日期，也没有 datePublished 或 dateModified。",
+      "check_error": "无法在此页面上运行此项检查。"
+    },
+    "fixes": {
+      "remove_noindex_meta": "从页面的 robots meta 标签中删除 noindex，或将其设为 index，以便 Google 将页面编入索引。",
+      "remove_noindex_header": "从服务器或 CDN 为此页面发送的 X-Robots-Tag 标头中删除 noindex。",
+      "serve_ok": "让页面无错误地加载：修复服务器错误，或改为链接到页面的在线地址。",
+      "fix_canonical": "让 canonical 标签指向此页面自身的地址，或指向网站上能无错误加载的在线页面。",
+      "remove_nosnippet": "从 robots meta 标签或 X-Robots-Tag 标头中删除 nosnippet，以便 Google 引用页面。",
+      "raise_max_snippet": "删除 max-snippet 或将其设为不限制，以便 AI 回答能充分引用页面。",
+      "remove_data_nosnippet": "从正文中删除 data-nosnippet。只在 Google 不应引用的区块（如侧边栏）上保留它。",
+      "allow_googlebot": "在 robots.txt 中删除阻止 Googlebot 读取此页面的 Disallow 规则，或将这行 Allow 添加到同一组。",
+      "verify_in_search_console": "打开 Search Console › 网址检查，对此页面运行实时测试，并确认 Googlebot 能获取页面。",
+      "server_render_main": "通过服务器端渲染或预渲染，将正文放入服务器发送的 HTML 中，而不是只在 JavaScript 运行后才出现。",
+      "text_not_images": "将主要内容作为文字写在页面上。图片仅用于配图，并为每张图片添加替代文字。",
+      "align_dates": "在页面上、dateModified 中和站点地图的 lastmod 中显示相同的最后更新日期。",
+      "modified_only_on_change": "只在正文变化时更改 dateModified，而不是每次发布或构建时都更改。"
     }
   },
   "auditRubric": {
@@ -10863,7 +10989,9 @@
     "compare": {
       "hint": "变化仅对比两个周期中均被跟踪的 Prompt",
       "newExcluded": "{count, plural, other {已排除 # 个新 Prompt}}",
-      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}"
+      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}",
+      "firstMeasurement": "首次测量 · 没有可比较的上一周期",
+      "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
       "sectionLabel": "关键指标",
@@ -11387,7 +11515,6 @@
   },
   "topics": {
     "addTopic": "添加主题",
-    "addTopicDescription": "为此品牌创建一个新主题。",
     "topicAlreadyExists": "该主题已存在",
     "topicAdded": "已添加“{name}”。将 Prompt 分配到此主题即可开始跟踪。",
     "failedToAddTopic": "添加主题失败",
@@ -11395,6 +11522,19 @@
     "noBrandBody": "请从顶部切换器中选择一个品牌，以查看主题分析。",
     "exportHint": "暂无主题 - 请先添加主题或运行跟踪任务。",
     "manageTopics": "管理主题",
+    "manage": {
+      "description": "添加、重命名或删除用于分组此品牌 Prompt 的主题。",
+      "add": "添加",
+      "count": "{count, plural, other {# 个主题}}",
+      "empty": "暂无主题。",
+      "rename": "重命名 {name}",
+      "renameInput": "{name} 的新名称",
+      "delete": "删除 {name}",
+      "renamed": "已重命名为“{name}”",
+      "renameFailed": "无法重命名主题",
+      "readOnlyTitle": "只读权限",
+      "readOnlyBody": "您的角色可以查看主题，但不能添加、重命名或删除主题。请联系管理员或经理进行更改。"
+    },
     "kpi": {
       "trackedTopics": "已跟踪主题",
       "unassignedPrompts": "{count, plural, other {# 个未分配主题的 Prompt}}",
@@ -11409,7 +11549,7 @@
     "leaderboardTitle": "主题排行榜",
     "leaderboardHint": "点击主题以深入查看详细分析",
     "emptyTitle": "尚未定义主题。",
-    "emptyBody": "在品牌设置中添加主题，以启用基于主题的分析。",
+    "emptyBody": "添加主题以启用基于主题的分析。",
     "loadError": "加载主题失败",
     "columns": {
       "topic": "主题",
@@ -16506,7 +16646,7 @@
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}。",
         "tooltipPrice": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}，多数价格低于 {price}。",
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
@@ -16649,6 +16789,9 @@
       "generateNew": "生成新建议",
       "emptyTitle": "暂无建议",
       "emptyBody": "点击刷新，生成适合您品牌和竞争对手动态的新 Prompt 创意。",
+      "firstListTitle": "正在生成您的首批建议",
+      "firstListBody": "Ansvisor 正在根据您的品牌、竞争对手和数据生成第一份列表，大约需要一分钟。",
+      "firstListReady": "您的首批建议已准备好",
       "generate": "生成建议",
       "source": "来源",
       "noMatch": "没有符合此筛选条件的建议。",
@@ -16657,7 +16800,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
       },
@@ -16670,6 +16813,9 @@
       "noNewIdeas": "暂无新创意——展开",
       "expandHint": "展开查看 AI 主题创意",
       "refresh": "刷新",
+      "refreshLabel": "刷新主题建议",
+      "more": "{count, plural, other {还有 # 条建议}}",
+      "fewer": "收起",
       "emptyBody": "生成适合您品牌和行业的 AI 主题创意。已追踪的主题会自动排除。",
       "emptyBodyReadOnly": "尚未为此品牌生成主题建议。",
       "addOne": "添加到已追踪主题"
@@ -17347,15 +17493,22 @@
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
     "bulkImport": {
-      "intro": "请将您的 Prompt 放在<b>同一列</b>中,每行一个 Prompt,自上而下排列。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个添加”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”设置每个 Prompt 的主题和地区。",
+      "intro": "每行粘贴一个 Prompt,或使用将 Prompt 放在<b>同一列</b>、每行一个的文件。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个”中所选的平台、此处选择的主题以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",
       "template": "下载模板",
+      "topic": "主题",
+      "noTopic": "无主题",
+      "fileLabel": "上传文件",
+      "pasteLabel": "粘贴 Prompt",
+      "pastePlaceholder": "每行一个 Prompt",
+      "pasteHint": "最多 {max} 行",
       "chooseFile": "请选择 .xlsx 或 .csv 文件。",
       "unreadable": "无法读取此文件。请确认其为有效的 .xlsx 或 .csv 文件。",
       "counts": "<b>{valid} 条有效</b> · {duplicates, plural, other {# 条重复}} · {errors, plural, other {# 条错误}}",
       "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
+      "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
       "extraColumns": "仅读取 Prompt 列,文件中的其他列已被忽略。",
       "noneImportable": "无法导入任何 Prompt。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。",
       "someImportable": "在 {total} 个 Prompt 中,仅会导入 {valid} 个。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。其余 {count, plural, other {# 个 Prompt}}(从第 {row} 行起)将不会被导入。",
@@ -17649,7 +17802,8 @@
       "blurbs": {
         "gsc": "查看查询和展示数据，找出高机会 Prompt。",
         "ga": "了解用户意图和行为，发现相关 Prompt。",
-        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。"
+        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。",
+        "catalog": "发现与您的品类和畅销商品相关的购物问题。"
       },
       "hide": "隐藏数据源",
       "title": "启用更智能的 Prompt 建议",
@@ -17660,6 +17814,8 @@
       "enabled": "已启用",
       "syncing": "已关联 · 首次同步进行中",
       "mapProperty": "映射资源",
+      "catalogName": "产品目录",
+      "addFeed": "添加数据源",
       "connect": "关联"
     },
     "volumeChart": {
@@ -18105,7 +18261,46 @@
       "label": "按可见度得分排名第 {rank} 位",
       "you": "您",
       "lowSample": "样本量低",
-      "lowSampleTip": "在此期间提及的 Prompt 少于 10 个：暂未排名。"
+      "lowSampleTip": "在此期间提及的 Prompt 少于 10 个：暂未排名。",
+      "change": "{period, select, week {本周 {change}} month {本月 {change}} other {本期 {change}}}",
+      "changeTip": "可见度分数相较前一个等长周期的变化"
+    },
+    "goal": {
+      "eyebrow": "您的下一个目标",
+      "pass": "超越 {competitor}，冲上 #{rank}",
+      "level": "与 {competitor} 并列 #{rank}",
+      "top": "保持 #1",
+      "away": "还差 {gap} 分 · {you} → {them}",
+      "levelLine": "你们都是 {score} 分 — 再领先一步，独占 #{rank}",
+      "topLine": "离您最近的追赶者 {competitor} 落后 {gap} 分",
+      "you": "#{rank} 您 · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "已完成 {percent}",
+      "progressLabel": "您的分数是 {competitor} 的 {percent}",
+      "lowSample": "本期提及您的 Prompt 不足 10 个，因此您暂未进入排名。一旦进入排名，这里就会显示您的下一个目标。",
+      "fastest": "最快的上升路径",
+      "platform": "在 {you} 的 Prompt 中提及您，在 {them} 中提及 {competitor}",
+      "platformTip": "在本期该平台回答的您的 Prompt 中，回答提及各品牌的比例",
+      "topics": "您可以反超的主题",
+      "topicTip": "{topic}：您 {you}，{competitor} {them}",
+      "topicsLoading": "正在查找对方领先的主题",
+      "plan": "制定我的超越计划",
+      "planTip": "打开 Chat，并将此目标填入输入框，可直接发送",
+      "compare": "正面对比",
+      "planIntro": "{kind, select, level {在竞争对手页面上，我们与 {competitor} 并列 #{rank}：双方的可见度分数都是 {you}。} other {在竞争对手页面上，{competitor} 以可见度分数 {them} 排在 #{rank}；我们是 {you}，落后 {gap} 分。}}",
+      "planPlatform": "在 {platform} 上，回答在我们 {them} 的 Prompt 中提及 {competitor}，在 {you} 中提及我们。",
+      "planTopics": "{count, plural, other {他们在以下主题上得分高于我们：{topics}。}}",
+      "planAsk": "请为我制定超越他们的计划：最快缩小差距的步骤，并可直接发送到行动中心。"
+    },
+    "road": {
+      "title": "登顶之路",
+      "near": "{count, plural, other {# 个对手与您相差不超过 {points} 分 — 上升 # 位触手可及}}",
+      "you": "#{rank} 您",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}，领先您 {gap} 分",
+      "passedBadge": "{period, select, week {本周} month {本月} other {本期}}",
+      "passed": "您已超越 {names}。",
+      "passedMore": "{count, plural, other {您已超越 {names} 及另外 # 个对手。}}"
     },
     "noData": "无数据",
     "emptyTitle": "暂无竞争对手",
@@ -18525,11 +18720,11 @@
         "unread": "无法读取"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 商品索引",
-        "chatgpt_europe": "Google Shopping · 通过 Merchant Center",
-        "google-aio": "通过 Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品来源：OpenAI 商品索引",
+        "chatgpt_europe": "商品来源：Google 购物（通过 Merchant Center）",
+        "google-aio": "商品来源：Google Merchant Center",
+        "google-aimode": "商品来源：Google Shopping Graph",
+        "gemini-web": "商品来源：Google Shopping Graph"
       },
       "view": "查看商品",
       "connect": "连接",
@@ -18947,6 +19142,35 @@
       "appearances": "{count, plural, other {# 次出现}}",
       "brandAppearances": "{brand} • {count, plural, other {# 次出现}}",
       "viewPrompt": "查看 Prompt 详情"
+    },
+    "addFeed": {
+      "title": "添加产品 Feed",
+      "value": "让 AI 回答中出现您的价格、库存和产品页面。",
+      "button": "添加 Feed",
+      "askAdmin": "管理员和经理可以在设置 › 集成中添加。"
+    },
+    "noCards": {
+      "collecting": "正在收集回答。购物卡片到达后会显示在这里。",
+      "shelf": {
+        "title": "您的 AI 货架将显示在这里",
+        "description": "您在 AI 购物回答商品位中的份额，以及哪些产品上了货架。"
+      },
+      "categories": {
+        "title": "您的类别将显示在这里",
+        "description": "产品目录中的每个类别、其货架份额和最强竞对。"
+      },
+      "products": {
+        "title": "您的产品将显示在这里",
+        "description": "AI 购物回答展示过的产品；添加 Feed 后，显示产品目录中的产品。"
+      },
+      "readiness": {
+        "title": "您的就绪清单将显示在这里",
+        "description": "AI 购物对产品目录和 Feed 的要求，以及每项修复从哪里开始。"
+      },
+      "competitors": {
+        "title": "竞对的产品将显示在这里",
+        "description": "AI 购物回答展示了竞对的哪些产品，以及展示频率。"
+      }
     }
   },
   "reports": {
@@ -19132,6 +19356,42 @@
     "dateRange": "日期范围",
     "platforms": "平台",
     "libraryTitle": "已生成的报告",
+    "tabs": {
+      "generated": "已生成",
+      "scheduled": "已计划"
+    },
+    "cards": {
+      "generate": "生成",
+      "generateLabel": "生成{name}"
+    },
+    "types": {
+      "weekly_visibility": "每周",
+      "executive_summary": "高管",
+      "competitor_benchmark": "竞争对手",
+      "citation_sources": "引用",
+      "custom": "自定义"
+    },
+    "scheduled": {
+      "label": "已计划的报告",
+      "columns": {
+        "name": "名称",
+        "schedule": "计划",
+        "status": "状态",
+        "nextRun": "下次运行",
+        "lastReport": "上次报告",
+        "manage": "管理"
+      },
+      "source": {
+        "agent": "智能体",
+        "job": "在聊天中计划"
+      },
+      "manageAgent": "在智能体中管理",
+      "manageJob": "在定时任务中管理",
+      "empty": "此品牌暂无已计划的报告。智能体可以按计划为您撰写报告，例如每周五。",
+      "setUp": "设置{name}智能体",
+      "openAgents": "打开智能体",
+      "loadFailed": "无法加载已计划的报告。"
+    },
     "emptyLibrary": "暂无报告。生成您的第一份报告后将显示在此处。",
     "loadFailed": "加载报告失败",
     "generated": "报告已生成",
@@ -19210,6 +19470,7 @@
       "custom": "自定义"
     },
     "columns": {
+      "type": "类型",
       "title": "标题",
       "period": "周期",
       "created": "创建时间",
@@ -19796,7 +20057,8 @@
         "hint": "也可在左侧菜单底部一键切换（太阳/月亮图标）。",
         "system": "跟随系统",
         "light": "浅色",
-        "dark": "深色"
+        "dark": "深色",
+        "systemHint": "跟随您的电脑设置"
       },
       "sidebar": {
         "title": "侧边栏",
@@ -21686,6 +21948,11 @@
       "siteTypeHint": "设置内容编辑器提供的页面类型：B2B SaaS 提供功能和对比页面；电子商务提供产品和分类页面；B2C 提供目的地和帮助页面；移动应用提供功能、定价和帮助页面。",
       "siteTypeGuessed": "在您选择之前，系统会根据行业和购物模式进行推测。",
       "siteTypeDetected": "已从您的网站自动检测。如果有误，请选择其他类型。",
+      "otherNames": "其他名称",
+      "otherNamesPlaceholder": "例如 Nike Inc.、Nike Store",
+      "otherNamesHint": "AI 可能用来称呼你品牌的名称，例如不带公司类型后缀。用逗号分隔；使用其中任一名称的回答都计为提及。",
+      "recounting": "已保存。正在用新名称重新统计已有回答；可见度将在几分钟内更新。",
+      "recountFailed": "已保存，但无法重新统计已有回答。新回答会使用新名称。",
       "deleteWarning": "此操作无法撤销。该品牌的所有数据（洞察、内容、竞争对手）都将被永久删除。",
       "confirmDelete": "请输入品牌名称以确认：",
       "deleteConfirmPlaceholder": "品牌名称",

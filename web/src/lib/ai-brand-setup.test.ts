@@ -11,6 +11,7 @@ const {
   SetupDailyLimitError,
   detectSiteType,
   generatePromptsFromTopics,
+  setupSiteType,
   suggestCompetitors,
   suggestFailure,
   suggestTopics,
@@ -66,6 +67,36 @@ describe('the setup suggestion calls', () => {
     fetchMock.mockClear();
     await suggestCompetitors({ ...long, region: 'US' });
     expect(sent().description).toHaveLength(BRAND_SETUP_LIMITS.description);
+  });
+});
+
+describe("the brand's kind of site", () => {
+  const brand = {
+    brandName: 'Lacoste',
+    description: '',
+    website: 'lacoste.com.tr',
+    language: 'tr',
+  };
+
+  it('is sent with the topics and prompts calls once known', async () => {
+    await suggestTopics({ ...brand, siteType: 'ecommerce' });
+    expect(sent().siteType).toBe('ecommerce');
+    fetchMock.mockClear();
+    await generatePromptsFromTopics({ ...brand, siteType: 'ecommerce' }, ['polo']);
+    expect(sent().siteType).toBe('ecommerce');
+  });
+
+  it('is left out while unknown', async () => {
+    await suggestTopics(brand);
+    expect('siteType' in sent()).toBe(false);
+  });
+
+  it('is only a kind the API takes', () => {
+    expect(setupSiteType('ecommerce')).toBe('ecommerce');
+    expect(setupSiteType('b2b')).toBe('b2b');
+    expect(setupSiteType('agency')).toBeUndefined();
+    expect(setupSiteType(null)).toBeUndefined();
+    expect(setupSiteType(undefined)).toBeUndefined();
   });
 });
 

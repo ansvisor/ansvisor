@@ -7,6 +7,7 @@ import {
   DOT_AREAS,
   DOT_STYLE,
   SEEN_AREAS,
+  WAITING_STYLE,
   WORKING_AREAS,
   areasToRead,
   brokenReasons,
@@ -15,6 +16,7 @@ import {
   dotAreaOfPath,
   dotAreasOnMenu,
   groupDot,
+  isWaitingDot,
   itemDot,
   menuDots,
   strongest,
@@ -412,5 +414,26 @@ describe('the menu’s areas', () => {
       'insights',
       'content',
     ]);
+  });
+});
+
+/**
+ * Grey for a tracking run: its prompts were sent and the answers are on the
+ * way. It looks and reads apart from grey's other work.
+ */
+describe('waiting for answers', () => {
+  it('is grey for a tracking run alone', () => {
+    expect(isWaitingDot({ colour: 'grey', reason: 'trackingRunning' })).toBe(true);
+    expect(isWaitingDot({ colour: 'grey', reason: 'writing' })).toBe(false);
+    expect(isWaitingDot({ colour: 'grey', reason: 'agentRunning' })).toBe(false);
+    expect(isWaitingDot({ colour: 'grey' })).toBe(false);
+    expect(isWaitingDot({ colour: 'green', reason: 'trackingRunning' })).toBe(false);
+  });
+
+  it('is a pulsing ring, still for less motion, not grey’s filled dot', () => {
+    expect(WAITING_STYLE).toContain('border-2');
+    expect(WAITING_STYLE).toContain('bg-transparent');
+    expect(WAITING_STYLE).toContain('motion-reduce:animate-none');
+    expect(WAITING_STYLE).not.toBe(DOT_STYLE.grey);
   });
 });

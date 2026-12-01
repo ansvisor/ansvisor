@@ -1,11 +1,11 @@
 ---
 title: How mention and sentiment figures are counted
 route: /dashboard/mentions
-keywords: [total mentions, mention rate, net sentiment, low sample, position, prompts with mentions]
-synonyms: [what does net sentiment mean, times named, mention count, sentiment score]
+keywords: [total mentions, mention rate, net sentiment, low sample, position, prompts with mentions, other names]
+synonyms: [what does net sentiment mean, times named, mention count, sentiment score, brand alias, brand not counted]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,11 @@ Each tracked answer that names your brand is tagged **Positive**, **Neutral** or
 
 ## Total mentions and mentions
 
-**Total mentions** counts every time an answer names your brand, by its name or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way.
+**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way.
+
+## Your brand's other names
+
+An answer names your brand when it uses your brand name, that name without a note in brackets ("Lacoste (Eren)" also counts "Lacoste"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix ("Acme" for "Acme Inc."). A name counts only as a whole word, so "Acme" never counts inside "Acmeville". When you save a new brand name or new other names, your answers of the last 90 days are counted again with them, and Visibility shows the new figures within a few minutes.
 
 ## Rates, sentiment and position
 

@@ -182,6 +182,7 @@ import { DateRangeFilter } from '@/components/filters/date-range-filter';
 import { getBrandFilterOptions } from '@/lib/visibility-reads';
 import { formatRegionDisplay, regionLabel } from '@/lib/region';
 import { SuggestionsTab } from './_suggestions-tab';
+import { showDataSources } from './_data-sources-panel';
 import { VolumesFailedCard } from './_volumes-failed';
 import { brandLocation, useAllowedEngines } from './_prompt-defaults';
 import { TrackNowLine, useTrackNow } from './_track-now';
@@ -526,6 +527,7 @@ function PromptFormFields({
   visibleModels,
   saving,
   autoFocus,
+  inputRef,
 }: {
   text: string;
   onTextChange: (value: string) => void;
@@ -541,12 +543,15 @@ function PromptFormFields({
   visibleModels: typeof ALL_MODELS;
   saving: boolean;
   autoFocus?: boolean;
+  /** The prompt field, for a dialog that puts the cursor back in it. */
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const t = useTranslations('prompts.form');
   const tSuggestions = useTranslations('prompts.suggestions');
   return (
     <>
       <Input
+        ref={inputRef}
         autoFocus={autoFocus}
         placeholder={t('placeholder')}
         value={text}
@@ -749,6 +754,16 @@ function AddPromptDialog({
   const [staged, setStaged] = useState<
     { key: string; text: string; category: string; platforms: string[]; models: string[] }[]
   >([]);
+  // Once a prompt is queued, or saved with the dialog left open, the cursor
+  // goes back to the prompt field, ready for the next one; the topic stays as
+  // picked. The button pressed is disabled by then (nothing left to add), and
+  // focus left on it fell out of the form: the topic select then took two
+  // clicks to open.
+  const textRef = useRef<HTMLInputElement>(null);
+  const [refocusText, setRefocusText] = useState(0);
+  useEffect(() => {
+    if (refocusText > 0 && !saving) textRef.current?.focus();
+  }, [refocusText, saving]);
 
   // Reset to a fresh form on every open: all allowed engines pre-selected
   // (matching the brand page's defaults) and topics fetched lazily — the
@@ -801,6 +816,7 @@ function AddPromptDialog({
     ]);
     setText('');
     setError(null);
+    setRefocusText((n) => n + 1);
   };
 
   // What a save writes: the list, plus a typed prompt not queued yet.
@@ -859,6 +875,7 @@ function AddPromptDialog({
       setStaged([]);
       setText('');
       if (closeAfter) onClose();
+      else setRefocusText((n) => n + 1);
       onAdded();
     } catch {
       PROMPT_ADD.failed();
@@ -908,6 +925,7 @@ function AddPromptDialog({
               <div className="space-y-3">
                 <PromptFormFields
                   autoFocus
+                  inputRef={textRef}
                   text={text}
                   onTextChange={(value) => {
                     setText(value);
@@ -1008,6 +1026,7 @@ function AddPromptDialog({
               <BulkImportPrompts
                 brandId={brandId}
                 existingTexts={existingTexts}
+                topics={topics}
                 defaults={{ platforms: scrapers, models }}
                 defaultRegion={defaultRegion}
                 quota={locationQuota}
@@ -2340,6 +2359,10 @@ export default function PromptsPage() {
                       }
                     : undefined
                 }
+                onShowSources={() => {
+                  showDataSources();
+                  if (view !== 'suggestions') showSection('all', 'suggestions');
+                }}
               />
             )}
             {tab === 'all' && canManage && (

@@ -34,6 +34,20 @@ describe('brandSetupSchema', () => {
   });
 });
 
+describe("the brand's site type", () => {
+  it('takes a known kind of site, or none', () => {
+    expect(brandSetupSchema.safeParse({ ...brand, siteType: 'ecommerce' }).success).toBe(true);
+    expect(brandSetupSchema.safeParse({ ...brand, siteType: null }).success).toBe(true);
+    expect(
+      promptsFromTopicsSchema.safeParse({ ...brand, topics: ['polo'], siteType: 'b2b' }).success,
+    ).toBe(true);
+  });
+
+  it('refuses one it does not know', () => {
+    expect(brandSetupSchema.safeParse({ ...brand, siteType: 'shop' }).success).toBe(false);
+  });
+});
+
 describe('promptsFromTopicsSchema', () => {
   it('takes up to 20 topics of up to 100 characters', () => {
     const topics = Array.from({ length: 20 }, (_, i) => `${'t'.repeat(97)}${i}`.slice(0, 100));

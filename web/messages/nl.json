@@ -547,7 +547,12 @@
       "title": "Kies uw prompts",
       "intro": "Vink de vragen aan die u wilt volgen: per onderwerp zijn er al enkele aangevinkt. Zodra het volgen start, stelt Ansvisor ze dagelijks op de AI-platforms. Voeg gerust uw eigen vragen toe onder elk onderwerp.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
-      "topicCount": "{picked} van {total} aangevinkt"
+      "topicCount": "{picked} van {total} aangevinkt",
+      "selectAll": "Alles aanvinken",
+      "clear": "Alles uitvinken",
+      "selectAllRoom": "‘Alles aanvinken’ vinkt tot {room, plural, one {# prompt} other {# prompts}} aan: zoveel ruimte heeft uw abonnement nog.",
+      "selectTopic": "Alles aanvinken in {topic}",
+      "clearTopic": "Alles uitvinken in {topic}"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
@@ -692,7 +697,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
-    "ready": "Uw eerste resultaten zijn gereed"
+    "ready": "Uw eerste resultaten zijn gereed",
+    "moreArriving": "Nieuwe antwoorden komen binnen",
+    "moreQueued": "Uw tracking start zodra het aan de beurt is",
+    "updates": "De cijfers hier worden bijgewerkt wanneer de tracking is voltooid."
   },
   "managersOnly": {
     "suggestPrompts": "Vraag een Beheerder of een Manager om promptsuggesties te genereren.",
@@ -948,7 +956,8 @@
       "agentWorking": "deze is nu actief",
       "agentNeedsOk": "deze wacht op uw akkoord",
       "agentRunFailed": "de laatste run is mislukt"
-    }
+    },
+    "waitingForAnswers": "Verzonden · wachten op antwoorden"
   },
   "pageDots": {
     "reasons": {
@@ -6485,6 +6494,8 @@
       "files": "Bestanden",
       "scheduled": "Gepland",
       "scheduledLabel": "Gepland, {count, plural, one {# taak} other {# taken}} ingeschakeld",
+      "more": "Meer",
+      "toggleMore": "Koppelingen, Bestanden en Gepland tonen of verbergen",
       "agents": "Agents",
       "agentsShort": "Agents",
       "agentsLabel": "Agents · in Actiecentrum",
@@ -9902,6 +9913,8 @@
     },
     "lists": {
       "label": "Site Audit-lijsten",
+      "overview": "Overzicht",
+      "issues": "Problemen",
       "opportunities": "Kansen",
       "pages": "Pagina's",
       "noPages": "Nog geen pagina's gecontroleerd. Controleer een kans of voer hierboven een URL in.",
@@ -10067,12 +10080,17 @@
     },
     "autoRun": {
       "label": "Automatische audit",
+      "last": "Laatste automatische audit <b>{date}</b>",
+      "pages": "{count, plural, one {# pagina} other {# pagina's}}",
+      "critical": "{count, plural, one {# kritiek probleem} other {# kritieke problemen}}",
+      "nextRunPages": "volgende audit {date} ({count, plural, one {# pagina} other {# pagina's}})",
       "done": "{pages, plural, one {# pagina} other {# pagina's}} gecontroleerd · {issues, plural, one {# kritiek probleem} other {# kritieke problemen}}",
       "running": "Bezig met controleren van {pages, plural, one {# pagina} other {# pagina's}} · {completed} voltooid",
       "nextRun": "volgende audit {date}",
       "nextRunSoon": "volgende audit binnen een dag",
       "failed": "{count, plural, one {# pagina} other {# pagina's}} kon niet worden gecontroleerd",
       "viewPages": "Pagina's bekijken",
+      "viewIssues": "Problemen bekijken →",
       "setUp": "Instellen",
       "dismiss": "Negeren"
     },
@@ -10331,6 +10349,114 @@
     "viewRow": {
       "failed": "{label} (mislukt)",
       "warning": "{label} (waarschuwing)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Geschiktheid voor Google AI Overviews & AI Mode",
+    "notScored": "Niet meegerekend in de score",
+    "intro": "Google kan een pagina in AI Overviews en AI Mode tonen als die geïndexeerd is en een snippet mag tonen. Meer is niet nodig.",
+    "info": "Controleer of de site is opgenomen in Search Console › generative AI features (generatieve AI-functies).",
+    "cantVerify": "Niet te controleren",
+    "status": {
+      "pass": "Geslaagd",
+      "warn": "Waarschuwing",
+      "fail": "Niet geslaagd",
+      "na": "Niet gecontroleerd"
+    },
+    "finding": "Bevinding",
+    "fix": "Oplossing",
+    "copyCode": "Code kopiëren",
+    "markFixed": "Markeren als opgelost",
+    "rechecking": "Pagina wordt opnieuw gecontroleerd…",
+    "recheckPassed": "{label} slaagt nu.",
+    "recheckStill": "{status, select, fail {{label} slaagt nog steeds niet.} warn {{label} geeft nog steeds een waarschuwing.} other {{label} kon niet worden gecontroleerd.}}",
+    "recheckFailed": "De pagina kon niet opnieuw worden gecontroleerd. Probeer het later opnieuw.",
+    "recheckUnreadable": "De pagina kon niet worden gelezen. Probeer het later opnieuw of audit de pagina opnieuw.",
+    "recheckedAt": "Opnieuw gecontroleerd: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexeerbaar",
+        "what": "De pagina antwoordt met 200, niets vraagt Google om haar niet te indexeren (een robots-metatag of de X-Robots-Tag-header, ook die alleen voor googlebot) en de canonical-tag verwijst naar de pagina zelf of naar een geldige pagina."
+      },
+      "google-snippet": {
+        "label": "Snippet toegestaan",
+        "what": "Google mag een snippet van de pagina tonen: geen nosnippet, geen max-snippet van 0 of onder 50 tekens en geen data-nosnippet over de hoofdtekst. AI Overviews en AI Mode gebruiken alleen tekst die een snippet mag tonen."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot kan de pagina lezen",
+        "what": "robots.txt laat Googlebot dit adres lezen (zijn eigen groep, anders de *-groep) en de pagina beantwoordt een verzoek als Googlebot met de pagina, niet met een blokkade of een controle."
+      },
+      "google-main-text": {
+        "label": "Hoofdtekst in de HTML van de pagina",
+        "what": "De hoofdtekst van de pagina staat als tekst in de HTML die de server stuurt, en wordt niet pas later door JavaScript toegevoegd of alleen in afbeeldingen getoond."
+      },
+      "google-date-consistency": {
+        "label": "Datums kloppen",
+        "what": "De datum op de pagina, datePublished en dateModified en lastmod in de sitemap vertellen hetzelfde, en dateModified verandert alleen als de hoofdtekst verandert."
+      }
+    },
+    "findings": {
+      "http_ok": "De pagina antwoordde met {status}.",
+      "http_not_ok": "De pagina antwoordde met {status} in plaats van 200, dus Google indexeert haar niet.",
+      "meta_noindex": "{source, select, googlebot {De googlebot-metatag} other {De robots-metatag}} zegt {directive}: Google indexeert de pagina niet.",
+      "header_noindex": "De X-Robots-Tag-header zegt {directive}: Google indexeert de pagina niet.",
+      "no_noindex": "Geen noindex in de robots- of googlebot-metatags, en niet in de X-Robots-Tag-header.",
+      "header_unread": "De X-Robots-Tag-header kon niet worden gelezen: de pagina beantwoordde de testverzoeken niet.",
+      "canonical_missing": "Geen canonical-tag: Google kiest zelf het canonieke adres van de pagina.",
+      "canonical_self": "De canonical-tag verwijst naar de pagina zelf.",
+      "canonical_other_page": "De canonical-tag verwijst naar een andere actieve pagina van de site, {target}: Google toont waarschijnlijk die pagina in plaats van deze.",
+      "canonical_invalid": "De canonical-tag is geen geldig adres, dus Google negeert hem.",
+      "canonical_other_host": "De canonical-tag verwijst naar een andere site: {target}.",
+      "canonical_redirect": "De canonical-tag verwijst naar {target}, dat doorverwijst.",
+      "canonical_noindex": "De canonical-tag verwijst naar {target}, dat vraagt om niet geïndexeerd te worden.",
+      "canonical_not_found": "De canonical-tag verwijst naar {target}, dat niet bestaat.",
+      "canonical_error_status": "De canonical-tag verwijst naar {target}, dat antwoordde met {status}.",
+      "canonical_unreadable": "De canonical-tag verwijst naar {target}, dat niet kon worden gelezen.",
+      "nosnippet": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zegt nosnippet: Google toont geen snippet en gebruikt de tekst van de pagina niet in AI Overviews of AI Mode.",
+      "max_snippet_zero": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zet max-snippet op 0: Google kan niets van de pagina citeren.",
+      "max_snippet_low": "{source, select, header {De X-Robots-Tag-header} googlebot {De googlebot-metatag} other {De robots-metatag}} zet max-snippet op {value} tekens: AI-antwoorden kunnen maar heel weinig van de pagina citeren.",
+      "snippet_ok": "Geen nosnippet, en geen max-snippet onder 50 tekens.",
+      "data_nosnippet_main": "data-nosnippet beslaat {percent}% van de hoofdtekst: Google gebruikt die tekst niet.",
+      "data_nosnippet_side": "data-nosnippet markeert {count, plural, one {# blok} other {# blokken}}, niet de hoofdtekst.",
+      "robots_none": "Geen robots.txt: Googlebot mag elke pagina lezen.",
+      "robots_allowed": "robots.txt laat Googlebot deze pagina lezen{group, select, googlebot { (volgens de eigen regels voor Googlebot)} star { (volgens de regels voor alle crawlers)} other {}}.",
+      "robots_blocked": "robots.txt houdt Googlebot weg van deze pagina: {rule}, in {group, select, googlebot {de eigen regels voor Googlebot} other {de regels voor alle crawlers}}.",
+      "live_not_tested": "De pagina is niet als Googlebot opgevraagd, dus alleen robots.txt is gelezen.",
+      "live_ok": "Als Googlebot opgevraagd antwoordde de pagina met {status}.",
+      "cant_verify_refused": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina met {status}, terwijl het eigen verzoek van Ansvisor wel binnenkwam. Firewalls weigeren vaak verzoeken die alleen beweren Googlebot te zijn en laten de echte toch binnen.",
+      "cant_verify_challenge": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina met een botcontrole, terwijl het eigen verzoek van Ansvisor wel binnenkwam. Firewalls controleren vaak verzoeken die alleen beweren Googlebot te zijn en laten de echte toch binnen.",
+      "cant_verify_no_answer": "Niet te controleren: als Googlebot opgevraagd antwoordde de pagina niet op tijd, terwijl het eigen verzoek van Ansvisor wel binnenkwam.",
+      "cant_verify_all": "Niet te controleren: de site weigerde zowel het eigen verzoek van Ansvisor als het verzoek als Googlebot. Mogelijk laat ze de echte Googlebot wel binnen.",
+      "main_images_only": "De pagina heeft bijna geen tekst ({words, plural, one {# woord} other {# woorden}}) en {images, plural, one {# afbeelding} other {# afbeeldingen}}: de hoofdinhoud lijkt in afbeeldingen te staan.",
+      "main_too_short": "Te weinig hoofdtekst om te controleren ({words, plural, one {# woord} other {# woorden}}).",
+      "main_in_html": "{percent}% van de hoofdtekst staat in de HTML voordat JavaScript draait.",
+      "main_js_only": "{percent}% van de hoofdtekst verschijnt pas nadat JavaScript draait.",
+      "main_not_compared": "Er is geen HTML van vóór JavaScript om mee te vergelijken: geen testverzoek kreeg de pagina.",
+      "modified_before_published": "dateModified ({modified}) ligt vóór datePublished ({published}).",
+      "visible_vs_jsonld": "De datum op de pagina ({visible}) komt niet overeen met datePublished ({published}) of dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod in de sitemap ({lastmod}) komt niet overeen met de laatste datum van de pagina ({modified}).",
+      "lastmod_vs_visible": "lastmod in de sitemap ({lastmod}) komt niet overeen met de datum op de pagina ({visible}).",
+      "modified_without_change": "dateModified veranderde sinds de vorige audit van {previous} naar {modified}, maar de hoofdtekst veranderde niet.",
+      "not_in_sitemap": "De pagina staat niet in de gelezen sitemapbestanden, dus de lastmod is niet vergeleken.",
+      "dates_match": "De datums kloppen: {date}.",
+      "one_date": "Maar één datum gevonden ({date}): niets om mee te vergelijken.",
+      "no_dates": "Geen datums om te vergelijken: geen datum op de pagina en geen datePublished of dateModified.",
+      "check_error": "Deze controle kon niet op de pagina worden uitgevoerd."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Verwijder noindex uit de robots-metatag van de pagina, of zet hem op index, zodat Google de pagina kan indexeren.",
+      "remove_noindex_header": "Verwijder noindex uit de X-Robots-Tag-header die je server of CDN voor deze pagina stuurt.",
+      "serve_ok": "Zorg dat de pagina zonder fout laadt: los de serverfout op, of link in plaats daarvan naar het actieve adres van de pagina.",
+      "fix_canonical": "Laat de canonical-tag verwijzen naar het eigen adres van deze pagina, of naar een actieve pagina van je site die zonder fout laadt.",
+      "remove_nosnippet": "Verwijder nosnippet uit de robots-metatag of de X-Robots-Tag-header, zodat Google de pagina kan citeren.",
+      "raise_max_snippet": "Verwijder max-snippet, of zet het op geen limiet, zodat AI-antwoorden genoeg van de pagina kunnen citeren.",
+      "remove_data_nosnippet": "Verwijder data-nosnippet uit de hoofdtekst. Gebruik het alleen voor blokken die Google niet mag citeren, zoals een zijbalk.",
+      "allow_googlebot": "Verwijder in robots.txt de Disallow-regel die Googlebot van deze pagina weghoudt, of voeg deze Allow-regel toe aan dezelfde groep.",
+      "verify_in_search_console": "Open Search Console › URL-inspectie, voer een livetest uit op deze pagina en controleer of Googlebot de pagina krijgt.",
+      "server_render_main": "Zet de hoofdtekst in de HTML die je server stuurt, met server-side rendering of prerendering, niet pas nadat JavaScript draait.",
+      "text_not_images": "Schrijf de hoofdinhoud als tekst op de pagina. Gebruik afbeeldingen ter illustratie, elk met alt-tekst.",
+      "align_dates": "Toon dezelfde datum van laatste update op de pagina, in dateModified en in lastmod van de sitemap.",
+      "modified_only_on_change": "Wijzig dateModified alleen als de hoofdtekst verandert, niet bij elke publicatie of build."
     }
   },
   "auditRubric": {
@@ -10912,7 +11038,9 @@
     "compare": {
       "hint": "Wijzigingen vergelijken alleen prompts die in beide perioden zijn gevolgd",
       "newExcluded": "{count, plural, one {# nieuwe prompt uitgesloten} other {# nieuwe prompts uitgesloten}}",
-      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}"
+      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}",
+      "firstMeasurement": "Eerste meting · geen eerdere periode om mee te vergelijken",
+      "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
       "sectionLabel": "Belangrijkste statistieken",
@@ -11436,7 +11564,6 @@
   },
   "topics": {
     "addTopic": "Onderwerp toevoegen",
-    "addTopicDescription": "Maak een nieuw onderwerp voor dit merk.",
     "topicAlreadyExists": "Dit onderwerp bestaat al",
     "topicAdded": "\"{name}\" toegevoegd. Wijs prompts toe aan dit onderwerp om het bijhouden te starten.",
     "failedToAddTopic": "Onderwerp toevoegen mislukt",
@@ -11444,6 +11571,19 @@
     "noBrandBody": "Selecteer een merk in de kiezer bovenaan om onderwerpanalyses te bekijken.",
     "exportHint": "Nog geen onderwerpen – voeg eerst onderwerpen toe of voer een tracking-taak uit.",
     "manageTopics": "Onderwerpen beheren",
+    "manage": {
+      "description": "Voeg onderwerpen toe, wijzig hun naam of verwijder ze. Onderwerpen groeperen de prompts van dit merk.",
+      "add": "Toevoegen",
+      "count": "{count, plural, one {# onderwerp} other {# onderwerpen}}",
+      "empty": "Nog geen onderwerpen.",
+      "rename": "Naam wijzigen van {name}",
+      "renameInput": "Nieuwe naam voor {name}",
+      "delete": "{name} verwijderen",
+      "renamed": "Naam gewijzigd in \"{name}\"",
+      "renameFailed": "Naam van onderwerp wijzigen mislukt",
+      "readOnlyTitle": "Alleen-lezentoegang",
+      "readOnlyBody": "Uw rol kan onderwerpen bekijken, maar niet toevoegen, hernoemen of verwijderen. Vraag een Beheerder of een Manager om de wijzigingen aan te brengen."
+    },
     "kpi": {
       "trackedTopics": "Bijgehouden onderwerpen",
       "unassignedPrompts": "{count, plural, one {# prompt zonder onderwerp} other {# prompts zonder onderwerp}}",
@@ -11458,7 +11598,7 @@
     "leaderboardTitle": "Onderwerpenklassement",
     "leaderboardHint": "Klik op een onderwerp voor gedetailleerde statistieken",
     "emptyTitle": "Nog geen onderwerpen gedefinieerd.",
-    "emptyBody": "Voeg onderwerpen toe via merkinstellingen om onderwerpanalyses in te schakelen.",
+    "emptyBody": "Voeg onderwerpen toe om onderwerpanalyses in te schakelen.",
     "loadError": "Laden van onderwerpen mislukt",
     "columns": {
       "topic": "Onderwerp",
@@ -16555,7 +16695,7 @@
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}.",
         "tooltipPrice": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}, de meeste onder {price}.",
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
@@ -16698,6 +16838,9 @@
       "generateNew": "Nieuwe suggesties genereren",
       "emptyTitle": "Nu geen suggesties",
       "emptyBody": "Klik op vernieuwen om nieuwe Prompt-ideeën te genereren, afgestemd op uw merk en de activiteit van concurrenten.",
+      "firstListTitle": "Uw eerste suggesties worden geschreven",
+      "firstListBody": "Ansvisor maakt uw eerste lijst op basis van uw merk, uw concurrenten en uw gegevens. Dit duurt ongeveer een minuut.",
+      "firstListReady": "Uw eerste suggesties zijn klaar",
       "generate": "Suggesties genereren",
       "source": "Bron",
       "noMatch": "Geen suggesties komen overeen met dit filter.",
@@ -16706,7 +16849,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
       },
@@ -16719,6 +16862,9 @@
       "noNewIdeas": "geen nieuwe ideeën — uitklappen",
       "expandHint": "uitklappen voor AI-onderwerpideeën",
       "refresh": "Vernieuwen",
+      "refreshLabel": "Onderwerpsuggesties vernieuwen",
+      "more": "{count, plural, one {Nog # suggestie} other {Nog # suggesties}}",
+      "fewer": "Minder tonen",
       "emptyBody": "Genereer AI-onderwerpideeën, afgestemd op uw merk en branche. Onderwerpen die u al volgt worden automatisch uitgesloten.",
       "emptyBodyReadOnly": "Voor dit merk zijn nog geen onderwerpsuggesties gegenereerd.",
       "addOne": "Toevoegen aan gevolgde onderwerpen"
@@ -17396,15 +17542,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
     "bulkImport": {
-      "intro": "Zet uw Prompts in <b>één kolom</b>, één Prompt per rij, onder elkaar. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd en de locatie van het merk; stel het onderwerp en de locatie van elke Prompt daarna in met Bewerken in Alle Prompts.",
+      "intro": "Plak Prompts, één per regel, of gebruik een bestand met de Prompts in <b>één kolom</b>, één per rij. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd, het onderwerp dat u hier kiest en de locatie van het merk; wijzig ze later met Bewerken in Alle Prompts.",
       "drop": "Sleep een .xlsx- of .csv-bestand hierheen, of klik om te bladeren",
       "perRow": "Eén Prompt per rij · maximaal {max} rijen",
       "template": "Sjabloon downloaden",
+      "topic": "Onderwerp",
+      "noTopic": "Geen onderwerp",
+      "fileLabel": "Bestand uploaden",
+      "pasteLabel": "Prompts plakken",
+      "pastePlaceholder": "Eén Prompt per regel",
+      "pasteHint": "Maximaal {max} regels",
       "chooseFile": "Kies een .xlsx- of .csv-bestand.",
       "unreadable": "Dit bestand kon niet worden gelezen. Controleer of het een geldig .xlsx- of .csv-bestand is.",
       "counts": "<b>{valid} geldig</b> · {duplicates, plural, one {# duplicaat} other {# duplicaten}} · {errors, plural, one {# fout} other {# fouten}}",
       "inUse": "· {used} / {max} Prompt-locaties in gebruik",
       "truncated": "Alleen de eerste {max} rijen zijn gelezen; {more} extra zijn weggelaten. Splits grotere bestanden op.",
+      "truncatedLines": "Alleen de eerste {max} regels zijn gelezen; {more} extra zijn weggelaten.",
       "extraColumns": "Alleen de Prompt-kolom wordt gelezen; de andere kolommen van het bestand zijn genegeerd.",
       "noneImportable": "Er kunnen geen Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik.",
       "someImportable": "Slechts {valid} van {total} Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik. De resterende {count, plural, one {# Prompt} other {# Prompts}} (vanaf rij {row}) worden niet geïmporteerd.",
@@ -17698,7 +17851,8 @@
       "blurbs": {
         "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
         "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
-        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden.",
+        "catalog": "Vind de koopvragen over uw categorieën en best verkochte producten."
       },
       "hide": "Gegevensbronnen verbergen",
       "title": "Schakel slimmere Prompt-suggesties in",
@@ -17709,6 +17863,8 @@
       "enabled": "Ingeschakeld",
       "syncing": "Gekoppeld · eerste synchronisatie bezig",
       "mapProperty": "Property koppelen",
+      "catalogName": "Productcatalogus",
+      "addFeed": "Feed toevoegen",
       "connect": "Koppelen"
     },
     "volumeChart": {
@@ -18154,7 +18310,46 @@
       "label": "Positie {rank} op Zichtbaarheidsscore",
       "you": "U",
       "lowSample": "Kleine steekproef",
-      "lowSampleTip": "Genoemd in minder dan 10 prompts in deze periode: nog niet gerangschikt."
+      "lowSampleTip": "Genoemd in minder dan 10 prompts in deze periode: nog niet gerangschikt.",
+      "change": "{period, select, week {{change} deze week} month {{change} deze maand} other {{change} deze periode}}",
+      "changeTip": "Verandering van de Visibility-score ten opzichte van de even lange periode ervoor"
+    },
+    "goal": {
+      "eyebrow": "Uw volgende doel",
+      "pass": "Passeer {competitor} en pak #{rank}",
+      "level": "Gelijk met {competitor} op #{rank}",
+      "top": "Blijf #1",
+      "away": "Nog {gap} pnt · {you} → {them}",
+      "levelLine": "U staat allebei op {score} — kom op voorsprong en houd #{rank} voor uzelf",
+      "topLine": "Uw dichtste achtervolger, {competitor}, staat {gap} pnt achter",
+      "you": "#{rank} U · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "{percent} van de weg afgelegd",
+      "progressLabel": "Uw score is {percent} van die van {competitor}",
+      "lowSample": "U wordt in deze periode in minder dan 10 prompts genoemd, dus u staat nog niet in de ranglijst. Uw volgende doel verschijnt zodra dat wel zo is.",
+      "fastest": "Snelste weg omhoog",
+      "platform": "noemt u in {you} van de prompts, {competitor} in {them}",
+      "platformTip": "Van uw prompts die dit platform in deze periode beantwoordde, het aandeel waarvan de antwoorden elk merk noemen",
+      "topics": "Onderwerpen waar u hen kunt passeren",
+      "topicTip": "{topic}: u {you}, {competitor} {them}",
+      "topicsLoading": "Onderwerpen zoeken waar zij voorlopen",
+      "plan": "Maak mijn plan om hen te passeren",
+      "planTip": "Opent Chat met dit doel in het invoerveld, klaar om te verzenden",
+      "compare": "Rechtstreeks vergelijken",
+      "planIntro": "{kind, select, level {Op Concurrenten staan we gelijk met {competitor} op #{rank}: allebei met een Visibility-score van {you}.} other {Op Concurrenten staat {competitor} op #{rank} met een Visibility-score van {them}; wij staan op {you}, {gap} pnt achter.}}",
+      "planPlatform": "Op {platform} noemen de antwoorden {competitor} in {them} van onze prompts en ons in {you}.",
+      "planTopics": "{count, plural, one {Op het onderwerp {topics} scoren zij hoger dan wij.} other {Op de onderwerpen {topics} scoren zij hoger dan wij.}}",
+      "planAsk": "Maak een plan om hen te passeren: de stappen die de kloof het snelst dichten, klaar om naar het Actiecentrum te sturen."
+    },
+    "road": {
+      "title": "Op weg naar #1",
+      "near": "{count, plural, one {# concurrent staat binnen {points} pnt — één plek binnen bereik} other {# concurrenten staan binnen {points} pnt — # plekken binnen bereik}}",
+      "you": "#{rank} U",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, {gap} pnt voor u",
+      "passedBadge": "{period, select, week {Deze week} month {Deze maand} other {Deze periode}}",
+      "passed": "U hebt {names} gepasseerd.",
+      "passedMore": "{count, plural, one {U hebt {names} en nog # gepasseerd.} other {U hebt {names} en nog # gepasseerd.}}"
     },
     "noData": "Geen gegevens",
     "emptyTitle": "Nog geen concurrenten",
@@ -18574,11 +18769,11 @@
         "unread": "Kon niet worden gelezen"
       },
       "sources": {
-        "chatgpt_us": "OpenAI-productindex",
-        "chatgpt_europe": "Google Shopping · via Merchant Center",
-        "google-aio": "Via Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Producten komen uit: de productindex van OpenAI",
+        "chatgpt_europe": "Producten komen uit: Google Shopping, via Merchant Center",
+        "google-aio": "Producten komen uit: Google Merchant Center",
+        "google-aimode": "Producten komen uit: Google Shopping Graph",
+        "gemini-web": "Producten komen uit: Google Shopping Graph"
       },
       "view": "Producten bekijken",
       "connect": "Verbinden",
@@ -18996,6 +19191,35 @@
       "appearances": "{count, plural, one {# vermelding} other {# vermeldingen}}",
       "brandAppearances": "{brand} • {count, plural, one {# vermelding} other {# vermeldingen}}",
       "viewPrompt": "Promptdetails bekijken"
+    },
+    "addFeed": {
+      "title": "Voeg uw productfeed toe",
+      "value": "Uw prijzen, voorraad en productpagina's in AI-antwoorden.",
+      "button": "Feed toevoegen",
+      "askAdmin": "Beheerders en managers kunnen hem toevoegen via Instellingen › Integraties."
+    },
+    "noCards": {
+      "collecting": "Antwoorden worden verzameld. Shopping cards verschijnen hier zodra ze binnenkomen.",
+      "shelf": {
+        "title": "Uw AI-schap verschijnt hier",
+        "description": "Uw aandeel in de productplekken in AI-shoppingantwoorden en welke van uw producten in het schap kwamen."
+      },
+      "categories": {
+        "title": "Uw categorieën verschijnen hier",
+        "description": "Elke categorie van uw catalogus, het schapaandeel en de grootste concurrent."
+      },
+      "products": {
+        "title": "Uw producten verschijnen hier",
+        "description": "De producten die AI-shoppingantwoorden toonden, of de producten uit uw catalogus zodra uw feed is toegevoegd."
+      },
+      "readiness": {
+        "title": "Uw gereedheidschecklist verschijnt hier",
+        "description": "Wat AI-shopping nodig heeft van uw catalogus en feed, en waar elke oplossing begint."
+      },
+      "competitors": {
+        "title": "De producten van uw concurrenten verschijnen hier",
+        "description": "Welke producten van uw concurrenten AI-shoppingantwoorden tonen, en hoe vaak."
+      }
     }
   },
   "reports": {
@@ -19181,6 +19405,42 @@
     "dateRange": "Datumbereik",
     "platforms": "Platformen",
     "libraryTitle": "Gegenereerde rapporten",
+    "tabs": {
+      "generated": "Gegenereerd",
+      "scheduled": "Gepland"
+    },
+    "cards": {
+      "generate": "Genereren",
+      "generateLabel": "{name} genereren"
+    },
+    "types": {
+      "weekly_visibility": "Wekelijks",
+      "executive_summary": "Directie",
+      "competitor_benchmark": "Concurrenten",
+      "citation_sources": "Citaties",
+      "custom": "Aangepast"
+    },
+    "scheduled": {
+      "label": "Geplande rapporten",
+      "columns": {
+        "name": "Naam",
+        "schedule": "Planning",
+        "status": "Status",
+        "nextRun": "Volgende uitvoering",
+        "lastReport": "Laatste rapport",
+        "manage": "Beheren"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "Gepland in Chat"
+      },
+      "manageAgent": "Beheren in Agents",
+      "manageJob": "Beheren in Gepland",
+      "empty": "Nog geen geplande rapporten voor dit merk. Een agent kan er regelmatig een voor u schrijven, bijvoorbeeld elke vrijdag.",
+      "setUp": "Agent {name} instellen",
+      "openAgents": "Agents openen",
+      "loadFailed": "Kon de geplande rapporten niet laden."
+    },
     "emptyLibrary": "Nog geen rapporten. Genereer uw eerste rapport om het hier te zien.",
     "loadFailed": "Laden van rapporten mislukt",
     "generated": "Rapport gegenereerd",
@@ -19259,6 +19519,7 @@
       "custom": "Aangepast"
     },
     "columns": {
+      "type": "Type",
       "title": "Titel",
       "period": "Periode",
       "created": "Aangemaakt",
@@ -19845,7 +20106,8 @@
         "hint": "Ook met één klik onderaan het linkermenu (zon/maan-pictogram).",
         "system": "Systeem",
         "light": "Licht",
-        "dark": "Donker"
+        "dark": "Donker",
+        "systemHint": "Volgt de instelling van uw computer"
       },
       "sidebar": {
         "title": "Zijbalk",
@@ -21735,6 +21997,11 @@
       "siteTypeHint": "Bepaalt de paginatypen die de Content Editor aanbiedt: functie- en vergelijkingspagina's voor B2B SaaS; product- en categoriepagina's voor e-commerce; bestemmings- en hulppagina's voor B2C; functie-, prijzen- en hulppagina's voor een mobiele app.",
       "siteTypeGuessed": "Geschat op basis van de branche en Shopping-modus totdat u er een kiest.",
       "siteTypeDetected": "Automatisch gedetecteerd op basis van uw website. Kies een andere als dit niet klopt.",
+      "otherNames": "Andere namen",
+      "otherNamesPlaceholder": "bijv. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen die AI voor uw merk kan gebruiken, bijv. zonder rechtsvorm. Scheid ze met komma's; antwoorden met een van deze namen tellen als vermeldingen.",
+      "recounting": "Opgeslagen. Uw bestaande antwoorden worden opnieuw geteld met de nieuwe naam; Zichtbaarheid wordt binnen een paar minuten bijgewerkt.",
+      "recountFailed": "Opgeslagen, maar uw bestaande antwoorden konden niet opnieuw worden geteld. Nieuwe antwoorden gebruiken de nieuwe naam.",
       "deleteWarning": "Deze actie kan niet ongedaan worden gemaakt. Alle gegevens voor dit merk (inzichten, content, concurrenten) worden permanent verwijderd.",
       "confirmDelete": "Typ de merknaam ter bevestiging:",
       "deleteConfirmPlaceholder": "Merknaam",

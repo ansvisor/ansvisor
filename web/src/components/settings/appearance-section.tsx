@@ -103,6 +103,12 @@ function ThemeCard() {
                   />
                   {t(choice)}
                 </span>
+                {/* What System means, in words (owner, 1 Dec 2026): the preview alone didn't say it. */}
+                {choice === 'system' && (
+                  <span className="-mt-1.5 ps-6 text-xs text-muted-foreground">
+                    {t('systemHint')}
+                  </span>
+                )}
               </label>
             );
           })}

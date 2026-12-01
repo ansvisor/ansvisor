@@ -547,7 +547,12 @@
       "title": "Prompt 선택",
       "intro": "추적하려는 질문을 선택하세요. 각 주제별로 일부 질문이 미리 선택되어 있습니다. 추적이 시작되면 Ansvisor가 매일 AI 플랫폼에서 해당 질문들을 실행합니다. 원하는 주제에 나만의 질문을 추가할 수도 있습니다.",
       "count": "선택됨: {total, plural, other {#개 Prompt}} 중 {picked}개",
-      "topicCount": "선택됨: {total}개 중 {picked}개"
+      "topicCount": "선택됨: {total}개 중 {picked}개",
+      "selectAll": "모두 선택",
+      "clear": "모두 해제",
+      "selectAllRoom": "'모두 선택'은 플랜에 남은 한도인 최대 {room}개의 Prompt까지 선택합니다.",
+      "selectTopic": "{topic}에서 모두 선택",
+      "clearTopic": "{topic}에서 모두 해제"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
@@ -692,7 +697,10 @@
     "minutesLeft": "약 {minutes}분",
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
-    "ready": "첫 번째 결과가 준비되었습니다"
+    "ready": "첫 번째 결과가 준비되었습니다",
+    "moreArriving": "새 답변이 도착하고 있습니다",
+    "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
+    "updates": "추적이 완료되면 이곳의 수치가 업데이트됩니다."
   },
   "managersOnly": {
     "suggestPrompts": "관리자 또는 매니저에게 프롬프트 추천 생성을 요청하세요.",
@@ -948,7 +956,8 @@
       "agentWorking": "현재 실행 중",
       "agentNeedsOk": "승인을 기다리는 중",
       "agentRunFailed": "마지막 실행 실패"
-    }
+    },
+    "waitingForAnswers": "전송됨 · 답변 대기 중"
   },
   "pageDots": {
     "reasons": {
@@ -6460,6 +6469,8 @@
       "files": "파일",
       "scheduled": "예약됨",
       "scheduledLabel": "예약됨, 작업 {count, plural, other {#개}} 활성 상태",
+      "more": "더보기",
+      "toggleMore": "연결, 파일, 예약됨 표시 또는 숨기기",
       "agents": "에이전트",
       "agentsShort": "에이전트",
       "agentsLabel": "에이전트 · 작업 센터 내",
@@ -9877,6 +9888,8 @@
     },
     "lists": {
       "label": "Site Audit 목록",
+      "overview": "개요",
+      "issues": "문제",
       "opportunities": "기회",
       "pages": "페이지",
       "noPages": "아직 감사한 페이지가 없습니다. 기회를 감사하거나 위에 URL을 입력하세요.",
@@ -10042,12 +10055,17 @@
     },
     "autoRun": {
       "label": "자동 감사",
+      "last": "최근 자동 감사 <b>{date}</b>",
+      "pages": "{count, plural, other {#개 페이지}}",
+      "critical": "심각한 문제 {count, plural, other {#개}}",
+      "nextRunPages": "다음 실행: {date} ({count, plural, other {#개 페이지}})",
       "done": "{pages, plural, other {#개 페이지}} 감사 완료 · 심각한 문제 {issues, plural, other {#개}}",
       "running": "{pages, plural, other {#개 페이지}} 감사 중 · {completed}개 완료",
       "nextRun": "다음 실행: {date}",
       "nextRunSoon": "다음 실행: 하루 이내",
       "failed": "{count, plural, other {#개 페이지}}를 감사할 수 없습니다",
       "viewPages": "페이지 보기",
+      "viewIssues": "문제 보기 →",
       "setUp": "설정하기",
       "dismiss": "닫기"
     },
@@ -10306,6 +10324,114 @@
     "viewRow": {
       "failed": "{label} (실패)",
       "warning": "{label} (경고)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews 및 AI Mode 노출 자격",
+    "notScored": "점수 미반영",
+    "intro": "Google은 색인되어 있고 스니펫을 표시할 수 있는 페이지를 AI Overviews와 AI Mode에 보여줄 수 있습니다. 그 밖에 필요한 것은 없습니다.",
+    "info": "Search Console › generative AI features(생성형 AI 기능)에 사이트가 포함되어 있는지 확인하세요.",
+    "cantVerify": "확인할 수 없음",
+    "status": {
+      "pass": "통과",
+      "warn": "경고",
+      "fail": "실패",
+      "na": "확인 안 됨"
+    },
+    "finding": "발견 사항",
+    "fix": "해결 방법",
+    "copyCode": "코드 복사",
+    "markFixed": "해결됨으로 표시",
+    "rechecking": "페이지를 다시 확인하는 중…",
+    "recheckPassed": "{label}: 이제 통과합니다.",
+    "recheckStill": "{status, select, fail {{label}: 아직 실패입니다.} warn {{label}: 아직 경고가 있습니다.} other {{label}: 확인할 수 없었습니다.}}",
+    "recheckFailed": "페이지를 다시 확인하지 못했습니다. 나중에 다시 시도하세요.",
+    "recheckUnreadable": "페이지를 읽지 못했습니다. 나중에 다시 시도하거나 페이지를 다시 감사하세요.",
+    "recheckedAt": "다시 확인함: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "색인 가능",
+        "what": "페이지가 200으로 응답하고, Google에 색인하지 말라고 하는 지시(robots 메타 태그나 X-Robots-Tag 헤더, googlebot 전용 포함)가 없으며, canonical 태그가 페이지 자신이나 유효한 페이지를 가리킵니다."
+      },
+      "google-snippet": {
+        "label": "스니펫 허용",
+        "what": "Google이 페이지의 스니펫을 표시할 수 있습니다. nosnippet이 없고, max-snippet이 0이거나 50자 미만이 아니며, 본문에 data-nosnippet이 없습니다. AI Overviews와 AI Mode는 스니펫에 표시할 수 있는 텍스트만 사용합니다."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot이 페이지를 읽을 수 있음",
+        "what": "robots.txt가 Googlebot에 이 주소를 읽도록 허용하고(Googlebot 전용 그룹, 없으면 * 그룹), Googlebot으로 요청하면 차단이나 확인 화면이 아니라 페이지 자체로 응답합니다."
+      },
+      "google-main-text": {
+        "label": "본문이 페이지 HTML에 있음",
+        "what": "페이지 본문이 서버가 보내는 HTML에 텍스트로 들어 있으며, 나중에 JavaScript로만 추가되거나 이미지 안에만 있지 않습니다."
+      },
+      "google-date-consistency": {
+        "label": "날짜 일치",
+        "what": "페이지에 표시된 날짜, datePublished와 dateModified, 사이트맵의 lastmod가 서로 맞고, dateModified는 본문이 바뀔 때만 바뀝니다."
+      }
+    },
+    "findings": {
+      "http_ok": "페이지가 {status}(으)로 응답했습니다.",
+      "http_not_ok": "페이지가 200이 아니라 {status}(으)로 응답해서 Google이 색인하지 않습니다.",
+      "meta_noindex": "{source, select, googlebot {googlebot 메타 태그} other {robots 메타 태그}}에 {directive}가 지정되어 있습니다. Google이 페이지를 색인하지 않습니다.",
+      "header_noindex": "X-Robots-Tag 헤더에 {directive}가 지정되어 있습니다. Google이 페이지를 색인하지 않습니다.",
+      "no_noindex": "robots·googlebot 메타 태그와 X-Robots-Tag 헤더에 noindex가 없습니다.",
+      "header_unread": "X-Robots-Tag 헤더를 읽지 못했습니다. 페이지가 테스트 요청에 응답하지 않았습니다.",
+      "canonical_missing": "canonical 태그가 없습니다. 페이지의 정규 주소는 Google이 직접 정합니다.",
+      "canonical_self": "canonical 태그가 페이지 자신을 가리킵니다.",
+      "canonical_other_page": "canonical 태그가 사이트의 다른 게시 중인 페이지 {target}을(를) 가리킵니다. Google은 대신 그 페이지를 보여줄 가능성이 큽니다.",
+      "canonical_invalid": "canonical 태그가 유효한 주소가 아니라서 Google이 무시합니다.",
+      "canonical_other_host": "canonical 태그가 다른 사이트를 가리킵니다: {target}",
+      "canonical_redirect": "canonical 태그가 리디렉션되는 {target}을(를) 가리킵니다.",
+      "canonical_noindex": "canonical 태그가 색인하지 말라고 요청하는 {target}을(를) 가리킵니다.",
+      "canonical_not_found": "canonical 태그가 존재하지 않는 {target}을(를) 가리킵니다.",
+      "canonical_error_status": "canonical 태그가 {status}(으)로 응답한 {target}을(를) 가리킵니다.",
+      "canonical_unreadable": "canonical 태그가 읽을 수 없었던 {target}을(를) 가리킵니다.",
+      "nosnippet": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}에 nosnippet이 지정되어 있습니다. Google은 스니펫을 표시하지 않고 페이지의 텍스트를 AI Overviews나 AI Mode에 사용하지 않습니다.",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}가 max-snippet을 0으로 설정합니다. Google은 페이지를 전혀 인용할 수 없습니다.",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag 헤더} googlebot {googlebot 메타 태그} other {robots 메타 태그}}가 max-snippet을 {value}자로 설정합니다. AI 답변이 페이지를 아주 조금만 인용할 수 있습니다.",
+      "snippet_ok": "nosnippet이 없고, 50자 미만의 max-snippet도 없습니다.",
+      "data_nosnippet_main": "data-nosnippet이 본문의 {percent}%를 덮고 있습니다. Google은 그 텍스트를 사용하지 않습니다.",
+      "data_nosnippet_side": "data-nosnippet이 본문이 아닌 {count, plural, other {블록 #개}}에 지정되어 있습니다.",
+      "robots_none": "robots.txt가 없습니다. Googlebot이 모든 페이지를 읽을 수 있습니다.",
+      "robots_allowed": "robots.txt가 Googlebot에 이 페이지를 읽도록 허용합니다{group, select, googlebot { (Googlebot 전용 규칙)} star { (모든 크롤러용 규칙)} other {}}.",
+      "robots_blocked": "robots.txt가 Googlebot의 이 페이지 접근을 막습니다: {group, select, googlebot {Googlebot 전용 규칙} other {모든 크롤러용 규칙}}의 {rule}.",
+      "live_not_tested": "Googlebot으로 페이지를 요청하지 않아 robots.txt만 읽었습니다.",
+      "live_ok": "Googlebot으로 요청하자 페이지가 {status}(으)로 응답했습니다.",
+      "cant_verify_refused": "확인할 수 없음: Googlebot으로 요청하자 페이지가 {status}(으)로 응답했지만 Ansvisor 자체 요청은 통과했습니다. 방화벽은 Googlebot이라고 주장하기만 하는 요청은 거부하고 실제 Googlebot은 통과시키는 경우가 많습니다.",
+      "cant_verify_challenge": "확인할 수 없음: Googlebot으로 요청하자 페이지가 봇 확인 화면으로 응답했지만 Ansvisor 자체 요청은 통과했습니다. 방화벽은 Googlebot이라고 주장하기만 하는 요청에 확인을 요구하고 실제 Googlebot은 통과시키는 경우가 많습니다.",
+      "cant_verify_no_answer": "확인할 수 없음: Googlebot으로 요청하자 페이지가 제때 응답하지 않았지만 Ansvisor 자체 요청은 통과했습니다.",
+      "cant_verify_all": "확인할 수 없음: 사이트가 Ansvisor 자체 요청과 Googlebot으로 보낸 요청을 모두 거부했습니다. 실제 Googlebot은 통과시킬 수도 있습니다.",
+      "main_images_only": "페이지에 텍스트가 거의 없고({words, plural, other {#단어}}) 이미지가 {images, plural, other {#개}} 있습니다. 주요 콘텐츠가 이미지 안에 있는 것으로 보입니다.",
+      "main_too_short": "확인할 본문이 너무 적습니다({words, plural, other {#단어}}).",
+      "main_in_html": "본문의 {percent}%가 JavaScript 실행 전 HTML에 있습니다.",
+      "main_js_only": "본문의 {percent}%는 JavaScript 실행 후에만 나타납니다.",
+      "main_not_compared": "비교할 JavaScript 실행 전 HTML이 없습니다. 어떤 테스트 요청도 페이지를 받지 못했습니다.",
+      "modified_before_published": "dateModified({modified})가 datePublished({published})보다 이릅니다.",
+      "visible_vs_jsonld": "페이지의 날짜({visible})가 datePublished({published})와도 dateModified({modified})와도 맞지 않습니다.",
+      "lastmod_vs_modified": "사이트맵의 lastmod({lastmod})가 페이지의 최신 날짜({modified})와 맞지 않습니다.",
+      "lastmod_vs_visible": "사이트맵의 lastmod({lastmod})가 페이지의 날짜({visible})와 맞지 않습니다.",
+      "modified_without_change": "지난 감사 이후 dateModified가 {previous}에서 {modified}(으)로 바뀌었지만 본문은 바뀌지 않았습니다.",
+      "not_in_sitemap": "읽은 사이트맵 파일에 이 페이지가 없어서 lastmod를 비교하지 않았습니다.",
+      "dates_match": "날짜가 일치합니다: {date}",
+      "one_date": "날짜를 하나만 찾았습니다({date}). 비교할 대상이 없습니다.",
+      "no_dates": "비교할 날짜가 없습니다. 페이지에 날짜가 없고 datePublished와 dateModified도 없습니다.",
+      "check_error": "이 페이지에서 이 검사를 실행하지 못했습니다."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google이 페이지를 색인할 수 있도록 robots 메타 태그에서 noindex를 제거하거나 index로 바꾸세요.",
+      "remove_noindex_header": "서버나 CDN이 이 페이지에 보내는 X-Robots-Tag 헤더에서 noindex를 제거하세요.",
+      "serve_ok": "페이지가 오류 없이 로드되게 하세요. 서버 오류를 고치거나, 대신 페이지의 게시 중인 주소로 링크하세요.",
+      "fix_canonical": "canonical 태그가 이 페이지 자신의 주소나, 오류 없이 로드되는 사이트의 게시 중인 페이지를 가리키게 하세요.",
+      "remove_nosnippet": "Google이 페이지를 인용할 수 있도록 robots 메타 태그나 X-Robots-Tag 헤더에서 nosnippet을 제거하세요.",
+      "raise_max_snippet": "AI 답변이 페이지를 충분히 인용할 수 있도록 max-snippet을 제거하거나 제한 없음으로 설정하세요.",
+      "remove_data_nosnippet": "본문에서 data-nosnippet을 제거하세요. 사이드바처럼 Google이 인용하지 않아야 하는 블록에만 남겨 두세요.",
+      "allow_googlebot": "robots.txt에서 Googlebot의 이 페이지 접근을 막는 Disallow 규칙을 제거하거나, 같은 그룹에 이 Allow 줄을 추가하세요.",
+      "verify_in_search_console": "Search Console › URL 검사를 열고 이 페이지에서 실시간 테스트를 실행해 Googlebot이 페이지를 받는지 확인하세요.",
+      "server_render_main": "서버 측 렌더링이나 사전 렌더링으로 본문을 서버가 보내는 HTML에 넣으세요. JavaScript 실행 후에만 나타나게 하지 마세요.",
+      "text_not_images": "주요 콘텐츠를 페이지에 텍스트로 작성하세요. 이미지는 설명용으로 쓰고 각각 대체 텍스트를 넣으세요.",
+      "align_dates": "페이지, dateModified, 사이트맵의 lastmod에 같은 최종 업데이트 날짜를 표시하세요.",
+      "modified_only_on_change": "dateModified는 게시나 빌드 때마다가 아니라 본문이 바뀔 때만 바꾸세요."
     }
   },
   "auditRubric": {
@@ -10887,7 +11013,9 @@
     "compare": {
       "hint": "두 기간 모두에서 추적된 Prompt만 비교하여 변경 사항을 표시합니다",
       "newExcluded": "{count, plural, other {새 Prompt #개 제외됨}}",
-      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}"
+      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}",
+      "firstMeasurement": "첫 측정 · 비교할 이전 기간이 없습니다",
+      "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
       "sectionLabel": "핵심 지표",
@@ -11411,7 +11539,6 @@
   },
   "topics": {
     "addTopic": "주제 추가",
-    "addTopicDescription": "이 브랜드의 새 주제를 만듭니다.",
     "topicAlreadyExists": "이미 존재하는 주제입니다",
     "topicAdded": "\"{name}\" 주제가 추가되었습니다. 이 주제에 Prompt를 할당하여 추적을 시작하세요.",
     "failedToAddTopic": "주제를 추가하지 못했습니다",
@@ -11419,6 +11546,19 @@
     "noBrandBody": "상단 선택기에서 브랜드를 선택하여 주제 분석을 확인하세요.",
     "exportHint": "아직 주제가 없습니다. 먼저 주제를 추가하거나 추적 작업을 실행하세요.",
     "manageTopics": "주제 관리",
+    "manage": {
+      "description": "이 브랜드의 Prompt를 묶는 주제를 추가하거나 이름을 바꾸거나 삭제하세요.",
+      "add": "추가",
+      "count": "{count, plural, other {주제 #개}}",
+      "empty": "아직 주제가 없습니다.",
+      "rename": "{name} 이름 바꾸기",
+      "renameInput": "{name}의 새 이름",
+      "delete": "{name} 삭제",
+      "renamed": "\"{name}\"(으)로 이름을 바꿨습니다",
+      "renameFailed": "주제 이름을 바꾸지 못했습니다",
+      "readOnlyTitle": "읽기 전용 권한",
+      "readOnlyBody": "현재 역할로는 주제를 볼 수 있지만 추가, 이름 바꾸기, 삭제는 할 수 없습니다. 변경이 필요하면 관리자 또는 매니저에게 요청하세요."
+    },
     "kpi": {
       "trackedTopics": "추적 중인 주제",
       "unassignedPrompts": "{count, plural, other {주제가 없는 Prompt #개}}",
@@ -11433,7 +11573,7 @@
     "leaderboardTitle": "토픽 리더보드",
     "leaderboardHint": "상세 분석을 보려면 토픽을 클릭하세요",
     "emptyTitle": "아직 정의된 토픽이 없습니다.",
-    "emptyBody": "토픽 기반 분석을 활성화하려면 브랜드 설정에서 토픽을 추가하세요.",
+    "emptyBody": "토픽 기반 분석을 활성화하려면 토픽을 추가하세요.",
     "loadError": "토픽을 불러오지 못했습니다",
     "columns": {
       "topic": "토픽",
@@ -16530,7 +16670,7 @@
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}})에 관한 쇼핑 질문입니다.",
         "tooltipPrice": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}}, 대부분 {price} 이하)에 관한 쇼핑 질문입니다.",
         "tooltipProduct": "가장 많이 판매되거나 AI 쇼핑 답변에 가장 자주 노출되는 카탈로그 제품 중 하나인 \"{product}\"에 대한 구매자 질문입니다.",
@@ -16673,6 +16813,9 @@
       "generateNew": "새 추천 생성",
       "emptyTitle": "지금은 추천이 없습니다",
       "emptyBody": "새로 고침을 클릭하면 내 브랜드와 경쟁사 활동에 맞춘 새 Prompt 아이디어를 생성합니다.",
+      "firstListTitle": "첫 제안을 작성하는 중",
+      "firstListBody": "Ansvisor가 브랜드, 경쟁사, 데이터를 바탕으로 첫 목록을 만들고 있어요. 1분 정도 걸려요.",
+      "firstListReady": "첫 제안이 준비됐어요",
       "generate": "추천 생성",
       "source": "소스",
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
@@ -16681,7 +16824,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "제품 카탈로그 기반 추천: 아직 어떤 주제에도 포함되지 않은 재고 보유 카테고리입니다.",
         "evidence": "카탈로그의 “{category}” 카테고리 기반: 재고 {inStock, plural, other {#개}} 보유 중이며, 아직 어떤 주제에도 포함되지 않았습니다."
       },
@@ -16694,6 +16837,9 @@
       "noNewIdeas": "새 아이디어 없음 — 펼치기",
       "expandHint": "펼쳐서 AI 주제 아이디어 보기",
       "refresh": "새로 고침",
+      "refreshLabel": "주제 추천 새로 고침",
+      "more": "{count, plural, other {추천 #개 더 보기}}",
+      "fewer": "간략히 보기",
       "emptyBody": "내 브랜드와 업계에 맞춘 AI 주제 아이디어를 생성합니다. 이미 추적 중인 주제는 자동으로 제외됩니다.",
       "emptyBodyReadOnly": "이 브랜드의 주제 추천이 아직 생성되지 않았습니다.",
       "addOne": "추적 주제에 추가"
@@ -17371,15 +17517,22 @@
       "platformsAnswered": "{count, plural, other {#개 플랫폼}}이 답변함"
     },
     "bulkImport": {
-      "intro": "Prompt를 <b>한 열</b>에 한 행당 하나씩 아래로 입력하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼과 브랜드의 위치를 사용하며, 각 Prompt의 주제와 위치는 나중에 모든 Prompts의 편집에서 설정할 수 있습니다.",
+      "intro": "Prompt를 한 줄에 하나씩 붙여넣거나, Prompt를 <b>한 열</b>에 행마다 하나씩 담은 파일을 사용하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼, 여기서 고른 주제, 브랜드의 위치를 사용하며, 나중에 모든 Prompts의 편집에서 변경할 수 있습니다.",
       "drop": ".xlsx 또는 .csv 파일을 끌어다 놓거나 클릭하여 찾아보세요",
       "perRow": "행당 Prompt 하나 · 최대 {max}행",
       "template": "템플릿 다운로드",
+      "topic": "주제",
+      "noTopic": "주제 없음",
+      "fileLabel": "파일 업로드",
+      "pasteLabel": "Prompt 붙여넣기",
+      "pastePlaceholder": "한 줄에 Prompt 하나",
+      "pasteHint": "최대 {max}줄",
       "chooseFile": ".xlsx 또는 .csv 파일을 선택하세요.",
       "unreadable": "파일을 읽을 수 없습니다. 올바른 .xlsx 또는 .csv 파일인지 확인하세요.",
       "counts": "<b>유효 {valid}건</b> · 중복 {duplicates, plural, other {#건}} · 오류 {errors, plural, other {#건}}",
       "inUse": "· Prompt 위치 {used} / {max} 사용 중",
       "truncated": "처음 {max}행만 읽었으며 {more}행은 제외되었습니다. 파일을 나누어 주세요.",
+      "truncatedLines": "처음 {max}줄만 읽었으며 {more}줄은 제외되었습니다.",
       "extraColumns": "Prompt 열만 읽으며 파일의 다른 열은 무시되었습니다.",
       "noneImportable": "가져올 수 있는 Prompts가 없습니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다.",
       "someImportable": "{total}개 중 {valid}개의 Prompts만 가져옵니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다. 나머지 {count, plural, other {#개 Prompt}}({row}행부터)는 가져오지 않습니다.",
@@ -17673,7 +17826,8 @@
       "blurbs": {
         "gsc": "검색어와 노출 데이터로 기회가 큰 Prompt를 찾아보세요.",
         "ga": "사용자 의도와 행동을 파악해 관련 Prompt를 찾아보세요.",
-        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요."
+        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요.",
+        "catalog": "카테고리와 인기 상품에 대한 구매 질문을 찾아요."
       },
       "hide": "데이터 소스 숨기기",
       "title": "더 똑똑한 Prompt 추천 켜기",
@@ -17684,6 +17838,8 @@
       "enabled": "사용 중",
       "syncing": "연결됨 · 첫 동기화 진행 중",
       "mapProperty": "속성 매핑",
+      "catalogName": "제품 카탈로그",
+      "addFeed": "피드 추가",
       "connect": "연결"
     },
     "volumeChart": {
@@ -18129,7 +18285,46 @@
       "label": "가시성 점수 기준 {rank}위",
       "you": "귀사",
       "lowSample": "표본 부족",
-      "lowSampleTip": "이 기간에 10개 미만의 Prompts에서 언급되어 아직 순위가 매겨지지 않았습니다."
+      "lowSampleTip": "이 기간에 10개 미만의 Prompts에서 언급되어 아직 순위가 매겨지지 않았습니다.",
+      "change": "{period, select, week {이번 주 {change}} month {이번 달 {change}} other {이번 기간 {change}}}",
+      "changeTip": "직전 같은 길이 기간 대비 Visibility 점수 변화"
+    },
+    "goal": {
+      "eyebrow": "다음 목표",
+      "pass": "{competitor} 추월하고 #{rank} 차지하기",
+      "level": "#{rank}에서 {competitor} 브랜드와 동점",
+      "top": "#1 지키기",
+      "away": "{gap}점만 더 · {you} → {them}",
+      "levelLine": "두 브랜드 모두 {score}점 — 한발 앞서 #{rank} 단독 자리를 차지하세요",
+      "topLine": "가장 가까운 추격자: {competitor}, {gap}점 차이로 뒤따르는 중",
+      "you": "#{rank} 귀사 · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "목표의 {percent} 도달",
+      "progressLabel": "귀사 점수는 {competitor} 점수의 {percent}입니다",
+      "lowSample": "이번 기간 귀사가 언급된 Prompt가 10개 미만이라 아직 순위에 들지 않았습니다. 순위에 들면 바로 다음 목표가 표시됩니다.",
+      "fastest": "가장 빠른 상승 경로",
+      "platform": "Prompt의 {you}에서 귀사, {them}에서 {competitor} 언급",
+      "platformTip": "이번 기간 이 플랫폼이 답변한 귀사 Prompt 중 답변이 각 브랜드를 언급한 비율",
+      "topics": "추월할 수 있는 주제",
+      "topicTip": "{topic}: 귀사 {you}, {competitor} {them}",
+      "topicsLoading": "상대가 앞선 주제를 찾는 중",
+      "plan": "추월 계획 만들기",
+      "planTip": "이 목표를 입력창에 넣은 채로 Chat을 엽니다. 바로 보낼 수 있어요",
+      "compare": "일대일 비교",
+      "planIntro": "{kind, select, level {경쟁업체 페이지에서 우리는 {competitor} 브랜드와 #{rank} 동점입니다. 두 브랜드 모두 Visibility 점수가 {you}점입니다.} other {경쟁업체 페이지에서 {competitor}의 Visibility 점수는 {them}점으로 #{rank}입니다. 우리는 {you}점으로 {gap}점 뒤처져 있습니다.}}",
+      "planPlatform": "{platform}에서 답변은 우리 Prompt의 {them}에서 {competitor}, {you}에서 우리를 언급합니다.",
+      "planTopics": "{count, plural, other {다음 주제에서 상대 점수가 더 높습니다: {topics}.}}",
+      "planAsk": "이들을 추월할 계획을 세워 주세요. 격차를 가장 빨리 줄이는 단계로, 액션 센터에 보낼 수 있게 정리해 주세요."
+    },
+    "road": {
+      "title": "#1로 가는 길",
+      "near": "{count, plural, other {경쟁자 #곳이 {points}점 이내 — #계단 위까지 사정권이에요}}",
+      "you": "#{rank} 귀사",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, 귀사보다 {gap}점 앞섬",
+      "passedBadge": "{period, select, week {이번 주} month {이번 달} other {이번 기간}}",
+      "passed": "추월한 브랜드: {names}",
+      "passedMore": "{count, plural, other {추월한 브랜드: {names} 외 #곳}}"
     },
     "noData": "데이터 없음",
     "emptyTitle": "아직 등록된 경쟁업체가 없습니다",
@@ -18549,11 +18744,11 @@
         "unread": "읽을 수 없음"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 제품 색인",
-        "chatgpt_europe": "Google Shopping · Merchant Center 경유",
-        "google-aio": "Merchant Center 경유",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "상품 출처: OpenAI 상품 색인",
+        "chatgpt_europe": "상품 출처: Google 쇼핑(Merchant Center 경유)",
+        "google-aio": "상품 출처: Google Merchant Center",
+        "google-aimode": "상품 출처: Google Shopping Graph",
+        "gemini-web": "상품 출처: Google Shopping Graph"
       },
       "view": "제품 보기",
       "connect": "연결",
@@ -18971,6 +19166,35 @@
       "appearances": "{count, plural, other {#회 노출}}",
       "brandAppearances": "{brand} • {count, plural, other {#회 노출}}",
       "viewPrompt": "Prompt 상세 보기"
+    },
+    "addFeed": {
+      "title": "제품 피드 추가",
+      "value": "가격, 재고, 제품 페이지가 AI 답변에 반영됩니다.",
+      "button": "피드 추가",
+      "askAdmin": "관리자와 매니저는 설정 › 연동에서 추가할 수 있습니다."
+    },
+    "noCards": {
+      "collecting": "답변을 수집하고 있습니다. 쇼핑 카드는 도착하는 대로 여기에 표시됩니다.",
+      "shelf": {
+        "title": "AI 진열대가 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변의 제품 자리 중 내 점유율과 진열대에 오른 내 제품입니다."
+      },
+      "categories": {
+        "title": "카테고리가 여기에 표시됩니다",
+        "description": "카탈로그의 각 카테고리와 진열대 점유율, 가장 강한 경쟁사입니다."
+      },
+      "products": {
+        "title": "제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 노출된 제품이며, 피드를 추가하면 카탈로그의 제품이 표시됩니다."
+      },
+      "readiness": {
+        "title": "준비 상태 체크리스트가 여기에 표시됩니다",
+        "description": "AI 쇼핑이 카탈로그와 피드에 필요로 하는 것과 각 수정의 시작점입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 경쟁사의 어떤 제품이 얼마나 자주 노출되는지 보여줍니다."
+      }
     }
   },
   "reports": {
@@ -19156,6 +19380,42 @@
     "dateRange": "날짜 범위",
     "platforms": "플랫폼",
     "libraryTitle": "생성된 보고서",
+    "tabs": {
+      "generated": "생성됨",
+      "scheduled": "예약됨"
+    },
+    "cards": {
+      "generate": "생성",
+      "generateLabel": "{name} 생성"
+    },
+    "types": {
+      "weekly_visibility": "주간",
+      "executive_summary": "임원용",
+      "competitor_benchmark": "경쟁사",
+      "citation_sources": "인용",
+      "custom": "사용자 지정"
+    },
+    "scheduled": {
+      "label": "예약된 보고서",
+      "columns": {
+        "name": "이름",
+        "schedule": "일정",
+        "status": "상태",
+        "nextRun": "다음 실행",
+        "lastReport": "최근 보고서",
+        "manage": "관리"
+      },
+      "source": {
+        "agent": "에이전트",
+        "job": "채팅에서 예약됨"
+      },
+      "manageAgent": "에이전트에서 관리",
+      "manageJob": "예약됨에서 관리",
+      "empty": "이 브랜드에 예약된 보고서가 아직 없습니다. 에이전트가 매주 금요일처럼 정해진 일정에 보고서를 작성해 드릴 수 있습니다.",
+      "setUp": "{name} 에이전트 설정",
+      "openAgents": "에이전트 열기",
+      "loadFailed": "예약된 보고서를 불러오지 못했습니다."
+    },
     "emptyLibrary": "아직 보고서가 없습니다. 첫 보고서를 생성해 여기서 확인해 보세요.",
     "loadFailed": "보고서를 불러오지 못했습니다",
     "generated": "보고서가 생성되었습니다",
@@ -19234,6 +19494,7 @@
       "custom": "사용자 지정"
     },
     "columns": {
+      "type": "유형",
       "title": "제목",
       "period": "기간",
       "created": "생성일",
@@ -19820,7 +20081,8 @@
         "hint": "왼쪽 메뉴 하단의 해/달 아이콘으로도 한 번에 바꿀 수 있습니다.",
         "system": "시스템",
         "light": "라이트",
-        "dark": "다크"
+        "dark": "다크",
+        "systemHint": "컴퓨터 설정을 따릅니다"
       },
       "sidebar": {
         "title": "사이드바",
@@ -21710,6 +21972,11 @@
       "siteTypeHint": "콘텐츠 편집기에서 제공하는 페이지 유형을 설정합니다: B2B SaaS의 경우 기능 및 비교 페이지, 전자상거래의 경우 제품 및 카테고리 페이지, B2C의 경우 목적지 및 도움말 페이지, 모바일 앱의 경우 기능, 요금제 및 도움말 페이지.",
       "siteTypeGuessed": "직접 선택할 때까지 업계 및 쇼핑 모드를 기반으로 추정됩니다.",
       "siteTypeDetected": "웹사이트에서 자동으로 감지되었습니다. 잘못된 경우 다른 유형을 선택하세요.",
+      "otherNames": "다른 이름",
+      "otherNamesPlaceholder": "예: Nike Inc., Nike Store",
+      "otherNamesHint": "AI가 브랜드를 부를 때 쓸 수 있는 이름(예: 법인 표기 없이). 쉼표로 구분하세요. 이 중 하나를 쓴 답변은 언급으로 집계됩니다.",
+      "recounting": "저장했습니다. 기존 답변을 새 이름으로 다시 집계하고 있습니다. 가시성은 몇 분 안에 업데이트됩니다.",
+      "recountFailed": "저장했지만 기존 답변을 다시 집계하지 못했습니다. 새 답변에는 새 이름이 적용됩니다.",
       "deleteWarning": "이 작업은 되돌릴 수 없습니다. 이 브랜드의 모든 데이터(인사이트, 콘텐츠, 경쟁사)가 영구적으로 삭제됩니다.",
       "confirmDelete": "확인을 위해 브랜드 이름을 입력하세요:",
       "deleteConfirmPlaceholder": "브랜드 이름",

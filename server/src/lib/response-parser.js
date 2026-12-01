@@ -4,6 +4,7 @@
  */
 
 import { stripEntityMarkup } from './entity-markup.js';
+import { ownBrandNames } from './brand-aliases.js';
 
 /**
  * Strip markdown link URLs so only display text remains.
@@ -58,6 +59,40 @@ function countOccurrences(text, term) {
 }
 
 /**
+ * Where any of the brand's names (ownBrandNames: its name, that name without
+ * a bracketed note, its other names) appears, as [start, end) ranges in order.
+ * Names found at the same place count once, the longest there: "Lacoste
+ * (Eren)" is one mention, not one for each of its names. With one name, the
+ * same matches as countOccurrences.
+ */
+function ownNameRanges(text, brand) {
+  const found = [];
+  for (const name of ownBrandNames(brand)) {
+    for (const match of text.matchAll(nameRegex(name, 'gi'))) {
+      found.push([match.index, match.index + match[0].length]);
+    }
+  }
+  found.sort((a, b) => a[0] - b[0] || b[1] - a[1]);
+  const ranges = [];
+  let end = -1;
+  for (const range of found) {
+    if (range[0] < end) continue;
+    ranges.push(range);
+    end = range[1];
+  }
+  return ranges;
+}
+
+/** How many times the brand's names and domains appear (on matchable text). */
+function countOwnMentions(cleanText, brand) {
+  let count = ownNameRanges(cleanText, brand).length;
+  for (const domain of brand.domains || []) {
+    count += countOccurrences(cleanText, domain);
+  }
+  return count;
+}
+
+/**
  * A short quote of the answer around the brand's first mention, for the
  * Action Center's mention evidence (AC-001): the same name and domain
  * matching as the mention count, on the answer stripped of links and
@@ -76,7 +111,7 @@ export function mentionExcerpt(text, brand, radius = 110) {
     .trim();
   let at = -1;
   let length = 0;
-  for (const term of [brand?.brandName, ...(brand?.domains ?? [])].filter(Boolean)) {
+  for (const term of [...ownBrandNames(brand), ...(brand?.domains ?? [])].filter(Boolean)) {
     const index = firstOccurrenceIndex(clean, term);
     if (index >= 0 && (at < 0 || index < at)) {
       at = index;
@@ -151,27 +186,22 @@ export function countOwnDomainCitations(citations, brandDomains) {
 }
 
 /**
- * Count how many times the brand (name or any of its domains) is mentioned
+ * Count how many times the brand (any of its names or domains) is mentioned
  * in an AI response. URL-stripped to avoid double-counting citations.
  * Used to short-circuit sentiment analysis when the brand isn't mentioned.
  */
 export function countBrandMentions(text, brand) {
-  const cleanText = matchableText(text);
-  let count = countOccurrences(cleanText, brand.brandName);
-  for (const domain of brand.domains) {
-    count += countOccurrences(cleanText, domain);
-  }
-  return count;
+  return countOwnMentions(matchableText(text), brand);
 }
 
 /**
- * Where the brand (name or any of its domains) appears in the text, as
+ * Where the brand (any of its names or domains) appears in the text, as
  * [start, end) character ranges in order. Same matching as countBrandMentions,
  * but on the text as given, so the ranges index into it.
  */
 export function brandMentionRanges(text, brand) {
-  const ranges = [];
-  for (const term of [brand.brandName, ...(brand.domains || [])]) {
+  const ranges = ownNameRanges(text, brand);
+  for (const term of brand.domains || []) {
     if (!term) continue;
     for (const match of text.matchAll(nameRegex(term, 'gi'))) {
       ranges.push([match.index, match.index + match[0].length]);
@@ -258,7 +288,7 @@ export function computeMentionPosition(text, brand, competitors = []) {
     return best;
   };
 
-  const brandIndex = entityFirstIndex([brand.brandName, ...(brand.domains || [])]);
+  const brandIndex = entityFirstIndex([...ownBrandNames(brand), ...(brand.domains || [])]);
   const mentionedCompetitors = (competitors || [])
     .map((comp) => ({
       id: comp.id,
@@ -283,7 +313,7 @@ export function computeMentionPosition(text, brand, competitors = []) {
  * Parse the AI response and compute visibility metrics for a brand.
  * Sentiment must be provided externally (from AI analysis).
  * @param {{ text: string, citations: Array<{ url: string, title: string, startIndex: number, endIndex: number }> }} response
- * @param {{ brandName: string, domains: string[] }} brand
+ * @param {{ brandName: string, domains: string[], aliases?: string[] }} brand - aliases: its other names (00575), matched as its name, as is the name without a bracketed note
  * @param {'positive'|'neutral'|'negative'} sentiment - AI-analyzed sentiment
  * @param {Array<{ id: string, name: string, domain: string, aliases?: string[], aliasDomains?: string[] }>} [competitors] - Optional competitor list; aliases and aliasDomains are the names and domains merged into it (00543), matched as its own
  * @returns {{ mentionCount: number, citationCount: number, sentiment: string, visibilityScore: number, competitorMentions: Array, mentionPosition: number | null, mentionedEntityCount: number }}
@@ -293,10 +323,7 @@ export function parseResponse(response, brand, sentiment = 'neutral', competitor
   const cleanText = matchableText(text);
 
   // --- Brand mention count (on URL-stripped text to avoid double-counting) ---
-  let mentionCount = countOccurrences(cleanText, brand.brandName);
-  for (const domain of brand.domains) {
-    mentionCount += countOccurrences(cleanText, domain);
-  }
+  const mentionCount = countOwnMentions(cleanText, brand);
 
   // --- Brand citation count (hostname-based, see countOwnDomainCitations) ---
   const citationCount = countOwnDomainCitations(citations, brand.domains);

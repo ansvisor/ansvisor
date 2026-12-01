@@ -28,7 +28,9 @@ function addedOn(first: string | null, last: string | null, locale: string): str
  * "Why it changed" (VIS-009), as in the v2 mockup: the platforms, topics and
  * prompts that moved Visibility most, each with its own score before → after
  * and its effect on the overall score, and the prompts added this period.
- * A row, or "Full breakdown", opens the breakdown panel.
+ * A row, or "Full breakdown", opens the breakdown panel. With no answers in
+ * the period before (a brand's first measurement), there is nothing to
+ * explain: it says so, and no prompt counts as new.
  */
 export function WhyChanged({
   data,
@@ -40,7 +42,9 @@ export function WhyChanged({
   className?: string;
 }) {
   const t = useTranslations('insights.whyChanged');
+  const tCompare = useTranslations('insights.compare');
   const locale = useLocale();
+  const first = data.answers.prev === 0;
   const f = numberFormat(locale);
   const date = addedOn(data.newPrompts.firstAdded, data.newPrompts.lastAdded, locale);
 
@@ -108,7 +112,9 @@ export function WhyChanged({
         </div>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-3">
-        {data.status === 'lowSample' ? (
+        {first ? (
+          <p className="text-sm text-muted-foreground">{tCompare('firstMeasurement')}</p>
+        ) : data.status === 'lowSample' ? (
           <p className="text-sm text-muted-foreground">
             {t('lowSample', {
               cur: f.number(data.answers.cur),
@@ -123,7 +129,7 @@ export function WhyChanged({
             {section(t('drops'), data.drops)}
           </>
         )}
-        {data.newPrompts.count > 0 && (
+        {data.newPrompts.count > 0 && !first && (
           <p className="mt-auto rounded-lg border border-dashed px-2.5 py-2 text-xs text-muted-foreground">
             {t(data.samePrompts ? 'newExcluded' : 'newIncluded', {
               count: data.newPrompts.count,

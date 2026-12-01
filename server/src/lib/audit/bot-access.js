@@ -29,6 +29,15 @@
  * addresses: a firewall that checks a crawler's published IP ranges can
  * treat the real crawler differently. A block here is a block of anything
  * that names the bot.
+ *
+ * Asked with `googlebot`, the page is asked once more, as Googlebot, after
+ * the AI bots and in a slot of its own (BOT_ACCESS.timeoutMs), so the AI
+ * bots' test is the same with it or without: Google's AI Overviews and AI
+ * Mode eligibility (google-eligibility.js) reads that answer, its status,
+ * its HTML before JavaScript and its X-Robots-Tag header, and the control's
+ * header beside it. The same caveat holds, more so: firewalls such as
+ * Cloudflare's turn away a request that only claims to be Googlebot and let
+ * the real one in, so a refusal here is "can't verify", never a block.
  */
 
 import { AI_BOTS } from '../ai-bots.js';
@@ -62,6 +71,20 @@ export function botUserAgent(token) {
   return `Mozilla/5.0 (compatible; ${token}/1.0; +https://ansvisor.com) AnsvisorBot/1.0 (AI bot access test)`;
 }
 
+/**
+ * The user agent the Googlebot test asks as: Googlebot's token, as firewalls
+ * match it, and who is asking.
+ */
+export const GOOGLEBOT_USER_AGENT =
+  'Mozilla/5.0 (compatible; Googlebot/2.1; +https://ansvisor.com) AnsvisorBot/1.0 (Googlebot access test)';
+
+/** An answer's X-Robots-Tag lines, as a list (none: empty). */
+export function robotsTagOf(headers) {
+  const value = headers?.['x-robots-tag'];
+  if (Array.isArray(value)) return value.map(String);
+  return typeof value === 'string' && value.trim() ? [value] : [];
+}
+
 /** The bots tested, from the verified list. */
 export function liveBots() {
   return LIVE_BOT_KEYS.map((key) => AI_BOTS.find((b) => b.key === key)).filter(Boolean);
@@ -73,17 +96,28 @@ export function liveBots() {
  * `not_tested` (an address safe-fetch won't read); and for a 2xx, the start
  * of its body, up to `maxBytes`.
  */
-async function ask(url, userAgent, { fetchImpl, timeoutMs, maxBytes = BOT_ACCESS.maxBytes }) {
+async function ask(
+  url,
+  userAgent,
+  { fetchImpl, timeoutMs, maxBytes = BOT_ACCESS.maxBytes, headers = false },
+) {
   try {
-    const { status, html } = await fetchImpl(url, {
+    const page = await fetchImpl(url, {
       userAgent,
       timeoutMs,
       maxBytes,
       truncate: true,
       // Any type: a PDF or a feed answers too.
       types: /(?:)/,
+      ...(headers ? { headers: true } : {}),
     });
-    return { http: status, answer: 'ok', html: html ?? '' };
+    const { status, html } = page;
+    return {
+      http: status,
+      answer: 'ok',
+      html: html ?? '',
+      ...(headers ? { robotsTag: robotsTagOf(page.headers) } : {}),
+    };
   } catch (err) {
     if (err?.code === 'http_error') return { http: err.status ?? null, answer: 'refused' };
     if (err?.code === 'invalid_url' || err?.code === 'blocked' || err?.code === 'not_allowed') {
@@ -104,34 +138,79 @@ export function liveResult({ http, answer }) {
 }
 
 /**
- * Asks the page as AnsvisorBot, then as each AI bot.
+ * The page asked as Googlebot, in a slot of its own: its status, what it
+ * says ('ok', 'refused', 'no_answer', 'not_tested'), its HTML before
+ * JavaScript (up to BOT_ACCESS.pageBytes) and its X-Robots-Tag lines, with
+ * the control's (`controlRobotsTag`, read when Googlebot's answer has none
+ * to read). Whether it is a challenge page served with a 200 is the
+ * reader's to tell (no-js.js botProtectionPage), against the rendered page.
+ */
+export async function probeGooglebot(url, { fetchImpl = fetchPage, controlRobotsTag = [] } = {}) {
+  const answer = await ask(url, GOOGLEBOT_USER_AGENT, {
+    fetchImpl,
+    timeoutMs: BOT_ACCESS.timeoutMs,
+    maxBytes: BOT_ACCESS.pageBytes,
+    headers: true,
+  });
+  return {
+    http: answer.http,
+    answer: answer.answer,
+    html: answer.answer === 'ok' ? answer.html : null,
+    robotsTag: answer.robotsTag ?? [],
+    controlRobotsTag,
+  };
+}
+
+/**
+ * Asks the page as AnsvisorBot, then as each AI bot; with `googlebot`, then
+ * once as Googlebot too (probeGooglebot), returned as `googlebot`.
  *
  * @param {string} url
- * @param {{ fetchImpl?: typeof fetchPage, now?: () => number }} [deps]
+ * @param {{ fetchImpl?: typeof fetchPage, now?: () => number, googlebot?: boolean }} [deps]
  * @returns {Promise<null | {
  *   tested: boolean,
  *   control: number|null,
  *   bots: Array<{ key: string, name: string, http: number|null,
  *     live: 'ok'|'blocked'|'error'|'no_answer'|'not_tested'|'inconclusive' }>,
- *   page: { html: string, from: string } | null
+ *   page: { html: string, from: string } | null,
+ *   googlebot?: Awaited<ReturnType<typeof probeGooglebot>>
  * }>} null for an address safe-fetch won't read; `tested` false when the
- *   control wasn't let in, and then no bot was asked. `page` is the HTML the
- *   first bot let in got, and that bot's key; null when none was.
+ *   control wasn't let in, and then no bot was asked (Googlebot still is,
+ *   when asked for). `page` is the HTML the first bot let in got, and that
+ *   bot's key; null when none was.
  */
-export async function probeBotAccess(url, { fetchImpl = fetchPage, now = Date.now } = {}) {
+export async function probeBotAccess(
+  url,
+  { fetchImpl = fetchPage, now = Date.now, googlebot = false } = {},
+) {
   const deadline = now() + BOT_ACCESS.budgetMs;
   const timeLeft = () => Math.min(BOT_ACCESS.timeoutMs, deadline - now());
 
-  const control = await ask(url, undefined, { fetchImpl, timeoutMs: timeLeft() });
+  const control = await ask(url, undefined, {
+    fetchImpl,
+    timeoutMs: timeLeft(),
+    ...(googlebot ? { headers: true } : {}),
+  });
   if (control.answer === 'not_tested') return null;
+  // Googlebot, last and in its own slot: the AI bots' test is the same with it or without.
+  const withGooglebot = async (result) =>
+    googlebot
+      ? {
+          ...result,
+          googlebot: await probeGooglebot(url, {
+            fetchImpl,
+            controlRobotsTag: control.robotsTag ?? [],
+          }),
+        }
+      : result;
   const bots = liveBots();
   if (control.answer !== 'ok') {
-    return {
+    return withGooglebot({
       tested: false,
       control: control.http,
       bots: bots.map((b) => ({ key: b.key, name: b.name, http: null, live: 'inconclusive' })),
       page: null,
-    };
+    });
   }
 
   const results = [];
@@ -150,5 +229,5 @@ export async function probeBotAccess(url, { fetchImpl = fetchPage, now = Date.no
     if (!page && answer.answer === 'ok') page = { html: answer.html, from: bot.key };
     results.push({ key: bot.key, name: bot.name, http: answer.http, live: liveResult(answer) });
   }
-  return { tested: true, control: control.http, bots: results, page };
+  return withGooglebot({ tested: true, control: control.http, bots: results, page });
 }

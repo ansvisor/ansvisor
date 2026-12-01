@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal } from 'lucide-react';
+import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal, Plug } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,6 +26,7 @@ import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
+import { useDataSourcesDismissed } from './_data-sources-panel';
 
 /**
  * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
@@ -107,22 +108,30 @@ export function PromptsExportButton({
  * used to fold under the Tracked Prompts bar). Each item does what its button
  * did; one the tab doesn't offer is left out. Prompts are managed on this
  * page itself, so the brand's Manage prompts page has no item here, and
- * Export CSV is an icon of its own beside it (PromptsExportButton).
+ * Export CSV is an icon of its own beside it (PromptsExportButton). While
+ * Suggestions' data sources panel is hidden, Connect data sources brings it
+ * back (owner, 30 Nov 2026).
  */
 export function PromptsMoreMenu({
   planHref,
   usage,
+  onShowSources,
 }: {
   /** Plan & usage; none on self-hosted, or before the counts are read. */
   planHref?: string;
   /** Show or hide the usage cards; left out off Tracked, where they don't show. */
   usage?: { open: boolean; onToggle: () => void; warning: LocationsWarning | null };
+  /** Brings the hidden data sources panel back, on Suggestions. */
+  onShowSources?: () => void;
 }) {
   const t = useTranslations('prompts.header');
   const tUsage = useTranslations('prompts.usage');
+  const tSources = useTranslations('prompts.dataSources');
   const format = useFormatter();
+  const sourcesHidden = useDataSourcesDismissed();
+  const showSources = onShowSources && sourcesHidden ? onShowSources : undefined;
   // Nothing to offer on this tab: no menu.
-  if (!planHref && !usage) return null;
+  if (!planHref && !usage && !showSources) return null;
   return (
     <DropdownMenu>
       <HeaderIconAction label={t('moreActions')}>
@@ -169,6 +178,13 @@ export function PromptsMoreMenu({
                 </span>
               )}
             </span>
+          </DropdownMenuItem>
+        )}
+        {showSources && (planHref || usage) && <DropdownMenuSeparator />}
+        {showSources && (
+          <DropdownMenuItem onClick={showSources} className="gap-2" data-action="show-sources">
+            <Plug />
+            {tSources('connectAll')}
           </DropdownMenuItem>
         )}
       </DropdownMenuContent>

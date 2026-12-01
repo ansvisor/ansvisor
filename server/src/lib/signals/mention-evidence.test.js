@@ -139,6 +139,15 @@ describe('mentionEvidence', () => {
     expect(reads.find((r) => r.columns.includes('response'))?.values).toEqual(['r3', 'r2', 'r9']);
   });
 
+  it('quotes an answer naming the brand by one of its other names (00575)', async () => {
+    tables.brands = [{ name: 'Acme Coffee Roasters Ltd', aliases: ['Acme Coffee'] }];
+    const [first] = await mentionEvidence('b1', ['p1'], {
+      now: new Date('2026-10-15T00:00:00Z'),
+      windowDays: 7,
+    });
+    expect(first.excerpt).toBe('For offices, Acme Coffee ships beans weekly.');
+  });
+
   it('quotes an older answer when the newest does not name the brand', async () => {
     tables.responses = [
       { id: 'r3', response: 'A list with no brand in it.' },

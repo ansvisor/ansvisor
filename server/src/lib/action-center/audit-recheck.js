@@ -1,6 +1,7 @@
 import supabaseAdmin from '../../config/supabase.js';
 import { resolve } from '../../config/action-engine.js';
 import { pageScope } from './basket-metrics.js';
+import { googleCheckOf, isGoogleCheck } from '../audit/google-eligibility.js';
 
 /**
  * Did a Site Audit fix take? (learning A2.) F01, F03 and F10 had no metric
@@ -25,7 +26,9 @@ const keyOf = (url) => pageScope([url]).keys[0] ?? null;
  * passes; a low-scored page (F01) when its score is past the low-score line
  * the signal is raised under. `{ pages, audited, passed }`: the pages it can
  * tell about, those audited again, those passing. Null for an action with no
- * such page.
+ * such page. A check of Google's AI Overviews & AI Mode eligibility
+ * (google-eligibility.js) is read from the audit's group, as "Mark fixed"
+ * left it when it was read again since.
  */
 export async function auditRecheck(action) {
   if (!action.completed_at) return null;
@@ -38,9 +41,11 @@ export async function auditRecheck(action) {
   );
   if (!targets.length) return null;
 
+  // The Google eligibility group is read only for a fix that names its checks.
+  const google = targets.some((t) => (t.checks ?? []).some(isGoogleCheck));
   const { data: audits, error } = await supabaseAdmin
     .from('site_audits')
-    .select('id, url, final_url, total_score')
+    .select(`id, url, final_url, total_score${google ? ', google_eligibility' : ''}`)
     .eq('brand_id', action.brand_id)
     .eq('status', 'completed')
     // A partial audit's AI-judged checks read n/a, which isn't the fix taking.
@@ -71,16 +76,26 @@ export async function auditRecheck(action) {
   }
 
   const checks = [...new Set(found.flatMap(({ target }) => target.checks))];
-  const { data: results, error: resultsError } = await supabaseAdmin
-    .from('audit_signal_results')
-    .select('audit_id, signal_key, status')
-    .in(
-      'audit_id',
-      found.map(({ audit }) => audit.id),
-    )
-    .in('signal_key', checks);
-  if (resultsError) throw new Error(`audit_signal_results: ${resultsError.message}`);
-  const statusOf = new Map((results ?? []).map((r) => [`${r.audit_id}|${r.signal_key}`, r.status]));
+  const signalChecks = checks.filter((key) => !isGoogleCheck(key));
+  const statusOf = new Map();
+  if (signalChecks.length) {
+    const { data: results, error: resultsError } = await supabaseAdmin
+      .from('audit_signal_results')
+      .select('audit_id, signal_key, status')
+      .in(
+        'audit_id',
+        found.map(({ audit }) => audit.id),
+      )
+      .in('signal_key', signalChecks);
+    if (resultsError) throw new Error(`audit_signal_results: ${resultsError.message}`);
+    for (const r of results ?? []) statusOf.set(`${r.audit_id}|${r.signal_key}`, r.status);
+  }
+  for (const { audit } of found) {
+    for (const key of checks.filter(isGoogleCheck)) {
+      const status = googleCheckOf(audit.google_eligibility, key)?.status;
+      if (status) statusOf.set(`${audit.id}|${key}`, status);
+    }
+  }
   const passed = found.filter(({ target, audit }) =>
     target.checks.every((key) => passes(key, statusOf.get(`${audit.id}|${key}`))),
   ).length;

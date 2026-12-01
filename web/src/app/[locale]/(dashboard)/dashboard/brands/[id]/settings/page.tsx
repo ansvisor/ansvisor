@@ -7,6 +7,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import {
   updateBrand,
   deleteBrand,
+  recountBrandMentions,
   setBrandShoppingMode,
   setBrandActive,
 } from '@/lib/actions/brand';
@@ -75,6 +76,7 @@ import { ClientLogoCard } from './_client-logo-card';
 import { PeopleTab } from './_people-tab';
 import { IntegrationsTab } from './_integrations-tab';
 import { trackingSnippetTag } from '@/lib/conversion-tracking';
+import { parseBrandAliases, sameBrandAliases } from '@/lib/brand-aliases';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 
 interface PageProps {
@@ -221,6 +223,8 @@ function GeneralTab({
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   const [name, setName] = useState(brand.name);
+  // Other names (00575), one comma-separated field.
+  const [otherNames, setOtherNames] = useState((brand.aliases ?? []).join(', '));
   const [logoUrl, setLogoUrl] = useState(brand.logoUrl ?? '');
   const [industry, setIndustry] = useState(brand.industry ?? '');
   const [description, setDescription] = useState(brand.description ?? '');
@@ -242,10 +246,14 @@ function GeneralTab({
     if (!name.trim()) return;
     const trimmedLogoUrl = logoUrl.trim();
     if (trimmedLogoUrl && !trimmedLogoUrl.match(/^https?:\/\/.+/)) return;
+    // Sent only when changed: a save that leaves them alone works before 00575 too.
+    const aliases = parseBrandAliases(otherNames);
+    const aliasesChanged = !sameBrandAliases(aliases, brand.aliases ?? []);
     setIsSaving(true);
     try {
       const updated = await updateBrand(brand.id, {
         name: name.trim(),
+        ...(aliasesChanged ? { aliases } : {}),
         logoUrl: trimmedLogoUrl || null,
         industry: industry || null,
         description: description || null,
@@ -256,6 +264,7 @@ function GeneralTab({
       onUpdate({
         name: updated.name,
         slug: updated.slug,
+        aliases: updated.aliases,
         logoUrl: updated.logoUrl,
         industry: updated.industry,
         description: updated.description,
@@ -264,7 +273,16 @@ function GeneralTab({
         siteType: updated.siteType,
         updatedAt: updated.updatedAt,
       });
-      toast.success(t('settings.saved'));
+      setOtherNames((updated.aliases ?? []).join(', '));
+      // A new name counts only new answers: the stored ones are counted again
+      // in the background, and the Visibility pages follow in a few minutes.
+      if (updated.name !== brand.name || aliasesChanged) {
+        const recount = await recountBrandMentions(brand.id).catch(() => null);
+        if (recount && 'started' in recount) toast.success(t('settings.recounting'));
+        else toast.warning(t('settings.recountFailed'));
+      } else {
+        toast.success(t('settings.saved'));
+      }
     } catch (err) {
       toast.error(caughtError(err, t('settings.errors.save')));
     } finally {
@@ -289,6 +307,17 @@ function GeneralTab({
               onChange={(e) => setName(e.target.value)}
               placeholder={t('brandNamePlaceholder')}
             />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="other-names">{t('settings.otherNames')}</Label>
+            <Input
+              id="other-names"
+              value={otherNames}
+              onChange={(e) => setOtherNames(e.target.value)}
+              placeholder={t('settings.otherNamesPlaceholder')}
+            />
+            <p className="text-xs text-muted-foreground">{t('settings.otherNamesHint')}</p>
           </div>
 
           <div className="space-y-2">

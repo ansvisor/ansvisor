@@ -79,6 +79,7 @@ vi.hoisted(() => {
 
 const { BrandVisibilityShellView } = await import('./shell');
 const { TabHeaderActions, useBrandRead, useBrandVisibilityShell } = await import('./shell-context');
+const { AnswersArrivingNote } = await import('./answers-arriving-note');
 const { TabDateRange } = await import('./tab-date-range');
 const { TabError } = await import('./tab-error');
 const { CitationsSkeleton, MentionsSkeleton, OverviewSkeleton } = await import('./tab-skeleton');
@@ -403,6 +404,68 @@ describe('Run All', () => {
     expect(
       dialog.querySelector<HTMLButtonElement>('[data-action="runAll.confirm"]')!.disabled,
     ).toBe(true);
+  });
+});
+
+/**
+ * While a run brings answers in, the band says how many are in of those
+ * expected, as Tracked Prompts does, and a tab with nothing to show says the
+ * same in place of "No data".
+ */
+describe('answers on their way', () => {
+  afterEach(() => window.localStorage.clear());
+
+  /** A tab with nothing to show yet: the note while a run goes on. */
+  function Empty() {
+    const { arriving } = useBrandVisibilityShell();
+    return <div data-testid="empty-tab">{arriving ? <AnswersArrivingNote /> : 'No data'}</div>;
+  }
+  const tab = () => container.querySelector('[data-testid="empty-tab"]')!.textContent;
+  const job = (current: number, total: number) => {
+    window.localStorage.setItem(
+      'aeo:tracking-job',
+      JSON.stringify({ jobId: 'j1', brandId: 'b1', startedAt: Date.now() }),
+    );
+    tracking.getJobStatus.mockReset().mockResolvedValue({
+      status: 'active',
+      progress: { current, total },
+      result: null,
+      failedReason: null,
+    });
+  };
+
+  it('counts the brand’s first answers in the band and the tab', async () => {
+    tracking.getTrackingWindow.mockResolvedValue({ ...window1, lastRunAt: null });
+    job(16, 300);
+    await render('/dashboard/mentions', <Empty />);
+    await act(async () => {});
+    expect(container.textContent).toContain('Your first answers are arriving (16 of 300)');
+    expect(tab()).toBe(
+      'Your first answers are arriving (16 of 300). This fills in when tracking finishes.',
+    );
+  });
+
+  it('says new answers are arriving for a brand that has some', async () => {
+    job(3, 40);
+    await render('/dashboard/citations', <Empty />);
+    await act(async () => {});
+    expect(tab()).toBe(
+      'New answers are arriving (3 of 40). The numbers here update when tracking finishes.',
+    );
+  });
+
+  it('says so for a run this browser didn’t start, without a count, and nothing without a run', async () => {
+    tracking.getTrackingWindow.mockResolvedValue({
+      ...window1,
+      activeRun: { startedAt: new Date().toISOString(), source: 'cron' },
+    });
+    await render('/dashboard/insights', <Empty />);
+    expect(tab()).toBe('New answers are arriving. The numbers here update when tracking finishes.');
+    tracking.getTrackingWindow.mockResolvedValue(window1);
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render('/dashboard/insights', <Empty />);
+    expect(tab()).toBe('No data');
   });
 });
 
