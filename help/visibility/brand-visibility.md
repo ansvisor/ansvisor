@@ -1,7 +1,7 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, overview tab, what to do first, next goal, do these first, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-01
@@ -133,3 +133,7 @@ The filters apply to everything on the tab except **Opportunities**, which lists
 2. In **By AI platform**, find the platform with the lowest score or the highlighted biggest drop: that's your next investment.
 3. Look at the suggested topics and prompts in **Opportunities**, and track one to three of them.
 4. From **Opportunities** under **Content** in the sidebar, open the opportunity for the topic that did worst this week and click **Build brief**.
+
+## While answers arrive
+
+While a tracking run goes on, a band under the tabs says so on every tab. For a run started in your browser, such as the first run after setup, **Track now** or **Run All**, it counts the answers in of those expected: **Your first answers are arriving (16 of 300)**, or **New answers are arriving (3 of 40)** for a brand that has answers. Once the pace shows, it adds about how long is left. A tab with nothing to show yet, such as Mentions or Citations, says the same instead of an empty state. The figures update when the run finishes. In the menu, a pulsing grey ring beside **Visibility** means **Sent · waiting for answers**.

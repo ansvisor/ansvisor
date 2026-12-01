@@ -175,6 +175,7 @@ function shellWith(over: Partial<Shell> = {}): Shell {
     dateRangeSlot: undefined,
     refreshes: 0,
     isRunning: false,
+    arriving: false,
     reportRunWindow: () => {},
     reportData: () => {},
     cache: createReadCache(),

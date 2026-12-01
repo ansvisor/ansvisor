@@ -34,6 +34,7 @@ import type { useMentionsExport } from './_use-mentions-export';
 import { scheduleRead } from './_read-delay';
 import { FilterSelect } from '@/components/brand-visibility/filter-select';
 import { readKey } from '@/components/brand-visibility/read-cache';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
 
@@ -106,7 +107,7 @@ export function MentionsListTab({
   const key =
     query && urlRead ? JSON.stringify([brandId, query, table, pager.page, version]) : null;
 
-  const { cache, shown } = useBrandVisibilityShell();
+  const { cache, shown, arriving } = useBrandVisibilityShell();
   // Kept by the filters, not the query: a range's query moves with the clock.
   const keptKey = readKey('mentionsList', brandId, filters, table, pager.page);
   const first = useRef(true);
@@ -313,6 +314,8 @@ export function MentionsListTab({
         <TableSkeleton />
       );
   else if (!loaded.list) body = <Message>{t('unavailable')}</Message>;
+  // A run brings answers in: not "no mentions".
+  else if (loaded.list.rows.length === 0 && arriving) body = <AnswersArrivingNote />;
   else if (loaded.list.rows.length === 0) body = <Message>{t('empty')}</Message>;
   else {
     // The last page stays on screen, dimmed, while a newer one is on its way.

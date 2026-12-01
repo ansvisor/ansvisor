@@ -685,7 +685,10 @@
     "minutesLeft": "~{minutes} دقيقة",
     "hoursLeft": "{hours, plural, zero {~# ساعة} one {~ساعة واحدة} two {~ساعتان} few {~# ساعات} many {~# ساعة} other {~# ساعة}}",
     "fillsIn": "سيتم ملء هذا عند اكتمال التتبع.",
-    "ready": "نتائجك الأولى جاهزة"
+    "ready": "نتائجك الأولى جاهزة",
+    "moreArriving": "إجابات جديدة قيد الوصول",
+    "moreQueued": "سيبدأ التتبع بمجرد أن يحين دوره",
+    "updates": "تُحدَّث الأرقام هنا عند اكتمال التتبع."
   },
   "managersOnly": {
     "suggestPrompts": "اطلب من مسؤول أو مدير إنشاء اقتراحات Prompts.",
@@ -941,7 +944,8 @@
       "agentWorking": "قيد التشغيل الآن",
       "agentNeedsOk": "في انتظار موافقتك",
       "agentRunFailed": "فشل آخر تشغيل له"
-    }
+    },
+    "waitingForAnswers": "تم الإرسال · بانتظار الإجابات"
   },
   "pageDots": {
     "reasons": {

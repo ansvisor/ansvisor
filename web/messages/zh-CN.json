@@ -685,7 +685,10 @@
     "minutesLeft": "约 {minutes} 分钟",
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
-    "ready": "您的首批结果已就绪"
+    "ready": "您的首批结果已就绪",
+    "moreArriving": "新的回答正在生成中",
+    "moreQueued": "轮到时将立即开始您的跟踪",
+    "updates": "跟踪完成后，此处的数据会更新。"
   },
   "managersOnly": {
     "suggestPrompts": "请联系管理员或经理生成 Prompt 建议。",
@@ -941,7 +944,8 @@
       "agentWorking": "当前正在运行",
       "agentNeedsOk": "正在等待您的确认",
       "agentRunFailed": "上次运行失败"
-    }
+    },
+    "waitingForAnswers": "已发送 · 等待回答"
   },
   "pageDots": {
     "reasons": {

@@ -685,7 +685,10 @@
     "minutesLeft": "~{minutes} dk.",
     "hoursLeft": "{hours, plural, one {~# saat} other {~# saat}}",
     "fillsIn": "Bu alan takip tamamlandığında doldurulur.",
-    "ready": "İlk sonuçlarınız hazır"
+    "ready": "İlk sonuçlarınız hazır",
+    "moreArriving": "Yeni yanıtlarınız geliyor",
+    "moreQueued": "Takibiniz sırası gelince hemen başlayacak",
+    "updates": "Buradaki sayılar takip tamamlandığında güncellenir."
   },
   "managersOnly": {
     "suggestPrompts": "Bir yönetici veya müdürden prompt önerileri oluşturmasını isteyin.",
@@ -941,7 +944,8 @@
       "agentWorking": "şu anda çalışıyor",
       "agentNeedsOk": "onayınızı bekliyor",
       "agentRunFailed": "son çalıştırması başarısız oldu"
-    }
+    },
+    "waitingForAnswers": "Gönderildi · yanıtlar bekleniyor"
   },
   "pageDots": {
     "reasons": {
