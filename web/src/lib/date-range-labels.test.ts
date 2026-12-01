@@ -68,12 +68,14 @@ describe('rangePresetPhrase', () => {
     expect(rangePresetPhrase('24h', common)).toBe('last 24 hours');
     expect(rangePresetPhrase('7d', common)).toBe('last 7 days');
     expect(rangePresetPhrase('custom', common)).toBe('selected range');
+    expect(rangePresetPhrase('all', common)).toBe('all time');
   });
 
   it('says the window in Turkish, so the Runs tooltip reads as one language', () => {
     const { common, tips } = words('tr', tr as unknown as typeof en);
     expect(rangePresetPhrase('24h', common)).toBe('son 24 saat');
     expect(rangePresetPhrase('30d', common)).toBe('son 30 gün');
+    expect(rangePresetPhrase('all', common)).toBe('tüm zamanlar');
     expect(tips('runs', { range: rangePresetPhrase('24h', common) })).toBe(
       'son 24 saat içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.',
     );

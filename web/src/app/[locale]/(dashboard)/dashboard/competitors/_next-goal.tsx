@@ -28,15 +28,19 @@ export type PeriodKind = 'week' | 'month' | 'other';
  * their card). First, it says how far behind the nearest follower is; on the
  * same score, that you're level. Scored on too few prompts, it says so and
  * sets no goal. `topics` is 'loading' while the head-to-head is read after
- * the page shows, null when there's none to show.
+ * the page shows, null when there's none to show. The eyebrow names the
+ * period the goal is set over, as Visibility's band does.
  */
 export function NextGoalCard({
   goal,
+  period,
   platform,
   topics,
   onCompare,
 }: {
   goal: NextGoal;
+  /** The picked range in words: "last 24 hours". */
+  period: string;
   platform: PlatformLever | null;
   topics: TopicLever[] | 'loading' | null;
   onCompare: (competitorId: string) => void;
@@ -50,7 +54,7 @@ export function NextGoalCard({
     'rounded-xl border border-green-600/25 bg-green-50/60 p-4 sm:p-5 dark:border-green-400/25 dark:bg-green-950/20';
   const eyebrow = (
     <p className="text-xs font-semibold tracking-wide text-green-700 dark:text-green-400">
-      {t('eyebrow')}
+      {t('eyebrow', { period })}
     </p>
   );
 

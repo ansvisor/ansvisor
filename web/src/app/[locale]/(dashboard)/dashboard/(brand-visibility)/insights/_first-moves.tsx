@@ -94,6 +94,8 @@ export function useFirstMovesHidden(brandId: string | undefined): {
 export function FirstMovesBand({
   brandId,
   period,
+  rangeLabel,
+  filtered = false,
   trend,
   competitors,
   comparison,
@@ -110,6 +112,17 @@ export function FirstMovesBand({
 }: {
   brandId: string;
   period: SincePeriod;
+  /**
+   * The range the goal is set over, in words ("last 24 hours"): named on the
+   * goal, as on Competitors, so a different goal there is never silent.
+   */
+  rangeLabel: string;
+  /**
+   * A topic, region or AI model filter is on: the goal is the filtered
+   * board's (the leaderboard's below it), and it says so. Competitors has
+   * no filters, so its goal is the unfiltered one.
+   */
+  filtered?: boolean;
   trend: VisibilityRateTrendData | null;
   competitors: CompetitorComparisonData | null;
   comparison: PromptComparison | null;
@@ -227,7 +240,7 @@ export function FirstMovesBand({
 
   const eyebrow = (
     <p className="text-xs font-semibold uppercase tracking-wide text-green-700 dark:text-green-400">
-      {tGoal('eyebrow')}
+      {tGoal(filtered ? 'eyebrowFiltered' : 'eyebrow', { period: rangeLabel })}
     </p>
   );
 

@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "{count, plural, one {dernière heure} other {# dernières heures}}",
       "days": "{count, plural, one {dernier jour} other {# derniers jours}}",
-      "selected": "période sélectionnée"
+      "selected": "période sélectionnée",
+      "all": "toute la période"
     }
   },
   "nav": {
@@ -18349,6 +18350,8 @@
     "trackedCompetitors": "Concurrents suivis",
     "selectToCompare": "Sélectionnez un concurrent pour afficher la comparaison directe.",
     "windowLastDays": "{days, plural, one {Les scores couvrent le dernier jour.} other {Les scores couvrent les # derniers jours.}}",
+    "windowLatestRun": "Les scores couvrent les dernières 24 heures : votre dernier suivi.",
+    "seeOnVisibility": "Ouvrir cette période dans Visibilité",
     "windowAllTime": "Les scores couvrent tout l'historique suivi.",
     "windowSelectedRange": "Les scores reflètent la période sélectionnée.",
     "card": {
@@ -18368,7 +18371,8 @@
       "changeTip": "Évolution du score de Visibilité par rapport à la période de même durée juste avant"
     },
     "goal": {
-      "eyebrow": "Votre prochain objectif",
+      "eyebrow": "Votre prochain objectif · {period}",
+      "eyebrowFiltered": "Votre prochain objectif · {period} · avec vos filtres",
       "pass": "Dépassez {competitor} et prenez la place #{rank}",
       "level": "À égalité avec {competitor} à la place #{rank}",
       "top": "Restez #1",

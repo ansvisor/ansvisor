@@ -106,8 +106,13 @@ export function sincePeriod(preset: string): SincePeriod {
   return preset === '30d' ? 'month' : 'other';
 }
 
-/** The board from the leaderboard's brands, ranked as Competitors ranks them (rankWithYou). */
-export function overviewBoard(brands: readonly RankedBrand[]): Board {
+/**
+ * The board from a competitor comparison's brands (getCompetitorComparison),
+ * yours among them, ranked by the grid's ranking (rankWithYou). The one
+ * board both Visibility's band and Competitors' next goal are set from, so
+ * the same comparison always gives the same goal on both pages.
+ */
+export function comparisonBoard(brands: readonly RankedBrand[]): Board {
   const own = brands.find((brand) => brand.isOwnBrand) ?? null;
   const rivals = brands.filter((brand) => !brand.isOwnBrand);
   return boardOf(
@@ -197,7 +202,7 @@ function opportunityMove(input: FirstMovesInput): FirstMove | null {
 }
 
 export function firstMoves(input: FirstMovesInput): FirstMoves {
-  const goal = input.brands ? nextGoal(overviewBoard(input.brands)) : null;
+  const goal = input.brands ? nextGoal(comparisonBoard(input.brands)) : null;
   const moves = [platformMove(goal, input), topicMove(input), opportunityMove(input)].filter(
     (move): move is FirstMove => move !== null,
   );

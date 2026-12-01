@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-02
+last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -39,6 +39,10 @@ Under the filters, a band shows what to do first. **Your next goal** names the b
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
 
 **Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices.
+
+## Your goal's period
+
+Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Over the same date range, **Competitors** sets the same goal, and the range carries between the two pages: **Head-to-Head** opens Competitors on this range, and **Open this period on Visibility** there opens this tab on its range. With a topic, region or AI model filter on, the goal adds **with your filters**: it's set over the filtered answers, like the **Leaderboard** below it, while Competitors has no filters, so its goal can differ.
 
 ## The summary line
 
@@ -77,7 +81,7 @@ The trend draws your Visibility over the date range next to your competitors' li
 
 The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.
 
-**Head-to-Head** opens the **Competitors** page. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
+**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page.
 
 ## By AI platform
 

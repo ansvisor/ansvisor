@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "آخر {count, plural, one {ساعة} two {ساعتين} few {# ساعات} other {# ساعة}}",
       "days": "آخر {count, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}",
-      "selected": "النطاق المحدد"
+      "selected": "النطاق المحدد",
+      "all": "كل الفترات"
     }
   },
   "nav": {
@@ -18330,6 +18331,8 @@
     "trackedCompetitors": "المنافسون المتتبعون",
     "selectToCompare": "حدد منافسًا لعرض مقارنة مباشرة وجهًا لوجه.",
     "windowLastDays": "{days, plural, zero {تغطي النتائج آخر # يوم.} one {تغطي النتائج آخر يوم.} two {تغطي النتائج آخر يومين.} few {تغطي النتائج آخر # أيام.} many {تغطي النتائج آخر # يومًا.} other {تغطي النتائج آخر # يوم.}}",
+    "windowLatestRun": "تغطي النتائج آخر 24 ساعة: أحدث تشغيل للتتبع.",
+    "seeOnVisibility": "افتح هذه الفترة في الظهور",
     "windowAllTime": "تغطي الدرجات كامل السجل المتتبع.",
     "windowSelectedRange": "تعكس الدرجات النطاق الزمني المحدد.",
     "card": {
@@ -18349,7 +18352,8 @@
       "changeTip": "تغيّر نتيجة الظهور مقارنةً بالفترة السابقة مباشرةً وبالطول نفسه"
     },
     "goal": {
-      "eyebrow": "هدفك التالي",
+      "eyebrow": "هدفك التالي · {period}",
+      "eyebrowFiltered": "هدفك التالي · {period} · مع عوامل التصفية",
       "pass": "تجاوز {competitor} واحصل على المرتبة #{rank}",
       "level": "متعادل مع {competitor} في المرتبة #{rank}",
       "top": "حافظ على المرتبة #1",

@@ -72,7 +72,8 @@ const FILTERS: Record<string, readonly RouteFilter[]> = {
   'prompts/tracked': [RANGE('range', PROMPT_RANGE_PRESETS)],
   'prompts/topics': [RANGE('range', PROMPT_RANGE_PRESETS)],
   'prompts/fan-outs': [RANGE('range', PROMPT_RANGE_PRESETS)],
-  competitors: [RANGE('preset', ['7d', '30d', '90d', 'all'])],
+  // The Overview's presets (lib/competitors/range.ts).
+  competitors: [RANGE('preset', ALL_DATE_PRESETS)],
 };
 
 /** Other words for a page, by id. */
