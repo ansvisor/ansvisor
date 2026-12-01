@@ -4,12 +4,13 @@ import { readMyHome } from '@/lib/my-home';
 
 /**
  * Everyone starts on their home (config/home.ts): Brand Visibility's
- * Overview once the workspace has answers, else Prompts › Tracked Prompts,
- * or Action Center › Today when neither is on their menu. A first run's job
- * (?jobId=, from setup after purchase) opens Tracked Prompts and comes along
- * for TrackingJobHandoff. A sign-in with no page asked for comes here with
- * ?start= (START_PATH): with the new Chat on, it opens where the person
- * chose in Settings › Appearance (readMyHome's `start`).
+ * Overview once the brand on screen has answers, else Prompts › Tracked
+ * Prompts, or Action Center › Today when neither is on their menu. A first
+ * run's job (?jobId=, from setup after purchase or a new brand) opens
+ * Tracked Prompts and comes along for TrackingJobHandoff. A sign-in with no
+ * page asked for comes here with ?start= (START_PATH): with the new Chat on,
+ * it opens where the person chose in Settings › Appearance (readMyHome's
+ * `start`).
  */
 export default async function DashboardPage({
   searchParams,

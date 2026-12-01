@@ -36,6 +36,7 @@ import {
   LANGUAGE_ITEMS,
 } from '@/config/prompt-options';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
+import { withJobId } from '@/config/home';
 import { getPlan, toPlanId, type PlanId } from '@/config/plans';
 import type { Brand } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -628,8 +629,10 @@ export default function NewBrandPage() {
         );
       }
 
+      // The first run's job, for the landing: Tracked Prompts shows its progress.
+      let jobId: string | null = null;
       try {
-        const { jobId } = await triggerTrackingCheck(createdBrand.id);
+        ({ jobId } = await triggerTrackingCheck(createdBrand.id));
         localStorage.setItem(
           'aeo:tracking-job',
           JSON.stringify({
@@ -650,8 +653,11 @@ export default function NewBrandPage() {
 
       BRAND_ADD.completed();
       toast.success(t('toasts.setupComplete'));
-      // The person's start page, Prompts › Tracked Prompts (config/home.ts).
-      router.push('/dashboard');
+      // The new brand's Tracked Prompts (config/home.ts): it has no answers
+      // yet, so never Visibility's Overview, even in a workspace that has.
+      // The run's job opens it as a first run's does (readMyHome); without
+      // one, the home reads this brand (the active brand's cookie).
+      router.push(withJobId('/dashboard', jobId));
     } catch (err) {
       BRAND_ADD.failed();
       toast.error(caughtError(err, t('errors.saveCompetitors')));

@@ -23,7 +23,8 @@ vi.mock('@/lib/actions/topic', () => ({ createTopics: vi.fn() }));
 const promptActions = vi.hoisted(() => ({ getPromptCapacity: vi.fn(), savePromptSet: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitor: vi.fn() }));
-vi.mock('@/lib/actions/tracking', () => ({ triggerTrackingCheck: vi.fn() }));
+const triggerTrackingCheck = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/tracking', () => ({ triggerTrackingCheck }));
 vi.mock('@/lib/actions/volumes', () => ({ bootstrapBrandVolumes: vi.fn() }));
 const suggestTopics = vi.hoisted(() => vi.fn());
 const detectSiteType = vi.hoisted(() => vi.fn());
@@ -55,7 +56,8 @@ const store = vi.hoisted(() => ({
   updateBrand: vi.fn(),
 }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => store }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { default: NewBrandPage } = await import('./page');
@@ -260,5 +262,41 @@ describe("the new brand page's brand_add flow", () => {
       ['flow_started', { flow: 'brand_add' }],
       ['flow_failed', { flow: 'brand_add', error_code: null }],
     ]);
+  });
+});
+
+/**
+ * Finish lands on the new brand's Tracked Prompts: with the first run's job,
+ * which /dashboard opens there whatever the workspace's other brands have,
+ * and without one on the home, which reads the brand on screen.
+ */
+describe("the new brand page's landing", () => {
+  async function finish() {
+    suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Coffee', prompts: ['best coffee beans'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
+    suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce: false });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    await clickContinue();
+    await clickButton('Skip & start tracking');
+  }
+
+  it('opens the dashboard with the first run’s job', async () => {
+    triggerTrackingCheck.mockResolvedValue({ jobId: 'job-1' });
+    await finish();
+    expect(triggerTrackingCheck).toHaveBeenCalledWith('b1');
+    expect(push).toHaveBeenCalledWith('/dashboard?jobId=job-1');
+  });
+
+  it('opens the dashboard without a job when the run didn’t start', async () => {
+    triggerTrackingCheck.mockRejectedValue(new Error('queue down'));
+    await finish();
+    expect(push).toHaveBeenCalledWith('/dashboard');
   });
 });
