@@ -412,6 +412,14 @@ describe('demoState', () => {
     ).toBe('fresh');
     expect(demoState(demo({ demo_version: DEMO_VERSION - 1 }), NOW)).toBe('stale');
     expect(demoState(demo({ demo_built_at: ago(DEMO_MAX_AGE_MS) }), NOW)).toBe('stale');
+    // A newer daily run is due since the build: rebuilt, so 24h reads have answers.
+    expect(
+      demoState(demo({ demo_built_at: '2026-10-27T07:30:00Z' }), new Date('2026-10-28T07:30:00Z')),
+    ).toBe('stale');
+    // Built after today's run: fresh until tomorrow's.
+    expect(
+      demoState(demo({ demo_built_at: '2026-10-28T07:30:00Z' }), new Date('2026-10-29T06:30:00Z')),
+    ).toBe('fresh');
     expect(demoState(demo({ demo_version: null, demo_built_at: ago(60_000) }), NOW)).toBe(
       'building',
     );
