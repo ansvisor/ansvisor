@@ -2019,7 +2019,7 @@
         },
         {
           "heading": "Chat and Workspace",
-          "text": "Two icons at the top of the main menu switch between **Chat** and **Workspace**; point at one to see its name. **Chat** shows the chat menu and opens Chat Home. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
+          "text": "Two icons at the top of the main menu switch between **Workspace** (left) and **Chat** (right); point at one to see its name. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. **Chat** shows the chat menu and opens Chat Home. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it."
         },
         {
           "heading": "Manage a chat",
