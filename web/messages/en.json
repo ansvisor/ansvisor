@@ -680,7 +680,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
-    "ready": "Your first results are ready"
+    "ready": "Your first results are ready",
+    "moreArriving": "New answers are arriving",
+    "moreQueued": "Your tracking starts as soon as its turn comes",
+    "updates": "The numbers here update when tracking finishes."
   },
   "managersOnly": {
     "suggestPrompts": "Ask an admin or a manager to generate prompt suggestions.",
@@ -936,7 +939,8 @@
       "agentWorking": "it is running now",
       "agentNeedsOk": "it is waiting for your OK",
       "agentRunFailed": "its last run failed"
-    }
+    },
+    "waitingForAnswers": "Sent · waiting for answers"
   },
   "pageDots": {
     "reasons": {

@@ -90,6 +90,9 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
 vi.mock('@/components/filters/date-range-filter', () => ({ DateRangeFilter: () => null }));
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// The brand's first run, as useFirstRun reads it; none unless a test sets one.
+const firstRun = vi.hoisted(() => ({ run: null as unknown }));
+vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun.run }));
 
 const { chatPage, chatPanel } = vi.hoisted(() => ({
   chatPage: vi.fn(),
@@ -444,6 +447,46 @@ describe('the grid by Visibility score, You in its place (UX audit CP-06)', () =
       ['', 'Tiny', true],
     ]);
     expect(grid.querySelector('[data-slot="you-card"]')!.textContent).toContain('You');
+  });
+});
+
+describe('the brand’s first run under way', () => {
+  beforeEach(() => {
+    // The competitor's timeline chart sizes itself; jsdom has no ResizeObserver.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    firstRun.run = null;
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('says the answers are arriving, with how many are in, not to run a tracking check', async () => {
+    firstRun.run = {
+      brandId: 'b1',
+      queued: false,
+      progress: { current: 16, total: 300 },
+      left: { minutes: 6 },
+    };
+    window.history.replaceState(null, '', '/?competitor=c1');
+    await render(false);
+    expect(container.textContent).toContain(
+      'Your first answers are arriving (16 of 300) · ~6 min. This fills in when tracking finishes.',
+    );
+    expect(container.textContent).not.toContain('Run a tracking check from Visibility');
+  });
+
+  it('says nothing of it once no first run goes on', async () => {
+    window.history.replaceState(null, '', '/?competitor=c1');
+    await render(false);
+    expect(container.textContent).not.toContain('Your first answers are arriving');
+    expect(container.textContent).toContain('Run a tracking check from Visibility');
   });
 });
 

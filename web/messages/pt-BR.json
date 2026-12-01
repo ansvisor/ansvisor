@@ -680,7 +680,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Isso é preenchido quando o rastreamento termina.",
-    "ready": "Seus primeiros resultados estão prontos"
+    "ready": "Seus primeiros resultados estão prontos",
+    "moreArriving": "Novas respostas estão chegando",
+    "moreQueued": "Seu rastreamento começa assim que chegar a vez dele",
+    "updates": "Os números aqui são atualizados quando o rastreamento termina."
   },
   "managersOnly": {
     "suggestPrompts": "Peça a um Administrador ou Gerente para gerar sugestões de prompts.",
@@ -936,7 +939,8 @@
       "agentWorking": "está em execução agora",
       "agentNeedsOk": "está aguardando sua confirmação",
       "agentRunFailed": "sua última execução falhou"
-    }
+    },
+    "waitingForAnswers": "Enviado · aguardando respostas"
   },
   "pageDots": {
     "reasons": {

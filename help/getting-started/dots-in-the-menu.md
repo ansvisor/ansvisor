@@ -1,10 +1,10 @@
 ---
 title: Dots in the menu
 route: /dashboard
-keywords: [menu dot, green dot, yellow dot, red dot, grey dot, new results, needs you, needs attention, working on it, settings dot, account menu dot]
+keywords: [menu dot, green dot, yellow dot, red dot, grey dot, grey ring, new results, needs you, needs attention, working on it, waiting for answers, settings dot, account menu dot]
 synonyms: [what does the dot mean, colored dot, notification dot, badge in the menu, unread]
 plan: all
-updated: 2026-11-30
+updated: 2026-12-01
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -27,7 +27,11 @@ A red dot with a **!** means something broke and needs fixing. It shows on **AI 
 
 ## Grey: Working on it
 
-A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), today's tracking is running (**Visibility** and **Tracked Prompts**), or an audit is running (**Audit**). It goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still.
+A grey dot that pulses means Ansvisor is working on it right now: an agent is running (**Agents**), the Content Agent is writing a page (**Editor**), or an audit is running (**Audit**).
+
+While tracking runs, **Visibility** and **Tracked Prompts** show a pulsing grey ring instead, **Sent · waiting for answers**: your prompts were sent to the AI engines and their answers are on the way. Visibility then says how many are in.
+
+Grey goes soon after the work ends. Everyone sees grey dots. If you have asked your device for less motion, it holds still.
 
 ## Areas and their tabs
 

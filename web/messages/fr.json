@@ -680,7 +680,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# heure} other {~# heures}}",
     "fillsIn": "Ceci se remplira une fois le suivi terminé.",
-    "ready": "Vos premiers résultats sont prêts"
+    "ready": "Vos premiers résultats sont prêts",
+    "moreArriving": "De nouvelles réponses arrivent",
+    "moreQueued": "Votre suivi commencera dès que son tour viendra",
+    "updates": "Les chiffres se mettront à jour une fois le suivi terminé."
   },
   "managersOnly": {
     "suggestPrompts": "Demandez à un Administrateur ou à un Gestionnaire de générer des suggestions de Prompts.",
@@ -936,7 +939,8 @@
       "agentWorking": "en cours d'exécution",
       "agentNeedsOk": "en attente de votre validation",
       "agentRunFailed": "sa dernière exécution a échoué"
-    }
+    },
+    "waitingForAnswers": "Envoyé · en attente des réponses"
   },
   "pageDots": {
     "reasons": {

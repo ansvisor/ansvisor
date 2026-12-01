@@ -680,7 +680,10 @@
     "minutesLeft": "約{minutes}分",
     "hoursLeft": "{hours, plural, other {約#時間}}",
     "fillsIn": "トラッキング完了後にここに表示されます。",
-    "ready": "最初の結果の準備ができました"
+    "ready": "最初の結果の準備ができました",
+    "moreArriving": "新しい回答が届いています",
+    "moreQueued": "順番が来次第、トラッキングが開始されます",
+    "updates": "トラッキング完了後、ここの数値が更新されます。"
   },
   "managersOnly": {
     "suggestPrompts": "Promptの提案を生成するには、管理者またはマネージャーに依頼してください。",
@@ -936,7 +939,8 @@
       "agentWorking": "現在実行中です",
       "agentNeedsOk": "あなたの承認を待っています",
       "agentRunFailed": "前回の実行が失敗しました"
-    }
+    },
+    "waitingForAnswers": "送信済み · 回答を待っています"
   },
   "pageDots": {
     "reasons": {

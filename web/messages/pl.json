@@ -680,7 +680,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# godzina} few {~# godziny} many {~# godzin} other {~# godzin}}",
     "fillsIn": "Te dane pojawią się po zakończeniu śledzenia.",
-    "ready": "Twoje pierwsze wyniki są gotowe"
+    "ready": "Twoje pierwsze wyniki są gotowe",
+    "moreArriving": "Pojawiają się nowe odpowiedzi",
+    "moreQueued": "Twoje śledzenie rozpocznie się, gdy tylko nadejdzie jego kolej",
+    "updates": "Liczby zaktualizują się po zakończeniu śledzenia."
   },
   "managersOnly": {
     "suggestPrompts": "Poproś Administratora lub Menedżera o wygenerowanie sugestii promptów.",
@@ -936,7 +939,8 @@
       "agentWorking": "jest teraz uruchomiony",
       "agentNeedsOk": "czeka na Twoją akceptację",
       "agentRunFailed": "jego ostatnie uruchomienie nie powiodło się"
-    }
+    },
+    "waitingForAnswers": "Wysłano · czekamy na odpowiedzi"
   },
   "pageDots": {
     "reasons": {

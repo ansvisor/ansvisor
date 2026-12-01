@@ -680,7 +680,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
-    "ready": "Uw eerste resultaten zijn gereed"
+    "ready": "Uw eerste resultaten zijn gereed",
+    "moreArriving": "Nieuwe antwoorden komen binnen",
+    "moreQueued": "Uw tracking start zodra het aan de beurt is",
+    "updates": "De cijfers hier worden bijgewerkt wanneer de tracking is voltooid."
   },
   "managersOnly": {
     "suggestPrompts": "Vraag een Beheerder of een Manager om promptsuggesties te genereren.",
@@ -936,7 +939,8 @@
       "agentWorking": "deze is nu actief",
       "agentNeedsOk": "deze wacht op uw akkoord",
       "agentRunFailed": "de laatste run is mislukt"
-    }
+    },
+    "waitingForAnswers": "Verzonden · wachten op antwoorden"
   },
   "pageDots": {
     "reasons": {
