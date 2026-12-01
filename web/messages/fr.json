@@ -19727,7 +19727,7 @@
     },
     "nav": {
       "label": "Sections des paramètres",
-      "back": "Paramètres",
+      "back": "Retour au Workspace",
       "backLabel": "Quitter les Paramètres et revenir à l'accueil",
       "billing": "Forfaits et facturation",
       "rolesAccess": "Équipe et accès",

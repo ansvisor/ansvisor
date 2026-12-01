@@ -19671,7 +19671,7 @@
     },
     "nav": {
       "label": "设置分区",
-      "back": "设置",
+      "back": "返回 Workspace",
       "backLabel": "退出设置并返回主页",
       "billing": "方案与账单",
       "rolesAccess": "团队与访问",

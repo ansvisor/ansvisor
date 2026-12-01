@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/src/components/layout/sidebar-settings-menu.tsx, web/src/components/settings/settings-nav.tsx]
 ---
-When you open Settings, the left menu lists Settings' sections in place of Ansvisor's areas. Click a section to open it; the one you're on is highlighted. **‹ Settings** at the top of the menu takes you back to your home page.
+When you open Settings, the left menu lists Settings' sections in place of Ansvisor's areas. Click a section to open it; the one you're on is highlighted. **‹ Back to Workspace** at the top of the menu takes you back to your home page.
 
 ## The groups
 

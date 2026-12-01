@@ -19721,7 +19721,7 @@
     },
     "nav": {
       "label": "Secciones de ajustes",
-      "back": "Ajustes",
+      "back": "Volver al Workspace",
       "backLabel": "Salir de Ajustes y volver al inicio",
       "billing": "Planes y facturación",
       "rolesAccess": "Equipo y acceso",

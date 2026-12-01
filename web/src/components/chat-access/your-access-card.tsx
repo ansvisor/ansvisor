@@ -56,7 +56,7 @@ export function YourAccessCard({ access }: { access: ChatAccess }) {
           <ul className="divide-y">
             {access.yourAccess.map((row) => (
               <li key={row.key} className="flex items-center gap-2 py-1.5">
-                <ClassBadge cls={row.class} className="w-16" />
+                <ClassBadge cls={row.class} className="min-w-20" />
                 <span className="min-w-0 flex-1">{t(`yourAccess.rows.${row.key}`)}</span>
                 <span
                   className={

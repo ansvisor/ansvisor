@@ -19727,7 +19727,7 @@
     },
     "nav": {
       "label": "Einstellungsbereiche",
-      "back": "Einstellungen",
+      "back": "Zurück zum Workspace",
       "backLabel": "Einstellungen verlassen und zur Startseite zurückkehren",
       "billing": "Tarife & Abrechnung",
       "rolesAccess": "Team & Zugriff",
