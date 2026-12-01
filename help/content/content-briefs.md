@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content brief, generate brief, brief generated, outline, target keywords, send to workflow, webhook settings]
 synonyms: [writing brief, article brief, content outline, brief for writers, rebuild brief]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -43,7 +43,7 @@ An opportunity's brief is written once and stays as it is. Once the page is in t
 
 ## Send it to your workflow
 
-In the opportunity's **…** menu, click **Send to Workflow**. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The button then reads **Send Again**. To send several at once, tick them on the list and click **Send All**.
+Click **Send to Workflow** in a row's **…** menu on the list or in the opportunity's panel, and confirm: the question names your webhook's site. Ansvisor sends the opportunity, the data behind it and its brief, if it has one, and its status becomes **Sent to Workflow**. The panel's button then reads **Send to Workflow again**. To send several at once, tick them on the list and click **Send N to Workflow**. With no webhook set up for opportunities, the list and its panel offer **Connect a workflow** instead.
 
 The webhook needs **Opportunity sent** ticked. An address that redirects isn't followed, so nothing is sent: use the address it redirects to.
 

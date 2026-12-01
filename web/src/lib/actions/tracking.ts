@@ -51,6 +51,7 @@ import type { ContentUsage } from '@/lib/content-usage';
 import { percentageChange } from '@/lib/metrics';
 import { parseChangeDrivers, whyChanged, type WhyChanged } from '@/lib/insights-drivers';
 import { parseTrendMarkers, type TrendMarkerData } from '@/lib/insights-trend';
+import { dailyTrendPoints, type DailyTrendPoint } from '@/lib/insights-trend-daily';
 import { parseTopicCompetitors, type TopicCompetitors } from '@/lib/insights-topics';
 import type { OpportunitySuggestion } from '@/lib/insights-opportunities';
 import {
@@ -81,6 +82,9 @@ import {
 } from '@/lib/insights-breakdown';
 import { competitorDomainRows } from '@/lib/competitor-merge';
 import { PLATFORM_LABELS } from '@/config/platform-labels';
+import { timed } from '@/lib/perf/read-timing';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { insightsWindowKey } from '@/lib/visibility-cache/keys';
 import {
   answerScore,
   competitorScoreIn,
@@ -673,7 +677,7 @@ const TRACKED_TOPIC_ROWS = 1000;
  */
 export async function getInsightsOpportunities(brandId: string): Promise<InsightsOpportunities> {
   try {
-    const read = await getPromptSuggestions(brandId);
+    const read = await timed('suggestions', () => getPromptSuggestions(brandId));
     if (!read.ok) return { suggestions: [], trackedTopicIds: [], contentUsage: null };
     // ChatGPT Business Hub's (00527) aren't rated for fit, which the card
     // ranks by: they stay in Prompts › Suggestions, and the card's states
@@ -695,7 +699,7 @@ export async function getInsightsOpportunities(brandId: string): Promise<Insight
         : [...new Set((data ?? []).map((r) => r.topic_id as string))];
     };
     const [trackedTopicIds, contentUsage] = await Promise.all([
-      readTrackedTopics(),
+      timed('trackedTopics', readTrackedTopics),
       // Only Suggest content uses it. The server still enforces the quota; an
       // unread one only leaves the button enabled.
       suggestions.length > 0 ? getContentUsage().catch(() => null) : Promise.resolve(null),
@@ -791,7 +795,42 @@ export interface InsightsData {
    * cached before it was added, which had none.
    */
   failedSections?: InsightsSection[];
+  /**
+   * The Same prompts comparison the changes above were measured on (null
+   * when there is none to use), so a section read again by itself is
+   * measured the same way (mergeInsightsSections). Absent from a result
+   * cached before it was added.
+   */
+  samePromptComparison?: SamePromptComparison | null;
   /** The run ledger, when the 24h window was anchored to it (`anchor24h`). */
+  trackingWindow: TrackingWindow | null;
+}
+
+/** The fields each lenient section fills in InsightsData. */
+export type InsightsSectionFields = Pick<
+  InsightsData,
+  | 'competitors'
+  | 'sov'
+  | 'trend'
+  | 'comparison'
+  | 'coverage'
+  | 'kpiSeries'
+  | 'platformChanges'
+  | 'platforms'
+  | 'whyChanged'
+  | 'trendMarkers'
+  | 'topicCompetitors'
+>;
+
+/** Some sections read again by themselves (getInsightsSections). */
+export interface InsightsSectionsData {
+  /** The fields of the sections whose read worked this time. */
+  sections: Partial<InsightsSectionFields>;
+  /** The Same prompts comparison, when 'comparison' was read and worked. */
+  samePromptComparison: SamePromptComparison | null;
+  /** The asked sections whose read failed again. */
+  failedSections: InsightsSection[];
+  /** The run ledger, as getInsightsData resolves it (`anchor24h`): a new run means a new window. */
   trackingWindow: TrackingWindow | null;
 }
 
@@ -941,6 +980,7 @@ type WindowedInsights = Pick<
   | 'whyChanged'
   | 'trendMarkers'
   | 'topicCompetitors'
+  | 'samePromptComparison'
   | 'failedSections'
 >;
 
@@ -965,6 +1005,118 @@ const EMPTY_SOV: ShareOfVoiceData = {
   trend: [],
 };
 
+/** Every section getInsightsData reads leniently, in the payload's order. */
+const INSIGHTS_SECTIONS: readonly InsightsSection[] = [
+  'competitors',
+  'sov',
+  'trend',
+  'comparison',
+  'coverage',
+  'kpiSeries',
+  'platforms',
+  'whyChanged',
+  'trendMarkers',
+  'topicCompetitors',
+];
+
+/** What each section reads, before the page's composition (platform table, Same prompts). */
+interface SectionValues {
+  competitors: CompetitorComparisonData;
+  sov: ShareOfVoiceData;
+  trend: VisibilityRateTrendData | null;
+  comparison: SamePromptComparison | null;
+  coverage: CoverageKpi | null;
+  kpiSeries: KpiSeriesDay[] | null;
+  platforms: Awaited<ReturnType<typeof getPlatformData>>;
+  whyChanged: Awaited<ReturnType<typeof getChangeDrivers>>;
+  trendMarkers: TrendMarkerData | null;
+  topicCompetitors: TopicCompetitors[] | null;
+}
+
+/** What a failed section stands in as: the empty shapes the page maps to "section hidden". */
+const SECTION_FALLBACK: { [S in InsightsSection]: SectionValues[S] } = {
+  competitors: EMPTY_COMPETITORS,
+  sov: EMPTY_SOV,
+  trend: null,
+  comparison: null,
+  coverage: null,
+  kpiSeries: null,
+  platforms: null,
+  whyChanged: null,
+  trendMarkers: null,
+  topicCompetitors: null,
+};
+
+const SECTION_LABEL: Record<InsightsSection, string> = {
+  competitors: 'competitor comparison',
+  sov: 'share of voice',
+  trend: 'visibility trend',
+  comparison: 'same-prompt comparison',
+  coverage: 'coverage',
+  kpiSeries: 'KPI sparklines',
+  platforms: 'platforms',
+  whyChanged: 'why it changed',
+  trendMarkers: 'trend markers',
+  topicCompetitors: 'topics vs competitors',
+};
+
+/**
+ * Read the given sections in parallel. Lenient mode: a failed one costs only
+ * itself (it stands in as its fallback and is listed in failedSections).
+ * Strict mode lets every error through.
+ */
+async function readSections(
+  brandId: string,
+  filterOpts: InsightsFilterArgs,
+  sections: readonly InsightsSection[],
+  { strict }: { strict: boolean },
+): Promise<{ values: Partial<SectionValues>; failedSections: InsightsSection[] }> {
+  const readers: { [S in InsightsSection]: () => Promise<SectionValues[S]> } = {
+    competitors: () => getCompetitorComparison(brandId, filterOpts),
+    sov: () => getShareOfVoiceData(brandId, filterOpts),
+    // The chart follows the same window as every other number on the page.
+    trend: () => getVisibilityRateTrend(brandId, filterOpts),
+    comparison: () => getSamePromptComparison(brandId, filterOpts),
+    coverage: () => getCoverageKpi(brandId, filterOpts),
+    kpiSeries: () => getKpiSeries(brandId, filterOpts),
+    platforms: () => getPlatformData(brandId, filterOpts),
+    whyChanged: () => getChangeDrivers(brandId, filterOpts),
+    trendMarkers: () => getTrendMarkers(brandId, filterOpts),
+    topicCompetitors: () => getTopicCompetitors(brandId, filterOpts),
+  };
+  const failedSections: InsightsSection[] = [];
+  const read = async <S extends InsightsSection>(section: S): Promise<[S, SectionValues[S]]> => {
+    try {
+      return [section, await timed(section, readers[section])];
+    } catch (err) {
+      if (strict) throw err;
+      console.error(`[insights] ${SECTION_LABEL[section]} failed`, err);
+      failedSections.push(section);
+      return [section, SECTION_FALLBACK[section]];
+    }
+  };
+  const entries = await Promise.all(sections.map(read));
+  return { values: Object.fromEntries(entries) as Partial<SectionValues>, failedSections };
+}
+
+/** The "By AI platform" fields, from its read and share of voice's per-platform shares. */
+function platformFields(
+  platformData: SectionValues['platforms'],
+  sov: ShareOfVoiceData,
+): Pick<InsightsData, 'platformChanges' | 'platforms'> {
+  return {
+    platformChanges: platformData?.changes ?? null,
+    platforms: platformData
+      ? platformTable(
+          platformData.rows,
+          platformData.changes ?? [],
+          sov.byPlatform,
+          resolveProvider,
+        )
+      : null,
+  };
+}
+
 /**
  * Read the windowed sections in parallel. Lenient mode is the page's normal
  * behaviour: a competitor, SoV or trend error costs its own card (the empty
@@ -977,90 +1129,86 @@ async function loadWindowedInsights(
   filterOpts: InsightsFilterArgs,
   { strict }: { strict: boolean },
 ): Promise<WindowedInsights> {
-  const failedSections: InsightsSection[] = [];
-  const lenient = <T>(
-    promise: Promise<T>,
-    fallback: T,
-    label: string,
-    section: InsightsSection,
-  ): Promise<T> =>
-    strict
-      ? promise
-      : promise.catch((err) => {
-          console.error(`[insights] ${label} failed`, err);
-          failedSections.push(section);
-          return fallback;
-        });
-
-  const [
-    summary,
-    competitors,
-    sov,
-    trend,
-    same,
-    coverage,
-    kpiSeries,
-    platformData,
-    drivers,
-    trendMarkers,
-    topicCompetitors,
-  ] = await Promise.all([
-    getInsightsSummary(brandId, filterOpts),
-    lenient(
-      getCompetitorComparison(brandId, filterOpts),
-      EMPTY_COMPETITORS,
-      'competitor comparison',
-      'competitors',
-    ),
-    lenient(getShareOfVoiceData(brandId, filterOpts), EMPTY_SOV, 'share of voice', 'sov'),
-    // The chart follows the same window as every other number on the page.
-    lenient<VisibilityRateTrendData | null>(
-      getVisibilityRateTrend(brandId, filterOpts),
-      null,
-      'visibility trend',
-      'trend',
-    ),
-    lenient(
-      getSamePromptComparison(brandId, filterOpts),
-      null,
-      'same-prompt comparison',
-      'comparison',
-    ),
-    lenient(getCoverageKpi(brandId, filterOpts), null, 'coverage', 'coverage'),
-    lenient(getKpiSeries(brandId, filterOpts), null, 'KPI sparklines', 'kpiSeries'),
-    lenient(getPlatformData(brandId, filterOpts), null, 'platforms', 'platforms'),
-    lenient(getChangeDrivers(brandId, filterOpts), null, 'why it changed', 'whyChanged'),
-    lenient(getTrendMarkers(brandId, filterOpts), null, 'trend markers', 'trendMarkers'),
-    lenient(
-      getTopicCompetitors(brandId, filterOpts),
-      null,
-      'topics vs competitors',
-      'topicCompetitors',
-    ),
+  const [summary, { values, failedSections }] = await Promise.all([
+    timed('summary', () => getInsightsSummary(brandId, filterOpts)),
+    readSections(brandId, filterOpts, INSIGHTS_SECTIONS, { strict }),
   ]);
+  const v = values as SectionValues;
+  const same = v.comparison;
+  const samePrompts = filterOpts.samePrompts !== false;
   const windowed = {
-    ...(comparisonWindows(filterOpts).prev ? { summary, sov } : withoutChanges(summary, sov)),
-    competitors,
-    trend,
-    coverage,
-    kpiSeries,
-    platformChanges: platformData?.changes ?? null,
-    platforms: platformData
-      ? platformTable(
-          platformData.rows,
-          platformData.changes ?? [],
-          sov.byPlatform,
-          resolveProvider,
-        )
-      : null,
-    whyChanged:
-      drivers &&
-      whyChanged(drivers, resolveProvider, { samePrompts: filterOpts.samePrompts !== false }),
-    trendMarkers,
-    topicCompetitors,
+    ...(comparisonWindows(filterOpts).prev
+      ? { summary, sov: v.sov }
+      : withoutChanges(summary, v.sov)),
+    competitors: v.competitors,
+    trend: v.trend,
+    coverage: v.coverage,
+    kpiSeries: v.kpiSeries,
+    ...platformFields(v.platforms, v.sov),
+    whyChanged: v.whyChanged && whyChanged(v.whyChanged, resolveProvider, { samePrompts }),
+    trendMarkers: v.trendMarkers,
+    topicCompetitors: v.topicCompetitors,
+    samePromptComparison: same,
     failedSections,
   };
-  return withPromptComparison(windowed, same, filterOpts.samePrompts !== false);
+  return withPromptComparison(windowed, same, samePrompts);
+}
+
+/**
+ * Read only the given sections again (Overview's retry of the ones that
+ * failed), leniently, and give their fields as getInsightsData does. Their
+ * changes are as each section measures them: the page re-measures them on
+ * Same prompts with the comparison it holds (mergeInsightsSections), so the
+ * comparison isn't read again for them.
+ */
+async function loadInsightsSections(
+  brandId: string,
+  filterOpts: InsightsFilterArgs,
+  sections: readonly InsightsSection[],
+): Promise<Omit<InsightsSectionsData, 'trackingWindow'>> {
+  const toRead = new Set(sections);
+  // The platform table's share column is share of voice's.
+  if (toRead.has('platforms')) toRead.add('sov');
+  const { values: v, failedSections: failed } = await readSections(
+    brandId,
+    filterOpts,
+    INSIGHTS_SECTIONS.filter((s) => toRead.has(s)),
+    { strict: false },
+  );
+  const failedSections = failed.filter((s) => sections.includes(s));
+  const ok = (s: InsightsSection) => sections.includes(s) && !failedSections.includes(s);
+  const samePrompts = filterOpts.samePrompts !== false;
+  const out: InsightsSectionsData['sections'] = {};
+  if (ok('competitors') && v.competitors) out.competitors = v.competitors;
+  if (ok('sov') && v.sov) {
+    // All time has no earlier period: no change (withoutChanges).
+    out.sov = comparisonWindows(filterOpts).prev ? v.sov : { ...v.sov, overallSovChange: null };
+  }
+  if (ok('trend')) out.trend = v.trend ?? null;
+  if (ok('comparison')) {
+    const same = v.comparison ?? null;
+    out.comparison = same && {
+      basis: samePrompts ? 'same' : 'all',
+      samePrompts: same.samePrompts,
+      newPrompts: same.newPrompts,
+      droppedPrompts: same.droppedPrompts,
+    };
+  }
+  if (ok('coverage')) out.coverage = v.coverage ?? null;
+  if (ok('kpiSeries')) out.kpiSeries = v.kpiSeries ?? null;
+  if (ok('platforms')) Object.assign(out, platformFields(v.platforms ?? null, v.sov ?? EMPTY_SOV));
+  if (ok('whyChanged')) {
+    out.whyChanged = v.whyChanged
+      ? whyChanged(v.whyChanged, resolveProvider, { samePrompts })
+      : null;
+  }
+  if (ok('trendMarkers')) out.trendMarkers = v.trendMarkers ?? null;
+  if (ok('topicCompetitors')) out.topicCompetitors = v.topicCompetitors ?? null;
+  return {
+    sections: out,
+    samePromptComparison: ok('comparison') ? (v.comparison ?? null) : null,
+    failedSections,
+  };
 }
 
 /** Coverage card (VIS-003): the answered prompts where the brand appeared. */
@@ -1413,28 +1561,31 @@ async function cachedAnchoredInsights(
   return compute();
 }
 
-export async function getInsightsData(
-  brandId: string,
-  opts: {
-    model?: string;
-    region?: string;
-    topicId?: string;
-    dateFrom?: string;
-    dateTo?: string;
-    days?: DayWindow;
-    /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
-    samePrompts?: boolean;
-    /** When the current view is filtered, check unfiltered data existence too. */
-    checkUnfiltered?: boolean;
-    /**
-     * The 24h preset: resolve the latest completed run here so the view can use
-     * its UTC day window (including topic-filtered daily rollups), without a
-     * separate client action request.
-     */
-    anchor24h?: boolean;
-  },
-): Promise<InsightsData> {
-  const trackingWindow = opts.anchor24h ? await getTrackingWindow(brandId).catch(() => null) : null;
+/** getInsightsData's options: the filters, and how the window is resolved. */
+interface InsightsReadOpts {
+  model?: string;
+  region?: string;
+  topicId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  days?: DayWindow;
+  /** "Compare: Same prompts" (VIS-002); on unless explicitly false. */
+  samePrompts?: boolean;
+  /** When the current view is filtered, check unfiltered data existence too. */
+  checkUnfiltered?: boolean;
+  /**
+   * The 24h preset: resolve the latest completed run here so the view can use
+   * its UTC day window (including topic-filtered daily rollups), without a
+   * separate client action request.
+   */
+  anchor24h?: boolean;
+}
+
+/** The window the Insights reads use: the 24h preset anchored to the run ledger. */
+async function resolveInsightsWindow(brandId: string, opts: InsightsReadOpts) {
+  const trackingWindow = opts.anchor24h
+    ? await timed('trackingWindow', () => getTrackingWindow(brandId)).catch(() => null)
+    : null;
   const anchored = trackingWindow?.anchored ?? null;
   const rollup24h = Boolean(opts.anchor24h && trackingWindow?.runDays);
 
@@ -1448,19 +1599,48 @@ export async function getInsightsData(
     previousDays: rollup24h ? (trackingWindow?.previousRunDays ?? undefined) : undefined,
     samePrompts: opts.samePrompts,
   };
+  return { trackingWindow, anchored, rollup24h, filterOpts };
+}
+
+export async function getInsightsData(
+  brandId: string,
+  opts: InsightsReadOpts,
+): Promise<InsightsData> {
+  const { trackingWindow, anchored, rollup24h, filterOpts } = await resolveInsightsWindow(
+    brandId,
+    opts,
+  );
 
   // All 24h reads use daily rollups for the latest run's UTC day(s), with
   // p_topic_id passed through when a topic is selected. Without a completed
   // run-day window, retain the existing raw, anchored fallback. Keep the cached
   // path until the rollup path's latency has been measured.
-  const windowedRead = rollup24h
-    ? loadWindowedInsights(brandId, filterOpts, { strict: false })
-    : anchored
-      ? cachedAnchoredInsights(brandId, filterOpts, anchored).catch((err) => {
-          console.error('[insights] cached 24h read failed, reading live', err);
-          return loadWindowedInsights(brandId, filterOpts, { strict: false });
-        })
-      : loadWindowedInsights(brandId, filterOpts, { strict: false });
+  // Timed whole ("windowed"), beside its parts: on a cache hit the parts
+  // don't run, so "windowed" alone shows what the cache saved.
+  const liveWindowed = () =>
+    rollup24h
+      ? loadWindowedInsights(brandId, filterOpts, { strict: false })
+      : anchored
+        ? cachedAnchoredInsights(brandId, filterOpts, anchored).catch((err) => {
+            console.error('[insights] cached 24h read failed, reading live', err);
+            return loadWindowedInsights(brandId, filterOpts, { strict: false });
+          })
+        : loadWindowedInsights(brandId, filterOpts, { strict: false });
+  // With VISIBILITY_CACHE_ENABLED, every window's figures go through the
+  // Visibility result cache (lib/visibility-cache), keyed to the brand's data
+  // version; off, or for a workspace it isn't on for, the reads above run as
+  // before. Read leniently there too: a failed section costs only its card,
+  // and a result with one is returned but never stored.
+  const windowedRead = timed('windowed', () =>
+    cachedVisibilityRead({
+      read: 'insights',
+      brandId,
+      key: insightsWindowKey(filterOpts, Boolean(anchored) && !rollup24h),
+      compute: () => loadWindowedInsights(brandId, filterOpts, { strict: false }),
+      live: liveWindowed,
+      storable: (windowed) => (windowed.failedSections ?? []).length === 0,
+    }),
+  );
 
   // Quota (tracked prompts) and the unfiltered check depend on the caller's
   // org and session, so they are read live on every open. The filters'
@@ -1469,8 +1649,10 @@ export async function getInsightsData(
   // beside this one, so the figures wait for neither.
   const [windowed, trackedPrompts, unfilteredHasData] = await Promise.all([
     windowedRead,
-    getTrackedPromptsKpi(brandId, filterOpts),
-    opts.checkUnfiltered ? brandHasResults(brandId) : Promise.resolve(null),
+    timed('trackedPrompts', () => getTrackedPromptsKpi(brandId, filterOpts)),
+    opts.checkUnfiltered
+      ? timed('hasResults', () => brandHasResults(brandId))
+      : Promise.resolve(null),
   ]);
 
   // insights_aggregates counts the same filtered set the summary shows, so it
@@ -1484,6 +1666,37 @@ export async function getInsightsData(
     hasAnyData,
     trackingWindow,
   };
+}
+
+/**
+ * Read only some of getInsightsData's sections again, with its options: the
+ * Overview's retry of the sections whose read failed, so a slow moment costs
+ * those reads again rather than the whole page's. The summary, quota and
+ * "has any data" are not read; the page keeps what it has for them.
+ *
+ * Read live and leniently (a partial result is never cached), through the
+ * member's session like getInsightsData, after the same brand check the
+ * cached 24h read makes.
+ */
+export async function getInsightsSections(
+  brandId: string,
+  opts: InsightsReadOpts,
+  sections: InsightsSection[],
+): Promise<InsightsSectionsData> {
+  const asked = INSIGHTS_SECTIONS.filter((s) => Array.isArray(sections) && sections.includes(s));
+  const { data: brand, error } = await (await dbClient())
+    .from('brands')
+    .select('id')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!brand) throw new Error('Brand not found');
+
+  const { trackingWindow, filterOpts } = await resolveInsightsWindow(brandId, opts);
+  if (asked.length === 0) {
+    return { sections: {}, samePromptComparison: null, failedSections: [], trackingWindow };
+  }
+  return { ...(await loadInsightsSections(brandId, filterOpts, asked)), trackingWindow };
 }
 
 /**
@@ -2456,12 +2669,22 @@ export async function getPromptVisibilitySummaries(
   return result;
 }
 
+/** A brand's active prompt, with where Run All asks it (UX-14). */
+export interface BrandPrompt {
+  id: string;
+  text: string;
+  category?: string;
+  platforms: string[];
+  /** The API models it is asked on. */
+  models: string[];
+  /** Its tracked locations; none is one untargeted answer per platform. */
+  regions: string[];
+}
+
 /**
- * Fetch active prompts for a brand (for the prompt selector).
+ * Fetch active prompts for a brand (for the prompt selector, and Run All's confirm).
  */
-export async function getBrandPrompts(
-  brandId: string,
-): Promise<{ id: string; text: string; category?: string; platforms: string[] }[]> {
+export async function getBrandPrompts(brandId: string): Promise<BrandPrompt[]> {
   const supabase = await dbClient();
 
   const { data: promptSets } = await supabase
@@ -2475,7 +2698,7 @@ export async function getBrandPrompts(
 
   const { data: prompts, error } = await supabase
     .from('prompts')
-    .select('id, text, category, platforms')
+    .select('id, text, category, platforms, models, regions')
     .in('prompt_set_id', setIds)
     .eq('is_active', true)
     .order('created_at', { ascending: false });
@@ -2487,6 +2710,8 @@ export async function getBrandPrompts(
     text: p.text as string,
     category: (p.category as string | null) ?? undefined,
     platforms: (p.platforms as string[]) ?? [],
+    models: (p.models as string[] | null) ?? [],
+    regions: (p.regions as string[] | null) ?? [],
   }));
 }
 
@@ -2661,6 +2886,7 @@ const SCRAPER_PROVIDER: Record<string, string> = {
   'grok-web': PLATFORM_LABELS['grok-web'],
   'perplexity-web': PLATFORM_LABELS['perplexity-web'],
   'gemini-web': PLATFORM_LABELS['gemini-web'],
+  'meta-ai-web': PLATFORM_LABELS['meta-ai-web'],
 };
 
 function resolveProvider(modelUsed: string | null | undefined, platform?: string | null): string {
@@ -3204,6 +3430,12 @@ export interface VisibilityRateTrendData {
    * expands cumulatively from the first row).
    */
   windowDays: number | null;
+  /**
+   * The Daily view (#2371): each day scored on its own answers, from the
+   * same rollup rows, over the same days as `points` (days in between
+   * without answers left empty).
+   */
+  daily: DailyTrendPoint[];
 }
 
 interface VisibilityRateTrendRow {
@@ -3459,7 +3691,14 @@ export async function getVisibilityRateTrend(
   const competitorIds = new Set((competitors ?? []).map((c) => c.id));
   const pinned = (pins?.insights_pinned_competitors ?? []).filter((id) => competitorIds.has(id));
 
-  return { entities, points, summary, pinned, windowDays };
+  return {
+    entities,
+    points,
+    summary,
+    pinned,
+    windowDays,
+    daily: dailyTrendPoints(rows, entityKeys, boundedFrom),
+  };
 }
 
 // ─── Head-to-Head Competitor Comparison ─────────────────────────────────────

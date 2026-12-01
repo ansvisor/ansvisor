@@ -28,6 +28,7 @@ export const IMPROVE_PLATFORM_LABELS = Object.fromEntries(
     'gemini-web',
     'copilot-web',
     'grok-web',
+    'meta-ai-web',
     'claude',
   ].map((id) => [id, engineName(id)]),
 );

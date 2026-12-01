@@ -61,6 +61,10 @@ describe('formatGoogleDays', () => {
   it('names the last day alone for all time', () => {
     expect(formatGoogleDays(null, '2026-10-16')).toBe('Oct 16');
   });
+
+  it('names the days in the interface language when given', () => {
+    expect(formatGoogleDays('2026-10-10', '2026-10-16', 'tr')).toBe('10 Eki – 16 Eki');
+  });
 });
 
 describe('organicRatio', () => {

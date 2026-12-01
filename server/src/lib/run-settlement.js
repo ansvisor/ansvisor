@@ -24,6 +24,7 @@
 import supabaseAdmin from '../config/supabase.js';
 import { refreshForCompletedRun } from './insights-rollups.js';
 import { logger } from './logger.js';
+import { requestVisibilityPrewarm } from './visibility-prewarm.js';
 
 export const COMPLETE_RATIO = 0.95;
 export const MIN_STAMP_RATIO = 0.5;
@@ -73,9 +74,10 @@ async function countRunPending(brandId, startedAt) {
  * unstamped rows, and a run that was superseded must not fire a pulse.
  */
 async function stampRun(brandId, runId, startedAt, resultCount) {
+  const completedAt = new Date().toISOString();
   const { data, error } = await supabaseAdmin
     .from('tracking_runs')
-    .update({ completed_at: new Date().toISOString(), result_count: resultCount })
+    .update({ completed_at: completedAt, result_count: resultCount })
     .eq('id', runId)
     .is('completed_at', null)
     .select('id');
@@ -93,7 +95,18 @@ async function stampRun(brandId, runId, startedAt, resultCount) {
   // stamp on purpose: a day enters the wide-window aggregates only once its
   // run completed, so mid-run partial counts never show. Best-effort inside —
   // a refresh failure never unstamps the run.
-  await refreshForCompletedRun(brandId, startedAt);
+  const refreshed = await refreshForCompletedRun(brandId, startedAt);
+
+  // Then the web app fills the Visibility cache from the fresh rollups
+  // (visibility-prewarm.js), so the first open after the run is served from
+  // it. Not waited for, and never throws: the stamp is done.
+  void requestVisibilityPrewarm({
+    brandId,
+    runId,
+    completedAt,
+    rollups: refreshed?.rollups === true,
+    perception: refreshed?.perception,
+  });
   return true;
 }
 

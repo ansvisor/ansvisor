@@ -40,7 +40,16 @@ vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, ...props }: { href: string }) => <a href={href} {...props} />,
 }));
 
+// The section's chart loads on its own (next/dynamic): a stand-in naming its stacks.
+vi.mock('next/dynamic', () => ({
+  default: () =>
+    function Bars({ series }: { series: { platforms: string[] } }) {
+      return <div data-slot="ai-value-bars">{series.platforms.join(',')}</div>;
+    },
+}));
+
 const { TrafficKpis } = await import('./_kpis');
+const { gaRevenueValue, shopifyValue } = await import('@/lib/__fixtures__/traffic-ai-value');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -127,6 +136,8 @@ async function render({
   src = sources(synced(), synced({ property: 'sc-domain:acme.example' })),
   sourcesFailed = false,
   canConnect = true,
+  conversionsOn = false,
+  locale = 'en',
 }: {
   preset?: DateRangePreset;
   dateWindow?: TrafficDateWindow;
@@ -135,10 +146,12 @@ async function render({
   src?: TrafficSources | null;
   sourcesFailed?: boolean;
   canConnect?: boolean;
+  conversionsOn?: boolean;
+  locale?: string;
 } = {}) {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <TrafficKpis
           brandId="b1"
           dateWindow={dateWindow}
@@ -151,6 +164,7 @@ async function render({
           onConnected={onConnected}
           onRangeChange={onRangeChange}
           rangeLabel="last 7 days"
+          conversionsOn={conversionsOn}
         />
       </NextIntlClientProvider>,
     );
@@ -172,6 +186,8 @@ describe('TrafficKpis', () => {
       (c) => c.querySelector('.truncate')?.textContent,
     );
     expect(labels).toEqual([
+      // What AI visits are worth, first (00570).
+      'AI revenue',
       'AI-referred visits',
       'Top platform',
       'Platforms',
@@ -261,6 +277,7 @@ describe('TrafficKpis', () => {
       ga: true,
       gsc: true,
       gscLatestDays: 1,
+      value: true,
     });
   });
 
@@ -273,6 +290,19 @@ describe('TrafficKpis', () => {
     expect(card('Key events from AI')).toContain('1Low sample25% of AI sessions');
     expect(card('Google clicks')).toContain('412−6%');
     expect(card('Google clicks')).toContain('Oct 16 · latest reported day');
+  });
+
+  it("writes Google's latest days in the interface language", async () => {
+    getTrafficGoogleTotals.mockResolvedValue({
+      ...TOTALS,
+      gsc: { ...TOTALS.gsc!, since: '2026-10-10', until: '2026-10-16' },
+    });
+    await render({
+      preset: '7d',
+      dateWindow: { dateFrom: '2026-10-11T12:30:00.000Z' },
+      locale: 'tr',
+    });
+    expect(card('Google clicks')).toContain('10 Eki – 16 Eki · latest reported days');
   });
 
   it("names a week's latest days, and a longer range's previous period", async () => {
@@ -288,7 +318,7 @@ describe('TrafficKpis', () => {
     expect(getTrafficGoogleTotals).toHaveBeenLastCalledWith(
       'b1',
       { dateFrom: '2026-09-18T12:30:00.000Z' },
-      { ga: true, gsc: true, gscLatestDays: null },
+      { ga: true, gsc: true, gscLatestDays: null, value: true },
     );
     expect(card('Google clicks')).toContain('438 in the previous period');
   });
@@ -370,7 +400,12 @@ describe('TrafficKpis', () => {
   it('shows each Google card as needing its source, with Connect', async () => {
     await render({ src: sources(notConnected, notConnected) });
     expect(getTrafficGoogleTotals).not.toHaveBeenCalled();
-    for (const label of ['AI share of traffic', 'Engaged visits', 'Key events from AI']) {
+    for (const label of [
+      'AI revenue',
+      'AI share of traffic',
+      'Engaged visits',
+      'Key events from AI',
+    ]) {
       expect(card(label)).toContain('—Needs Google Analytics');
     }
     expect(card('Google clicks')).toContain('—Needs Google Search Console');
@@ -378,7 +413,7 @@ describe('TrafficKpis', () => {
     const buttons = [...container.querySelectorAll('button')].filter(
       (b) => b.textContent === 'Connect',
     );
-    expect(buttons).toHaveLength(4);
+    expect(buttons).toHaveLength(5);
     act(() => buttons[0].click());
     expect(connect).toHaveBeenCalled();
   });
@@ -389,6 +424,7 @@ describe('TrafficKpis', () => {
       ga: false,
       gsc: true,
       gscLatestDays: 1,
+      value: true,
     });
     expect(card('Google clicks')).toContain('412');
   });
@@ -417,6 +453,7 @@ describe('TrafficKpis', () => {
       ga: true,
       gsc: true,
       gscLatestDays: 1,
+      value: true,
     });
     expect(card('AI share of traffic')).toContain('0.5%');
   });
@@ -435,6 +472,44 @@ describe('TrafficKpis', () => {
     getTrafficGoogleTotals.mockReturnValue(new Promise(() => {}));
     await render({ preset: 'all', dateWindow: {} });
     expect(card('AI share of traffic')).toBe('AI share of traffic—');
+  });
+
+  it('opens with AI revenue from Google Analytics, and Revenue from AI right under the cards', async () => {
+    getTrafficGoogleTotals.mockResolvedValue({ ...TOTALS, value: gaRevenueValue() });
+    await render({ preset: '30d', dateWindow: { dateFrom: '2026-10-30T12:30:00.000Z' } });
+    expect(card('AI revenue')).toContain('1,200+20%');
+    expect(card('AI revenue')).toContain('24 purchases · 3.00 per AI session');
+    expect(card('AI revenue')).toContain('Google Analytics · updated daily · data through Nov 28');
+    const section = container.querySelector('[data-slot="ai-value-section"]');
+    expect(section?.textContent).toContain('Revenue from AI');
+    // After the grid of cards.
+    const grid = container.querySelector('[data-slot="card"]')!.parentElement!;
+    expect(grid.compareDocumentPosition(section!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("reads the snippet's and Shopify's orders without Analytics when conversions are on", async () => {
+    getTrafficGoogleTotals.mockResolvedValue({ ga: null, gsc: null, value: shopifyValue() });
+    await render({ src: sources(notConnected, notConnected), conversionsOn: true });
+    expect(getTrafficGoogleTotals).toHaveBeenCalledWith('b1', DAY, {
+      ga: false,
+      gsc: false,
+      gscLatestDays: 1,
+      value: true,
+    });
+    expect(card('AI revenue')).toContain('€550+10%');
+    expect(card('AI revenue')).toContain('Shopify · live · last order');
+    expect(card('AI revenue')).not.toContain('Needs Google Analytics');
+    expect(container.querySelector('[data-slot="ai-value-section"]')?.textContent).toContain(
+      'Orders credited to the AI assistant that first sent the visitor',
+    );
+  });
+
+  it('keeps the connect card, and no section, with nothing to show without Analytics', async () => {
+    const { emptyValue } = await import('@/lib/__fixtures__/traffic-ai-value');
+    getTrafficGoogleTotals.mockResolvedValue({ ga: null, gsc: null, value: emptyValue() });
+    await render({ src: sources(notConnected, notConnected), conversionsOn: true });
+    expect(card('AI revenue')).toContain('—Needs Google Analytics');
+    expect(container.querySelector('[data-slot="ai-value-section"]')).toBeNull();
   });
 
   it("waits for the range's visits before writing AI share of traffic", async () => {

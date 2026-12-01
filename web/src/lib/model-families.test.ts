@@ -37,7 +37,7 @@ describe('modelFamilyValue', () => {
     expect(modelFamilyValue('chatgpt-web', stored)).toBe('gpt-5-3-mini,gpt-5-5');
     expect(modelFamilyValue('perplexity-web', stored)).toBe('sonar-pro');
     expect(modelFamilyValue('grok-web', stored)).toBe('grok-web');
-    // An unknown slug is not ChatGPT, though the page would name it so.
+    // An unknown slug is not ChatGPT.
     expect(modelFamilyValue('not-a-model', stored)).toBe('not-a-model');
     expect(modelFamilyValue('chatgpt-web,grok-web', stored)).toBe('chatgpt-web,grok-web');
   });

@@ -11,6 +11,8 @@ import messages from '../../../messages/en.json';
  * globals.css has a block for each, and reduced motion turns them off.
  */
 
+// Settings' dots, for the sidebar's Settings menu: a server read, none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
 vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
@@ -37,7 +39,7 @@ vi.mock('@/hooks/use-feature-gate', () => ({
 }));
 vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus: () => 'configured' }));
 vi.mock('@/lib/actions/chat-prefs', () => ({
-  saveChatRailOpen: vi.fn(async () => ({ ok: true })),
+  saveChatMenuOpen: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
@@ -94,9 +96,12 @@ async function render() {
   });
 }
 
+/** On the sidebar, Connect AI apps (a window, not a page of the menu's config) sits at its foot. */
+const ON_MENU = [...MAIN_ITEMS.map(([, motion]) => motion), 'plug'];
+
 /** Each main item's icon's motion, in menu order (null: an icon with none). */
 const mainMotions = () =>
-  [...container.querySelectorAll('[data-nav-item]:not([data-nav-item="child"])')].map((item) =>
+  [...container.querySelectorAll('[data-nav-item]')].map((item) =>
     item.querySelector('svg')!.getAttribute('data-nav-motion'),
   );
 
@@ -133,12 +138,12 @@ describe('the main items’ icon motions', () => {
 
   it('draws each main item’s icon with its motion, open and as icons alone', async () => {
     await render();
-    expect(mainMotions()).toEqual(MAIN_ITEMS.map(([, motion]) => motion));
+    expect(mainMotions()).toEqual(ON_MENU);
     expect(container.querySelector('aside')!.hasAttribute('data-icons-only')).toBe(false);
     act(() => useSidebarStore.setState({ isCollapsed: true }));
     // Icons alone, the motions wait for the menu to open over the page.
     expect(container.querySelector('aside')!.hasAttribute('data-icons-only')).toBe(true);
-    expect(mainMotions()).toEqual(MAIN_ITEMS.map(([, motion]) => motion));
+    expect(mainMotions()).toEqual(ON_MENU);
   });
 
   it('moves the active item’s icon too', async () => {
@@ -148,12 +153,10 @@ describe('the main items’ icon motions', () => {
     expect(reports.querySelector('svg')!.getAttribute('data-nav-motion')).toBe('lift');
   });
 
-  it('gives a submenu’s entries, and a locked item, no motion', async () => {
+  it('gives a locked item no motion', async () => {
     gate.isCloud = true;
     gate.features = ['content_editor'];
     await render();
-    expect(container.querySelectorAll('[data-nav-item="child"]').length).toBeGreaterThan(0);
-    expect(container.querySelector('[data-nav-item="child"] [data-nav-motion]')).toBeNull();
     const locked = [...container.querySelectorAll('aside span.cursor-not-allowed')];
     expect(locked.length).toBeGreaterThan(0);
     for (const item of locked) expect(item.querySelector('[data-nav-motion]')).toBeNull();

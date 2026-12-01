@@ -79,7 +79,7 @@ describe('setPromptsActive', () => {
     usedLocations = 48;
 
     await expect(setPromptsActive(['p1', 'p2'], true)).resolves.toEqual({ updated: 2 });
-    // Resuming also ends any wait for a spot (00535).
+    // Resuming also ends any wait (plan full) (00535).
     expect(writes).toEqual([{ is_active: true, waiting_since: null }]);
   });
 

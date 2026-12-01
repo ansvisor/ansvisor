@@ -4,14 +4,18 @@ import { describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
 /**
- * The auth pages' frame (the owner's options D and E, 2026-11-10): one
- * centred column, with a headline, the logo above the card and a line under
- * it as each page's choice. The old product pitch is gone.
+ * The auth pages' frame. Sign-up and log-in (the approved mockups,
+ * 2026-11-30) give it a title: no card, the logo in a square above the title,
+ * a Home link and the language button in the top bar, a fade behind the form.
+ * The other pages keep options D and E (2026-11-10): one centred column with
+ * a card, the logo above it or in the header. The old product pitch is gone.
  */
 
 vi.mock('next/image', () => ({
-  // eslint-disable-next-line @next/next/no-img-element -- a stand-in for next/image
-  default: ({ alt, src }: { alt: string; src: string }) => <img alt={alt} src={src} />,
+  default: ({ alt, src, className }: { alt: string; src: string; className?: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element -- a stand-in for next/image
+    <img alt={alt} src={src} className={className} />
+  ),
 }));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({
@@ -27,9 +31,12 @@ vi.mock('@/i18n/navigation', () => ({
       {children}
     </a>
   ),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
 }));
+vi.mock('@/lib/actions/ui-language', () => ({ setSignUpUiLanguage: vi.fn() }));
+vi.mock('sonner', () => ({ toast: { error: vi.fn() } }));
 
-const { AuthCard, AuthShell } = await import('./auth-shell');
+const { AuthCard, AuthShell, AuthTitleLink } = await import('./auth-shell');
 
 function html(node: React.ReactNode) {
   return renderToStaticMarkup(
@@ -37,6 +44,12 @@ function html(node: React.ReactNode) {
       {node}
     </NextIntlClientProvider>,
   );
+}
+
+function dom(node: React.ReactNode) {
+  const host = document.createElement('div');
+  host.innerHTML = html(node);
+  return host;
 }
 
 const count = (markup: string, needle: string) => markup.split(needle).length - 1;
@@ -47,9 +60,11 @@ const OLD_PITCH = [
   'Drive Growth.',
   'Monitor brand mentions and citations',
   'Discover new opportunities',
+  'Be the answer AI gives.',
+  'Tracks ChatGPT',
 ];
 
-describe('AuthShell', () => {
+describe('AuthShell, for a page with a card (forgot and reset password, consent)', () => {
   it('by default: the logo in the header, the card alone in the column', () => {
     const markup = html(
       <AuthShell
@@ -64,8 +79,8 @@ describe('AuthShell', () => {
     expect(markup).not.toContain('data-place="above-card"');
     expect(count(markup, 'src="/logo_light.svg"')).toBe(1);
     expect(count(markup, 'src="/logo_dark.svg"')).toBe(1);
-    expect(markup).not.toContain('data-slot="auth-headline"');
-    expect(markup).not.toContain('data-slot="auth-footnote"');
+    expect(markup).not.toContain('data-slot="auth-title"');
+    expect(markup).not.toContain('data-slot="auth-home"');
     expect(markup).toContain('max-w-[420px]');
     // The header's button is outlined, and the prompt beside it stays off phones.
     expect(markup).toMatch(/<a href="\/sign-in" class="[^"]*border-black\/10[^"]*">Sign in<\/a>/);
@@ -75,87 +90,38 @@ describe('AuthShell', () => {
     for (const line of OLD_PITCH) expect(markup).not.toContain(line);
   });
 
-  it('draws every slot a page asks for: headline, logo above the card and footnote', () => {
+  it('puts the logo above the card, and none in the header', () => {
     const markup = html(
       <AuthShell
         prompt="Don't have an account?"
         cta={{ href: '/sign-up', label: 'Sign up' }}
-        headline="Be the answer AI gives."
-        footnote="Tracks ChatGPT · Claude"
         brandAboveCard
       >
         <p>the card</p>
       </AuthShell>,
     );
-    expect(markup).toMatch(/<h1 data-slot="auth-headline"[^>]*>Be the answer AI gives\.<\/h1>/);
-    expect(markup).toMatch(/<p data-slot="auth-footnote"[^>]*>Tracks ChatGPT · Claude<\/p>/);
-    // The logo moves above the card: none in the header.
     expect(markup).toContain('data-place="above-card"');
     expect(markup).not.toContain('data-place="header"');
-    // Above the card, the headline, the card, then the footnote.
-    const order = ['data-place="above-card"', 'auth-headline', 'the card', 'auth-footnote'].map(
-      (needle) => markup.indexOf(needle),
-    );
-    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(markup.indexOf('data-place="above-card"')).toBeLessThan(markup.indexOf('the card'));
     // With the logo off the header, the prompt shows on phones too.
     expect(markup).toMatch(/<span class="text-muted-foreground">Don&#x27;t have an account\?/);
-    for (const line of OLD_PITCH) expect(markup).not.toContain(line);
   });
 
-  it('raises the card on a soft shadow, except under a headline (sign-up)', () => {
+  it('raises the card on a soft shadow', () => {
     const raised = html(
       <AuthShell brandAboveCard>
-        <AuthCard title="Sign in">
+        <AuthCard title="Reset your password">
           <p>form</p>
         </AuthCard>
       </AuthShell>,
     );
     expect(raised).toContain('data-card="raised"');
     expect(raised).toMatch(/data-slot="auth-card" class="[^"]*in-data-\[card=raised\]:shadow-/);
-    const flat = html(
-      <AuthShell headline="Be the answer AI gives.">
-        <AuthCard>
-          <p>form</p>
-        </AuthCard>
-      </AuthShell>,
-    );
-    expect(flat).toContain('data-card="flat"');
-  });
-
-  it('draws nothing behind the page unless asked: the agent animation, before the content', () => {
-    const none = html(
-      <AuthShell>
-        <p>the card</p>
-      </AuthShell>,
-    );
-    expect(none).not.toContain('agent-backdrop');
-    for (const [backdrop, slot] of [['agent', 'agent-backdrop']] as const) {
-      const host = document.createElement('div');
-      host.innerHTML = html(
-        <AuthShell backdrop={backdrop}>
-          <p>the card</p>
-        </AuthShell>,
-      );
-      const shell = host.querySelector('[data-card]')!;
-      // First in the frame, so the header, the column and the footer (z-10) sit above it.
-      expect(shell.firstElementChild!.getAttribute('data-slot')).toBe(slot);
-      expect(shell.firstElementChild!.getAttribute('aria-hidden')).toBe('true');
-      expect(shell.firstElementChild!.getAttribute('class')).toContain('pointer-events-none');
-      for (const part of shell.querySelectorAll(':scope > header, :scope > main, :scope > footer'))
-        expect(part.className).toMatch(/\brelative z-10\b/);
-    }
   });
 
   it('marks the text, links and card the backdrops keep clear of', () => {
-    const host = document.createElement('div');
-    host.innerHTML = html(
-      <AuthShell
-        prompt="Already have an account?"
-        cta={{ href: '/sign-in', label: 'Sign in' }}
-        headline="Be the answer AI gives."
-        footnote="Tracks ChatGPT · Claude"
-        backdrop="agent"
-      >
+    const host = dom(
+      <AuthShell prompt="Already have an account?" cta={{ href: '/sign-in', label: 'Sign in' }}>
         <p>the card</p>
       </AuthShell>,
     );
@@ -169,12 +135,7 @@ describe('AuthShell', () => {
       'Already have an account?',
       `© ${new Date().getFullYear()} Ansvisor. Open so`,
     ]);
-    // In the column: the headline, the card and the line under it.
-    expect(marked('column')).toEqual([
-      'Be the answer AI gives.',
-      'the card',
-      'Tracks ChatGPT · Claude',
-    ]);
+    expect(marked('column')).toEqual(['the card']);
   });
 
   it('widens the column for a card with more to say', () => {
@@ -186,32 +147,174 @@ describe('AuthShell', () => {
     expect(markup).toContain('max-w-lg');
     expect(markup).not.toContain('max-w-[420px]');
   });
+});
 
+describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
+  const page = (languages?: { options: ('en' | 'tr' | 'de')[]; selected: 'en' | 'tr' | 'de' }) =>
+    dom(
+      <AuthShell
+        title="Create an Ansvisor account"
+        subtitle={
+          <>
+            Already have an account? <AuthTitleLink href="/sign-in">Log in</AuthTitleLink>.
+          </>
+        }
+        languages={languages}
+        backdrop="agent"
+      >
+        <form data-testid="form">the form</form>
+      </AuthShell>,
+    );
+
+  it('has a Home link to the website at the start of the top bar, its arrow turned in RTL', () => {
+    const host = page();
+    const home = host.querySelector<HTMLAnchorElement>('header > [data-slot="auth-home"]')!;
+    expect(home.getAttribute('href')).toBe('https://ansvisor.com');
+    expect(home.textContent).toBe('Home');
+    expect(home.querySelector('svg')!.getAttribute('class')).toContain('rtl:rotate-180');
+    expect(host.querySelector('header')!.firstElementChild).toBe(home);
+    // No logo and name in the header, and no button to the other page there.
+    expect(host.querySelector('[data-slot="auth-brand"]')).toBeNull();
+    expect(host.querySelector('header')!.textContent).toBe('Home');
+  });
+
+  it('heads the form with the logo in a square, the title, and the line 20px under it', () => {
+    const host = page();
+    const title = host.querySelector('[data-slot="auth-title"]')!;
+    const [mark, h1, line] = [...title.children];
+    expect(mark.getAttribute('data-slot')).toBe('auth-mark');
+    expect(mark.getAttribute('class')).toContain('size-13');
+    expect(mark.getAttribute('class')).toContain('bg-card');
+    expect(mark.getAttribute('class')).toMatch(/(^| )border( |$)/);
+    // The real logo, one per theme.
+    expect([...mark.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual([
+      '/logo_light.svg',
+      '/logo_dark.svg',
+    ]);
+    expect(h1.tagName).toBe('H1');
+    expect(h1.textContent).toBe('Create an Ansvisor account');
+    expect(h1.getAttribute('class')).toContain('font-[family-name:var(--font-jakarta)]');
+    expect(h1.getAttribute('class')).toContain('text-[30px]');
+    expect(line.getAttribute('data-slot')).toBe('auth-subtitle');
+    expect(line.getAttribute('class')).toMatch(/(^| )mt-5( |$)/);
+    expect(line.textContent).toBe('Already have an account? Log in.');
+    expect(line.querySelector('a')!.getAttribute('href')).toBe('/sign-in');
+    expect(host.querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('puts the form straight on the page, 480px wide, with no card and a fade behind it', () => {
+    const host = page();
+    const shell = host.querySelector('[data-card]')!;
+    expect(shell.getAttribute('data-card')).toBe('none');
+    expect(host.querySelector('[data-slot="auth-card"]')).toBeNull();
+    const column = host.querySelector('[data-slot="auth-column"]')!;
+    expect(column.getAttribute('class')).toContain('max-w-[480px]');
+    expect(column.getAttribute('class')).toContain('w-full');
+    // The title, then the form.
+    expect(column.querySelector('[data-slot="auth-title"] ~ div [data-testid="form"]')).not.toBe(
+      null,
+    );
+    // The fade: from the page's own colour, set for each theme, to clear, under the form.
+    const fade = column.querySelector('[data-slot="auth-fade"]')!;
+    expect(fade.getAttribute('aria-hidden')).toBe('true');
+    expect(fade.getAttribute('class')).toContain(
+      'bg-[radial-gradient(closest-side,var(--auth-page)_65%,transparent)]',
+    );
+    expect(fade.getAttribute('class')).toContain('-z-10');
+    expect(fade.getAttribute('class')).toContain('pointer-events-none');
+    expect(shell.getAttribute('class')).toContain('[--auth-page:#f7f5f1]');
+    expect(shell.getAttribute('class')).toContain('dark:[--auth-page:var(--background)]');
+    expect(shell.getAttribute('class')).toContain('bg-(--auth-page)');
+    // Taller content makes the page longer: it scrolls, never clips.
+    expect(shell.getAttribute('class')).toContain('min-h-svh');
+    expect(shell.getAttribute('class')).not.toMatch(/(^| )h-(svh|screen|dvh)( |$)/);
+  });
+
+  it('keeps the agent animation behind everything', () => {
+    const shell = page().querySelector('[data-card]')!;
+    expect(shell.firstElementChild!.getAttribute('data-slot')).toBe('agent-backdrop');
+    for (const part of shell.querySelectorAll(':scope > header, :scope > main, :scope > footer'))
+      expect(part.className).toMatch(/\brelative z-10\b/);
+  });
+
+  it('shows the language button only while more than one language is offered', () => {
+    expect(page().querySelector('[data-slot="auth-language"]')).toBeNull();
+    expect(
+      page({ options: ['en'], selected: 'en' }).querySelector('[data-slot="auth-language"]'),
+    ).toBeNull();
+    const host = page({ options: ['en', 'tr', 'de'], selected: 'tr' });
+    const button = host.querySelector('header [data-slot="auth-language"]')!;
+    expect(button.textContent).toBe('Türkçe');
+    expect(button.getAttribute('aria-label')).toBe('Language: Türkçe');
+    // At the end of the top bar.
+    expect(host.querySelector('header')!.lastElementChild!.contains(button)).toBe(true);
+  });
+
+  it('marks the Home link, the language button, the title and the form to keep clear', () => {
+    const host = page({ options: ['en', 'tr'], selected: 'en' });
+    const marked = (value: string) =>
+      [...host.querySelectorAll(`[data-keep-clear="${value}"]`)].map((el) =>
+        (el.textContent ?? '').trim().slice(0, 24),
+      );
+    expect(marked('')).toEqual([
+      'Home',
+      'English',
+      `© ${new Date().getFullYear()} Ansvisor. Open so`,
+    ]);
+    expect(marked('column')).toEqual(['Create an Ansvisor accou', 'the form']);
+  });
+
+  it('has no headline, footnote or pitch', () => {
+    const markup = page().innerHTML;
+    for (const line of OLD_PITCH) expect(markup).not.toContain(line);
+    expect(markup).not.toContain('auth-headline');
+    expect(markup).not.toContain('auth-footnote');
+  });
+});
+
+describe('AuthShell, on every page', () => {
   it('keeps the footer: copyright, licence, terms and privacy', () => {
-    const markup = html(
+    for (const markup of [
+      html(
+        <AuthShell>
+          <p>the card</p>
+        </AuthShell>,
+      ),
+      html(
+        <AuthShell title="Log in to Ansvisor">
+          <p>the form</p>
+        </AuthShell>,
+      ),
+    ]) {
+      expect(markup).toContain(`© ${new Date().getFullYear()} Ansvisor. Open source under`);
+      expect(markup).toContain('>MIT license</a>');
+      expect(markup).toContain('>Terms</a>');
+      expect(markup).toContain('>Privacy</a>');
+    }
+  });
+
+  it('draws nothing behind the page unless asked', () => {
+    const none = html(
       <AuthShell>
         <p>the card</p>
       </AuthShell>,
     );
-    expect(markup).toContain(`© ${new Date().getFullYear()} Ansvisor. Open source under`);
-    expect(markup).toContain('>MIT license</a>');
-    expect(markup).toContain('>Terms</a>');
-    expect(markup).toContain('>Privacy</a>');
+    expect(none).not.toContain('agent-backdrop');
   });
 });
 
 describe('AuthCard', () => {
   it('heads the card with its title and subtitle', () => {
     const markup = html(
-      <AuthCard title="Sign in" subtitle="Welcome back!">
+      <AuthCard title="Reset your password" subtitle="Enter your email">
         <p>form</p>
       </AuthCard>,
     );
-    expect(markup).toMatch(/<h1[^>]*>Sign in<\/h1>/);
-    expect(markup).toContain('Welcome back!');
+    expect(markup).toMatch(/<h1[^>]*>Reset your password<\/h1>/);
+    expect(markup).toContain('Enter your email');
   });
 
-  it('has no heading of its own without a title (under a shell headline)', () => {
+  it('has no heading of its own without a title', () => {
     const markup = html(
       <AuthCard>
         <p>form</p>
@@ -223,8 +326,27 @@ describe('AuthCard', () => {
 });
 
 describe('the auth messages', () => {
-  it('no longer carry the old pitch or the sign-up card subtitle', () => {
-    expect(messages.auth).not.toHaveProperty('pitch');
-    expect(messages.auth).not.toHaveProperty('signUpSubtitle');
+  it('no longer carry the old pitch, headline, footnote, welcome line or Language field', () => {
+    for (const key of [
+      'pitch',
+      'signUpSubtitle',
+      'signUpHeadline',
+      'tracksEngines',
+      'signInSubtitle',
+      'orContinueWith',
+      'language',
+      'hasAccount',
+      'noAccount',
+      'signingIn',
+    ])
+      expect(messages.auth).not.toHaveProperty(key);
+  });
+
+  it('say Log in on the log-in page and in the links to it', () => {
+    expect(messages.auth.logInTitle).toBe('Log in to Ansvisor');
+    expect(messages.auth.logIn).toBe('Log in');
+    expect(messages.auth.hasAccountLine).toBe('Already have an account? <link>Log in</link>.');
+    expect(messages.auth.noAccountLine).toBe("Don't have an account? <link>Sign up</link>.");
+    expect(messages.auth.signUpTitle).toBe('Create an Ansvisor account');
   });
 });

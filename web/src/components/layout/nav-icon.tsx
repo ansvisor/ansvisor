@@ -7,6 +7,7 @@ import {
   Globe,
   LineChart,
   Megaphone,
+  Plug,
   Sparkles,
   Target,
   Users,
@@ -28,7 +29,8 @@ export type NavIconMotion =
   | 'write'
   | 'lift'
   | 'swing'
-  | 'nudge';
+  | 'nudge'
+  | 'plug';
 
 type Icon = ComponentType<{ className?: string }>;
 
@@ -44,6 +46,7 @@ export const NAV_ICON_MOTIONS: ReadonlyMap<Icon, NavIconMotion> = new Map<Icon, 
   [FileBarChart, 'lift'], // Reports: the page lifts a little.
   [Gauge, 'swing'], // Site Audit: the needle swings back and settles.
   [Users, 'nudge'], // Competitors: the two people shift a little.
+  [Plug, 'plug'], // Connect AI apps: the plug lifts into its socket, its cable stretching after it.
 ]);
 
 /** A main menu item's icon, with its motion. */

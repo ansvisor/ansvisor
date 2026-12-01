@@ -30,12 +30,15 @@ export function SuggestionsTab({
   onAccepted,
   onAddTopic,
   limitActions,
+  onCountChange,
 }: {
   brandId: string;
   onAccepted?: () => void;
   /** "Add a topic" on a brand without one: the page's Topics tab, with Add Topic open. */
   onAddTopic?: () => void;
   limitActions?: React.ReactNode;
+  /** The open suggestions, counted: the count beside the page's Suggestions tab. */
+  onCountChange?: (count: number) => void;
 }) {
   // undefined while loading; null when the read failed — both render nothing
   // source-related, so a status failure never gets in the way of suggestions.
@@ -74,6 +77,7 @@ export function SuggestionsTab({
         onAddTopic={onAddTopic}
         sourceStates={states ?? null}
         limitActions={limitActions}
+        onCountChange={onCountChange}
       />
     </>
   );

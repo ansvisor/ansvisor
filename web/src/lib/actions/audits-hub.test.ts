@@ -54,10 +54,11 @@ afterEach(() => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('getAuditHub', () => {
-  it('asks for the pages, quota, trend and cards at once', async () => {
+  it('asks for the pages, quota, trend, cards and latest run at once', async () => {
     const hub = getAuditHub(BRAND);
     await settle();
     expect(started.sort()).toEqual([
+      '/api/audits/auto-runs/latest',
       '/api/audits/overview',
       '/api/audits/pages',
       '/api/audits/quota',
@@ -69,6 +70,7 @@ describe('getAuditHub', () => {
       quota: { used: 1, running: 0, limit: 100, remaining: 99 },
       trend: { primaryDomain: 'acme.com', points: [] },
       overview: { pages: 0 },
+      latestRun: { id: 'run-1' },
     });
   });
 

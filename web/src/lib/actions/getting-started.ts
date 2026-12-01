@@ -19,6 +19,11 @@ import {
   type GettingStartedStatus,
 } from '@/lib/getting-started/steps';
 import { assertWritable } from '@/lib/subscription-guard';
+import {
+  PROMPTS_GUIDE_MARKED,
+  isPromptsGuideStep,
+  promptsGuideRecordKey,
+} from '@/lib/prompts-guide';
 
 /** What the database says when a write would change the demo brand (00381). */
 const DEMO_BRAND = 'demo_brand';
@@ -113,6 +118,37 @@ export async function startGettingStarted(brandId: string): Promise<void> {
       { onConflict: 'brand_id' },
     );
   if (error) throw new Error(error.message);
+}
+
+/**
+ * The Prompts page's guide (UX-11): skip one of its steps, or mark done the
+ * one the brand's data can't show (More tracking). Kept with the brand's
+ * other Getting started records, under the step's `prompts_guide_` key, so
+ * every person of the brand sees it. Errors come back as a value.
+ */
+export async function setPromptsGuideStep(
+  brandId: string,
+  step: string,
+  state: 'skipped' | 'done',
+): Promise<{ ok: true } | { ok: false }> {
+  await assertWritable({ brandId });
+  if (!isPromptsGuideStep(step)) return { ok: false };
+  if (state === 'done' && !PROMPTS_GUIDE_MARKED.has(step)) return { ok: false };
+  const supabase = await createClient();
+  const { error } = await supabase.from('getting_started_steps').upsert(
+    {
+      brand_id: brandId,
+      step: promptsGuideRecordKey(step),
+      state,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'brand_id,step' },
+  );
+  if (error) {
+    console.error('[getting-started] could not keep a guide step:', error.message);
+    return { ok: false };
+  }
+  return { ok: true };
 }
 
 /**

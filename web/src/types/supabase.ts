@@ -4269,11 +4269,13 @@ export type Database = {
           focus_prompted_at: string | null
           home_seen_at: string | null
           home_view: string
+          last_mode: string | null
           legacy_imported_at: string | null
           memory_enabled: boolean
           menu_open: boolean
           model: string | null
           notify_via: string
+          open_in: string
           page_open: string
           panel_on_pages: boolean
           panel_size: string
@@ -4297,11 +4299,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -4325,11 +4329,13 @@ export type Database = {
           focus_prompted_at?: string | null
           home_seen_at?: string | null
           home_view?: string
+          last_mode?: string | null
           legacy_imported_at?: string | null
           memory_enabled?: boolean
           menu_open?: boolean
           model?: string | null
           notify_via?: string
+          open_in?: string
           page_open?: string
           panel_on_pages?: boolean
           panel_size?: string
@@ -6599,6 +6605,51 @@ export type Database = {
           },
           {
             foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_requests: {
+        Row: {
+          brand_id: string | null
+          created_at: string
+          id: string
+          integration_key: string
+          note: string | null
+          organization_id: string
+          user_id: string
+        }
+        Insert: {
+          brand_id?: string | null
+          created_at?: string
+          id?: string
+          integration_key: string
+          note?: string | null
+          organization_id: string
+          user_id: string
+        }
+        Update: {
+          brand_id?: string | null
+          created_at?: string
+          id?: string
+          integration_key?: string
+          note?: string | null
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_requests_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_requests_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
@@ -9116,6 +9167,27 @@ export type Database = {
         }
         Returns: Json
       }
+      brand_data_health: {
+        Args: {
+          p_asked_before?: string
+          p_brand_id: string
+          p_complete_to?: string
+          p_day_from?: string
+          p_day_to?: string
+          p_known_cities?: string[]
+          p_platform_models?: Json
+          p_region?: string
+          p_topic_id?: string
+        }
+        Returns: {
+          expected: number
+          last_answer_at: string | null
+          platform: string
+          prompt_locations: number
+          prompts: number
+          received: number
+        }[]
+      }
       can_access_brand: {
         Args: { p_brand_id: string; p_user_id?: string }
         Returns: boolean
@@ -9324,6 +9396,29 @@ export type Database = {
           total_citations: number
         }[]
       }
+      citations_domains_daily_json: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      citations_domains_json: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
       citations_urls: {
         Args: {
           p_brand_id: string
@@ -9368,6 +9463,35 @@ export type Database = {
           total_urls: number
           url: string
         }[]
+      }
+      citations_urls_daily_json: {
+        Args: {
+          p_brand_id: string
+          p_day_from?: string
+          p_day_to?: string
+          p_domains?: string[]
+          p_exclude_domains?: string[]
+          p_limit?: number
+          p_models?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
+      }
+      citations_urls_json: {
+        Args: {
+          p_brand_id: string
+          p_date_from?: string
+          p_date_to?: string
+          p_domains?: string[]
+          p_exclude_domains?: string[]
+          p_limit?: number
+          p_models?: string[]
+          p_prompt_ids?: string[]
+          p_regions?: string[]
+          p_topic_ids?: string[]
+        }
+        Returns: Json
       }
       citations_window_stats: {
         Args: {
@@ -9542,6 +9666,15 @@ export type Database = {
           p_status: string
         }
         Returns: boolean
+      }
+      ga_ai_value: {
+        Args: {
+          p_brand_id: string
+          p_limit?: number
+          p_since: string | null
+          p_until: string
+        }
+        Returns: Json
       }
       ga_page_ai_visibility: {
         Args: { p_brand_id: string; p_since: string }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { useLocale, useTranslations } from 'next-intl';
 import { useFailureToast } from '@/hooks/use-failure-toast';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
@@ -15,6 +16,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -58,6 +60,7 @@ import {
   Lightbulb,
   Zap,
   Send,
+  PlugZap,
   Check,
   BarChart3,
   Search,
@@ -107,6 +110,12 @@ import { contentEditorPath } from '@/lib/content/drafts';
 import { canWriteOpportunity, opportunityStart } from '@/lib/content/opportunity-start';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { WebhookSettingsDialog } from './_webhook-settings';
+import {
+  WorkflowSendDialog,
+  useWorkflowDestination,
+  workflowHost as hostOf,
+  workflowMissing as missingIn,
+} from '@/components/content/workflow-send';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import {
   DropdownMenu,
@@ -143,8 +152,7 @@ import { toCsv } from '@/lib/csv';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { actionCode } from '@/lib/action-center/action-ref';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { ContentHeader } from '@/components/content/content-header';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useFirstRun } from '@/hooks/use-first-run';
 
@@ -266,21 +274,6 @@ const STATUS_COLORS: Record<string, string> = {
   dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
   archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
 };
-
-/**
- * A header icon button, named in a tooltip on hover. The trigger is a span so
- * a disabled button still says what it is.
- */
-function HeaderIconButton({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <Tooltip>
-      <TooltipTrigger delay={150} closeDelay={0} render={<span className="inline-flex" />}>
-        {children}
-      </TooltipTrigger>
-      <TooltipContent side="bottom">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
 
 function KpiCard({
   title,
@@ -477,6 +470,7 @@ export default function ContentPage() {
   const fullText = useMemo(() => createClampedTextHandle(), []);
   const assetTypeLabel = useAssetTypeLabel();
   const tCommon = useTranslations('common');
+  const tNav = useTranslations('nav');
   const locale = useLocale();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrandSlug = useBrandStore((s) => s.getActiveBrand()?.slug);
@@ -538,6 +532,15 @@ export default function ContentPage() {
   const [bulkSending, setBulkSending] = useState(false);
 
   const [webhookOpen, setWebhookOpen] = useState(false);
+  // Where Send to workflow posts, for admins and managers (UX-02): read for
+  // the brand, and again when the webhook settings close. Unread (null)
+  // hides the action; a failed read still sends, after the same question.
+  const [workflowReads, setWorkflowReads] = useState(0);
+  // Send to workflow asks first, naming the webhook's host and the count:
+  // a row, the bulk bar, or the drawer's panel (its own send).
+  const [sendConfirm, setSendConfirm] = useState<
+    { id: string } | { bulk: true } | { send: () => void } | null
+  >(null);
   // This billing period's content usage (CONTENT-001); null hides the card.
   const [contentUsage, setContentUsage] = useState<ContentUsage | null>(null);
   // Bumped after a "+ New" run, which may use quota without changing the total.
@@ -1080,18 +1083,34 @@ export default function ContentPage() {
   // Generating opportunities costs AI: admins and managers start it, and
   // anyone else reads who can.
   const newButton = canManage ? (
-    <Button
-      onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
-      disabled={generating || loading || limitReached}
-      className="gap-2"
-      title={limitReached ? t('newLimitTooltip', { date: resetsOn }) : undefined}
-    >
-      {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
-      {generating ? t('generating') : t('new')}
-    </Button>
+    <DisabledReason reason={limitReached ? t('newLimitTooltip', { date: resetsOn }) : null}>
+      <Button
+        onClick={guard(() => setNewOpen(true), { action: tActions('generateOpportunities') })}
+        disabled={generating || loading || limitReached}
+        className="gap-2"
+      >
+        {generating ? <LoadingDots /> : <Plus className="h-4 w-4" />}
+        {generating ? t('generating') : t('new')}
+      </Button>
+    </DisabledReason>
   ) : (
     <span className="text-xs text-muted-foreground">{tManagers('generateOpportunities')}</span>
   );
+
+  const destination = useWorkflowDestination(activeBrandId, canManage, workflowReads);
+  // No webhook takes opportunities: Connect a workflow opens its settings.
+  const workflowMissing = missingIn(destination);
+  const workflowHost = hostOf(destination);
+  const sendCount = sendConfirm ? ('bulk' in sendConfirm ? selectedIds.size : 1) : null;
+
+  const confirmSend = () => {
+    const asked = sendConfirm;
+    setSendConfirm(null);
+    if (!asked) return;
+    if ('bulk' in asked) void handleBulkSend();
+    else if ('send' in asked) asked.send();
+    else void handleSendWebhook(asked.id);
+  };
 
   const handleSendWebhook = async (id: string) => {
     setSendingId(id);
@@ -1312,58 +1331,66 @@ export default function ContentPage() {
     enabled: !loading && opportunities.length === 0 && !hasActiveFilters,
   });
 
+  // Content's header: its title, this page's line, and the tabs row.
+  const header = (actions?: ReactNode) => (
+    <ContentHeader
+      page={tNav('contentOpportunities')}
+      subtitle={t('description')}
+      actions={actions}
+    />
+  );
+
   if (!activeBrandId) {
     return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Select a brand to view content opportunities.</p>
+      <div className="space-y-6">
+        {header()}
+        <div className="flex items-center justify-center min-h-[400px]">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
       </div>
     );
   }
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground text-sm">{t('description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {newButton}
-            {/* Icons only, named on hover and to screen readers. */}
-            {activeBrandId && (
-              <GoogleSheetsExport
-                key={activeBrandId}
-                brandId={activeBrandId}
-                view="Content Opportunities"
-                table={exportTable}
-                disabled={exporting || loading || total === 0}
-              />
-            )}
-            <HeaderIconButton label={tCommon('exportCsv')}>
-              <Button
-                onClick={handleExportCsv}
-                disabled={exporting || loading || total === 0}
-                variant="outline"
-                size="icon"
-                aria-label={tCommon('exportCsv')}
-              >
-                {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
-              </Button>
-            </HeaderIconButton>
-            <HeaderIconButton label={t('webhook.title')}>
-              <Button
-                onClick={() => setWebhookOpen(true)}
-                variant="outline"
-                size="icon"
-                aria-label={t('webhook.title')}
-              >
-                <Settings2 className="h-4 w-4" />
-              </Button>
-            </HeaderIconButton>
-          </div>
-        </div>
-      </HeaderWithAiUsage>
+      {header(
+        <>
+          {/* Icons only, named on hover and to screen readers; New, the one word button, last. */}
+          {activeBrandId && (
+            <GoogleSheetsExport
+              key={activeBrandId}
+              brandId={activeBrandId}
+              view="Content Opportunities"
+              table={exportTable}
+              disabled={exporting || loading || total === 0}
+            />
+          )}
+          <HeaderIconAction label={tCommon('exportCsv')}>
+            <Button
+              onClick={handleExportCsv}
+              disabled={exporting || loading || total === 0}
+              variant="ghost"
+              size="icon"
+              aria-label={tCommon('exportCsv')}
+              className="text-muted-foreground"
+            >
+              {exporting ? <LoadingDots /> : <Download className="h-4 w-4" />}
+            </Button>
+          </HeaderIconAction>
+          <HeaderIconAction label={t('webhook.title')}>
+            <Button
+              onClick={() => setWebhookOpen(true)}
+              variant="ghost"
+              size="icon"
+              aria-label={t('webhook.title')}
+              className="text-muted-foreground"
+            >
+              <Settings2 className="h-4 w-4" />
+            </Button>
+          </HeaderIconAction>
+          <span className="ms-1 inline-flex">{newButton}</span>
+        </>,
+      )}
 
       {loading && opportunities.length === 0 ? (
         <div className="flex items-center justify-center min-h-[300px]">
@@ -1705,16 +1732,32 @@ export default function ContentPage() {
                       for admins and managers, as the server and the database allow them. */}
                   {canManage && (
                     <>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="h-7 text-xs gap-1.5"
-                        onClick={guard(handleBulkSend, { action: tActions('sendToWorkflow') })}
-                        disabled={bulkSending}
-                      >
-                        {bulkSending ? <LoadingDots /> : <Send className="h-3 w-3" />}
-                        {t('bulk.sendAll')}
-                      </Button>
+                      {workflowMissing ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="h-7 text-xs gap-1.5"
+                          onClick={() => setWebhookOpen(true)}
+                        >
+                          <PlugZap className="h-3 w-3" />
+                          {t('connectWorkflow')}
+                        </Button>
+                      ) : (
+                        destination !== null && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs gap-1.5"
+                            onClick={guard(() => setSendConfirm({ bulk: true }), {
+                              action: tActions('sendToWorkflow'),
+                            })}
+                            disabled={bulkSending}
+                          >
+                            {bulkSending ? <LoadingDots /> : <Send className="h-3 w-3" />}
+                            {t('bulk.sendToWorkflow', { count: selectedIds.size })}
+                          </Button>
+                        )
+                      )}
 
                       <Button
                         variant="outline"
@@ -1741,7 +1784,7 @@ export default function ContentPage() {
                           }
                         >
                           <X className="h-3 w-3" />
-                          {t('bulk.dismissAll')}
+                          {t('bulk.dismissSelected', { count: selectedIds.size })}
                         </DialogTrigger>
                         <DialogContent className="sm:max-w-sm">
                           <DialogHeader>
@@ -1757,7 +1800,7 @@ export default function ContentPage() {
                             <DialogClose
                               render={<Button variant="destructive" onClick={handleBulkDismiss} />}
                             >
-                              {t('bulk.dismissAll')}
+                              {t('bulk.dismissSelected', { count: selectedIds.size })}
                             </DialogClose>
                           </DialogFooter>
                         </DialogContent>
@@ -1956,6 +1999,15 @@ export default function ContentPage() {
                       <TableCell className="text-end pe-6">
                         <OpportunityRowMenu
                           title={opp.title}
+                          extension={{
+                            brandId: opp.brandId,
+                            opportunityId: opp.id,
+                            title: opp.title,
+                            type: opp.type,
+                            status: opp.status,
+                            promptId: opp.promptId ?? null,
+                            topicName: opp.sourceData?.topicName ?? null,
+                          }}
                           editor={{
                             draftId:
                               draftsShown && !draftsShown.failed
@@ -1988,13 +2040,15 @@ export default function ContentPage() {
                               : null
                           }
                           workflow={
-                            canManage && opp.status === 'new'
-                              ? {
-                                  sending: sendingId === opp.id,
-                                  onSend: guard(() => void handleSendWebhook(opp.id), {
-                                    action: tActions('sendToWorkflow'),
-                                  }),
-                                }
+                            canManage && opp.status === 'new' && destination !== null
+                              ? workflowMissing
+                                ? { onConnect: () => setWebhookOpen(true) }
+                                : {
+                                    sending: sendingId === opp.id,
+                                    onSend: guard(() => setSendConfirm({ id: opp.id }), {
+                                      action: tActions('sendToWorkflow'),
+                                    }),
+                                  }
                               : null
                           }
                           pageHref={`/dashboard/content/${opp.id}`}
@@ -2066,6 +2120,16 @@ export default function ContentPage() {
                 inDrawer
                 onChanged={() => loadData(true)}
                 onPrioritized={markPrioritized}
+                // The list's question and Connect a workflow, for the panel's Send too.
+                workflowSend={
+                  destination === null
+                    ? null
+                    : {
+                        missing: workflowMissing,
+                        ask: (send) => setSendConfirm({ send }),
+                        connect: () => setWebhookOpen(true),
+                      }
+                }
               />
             )}
           </div>
@@ -2074,8 +2138,18 @@ export default function ContentPage() {
 
       <WebhookSettingsDialog
         open={webhookOpen}
-        onOpenChange={setWebhookOpen}
+        onOpenChange={(open) => {
+          setWebhookOpen(open);
+          // A webhook saved or turned off there changes what Send to workflow does.
+          if (!open) setWorkflowReads((n) => n + 1);
+        }}
         brandId={activeBrandId}
+      />
+      <WorkflowSendDialog
+        count={sendCount}
+        host={workflowHost}
+        onConfirm={confirmSend}
+        onCancel={() => setSendConfirm(null)}
       />
       <NewOpportunitiesDialog
         open={newOpen}

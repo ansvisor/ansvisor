@@ -62,7 +62,7 @@ describe('FirstRunEmptyState', () => {
 
   it('says when it waits for a slot', async () => {
     expect(await text({ queued: true })).toBe(
-      'Your first tracking starts as soon as a slot opens. This fills in when tracking finishes.',
+      'Your first tracking starts as soon as its turn comes. This fills in when tracking finishes.',
     );
   });
 });

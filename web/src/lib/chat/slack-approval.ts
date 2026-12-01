@@ -5,7 +5,7 @@ import { loadRun, type LoadedRun } from './engine-store';
 import { chatAgenticEnabled } from './flag';
 import { readBrandIsDemo, readPrecedenceContext, readToolCall } from './precedence-context';
 import { runsWithoutSession } from './registry/define-tool';
-import { chatTool } from './registry/tools';
+import { chatToolFor } from './registry/extension-tools';
 
 /**
  * Approve and Reject on Slack's "an agent needs you" message (#2139, N7),
@@ -165,7 +165,7 @@ async function cardOf(found: FoundRun, n?: number): Promise<SlackCard> {
   const pending = run.status === 'waiting' ? run.pending : null;
   if (pending && (n === undefined || pending.n === n)) {
     const step = await readStep(run.id, { id: pending.stepId });
-    const tool = chatTool(pending.calls[pending.index]?.toolName ?? '');
+    const tool = chatToolFor(pending.calls[pending.index]?.toolName ?? '', run.organizationId);
     return {
       ...base,
       state: 'waiting',
@@ -249,7 +249,7 @@ export async function decideFromSlack(
   if (input.decision === 'approve') {
     // Decided now as the engine decides it on Approve: a refusal changes nothing here.
     const call = run.pending.calls[run.pending.index];
-    const tool = chatTool(call.toolName);
+    const tool = chatToolFor(call.toolName, ref.organizationId);
     const parsed = tool?.inputSchema.safeParse(call.input ?? {});
     if (!tool || !parsed?.success) return refused('changed', card);
     const facts = await readToolCall(

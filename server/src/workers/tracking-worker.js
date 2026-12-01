@@ -901,7 +901,14 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
 
             logger.debug({ taskId, scraperId }, 'scraper task result saved');
           } catch (err) {
-            logger.error({ err, taskId, scraperId }, 'scraper task failed');
+            // A platform that gave no answer (Meta AI on some product
+            // prompts, #2779) is the prompt's "no answer" for the day, not a
+            // failure: nothing is stored and nothing is asked again.
+            if (err?.noAnswer === true) {
+              logger.info({ taskId, scraperId, reason: err.message }, 'scraper task: no answer');
+            } else {
+              logger.error({ err, taskId, scraperId }, 'scraper task failed');
+            }
           }
 
           completedTasks++;

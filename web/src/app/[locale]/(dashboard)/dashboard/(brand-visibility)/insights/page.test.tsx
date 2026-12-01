@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { InsightsData } from '@/lib/actions/tracking';
+import type { InsightsData, InsightsSection, InsightsSectionsData } from '@/lib/actions/tracking';
 
 /**
  * Brand Visibility's Overview tab while its data loads, and when a read
@@ -15,6 +15,7 @@ import type { InsightsData } from '@/lib/actions/tracking';
 
 const actions = vi.hoisted(() => ({
   getInsightsData: vi.fn(),
+  getInsightsSections: vi.fn(),
   getBrandFilterOptions: vi.fn(async () => ({ regions: [], models: [] })),
   getInsightsOpportunities: vi.fn(async () => ({
     suggestions: [],
@@ -26,9 +27,12 @@ const actions = vi.hoisted(() => ({
 }));
 vi.mock('@/lib/visibility-reads', () => ({
   getInsightsData: actions.getInsightsData,
+  getInsightsSections: actions.getInsightsSections,
   getBrandFilterOptions: actions.getBrandFilterOptions,
   getInsightsOpportunities: actions.getInsightsOpportunities,
   getTopics: actions.getTopics,
+  // Data health's own read: nothing tracked, so its card shows its empty state.
+  getDataHealth: async () => ({ rows: [], expected: 0, received: 0, missing: 0, percent: null }),
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
@@ -39,8 +43,9 @@ vi.mock('@/components/chat/panel/chat-panel-context', () => ({
     chatPage.last = page;
   },
 }));
+const plan = vi.hoisted(() => ({ isCloud: true }));
 vi.mock('@/components/providers/plan-provider', () => ({
-  usePlanContext: () => ({ isCloud: true }),
+  usePlanContext: () => ({ isCloud: plan.isCloud }),
 }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
@@ -88,6 +93,7 @@ vi.hoisted(() => {
 
 const { default: InsightsPage } = await import('./page');
 const { useBrandStore } = await import('@/stores/use-brand-store');
+const { useMenuStateStore } = await import('@/stores/use-menu-state-store');
 const { BrandVisibilityShellContext } = await import('@/components/brand-visibility/shell-context');
 const { createReadCache } = await import('@/components/brand-visibility/read-cache');
 type Shell = import('@/components/brand-visibility/shell-context').BrandVisibilityShell;
@@ -144,6 +150,7 @@ let root: Root;
 function shellWith(over: Partial<Shell> = {}): Shell {
   return {
     actionsSlot: undefined,
+    dateRangeSlot: undefined,
     refreshes: 0,
     isRunning: false,
     reportRunWindow: () => {},
@@ -184,7 +191,14 @@ const retryButton = () =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === 'Retry');
 
 beforeEach(() => {
+  plan.isCloud = true;
+  useMenuStateStore.setState({ read: null });
   actions.getInsightsData.mockReset();
+  // By default a section read again fails again.
+  actions.getInsightsSections.mockReset();
+  actions.getInsightsSections.mockImplementation(
+    async (_brand: string, _opts: unknown, asked: InsightsSection[]) => sectionsRead({}, asked),
+  );
   actions.getTopics.mockClear();
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
@@ -263,6 +277,116 @@ describe('the Overview tab while it loads', () => {
   });
 });
 
+// The redesign: the date range at the right of Visibility's tabs, and under the tabs
+// compact buttons with their name inside ("Region: All") instead of a label above each.
+describe('the Overview’s filters', () => {
+  const trigger = (name: string) =>
+    container.querySelector<HTMLElement>(`[role="combobox"][aria-label="${name}"]`);
+
+  it('are compact buttons named Topic, Region and AI model, showing All', async () => {
+    actions.getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }] as never);
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    for (const name of ['Topic', 'Region', 'AI Model']) {
+      const button = trigger(name)!;
+      expect(button, name).not.toBeNull();
+      // Its name, then the choice (then the select's arrow).
+      expect(button.querySelector('[data-slot="select-value"]')!.textContent).toBe('All');
+      expect(button.textContent!.startsWith(`${name}:All`)).toBe(true);
+      expect(button.className).toContain('h-8');
+    }
+    // In that order, and with no label above them.
+    expect(
+      [...container.querySelectorAll('[role="combobox"]')].map((b) => b.getAttribute('aria-label')),
+    ).toEqual(['Topic', 'Region', 'AI Model']);
+    expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
+      'Region',
+    );
+  });
+
+  it('leave Topic out when the brand has no topics, and show the value picked', async () => {
+    window.history.replaceState(null, '', '/dashboard/insights?region=us');
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(trigger('Topic')).toBeNull();
+    expect(trigger('Region')!.textContent).toMatch(/^Region:.*United States/);
+  });
+
+  it('put the date range on Visibility’s tabs row, with no label, and keep it working', async () => {
+    const slot = document.createElement('div');
+    document.body.appendChild(slot);
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render(shellWith({ dateRangeSlot: slot }));
+    const group = slot.querySelector<HTMLElement>('[role="group"][aria-label="Date Range"]')!;
+    expect(group).not.toBeNull();
+    expect(slot.querySelector('label')).toBeNull();
+    expect(container.querySelector('[role="group"][aria-label="Date Range"]')).toBeNull();
+    expect(group.querySelector('[aria-pressed="true"]')!.textContent).toBe('24h');
+    const sevenDays = [...group.querySelectorAll('button')].find((b) => b.textContent === '7d')!;
+    await act(async () => sevenDays.click());
+    expect(window.location.search).toBe('?range=7d');
+    expect(actions.getInsightsData).toHaveBeenLastCalledWith(
+      'b1',
+      expect.objectContaining({ anchor24h: false }),
+    );
+    slot.remove();
+  });
+});
+
+// UX-12: on the cloud the daily run asks the prompts, and there is no Run button.
+describe('the Overview tab with no data yet', () => {
+  const empty = () =>
+    insights({ hasAnyData: false, summary: { ...insights().summary, totalResults: 0 } });
+  const link = (text: string) =>
+    [...container.querySelectorAll('a')].find((a) => a.textContent === text);
+  const button = (text: string) =>
+    [...container.querySelectorAll('button')].find((b) => b.textContent === text);
+
+  it('says on the cloud when answers arrive, and links to Tracked Prompts to add some', async () => {
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render(shellWith({ runAll: vi.fn() }));
+    expect(container.textContent).toContain(
+      'Your first answers arrive within a day of adding prompts.',
+    );
+    expect(container.textContent).not.toContain('Run your prompts');
+    expect(link('Add prompts')?.getAttribute('href')).toBe('/dashboard/prompts/tracked');
+    expect(button('Run Prompts Now')).toBeUndefined();
+  });
+
+  it('links to the waiting prompts when the brand has some', async () => {
+    useMenuStateStore.setState({
+      read: { key: 'k', brandId: 'b1', at: 0, state: { waitingPrompts: 2 } as never },
+    });
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render();
+    expect(container.textContent).toContain('2 prompts are waiting because your plan is full');
+    expect(link('See waiting prompts')?.getAttribute('href')).toBe(
+      '/dashboard/prompts/tracked?status=waiting',
+    );
+    expect(link('Add prompts')).toBeUndefined();
+  });
+
+  it('ignores another brand’s waiting prompts', async () => {
+    useMenuStateStore.setState({
+      read: { key: 'k', brandId: 'b2', at: 0, state: { waitingPrompts: 2 } as never },
+    });
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render();
+    expect(link('Add prompts')).toBeDefined();
+  });
+
+  it('keeps the Run button on a self-hosted install', async () => {
+    plan.isCloud = false;
+    const runAll = vi.fn();
+    actions.getInsightsData.mockResolvedValue(empty());
+    await render(shellWith({ runAll }));
+    expect(container.textContent).toContain('Run your prompts');
+    expect(link('Add prompts')).toBeUndefined();
+    await act(async () => button('Run Prompts Now')!.click());
+    expect(runAll).toHaveBeenCalled();
+  });
+});
+
 describe('the ChatGPT Business Hub card', () => {
   it('isn’t there, and reads nothing, while BUSINESS_HUB_ENABLED is off', async () => {
     vi.stubEnv('BUSINESS_HUB_ENABLED', '');
@@ -279,13 +403,27 @@ describe('the ChatGPT Business Hub card', () => {
   });
 });
 
-/** Lets the page's own second read of a failed section run (AUTO_RETRY_MS). */
+/** Lets the page's own second read of the failed sections run (at most 3.5 s later). */
 async function afterAutoRetry() {
   await act(async () => {
-    vi.advanceTimersByTime(2_000);
+    vi.advanceTimersByTime(3_500);
   });
   await act(async () => {});
 }
+
+/** What reading some sections again gives: these fields, and these sections failed again. */
+function sectionsRead(
+  sections: InsightsSectionsData['sections'],
+  failedSections: InsightsSection[] = [],
+  over: Partial<InsightsSectionsData> = {},
+): InsightsSectionsData {
+  return { sections, failedSections, samePromptComparison: null, trackingWindow: null, ...over };
+}
+
+const twoBrands = {
+  brands: [{ name: 'Brewline' }, { name: 'Crema Club' }],
+  providerRows: [],
+} as unknown as InsightsData['competitors'];
 
 describe('a failed read', () => {
   it('says so with Retry, not "No tracking data yet", and Retry reads again', async () => {
@@ -318,7 +456,14 @@ describe('a failed read', () => {
     expect(container.textContent).not.toContain("Some sections couldn't load");
     await afterAutoRetry();
     vi.useRealTimers();
-    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    // Only the failed sections were read again, not the whole page.
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({ anchor24h: true, samePrompts: true }),
+      ['competitors', 'platforms'],
+    );
     expect(container.textContent).toContain("Couldn't load the competitor comparison");
     expect(container.textContent).not.toContain('No competitors tracked yet');
     // The rest of the tab is there, and says some of it couldn't load.
@@ -338,21 +483,50 @@ describe('a failed read', () => {
     expect(container.textContent).toContain('LEADERBOARD');
   });
 
-  it('reads a failed section again by itself, and says nothing when that read works', async () => {
-    actions.getInsightsData
-      .mockResolvedValueOnce(insights({ failedSections: ['trend', 'platforms'] }))
-      .mockResolvedValueOnce(insights());
+  it('reads only the failed sections again by itself, keeps the rest, and says nothing when that read works', async () => {
+    actions.getInsightsData.mockResolvedValueOnce(
+      insights({
+        competitors: { brands: [], providerRows: [] } as unknown as InsightsData['competitors'],
+        whyChanged: { status: 'steady' } as unknown as InsightsData['whyChanged'],
+        failedSections: ['competitors', 'trend'],
+      }),
+    );
+    actions.getInsightsSections.mockResolvedValueOnce(
+      sectionsRead({ competitors: twoBrands, trend: null }),
+    );
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     await render();
     expect(container.querySelector('[data-slot="insights-section-retrying"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Couldn't load");
     await afterAutoRetry();
     vi.useRealTimers();
-    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledWith('b1', expect.anything(), [
+      'competitors',
+      'trend',
+    ]);
     expect(container.querySelector('[data-slot="insights-section-retrying"]')).toBeNull();
     expect(container.textContent).not.toContain("Couldn't load");
     expect(container.textContent).not.toContain("Some sections couldn't load");
+    // The section read again is in, and what had worked is still there.
+    expect(container.textContent).toContain('LEADERBOARD');
+    expect(container.textContent).toContain('WHY');
     expect(container.textContent).toContain('KPI CARDS');
+  });
+
+  it('waits 2 to 3.5 seconds before reading again, so open tabs don’t read in step', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(1);
+    actions.getInsightsData.mockResolvedValue(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await act(async () => {
+      vi.advanceTimersByTime(3_400);
+    });
+    expect(actions.getInsightsSections).not.toHaveBeenCalled();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    random.mockRestore();
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
   });
 
   it('reads again by itself only once', async () => {
@@ -362,7 +536,69 @@ describe('a failed read', () => {
     await afterAutoRetry();
     await afterAutoRetry();
     vi.useRealTimers();
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(1);
+  });
+
+  it('reads only the failed sections again on Retry, too', async () => {
+    actions.getInsightsData.mockResolvedValue(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    expect(container.textContent).toContain("Couldn't load the visibility trend");
+
+    let answer: (read: InsightsSectionsData) => void = () => {};
+    actions.getInsightsSections.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await act(async () => retryButton()!.click());
+    // Loading while it reads.
+    expect(container.querySelector('[data-slot="insights-section-retrying"]')).not.toBeNull();
+    await act(async () => answer(sectionsRead({ trend: null })));
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(1);
+    expect(actions.getInsightsSections).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsSections).toHaveBeenLastCalledWith('b1', expect.anything(), [
+      'trend',
+    ]);
+    expect(container.textContent).not.toContain("Couldn't load");
+  });
+
+  it('doesn’t read the failed sections again once a newer read is sent', async () => {
+    const shell = shellWith();
+    actions.getInsightsData.mockResolvedValueOnce(insights({ failedSections: ['trend'] }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render(shell);
+    // A run's refresh: the page is read again before the timer fires.
+    actions.getInsightsData.mockResolvedValueOnce(insights());
+    await render({ ...shell, refreshes: 1 });
+    await afterAutoRetry();
+    vi.useRealTimers();
     expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(actions.getInsightsSections).not.toHaveBeenCalled();
+    expect(container.textContent).not.toContain("Couldn't load");
+  });
+
+  it('reads the whole page again when a run finished in between (a new 24h window)', async () => {
+    const window = (lastRunAt: string) =>
+      ({
+        anchored: null,
+        activeRun: null,
+        lastRunAt,
+        nextRunAt: null,
+      }) as InsightsData['trackingWindow'];
+    actions.getInsightsData
+      .mockResolvedValueOnce(
+        insights({ failedSections: ['trend'], trackingWindow: window('2026-11-04T08:00:00Z') }),
+      )
+      .mockResolvedValueOnce(insights({ trackingWindow: window('2026-11-05T08:00:00Z') }));
+    actions.getInsightsSections.mockResolvedValueOnce(
+      sectionsRead({ trend: null }, [], { trackingWindow: window('2026-11-05T08:00:00Z') }),
+    );
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    await render();
+    await afterAutoRetry();
+    vi.useRealTimers();
+    expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
+    expect(container.textContent).not.toContain("Couldn't load");
   });
 });
 
@@ -385,7 +621,6 @@ describe('opened again under the same layout', () => {
     expect(actions.getInsightsData).toHaveBeenCalledTimes(2);
 
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    actions.getInsightsData.mockResolvedValueOnce(insights({ failedSections: ['trend'] }));
     await act(async () => answer(insights({ failedSections: ['trend'] })));
     await afterAutoRetry();
     vi.useRealTimers();

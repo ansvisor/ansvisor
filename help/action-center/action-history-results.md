@@ -4,8 +4,8 @@ route: /dashboard/action-center/history
 keywords: [history, action results, scorecard, success rate, measured outcome, by play]
 synonyms: [what worked, past actions, completed actions, did it work]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,13 +15,13 @@ The **History** tab lists actions once they are In Progress, On Hold, Completed 
 
 ## Find an action in History
 
-Filter by range (7d, 30d, 90d, All), **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.
+Pick the range (7d, 30d, 90d, All) at the right of the Action Center's tabs, then filter by **Status**, **Type**, **Priority** and **Source**, and sort by Newest, Oldest or Priority. The range is when things happened: a completed action by when it was completed, a dismissed one by when it was dismissed, and one in progress or on hold by its last change, however long ago it was raised. The cards count total, completed, in-progress, on-hold, no-improvement and dismissed actions in the range.
 
 Click an action to see **What was the goal?**, **What happened?** (the signals it was built from), its affected items and tasks, and its **Result**.
 
 ## How a result is measured
 
-Only a completed action is measured. Its metrics are read three times, over the week ending 7, 14 and 30 days after it closed, each against the 7 days before it was raised. Until the final reading on day 30, the result reads *so far*, and the drawer lists each reading.
+Only a completed action is measured. Its metrics are read three times, over the week ending 7, 14 and 30 days after it closed, each against the 7 days before it was raised. Until the final reading on day 30, the result reads *so far*, and the drawer lists each reading. Before the first reading, **Result** says when it comes (8 days after the close), or that it's late.
 
 An action that names its prompts or pages is measured on them, with the brand-wide figures beside. An action about a topic is measured on that topic's prompts. Its prompts' change is also shown net of the brand's prompts it didn't touch, so a change that hit every prompt, such as an engine's update, is told apart from its own. A Site Audit fix is judged by its pages audited again since it closed.
 

@@ -37,6 +37,8 @@ export const FANOUT_NOT_SHARED_PLATFORMS: readonly string[] = [
   'gemini-web',
   // Copilot, asked through Bing AI Mode since 2026-11-06: no searches.
   'copilot-web',
+  // Meta AI (#2779): Bing AI Mode's answer shape, no searches.
+  'meta-ai-web',
   'claude',
   'gemini',
 ];

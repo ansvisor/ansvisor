@@ -14,6 +14,12 @@ import {
   type ExportLabel,
   type TrafficExportData,
 } from './traffic-export';
+import {
+  emptyValue,
+  gaRevenueValue,
+  mixedCurrencyValue,
+  snippetDemandValue,
+} from './__fixtures__/traffic-ai-value';
 
 /**
  * AT-015: the AI Traffic page as files. Every section as a table with the
@@ -777,12 +783,63 @@ describe('filtersTable', () => {
   });
 });
 
+describe('trafficTable: Revenue from AI (00570)', () => {
+  it('lists Analytics revenue by assistant, with Google organic on the same days', () => {
+    const table = trafficTable('aiValue', data({ aiValue: gaRevenueValue() }), label);
+    expect(table.headers).toEqual([
+      'Platform',
+      'Sessions',
+      'Revenue',
+      'Purchases',
+      'Revenue per session',
+      'Key events',
+      'Rate (%)',
+      'Note',
+    ]);
+    expect(table.rows).toEqual([
+      ['ChatGPT', 280, 900, 18, 3.21, 28, 7.5, null],
+      ['Perplexity', 100, 300, 6, 3, 10, 8, null],
+      ['Other', 20, 0, 0, 0, 2, 5, null],
+      ['Google organic', 4000, 2000, 40, 0.5, 200, 4, 'Same days, for comparison'],
+    ]);
+  });
+
+  it("adds the snippet's conversions as their own column, never to key events", () => {
+    const table = trafficTable('aiValue', data({ aiValue: snippetDemandValue() }), label);
+    expect(table.headers).toContain('Conversions (Ansvisor tracking)');
+    expect(table.rows[0]).toEqual(['ChatGPT', 300, 0, 0, 0, 50, 11.3, 38, null]);
+  });
+
+  it("lists the snippet's and Shopify's orders per assistant and currency", () => {
+    const table = trafficTable('aiValue', data({ aiValue: mixedCurrencyValue() }), label);
+    expect(table.headers).toEqual(['Platform', 'Currency', 'Revenue', 'Orders']);
+    expect(table.rows).toEqual([
+      ['ChatGPT', 'EUR', 4210, 3],
+      ['Claude', 'USD', 1180, 2],
+    ]);
+  });
+
+  it('says when there is nothing to show, or the read failed', () => {
+    expect(trafficTable('aiValue', data({ aiValue: null }), label).rows).toEqual([
+      ['No revenue or conversions from AI visits to show yet'],
+    ]);
+    expect(trafficTable('aiValue', data({ aiValue: emptyValue() }), label).rows[0][0]).toBe(
+      'No revenue or conversions from AI visits to show yet',
+    );
+    expect(
+      trafficTable('aiValue', data({ aiValue: gaRevenueValue(), unread: ['aiValue'] }), label)
+        .rows[0][0],
+    ).toBe("Couldn't read this section; export again to include it");
+  });
+});
+
 describe('trafficWorkbook', () => {
   it('puts the Filters sheet first and one sheet per section after it', () => {
     const sheets = trafficWorkbook(data(), TRAFFIC_EXPORT_SECTIONS, label, { withFilters: true });
     expect(sheets.map((s) => s.sheet)).toEqual([
       'Filters',
       'KPIs',
+      'Revenue from AI',
       'Trend',
       'Platforms',
       'Top landing pages',
@@ -798,8 +855,8 @@ describe('trafficWorkbook', () => {
       'Visits',
     ]);
     // A bold header row, then the rows with their numbers as numbers.
-    expect(sheets[3].data[0][0]).toEqual({ value: 'Platform', fontWeight: 'bold' });
-    expect(sheets[3].data[1]).toEqual(['ChatGPT', 40, 33, 21, 72.7, 75, 6, null]);
+    expect(sheets[4].data[0][0]).toEqual({ value: 'Platform', fontWeight: 'bold' });
+    expect(sheets[4].data[1]).toEqual(['ChatGPT', 40, 33, 21, 72.7, 75, 6, null]);
   });
 
   it('holds only the table for a single table', () => {

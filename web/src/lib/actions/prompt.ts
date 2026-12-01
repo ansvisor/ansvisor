@@ -196,6 +196,26 @@ async function resolveTopicId(
 
 // ─── Actions ──────────────────────────────────────────────────────────────────
 
+/**
+ * A refusal's stable code (UX-17): the English `error` stays for the API,
+ * and the client says it in the person's language by this code
+ * (lib/server-error.ts serverErrorKey), with `values` filling its words.
+ */
+export type PromptErrorCode =
+  | 'no_platform'
+  | 'no_location'
+  | 'unknown_location'
+  | 'not_found'
+  | 'no_prompt'
+  | 'no_tag'
+  | 'prompts_unavailable'
+  | 'text_required'
+  | 'limit_check_failed'
+  | 'too_many_prompts';
+
+/** The figures and names a refusal's words carry. */
+export type PromptErrorValues = Record<string, string | number>;
+
 export async function getPromptSets(brandId: string): Promise<PromptSet[]> {
   const supabase = await createClient();
 
@@ -230,7 +250,7 @@ export type SavePromptSetResult =
       /** How many were saved waiting for a spot; absent when none. */
       waiting?: number;
     }
-  | { error: string; code?: 'plan_limit' };
+  | { error: string; code?: 'plan_limit' | PromptErrorCode; values?: PromptErrorValues };
 
 /**
  * How many tracked locations a brand's save may total before hitting the
@@ -345,7 +365,10 @@ export async function savePromptSet(input: SavePromptSetInput): Promise<SaveProm
       const filtered = filterByPlan(plan, p.platforms, p.models ?? []);
       const platforms = stripShoppingWhenDisabled(filtered.platforms, shoppingEnabled);
       if (platforms.length === 0 && filtered.models.length === 0) {
-        return { error: 'At least one platform or model must be selected for each prompt.' };
+        return {
+          error: 'At least one platform or model must be selected for each prompt.',
+          code: 'no_platform',
+        };
       }
       rows.push({
         prompt_set_id: set.id,
@@ -464,7 +487,7 @@ export async function updatePrompt(
           const full = added.find((p) => freeSlots(plan.slots!, used, p) < need);
           if (full) {
             throw new Error(
-              `${platformLabel(full)} has no free tracking slots. Add slots in Settings › Billing, or remove ${platformLabel(full)} from another prompt.`,
+              `${platformLabel(full)} has no free slots. Add slots in Settings › Billing, or remove ${platformLabel(full)} from another prompt.`,
             );
           }
         }
@@ -491,7 +514,12 @@ export async function updatePrompt(
 
 export type UpdatePromptLocationsResult =
   | { prompt: Prompt }
-  | { error: string; code?: 'plan_limit'; limit?: 'locations' };
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
 
 /**
  * Retarget a prompt's tracking locations (#691).
@@ -518,12 +546,14 @@ export async function updatePromptLocations(
 
   const regions = [...new Set(regionsInput.map((r) => r.trim().toUpperCase()))];
   if (regions.length === 0) {
-    return { error: 'Select at least one location.' };
+    return { error: 'Select at least one location.', code: 'no_location' };
   }
   const unknown = regions.filter((r) => !isValidLocation(r));
   if (unknown.length > 0) {
     return {
       error: `Unknown location code${unknown.length === 1 ? '' : 's'}: ${unknown.join(', ')}`,
+      code: 'unknown_location',
+      values: { codes: unknown.join(', '), count: unknown.length },
     };
   }
 
@@ -535,7 +565,7 @@ export async function updatePromptLocations(
   const orgId = (
     promptRow?.prompt_sets as unknown as { brands: { organization_id: string } } | null
   )?.brands?.organization_id;
-  if (!orgId) return { error: 'Prompt not found' };
+  if (!orgId) return { error: 'Prompt not found', code: 'not_found' };
 
   // A paused prompt takes no room; its locations are counted when resumed.
   const delta = regions.length - promptLocationCount(promptRow?.regions as string[] | null);
@@ -584,7 +614,12 @@ export interface BulkLocationSummary {
 
 export type BulkUpdatePromptLocationsResult =
   | BulkLocationSummary
-  | { error: string; code?: 'plan_limit'; limit?: 'locations' };
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
 
 /**
  * Add or remove one or more tracking locations across a selection of prompts
@@ -612,16 +647,19 @@ export async function bulkUpdatePromptLocations(
   const supabase = await createClient();
 
   const ids = [...new Set(promptIds)].filter(Boolean);
-  if (ids.length === 0) return { error: 'Select at least one prompt.' };
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
 
   const locations = [...new Set(locationsInput.map((r) => r.trim().toUpperCase()))].filter(Boolean);
-  if (locations.length === 0) return { error: 'Select at least one location.' };
+  if (locations.length === 0)
+    return { error: 'Select at least one location.', code: 'no_location' };
   // Only a location being added must be one the product can track: stopping
   // takes off whatever the prompts hold, a code no list names any more too.
   const unknown = action === 'add' ? locations.filter((r) => !isValidLocation(r)) : [];
   if (unknown.length > 0) {
     return {
       error: `Unknown location code${unknown.length === 1 ? '' : 's'}: ${unknown.join(', ')}`,
+      code: 'unknown_location',
+      values: { codes: unknown.join(', '), count: unknown.length },
     };
   }
 
@@ -647,7 +685,8 @@ export async function bulkUpdatePromptLocations(
 
   // RLS decides what came back; a selection that resolves to nothing is a
   // stale page, not a request to write.
-  if (rows.length === 0) return { error: 'None of the selected prompts are available.' };
+  if (rows.length === 0)
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
 
   const plan = planBulkLocationChange(rows, action, locations);
   if (plan.changes.length === 0) {
@@ -688,7 +727,7 @@ export interface BulkTagSummary {
   blocked: number;
 }
 
-export type BulkUpdatePromptTagsResult = BulkTagSummary | { error: string };
+export type BulkUpdatePromptTagsResult = BulkTagSummary | { error: string; code?: PromptErrorCode };
 
 /**
  * Add or remove one or more custom tags across a selection of prompts
@@ -709,10 +748,10 @@ export async function bulkUpdatePromptTags(
   const supabase = await createClient();
 
   const ids = [...new Set(promptIds)].filter(Boolean);
-  if (ids.length === 0) return { error: 'Select at least one prompt.' };
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
 
   const tags = normalizeTags(tagsInput);
-  if (tags.length === 0) return { error: 'Enter at least one tag.' };
+  if (tags.length === 0) return { error: 'Enter at least one tag.', code: 'no_tag' };
 
   const rows: { id: string; tags: string[] }[] = [];
   for (let i = 0; i < ids.length; i += BULK_LOCATION_READ_CHUNK) {
@@ -727,7 +766,8 @@ export async function bulkUpdatePromptTags(
   }
 
   // RLS decides what came back.
-  if (rows.length === 0) return { error: 'None of the selected prompts are available.' };
+  if (rows.length === 0)
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
 
   const plan = planBulkTagChange(rows, action, tags);
   if (plan.changes.length === 0) {
@@ -772,7 +812,12 @@ export interface BulkPlatformSummary {
 
 export type BulkUpdatePromptPlatformsResult =
   | BulkPlatformSummary
-  | { error: string; code?: 'plan_limit' | 'slots' };
+  | {
+      error: string;
+      code?: 'plan_limit' | 'slots' | PromptErrorCode;
+      limit?: 'platforms';
+      values?: PromptErrorValues;
+    };
 
 /**
  * Add or remove platforms across a selection of prompts (00564): the way a
@@ -792,12 +837,13 @@ export async function bulkUpdatePromptPlatforms(
   const supabase = await createClient();
 
   const ids = [...new Set(promptIds)].filter(Boolean);
-  if (ids.length === 0) return { error: 'Select at least one prompt.' };
+  if (ids.length === 0) return { error: 'Select at least one prompt.', code: 'no_prompt' };
   const known = new Set<string>(PROMPT_SCRAPERS.map((s) => s.id));
   const platforms = [...new Set(platformsInput)].filter(
     (p) => known.has(p) && p !== 'chatgpt-shopping',
   );
-  if (platforms.length === 0) return { error: 'Select at least one platform.' };
+  if (platforms.length === 0)
+    return { error: 'Select at least one platform.', code: 'no_platform' };
 
   const rows: {
     id: string;
@@ -831,7 +877,8 @@ export async function bulkUpdatePromptPlatforms(
       });
     }
   }
-  if (rows.length === 0) return { error: 'None of the selected prompts are available.' };
+  if (rows.length === 0)
+    return { error: 'None of the selected prompts are available.', code: 'prompts_unavailable' };
   const orgId = rows[0].organizationId;
 
   if (action === 'add') {
@@ -840,8 +887,10 @@ export async function bulkUpdatePromptPlatforms(
     const outside = allowed ? platforms.filter((p) => !allowed.has(p)) : [];
     if (outside.length) {
       return {
-        error: `${outside.map(platformLabel).join(', ')} ${outside.length === 1 ? "isn't" : "aren't"} in your plan. Add tracking slots in Settings › Billing.`,
+        error: `${outside.map(platformLabel).join(', ')} ${outside.length === 1 ? "isn't" : "aren't"} in your plan. Add slots in Settings › Billing.`,
         code: 'plan_limit',
+        limit: 'platforms',
+        values: { platforms: outside.map(platformLabel).join(', '), count: outside.length },
       };
     }
   }
@@ -911,11 +960,16 @@ export interface LocationQuota {
   used: number;
   planId: PlanId;
   planName: string;
+  /**
+   * The location a new prompt of this brand starts at (its one location);
+   * set by getLocationQuota, absent where the quota comes from elsewhere.
+   */
+  region?: string;
 }
 
 export async function getLocationQuota(brandId: string): Promise<LocationQuota> {
   const supabase = await createClient();
-  const { organizationId: orgId } = await getBrandContext(supabase, brandId);
+  const { organizationId: orgId, region } = await getBrandContext(supabase, brandId);
   const [plan, usage] = await Promise.all([
     getOrgPlan(orgId),
     getOrgLocationUsage(supabase, orgId),
@@ -925,6 +979,7 @@ export async function getLocationQuota(brandId: string): Promise<LocationQuota> 
     used: usage.total,
     planId: plan.id,
     planName: plan.name,
+    region,
   };
 }
 
@@ -945,7 +1000,7 @@ interface AddPromptInput {
  * Why a prompt wasn't added, when the person can do something about it: the
  * plan's prompt locations are full, or the brand has no topic to put it under.
  */
-export type PromptAddFailureCode = 'plan_limit' | typeof NO_TOPICS;
+export type PromptAddFailureCode = 'plan_limit' | typeof NO_TOPICS | PromptErrorCode;
 
 export type AddPromptToSetResult =
   | {
@@ -980,7 +1035,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     .eq('id', input.promptSetId)
     .single();
 
-  if (!ps?.brand_id) return { error: 'Prompt set not found' };
+  if (!ps?.brand_id) return { error: 'Prompt set not found', code: 'not_found' };
 
   // A topic found by name means the brand has topics; only without one is it asked.
   const topicId = await resolveTopicId(supabase, ps.brand_id as string, input.category);
@@ -1001,7 +1056,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
   const waiting = placeNewPrompt(plan, usage.total, 1) === 'wait';
   const filtered = filterByPlan(plan, input.platforms, input.models ?? []);
   if (filtered.platforms.length === 0 && filtered.models.length === 0) {
-    return { error: 'At least one platform or model must be selected.' };
+    return { error: 'At least one platform or model must be selected.', code: 'no_platform' };
   }
 
   // #155 — the brand's Shopping pref drives chatgpt-shopping BOTH ways: on
@@ -1017,7 +1072,7 @@ export async function addPromptToSet(input: AddPromptInput): Promise<AddPromptTo
     ? Array.from(new Set([...filtered.platforms, 'chatgpt-shopping']))
     : stripShoppingWhenDisabled(filtered.platforms, false);
   if (platforms.length === 0 && filtered.models.length === 0) {
-    return { error: 'At least one platform or model must be selected.' };
+    return { error: 'At least one platform or model must be selected.', code: 'no_platform' };
   }
 
   const row = {
@@ -1082,9 +1137,9 @@ export async function addPromptToBrand(
   await assertWritable({ brandId });
   const supabase = await createClient();
   const trimmed = input.text.trim();
-  if (!trimmed) return { error: 'Prompt text is required.' };
+  if (!trimmed) return { error: 'Prompt text is required.', code: 'text_required' };
   if (input.platforms.length === 0 && (input.models ?? []).length === 0) {
-    return { error: 'Select at least one platform or model.' };
+    return { error: 'Select at least one platform or model.', code: 'no_platform' };
   }
 
   const { data: ps, error: psErr } = await supabase
@@ -1124,7 +1179,12 @@ export async function addPromptToBrand(
 
 export type SetPromptActiveResult =
   | { prompt: Prompt }
-  | { error: string; code?: 'plan_limit'; limit?: 'locations' };
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
 
 type ResumeRow = {
   regions: unknown;
@@ -1140,7 +1200,12 @@ type ResumeRow = {
 async function resumeLimitError(
   supabase: Awaited<ReturnType<typeof createClient>>,
   rows: ResumeRow[],
-): Promise<{ error: string; code?: 'plan_limit'; limit?: 'locations' } | null> {
+): Promise<{
+  error: string;
+  code?: 'plan_limit' | PromptErrorCode;
+  limit?: 'locations';
+  values?: PromptErrorValues;
+} | null> {
   const adding = activationDelta(
     rows.map((row) => ({
       isActive: row.is_active !== false,
@@ -1157,7 +1222,7 @@ async function resumeLimitError(
   );
   // One brand's prompts, so one organization's plan.
   const [orgId] = orgIds;
-  if (orgIds.size !== 1 || !orgId) return { error: 'Prompt not found' };
+  if (orgIds.size !== 1 || !orgId) return { error: 'Prompt not found', code: 'not_found' };
   let limitError: string | null;
   try {
     const [plan, usage] = await Promise.all([
@@ -1166,7 +1231,10 @@ async function resumeLimitError(
     ]);
     limitError = locationLimitMessage(plan, usage.total, adding);
   } catch {
-    return { error: "Couldn't check your plan's prompt limit. Please try again." };
+    return {
+      error: "Couldn't check your plan's prompt locations. Try again.",
+      code: 'limit_check_failed',
+    };
   }
   return limitError ? { code: 'plan_limit', limit: 'locations', error: limitError } : null;
 }
@@ -1202,7 +1270,7 @@ export async function setPromptActive(
       .select('regions, is_active, prompt_sets!inner(brands!inner(organization_id))')
       .eq('id', id)
       .single();
-    if (error || !row) return { error: 'Prompt not found' };
+    if (error || !row) return { error: 'Prompt not found', code: 'not_found' };
     const refused = await resumeLimitError(supabase, [row as ResumeRow]);
     if (refused) return refused;
     resumedOrg = (row.prompt_sets as unknown as { brands: { organization_id: string } } | null)
@@ -1247,7 +1315,7 @@ export type ImportPromptsResult =
       waitingIdx?: number[];
       analysisStarted: boolean;
     }
-  | { error: string; code?: typeof NO_TOPICS };
+  | { error: string; code?: typeof NO_TOPICS | PromptErrorCode; values?: PromptErrorValues };
 
 /**
  * Bulk import (PROMPT-005). The rows are the preview's importable ones, in
@@ -1268,7 +1336,13 @@ export async function importPrompts(
 ): Promise<ImportPromptsResult> {
   await assertWritable({ brandId });
   if (rows.length === 0) return { importedIdx: [], promptIds: [], analysisStarted: false };
-  if (rows.length > 1000) return { error: 'Import at most 1,000 prompts at a time.' };
+  if (rows.length > 1000) {
+    return {
+      error: 'Import at most 1,000 prompts at a time.',
+      code: 'too_many_prompts',
+      values: { max: 1000 },
+    };
+  }
   const supabase = await createClient();
   // Prompts are grouped under topics: a brand without one adds a topic first,
   // even when the file names topics of its own.
@@ -1634,7 +1708,12 @@ export async function deletePrompt(id: string): Promise<void> {
 
 export type SetPromptsActiveResult =
   | { updated: number }
-  | { error: string; code?: 'plan_limit'; limit?: 'locations' };
+  | {
+      error: string;
+      code?: 'plan_limit' | PromptErrorCode;
+      limit?: 'locations';
+      values?: PromptErrorValues;
+    };
 
 /**
  * Pause or resume several prompts in one write, from the prompts table's

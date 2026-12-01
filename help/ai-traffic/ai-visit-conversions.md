@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers]
 synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch]
 plan: all
-updated: 2026-11-16
-last_checked: 2026-11-16
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -43,6 +43,8 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 ## Where you see the results
 
 The Content Editor shows what came of it: the **Live page** tab for each page, and the **From AI visits** line on the Content **Plan** for the whole site.
+
+On **AI Traffic**'s **Overview** tab, the first card and **Revenue from AI** under it show them too. Orders with a value, from your site or the Shopify pixel, appear as **AI revenue**, live, each currency on its own, when Google Analytics has no purchase revenue; next to Google Analytics revenue they're a line of their own, never added in. Without orders, sign-ups and forms appear as **Demand from AI**, by type.
 
 ## Ask Chat
 

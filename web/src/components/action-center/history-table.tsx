@@ -1,6 +1,6 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -11,10 +11,15 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { actionTexts } from '@/lib/action-center/display';
-import { FINAL_READING_DAY, type ActionHistoryItem } from '@/lib/action-center/history';
+import {
+  FINAL_READING_DAY,
+  firstReadingState,
+  type ActionHistoryItem,
+} from '@/lib/action-center/history';
 import type { ActionStatus } from '@/lib/action-center/registry';
 import { ActionIcon, PriorityBadge } from './action-table';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
 
 /** Low-saturation per type, the way the Signals table tints its categories —
@@ -56,6 +61,7 @@ function ResultCell({ item }: { item: ActionHistoryItem }) {
   const t = useTranslations('actionCenter.historyPage');
   const tOutcome = useTranslations('actionCenter.actionOutcome');
   const tRegistry = useTranslations('actionCenter.registry');
+  const format = useFormatter();
 
   // An Improve action's 30-day position result (PROMPT-008) leads the cell.
   const outcome = item.positionOutcome?.final ? item.positionOutcome : null;
@@ -112,6 +118,25 @@ function ResultCell({ item }: { item: ActionHistoryItem }) {
     );
   }
 
+  // Not measured yet: when the first reading comes, or that it's late.
+  const first = firstReadingState(item);
+  if (first) {
+    return (
+      <div className="space-y-0.5">
+        <p className="text-xs text-muted-foreground">{tOutcome(item.outcome)}</p>
+        {first.kind === 'due' ? (
+          <p className="text-[11px] text-muted-foreground/70">
+            {t('firstReading', {
+              date: format.dateTime(first.on, { month: 'short', day: 'numeric' }),
+            })}
+          </p>
+        ) : (
+          <p className="text-[11px] text-amber-700 dark:text-amber-400">{t('measureLate')}</p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-0.5">
       <p className="text-xs text-muted-foreground">{tOutcome(item.outcome)}</p>
@@ -141,6 +166,7 @@ export function HistoryTable({
   const tTexts = useTranslations('actionCenter.actionTexts');
   const tTypes = useTranslations('actionCenter.actionCategories');
   const tAffected = useTranslations('actionCenter.historyPage.affected');
+  const locale = intlLocaleOf(useLocale());
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
@@ -216,7 +242,7 @@ export function HistoryTable({
                   <HistoryStatusBadge status={item.status} />
                 </TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
-                  {new Date(date).toLocaleDateString('en-US', {
+                  {new Date(date).toLocaleDateString(locale, {
                     month: 'short',
                     day: 'numeric',
                     year: 'numeric',

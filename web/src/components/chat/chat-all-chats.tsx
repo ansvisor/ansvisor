@@ -1,14 +1,16 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { ChatListItem, ChatListResult } from '@/lib/chat/conversations';
 import { agoOf } from '@/lib/chat/home';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { useChatActions } from './chat-actions';
 import { useChatList } from './chat-list-provider';
 import { ChatDot } from './chat-dot';
@@ -83,6 +85,7 @@ export function ChatAllChats({
   const t = useTranslations('chatShell.allChats');
   const tMenu = useTranslations('chatShell.menu');
   const tActions = useTranslations('chatShell.actions');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const now = useNow();
   const { refresh: refreshMenu } = useChatList();
@@ -205,7 +208,7 @@ export function ChatAllChats({
     if (ago.kind === 'now') return t('ago.now');
     if (ago.kind === 'minutes') return t('ago.minutes', { minutes: ago.minutes });
     if (ago.kind === 'yesterday') return t('ago.yesterday');
-    return rowTime(iso, now);
+    return rowTime(iso, now, locale);
   };
 
   return (
@@ -213,35 +216,37 @@ export function ChatAllChats({
       <div className="mb-3.5 flex items-center gap-3">
         <h1 className="text-2xl font-bold tracking-[-.6px]">{t('title')}</h1>
         <div className="ms-auto flex items-center gap-2">
-          <Button
-            variant="outline"
-            data-action={
-              tab === 'active' ? 'allChats.archiveSelected' : 'allChats.unarchiveSelected'
-            }
-            disabled={selected.size === 0 || busy}
-            title={selected.size === 0 ? t('selectFirst') : undefined}
-            onClick={() => void bulk()}
-          >
-            {t(tab === 'active' ? 'archiveSelected' : 'unarchiveSelected')}
-          </Button>
-          {actions && (
+          <DisabledReason reason={selected.size === 0 ? t('selectFirst') : null}>
             <Button
               variant="outline"
-              data-action="allChats.deleteSelected"
-              disabled={!selectedOwn.length || busy}
-              title={selectedOwn.length === 0 ? t('selectFirst') : undefined}
-              onClick={() =>
-                actions.askDeleteMany(selectedOwn, {
-                  onDone: () => {
-                    setSelected(new Set());
-                    void load();
-                  },
-                })
+              data-action={
+                tab === 'active' ? 'allChats.archiveSelected' : 'allChats.unarchiveSelected'
               }
-              className="text-red-700 hover:text-red-700 dark:text-red-400 dark:hover:text-red-400"
+              disabled={selected.size === 0 || busy}
+              onClick={() => void bulk()}
             >
-              {t('deleteSelected')}
+              {t(tab === 'active' ? 'archiveSelected' : 'unarchiveSelected')}
             </Button>
+          </DisabledReason>
+          {actions && (
+            <DisabledReason reason={selectedOwn.length === 0 ? t('selectFirst') : null}>
+              <Button
+                variant="outline"
+                data-action="allChats.deleteSelected"
+                disabled={!selectedOwn.length || busy}
+                onClick={() =>
+                  actions.askDeleteMany(selectedOwn, {
+                    onDone: () => {
+                      setSelected(new Set());
+                      void load();
+                    },
+                  })
+                }
+                className="text-red-700 hover:text-red-700 dark:text-red-400 dark:hover:text-red-400"
+              >
+                {t('deleteSelected')}
+              </Button>
+            </DisabledReason>
           )}
         </div>
       </div>
@@ -345,7 +350,7 @@ export function ChatAllChats({
         {!loading &&
           lists.status === 'ready' &&
           rows.map((chat) => {
-            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined);
+            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined, locale);
             const href = `/dashboard/chat/${chat.id}`;
             return (
               <div

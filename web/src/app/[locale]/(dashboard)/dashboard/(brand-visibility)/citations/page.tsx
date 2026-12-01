@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
 import dynamic from 'next/dynamic';
 const DynamicSourceTypeDonutChart = dynamic(
@@ -78,6 +78,7 @@ import {
 import { PAGE_SIZE, TablePager, usePagination } from '@/components/table-pager';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import {
   Select,
@@ -107,6 +108,7 @@ import {
   useBrandVisibilityShell,
 } from '@/components/brand-visibility/shell-context';
 import { CitationsSkeleton } from '@/components/brand-visibility/tab-skeleton';
+import { CitationsSummaryLine } from './_summary-line';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
@@ -896,13 +898,15 @@ function writeFiltersToUrl(f: UIFilters) {
 /**
  * Brand Visibility's Citations tab (was the Citations page): the domains and
  * URLs AI answers cite, under the tab's filters. Export CSV sits in the
- * shared header, beside Reports.
+ * shared header, beside Reports. Under the filters, a summary strip with
+ * "Ask why in Chat" (the redesign), then the cards and the sources.
  */
 export default function CitationsPage() {
   const t = useTranslations('citations');
   const tBrandVisibility = useTranslations('brandVisibility');
   const { cache, shown } = useBrandVisibilityShell();
   const tCommon = useTranslations('common');
+  const locale = useLocale();
   const tChat = useTranslations('chatPanel.suggest');
   const tChatRange = useTranslations('chatPanel.range');
   const caughtError = useCaughtErrorText();
@@ -1342,6 +1346,11 @@ export default function CitationsPage() {
     (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
     null,
   );
+  // The summary strip's top source: within the source choice, as the Domains table ranks them.
+  const topInScope = filteredDomainRows.reduce<CitationDomainRow | null>(
+    (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
+    null,
+  );
   const topicName = topics.find((topic) => topic.id === filters.topic)?.name;
   const promptText = prompts.find((prompt) => prompt.id === filters.prompt)?.text;
   // And what else it shows (the owner's plan, item 8): the open tab, and once read, the page of
@@ -1395,7 +1404,7 @@ export default function CitationsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
@@ -1441,7 +1450,8 @@ export default function CitationsPage() {
 
   return (
     <div className="space-y-6">
-      {/* This tab's Export CSV, in the shared header beside Reports. */}
+      {/* This tab's Export CSV, an icon named on hover in the shared header
+          beside Reports; on Source Types it says why it can't export. */}
       <TabHeaderActions>
         {brand && sourceTab !== 'types' && (
           <GoogleSheetsExport
@@ -1452,10 +1462,16 @@ export default function CitationsPage() {
             disabled={exportDisabled}
           />
         )}
-        <span title={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}>
+        <HeaderIconAction
+          label={tCommon('exportCsv')}
+          reason={sourceTab === 'types' ? t('page.typesNotExportable') : undefined}
+        >
           <Button
-            variant="outline"
-            className="gap-2"
+            variant="ghost"
+            size="icon"
+            aria-label={tCommon('exportCsv')}
+            aria-busy={isExporting || undefined}
+            className="text-muted-foreground"
             onClick={handleExportCsv}
             disabled={exportDisabled}
           >
@@ -1464,10 +1480,8 @@ export default function CitationsPage() {
             ) : (
               <Download className="h-4 w-4" />
             )}
-
-            {isExporting ? tCommon('exporting') : tCommon('exportCsv')}
           </Button>
-        </span>
+        </HeaderIconAction>
       </TabHeaderActions>
 
       <CitationsFilterBar
@@ -1496,6 +1510,14 @@ export default function CitationsPage() {
             </div>
           )}
           <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+            {totals && (
+              <CitationsSummaryLine
+                citations={totals.citations}
+                results={totals.results}
+                domains={domainsInScope}
+                topSource={topInScope}
+              />
+            )}
             <div className="grid gap-4 sm:grid-cols-3">
               {kpis.map((k) => (
                 <KpiCard key={k.title} {...k} />

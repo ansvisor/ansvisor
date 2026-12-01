@@ -1,8 +1,9 @@
 'use client';
 
 import { brandGoalText } from '@/lib/kpis/brand-goal';
+import { intlLocaleOf } from '@/lib/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { toast } from 'sonner';
@@ -136,6 +137,7 @@ import {
 } from '@/lib/content/action-drafts';
 import { StartNowBlock } from './start-now';
 import { PlaySection } from './play-section';
+import { ACTION_RUN_STARTED_EVENT, ActionRunsSection } from './action-runs-section';
 import { actionPlay } from '@/lib/action-center/play';
 import { actionCode, previousActionCode } from '@/lib/action-center/action-ref';
 import { contentEditorPath } from '@/lib/content/drafts';
@@ -204,6 +206,7 @@ export function ActionDrawer({
   const tTasks = useTranslations('actionCenter.actionTasks');
   const tTaskStatus = useTranslations('actionCenter.taskStatus');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
+  const locale = intlLocaleOf(useLocale());
 
   const router = useRouter();
   const [tab, setTab] = useState<DrawerTab>('overview');
@@ -276,6 +279,18 @@ export function ActionDrawer({
     if (action) void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [action?.id]);
+
+  // A run Run agent or Run with Chat just started on this action lists at
+  // once (UX-13): the drawer reads the action again.
+  useEffect(() => {
+    if (!action) return;
+    const id = action.id;
+    const onRun = (event: Event) => {
+      if ((event as CustomEvent<{ actionId?: string }>).detail?.actionId === id) void load();
+    };
+    window.addEventListener(ACTION_RUN_STARTED_EVENT, onRun);
+    return () => window.removeEventListener(ACTION_RUN_STARTED_EVENT, onRun);
+  }, [action, load]);
 
   // Read once the action shows a writing task: its buttons open the draft
   // already written rather than starting another. Best effort: without an
@@ -780,6 +795,12 @@ export function ActionDrawer({
                   <Separator />
                 </>
               )}
+              {detail.runs && detail.runs.length > 0 && (
+                <>
+                  <ActionRunsSection runs={detail.runs} />
+                  <Separator />
+                </>
+              )}
               {/* What happened (mockup 7): why it ranks where it does and the
                   signals behind it, in one place. The Why itself is under the
                   title, so it isn't said twice. */}
@@ -1108,7 +1129,7 @@ export function ActionDrawer({
                   <div>
                     <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(event.createdAt).toLocaleDateString('en-US', {
+                      {new Date(event.createdAt).toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         hour: 'numeric',

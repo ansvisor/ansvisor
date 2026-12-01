@@ -28,6 +28,7 @@ const ENGINE_NAMES = {
   'gemini-web': /\bgemini\b/i,
   'copilot-web': /\bcopilot\b|\bbing\s+ai\s+mode\b/i,
   'grok-web': /\bgrok\b/i,
+  'meta-ai-web': /\bmeta\s+ai\b/i,
   claude: /\bclaude\b/i,
 };
 

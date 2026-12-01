@@ -164,10 +164,10 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-async function render() {
+async function render(locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <ImpactReportView />
       </NextIntlClientProvider>,
     );
@@ -237,6 +237,15 @@ describe('ImpactReportView', () => {
     expect($('[data-row="r2"]')!.textContent).toContain('Chat · seen in AI answers by Alex Kim');
     expect($('[data-row="r2"]')!.textContent).toContain('no tracked prompt');
     expect($('[data-row="r3"]')!.textContent).toContain('Pending · early signal');
+  });
+
+  it('dates the month, the KPIs and the rows in the interface language', async () => {
+    await render('tr');
+    expect($('[data-slot="month"]')?.textContent).toBe('Ekim 2026');
+    const kpis = $('[data-slot="impact-kpis"]')!.textContent;
+    expect(kpis).toContain('Actions shipped3Eyl: 10');
+    expect(kpis).toContain('vs Eylül');
+    expect($('[data-row="r1"]')!.textContent).toContain('Shipped 3 Eki · 6 prompts');
   });
 
   it('filters by outcome, and says when a month has none of one', async () => {

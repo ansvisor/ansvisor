@@ -29,6 +29,7 @@ import type {
 } from '@/lib/actions/tracking';
 import { getFaviconUrl } from '@/lib/favicon';
 import { trendAxisTop, type TrendLine, type TrendMarker } from '@/lib/insights-trend';
+import type { TrendView } from '@/lib/insights-trend-daily';
 import { numberFormat } from '@/lib/number-format';
 import { formatNumber } from '@/lib/format';
 import { dayLabel } from './kpi-format';
@@ -107,6 +108,27 @@ export function TrendWindowNote({
       {windowDays === null
         ? t('windowCumulative', { date: dateLabel, count: answers })
         : t('windowRolling', { days: windowDays, date: dateLabel, count: answers })}
+    </p>
+  );
+}
+
+/**
+ * The Daily view's tooltip note (#2371): the point scores that day's answers
+ * only, with their count, and says when they are a low sample. A day in the
+ * range without answers says so instead of showing a zero.
+ */
+export function TrendDailyNote({ answers, lowSample }: { answers: number; lowSample: boolean }) {
+  const t = useTranslations('insights.trend');
+  if (answers === 0) return <p className="text-muted-foreground mb-1">{t('dailyNoAnswers')}</p>;
+  return (
+    <p className="text-muted-foreground mb-1">
+      {t('dailyPoint', { count: answers })}
+      {lowSample && (
+        <span className="font-medium text-amber-600 dark:text-amber-500">
+          {' · '}
+          {t('dailyLowSample')}
+        </span>
+      )}
     </p>
   );
 }
@@ -234,9 +256,31 @@ function LogoDot(props: {
   logoUrl: string;
   entityKey: string;
   dimmed?: boolean;
+  /**
+   * The Daily view marks every day (its line breaks on days without
+   * answers, so a lone day would otherwise not show): a filled dot, or a
+   * hollow one on a low-sample day.
+   */
+  lowSampleAt?: (index: number) => boolean;
 }) {
-  const { cx, cy, index, lastIndex, color, logoUrl, entityKey, dimmed } = props;
-  if (index !== lastIndex || cx == null || cy == null) return <g />;
+  const { cx, cy, index, lastIndex, color, logoUrl, entityKey, dimmed, lowSampleAt } = props;
+  if (cx == null || cy == null) return <g />;
+  if (index !== lastIndex) {
+    if (!lowSampleAt || index == null) return <g />;
+    const low = lowSampleAt(index);
+    return (
+      <circle
+        cx={cx}
+        cy={cy}
+        r={low ? 2.5 : 2}
+        fill={low ? 'var(--background)' : color}
+        stroke={color}
+        strokeWidth={low ? 1.5 : 0}
+        opacity={dimmed ? 0.25 : 1}
+        data-low-sample={low || undefined}
+      />
+    );
+  }
   const r = 11;
   const clipId = `rate-trend-logo-${entityKey}`;
   return (
@@ -322,8 +366,20 @@ export function VisibilityRateTrendChart({
   goal,
   hoveredKey,
   onHover,
+  view = 'rolling',
+  period = null,
 }: {
   data: VisibilityRateTrendData;
+  /**
+   * Rolling (default): each point is the trailing window ending on its day.
+   * Daily: each day's own answers (#2371).
+   */
+  view?: TrendView;
+  /**
+   * Daily view: the selected period's score (the headline), drawn as a
+   * muted dotted line so it reads apart from the day points.
+   */
+  period?: number | null;
   lines: TrendLine<VisibilityRateTrendEntity>[];
   /** Markers placed on a point (`date` set). */
   markers: (TrendMarker & { date: string; glyph: string; title: string })[];
@@ -331,7 +387,8 @@ export function VisibilityRateTrendChart({
   hoveredKey: string | null;
   onHover: (key: string | null) => void;
 }) {
-  const { points } = data;
+  const daily = view === 'daily';
+  const points = daily ? (data.daily ?? []) : data.points;
   const locale = useLocale();
   const f = numberFormat(locale);
   // The points' `date` stays the key markers are placed by; what the axis and
@@ -342,15 +399,22 @@ export function VisibilityRateTrendChart({
     logoUrl: line.logoUrl ?? (line.domain ? getFaviconUrl(line.domain, 64) : ''),
   }));
 
-  const chartData = points.map((p) => ({ date: p.date, answers: p.answers, ...p.values }));
+  const chartData = points.map((p) => ({
+    date: p.date,
+    answers: p.answers,
+    lowSample: 'lowSample' in p ? p.lowSample : false,
+    ...p.values,
+  }));
   const lastIndex = points.length - 1;
+  const lowSampleAt = daily ? (i: number) => chartData[i]?.lowSample === true : undefined;
+  const periodLine = daily ? period : null;
 
   // Y axis ticks run 5, 15, 25, … and the top one sits just above the
   // highest score in view, the goal included (a 60 peak → axis ends at 65),
   // so the lines use the full canvas instead of being squashed under an
   // always-100 scale.
   const yTop = trendAxisTop(
-    shown.flatMap((e) => points.map((p) => p.values[e.key] ?? 0)),
+    [...shown.flatMap((e) => points.map((p) => p.values[e.key] ?? 0)), periodLine ?? 0],
     goal?.value ?? null,
   );
   const yTicks: number[] = [];
@@ -390,20 +454,26 @@ export function VisibilityRateTrendChart({
             isAnimationActive={false}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
-              const ordered = [...payload].sort(
-                (a, b) => ((b.value as number) ?? 0) - ((a.value as number) ?? 0),
-              );
+              const ordered = payload
+                .filter((entry) => typeof entry.value === 'number')
+                .sort((a, b) => ((b.value as number) ?? 0) - ((a.value as number) ?? 0));
               const dateLabel = labelOf.get(String(label)) ?? String(label);
-              const pointAnswers =
-                (payload[0]?.payload as { answers?: number } | undefined)?.answers ?? 0;
+              const point = payload[0]?.payload as
+                | { answers?: number; lowSample?: boolean }
+                | undefined;
+              const pointAnswers = point?.answers ?? 0;
               return (
                 <div className="rounded-lg border bg-background px-3 py-2 shadow-md text-xs">
                   <p className="font-medium text-foreground mb-1">{dateLabel}</p>
-                  <TrendWindowNote
-                    windowDays={data.windowDays}
-                    answers={pointAnswers}
-                    dateLabel={dateLabel}
-                  />
+                  {daily ? (
+                    <TrendDailyNote answers={pointAnswers} lowSample={point?.lowSample === true} />
+                  ) : (
+                    <TrendWindowNote
+                      windowDays={data.windowDays}
+                      answers={pointAnswers}
+                      dateLabel={dateLabel}
+                    />
+                  )}
                   {ordered.map((entry) => {
                     const entity = shown.find((e) => e.key === entry.dataKey);
                     if (!entity) return null;
@@ -424,6 +494,13 @@ export function VisibilityRateTrendChart({
               );
             }}
           />
+          {periodLine != null && (
+            <ReferenceLine
+              y={periodLine}
+              className="stroke-muted-foreground/60"
+              strokeDasharray="1 3"
+            />
+          )}
           {goal && (
             <ReferenceLine
               y={goal.value}
@@ -472,6 +549,7 @@ export function VisibilityRateTrendChart({
                       logoUrl={entity.logoUrl}
                       entityKey={entity.key}
                       dimmed={dimmed}
+                      lowSampleAt={lowSampleAt}
                     />
                   }
                   activeDot={{ r: 3 }}
@@ -560,14 +638,20 @@ export function ShareOfVoicePlatformChart({
                     <div className="rounded-md border bg-popover px-2.5 py-1.5 text-xs shadow-sm max-w-[240px]">
                       <div className="font-medium">{p.provider}</div>
                       <div className="text-muted-foreground">
-                        Your share of voice:{' '}
-                        <span className="font-medium text-foreground">{p.sov.toFixed(1)}%</span> —
-                        your brand accounts for {formatNumber(p.brandMentions)} of the{' '}
-                        {formatNumber(p.voiceMentions)} brand + competitor mentions here
+                        {t.rich('sovTooltip', {
+                          sov: p.sov.toFixed(1),
+                          brand: formatNumber(p.brandMentions),
+                          total: formatNumber(p.voiceMentions),
+                          strong: (chunks) => (
+                            <span className="font-medium text-foreground">{chunks}</span>
+                          ),
+                        })}
                       </div>
                       <div className="mt-1 text-muted-foreground">
-                        {platformShare.toFixed(1)}% of all tracked mentions happened on {p.provider}{' '}
-                        (slice size)
+                        {t('sovSlice', {
+                          share: platformShare.toFixed(1),
+                          provider: p.provider,
+                        })}
                       </div>
                     </div>
                   );

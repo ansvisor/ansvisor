@@ -7,10 +7,66 @@ import { PLANS, type PlanId } from '@/config/plans';
 
 export interface PlanFeature {
   text: string;
+  /**
+   * The line's own key, for a line every language words its own way: the
+   * cards compare lines by it (else by text), so "Everything in {plan}"
+   * leaves out the same lines in every language.
+   */
+  id?: PlanLine;
   /** A longer word on it, shown on hover. */
   hint?: string;
   /** The plan can grow it with add-ons (00546): Growth's brands, prompts and AI usage. */
   expandable?: boolean;
+}
+
+/**
+ * The plan cards' worded lines, each a key of settings.planCards.lines: one
+ * string a key, so every language shows its own (a list in the messages
+ * would show English, as only strings are taken over English).
+ */
+export type PlanLine =
+  | 'chatAgents'
+  | 'fullAuto'
+  | 'mcpApi'
+  | 'multiRegion'
+  | 'whiteLabel'
+  | 'lookerStudio'
+  | 'customStart'
+  | 'allEngines'
+  | 'unlimitedContent'
+  | 'ssoSupport'
+  | 'invoiceApi'
+  | 'ownKeys';
+
+/** What a plan adds after its numbers, as the pricing page lists it. */
+const PLAN_EXTRAS: Partial<Record<PlanId, readonly PlanLine[]>> = {
+  starter: ['mcpApi'],
+  growth: ['multiRegion', 'whiteLabel', 'lookerStudio'],
+};
+
+/** A plan's Chat points, with the new Chat on (chatMetered): Full auto from Growth up. */
+const PLAN_EXTRAS_CHAT: Partial<Record<PlanId, readonly PlanLine[]>> = {
+  starter: ['chatAgents'],
+  growth: ['chatAgents', 'fullAuto'],
+};
+
+/** The custom (Enterprise) plan's points, from the pricing page. */
+export const CUSTOM_PLAN_LINES: readonly PlanLine[] = [
+  'customStart',
+  'allEngines',
+  'unlimitedContent',
+  'ssoSupport',
+  'invoiceApi',
+  'ownKeys',
+];
+
+/** The custom plan's Chat points with the new Chat on: Growth's, so its card has them in "Everything in Growth". */
+export const CUSTOM_PLAN_LINES_CHAT: readonly PlanLine[] = ['chatAgents', 'fullAuto'];
+
+/** Worded lines as a card's features, in the interface language. */
+export function usePlanLines(): (lines: readonly PlanLine[]) => PlanFeature[] {
+  const t = useTranslations('settings.planCards.lines');
+  return (lines) => lines.map((id) => ({ id, text: t(id) }));
 }
 
 /**
@@ -58,6 +114,7 @@ export function usePlanCardsChatMetered(): boolean {
 export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
   const tCards = useTranslations('settings.planCards');
   const chatMetered = usePlanCardsChatMetered();
+  const planLines = usePlanLines();
   return (planId) => {
     const { limits } = PLANS[planId];
     const aiUsage = aiUsageMultiple(planId);
@@ -77,7 +134,8 @@ export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
             : tCards('seats', { count: limits.maxTeamMembers }),
       },
       { text: tCards('prompts', { count: limits.maxPrompts }), expandable },
-      { text: tCards(`${planId}.engines`) },
+      // How many AI platforms it tracks, the platforms named on hover.
+      { text: tCards(`${planId}.engines`), hint: tCards(`${planId}.enginesHint`) },
       { text: tCards('briefs', { count: limits.maxBriefGenerations }) },
       { text: tCards('audits', { count: limits.maxSiteAudits }) },
     ];
@@ -100,10 +158,8 @@ export function usePlanFeatures(): (planId: PlanId) => PlanFeature[] {
             },
           ]
         : []),
-      ...(chatMetered ? (tCards.raw(`${planId}.extrasChat`) as string[]) : []).map((text) => ({
-        text,
-      })),
-      ...(tCards.raw(`${planId}.extras`) as string[]).map((text) => ({ text })),
+      ...planLines(chatMetered ? (PLAN_EXTRAS_CHAT[planId] ?? []) : []),
+      ...planLines(PLAN_EXTRAS[planId] ?? []),
     ];
   };
 }

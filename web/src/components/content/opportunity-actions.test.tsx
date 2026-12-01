@@ -116,6 +116,29 @@ describe('OpportunityActions', () => {
     expect(front()).toEqual(['Send to Action Center', 'Build brief', 'Open draft', 'Export']);
   });
 
+  it('says why Build brief is off on hover and focus, not in a title it never shows', async () => {
+    await render(
+      props({
+        brief: {
+          generated: false,
+          generating: false,
+          blockedReason: 'Monthly brief limit reached',
+          onGenerate: handlers.brief,
+        },
+      }),
+    );
+    const brief = [...container.querySelectorAll('button')].find((b) =>
+      b.textContent?.includes('Build brief'),
+    )!;
+    expect(brief.disabled).toBe(true);
+    expect(brief.title).toBe('');
+    const wrapper = brief.closest<HTMLElement>('[data-slot="disabled-reason"]')!;
+    expect(wrapper.tabIndex).toBe(0);
+    expect(document.getElementById(brief.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Monthly brief limit reached',
+    );
+  });
+
   it('shows each one done in its place', async () => {
     await render(
       props({

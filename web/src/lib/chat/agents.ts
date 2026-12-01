@@ -76,7 +76,14 @@ import { chatOperatorEnabled } from './flag';
 import { canonicalJson } from './idempotency';
 import type { ChatActor } from './engine';
 import type { ChatDenialCard } from './events';
-import { OwnKeyUnreadableError, failingOwnKey, resolveChatModelKey } from './key';
+import {
+  OwnKeyUnreadableError,
+  failingOwnKey,
+  ownChatKeyProviders,
+  resolveChatModelKey,
+} from './key';
+import { modelKeyProvider } from './agent-form';
+import { modelChoiceOpen } from './models';
 import type { FailingKey, OwnKeyFailure } from './key-health';
 import {
   readAgentGoLive,
@@ -659,6 +666,18 @@ export interface AgentListItem {
   /** Shares of the monthly AI limit (CHAT-27 items 19, 23). */
   maxRunShare: number;
   maxMonthShare: number | null;
+  /**
+   * The brands a Run now by the person queues one run each on: its scope's
+   * that they may use, never the demo (runnableBrands). Run now's question
+   * says it (UX-03).
+   */
+  runBrands?: number;
+  /**
+   * The workspace's own key its model runs on, by provider (as the form's
+   * modelKeyProvider says it): billed there, not to the monthly AI limit.
+   * Null on Ansvisor's key; absent when it couldn't be read.
+   */
+  keyProvider?: string | null;
   version: number;
   updatedAt: string;
   /** The row's buttons the person may use now (§B item 7), as the detail's `can` decides them. */
@@ -809,6 +828,34 @@ function triggerView(row: TriggerRow, now: Date): AgentTriggerView {
 const emptyOutcomes = (): Record<AgentOutcome, number> =>
   Object.fromEntries(AGENT_OUTCOMES.map((o) => [o, 0])) as Record<AgentOutcome, number>;
 
+/** Whose key an agent's model runs on, as the form reads it (agentFormSetupFor). */
+type RunKeys = Parameters<typeof modelKeyProvider>[1];
+
+/**
+ * The workspace's own keys, for Run now's question (UX-03): the one Auto runs
+ * on and those a picked model may. Null when they can't be read: the
+ * question then says nothing of whose key it is.
+ */
+async function readRunKeys(ctx: AgentContext): Promise<RunKeys | null> {
+  const org = ctx.actor.organizationId;
+  try {
+    const [ownKeyProvider, ownKeyProviders] = await Promise.all([
+      resolveChatModelKey(org)
+        .then((resolved) => (resolved?.source === 'own' ? resolved.config.provider : null))
+        .catch((err: unknown) => {
+          // A saved key that can't be read is still the one agents run on.
+          if (err instanceof OwnKeyUnreadableError) return err.provider;
+          throw err;
+        }),
+      ownChatKeyProviders(org),
+    ]);
+    return { ownKeyProvider, ownKeyProviders, modelChoiceOpen: modelChoiceOpen(ctx.plan) };
+  } catch (err) {
+    console.error('[chat/agents] could not read whose key agents run on:', err);
+    return null;
+  }
+}
+
 function listItem(
   ctx: AgentContext,
   agent: LoadedAgent,
@@ -821,6 +868,8 @@ function listItem(
     now: Date;
     /** The chats of its runs the person can open, by run id (runChats). */
     chats?: ReadonlyMap<string, string>;
+    /** Whose key a model runs on (readRunKeys); null when it couldn't be read. */
+    keys?: RunKeys | null;
   },
 ): AgentListItem {
   const { row, version } = agent;
@@ -862,6 +911,9 @@ function listItem(
     usage30d: parts.usage,
     maxRunShare: row.max_run_share,
     maxMonthShare: row.max_month_share,
+    runBrands: scopeBrands(scope, allowedBrands(access, parts.brands)).filter((b) => !b.is_demo)
+      .length,
+    ...(parts.keys && version ? { keyProvider: modelKeyProvider(version.model, parts.keys) } : {}),
     version: row.version,
     updatedAt: row.updated_at,
     can: { run: can.run, pause: can.pause, resume: can.resume },
@@ -1234,7 +1286,7 @@ export async function listAgents(
   );
   const ids = shown.map((a) => a.row.id);
 
-  const [triggers, runs, brands, owners, shares, key] = await Promise.all([
+  const [triggers, runs, brands, owners, shares, key, keys] = await Promise.all([
     triggersOf(ids),
     ids.length
       ? supabaseAdmin
@@ -1251,6 +1303,7 @@ export async function listAgents(
     ),
     ids.length ? readAgentShares(org, 'days30') : Promise.resolve(null),
     failingOwnKey(org),
+    ids.length ? readRunKeys(ctx) : Promise.resolve(null),
   ]);
   if (runs.error) throw new Error(`Could not read the agents' runs: ${runs.error.message}`);
   const runRows = (runs.data ?? []) as RunRow[];
@@ -1292,6 +1345,7 @@ export async function listAgents(
         usage: usageOf(shares, agent.row.id),
         now,
         chats,
+        keys,
       });
       const limit = goLive.get(agent.row.id);
       const operator = operators.get(agent.row.id);
@@ -1366,7 +1420,7 @@ export async function readAgent(
 async function detailOf(ctx: AgentContext, agent: LoadedAgent, now: Date): Promise<AgentDetail> {
   const org = ctx.actor.organizationId;
   const { row, version } = agent;
-  const [triggers, runs, brands, owners, period, days30, goLive] = await Promise.all([
+  const [triggers, runs, brands, owners, period, days30, goLive, keys] = await Promise.all([
     triggersOf([row.id]),
     runsOf(row.id, RECENT_RUNS),
     brandsOf(org),
@@ -1374,6 +1428,7 @@ async function detailOf(ctx: AgentContext, agent: LoadedAgent, now: Date): Promi
     readAgentShares(org, 'period'),
     readAgentShares(org, 'days30'),
     readAgentGoLive(org, row.id, row.version, now),
+    readRunKeys(ctx),
   ]);
   const item = listItem(ctx, agent, {
     triggers,
@@ -1382,6 +1437,7 @@ async function detailOf(ctx: AgentContext, agent: LoadedAgent, now: Date): Promi
     owners,
     usage: usageOf(days30, row.id),
     now,
+    keys,
   });
   const [recentRuns, operatorDay] = await Promise.all([
     runViews(org, ctx.viewer, runs),

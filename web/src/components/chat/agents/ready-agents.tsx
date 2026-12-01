@@ -274,7 +274,9 @@ export function ReadyAgents({
   /** The catalog as this install offers it (presetsOnInstall); a test's own list otherwise. */
   presets?: readonly AgentPreset[];
 }) {
-  const options = useMemo(() => presetFilterOptions(presets), [presets]);
+  // A Soon preset (status 'soon') isn't listed (UX-16): only the agents someone can use.
+  const usable = useMemo(() => presets.filter((preset) => preset.status === 'ready'), [presets]);
+  const options = useMemo(() => presetFilterOptions(usable), [usable]);
   const [picked, setPicked] = useState<Partial<Record<PresetFilter, string | null>>>({});
   // The one filter whose options are open.
   const [openFilter, setOpenFilter] = useState<PresetFilter | null>(null);
@@ -282,7 +284,7 @@ export function ReadyAgents({
   const brandsLoaded = useBrandStore((s) => s.loaded);
   // The brand on screen's site type, guessed while it isn't set; none before the brands load.
   const viewer = { siteType: activeBrand ? siteTypeOf(activeBrand) : null, workAreas };
-  const shown = filterPresets(presets, picked, viewer);
+  const shown = filterPresets(usable, picked, viewer);
   const pick = (filter: PresetFilter, value: string | null) =>
     setPicked((was) => ({ ...was, [filter]: value }));
 

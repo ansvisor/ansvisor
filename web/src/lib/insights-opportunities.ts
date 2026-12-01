@@ -174,3 +174,50 @@ export function secondaryBlock(item: Opportunity, left: number | null): Secondar
   if (!item.topicId || item.standing.kind === 'notTracked') return 'trackFirst';
   return left !== null && left <= 0 ? 'contentLimit' : null;
 }
+
+/**
+ * The organization's prompt-location room, for the card's header and the
+ * cost of a Track: every tracked suggestion becomes one prompt at the
+ * brand's one location (addPromptToSet), so it uses one prompt location.
+ * Null when the plan has no limit or the quota couldn't be read: the server
+ * still checks every prompt.
+ */
+export interface LocationRoom {
+  used: number;
+  max: number;
+  left: number;
+}
+
+export function locationRoom(
+  quota: { maxPrompts: number; used: number } | null | undefined,
+): LocationRoom | null {
+  if (!quota || quota.maxPrompts === -1) return null;
+  return {
+    used: quota.used,
+    max: quota.maxPrompts,
+    left: Math.max(0, quota.maxPrompts - quota.used),
+  };
+}
+
+/** Prompt locations one tracked suggestion uses: the brand's one location. */
+export const LOCATIONS_PER_SUGGESTION = 1;
+
+/**
+ * The suggestions ticked when a topic opens for review: all of them, or,
+ * when not all fit, the highest-volume ones up to the room left (the ids
+ * come highest volume first). The rest can still be ticked: they wait.
+ */
+export function preselected(suggestionIds: readonly string[], left: number | null): string[] {
+  if (left === null) return [...suggestionIds];
+  return suggestionIds.slice(0, Math.floor(left / LOCATIONS_PER_SUGGESTION));
+}
+
+/** The most suggestions trackSuggestions takes in one call; more go in batches. */
+export const TRACK_BATCH = 25;
+
+/** `ids` in batches of `size`, in order. */
+export function inBatches<T>(ids: readonly T[], size: number = TRACK_BATCH): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < ids.length; i += size) out.push(ids.slice(i, i + size));
+  return out;
+}

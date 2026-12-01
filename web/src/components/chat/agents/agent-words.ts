@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { AgentListItem, AgentTriggerView } from '@/lib/chat/agents';
 import {
   nextRunOf,
@@ -9,6 +9,7 @@ import {
   whenParts,
   type TriggerSummary,
 } from '@/lib/chat/agent-view';
+import { intlLocaleOf } from '@/lib/format';
 import type { OperatorReason } from '@/lib/chat/operator/reasons';
 import type { OperatorDayState, OperatorTodayLine } from '@/lib/chat/operator/views';
 
@@ -20,6 +21,7 @@ import type { OperatorDayState, OperatorTodayLine } from '@/lib/chat/operator/vi
  * line for today's plan and why it picked each agent. One place for the
  * list and the detail. A schedule's times are on its own clock, as its rule reads
  * ("Every Mon 07:00" runs next "Mon 07:00"); other times on the viewer's.
+ * Times, weekdays and dates are in the interface language.
  * `now` and `timeZone` are fixed in tests; the browser's otherwise.
  */
 export function useAgentWords(now: Date, timeZone?: string) {
@@ -29,6 +31,7 @@ export function useAgentWords(now: Date, timeZone?: string) {
   const tKpis = useTranslations('actionCenter.registry');
   const tOperator = useTranslations('chatAgents.operatorUi');
   const tReason = useTranslations('chatAgents.runner.operatorReason');
+  const locale = intlLocaleOf(useLocale());
 
   return useMemo(() => {
     /**
@@ -36,7 +39,7 @@ export function useAgentWords(now: Date, timeZone?: string) {
      * `zone`'s clock when given (a schedule's own), else the viewer's.
      */
     const when = (iso: string, zone?: string | null) => {
-      const at = whenParts(iso, now, zone ?? timeZone);
+      const at = whenParts(iso, now, zone ?? timeZone, locale);
       if (at.kind === 'date') {
         return Date.parse(iso) > now.getTime()
           ? t('when.dateTime', { date: at.date, time: at.time })
@@ -221,7 +224,7 @@ export function useAgentWords(now: Date, timeZone?: string) {
       operatorReason,
       operatorWhy,
     };
-  }, [t, tCategories, tSignals, tKpis, tOperator, tReason, now, timeZone]);
+  }, [t, tCategories, tSignals, tKpis, tOperator, tReason, now, timeZone, locale]);
 }
 
 export type AgentWords = ReturnType<typeof useAgentWords>;

@@ -110,6 +110,8 @@ const emptyRollups: Record<string, unknown> = {
   visibility_rate_trend_daily: [],
 };
 let rpcByName = false;
+// RPCs that fail, by name, with their error.
+let rpcErrors: Record<string, string> = {};
 
 let sessionMock: { access_token: string } | null = { access_token: 'access-token' };
 
@@ -118,6 +120,8 @@ vi.mock('@/lib/supabase/server', () => ({
     from: (table: string) => fakeQueryBuilder(table),
     rpc: (name: string, args: Record<string, unknown>) => {
       rpcCalls.push({ name, args });
+      if (rpcErrors[name])
+        return Promise.resolve({ data: null, error: { message: rpcErrors[name] } });
       return rpcByName ? Promise.resolve({ data: emptyRollups[name], error: null }) : rpcMock();
     },
     auth: { getSession: async () => ({ data: { session: sessionMock } }) },
@@ -275,6 +279,71 @@ describe('Insights 24h rollup routing (#999)', () => {
     expect(rpcCalls.some((call) => call.name === 'competitor_aggregates')).toBe(false);
     expect(rpcCalls.some((call) => call.name === 'share_of_voice_aggregates')).toBe(false);
     expect(rpcCalls.some((call) => call.name === 'ai_visibility_aggregates')).toBe(false);
+  });
+
+  it('reads only the sections asked for again, with the same 24h window', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const data = await getInsightsSections('brand-id', { anchor24h: true }, ['trend']);
+
+    expect(data.failedSections).toEqual([]);
+    expect(Object.keys(data.sections)).toEqual(['trend']);
+    expect(data.trackingWindow?.runDays).toEqual({ dayFrom: '2026-10-18', dayTo: '2026-10-19' });
+    expect(
+      rpcCalls.some(
+        (call) =>
+          call.name === 'visibility_rate_trend_daily' && call.args.p_day_to === '2026-10-19',
+      ),
+    ).toBe(true);
+    // Not the summary, competitors or share of voice: they had worked.
+    expect(rpcCalls.some((call) => call.name.startsWith('insights_aggregates'))).toBe(false);
+    expect(rpcCalls.some((call) => call.name.startsWith('competitor_aggregates'))).toBe(false);
+    expect(rpcCalls.some((call) => call.name.startsWith('share_of_voice_aggregates'))).toBe(false);
+  });
+
+  it('says which sections failed again, and leaves them out', async () => {
+    rpcErrors = { visibility_rate_trend_daily: 'canceling statement due to statement timeout' };
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, [
+        'trend',
+        'competitors',
+      ]);
+      expect(data.failedSections).toEqual(['trend']);
+      expect(Object.keys(data.sections)).toEqual(['competitors']);
+    } finally {
+      rpcErrors = {};
+      error.mockRestore();
+    }
+  });
+
+  it('reads share of voice for the platform table, without giving it as a section', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const { getInsightsSections } = await import('./tracking');
+      const data = await getInsightsSections('brand-id', { anchor24h: true }, ['platforms']);
+      expect(rpcCalls.some((call) => call.name.startsWith('share_of_voice_aggregates'))).toBe(true);
+      expect(data.sections).not.toHaveProperty('sov');
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('ignores sections it doesn’t know, and reads nothing for a brand the member can’t see', async () => {
+    const { getInsightsSections } = await import('./tracking');
+    const none = await getInsightsSections('brand-id', {}, ['summary' as never]);
+    expect(none.sections).toEqual({});
+    expect(rpcCalls).toEqual([]);
+
+    promptResultRead = { data: null, error: null };
+    try {
+      await expect(getInsightsSections('brand-id', {}, ['trend'])).rejects.toThrow(
+        'Brand not found',
+      );
+      expect(rpcCalls).toEqual([]);
+    } finally {
+      promptResultRead = { data: promptResultRow, error: null };
+    }
   });
 
   it('retains the raw fallback when no completed run exists', async () => {

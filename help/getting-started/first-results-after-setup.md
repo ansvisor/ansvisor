@@ -4,8 +4,8 @@ route: /dashboard/insights
 keywords: [first results, after onboarding, first run, first tracking, visibility zero, brand name prompts, tracking snippet]
 synonyms: [no data yet, empty dashboard, why is my score zero, what happens next, how long until results]
 plan: all
-updated: 2026-11-17
-last_checked: 2026-11-17
+updated: 2026-11-28
+last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -44,6 +44,12 @@ Once the snippet sends a visit, **Tracking snippet** in the **Data sources** str
 ## While the first tracking runs
 
 The **Visibility** page says **First tracking in progress** at the top until its first results are in. Above the **Tracked Prompts** table, a note says "Your first answers are arriving", with how many are in and about how long is left, and rows still without results say **Arriving now**. Everything fills in when tracking finishes. Meanwhile, check the prompts we track and do the set-up steps of **Finish setting up** on the Action Center's **Today** tab. When tracking finishes, the app says **Your first results are ready**.
+
+## Visibility says No tracking data yet
+
+On the cloud, Ansvisor asks your prompts once a day, so the first answers arrive within a day of adding prompts. There is nothing to run by hand. **Add prompts** opens **Prompts › Tracked Prompts**. If your plan's prompt locations are all in use, the page says how many prompts wait because the plan is full, and **See waiting prompts** opens them, so you can pause one you need less or raise your plan's limit.
+
+A self-hosted install has **Run Prompts Now** instead, for admins and managers to start a run.
 
 ## My visibility score is 0
 

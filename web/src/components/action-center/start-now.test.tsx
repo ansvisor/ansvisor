@@ -218,12 +218,11 @@ describe('StartNowBlock', () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it('shows Chat as Soon, doing nothing, until the new Chat is on (K11)', async () => {
+  it('has no Chat button until the new Chat is on, and no Soon (K11, UX-16)', async () => {
     await render({ chatOn: false });
-    const soon = button(/Chat\s*Soon/);
-    expect(soon).not.toBeNull();
-    expect(soon!.disabled).toBe(true);
-    await click(soon);
+    expect(button(/Chat/)).toBeNull();
+    expect(container.textContent).not.toContain('Soon');
+    expect(button(/^Content Editor$/)).not.toBeNull();
     expect(chat.runChatOnAction).not.toHaveBeenCalled();
   });
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { setFormatLocale } from '@/lib/format';
 import { ALWAYS_ON_SECTION, hiddenMenuSections } from '@/lib/menu-access';
 import {
   SHOWN_DAYS,
@@ -215,6 +216,17 @@ describe('sentDay', () => {
 
   it("is never today when the read couldn't date it", () => {
     expect(sentDay('2026-10-29', null)).toEqual({ date: 'Oct 29', today: false });
+  });
+
+  it('writes the day in the locale given, en-US without one wherever it runs', () => {
+    expect(sentDay('2026-10-29', null, 'tr')).toEqual({ date: '29 Eki', today: false });
+    // Never the browser's format language: the server writes it the same.
+    setFormatLocale('tr');
+    try {
+      expect(sentDay('2026-10-29', null).date).toBe('Oct 29');
+    } finally {
+      setFormatLocale('en');
+    }
   });
 });
 

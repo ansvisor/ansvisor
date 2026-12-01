@@ -48,8 +48,12 @@ async function pool(jobs, limit) {
   return results;
 }
 
-/** Whether an error is Google showing no AI Overview for the question: no answer to count. */
+/**
+ * Whether an error is the engine giving no answer (Google showing no AI
+ * Overview, or a provider's noAnswer): no answer to count.
+ */
 const noOverview = (err) =>
+  err?.noAnswer === true ||
   /did not return an AI Overview|Gemini did not answer from/i.test(String(err?.message ?? ''));
 
 /**

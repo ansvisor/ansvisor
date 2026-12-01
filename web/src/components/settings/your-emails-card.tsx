@@ -36,6 +36,9 @@ import {
   type NotificationKindSpec,
 } from '@/lib/notification-preferences';
 
+/** "All brands in one e-mail" can be picked; until then the delivery choice isn't shown. */
+const COMBINED_DELIVERY = false;
+
 /**
  * Settings › Notifications, "Your e-mails" (00554): the e-mails Ansvisor
  * sends the signed-in person and how often, theirs only. Brand e-mails are
@@ -129,8 +132,11 @@ export function YourEmailsCard() {
     }
   }
 
+  // An e-mail still to come (comingSoon) isn't listed (UX-16).
   const visible = (spec: NotificationKindSpec) =>
-    (canAdmin || !ADMIN_ONLY_KINDS.includes(spec.kind)) && (spec.group !== 'agents' || chatAgentic);
+    !spec.comingSoon &&
+    (canAdmin || !ADMIN_ONLY_KINDS.includes(spec.kind)) &&
+    (spec.group !== 'agents' || chatAgentic);
 
   const scopeItems = [
     { value: ALL, label: t('scopeAll', { count: brands.length }) },
@@ -187,29 +193,34 @@ export function YourEmailsCard() {
                     ))}
                   </SelectContent>
                 </Select>
-                <span id="your-emails-delivery" className="text-xs text-muted-foreground">
-                  {t('deliveryHint')}
-                </span>
-                <Select items={deliveryItems} value="per_brand">
-                  <SelectTrigger
-                    size="sm"
-                    className="w-56 max-w-full"
-                    aria-labelledby="your-emails-delivery"
-                  >
-                    <SelectValue className="truncate" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {deliveryItems.map((item) => (
-                      <SelectItem
-                        key={item.value}
-                        value={item.value}
-                        disabled={item.value === 'combined'}
+                {/* One e-mail for all brands is still to come (UX-16): no choice to show yet. */}
+                {COMBINED_DELIVERY && (
+                  <>
+                    <span id="your-emails-delivery" className="text-xs text-muted-foreground">
+                      {t('deliveryHint')}
+                    </span>
+                    <Select items={deliveryItems} value="per_brand">
+                      <SelectTrigger
+                        size="sm"
+                        className="w-56 max-w-full"
+                        aria-labelledby="your-emails-delivery"
                       >
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                        <SelectValue className="truncate" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {deliveryItems.map((item) => (
+                          <SelectItem
+                            key={item.value}
+                            value={item.value}
+                            disabled={item.value === 'combined'}
+                          >
+                            {item.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </>
+                )}
               </div>
             )}
 
@@ -296,8 +307,6 @@ export function YourEmailsCard() {
                 </section>
               );
             })}
-
-            <p className="text-xs text-muted-foreground">{t('comingSoonHint')}</p>
 
             <div className="flex flex-wrap items-center gap-3">
               <Button

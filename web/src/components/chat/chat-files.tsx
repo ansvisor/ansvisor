@@ -1,11 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Copy, Download, FileText, PenLine } from 'lucide-react';
 import { useGetMore } from '@/components/ai-usage/get-more-context';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +29,7 @@ import {
 } from '@/lib/chat/files';
 import { stampParts } from '@/lib/chat/stamp';
 import { saveBlob } from '@/lib/download';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { DELIVERABLE_ICONS } from './run/deliverable-card';
 
@@ -126,6 +128,7 @@ export function ChatFiles() {
   const openGetMore = useGetMore();
   const tFormats = useTranslations('chatAnswer.formats');
   const tTypes = useTranslations('chatDeliverable.types');
+  const locale = intlLocaleOf(useLocale());
   const [filter, setFilter] = useState<ChatFileFilter>('all');
   const [query, setQuery] = useState('');
   const [q, setQ] = useState('');
@@ -254,8 +257,8 @@ export function ChatFiles() {
   };
   const when = (file: ChatFileItem) => {
     const zone = file.timezone ?? undefined;
-    const at = stampParts(file.generatedAt, zone);
-    const asOf = file.dataAsOf ? stampParts(file.dataAsOf, zone) : null;
+    const at = stampParts(file.generatedAt, zone, locale);
+    const asOf = file.dataAsOf ? stampParts(file.dataAsOf, zone, locale) : null;
     return {
       line: t('generated', { date: at.date, time: at.time }),
       tip: t('generatedTip', { date: at.date, time: at.time, offset: at.offset }),
@@ -276,15 +279,16 @@ export function ChatFiles() {
         </div>
         <div className="ms-auto flex items-center gap-3">
           {list.storage && <StorageMeter storage={list.storage} />}
-          <Button
-            variant="outline"
-            data-action="files.downloadSelected"
-            disabled={selected.size === 0 || zipping}
-            title={selected.size === 0 ? t('selectFirst') : undefined}
-            onClick={() => void downloadSelected()}
-          >
-            {t('downloadSelected')}
-          </Button>
+          <DisabledReason reason={selected.size === 0 ? t('selectFirst') : null}>
+            <Button
+              variant="outline"
+              data-action="files.downloadSelected"
+              disabled={selected.size === 0 || zipping}
+              onClick={() => void downloadSelected()}
+            >
+              {t('downloadSelected')}
+            </Button>
+          </DisabledReason>
         </div>
       </div>
 

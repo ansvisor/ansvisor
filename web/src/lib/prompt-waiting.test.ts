@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { activationDelta } from './prompt-locations';
 
 /**
- * A prompt waiting for a spot (00535): its own state on prompts, never
+ * A prompt waiting (plan full) (00535): its own state on prompts, never
  * active, so it isn't tracked and isn't counted against the plan; and
  * import_prompts' option to save the rows past the limit waiting instead of
  * skipping them. Read from the SQL and the worker, as the repository has no

@@ -7,6 +7,7 @@ import { createFakeSupabase, type FakeSupabase } from '@/lib/chat/testing/fake-s
  * getting_started_page_opened, answered as a value and never thrown
  * (#1777). The demo brand keeps no steps: nothing is recorded or logged.
  * Skipping Getting started writes the brand's row, made when it has none.
+ * The Prompts guide keeps a step's skip or mark under its own key (UX-11).
  */
 
 const db = vi.hoisted(() => ({
@@ -31,7 +32,8 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
 
-const { markGettingStartedPageOpened, skipGettingStarted } = await import('./getting-started');
+const { markGettingStartedPageOpened, setPromptsGuideStep, skipGettingStarted } =
+  await import('./getting-started');
 
 let errorLog: ReturnType<typeof vi.spyOn>;
 
@@ -128,5 +130,40 @@ describe('skipGettingStarted', () => {
     };
     await expect(skipGettingStarted(BRAND)).rejects.toThrow('row-level security');
     expect(fake.tables.getting_started).toEqual([]);
+  });
+});
+
+describe('setPromptsGuideStep', () => {
+  const BRAND = 'brand-1';
+  let fake: FakeSupabase;
+
+  beforeEach(() => {
+    fake = createFakeSupabase();
+    fake.tables.getting_started_steps = [];
+    db.tables = fake;
+  });
+
+  it("keeps a skip under the guide's own key, apart from Getting started's steps", async () => {
+    expect(await setPromptsGuideStep(BRAND, 'trafficCode', 'skipped')).toEqual({ ok: true });
+    expect(await setPromptsGuideStep(BRAND, 'moreTracking', 'done')).toEqual({ ok: true });
+    expect(fake.tables.getting_started_steps).toEqual([
+      expect.objectContaining({
+        brand_id: BRAND,
+        step: 'prompts_guide_traffic_code',
+        state: 'skipped',
+      }),
+      expect.objectContaining({
+        brand_id: BRAND,
+        step: 'prompts_guide_more_tracking',
+        state: 'done',
+      }),
+    ]);
+  });
+
+  it('refuses a step outside the guide, a coming-soon one, or done for a step the data shows', async () => {
+    expect(await setPromptsGuideStep(BRAND, 'kpis', 'skipped')).toEqual({ ok: false });
+    expect(await setPromptsGuideStep(BRAND, 'ads', 'skipped')).toEqual({ ok: false });
+    expect(await setPromptsGuideStep(BRAND, 'gsc', 'done')).toEqual({ ok: false });
+    expect(fake.log).toEqual([]);
   });
 });

@@ -189,6 +189,7 @@ import {
   type ChatToolContext,
 } from './registry/define-tool';
 import { CHAT_TOOLS, chatTool, chatToolByKey } from './registry/tools';
+import { chatToolFor, runChatTools } from './registry/extension-tools';
 import { draftPageOfOrganization } from './registry/targets';
 import { draftCardText } from './draft-card-text';
 import {
@@ -552,10 +553,16 @@ export const OPERATOR_RUN_TOOLS: ReadonlySet<string> = new Set([
  */
 export async function offeredInRun(
   tools: ReturnType<typeof engineTools>,
-  run: { agentRunId: string | null; parentRunId: string | null; operator?: boolean },
+  run: {
+    agentRunId: string | null;
+    parentRunId: string | null;
+    operator?: boolean;
+    rows?: readonly ChatTool[];
+  },
 ): Promise<ReturnType<typeof engineTools>> {
   const hidden = new Set<string>();
-  for (const tool of CHAT_TOOLS) {
+  // The run's rows: Chat's, and those an extension on for the workspace adds (runChatTools).
+  for (const tool of run.rows ?? CHAT_TOOLS) {
     if (run.operator && !OPERATOR_RUN_TOOLS.has(tool.name)) {
       hidden.add(tool.name);
       continue;
@@ -579,16 +586,18 @@ const NOT_FOR_ADMINS: ReadonlySet<string> = new Set(['request_access']);
 
 /**
  * The rows the model gets (allowedTools, with ALWAYS_OPEN_TOOLS), and the
- * ones left out with why, which the model may only explain.
+ * ones left out with why, which the model may only explain. `rows`: the
+ * run's rows, Chat's own and its workspace's extension rows (runChatTools).
  */
 export function engineTools(
   ctx: PrecedenceContext,
   scope: RunScope,
+  rows: readonly ChatTool[] = CHAT_TOOLS,
 ): { offered: ChatTool[]; refused: { tool: ChatTool; denial: ToolDenial }[] } {
-  const allowed = new Set(allowedTools(CHAT_TOOLS, ctx, scope).map((tool) => tool.name));
+  const allowed = new Set(allowedTools(rows, ctx, scope).map((tool) => tool.name));
   const offered: ChatTool[] = [];
   const refused: { tool: ChatTool; denial: ToolDenial }[] = [];
-  for (const tool of CHAT_TOOLS) {
+  for (const tool of rows) {
     // Admins have no one to ask (CHAT-20 access table: "not needed"): neither offered nor
     // explained. Not the row's excludeRoles, which never leaves an Admin out.
     if (ctx.role === 'admin' && NOT_FOR_ADMINS.has(tool.name)) continue;
@@ -1558,7 +1567,8 @@ async function openContext(
     brandId: brand?.id ?? null,
     brandIsDemo: brand ? await readBrandIsDemo(brand.id) : false,
   };
-  const tools = engineTools(ctx, scope);
+  const runRows = runChatTools(actor.organizationId);
+  const tools = engineTools(ctx, scope, runRows);
   // A shortcut's run reads only its data plan (W2-09).
   const playbook = shortcutPlaybook(actor.organizationId, progress.shortcut);
   // An AEO Operator's run: its own two tools and the question card (§4.2 step 4).
@@ -1568,6 +1578,7 @@ async function openContext(
     agentRunId,
     parentRunId: run.parentRunId,
     operator: operatorRun,
+    rows: runRows,
   });
   // Suggestions in the editor are only for the page open there beside the chat (W4-14).
   const openDraft = openDraftOf(progress.scope);
@@ -1903,10 +1914,7 @@ async function helpTurn(rc: RunContext): Promise<'none' | 'ended'> {
   const key = helpCacheKey(question);
   const kept = key ? await readHelpAnswer(key) : null;
   // The answer's figures may only be the question's and the sections' (CHAT-05 item 11).
-  const out = new TextOut(
-    rc,
-    figuresOfRun({ question: `${question}\n${todayLine()}`, history: [], reads: [message] }),
-  );
+  const out = new TextOut(rc, figuresOfRun({ question, history: [], reads: [message] }));
   if (kept) {
     out.push(kept.answer);
     out.close();
@@ -2925,10 +2933,11 @@ const APP_PERIODS = [1, 7, DEFAULT_RANGE_DAYS, ...Object.values(DAYS_DEFAULTS), 
 
 /**
  * The figures this answer may state (facts.ts): the question, the chat so
- * far, what was read and every tool result in this run, today's date, the
- * page's scope, the loaded skills' word and character targets (as lengths only)
- * and the app's periods. Never the model's own earlier text: a figure it
- * made up stays made up.
+ * far, what was read and every tool result in this run, the page's scope,
+ * the loaded skills' word and character targets (as lengths only) and the
+ * app's periods. Never the model's own earlier text: a figure it made up
+ * stays made up. Nor today's date line: its day and month aren't data (on
+ * the 30th, "30 visits" would pass); a span to today counts from the clock.
  */
 function runFigures(rc: RunContext): KnownFigures {
   const results: Json[] = [];
@@ -2939,7 +2948,7 @@ function runFigures(rc: RunContext): KnownFigures {
     }
   }
   return figuresOfRun({
-    question: `${rc.progress.question ?? ''}\n${todayLine()}`,
+    question: rc.progress.question ?? '',
     history: [rc.history.summary ?? '', ...rc.history.recent.map((m) => toJson(m.content))],
     reads: [...rc.progress.readLog.map((read) => toJson(read)), ...results],
     // A figure in a file the person attached is theirs, as one in their message: its text's,
@@ -5475,7 +5484,7 @@ async function resumePending(
     await saveState(rc.run.id, { messages: rc.messages, progress: rc.progress });
     return 'continue';
   }
-  const tool = chatTool(call.toolName);
+  const tool = chatToolFor(call.toolName, rc.actor.organizationId);
   // What runs is what the card showed: the call's arguments as its schema
   // reads them (defaults filled in, text trimmed), bound to the card's digest.
   const parsed = tool?.inputSchema.safeParse(call.input ?? {});
@@ -5798,7 +5807,7 @@ async function prepareResumeIn(
     return prepareAnswer(actor, runId, pending, parsed.data as AskAnswerBody);
   }
   const call = pending.calls[pending.index];
-  const tool = chatTool(call.toolName);
+  const tool = chatToolFor(call.toolName, actor.organizationId);
   if (kind === 'approve' && (body.n !== pending.n || body.digest !== pending.digest)) {
     // The card the person approved isn't the one the run waits on: show this one again.
     if (tool) {

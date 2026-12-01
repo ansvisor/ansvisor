@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import { brandHasCitations, getCitationGaps, getCitationsOverview } from '@/lib/actions/citations';
 import { getCompetitors } from '@/lib/actions/competitor';
+import { getDataHealth } from '@/lib/actions/data-health';
 import { getMentionsOverview, getMentionsPerception, listMentions } from '@/lib/actions/mentions';
 import {
   getCompetitorProducts,
@@ -25,9 +26,14 @@ import {
   getBrandPrompts,
   getInsightsData,
   getInsightsOpportunities,
+  getInsightsSections,
   getTrackingWindow,
 } from '@/lib/actions/tracking';
+import { createReadTiming, serverTiming, withReadTiming } from '@/lib/perf/read-timing';
+import { logVisibilityTiming } from '@/lib/perf/visibility-timing';
 import { getProductSources, getShoppingDestinations } from '@/lib/shopping/page-reads';
+import { cachedVisibilityRead } from '@/lib/visibility-cache';
+import { CACHED_VISIBILITY_READS } from '@/lib/visibility-cache/keys';
 import { VISIBILITY_READS, type VisibilityRead } from '@/lib/visibility-reads';
 
 /**
@@ -46,7 +52,9 @@ export const runtime = 'nodejs';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise<unknown>> = {
   insights: getInsightsData,
+  insightsSections: getInsightsSections,
   insightsOpportunities: getInsightsOpportunities,
+  dataHealth: getDataHealth,
   filterOptions: getBrandFilterOptions,
   trackingWindow: getTrackingWindow,
   prompts: getBrandPrompts,
@@ -76,9 +84,6 @@ const READS: Record<VisibilityRead, (brandId: string, ...rest: any[]) => Promise
   shoppingCompetitorProducts: getCompetitorProducts,
 };
 
-/** A read slower than this is logged as a warning, not as info: well short of the database's 8 s cut-off. */
-const SLOW_READ_MS = 2000;
-
 const body = z.object({
   read: z.enum(VISIBILITY_READS),
   args: z
@@ -100,19 +105,38 @@ export async function POST(req: Request) {
   const [brandId, ...rest] = parsed.data.args;
   // JSON has no undefined: an argument left out arrives as null.
   const args = rest.map((arg) => (arg === null ? undefined : arg));
-  // One log line a read, with how long it took, so a slow one shows.
+  // One log line a read, with how long it took and each section's time
+  // (lib/perf/visibility-timing.ts), and the same in a Server-Timing header.
   const name = parsed.data.read;
+  const timing = createReadTiming();
   const started = performance.now();
   const took = () => Math.round(performance.now() - started);
+  const done = (status: number) => {
+    const totalMs = took();
+    logVisibilityTiming({ read: name, args, brandId, status, totalMs, timing });
+    return serverTiming(totalMs, timing);
+  };
   try {
-    const data = await READS[name](brandId, ...args);
-    const ms = took();
-    if (ms > SLOW_READ_MS) console.warn(`[visibility/read] ${name} ${ms}ms (slow)`);
-    else console.info(`[visibility/read] ${name} ${ms}ms`);
-    return Response.json({ data }, { headers: { 'Cache-Control': 'private, no-store' } });
+    // Mentions' and Citations' reads (and the filters' choices) go through the
+    // result cache (lib/visibility-cache) when it is on; the Overview's
+    // figures are cached inside getInsightsData.
+    const keyOf = CACHED_VISIBILITY_READS[name];
+    const run = () => READS[name](brandId, ...args);
+    const data = await withReadTiming(timing, () =>
+      keyOf
+        ? cachedVisibilityRead({ read: name, brandId, key: keyOf(args, Date.now()), compute: run })
+        : run(),
+    );
+    return Response.json(
+      { data },
+      { headers: { 'Cache-Control': 'private, no-store', 'Server-Timing': done(200) } },
+    );
   } catch (err) {
     // The tabs show their own failed state, with Retry; the details stay in the log.
     console.error(`[visibility/read] ${name} failed after ${took()}ms:`, err);
-    return Response.json({ error: 'Failed to load' }, { status: 500 });
+    return Response.json(
+      { error: 'Failed to load' },
+      { status: 500, headers: { 'Server-Timing': done(500) } },
+    );
   }
 }

@@ -153,7 +153,7 @@ describe('WelcomeCard', () => {
     await render(card({ run: { ...RUN, left: null } }));
     expect(text()).toContain('12 of 48 checks');
     await render(card({ run: { ...RUN, left: null, progress: null, queued: true } }));
-    expect(text()).toContain('starts as soon as a slot opens');
+    expect(text()).toContain('starts as soon as its turn comes');
     expect(q('[role="progressbar"]')?.hasAttribute('aria-valuenow')).toBe(false);
   });
 

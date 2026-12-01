@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "title": "Google AI Overviews & AI Mode eligibility",
+  "checks": {
+    "google-indexable": {
+      "label": "Indexable",
+      "what": "The page answers 200, nothing tells Google not to index it (a robots meta tag or the X-Robots-Tag header, googlebot's own included), and its canonical tag points to the page itself or to a valid page."
+    },
+    "google-snippet": {
+      "label": "Snippet allowed",
+      "what": "Google may show a snippet of the page: no nosnippet, no max-snippet of 0 or under 50 characters, and no data-nosnippet over the main text. AI Overviews and AI Mode only use text a snippet may show."
+    },
+    "google-googlebot-access": {
+      "label": "Googlebot can read the page",
+      "what": "robots.txt lets Googlebot read this address (its own group, else the * group), and the page answers a request as Googlebot with the page, not a block or a challenge."
+    },
+    "google-main-text": {
+      "label": "Main text in the page's HTML",
+      "what": "The page's main text is text in the HTML the server sends, not only added by JavaScript later or shown inside images."
+    },
+    "google-date-consistency": {
+      "label": "Dates agree",
+      "what": "The date shown on the page, datePublished and dateModified, and the sitemap's lastmod tell the same story, and dateModified only moves when the main text changes."
+    }
+  },
+  "findings": {
+    "http_ok": "The page answered {status}.",
+    "http_not_ok": "The page answered {status}, not 200, so Google won't index it.",
+    "meta_noindex": "{source, select, googlebot {The googlebot meta tag} other {The robots meta tag}} says {directive}: Google won't index the page.",
+    "header_noindex": "The X-Robots-Tag header says {directive}: Google won't index the page.",
+    "no_noindex": "No noindex in the robots or googlebot meta tags, or in the X-Robots-Tag header.",
+    "header_unread": "The X-Robots-Tag header couldn't be read: the page didn't answer the test requests.",
+    "canonical_missing": "No canonical tag: Google picks the page's canonical address itself.",
+    "canonical_self": "The canonical tag points to the page itself.",
+    "canonical_other_page": "The canonical tag points to another live page of the site, {target}: Google will most likely show that page instead.",
+    "canonical_invalid": "The canonical tag isn't a valid address, so Google ignores it.",
+    "canonical_other_host": "The canonical tag points to another site: {target}.",
+    "canonical_redirect": "The canonical tag points to {target}, which redirects.",
+    "canonical_noindex": "The canonical tag points to {target}, which asks not to be indexed.",
+    "canonical_not_found": "The canonical tag points to {target}, which isn't there.",
+    "canonical_error_status": "The canonical tag points to {target}, which answered {status}.",
+    "canonical_unreadable": "The canonical tag points to {target}, which couldn't be read.",
+    "nosnippet": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} says nosnippet: Google shows no snippet and won't use the page's text in AI Overviews or AI Mode.",
+    "max_snippet_zero": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} sets max-snippet to 0: Google can't quote any of the page.",
+    "max_snippet_low": "{source, select, header {The X-Robots-Tag header} googlebot {The googlebot meta tag} other {The robots meta tag}} sets max-snippet to {value} characters: AI answers can quote very little of the page.",
+    "snippet_ok": "No nosnippet, and no max-snippet under 50 characters.",
+    "data_nosnippet_main": "data-nosnippet covers {percent}% of the main text: Google won't use that text.",
+    "data_nosnippet_side": "data-nosnippet marks {count, plural, one {# block} other {# blocks}}, not the main text.",
+    "robots_none": "No robots.txt: Googlebot may read every page.",
+    "robots_allowed": "robots.txt lets Googlebot read this page{group, select, googlebot { (by Googlebot's own rules)} star { (by the rules for every crawler)} other {}}.",
+    "robots_blocked": "robots.txt keeps Googlebot off this page: {rule}, in {group, select, googlebot {Googlebot's own rules} other {the rules for every crawler}}.",
+    "live_not_tested": "The page wasn't asked as Googlebot, so only robots.txt was read.",
+    "live_ok": "Asked as Googlebot, the page answered {status}.",
+    "cant_verify_refused": "Can't verify: asked as Googlebot, the page answered {status}, while Ansvisor's own request got in. Firewalls often refuse requests that only claim to be Googlebot and still let the real one in.",
+    "cant_verify_challenge": "Can't verify: asked as Googlebot, the page answered with a bot check, while Ansvisor's own request got in. Firewalls often challenge requests that only claim to be Googlebot and still let the real one in.",
+    "cant_verify_no_answer": "Can't verify: asked as Googlebot, the page didn't answer in time, while Ansvisor's own request got in.",
+    "cant_verify_all": "Can't verify: the site refused both Ansvisor's own request and the request as Googlebot. It may still let the real Googlebot in.",
+    "main_images_only": "The page has almost no text ({words, plural, one {# word} other {# words}}) and {images, plural, one {# image} other {# images}}: its main content looks like it's inside images.",
+    "main_too_short": "Too little main text to check ({words, plural, one {# word} other {# words}}).",
+    "main_in_html": "{percent}% of the main text is in the HTML before JavaScript runs.",
+    "main_js_only": "{percent}% of the main text only appears after JavaScript runs.",
+    "main_not_compared": "There's no HTML from before JavaScript to compare with: no test request got the page.",
+    "modified_before_published": "dateModified ({modified}) is earlier than datePublished ({published}).",
+    "visible_vs_jsonld": "The date on the page ({visible}) matches neither datePublished ({published}) nor dateModified ({modified}).",
+    "lastmod_vs_modified": "The sitemap's lastmod ({lastmod}) doesn't match the page's latest date ({modified}).",
+    "lastmod_vs_visible": "The sitemap's lastmod ({lastmod}) doesn't match the date on the page ({visible}).",
+    "modified_without_change": "dateModified moved from {previous} to {modified} since the last audit, but the main text didn't change.",
+    "not_in_sitemap": "The page isn't in the sitemap files read, so its lastmod wasn't compared.",
+    "dates_match": "The dates agree: {date}.",
+    "one_date": "Only one date found ({date}): nothing to compare it with.",
+    "no_dates": "No dates to compare: no date on the page, and no datePublished or dateModified.",
+    "check_error": "This check couldn't run on the page."
+  },
+  "fixes": {
+    "remove_noindex_meta": "Remove noindex from the page's robots meta tag, or set it to index, so Google can index the page.",
+    "remove_noindex_header": "Remove noindex from the X-Robots-Tag header your server or CDN sends for this page.",
+    "serve_ok": "Make the page load without an error: fix the server error, or link to the page's live address instead.",
+    "fix_canonical": "Point the canonical tag at this page's own address, or at a live page of your site that loads without an error.",
+    "remove_nosnippet": "Remove nosnippet from the robots meta tag or the X-Robots-Tag header, so Google can quote the page.",
+    "raise_max_snippet": "Remove max-snippet, or set it to no limit, so AI answers can quote enough of the page.",
+    "remove_data_nosnippet": "Remove data-nosnippet from the main text. Keep it only on blocks Google shouldn't quote, such as a sidebar.",
+    "allow_googlebot": "In robots.txt, remove the Disallow rule that keeps Googlebot off this page, or add this Allow line to the same group.",
+    "verify_in_search_console": "Open Search Console › URL Inspection, run Live test on this page and check that Googlebot gets the page.",
+    "server_render_main": "Put the main text in the HTML your server sends, with server-side rendering or prerendering, not only after JavaScript runs.",
+    "text_not_images": "Write the main content as text on the page. Keep images for illustration, each with alt text.",
+    "align_dates": "Show the same last-updated date on the page, in dateModified and in the sitemap's lastmod.",
+    "modified_only_on_change": "Change dateModified only when the main text changes, not on every publish or rebuild."
+  }
+}

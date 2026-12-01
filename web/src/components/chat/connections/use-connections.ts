@@ -63,7 +63,11 @@ export function useConnections(enabled = true): ConnectionsState & { retry: () =
           done({ ...LOADING, status: 'error' });
           return;
         }
-        done({ status: 'ready', connections: body.connections, canConnect: !!body.canConnect });
+        done({
+          status: 'ready',
+          connections: listedConnections(body.connections),
+          canConnect: !!body.canConnect,
+        });
       })
       .catch(() => done({ ...LOADING, status: 'error' }));
     return () => {
@@ -77,6 +81,14 @@ export function useConnections(enabled = true): ConnectionsState & { retry: () =
     ...(fresh ?? { ...LOADING, brandId }),
     retry: () => setReads((n) => n + 1),
   };
+}
+
+/**
+ * The tools the lists show (UX-16): a Soon one, with nothing to connect
+ * yet, isn't listed. The API still answers it, as Chat's tools read it.
+ */
+export function listedConnections(connections: readonly ConnectionRecord[]): ConnectionRecord[] {
+  return connections.filter((row) => row.status !== 'soon');
 }
 
 /** Connected first, then failing, then the ones to connect, then Soon: the menu's order. */

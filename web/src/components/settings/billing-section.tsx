@@ -1,23 +1,30 @@
 'use client';
 
 import { CheckoutCanceledNote } from '@/components/billing/checkout-canceled-note';
-import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useEffect, useRef, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { ExternalLink } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { PlanSwitcher } from '@/components/settings/plan-switcher';
 import { InvoiceList } from '@/components/settings/invoice-list';
 import { AiUsageCard } from '@/components/settings/ai-usage-card';
 import { PLAN_STARTED_EVENT } from '@/lib/billing/plan-started';
 import { AddOnsCard } from '@/components/settings/add-ons-card';
 import { PlanAddOnsCard } from '@/components/settings/plan-add-ons-card';
+import { TrackingValueLine } from '@/components/settings/tracking-value-line';
+import type { PlanAddOnsView } from '@/lib/actions/plan-add-ons';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { useDemoBrand } from '@/components/providers/demo-brand-provider';
 import { createClient } from '@/lib/supabase/client';
 import { PLANS, type PlanId } from '@/config/plans';
 import { subscriptionEnded } from '@/lib/billing/plan-purchase';
+import { intlLocaleOf } from '@/lib/format';
+import { CHECKOUT_CANCELED_PARAM, CHECKOUT_CANCELED_VALUE } from '@/lib/billing/checkout-canceled';
+import { useBillingPortal } from './use-billing-portal';
 
 interface SubscriptionData {
   planId: string;
@@ -43,24 +50,53 @@ function statusVariant(status: string) {
   }
 }
 
-function statusLabel(status: string) {
-  switch (status) {
-    case 'active':
-      return 'Active';
-    case 'trialing':
-      return 'Trial';
-    case 'past_due':
-      return 'Past Due';
-    case 'canceled':
-      return 'Canceled';
-    default:
-      return status;
+/** The subscription's status in the interface language; an unknown one as Stripe names it. */
+const STATUS_KEYS: Record<string, string> = {
+  active: 'active',
+  trialing: 'trialing',
+  past_due: 'pastDue',
+  canceled: 'canceled',
+};
+
+function statusLabel(status: string, t: (key: string) => string) {
+  const key = STATUS_KEYS[status];
+  return key ? t(`billingStatus.${key}`) : status;
+}
+
+/** Billing's views under the summary card. */
+const BILLING_TABS = ['addons', 'plans', 'invoices'] as const;
+type BillingTab = (typeof BILLING_TABS)[number];
+
+/** The address's `?view=`, which keeps the view picked across a reload. */
+const VIEW_PARAM = 'view';
+
+/**
+ * The view an address asks for: its own `?view=`, else the one a link means
+ * (back from a checkout left without paying: Plans; the add-ons' links and
+ * a pack paid for: Add-ons). Null when it names none.
+ */
+function linkedTab(): BillingTab | null {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const view = params.get(VIEW_PARAM);
+  if (BILLING_TABS.includes(view as BillingTab)) return view as BillingTab;
+  if (params.get(CHECKOUT_CANCELED_PARAM) === CHECKOUT_CANCELED_VALUE) return 'plans';
+  const hash = window.location.hash;
+  if (
+    params.get('add') === 'tracking' ||
+    params.get('add_on') === 'paid' ||
+    hash === '#plan-add-ons' ||
+    hash === '#add-ons'
+  ) {
+    return 'addons';
   }
+  return null;
 }
 
 export function BillingSection() {
   const t = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
+  const locale = useLocale();
   // Whether the workspace ever had a Stripe subscription, from the layout.
   const { neverSubscribed } = useDemoBrand();
   // The organization's own plan: the demo brand's Growth is only how it is shown.
@@ -72,6 +108,17 @@ export function BillingSection() {
   // Plan changes made on this page: each has the AI usage card read again,
   // since a trial bought starts a new period with its usage at 0.
   const [planChanges, setPlanChanges] = useState(0);
+  // The add-ons card's read, for the plan's answers and price per 1,000.
+  const [addOnsView, setAddOnsView] = useState<PlanAddOnsView | null>(null);
+  // Manage billing: Stripe's billing page.
+  const { handleOpenPortal, portalLoading } = useBillingPortal();
+  // The view under the summary card: the one the address asks for, else the
+  // one picked; with neither, Plans while no plan runs or it is set to end,
+  // else Add-ons. All three stay mounted, so each reads as it did on one page.
+  const [linked] = useState(linkedTab);
+  const [picked, setPicked] = useState<BillingTab | null>(null);
+  const [invoiceCount, setInvoiceCount] = useState<number | null>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function loadSubscription() {
@@ -186,99 +233,161 @@ export function BillingSection() {
   // No plan was ever started: no plan to name, and the cards offer the free
   // trial beside Buy now. (An Enterprise plan set up without Stripe is active.)
   const noPlanYet = ended && neverSubscribed;
-
+  const tab: BillingTab =
+    picked ?? linked ?? (ended || subscription.cancelAtPeriodEnd ? 'plans' : 'addons');
   // Choosing a plan, or changing it.
-  const planCard = (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          {noPlanYet ? tOffer('chooseHowToStart') : ended ? t('choosePlanTitle') : t('changePlan')}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <CheckoutCanceledNote />
-        <PlanSwitcher
-          subscription={subscription}
-          onUpdate={(data) => {
-            setSubscription({ ...subscription, ...data });
-            setPlanChanges((n) => n + 1);
-          }}
-          organizationId={organizationId}
-          trialOffered={noPlanYet}
-        />
-      </CardContent>
-    </Card>
-  );
+  const planTitle = noPlanYet
+    ? tOffer('chooseHowToStart')
+    : ended
+      ? t('choosePlanTitle')
+      : t('changePlan');
+
+  function showTab(next: BillingTab) {
+    setPicked(next);
+    // The view picked, in the address: a reload opens it again.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set(VIEW_PARAM, next);
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // The view still changes; only a reload would open the first one.
+    }
+  }
+
+  const date = (iso: string) =>
+    new Date(iso).toLocaleDateString(intlLocaleOf(locale), {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
 
   return (
     <div className="space-y-6">
-      {/* With no plan active, choosing one comes first, all in view. */}
-      {ended && planCard}
-
-      {/* Current Plan */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('currentPlan')}</CardTitle>
-          <CardDescription>{t('billingDescription')}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      {/* The plan, this period's AI usage and the two actions, in one card. */}
+      <section
+        aria-label={t('currentPlan')}
+        data-slot="plan-summary"
+        className="flex flex-wrap items-start gap-x-8 gap-y-6 rounded-xl border bg-card p-5"
+      >
+        <div className="min-w-[220px] flex-1 space-y-2">
+          <h2 className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
+            {t('currentPlan')}
+          </h2>
           {noPlanYet ? (
             <div className="space-y-1">
-              <p className="text-lg font-semibold">{t('noPlanYet')}</p>
+              <p className="text-xl font-semibold">{t('noPlanYet')}</p>
               <p className="text-sm text-muted-foreground">{t('noPlanYetHint')}</p>
             </div>
           ) : (
-            <div className="flex items-center gap-3">
-              <span className="text-lg font-semibold">{plan.name}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xl font-semibold">{plan.name}</span>
               <Badge variant={statusVariant(subscription.status)}>
-                {statusLabel(subscription.status)}
+                {statusLabel(subscription.status, t)}
               </Badge>
             </div>
           )}
 
-          {subscription.priceAmount != null && !noPlanYet && (
-            <p className="text-sm text-muted-foreground">
-              ${subscription.priceAmount}/
-              {subscription.interval === 'year' ? t('year') : t('month')}
-            </p>
-          )}
+          {!noPlanYet &&
+            (subscription.priceAmount != null || (subscription.currentPeriodEnd && !ended)) && (
+              <p className="text-sm text-muted-foreground">
+                {subscription.priceAmount != null && (
+                  <span className="font-semibold text-foreground tabular-nums">
+                    ${subscription.priceAmount}/
+                    {subscription.interval === 'year' ? t('year') : t('month')}
+                  </span>
+                )}
+                {subscription.priceAmount != null &&
+                  subscription.currentPeriodEnd &&
+                  !ended &&
+                  ' · '}
+                {subscription.currentPeriodEnd &&
+                  !ended &&
+                  (subscription.cancelAtPeriodEnd
+                    ? t('cancelsOn', { date: date(subscription.currentPeriodEnd) })
+                    : t(subscription.status === 'trialing' ? 'trialEndsOn' : 'renewsOn', {
+                        date: date(subscription.currentPeriodEnd),
+                      }))}
+              </p>
+            )}
 
-          {subscription.currentPeriodEnd && !subscription.cancelAtPeriodEnd && !ended && (
-            <p className="text-sm text-muted-foreground">
-              {t(subscription.status === 'trialing' ? 'trialEndsOn' : 'renewsOn', {
-                date: new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                }),
-              })}
-            </p>
-          )}
-        </CardContent>
-      </Card>
+          {addOnsView && !noPlanYet && !ended && <TrackingValueLine addOns={addOnsView} />}
+        </div>
 
-      <AiUsageCard key={planChanges} />
+        <div className="min-w-[240px] flex-1">
+          <AiUsageCard key={planChanges} />
+        </div>
 
-      {/* Growth's extra tracking, brands and AI top-ups (00546), one cart. */}
-      <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} />
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Button
+            onClick={() => {
+              showTab('plans');
+              tabsRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            {planTitle}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={handleOpenPortal}
+            disabled={portalLoading}
+            title={t('manageBillingHint')}
+          >
+            {portalLoading ? t('processing') : t('manageBilling')}
+            <ExternalLink className="ms-2 h-4 w-4" />
+          </Button>
+        </div>
+      </section>
 
-      {/* AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
-      <AddOnsCard />
+      <Tabs
+        ref={tabsRef}
+        value={tab}
+        onValueChange={(next) => showTab(next as BillingTab)}
+        className="scroll-mt-6 gap-5"
+      >
+        <TabsList variant="area" aria-label={t('billingTabs.label')}>
+          <TabsTrigger value="addons">{t('billingTabs.addOns')}</TabsTrigger>
+          <TabsTrigger value="plans">{t('billingTabs.plans')}</TabsTrigger>
+          <TabsTrigger value="invoices">
+            {t('billingTabs.invoices')}
+            {invoiceCount != null && invoiceCount > 0 && (
+              <span className="text-xs text-muted-foreground tabular-nums">{invoiceCount}</span>
+            )}
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Plan Switcher */}
-      {!ended && planCard}
+        {/* Growth's extra tracking, brands and AI top-ups (00546), one cart;
+            then the AI credit and storage packs (CHAT-18): nothing while Chat is off. */}
+        <TabsContent value="addons" keepMounted className="space-y-6">
+          <PlanAddOnsCard key={`plan-add-ons-${planChanges}`} onRead={setAddOnsView} />
+          <AddOnsCard />
+        </TabsContent>
 
-      <Separator />
+        {/* Choosing a plan, or changing it, and cancelling. */}
+        <TabsContent value="plans" keepMounted className="space-y-4">
+          {ended && <h2 className="text-lg font-semibold">{planTitle}</h2>}
+          <CheckoutCanceledNote />
+          <PlanSwitcher
+            subscription={subscription}
+            onUpdate={(data) => {
+              setSubscription({ ...subscription, ...data });
+              setPlanChanges((n) => n + 1);
+            }}
+            organizationId={organizationId}
+            trialOffered={noPlanYet}
+          />
+        </TabsContent>
 
-      {/* Invoices */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('invoices')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <InvoiceList />
-        </CardContent>
-      </Card>
+        <TabsContent value="invoices" keepMounted>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t('invoices')}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <InvoiceList onCount={setInvoiceCount} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

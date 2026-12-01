@@ -149,10 +149,37 @@ describe('HistoryTable', () => {
       );
       const headers = Array.from(document.body.querySelectorAll('th')).map((th) => th.textContent);
       const cells = document.body.querySelectorAll('tbody td');
-      expect(cells[headers.indexOf('Result')]?.textContent).toBe('Not measureddismissed');
+      expect(cells[headers.indexOf('Result')]?.textContent).toBe(
+        "Not measureddismissed actions aren't measured",
+      );
       await act(async () => root.unmount());
     },
   );
+});
+
+describe('HistoryTable first reading', () => {
+  const resultOf = () => {
+    const headers = Array.from(document.body.querySelectorAll('th')).map((th) => th.textContent);
+    return document.body.querySelectorAll('tbody td')[headers.indexOf('Result')]?.textContent;
+  };
+
+  it('says when a completed action not measured yet gets its first reading', async () => {
+    const completedAt = new Date(Date.now() - 2 * 86_400_000).toISOString();
+    const root = await render(
+      <HistoryTable items={[item({ completedAt })]} selectedId={null} onSelect={() => {}} />,
+    );
+    expect(resultOf()).toMatch(/^Not measuredfirst reading /);
+    await act(async () => root.unmount());
+  });
+
+  it('says the measurement is late once its first reading is overdue', async () => {
+    const completedAt = new Date(Date.now() - 12 * 86_400_000).toISOString();
+    const root = await render(
+      <HistoryTable items={[item({ completedAt })]} selectedId={null} onSelect={() => {}} />,
+    );
+    expect(resultOf()).toBe("Not measuredmeasurement is late: we're checking it");
+    await act(async () => root.unmount());
+  });
 });
 
 describe('HistoryDrawer', () => {

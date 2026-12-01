@@ -390,12 +390,12 @@ describe('the prompts step', () => {
     expect(container.querySelector('[data-slot="prompt-count"]')?.textContent).toBe(
       '10 of 20 prompts ticked',
     );
-    expect(text()).not.toContain('waiting for a spot');
+    expect(text()).not.toContain('saved as waiting');
     const unticked = container.querySelector<HTMLButtonElement>(
       '[role="checkbox"][aria-checked="false"]',
     )!;
     await act(async () => unticked.click());
-    expect(text()).toContain('Your plan has room for 10 more prompts: the other 1 will be saved');
+    expect(text()).toContain('Your plan can track 10 more prompts: the other 1 will be saved');
   });
 });
 

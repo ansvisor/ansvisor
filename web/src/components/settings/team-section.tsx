@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,9 +34,22 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { listRoleMembers, type RoleMember } from '@/lib/actions/chat-access';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  getChatAccess,
+  listRoleMembers,
+  type ChatAccess,
+  type RoleMember,
+} from '@/lib/actions/chat-access';
 import { useCaughtErrorText, useServerErrorText } from '@/hooks/use-server-error';
-import { MemberBrandsCell } from '@/components/chat-access/roles-access-section';
+import { MemberBrandsCell, RolesPanel } from '@/components/chat-access/roles-access-section';
+import { RequestsSection } from '@/components/chat-access/requests-section';
+import { AskAdminButton } from '@/components/chat-access/ask-admin-button';
+import { usePlanPrice, usePlanTipLines } from '@/components/chat-access/plan-card';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { usePlanContext } from '@/components/providers/plan-provider';
+import { HoverDetail, InfoTip } from '@/components/settings/info-tip';
+import { RoleDot } from '@/components/settings/role-dot';
 import {
   listMembers,
   listInvitations,
@@ -63,6 +75,7 @@ import {
   isBrandChoiceComplete,
 } from '@/components/settings/brand-access-field';
 import {
+  ArrowRight,
   ArrowUpRight,
   Building2,
   Copy,
@@ -74,7 +87,7 @@ import {
   Trash2,
   UserPlus,
 } from 'lucide-react';
-import { useRouter } from '@/i18n/navigation';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { formatDate } from '@/lib/format';
 import {
@@ -106,20 +119,47 @@ function initials(name: string | null, email: string): string {
     .toUpperCase();
 }
 
+/** Team & access's views (the redesign), each a tab; the address keeps the one shown. */
+const TEAM_VIEWS = ['members', 'roles', 'requests'] as const;
+type TeamView = (typeof TEAM_VIEWS)[number];
+const VIEW_PARAM = 'view';
+
+/** The view the address asks for (`?view=`), else Members. */
+function linkedView(): TeamView {
+  if (typeof window === 'undefined') return 'members';
+  const view = new URLSearchParams(window.location.search).get(VIEW_PARAM);
+  return TEAM_VIEWS.includes(view as TeamView) ? (view as TeamView) : 'members';
+}
+
+const BILLING = '/dashboard/settings/billing';
+
+/**
+ * Settings › Team (the new Chat off), or Team & access (on): who is in the
+ * workspace, their roles and brands, and the invitations. With the new Chat
+ * on (`withChatAccess`), three tabs: Members, with how each role reaches
+ * Chat and when each person last signed in; Roles & permissions, what each
+ * role may do (RolesPanel); and Requests, Ask your Admin's.
+ */
 export function TeamSection({
   withChatAccess = false,
+  pendingRequests = 0,
+  onRequestsChanged,
 }: {
   /**
-   * In Team, roles & access (owner, 2026-11-09): the members in one table
-   * with how each role reaches Chat and when they last signed in (the roles
-   * read), where the roles below no longer list them again.
+   * Team & access (owner, 2026-11-09; tabs since the redesign): the members
+   * with the roles' columns, the roles and the requests.
    */
   withChatAccess?: boolean;
+  /** Ask your Admin requests waiting for this Admin: the count on Requests. */
+  pendingRequests?: number;
+  /** A request was decided or sent: Settings' count reads again. */
+  onRequestsChanged?: () => void;
 } = {}) {
   const t = useTranslations('settings');
   const caughtError = useCaughtErrorText();
   const tAccess = useTranslations('chatAccess');
   const router = useRouter();
+  const { isCloud } = usePlanContext();
   const [members, setMembers] = useState<TeamMember[]>([]);
   const [invitations, setInvitations] = useState<TeamInvitation[]>([]);
   const [info, setInfo] = useState<TeamInfo | null>(null);
@@ -164,137 +204,267 @@ export function TeamSection({
     };
   }, [withChatAccess, isLoading, members]);
 
+  // What each role may do, the Admin switches and the plan (Roles & access's
+  // read): read again after a switch or a role is saved.
+  const [access, setAccess] = useState<ChatAccess | 'failed' | undefined>(undefined);
+  const [accessVersion, setAccessVersion] = useState(0);
+  useEffect(() => {
+    if (!withChatAccess) return;
+    let live = true;
+    getChatAccess()
+      .then((read) => {
+        if (live) setAccess(read.ok ? read.access : 'failed');
+      })
+      .catch(() => {
+        if (live) setAccess('failed');
+      });
+    return () => {
+      live = false;
+    };
+  }, [withChatAccess, accessVersion]);
+  const reloadAccess = useCallback(() => setAccessVersion((n) => n + 1), []);
+  // A request just sent (Ask your Admin, on Roles & permissions): Requests reads again.
+  const [requestsVersion, setRequestsVersion] = useState(0);
+
+  const [view, setView] = useState<TeamView>(linkedView);
+  const showView = (next: TeamView) => {
+    setView(next);
+    // The view picked, in the address: a reload opens it again.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set(VIEW_PARAM, next);
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // The view still changes; only a reload would open Members.
+    }
+  };
+
+  const plan = access && access !== 'failed' ? access.plan : null;
+  const planTip = usePlanTipLines(plan);
+  const planPrice = usePlanPrice(plan);
+
   const isAdmin = currentRole === 'admin';
   // Brands to choose only on a plan with more than one (BRAND-ACCESS §9 Q1).
   const multiBrand = Boolean(info?.multiBrand);
+  const showBrandsColumn = multiBrand || withChatAccess;
   const seatsLabel = info
     ? info.maxTeamMembers === -1
       ? t('team_seatsUsedUnlimited', { count: info.seatsUsed })
       : t('team_seatsUsed', { used: info.seatsUsed, max: info.maxTeamMembers })
     : null;
+  const seatsPlan = info
+    ? [
+        info.maxTeamMembers === -1
+          ? t('team_seatsUnlimitedOn', { plan: info.planName })
+          : t('team_seatsOn', { plan: info.planName }),
+        planPrice,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : null;
 
-  return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader className="flex flex-row items-start justify-between space-y-0">
-          <div>
-            <CardTitle>{t('team')}</CardTitle>
-            <CardDescription>
-              {t('team_description')}
-              {seatsLabel && <span className="ms-1 text-foreground">· {seatsLabel}</span>}
-            </CardDescription>
-          </div>
-          {isAdmin && info && (
-            <InviteDialog
-              canInvite={info.canInvite}
-              brands={multiBrand ? brands : []}
-              onInvited={() => {
-                loadData();
-              }}
-            />
-          )}
-        </CardHeader>
-        <CardContent>
-          {isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
+  const membersPanel = (
+    <div className="space-y-5">
+      <section
+        aria-label={t('team_membersLabel')}
+        data-slot="team-members"
+        className="overflow-hidden rounded-xl border bg-card"
+      >
+        {info && (
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-4 py-3">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="text-sm font-medium">{seatsLabel}</span>
+              <span className="text-xs text-muted-foreground">{seatsPlan}</span>
+              {planTip.length > 0 && <InfoTip label={t('team_planIncludesLabel')} text={planTip} />}
             </div>
-          ) : (
-            <>
-              {withChatAccess ? (
-                <div className="overflow-x-auto rounded-xl border bg-card">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>{tAccess('roles.columns.member')}</TableHead>
-                        <TableHead>{tAccess('roles.columns.role')}</TableHead>
-                        <TableHead>{tAccess('roles.columns.brands')}</TableHead>
-                        <TableHead>{tAccess('roles.columns.throughChat')}</TableHead>
-                        <TableHead>{tAccess('roles.columns.lastActive')}</TableHead>
-                        <TableHead className="w-10">
-                          <span className="sr-only">{t('removeMember')}</span>
-                        </TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {members.map((member) => (
-                        <MemberTableRow
-                          key={member.userId}
-                          member={member}
-                          isAdmin={isAdmin}
-                          showBrands={multiBrand && (isAdmin || member.isCurrentUser)}
-                          brands={brands}
-                          chat={chatRows?.get(member.userId) ?? null}
-                          onChanged={loadData}
-                        />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </div>
-              ) : (
-                <div className="space-y-1">
-                  {members.map((member) => (
-                    <MemberRow
-                      key={member.userId}
-                      member={member}
-                      isAdmin={isAdmin}
-                      showBrands={multiBrand && (isAdmin || member.isCurrentUser)}
-                      brands={brands}
-                      onChanged={loadData}
-                    />
-                  ))}
-                </div>
+            <div className="flex items-center gap-3">
+              {!isAdmin && plan?.next && (
+                <AskAdminButton
+                  asked={tAccess('askAdmin.defaults.plan', { plan: plan.next.planName })}
+                  ruleKind="plan"
+                  ruleDetail={tAccess('askAdmin.planDetail', {
+                    plan: plan.next.planName,
+                    current: plan.planName,
+                  })}
+                />
               )}
-              {isAdmin && info && !info.canInvite && (
-                <div className="mt-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
-                  <div className="flex-1 text-sm">
-                    <p className="font-medium text-amber-900 dark:text-amber-200">
-                      {t('team_seatLimitTitle')}
-                    </p>
-                    <p className="text-amber-800/80 dark:text-amber-300/80">
-                      {t('team_seatLimitDescription', {
-                        plan: info.planName,
-                        count: info.maxTeamMembers,
-                      })}
-                    </p>
-                  </div>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => router.push('/dashboard/settings?tab=billing')}
-                  >
-                    {t('team_upgrade')}
-                    <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
-                  </Button>
-                </div>
+              {isCloud && (
+                <Link
+                  href={BILLING}
+                  className="inline-flex items-center gap-1 text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  {tAccess('plan.comparePlans')}
+                  <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+                </Link>
               )}
-            </>
-          )}
-        </CardContent>
-      </Card>
+            </div>
+          </div>
+        )}
+        {isLoading ? (
+          <div className="space-y-3 p-4">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="ps-4">{tAccess('roles.columns.member')}</TableHead>
+                  <TableHead>{tAccess('roles.columns.role')}</TableHead>
+                  {showBrandsColumn && <TableHead>{tAccess('roles.columns.brands')}</TableHead>}
+                  {withChatAccess && (
+                    <>
+                      <TableHead>{tAccess('roles.columns.throughChat')}</TableHead>
+                      <TableHead>{tAccess('roles.columns.lastActive')}</TableHead>
+                    </>
+                  )}
+                  <TableHead className="w-12 pe-4">
+                    <span className="sr-only">{t('removeMember')}</span>
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {members.map((member) => (
+                  <MemberTableRow
+                    key={member.userId}
+                    member={member}
+                    isAdmin={isAdmin}
+                    showBrandsColumn={showBrandsColumn}
+                    showBrands={multiBrand && (isAdmin || member.isCurrentUser)}
+                    brands={brands}
+                    withChatAccess={withChatAccess}
+                    chat={chatRows?.get(member.userId) ?? null}
+                    onChanged={loadData}
+                  />
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+        {isAdmin && info && !info.canInvite && (
+          <div className="m-4 flex items-start gap-3 rounded-lg border border-amber-200 bg-amber-50 p-3 dark:border-amber-900/50 dark:bg-amber-950/30">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-500" />
+            <div className="flex-1 text-sm">
+              <p className="font-medium text-amber-900 dark:text-amber-200">
+                {t('team_seatLimitTitle')}
+              </p>
+              <p className="text-amber-800/80 dark:text-amber-300/80">
+                {t('team_seatLimitDescription', {
+                  plan: info.planName,
+                  count: info.maxTeamMembers,
+                })}
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => router.push('/dashboard/settings?tab=billing')}
+            >
+              {t('team_upgrade')}
+              <ArrowUpRight className="ms-1 h-3.5 w-3.5" />
+            </Button>
+          </div>
+        )}
+      </section>
 
       {invitations.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('team_pendingInvitations')}</CardTitle>
-            <CardDescription>{t('team_pendingInvitationsDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-1">
-              {invitations.map((inv) => (
-                <InvitationRow
-                  key={inv.id}
-                  invitation={inv}
-                  isAdmin={isAdmin}
-                  showBrands={multiBrand && isAdmin}
-                  onChanged={loadData}
-                />
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        <section
+          aria-labelledby="team-invitations-title"
+          className="overflow-hidden rounded-xl border bg-card"
+        >
+          <div className="flex items-center gap-1.5 border-b px-4 py-3">
+            <h3 id="team-invitations-title" className="text-sm font-semibold">
+              {t('team_pendingInvitations')}
+            </h3>
+            <span className="text-xs text-muted-foreground tabular-nums">{invitations.length}</span>
+            <InfoTip
+              label={t('team_pendingInvitationsAbout')}
+              text={t('team_pendingInvitationsDescription')}
+            />
+          </div>
+          <div className="space-y-1 p-2">
+            {invitations.map((inv) => (
+              <InvitationRow
+                key={inv.id}
+                invitation={inv}
+                isAdmin={isAdmin}
+                showBrands={multiBrand && isAdmin}
+                onChanged={loadData}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-60 flex-1 space-y-1">
+          <h2 className="text-lg font-semibold">
+            {withChatAccess ? t('nav.rolesAccess') : t('team')}
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {withChatAccess ? t('team_subtitleAccess') : t('team_description')}
+          </p>
+        </div>
+        {isAdmin && info && (
+          <InviteDialog
+            canInvite={info.canInvite}
+            brands={multiBrand ? brands : []}
+            onInvited={() => {
+              loadData();
+            }}
+          />
+        )}
+      </div>
+
+      {withChatAccess ? (
+        <Tabs value={view} onValueChange={(next) => showView(next as TeamView)} className="gap-4">
+          <TabsList variant="area" aria-label={t('teamViews.label')}>
+            <TabsTrigger value="members">
+              {t('teamViews.members')}
+              {!isLoading && (
+                <span className="text-xs text-muted-foreground tabular-nums">{members.length}</span>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="roles">{t('teamViews.roles')}</TabsTrigger>
+            <TabsTrigger value="requests">
+              {t('teamViews.requests')}
+              {pendingRequests > 0 && (
+                <span className="text-xs text-muted-foreground tabular-nums">
+                  {pendingRequests}
+                </span>
+              )}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="members">{membersPanel}</TabsContent>
+          <TabsContent value="roles">
+            {access === undefined ? (
+              <Skeleton className="h-96 w-full" />
+            ) : access === 'failed' ? (
+              <div role="status" className="space-y-2 text-sm text-muted-foreground">
+                <p>{tAccess('roles.loadError')}</p>
+                <Button size="sm" variant="outline" onClick={reloadAccess}>
+                  {tAccess('roles.retry')}
+                </Button>
+              </div>
+            ) : (
+              <RolesPanel
+                access={access}
+                onChanged={reloadAccess}
+                onRequestSent={() => setRequestsVersion((n) => n + 1)}
+              />
+            )}
+          </TabsContent>
+          <TabsContent value="requests">
+            <RequestsSection version={requestsVersion} onChanged={onRequestsChanged} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        membersPanel
       )}
     </div>
   );
@@ -317,7 +487,7 @@ function useTeamErrorText() {
   );
 }
 
-/** A member's role change and removal, for either layout. */
+/** A member's role change and removal. */
 function useMemberActions(member: TeamMember, onChanged: () => void) {
   const t = useTranslations('settings');
   const caughtError = useCaughtErrorText();
@@ -371,7 +541,7 @@ function MemberName({ member }: { member: TeamMember }) {
         <div className="flex items-center gap-2">
           <span className="truncate text-sm font-medium">{member.fullName || member.email}</span>
           {member.isCurrentUser && (
-            <Badge variant="secondary" className="text-xs">
+            <Badge variant="outline" className="h-4 px-1.5 text-[10px] font-normal">
               {t('team_you')}
             </Badge>
           )}
@@ -384,7 +554,10 @@ function MemberName({ member }: { member: TeamMember }) {
   );
 }
 
-/** An Admin's role picker for someone else; everyone else sees the role. */
+/**
+ * An Admin's role picker for someone else, compact, with the role's dot;
+ * everyone else (and the Admin on their own row) sees the role.
+ */
 function MemberRole({
   member,
   canEdit,
@@ -399,7 +572,14 @@ function MemberRole({
   // instead. Remove stays open: it ends a member's access.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
-  if (!canEdit) return <Badge variant="outline">{roleLabel(t, member.role)}</Badge>;
+  if (!canEdit) {
+    return (
+      <span data-slot="member-role" className="inline-flex items-center gap-2 text-sm">
+        <RoleDot role={member.role} />
+        {roleLabel(t, member.role)}
+      </span>
+    );
+  }
   return (
     <Select
       items={roleOptions(t)}
@@ -409,13 +589,23 @@ function MemberRole({
       })}
       disabled={actions.pendingRole !== null}
     >
-      <SelectTrigger size="sm" className="w-36" aria-label={t('team_roleLabel')}>
-        {actions.pendingRole ? <Loader2 className="h-3 w-3 animate-spin" /> : <SelectValue />}
+      <SelectTrigger size="sm" className="w-40 gap-2" aria-label={t('team_roleLabel')}>
+        {actions.pendingRole ? (
+          <Loader2 className="h-3 w-3 animate-spin" />
+        ) : (
+          <>
+            <RoleDot role={member.role} />
+            <SelectValue className="flex-1 text-start" />
+          </>
+        )}
       </SelectTrigger>
       <SelectContent>
         {roleOptions(t).map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
-            {opt.label}
+            <span className="inline-flex items-center gap-2">
+              <RoleDot role={opt.value} />
+              {opt.label}
+            </span>
           </SelectItem>
         ))}
       </SelectContent>
@@ -445,18 +635,29 @@ function MemberBrandsControl({
   );
 }
 
-/** Remove, behind a confirmation. */
+/**
+ * Remove, an icon named on hover, behind a confirmation. It shows while the
+ * pointer is on the row or the keyboard is in it (always on a touch screen).
+ */
 function RemoveMember({ member, actions }: { member: TeamMember; actions: MemberActions }) {
   const t = useTranslations('settings');
   return (
     <Dialog open={actions.removeDialogOpen} onOpenChange={actions.setRemoveDialogOpen}>
-      <DialogTrigger
-        render={
-          <Button variant="ghost" size="icon-sm" aria-label={t('removeMember')}>
-            <Trash2 className="h-4 w-4" />
-          </Button>
-        }
-      />
+      <HeaderIconAction label={t('removeMember')}>
+        <DialogTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('removeMember')}
+              data-slot="remove-member"
+              className="text-muted-foreground opacity-0 transition-opacity group-focus-within/row:opacity-100 group-hover/row:opacity-100 hover:text-destructive focus-visible:opacity-100 data-[popup-open]:opacity-100 pointer-coarse:opacity-100"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          }
+        />
+      </HeaderIconAction>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('team_removeDialogTitle')}</DialogTitle>
@@ -482,60 +683,30 @@ function RemoveMember({ member, actions }: { member: TeamMember; actions: Member
   );
 }
 
-function MemberRow({
-  member,
-  isAdmin,
-  showBrands,
-  brands,
-  onChanged,
-}: {
-  member: TeamMember;
-  isAdmin: boolean;
-  /** The member's brands: an admin sees everyone's, anyone else their own. */
-  showBrands: boolean;
-  brands: ShareableBrand[];
-  onChanged: () => void;
-}) {
-  const actions = useMemberActions(member, onChanged);
-  const canEdit = isAdmin && !member.isCurrentUser;
-  return (
-    <div className="flex items-center gap-3 rounded-lg border border-transparent px-3 py-2 hover:bg-muted/50">
-      <div className="min-w-0 flex-1">
-        <MemberName member={member} />
-      </div>
-      {showBrands && (
-        <span className="hidden shrink-0 sm:inline">
-          <MemberBrandsControl
-            member={member}
-            canEdit={canEdit}
-            brands={brands}
-            onChanged={onChanged}
-          />
-        </span>
-      )}
-      <MemberRole member={member} canEdit={canEdit} actions={actions} />
-      {canEdit && <RemoveMember member={member} actions={actions} />}
-    </div>
-  );
-}
-
 /**
- * A member's row in Team, roles & access's one table (owner, 2026-11-09):
- * Team's controls (role, brands, remove) with what the roles read adds,
- * how the role reaches Chat and when they last signed in.
+ * A member's row: Team's controls (role, brands, remove) and, in Team &
+ * access, how the role reaches Chat (short, the full words on hover) and
+ * when they last signed in. Only an Admin changes or removes someone, never
+ * on their own row.
  */
 function MemberTableRow({
   member,
   isAdmin,
+  showBrandsColumn,
   showBrands,
   brands,
+  withChatAccess,
   chat,
   onChanged,
 }: {
   member: TeamMember;
   isAdmin: boolean;
+  /** The table has a Brands column. */
+  showBrandsColumn: boolean;
+  /** The member's brands: an admin sees everyone's, anyone else their own. */
   showBrands: boolean;
   brands: ShareableBrand[];
+  withChatAccess: boolean;
   /** The roles read's row for them; null while it loads or when it couldn't be read. */
   chat: RoleMember | null;
   onChanged: () => void;
@@ -545,40 +716,48 @@ function MemberTableRow({
   const actions = useMemberActions(member, onChanged);
   const canEdit = isAdmin && !member.isCurrentUser;
   return (
-    <TableRow>
-      <TableCell className="max-w-64">
+    <TableRow className="group/row" data-member={member.userId}>
+      <TableCell className="max-w-64 ps-4">
         <MemberName member={member} />
       </TableCell>
       <TableCell>
         <MemberRole member={member} canEdit={canEdit} actions={actions} />
       </TableCell>
-      <TableCell>
-        {showBrands ? (
-          <MemberBrandsControl
-            member={member}
-            canEdit={canEdit}
-            brands={brands}
-            onChanged={onChanged}
-          />
-        ) : chat ? (
-          <span className="text-xs text-muted-foreground">
-            <MemberBrandsCell brands={chat.brands} />
-          </span>
-        ) : (
-          <span className="text-muted-foreground">–</span>
-        )}
-      </TableCell>
-      <TableCell className="text-xs whitespace-normal text-muted-foreground">
-        {tAccess(`roles.throughChat.${member.role}`)}
-      </TableCell>
-      <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
-        {!chat
-          ? '–'
-          : chat.lastActiveAt
-            ? format.relativeTime(new Date(chat.lastActiveAt))
-            : tAccess('roles.neverSignedIn')}
-      </TableCell>
-      <TableCell className="w-10 text-end">
+      {showBrandsColumn && (
+        <TableCell>
+          {showBrands ? (
+            <MemberBrandsControl
+              member={member}
+              canEdit={canEdit}
+              brands={brands}
+              onChanged={onChanged}
+            />
+          ) : chat ? (
+            <span className="text-xs text-muted-foreground">
+              <MemberBrandsCell brands={chat.brands} />
+            </span>
+          ) : (
+            <span className="text-muted-foreground">–</span>
+          )}
+        </TableCell>
+      )}
+      {withChatAccess && (
+        <>
+          <TableCell className="text-xs text-muted-foreground">
+            <HoverDetail hint={tAccess(`roles.throughChat.${member.role}`)}>
+              {tAccess(`roles.throughChatShort.${member.role}`)}
+            </HoverDetail>
+          </TableCell>
+          <TableCell className="text-xs whitespace-nowrap text-muted-foreground">
+            {!chat
+              ? '–'
+              : chat.lastActiveAt
+                ? format.relativeTime(new Date(chat.lastActiveAt))
+                : tAccess('roles.neverSignedIn')}
+          </TableCell>
+        </>
+      )}
+      <TableCell className="w-12 pe-4 text-end">
         {canEdit && <RemoveMember member={member} actions={actions} />}
       </TableCell>
     </TableRow>
@@ -776,8 +955,8 @@ function InviteDialog({
     >
       <DialogTrigger
         render={
-          <Button size="sm" disabled={!canInvite}>
-            <UserPlus className="me-2 h-4 w-4" />
+          <Button disabled={!canInvite}>
+            <UserPlus className="me-1.5 h-4 w-4" />
             {t('team_inviteMember')}
           </Button>
         }

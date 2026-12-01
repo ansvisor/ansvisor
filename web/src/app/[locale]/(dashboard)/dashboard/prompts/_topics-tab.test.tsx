@@ -6,8 +6,10 @@ import messages from '../../../../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 
 /**
- * The Topics tab's buttons sit where the Prompts tab's do: beside the tabs,
- * in the same order and size — Add Topic, Export CSV, Manage topics.
+ * The Topics tab's buttons sit where Tracked's do, after the date range (the
+ * owner's mockup, 2026-11-30): Export CSV and Manage topics as icons named on
+ * hover, then Add Topic. Manage topics opens a side sheet on the tab; Add
+ * Topic opens the same sheet with its add field focused.
  */
 
 let canManage = true;
@@ -27,11 +29,32 @@ let topicRows: Record<string, unknown>[] = [];
 const getTopicsOverview = vi.fn(async () => ({ topics: topicRows, unassignedPromptCount: 0 }));
 const getPromptCountByTopic = vi.fn(async () => 3);
 const deleteTopic = vi.fn(async () => undefined);
+// The brand's topics as Manage topics reads them (the brand page's read).
+let brandTopics: { id: string; name: string }[] = [];
+const getTopics = vi.fn(async () =>
+  brandTopics.map((topic) => ({ ...topic, brandId: 'b1', isActive: true, createdAt: '' })),
+);
+const createTopic = vi.fn(async (_brandId: string, name: string) => ({
+  id: 't-new',
+  brandId: 'b1',
+  name,
+  isActive: true,
+  createdAt: '',
+}));
+const updateTopic = vi.fn(async (id: string, name: string) => ({
+  id,
+  brandId: 'b1',
+  name,
+  isActive: true,
+  createdAt: '',
+}));
 vi.mock('@/lib/actions/topic', () => ({
   getTopicsOverview,
   getPromptCountByTopic,
   deleteTopic,
-  createTopic: vi.fn(),
+  getTopics,
+  createTopic,
+  updateTopic,
 }));
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
@@ -50,11 +73,17 @@ beforeEach(() => {
   canManage = true;
   isLocked = false;
   topicRows = [];
+  brandTopics = [];
   openUpgrade.mockClear();
   getTopicsOverview.mockClear();
   getPromptCountByTopic.mockClear();
   deleteTopic.mockClear();
+  getTopics.mockClear();
+  createTopic.mockClear();
+  updateTopic.mockClear();
   toast.mockClear();
+  toast.error.mockClear();
+  toast.success.mockClear();
   container = document.createElement('div');
   slot = document.createElement('div');
   document.body.append(slot, container);
@@ -66,9 +95,16 @@ afterEach(() => {
   vi.useRealTimers();
   container.remove();
   slot.remove();
+  document.body.replaceChildren();
 });
 
-async function render(addTopic: { openAddTopic?: boolean; onAddTopicOpened?: () => void } = {}) {
+async function render(
+  addTopic: {
+    openAddTopic?: boolean;
+    onAddTopicOpened?: () => void;
+    onCountChange?: (count: number) => void;
+  } = {},
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -89,78 +125,351 @@ async function render(addTopic: { openAddTopic?: boolean; onAddTopicOpened?: () 
   });
 }
 
-const labels = (el: Element) =>
-  [...el.querySelectorAll('a, button')].map((b) => b.textContent?.trim());
+/** Each of the slot's buttons by its name: an icon's aria-label, else its words. */
+const names = (el: Element) =>
+  [...el.querySelectorAll('a, button')].map(
+    (b) => b.getAttribute('aria-label') ?? b.textContent?.trim(),
+  );
+const slotButton = (name: string) =>
+  [...slot.querySelectorAll<HTMLButtonElement>('button')].find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name,
+  )!;
+const sheet = () => document.querySelector<HTMLElement>('[data-slot="sheet-content"]');
+const addInput = () => sheet()?.querySelector<HTMLInputElement>('input[aria-label="Add Topic"]');
+const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+
+async function hover(el: HTMLElement) {
+  await act(async () => {
+    el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+    el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+  });
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+}
+
+/** Lets the sheet read its list and move the focus. */
+const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+
+const typeInto = async (input: HTMLInputElement, value: string) => {
+  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+  await act(async () => {
+    setValue.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+};
+const press = (el: HTMLElement, key: string) =>
+  act(async () => {
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+  });
+const sheetButton = (name: string) =>
+  [...(sheet()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name,
+  );
 
 describe('TopicsTab buttons', () => {
-  it('go beside the tabs as Add Topic, Export CSV, Manage topics', async () => {
+  it('go after the date range as Export CSV, Manage topics, then Add Topic', async () => {
     await render();
-    expect(labels(slot)).toEqual(['Add Topic', 'Export CSV', 'Manage topics']);
-    expect(slot.querySelector('a')!.getAttribute('href')).toBe('/dashboard/brands/b1/topics');
+    expect(names(slot)).toEqual(['Export CSV', 'Manage topics', 'Add Topic']);
     // Not a second copy in the tab's own content.
-    expect(labels(container)).not.toContain('Manage topics');
+    expect(names(container)).not.toContain('Manage topics');
+  });
+
+  it('show Export CSV and Manage topics as icons, named only on hover, with their aria-labels', async () => {
+    await render();
+    const icons = [...slot.querySelectorAll<HTMLElement>('[data-slot="header-icon-action"]')];
+    expect(icons.map((icon) => icon.querySelector('button')!.getAttribute('aria-label'))).toEqual([
+      'Export CSV',
+      'Manage topics',
+    ]);
+    // No words on the buttons themselves, and no tooltip until hovered.
+    for (const icon of icons) expect(icon.querySelector('button')!.textContent).toBe('');
+    expect(tip()).toBeNull();
+    await hover(icons[1]);
+    expect(tip()?.textContent).toBe('Manage topics');
+  });
+
+  it('say why Export CSV is off while there are no topics to export', async () => {
+    await render();
+    expect(slotButton('Export CSV').disabled).toBe(true);
+    await hover(slot.querySelector<HTMLElement>('[data-slot="header-icon-action"]')!);
+    expect(tip()?.textContent).toContain('No topics yet');
   });
 
   it("leave Add Topic out for members who can't manage", async () => {
     canManage = false;
     await render();
-    expect(labels(slot)).toEqual(['Export CSV', 'Manage topics']);
+    expect(names(slot)).toEqual(['Export CSV', 'Manage topics']);
+  });
+
+  it("link nowhere: topics are managed on this page, not the brand's Topics page", async () => {
+    await render();
+    expect(document.querySelector('a[href*="/dashboard/brands/"]')).toBeNull();
   });
 });
 
-describe('Add Topic on a read-only workspace (plan not active)', () => {
-  const addTopic = () =>
-    [...slot.querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent?.trim() === 'Add Topic',
-    )!;
-  const dialog = () => document.querySelector('[role="dialog"]');
-
-  it('opens the upgrade dialog instead of the Add Topic form', async () => {
-    isLocked = true;
-    await render();
-    await act(async () => addTopic().click());
-    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Adding topics needs a plan');
-    expect(dialog()).toBeNull();
+describe('the count beside the Topics tab', () => {
+  const row = (id: string, name: string) => ({
+    id,
+    name,
+    promptCount: 1,
+    visibilityRate: 50,
+    visiblePrompts: 1,
+    activePrompts: 1,
+    visibilityChange: null,
+    totalMentions: 0,
+    totalCitations: 0,
+    shareOfVoice: 0,
+    topCompetitor: null,
+    lastRunAt: null,
+    trendSparkline: [],
   });
 
-  it('opens the Add Topic form on an active plan', async () => {
+  it("tells the page how many topics the brand has once they're read", async () => {
+    topicRows = [row('t1', 'Espresso'), row('t2', 'Cold brew')];
+    const onCountChange = vi.fn();
+    await render({ onCountChange });
+    expect(onCountChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('says nothing when the read fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getTopicsOverview.mockRejectedValueOnce(new Error('down'));
+    const onCountChange = vi.fn();
+    await render({ onCountChange });
+    expect(onCountChange).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+});
+
+describe('Manage topics, a side sheet on the tab', () => {
+  beforeEach(() => {
+    brandTopics = [
+      { id: 't1', name: 'Espresso' },
+      { id: 't2', name: 'Cold brew' },
+    ];
+  });
+
+  it("opens from the Manage topics icon with the brand's topics, Add topic at the top", async () => {
     await render();
-    await act(async () => addTopic().click());
-    expect(openUpgrade).not.toHaveBeenCalled();
-    expect(dialog()?.textContent).toContain('Add Topic');
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    expect(sheet()).not.toBeNull();
+    expect(document.querySelector('[data-slot="sheet-title"]')?.textContent).toBe('Manage topics');
+    expect(getTopics).toHaveBeenCalledExactlyOnceWith('b1');
+    expect(sheet()!.textContent).toContain('Espresso');
+    expect(sheet()!.textContent).toContain('Cold brew');
+    // The add field comes before the list.
+    const add = addInput()!;
+    const firstRow = sheet()!.querySelector('li')!;
+    expect(add.compareDocumentPosition(firstRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // Opened to manage, not to add: the add field doesn't take the focus.
+    expect(document.activeElement).not.toBe(add);
+  });
+
+  it('opens from Add Topic with the add field focused', async () => {
+    await render();
+    await act(async () => slotButton('Add Topic').click());
+    await settle();
+    expect(sheet()).not.toBeNull();
+    expect(document.activeElement).toBe(addInput());
+  });
+
+  it("adds a topic with Enter through the brand page's action, then reads the tab again", async () => {
+    await render();
+    await act(async () => slotButton('Add Topic').click());
+    await settle();
+    expect(getTopicsOverview).toHaveBeenCalledTimes(1);
+    await typeInto(addInput()!, '  Decaf ');
+    await press(addInput()!, 'Enter');
+    await settle();
+    expect(createTopic).toHaveBeenCalledExactlyOnceWith('b1', 'Decaf');
+    expect(toast.success).toHaveBeenCalledWith(
+      '"Decaf" added. Assign prompts to this topic to start tracking it.',
+    );
+    expect(sheet()!.textContent).toContain('Decaf');
+    expect(addInput()!.value).toBe('');
+    // The leaderboard, the cards and the Topics count read again.
+    expect(getTopicsOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it('adds with the Add button too, and refuses a name the brand already has', async () => {
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    await typeInto(addInput()!, 'espresso');
+    await act(async () => sheetButton('Add')!.click());
+    expect(createTopic).not.toHaveBeenCalled();
+    expect(toast.error).toHaveBeenCalledWith('This topic already exists');
+  });
+
+  it("says the server's refusal when the add fails", async () => {
+    createTopic.mockRejectedValueOnce(new Error('Topic names are 60 characters at most.'));
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    await typeInto(addInput()!, 'Decaf');
+    await act(async () => sheetButton('Add')!.click());
+    await settle();
+    expect(toast.error).toHaveBeenCalledWith('Topic names are 60 characters at most.');
+    expect(getTopicsOverview).toHaveBeenCalledTimes(1);
+  });
+
+  it('renames a topic in place: pencil, type, Enter, then the tab reads again', async () => {
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    await act(async () => sheetButton('Rename Espresso')!.click());
+    const field = sheet()!.querySelector<HTMLInputElement>(
+      'input[aria-label="New name for Espresso"]',
+    )!;
+    expect(field.value).toBe('Espresso');
+    await typeInto(field, 'Espresso drinks');
+    await press(field, 'Enter');
+    await settle();
+    expect(updateTopic).toHaveBeenCalledExactlyOnceWith('t1', 'Espresso drinks');
+    expect(toast.success).toHaveBeenCalledWith('Renamed to "Espresso drinks"');
+    expect(sheet()!.textContent).toContain('Espresso drinks');
+    expect(sheet()!.querySelector('input[aria-label^="New name for"]')).toBeNull();
+    expect(getTopicsOverview).toHaveBeenCalledTimes(2);
+  });
+
+  it('deletes from the trash after asking first, with what happens to its prompts', async () => {
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    await act(async () => sheetButton('Delete Espresso')!.click());
+    await settle();
+    const confirm = [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].find((d) =>
+      d.textContent?.includes('Delete the topic "Espresso"?'),
+    )!;
+    expect(confirm.textContent).toContain(
+      "3 prompts are in this topic. They aren't deleted: they keep their tracking and results, and move to prompts without a topic.",
+    );
+    expect(getPromptCountByTopic).toHaveBeenCalledExactlyOnceWith('b1', 't1');
+    expect(deleteTopic).not.toHaveBeenCalled();
+
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const yes = [...confirm.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === 'Delete topic',
+    )!;
+    await act(async () => yes.click());
+    // Gone from the sheet at once, still open; deleted after the Undo window.
+    expect(sheet()).not.toBeNull();
+    expect(sheetButton('Delete Espresso')).toBeUndefined();
+    expect(sheet()!.textContent).toContain('Cold brew');
+    expect(deleteTopic).not.toHaveBeenCalled();
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(deleteTopic).toHaveBeenCalledExactlyOnceWith('t1');
+    expect(getTopicsOverview).toHaveBeenCalledTimes(2);
+    // The open sheet reads its list again once the delete lands.
+    expect(getTopics).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the topic when the delete isn't confirmed", async () => {
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    await act(async () => sheetButton('Delete Espresso')!.click());
+    await settle();
+    const keep = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === 'Keep it',
+    )!;
+    await act(async () => keep.click());
+    await settle();
+    expect(deleteTopic).not.toHaveBeenCalled();
+    expect(sheetButton('Delete Espresso')).toBeDefined();
+  });
+
+  it('lets other roles read the topics, with no add, rename or delete, and says why', async () => {
+    canManage = false;
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    expect(sheet()!.textContent).toContain('Espresso');
+    expect(addInput()).toBeFalsy();
+    expect(sheetButton('Rename Espresso')).toBeUndefined();
+    expect(sheetButton('Delete Espresso')).toBeUndefined();
+    expect(sheet()!.textContent).toContain('Read-only access');
+  });
+
+  it('says so, with Try again, when the list fails to load', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    getTopics.mockRejectedValueOnce(new Error('down'));
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    expect(sheet()!.textContent).toContain('Failed to load topics');
+    await act(async () => sheetButton('Try again')!.click());
+    await settle();
+    expect(sheet()!.textContent).toContain('Espresso');
+    quiet.mockRestore();
+  });
+});
+
+describe('Manage topics on a read-only workspace (plan not active)', () => {
+  beforeEach(() => {
+    isLocked = true;
+    brandTopics = [{ id: 't1', name: 'Espresso' }];
+  });
+
+  it('opens the upgrade dialog from Add Topic instead of the sheet', async () => {
+    await render();
+    await act(async () => slotButton('Add Topic').click());
+    expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Adding topics needs a plan');
+    expect(sheet()).toBeNull();
+  });
+
+  it('still shows the topics, but adding, renaming and deleting open the upgrade dialog', async () => {
+    await render();
+    await act(async () => slotButton('Manage topics').click());
+    await settle();
+    expect(sheet()!.textContent).toContain('Espresso');
+
+    await typeInto(addInput()!, 'Decaf');
+    await act(async () => sheetButton('Add')!.click());
+    expect(openUpgrade).toHaveBeenLastCalledWith('Adding topics needs a plan');
+    await act(async () => sheetButton('Rename Espresso')!.click());
+    expect(openUpgrade).toHaveBeenLastCalledWith('Editing topics needs a plan');
+    expect(sheet()!.querySelector('input[aria-label^="New name for"]')).toBeNull();
+    await act(async () => sheetButton('Delete Espresso')!.click());
+    expect(openUpgrade).toHaveBeenLastCalledWith('Deleting topics needs a plan');
+
+    expect(openUpgrade).toHaveBeenCalledTimes(3);
+    expect(createTopic).not.toHaveBeenCalled();
+    expect(getPromptCountByTopic).not.toHaveBeenCalled();
   });
 });
 
 /**
  * "Add a topic" from a prompt flow on a brand without topics links here with
- * ?new=1: Add Topic opens once, and the link's param is cleared so a reload
- * doesn't open it again.
+ * ?new=1: Add Topic (the sheet, its add field focused) opens once, and the
+ * link's param is cleared so a reload doesn't open it again.
  */
 describe('Add Topic opened by a link (?new=1)', () => {
-  const dialog = () => document.querySelector('[role="dialog"]');
-
   afterEach(() => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('opens the Add Topic form and clears the param', async () => {
+  it('opens the sheet with the add field focused and clears the param', async () => {
     window.history.replaceState(null, '', '/dashboard/prompts/topics?new=1&range=30d');
     await render();
-    expect(dialog()?.textContent).toContain('Add Topic');
+    await settle();
+    expect(sheet()).not.toBeNull();
+    expect(document.activeElement).toBe(addInput());
     expect(window.location.search).toBe('?range=30d');
   });
 
   it('opens nothing without the param', async () => {
     window.history.replaceState(null, '', '/dashboard/prompts/topics');
     await render();
-    expect(dialog()).toBeNull();
+    expect(sheet()).toBeNull();
   });
 
   it("opens nothing for members who can't add topics", async () => {
     canManage = false;
     window.history.replaceState(null, '', '/dashboard/prompts/topics?new=1');
     await render();
-    expect(dialog()).toBeNull();
+    expect(sheet()).toBeNull();
     expect(window.location.search).toBe('');
   });
 
@@ -169,7 +478,7 @@ describe('Add Topic opened by a link (?new=1)', () => {
     window.history.replaceState(null, '', '/dashboard/prompts/topics?new=1');
     await render();
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Adding topics needs a plan');
-    expect(dialog()).toBeNull();
+    expect(sheet()).toBeNull();
   });
 });
 
@@ -179,25 +488,24 @@ describe('Add Topic opened by a link (?new=1)', () => {
  * the request is handed back.
  */
 describe('Add Topic asked for by the Prompts page', () => {
-  const dialog = () => document.querySelector('[role="dialog"]');
-
-  it('opens the Add Topic form and hands the request back', async () => {
+  it('opens the sheet with the add field focused and hands the request back', async () => {
     const onAddTopicOpened = vi.fn();
     await render({ openAddTopic: true, onAddTopicOpened });
-    expect(dialog()?.textContent).toContain('Add Topic');
+    await settle();
+    expect(document.activeElement).toBe(addInput());
     expect(onAddTopicOpened).toHaveBeenCalledTimes(1);
   });
 
   it('opens nothing unless asked', async () => {
     await render({ openAddTopic: false });
-    expect(dialog()).toBeNull();
+    expect(sheet()).toBeNull();
   });
 
   it("hands the request back without opening it for members who can't add topics", async () => {
     canManage = false;
     const onAddTopicOpened = vi.fn();
     await render({ openAddTopic: true, onAddTopicOpened });
-    expect(dialog()).toBeNull();
+    expect(sheet()).toBeNull();
     expect(onAddTopicOpened).toHaveBeenCalledTimes(1);
   });
 });

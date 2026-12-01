@@ -3,7 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { usePathname, Link } from '@/i18n/navigation';
+import { useExtensionNav } from '@/components/extensions/extension-slot';
 import { dashboardNav } from '@/config/dashboard';
+import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-item';
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import {
   activeChildHref,
@@ -30,7 +32,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
-import { menuSectionOf } from '@/lib/menu-access';
+import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { NEW_RESULTS_ITEM } from '@/lib/menu-dots';
 import { MenuDot, NewResultsWords, useMenuDots } from '@/components/layout/menu-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -46,7 +48,8 @@ export function MobileNav() {
   const chatAgentic = useChatAgentic();
   // Ads only with Ads on (ADS_ENABLED), as the sidebar has it.
   const ads = useAdsEnabled();
-  const nav = dashboardNav;
+  // The menu, with any active extension's items (none in the public build).
+  const nav = useExtensionNav(dashboardNav);
   // Probe once per session — shares the module-level cache with sidebar.tsx
   // so at most one network request is made even when both components mount.
   // None with the new Chat on: that one runs on the plan's AI limit.
@@ -57,6 +60,8 @@ export function MobileNav() {
   const brandPrefs = { ecommerce: isEcommerceBrand(activeBrand) };
   const childGates = { brandPrefs, canUse, chatAgentic };
   const hiddenSections = useHiddenMenuSections();
+  // Connect AI apps, unless the viewer's menu leaves it off (menu access): MCP still works.
+  const connectAiApps = showsConnectAiApps(hiddenSections);
   // The menu's dots and the Action Center's count, as the sidebar shows them.
   const dots = useMenuDots(nav);
   const { resolvedTheme } = useTheme();
@@ -104,8 +109,17 @@ export function MobileNav() {
           <nav className="space-y-0.5 p-3">
             {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
-            {nav.flatMap((group) =>
-              group.items.map((item) => {
+            {/* A menu whose first group has a title (no untitled Chat group
+                first): Connect AI apps still leads it, as the sidebar has it. */}
+            {connectAiApps && nav[0]?.title ? (
+              <ConnectAiAppsItem
+                key="connect-ai-apps"
+                onOpen={() => setOpen(false)}
+                className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+              />
+            ) : null}
+            {nav.flatMap((group, groupIndex) => [
+              ...group.items.map((item) => {
                 if (
                   !shouldShowDashboardNavItem(
                     item,
@@ -253,7 +267,16 @@ export function MobileNav() {
                   </div>
                 );
               }),
-            )}
+              // Connect AI apps, right under Chat (the untitled first group):
+              // it opens its window, and this menu closes behind it.
+              connectAiApps && groupIndex === 0 && !group.title ? (
+                <ConnectAiAppsItem
+                  key="connect-ai-apps"
+                  onOpen={() => setOpen(false)}
+                  className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+                />
+              ) : null,
+            ])}
           </nav>
         </div>
         <div className="border-t p-2">

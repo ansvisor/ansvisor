@@ -48,6 +48,9 @@ function table(name) {
 
 vi.mock('../../config/supabase.js', () => ({ default: { from: (name) => table(name) } }));
 vi.mock('./sources.js', () => ({ resolveBrandSources: async () => new Set(['tracking']) }));
+// Scored as it is written (priorityOnCreate), not "—" until the nightly pass.
+const priorityOnCreate = vi.fn(async () => ({ priority_score: 64, priority_level: 'medium' }));
+vi.mock('./priority-data.js', () => ({ priorityOnCreate }));
 
 const {
   MENTION_REVIEW_TASKS,
@@ -71,6 +74,7 @@ const answer = (id, over = {}) => ({
 });
 
 beforeEach(() => {
+  priorityOnCreate.mockClear();
   db = {
     inserts: [],
     insertError: null,
@@ -129,6 +133,19 @@ describe('sendMentionsToActionCenter', () => {
     expect(tasks.map((t) => t.task_key)).toEqual(MENTION_REVIEW_TASKS);
     const event = db.inserts.find((i) => i.table === 'action_events').row;
     expect(event).toMatchObject({ event: 'created', actor_id: 'u1' });
+  });
+
+  it('stores its priority as it is created, from the action it writes', async () => {
+    await sendMentionsToActionCenter('b1', { resultIds: ['r1', 'r2', 'r3'], userId: 'u1' });
+    const action = db.inserts.find((i) => i.table === 'actions').row;
+    expect(action).toMatchObject({ priority_score: 64, priority_level: 'medium' });
+    expect(priorityOnCreate).toHaveBeenCalledExactlyOnceWith({
+      brand_id: 'b1',
+      kind: 'mention_review',
+      category: 'protect',
+      impact: 'medium',
+      payload: action.payload,
+    });
   });
 
   it('returns the open action when the same answers were sent', async () => {

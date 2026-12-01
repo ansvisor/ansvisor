@@ -12,7 +12,7 @@ import { PLANS } from '@/config/plans';
 let inserts: Record<string, unknown>[] = [];
 /** The errors the next prompts inserts answer with, in order; none succeed. */
 let insertErrors: { code: string; message: string }[] = [];
-/** The org's tracked locations used, against the growth plan's. */
+/** The org's prompt locations used, against the growth plan's. */
 let locationsUsed = 0;
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }));

@@ -9,7 +9,7 @@ import {
   useSyncExternalStore,
   type KeyboardEvent,
 } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Inbox as InboxIcon } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ListProgress } from '@/components/agentic/list-dot';
@@ -21,6 +21,7 @@ import type { ChatListItem } from '@/lib/chat/conversations';
 import { agoOf } from '@/lib/chat/home';
 import { inboxChats } from '@/lib/chat/menu-groups';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import type { ChatListStatus } from './chat-list-provider';
 import { INBOX_ROW, SuggestionRows, SuggestionsPanel, type InboxDaily } from './inbox-suggestions';
 import { NoticeRows } from './inbox-notices';
@@ -100,6 +101,7 @@ function useNow(): Date | null {
 function InboxRow({ chat, now }: { chat: ChatListItem; now: Date | null }) {
   const t = useTranslations('chatShell.inbox');
   const tLine = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const href = `/dashboard/chat/${chat.id}`;
   const step = chat.progress ? Math.min(chat.progress.done + 1, chat.progress.total) : 0;
@@ -124,7 +126,7 @@ function InboxRow({ chat, now }: { chat: ChatListItem; now: Date | null }) {
     : ago.kind === 'minutes'
       ? t('ago.minutes', { minutes: ago.minutes })
       : ago.kind === 'day'
-        ? ago.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        ? ago.date.toLocaleDateString(locale, { month: 'short', day: 'numeric' })
         : t(`ago.${ago.kind}`);
 
   return (

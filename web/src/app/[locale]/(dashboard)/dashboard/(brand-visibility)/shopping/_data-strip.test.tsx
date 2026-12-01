@@ -112,9 +112,11 @@ describe('ProductDataStrip', () => {
     expect(text).toContain('320 products · synced');
     expect(text).toContain('Not connected · see the path from AI visit to order');
     expect(text).toContain('Not connected · shopping questions from your real searches');
-    expect(container.querySelector('a[href="/dashboard/settings/integrations"]')?.textContent).toBe(
-      'Manage',
-    );
+    expect(
+      container.querySelector(
+        'a[href="/dashboard/settings/integrations?integration=product-catalog"]',
+      )?.textContent,
+    ).toBe('Manage');
   });
 
   it('asks for the catalog when there is none, with Connect for those who may connect it', () => {

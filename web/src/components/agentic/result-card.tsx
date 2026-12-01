@@ -2,10 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { stampParts } from '@/lib/chat/stamp';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { isChatHref, type ChatHref, type ChatStep } from '@/lib/chat/events';
+import { intlLocaleOf } from '@/lib/format';
 import { AgentCard, AgentCardBody, AgentCardFooter, AgentHead } from './agent-card';
 import { RunSteps } from './run-steps';
 
@@ -81,8 +82,9 @@ export function ResultCard({
   children?: ReactNode;
 }) {
   const t = useTranslations('agentic.resultCard');
-  const generated = stampParts(generatedAt, timeZone);
-  const data = dataAsOf ? stampParts(dataAsOf, timeZone) : null;
+  const locale = intlLocaleOf(useLocale());
+  const generated = stampParts(generatedAt, timeZone, locale);
+  const data = dataAsOf ? stampParts(dataAsOf, timeZone, locale) : null;
   const stamps = (
     <span suppressHydrationWarning>
       <span

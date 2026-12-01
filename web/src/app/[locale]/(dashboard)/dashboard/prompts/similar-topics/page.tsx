@@ -36,6 +36,8 @@ import { VolumesFailedCard } from '../_volumes-failed';
 
 export default function SimilarTopicsPage() {
   const t = useTranslations('prompts.similarTopics');
+  const tPrompts = useTranslations('prompts');
+  const tCommon = useTranslations('common');
   // One method note for the whole table: it lists every keyword.
   const rowNote = useMemo(() => createEstimateNoteHandle(), []);
   const { getActiveBrand } = useBrandStore();
@@ -120,13 +122,11 @@ export default function SimilarTopicsPage() {
             })}
           >
             <ArrowLeft className="h-4 w-4" />
-            Back to Prompt Insights
+            {t('back')}
           </Link>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Similar Topics</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Keyword clusters aggregated across analyzed prompts.
-            </p>
+            <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{t('description')}</p>
           </div>
         </div>
       </HeaderWithAiUsage>
@@ -140,7 +140,7 @@ export default function SimilarTopicsPage() {
           <div className="grid gap-4 sm:grid-cols-3">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Topic Clusters</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('clustersTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
                 {loading ? (
@@ -150,12 +150,12 @@ export default function SimilarTopicsPage() {
                     {formatNumber(totals.clusters)}
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">unique keywords</p>
+                <p className="text-xs text-muted-foreground">{t('clustersSub')}</p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">Google Volume</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('googleTitle')}</CardTitle>
               </CardHeader>
               <CardContent>
                 {loading ? (
@@ -165,7 +165,7 @@ export default function SimilarTopicsPage() {
                     {formatCompactNumber(totals.googleVolume)}
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">monthly searches, across prompts</p>
+                <p className="text-xs text-muted-foreground">{t('googleSub')}</p>
               </CardContent>
             </Card>
             <Card>
@@ -194,7 +194,7 @@ export default function SimilarTopicsPage() {
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <CardTitle className="text-sm font-medium">All Similar Topics</CardTitle>
+                  <CardTitle className="text-sm font-medium">{t('allTitle')}</CardTitle>
                   {loading ? (
                     <Skeleton data-topics-pending className="h-5 w-7" />
                   ) : (
@@ -206,7 +206,7 @@ export default function SimilarTopicsPage() {
                   <Input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search topics..."
+                    placeholder={t('search')}
                     className="h-8 ps-8 text-xs"
                   />
                 </div>
@@ -216,11 +216,13 @@ export default function SimilarTopicsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="ps-6">Topic</TableHead>
-                    <TableHead className="text-end">Google Vol.</TableHead>
-                    <TableHead className="text-end">Est. AI Vol.</TableHead>
-                    <TableHead className="text-center">Prompts</TableHead>
-                    <TableHead>Top Prompt</TableHead>
+                    <TableHead className="ps-6">{tCommon('topic')}</TableHead>
+                    <TableHead className="text-end">{t('googleColumn')}</TableHead>
+                    <TableHead className="text-end">
+                      {tPrompts('volumeInsights.aiColumn')}
+                    </TableHead>
+                    <TableHead className="text-center">{tPrompts('header.tabs.prompts')}</TableHead>
+                    <TableHead>{t('topPrompt')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody aria-busy={loading || undefined}>
@@ -274,7 +276,7 @@ export default function SimilarTopicsPage() {
                         colSpan={5}
                         className="h-32 text-center text-sm text-muted-foreground"
                       >
-                        No similar topics found.
+                        {t('empty')}
                       </TableCell>
                     </TableRow>
                   )}

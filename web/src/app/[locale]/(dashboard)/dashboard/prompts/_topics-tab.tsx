@@ -13,16 +13,15 @@ import {
   getTopicsOverview,
   type TopicOverviewRow,
 } from '@/lib/actions/topic';
-import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import { readUrlParam, writeUrlParams } from '@/lib/url-state';
 import { customUtcWindow } from '@/lib/topic-trend';
 import type { PromptRange, PromptRangePreset } from '@/config/prompt-options';
 import { TopicSuggestionsCard } from './_topic-suggestions-card';
+import { TopicsManageSheet, type TopicRef } from './_topics-manage-sheet';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { createTopic } from '@/lib/actions/topic';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { toast } from 'sonner';
-import { Input } from '@/components/ui/input';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -48,15 +47,13 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import {
   AlertCircle,
   ArrowRight,
   ChevronDown,
   ChevronUp,
   Download,
-  Flame,
-  Layers,
   Minus,
   MoreHorizontal,
   RotateCw,
@@ -65,7 +62,6 @@ import {
   Trash2,
   TrendingDown,
   TrendingUp,
-  Trophy,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
@@ -143,14 +139,17 @@ function Sparkline({ points }: { points: number[] }) {
 
 // ─── KPI Card ────────────────────────────────────────────────────────────
 
+/**
+ * One of the four cards over the leaderboard, as the owner's mockup draws
+ * them (2026-11-30): a small capitalised label, the figure, and a line under
+ * it, cut with an ellipsis on a narrow card (the whole line on hover).
+ */
 function KpiCard({
-  icon: Icon,
   label,
   value,
   sub,
   tone = 'neutral',
 }: {
-  icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: string | number;
   sub?: string;
@@ -163,15 +162,26 @@ function KpiCard({
     warning: 'text-amber-600 dark:text-amber-400',
   };
   return (
-    <Card>
-      <CardContent className="pt-6 pb-5">
-        <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
-          <Icon className="h-3.5 w-3.5" />
-          {label}
-        </div>
-        <div className={cn('text-2xl font-semibold tabular-nums', toneClasses[tone])}>{value}</div>
-        {sub && <p className="text-xs text-muted-foreground mt-1 truncate">{sub}</p>}
-      </CardContent>
+    <Card className="gap-0 px-4 py-3.5" data-slot="topics-kpi">
+      <div
+        className="truncate text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+        title={label}
+      >
+        {label}
+      </div>
+      <div
+        className={cn(
+          'mt-2 text-[28px] font-semibold leading-tight tracking-tight tabular-nums',
+          toneClasses[tone],
+        )}
+      >
+        {value}
+      </div>
+      {sub && (
+        <p className="mt-1 truncate text-[13px] text-muted-foreground" title={sub}>
+          {sub}
+        </p>
+      )}
     </Card>
   );
 }
@@ -199,6 +209,7 @@ function SortableHead({
   dir: SortDir;
   onSort: (key: TopicSortKey) => void;
 }) {
+  const t = useTranslations('topics');
   const active = activeSort === sortKey;
   return (
     <TableHead
@@ -208,7 +219,7 @@ function SortableHead({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        aria-label={`Sort by ${typeof children === 'string' ? children : sortKey}`}
+        aria-label={t('sortBy', { column: typeof children === 'string' ? children : sortKey })}
         className={cn(
           'inline-flex items-center gap-1 transition-colors hover:text-foreground',
           active ? 'text-foreground' : 'text-muted-foreground',
@@ -266,14 +277,16 @@ export function TopicsTab({
   customFrom,
   customTo,
   onLoaded,
+  onCountChange,
   openAddTopic: addTopicRequested = false,
   onAddTopicOpened,
   onChatView,
 }: {
   /**
-   * The Prompts page's place for a tab's buttons, beside the tabs: Add Topic,
-   * Export CSV and Manage topics go there in the order and size the Prompts
-   * tab's Add prompt, Export CSV and Manage prompts have. Null until mounted.
+   * The Prompts page's place for a tab's buttons, beside the tabs, after the
+   * date range (the owner's mockup, 2026-11-30): Export CSV and Manage topics
+   * as icons named on hover, as Tracked's Export CSV and "…" are, then Add
+   * Topic, as Tracked's Add prompt. Null until mounted.
    */
   actionsSlot: HTMLElement | null;
   /** The page's range resolved; null for a custom range with no dates yet. */
@@ -283,6 +296,8 @@ export function TopicsTab({
   customTo: string;
   /** Called once the first read has finished, so the page can load the rest. */
   onLoaded?: () => void;
+  /** The brand's topics, counted after each read: the count beside the page's Topics tab. */
+  onCountChange?: (count: number) => void;
   /**
    * The page asks for Add Topic: "Add a topic" in Add prompt, Suggestions or
    * Query Fan-out on a brand without topics switched to this tab. It opens
@@ -311,16 +326,30 @@ export function TopicsTab({
   const [unassignedPromptCount, setUnassignedPromptCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isAdding, setIsAdding] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [open, setOpen] = useState(false);
-  const openAddTopic = guard(() => setOpen(true), { action: tActions('addTopics') });
+  // Manage topics, a side sheet on this tab (the owner's ask, 2026-11-30):
+  // the brand's separate Topics page was slow to open. Add Topic opens the
+  // same sheet with its add field focused.
+  const [manageOpen, setManageOpen] = useState(false);
+  const [focusAdd, setFocusAdd] = useState(false);
+  // Changes when a delete lands, so an open sheet reads its list again.
+  const [deletedVersion, setDeletedVersion] = useState(0);
+  const openManage = () => {
+    setFocusAdd(false);
+    setManageOpen(true);
+  };
+  const openAddTopic = guard(
+    () => {
+      setFocusAdd(true);
+      setManageOpen(true);
+    },
+    { action: tActions('addTopics') },
+  );
   const tDelete = useTranslations('topics.delete');
   // The topic whose delete is being confirmed, and the prompts each topic
   // holds, paused ones too, read as its dialog opens ('failed' if they
   // couldn't be). Deleting moves all of them to no topic, not only the active
   // ones the Prompts column counts.
-  const [confirmDelete, setConfirmDelete] = useState<TopicOverviewRow | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<TopicRef | null>(null);
   // Kept apart from the topic, so the dialog's text stays while it closes.
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleteCounts, setDeleteCounts] = useState<Record<string, number | 'failed'>>({});
@@ -341,9 +370,11 @@ export function TopicsTab({
   // land after the 24-hour one picked since.
   const requestRef = useRef(0);
   const onLoadedRef = useRef(onLoaded);
+  const onCountRef = useRef(onCountChange);
   useEffect(() => {
     onLoadedRef.current = onLoaded;
-  }, [onLoaded]);
+    onCountRef.current = onCountChange;
+  }, [onLoaded, onCountChange]);
 
   const handleSort = useCallback(
     (key: TopicSortKey) => {
@@ -372,6 +403,7 @@ export function TopicsTab({
       if (request !== requestRef.current) return;
       setTopics(data.topics);
       setUnassignedPromptCount(data.unassignedPromptCount);
+      onCountRef.current?.(data.topics.length);
     } catch (err) {
       if (request !== requestRef.current) return;
       console.error('Failed to load topics overview', err);
@@ -384,9 +416,10 @@ export function TopicsTab({
   }, [activeBrandId, range, rangePreset, customFrom, customTo, t]);
 
   // "Add a topic" from a prompt flow on a brand without one (?new=1) opens
-  // Add Topic once: closed, it doesn't open again on a reload. Read-only, it
-  // opens the upgrade dialog, as the button does. Before the first read, so
-  // the URL is rewritten while no server action is in flight.
+  // Add Topic (Manage topics, its add field focused) once: closed, it
+  // doesn't open again on a reload. Read-only, it opens the upgrade dialog,
+  // as the button does. Before the first read, so the URL is rewritten while
+  // no server action is in flight.
   useEffect(() => {
     if (readUrlParam('new') !== '1') return;
     writeUrlParams({ new: null });
@@ -534,30 +567,7 @@ export function TopicsTab({
     );
   }
 
-  const handleAddTopic = async () => {
-    if (isAdding) return;
-    const name = newName.trim();
-    if (!name) return;
-    // A topic waiting out its Undo window still exists.
-    if (loadedTopics.some((t) => t.name.toLowerCase() === name.toLowerCase())) {
-      toast.error(t('topicAlreadyExists'));
-      return;
-    }
-    setIsAdding(true);
-    try {
-      const added = await createTopic(activeBrandId, name);
-      await loadData();
-      setNewName('');
-      setOpen(false);
-      toast.success(t('topicAdded', { name: added.name }));
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('failedToAddTopic'));
-    } finally {
-      setIsAdding(false);
-    }
-  };
-
-  const askDelete = (topic: TopicOverviewRow) => {
+  const askDelete = (topic: TopicRef) => {
     setConfirmDelete(topic);
     setConfirmOpen(true);
     setDeleteCounts((counts) => {
@@ -578,7 +588,7 @@ export function TopicsTab({
       return next;
     });
 
-  const runDelete = async (topic: TopicOverviewRow) => {
+  const runDelete = async (topic: TopicRef) => {
     try {
       await deleteTopic(topic.id);
     } catch (err) {
@@ -587,6 +597,7 @@ export function TopicsTab({
       toast.error(tDelete('failed', { name: topic.name }));
       return;
     }
+    setDeletedVersion((version) => version + 1);
     // Its prompts now count as prompts without a topic.
     await loadDataRef.current();
   };
@@ -599,7 +610,7 @@ export function TopicsTab({
     restoreTopic(id);
   };
 
-  const deleteWithUndo = (topic: TopicOverviewRow) => {
+  const deleteWithUndo = (topic: TopicRef) => {
     setPendingDeletes((set) => new Set(set).add(topic.id));
     const timer = setTimeout(() => {
       deleteTimers.current.delete(topic.id);
@@ -615,117 +626,102 @@ export function TopicsTab({
 
   const deleteCount = confirmDelete ? deleteCounts[confirmDelete.id] : undefined;
 
+  // Delete topic, from a row's "…" menu or from Manage topics: it says what
+  // happens to the topic's prompts, then the topic waits out its Undo. Over
+  // the sheet it opens as the sheet's own child, so it closes before it.
+  const deleteDialog = canManage ? (
+    <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="break-words text-base">
+            {tDelete('title', { name: confirmDelete?.name ?? '' })}
+          </DialogTitle>
+          <DialogDescription className="break-words">
+            {deleteCount === undefined
+              ? tDelete('counting')
+              : deleteCount === 'failed'
+                ? tDelete('promptsKept')
+                : tDelete('prompts', { count: deleteCount })}{' '}
+            {tDelete('undoHint')}
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>{tDelete('keep')}</DialogClose>
+          <Button
+            variant="destructive"
+            disabled={deleteCount === undefined}
+            onClick={() => {
+              if (confirmDelete) deleteWithUndo(confirmDelete);
+              setConfirmOpen(false);
+            }}
+          >
+            <Trash2 className="me-2 h-4 w-4" />
+            {tDelete('confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ) : null;
+
   return (
     <div className="space-y-6">
       {actionsSlot &&
         createPortal(
           <>
+            <HeaderIconAction
+              label={common('exportCsv')}
+              reason={!canExport ? t('exportHint') : undefined}
+            >
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={common('exportCsv')}
+                onClick={handleExportCsv}
+                disabled={!canExport}
+                className="text-muted-foreground"
+                data-action="export-csv"
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </HeaderIconAction>
+            <HeaderIconAction label={t('manageTopics')}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t('manageTopics')}
+                onClick={openManage}
+                className="text-muted-foreground"
+                data-action="manage-topics"
+              >
+                <Settings2 className="h-4 w-4" />
+              </Button>
+            </HeaderIconAction>
             {canManage && (
-              <Button type="button" size="sm" className="gap-2" onClick={openAddTopic}>
+              <Button type="button" className="ms-1 gap-2" onClick={openAddTopic}>
                 <Plus className="h-4 w-4" />
                 {t('addTopic')}
               </Button>
             )}
-            <span title={!canExport ? t('exportHint') : undefined}>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                onClick={handleExportCsv}
-                disabled={!canExport}
-              >
-                <Download className="h-4 w-4" />
-                {common('exportCsv')}
-              </Button>
-            </span>
-            <Link
-              href={`/dashboard/brands/${activeBrandId}/topics`}
-              className={buttonVariants({ variant: 'outline', size: 'sm' })}
-            >
-              <Settings2 className="h-4 w-4" />
-              {t('manageTopics')}
-            </Link>
           </>,
           actionsSlot,
         )}
-      {canManage && (
-        <Dialog
-          open={open}
-          onOpenChange={(value) => {
-            setOpen(value);
-            if (!value) {
-              setNewName('');
-            }
-          }}
-        >
-          <DialogContent className="sm:max-w-sm">
-            <DialogHeader>
-              <DialogTitle>{t('addTopic')}</DialogTitle>
-              <DialogDescription>{t('addTopicDescription')}</DialogDescription>
-            </DialogHeader>
-            <div className="flex gap-2">
-              <Input
-                placeholder="e.g. Industry, Comparison..."
-                maxLength={TOPIC_NAME_CHARS}
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && newName.trim() && handleAddTopic()}
-                className="flex-1"
-              />
-            </div>
-            <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>{common('cancel')}</DialogClose>
-              <Button
-                variant="default"
-                onClick={handleAddTopic}
-                disabled={isAdding || !newName.trim()}
-                className="gap-1.5 shrink-0"
-              >
-                {isAdding ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Plus className="h-4 w-4" />
-                )}
-                {t('addTopic')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
-      {canManage && (
-        <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="break-words text-base">
-                {tDelete('title', { name: confirmDelete?.name ?? '' })}
-              </DialogTitle>
-              <DialogDescription className="break-words">
-                {deleteCount === undefined
-                  ? tDelete('counting')
-                  : deleteCount === 'failed'
-                    ? tDelete('promptsKept')
-                    : tDelete('prompts', { count: deleteCount })}{' '}
-                {tDelete('undoHint')}
-              </DialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <DialogClose render={<Button variant="outline" />}>{tDelete('keep')}</DialogClose>
-              <Button
-                variant="destructive"
-                disabled={deleteCount === undefined}
-                onClick={() => {
-                  if (confirmDelete) deleteWithUndo(confirmDelete);
-                  setConfirmOpen(false);
-                }}
-              >
-                <Trash2 className="me-2 h-4 w-4" />
-                {tDelete('confirm')}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      )}
+      <TopicsManageSheet
+        key={activeBrandId}
+        open={manageOpen}
+        onOpenChange={setManageOpen}
+        brandId={activeBrandId}
+        canManage={canManage}
+        focusAdd={focusAdd}
+        hidden={pendingDeletes}
+        version={deletedVersion}
+        onChanged={() => void loadData()}
+        onDelete={askDelete}
+      >
+        {manageOpen && deleteDialog}
+      </TopicsManageSheet>
+      {!manageOpen && deleteDialog}
 
       {/* KPIs */}
       {loading ? (
@@ -737,7 +733,6 @@ export function TopicsTab({
       ) : kpis ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <KpiCard
-            icon={Layers}
             label={t('kpi.trackedTopics')}
             value={kpis.total}
             sub={
@@ -747,21 +742,18 @@ export function TopicsTab({
             }
           />
           <KpiCard
-            icon={Trophy}
             label={t('kpi.bestPerformer')}
             value={kpis.best ? kpis.best.visibilityRate : '—'}
             sub={kpis.best?.name ?? t('kpi.noDataYet')}
             tone="positive"
           />
           <KpiCard
-            icon={TrendingDown}
             label={t('kpi.biggestGap')}
             value={kpis.weakest ? kpis.weakest.visibilityRate : '—'}
             sub={kpis.weakest?.name ?? t('kpi.noDataYet')}
             tone="warning"
           />
           <KpiCard
-            icon={Flame}
             label={t('kpi.topMover')}
             value={
               kpis.gainer && kpis.gainer.visibilityChange !== null

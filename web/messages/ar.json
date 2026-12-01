@@ -41,6 +41,8 @@
     "cityNote": "يتم استعلام المدينة بواسطة Google AI Mode وAI Overviews ونماذج API. تجيب ChatGPT وGemini وGrok لكل دولة، لذا تتبّع الدولة أيضًا لرؤيتها."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "حفظ التغييرات",
     "cancelEdit": "إلغاء التعديل",
     "edit": "تعديل الـ Prompt",
@@ -62,7 +64,8 @@
     "description": "اختر Prompt لاختباره. سيتم تشغيل هذا الـ Prompt فقط عبر المنصات المفعّلة لديك.",
     "empty": "لم يتم العثور على Prompts نشطة. أضف Prompts في إعدادات العلامة التجارية أولاً.",
     "loadFailed": "تعذر تحميل الـ Prompts الخاصة بك. يُرجى المحاولة مرة أخرى.",
-    "runFailed": "تعذر تشغيل الـ Prompt. يُرجى المحاولة مرة أخرى."
+    "runFailed": "تعذر تشغيل الـ Prompt. يُرجى المحاولة مرة أخرى.",
+    "run": "تشغيل"
   },
   "responseDetail": {
     "response": "رد الذكاء الاصطناعي",
@@ -83,7 +86,17 @@
     "location_limit": "مواقع Prompts في خطتك ممتلئة: يُحتسب كل Prompt مرة واحدة لكل موقع يتتبعه، ولا تُحتسب الـ Prompts المتوقفة مؤقتًا. أزل بعضها أو أوقفها مؤقتًا، أو قم بترقية خطتك.",
     "brand_limit": "جميع العلامات التجارية في خطتك قيد الاستخدام. قم بترقية خطتك لإضافة المزيد.",
     "demo_brand": "هذه هي العلامة التجارية التجريبية: بياناتها تجريبية، لذا لا يمكن تعديلها أو تشغيلها. قم بإجراء التغيير على علامتك التجارية الخاصة.",
-    "admin_required": "يمكن لـ مسؤول فقط القيام بذلك. اطلب من مسؤول في مساحة العمل الخاصة بك."
+    "admin_required": "يمكن لـ مسؤول فقط القيام بذلك. اطلب من مسؤول في مساحة العمل الخاصة بك.",
+    "no_platform": "اختر منصة أو نموذجًا واحدًا على الأقل.",
+    "no_location": "اختر موقعًا واحدًا على الأقل.",
+    "unknown_location": "رموز مواقع غير معروفة: {codes}.",
+    "no_prompt": "اختر Prompt واحدًا على الأقل.",
+    "no_tag": "أدخل وسمًا واحدًا على الأقل.",
+    "prompts_unavailable": "لم يعد أي من الـ Prompts المحددة متاحًا. أعد تحميل الصفحة وحاول مرة أخرى.",
+    "text_required": "أدخل نص الـ Prompt.",
+    "limit_check_failed": "تعذّر التحقق من مواقع الـ Prompts في خطتك. حاول مرة أخرى.",
+    "too_many_prompts": "استورد {max, number} Prompt على الأكثر في كل مرة.",
+    "platforms_not_in_plan": "{platforms} غير مشمولة في خطتك. أضف slots للمنصات من الإعدادات › الفوترة."
   },
   "aiUsage": {
     "meter": {
@@ -436,6 +449,7 @@
       "setByline": "تغيير إعداد سطر الكاتب يتطلب خطة",
       "changeContentSettings": "تغيير إعدادات المحتوى يتطلب خطة",
       "disconnectIntegrations": "فصل التكامل يتطلب خطة",
+      "requestIntegrations": "طلب عملية دمج يتطلب خطة",
       "changeChatSettings": "تغيير إعدادات Chat يتطلب خطة",
       "changeTags": "تغيير الوسوم يتطلب خطة",
       "removeTags": "إزالة الوسوم تتطلب خطة"
@@ -467,6 +481,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "المظهر",
+      "light": "فاتح",
+      "dark": "داكن",
+      "hint": "يمكنك تغييره في أي وقت من زر ☀︎/☾ بجانب الشعار في القائمة."
+    },
     "setup": {
       "brandTitle": "إعداد علامتك التجارية",
       "brandIntro": "تعرّف على كيفية تحدث منصات الذكاء الاصطناعي عنك. أضف علامتك التجارية الأولى للبدء.",
@@ -655,7 +675,7 @@
   },
   "firstRun": {
     "arriving": "إجاباتك الأولى قيد الوصول",
-    "queued": "سيبدأ التتبع الأول بمجرد توفر مكان شاغر",
+    "queued": "سيبدأ التتبع الأول بمجرد أن يحين دوره",
     "count": "({current} من {total})",
     "minutesLeft": "~{minutes} دقيقة",
     "hoursLeft": "{hours, plural, zero {~# ساعة} one {~ساعة واحدة} two {~ساعتان} few {~# ساعات} many {~# ساعة} other {~# ساعة}}",
@@ -680,6 +700,11 @@
     "close": "إغلاق"
   },
   "common": {
+    "pager": {
+      "next": "التالي",
+      "previous": "السابق",
+      "range": "{start}–{end} من {total}"
+    },
     "loading": "جارٍ التحميل...",
     "error": "حدث خطأ ما.",
     "retry": "إعادة المحاولة",
@@ -719,7 +744,7 @@
     "noPromptsMatch": "لا توجد Prompts متطابقة.",
     "sources": "المصادر",
     "sourceAll": "الكل",
-    "sourceBrand": "العلامة التجارية",
+    "sourceBrand": "أنت",
     "sourceCompetitors": "المنافسون",
     "sourceThirdParty": "طرف ثالث",
     "all": "الكل",
@@ -751,9 +776,15 @@
     "agents": "الوكلاء",
     "history": "السجل",
     "agentsInActionCenter": "الوكلاء · في مركز الإجراءات",
+    "connectAiAppsSection": "ربط تطبيقات الذكاء الاصطناعي (MCP)",
     "toggleMenu": "تبديل قائمة التنقل",
     "keepSidebarOpen": "إبقاء الشريط الجانبي مفتوحاً",
     "collapseSidebar": "طي الشريط الجانبي",
+    "unpinSidebar": "السماح بإخفاء الشريط الجانبي",
+    "modes": "الدردشة أو مساحة العمل",
+    "modeChat": "الدردشة",
+    "modeWorkspace": "مساحة العمل",
+    "sectionTabs": "صفحات {section}",
     "switchToDark": "التبديل إلى الوضع الداكن",
     "switchToLight": "التبديل إلى الوضع الفاتح",
     "feedback": "إرسال تعليقات",
@@ -761,7 +792,7 @@
     "promptSuggestions": "اقتراحات الـ Prompts",
     "topics": "المواضيع",
     "queryFanouts": "عمليات fan-out للاستعلامات",
-    "promptsInsights": "الرؤى",
+    "promptsInsights": "الأحجام",
     "contentOpportunities": "الفرص",
     "contentLibrary": "المكتبة",
     "contentPlan": "الخطة",
@@ -773,9 +804,84 @@
     "collapseRail": "طي قائمة Ansvisor",
     "railTip": "Ansvisor · مرر المؤشر أو انقر للتوسيع"
   },
+  "connectAiApps": {
+    "menuLabel": "MCP",
+    "mcpTag": "MCP",
+    "title": "ربط تطبيقات الذكاء الاصطناعي",
+    "intro": "اسأل عن ظهور علامتك التجارية في الذكاء الاصطناعي من التطبيق الذي تستخدمه بالفعل. يتصرف التطبيق نيابةً عنك، بدورك وعلاماتك التجارية.",
+    "back": "العودة إلى التطبيقات",
+    "groupChat": "تطبيقات الدردشة · تسجيل الدخول، بدون مفتاح",
+    "groupChatKey": "تطبيقات الدردشة",
+    "groupEditors": "محررات الأكواد",
+    "groupMore": "تطبيقات أخرى",
+    "pillSignIn": "تسجيل الدخول",
+    "pillApiKey": "مفتاح API",
+    "claudeSub": "الويب وسطح المكتب والجوال وClaude Code",
+    "chatgptSub": "كموصل مخصص، حيث تسمح خطتك بذلك",
+    "otherName": "عملاء MCP آخرون",
+    "otherSub": "Codex وGemini CLI وWindsurf وZed وغيرها",
+    "serverAddress": "عنوان الخادم",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "copyFailed": "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
+    "manageInSettings": "الإدارة في الإعدادات",
+    "guide": "دليل MCP",
+    "connectApp": "ربط {app}",
+    "claudeTabApp": "تطبيق Claude",
+    "claudeTabCode": "Claude Code",
+    "stepCopyAddress": "انسخ عنوان الخادم.",
+    "claudeStep2": "في Claude، افتح <b>Settings › Connectors</b> واختر <b>Add custom connector</b>. سمِّه <b>Ansvisor</b> والصق العنوان. اترك حقلي المفتاح والترويسة فارغين.",
+    "claudeTeamNote": "في Claude Team أو Enterprise، يضيف المالك الموصل أولاً من Organization settings › Connectors.",
+    "claudeStep3": "انقر على <b>Connect</b> في Claude. سيُفتح Ansvisor: سجّل الدخول وانقر على <b>سماح</b>.",
+    "chooseAccess": "هناك تختار ما إذا كان {app} يقرأ فقط، أم يُجري أيضًا التغييرات التي تطلبها.",
+    "claudeCodeStep1": "شغّل هذا في الطرفية:",
+    "claudeCodeStep2": "في Claude Code، شغّل <b>/mcp</b>، واختر <b>ansvisor</b> وسجّل الدخول في متصفحك.",
+    "chatgptStep2": "في إعدادات ChatGPT، أضف <b>موصلاً مخصصًا (custom connector)</b> باسم <b>Ansvisor</b> بهذا العنوان. إذا سألك ChatGPT عن طريقة تسجيل الدخول، فاختر <b>OAuth</b>.",
+    "chatgptPlanNote": "يحدد ChatGPT، وليس Ansvisor، خطط ChatGPT ومساحات العمل التي يمكنها إضافة موصل مخصص. قد يلزم أن يسمح بذلك مسؤول مساحة العمل.",
+    "chatgptStep3": "يفتح ChatGPT Ansvisor: سجّل الدخول وانقر على <b>سماح</b>.",
+    "chatgptNeedsSignIn": "لا يتصل ChatGPT إلا عبر تسجيل الدخول، وهو غير متاح في نسخة Ansvisor هذه. استخدم تطبيقًا آخر مع مفتاح API.",
+    "keyIntro": "يتصل {app} باستخدام مفتاح API. يتصرف المفتاح نيابةً عنك، بدورك وعلاماتك التجارية.",
+    "keyStep1": "أنشئ مفتاح API في الإعدادات. يُعرض مرة واحدة فقط، لذا احفظه في مكان آمن.",
+    "createKey": "إنشاء مفتاح API",
+    "cursorStep2": "الصق هذا في <b>~/.cursor/mcp.json</b> (كل المشاريع) أو <b>.cursor/mcp.json</b> (مشروع واحد)، واضبط <b>ANSVISOR_TOKEN</b> على مفتاحك:",
+    "vscodeStep2": "الصق هذا في <b>.vscode/mcp.json</b>، أو شغّل <b>MCP: Open User Configuration</b> لكل مساحات العمل. يطلب VS Code المفتاح عند أول اتصال:",
+    "checkStep": "تحقّق من ذلك: اطلب من تطبيقك <b>«اعرض علاماتي التجارية في Ansvisor»</b>.",
+    "keyOnlyNote": "تسجيل الدخول من التطبيقات غير متاح في نسخة Ansvisor هذه. اتصل باستخدام مفتاح API بدلاً من ذلك.",
+    "trialNote": "يتطلب تسجيل الدخول من تطبيق خطة مدفوعة. خلال الفترة التجريبية المجانية، اتصل باستخدام مفتاح API: حيث يقرأ بياناتك.",
+    "endedNote": "انتهت خطة مساحة العمل الخاصة بك. ستعمل التطبيقات التي تسجّل الدخول مجددًا بمجرد أن يختار مسؤول خطة. لا يزال بإمكان مفتاح API القراءة.",
+    "choosePlan": "اختر خطة",
+    "askAdmin": "اطلب من مسؤول اختيار خطة.",
+    "chatgptNeedsPlan": "لا يتصل ChatGPT إلا عبر تسجيل الدخول، وهو ما يتطلب خطة مدفوعة.",
+    "keySetupInSettings": "تحتوي نافذة المفتاح على إعداد جاهز للنسخ واللصق لـ Claude Code وClaude Desktop ضمن توصيل عميل.",
+    "otherIntro": "يعمل Ansvisor مع أي تطبيق يدعم MCP عبر HTTP. يتضمن دليل MCP طريقة الإعداد لكل تطبيق.",
+    "otherSignInTitle": "تسجيل الدخول",
+    "otherSignInBody": "إذا كان تطبيقك يدعم تسجيل الدخول عبر MCP، فأعطه هذا العنوان بدون مفتاح أو ترويسة. سيُفتح Ansvisor: سجّل الدخول وانقر على <b>سماح</b>.",
+    "otherKeyTitle": "مفتاح API",
+    "otherKeyBody": "للتطبيقات التي لا يمكنها تسجيل الدخول. أنشئ مفتاحًا في الإعدادات للحصول على إعداد جاهز للنسخ واللصق لتطبيقك.",
+    "waiting": "في انتظار سماحك بالوصول في Ansvisor…",
+    "tipsTitle": "ألا يظهر بعد؟",
+    "tipAllow": "تأكّد من أنك نقرت على <b>سماح</b> في صفحة Ansvisor، وليس على «إلغاء».",
+    "tipWorkspace": "تأكّد من أنك سجّلت الدخول إلى مساحة العمل هذه في ذلك المتصفح.",
+    "tipUseTool": "بعض التطبيقات لا تتصل إلا عند استخدامك أداةً لأول مرة: اسأله شيئًا عن علامتك التجارية.",
+    "keepWaiting": "متابعة الانتظار",
+    "anApp": "تطبيق",
+    "connectedTitle": "تم ربط {app}",
+    "connectedBody": "يتصرف نيابةً عنك، بدورك وعلاماتك التجارية.",
+    "connectedVia": "تم الربط للتو · عبر {host}",
+    "readWrite": "قراءة وتعديل",
+    "readOnly": "قراءة فقط",
+    "tryAsking": "جرّب أن تسأل",
+    "firstQuestion1": "أيٌّ من الـ Prompts التي أتتبعها تراجع ظهوره هذا الأسبوع؟",
+    "firstQuestion2": "قارن علامتي التجارية بأبرز منافسيّ في إجابات الذكاء الاصطناعي.",
+    "firstQuestion3": "ما الذي يجب أن أنشئه أو أحدّثه تاليًا، بناءً على خطة المحتوى؟",
+    "connectAnother": "ربط تطبيق آخر",
+    "done": "تم",
+    "connectedCount": "التطبيقات المتصلة: {count}"
+  },
   "accountMenu": {
     "open": "قائمة الحساب",
     "openFor": "{name}، قائمة الحساب",
+    "userNameFallback": "اسم المستخدم",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {فترة تجريبية · تنتهي اليوم} zero {فترة تجريبية · تنتهي اليوم} one {فترة تجريبية · متبقٍ يوم واحد} two {فترة تجريبية · متبقٍ يومان} few {فترة تجريبية · متبقية # أيام} many {فترة تجريبية · متبقيًا # يومًا} other {فترة تجريبية · متبقٍ # يوم}}",
     "settings": "الإعدادات",
@@ -869,7 +975,7 @@
       "overview": "نظرة عامة",
       "mentions": "الإشارات",
       "citations": "الإحالات",
-      "products": "ظهور المنتج"
+      "products": "المنتجات"
     },
     "pageName": {
       "mentions": "الظهور · الإشارات",
@@ -879,6 +985,17 @@
       "reports": "التقارير",
       "testSinglePrompt": "اختبار Prompt فردي",
       "runAll": "تشغيل الكل"
+    },
+    "runAllConfirm": {
+      "title": "تشغيل كل الـ Prompts الآن؟",
+      "cost": "كل إجابة هي طلب مدفوع على مفاتيح الذكاء الاصطناعي ومزوّد الإجابات التي يستخدمها هذا التثبيت.",
+      "counting": "جارٍ عدّ الـ Prompts…",
+      "uncounted": "يشغّل كل Prompt نشط على منصاته الآن.",
+      "empty": "لا توجد Prompts نشطة للتشغيل. أضف Prompts أولًا.",
+      "scope": "{prompts, plural, one {Prompt واحد} two {# Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} على {platforms, plural, one {منصة واحدة} two {منصتين} few {# منصات} many {# منصة} other {# منصة}}",
+      "answers": "حتى {count, plural, one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}: واحدة لكل Prompt ومنصة وموقع",
+      "cancel": "إلغاء",
+      "confirm": "تشغيل الكل"
     },
     "readError": {
       "title": "تعذر تحميل هذه البيانات",
@@ -892,7 +1009,9 @@
       "trend": "تعذر تحميل اتجاه الظهور",
       "gaps": "تعذر تحميل فجوات المنافسين",
       "sections": "تعذر تحميل بعض الأقسام، لذا تم استبعادها."
-    }
+    },
+    "askWhy": "اسأل Chat عن السبب",
+    "trackingStopped": "توقف التتبع"
   },
   "actionCenter": {
     "dismissReason": {
@@ -928,6 +1047,7 @@
     },
     "header": {
       "title": "مركز الإجراءات",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "يقوم الوكلاء بالمهام المتكررة نيابةً عنك. يطلب كل وكيل إذنك دائمًا قبل نشر أي شيء."
     },
     "today": {
@@ -967,6 +1087,7 @@
         "impact": "تأثير {level}",
         "effort": "حوالي {effort}",
         "steps": "تم إنجاز {done} من أصل {total} خطوات",
+        "past": "سابقًا: حسّن {improved} من {results} إجراءات مشابهة النتائج",
         "firstStep": "الخطوة الأولى: {step}",
         "start": "بدء",
         "continue": "متابعة",
@@ -1126,7 +1247,7 @@
         "worth": {
           "title": "تستحق التتبع أيضاً",
           "body": "من موقعك الإلكتروني.",
-          "spots": "من موقعك الإلكتروني. متبقٍ {left} من أصل {limit} مكان في خطة {plan}.",
+          "spots": "من موقعك الإلكتروني. متبقٍ {left} من أصل {limit} موقع Prompt في خطة {plan}.",
           "track": "تتبع",
           "failed": "تعذّر التتبع. يُرجى المحاولة مرة أخرى."
         },
@@ -1212,7 +1333,7 @@
       "hoursLeft": "{hours, plural, zero {متبقي أقل من ساعة} one {متبقي ~ساعة واحدة} two {متبقي ~ساعتان} few {متبقي ~# ساعات} many {متبقي ~# ساعة} other {متبقي ~# ساعة}}",
       "details": "التفاصيل",
       "runningBody": "يجيب المساعدون المعتمدون على الذكاء الاصطناعي على Prompts الخاصة بك لأول مرة. ستظهر الإجراءات والإشارات ومؤشرات الأداء الرئيسية فور اكتمال التحليل: يستغرق ذلك بضع دقائق، أو ساعة أو ساعتين في أوقات الذروة. يمكنك مغادرة هذه الصفحة.",
-      "queuedBody": "يتم تشغيل تحليل آخر في الوقت الحالي. سيبدأ تحليلك بمجرد توفر مساحة، وسيستمر في العمل في الخلفية.",
+      "queuedBody": "يتم تشغيل تحليل آخر في الوقت الحالي. سيبدأ تحليلك بمجرد أن يحين دوره، وسيستمر في العمل في الخلفية.",
       "link": "تابع ذلك على Visibility"
     },
     "pages": {
@@ -1260,6 +1381,9 @@
         "goal_reached": "تم تحقيق الهدف"
       },
       "pointsChange": "{value} نقطة",
+      "notes": {
+        "no_revenue": "لم تُبلغ Google Analytics عن أي إيرادات؛ يتطلب ذلك تتبع التجارة الإلكترونية"
+      },
       "score": "{value}/100",
       "vsGoalAria": "{progress}% من الهدف",
       "editKpis": "تعديل مؤشرات الأداء الرئيسية",
@@ -1278,6 +1402,7 @@
       "noResults": "لا توجد مؤشرات أداء رئيسية تطابق عامل التصفية هذا.",
       "clearFilter": "إعادة تعيين عامل التصفية",
       "removeFailed": "تعذر إزالة مؤشر الأداء الرئيسي. يمكن للمسؤولين والمديرين فقط تغيير مؤشرات الأداء الرئيسية.",
+      "unread": "تعذّرت قراءة {count, plural, zero {مؤشرات الأداء} one {مؤشر الأداء هذا} two {مؤشري الأداء هذين} few {مؤشرات الأداء هذه} many {مؤشرات الأداء هذه} other {مؤشرات الأداء هذه}} هذه المرة: {names}. البقية محدّثة.",
       "error": {
         "title": "تعذر علينا تحميل مؤشرات الأداء الرئيسية الخاصة بك.",
         "retry": "إعادة المحاولة"
@@ -1335,6 +1460,7 @@
       "targetAria": "المستهدف لـ {name}",
       "invalidTarget": "يجب أن تكون الأهداف موجبة، ولا يمكن أن تتجاوز أهداف النسبة المئوية والدرجة 100.",
       "scoreSuffix": "/100",
+      "needsGa": "يتطلب Google Analytics",
       "callout": {
         "title": "سيقود إطار عمل مؤشرات الأداء الرئيسية هذا مركز الإجراءات لديك.",
         "description": "تُرتب الإجراءات والتوصيات حسب الأولوية بناءً على أهداف مؤشرات الأداء الرئيسية الخاصة بك."
@@ -1365,6 +1491,14 @@
       "ai_referral_traffic": {
         "name": "حركة الإحالة من الذكاء الاصطناعي",
         "description": "الزيارات الواردة من منصات الذكاء الاصطناعي"
+      },
+      "ai_conversions": {
+        "name": "تحويلات الذكاء الاصطناعي",
+        "description": "الأحداث الرئيسية من الجلسات المُحالة من الذكاء الاصطناعي (Google Analytics)"
+      },
+      "ai_revenue": {
+        "name": "إيرادات الذكاء الاصطناعي",
+        "description": "الإيرادات من الجلسات المُحالة من الذكاء الاصطناعي (Google Analytics)"
       },
       "positive_sentiment": {
         "name": "الانطباع الإيجابي",
@@ -2043,7 +2177,12 @@
         "inProgress": "قيد التنفيذ",
         "inProgressSub": "إجراءات جارية حاليًا",
         "priority": "الأولوية القصوى",
-        "prioritySub": "عبر الإجراءات المفتوحة"
+        "prioritySub": "عبر الإجراءات المفتوحة",
+        "startHere": "ابدأ من هنا",
+        "topLabel": "{count, plural, one {إجراء رئيسي} two {إجراءان رئيسيان} few {إجراءات رئيسية} many {إجراءً رئيسيًا} other {إجراء رئيسي}}",
+        "topNext": "الأولوية الأعلى للعمل عليها تاليًا",
+        "highest": "أعلى أولوية بين الإجراءات المفتوحة: {level}",
+        "share": "{percent}% من المفتوحة"
       },
       "allActions": "الكل",
       "fromProducts": "من المنتجات",
@@ -2151,7 +2290,11 @@
         "open": "{count} قيد الفتح",
         "closed": "{count} تم إغلاقها هذا الأسبوع",
         "closedHint": "تم إكمالها أو تجاهلها خلال آخر {days} يوم. انقر لعرضها.",
-        "new": "{count} جديد منذ زيارتك الأخيرة"
+        "new": "{count} جديد منذ زيارتك الأخيرة",
+        "openLabel": "{count, plural, one {إجراء مفتوح} two {إجراءان مفتوحان} few {إجراءات مفتوحة} many {إجراءً مفتوحًا} other {إجراء مفتوح}}",
+        "inProgress": "{count} قيد التنفيذ",
+        "inProgressHint": "إجراءات يعمل عليها أحد. انقر لعرضها.",
+        "bar": "{atRisk} معرّضة للخطر، {opportunities} فرص، {other} أخرى"
       },
       "newMark": {
         "label": "جديد",
@@ -2176,6 +2319,7 @@
         },
         "notScored": "لم يُقيَّم بعد",
         "why": "لماذا هذه الأولوية؟",
+        "pastTag": "نجح {improved} من {results}",
         "lowConfidence": {
           "tip": "استنادًا إلى {why}. يمكن أن يضيف Google Analytics أو Search Console أو تدقيق الموقع نوعًا ثانيًا من الأدلة. هذا جزء واحد فقط من النتيجة؛ ويحدد الأثر والطلب الترتيب أيضًا.",
           "sentTip": "قُيِّم بناءً على ما أُرسل معه، وليس على نتائج مكتشفة."
@@ -2238,6 +2382,7 @@
             "medium": "مؤكَّد",
             "high": "مؤكَّد بقوة",
             "found": "{kinds, plural, zero {لا توجد نتائج} one {نوع واحد من النتائج} two {نوعان من النتائج} few {# أنواع من النتائج} many {# نوعًا من النتائج} other {# نوع من النتائج}}{sources, plural, =0 {} one { من مصدر واحد} two { من مصدرين} few { من # مصادر} many { من # مصدرًا} other { من # مصدر}}",
+            "held": "{found}{nights, plural, =0 {} zero {} one {، رُصدت ليلة واحدة} two {، رُصدت ليلتين متتاليتين} few {، رُصدت # ليالٍ متتالية} many {، رُصدت # ليلة متتالية} other {، رُصدت # ليلة متتالية}}{prompts, plural, =0 {} zero {} one { في Prompt واحد} two { عبر اثنين من Prompts} few { عبر # Prompts} many { عبر # Prompt} other { عبر # Prompt}}",
             "sent": "تم التقييم استنادًا إلى ما أُرسل معه، وليس من النتائج المكتشفة"
           },
           "sentence": {
@@ -2352,6 +2497,13 @@
         "goal": "الهدف",
         "doneWhen": "تكتمل عند",
         "whatHappened": "ماذا حدث",
+        "runs": {
+          "title": "عمليات التشغيل على هذا الإجراء",
+          "chat": "Chat",
+          "deletedAgent": "وكيل محذوف",
+          "status": "{status, select, queued {في الانتظار · يبدأ عندما يحين دوره} running {قيد التشغيل} needs_you {بحاجة إليك} done {تم} failed {فشل} stopped {متوقف} skipped {تم تخطيه} paused_cap {متوقف مؤقتًا عند حد الذكاء الاصطناعي} started {بدأ} other {}}",
+          "open": "فتح المحادثة"
+        },
         "kpis": "مؤشرات الأداء الرئيسية",
         "kpiBrandGoal": "{timeframe, select, weekly {الهدف الأسبوعي للعلامة التجارية} quarterly {الهدف الفصلي للعلامة التجارية} other {الهدف الشهري للعلامة التجارية}}: {target}",
         "noKpis": "لا توجد مؤشرات أداء رئيسية مهيأة مرتبطة بهذا الإجراء.",
@@ -2919,11 +3071,11 @@
         "createAgent": "إنشاء وكيل لهذا النوع من الإجراءات",
         "toast": {
           "started": "يعمل {agent} على AC-{no}",
-          "queued": "{agent} قيد الانتظار لـ AC-{no}. سيبدأ بمجرد توفر مساحة تشغيل.",
+          "queued": "{agent} قيد الانتظار لـ AC-{no}. سيبدأ عندما يحين دوره.",
           "repeated": "تم الطلب بالفعل منذ دقيقة · لن يتم بدء تشغيل ثانٍ",
           "coalesced": "توجد ثلاث عمليات تشغيل قيد الانتظار لـ {agent} على هذه العلامة التجارية · ينضم هذا التشغيل إلى الأخير",
           "chatStarted": "يعمل Chat على AC-{no}",
-          "chatQueued": "Chat قيد الانتظار لـ AC-{no}. سيبدأ بمجرد توفر مساحة تشغيل.",
+          "chatQueued": "Chat قيد الانتظار لـ AC-{no}. سيبدأ عندما يحين دوره.",
           "didntStart": "{reason, select, action_closed {تم إغلاق الإجراء، لذا لم يبدأ التشغيل.} brand_gone {لم تعد العلامة التجارية للإجراء ضمن نطاق الوكيل، لذا لم يبدأ التشغيل.} other {لم يبدأ التشغيل. توضح علامة تبويب عمليات التشغيل الخاصة بالوكيل السبب.}}",
           "failed": "تعذّر بدء التشغيل. يُرجى المحاولة مرة أخرى."
         }
@@ -3921,6 +4073,7 @@
     "reviewPage": {
       "title": "بحاجة إلى مراجعة",
       "subtitle": "مهام أنشأها الوكيل دون تحديد الصفحة بدقة، أو التغيير المطلوب، أو معيار الاكتمال، أو كيفية التحقق منها. أكمل البيانات الناقصة واعتمدها لإضافتها إلى الإجراء الخاص بها، أو استبعدها.",
+      "subtitleNamed": "<name>بحاجة إلى مراجعة</name> · مهام كتبها وكيل دون الصفحة الدقيقة أو التغيير أو شرط الإنجاز أو طريقة التحقق. أكمل الناقص ووافق عليها ضمن إجرائها، أو تجاهلها.",
       "noBrand": "اختر علامة تجارية لعرض مهامها بانتظار المراجعة.",
       "managersOnly": "لا يراجع المهام سوى المسؤولين والمديرين.",
       "empty": "لا يوجد ما ينتظر المراجعة. المهام التي يكتبها وكيل دون الصفحة أو التغيير أو شروط الإنجاز أو طريقة التحقق ستظهر هنا.",
@@ -4188,6 +4341,8 @@
         }
       },
       "outcomeSoFar": "حتى الآن: اليوم {day} من {final}",
+      "firstReading": "أول قياس في {date}",
+      "measureLate": "القياس متأخر: نتحقق من ذلك",
       "outcomeHint": {
         "pending_measurement": "لم تُسجَّل أي نتيجة",
         "improved": "مقارنةً بما قبل",
@@ -4206,7 +4361,7 @@
       },
       "dismissedResult": {
         "label": "لم يُقس",
-        "hint": "مُستبعَد",
+        "hint": "الإجراءات المرفوضة لا تُقاس",
         "explain": "لم يُقس: تم استبعاده، ويُقاس الإجراء المكتمل فقط."
       }
     },
@@ -4229,8 +4384,8 @@
       "llm": "إنه أيضاً ضمن أفكار الموضوعات لديك.",
       "competitors": "تذكر إجابات الذكاء الاصطناعي {names} هنا."
     },
-    "spots": "يحتاج إلى {count} من أماكن الـ Prompts · المتبقي {left} في {plan}",
-    "spotsOpen": "يحتاج إلى {count} من أماكن الـ Prompts",
+    "spots": "يحتاج إلى {count} من مواقع Prompt · المتبقي {left} في {plan}",
+    "spotsOpen": "يحتاج إلى {count} من مواقع Prompt",
     "suggest": "اقتراح {count} من الـ Prompts",
     "opening": "جارٍ إضافة الموضوع…",
     "notNow": "ليس الآن",
@@ -4242,13 +4397,13 @@
     "stored": "أفكار لديك بالفعل لهذا الموضوع، الأكثر بحثاً أولاً. حدد ما تريد تتبعه.",
     "written": "كُتبت للتو لهذا الموضوع. حدد ما تريد تتبعه.",
     "noneNew": "أنت تتتبع بالفعل كل Prompt وجدناه له.",
-    "waits": "في انتظار مكان شاغر",
+    "waits": "في الانتظار · الخطة ممتلئة",
     "track": "{count, plural, =0 {تتبع الـ Prompts} zero {تتبع الـ Prompts} one {تتبع Prompt واحد} two {تتبع اثنين من الـ Prompts} few {تتبع # Prompts} many {تتبع # Prompt} other {تتبع # Prompt}}",
     "trackFailed": "تعذر تتبعها. حاول مجدداً.",
     "done": {
       "tracked": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} إلى {topic}.",
-      "allWaiting": "تم حفظ {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} في {topic}، بانتظار توفر مكان.",
-      "some": "تمت إضافة {added} إلى {topic}، و{waiting} بانتظار توفر مكان."
+      "allWaiting": "تم حفظ {count, plural, zero {# Prompt} one {Prompt واحد} two {عدد 2 Prompts} few {# Prompts} many {# Prompts} other {# Prompts}} في {topic}، في الانتظار لأن خطتك ممتلئة.",
+      "some": "تمت إضافة {added} إلى {topic}، و{waiting} في الانتظار لأن خطتك ممتلئة."
     },
     "openTopic": "فتح الموضوع"
   },
@@ -4275,7 +4430,8 @@
     "keyMissingBody": "تستخدم المحادثة مفتاحك الخاص لـ Anthropic أو OpenAI أو Google Gemini أو Microsoft Azure OpenAI أو OpenRouter — وتُحسب التكلفة على ذلك الحساب، وليس على Ansvisor. أضف مفتاحاً في الإعدادات لتفعيل المحادثة.",
     "goToSettings": "الانتقال إلى الإعدادات",
     "planGateTitle": "الوكيل ميزة في خطة {plan}",
-    "planGateBody": "قم بترقية خطتك للدردشة مع لوحة التحكم الخاصة بك حول الظهور والمنافسين والاستشهادات وفجوات المحتوى."
+    "planGateBody": "قم بترقية خطتك للدردشة مع لوحة التحكم الخاصة بك حول الظهور والمنافسين والاستشهادات وفجوات المحتوى.",
+    "sendFailed": "تعذّر إرسال الرسالة"
   },
   "chatWhy": {
     "aria": "لماذا تغير هذا المؤشر",
@@ -4604,8 +4760,8 @@
       "step": "قراءة إجابات الذكاء الاصطناعي"
     },
     "promptInsights": {
-      "name": "قراءة تحليلات الـ Prompt",
-      "step": "قراءة Prompts · التحليلات"
+      "name": "قراءة أحجام الـ Prompt",
+      "step": "قراءة Prompts · الأحجام"
     },
     "overviewSummary": {
       "name": "قراءة النظرة العامة للعلامة التجارية",
@@ -6302,6 +6458,8 @@
       "files": "الملفات",
       "scheduled": "المجدولة",
       "scheduledLabel": "مجدولة، {count, plural, zero {لا توجد مهام} one {مهمة واحدة قيد التشغيل} two {مهمتان قيد التشغيل} few {# مهام قيد التشغيل} many {# مهمة قيد التشغيل} other {# مهمة قيد التشغيل}}",
+      "more": "المزيد",
+      "toggleMore": "إظهار الاتصالات والملفات والمجدولة أو إخفاؤها",
       "agents": "الوكلاء",
       "agentsShort": "الوكلاء",
       "agentsLabel": "الوكلاء · في مركز الإجراءات",
@@ -6375,7 +6533,7 @@
         "greetingNoName": "مرحبًا بك",
         "onTheirWay": "نتائجك الأولى في طريقها إليك.",
         "preparing": "جارٍ إعداد بياناتك",
-        "queued": "يبدأ بمجرد توفر مكان شاغر",
+        "queued": "يبدأ بمجرد أن يحين دوره",
         "etaMinutes": "النتائج الأولى خلال {minutes} دقيقة تقريبًا",
         "etaHours": "{hours, plural, zero {النتائج الأولى خلال أقل من ساعة} one {النتائج الأولى خلال نحو ساعة واحدة} two {النتائج الأولى خلال نحو ساعتين} few {النتائج الأولى خلال نحو # ساعات} many {النتائج الأولى خلال نحو # ساعة} other {النتائج الأولى خلال نحو # ساعة}}",
         "progress": "{current} من أصل {total} فحص",
@@ -6976,6 +7134,7 @@
       "perMonth": "{price}/شهر",
       "trial": "فترة تجريبية",
       "custom": "عقد مخصص",
+      "includes": "تتضمن خطتك {list}.",
       "chips": {
         "platforms": "{count, plural, zero {ولا منصة ذكاء اصطناعي} one {منصة ذكاء اصطناعي واحدة} two {منصتا ذكاء اصطناعي} few {# منصات ذكاء اصطناعي} many {# منصة ذكاء اصطناعي} other {# منصة ذكاء اصطناعي}}",
         "fullAuto": "تلقائي بالكامل",
@@ -7010,8 +7169,14 @@
       }
     },
     "roles": {
-      "title": "الأدوار وإمكانية الوصول",
-      "lead": "من يمكنه فعل ماذا في مساحة العمل هذه، داخل التطبيق وعبر Chat. يتصرف Chat بصفته الشخص المسجل دخوله ولا يملك أبداً صلاحيات تفوق صلاحياته.",
+      "leadShort": "تعمل الدردشة بصفة الشخص المسجّل دخوله ولا تملك صلاحيات أكثر منه أبدًا.",
+      "cards": {
+        "label": "الغرض من كل دور",
+        "admin": "كل ما في الجدول، بما في ذلك الفوترة والفريق وسياسة الدردشة والمفاتيح.",
+        "manager": "يغيّر مساحة العمل ويشغّل التتبع والذكاء الاصطناعي وينشر بعد نقرة؛ دون الفوترة أو الفريق أو السياسة أو المفاتيح.",
+        "analyst": "يرى كل شيء وينجز العمل اليومي؛ دون تغييرات على مساحة العمل.",
+        "agency_partner": "مثل المحلل: يرى كل شيء وينجز العمل اليومي؛ دون تغييرات على مساحة العمل."
+      },
       "readOnly": "أنت {role, select, manager {مدير} analyst {محلل} other {شريك وكالة}} · للقراءة فقط هنا",
       "readOnlyNote": "المسؤولون فقط هم من يمكنهم تغيير الأدوار",
       "members": "الأعضاء",
@@ -7036,6 +7201,12 @@
         "manager": "كتابة مع الموافقة · تنفيذ بعد النقر",
         "analyst": "مُنشئ للقراءة فقط · يطلب من مسؤول",
         "agency_partner": "مُنشئ للقراءة فقط · يطلب من مسؤول"
+      },
+      "throughChatShort": {
+        "admin": "كل شيء",
+        "manager": "بموافقة",
+        "analyst": "قراءة فقط",
+        "agency_partner": "قراءة فقط"
       },
       "matrix": {
         "title": "ما يمكن لكل دور فعله",
@@ -7131,6 +7302,7 @@
       "switches": {
         "title": "مفاتيح تبديل المسؤولين",
         "onlyAdmins": "يمكن للمسؤولين فقط تغيير هذه الإعدادات",
+        "managerExecuteShort": "يمكن للمديرين النشر والإرسال",
         "managerExecute": "يمكن للمديرين النشر، وفتح طلبات السحب (PRs)، وإرسال بريد إلكتروني خارجي بعد النقر",
         "managerExecuteNote": "يتطلب الإجراء EXECUTE نقرة دائمًا، بغض النظر عمن يقوم بتشغيله",
         "fullAuto": "يمكن للأعضاء استخدام الوضع التلقائي بالكامل",
@@ -7140,6 +7312,7 @@
         "offFor": "معطل لـ {groups}",
         "needsPlan": "يتطلب خطة {plan}",
         "setBy": "تم التعيين بواسطة {name}",
+        "more": "المزيد عن: {name}",
         "groups": {
           "publishing": "النشر",
           "email_outreach": "البريد الإلكتروني والتواصل الخارجي",
@@ -7172,6 +7345,8 @@
       "yours": "طلباتك",
       "lead": "اطلب من مسؤولك عبر المحادثة والإعدادات. أول مسؤول يتخذ إجراءً يقرر النتيجة.",
       "leadYours": "ما طلبته من مسؤولي فريقك، وما قرروه.",
+      "source": "من الدردشة والإعدادات",
+      "how": "كيف تعمل الطلبات",
       "empty": "لا توجد طلبات.",
       "emptyYours": "لم تطلب أي شيء بعد.",
       "loadError": "تعذر تحميل الطلبات.",
@@ -8007,6 +8182,7 @@
     "toast": {
       "ran": "{count, plural, zero {} one {تمت جدولة تشغيل لـ {brand}} two {تمت جدولة # تشغيلين} few {تمت جدولة # عمليات تشغيل} many {تمت جدولة # تشغيلًا} other {تمت جدولة # تشغيل، لكل علامة}}",
       "ranAgain": "بدأ بالفعل منذ دقيقة",
+      "openRuns": "فتح عمليات التشغيل",
       "paused": "تم إيقاف {name} مؤقتاً · تتوقف محفزاته حتى تستأنفه",
       "resumed": "تم استئناف {name}",
       "activated": "الوكيل مفعّل. التشغيل التالي {when}",
@@ -8027,6 +8203,15 @@
       "body": "سيتم حذف \"{name}\". وستبقى عمليات تشغيله السابقة وملفاته.",
       "cancel": "إلغاء",
       "confirm": "حذف"
+    },
+    "runConfirm": {
+      "title": "تشغيل {name} الآن؟",
+      "brands": "{count, plural, zero {يعمل على # علامة تجارية} one {يعمل على علامة تجارية واحدة} two {يعمل على علامتين تجاريتين، تشغيل لكل منهما} few {يعمل على # علامات تجارية، تشغيل لكل منها} many {يعمل على # علامة تجارية، تشغيل لكل منها} other {يعمل على # علامة تجارية، تشغيل لكل منها}}",
+      "usage": "يستهلك من استخدام AI في خطتك.",
+      "usageCap": "يستهلك من استخدام AI في خطتك: بحد أقصى {cap} من حد AI الشهري لكل تشغيل.",
+      "usageAverage": "استهلك كل تشغيل له نحو {average} خلال آخر 30 يوماً.",
+      "ownKey": "تتم الفوترة على مفتاح {provider} الخاص بك، وليس على استخدام AI في خطتك.",
+      "cancel": "إلغاء"
     },
     "skills": {
       "winback": "استعادة الاستشهادات المفقودة",
@@ -9589,7 +9774,7 @@
       "loadFailed": "تعذر تحميل أعمالك المجدولة.",
       "retry": "إعادة المحاولة",
       "running": "قيد التشغيل الآن · ستظهر النتيجة في بريدك الوارد",
-      "busy": "جميع منافذ التشغيل مشغولة. يُرجى المحاولة مرة أخرى بعد دقيقة.",
+      "busy": "هناك عمليات تشغيل كثيرة جدًا جارية الآن. يُرجى المحاولة مرة أخرى بعد دقيقة.",
       "deleted": "تم حذف الجدول. تبقى النتائج السابقة في الملفات.",
       "takenOver": "أصبحت المهمة لك الآن، وتم تفعيلها مجددًا.",
       "saved": "تم الحفظ",
@@ -9692,6 +9877,8 @@
     },
     "lists": {
       "label": "قوائم تدقيق الموقع",
+      "overview": "نظرة عامة",
+      "issues": "المشكلات",
       "opportunities": "الفرص",
       "pages": "الصفحات",
       "noPages": "لم يتم تدقيق أي صفحات بعد. قم بتدقيق إحدى الفرص أو أدخل عنوان URL أعلاه.",
@@ -9857,12 +10044,17 @@
     },
     "autoRun": {
       "label": "تدقيق تلقائي",
+      "last": "آخر تدقيق تلقائي <b>{date}</b>",
+      "pages": "{count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
+      "critical": "{count, plural, zero {0 مشكلة حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
+      "nextRunPages": "التشغيل التالي: {date} ({count, plural, zero {0 صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}})",
       "done": "تم تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · {issues, plural, zero {مشكلات حرجة} one {مشكلة حرجة واحدة} two {مشكلتين حرجتين} few {# مشكلات حرجة} many {# مشكلة حرجة} other {# مشكلة حرجة}}",
       "running": "جارٍ تدقيق {pages, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}} · اكتمل {completed}",
       "nextRun": "التشغيل التالي: {date}",
       "nextRunSoon": "التشغيل التالي خلال يوم واحد",
       "failed": "تعذر تدقيق {count, plural, zero {صفحة} one {صفحة واحدة} two {صفحتين} few {# صفحات} many {# صفحة} other {# صفحة}}",
       "viewPages": "عرض الصفحات",
+      "viewIssues": "عرض المشكلات ←",
       "setUp": "إعداد",
       "dismiss": "تجاهل"
     },
@@ -10115,7 +10307,121 @@
       "recommend": "جارٍ إنشاء توصيات الذكاء الاصطناعي…"
     },
     "emptyTitle": "تدقيق أي صفحة للتأكد من جاهزيتها للبحث بالذكاء الاصطناعي",
-    "emptyBody": "أدخل عنوان URL أعلاه لتقييمه وفقًا لـ 48 إشارة من إشارات AEO/GEO والحصول على إصلاحات مكتوبة بالذكاء الاصطناعي."
+    "emptyBody": "أدخل عنوان URL أعلاه لتقييمه وفقًا لـ 48 إشارة من إشارات AEO/GEO والحصول على إصلاحات مكتوبة بالذكاء الاصطناعي.",
+    "urlAria": "عنوان URL للموقع",
+    "chartScore": "النتيجة: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (فشل)",
+      "warning": "{label} (تحذير)"
+    }
+  },
+  "auditGoogle": {
+    "title": "أهلية الظهور في Google AI Overviews وAI Mode",
+    "notScored": "ليس ضمن النتيجة",
+    "intro": "يمكن أن تعرض Google الصفحة في AI Overviews وAI Mode عندما تكون مفهرسة ويُسمح بعرض مقتطف منها. لا يلزم أي شيء آخر.",
+    "info": "تأكد من أن الموقع مُدرج في Search Console › generative AI features (ميزات الذكاء الاصطناعي التوليدي).",
+    "cantVerify": "يتعذر التحقق",
+    "status": {
+      "pass": "ناجح",
+      "warn": "تحذير",
+      "fail": "فاشل",
+      "na": "لم يُفحص"
+    },
+    "finding": "النتيجة",
+    "fix": "إصلاح",
+    "copyCode": "نسخ الكود",
+    "markFixed": "وضع علامة تم الإصلاح",
+    "rechecking": "جارٍ فحص الصفحة مجددًا…",
+    "recheckPassed": "{label}: ناجح الآن.",
+    "recheckStill": "{status, select, fail {{label}: لا يزال فاشلًا.} warn {{label}: لا يزال فيه تحذير.} other {{label}: تعذر فحصه.}}",
+    "recheckFailed": "تعذر فحص الصفحة مجددًا. حاول لاحقًا.",
+    "recheckUnreadable": "تعذرت قراءة الصفحة. حاول لاحقًا، أو أعد تدقيقها.",
+    "recheckedAt": "فُحصت مجددًا: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "قابلة للفهرسة",
+        "what": "تستجيب الصفحة بالرمز 200، ولا شيء يطلب من Google عدم فهرستها (وسم meta robots أو ترويسة X-Robots-Tag، بما فيها الخاصة بـ googlebot)، ووسم canonical يشير إلى الصفحة نفسها أو إلى صفحة صالحة."
+      },
+      "google-snippet": {
+        "label": "المقتطف مسموح",
+        "what": "يمكن لـ Google عرض مقتطف من الصفحة: لا nosnippet، ولا max-snippet بقيمة 0 أو أقل من 50 حرفًا، ولا data-nosnippet على النص الرئيسي. لا تستخدم AI Overviews وAI Mode إلا النص الذي يمكن عرضه في مقتطف."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot يستطيع قراءة الصفحة",
+        "what": "يسمح robots.txt لـ Googlebot بقراءة هذا العنوان (مجموعته الخاصة، وإلا فمجموعة *)، وتستجيب الصفحة لطلب بصفة Googlebot بالصفحة نفسها، لا بحظر أو تحقق."
+      },
+      "google-main-text": {
+        "label": "النص الرئيسي في HTML الصفحة",
+        "what": "النص الرئيسي للصفحة موجود كنص في HTML الذي يرسله الخادم، ولا يُضاف لاحقًا بواسطة JavaScript فقط ولا يظهر داخل الصور فقط."
+      },
+      "google-date-consistency": {
+        "label": "التواريخ متطابقة",
+        "what": "التاريخ المعروض في الصفحة وdatePublished وdateModified وlastmod في خريطة الموقع متطابقة، ولا يتغير dateModified إلا عند تغير النص الرئيسي."
+      }
+    },
+    "findings": {
+      "http_ok": "استجابت الصفحة بالرمز {status}.",
+      "http_not_ok": "استجابت الصفحة بالرمز {status} بدلًا من 200، لذا لن تفهرسها Google.",
+      "meta_noindex": "{source, select, googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد {directive}: لن تفهرس Google الصفحة.",
+      "header_noindex": "ترويسة X-Robots-Tag تحدد {directive}: لن تفهرس Google الصفحة.",
+      "no_noindex": "لا يوجد noindex في وسمي meta robots وgooglebot ولا في ترويسة X-Robots-Tag.",
+      "header_unread": "تعذرت قراءة ترويسة X-Robots-Tag: لم تستجب الصفحة لطلبات الاختبار.",
+      "canonical_missing": "لا يوجد وسم canonical: تختار Google العنوان الأساسي للصفحة بنفسها.",
+      "canonical_self": "وسم canonical يشير إلى الصفحة نفسها.",
+      "canonical_other_page": "وسم canonical يشير إلى صفحة منشورة أخرى في الموقع، {target}: على الأرجح ستعرض Google تلك الصفحة بدلًا منها.",
+      "canonical_invalid": "وسم canonical ليس عنوانًا صالحًا، لذا تتجاهله Google.",
+      "canonical_other_host": "وسم canonical يشير إلى موقع آخر: {target}.",
+      "canonical_redirect": "وسم canonical يشير إلى {target}، وهو يعيد التوجيه.",
+      "canonical_noindex": "وسم canonical يشير إلى {target}، وهو يطلب عدم فهرسته.",
+      "canonical_not_found": "وسم canonical يشير إلى {target}، وهو غير موجود.",
+      "canonical_error_status": "وسم canonical يشير إلى {target}، الذي استجاب بالرمز {status}.",
+      "canonical_unreadable": "وسم canonical يشير إلى {target}، الذي تعذرت قراءته.",
+      "nosnippet": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يحدد nosnippet: لا تعرض Google أي مقتطف ولن تستخدم نص الصفحة في AI Overviews أو AI Mode.",
+      "max_snippet_zero": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على 0: لا تستطيع Google اقتباس أي شيء من الصفحة.",
+      "max_snippet_low": "{source, select, header {ترويسة X-Robots-Tag} googlebot {وسم meta googlebot} other {وسم meta robots}} يضبط max-snippet على {value} حرفًا: لا تستطيع إجابات الذكاء الاصطناعي اقتباس إلا القليل جدًا من الصفحة.",
+      "snippet_ok": "لا يوجد nosnippet، ولا max-snippet أقل من 50 حرفًا.",
+      "data_nosnippet_main": "يغطي data-nosnippet {percent}% من النص الرئيسي: لن تستخدم Google هذا النص.",
+      "data_nosnippet_side": "يحدد data-nosnippet {count, plural, zero {# كتلة} one {كتلة واحدة} two {كتلتين} few {# كتل} many {# كتلة} other {# كتلة}}، لا النص الرئيسي.",
+      "robots_none": "لا يوجد robots.txt: يستطيع Googlebot قراءة كل الصفحات.",
+      "robots_allowed": "يسمح robots.txt لـ Googlebot بقراءة هذه الصفحة{group, select, googlebot { (وفق القواعد الخاصة بـ Googlebot)} star { (وفق القواعد لكل الزواحف)} other {}}.",
+      "robots_blocked": "يمنع robots.txt Googlebot من هذه الصفحة: {rule}، في {group, select, googlebot {القواعد الخاصة بـ Googlebot} other {القواعد لكل الزواحف}}.",
+      "live_not_tested": "لم تُطلب الصفحة بصفة Googlebot، لذا قُرئ robots.txt فقط.",
+      "live_ok": "عند طلبها بصفة Googlebot، استجابت الصفحة بالرمز {status}.",
+      "cant_verify_refused": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بالرمز {status}، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما ترفض جدران الحماية الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_challenge": "يتعذر التحقق: عند طلبها بصفة Googlebot استجابت الصفحة بتحقق من الروبوتات، بينما مرّ طلب Ansvisor نفسه. كثيرًا ما تتحقق جدران الحماية من الطلبات التي تدّعي فقط أنها Googlebot وتسمح مع ذلك بـ Googlebot الحقيقي.",
+      "cant_verify_no_answer": "يتعذر التحقق: عند طلبها بصفة Googlebot لم تستجب الصفحة في الوقت المحدد، بينما مرّ طلب Ansvisor نفسه.",
+      "cant_verify_all": "يتعذر التحقق: رفض الموقع طلب Ansvisor نفسه والطلب بصفة Googlebot معًا. قد يسمح مع ذلك بـ Googlebot الحقيقي.",
+      "main_images_only": "لا تكاد الصفحة تحتوي على نص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}) وفيها {images, plural, zero {# صورة} one {صورة واحدة} two {صورتان} few {# صور} many {# صورة} other {# صورة}}: يبدو أن محتواها الرئيسي داخل الصور.",
+      "main_too_short": "النص الرئيسي أقل من أن يُفحص ({words, plural, zero {# كلمة} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}).",
+      "main_in_html": "{percent}% من النص الرئيسي موجود في HTML قبل تشغيل JavaScript.",
+      "main_js_only": "{percent}% من النص الرئيسي لا يظهر إلا بعد تشغيل JavaScript.",
+      "main_not_compared": "لا يوجد HTML سابق لـ JavaScript للمقارنة به: لم يحصل أي طلب اختبار على الصفحة.",
+      "modified_before_published": "dateModified ({modified}) أقدم من datePublished ({published}).",
+      "visible_vs_jsonld": "التاريخ في الصفحة ({visible}) لا يطابق datePublished ({published}) ولا dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod في خريطة الموقع ({lastmod}) لا يطابق أحدث تاريخ للصفحة ({modified}).",
+      "lastmod_vs_visible": "lastmod في خريطة الموقع ({lastmod}) لا يطابق التاريخ في الصفحة ({visible}).",
+      "modified_without_change": "تغيّر dateModified من {previous} إلى {modified} منذ آخر تدقيق، لكن النص الرئيسي لم يتغير.",
+      "not_in_sitemap": "الصفحة غير موجودة في ملفات خريطة الموقع المقروءة، لذا لم يُقارن lastmod الخاص بها.",
+      "dates_match": "التواريخ متطابقة: {date}.",
+      "one_date": "عُثر على تاريخ واحد فقط ({date}): لا شيء للمقارنة به.",
+      "no_dates": "لا توجد تواريخ للمقارنة: لا تاريخ في الصفحة ولا datePublished ولا dateModified.",
+      "check_error": "تعذر تشغيل هذا الفحص على الصفحة."
+    },
+    "fixes": {
+      "remove_noindex_meta": "أزل noindex من وسم meta robots في الصفحة، أو اضبطه على index، لكي تتمكن Google من فهرسة الصفحة.",
+      "remove_noindex_header": "أزل noindex من ترويسة X-Robots-Tag التي يرسلها خادمك أو شبكة CDN لهذه الصفحة.",
+      "serve_ok": "اجعل الصفحة تُحمّل دون خطأ: أصلح خطأ الخادم، أو اربط بدلًا من ذلك بالعنوان المنشور للصفحة.",
+      "fix_canonical": "اجعل وسم canonical يشير إلى عنوان هذه الصفحة نفسها، أو إلى صفحة منشورة في موقعك تُحمّل دون خطأ.",
+      "remove_nosnippet": "أزل nosnippet من وسم meta robots أو ترويسة X-Robots-Tag، لكي تتمكن Google من الاقتباس من الصفحة.",
+      "raise_max_snippet": "أزل max-snippet، أو اضبطه على بلا حد، لكي تتمكن إجابات الذكاء الاصطناعي من اقتباس ما يكفي من الصفحة.",
+      "remove_data_nosnippet": "أزل data-nosnippet من النص الرئيسي. أبقه فقط على الكتل التي لا ينبغي أن تقتبسها Google، مثل الشريط الجانبي.",
+      "allow_googlebot": "في robots.txt، أزل قاعدة Disallow التي تمنع Googlebot من هذه الصفحة، أو أضف سطر Allow هذا إلى المجموعة نفسها.",
+      "verify_in_search_console": "افتح Search Console › فحص عنوان URL، وشغّل اختبارًا مباشرًا على هذه الصفحة، وتحقق من أن Googlebot يحصل على الصفحة.",
+      "server_render_main": "ضع النص الرئيسي في HTML الذي يرسله خادمك، بالعرض من جهة الخادم أو بالعرض المسبق، لا بعد تشغيل JavaScript فقط.",
+      "text_not_images": "اكتب المحتوى الرئيسي كنص في الصفحة. استخدم الصور للتوضيح فقط، مع نص بديل لكل منها.",
+      "align_dates": "اعرض تاريخ آخر تحديث نفسه في الصفحة وفي dateModified وفي lastmod بخريطة الموقع.",
+      "modified_only_on_change": "غيّر dateModified فقط عندما يتغير النص الرئيسي، لا عند كل نشر أو بناء."
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10440,31 +10746,37 @@
   },
   "auth": {
     "signIn": "تسجيل الدخول",
-    "signUp": "إنشاء حساب",
-    "signInSubtitle": "مرحبًا بعودتك! تابع إلى مساحة العمل الخاصة بك.",
-    "signUpHeadline": "كن الإجابة التي يقدمها الذكاء الاصطناعي.",
+    "logIn": "تسجيل الدخول",
+    "logInTitle": "تسجيل الدخول إلى Ansvisor",
+    "signUpTitle": "إنشاء حساب Ansvisor",
+    "noAccountLine": "ليس لديك حساب؟ <link>إنشاء حساب</link>.",
+    "hasAccountLine": "لديك حساب بالفعل؟ <link>تسجيل الدخول</link>.",
+    "logInWith": "تسجيل الدخول عبر {provider}",
+    "signUpWith": "إنشاء حساب عبر {provider}",
+    "or": "أو",
+    "home": "الرئيسية",
     "signOut": "تسجيل الخروج",
     "email": "البريد الإلكتروني",
     "workEmail": "بريد العمل الإلكتروني",
     "workEmailSuggested": "يُفضل استخدام بريد العمل الإلكتروني",
-    "language": "اللغة",
+    "languageCurrent": "اللغة: {language}",
     "languageFailed": "تعذّر تغيير اللغة. حاول مرة أخرى.",
     "password": "كلمة المرور",
     "forgotPassword": "هل نسيت كلمة المرور؟",
-    "noAccount": "ليس لديك حساب؟",
-    "hasAccount": "هل لديك حساب بالفعل؟",
     "createAccount": "إنشاء حساب",
-    "signingIn": "جارٍ تسجيل الدخول...",
+    "loggingIn": "جارٍ تسجيل الدخول...",
     "signingUp": "جارٍ إنشاء الحساب...",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
     "passwordRuleLength": "8 أحرف على الأقل",
     "fullName": "الاسم الكامل",
     "fullNamePlaceholder": "John Doe",
     "magicLink": "إرسال رابط سحري",
     "magicLinkSent": "تحقق من بريدك الإلكتروني للحصول على رابط تسجيل الدخول.",
     "verificationEmailSent": "أرسلنا إليك رسالة تأكيد إلكترونية. تحقق من بريدك الوارد لتأكيد حسابك.",
-    "verificationPending": "لقد أرسلنا رسالة تأكيد إلى بريدك الوارد. يرجى النقر على الرابط لتأكيد حسابك قبل تسجيل الدخول.",
+    "verificationPending": "أرسلنا رسالة تحقق إلى بريدك. انقر على الرابط لتأكيد حسابك قبل تسجيل الدخول.",
     "forgotPasswordTitle": "إعادة تعيين كلمة المرور",
     "forgotPasswordSubtitle": "أدخل بريدك الإلكتروني وسنرسل إليك رابطًا لإعادة تعيين كلمة المرور.",
     "sendResetLink": "إرسال رابط إعادة التعيين",
@@ -10478,7 +10790,6 @@
     "updatePassword": "تحديث كلمة المرور",
     "updatingPassword": "جارٍ التحديث...",
     "passwordUpdated": "تم تحديث كلمة المرور الخاصة بك. يمكنك الآن تسجيل الدخول.",
-    "orContinueWith": "أو المتابعة باستخدام",
     "termsAgreement": "بإنشاء حساب، فإنك توافق على",
     "termsOfService": "شروط الخدمة",
     "and": "و",
@@ -10493,7 +10804,6 @@
       "emailNotConfirmed": "يُرجى تأكيد عنوان بريدك الإلكتروني أولاً. تحقق من صندوق الوارد بحثاً عن رابط التأكيد.",
       "signOutError": "فشل تسجيل الخروج. يُرجى المحاولة مرة أخرى."
     },
-    "tracksEngines": "يتتبع ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10522,8 +10832,8 @@
       "terms": "الشروط",
       "privacy": "الخصوصية"
     },
-    "oauthSignInLine": "<b>سجّل الدخول لربط {app} بـ Ansvisor.</b> بعد ذلك، ستختار ما يمكنه فعله.",
-    "oauthSignInLineUnchecked": "<b>سجّل الدخول لربط تطبيق بـ Ansvisor.</b> بعد ذلك، ستختار ما يمكنه فعله."
+    "oauthSignInLine": "<b>سجّل الدخول لربط {app} بـ Ansvisor.</b> بعد ذلك ستختار ما يمكنه فعله.",
+    "oauthSignInLineUnchecked": "<b>سجّل الدخول لربط تطبيق بـ Ansvisor.</b> بعد ذلك ستختار ما يمكنه فعله."
   },
   "oauthConsent": {
     "metaTitle": "ربط تطبيق",
@@ -10651,7 +10961,7 @@
       "queued": "في قائمة الانتظار — سيبدأ تلقائيًا",
       "analyzing": "جارٍ تحليل الـ Prompts...",
       "stop": "إيقاف",
-      "queuedBody": "هناك تحليل آخر قيد التشغيل حاليًا. سيبدأ تحليلك بمجرد توفر مكان — لا داعي للانتظار هنا، سيستمر العمل في الخلفية.",
+      "queuedBody": "هناك تحليل آخر قيد التشغيل حاليًا. سيبدأ تحليلك بمجرد أن يحين دوره — لا داعي للانتظار هنا، سيستمر العمل في الخلفية.",
       "activeBody": "قد يستغرق هذا من بضع دقائق إلى ساعة أو ساعتين في أوقات الذروة. يمكنك مغادرة هذه الصفحة — سيستمر التشغيل في الخلفية.",
       "activeBodyMinutes": "يتبقى حوالي {minutes} دقيقة بالوتيرة الحالية. يمكنك مغادرة هذه الصفحة — سيستمر التشغيل في الخلفية.",
       "activeBodyHours": "{hours, plural, zero {يتبقى أقل من ساعة} one {يتبقى حوالي ساعة واحدة} two {يتبقى حوالي ساعتين} few {يتبقى حوالي # ساعات} many {يتبقى حوالي # ساعة} other {يتبقى حوالي # ساعة}} بالوتيرة الحالية. يمكنك مغادرة هذه الصفحة — سيستمر التشغيل في الخلفية.",
@@ -10741,7 +11051,11 @@
       "avgPositionSub": "عند الذكر",
       "citationRate": "معدل الإشارة بالمصدر",
       "citationRateTip": "نسبة الإجابات التي تشير إلى نطاقك كمصدر.",
-      "citationRateSub": "من الإجابات تشير إليك كمصدر"
+      "citationRateSub": "من الإجابات تشير إليك كمصدر",
+      "basedOnAnswers": "{count, plural, one {استنادًا إلى إجابة واحدة} other {استنادًا إلى # إجابة}}",
+      "answersNameYou": "{count, plural, one {إجابة واحدة تذكرك} other {# إجابة تذكرك}}",
+      "seeAnswers": "عرض الإجابات",
+      "seeAnswersLabel": "{metric}: عرض الإجابات وراء هذا الرقم"
     },
     "summary": {
       "label": "الملخص",
@@ -10756,6 +11070,7 @@
       "upMost": "الأكثر ارتفاعًا:",
       "downMost": "الأكثر انخفاضًا:",
       "vs": "مقابل {from} – {to}",
+      "askWhyText": "لماذا تغيّر معدل ظهورنا؟ {summary}",
       "copy": "نسخ الملخص",
       "copied": "تم نسخ الملخص",
       "copyFailed": "تعذر نسخ الملخص. حدد النص وانسخه يدويًا."
@@ -10772,6 +11087,33 @@
       "lowSample": "عينة منخفضة · {count, plural, zero {# تشغيل} one {تشغيل واحد} two {تشغيلان} few {# تشغيلات} many {# تشغيلًا} other {# تشغيل}}",
       "noRuns": "لا توجد عمليات تشغيل في هذه الفترة",
       "biggestDrop": "الانخفاض الأكبر"
+    },
+    "dataHealth": {
+      "title": "سلامة البيانات",
+      "summary": "{range} · تم استلام {percent} من الإجابات المتوقعة",
+      "loading": "جارٍ تحميل سلامة البيانات",
+      "tableLabel": "الإجابات المستلمة حسب منصة الذكاء الاصطناعي",
+      "platform": "المنصة",
+      "expected": "المتوقعة",
+      "received": "المستلمة",
+      "missing": "المفقودة",
+      "lastAnswer": "آخر إجابة",
+      "none": "لا شيء بعد",
+      "empty": "لا توجد Prompts متتبَّعة على أي منصة ذكاء اصطناعي في هذه الفترة بعد.",
+      "loadFailed": "تعذّر تحميل سلامة البيانات",
+      "footnote": "المتوقعة = Prompts المتتبَّعة اليوم × المواقع × الأيام منذ إضافة كل Prompt. اليوم الذي لا توجد فيه إجابة يُحتسب غير متتبَّع، ولا يُحتسب أبدًا بلا ذكر.",
+      "pausedNote": "قد يظهر Prompt متوقف مؤقتًا لفترة على أنه مفقود في تلك الأيام. تُحتسب إجابات اليوم فور وصولها، ولا تُحتسب أبدًا مفقودة.",
+      "runNote": "تحسب آخر 24 ساعة آخر تشغيل مكتمل: الإجابة التي لم يجلبها ذلك التشغيل تُحسب مفقودة.",
+      "scopePrompts": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}}",
+      "scopeLocations": "{prompts, plural, zero {# Prompt} one {Prompt واحد} two {# Prompt} few {# Prompt} many {# Prompt} other {# Prompt}} في {locations, plural, zero {# موقع Prompt} one {موقع Prompt واحد} two {# موقعا Prompt} few {# مواقع Prompt} many {# موقع Prompt} other {# موقع Prompt}}",
+      "range": {
+        "24h": "آخر 24 ساعة",
+        "7d": "آخر 7 أيام",
+        "30d": "آخر 30 يومًا",
+        "90d": "آخر 90 يومًا",
+        "all": "كل الأوقات",
+        "custom": "{from} – {to}"
+      }
     },
     "leaderboard": {
       "title": "لوحة الصدارة",
@@ -10823,11 +11165,23 @@
       "pin": "تثبيت",
       "pinTitle": "تثبيت ما يصل إلى 5 منافسين",
       "pinMenu": "المنافسون على المخطط",
-      "pinLimit": "ما يصل إلى 5 منافسين",
+      "pinLimit": "حتى 5 · الاختيار الجديد يحل محل الأقدم",
       "pinFailed": "تعذر حفظ المنافسين المثبتين.",
       "promptsAdded": "{count, plural, zero {تمت إضافة # Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة اثنين من Prompts} few {تمت إضافة # Prompts} many {تمت إضافة # Prompts} other {تمت إضافة # Prompts}} · {date}",
       "windowRolling": "فترة متجددة مدتها {days} يومًا تنتهي في {date} · {count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
       "windowCumulative": "جميع الإجابات حتى {date} · {count, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
+      "subtitlePeriod": "نتيجة الفترة · {range}",
+      "viewLabel": "عرض الاتجاه",
+      "viewRolling": "متحرك",
+      "viewDaily": "يومي",
+      "viewRollingHint": "كل نقطة هي النتيجة على النافذة المنتهية في ذلك اليوم",
+      "viewDailyHint": "كل نقطة تقيّم إجابات ذلك اليوم فقط",
+      "dailyPoint": "إجابات ذلك اليوم فقط · {count, plural, zero {لا إجابات} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
+      "dailyLowSample": "عينة صغيرة",
+      "dailyNoAnswers": "لا توجد إجابات في هذا اليوم",
+      "dailyLowSampleLegend": "عينة صغيرة: أقل من {count} إجابة في ذلك اليوم",
+      "dailyCaveat": "تقيّم النقاط اليومية إجابات كل يوم على حدة. قد يعكس التغيّر من يوم لآخر مزيجًا مختلفًا من الموجّهات أو المنصات، أو عمليات تشغيل لم تكتمل، وليس تغيّرًا حقيقيًا فقط.",
+      "periodLine": "نتيجة الفترة {value}",
       "goal": "الهدف {value}",
       "goalLegend": "هدف مركز الإجراءات"
     },
@@ -10867,15 +11221,23 @@
       "leaderScore": "المتصدر {score}",
       "youLead": "أنت تتصدر",
       "track": "تتبع",
-      "trackCount": "تتبع {count}",
+      "reviewTrack": "مراجعة وتتبع",
       "trackHint": "بدء تتبع هذا الـ Prompt",
-      "trackCountHint": "بدء تتبع الـ {count} Prompts المقترحة لـ {topic}",
+      "reviewTrackHint": "اعرض الـ Prompts المقترحة لـ {topic} ({count}) واختر ما تريد تتبعه",
+      "reviewLabel": "الـ Prompts المقترحة لـ {topic}",
+      "trackSelected": "{count, plural, zero {تتبع # Prompt} one {تتبع Prompt واحد} two {تتبع Promptين} few {تتبع # Prompts} many {تتبع # Prompt} other {تتبع # Prompt}}",
+      "room": "{used, number} من {max, number} من مواقع الـ Prompt مستخدمة · {left, plural, zero {لا يتبقى شيء} one {يتبقى موقع واحد} two {يتبقى موقعان} few {يتبقى # مواقع} many {يتبقى # موقعًا} other {يتبقى # موقع}}",
+      "uses": "{count, plural, zero {يستخدم # موقع Prompt} one {يستخدم موقع Prompt واحدًا} two {يستخدم موقعَي Prompt} few {يستخدم # مواقع Prompt} many {يستخدم # موقع Prompt} other {يستخدم # موقع Prompt}}",
+      "usesOfLeft": "يستخدم {count, number} من {left, plural, zero {# موقع Prompt متبقٍ} one {موقع Prompt واحد متبقٍ} two {موقعَي Prompt متبقيين} few {# مواقع Prompt متبقية} many {# موقع Prompt متبقيًا} other {# موقع Prompt متبقٍ}}",
+      "inLocation": "في {location}",
+      "usesLocations": "{count, plural, zero {يستخدم # موقع Prompt} one {يستخدم موقع Prompt واحدًا} two {يستخدم موقعَي Prompt} few {يستخدم # مواقع Prompt} many {يستخدم # موقع Prompt} other {يستخدم # موقع Prompt}}",
+      "roomFor": "{count, plural, zero {لا توجد مساحة الآن.} one {توجد مساحة لواحد الآن.} two {توجد مساحة لاثنين الآن.} few {توجد مساحة لـ # الآن.} many {توجد مساحة لـ # الآن.} other {توجد مساحة لـ # الآن.}} حدّد المزيد وسينتظر حتى يتوفر slot، أو أضف slots.",
+      "addSlots": "إضافة slots",
       "planFull": "مواقع الـ Prompt في خطتك ممتلئة",
       "tracked": "يتم الآن تتبع {count, plural, zero {# Prompt} one {Prompt واحد} two {Promptان} few {# Prompts} many {# Prompts} other {# Prompts}}",
       "trackedPartly": "تم تتبع {tracked} من أصل {total}: مواقع الـ Prompt في خطتك ممتلئة.",
       "trackFailed": "تعذر تتبع الاقتراحات.",
       "openPrompts": "فتح",
-      "addingPrompts": "جارٍ إضافة Prompts إلى Tracked Prompts…",
       "empty": "لا توجد اقتراحات Prompts حتى الآن. أنشئ أفكاراً لمعرفة ما يمكنك تتبعه بعد ذلك.",
       "unrated": "لم يتم تقييم مدى ملاءمة هذه الاقتراحات بعد. يتم تقييم الاقتراحات الجديدة عند تحديثها، ضمن الحد الشهري المسموح به في خطتك.",
       "noneRelevant": "لا يوجد أي اقتراح يناسب علامتك التجارية بدقة في الوقت الحالي. قم بالتحديث للحصول على أفكار جديدة.",
@@ -11099,7 +11461,27 @@
       "tabs": {
         "prompts": "Prompts",
         "platforms": "المنصات",
-        "topics": "المواضيع"
+        "topics": "المواضيع",
+        "answers": "الإجابات"
+      },
+      "answers": {
+        "hint": "{metric, select, mentions {الإجابات التي تذكرك} other {كل الإجابات}} وراء الرقم، لهذه الفترة وهذه الفلاتر، الأحدث أولًا.",
+        "loadFailed": "تعذّر تحميل الإجابات. حاول مرة أخرى.",
+        "empty": "لا توجد إجابات بعد في هذه الفترة مع هذه الفلاتر.",
+        "mentioned": "مذكور",
+        "mentionedAt": "مذكور · #{position}",
+        "notMentioned": "غير مذكور",
+        "noAnswer": "لا يوجد نص للإجابة",
+        "noAnswerNote": "لم يحفظ هذا التشغيل نص الإجابة، لذا لا يقول شيئًا عن علامتك التجارية.",
+        "sources": "{count, plural, =0 {لا مصادر} one {مصدر واحد} other {# مصدر}}",
+        "ownSources": "{count, plural, other {# منها لك}}",
+        "open": "فتح الإجابة كاملة",
+        "range": "{from}–{to}",
+        "previous": "السابق",
+        "next": "التالي",
+        "detailTitle": "الإجابة كاملة",
+        "detailLoadFailed": "تعذّر تحميل هذه الإجابة. حاول مرة أخرى.",
+        "detailMissing": "هذه الإجابة لم تعد متاحة."
       },
       "biggest": "{direction, select, down {أكبر انخفاض} other {أكبر ارتفاع}}:",
       "topPlatform": "{direction, select, down {أكبر انخفاض} other {أكبر ارتفاع}} للمنصات: {platform}",
@@ -11118,6 +11500,10 @@
     "page": {
       "noDataTitle": "لا توجد بيانات تتبع بعد",
       "noDataBody": "شغّل Prompts الخاصة بك عبر منصات الذكاء الاصطناعي لترى كيف تظهر علامتك التجارية في الإجابات المولّدة بالذكاء الاصطناعي.",
+      "noDataBodyCloud": "يطرح Ansvisor الـ Prompts الخاصة بك على منصات الذكاء الاصطناعي مرة واحدة يومياً. تصل أولى إجاباتك خلال يوم من إضافة Prompts.",
+      "noDataWaiting": "{count, plural, zero {# Prompt في الانتظار لأن خطتك ممتلئة، لذا لم تُطرح بعد.} one {Prompt واحد في الانتظار لأن خطتك ممتلئة، لذا لم يُطرح بعد.} two {اثنان من Prompts في الانتظار لأن خطتك ممتلئة، لذا لم يُطرحا بعد.} few {# Prompts في الانتظار لأن خطتك ممتلئة، لذا لم تُطرح بعد.} many {# Prompt في الانتظار لأن خطتك ممتلئة، لذا لم تُطرح بعد.} other {# Prompt في الانتظار لأن خطتك ممتلئة، لذا لم تُطرح بعد.}}",
+      "addPrompts": "إضافة Prompts",
+      "seeWaiting": "عرض Prompts المنتظرة",
       "testSingle": "أو اختبر Prompt واحدًا",
       "noResults": "لا توجد نتائج لـ{period, select, 24h {آخر 24 ساعة} 7d {آخر 7 أيام} 30d {آخر 30 يومًا} 90d {آخر 90 يومًا} other {الفترة المحددة}}",
       "otherPeriods": "تتوفر بيانات تتبع في فترات زمنية أخرى. جرّب نطاقًا أوسع أو انتقل إلى \"كل الأوقات\".",
@@ -11133,12 +11519,13 @@
       "avgCompetitor": "متوسط المنافسين",
       "noShareOfVoice": "لا تتوفر بيانات حصة الصوت",
       "moreInfo": "مزيد من المعلومات",
-      "overallShareOfVoice": "إجمالي حصة الصوت"
+      "overallShareOfVoice": "إجمالي حصة الصوت",
+      "sovTooltip": "حصتك من الصوت: <strong>{sov}%</strong> — علامتك التجارية تمثل {brand} من أصل {total} إشارة للعلامة والمنافسين هنا",
+      "sovSlice": "{share}% من جميع الإشارات المتتبَّعة حدثت على {provider} (حجم الشريحة)"
     }
   },
   "topics": {
     "addTopic": "إضافة موضوع",
-    "addTopicDescription": "إنشاء موضوع جديد لهذه العلامة التجارية.",
     "topicAlreadyExists": "هذا الموضوع موجود بالفعل",
     "topicAdded": "تمت إضافة \"{name}\". عيّن Prompts لهذا الموضوع لبدء تتبعه.",
     "failedToAddTopic": "فشلت إضافة الموضوع",
@@ -11146,6 +11533,19 @@
     "noBrandBody": "حدد علامة تجارية من أداة التبديل العلوية لعرض تحليلات الموضوع.",
     "exportHint": "لا توجد مواضيع بعد - أضف مواضيع أو شغّل مهمة تتبع أولاً.",
     "manageTopics": "إدارة المواضيع",
+    "manage": {
+      "description": "أضف المواضيع التي تجمع Prompts هذه العلامة التجارية، أو أعد تسميتها أو احذفها.",
+      "add": "إضافة",
+      "count": "{count, plural, zero {لا مواضيع} one {موضوع واحد} two {موضوعان} few {# مواضيع} many {# موضوعًا} other {# موضوع}}",
+      "empty": "لا توجد مواضيع بعد.",
+      "rename": "إعادة تسمية {name}",
+      "renameInput": "اسم جديد لـ {name}",
+      "delete": "حذف {name}",
+      "renamed": "تمت إعادة التسمية إلى \"{name}\"",
+      "renameFailed": "تعذّرت إعادة تسمية الموضوع",
+      "readOnlyTitle": "وصول للقراءة فقط",
+      "readOnlyBody": "يمكن لدورك عرض المواضيع، لكن لا يمكنه إضافتها أو إعادة تسميتها أو حذفها. اطلب من مسؤول أو مدير إجراء التغييرات."
+    },
     "kpi": {
       "trackedTopics": "المواضيع المتبعة",
       "unassignedPrompts": "{count, plural, zero {# من Prompts بدون موضوع} one {Prompt واحد بدون موضوع} two {اثنان من Prompts بدون موضوع} few {# من Prompts بدون موضوع} many {# من Prompts بدون موضوع} other {# من Prompts بدون موضوع}}",
@@ -11160,7 +11560,7 @@
     "leaderboardTitle": "لوحة صدارة الموضوعات",
     "leaderboardHint": "انقر على موضوع للتعمق في التحليلات المفصلة",
     "emptyTitle": "لم يتم تحديد أي موضوعات بعد.",
-    "emptyBody": "أضف موضوعات من إعدادات العلامة التجارية لتمكين التحليلات المستندة إلى الموضوعات.",
+    "emptyBody": "أضف موضوعات لتمكين التحليلات المستندة إلى الموضوعات.",
     "loadError": "فشل تحميل الموضوعات",
     "columns": {
       "topic": "الموضوع",
@@ -11190,7 +11590,41 @@
       "deleted": "تم حذف الموضوع",
       "undo": "تراجع",
       "failed": "تعذر حذف \"{name}\"، لذا تمت إعادته إلى القائمة."
-    }
+    },
+    "addTopicPlaceholder": "مثال: القطاع، مقارنة...",
+    "detail": {
+      "competitorsAvg": "متوسط المنافسين",
+      "brand": "العلامة",
+      "pts": "نقطة",
+      "noData": "لا توجد بيانات لهذا الموضوع بعد.",
+      "loadFailed": "تعذّر تحميل هذا الموضوع",
+      "noBrandBody": "اختر علامة تجارية من المبدّل في الأعلى أولًا.",
+      "loadErrorTitle": "تعذّر تحميل هذا الموضوع",
+      "retry": "إعادة المحاولة",
+      "back": "المواضيع",
+      "notFound": "لم يتم العثور على الموضوع",
+      "visibilityHint": "ذُكرت في {mentions} إجابة · اقتُبست في {citations} · ظهرت في {visible} من {total} Prompt",
+      "brandMentions": "إشارات العلامة التجارية",
+      "positiveSentiment": "المشاعر الإيجابية",
+      "trendTitle": "اتجاه الظهور",
+      "trendSub": "متوسط الظهور اليومي لهذا الموضوع مقابل متوسط المنافسين",
+      "sovTitle": "حصة الصوت حسب المنصة",
+      "sovSub": "العلامة مقابل المنافسين على محركات الإجابة",
+      "noPlatform": "لا توجد بيانات للمنصات بعد.",
+      "competitorsTitle": "مقارنة المنافسين",
+      "competitorsSub": "علامتك التجارية مقابل المنافسين المباشرين في هذا الموضوع",
+      "competitorHint": "ظهر في {visible} من {total} Prompt · متوسط النتيجة {score}%",
+      "you": "أنت",
+      "noCompetitors": "لا توجد إشارات للمنافسين بعد.",
+      "performanceTitle": "أداء الـ Prompts",
+      "performanceSub": "أفضل وأسوأ الـ Prompts أداءً في هذا الموضوع (آخر 50 تشغيلًا)",
+      "noResults": "لا توجد نتائج Prompt بعد.",
+      "top": "الأفضل أداءً",
+      "weak": "يحتاج تحسينًا",
+      "runs": "{count} تشغيل",
+      "viewAll": "عرض جميع نتائج Prompt لهذا الموضوع ←"
+    },
+    "sortBy": "الترتيب حسب {column}"
   },
   "contentEditor": {
     "publish": {
@@ -14131,6 +14565,10 @@
     },
     "title": "فرص المحتوى",
     "description": "توصيات محتوى مدعومة بالذكاء الاصطناعي لتحسين ظهورك في إجابات الذكاء الاصطناعي.",
+    "header": {
+      "title": "المحتوى",
+      "pageSuffix": ": {page}"
+    },
     "opportunities": "الفرص",
     "autoGeneratedHint": "يتم إنشاء الفرص تلقائياً بمجرد وصول بيانات التتبع الخاصة بك.",
     "flowNote": {
@@ -14142,6 +14580,13 @@
     },
     "generating": "جارٍ الإنشاء…",
     "sendToWorkflow": "إرسال إلى سير العمل",
+    "connectWorkflow": "ربط سير عمل",
+    "sendConfirm": {
+      "title": "إرسال {count, plural, zero {# فرصة} one {هذه الفرصة} two {فرصتين} few {# فرص} many {# فرصة} other {# فرصة}} إلى سير العمل؟",
+      "body": "{count, plural, zero {تُرسل} one {تُرسل} two {تُرسلان} few {تُرسل} many {تُرسل} other {تُرسل}} إلى الـ Webhook لديك على {host}، ويمكن لسير العمل التعامل معها فوراً.",
+      "bodyNoHost": "{count, plural, zero {تُرسل} one {تُرسل} two {تُرسلان} few {تُرسل} many {تُرسل} other {تُرسل}} إلى الـ Webhook المتصل لديك، ويمكن لسير العمل التعامل معها فوراً.",
+      "send": "إرسال"
+    },
     "generateBrief": "إنشاء الملخص",
     "generatingBrief": "جارٍ إنشاء الملخص…",
     "briefGenerated": "تم إنشاء الملخص",
@@ -14187,7 +14632,7 @@
       "failed": "تعذر تصدير هذه الفرصة. يُرجى إعادة المحاولة."
     },
     "openInActions": "فتح في مركز الإجراءات",
-    "sendAgain": "إعادة الإرسال",
+    "sendAgain": "إعادة الإرسال إلى سير العمل",
     "copyAllData": "نسخ جميع البيانات",
     "copiedToast": "تم النسخ إلى الحافظة",
     "copyError": "تعذر النسخ إلى الحافظة",
@@ -14293,7 +14738,7 @@
       "prompt": "مقترح من prompt في جدول Prompts",
       "action": "مُرسل من مهمة في مركز الإجراءات"
     },
-    "new": "جديد",
+    "new": "فرص جديدة",
     "newDone": "{generated, plural, =0 {لا توجد فرص جديدة} zero {لا توجد فرص جديدة} one {تم إنشاء فرصة واحدة} two {تم إنشاء فرصتين} few {تم إنشاء # فرص} many {تم إنشاء # فرصة} other {تم إنشاء # فرصة}}{duplicates, plural, =0 {} zero {} one { · تم تخطي تكرار واحد (لم يُحتسب)} two { · تم تخطي تكرارين (لم يُحتسبا)} few { · تم تخطي # تكرارات (لم تُحتسب)} many { · تم تخطي # تكرارًا (لم يُحتسب)} other { · تم تخطي # تكرار (لم يُحتسب)}}",
     "newNothing": "لا توجد فرص جديدة: كل احتياج مطابق لديه فرصة بالفعل.",
     "newNone": "لا توجد فرص جديدة",
@@ -14386,10 +14831,10 @@
     },
     "bulk": {
       "selected": "تم تحديد {count}",
-      "sendAll": "إرسال الكل",
-      "dismissAll": "تجاهل الكل",
+      "sendToWorkflow": "إرسال {count} إلى سير العمل",
+      "dismissSelected": "تجاهل {count}",
       "dismissAllTitle": "تجاهل الفرص؟",
-      "dismissAllConfirm": "{count, plural, zero {سيؤدي هذا إلى تجاهل # فرصة.} one {سيؤدي هذا إلى تجاهل فرصة واحدة.} two {سيؤدي هذا إلى تجاهل فرصتين.} few {سيؤدي هذا إلى تجاهل # فرص.} many {سيؤدي هذا إلى تجاهل # فرصة.} other {سيؤدي هذا إلى تجاهل # فرصة.}} لا يمكن التراجع عن هذا الإجراء.",
+      "dismissAllConfirm": "{count, plural, zero {سيؤدي هذا إلى تجاهل # فرصة. يمكنك استعادتها من عامل تصفية الحالة «تم التجاهل».} one {سيؤدي هذا إلى تجاهل فرصة واحدة. يمكنك استعادتها من عامل تصفية الحالة «تم التجاهل».} two {سيؤدي هذا إلى تجاهل فرصتين. يمكنك استعادتهما من عامل تصفية الحالة «تم التجاهل».} few {سيؤدي هذا إلى تجاهل # فرص. يمكنك استعادتها من عامل تصفية الحالة «تم التجاهل».} many {سيؤدي هذا إلى تجاهل # فرصة. يمكنك استعادتها من عامل تصفية الحالة «تم التجاهل».} other {سيؤدي هذا إلى تجاهل # فرصة. يمكنك استعادتها من عامل تصفية الحالة «تم التجاهل».}}",
       "deleteAll": "حذف",
       "deleteAllTitle": "حذف الفرص؟",
       "deleteAllConfirm": "{count, plural, zero {سيؤدي هذا إلى حذف # فرصة نهائيًا.} one {سيؤدي هذا إلى حذف فرصة واحدة نهائيًا.} two {سيؤدي هذا إلى حذف فرصتين نهائيًا.} few {سيؤدي هذا إلى حذف # فرص نهائيًا.} many {سيؤدي هذا إلى حذف # فرصة نهائيًا.} other {سيؤدي هذا إلى حذف # فرصة نهائيًا.}} لن يؤدي ذلك إلى استعادة رصيد الفرص لهذا الشهر. يتيح لك التجاهل إخفاءها دون حذفها.",
@@ -14455,11 +14900,40 @@
       },
       "targetTitle": "موقعك",
       "targetStats": "{citations, plural, zero {# إشارة من الذكاء الاصطناعي} one {# إشارة من الذكاء الاصطناعي} two {# إشارتان من الذكاء الاصطناعي} few {# إشارات من الذكاء الاصطناعي} many {# إشارة من الذكاء الاصطناعي} other {# إشارة من الذكاء الاصطناعي}} · {sessions, plural, zero {# جلسة} one {# جلسة} two {# جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} خلال آخر 30 يومًا",
+      "consideredTitle": "الصفحات التي تم النظر فيها ({count})",
+      "consideredHint": "صفحاتك التي قد تجيب عن هذه الحاجة بالفعل، وسبب استبعاد كل منها.",
       "assetsTitle": "الأصول الموصى بها",
       "primaryAsset": "أساسي",
       "resultsTitle": "النتائج",
       "resultsPending": "مكتمل. يتم القياس بدءًا من {date}، بمجرد انقضاء نافذة زمنية كاملة.",
-      "resultsUnavailable": "الإجراءات المرسلة من هذه الفرصة لم تعد متوفرة."
+      "resultsUnavailable": "الإجراءات المرسلة من هذه الفرصة لم تعد متوفرة.",
+      "notFound": "لم يتم العثور على الفرصة.",
+      "backAria": "العودة إلى قائمة المحتوى",
+      "scoreBadge": "النتيجة: {score}",
+      "intents": {
+        "comparison": "مقارنة",
+        "howTo": "كيفية",
+        "whatIs": "ما هو",
+        "bestTop": "الأفضل / الأعلى",
+        "vsReview": "مقابل / مراجعة",
+        "recommendation": "توصية",
+        "problemSolving": "حل المشكلات",
+        "other": "أخرى"
+      },
+      "fanoutTitle": "استعلامات fan-out الملاحَظة",
+      "fanoutSearched": "بحثت عنه محركات الإجابة {count} مرة",
+      "brief": {
+        "title": "موجز المحتوى",
+        "words": "~{count} كلمة",
+        "cta": "CTA",
+        "limitTitle": "تم بلوغ الحد الشهري للموجزات",
+        "limitBody": "لقد استخدمت جميع موجزات المحتوى البالغ عددها {limit} والمضمّنة في خطتك خلال فترة الفوترة هذه. قم بالترقية للحصول على حد أعلى، أو انتظر تجديد اشتراكك وإعادة ضبط الحصة.",
+        "upgrade": "ترقية الخطة",
+        "emptyTitle": "لا يوجد موجز محتوى بعد",
+        "remaining": "المتبقي {remaining}/{limit} موجزًا في فترة الفوترة هذه",
+        "outline": "مخطط الموجز",
+        "competitorInsights": "رؤى عن المنافسين"
+      }
     },
     "webhook": {
       "title": "إعدادات Webhook",
@@ -14557,7 +15031,8 @@
     "newSignal": "تم رصد إشارة جديدة",
     "newSignalScoreRose": "اكتملت في وقت سابق، ونمت فرصتها منذ ذلك الحين: ارتفعت النتيجة من {from} إلى {to}.",
     "newSignalGainLost": "اكتملت سابقاً، لكن المكاسب لم تستمر: كانت نسبة الظهور في هذه الـ Prompts تبلغ {after}% بعد العمل وأصبحت {now}% الآن.",
-    "noWorkflowConnected": "لا يوجد سير عمل متصل."
+    "noWorkflowConnected": "لا يوجد سير عمل متصل.",
+    "selectBrand": "اختر علامة تجارية لعرض فرص المحتوى."
   },
   "traffic": {
     "chat": {
@@ -14623,6 +15098,7 @@
       "failed": "فشل التصدير. يرجى المحاولة مرة أخرى.",
       "tooLarge": "يحتوي هذا النطاق على أكثر من {max} زيارة، وهو عدد كبير جدًا لتصديره دفعة واحدة. اختر نطاقًا زمنيًا أقصر.",
       "sheets": {
+        "aiValue": "الإيرادات من الذكاء الاصطناعي",
         "filters": "عوامل التصفية",
         "kpis": "مؤشرات الأداء الرئيسية",
         "trend": "المسار العام",
@@ -14640,6 +15116,11 @@
         "visits": "الزيارات"
       },
       "columns": {
+        "orders": "الطلبات",
+        "currency": "العملة",
+        "snippetConversions": "التحويلات (تتبع Ansvisor)",
+        "revenuePerSession": "الإيرادات لكل جلسة",
+        "purchases": "عمليات الشراء",
         "setting": "الإعداد",
         "metric": "المقياس",
         "value": "القيمة",
@@ -14711,6 +15192,10 @@
         "platforms": "المنصات"
       },
       "notes": {
+        "sameDays": "الأيام نفسها، للمقارنة",
+        "googleOrganic": "Google العضوي",
+        "otherAssistants": "أخرى",
+        "noAiValue": "لا إيرادات أو تحويلات من زيارات الذكاء الاصطناعي بعد",
         "lowSample": "عينة منخفضة: أقل من 30 زيارة في هذه الفترة أو الفترة التي تسبقها",
         "new": "جديد: لا توجد زيارات في الفترة السابقة",
         "noPreviousPeriod": "لا توجد فترة سابقة لكل الأوقات",
@@ -14826,6 +15311,15 @@
         "until": "نقرات Google حتى {day}: تسجل Google البيانات بتأخير يومين تقريبًا.",
         "legend": "يبدأ كل خط عند 100 في أول يوم تتوفر فيه بيانات. نقرات AI Overviews وAI Mode هي جزء من نقرات Google المجانية ولا يمكن فصلها.",
         "markers": "تشير الخطوط الكهرمانية المتقطعة إلى الأيام التي دخلت فيها إجراءات إلى مركز الإجراءات أو تمت فيها إضافة Prompts."
+      },
+      "titles": {
+        "24h": "اتجاه الإحالات من الذكاء الاصطناعي — آخر 24 ساعة",
+        "7d": "اتجاه الإحالات من الذكاء الاصطناعي — آخر 7 أيام",
+        "30d": "اتجاه الإحالات من الذكاء الاصطناعي — آخر 30 يومًا",
+        "90d": "اتجاه الإحالات من الذكاء الاصطناعي — آخر 90 يومًا",
+        "all": "اتجاه الإحالات من الذكاء الاصطناعي — كل الأوقات",
+        "custom": "اتجاه الإحالات من الذكاء الاصطناعي — {from} – {to}",
+        "plain": "اتجاه الإحالات من الذكاء الاصطناعي"
       }
     },
     "platforms": {
@@ -14881,6 +15375,84 @@
       "waitGa": "حوالي 15 دقيقة",
       "waitGsc": "ما يصل إلى 48 ساعة",
       "unmapped": "اختر خاصية لهذه العلامة التجارية"
+    },
+    "aiValue": {
+      "aiRevenue": "إيرادات الذكاء الاصطناعي",
+      "aiRevenueTip": "الإيرادات من الزيارات القادمة من مساعد ذكاء اصطناعي. من إيرادات الشراء في Google Analytics عندما يُبلغ موقعك عن عمليات شراء، بعملته؛ وإلا فمن الطلبات التي نسبها مقتطف التتبع أو بكسل Shopify إلى زيارة من الذكاء الاصطناعي، مع كل عملة على حدة. لا يُجمع الاثنان أبدًا. لا يظهر التغيير عند أقل من 30 جلسة من الذكاء الاصطناعي (5 طلبات) في أي من الفترتين.",
+      "revenueSub": "{purchases, plural, one {عملية شراء واحدة} other {# عمليات شراء}} · {amount} لكل جلسة من الذكاء الاصطناعي",
+      "revenueSubNoSessions": "{purchases, plural, one {عملية شراء واحدة} other {# عمليات شراء}}",
+      "revenueNone": "لا عمليات شراء من زيارات الذكاء الاصطناعي في {range} · {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "ordersSub": "{orders, plural, one {طلب واحد} other {# طلبات}}",
+      "ordersSubPerVisit": "{orders, plural, one {طلب واحد} other {# طلبات}} · {amount} لكل زيارة من الذكاء الاصطناعي",
+      "ordersNone": "لا طلبات من زيارات الذكاء الاصطناعي في {range}",
+      "ordersLine": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}}",
+      "ordersLineToday": "{source}: {orders, plural, one {طلب واحد} other {# طلبات}} · {today, number} اليوم",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "تتبع Ansvisor",
+        "both": "Shopify وتتبع Ansvisor"
+      },
+      "freshGa": "Google Analytics · يُحدَّث يوميًا · بيانات حتى {day}",
+      "freshOrders": "{source} · مباشر · آخر طلب {when}",
+      "freshOrdersNone": "{source} · مباشر",
+      "freshSnippet": "تتبع Ansvisor · مباشر · آخر تحويل {when}",
+      "freshSnippetNone": "تتبع Ansvisor · مباشر · لا تحويلات بعد",
+      "demand": "الطلب من الذكاء الاصطناعي",
+      "demandTip": "التحويلات من زيارات الذكاء الاصطناعي. عند تشغيل تحويلات زيارات الذكاء الاصطناعي: التسجيلات والنماذج وطلبات العروض التوضيحية والطلبات من مقتطف التتبع، منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا؛ وإلا فالأحداث الرئيسية في Google Analytics من جلسات الذكاء الاصطناعي. هما قياسان مختلفان ولا يُجمعان أبدًا. المعدل هو نسبة جلسات الذكاء الاصطناعي التي فيها حدث رئيسي، ويُقارن بـ Google العضوي عندما يبلغ كل منهما 30 جلسة و5 أحداث رئيسية.",
+      "demandRate": "تحوّلت {rate} من جلسات الذكاء الاصطناعي",
+      "demandRateVsOrganic": "تحوّلت {rate} من جلسات الذكاء الاصطناعي · {ratio} من Google العضوي",
+      "demandSessions": "في {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "demandNone": "لا تحويلات من زيارات الذكاء الاصطناعي في {range} · {sessions, plural, one {جلسة واحدة من الذكاء الاصطناعي} other {# جلسات من الذكاء الاصطناعي}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}} · {rate} من جلسات الذكاء الاصطناعي",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {حدث رئيسي واحد} other {# أحداث رئيسية}} · {rate} · {ratio} من Google العضوي",
+      "goals": {
+        "signup": "{count, plural, one {تسجيل واحد} other {# تسجيلات}}",
+        "demo": "{count, plural, one {طلب عرض توضيحي واحد} other {# طلبات عرض توضيحي}}",
+        "order": "{count, plural, one {طلب واحد} other {# طلبات}}",
+        "booking": "{count, plural, one {حجز واحد} other {# حجوزات}}",
+        "newsletter": "{count, plural, one {اشتراك واحد في النشرة} other {# اشتراكات في النشرة}}",
+        "custom": "{count, plural, one {تحويل آخر واحد} other {# تحويلات أخرى}}"
+      },
+      "sendPurchases": "إرسال إيرادات الشراء من Google Analytics",
+      "sendPurchasesQuestion": "كيف أرسل إيرادات الشراء من Google Analytics إلى Ansvisor؟",
+      "section": {
+        "revenueTitle": "الإيرادات من الذكاء الاصطناعي",
+        "demandTitle": "الطلب من الذكاء الاصطناعي",
+        "revenueSub": "إيرادات الشراء التي سجّلها Google Analytics في الجلسات القادمة من مساعدي الذكاء الاصطناعي، {range} · يُحدَّث يوميًا، بيانات حتى {day}",
+        "ordersSub": "طلبات منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا، {range} · {source}، مباشر",
+        "demandSubGa": "أحداث رئيسية سجّلها Google Analytics في الجلسات القادمة من مساعدي الذكاء الاصطناعي، {range} · يُحدَّث يوميًا، بيانات حتى {day}",
+        "demandSubSnippet": "تحويلات منسوبة إلى مساعد الذكاء الاصطناعي الذي أرسل الزائر أولًا، {range} · تتبع Ansvisor، مباشر",
+        "byAssistant": "حسب المساعد",
+        "byPage": "حسب الصفحة المقصودة",
+        "chartRevenue": "الإيرادات اليومية من الذكاء الاصطناعي حسب المساعد",
+        "chartKeyEvents": "الأحداث الرئيسية اليومية من الذكاء الاصطناعي حسب المساعد",
+        "chartConversions": "التحويلات اليومية من الذكاء الاصطناعي حسب المساعد",
+        "columns": {
+          "assistant": "المساعد",
+          "page": "الصفحة المقصودة",
+          "revenue": "الإيرادات",
+          "purchases": "عمليات الشراء",
+          "orders": "الطلبات",
+          "perSession": "لكل جلسة",
+          "conversions": "التحويلات",
+          "keyEvents": "الأحداث الرئيسية",
+          "rate": "معدل التحويل",
+          "vsOrganic": "مقارنة بـ Google العضوي"
+        },
+        "other": "أخرى",
+        "lowSample": "عينة صغيرة",
+        "organicPerSession": "Google العضوي: {amount} لكل جلسة في الأيام نفسها.",
+        "organicNoRevenue": "لم يسجّل Google العضوي أي إيرادات شراء في الأيام نفسها.",
+        "organicRate": "Google العضوي: تحوّلت {rate} من الجلسات في الأيام نفسها.",
+        "currency": "الإيرادات بعملة موقع Google Analytics الخاص بك.",
+        "ordersNote": "الطلبات ذات القيمة، كل عملة على حدة، ولا تُجمع أبدًا.",
+        "chartCurrency": "يعرض المخطط {currency}؛ ويسرد الجدول كل العملات.",
+        "sources": "تأتي التحويلات من تتبع Ansvisor، والأحداث الرئيسية والمعدلات من Google Analytics. ولا تُجمع أبدًا.",
+        "pagesShown": "أعلى {shown, number} من {total, plural, one {صفحة مقصودة واحدة} other {# صفحات مقصودة}}",
+        "footnote": "تظهر زيارات AI Overviews وAI Mode في Google Analytics كأنها Google العضوي ولا تُحتسب. وتُحتسب الزيارات بلا مُحيل ضمن المباشر.",
+        "footnoteSnippet": "لا يرسل AI Overviews وAI Mode مُحيلًا خاصًا بهما ولا يُحتسبان. وتُحتسب الزيارات بلا مُحيل ضمن المباشر."
+      }
     },
     "sources": {
       "label": "مصادر البيانات",
@@ -14969,6 +15541,11 @@
           "what": "ترسل Fastly سجلات الطلبات إلى Ansvisor عبر HTTPS؛ ولا يتم احتساب سوى روبوتات الذكاء الاصطناعي ذات وكيل المستخدم وعنوان IP المصدر المتحقق منهما.",
           "cost": "تُحتسب جميع سجلات الأحداث الواردة ضمن الحد الشهري الأقصى للسجلات الأولية، بما في ذلك الطلبات التي لا تصدر عن روبوتات الذكاء الاصطناعي."
         },
+        "netlify_log_drain": {
+          "name": "Netlify log drain",
+          "what": "ترسل Netlify سجلات طلبات موقعك إلى Ansvisor عبر HTTPS؛ ولا تُحتسب إلا روبوتات الذكاء الاصطناعي التي تم التحقق من وكيل المستخدم وعنوان IP المصدر لها.",
+          "cost": "تتوفر Netlify log drains في خطط Enterprise. تُحتسب جميع سجلات السجل الواردة ضمن الحد الشهري للسجلات الخام، بما في ذلك الطلبات التي ليست من روبوتات الذكاء الاصطناعي."
+        },
         "log_webhook": {
           "name": "أي خادم (webhook)",
           "what": "أي خادم أو شبكة CDN: تُرسل أداة شحن السجلات سجلات الوصول الخاصة بك بصيغة أسطر JSON؛ ويحتفظ Ansvisor بروبوتات الذكاء الاصطناعي ويتجاهل الباقي.",
@@ -14996,6 +15573,11 @@
           "في Fastly، افتح خدمتك وأضف نقطة نهاية تسجيل عبر HTTPS.",
           "عيّن عنوان URL لنقطة النهاية أدناه، واستخدم POST، واضبط Content-Type على application/json، وأضف الترويسة المخصصة أدناه (Authorization مع قيمة Bearer).",
           "اختر مدخلات سجل JSON مع مخرجات مفصولة بأسطر جديدة وتنسيقاً مخصصاً لسطر السجل. الصق التنسيق أدناه، ثم قم بتنشيط إعدادات الخدمة. يستجيب Ansvisor تلقائياً لاختبار التحقق من النطاق في Fastly لنقطة نهاية الـ API الخاصة به؛ ولن تحتاج إلى إضافة سجل DNS."
+        ],
+        "netlify_log_drain": [
+          "في Netlify افتح Log drains لموقعك (خطط Enterprise) وأضف drain من نوع General HTTP endpoint.",
+          "عيّن عنوان URL لنقطة النهاية أدناه واختر JSON كتنسيق، ثم أضف ترويسة Authorization المخصصة أدناه.",
+          "يقرأ Ansvisor الحقول user_agent وclient_ip وurl وstatus_code وtimestamp وcountry من كل سجل ويحتفظ بروبوتات الذكاء الاصطناعي فقط."
         ],
         "log_webhook": [
           "في أداة شحن السجلات الخاصة بك (Vector أو Fluent Bit أو Logstash أو نصك البرمجي الخاص)، أضف مخرجات HTTP تُرسل طلبات POST إلى نقطة النهاية أدناه.",
@@ -15082,6 +15664,7 @@
       "noData": "لا توجد بيانات لهذا النطاق في {source}",
       "showAllTime": "عرض كل الأوقات",
       "sections": {
+        "aiRevenue": "الإيرادات من الذكاء الاصطناعي",
         "aiShare": "حصة الذكاء الاصطناعي من الزيارات",
         "engagedVisits": "الزيارات المتفاعلة",
         "keyEvents": "الأحداث الرئيسية من الذكاء الاصطناعي",
@@ -15123,18 +15706,18 @@
       "untracked": {
         "title": "استعلامات Google غير المتتبعة",
         "untilDay": "حتى {day}",
-        "legend": "استعلامات Google التي حصدت نقرات ولا يغطيها أي Prompt متتبع. تتبّع استعلاماً لمعرفة ما إذا كانت إجابات الذكاء الاصطناعي تذكرك فيه؛ يستهلك كل استعلام خانة Prompt.",
-        "slotsLeft": "{count, plural, =0 {لم يتبق أي خانات Prompt في خطتك.} zero {لم يتبق أي خانات Prompt في خطتك.} one {تبقى خانة Prompt واحدة في خطتك.} two {تبقت خانتا Prompt في خطتك.} few {تبقت # خانات Prompt في خطتك.} many {تبقت # خانة Prompt في خطتك.} other {تبقت # خانة Prompt في خطتك.}}",
+        "legend": "استعلامات Google التي حصدت نقرات ولا يغطيها أي Prompt متتبع. تتبّع استعلاماً لمعرفة ما إذا كانت إجابات الذكاء الاصطناعي تذكرك فيه؛ يستهلك كل استعلام موقع Prompt واحداً.",
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك.} zero {لم يتبقَّ أي موقع Prompt في خطتك.} one {تبقّى موقع Prompt واحد في خطتك.} two {تبقّى موقعا Prompt في خطتك.} few {تبقّت # مواقع Prompt في خطتك.} many {تبقّى # موقع Prompt في خطتك.} other {تبقّى # موقع Prompt في خطتك.}}",
         "columns": {
           "query": "طلب البحث",
           "clicks": "النقرات",
           "impressions": "مرات الظهور"
         },
         "track": "تتبع",
-        "trackAll": "تتبع الكل ({count})",
+        "trackThese": "تتبّع هذه الـ {count}",
         "count": "{shown} من أصل {count} من طلبات البحث · يحتوي التصدير عليها جميعًا",
         "tracked": "{count, plural, zero {تتبع # طلب بحث كـ Prompts} one {تتبع طلب بحث واحد كـ Prompt} two {تتبع طلبي بحث كـ Prompts} few {تتبع # طلبات بحث كـ Prompts} many {تتبع # طلب بحث كـ Prompts} other {تتبع # طلب بحث كـ Prompts}}",
-        "planLimit": "{count, plural, zero {# طلب بحث يحتاج إلى المزيد من خانات Prompts} one {طلب بحث واحد يحتاج إلى خانة Prompt إضافية} two {طلبا بحث يحتاجان إلى خانتي Prompt إضافيتين} few {# طلبات بحث تحتاج إلى المزيد من خانات Prompts} many {# طلب بحث يحتاج إلى المزيد من خانات Prompts} other {# طلب بحث يحتاج إلى المزيد من خانات Prompts}}: لقد استُنفدت خانات خطتك.",
+        "planLimit": "{count, plural, zero {# طلب بحث يحتاج إلى المزيد من مواقع Prompts} one {طلب بحث واحد يحتاج إلى موقع Prompt إضافي} two {طلبا بحث يحتاجان إلى موقعَي Prompt إضافيين} few {# طلبات بحث تحتاج إلى المزيد من مواقع Prompts} many {# طلب بحث يحتاج إلى المزيد من مواقع Prompts} other {# طلب بحث يحتاج إلى المزيد من مواقع Prompts}}: لقد استُنفدت مواقع خطتك.",
         "trackNotAllowed": "يمكن للمسؤولين والمديرين فقط إضافة Prompts.",
         "failed": "تعذر تحميل طلبات البحث هذه.",
         "noData": "لا يحتوي Google Search Console على أي طلبات بحث لهذه العلامة التجارية بعد.",
@@ -15398,6 +15981,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "حركة الذكاء الاصطناعي",
+      "overview": "نظرة عامة",
+      "pages": "الصفحات",
+      "conversions": "التحويلات",
+      "google": "Google Search",
+      "bots": "روبوتات الذكاء الاصطناعي",
+      "visits": "الزيارات"
+    },
     "page": {
       "subtitle": "الزيارات المُحالة من الذكاء الاصطناعي إلى موقعك",
       "range": "{start}–{end} من {total}",
@@ -15415,6 +16007,16 @@
         "time": "الوقت",
         "country": "الدولة"
       }
+    },
+    "range": {
+      "24h": "آخر 24 ساعة",
+      "7d": "آخر 7 أيام",
+      "30d": "آخر 30 يومًا",
+      "90d": "آخر 90 يومًا",
+      "custom": "{from} – {to}",
+      "customFrom": "من {from}",
+      "customTo": "حتى {to}",
+      "selected": "الفترة المحددة"
     }
   },
   "ads": {
@@ -15802,6 +16404,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "يستخدم {count} من أصل {left} من مواقع الـ prompts المتبقية لديك",
+      "over": "يحتاج إلى {count} من مواقع الـ prompts · المتبقي في خطتك {left}"
+    },
     "bulkPlatforms": {
       "bulkButton": "المنصات",
       "bulkAdd": "إضافة منصات",
@@ -15811,10 +16417,10 @@
       "modeRemove": "إزالة",
       "platforms": "المنصات",
       "title": "إضافة منصات",
-      "lead": "تتبَّع الـ Prompts المحددة وعددها {count} على المزيد من المنصات. يستخدم كل موقع Prompt واحد slot تتبع على كل منصة. وسيُعاد تشغيل أي منصة ينتظرها الـ Prompt.",
+      "lead": "تتبَّع الـ Prompts المحددة وعددها {count} على المزيد من المنصات. يستخدم كل موقع Prompt واحد slot على كل منصة. وسيُعاد تشغيل أي منصة ينتظرها الـ Prompt.",
       "removeTitle": "إزالة منصات",
       "removeLead": "أوقف تتبع الـ Prompts المحددة وعددها {count} على بعض المنصات. ستصبح الـ slots الخاصة بها متاحة مرة أخرى.",
-      "none": "لا توجد منصة لإضافتها. أضف slots تتبع من الإعدادات › الفوترة لتتبع المزيد من المنصات.",
+      "none": "لا توجد منصة لإضافتها. أضف slots من الإعدادات › الفوترة لتتبع المزيد من المنصات.",
       "removeNone": "لا تعمل الـ Prompts المحددة على أي منصة يمكنك إزالتها.",
       "free": "{count} متاح",
       "previewAdd": "{count, plural, zero {لن يتغير أي Prompt} one {سيتغير Prompt واحد} two {سيتغير Prompt واحدان} few {ستتغير # Prompts} many {سيتغير # Prompt} other {سيتغير # Prompt}} · {unchanged} لديها هذه المنصات بالفعل",
@@ -15827,29 +16433,37 @@
       "removed": "{count, plural, zero {لم تُزل منصات} one {تمت إزالة المنصات من Prompt واحد} two {تمت إزالة المنصات من Promptين} few {تمت إزالة المنصات من # Prompts} many {تمت إزالة المنصات من # Prompt} other {تمت إزالة المنصات من # Prompt}}",
       "saveFailed": "تعذر تغيير المنصات. حاول مرة أخرى."
     },
+    "room": {
+      "uses": "يستخدم {count, number} من {left, plural, zero {# موقع Prompt متبقٍ} one {موقع Prompt واحد متبقٍ} two {موقعَي Prompt متبقيين} few {# مواقع Prompt متبقية} many {# موقع Prompt متبقياً} other {# موقع Prompt متبقٍ}} لديك",
+      "split": "{now, number} تبدأ الآن · {wait, plural, zero {لا شيء ينتظر} one {واحد ينتظر} two {اثنان ينتظران} few {# تنتظر} many {# تنتظر} other {# تنتظر}}، الخطة ممتلئة",
+      "full": "لم يتبقَّ أي موقع Prompt في خطتك · {count, plural, zero {لا شيء ينتظر} one {سينتظر} two {سينتظر الاثنان} few {ستنتظر جميعها (#)} many {ستنتظر جميعها (#)} other {ستنتظر جميعها (#)}}",
+      "eachUses": "كل ما تتتبعه يستخدم موقع Prompt واحداً · المتبقي في خطتك: {left, number}",
+      "fullEach": "جميع مواقع Prompt في خطتك قيد الاستخدام: ما تتتبعه الآن يُحفظ بحالة الانتظار.",
+      "savedWaiting": "جميع مواقع Prompt في خطتك قيد الاستخدام، لذا سيُحفظ هذا بحالة الانتظار."
+    },
     "waiting": {
-      "resultTitle": "تمت إضافة {added}، و{waiting} في انتظار توفر مكان",
+      "resultTitle": "تمت إضافة {added}، و{waiting} في الانتظار · الخطة ممتلئة",
       "savedTitle": "{count, plural, zero {تم الحفظ، ولكن لم يبدأ التتبع بعد} one {تم الحفظ، ولكن لم يبدأ التتبع بعد} two {تم حفظ طلبين (Prompts)، ولكن لم يبدأ التتبع بعد} few {تم حفظ # طلبات (Prompts)، ولكن لم يبدأ التتبع بعد} many {تم حفظ # طلباً (Prompts)، ولكن لم يبدأ التتبع بعد} other {تم حفظ # طلب (Prompts)، ولكن لم يبدأ التتبع بعد}}",
-      "body": "جميع مواقع طلبات البحث (Prompts) في خطتك قيد الاستخدام حالياً، لذا {count, plural, one {هو في انتظار} other {هي في انتظار}} توفر مكان. لتتبّعها، أوقف مؤقتاً أحد طلبات البحث التي تقل حاجتك إليها في قسم Tracked Prompts، أو قم بزيادة حد خطتك.",
+      "body": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً، لذا {count, plural, zero {هي في الانتظار} one {هو في الانتظار} two {هما في الانتظار} few {هي في الانتظار} many {هي في الانتظار} other {هي في الانتظار}}. لتتبّعها، أوقف مؤقتاً أحد طلبات البحث التي تقل حاجتك إليها في قسم Tracked Prompts، أو قم بزيادة حد خطتك.",
       "open": "الانتقال إلى Tracked Prompts",
-      "full": "جميع مواقع طلبات البحث (Prompts) في خطتك قيد الاستخدام حالياً. يتم حفظ طلبات البحث (Prompts) التي تضيفها الآن كطلبات في انتظار توفر مكان، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "overNote": "سيتم حفظ {count, plural, zero {# طلب (Prompt)} one {طلب (Prompt) واحد} two {طلبين (Prompts)} few {# طلبات (Prompts)} many {# طلباً (Prompts)} other {# طلب (Prompts)}} تجاوزت حد خطتك كطلبات في انتظار توفر مكان، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "brandNote": "تتسع خطتك لـ {room} طلبات بحث (Prompts) إضافية: سيتم حفظ الطلبات الـ {count} المتبقية كطلبات في انتظار توفر مكان، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
-      "status": "في انتظار توفر مكان",
+      "full": "جميع مواقع Prompt في خطتك قيد الاستخدام حالياً. يتم حفظ طلبات البحث (Prompts) التي تضيفها الآن بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "overNote": "سيتم حفظ {count, plural, zero {# طلب (Prompt)} one {طلب (Prompt) واحد} two {طلبين (Prompts)} few {# طلبات (Prompts)} many {# طلباً (Prompts)} other {# طلب (Prompts)}} تجاوزت حد خطتك بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "brandNote": "يمكن لخطتك تتبع {room} طلبات بحث (Prompts) إضافية: سيتم حفظ الطلبات الـ {count} المتبقية بحالة الانتظار، ولن يتم تتبعها حتى توقف طلباً آخر مؤقتاً أو ترفع حد خطتك.",
+      "status": "في الانتظار · الخطة ممتلئة",
       "statusHint": "تم الحفظ، ولكن دون تتبع: جميع مواقع الـ Prompts في خطتك قيد الاستخدام حالياً",
-      "table": "‏Prompts في انتظار مكان ({count})",
-      "none": "لا توجد Prompts مطابقة في انتظار مكان.",
+      "table": "‏Prompts في الانتظار · الخطة ممتلئة ({count})",
+      "none": "لا توجد Prompts مطابقة في الانتظار.",
       "cell": "قيد الانتظار",
-      "cellTip": "ينتظر هذا الـ Prompt مكاناً شاغراً في خطتك، لذا لن يُسأل عنه في أي مكان حتى تبدأ تتبعه.",
+      "cellTip": "هذا الـ Prompt في الانتظار لأن خطتك ممتلئة، لذا لن يُسأل عنه في أي مكان حتى تبدأ تتبعه.",
       "track": "تتبعه",
       "tracked": "بدأ التتبع",
       "banner": {
-        "title": "{count, plural, zero {لا توجد Prompts في انتظار مكان} one {‏Prompt واحد في انتظار مكان} two {‏Promptان في انتظار مكان} few {# Prompts في انتظار مكان} many {# Prompt في انتظار مكان} other {# Prompt في انتظار مكان}}",
+        "title": "{count, plural, zero {لا توجد Prompts في الانتظار · الخطة ممتلئة} one {‏Prompt واحد في الانتظار · الخطة ممتلئة} two {‏Promptان في الانتظار · الخطة ممتلئة} few {# Prompts في الانتظار · الخطة ممتلئة} many {# Prompt في الانتظار · الخطة ممتلئة} other {# Prompt في الانتظار · الخطة ممتلئة}}",
         "body": "تم الحفظ، ولكن دون تتبع: جميع مواقع الـ Prompts في خطتك قيد الاستخدام. لتتبع أحدها، أوقف مؤقتاً Prompt تحتاج إليه بدرجة أقل، أو ارفع الحد المسموح لك.",
-        "bodyRoom": "{free, plural, zero {لا توجد أماكن شاغرة} one {يوجد مكان واحد شاغر} two {يوجد مكانان شاغران} few {توجد # أماكن شاغرة} many {يوجد # مكاناً شاغراً} other {يوجد # مكان شاغر}} في خطتك. الـ Prompts المنتظرة لا تبدأ تلقائياً: اختر واحداً لتتبعه.",
+        "bodyRoom": "{free, plural, zero {لا توجد مواقع Prompt شاغرة} one {يوجد موقع Prompt واحد شاغر} two {يوجد موقعا Prompt شاغران} few {توجد # مواقع Prompt شاغرة} many {يوجد # موقع Prompt شاغرًا} other {يوجد # موقع Prompt شاغر}} في خطتك. الـ Prompts المنتظرة لا تبدأ تلقائياً: اختر واحداً لتتبعه.",
         "bodyUnlimited": "خطتك تتسع لها. الـ Prompts المنتظرة لا تبدأ تلقائياً: اختر واحداً لتتبعه.",
         "show": "إظهارها",
-        "freeUp": "إخلاء مكان",
+        "freeUp": "إفساح مساحة",
         "track": "تتبع Prompt منتظر",
         "addTracking": "إضافة المزيد من التتبع",
         "moved": "{count, plural, zero {لم يكن أي منها متتبَّعًا} one {كان أحدها متتبَّعًا حتى {date}} two {كان اثنان منها متتبَّعين حتى {date}} few {كان # منها متتبَّعة حتى {date}} many {كان # منها متتبَّعًا حتى {date}} other {كان # منها متتبَّعًا حتى {date}}}، عندما انخفض التتبع في خطتك إلى {limit, number} من مواقع الـPrompt.",
@@ -15858,18 +16472,18 @@
       "dialog": {
         "pill": "تم الوصول إلى الحد الأقصى للـ Prompts · {used} من {max}",
         "title": "تم الحفظ، ولكن لم يتم التتبع بعد",
-        "titlePaused": "لا يوجد مكان شاغر لاستئنافه",
-        "titleRoom": "يتوفر مكان له الآن",
-        "waitingIs": "\"‏{text}\" موجود في الـ Prompts المتتبعة بحالة \"في انتظار مكان\".",
+        "titlePaused": "خطتك ممتلئة، لذا لا يمكن استئنافه",
+        "titleRoom": "يتوفر له الآن موقع Prompt شاغر",
+        "waitingIs": "\"‏{text}\" موجود في الـ Prompts المتتبعة بحالة \"في الانتظار · الخطة ممتلئة\".",
         "pausedIs": "\"‏{text}\" متوقف مؤقتاً.",
         "limit": "تتبع خطتك {plan} ما يصل إلى {max} من مواقع الـ Prompts، و{full, select, yes {جميع مواقع الـ {max}} other {{used}}} قيد الاستخدام.",
-        "needs": "يتم تتبعه في {count} من المواقع، لذا يحتاج إلى {count} من الأماكن.",
+        "needs": "يتم تتبعه في {count} من المواقع، لذا يحتاج إلى {count} من مواقع Prompt.",
         "howStarter": "لتتبعه، أوقف مؤقتاً Prompt تحتاج إليه بدرجة أقل، أو انتقل إلى خطة أكبر.",
         "howContact": "لتتبعه، أوقف مؤقتاً Prompt تحتاج إليه بدرجة أقل، أو تواصل معنا لزيادة الحد المسموح به.",
         "howGrowth": "لتتبعه، أوقف مؤقتًا Prompt تحتاجه أقل، أو أضف المزيد من التتبع إلى خطتك.",
         "room": "خطتك تتسع له. الـ Prompts المنتظرة لا تبدأ تلقائياً، لذا فهو ينتظر منك بدء تتبعه.",
         "candidates": "‏Prompts يمكنك إيقافها مؤقتًا",
-        "candidatesMany": "‏Prompts يمكنك إيقافها مؤقتًا: اختر ما يكفي لتوفير {count} من الأماكن",
+        "candidatesMany": "‏Prompts يمكنك إيقافها مؤقتًا: اختر ما يكفي لتحرير {count} من مواقع Prompt",
         "order": "الأقل فائدة أولاً: طلب منخفض، ونادرًا ما يذكرك الذكاء الاصطناعي هناك. تحتفظ الـ Prompts المتوقفة مؤقتًا بسجلها ولا تُحسب ضمن حدك.",
         "noCandidates": "لا توجد Prompts متتبعة يمكنك إيقافها مؤقتًا. انتقل إلى خطة أكبر، أو ابقها قيد الانتظار.",
         "demand": {
@@ -15892,16 +16506,16 @@
         "loadFailed": "تعذرت قراءة الـ Prompts الخاصة بك.",
         "retry": "إعادة المحاولة",
         "swapped": "{count, plural, =0 {تجري متابعة \"{text}\" الآن} one {تم إيقاف Prompt واحد مؤقتًا. تجري متابعة \"{text}\" الآن} other {تم إيقاف # من الـ Prompts مؤقتًا. تجري متابعة \"{text}\" الآن}}",
-        "notEnough": "الأماكن الشاغرة غير كافية",
+        "notEnough": "مواقع Prompt الشاغرة غير كافية",
         "failed": "تعذر تتبعه",
         "restored": "تتم متابعة الـ Prompts التي اخترتها مجددًا.",
         "notRestored": "قد تظل بعض الـ Prompts التي اخترتها متوقفة مؤقتًا. تحقق من Tracked Prompts."
       },
       "today": {
-        "line": "{count, plural, zero {لا توجد Prompts تنتظر} one {هناك Prompt واحد ينتظر} two {هناك Prompt ينتظران} few {هناك # Prompts تنتظر} many {هناك # Prompt ينتظر} other {هناك # Prompt ينتظر}} مكانًا شاغرًا.",
-        "freeUp": "إفراغ مكان",
+        "line": "{count, plural, zero {لا توجد Prompts تنتظر} one {هناك Prompt واحد ينتظر} two {هناك Prompt ينتظران} few {هناك # Prompts تنتظر} many {هناك # Prompt ينتظر} other {هناك # Prompt ينتظر}} · الخطة ممتلئة.",
+        "freeUp": "إفساح مساحة",
         "seeGrowth": "عرض النمو",
-        "room": "{free, plural, zero {لا توجد أماكن شاغرة} one {مكان واحد شاغر} two {مكانان شاغران} few {# أماكن شاغرة} many {# مكانًا شاغرًا} other {# مكان شاغر}} · {count, plural, zero {لا توجد Prompts تنتظر} one {Prompt واحد ينتظر} two {Prompt ينتظران} few {# Prompts تنتظر} many {# Prompt ينتظر} other {# Prompt ينتظر}} دورًا.",
+        "room": "{free, plural, zero {لا توجد مواقع Prompt شاغرة} one {موقع Prompt واحد شاغر} two {موقعا Prompt شاغران} few {# مواقع Prompt شاغرة} many {# موقع Prompt شاغرًا} other {# موقع Prompt شاغر}} · {count, plural, zero {لا توجد Prompts تنتظر} one {Prompt واحد ينتظر} two {Prompt ينتظران} few {# Prompts تنتظر} many {# Prompt ينتظر} other {# Prompt ينتظر}} موقعًا منها.",
         "roomUnlimited": "توجد مساحة في خطتك · {count, plural, zero {لا توجد Prompts تنتظر} one {Prompt واحد ينتظر} two {Prompt ينتظران} few {# Prompts تنتظر} many {# Prompt ينتظر} other {# Prompt ينتظر}} الإجراء منك.",
         "track": "تتبع Prompt في قائمة الانتظار"
       }
@@ -15921,7 +16535,7 @@
     "visibilityDegraded": "أرقام الظهور غير متاحة مؤقتًا — يتم عرض الـ Prompts بدونها.",
     "positions": {
       "slots": {
-        "note": "غير متوفر في خطتك حاليًا · أضف slots للتتبع لتتبع نتائج {platform} ومراكزها.",
+        "note": "غير متوفر في خطتك حاليًا · أضف slots لتتبع نتائج {platform} ومراكزها.",
         "add": "إضافة slots"
       },
       "answers": "{count, plural, zero {لا توجد إجابات} one {إجابة واحدة} two {إجابتان} few {# إجابات} many {# إجابة} other {# إجابة}}",
@@ -15934,14 +16548,46 @@
       "notMentioned": "لم يُذكر",
       "notMentionedTitle": "لم يرد ذكره في أيّ من {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة",
       "citedOnly": "مستشهد به فقط",
-      "citedOnlyTitle": "تم الاستشهاد به في {cited} من أصل {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة، ولم يُذكر اسمه في أي منها"
+      "citedOnlyTitle": "تم الاستشهاد به في {cited} من أصل {count, plural, zero {أي إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}} خلال هذه الفترة، ولم يُذكر اسمه في أي منها",
+      "dot": {
+        "early": "ذُكرت مبكرًا",
+        "late": "ذُكرت في موضع متأخر",
+        "mentioned": "مذكورة، الموضع غير معروف",
+        "missing": "غير مذكورة",
+        "no_runs": "لا توجد عمليات تشغيل",
+        "missingRate": "غير مذكورة · ذُكرت في {mentioned} من {runs, plural, one {تشغيل واحد} two {تشغيلين} few {{runs} عمليات تشغيل} many {{runs} تشغيلًا} other {{runs} تشغيل}}",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "أحجام الـ Prompt",
     "showFullText": "عرض النص الكامل",
+    "textView": {
+      "label": "نص الـ Prompt",
+      "full": "النص الكامل",
+      "fullHint": "عرض كل Prompt كاملًا",
+      "compact": "مدمج",
+      "compactHint": "اقتصار كل Prompt على سطرين؛ مرّر المؤشر لرؤية الباقي"
+    },
     "description": "اكتشف أحجام الاستعلامات والاتجاهات عبر منصات الذكاء الاصطناعي.",
     "similarTopics": {
       "aiTitle": "حجم الذكاء الاصطناعي التقديري",
-      "aiSub": "عمليات بحث الذكاء الاصطناعي الشهرية، عبر الـ Prompts"
+      "aiSub": "عمليات بحث الذكاء الاصطناعي الشهرية، عبر الـ Prompts",
+      "title": "مواضيع مشابهة",
+      "cardHint": "أكثر مجموعات الكلمات المفتاحية بحثًا عبر جميع الـ Prompts",
+      "seeAll": "عرض الكل",
+      "keywordIn": "{keyword} (في {count} Prompt)",
+      "noKeywords": "لا توجد بيانات كلمات مفتاحية بعد",
+      "back": "العودة إلى الأحجام",
+      "description": "مجموعات كلمات مفتاحية مجمّعة عبر الـ Prompts التي تم تحليلها.",
+      "clustersTitle": "مجموعات المواضيع",
+      "clustersSub": "كلمات مفتاحية فريدة",
+      "googleTitle": "حجم Google",
+      "googleSub": "عمليات البحث الشهرية عبر الـ Prompts",
+      "allTitle": "جميع المواضيع المشابهة",
+      "search": "البحث في المواضيع...",
+      "googleColumn": "حجم Google",
+      "topPrompt": "أفضل Prompt",
+      "empty": "لم يتم العثور على مواضيع مشابهة."
     },
     "volumesFailed": {
       "title": "تعذر تحميل بيانات الحجم.",
@@ -15960,7 +16606,32 @@
       "aiTip": "عمليات بحث الذكاء الاصطناعي الشهرية التقديرية، كنطاق: عمليات بحث Google للكلمات المفتاحية ذات الصلة × معدل اعتماد الذكاء الاصطناعي. تظهر باللون الرمادي عندما تكون درجة الثقة منخفضة.",
       "footnote": "* حجم الذكاء الاصطناعي التقديري هو مجرد تقدير يظهر كنطاق: وسيط عمليات بحث Google للكلمات المفتاحية ذات الصلة بالـ Prompt × معدل اعتماد الذكاء الاصطناعي. مرر المؤشر فوق النطاق للاطلاع على مصادره ومستوى الثقة والتاريخ. مخصص للتخطيط، وليس إحصاءً مقاساً بدقة.",
       "opportunityVolumeTip": "عمليات بحث الذكاء الاصطناعي الشهرية التقديرية، بدءاً بالأعلى. لا تُدرج التقديرات منخفضة الثقة بمفردها.",
-      "opportunityLevelTip": "مستوى الفرصة استناداً إلى حجم الذكاء الاصطناعي التقديري: مرتفع = +{high}/شهرياً، متوسط = {min}–{high}/شهرياً. لا يحصل التقدير منخفض الثقة على مستوى بمفرده."
+      "opportunityLevelTip": "مستوى الفرصة استناداً إلى حجم الذكاء الاصطناعي التقديري: مرتفع = +{high}/شهرياً، متوسط = {min}–{high}/شهرياً. لا يحصل التقدير منخفض الثقة على مستوى بمفرده.",
+      "analyzing": "جارٍ التحليل...",
+      "analyzingProgress": "جارٍ التحليل {done}/{total}...",
+      "analysesLeft": "المتبقي {remaining}/{limit} تحليلًا",
+      "refreshing": "جارٍ التحديث...",
+      "refresh": "تحديث الأحجام",
+      "reanalyze": "إعادة تحليل الكلمات المفتاحية",
+      "analyzeNew": "تحليل الـ Prompts الجديدة",
+      "emptyTitle": "لا توجد بيانات حجم بعد",
+      "emptyHint": "انقر على «تحليل الأحجام» لجلب بيانات حجم البحث للـ Prompts الخاصة بك.",
+      "emptyNoPrompts": "أضف Prompts إلى علامتك التجارية أولًا، ثم حلّل أحجامها.",
+      "analyze": "تحليل الأحجام",
+      "limitReached": "تم بلوغ حد التحليل الشهري. يُعاد ضبطه عند تجديد اشتراكك.",
+      "analysesRemaining": "المتبقي {remaining}/{limit} تحليلًا هذا الشهر",
+      "analyzedTitle": "الـ Prompts المحلَّلة",
+      "analyzedSub": "عبر {count} كلمة مفتاحية",
+      "adoptionTitle": "معدل تبنّي الذكاء الاصطناعي",
+      "adoptionSub": "من حجم بحث Google",
+      "intent": "النية",
+      "intentTip": "نية البحث التي كشفها تحليل الذكاء الاصطناعي. تشير النوايا المختلفة إلى كيفية صياغة المستخدمين لاستعلاماتهم.",
+      "intentTipShort": "نية البحث المكتشفة.",
+      "opportunityTitle": "Prompts عالية الفرصة",
+      "opportunitySub": "Prompts ذات أعلى طلب مقدّر على البحث بالذكاء الاصطناعي",
+      "opportunity": "الفرصة",
+      "levelHigh": "مرتفعة",
+      "levelMedium": "متوسطة"
     },
     "totalVolume": "الحجم الإجمالي",
     "trending": "شائع الآن",
@@ -15977,6 +16648,12 @@
         "confirm": "مسح الكل",
         "cancel": "إلغاء"
       },
+      "addAllConfirm": {
+        "title": "إضافة {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحاً} other {# اقتراح}} إلى الـ Prompts المتتبَّعة؟",
+        "body": "يُتتبَّع كل منها في موقع علامتك التجارية، لذا يستخدم موقع Prompt واحداً من خطتك.",
+        "confirm": "إضافة {count, number}",
+        "cancel": "إلغاء"
+      },
       "clearAllPartial": "تعذر تجاهل {count, plural, zero {# اقتراح} one {اقتراح واحد} two {اقتراحين} few {# اقتراحات} many {# اقتراحًا} other {# اقتراح}}. يُرجى المحاولة مرة أخرى.",
       "clearAllFailed": "تعذر مسح الاقتراحات. يُرجى المحاولة مرة أخرى.",
       "catalog": {
@@ -15989,11 +16666,16 @@
         "categoryLabel": "فئة من كتالوجك: {category}"
       },
       "addAll": "إضافة الكل",
+      "newSuggestions": "اقتراحات جديدة",
+      "generatingSuggestions": "جارٍ الإنشاء…",
       "addingAll": "جارٍ الإضافة…",
       "addAllTitle": "إضافة كل اقتراح مدرج أدناه إلى قائمة Prompts التي تتبعها",
       "addAllDone": "تمت إضافة {count, plural, zero {# Prompt} one {Prompt واحد} two {اثنان من Prompts} few {# Prompts} many {# من Prompts} other {# Prompt}} إلى قائمة التتبع الخاصة بك",
       "addAllHandled": "تمت إضافة هذه الاقتراحات بالفعل أو تم تجاهلها",
       "addAllFailed": "تعذر إضافة الاقتراحات",
+      "addOne": "إضافة إلى الـ Prompts المتتبَّعة",
+      "addOneDone": "تمت إضافة الـ Prompt إلى قائمة التتبع",
+      "addOneFailed": "تعذّرت إضافة الـ Prompt",
       "openTracked": "الانتقال إلى Prompts المتابعة",
       "closeLimitNote": "إغلاق",
       "include": "تضمين هذا الـ Prompt",
@@ -16066,21 +16748,97 @@
         "addFailed": "تعذرت إضافة الـ Prompts. حاول مجددًا.",
         "trackingNow": "جارٍ تتبعها الآن.",
         "trackingNext": "ستحصل على إجاباتها الأولى مع دورة التتبع التالية."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "مساعدو الذكاء الاصطناعي",
+        "aiLabel": "حركة الذكاء الاصطناعي · {sessions} جلسة",
+        "aiTooltip": "أرسل {engines} بالفعل {sessions} زيارة إلى {page} خلال آخر 28 يومًا. هذا الموضوع يمكن لمحرك ذكاء اصطناعي الإجابة عنه بشكل مثبت وأنت مصدر مرشح له أصلًا — تتبّع Prompt حوله يحوّل الصدفة إلى موضع مقاس.",
+        "earnsRevenue": "إيرادات {amount}",
+        "earnsConversions": "{count} تحويل",
+        "rankLabel": "المرتبة #{rank} من حيث {by, select, revenue {الإيرادات} other {التحويلات}}",
+        "blindTooltip": "حقّقت {page} {earns} من {sessions} جلسة خلال آخر 28 يومًا، ولا شيء مما تتتبعه سيُظهرها في إجابة ذكاء اصطناعي. من يسأل مساعدًا عن هذا لا سبيل له للعثور عليك."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "حماية الحركة",
+          "tooltip": "يجلب هذا الاستعلام نقرات حقيقية إلى موقعك اليوم. يطرح الناس الأسئلة نفسها على مساعدي الذكاء الاصطناعي بشكل متزايد — تتبّعه حتى لا تقضم إجابات الذكاء الاصطناعي حركة تكسبها بالفعل."
+        },
+        "capture_demand": {
+          "label": "اقتناص الطلب",
+          "tooltip": "يبحث الناس عن هذا كثيرًا في Google وتظهر في النتائج، لكن لا أحد تقريبًا ينقر. الاقتباس في إجابات الذكاء الاصطناعي فرصة ثانية لاقتناص هذا الطلب المثبت."
+        },
+        "low_competition": {
+          "label": "منافسة منخفضة",
+          "tooltip": "منافسة المعلنين على هذا المصطلح منخفضة — أن تصبح الإجابة التي يقتبسها مساعدو الذكاء الاصطناعي مكسب رخيص هنا."
+        }
+      },
+      "sources": {
+        "gscTip": "من بيانات Google Search Console لديك — حصل الاستعلام \"{query}\" على {impressions} ظهور خلال آخر 28 يومًا.",
+        "dataForSeoTip": "قيّم DataForSEO منافسة المعلنين على هذا الاستعلام بـ {index}/100.",
+        "gaTip": "من Google Analytics لديك — مشتق من {page}، ومقروء من الصفحة نفسها لا من عنوان URL أو اسم المنتج.",
+        "gaTipTitled": "من Google Analytics لديك — مشتق من \"{title}\" ({page})، ومقروء من الصفحة نفسها لا من عنوان URL أو اسم المنتج.",
+        "agentsTip": "صاغه Ansvisor اعتمادًا على علامتك التجارية والـ Prompts التي تتتبعها بالفعل والمنافسين المقتبسين في إجابات الذكاء الاصطناعي لديك."
+      },
+      "filters": {
+        "all": "كل المصادر",
+        "data": "من بياناتك",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Ansvisor Agents فقط"
+      },
+      "notice": {
+        "join": "{first} و{last}",
+        "ready": "بيانات {names} جاهزة. أُنشئت هذه الاقتراحات قبل وصولها — أنشئ اقتراحات جديدة لتضمينها.",
+        "waiting": "تم ربط {names} والمزامنة الأولى جارية. ستتوفر الاقتراحات منه بعد اكتمالها، عادةً خلال دقائق."
+      },
+      "refreshed": "تم تحديث الاقتراحات",
+      "dismissFailed": "تعذّر التجاهل",
+      "title": "اقتراحات الـ Prompts",
+      "description": "اقتراحات مدعومة بالذكاء الاصطناعي بناءً على بياناتك واتجاهات قطاعك.",
+      "clearAllTitle": "تجاهل كل الاقتراحات المدرجة أدناه",
+      "clearAll": "مسح الكل",
+      "generateNew": "إنشاء اقتراحات جديدة",
+      "emptyTitle": "لا توجد اقتراحات حاليًا",
+      "emptyBody": "انقر على تحديث لإنشاء أفكار Prompt جديدة مخصّصة لعلامتك التجارية ونشاط المنافسين.",
+      "generate": "إنشاء اقتراحات",
+      "source": "المصدر",
+      "noMatch": "لا توجد اقتراحات تطابق هذا المرشّح.",
+      "impressions": "{impressions} ظهور/شهر",
+      "dismissOne": "تجاهل الاقتراح"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "كتالوج منتجاتك",
         "tooltip": "اقتُرح من كتالوج منتجاتك: فئة تحتوي على منتجات متوفرة في المخزون ولا يغطيها أي من مواضيعك بعد.",
         "evidence": "من فئة \"{category}\" في كتالوجك: {inStock, plural, zero {لا توجد منتجات} one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}} في المخزون، ولا يغطيها أي موضوع بعد."
-      }
+      },
+      "refreshed": "تم تحديث اقتراحات المواضيع",
+      "refreshFailed": "فشل التحديث",
+      "added": "تمت إضافة \"{name}\" إلى مواضيعك",
+      "addFailed": "تعذّرت الإضافة",
+      "title": "اقتراحات المواضيع",
+      "info": "أفكار مواضيع أنشأها الذكاء الاصطناعي لعلامتك التجارية. المواضيع التي تتتبعها بالفعل والأفكار المتجاهلة لا تظهر مجددًا.",
+      "noNewIdeas": "لا أفكار جديدة — وسّع",
+      "expandHint": "وسّع لعرض أفكار المواضيع من الذكاء الاصطناعي",
+      "refresh": "تحديث",
+      "refreshLabel": "تحديث اقتراحات المواضيع",
+      "more": "{count, plural, zero {لا اقتراحات أخرى} one {اقتراح واحد آخر} two {اقتراحان آخران} few {# اقتراحات أخرى} many {# اقتراحًا آخر} other {# اقتراح آخر}}",
+      "fewer": "عرض أقل",
+      "emptyBody": "أنشئ أفكار مواضيع بالذكاء الاصطناعي مخصّصة لعلامتك التجارية وقطاعك. تُستبعد تلقائيًا المواضيع التي تتتبعها بالفعل.",
+      "emptyBodyReadOnly": "لم يتم إنشاء اقتراحات مواضيع لهذه العلامة التجارية بعد.",
+      "addOne": "إضافة إلى المواضيع المتتبَّعة"
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "المُتتبَّعة: {count, number}",
+        "locationsLeft": "{count, plural, =0 {لم يتبقَّ أي موقع Prompt في خطتك} zero {لم يتبقَّ أي موقع Prompt في خطتك} one {تبقّى موقع Prompt واحد في خطتك} two {تبقّى موقعا Prompt في خطتك} few {تبقّت # مواقع Prompt في خطتك} many {تبقّى # موقع Prompt في خطتك} other {تبقّى # موقع Prompt في خطتك}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query fan-out",
-        "insights": "الرؤى"
+        "fanouts": "عمليات fan-out",
+        "volumes": "الأحجام"
       },
       "addPrompt": "إضافة Prompt",
       "moreActions": "المزيد من الإجراءات",
@@ -16090,7 +16848,6 @@
       "locationsUsed": "تم استخدام {used} / {limit} من مواقع الـ Prompt",
       "planEnded": "انتهت خطتك: لا يتم تتبع Prompts حتى تختار خطة",
       "view": {
-        "label": "قائمة الـ Prompts",
         "tracked": "المُتتبَّعة",
         "suggestions": "الاقتراحات"
       },
@@ -16141,12 +16898,20 @@
     },
     "guide": {
       "title": "كيف تجد أفضل الـ Prompts وتحصل على موقع في إجاباتها",
-      "description": "نفّذ هذه الخطوات مرة واحدة، ثم راجع الاقتراحات يوميًا. تُفتح كل خطوة في علامة تبويب جديدة، ليبقى هذا الدليل هنا.",
+      "description": "نفّذ هذه الخطوات مرة واحدة، ثم راجع الاقتراحات يوميًا. تُفتح كل خطوة في علامة تبويب واحدة بجانب هذه، ليبقى هذا الدليل هنا. تخطَّ أي خطوة لا تناسبك.",
       "progress": "تم إنجاز {done} من {total}",
       "progressLabel": "الخطوات المنجزة",
       "done": "تم",
       "comingSoon": "قريبًا",
       "footer": "اطلب من الدردشة تنفيذ خطوة نيابةً عنك: «اربط Search Console الخاص بي».",
+      "skip": "تخطٍّ",
+      "markDone": "وضع علامة تم",
+      "skipped": "تم التخطي",
+      "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+      "finishedTitle": "لقد أنهيت الدليل",
+      "finishedText": "واصل مراجعة الاقتراحات كل يوم للعثور على prompts جديدة.",
+      "finish": "إنهاء",
+      "close": "إغلاق الدليل",
       "steps": {
         "gsc": {
           "title": "ربط Google Search Console",
@@ -16215,7 +16980,7 @@
     },
     "usage": {
       "slots": {
-        "title": "slots التتبع",
+        "title": "slots",
         "add": "إضافة slots",
         "usage": "{used} / {limit}",
         "unlimited": "{used} · بلا حد",
@@ -16300,13 +17065,42 @@
       "silentTitleNoDate": "عادةً ما يشارك {engine} عمليات البحث التي تستند إليها إجاباته، ولكن لم ترد أي عمليات بحث خلال هذه الفترة.",
       "silentBody": "لا يزال تتبع إجاباته مستمراً كالمعتاد؛ تنقص فقط قائمة عمليات البحث.",
       "notSharedNote": "لا ترفق {engines} عمليات البحث التي تستند إليها إجاباتها، لذا لا يمكن أن تظهر هنا.",
+      "notSharedAbout": "لماذا لا تظهر هذه المحركات",
       "enginesLegend": "ملوّن: عمليات بحث تمت مشاركتها لهذا الـ Prompt خلال الفترة. باهت: متبع، ولكنه لم يشارك أياً منها.",
       "engineEmptyTitle": "لا توجد عمليات بحث من {engine} في {range}",
       "engineEmptyBody": "عادةً ما يشارك {engine} عمليات البحث التي تستند إليها إجاباته. جرب تحديد نطاق زمني أطول.",
+      "about": "حول Query fan-out",
+      "byPromptShort": "الـ Prompts التي تتتبعها مجمّعة حسب الاستعلامات الفرعية التي أطلقتها إجاباتها فعلًا. وسّع Prompt لرؤية fan-out الخاص به.",
+      "byPromptLong": "الـ Prompts التي تتتبعها مجمّعة حسب الاستعلامات الفرعية التي أطلقتها إجاباتها فعلًا. وسّع Prompt لرؤية fan-out الملاحَظ. «إجابات مع fan-out» هو عدد الإجابات المتتبَّعة لذلك الـ Prompt التي أجرت بحثًا مباشرًا.",
+      "frequencyShort": "الاستعلامات الفرعية التي نفّذتها محركات الإجابة أكثر من غيرها ({range})، ملاحَظة وليست متوقعة. تتبّع أيًّا منها بزر +.",
+      "frequencyLong": "الاستعلامات الفرعية التي نفّذتها محركات الإجابة فعلًا أثناء بناء إجاباتك ({range})، ملاحَظة وليست متوقعة. مرتبة حسب عدد مرات البحث. تتبّع أيًّا منها بزر + لقياس ظهوره الخاص.",
       "sourceNote": "لم يعد Perplexity قيد التتبع ولا يشارك Bing AI Mode عمليات البحث الخاصة به، لذا تأتي هذه من ChatGPT فقط، الذي يشاركها في بعض الأيام. وعددها أقل من السابق.",
       "emptyTitle": "لم يتم تسجيل أي fan-out بعد",
       "emptyBody": "تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً. بينما لا تشاركها Google AI Overviews وAI Mode وGemini. بمجرد تشغيل تلك المحركات للـ Prompts الخاصة بك، ستظهر عمليات البحث هنا.",
-      "coverageTooltip": "من أصل {total} من الإجابات المتبعة في هذه الفترة، جاءت {withFanout} مصحوبة بعمليات البحث التي أجراها المحرك. تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً."
+      "coverageTooltip": "من أصل {total} من الإجابات المتبعة في هذه الفترة، جاءت {withFanout} مصحوبة بعمليات البحث التي أجراها المحرك. تؤخذ عينات من عمليات بحث ChatGPT في بعض الأيام، وتشاركها ChatGPT API عندما تُجري بحثاً.",
+      "tracked": "تمت الإضافة كـ Prompt متتبَّع",
+      "trackFailed": "تعذّر تتبع هذا الاستعلام. حاول مرة أخرى.",
+      "trackedBadge": "متتبَّع",
+      "trackQuery": "تتبّع “{query}” كـ Prompt",
+      "loadFailed": "تعذّر تحميل Query fan-out — حاول مجددًا.",
+      "byPrompt": "حسب Prompt",
+      "highFrequency": "تكرار مرتفع",
+      "truncated": "لدى هذه العلامة التجارية إجابات متتبَّعة في هذه الفترة أكثر مما تغطيه قراءة واحدة، فالأحدث مفقودة — الأعداد والتغطية هنا حدّ أدنى.",
+      "searchSubQueries": "البحث في الاستعلامات الفرعية…",
+      "noSubQueryMatch": "لا توجد استعلامات فرعية تطابق بحثك",
+      "noPromptMatch": "لا توجد Prompts تطابق بحثك",
+      "noAnswersInRange": "لا توجد إجابات متتبَّعة في {range}",
+      "columns": {
+        "subQuery": "استعلام فرعي",
+        "engine": "المحرك",
+        "timesSearched": "عدد مرات البحث",
+        "sourcedPrompts": "Prompts المصدر",
+        "track": "تتبّع",
+        "answersWithFanout": "إجابات مع fan-out",
+        "subQueries": "الاستعلامات الفرعية"
+      },
+      "showFanout": "عرض fan-out لـ \"{prompt}\"",
+      "hideFanout": "إخفاء fan-out لـ \"{prompt}\""
     },
     "bulkTags": {
       "bulkButton": "الوسوم",
@@ -16475,10 +17269,10 @@
       "allShown": "جميع الـ {count, plural, zero {Prompts} one {Prompt الواحد المعروض} two {2 Prompt المعروضين} few {# Prompts المعروضة} many {# Prompt معروضًا} other {# Prompt معروض}}",
       "promptsCount": "{count, plural, zero {0 Prompt} one {Prompt واحد} two {2 Prompt} few {# Prompts} many {# Prompt} other {# Prompt}}",
       "usage": "استخدام الخطة",
-      "usageLine": "{used} ← {after} من إجمالي {max} موقع يتم تتبعه",
-      "unlimited": "{used} ← {after} موقع يتم تتبعه · لا يوجد حد في خطتك",
-      "usageHint": "كل Prompt في كل موقع يمثل موقعًا متبعًا واحدًا في خطتك، ويتم التحقق منه يوميًا. لا تُحتسب الـ Prompts المتوقفة مؤقتًا.",
-      "over": "يتطلب هذا {adding, plural, zero {مواقع متبعة إضافية} one {موقعًا متبعًا إضافيًا واحدًا} two {موقعين متبعين إضافيين} few {# مواقع متبعة إضافية} many {# موقعًا متبعًا إضافيًا} other {# موقع متبع إضافي}}؛ المتبقي {left, plural, =0 {لا شيء} zero {0} one {واحد} two {اثنان} few {#} many {#} other {#}} في خطة {plan} الخاصة بك.",
+      "usageLine": "{used} ← {after} من إجمالي {max} موقع Prompt",
+      "unlimited": "{used} ← {after} موقع Prompt · لا يوجد حد في خطتك",
+      "usageHint": "كل Prompt في كل موقع يمثل موقع Prompt واحدًا في خطتك، ويتم التحقق منه يوميًا. لا تُحتسب الـ Prompts المتوقفة مؤقتًا.",
+      "over": "يتطلب هذا {adding, plural, zero {مواقع Prompt إضافية} one {موقع Prompt إضافيًا واحدًا} two {موقعَي Prompt إضافيين} few {# مواقع Prompt إضافية} many {# موقع Prompt إضافيًا} other {# موقع Prompt إضافي}}؛ المتبقي {left, plural, =0 {لا شيء} zero {0} one {واحد} two {اثنان} few {#} many {#} other {#}} في خطة {plan} الخاصة بك.",
       "overHint": "اختر عددًا أقل من Prompts أو الأماكن. {plan, select, starter {أو قم بترقية خطتك، أو تواصل معنا للحصول على خطة مخصصة.} growth {أو أضف المزيد من التتبّع إلى خطتك.} other {أو تواصل معنا لرفع الحد الخاص بك.}}",
       "nothing": "تتم متابعة هذه الـ Prompts بالفعل في هذه المواقع.",
       "cityBlocked": "لا يقوم أي من هذه الـ Prompts بتشغيل محرك يجيب من مدينة (Google AI Mode أو AI Overview أو نموذج API). أضف أحد هذه المحركات إلى الـ Prompts أولاً.",
@@ -16487,7 +17281,7 @@
       "cancel": "إلغاء",
       "submit": "تتبع في {count, plural, =0 {هذه المواقع} zero {0 موقع} one {موقع واحد} two {موقعين} few {# مواقع} many {# موقعاً} other {# موقع}}",
       "done": "تتم الآن متابعة {count, plural, zero {الـ Prompts} one {Prompt واحد} two {Promptين (#)} few {# Prompts} many {# Prompt} other {# Prompt}} في المواقع الجديدة. ستظهر النتائج الأولى مع التشغيل اليومي التالي، في غضون 24 ساعة.",
-      "removePreview": "يزيل {removed, plural, zero {0 موقع متتبع} one {موقعاً متتبعاً واحداً} two {موقعين متتبعين} few {# مواقع متتبعة} many {# موقعاً متتبعاً} other {# موقع متتبع}} من {count, plural, zero {0 Prompt} one {Prompt واحد} two {Promptين (#)} few {# Prompts} many {# Prompt} other {# Prompt}} · يحرر {freed, plural, zero {0 موقع في الخطة} one {موقعاً واحداً في الخطة} two {موقعين في الخطة} few {# مواقع في الخطة} many {# موقعاً في الخطة} other {# موقع في الخطة}}",
+      "removePreview": "يزيل {removed, plural, zero {0 موقع Prompt} one {موقع Prompt واحدًا} two {موقعَي Prompt} few {# مواقع Prompt} many {# موقع Prompt} other {# موقع Prompt}} من {count, plural, zero {0 Prompt} one {Prompt واحد} two {Promptين (#)} few {# Prompts} many {# Prompt} other {# Prompt}} · يحرر {freed, number} في خطتك",
       "removeBlocked": "تتم متابعة {count, plural, zero {الـ Prompts} one {Prompt واحد} two {Promptين (#)} few {# Prompts} many {# Prompt} other {# Prompt}} في هذه المواقع فقط، لذا {count, plural, one {سيحتفظ بها} two {سيحتفظان بها} few {ستحتفظ بها} many {ستحتفظ بها} other {ستحتفظ بها}}: يتطلب الـ Prompt موقعاً واحداً على الأقل.",
       "removeNothing": "لا تتم متابعة أي من هذه الـ Prompts في هذه المواقع.",
       "removeNoPrompts": "اختر الـ Prompts لإيقاف متابعتها في هذه المواقع.",
@@ -16751,7 +17545,281 @@
       "done": "مكتمل",
       "set": "تعيين الحالة",
       "setLabel": "تعيين حالة العمل",
-      "none": "بدون حالة"
+      "none": "بدون حالة",
+      "updateFailed": "تعذّر تحديث الحالة"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24 ساعة",
+        "7d": "7 أيام",
+        "30d": "30 يومًا",
+        "90d": "90 يومًا"
+      },
+      "unknownModel": "غير معروف",
+      "sentiment": {
+        "positive": "إيجابي",
+        "neutral": "محايد",
+        "negative": "سلبي"
+      },
+      "active": "نشط",
+      "paused": "متوقف مؤقتًا",
+      "lastRun": "آخر تشغيل: {time}",
+      "loadFailed": "تعذّر تحميل تفاصيل الـ Prompt",
+      "errorTitle": "تعذّر تحميل هذا الـ Prompt",
+      "retry": "إعادة المحاولة",
+      "notFoundTitle": "لم يتم العثور على الـ Prompt",
+      "notFoundBody": "ربما حُذف هذا الـ Prompt أو أنه غير موجود.",
+      "goBack": "الرجوع",
+      "statusUpdateFailed": "تعذّر تحديث الحالة",
+      "opportunitiesLoadFailed": "تعذّر تحميل فرص المحتوى",
+      "kpi": {
+        "visibility": "الظهور — ذُكر في {mentioned} من {total, plural, zero {# إجابة} one {إجابة واحدة} two {إجابتين} few {# إجابات} many {# إجابة} other {# إجابة}}، واستُشهد به في {cited}",
+        "mentions": "الإشارات",
+        "citations": "الاستشهادات"
+      },
+      "results": {
+        "title": "النتائج حسب المنصة",
+        "summary": "{count, plural, zero {# نتيجة} one {نتيجة واحدة} two {نتيجتان} few {# نتائج} many {# نتيجة} other {# نتيجة}} مجمّعة حسب المنصة والنموذج.",
+        "empty": "لا توجد نتائج تتبّع لهذا الـ Prompt بعد.",
+        "emptyRange": "لا توجد نتائج في النطاق الزمني المحدد.",
+        "showAll": "عرض كل البيانات"
+      },
+      "group": {
+        "runs": "{count, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتا تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}}",
+        "mentions": "الإشارات",
+        "citations": "الاستشهادات",
+        "runsHeading": "عمليات التشغيل",
+        "mentionCount": "{count, plural, zero {<n>#</n><l> إشارة</l>} one {<n>#</n><l> إشارة</l>} two {<n>#</n><l> إشارة</l>} few {<n>#</n><l> إشارات</l>} many {<n>#</n><l> إشارة</l>} other {<n>#</n><l> إشارة</l>}}",
+        "citationCount": "{count, plural, zero {<n>#</n><l> استشهاد</l>} one {<n>#</n><l> استشهاد</l>} two {<n>#</n><l> استشهاد</l>} few {<n>#</n><l> استشهادات</l>} many {<n>#</n><l> استشهادًا</l>} other {<n>#</n><l> استشهاد</l>}}",
+        "showResponse": "عرض الإجابة",
+        "hideResponse": "إخفاء الإجابة",
+        "openFullPage": "فتح الصفحة كاملة",
+        "showingLatest": "يتم عرض أحدث {shown} من {total, plural, zero {# عملية تشغيل} one {عملية تشغيل واحدة} two {عمليتي تشغيل} few {# عمليات تشغيل} many {# عملية تشغيل} other {# عملية تشغيل}} لهذه المنصة."
+      },
+      "sources": {
+        "title": "أهم المصادر",
+        "description": "المصادر التي تستشهد بها منصات الذكاء الاصطناعي عند الإجابة عن هذا الـ Prompt.",
+        "filterPlaceholder": "التصفية حسب النطاق أو عنوان URL أو العنوان...",
+        "domainsTab": "النطاقات ({count})",
+        "urlsTab": "عناوين URL ({count})",
+        "rank": "المرتبة",
+        "domain": "النطاق",
+        "url": "URL",
+        "platforms": "المنصات",
+        "usage": "الاستخدام",
+        "citations": "الاستشهادات",
+        "openDomain": "فتح {domain} في علامة تبويب جديدة",
+        "openCitedPage": "فتح الصفحة المستشهد بها في علامة تبويب جديدة",
+        "openCitedPageTitle": "فتح الصفحة المستشهد بها"
+      },
+      "notes": {
+        "title": "الملاحظات",
+        "description": "تابِع العمل الخاص بهذا الـ Prompt — ما نُشر أو خُطط له أو تقرّر.",
+        "placeholder": "مثال: نشرنا مقالة مقارنة في المدونة تستهدف هذا الـ Prompt…",
+        "add": "إضافة ملاحظة",
+        "empty": "لا توجد ملاحظات بعد — أضف أول ملاحظة أعلاه.",
+        "emptyReadOnly": "لا توجد ملاحظات بعد.",
+        "unknownAuthor": "غير معروف",
+        "delete": "حذف الملاحظة",
+        "addFailed": "تعذّرت إضافة الملاحظة",
+        "deleteFailed": "تعذّر حذف الملاحظة"
+      },
+      "targets": {
+        "title": "عناوين URL المستهدفة",
+        "description": "الصفحات التي تريد أن تستشهد بها إجابات الذكاء الاصطناعي لهذا الـ Prompt. تتحدّث حالة الاستشهاد تلقائيًا مع وصول نتائج تتبّع جديدة.",
+        "add": "إضافة",
+        "empty": "لا توجد عناوين URL مستهدفة بعد — أضف الصفحات التي تريد أن يُستشهد بها.",
+        "emptyReadOnly": "لا توجد عناوين URL مستهدفة بعد.",
+        "remove": "إزالة عنوان URL المستهدف",
+        "addFailed": "تعذّرت إضافة عنوان URL",
+        "removeFailed": "تعذّرت إزالة عنوان URL",
+        "notCited": "لم يُستشهد به بعد",
+        "cited": "مُستشهد به ×{count}",
+        "citedIn": "{count, plural, zero {استُشهد به في # إجابة} one {استُشهد به في إجابة واحدة} two {استُشهد به في إجابتين} few {استُشهد به في # إجابات} many {استُشهد به في # إجابة} other {استُشهد به في # إجابة}}",
+        "first": "أول مرة {date}",
+        "last": "آخر مرة {date}",
+        "alreadyCited": "كان مُستشهدًا به قبل استهدافه"
+      },
+      "opportunities": {
+        "title": "فرص المحتوى",
+        "description": "الفرص التي حُدّدت لهذا الـ Prompt وتنتظر إجراءً.",
+        "loadFailed": "تعذّر تحميل فرص المحتوى.",
+        "empty": "لا توجد فرص مفتوحة لهذا الـ Prompt.",
+        "briefReady": "الملخص جاهز",
+        "viewAll": "عرض الكل ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "لا توجد Prompts نشطة لتحليلها. أضف Prompts إلى علامة تجارية أولًا.",
+        "startFailed": "تعذّر بدء تحليل الحجم. حاول مرة أخرى.",
+        "refreshFailed": "تعذّر تحديث الأحجام. حاول مرة أخرى.",
+        "quotaExceeded": "تم بلوغ الحد الشهري لتحليل الأحجام. رقِّ خطتك للمزيد.",
+        "notInPlan": "تحليل الحجم ليس ضمن خطتك الحالية.",
+        "allHaveData": "كل Prompt نشط لديه بيانات حجم بالفعل.",
+        "analyzing": "{count, plural, one {جارٍ تحليل Prompt واحد} two {جارٍ تحليل Promptين} few {جارٍ تحليل # Prompts} many {جارٍ تحليل # Prompt} other {جارٍ تحليل # Prompt}}، ويستمر في الخلفية.",
+        "alreadyRunning": "تحليل الحجم قيد التشغيل بالفعل لهذه العلامة التجارية.",
+        "finished": "اكتمل تحليل الحجم.",
+        "stillRunning": "لا يزال التحليل جاريًا في الخلفية؛ أعد فتح هذه الصفحة لاحقًا لرؤية الباقي.",
+        "refreshed": "تم تحديث الأحجام لـ {count, plural, one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompt} other {# Prompt}}"
+      },
+      "suggest": {
+        "writing": "جارٍ كتابة اقتراح محتوى…",
+        "writingOf": "جارٍ كتابة اقتراحات المحتوى… {done} من {total}",
+        "created": "تم إنشاء اقتراح المحتوى",
+        "open": "فتح",
+        "existing": "لدى هذا الـ Prompt اقتراح محتوى بالفعل",
+        "openExisting": "فتح الموجود",
+        "openContent": "فتح المحتوى",
+        "limited": "تم بلوغ حد المحتوى الشهري.",
+        "nothing": "تعذّر كتابة اقتراح لهذا الـ Prompt حتى الآن",
+        "nothingWhy": "يحتاج أولًا إلى إجابات متتبَّعة ومجموعة Prompts؛ وكلاهما يأتي مع تشغيل التتبع التالي.",
+        "quotaUntouched": "لم يُستخدم شيء من حصة المحتوى الشهرية.",
+        "failed": "تعذّرت كتابة اقتراح المحتوى",
+        "timeout": "لا تزال كتابة اقتراح المحتوى جارية",
+        "timeoutWhy": "سيظهر في المحتوى عند اكتماله.",
+        "limitResets": "تم بلوغ الحد · يُعاد ضبطه في {date}",
+        "monthlyLimit": "تم بلوغ الحد الشهري"
+      },
+      "bulk": {
+        "checkingQuota": "جارٍ التحقق من حصة المحتوى…",
+        "limitReached": "تم بلوغ الحد الشهري",
+        "selectUpTo": "اختر حتى {max} لاقتراح محتوى",
+        "detailExisting": "{count} لديها اقتراح بالفعل",
+        "detailNothing": "{count} تحتاج أولًا إلى إجابات متتبَّعة ومجموعة Prompts",
+        "detailStillWriting": "{count} لا تزال قيد الكتابة",
+        "detailFailed": "{count} فشلت",
+        "detailLimited": "تم بلوغ الحد الشهري",
+        "detailNotStarted": "{count} لم تبدأ",
+        "created": "{count, plural, one {تم إنشاء اقتراح محتوى واحد} two {تم إنشاء اقتراحَي محتوى} few {تم إنشاء # اقتراحات محتوى} many {تم إنشاء # اقتراح محتوى} other {تم إنشاء # اقتراح محتوى}}",
+        "limited": "تم بلوغ حد المحتوى الشهري.",
+        "allExisting": "{count, plural, one {لدى هذا الـ Prompt اقتراح محتوى بالفعل} other {لدى هذه الـ Prompts اقتراحات محتوى بالفعل}}",
+        "allFailed": "تعذّرت كتابة اقتراحات المحتوى",
+        "none": "لا توجد اقتراحات محتوى جديدة"
+      }
+    },
+    "form": {
+      "placeholder": "مثال: أفضل أدوات إدارة المشاريع للشركات الناشئة",
+      "noTopics": "لم تُحدَّد مواضيع بعد. أضف مواضيع في إعدادات العلامة التجارية.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "جارٍ الحفظ…"
+    },
+    "addDialog": {
+      "title": "إضافة Prompt",
+      "description": "تتبّع Prompt جديدًا لهذه العلامة التجارية على المنصات المحددة.",
+      "single": "فردي",
+      "bulk": "استيراد جماعي",
+      "addToList": "إضافة إلى القائمة",
+      "readyToSave": "جاهز للحفظ ({count})",
+      "removeStaged": "إزالة \"{text}\" من القائمة",
+      "saveAndMore": "حفظ وإضافة المزيد",
+      "saveAndClose": "حفظ وإغلاق",
+      "saveCountAndClose": "حفظ {count} وإغلاق",
+      "duplicate": "هذا الـ Prompt متتبَّع بالفعل أو موجود في القائمة.",
+      "noneAdded": "لم يُضف شيء: بلغت حد خطتك أو أن هذه الـ Prompts متتبَّعة بالفعل.",
+      "addFailed": "تعذّرت إضافة الـ Prompts. حاول مجددًا.",
+      "added": "تمت إضافة {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}",
+      "addedSkipped": "تمت إضافة {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}} · لم يُضف {skipped} (حد الخطة أو تكرار)",
+      "analyzingNow": "جارٍ تحليلها الآن.",
+      "nextRun": "ستُعالج في عملية التتبع التالية."
+    },
+    "editDialog": {
+      "title": "تعديل Prompt",
+      "description": "تُطبَّق التغييرات من عملية التتبع التالية؛ وتبقى النتائج السابقة مرتبطة بهذا الـ Prompt.",
+      "active": "نشط — مشمول في عمليات التتبع",
+      "confirmDelete": "حذف هذا الـ Prompt وسجل تتبعه؟",
+      "keep": "إبقاؤه",
+      "save": "حفظ التغييرات",
+      "updated": "تم تحديث الـ Prompt.",
+      "deleted": "تم حذف الـ Prompt.",
+      "deleteFailed": "تعذّر حذف الـ Prompt. حاول مجددًا."
+    },
+    "page": {
+      "loadFailed": "تعذّر تحميل بيانات الـ Prompts",
+      "volumesUnavailable": "بيانات الحجم غير متاحة مؤقتًا — تُعرض الـ Prompts بدونها.",
+      "selectBrand": "اختر علامة تجارية لعرض الـ Prompts."
+    },
+    "intent": {
+      "comparison": "مقارنة",
+      "how-to": "كيفية",
+      "what-is": "ما هو",
+      "best-top": "الأفضل / الأعلى",
+      "vs-review": "مقابل / مراجعة",
+      "recommendation": "توصية",
+      "problem-solving": "حل المشكلات",
+      "other": "أخرى"
+    },
+    "noSearchMatch": "لا توجد Prompts تطابق بحثك.",
+    "rowMenu": {
+      "label": "إجراءات لـ {prompt}",
+      "pause": "إيقاف التتبع مؤقتًا",
+      "resume": "استئناف التتبع",
+      "improve": "تحسين الموضع…",
+      "openSuggestion": "فتح اقتراح المحتوى",
+      "suggesting": "جارٍ كتابة اقتراح…",
+      "suggest": "اقتراح محتوى",
+      "paused": "تم إيقاف التتبع مؤقتًا",
+      "resumed": "تم استئناف التتبع"
+    },
+    "workFilter": {
+      "all": "كل العمل"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {تم حذف Prompt} two {تم حذف Promptين} few {تم حذف {count} Prompts} many {تم حذف {count} Prompt} other {تم حذف {count} Prompt}}",
+      "bulkDone": "{action, select, resume {تم استئناف التتبع لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}} other {تم إيقاف التتبع مؤقتًا لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}}}",
+      "emptyTitle": "لا توجد Prompts بعد",
+      "emptyBody": "أضف Prompts إلى علامتك التجارية لبدء تتبع ظهورها في الذكاء الاصطناعي.",
+      "selectPage": "تحديد كل الـ Prompts في هذه الصفحة",
+      "actions": "الإجراءات",
+      "citedTitle": "تم اقتباس {cited} من {total} عنوان URL مستهدف في إجابات الذكاء الاصطناعي",
+      "cited": "{cited}/{total} مقتبس",
+      "visibilityTitle": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · التغطية {rate}% ({visible}/{runs} تشغيل)",
+      "visibilityTitleFactor": "ذُكرت في {mentioned} من {runs} إجابة ({range}) · اقتُبست في {cited} · عامل الموضع {factor} · التغطية {rate}% ({visible}/{runs} تشغيل)",
+      "viewPositions": "عرض مواضع {prompt}",
+      "seePositions": "عرض المواضع",
+      "selectRow": "تحديد {prompt}",
+      "waitForSelected": "انتظر الـ Prompts المحددة",
+      "waitForSuggestion": "انتظر الاقتراح الجاري كتابته",
+      "sortBy": "الترتيب حسب {column}"
+    },
+    "deleteDialog": {
+      "titleOne": "حذف الـ Prompt وسجله؟",
+      "titleMany": "حذف {count} Prompt وسجلها؟",
+      "bodyOne": "سيُحذف “{text}” ونتائج تتبعه.",
+      "bodyMany": "ستُحذف هذه الـ Prompts ونتائج تتبعها.",
+      "undoHint": "يمكنك التراجع خلال 10 ثوانٍ.",
+      "keepThem": "إبقاؤها"
+    },
+    "bulkBar": {
+      "label": "إجراءات للـ Prompts المحددة",
+      "pause": "إيقاف مؤقت",
+      "pauseCount": "إيقاف {count} مؤقتًا",
+      "resume": "استئناف",
+      "resumeCount": "استئناف {count}",
+      "clear": "مسح التحديد"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "اطلع على بيانات الاستعلامات ومرات الظهور لإيجاد Prompts عالية الفرصة.",
+        "ga": "افهم نية المستخدمين وسلوكهم لاكتشاف Prompts ذات صلة.",
+        "dataforseo": "اكتشف بيانات الكلمات المفتاحية وSERP لإيجاد فجوات المحتوى."
+      },
+      "hide": "إخفاء مصادر البيانات",
+      "title": "فعّل اقتراحات Prompts أذكى",
+      "body": "اربط مصادر بياناتك لاكتشاف أكثر فرص الـ Prompts قيمة.",
+      "connectAll": "ربط مصادر البيانات",
+      "secure": "بياناتك آمنة ولا تُشارك أبدًا.",
+      "connected": "مربوط",
+      "enabled": "مفعّل",
+      "syncing": "مربوط · المزامنة الأولى جارية",
+      "mapProperty": "ربط الخاصية",
+      "connect": "ربط"
+    },
+    "volumeChart": {
+      "empty": "لا تتوفر بيانات حجم",
+      "estQueries": "الاستعلامات المقدّرة:",
+      "share": "الحصة:"
     }
   },
   "volumeEstimate": {
@@ -16867,7 +17935,7 @@
     "paid": {
       "pending": "تتم القراءة الآن. ستكون جاهزة خلال يوم.",
       "noVolume": "حلل الحجم أولاً. تتم قراءة المؤشرات وقسم \"طرح الناس أسئلة أيضًا\" وYouTube للكلمة المفتاحية التي يجدها تحليل الحجم.",
-      "noVolumeLink": "فتح تحليلات Prompts",
+      "noVolumeLink": "فتح Prompts · الأحجام",
       "noKeyword": "لا يوجد شيء لقراءته: لا يعرض Google أي عمليات بحث للكلمات المفتاحية الخاصة بهذا الـ Prompt.",
       "off": "لم تتم القراءة بعد. لم يتم تفعيل عمليات القراءة الأسبوعية بعد.",
       "notRead": "لم تتم القراءة بعد. تتم قراءته مرة واحدة تقريباً في الأسبوع."
@@ -16895,7 +17963,11 @@
       "allTopics": "جميع الموضوعات",
       "search": "بحث",
       "searchPlaceholder": "البحث في Prompts…",
-      "searchPlaceholderPerception": "البحث في الكلمات المفتاحية…"
+      "searchPlaceholderPerception": "البحث في الكلمات المفتاحية…",
+      "searchPlaceholderSummary": "تصفية حسب نص Prompt…",
+      "searchSummary": "تصفية حسب نص Prompt",
+      "searchPerception": "البحث عن كلمات مفتاحية",
+      "closeSearch": "إغلاق البحث"
     },
     "overview": {
       "sectionLabel": "نظرة عامة على الإشارات",
@@ -16913,6 +17985,7 @@
         "moverUp": "يعود معظم الارتفاع إلى <b>{platform} ({change})</b>.",
         "companionsOne": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b>.",
         "companionsTwo": "يذكر الذكاء الاصطناعي عادةً {brand} بجانب <b>{first}</b> و<b>{second}</b>.",
+        "askWhyText": "لماذا تغيّرت الإشارات إلينا؟ {summary}",
         "period": "{days, plural, zero {أيام} one {يوم} two {يومان} few {# أيام} many {# يوماً} other {# يوم}}",
         "period24h": "24 ساعة",
         "basis": "تم إنشاؤه من الإجماليات باستخدام قالب ثابت، دون استدعاء LLM · {range} · {answers, plural, zero {# إجابة متتبعة} one {إجابة متتبعة واحدة} two {إجابتان متتبعتان} few {# إجابات متتبعة} many {# إجابة متتبعة} other {# إجابة متتبعة}} · {mentions, plural, zero {# إشارة} one {إشارة واحدة} two {إشارتان} few {# إشارات} many {# إشارة} other {# إشارة}}"
@@ -17179,12 +18252,53 @@
       "scoreTip": "مذكور في {mentionAnswers} من الإجابات · تمت الإشارة إليه في {citationAnswers} · عامل الموضع {position} · {mentions} من الإشارات · {citations} من الاقتباسات"
     },
     "selected": "محدد",
+    "showMore": "{count, plural, zero {إظهار المزيد} one {إظهار منافس آخر} two {إظهار منافسَين آخرَين} few {إظهار # منافسين آخرين} many {إظهار # منافسًا آخر} other {إظهار # منافس آخر}}",
+    "showFewer": "عرض أقل",
     "rank": {
       "short": "#{rank}",
       "label": "المرتبة {rank} حسب نتيجة الظهور",
       "you": "أنت",
       "lowSample": "عينة منخفضة",
-      "lowSampleTip": "ورد اسمه في أقل من 10 Prompts في هذه الفترة: لم يُصنّف بعد."
+      "lowSampleTip": "ورد اسمه في أقل من 10 Prompts في هذه الفترة: لم يُصنّف بعد.",
+      "change": "{period, select, week {{change} هذا الأسبوع} month {{change} هذا الشهر} other {{change} في هذه الفترة}}",
+      "changeTip": "تغيّر نتيجة الظهور مقارنةً بالفترة السابقة مباشرةً وبالطول نفسه"
+    },
+    "goal": {
+      "eyebrow": "هدفك التالي",
+      "pass": "تجاوز {competitor} واحصل على المرتبة #{rank}",
+      "level": "متعادل مع {competitor} في المرتبة #{rank}",
+      "top": "حافظ على المرتبة #1",
+      "away": "يفصلك {gap} نقطة · {you} ← {them}",
+      "levelLine": "كلاكما عند {score} — تقدّم خطوة لتنفرد بالمرتبة #{rank}",
+      "topLine": "أقرب ملاحقيك، {competitor}، متأخر عنك بـ {gap} نقطة",
+      "you": "#{rank} أنت · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "قطعت {percent} من الطريق",
+      "progressLabel": "نتيجتك تساوي {percent} من نتيجة {competitor}",
+      "lowSample": "ورد اسمك في أقل من 10 Prompts في هذه الفترة، لذا لم تُصنَّف بعد. سيظهر هدفك التالي فور تصنيفك.",
+      "fastest": "أسرع طريق للصعود",
+      "platform": "يذكرك في {you} من الـ Prompts ويذكر {competitor} في {them}",
+      "platformTip": "من بين Prompts التي أجابت عنها هذه المنصة في هذه الفترة، نسبة الإجابات التي تذكر كل علامة تجارية",
+      "topics": "مواضيع يمكنك فيها تجاوزهم",
+      "topicTip": "{topic}: أنت {you}، {competitor} {them}",
+      "topicsLoading": "جارٍ البحث عن المواضيع التي يتقدمون فيها",
+      "plan": "أنشئ خطتي لتجاوزهم",
+      "planTip": "يفتح Chat مع هذا الهدف في مربع الكتابة، جاهزًا للإرسال",
+      "compare": "قارن وجهًا لوجه",
+      "planIntro": "{kind, select, level {في صفحة المنافسين نحن متعادلون مع {competitor} في المرتبة #{rank}: كلانا بنتيجة ظهور {you}.} other {في صفحة المنافسين يحتل {competitor} المرتبة #{rank} بنتيجة ظهور {them}؛ ونحن عند {you}، متأخرين بـ {gap} نقطة.}}",
+      "planPlatform": "على {platform}، تذكر الإجابات {competitor} في {them} من Prompts الخاصة بنا، وتذكرنا في {you}.",
+      "planTopics": "{count, plural, zero {يتفوقون علينا في المواضيع: {topics}.} one {يتفوقون علينا في موضوع {topics}.} two {يتفوقون علينا في الموضوعين: {topics}.} few {يتفوقون علينا في المواضيع: {topics}.} many {يتفوقون علينا في المواضيع: {topics}.} other {يتفوقون علينا في المواضيع: {topics}.}}",
+      "planAsk": "أنشئ لي خطة لتجاوزهم: الخطوات التي تسد الفجوة بأسرع ما يمكن، جاهزة للإرسال إلى مركز الإجراءات."
+    },
+    "road": {
+      "title": "الطريق إلى المرتبة #1",
+      "near": "{count, plural, zero {لا منافس على بُعد {points} نقاط أو أقل} one {منافس واحد على بُعد {points} نقاط أو أقل — مرتبة واحدة في المتناول} two {منافسان على بُعد {points} نقاط أو أقل — مرتبتان في المتناول} few {# منافسين على بُعد {points} نقاط أو أقل — # مراتب في المتناول} many {# منافسًا على بُعد {points} نقاط أو أقل — # مرتبة في المتناول} other {# منافس على بُعد {points} نقاط أو أقل — # مرتبة في المتناول}}",
+      "you": "#{rank} أنت",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}، يتقدم عليك بـ {gap} نقطة",
+      "passedBadge": "{period, select, week {هذا الأسبوع} month {هذا الشهر} other {في هذه الفترة}}",
+      "passed": "تجاوزت {names}.",
+      "passedMore": "{count, plural, zero {تجاوزت {names}.} one {تجاوزت {names} ومنافسًا آخر.} two {تجاوزت {names} ومنافسَين آخرَين.} few {تجاوزت {names} و# منافسين آخرين.} many {تجاوزت {names} و# منافسًا آخر.} other {تجاوزت {names} و# منافس آخر.}}"
     },
     "noData": "لا توجد بيانات",
     "emptyTitle": "لا يوجد منافسون بعد",
@@ -17330,7 +18444,14 @@
         "noMatch": "لا يوجد Prompt مطابق.",
         "more": "عرض {count} إضافية",
         "caseRepeats": "{count, plural, zero {# Prompt يكرر} one {Prompt # يكرر} two {Promptان يكرران} few {# Prompts تكرر} many {# Prompt تكرر} other {# Prompt تكرر}} غيره مع اختلاف حالة الأحرف فقط: أوقف النسخة الزائدة في Prompts كي تُحتسب إجاباتها مرة واحدة."
-      }
+      },
+      "viewLatest": "عرض أحدث إجابة ذكاء اصطناعي",
+      "previousRuns": "عمليات التشغيل السابقة",
+      "date": "التاريخ",
+      "sentiment": "المشاعر",
+      "viewResponse": "عرض إجابة الذكاء الاصطناعي",
+      "models": "{count} نماذج",
+      "sentimentValue": "{sentiment, select, positive {إيجابي} neutral {محايد} negative {سلبي} other {{sentiment}}}"
     },
     "timeline": {
       "title": "صفحات {competitor} بمرور الوقت",
@@ -17373,6 +18494,13 @@
     "kpiUniqueDomainsSub": "{urls} من عناوين URL الفريدة",
     "kpiAvgPerResult": "متوسط الاستشهادات لكل نتيجة",
     "kpiAvgPerResultSub": "عدد الروابط لكل إجابة ذكاء اصطناعي",
+    "summary": {
+      "label": "الملخص",
+      "citations": "{count, plural, other {<b>#</b> من الاستشهادات}} عبر {results, plural, other {# من النتائج المتتبعة}}",
+      "domains": "{count, plural, other {<b>#</b> من النطاقات}}",
+      "topSource": "المصدر الأكثر استشهادًا به هو <b>{domain}</b> ({share})",
+      "askWhyText": "لماذا تغيّرت استشهاداتنا؟ {summary}"
+    },
     "sourcesTitle": "أهم المصادر",
     "sourceTypesTitle": "أنواع المصادر",
     "tabDomains": "النطاقات",
@@ -18006,8 +19134,6 @@
       "verifiedDetail": "لم توضح OpenAI كيفية منح شارة البائع المعتمد، وفي الاختبارات المبكرة تم استبعاد المتاجر التي لا تملكها من الإجابات. حتى تقدم مزيداً من التفاصيل، أرسل خلاصة منتجات مباشرة."
     },
     "page": {
-      "allTime": "كل الأوقات",
-      "last": "آخر {period}",
       "allPlatforms": "كل المنصات",
       "allRegions": "كل المناطق",
       "noProducts": "لم يتم العثور على منتجات تطابق عوامل التصفية.",
@@ -18199,6 +19325,42 @@
     "dateRange": "النطاق الزمني",
     "platforms": "المنصات",
     "libraryTitle": "التقارير التي تم إنشاؤها",
+    "tabs": {
+      "generated": "المُنشأة",
+      "scheduled": "المجدولة"
+    },
+    "cards": {
+      "generate": "إنشاء",
+      "generateLabel": "إنشاء {name}"
+    },
+    "types": {
+      "weekly_visibility": "أسبوعي",
+      "executive_summary": "تنفيذي",
+      "competitor_benchmark": "المنافسون",
+      "citation_sources": "الاقتباسات",
+      "custom": "مخصص"
+    },
+    "scheduled": {
+      "label": "التقارير المجدولة",
+      "columns": {
+        "name": "الاسم",
+        "schedule": "الجدول",
+        "status": "الحالة",
+        "nextRun": "التشغيل التالي",
+        "lastReport": "آخر تقرير",
+        "manage": "إدارة"
+      },
+      "source": {
+        "agent": "وكيل",
+        "job": "مجدول في الدردشة"
+      },
+      "manageAgent": "الإدارة في الوكلاء",
+      "manageJob": "الإدارة في المجدولة",
+      "empty": "لا توجد تقارير مجدولة لهذه العلامة التجارية بعد. يمكن لوكيل أن يكتب لك تقريراً وفق جدول، مثل كل يوم جمعة.",
+      "setUp": "إعداد وكيل {name}",
+      "openAgents": "فتح الوكلاء",
+      "loadFailed": "تعذر تحميل التقارير المجدولة."
+    },
     "emptyLibrary": "لا توجد تقارير بعد. أنشئ تقريرك الأول ليظهر هنا.",
     "loadFailed": "فشل تحميل التقارير",
     "generated": "تم إنشاء التقرير",
@@ -18277,6 +19439,7 @@
       "custom": "مخصص"
     },
     "columns": {
+      "type": "النوع",
       "title": "العنوان",
       "period": "الفترة",
       "created": "تاريخ الإنشاء",
@@ -18366,19 +19529,48 @@
     "mentionEvidenceDescription": "الإجابات التي ذكرتك أكثر خلال هذه الفترة، مع النص المحيط بالإشارة.",
     "newestFirst": "الأحدث أولاً.",
     "citationEvidence": "دليل الاستشهادات",
-    "citationEvidenceDescription": "عناوين URL الأكثر استشهاداً في إجابات الذكاء الاصطناعي خلال هذه الفترة، وأي Prompts المتتبعة أظهرتها."
+    "citationEvidenceDescription": "عناوين URL الأكثر استشهاداً في إجابات الذكاء الاصطناعي خلال هذه الفترة، وأي Prompts المتتبعة أظهرتها.",
+    "newCount": "+{count} جديد"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "ملغى",
+      "pastDue": "متأخر السداد",
+      "trialing": "تجربة",
+      "active": "نشط"
+    },
+    "integrations_timedOut": "انتهت مهلة الاتصال — حاول مجددًا.",
+    "integrations_connectedToast": "تم ربط {label}",
     "title": "الإعدادات",
     "description": "إدارة إعدادات مشروعك وحسابك.",
     "account": "الحساب",
     "accountDescription": "ملفك الشخصي وتفاصيل تسجيل الدخول.",
+    "profile": "الملف الشخصي",
     "general": "عام",
     "apiKeys": "مفاتيح MCP وAPI",
     "team": "الفريق",
     "rolesAccess": "الأدوار والوصول",
     "teamRolesAccess": "الفريق، الأدوار والوصول",
+    "teamViews": {
+      "label": "عروض الفريق",
+      "members": "الأعضاء",
+      "roles": "الأدوار والصلاحيات",
+      "requests": "الطلبات"
+    },
     "chatSettings": "الدردشة",
+    "nav": {
+      "label": "أقسام الإعدادات",
+      "back": "الإعدادات",
+      "backLabel": "مغادرة الإعدادات والعودة إلى صفحتك الرئيسية",
+      "billing": "الخطط والفوترة",
+      "rolesAccess": "الفريق والوصول",
+      "groups": {
+        "account": "الحساب",
+        "workspace": "مساحة العمل",
+        "brandData": "العلامة والبيانات",
+        "chatApi": "الدردشة وAPI"
+      }
+    },
     "whiteLabel": {
       "title": "العلامة البيضاء",
       "description": "العلامة التجارية لوكالتك على ما ترسله للعملاء: شعارك، ولونك الأساسي، واسم شركتك والتذييل بدلاً من Ansvisor.",
@@ -18430,27 +19622,56 @@
       "title": "الوصول إلى القائمة",
       "new": "جديد",
       "notAllowed": "يقتصر تحديد ما يراه كل دور في القائمة على المسؤولين، والمديرين الذين يسمح لهم مسؤول بذلك.",
-      "note": "إخفاء قسم ما يزيله من القائمة فقط؛ حيث تظل صفحاته قابلة للفتح عبر الرابط، ولا تتغير الصلاحيات المتاحة لكل دور هناك. لا يمكن لأحد إزالة قسم من قائمة المسؤول (فقط مجالات عملهم الخاصة تحد منها)، ومركز الإجراءات يظهر في قائمة الجميع.",
+      "subtitle": "اختر ما يراه كل دور في القائمة اليسرى",
+      "whatHidingDoes": "ماذا يفعل الإخفاء",
+      "points": {
+        "hideOnly": "الإخفاء يزيل القسم من القائمة فقط؛ وتظل صفحاته تُفتح من رابط.",
+        "rights": "ما يستطيع كل دور فعله هناك لا يتغير.",
+        "admins": "لا يمكن لأحد إزالة قسم من قائمة المسؤول (فقط مجالات عمله الخاصة تضيّقها).",
+        "actionCenter": "مركز الإجراءات موجود في قائمة الجميع."
+      },
+      "views": {
+        "label": "عروض الوصول إلى القائمة",
+        "roles": "الأدوار",
+        "people": "الأشخاص",
+        "who": "من يمكنه التغيير"
+      },
       "rolesTitle": "الأقسام التي يراها كل دور",
-      "rolesDescription": "حدد ما يظهر في القائمة الجانبية لكل من يحمل دوراً معيناً. ابدأ بمجموعة جاهزة، ثم عدلها.",
       "section": "قسم",
+      "footGroup": "أسفل القائمة",
+      "tabTag": "تبويب",
+      "onEveryMenu": "في قائمة الجميع",
+      "connectAiAppsNote": "الإخفاء يزيل زر MCP من القائمة فقط. يستمر MCP في العمل بصلاحيات كل دور.",
+      "tabNote": "إخفاء التبويب يزيله من تبويبات مجاله؛ وتظل صفحته تُفتح من رابط.",
+      "columnCount": "{count} من {total}",
+      "preview": {
+        "label": "معاينة القائمة",
+        "title": "معاينة",
+        "live": "يتحدّث أثناء التحديد",
+        "as": "معاينة قائمة",
+        "locked": "غير متاح في خطتك"
+      },
       "everything": "الكل",
       "useSet": "استخدام مجموعة…",
       "useSetLabel": "ملء {role} من مجموعة جاهزة",
       "sees": "{role} يرى {section}",
       "alwaysOn": "الجميع يرى {section}",
       "adminSees": "يرى المسؤولون {section}",
-      "otherGroup": "أخرى",
       "saveFailed": "تعذر حفظ القائمة. يُرجى المحاولة مرة أخرى.",
       "loadFailed": "تعذر تحميل صلاحيات الوصول للقائمة.",
       "managersTitle": "من يمكنه تعديل القوائم",
       "managersDescription": "يمكن للمسؤولين ذلك دائمًا. اسمح لمدير بالقيام بذلك أيضًا: سيظهر له هذا القسم فقط دون أي إعدادات أخرى خاصة بالمسؤولين.",
       "managersAdminOnly": "المسؤولون فقط هم من يحددون من يمكنه تعديل القوائم.",
+      "aboutManagers": "حول من يمكنه تغيير القوائم",
+      "adminsAlways": "المسؤولون · دائمًا",
+      "openTeam": "فتح الفريق",
       "noManagers": "لا يوجد مديرون بعد. امنح شخصًا ما دور مدير في قسم الفريق أولاً.",
       "canChangeMenus": "يمكنه تعديل القوائم",
       "canChangeMenusLabel": "يمكن لـ {name} تعديل القوائم",
       "peopleTitle": "الأشخاص",
       "peopleDescription": "تتكون قائمة كل شخص من أقسام دوره، بالإضافة إلى أي استثناء تحدده هنا، ومحددة بمجالات العمل التي اختارها بنفسه.",
+      "peopleShort": "استثناءات لشخص واحد",
+      "aboutPeople": "كيف تُبنى قائمة الشخص",
       "noPeople": "المسؤولون فقط حتى الآن. قم بدعوة أشخاص في قسم الفريق.",
       "person": "الشخص",
       "workAreas": "مجالات عمله",
@@ -18747,6 +19968,7 @@
     "billing": "الفوترة",
     "danger": "منطقة الخطر",
     "displayName": "الاسم المعروض",
+    "displayNamePlaceholder": "اسمك",
     "email": "البريد الإلكتروني",
     "timeZone": {
       "label": "المنطقة الزمنية",
@@ -18793,6 +20015,38 @@
         }
       }
     },
+    "languageTime": {
+      "title": "اللغة والوقت",
+      "description": "منطقتك الزمنية ولغة شاشاتك، لك وحدك."
+    },
+    "appearance": {
+      "title": "المظهر",
+      "theme": {
+        "title": "السمة",
+        "hint": "متاحة أيضاً بنقرة واحدة أسفل القائمة الجانبية (رمز الشمس / القمر).",
+        "system": "النظام",
+        "light": "فاتح",
+        "dark": "داكن",
+        "systemHint": "يتبع إعداد جهاز الكمبيوتر لديك"
+      },
+      "sidebar": {
+        "title": "الشريط الجانبي",
+        "hint": "مثل زر التثبيت أسفل القائمة.",
+        "keepOpen": "إبقاؤه مفتوحاً",
+        "keepOpenHint": "تبقى القائمة مثبّتة بجانب الصفحة.",
+        "autoHide": "إخفاء تلقائي",
+        "autoHideHint": "يتقلّص إلى أيقونات عند ابتعاد المؤشر، ويُفتح مجدداً عند المرور فوقه."
+      },
+      "openIn": {
+        "title": "افتح Ansvisor على",
+        "hint": "المكان الذي تصل إليه بعد تسجيل الدخول.",
+        "chat": "الدردشة",
+        "workspace": "مساحة العمل",
+        "last": "آخر استخدام",
+        "saved": "تم الحفظ لتسجيل دخولك التالي",
+        "saveFailed": "تعذر الحفظ. يُرجى إعادة المحاولة."
+      }
+    },
     "save": "حفظ التغييرات",
     "saved": "تم حفظ التغييرات!",
     "signOut": "تسجيل الخروج",
@@ -18820,7 +20074,7 @@
       "trialNote": "تتضمن تجربتك المجانية رصيد ذكاء اصطناعي تمهيدي. يمنحك بدء خطتك كامل استخدام الذكاء الاصطناعي الشهري لها.",
       "trialWarning": "شَارف رصيد الذكاء الاصطناعي التجريبي الخاص بك على الانتهاء. يمنحك بدء خطتك الآن كامل استخدام الذكاء الاصطناعي الشهري لها.",
       "trialEnds": "تنتهي الفترة التجريبية في {date}",
-      "morePlans": "توفر الخطة الأكبر أدناه استخدامًا أكثر.",
+      "morePlans": "الخطة الأكبر، ضمن الخطط، تتضمن المزيد.",
       "features": {
         "improve": "اقتراحات التحسين",
         "content": "محرر المحتوى (الموجزات، Content Agent، فحوصات الجودة)",
@@ -18842,7 +20096,11 @@
       },
       "chat": "تعمل دردشة الوكيل عبر مفتاح الذكاء الاصطناعي الخاص بك، لذا فهي لا تستهلك هذه الحصة.",
       "chatMetered": "تستهلك الدردشة من هذه الحصة أيضاً. الدردشة عبر مفتاح الذكاء الاصطناعي الخاص بك غير محسوبة.",
-      "failed": "تعذر قراءة استهلاك الذكاء الاصطناعي لهذه الفترة. يُرجى المحاولة مرة أخرى لاحقاً."
+      "failed": "تعذر قراءة استهلاك الذكاء الاصطناعي لهذه الفترة. يُرجى المحاولة مرة أخرى لاحقاً.",
+      "short": "مشترك بين ميزات الذكاء الاصطناعي في التطبيق",
+      "shortChat": "مشترك بين الدردشة وميزات الذكاء الاصطناعي في التطبيق",
+      "howShared": "كيف يُشارك استخدام الذكاء الاصطناعي",
+      "breakdown": "ما الذي استهلكه"
     },
     "addOns": {
       "title": "الإضافات",
@@ -18914,7 +20172,7 @@
     "planAddOns": {
       "title": "أضف المزيد إلى خطتك",
       "slots": {
-        "title": "شراء أرصدة تتبع إضافية",
+        "title": "شراء slots إضافية",
         "description": "تتضمن {plan} عدد {included} من الـ slots على كل منصة قياسية. اختر slots إضافية على أي منصة، ويمكنك خفضها جميعًا حتى 0.",
         "descriptionNone": "اختر slots إضافية على أي منصة، ويمكنك خفضها جميعًا حتى 0.",
         "discount": {
@@ -18927,7 +20185,10 @@
           "stepsLead": "تطبق كل شريحة نسبتها على الجزء الذي يتجاوز الشريحة السابقة:",
           "step": "خصم {percent}% فوق {from}/{interval, select, year {سنة} other {شهر}}",
           "yours": "· شريحتك",
-          "nextTag": "· التالية"
+          "nextTag": "· التالية",
+          "how": "كيف يعمل خصم الكمية",
+          "base": "الأساسي",
+          "markPercent": "خصم {percent}%"
         },
         "unit": "<b>1 slot</b> = 1 Prompt يتم تتبعه في موقع واحد على تلك المنصة، كل يوم.",
         "unitInfo": "ما هو الـ slot؟",
@@ -18944,6 +20205,8 @@
         "extraOn": "slots إضافية على {platform}",
         "was": "كان {slots}",
         "undo": "تراجع",
+        "groupIncluded": "مضمّن في خطتك",
+        "groupAdd": "إضافة منصة",
         "footer": "تتبع الأسعار تكلفة تتبع كل منصة: بعض الإجابات تتطلب جهدًا أكبر (مثل Perplexity). الدفع السنوي: شهران مجانًا."
       },
       "tracking": {
@@ -18967,6 +20230,9 @@
         "title": "شحن رصيد استخدام الذكاء الاصطناعي",
         "description": "دفعة واحدة. تضيف استخدام الذكاء الاصطناعي والملخصات والفرص حتى تجديد خطتك في {date}، ولا تتجدد تلقائياً.",
         "descriptionNoDate": "دفعة واحدة. تضيف استخدام الذكاء الاصطناعي والملخصات والفرص حتى يتجدد اشتراكك، ولا تتجدد هي تلقائيًا.",
+        "short": "دفعة واحدة · حتى {date} · لا تتجدد",
+        "shortNoDate": "دفعة واحدة · حتى تجديد خطتك · لا تتجدد",
+        "what": "ما الذي تضيفه الشحنة الإضافية",
         "label": "شحنات استخدام الذكاء الاصطناعي",
         "none": "بدون",
         "option": "+{multiplier}x",
@@ -18979,6 +20245,11 @@
       "review": "مراجعة والدفع",
       "reviewPrice": "راجع وادفع {price}",
       "reviewing": "جارٍ التحقق من السعر…",
+      "value": {
+        "line": "<b>حتى {answers} إجابة شهريًا</b> · <b>{price} لكل 1,000</b>",
+        "note": "{slots} slot يوميًا × 30 يومًا",
+        "cart": "حتى {answers} إجابة شهريًا · {price} لكل 1,000"
+      },
       "dialog": {
         "title": "مراجعة الإضافات الخاصة بك",
         "newLimits": "الحدود الجديدة",
@@ -19002,6 +20273,20 @@
         "slotsWaiting": "{platform}: أحدث {count} من مواقع Prompts ستنتظر slot. لن يتم حذف أي شيء؛ أضف slots مجددًا لتتبعها."
       },
       "done": "تم تحديث الإضافات الخاصة بك. يُحتسب شحن الرصيد فور تأكيد الدفع.",
+      "notice": {
+        "failedTitle": "لم يكتمل: لم يتغير شيء ولم يُخصم أي مبلغ",
+        "unconfirmedTitle": "لم يتم تأكيد الدفع",
+        "paidTitle": "اكتمل الدفع",
+        "savedTitle": "تم حفظ التغيير",
+        "added": "تمت الإضافة: {items}.",
+        "removed": "تمت الإزالة: {items}. يُضاف الوقت غير المستخدم رصيدًا إلى فواتيرك القادمة.",
+        "charged": "المبلغ المحصّل اليوم: {price}.",
+        "slots": "{slots} slot على {platform}",
+        "brands": "{count, plural, one {علامة تجارية واحدة} other {# علامة تجارية}}",
+        "topUp": "شحن استخدام الذكاء الاصطناعي {multiplier}x",
+        "topUpNote": "يُحتسب الشحن فور تأكيد الدفع.",
+        "dismiss": "إغلاق"
+      },
       "states": {
         "not_admin": "يمكن للمسؤولين فقط تغيير الإضافات. اطلب ذلك من أحد مسؤولي مساحة العمل.",
         "starter": "الإضافات متاحة مع خطة Growth. قم بالترقية إلى Growth لإضافة التتبع والعلامات التجارية واستخدام الذكاء الاصطناعي.",
@@ -19021,6 +20306,7 @@
         "unavailable": "لا يمكن شراء هذه الإضافة حاليًا.",
         "below_usage": "أنت تستخدم {prompts} من مواقع Prompts و{brands} من العلامات التجارية، بينما الحدود الجديدة هي {limitPrompts} و{limitBrands}. أوقف بعض Prompts مؤقتًا أو أزل بعض العلامات التجارية أولًا.",
         "payment_failed": "لم تتم عملية الدفع.",
+        "unconfirmed": "تعذّر علينا تأكيد الدفع. راجع فواتيرك في الفوترة قبل المحاولة مرة أخرى: المحاولة من جديد عملية شراء جديدة وقد يُخصم المبلغ مرتين.",
         "failed": "تعذر تغيير الإضافات. حاول مرة أخرى."
       },
       "readFailed": "تعذرت قراءة الإضافات. حاول مرة أخرى لاحقًا.",
@@ -19040,7 +20326,8 @@
         "total": "الإجمالي {interval, select, year {السنوي} other {الشهري}} اعتبارًا من التجديد التالي <b>{price}</b>",
         "undoAll": "التراجع عن جميع التغييرات",
         "dueToday": "المستحق اليوم: العناصر المضافة لبقية هذه الفترة، ويظهر في صفحة المراجعة والدفع.",
-        "dueTodayAmount": "المستحق اليوم: <b>{price}</b> للعناصر المضافة، لبقية هذه الفترة."
+        "dueTodayAmount": "المستحق اليوم: <b>{price}</b> للعناصر المضافة، لبقية هذه الفترة.",
+        "dueTodayUntil": "المستحق اليوم: <b>{price}</b>، فقط عن الأيام المتبقية حتى {date}. اعتبارًا من {date}، تدفع الإجمالي {interval, select, year {السنوي} other {الشهري}} أعلاه."
       }
     },
     "cancelsOn": "ينتهي الاشتراك في {date}",
@@ -19068,6 +20355,8 @@
     "planNotStarted": "اشترِ خطة الآن، أو جرب إحداها مجانًا لمدة {days} يومًا أولاً. في كلتا الحالتين، ستضيف بطاقة عبر صفحة الدفع الآمنة في Stripe.",
     "checkoutFailed": "تعذر فتح صفحة الدفع. حاول مرة أخرى.",
     "planAdminOnly": "يمكن للمسؤولين فقط شراء الخطة أو تغييرها. اطلب ذلك من مسؤول في مؤسستك.",
+    "planManaged": "تُدار خطتك بموجب عقد. لتغييرها، اتصل بنا.",
+    "contactToChangeOrCancel": "اتصل بنا لتغيير خطتك أو إلغائها",
     "seeAllPlanFeatures": "عرض كل ما تتضمنه كل خطة",
     "switchToAnnual": "التحويل إلى الفوترة السنوية",
     "switchToMonthly": "التحويل إلى الفوترة الشهرية",
@@ -19118,35 +20407,53 @@
     "invoiceAmount": "المبلغ",
     "invoiceStatus": "الحالة",
     "invoiceDownload": "تنزيل",
+    "invoiceDownloadOne": "تنزيل الفاتورة {number}",
+    "billingTabs": {
+      "label": "عروض الفوترة",
+      "addOns": "الإضافات",
+      "plans": "الخطط",
+      "invoices": "الفواتير"
+    },
     "noInvoices": "لا توجد فواتير بعد.",
+    "invoicesLoadFailed": "تعذّر تحميل الفواتير",
     "noSubscription": "لم يُعثر على اشتراك نشط.",
     "planChanged": "تم تحديث الخطة بنجاح.",
     "subscriptionCanceled": "تم إلغاء اشتراكك.",
     "needCustomPlan": "هل تحتاج إلى خطة مخصصة؟",
     "customPlanDescription": "للشركات الكبيرة والوكالات التي تدير حضورها في الذكاء الاصطناعي على نطاق واسع. ابتداءً من ${price} شهريًا.",
-    "customPlanPoints": [
-      "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
-      "جميع محركات الإجابة، وClaude بموجب عقد",
-      "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
-      "SSO / SAML ودعم ذو أولوية واتفاقية مستوى خدمة",
-      "الفوترة بالفاتورة والوصول إلى API",
-      "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
-    ],
-    "customPlanPointsChat": ["المحادثة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون بمفردهم"],
     "planCards": {
       "expandable": "+ إضافات",
       "expandableHint": "يمكن لخطة Growth إضافة المزيد من ذلك في أي وقت من الإعدادات › الفوترة: تتبع إضافي وعلامات تجارية إضافية وشحن رصيد استخدام الذكاء الاصطناعي.",
+      "includes": "يشمل:",
+      "everythingIn": "كل ما في {plan}، بالإضافة إلى:",
+      "mostPopular": "الأكثر شعبية",
+      "yourPlan": "خطتك",
+      "customName": "مخصص",
+      "customTagline": "للشركات الكبيرة والوكالات التي تدير ظهور الذكاء الاصطناعي على نطاق واسع.",
+      "customFrom": "ابتداءً من",
+      "lines": {
+        "chatAgents": "الدردشة والوكلاء",
+        "fullAuto": "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم",
+        "mcpApi": "الوصول إلى MCP وAPI",
+        "multiRegion": "تتبع متعدد المناطق",
+        "whiteLabel": "تقارير وتصديرات بعلامة تجارية مخصصة",
+        "lookerStudio": "Looker Studio",
+        "customStart": "علامة تجارية واحدة و3,000 Prompt للبدء، والمزيد بموجب عقد",
+        "allEngines": "جميع محركات الإجابة، وClaude بموجب عقد",
+        "unlimitedContent": "عدد غير محدود من ملخصات المحتوى والفرص وعمليات تدقيق المواقع",
+        "ssoSupport": "SSO / SAML ودعم ذو أولوية وSLA",
+        "invoiceApi": "الدفع بالفاتورة والوصول إلى API",
+        "ownKeys": "مفاتيح الذكاء الاصطناعي الخاصة بك: OpenAI أو Anthropic أو Google أو Azure أو OpenRouter"
+      },
       "starter": {
         "tagline": "للفرق الصغيرة التي تبدأ في مراقبة ظهور الذكاء الاصطناعي وتحسينه.",
-        "engines": "تتبع ChatGPT وGemini",
-        "extras": ["الوصول إلى MCP وAPI"],
-        "extrasChat": ["الدردشة والوكلاء"]
+        "engines": "منصتان للذكاء الاصطناعي",
+        "enginesHint": "ChatGPT وGoogle Gemini"
       },
       "growth": {
         "tagline": "للفرق الآخذة في النمو التي ترغب في مراقبة الظهور على منصات الذكاء الاصطناعي وتحسين المحتوى للبحث بالذكاء الاصطناعي.",
-        "engines": "تتبع ChatGPT وGemini وGoogle AI Mode وGoogle AI Overviews",
-        "extras": ["تتبع متعدد المناطق", "تقارير وتصديرات بعلامة تجارية مخصصة", "Looker Studio"],
-        "extrasChat": ["الدردشة والوكلاء", "أتمتة كاملة، مع وكلاء ينشرون من تلقاء أنفسهم"]
+        "engines": "5 منصات للذكاء الاصطناعي",
+        "enginesHint": "ChatGPT وGoogle Gemini وGoogle AI Overviews وGoogle AI Mode وBing AI Mode"
       },
       "brands": "{count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتان تجاريتان} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}}",
       "unlimitedBrands": "علامات تجارية غير محدودة",
@@ -19177,6 +20484,11 @@
     "apiKeys_mcpEndpoint": "نقطة نهاية MCP",
     "apiKeys_mcpEndpointHint": "أنشئ مفتاحاً للحصول على إعداد جاهز للنسخ واللصق لـ Claude وCodex وCursor وعملاء MCP الآخرين. راجع <link>دليل MCP</link>.",
     "apiKeys_planNote": "في باقة Starter وخلال الفترة التجريبية المجانية، يمكن لأدوات MCP وAPI القراءة فقط. تتطلب إجراء التغييرات خطة Growth.",
+    "apiKeys_loadFailed": "تعذّر التحميل",
+    "apiKeys_createFailed": "تعذّر الإنشاء",
+    "apiKeys_revokeFailed": "تعذّر الإلغاء",
+    "apiKeys_revokedToast": "تم إلغاء المفتاح",
+    "apiKeys_copied": "تم النسخ إلى الحافظة",
     "apiKeys_noKeys": "لا توجد مفاتيح API بعد. أنشئ مفتاحاً للاتصال بخادم MCP.",
     "apiKeys_revoked": "تم الإبطال",
     "apiKeys_created": "تاريخ الإنشاء {date} · آخر استخدام {lastUsed}",
@@ -19193,6 +20505,7 @@
     "apiKeys_connectHint": "يتضمن الإعداد هذا المفتاح، لذا انسخه الآن. يوضح <link>دليل MCP</link> كيفية الاحتفاظ بالمفتاح في متغير بيئة بدلاً من ذلك.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude وChatGPT:</b> أضف هذا العنوان كموصل وسجل الدخول. <b>العملاء الآخرون:</b> أنشئ مفتاحاً للحصول على إعداد جاهز للنسخ واللصق. راجع <link>دليل MCP</link>.",
     "apiKeys_planNoteSignIn": "يتطلب تسجيل الدخول من تطبيق خطة مدفوعة.",
+    "apiKeys_setupSteps": "إعداد تطبيقك خطوة بخطوة",
     "apiKeys_connectWhereClaudeDesktopSignIn": "في Claude، افتح الإعدادات ← الموصلات ← إضافة موصل مخصص واملأ هذه الحقول. أو أدخل الاسم وعنوان URL فقط، وسجّل الدخول إلى Ansvisor بدلاً من استخدام مفتاح.",
     "connectedApps": {
       "title": "التطبيقات المتصلة",
@@ -19214,12 +20527,13 @@
       "disconnected": "تم إلغاء اتصال {app}",
       "disconnectFailed": "تعذر إلغاء الاتصال، يُرجى المحاولة مرة أخرى",
       "empty": "لا توجد تطبيقات متصلة.",
-      "emptyHint": "في Claude أو ChatGPT، أضف <b>{url}</b> كموصل وسجّل الدخول.",
       "idleNote": "يتم إلغاء اتصال التطبيق الذي لم تستخدمه لمدة 30 يومًا تلقائيًا.",
       "trialNote": "يتطلب تسجيل الدخول من تطبيق خطة مدفوعة. خلال الفترة التجريبية المجانية، استخدم مفتاح API أدناه: حيث يقرأ بياناتك.",
       "endedNote": "انتهت خطة مساحة العمل الخاصة بك. ستعمل التطبيقات المتصلة مجددًا بمجرد أن يختار مسؤول خطة.",
       "askAdmin": "اطلب من مسؤول اختيار خطة.",
-      "choosePlan": "اختر خطة"
+      "choosePlan": "اختر خطة",
+      "connectApp": "ربط تطبيق",
+      "emptyHintConnect": "هل تستخدم Claude أو ChatGPT أو تطبيق ذكاء اصطناعي آخر؟ <link>اربطه في بضع خطوات</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "شغّله في طرفيتك.",
@@ -19234,14 +20548,22 @@
       "zed": "أضف إلى ملف settings.json الخاص بك في Zed."
     },
     "apiKeys_name": "الاسم",
-    "agent_description": "تُجيب ميزة Chat في Ansvisor باستخدام نموذج ذكاء اصطناعي على حسابك الخاص لدى مزوده، بحيث تُحتسب الفاتورة على ذلك الحساب بدلاً من Ansvisor. أضف مفتاحاً لمزود واحد أو أكثر واختر المزود الذي تستخدمه ميزة Chat. تُخزَّن المفاتيح مشفرة؛ ولا يستطيع فريق دعم Ansvisor قراءتها.",
+    "agent_description": "تجيب دردشة Ansvisor بنموذج ذكاء اصطناعي عبر حسابك الخاص لدى المزوّد، لذا يُفوتر الاستخدام على ذلك الحساب وليس على Ansvisor. أضف مفتاحًا لمزوّد واحد أو أكثر واختر المزوّد الذي تستخدمه الدردشة.",
+    "agent_tagline": "شغّل الدردشة على حساب الذكاء الاصطناعي الخاص بك",
+    "agent_taglineMetered": "شغّل الدردشة والوكلاء على حساب الذكاء الاصطناعي الخاص بك",
+    "agent_howItWorks": "كيف يعمل مفتاح الذكاء الاصطناعي الخاص بك",
+    "agent_encrypted": "تُخزَّن المفاتيح مشفّرة؛ ولا يستطيع دعم Ansvisor قراءتها.",
+    "agent_keyInUse": "المفتاح قيد الاستخدام",
+    "agent_otherProviders": "مزوّدون آخرون",
+    "agent_allProviders": "المزوّدون",
+    "agent_otherProvidersNote": "تُفوتر على حسابك الخاص لدى كل مزوّد",
     "agent_usedByChat": "مُستخدم بواسطة Chat",
     "agent_keySaved": "تم حفظ المفتاح",
     "agent_savedAt": "تم الحفظ في {date}",
     "agent_savedBy": "بواسطة {email}",
     "agent_modelInUse": "النموذج {model}",
     "agent_noKey": "لا يوجد مفتاح بعد. ستبقى ميزة Chat مقفلة للجميع في هذه المؤسسة حتى يتم حفظ مفتاح.",
-    "agent_descriptionMetered": "تعمل ميزة Chat وفق الحد الشهري للذكاء الاصطناعي في خطتك. في خطة Enterprise، يمكن لأي مسؤول ربط حسابك الخاص لدى مزود الذكاء الاصطناعي بدلاً من ذلك: لتعمل ميزة Chat عليه ويقوم المزود بفوترة ذلك الحساب. تُخزَّن المفاتيح مشفرة؛ ولا يستطيع فريق دعم Ansvisor قراءتها.",
+    "agent_descriptionMetered": "تعمل الدردشة ضمن حد الذكاء الاصطناعي الشهري لخطتك. في خطة Enterprise يمكن للمسؤول بدلًا من ذلك ربط حسابك الخاص لدى مزوّد ذكاء اصطناعي: فتعمل الدردشة عليه ويفوتر المزوّد ذلك الحساب.",
     "agent_kept": "يستمر مفتاحك المحفوظ في تشغيل ميزة Chat حتى {date}. بعد ذلك، ستستخدم Chat الحد الشهري للذكاء الاصطناعي في خطتك. تتوفر مفاتيح الذكاء الاصطناعي الخاصة مع خطة Enterprise.",
     "agent_locked": "تتوفر مفاتيح الذكاء الاصطناعي الخاصة مع خطة Enterprise. تعمل ميزة Chat وفق الحد الشهري للذكاء الاصطناعي في خطتك.",
     "agent_comparePlans": "مقارنة الخطط",
@@ -19297,6 +20619,8 @@
       "month": "هذا الشهر: نحو <b>{used}</b> من {cap} · يتجدد في {date}",
       "monthNoDate": "هذا الشهر: نحو <b>{used}</b> من {cap}",
       "estimated": "تقديري",
+      "how": "كيف يعمل حد الوكلاء",
+      "pauses": "يتوقف الوكلاء عند الحد ويستأنفون الشهر التالي.",
       "progress": "استخدام الوكلاء للحد هذا الشهر",
       "unreadable": "تعذّرت قراءة استخدام هذا الشهر حاليًا. يُرجى إعادة تحميل الصفحة بعد دقيقة.",
       "unavailable": "لا يمكن تغيير هذا الحد حاليًا. حاول مجددًا بعد التحديث القادم.",
@@ -19349,11 +20673,6 @@
     "integrations_propertyMapping": "تعيين الخصائص",
     "integrations_notMapped": "غير مُعيَّن",
     "integrations_selectProperty": "حدد خاصية",
-    "integrations_stores": "المتاجر والأسواق",
-    "integrations_cms": "أنظمة إدارة المحتوى",
-    "integrations_team": "الفريق والتنبيهات",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "الملفات التجارية",
     "integrations_description": "ربط مصادر البيانات الخارجية. تجري مشاركة الاتصالات مع مؤسستك بالكامل.",
     "catalog": {
       "title": "كتالوج المنتجات",
@@ -20043,37 +21362,167 @@
     "integrations_connected": "متصل",
     "integrations_notConfigured": "غير مهيأ",
     "integrations_comingSoon": "قريبًا",
-    "demoIntegrations": {
-      "sampleData": "بيانات نموذجية",
-      "shopify": {
-        "label": "Shopify",
-        "description": "منتجات متجر Shopify الخاص بك، لظهور المنتجات وصفحاتها."
+    "integrationCards": {
+      "howItWorks": "كيف تعمل عمليات الدمج",
+      "about": "تعرض كل بطاقة حالة عملية دمج للعلامة التجارية التي أنت عليها. انقر على بطاقة لربطها أو لتغيير إعداداتها في لوحة جانبية. يُربط Google Search Console وAnalytics مرة واحدة لمساحة العمل، وتختار كل علامة تجارية خاصيتها. تُعدّ المتاجر وأنظمة CMS وIndexNow وSlack وHubSpot لكل علامة تجارية على حدة.",
+      "filters": {
+        "label": "عرض عمليات الدمج",
+        "all": "الكل",
+        "connected": "مربوطة",
+        "builtin": "مدمجة",
+        "data": "بيانات",
+        "stores": "المتاجر",
+        "cms": "CMS",
+        "workflow": "سير العمل",
+        "alerts": "التنبيهات وCRM",
+        "soon": "قريبًا"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "المكان الذي يضع فيه \"الإرسال إلى CMS\" صفحات العلامة التجارية على موقع WordPress الخاص بك."
+      "categories": {
+        "data": "مصدر بيانات",
+        "stores": "متجر",
+        "cms": "CMS",
+        "workflow": "سير العمل",
+        "alerts": "التنبيهات وCRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "المكان الذي يضع فيه \"الإرسال إلى CMS\" صفحات العلامة التجارية على موقع Framer الخاص بك."
+      "status": {
+        "checking": "جارٍ التحقق…",
+        "unavailable": "تعذّر التحقق",
+        "no_brand": "لم تُختر علامة تجارية",
+        "connected": "مربوط",
+        "not_connected": "غير مربوط",
+        "not_configured": "غير مهيّأ",
+        "attention": "تتطلب الاهتمام",
+        "off": "معطل",
+        "locked": "غير متاح في خطتك",
+        "manual": "إعداد يدوي",
+        "empty": "لا يوجد كتالوج بعد",
+        "offForBrand": "معطل لهذه العلامة",
+        "notSetUp": "غير مُعدّ",
+        "noDomain": "لا يوجد نطاق بعد",
+        "planNeeded": "خطة {plan}"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "المكان الذي يضع فيه \"الإرسال إلى CMS\" صفحات العلامة التجارية على موقع Wix الخاص بك."
+      "meta": {
+        "onThisServer": "على هذا الخادم",
+        "sampleData": "بيانات تجريبية",
+        "mapped": "{mapped} من {total, plural, one {علامة تجارية واحدة} two {علامتين تجاريتين} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}} تم ربطها",
+        "catalog": "{sources, plural, one {مصدر واحد} two {مصدران} few {# مصادر} many {# مصدرًا} other {# مصدر}} · {products, plural, one {منتج واحد} two {منتجان} few {# منتجات} many {# منتجًا} other {# منتج}}"
+      },
+      "actions": {
+        "manage": "إدارة",
+        "connect": "ربط",
+        "addFeed": "إضافة خلاصة",
+        "details": "التفاصيل"
+      },
+      "empty": "لا شيء هنا بعد.",
+      "emptyConnected": "لا شيء مربوط بعد. اختر بطاقة ضمن «الكل» لربطها.",
+      "storeHint": "اربط {store} ضمن «ربط متجر» أدناه. تنضم منتجاته إلى كتالوج منتجات العلامة التجارية.",
+      "items": {
+        "google-search-console": "استعلامات البحث الفعلية ومرات الظهور لموقعك.",
+        "google-analytics": "الجلسات والتحويلات من خاصية GA4 لديك.",
+        "chatgpt-business-hub": "طالِب بنشاطك التجاري في ChatGPT وصحّح ما يقوله.",
+        "merchant-center": "منتجاتك والمشكلات التي يبلّغ عنها Merchant Center بشأنها.",
+        "product-catalog": "رابط خلاصة منتجات تُقرأ يوميًا، أو ملف ترفعه.",
+        "store": "اربط متجر {store} لقراءة منتجاته.",
+        "webflow": "«إرسال إلى CMS» يضع الصفحات في مجموعة Webflow كمسودات.",
+        "wordpress": "«إرسال إلى CMS» يضع الصفحات في موقعك كمقالات مسودة.",
+        "framer": "«إرسال إلى CMS» يضع الصفحات في مجموعة Framer CMS كمسودات.",
+        "wix": "«إرسال إلى CMS» يضع الصفحات في مدونة موقعك كمسودات.",
+        "indexnow": "يُعلم محركات البحث عند نشر الصفحة.",
+        "slack": "Pulse اليومي والتنبيهات في قناة Slack.",
+        "hubspot": "جهات اتصال وصفقات وإيرادات من إجابات الذكاء الاصطناعي."
+      },
+      "builtIn": {
+        "title": "مدمجة",
+        "tag": "لا يلزم إعداد",
+        "line": "يعمل بالفعل لكل علامة تجارية في خطتك.",
+        "included": "مضمّن",
+        "available": "متاح",
+        "learnMore": "اعرف المزيد",
+        "setUp": "إعداد",
+        "openGuide": "فتح الدليل",
+        "items": {
+          "dataforseo": "طلب البحث وبيانات الكلمات المفتاحية للـ Prompts والفرص.",
+          "keyword-planner": "طلب بحث Google للـ Prompts والمواضيع.",
+          "mcp": "اربط Claude وChatGPT وCursor ووكلاء ذكاء اصطناعي آخرين.",
+          "looker-studio": "بيانات Ansvisor في لوحاتك وتقاريرك الخاصة."
+        }
+      },
+      "soon": {
+        "title": "قريبًا",
+        "tag": "قيد التطوير",
+        "line": "أخبرنا بأيها تحتاج أولًا: الطلبات ترفعها في القائمة.",
+        "lineSelfHosted": "قيد التطوير لـ Ansvisor. تابع أحدها على GitHub لتعرف متى يصبح جاهزًا.",
+        "badge": "قريبًا",
+        "want": "أريد هذا",
+        "requested": "تم الطلب",
+        "wantLabel": "أريد هذا: {name}",
+        "requestedLabel": "تم الطلب: {name}",
+        "requestFailed": "تعذّر حفظ طلبك. حاول مجددًا.",
+        "followOnGitHub": "تابع على GitHub",
+        "other": {
+          "title": "لا ترى ما تبحث عنه؟",
+          "label": "ما الأداة التي يجب أن نربطها؟",
+          "placeholder": "مثال: Shopware، Klaviyo",
+          "send": "إرسال الطلب",
+          "sent": "شكرًا، تلقّينا طلبك.",
+          "short": "اكتب اسم الأداة.",
+          "long": "اجعله أقل من 200 حرف.",
+          "tooMany": "لقد أرسلت 5 طلبات اليوم. أرسل المزيد غدًا.",
+          "failed": "تعذّر الإرسال. حاول مجددًا.",
+          "selfHosted": "اطلبه على GitHub حيث تُخطَّط عمليات الدمج.",
+          "askOnGitHub": "اطلب على GitHub"
+        },
+        "items": {
+          "google-merchant-center": "بيانات المنتجات والتسوق لظهورك في التسوق بالذكاء الاصطناعي.",
+          "shopify": "مزامنة الكتالوج والطلبات والإيرادات المحالة من الذكاء الاصطناعي لكل منتج.",
+          "amazon": "القوائم والطلبات، دون بيانات المشترين.",
+          "ebay": "المخزون والطلبات.",
+          "walmart": "منتجات السوق والطلبات.",
+          "etsy": "القوائم والإيصالات.",
+          "trendyol": "المنتجات والطلبات.",
+          "hepsiburada": "المنتجات والطلبات.",
+          "ghost": "الإرسال إلى CMS كمقالات مسودة.",
+          "contentful": "الإرسال إلى CMS كمدخلات مسودة.",
+          "strapi": "الإرسال إلى CMS كمدخلات مسودة.",
+          "sanity": "الإرسال إلى CMS كمستندات مسودة.",
+          "drupal": "الإرسال إلى CMS كعُقد مسودة.",
+          "payload": "الإرسال إلى CMS كمستندات مسودة.",
+          "directus": "الإرسال إلى CMS كعناصر مسودة.",
+          "hubspot-pages": "صفحات الموقع وصفحات الهبوط كوجهات لـ «إرسال إلى CMS».",
+          "bing-webmaster-tools": "إرسال الصفحات المنشورة إلى Bing لكل علامة تجارية.",
+          "posthog": "إشارات استخدام المنتج بجانب فرص AI Search.",
+          "akamai": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",
+          "aws-cloudfront": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",
+          "google-cloud-cdn": "زيارات روبوتات الذكاء الاصطناعي من سجلات CDN لديك.",
+          "wordpress-plugin": "زيارات روبوتات الذكاء الاصطناعي التي يسجّلها موقعك.",
+          "google-sheets": "صدّر الـ Prompts والاستشهادات والفرص.",
+          "google-docs": "أرسل موجزًا أو مسودة إلى Google Docs.",
+          "notion": "أرسل موجزًا أو مسودة إلى Notion.",
+          "zapier": "اربط Ansvisor بآلاف التطبيقات."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "بيانات نموذجية"
     },
     "integrations_disconnect": "إلغاء الربط",
     "integrations_disconnectDescription": "تتم إزالة عملية الربط المخزنة للمؤسسة بأكملها. يمكنك إعادة الربط في أي وقت.",
     "removeMember": "إزالة عضو الفريق",
     "invitationActions": "إجراءات الدعوة",
     "team_description": "إدارة أعضاء الفريق وصلاحيات وصولهم.",
+    "team_subtitleAccess": "من هنا وماذا يستطيع كل دور فعله.",
     "team_seatsUsedUnlimited": "{count, plural, zero {# مقعد} one {مقعد واحد} two {مقعدان} few {# مقاعد} many {# مقعدًا} other {# مقعد}} مستخدم",
     "team_seatsUsed": "تم استخدام {used} من أصل {max} مقعد",
+    "team_seatsUnlimitedOn": "مقاعد غير محدودة في {plan}",
+    "team_seatsOn": "خطة {plan}",
+    "team_planIncludesLabel": "ما تتضمنه خطتك",
+    "team_membersLabel": "الأعضاء",
     "team_seatLimitTitle": "تم الوصول إلى الحد الأقصى للمقاعد",
     "team_seatLimitDescription": "تتضمن خطة {plan} الخاصة بك {count, plural, zero {ولا مقعد} one {مقعداً واحداً} two {مقعدين} few {# مقاعد} many {# مقعداً} other {# مقعد}}. قم بالترقية لدعوة المزيد من أعضاء الفريق.",
     "team_upgrade": "ترقية",
     "team_pendingInvitations": "الدعوات المعلقة",
     "team_pendingInvitationsDescription": "الدعوات التي لم يتم قبولها بعد.",
+    "team_pendingInvitationsAbout": "حول الدعوات المعلقة",
     "team_role_admin": "مسؤول",
     "team_role_manager": "مدير",
     "team_role_analyst": "محلل",
@@ -20175,6 +21624,14 @@
     "agent_testFailed": "تعذّر اختبار المفتاح. حاول مرة أخرى.",
     "agent_clearFailed": "تعذّرت إزالة المفتاح. حاول مرة أخرى.",
     "integrations_disconnectFailed": "تعذّر قطع الاتصال. حاول مرة أخرى.",
+    "integrations_disconnected": "تم فصل {label}",
+    "integrations_notConfiguredHint": "لا يملك هذا الخادم بيانات اعتماد Composio لـ {label}. عيّن <code>COMPOSIO_API_KEY</code> و<code>{env}</code> في بيئة الخادم لتفعيله.",
+    "integrations_gscDescription": "استعلامات البحث الفعلية ومرات الظهور لموقعك — تغذّي اقتراحات الـ Prompts ورؤى البحث مقابل الذكاء الاصطناعي.",
+    "integrations_gaDescription": "الجلسات والتحويلات من خاصية GA4 لديك — أساس سجل حركة الذكاء الاصطناعي دون تثبيت مقتطف التتبع.",
+    "integrations_gscMappingDescription": "اختر خاصية Search Console التي تأتي منها بيانات كل علامة تجارية. تُربط تلقائيًا العلامات التي يطابق نطاقها خاصية ما.",
+    "integrations_gscNoProperties": "لا يملك الحساب المربوط أي خصائص في Search Console. أضف موقعك في Search Console أولًا ثم أعد المحاولة.",
+    "integrations_gaMappingDescription": "اختر خاصية GA4 التي تأتي منها بيانات كل علامة تجارية. تُربط تلقائيًا العلامات التي يطابق نطاقها تدفق بيانات الويب لخاصية ما.",
+    "integrations_gaNoProperties": "لا يملك الحساب المربوط أي خصائص GA4. أنشئ واحدة في Google Analytics أولًا ثم أعد المحاولة.",
     "integrations_propertySaveFailed": "تعذّر حفظ الخاصية. حاول مرة أخرى.",
     "integrations_propertiesLoadFailed": "تعذّر تحميل الخصائص."
   },
@@ -20274,6 +21731,11 @@
     "description": "إدارة جميع العلامات التجارية التي تتبعها عبر منصات الذكاء الاصطناعي.",
     "addBrand": "إضافة علامة تجارية",
     "addBrandAddOn": "أضف علامة تجارية إلى خطتك",
+    "limit": {
+      "title": "اكتملت العلامات التجارية في خطتك",
+      "body": "تتضمن خطة {plan} لديك {count, plural, zero {# علامة تجارية} one {علامة تجارية واحدة} two {علامتين تجاريتين} few {# علامات تجارية} many {# علامة تجارية} other {# علامة تجارية}}، وجميعها مستخدمة. أفسح مكانًا قبل إعداد علامة تجارية جديدة.",
+      "upgrade": "ترقية الخطة"
+    },
     "showAllBrands": "عرض جميع علاماتي التجارية",
     "visitBrandSettings": "الانتقال إلى إعدادات العلامة التجارية",
     "workspaceSettings": "إعدادات مساحة العمل",
@@ -20284,6 +21746,7 @@
     "switchBrand": "تبديل العلامة التجارية",
     "opensPromptsPage": "يفتح صفحة Prompts",
     "selectBrand": "حدد علامة تجارية",
+    "paused": "متوقف مؤقتًا",
     "brand": "العلامة التجارية",
     "domains": "النطاقات",
     "domain": "النطاق",
@@ -20586,6 +22049,8 @@
       }
     },
     "card": {
+      "paused": "متوقف مؤقتًا",
+      "active": "نشط",
       "visibility": "درجة الظهور",
       "mentions": "الإشارات",
       "citations": "الاقتباسات",
@@ -20706,6 +22171,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "منتجات متجرك، تتم قراءتها عبر تسجيل الدخول الخاص به."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "منتجات متجرك، تُقرأ عبر تسجيل دخولها الخاص."
       },
       "product_feed": {
         "name": "موجز منتجات أو ملف",

@@ -183,7 +183,7 @@ describe('trackSuggestions', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('with SIMPLE_NAV, adds them all and says which wait for a spot', async () => {
+  it('with SIMPLE_NAV, adds them all and says which wait (plan full)', async () => {
     slotsLeft = 2;
     waitWhenFull = true;
     expect(await trackSuggestions(['s1', 's2', 's3', 's4'])).toEqual({

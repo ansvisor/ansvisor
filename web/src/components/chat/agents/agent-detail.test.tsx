@@ -100,6 +100,11 @@ async function click(el: HTMLElement) {
   });
   await settle();
 }
+/** Run now, and yes to its question (UX-03): the dialog is a portal on the page. */
+async function runNow() {
+  await click(action('agent.runNow')[0]);
+  await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
+}
 const posts = () =>
   fetchMock.mock.calls
     .filter(([, init]) => init?.method === 'POST')
@@ -346,8 +351,8 @@ describe('AgentDetail', () => {
             )
           : (base(url) as Response);
     await render();
-    await click(action('agent.runNow')[0]);
-    expect(toast).toHaveBeenCalledWith('2 runs queued, one a brand');
+    await runNow();
+    expect(toast).toHaveBeenCalledWith('2 runs queued, one a brand', expect.anything());
     expect(
       fetchMock.mock.calls.filter(([url]) => url === `/api/chat/agents/${AGENT_ID}`),
     ).toHaveLength(2);
@@ -356,6 +361,117 @@ describe('AgentDetail', () => {
     await click(document.body.querySelector<HTMLElement>('[data-action="agent.duplicate"]')!);
     expect(toast).toHaveBeenCalledWith('Copied as a draft · Citation win-back copy');
     expect(nav.push).toHaveBeenCalledWith('/dashboard/agents/aaaaaaaa-0000-4000-8000-000000000009');
+  });
+
+  describe('Run now asks first (UX-03)', () => {
+    const dialog = () => document.body.querySelector<HTMLElement>('[data-slot="agent-run-dialog"]');
+    const confirm = () =>
+      document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!;
+    const ran = (url: string) =>
+      url.endsWith('/run')
+        ? Response.json(
+            {
+              ok: true,
+              runs: [
+                { brand: 'Ansvisor', status: 'queued', repeated: false, coalesced: false },
+                { brand: 'Brand B', status: 'queued', repeated: false, coalesced: false },
+              ],
+            },
+            { status: 202 },
+          )
+        : (base(url) as Response);
+
+    it('says on how many brands it runs and what it uses of the AI limit, and runs nothing until yes', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2, keyProvider: null });
+      answer = ran;
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain('Run Citation win-back now?');
+      expect(dialog()?.textContent).toContain('Runs on 2 brands, one run each');
+      expect(dialog()?.textContent).toContain(
+        "Uses your plan's AI usage: at most 10% of your monthly AI limit a run.",
+      );
+      expect(dialog()?.textContent).toContain(
+        'Its runs used about 0.9% each over the last 30 days.',
+      );
+      expect(posts()).toEqual([]);
+
+      await click(confirm());
+      expect(posts()).toEqual(['run']);
+      expect(dialog()).toBeNull();
+    });
+
+    it('says the own key pays, by its provider, instead of the AI limit', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 1, keyProvider: 'anthropic' });
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain('Runs on 1 brand');
+      expect(dialog()?.textContent).toContain(
+        "Billed to your Anthropic key, not your plan's AI usage.",
+      );
+      expect(dialog()?.textContent).not.toContain('monthly AI limit');
+    });
+
+    it('makes up no figure it doesn’t have: an unmetered plan gets the plain line', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, usage30d: null });
+      await render();
+      await click(action('agent.runNow')[0]);
+      expect(dialog()?.textContent).toContain("Uses your plan's AI usage.");
+      expect(dialog()?.textContent).not.toContain('%');
+      expect(dialog()?.textContent).not.toContain('brand');
+    });
+
+    it('runs nothing when cancelled', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2 });
+      await render();
+      await click(action('agent.runNow')[0]);
+      await click(document.body.querySelector<HTMLElement>('[data-action="agent.runCancel"]')!);
+      expect(dialog()).toBeNull();
+      expect(posts()).toEqual([]);
+    });
+
+    it('lands on the Runs block when the page opens at #runs, once the runs are read', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      window.history.replaceState(null, '', `/dashboard/agents/${AGENT_ID}#runs`);
+      agent = detail({ can: { ...ADMIN_CAN } });
+      try {
+        await render();
+        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(scroll.mock.instances[0]).toBe(one('#runs'));
+        // A later read of the agent doesn't pull the page back.
+        await click(action('agent.pause')[0]);
+        expect(scroll).toHaveBeenCalledTimes(1);
+      } finally {
+        window.history.replaceState(null, '', '/');
+        // jsdom has no scrollIntoView of its own.
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('doesn’t scroll without #runs', async () => {
+      const scroll = vi.fn();
+      Element.prototype.scrollIntoView = scroll;
+      try {
+        await render();
+        expect(scroll).not.toHaveBeenCalled();
+      } finally {
+        delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+      }
+    });
+
+    it('links its toast to the agent’s runs', async () => {
+      agent = detail({ can: { ...ADMIN_CAN }, runBrands: 2 });
+      answer = ran;
+      await render();
+      await runNow();
+      const [, options] = toast.mock.calls.find(([text]) => text === '2 runs queued, one a brand')!;
+      const open = (options as { action: { label: string; onClick: () => void } }).action;
+      expect(open.label).toBe('Open runs');
+      open.onClick();
+      expect(nav.push).toHaveBeenCalledWith(`/dashboard/agents/${AGENT_ID}#runs`);
+      expect(one('#runs')).not.toBeNull();
+    });
   });
 
   // Agent Center (/dashboard/agents): its own page now, out of Chat's header; the agents are its Your agents tab.
@@ -488,7 +604,7 @@ describe('AgentDetail', () => {
       return base(url) as Response;
     };
     await render();
-    await click(action('agent.runNow')[0]);
+    await runNow();
     await click(action('agent.pause')[0]);
     expect(action('agent.resume')).toHaveLength(1);
     await act(async () => finish(Response.json({ ok: true, agent })));
@@ -626,7 +742,7 @@ describe('AgentDetail', () => {
             )
           : (base(url) as Response);
     await render();
-    await click(action('agent.runNow')[0]);
+    await runNow();
     const denial = one('[data-slot="agent-denial"]')!;
     expect(denial.getAttribute('role')).toBe('alert');
     expect(denial.textContent).toContain('You asked: Run an agent now');

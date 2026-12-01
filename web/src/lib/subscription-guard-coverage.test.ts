@@ -103,6 +103,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'chat-prefs.ts:skipChatFocus': "the person's own Chat focus left empty, nothing that costs",
   'chat-prefs.ts:markFocusPrompted':
     "the person's own record of being asked their focus, nothing that costs",
+  'chat-prefs.ts:saveOpenIn':
+    "the person's own Open Ansvisor in (00572): where their sign-in opens, nothing that costs",
+  'chat-prefs.ts:saveLastMode':
+    "the person's own record of the mode they were in (00572), nothing that costs",
   'chat-range.ts:saveChatDateRange':
     "the person's own Chat date range (00528): it only sets the period a run reads, nothing that costs",
   // requestAccess writes through lib/chat/access-request-store.ts: asking an Admin
@@ -215,6 +219,9 @@ const OPEN_ROUTES: Record<string, string> = {
   // Its Approve and Reject (internal/chat/slack/decide) check the plan.
   'internal/chat/slack/card:POST':
     "reads the card an agent run waits on for the API server's Slack message; nothing written",
+  // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
+  'internal/visibility-prewarm:POST':
+    "warms the Visibility cache with reads after the server's run stamp; no table written",
 };
 
 /** What checks a route's plan before it writes. */

@@ -9,7 +9,7 @@ import type { TrafficDateWindow, TrafficUntrackedQueries } from '@/lib/actions/t
 /**
  * Google queries you don't track yet (AT-009, spec §3.6): the top Search
  * Console queries by clicks that no tracked prompt covers, Track for one and
- * Track all within the plan's prompt slots (PROMPT-012).
+ * Track these N, saying first what they use of the plan's prompt locations (UX-01).
  */
 
 const getUntrackedGoogleQueries = vi.fn();
@@ -79,10 +79,10 @@ afterEach(() => {
 const onTracked = vi.fn();
 const openUpgrade = vi.fn();
 
-async function render(canTrack = true, isLocked = false) {
+async function render(canTrack = true, isLocked = false, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -103,7 +103,7 @@ const button = (label: string) =>
   [...container.querySelectorAll('button')].find((b) => b.textContent === label);
 
 describe('UntrackedQueriesCard', () => {
-  it('lists the queries by clicks with the days read and the slots left', async () => {
+  it('lists the queries by clicks with the days read and what Track these uses', async () => {
     await render();
     expect(getUntrackedGoogleQueries).toHaveBeenCalledWith('b1', WEEK);
     expect(getLocationQuota).toHaveBeenCalledWith('b1');
@@ -117,7 +117,17 @@ describe('UntrackedQueriesCard', () => {
     ]);
     expect(text()).toContain('Oct 11 – Oct 17');
     expect(text()).toContain('3 of 3 queries');
-    expect(text()).toContain('10 prompt slots left on your plan.');
+    // The prompt locations left, beside the button that uses them (UX-01).
+    expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
+      'Uses 3 of your 10 prompt locations left',
+    );
+    expect(text()).toContain('each uses a prompt location.');
+    expect(text()).not.toContain('slot');
+  });
+
+  it('writes the days read in the interface language', async () => {
+    await render(true, false, 'tr');
+    expect(text()).toContain('11 Eki – 17 Eki');
   });
 
   it('tracks one query as a prompt, then reads the list again', async () => {
@@ -171,10 +181,16 @@ describe('UntrackedQueriesCard', () => {
     expect(trackPagePrompts).not.toHaveBeenCalled();
   });
 
-  it('tracks them all past the slots left: the rest wait for a spot', async () => {
+  it('tracks them all past the prompt locations left: says first that the rest wait', async () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 50 });
     await render();
-    const all = button('Track all (3)');
+    expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
+      'No prompt locations left on your plan · all 3 wait',
+    );
+    expect(button('Track')!.getAttribute('title')).toBe(
+      "Your plan's prompt locations are all in use, so this is saved as waiting.",
+    );
+    const all = button('Track these 3');
     expect(all).toBeTruthy();
     expect(all!.disabled).toBe(false);
     await act(async () => all!.click());
@@ -189,10 +205,20 @@ describe('UntrackedQueriesCard', () => {
     getLocationQuota.mockResolvedValue({ maxPrompts: -1, used: 3 });
     await render(false);
     expect(button('Track')!.disabled).toBe(true);
-    expect(button('Track all (3)')!.parentElement!.getAttribute('title')).toBe(
+    const all = button('Track these 3')!;
+    expect(document.getElementById(all.getAttribute('aria-describedby')!)!.textContent).toBe(
       'Only admins and managers can add prompts.',
     );
-    expect(text()).not.toContain('slots left');
+    expect(text()).not.toContain('left on your plan');
+    expect(container.querySelector('[data-prompt-room]')).toBeNull();
+  });
+
+  it('says which go now and which wait when only some fit', async () => {
+    getLocationQuota.mockResolvedValue({ maxPrompts: 50, used: 49 });
+    await render();
+    expect(container.querySelector('[data-prompt-room]')?.textContent).toBe(
+      'Uses 3 of your 1 prompt location left · 1 go now · 2 wait, plan full',
+    );
   });
 
   it('says why there are no rows, and a floor past the scan', async () => {

@@ -6,6 +6,7 @@ import { Loader2, Plug } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +22,7 @@ import {
   formatChange,
   gscSignalState,
   paidSignalState,
+  shownPaidSignals,
   type PaidDemandSignal,
   type PromptDemand,
 } from '@/lib/prompt-demand';
@@ -324,23 +326,29 @@ function PaaCard({
               return (
                 <li key={question} className="flex items-start justify-between gap-2">
                   <span className="min-w-0 break-words text-sm">{question}</span>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 shrink-0 px-2 text-xs"
-                    disabled={!canManage || done || tracking !== null}
-                    title={canManage ? undefined : t('paa.trackNotAllowed')}
-                    aria-label={
-                      done ? t('paa.trackedLabel', { question }) : t('paa.trackLabel', { question })
-                    }
-                    onClick={() => void track(question)}
+                  <DisabledReason
+                    reason={canManage ? null : t('paa.trackNotAllowed')}
+                    className="shrink-0"
                   >
-                    {tracking === question
-                      ? t('paa.tracking')
-                      : done
-                        ? t('paa.tracked')
-                        : t('paa.track')}
-                  </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-6 shrink-0 px-2 text-xs"
+                      disabled={!canManage || done || tracking !== null}
+                      aria-label={
+                        done
+                          ? t('paa.trackedLabel', { question })
+                          : t('paa.trackLabel', { question })
+                      }
+                      onClick={() => void track(question)}
+                    >
+                      {tracking === question
+                        ? t('paa.tracking')
+                        : done
+                          ? t('paa.tracked')
+                          : t('paa.track')}
+                    </Button>
+                  </DisabledReason>
                 </li>
               );
             })}
@@ -420,7 +428,8 @@ function YoutubeCard({ demand }: { demand: PromptDemand }) {
 
 /**
  * "Demand · is this asked for real?" (PROMPT-014, mockup screen 2): the
- * prompt's four demand signals in a 2×2 grid, each with its source and the
+ * prompt's demand signals in a 2×2 grid (Search Console alone while this
+ * server doesn't read the other three), each with its source and the
  * day it was read, or what to do to get it, and what the level does to the
  * prompt's Priority Score. A People Also Ask question is tracked in one click.
  */
@@ -446,6 +455,8 @@ export function DemandSection({
   onGscConnected: () => void;
 }) {
   const t = useTranslations('promptDemand');
+  // Cards that would only say "not read on this server" are left out.
+  const paid = demand ? shownPaidSignals(demand) : [];
   return (
     <section className="space-y-3" aria-label={t('title')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -468,16 +479,18 @@ export function DemandSection({
         </div>
       ) : (
         <>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={cn('grid gap-4', paid.length > 0 && 'md:grid-cols-2')}>
             <GscCard
               demand={demand}
               gscStatus={gscStatus}
               canManage={canManage}
               onConnected={onGscConnected}
             />
-            <TrendsCard demand={demand} />
-            <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
-            <YoutubeCard demand={demand} />
+            {paid.includes('trends') && <TrendsCard demand={demand} />}
+            {paid.includes('paa') && (
+              <PaaCard demand={demand} brandId={brandId} topic={topic} canManage={canManage} />
+            )}
+            {paid.includes('youtube') && <YoutubeCard demand={demand} />}
           </div>
           <p className="text-xs text-muted-foreground">
             {demand.level ? t.rich(`note.${demand.level}`, { b: bold }) : t('note.none')}

@@ -233,7 +233,12 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
             if (truncate) {
               // The start of the page, up to the cap: the rest is never read.
               chunks.push(chunk.subarray(0, chunk.length - (size - maxBytes)));
-              resolve({ status, contentType, body: decode(Buffer.concat(chunks), contentType) });
+              resolve({
+                status,
+                contentType,
+                headers: res.headers,
+                body: decode(Buffer.concat(chunks), contentType),
+              });
               return;
             }
             reject(new PageFetchError('too_large', 'The page is too large to read'));
@@ -242,7 +247,12 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
           chunks.push(chunk);
         });
         body.on('end', () =>
-          resolve({ status, contentType, body: decode(Buffer.concat(chunks), contentType) }),
+          resolve({
+            status,
+            contentType,
+            headers: res.headers,
+            body: decode(Buffer.concat(chunks), contentType),
+          }),
         );
         body.on('error', (err) => reject(err));
       },
@@ -256,7 +266,7 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
  * A web page's HTML, fetched safely (see above).
  *
  * @param {string} address
- * @param {{ timeoutMs?: number, maxBytes?: number, truncate?: boolean, maxRedirects?: number, lookup?: Function, ports?: string[], signal?: AbortSignal, types?: RegExp, accept?: string, allowUrl?: (url: URL) => boolean, userAgent?: string }} [opts]
+ * @param {{ timeoutMs?: number, maxBytes?: number, truncate?: boolean, maxRedirects?: number, lookup?: Function, ports?: string[], signal?: AbortSignal, types?: RegExp, accept?: string, allowUrl?: (url: URL) => boolean, userAgent?: string, headers?: boolean }} [opts]
  *   `signal` ends the read early too (a run's Stop), as its timeout does.
  *   `truncate` reads a page over `maxBytes` up to it, instead of refusing it
  *   ('too_large'), for a caller that needs only its start.
@@ -269,7 +279,9 @@ function requestOnce(url, { signal, lookup, maxBytes, truncate, types, accept, u
  *   keeps a page's redirects on the sites a run may open with it.
  *   `userAgent` replaces AnsvisorBot's: Site Audit's bot access test asks
  *   the page as each AI bot (SA-008).
- * @returns {Promise<{ url: string, status: number, html: string }>} url is the address after redirects
+ *   `headers` returns the answer's headers too (Site Audit reads its
+ *   X-Robots-Tag for Google's eligibility checks).
+ * @returns {Promise<{ url: string, status: number, html: string, headers?: Record<string, string|string[]> }>} url is the address after redirects
  */
 export async function fetchPage(address, opts = {}) {
   const {
@@ -284,6 +296,7 @@ export async function fetchPage(address, opts = {}) {
     signal: outer = null,
     allowUrl = null,
     userAgent = USER_AGENT,
+    headers: withHeaders = false,
   } = opts;
   const signal = outer
     ? AbortSignal.any([outer, AbortSignal.timeout(timeoutMs)])
@@ -321,7 +334,13 @@ export async function fetchPage(address, opts = {}) {
       if (types === HTML_TYPES && nestsTooDeep(res.body)) {
         throw new PageFetchError('too_deep', 'The page nests its elements too deeply to read');
       }
-      return { url: url.toString(), status: res.status, html: res.body };
+      return {
+        url: url.toString(),
+        status: res.status,
+        html: res.body,
+        // The answer's headers, for a caller that reads them (Site Audit's X-Robots-Tag).
+        ...(withHeaders ? { headers: res.headers } : {}),
+      };
     }
     if (hops >= maxRedirects) {
       throw new PageFetchError('too_many_redirects', 'The page redirects too many times');

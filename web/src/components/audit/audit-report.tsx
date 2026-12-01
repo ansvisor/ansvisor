@@ -15,7 +15,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import type { AuditResult, AuditSignal, AuditRecommendation } from '@/lib/actions/audits';
+import type {
+  AuditResult,
+  AuditSignal,
+  AuditRecommendation,
+  GoogleEligibility,
+} from '@/lib/actions/audits';
 import {
   firstPersonEvidence,
   languageName,
@@ -26,6 +31,8 @@ import { scoreRange, type ScoreRange } from '@/lib/audit/score-range';
 import { AUTHORITY_SIGNAL, AuthoritySources } from './authority-sources';
 import { BOT_ACCESS_SIGNAL, BotAccess } from './bot-access';
 import { NO_JS_SIGNAL, NoJsFinding, noJsEvidence } from './no-js-finding';
+import { GoogleEligibilitySection, type GoogleRecheck } from './google-eligibility';
+import { STATUS_COLOR, STATUS_ICON } from './status-icon';
 import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
@@ -87,26 +94,12 @@ export function barColor(score: number | null): string {
   });
 }
 
-const STATUS_ICON = {
-  pass: CheckCircle2,
-  warn: AlertTriangle,
-  fail: XCircle,
-  na: Minus,
-} as const;
-
 // Strong evidence stands out; the hygiene and informational levels stay quiet (SA-010).
 const EVIDENCE_VARIANT = {
   strong: 'default',
   likely: 'secondary',
   hygiene: 'outline',
   informational: 'outline',
-} as const;
-
-const STATUS_COLOR = {
-  pass: 'text-green-600',
-  warn: 'text-amber-500',
-  fail: 'text-destructive',
-  na: 'text-muted-foreground',
 } as const;
 
 function gradeKey(score: number | null): 'good' | 'needsWork' | 'poor' | null {
@@ -410,7 +403,16 @@ function RecommendationItem({ rec }: { rec: AuditRecommendation }) {
   );
 }
 
-export function AuditReport({ audit }: { audit: AuditResult }) {
+export function AuditReport({
+  audit,
+  recheckGoogle,
+  onGoogleEligibilityChange,
+}: {
+  audit: AuditResult;
+  /** Mark fixed on a Google eligibility check: the page read again (none: no button). */
+  recheckGoogle?: GoogleRecheck;
+  onGoogleEligibilityChange?: (group: GoogleEligibility) => void;
+}) {
   const t = useTranslations('audit');
   const rubric = useRubricText();
   const [onlyIssues, setOnlyIssues] = useState(false);
@@ -553,7 +555,7 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
                 <div className="mb-1 flex items-center justify-between text-sm">
                   <span className="font-medium">{rubric.category(cat.key, cat.label)}</span>
                   <span className="text-muted-foreground">
-                    {p === null ? 'n/a' : `${p}/100`}
+                    {p === null ? t('na') : `${p}/100`}
                     {cs ? ` · ${cs.evaluated}/${cs.total}` : ''}
                   </span>
                 </div>
@@ -568,6 +570,16 @@ export function AuditReport({ audit }: { audit: AuditResult }) {
           })}
         </CardContent>
       </Card>
+
+      {/* Google AI Overviews & AI Mode eligibility: its own section, never in the score. */}
+      {audit.googleEligibility && (
+        <GoogleEligibilitySection
+          key={audit.id}
+          group={audit.googleEligibility}
+          recheck={recheckGoogle}
+          onChange={onGoogleEligibilityChange}
+        />
+      )}
 
       {/* Signals header + issues-only filter */}
       <div className="flex items-center justify-between">

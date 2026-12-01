@@ -85,6 +85,36 @@ export interface ActionHistoryTask {
  */
 export const FINAL_READING_DAY = 30;
 
+/**
+ * Days after closing before the first reading can be taken: the week after
+ * the close has to be over, then the nightly sweep reads it (server
+ * validate.js VALIDATION_WAIT_DAYS = MEASUREMENT_WINDOW_DAYS + 1).
+ */
+export const FIRST_READING_WAIT_DAYS = 8;
+
+/** A nightly run of slack before a missing first reading counts as late. */
+const FIRST_READING_GRACE_DAYS = 2;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * When a completed action's first reading comes, or that it's late: for a
+ * completed action not measured yet, with no reading. Null otherwise (a
+ * dismissed action is never measured; one with a reading shows it).
+ */
+export function firstReadingState(
+  item: Pick<ActionHistoryItem, 'status' | 'outcome' | 'readings' | 'completedAt'>,
+  now: Date = new Date(),
+): { kind: 'due'; on: Date } | { kind: 'late' } | null {
+  if (item.status !== 'completed' || item.outcome !== 'pending_measurement') return null;
+  if (item.readings?.length) return null;
+  const closedAt = Date.parse(item.completedAt ?? '');
+  if (!Number.isFinite(closedAt)) return null;
+  const on = new Date(closedAt + FIRST_READING_WAIT_DAYS * DAY_MS);
+  if (now.getTime() > on.getTime() + FIRST_READING_GRACE_DAYS * DAY_MS) return { kind: 'late' };
+  return { kind: 'due', on };
+}
+
 /** One reading of an action's effect: the day after closing, and its verdict. */
 export interface OutcomeReading {
   day: number;

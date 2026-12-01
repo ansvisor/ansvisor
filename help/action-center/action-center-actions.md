@@ -1,11 +1,11 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions]
+keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -45,21 +45,22 @@ A dot beside an action's title, in the list and in its drawer, says what changed
 
 Red and yellow are for admins and managers. Point at a dot to read why.
 
-## Cards and filters
+## Summary cards
 
-The cards at the top count and filter the list, all but **Highest Priority**. Click one to narrow the table, and click it again to clear it.
+Four cards sit at the top. Click **Start here**, **At risk** or **Opportunities** to narrow the table to what it counts, and click it again to clear it.
 
-- **Top Actions**: the five highest-priority open actions.
-- **At Risk**: open Recover and Fix actions.
-- **Opportunities**: open Growth actions.
-- **In Progress**: actions someone is working on.
-- **Highest Priority**: the highest level among open actions; it doesn't filter.
+- **Open actions**: how many are open, a bar splitting them into at risk (red), opportunities (green) and the rest, and a line with **closed this week**, **in progress** and **refreshed this week**. Click **in progress** to list the actions someone is working on.
+- **Start here**: your top actions, the five highest-priority open ones, with the highest priority level among open actions, such as **Critical**.
+- **At risk**: open Recover and Fix actions, with their share of the open ones.
+- **Opportunities**: open Growth actions, with their share.
 
-Below them, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products.
+## Filters
+
+Below the cards, filter by category, **Priority**, **Status** (including **Open** and **Stale**) and **Assignee**, or search. **Status** starts on **Open** (new, in progress and on hold, anyone's), the number Today shows; pick **All** to add closed ones. Each row shows the action's code under its title, such as AC-07, the code Chat uses for it: search for AC-07 or 7 to find it. For an online shop, the **From Products** chip lists only the actions sent from Products.
 
 ## New and closed actions
 
-Above the list, a line reads like "55 open · 12 closed this week · 3 new since your last visit · 5 refreshed this week". The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.
+The **Open actions** card reads like "55 open actions", "3 new since your last visit" when something is new, and "12 closed this week" under its bar. The open count doesn't always grow: a new finding on the subject of an open action joins it, closed actions leave the count, and a refreshed action is replaced by its new one.
 
 - **New**: a mark beside each action created since your last visit on this browser, gone on the next one.
 - **Closed this week**: completed or dismissed in the last 7 days. Click it to list them; **Clear filters** goes back.
@@ -131,13 +132,17 @@ It lists your agents that work on the action's brand, the ones used on this kind
 
 The run drafts the work, but closing tasks stays your click. If the action is completed or dismissed, an agent's run stops; a **Run with Chat** run doesn't. The action's **History** shows when a run started and ended, and who started it.
 
+## Find a run later
+
+A run stays on the action after its message goes away: the top of **Overview** lists **Runs on this action**, the newest five, each with the agent's name (or **Chat**), where it stands (such as **Queued · starts when its turn comes**, **Working**, **Needs you**, **Done** or **Failed**) and when it was asked for. **Open chat** opens the run's chat, when it is yours; a run waiting for its turn has none yet.
+
 ## Assign work
 
 An action with no one on it belongs to **Everyone** in the workspace until someone takes it. Pick a teammate in the action's **Assignee** field, and set a **Due date** if it has one: click the date to open a calendar in your language, pick a day with the mouse or the arrow keys and Enter, or use **Today**; **Clear** removes it. The date saves as you pick it. The **Assignee** filter on the Actions tab shows one person's actions, or **Everyone** for the unassigned ones.
 
 ## Export actions
 
-**Export CSV** on the Actions tab downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.
+**Export CSV**, the download icon at the right of the Action Center's tabs (point at it to see its name), downloads the actions in the current view, as filtered, with their number, priority, status, assignee, due date, task progress and affected items.
 
 Inside an action, the **⋯** menu's **Copy Data** gives the whole action as Markdown to paste into a doc or ticket, and **Export CSV** or **Export Excel** downloads it. The Excel file has one sheet each for the action, its affected items, tasks, signals and history.
 

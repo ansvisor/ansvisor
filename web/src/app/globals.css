@@ -48,7 +48,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+/* The light theme's tokens. `.light` also gives them to a part of a dark
+   page, as `.dark` gives the dark ones to a part of a light page: Settings ›
+   Appearance's theme previews show both themes in either. */
+:root,
+.light {
   /* Page ground a shade lighter than the sidebar, so white cards stand out. */
   --background: oklch(0.985 0.001 106.4);
   --foreground: oklch(0.145 0 0);
@@ -581,6 +585,21 @@
 [data-nav-motion='nudge'] > :is(:nth-child(1), :nth-child(4)) {
   --nav-from: 0.25;
   transform: translateX(calc(var(--nav-b) * -1px));
+}
+
+/* Connect AI apps (Plug): the plug lifts into its socket, its cable stretching after it. */
+[data-nav-motion='plug'] {
+  --nav-duration: 550ms;
+}
+[data-nav-motion='plug'] > :nth-child(n + 2) {
+  --nav-span: 0.8;
+  transform: translateY(calc(var(--nav-b) * -2px));
+}
+[data-nav-motion='plug'] > :nth-child(1) {
+  --nav-from: 0.15;
+  --nav-span: 0.85;
+  transform-origin: bottom;
+  transform: scaleY(calc(1 + var(--nav-b) * 0.4));
 }
 
 @media (prefers-reduced-motion: reduce) {

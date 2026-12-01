@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { usePathname } from '@/i18n/navigation';
 import type { NavGroup, NavItem } from '@/config/dashboard';
 import { getMenuState } from '@/lib/actions/menu-state';
+import { whenIdle } from '@/lib/when-idle';
 import { track } from '@/lib/analytics';
 import { isEcommerceBrand } from '@/lib/brand-visibility';
 import {
@@ -115,8 +116,10 @@ export function useMenuDots(nav: NavGroup[], collapsed = false): MenuDotsView {
   // What broke is read only for those who see red, and only with a red entry on their menu.
   const red = redShown(viewer) && BROKEN_AREAS.some((area) => onMenu.has(area));
 
+  // After the page's own reads (whenIdle): server actions run one at a time.
   useEffect(() => {
-    if (brandId) readMenuState(brandId, areasKey, waiting, red);
+    if (!brandId) return;
+    return whenIdle(() => readMenuState(brandId, areasKey, waiting, red));
   }, [brandId, areasKey, waiting, red, pathname]);
 
   const read = useMenuStateStore((s) => s.read);
@@ -179,20 +182,6 @@ export function NewResultsWords() {
       className="shrink-0 text-[11px] font-medium text-green-700 dark:text-green-400"
     >
       {t('newResults')}
-    </span>
-  );
-}
-
-/**
- * A titled group's name (ANALYTICS, MORE), with its items' dot while it is
- * folded; the name alone otherwise, as it was.
- */
-export function FoldedGroupLabel({ label, dot }: { label: string; dot: Dot | null }) {
-  if (!dot) return <>{label}</>;
-  return (
-    <span className="flex items-center gap-2">
-      {label}
-      <MenuDot dot={dot} />
     </span>
   );
 }

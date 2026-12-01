@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { AskAboutThis } from '@/components/chat/panel/ask-about-this';
 import {
   ArrowDown,
@@ -27,7 +27,9 @@ import {
   X,
 } from 'lucide-react';
 import { RemovedNote } from '@/components/action-center/removed-note';
+import { PRIORITY_BADGE } from './priority-tone';
 import { LowConfidenceTag } from '@/components/action-center/low-confidence-tag';
+import { PastResultTag } from '@/components/action-center/past-result-tag';
 import { RunAgentButton } from '@/components/action-center/run-agent-button';
 import { useDotViewer } from '@/components/layout/menu-dot';
 import { PageDot } from '@/components/layout/page-dot';
@@ -89,6 +91,7 @@ import {
 } from '@/lib/action-center/sort';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { useActionAiText } from '@/hooks/use-action-ai-text';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 
@@ -210,12 +213,7 @@ export function StaleHint({ action }: { action: { status: string; staleAt?: stri
   );
 }
 
-export const PRIORITY_BADGE: Record<PriorityLevel, string> = {
-  critical: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  high: 'border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400',
-  low: 'border-border bg-muted/50 text-muted-foreground',
-};
+export { PRIORITY_BADGE };
 
 /**
  * The priority score (AC-006), coloured by its level, and the level's name:
@@ -492,6 +490,7 @@ export function ActionTable({
   const shownAction = useActionAiText(actions);
   const tCategories = useTranslations('actionCenter.actionCategories');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const viewer = useDotViewer();
   const today = localDay(new Date());
 
@@ -579,6 +578,7 @@ export function ActionTable({
                   <div className="flex flex-wrap items-center gap-1.5">
                     <PriorityBadge score={action.priorityScore} level={action.priorityLevel} />
                     <LowConfidenceTag confidence={action.priorityReason?.confidence} />
+                    <PastResultTag reason={action.priorityReason} />
                   </div>
                 </TableCell>
                 <TableCell>
@@ -610,7 +610,7 @@ export function ActionTable({
                 </TableCell>
                 <TableCell className="text-xs tabular-nums text-muted-foreground">
                   {action.dueDate
-                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString('en-US', {
+                    ? new Date(`${action.dueDate}T00:00:00Z`).toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         year: 'numeric',

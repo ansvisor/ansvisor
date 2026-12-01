@@ -67,9 +67,12 @@ import {
 import {
   DECISIONS,
   MAX_SUPPORTING_ASSETS,
+  PAGE_NOTE_MAX,
   assetTypes,
   buildAssets,
   candidatePages,
+  consideredPages,
+  markChosen,
 } from './page-matching.js';
 import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-types.js';
 import { brandRulesSection } from './brand-rules.js';
@@ -102,6 +105,7 @@ Rules:
   - consolidate: two or more listed pages are each mainly about this same need, close to duplicates, and split its signals. Merge them into one. Pages of different kinds (a head-to-head comparison and a general list, a glossary entry and a guide) are not duplicates: pick the page closest to the need and expand or optimize it instead.
   - defend: the brand is already visible for this need and a listed page answers it. Keep it ahead of competitors.
   Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the AI rank tracker comparison with Google AI Overviews coverage".
+  For each listed page the decision does not act on, add a pageNote: its P index and one plain sentence (under ${PAGE_NOTE_MAX} characters) on why it was set aside, for example "A pricing page: it never compares trackers." The marketing team reads these to see which pages were weighed. Leave pageNotes empty when no page is listed.
 - The opportunity is the primary asset above. Set assetType to what that content is: the content type, of those listed for the brand's site, that answers this need there.
 - Add supporting assets only when the data calls for them, up to ${MAX_SUPPORTING_ASSETS}, each a different piece of work. Owned ones are of the brand's content types too. For example: a comparison or alternatives page when people compare named products; a definition or FAQ page for a term the main content relies on; an earned third-party article when competitors are visible and the brand is not; a backlink when the brand's page exists but is not cited. Give each a short title saying what to make or do. Most opportunities need none or one.
 - Earned assets (third_party_article, backlink) live on other sites: set their channel to "earned", decision to "create" and pageIndexes to empty.
@@ -111,7 +115,7 @@ Rules:
 - When BRAND RULES are given, every opportunity follows them: shape it to fit a rule, and when no opportunity for a cluster can, write the closest one that does, never one against a rule.`;
 
 /** @param {string[]} types - what an asset can be on the brand's site (assetTypes) */
-function buildSchema(count, types) {
+export function buildSchema(count, types) {
   return z.object({
     opportunities: z
       .array(
@@ -133,6 +137,24 @@ function buildSchema(count, types) {
           pageIndexes: z
             .array(z.number())
             .describe('The P indexes of the existing pages the decision is about'),
+          pageNotes: z
+            .array(
+              z.object({
+                // A note that doesn't read is dropped on its own (consideredPages).
+                pageIndex: z.number().catch(-1).describe('The P index of a listed page'),
+                reason: z
+                  .string()
+                  .catch('')
+                  .describe(
+                    `One plain sentence, under ${PAGE_NOTE_MAX} characters, on why the page was set aside`,
+                  ),
+              }),
+            )
+            .optional()
+            // Notes are a trail, never a reason to lose the opportunity:
+            // missing or malformed ones read as none.
+            .catch(undefined)
+            .describe('Why each listed page the decision does not act on was set aside'),
           assetType: z.enum(types).describe('What the primary content is'),
           supportingAssets: z
             .array(
@@ -774,7 +796,7 @@ ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
   }Year rule for titles and descriptions:
 ${yearRule()}
 
-Write every title and description in ${getLanguageName(brand.language)}.`;
+Write every title, description and page note in ${getLanguageName(brand.language)}.`;
 
   onProgress?.({ phase: 'analyzing', message: 'Generating opportunities with AI...' });
   const { object } = await generateObject({
@@ -845,6 +867,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
             // The decision, its pages and the assets stay as first made.
             ...(target.targetPages ? { targetPages: target.targetPages } : {}),
             ...(target.assets ? { assets: target.assets } : {}),
+            ...(target.consideredPages ? { consideredPages: target.consideredPages } : {}),
           },
           updated_at: new Date().toISOString(),
         })
@@ -873,6 +896,10 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
     }
 
     const c = clusterById.get(cand.id);
+    // The pages weighed and why (#2394), taken before buildAssets: an
+    // unusable decision there falls back to create with no pages, and the
+    // trail of what was considered has to survive that.
+    const considered = consideredPages(pagesFor.get(cand.id), opp.pageNotes, clean);
     const assets = buildAssets(
       {
         type: opp.assetType,
@@ -908,6 +935,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
         }),
         targetPages: primary.pages,
         assets,
+        ...(considered.length ? { consideredPages: markChosen(considered, primary.pages) } : {}),
         ...(alternativeOf || cand.angleOf
           ? {
               alternativeOf: {

@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { DisabledReason } from '@/components/ui/disabled-reason';
 import { buttonVariants } from '@/components/ui/button-variants';
 import {
   Dialog,
@@ -4472,20 +4473,25 @@ export function DraftEditor({
                 {failedRewrite ? t('agentFailed.rewriteText') : t('agentFailed.text')}
               </span>
               <span className="flex shrink-0 items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-7"
-                  // Used up, as the red strip above says: it would only fail again.
-                  disabled={
-                    !!aiUsedUp || agentBusy || restoring || !editor || (failedRewrite && !citedRead)
-                  }
-                  title={aiUsedUp ?? undefined}
-                  onClick={() => void (failedRewrite ? rewritePage() : startAgent())}
-                >
-                  {(starting || rewriting) && <WorkingDots className="ms-0" />}
-                  {t('agentFailed.retry')}
-                </Button>
+                <DisabledReason reason={aiUsedUp}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7"
+                    // Used up, as the red strip above says: it would only fail again.
+                    disabled={
+                      !!aiUsedUp ||
+                      agentBusy ||
+                      restoring ||
+                      !editor ||
+                      (failedRewrite && !citedRead)
+                    }
+                    onClick={() => void (failedRewrite ? rewritePage() : startAgent())}
+                  >
+                    {(starting || rewriting) && <WorkingDots className="ms-0" />}
+                    {t('agentFailed.retry')}
+                  </Button>
+                </DisabledReason>
                 <Button
                   variant="ghost"
                   size="icon-sm"

@@ -20,6 +20,7 @@ import createContentForTopics from './definitions/g16-create-content-for-topics.
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
 import { brandNoOf } from './action-code.js';
+import { priorityOnCreate } from './priority-data.js';
 
 export const TOPIC_OPPORTUNITY_ACTION_KIND = 'topic_opportunity';
 
@@ -136,6 +137,7 @@ export async function sendTopicOpportunityToActionCenter(topic, { suggestionIds,
     targetIds: keys,
   };
 
+  const impact = topicOpportunityImpact(demand);
   const { data: action, error } = await supabaseAdmin
     .from('actions')
     .insert({
@@ -143,11 +145,19 @@ export async function sendTopicOpportunityToActionCenter(topic, { suggestionIds,
       category: 'growth',
       kind: TOPIC_OPPORTUNITY_ACTION_KIND,
       definition_version: 1,
-      impact: topicOpportunityImpact(demand),
+      impact,
       payload,
       kpi_keys: KPI_KEYS,
       baseline: { demand, trackedPrompts: tracked.length },
       dedup_key: dedupKey,
+      // Scored as it is written, not "—" until the nightly pass.
+      ...(await priorityOnCreate({
+        brand_id: brandId,
+        kind: TOPIC_OPPORTUNITY_ACTION_KIND,
+        category: 'growth',
+        impact,
+        payload,
+      })),
     })
     .select('id, action_no, brand_no')
     .single();

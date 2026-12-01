@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback, useMemo } from 'react';
 import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useServerErrorText } from '@/hooks/use-server-error';
 import { createClient } from '@/lib/supabase/client';
 import {
   getPromptSets,
@@ -104,6 +105,7 @@ export default function PromptsPage() {
   // the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const serverError = useServerErrorText();
   // Prompts go under topics: with none, adding a prompt asks for a topic first,
   // on this brand's own Topics page (the active brand may be another).
   const addTopicHref = `/dashboard/brands/${brandId}/topics#add-topic`;
@@ -277,7 +279,7 @@ export default function PromptsPage() {
           })),
         });
         if ('error' in result) {
-          toast.error(result.error);
+          toast.error(serverError(result, result.error));
           return;
         }
         targetSetId = result.promptSet.id;
@@ -355,7 +357,7 @@ export default function PromptsPage() {
           prompts: [promptData],
         });
         if ('error' in result) {
-          toast.error(result.error);
+          toast.error(serverError(result, result.error));
           return;
         }
         waiting = !!result.waiting;

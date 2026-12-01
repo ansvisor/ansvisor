@@ -1,11 +1,11 @@
 ---
 title: Open an opportunity and act on it
 route: /dashboard/content
-keywords: [opportunity details, source data, why this score, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this]
+keywords: [opportunity details, source data, why this score, pages considered, another angle, mark as reviewed, dismiss opportunity, send to actions, new signal detected, write this]
 synonyms: [opportunity panel, opportunity page, act on an opportunity, follow an opportunity]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-11-29
+last_checked: 2026-11-29
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -27,7 +27,7 @@ An opportunity on one of your pages (optimize, expand, refresh and the like) sho
 
 An opportunity built for a group of prompts also shows:
 
-- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days.
+- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Older opportunities don't have it.
 - **Recommended Assets**: the main piece of work and any supporting ones. Each can go to the Action Center on its own.
 - **Opportunity Basket**: its prompts, and the searches AI engines ran for them.
 - **Why This Score**: demand counts 40%, the visibility gap 30%, the competitor gap 20% and intent 10%, measured over the last 30 days.
@@ -56,10 +56,10 @@ The panel's **…** menu holds the rest:
 
 - **Send to Plan**, for admins and managers: the opportunity goes to the top of the Content plan. Once it's a priority there, it reads **Open in Plan**.
 - **Another angle**, except on an opportunity sent from the Action Center.
-- **Send to Workflow**, which reads **Send Again** once it's sent.
+- **Send to Workflow**, which reads **Send to Workflow again** once it's sent.
 - **Copy All Data**.
 - **Mark as reviewed**, for a new opportunity: its status becomes Reviewed.
-- **Restore**, for an archived one: it comes back as New.
+- **Restore**, for an archived or a dismissed one: it comes back as New. Admins and managers restore a dismissed one.
 - **Dismiss**.
 
 ## Another angle

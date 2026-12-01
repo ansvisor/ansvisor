@@ -14,7 +14,10 @@ import {
 } from '@/lib/brand-visibility';
 import { menuSectionOf } from '@/lib/menu-access';
 import { cn } from '@/lib/utils';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useExtensionLinkTabs } from '@/components/extensions/extension-slot';
 
 /** Whether the active brand has Product Visibility as Visibility's fourth tab (hasProductVisibilityTab). */
 export function useProductVisibilityTab(): boolean {
@@ -33,6 +36,8 @@ export function useProductVisibilityTab(): boolean {
 export function BrandVisibilityTabLink({
   tab,
   onClick,
+  onFocus,
+  onPointerEnter,
   ...props
 }: { tab: BrandVisibilityTab } & Omit<ComponentProps<typeof Link>, 'href'>) {
   const pathname = usePathname();
@@ -59,7 +64,22 @@ export function BrandVisibilityTabLink({
     }
   };
 
-  return <Link {...props} href={href} onPointerEnter={read} onFocus={read} onClick={follow} />;
+  // The caller's own handlers run too (the sidebar reads the page ahead on them).
+  return (
+    <Link
+      {...props}
+      href={href}
+      onPointerEnter={(e) => {
+        onPointerEnter?.(e);
+        read();
+      }}
+      onFocus={(e) => {
+        onFocus?.(e);
+        read();
+      }}
+      onClick={follow}
+    />
+  );
 }
 
 /**
@@ -76,21 +96,32 @@ export function BrandVisibilityTabLink({
 export function BrandVisibilityTabs({
   current,
   prefetch = false,
+  extensionPath,
 }: {
   current: BrandVisibilityTab | null;
   prefetch?: boolean;
+  /**
+   * The extension page open now (/dashboard/x/<id>/<path>/…): its link tab
+   * shows selected. Unset, the address open now is used.
+   */
+  extensionPath?: string | null;
 }) {
   const t = useTranslations('brandVisibility.tabs');
   const products = useProductVisibilityTab();
+  // The menu's dot for each tab (Mentions' green…), as its submenu showed it.
+  const dots = useTabDots();
   const hiddenSections = useHiddenMenuSections();
+  const pathname = usePathname();
+  // An active extension's link tabs, after Visibility's own (none in the public build).
+  const extensionTabs = useExtensionLinkTabs(undefined, extensionPath ?? pathname);
   const tabs = BRAND_VISIBILITY_TABS.filter(({ id, href }) => {
     if (id === 'products' && !products) return false;
     const section = menuSectionOf(href);
     return !section || !hiddenSections.has(section);
   });
   return (
-    <nav aria-label={t('label')} className="flex gap-6 overflow-x-auto border-b">
-      {tabs.map(({ id }) => {
+    <nav aria-label={t('label')} className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}>
+      {tabs.map(({ id, href }) => {
         const active = id === current;
         return (
           <BrandVisibilityTabLink
@@ -98,17 +129,25 @@ export function BrandVisibilityTabs({
             tab={id}
             aria-current={active ? 'page' : undefined}
             prefetch={prefetch && !active}
-            className={cn(
-              '-mb-px shrink-0 border-b-2 pb-2 text-sm font-medium whitespace-nowrap transition-colors',
-              active
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )}
+            className={areaTabClass(active)}
           >
             {t(id)}
+            <TabDot dot={dots.dotOf(href)} />
           </BrandVisibilityTabLink>
         );
       })}
+      {extensionTabs.map(({ key, label, href, active }) => (
+        <Link
+          key={key}
+          href={href}
+          prefetch={false}
+          aria-current={active ? 'page' : undefined}
+          // The same look as Visibility's own tabs.
+          className={areaTabClass(active)}
+        >
+          {label}
+        </Link>
+      ))}
     </nav>
   );
 }

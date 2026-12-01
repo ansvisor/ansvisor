@@ -1,9 +1,12 @@
 /**
  * "How to find the best prompts": the Prompts page's guide (the (i) beside
  * its title), ten steps in the approved mockup's order. Each step opens where
- * it's done; a step is ticked only when the brand's data already shows it
- * (getting_started_facts, the read Today's Getting started makes). A step the
- * data can't show is never ticked: there's no manual check-off.
+ * it's done, in place; a step is ticked when the brand's data already shows
+ * it (getting_started_facts, the read Today's Getting started makes). So the
+ * guide can be finished (UX-11), a person can skip any step, and mark done
+ * the one the data can't show (More tracking); both are kept per brand in
+ * getting_started_steps, under a `prompts_guide_` key. The coming-soon steps
+ * aren't counted.
  */
 
 import type { GettingStartedFacts } from '@/lib/getting-started/steps';
@@ -46,6 +49,33 @@ export const PROMPTS_GUIDE_STEPS: readonly PromptsGuideStep[] = [
 ];
 
 /**
+ * The one tab every step opens in (UX-11): a step's page replaces the last
+ * one there, so the guide stays open beside it without a new tab per step.
+ */
+export const GUIDE_STEP_TARGET = 'ansvisor-prompts-guide';
+
+/** The steps the guide counts: every one but the coming-soon ones. */
+export const PROMPTS_GUIDE_COUNTED: readonly PromptsGuideStep[] = PROMPTS_GUIDE_STEPS.filter(
+  (step) => step.href !== null,
+);
+
+/** Steps the data never shows as done: a person marks them done instead of skipping. */
+export const PROMPTS_GUIDE_MARKED: ReadonlySet<PromptsGuideStepKey> = new Set(['moreTracking']);
+
+/**
+ * The getting_started_steps key a step's skip or mark is kept under: snake
+ * case, within the table's `^[a-z_]{1,40}$`, apart from Getting started's own.
+ */
+export function promptsGuideRecordKey(key: PromptsGuideStepKey): string {
+  return `prompts_guide_${key.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)}`;
+}
+
+/** Whether a key is one of the guide's counted steps, as a write is checked. */
+export function isPromptsGuideStep(key: string): key is PromptsGuideStepKey {
+  return PROMPTS_GUIDE_COUNTED.some((step) => step.key === key);
+}
+
+/**
  * The steps the brand's data shows as done:
  * - Search Console, Analytics: connected and mapped to the brand.
  * - AI traffic code: a visit from an AI assistant was logged.
@@ -65,5 +95,33 @@ export function promptsGuideDone(facts: GettingStartedFacts | null): Set<Prompts
   if (facts.contentCreated > 0 || facts.draftsCreated > 0) done.add('content');
   if (facts.draftsOptimized > 0) done.add('optimize');
   if (facts.audits > 0) done.add('audit');
+  for (const key of PROMPTS_GUIDE_MARKED) {
+    if (facts.records[promptsGuideRecordKey(key)] === 'done') done.add(key);
+  }
   return done;
+}
+
+/** The steps a person skipped (and that aren't done). */
+export function promptsGuideSkipped(facts: GettingStartedFacts | null): Set<PromptsGuideStepKey> {
+  const skipped = new Set<PromptsGuideStepKey>();
+  if (!facts) return skipped;
+  const done = promptsGuideDone(facts);
+  for (const { key } of PROMPTS_GUIDE_COUNTED) {
+    if (!done.has(key) && facts.records[promptsGuideRecordKey(key)] === 'skipped') {
+      skipped.add(key);
+    }
+  }
+  return skipped;
+}
+
+/** How far the guide has got: counted steps done or skipped, and whether that's all of them. */
+export function promptsGuideProgress(
+  done: ReadonlySet<PromptsGuideStepKey>,
+  skipped: ReadonlySet<PromptsGuideStepKey>,
+): { complete: number; total: number; finished: boolean } {
+  const total = PROMPTS_GUIDE_COUNTED.length;
+  const complete = PROMPTS_GUIDE_COUNTED.filter(
+    ({ key }) => done.has(key) || skipped.has(key),
+  ).length;
+  return { complete, total, finished: complete === total };
 }

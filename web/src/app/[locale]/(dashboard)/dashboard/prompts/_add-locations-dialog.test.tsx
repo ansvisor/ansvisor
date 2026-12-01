@@ -106,7 +106,7 @@ describe('AddLocationsDialog', () => {
     const text = await render({ promptId: 'p2', locations: ['TR'] });
     expect(text).toContain('Track in more locations');
     expect(text).toContain('Türkiye');
-    expect(text).toContain('152 → 153 of 200 tracked locations');
+    expect(text).toContain('152 → 153 of 200 prompt locations');
     expect(scope('prompt p2').checked).toBe(true);
     await act(async () => submit().click());
     expect(actions.bulkUpdatePromptLocations).toHaveBeenCalledWith(['p2'], 'add', ['TR']);
@@ -119,27 +119,27 @@ describe('AddLocationsDialog', () => {
   it("adds to no prompt when the cell's prompt is no longer shown, rather than to all", async () => {
     const text = await render({ promptId: 'gone', locations: ['TR'] });
     expect(scope('All 3 prompts shown').checked).toBe(false);
-    expect(text).toContain('152 → 152 of 200 tracked locations');
+    expect(text).toContain('152 → 152 of 200 prompt locations');
     expect(text).toContain('Choose the prompts to add these locations to.');
     expect(submit().disabled).toBe(true);
     await act(async () => scope('All 3 prompts shown').click());
-    expect(document.body.textContent).toContain('152 → 155 of 200 tracked locations');
+    expect(document.body.textContent).toContain('152 → 155 of 200 prompt locations');
     expect(submit().disabled).toBe(false);
   });
 
   it('prices a topic and every prompt shown', async () => {
     await render({ locations: ['TR', 'DE'] });
     expect(scope('All 3 prompts shown').checked).toBe(true);
-    expect(document.body.textContent).toContain('152 → 158 of 200 tracked locations');
+    expect(document.body.textContent).toContain('152 → 158 of 200 prompt locations');
     // The first topic, Buying, has one prompt; Delivery has two.
     await act(async () => scope('Topic').click());
-    expect(document.body.textContent).toContain('152 → 154 of 200 tracked locations');
+    expect(document.body.textContent).toContain('152 → 154 of 200 prompt locations');
     const topic = document.body.querySelector('select[aria-label="Topic"]') as HTMLSelectElement;
     await act(async () => {
       topic.value = 'Delivery';
       topic.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(document.body.textContent).toContain('152 → 156 of 200 tracked locations');
+    expect(document.body.textContent).toContain('152 → 156 of 200 prompt locations');
   });
 
   it('stops a choice past the limit in place, with the numbers and the plan’s way out', async () => {
@@ -150,8 +150,8 @@ describe('AddLocationsDialog', () => {
       planName: 'Growth',
     });
     const text = await render({ locations: ['TR'] });
-    expect(text).toContain('199 → 202 of 200 tracked locations');
-    expect(text).toContain('This needs 3 more tracked locations; 1 is left on your Growth plan.');
+    expect(text).toContain('199 → 202 of 200 prompt locations');
+    expect(text).toContain('This needs 3 more prompt locations; 1 is left on your Growth plan.');
     expect(text).toContain('Or add more tracking to your plan.');
     expect(submit().disabled).toBe(true);
     // Growth's way out: Billing's add-ons card, the next tier picked (00546).
@@ -188,14 +188,17 @@ describe('AddLocationsDialog', () => {
     prompts[0] = prompt('p1', ['US']);
   });
 
-  it("says what the server refused, and changes nothing it didn't save", async () => {
+  it("says what the server refused, in the UI's words, and changes nothing it didn't save", async () => {
     actions.bulkUpdatePromptLocations.mockResolvedValue({
       error: 'Your Growth plan allows up to 200 active prompt locations',
       code: 'plan_limit',
+      limit: 'locations',
     });
     await render({ promptId: 'p1', locations: ['TR'] });
     await act(async () => submit().click());
-    expect(document.body.textContent).toContain('Your Growth plan allows up to 200');
+    // From the messages (UX-17), not the server's English sentence.
+    expect(document.body.textContent).toContain("Your plan's prompt locations are full");
+    expect(document.body.textContent).not.toContain('Your Growth plan allows up to 200');
     expect(onDone).not.toHaveBeenCalled();
   });
 
@@ -250,8 +253,8 @@ describe('AddLocationsDialog', () => {
     it('prices a column stop: what goes, what the plan gets back, and who keeps it', async () => {
       const text = await render({ mode: 'remove', locations: ['US'] }, tracked);
       // p2 loses the US; p1 has no other location, so it keeps it.
-      expect(text).toContain('Removes 1 tracked location from 1 prompt · frees 1 plan location');
-      expect(text).toContain('152 → 151 of 200 tracked locations');
+      expect(text).toContain('Removes 1 prompt location from 1 prompt · frees 1 on your plan');
+      expect(text).toContain('152 → 151 of 200 prompt locations');
       expect(text).toContain(
         '1 prompt is tracked only in these locations, so it keeps them: a prompt needs at least one location.',
       );
@@ -269,7 +272,7 @@ describe('AddLocationsDialog', () => {
 
     it("counts a paused prompt's locations as removed but frees none on the plan", async () => {
       const text = await render({ mode: 'remove', locations: ['DE'] }, tracked);
-      expect(text).toContain('Removes 2 tracked locations from 2 prompts · frees 1 plan location');
+      expect(text).toContain('Removes 2 prompt locations from 2 prompts · frees 1 on your plan');
     });
 
     it("won't take a prompt's last location", async () => {
@@ -284,7 +287,7 @@ describe('AddLocationsDialog', () => {
     it('stops it for one prompt from its cell', async () => {
       await render({ mode: 'remove', promptId: 'p2', locations: ['DE'] }, tracked);
       expect(document.body.textContent).toContain(
-        'Removes 1 tracked location from 1 prompt · frees 1 plan location',
+        'Removes 1 prompt location from 1 prompt · frees 1 on your plan',
       );
       await act(async () => stopSubmit().click());
       expect(actions.bulkUpdatePromptLocations).toHaveBeenCalledWith(['p2'], 'remove', ['DE']);

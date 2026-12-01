@@ -75,10 +75,10 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => answer(url, i
 async function settle() {
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
-async function render(role: TeamRole = 'manager') {
+async function render(role: TeamRole = 'manager', locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
           <AgentCenter now={NOW} timeZone="UTC" />
         </RoleProvider>
@@ -190,6 +190,13 @@ describe('AgentsList (Agent Center › Your agents)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('writes the next and last run in the interface language', async () => {
+    await render('manager', 'tr');
+    const [first] = cards();
+    expect(cell(first, 'nextRun')).toBe('Next runPzt 09:00');
+    expect(cell(first, 'lastRun')).toContain('Today 09:14');
   });
 
   it("shows each card's state, skills, triggers, next run, scope, last run and outcomes", async () => {
@@ -333,13 +340,26 @@ describe('AgentsList (Agent Center › Your agents)', () => {
             { status: 202 },
           )
         : Response.json({ ok: true, ...page });
+    page.agents[0] = { ...page.agents[0], runBrands: 1 };
     await render();
     await click(cards()[0].querySelector<HTMLElement>('[data-action="agents.run"]')!);
+    // It asks first (UX-03): nothing is queued before the yes.
+    const dialog = document.body.querySelector('[data-slot="agent-run-dialog"]');
+    expect(dialog?.textContent).toContain('Runs on 1 brand');
+    expect(dialog?.textContent).toContain("Uses your plan's AI usage");
+    expect(fetchMock).not.toHaveBeenCalledWith(
+      `/api/chat/agents/${AGENT_ID}/run`,
+      expect.anything(),
+    );
+    await click(document.body.querySelector<HTMLElement>('[data-action="agent.runConfirm"]')!);
     expect(fetchMock).toHaveBeenCalledWith(
       `/api/chat/agents/${AGENT_ID}/run`,
       expect.objectContaining({ method: 'POST' }),
     );
-    expect(toast).toHaveBeenCalledWith('Run queued for Ansvisor');
+    expect(toast).toHaveBeenCalledWith(
+      'Run queued for Ansvisor',
+      expect.objectContaining({ action: expect.objectContaining({ label: 'Open runs' }) }),
+    );
     expect(listCalls()).toHaveLength(2);
   });
 
@@ -553,8 +573,10 @@ describe('Action Center › Agents', () => {
     expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
     expect(cards()).toHaveLength(2);
     // Ask Chat to make one only fills Chat's box: the person reads it and sends it.
+    // An icon named on hover (the redesign's header), named for screen readers too.
     const ask = action('agents.askChat')[0];
-    expect(ask.textContent).toBe('Ask Chat to make one');
+    expect(ask.textContent).toBe('');
+    expect(ask.getAttribute('aria-label')).toBe('Ask Chat to make one');
     expect(ask.getAttribute('href')).toBe(
       `/dashboard/chat?${new URLSearchParams({
         compose:

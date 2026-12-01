@@ -82,6 +82,40 @@ afterEach(() => {
   container.remove();
 });
 
+describe('the two rows', () => {
+  const cards = (row: string) => [
+    ...container.querySelectorAll<HTMLElement>(`[data-slot="${row}"] > [data-slot="card"]`),
+  ];
+  const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
+
+  it('put four larger cards first and five smaller below, as in the mockup', () => {
+    render(plan(47, 50));
+    const main = cards('kpi-row-main');
+    const more = cards('kpi-row-more');
+    expect(main.map(label)).toEqual(['Visibility', 'Mentions', 'Citations', 'Net sentiment']);
+    expect(more.map(label)).toEqual([
+      'Tracked prompts',
+      'Coverage',
+      'Share of voice',
+      'Avg. position',
+      'Citation rate',
+    ]);
+    expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
+    expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
+  });
+
+  it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {
+    render(plan(47, 50));
+    const tracked = cards('kpi-row-more')[0];
+    expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      '47 of 50 active prompt locations used',
+    );
+    expect(tracked.getAttribute('aria-label')).toBe('Tracked prompts: open Prompts');
+    act(() => tracked.click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/prompts');
+  });
+});
+
 describe('the Tracked prompts card', () => {
   it('says how many more prompts or locations the plan can take', () => {
     render(plan(47, 50));
@@ -195,6 +229,29 @@ describe('"How is this calculated?" on the cards', () => {
     expect(
       document.querySelector('[role="dialog"] [data-active]')?.getAttribute('data-formula-section'),
     ).toBe('mentions');
+  });
+});
+
+describe('"See answers" on Visibility and Mentions', () => {
+  const see = (label: string) =>
+    container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+
+  it('says how many answers each counts and opens them, not the card', () => {
+    render(plan(47, 50));
+    const lines = [...container.querySelectorAll('[data-slot="kpi-see-answers"]')].map(
+      (b) => b.parentElement!.textContent,
+    );
+    expect(lines).toEqual(['Based on 120 answers·See answers', '80 answers name you·See answers']);
+    act(() => see('Visibility: see the answers behind it')!.click());
+    expect(onBreakdown).toHaveBeenLastCalledWith('visibility', 'answers');
+    act(() => see('Mentions: see the answers behind it')!.click());
+    expect(onBreakdown).toHaveBeenLastCalledWith('mentions', 'answers');
+    expect(onNavigate).not.toHaveBeenCalled();
+  });
+
+  it('is left out with no answers to list', () => {
+    render(plan(47, 50), { totalResults: 0, mentioningResults: 0 });
+    expect(container.querySelector('[data-slot="kpi-see-answers"]')).toBeNull();
   });
 });
 

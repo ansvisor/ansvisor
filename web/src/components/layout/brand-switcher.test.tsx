@@ -43,8 +43,14 @@ const role = vi.hoisted(() => ({ canManage: true }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
 const setDemoHidden = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/demo/demo-client', () => ({ setDemoHidden }));
+const explore = vi.fn(async () => {});
+vi.mock('@/hooks/use-explore-demo', () => ({
+  useExploreDemo: () => ({ explore, opening: false, setupDialog: { setup: null } }),
+}));
+vi.mock('@/components/demo/demo-setup-dialog', () => ({ DemoSetupDialog: () => null }));
 const getBrandById = vi.hoisted(() => vi.fn());
-vi.mock('@/lib/actions/brand', () => ({ getBrandById }));
+const getBrandRoom = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/brand', () => ({ getBrandById, getBrandRoom }));
 const toastError = vi.hoisted(() => vi.fn());
 vi.mock('sonner', () => ({ toast: { error: toastError, success: vi.fn() } }));
 
@@ -112,6 +118,7 @@ beforeEach(() => {
   refresh.mockReset();
   setDemoHidden.mockReset();
   getBrandById.mockReset();
+  getBrandRoom.mockReset().mockResolvedValue({ full: false });
   toastError.mockReset();
   nav.pathname = '/dashboard/content';
   role.canManage = true;
@@ -138,15 +145,16 @@ describe('BrandSwitcher', () => {
     expect(onNavigate).toHaveBeenCalled();
   });
 
-  it('lists the brands, then all brands and a new one', async () => {
+  it('lists the brands, then all brands, a new one and the demo brand', async () => {
     await render();
     const items = await openMenu();
-    expect(items).toHaveLength(4);
+    expect(items).toHaveLength(5);
     expect(items[0].textContent).toContain('acme.example');
     expect(items[1].textContent).toContain('globex.example');
     expect(items.slice(2).map((i) => i.textContent?.trim())).toEqual([
       'Show My All Brands',
       'Add Brand',
+      'Show the demo brand',
     ]);
     await act(async () => items[2].click());
     expect(push).toHaveBeenCalledWith('/dashboard/brands');
@@ -174,6 +182,45 @@ describe('BrandSwitcher', () => {
     await render();
     const items = await openMenu();
     await act(async () => items[3].click());
+    expect(push).toHaveBeenCalledWith('/dashboard/brands/new');
+  });
+
+  it("says a full plan's brand limit before the form, with the way to more (UX-09)", async () => {
+    getBrandRoom.mockResolvedValue({
+      full: true,
+      max: 1,
+      planName: 'Starter',
+      upgrade: 'billing',
+    });
+    await render();
+    await act(async () => (await openMenu())[3].click());
+    expect(getBrandRoom).toHaveBeenCalledOnce();
+    expect(push).not.toHaveBeenCalled();
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain("Your plan's brands are full");
+    expect(dialog.textContent).toContain('Your Starter plan includes 1 brand');
+    const upgrade = [...dialog.querySelectorAll('a')].find((a) => a.textContent === 'Upgrade plan');
+    expect(upgrade?.getAttribute('href')).toBe('/dashboard/settings?tab=billing');
+  });
+
+  it('offers Growth a brand added to its plan, and opens the form when the check fails', async () => {
+    getBrandRoom.mockResolvedValue({ full: true, max: 4, planName: 'Growth', upgrade: 'add_on' });
+    await render();
+    await act(async () => (await openMenu())[3].click());
+    const dialog = document.querySelector('[role="dialog"]')!;
+    expect(dialog.textContent).toContain('Your Growth plan includes 4 brands');
+    const addOn = [...dialog.querySelectorAll('a')].find(
+      (a) => a.textContent === 'Add a brand to your plan',
+    );
+    expect(addOn?.getAttribute('href')).toBe('/dashboard/settings/billing#plan-add-ons');
+
+    // A failed check never blocks: the form opens and creating the brand still checks.
+    act(() => root.unmount());
+    document.body.replaceChildren(container);
+    root = createRoot(container);
+    getBrandRoom.mockRejectedValue(new Error('offline'));
+    await render();
+    await act(async () => (await openMenu())[3].click());
     expect(push).toHaveBeenCalledWith('/dashboard/brands/new');
   });
 
@@ -307,5 +354,26 @@ describe('BrandSwitcher and the demo brand', () => {
     await render(false, false, { demoBrand: { id: 'demo', hidden: true } });
     items = await openMenu();
     expect(labels(items)).not.toContain('Show the demo brand');
+  });
+});
+
+describe('BrandSwitcher in a workspace without a demo brand', () => {
+  it('offers Show the demo brand to an admin or a manager, which makes and opens it', async () => {
+    store.brands = [brand('b1', 'Acme')];
+    await render(false, false, { demoBrand: null });
+    const items = await openMenu();
+    const show = items.find((i) => i.textContent?.trim() === 'Show the demo brand');
+    expect(show).toBeDefined();
+    await act(async () => show!.click());
+    expect(explore).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't offer it to a person who can't manage brands", async () => {
+    store.brands = [brand('b1', 'Acme')];
+    role.canManage = false;
+    await render(false, false, { demoBrand: null });
+    const items = await openMenu();
+    expect(items.some((i) => i.textContent?.trim() === 'Show the demo brand')).toBe(false);
+    role.canManage = true;
   });
 });

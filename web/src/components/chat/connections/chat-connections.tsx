@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink, Loader2, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { AskAdminButton } from '@/components/chat-access/ask-admin-button';
@@ -21,6 +21,7 @@ import { CONTACT_SALES_URL } from '@/config/plans';
 import { Link } from '@/i18n/navigation';
 import { setBrandGaProperty, setBrandGscProperty } from '@/lib/actions/integrations';
 import type { ConnectionCategory, ConnectionRecord } from '@/lib/chat/connections';
+import { intlLocaleOf } from '@/lib/format';
 import { disconnectFramer } from '@/lib/framer-client';
 import { disconnectWebflow } from '@/lib/webflow-client';
 import { disconnectWix } from '@/lib/wix-client';
@@ -194,7 +195,13 @@ export function ChatConnections() {
                 className="h-8 ps-8 text-[13px]"
               />
             </div>
-            {(['all', ...CATEGORIES] as const).map((key) => (
+            {(
+              [
+                'all',
+                // A category with no tool listed (its tools are all to come) has no chip.
+                ...CATEGORIES.filter((key) => read.connections.some((row) => row.category === key)),
+              ] as const
+            ).map((key) => (
               <button
                 key={key}
                 type="button"
@@ -259,10 +266,10 @@ export function ChatConnections() {
   );
 }
 
-/** "Oct 2", or "Oct 2, 2025" for another year. */
-function dayOf(iso: string): string {
+/** "Oct 2", or "Oct 2, 2025" for another year, in the interface language. */
+function dayOf(iso: string, locale: string): string {
   const date = new Date(iso);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(intlLocaleOf(locale), {
     month: 'short',
     day: 'numeric',
     ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
@@ -279,13 +286,14 @@ function ConnectionCard({
   onDisconnect: () => void;
 }) {
   const t = useTranslations('chatConnections');
+  const locale = useLocale();
   const name = t(`tools.${row.key}.name`);
   const on = row.status === 'connected' || row.status === 'failing';
   const facts = on
     ? [
         row.account,
         row.connectedBy ? t('card.by', { name: row.connectedBy }) : null,
-        row.connectedAt ? dayOf(row.connectedAt) : null,
+        row.connectedAt ? dayOf(row.connectedAt, locale) : null,
         row.access ? t(`access.${row.access}`) : null,
       ].filter(Boolean)
     : [];

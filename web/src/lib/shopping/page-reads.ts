@@ -1,5 +1,6 @@
 import { listCatalogSources } from '@/lib/actions/catalog';
 import { getMerchantCenterOffered } from '@/lib/actions/integrations';
+import { timed } from '@/lib/perf/read-timing';
 import {
   getResellerPriceAlerts,
   getShoppingMerchantSplit,
@@ -45,8 +46,10 @@ export async function getShoppingDestinations(
   filters: ShoppingFilters,
 ): Promise<ShoppingDestinationsRead> {
   const [split, priceAlerts] = await Promise.all([
-    getShoppingMerchantSplit(brandId, filters).catch(() => null),
-    getResellerPriceAlerts(brandId, filters).catch(() => [] as ResellerPriceAlert[]),
+    timed('merchantSplit', () => getShoppingMerchantSplit(brandId, filters)).catch(() => null),
+    timed('priceAlerts', () => getResellerPriceAlerts(brandId, filters)).catch(
+      () => [] as ResellerPriceAlert[],
+    ),
   ]);
   return { split, priceAlerts };
 }

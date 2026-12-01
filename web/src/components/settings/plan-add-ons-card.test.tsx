@@ -82,13 +82,13 @@ const SLOTS_PRICE = { listCents: 0, percentOff: 0, discountCents: 0, next: null 
 let container: HTMLDivElement;
 let root: Root;
 
-async function render(view: Partial<PlanAddOnsView> | null = {}) {
+async function render(view: Partial<PlanAddOnsView> | null = {}, locale = 'en') {
   api.read.mockResolvedValue(
     view === null ? { ok: false, failure: 'failed' } : { ok: true, addOns: { ...VIEW, ...view } },
   );
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <PlanAddOnsCard />
       </NextIntlClientProvider>,
     );
@@ -131,6 +131,11 @@ describe('the add-ons card', () => {
     expect(text).toContain('10x AI usage');
   });
 
+  it('writes the renewal day in the interface language', async () => {
+    await render({}, 'tr');
+    expect(container.textContent).toContain('until your plan renews on 29 Kas 2026');
+  });
+
   it('says what is due today on the button, and marks the plan as already paid', async () => {
     api.preview.mockResolvedValue({
       ok: true,
@@ -155,7 +160,9 @@ describe('the add-ons card', () => {
     });
     expect(api.preview).toHaveBeenCalledWith({ trackingUnits: 0, extraBrands: 1, topUp: 0 });
     expect(byText('Review and pay')?.textContent).toBe('Review and pay $46.88');
-    expect(container.textContent).toContain('Due today: $46.88 for the added items');
+    expect(container.textContent).toContain(
+      'Due today: $46.88, only for the days left until Nov 29, 2026. From Nov 29, 2026, you pay the monthly total above.',
+    );
   });
 
   it('reviews the whole cart with Stripe’s figures, then pays it once', async () => {
@@ -195,6 +202,107 @@ describe('the add-ons card', () => {
     });
     expect(refresh).toHaveBeenCalled();
     expect(api.read).toHaveBeenCalledTimes(2);
+    // After the reload that shows the new add-ons, the cart still says what was paid.
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toContain('Payment complete');
+    expect(notice.textContent).toContain('Added: 3 brands, Extra tracking, 10x AI usage top-up.');
+    expect(notice.textContent).toContain('Charged today: $558.');
+  });
+
+  it('says what was removed and that nothing more is charged', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 4 },
+      dueTodayCents: -2000,
+      totalCents: 24900,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    api.apply.mockResolvedValue({ ok: true, changed: true, limits: { prompts: 200, brands: 4 } });
+    await render({ slots: { ...SLOTS, platforms: [{ ...SLOTS.platforms[1], units: 1 }] } });
+    await click(document.querySelector<HTMLElement>('[aria-label="100 fewer Claude slots"]')!);
+    await click(byText('Review and pay'));
+    await click(
+      [...document.querySelectorAll<HTMLElement>('button')].find(
+        (b) => b.textContent === 'Confirm',
+      ),
+    );
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.textContent).toContain('Change saved');
+    expect(notice.textContent).toContain('Removed: 100 Claude slots.');
+    expect(notice.textContent).not.toContain('Charged today');
+  });
+
+  it('makes a failed payment plain, and nothing changes', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 5 },
+      dueTodayCents: 2500,
+      totalCents: 27400,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    api.apply.mockResolvedValue({
+      ok: false,
+      failure: 'payment_failed',
+      message: 'Your card was declined.',
+    });
+    await render();
+    await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
+    await click(byText('Review and pay'));
+    await click(
+      [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+        b.textContent?.startsWith('Pay'),
+      ),
+    );
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Not completed: nothing was changed or charged');
+    expect(notice.textContent).toContain('Your card was declined.');
+    expect(api.read).toHaveBeenCalledTimes(1);
+  });
+
+  it('never says nothing was charged when Pay couldn’t be confirmed, and reads again', async () => {
+    api.preview.mockResolvedValue({
+      ok: true,
+      changed: true,
+      limits: { prompts: 200, brands: 5 },
+      dueTodayCents: 2500,
+      totalCents: 27400,
+      currency: 'usd',
+      interval: 'month',
+      prorationDate: 1_800_000_000,
+      slots: {},
+      slotsPrice: SLOTS_PRICE,
+      slotsWaiting: [],
+    });
+    api.apply.mockResolvedValue({ ok: false, failure: 'unconfirmed' });
+    await render();
+    await click(document.querySelector<HTMLElement>('[aria-label="One brand more"]')!);
+    await click(byText('Review and pay'));
+    await click(
+      [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+        b.textContent?.startsWith('Pay'),
+      ),
+    );
+    const notice = container.querySelector('[data-slot="add-ons-notice"]')!;
+    expect(notice.getAttribute('role')).toBe('alert');
+    expect(notice.textContent).toContain('Payment not confirmed');
+    expect(notice.textContent).toContain('Check your invoices on Billing before you try again');
+    expect(notice.textContent).not.toContain('nothing was changed or charged');
+    // It may have gone through: the add-ons are read again, the notice stays.
+    expect(api.read).toHaveBeenCalledTimes(2);
   });
 
   it('says why a change is refused, with the numbers when it is below use', async () => {
@@ -207,7 +315,7 @@ describe('the add-ons card', () => {
     await render({ current: { trackingUnits: 1000, extraBrands: 2 } });
     await click(byText('+100 prompt locations'));
     await click(byText('Review and pay'));
-    expect(container.textContent).toContain(
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain(
       'You use 950 prompt locations and 6 brands; the new limits are 300 and 6.',
     );
   });
@@ -248,7 +356,7 @@ describe('the add-ons card', () => {
   it('sells tracking slots in a table, with the volume discount worked out as you pick', async () => {
     await render({ slots: SLOTS });
     const text = () => container.textContent ?? '';
-    expect(text()).toContain('Buy extra tracking credits');
+    expect(text()).toContain('Buy extra slots');
     expect(text()).toContain('Growth includes 250 slots on each standard platform.');
     expect(text()).toContain('In your plan');
     // The Extra slots header explains a slot on hover, from an (i) button.
@@ -292,6 +400,100 @@ describe('the add-ons card', () => {
     expect(dialog).toContain('Volume discount (0.37%)−$2 a month');
   });
 
+  it('shows the volume discount as a step bar, filled to the extra tracking picked, with the next step', async () => {
+    await render({ slots: SLOTS });
+    const fill = () =>
+      document.querySelector<HTMLElement>('[data-slot="slots-step-fill"]')!.style.width;
+    const steps = () =>
+      [...document.querySelectorAll('[data-slot="slots-step-bar"] ol li')].map((li) => [
+        li.textContent,
+        li.getAttribute('aria-current'),
+      ]);
+    expect(fill()).toBe('0%');
+    expect(steps()).toEqual([
+      ['$0base', null],
+      ['$5005% off', null],
+      ['$1,00010% off', null],
+      ['$2,00015% off', null],
+      ['$4,00020% off', null],
+    ]);
+    expect(container.textContent).toContain(
+      'Add $500 more a month for 5% off the part above $500.',
+    );
+
+    const more = document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!;
+    for (let i = 0; i < 9; i++) await click(more);
+    // $540 a month: the first stretch full, then $40 of the $500 to the next step.
+    expect(fill()).toBe('21.6%');
+    expect(steps()[1]).toEqual(['$5005% off', 'step']);
+    expect(container.textContent).toContain(
+      'Add $460 more a month for 10% off the part above $1,000.',
+    );
+    // How the steps work, on the (i) beside it, a step a sentence.
+    const how = document.querySelector<HTMLElement>(
+      'button[aria-label="How the volume discount works"]',
+    )!;
+    expect(document.getElementById(how.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Each step takes its rate off the part above it: 5% off above $500/mo. 10% off above $1,000/mo. 15% off above $2,000/mo. 20% off above $4,000/mo.',
+    );
+  });
+
+  it('lists the platforms in the plan, then those to add, with the same columns and steppers', async () => {
+    await render({ slots: SLOTS });
+    const group = (slot: string) =>
+      [...document.querySelectorAll(`tbody[data-slot="${slot}"] tr`)].map(
+        (tr) => tr.getAttribute('data-platform') ?? tr.textContent,
+      );
+    expect(group('slots-included')).toEqual(['Included in your plan', 'chatgpt-web']);
+    expect(group('slots-add')).toEqual(['Add a platform', 'claude-web']);
+    for (const platform of ['ChatGPT', 'Claude']) {
+      expect(document.querySelector(`[aria-label="100 more ${platform} slots"]`)).not.toBeNull();
+      expect(document.querySelector(`[aria-label="100 fewer ${platform} slots"]`)).not.toBeNull();
+      expect(document.querySelector(`[aria-label="Extra slots on ${platform}"]`)).not.toBeNull();
+    }
+    expect(document.querySelectorAll('thead th')).toHaveLength(5);
+  });
+
+  it('says the slots in short, what a slot is on the (i), and asks to pay once', async () => {
+    await render({ slots: SLOTS });
+    const description = container.querySelector(
+      '[data-slot="plan-slots"] [data-slot="card-description"]',
+    )!;
+    expect(description.querySelector('span')?.textContent).toBe(
+      'Growth includes 250 slots on each standard platform.',
+    );
+    const tip = description.querySelector<HTMLElement>('button[aria-label="What is a slot?"]')!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'Choose extra slots on any platform; you can lower any of them, down to 0. 1 slot = 1 prompt tracked in 1 location on that platform, every day.',
+    );
+    expect(
+      [...document.querySelectorAll('button')].filter((b) =>
+        b.textContent?.startsWith('Review and pay'),
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('shows the answers a month and price per 1,000 the picked slots give', async () => {
+    await render({ slots: SLOTS });
+    expect(container.textContent).not.toContain('answers a month');
+    await click(document.querySelector<HTMLElement>('[aria-label="100 more Claude slots"]')!);
+    // 250 + 100 slots a day × 30 days; $249 + $60 over 10,500 answers.
+    expect(container.textContent).toContain('Up to 10,500 answers a month · $29.43 per 1,000');
+  });
+
+  it('tells the page what it read', async () => {
+    const onRead = vi.fn();
+    api.read.mockResolvedValue({ ok: true, addOns: { ...VIEW, slots: SLOTS } });
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <PlanAddOnsCard onRead={onRead} />
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(onRead).toHaveBeenCalledWith(expect.objectContaining({ slots: SLOTS }));
+  });
+
   it('takes a platform out of the cart with ×, and undoes everything', async () => {
     await render({ slots: { ...SLOTS, platforms: [{ ...SLOTS.platforms[1], units: 3 }] } });
     const cart = () => document.querySelector('[data-slot="add-ons-cart"]')!.textContent ?? '';
@@ -318,7 +520,7 @@ describe('the add-ons card', () => {
   it('lets Enterprise buy slots, extra brands and top-ups, not the retired tiers', async () => {
     await render({ state: 'enterprise', planId: 'enterprise', slots: SLOTS, tiers: [] });
     const text = container.textContent ?? '';
-    expect(text).toContain('Buy extra tracking credits');
+    expect(text).toContain('Buy extra slots');
     expect(text).toContain('Enterprise plan');
     expect(text).toContain('Extra brands');
     expect(text).toContain('AI usage top-up');
@@ -427,5 +629,19 @@ describe('the add-ons card', () => {
   it('says when it can’t be read', async () => {
     await render(null);
     expect(container.textContent).toContain('Couldn’t read your add-ons.'.replace('’', "'"));
+  });
+});
+
+describe('stepBarFill', () => {
+  it('gives each stretch between two steps an equal part of the bar', async () => {
+    const { stepBarFill } = await import('./plan-slots-section');
+    expect(stepBarFill(0)).toBe(0);
+    expect(stepBarFill(25_000)).toBe(10);
+    expect(stepBarFill(50_000)).toBe(20);
+    expect(stepBarFill(75_000)).toBe(30);
+    expect(stepBarFill(300_000)).toBe(70);
+    expect(stepBarFill(400_000)).toBe(80);
+    expect(stepBarFill(800_000)).toBe(100);
+    expect(stepBarFill(5_000_000)).toBe(100);
   });
 });

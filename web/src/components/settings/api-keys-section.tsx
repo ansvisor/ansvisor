@@ -36,6 +36,8 @@ import {
   mcpClientSnippet,
   type McpClient,
 } from '@/lib/mcp/client-setup';
+import { getMcpEndpoint } from '@/lib/mcp/endpoint';
+import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 
 interface ApiKey {
   id: string;
@@ -44,13 +46,6 @@ interface ApiKey {
   last_used_at: string | null;
   revoked_at: string | null;
   created_at: string;
-}
-
-const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '') ?? '';
-
-function getMcpEndpoint(): string {
-  const appUrl = configuredAppUrl || (typeof window !== 'undefined' ? window.location.origin : '');
-  return `${appUrl}/api/mcp`;
 }
 
 const MCP_GUIDE_URL = `${siteConfig.links.docs}/guides/mcp-server`;
@@ -71,20 +66,21 @@ export function ApiKeysSection() {
   const [client, setClient] = useState<McpClient>('claude-code');
   // Whether apps can connect by signing in (MCP over OAuth): the Connected apps card says.
   const [appSignIn, setAppSignIn] = useState(false);
+  const openConnect = useConnectAiAppsStore((s) => s.openFor);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/keys');
       const body = (await res.json()) as { keys?: ApiKey[]; error?: string };
-      if (!res.ok) throw new Error(body.error || 'Failed to load');
+      if (!res.ok) throw new Error(body.error || t('apiKeys_loadFailed'));
       setKeys(body.keys ?? []);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to load');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     load();
@@ -103,13 +99,13 @@ export function ApiKeysSection() {
         key?: ApiKey & { token: string };
         error?: string;
       };
-      if (!res.ok || !body.key) throw new Error(body.error || 'Failed to create');
+      if (!res.ok || !body.key) throw new Error(body.error || t('apiKeys_createFailed'));
       setRevealedToken(body.key.token);
       setNewName('');
       setCreateOpen(false);
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to create');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_createFailed'));
     } finally {
       setCreating(false);
     }
@@ -120,18 +116,18 @@ export function ApiKeysSection() {
       const res = await fetch(`/api/keys/${id}`, { method: 'DELETE' });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error || 'Failed to revoke');
+        throw new Error(body.error || t('apiKeys_revokeFailed'));
       }
-      toast.success('Key revoked');
+      toast.success(t('apiKeys_revokedToast'));
       await load();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke');
+      toast.error(err instanceof Error ? err.message : t('apiKeys_revokeFailed'));
     }
   };
 
   const copy = async (text: string) => {
     await navigator.clipboard.writeText(text);
-    toast.success('Copied to clipboard');
+    toast.success(t('apiKeys_copied'));
   };
 
   const keysCard = (
@@ -175,6 +171,15 @@ export function ApiKeysSection() {
               ),
             })}
           </p>
+          {/* The Connect AI apps window: each app's steps, Claude and ChatGPT first. */}
+          <button
+            type="button"
+            data-action="connect-ai-apps.open"
+            onClick={() => openConnect()}
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            {t('apiKeys_setupSteps')}
+          </button>
           {/* MCP per plan (DECISIONS S): the server refuses the writes, this says so first. */}
           {isCloud() && (
             <p data-slot="mcp-plan-note" className="text-muted-foreground">
@@ -376,7 +381,7 @@ export function ApiKeysSection() {
   // Connected apps (MCP over OAuth) first: hidden while app sign-in is off.
   return (
     <div className="space-y-6">
-      <ConnectedAppsCard endpoint={mcpEndpoint} onAvailable={setAppSignIn} />
+      <ConnectedAppsCard onAvailable={setAppSignIn} />
       {keysCard}
     </div>
   );

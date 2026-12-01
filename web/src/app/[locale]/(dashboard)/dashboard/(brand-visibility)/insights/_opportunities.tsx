@@ -1,24 +1,32 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useFailureToast } from '@/hooks/use-failure-toast';
-import { ArrowRight, Loader2, MessageCircle, Tag } from 'lucide-react';
+import { ArrowRight, ChevronDown, Loader2, MessageCircle, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { numberFormat } from '@/lib/number-format';
-import { trackSuggestions } from '@/lib/actions/prompt-suggestions';
+import { cn } from '@/lib/utils';
+import { formatRegionDisplay } from '@/lib/region';
+import { ADD_ONS_HREF } from '@/lib/billing/add-on-links';
+import { getLocationQuota, type LocationQuota } from '@/lib/actions/prompt';
+import { trackSuggestions, type TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { sendTopicOpportunityToActionCenter } from '@/lib/actions/topic';
 import { generateOpportunitiesOnDemand, getGenerationJobStatus } from '@/lib/actions/content';
 import { waitForContentJob } from '@/lib/content-job';
-import { openPendingTab } from '@/lib/pending-tab';
 import type { ContentUsage } from '@/lib/content-usage';
 import {
   contentLeft,
+  inBatches,
+  LOCATIONS_PER_SUGGESTION,
+  locationRoom,
   opportunities,
+  preselected,
   secondaryBlock,
   topicStandings,
   type Opportunity,
@@ -43,9 +51,10 @@ const TRACKED_HREF = '/dashboard/prompts/tracked';
 
 /**
  * Opportunities (VIS-011), as in the v2 mockup: what to track next, from the
- * stored prompt suggestions. A topic item tracks all its suggested prompts
- * (Track 23), a prompt item the one. Both stay within the plan's prompt
- * locations: the server checks every prompt and stops when they're full.
+ * stored prompt suggestions. A topic item opens inline for review: its
+ * suggested prompts, ticked, and what tracking them uses of the plan's prompt
+ * locations (one each, at the brand's location); a prompt item tracks the
+ * one. Past the room left, prompts wait for a spot, as everywhere else.
  * Beside Track, a topic item sends a Growth action to the Action Center, and
  * a prompt item has content written for its topic (the Content quota).
  */
@@ -94,6 +103,27 @@ export function Opportunities({
   const topicFirst = useTopicFirstDialog();
   // A full plan doesn't stop Track; the prompts wait for a spot.
   const showWaiting = useWaitingForSpotToast();
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  // The organization's prompt locations: undefined while loading, null when unread.
+  const [quota, setQuota] = useState<LocationQuota | null | undefined>(undefined);
+  const [quotaVersion, setQuotaVersion] = useState(0);
+  // The topic open for review, and the suggestions ticked in it.
+  const [reviewing, setReviewing] = useState<string | null>(null);
+  const [picked, setPicked] = useState<ReadonlySet<string>>(new Set());
+  const panelPrefix = useId();
+
+  useEffect(() => {
+    let cancelled = false;
+    getLocationQuota(brandId)
+      .then((q) => !cancelled && setQuota(q))
+      .catch(() => !cancelled && setQuota(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId, quotaVersion]);
+  const room = locationRoom(quota);
+  const byId = useMemo(() => new Map(suggestions.map((s) => [s.id, s])), [suggestions]);
 
   const result = useMemo(() => {
     const names = Object.fromEntries(
@@ -222,34 +252,58 @@ export function Opportunities({
   const suggestHint =
     left === null ? t('suggestHint') : `${t('suggestHint')} ${t('suggestHintQuota')}`;
 
-  const track = async (item: Opportunity) => {
-    // Tracked Prompts opens in a new tab, opened here in the click so it isn't
-    // blocked as a pop-up; it moves to the table once the prompts are added.
-    const tab = openPendingTab(t('addingPrompts'));
+  const review = (item: Opportunity) => {
+    if (reviewing === item.key) {
+      setReviewing(null);
+      return;
+    }
+    setReviewing(item.key);
+    setPicked(new Set(preselected(item.suggestionIds, room?.left ?? null)));
+  };
+
+  const togglePick = (id: string, on: boolean) =>
+    setPicked((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  /** Tracks `ids` of the item: a topic's ticked suggestions, or a prompt's one. */
+  const track = async (item: Opportunity, ids: string[] = item.suggestionIds) => {
+    // The page stays where it is (no new tab): the toast says what was added
+    // and opens Tracked Prompts when asked.
     setBusy(item.key);
     try {
-      const {
-        trackedIds: done,
-        waitingIds = [],
-        skippedIds,
-        error,
-        code,
-      } = await trackSuggestions(item.suggestionIds);
+      // trackSuggestions takes 25 at a time: a bigger topic goes in batches,
+      // combined into one result, stopping at the first batch that fails.
+      const done: string[] = [];
+      const waitingIds: string[] = [];
+      const skippedIds: string[] = [];
+      let error: string | undefined;
+      let code: TrackSuggestionsResult['code'];
+      for (const batch of inBatches(ids)) {
+        const r = await trackSuggestions(batch);
+        done.push(...r.trackedIds);
+        waitingIds.push(...(r.waitingIds ?? []));
+        skippedIds.push(...r.skippedIds);
+        if (r.error) {
+          ({ error, code } = r);
+          break;
+        }
+      }
       // Skipped ones were accepted or dismissed elsewhere: they leave the list too.
       if (done.length + skippedIds.length > 0) {
         setTrackedIds((prev) => new Set([...prev, ...done, ...skippedIds]));
       }
       if (done.length > 0) {
+        setReviewing(null);
+        // The room changed: read it again.
+        setQuotaVersion((v) => v + 1);
         // Waiting prompts take no room on the plan.
         onTracked(done.length - waitingIds.length);
-        tab.go(TRACKED_HREF);
-      } else {
-        tab.close();
       }
-      // With the tab blocked, the toast's Open is the way there.
-      const open = tab.opened
-        ? undefined
-        : { label: t('openPrompts'), onClick: () => router.push(TRACKED_HREF) };
+      const open = { label: t('openPrompts'), onClick: () => router.push(TRACKED_HREF) };
       if (!error && done.length === 0) {
         toast.info(t('alreadyHandled'));
       } else if (!error && waitingIds.length > 0) {
@@ -262,14 +316,14 @@ export function Opportunities({
             label: t('sendAction'),
             onClick: () => sendAction({ ...item, suggestionIds: done }),
           },
+          cancel: open,
         });
       } else if (!error) {
         toast.success(t('tracked', { count: done.length }), { action: open });
       } else if (code === 'plan_limit' && done.length > 0) {
-        toast.warning(
-          t('trackedPartly', { tracked: done.length, total: item.suggestionIds.length }),
-          { action: open },
-        );
+        toast.warning(t('trackedPartly', { tracked: done.length, total: ids.length }), {
+          action: open,
+        });
       } else if (code === 'plan_limit') {
         toast.error(t('planFull'));
       } else if (code === NO_TOPICS) {
@@ -278,7 +332,6 @@ export function Opportunities({
         toast.error(t('trackFailed'), { description: serverError({ code, error }, error) });
       }
     } catch (err) {
-      tab.close();
       toast.error(serverError(err, t('trackFailed')));
     } finally {
       setBusy(null);
@@ -300,7 +353,12 @@ export function Opportunities({
           perMonth
         />
       );
-    if (item.kind === 'prompt') return dotted([volume, t('notTracked')]);
+    if (item.kind === 'prompt')
+      return dotted([
+        volume,
+        t('notTracked'),
+        t('usesLocations', { count: LOCATIONS_PER_SUGGESTION }),
+      ]);
     const s = item.standing;
     const standing =
       s.kind === 'competitor'
@@ -313,6 +371,93 @@ export function Opportunities({
             ? t('notTracked')
             : null;
     return dotted([t('prompts', { count: item.suggestionIds.length }), volume, standing]);
+  };
+
+  /** A topic's suggested prompts to tick, what they use of the plan, and Track N. */
+  const reviewPanel = (item: Opportunity, id: string) => {
+    const ids = item.suggestionIds.filter((sid) => picked.has(sid));
+    const cost = ids.length * LOCATIONS_PER_SUGGESTION;
+    const fitsAll = !room || item.suggestionIds.length * LOCATIONS_PER_SUGGESTION <= room.left;
+    const uses = [
+      room && cost <= room.left
+        ? t('usesOfLeft', { count: cost, left: room.left })
+        : t('uses', { count: cost }),
+      quota?.region && t('inLocation', { location: formatRegionDisplay(quota.region, locale) }),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    return (
+      <div id={id} className="mt-2 rounded-md border bg-muted/30 p-2.5">
+        <ul
+          className="max-h-56 space-y-1.5 overflow-y-auto"
+          aria-label={t('reviewLabel', { topic: item.title })}
+        >
+          {item.suggestionIds.map((sid) => {
+            const s = byId.get(sid);
+            if (!s) return null;
+            const boxId = `${id}-${sid}`;
+            return (
+              <li key={sid} className="flex items-center gap-2 text-xs">
+                <Checkbox
+                  id={boxId}
+                  checked={picked.has(sid)}
+                  onCheckedChange={(on) => togglePick(sid, on === true)}
+                />
+                <label
+                  htmlFor={boxId}
+                  className="min-w-0 flex-1 cursor-pointer truncate"
+                  title={s.text}
+                >
+                  {s.text}
+                </label>
+                {s.estVolume !== null && (
+                  <span className="shrink-0 text-muted-foreground">
+                    <EstimateRange
+                      estimate={guessedVolumeEstimate(s.estVolume, null)}
+                      kind="prompt"
+                      perMonth
+                    />
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t pt-2.5">
+          <p className="min-w-0 flex-1 text-xs text-muted-foreground">
+            <span className="block">{uses}</span>
+            {!fitsAll && room && (
+              <span className="block text-amber-700 dark:text-amber-400">
+                {t('roomFor', { count: Math.floor(room.left / LOCATIONS_PER_SUGGESTION) })}{' '}
+                <Link href={ADD_ONS_HREF} className="font-medium underline underline-offset-2">
+                  {t('addSlots')}
+                </Link>
+              </span>
+            )}
+          </p>
+          <span className="flex shrink-0 items-center gap-1.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={() => setReviewing(null)}
+            >
+              {tCommon('cancel')}
+            </Button>
+            <Button
+              size="sm"
+              className="h-7 gap-1.5 px-2.5 text-xs"
+              disabled={ids.length === 0 || busy !== null}
+              onClick={guard(() => track(item, ids), { action: tActions('trackPrompts') })}
+            >
+              {/* Prompts are added one at a time, so a big topic takes a moment. */}
+              {busy === item.key && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />}
+              {t('trackSelected', { count: ids.length })}
+            </Button>
+          </span>
+        </div>
+      </div>
+    );
   };
 
   return (
@@ -329,95 +474,152 @@ export function Opportunities({
             </Link>
           )}
         </div>
+        {/* What a Track costs, before it runs: the plan's prompt locations, org-wide. */}
+        {result.status === 'ready' && room && (
+          <p className="text-xs text-muted-foreground">
+            {t('room', { used: room.used, max: room.max, left: room.left })}
+          </p>
+        )}
       </CardHeader>
       <CardContent>
         {result.status === 'ready' ? (
           <>
             <ul className="divide-y" aria-label={t('listLabel')}>
-              {result.items.slice(0, VISIBLE_ITEMS).map((item) => {
+              {result.items.slice(0, VISIBLE_ITEMS).map((item, index) => {
                 const isTopic = item.kind === 'topic';
                 const Icon = isTopic ? Tag : MessageCircle;
                 const count = item.suggestionIds.length;
                 const blocked = secondaryBlocked(item);
+                // A topic opens for review first; a lone prompt tracks straight away.
+                const reviewable = isTopic && canManage;
+                const open = reviewable && reviewing === item.key;
+                const panelId = `${panelPrefix}-panel-${index}`;
+                const onReview = guard(() => review(item), { action: tActions('trackPrompts') });
+                // The room decides what starts ticked: wait for it to be read.
+                const roomLoading = quota === undefined;
                 return (
-                  <li
-                    key={item.key}
-                    className="flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0"
-                  >
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <Icon className="h-3.5 w-3.5" aria-hidden />
-                      <span className="sr-only">{isTopic ? t('topicKind') : t('promptKind')}</span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-medium" title={item.title}>
-                        {item.title}
+                  <li key={item.key} className="py-2.5 first:pt-0 last:pb-0">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                        <Icon className="h-3.5 w-3.5" aria-hidden />
+                        <span className="sr-only">
+                          {isTopic ? t('topicKind') : t('promptKind')}
+                        </span>
                       </span>
-                      {/* Text truncates, the range doesn't: its focus ring and button stay whole. */}
-                      <span className="flex min-w-0 items-baseline text-xs text-muted-foreground">
-                        {meta(item).map((part, i) =>
-                          typeof part === 'string' ? (
-                            <span key={i} className="truncate">
-                              {part}
-                            </span>
-                          ) : (
-                            <span key={i} className="shrink-0">
-                              {part}
-                            </span>
-                          ),
+                      <span className="min-w-0 flex-1">
+                        {reviewable ? (
+                          <button
+                            type="button"
+                            className="flex max-w-full items-center gap-1 text-start text-[13px] font-medium hover:underline"
+                            aria-expanded={open}
+                            aria-controls={panelId}
+                            title={item.title}
+                            disabled={roomLoading}
+                            onClick={onReview}
+                          >
+                            <span className="truncate">{item.title}</span>
+                            <ChevronDown
+                              className={cn(
+                                'h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform',
+                                open && 'rotate-180',
+                              )}
+                              aria-hidden
+                            />
+                          </button>
+                        ) : (
+                          <span
+                            className="block truncate text-[13px] font-medium"
+                            title={item.title}
+                          >
+                            {item.title}
+                          </span>
+                        )}
+                        {/* Text truncates, the range doesn't: its focus ring and button stay whole. */}
+                        <span className="flex min-w-0 items-baseline text-xs text-muted-foreground">
+                          {meta(item).map((part, i) =>
+                            typeof part === 'string' ? (
+                              <span key={i} className="truncate">
+                                {part}
+                              </span>
+                            ) : (
+                              <span key={i} className="shrink-0">
+                                {part}
+                              </span>
+                            ),
+                          )}
+                        </span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        {/* The hints sit on wrappers: a disabled button shows no tooltip. */}
+                        {canManage && (
+                          <span
+                            title={
+                              isTopic
+                                ? t('reviewTrackHint', { count, topic: item.title })
+                                : t('trackHint')
+                            }
+                          >
+                            {isTopic ? (
+                              <Button
+                                size="sm"
+                                variant={open ? 'secondary' : 'default'}
+                                className="h-7 gap-1.5 px-2.5 text-xs"
+                                aria-expanded={open}
+                                aria-controls={panelId}
+                                disabled={roomLoading}
+                                onClick={onReview}
+                              >
+                                {roomLoading && (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                )}
+                                {t('reviewTrack')}
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                className="h-7 gap-1.5 px-2.5 text-xs"
+                                disabled={busy !== null}
+                                onClick={guard(() => track(item), {
+                                  action: tActions('trackPrompts'),
+                                })}
+                              >
+                                {busy === item.key && (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                                )}
+                                {t('track')}
+                              </Button>
+                            )}
+                          </span>
+                        )}
+                        {(isTopic || canManage) && (
+                          <span
+                            title={
+                              blocked ??
+                              (isTopic ? t('sendActionHint', { topic: item.title }) : suggestHint)
+                            }
+                          >
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 gap-1.5 px-2.5 text-xs"
+                              disabled={blocked !== null || working.has(item.key)}
+                              onClick={guard(
+                                () => (isTopic ? sendAction(item) : suggestContent(item)),
+                                {
+                                  action: tActions(isTopic ? 'sendAction' : 'suggestContent'),
+                                },
+                              )}
+                            >
+                              {working.has(item.key) && (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                              )}
+                              {isTopic ? t('sendAction') : t('suggestContent')}
+                            </Button>
+                          </span>
                         )}
                       </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-1.5">
-                      {/* The hints sit on wrappers: a disabled button shows no tooltip. */}
-                      {canManage && (
-                        <span
-                          title={
-                            isTopic
-                              ? t('trackCountHint', { count, topic: item.title })
-                              : t('trackHint')
-                          }
-                        >
-                          <Button
-                            size="sm"
-                            className="h-7 gap-1.5 px-2.5 text-xs"
-                            disabled={busy !== null}
-                            onClick={guard(() => track(item), { action: tActions('trackPrompts') })}
-                          >
-                            {/* Track N adds one prompt at a time, so a big topic takes a moment. */}
-                            {busy === item.key && (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                            )}
-                            {isTopic ? t('trackCount', { count }) : t('track')}
-                          </Button>
-                        </span>
-                      )}
-                      {(isTopic || canManage) && (
-                        <span
-                          title={
-                            blocked ??
-                            (isTopic ? t('sendActionHint', { topic: item.title }) : suggestHint)
-                          }
-                        >
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="h-7 gap-1.5 px-2.5 text-xs"
-                            disabled={blocked !== null || working.has(item.key)}
-                            onClick={guard(
-                              () => (isTopic ? sendAction(item) : suggestContent(item)),
-                              {
-                                action: tActions(isTopic ? 'sendAction' : 'suggestContent'),
-                              },
-                            )}
-                          >
-                            {working.has(item.key) && (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
-                            )}
-                            {isTopic ? t('sendAction') : t('suggestContent')}
-                          </Button>
-                        </span>
-                      )}
-                    </span>
+                    </div>
+                    {open && reviewPanel(item, panelId)}
                   </li>
                 );
               })}

@@ -41,6 +41,8 @@
     "cityNote": "Eine Stadt wird von Google AI Mode, AI Overviews und den API-Modellen abgefragt. ChatGPT, Gemini und Grok antworten pro Land. Verfolgen Sie daher auch das Land, um sie zu sehen."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Änderungen speichern",
     "cancelEdit": "Bearbeitung abbrechen",
     "edit": "Prompt bearbeiten",
@@ -62,7 +64,8 @@
     "description": "Wählen Sie einen Prompt zum Testen. Nur dieser Prompt wird auf Ihren aktivierten Plattformen ausgeführt.",
     "empty": "Keine aktiven Prompts gefunden. Fügen Sie zuerst Prompts in den Markeneinstellungen hinzu.",
     "loadFailed": "Ihre Prompts konnten nicht geladen werden. Versuchen Sie es erneut.",
-    "runFailed": "Der Prompt konnte nicht ausgeführt werden. Versuchen Sie es erneut."
+    "runFailed": "Der Prompt konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+    "run": "Ausführen"
   },
   "responseDetail": {
     "response": "KI-Antwort",
@@ -83,7 +86,17 @@
     "location_limit": "Die Prompt-Standorte Ihres Tarifs sind ausgeschöpft: Jeder Prompt zählt einmal pro verfolgtem Standort, pausierte Prompts zählen nicht. Entfernen oder pausieren Sie einige oder wechseln Sie auf einen höheren Tarif.",
     "brand_limit": "Die Marken Ihres Tarifs sind alle belegt. Wechseln Sie auf einen höheren Tarif, um weitere hinzuzufügen.",
     "demo_brand": "Dies ist die Demo-Marke: Ihre Daten sind Beispieldaten und können nicht geändert oder ausgeführt werden. Nehmen Sie die Änderung an Ihrer eigenen Marke vor.",
-    "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace."
+    "admin_required": "Dies kann nur ein Admin tun. Wenden Sie sich an einen Admin Ihres Workspace.",
+    "no_platform": "Wählen Sie mindestens eine Plattform oder ein Modell.",
+    "no_location": "Wählen Sie mindestens einen Standort.",
+    "unknown_location": "{count, plural, one {Dieser Standortcode ist unbekannt} other {Diese Standortcodes sind unbekannt}}: {codes}.",
+    "no_prompt": "Wählen Sie mindestens einen Prompt.",
+    "no_tag": "Geben Sie mindestens ein Tag ein.",
+    "prompts_unavailable": "Keiner der ausgewählten Prompts ist mehr verfügbar. Laden Sie die Seite neu und versuchen Sie es erneut.",
+    "text_required": "Geben Sie den Text des Prompts ein.",
+    "limit_check_failed": "Die Prompt-Standorte Ihres Plans konnten nicht geprüft werden. Versuchen Sie es erneut.",
+    "too_many_prompts": "Importieren Sie höchstens {max, number} Prompts auf einmal.",
+    "platforms_not_in_plan": "{platforms} {count, plural, one {ist} other {sind}} nicht in Ihrem Plan. Fügen Sie Plattform-Slots unter Einstellungen › Abrechnung hinzu."
   },
   "aiUsage": {
     "meter": {
@@ -436,6 +449,7 @@
       "setByline": "Das Ändern der Byline-Einstellung erfordert ein Abo",
       "changeContentSettings": "Das Ändern der Inhalte-Einstellungen erfordert ein Abo",
       "disconnectIntegrations": "Das Trennen einer Integration erfordert ein Abo",
+      "requestIntegrations": "Für Integrationsanfragen ist ein Tarif nötig",
       "changeChatSettings": "Das Ändern der Chat-Einstellungen erfordert ein Abo",
       "changeTags": "Das Ändern von Tags erfordert ein Abo",
       "removeTags": "Das Entfernen von Tags erfordert ein Abo"
@@ -467,6 +481,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "Design",
+      "light": "Hell",
+      "dark": "Dunkel",
+      "hint": "Jederzeit änderbar über ☀︎/☾ neben dem Logo im Menü."
+    },
     "setup": {
       "brandTitle": "Richten Sie Ihre Marke ein",
       "brandIntro": "Erfahren Sie, wie KI-Plattformen über Sie sprechen. Fügen Sie Ihre erste Marke hinzu, um loszulegen.",
@@ -655,7 +675,7 @@
   },
   "firstRun": {
     "arriving": "Ihre ersten Antworten treffen ein",
-    "queued": "Ihr erstes Tracking beginnt, sobald ein Platz frei wird",
+    "queued": "Ihr erstes Tracking beginnt, sobald es an der Reihe ist",
     "count": "({current} von {total})",
     "minutesLeft": "~{minutes} Min.",
     "hoursLeft": "{hours, plural, one {~# Stunde} other {~# Stunden}}",
@@ -680,6 +700,11 @@
     "close": "Schließen"
   },
   "common": {
+    "pager": {
+      "next": "Weiter",
+      "previous": "Zurück",
+      "range": "{start}–{end} von {total}"
+    },
     "loading": "Wird geladen...",
     "error": "Etwas ist schiefgelaufen.",
     "retry": "Erneut versuchen",
@@ -719,7 +744,7 @@
     "noPromptsMatch": "Keine passenden Prompts.",
     "sources": "Quellen",
     "sourceAll": "Alle",
-    "sourceBrand": "Marke",
+    "sourceBrand": "Sie",
     "sourceCompetitors": "Mitbewerber",
     "sourceThirdParty": "Drittanbieter",
     "all": "Alle",
@@ -751,9 +776,15 @@
     "agents": "Agenten",
     "history": "Verlauf",
     "agentsInActionCenter": "Agenten · im Aktionszentrum",
+    "connectAiAppsSection": "KI-Apps verbinden (MCP)",
     "toggleMenu": "Navigationsmenü umschalten",
     "keepSidebarOpen": "Seitenleiste geöffnet halten",
     "collapseSidebar": "Seitenleiste einklappen",
+    "unpinSidebar": "Seitenleiste ausblenden lassen",
+    "modes": "Chat oder Workspace",
+    "modeChat": "Chat",
+    "modeWorkspace": "Workspace",
+    "sectionTabs": "Seiten: {section}",
     "switchToDark": "Zum dunklen Modus wechseln",
     "switchToLight": "Zum hellen Modus wechseln",
     "feedback": "Feedback senden",
@@ -761,7 +792,7 @@
     "promptSuggestions": "Prompt-Vorschläge",
     "topics": "Themen",
     "queryFanouts": "Query-Fan-outs",
-    "promptsInsights": "Einblicke",
+    "promptsInsights": "Volumen",
     "contentOpportunities": "Potenziale",
     "contentLibrary": "Bibliothek",
     "contentPlan": "Plan",
@@ -773,9 +804,84 @@
     "collapseRail": "Ansvisor-Menü einklappen",
     "railTip": "Ansvisor · Zum Ausklappen daraufzeigen oder klicken"
   },
+  "connectAiApps": {
+    "menuLabel": "MCP",
+    "mcpTag": "MCP",
+    "title": "KI-Apps verbinden",
+    "intro": "Fragen Sie in der App, die Sie bereits nutzen, nach der KI-Sichtbarkeit Ihrer Marke. Sie agiert in Ihrem Namen, mit Ihrer Rolle und Ihren Marken.",
+    "back": "Zurück zu den Apps",
+    "groupChat": "Chat-Apps · Anmeldung, kein Schlüssel",
+    "groupChatKey": "Chat-Apps",
+    "groupEditors": "Code-Editoren",
+    "groupMore": "Weitere Apps",
+    "pillSignIn": "Anmelden",
+    "pillApiKey": "API-Schlüssel",
+    "claudeSub": "Web, Desktop, Mobil und Claude Code",
+    "chatgptSub": "Als benutzerdefinierter Connector, sofern Ihr Plan es erlaubt",
+    "otherName": "Andere MCP-Clients",
+    "otherSub": "Codex, Gemini CLI, Windsurf, Zed und mehr",
+    "serverAddress": "Serveradresse",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen. Markieren Sie den Text und kopieren Sie ihn selbst.",
+    "manageInSettings": "In den Einstellungen verwalten",
+    "guide": "MCP-Leitfaden",
+    "connectApp": "{app} verbinden",
+    "claudeTabApp": "Claude-App",
+    "claudeTabCode": "Claude Code",
+    "stepCopyAddress": "Kopieren Sie die Serveradresse.",
+    "claudeStep2": "Öffnen Sie in Claude <b>Settings › Connectors</b> und wählen Sie <b>Add custom connector</b>. Nennen Sie ihn <b>Ansvisor</b> und fügen Sie die Adresse ein. Lassen Sie die Felder für Schlüssel und Header leer.",
+    "claudeTeamNote": "Bei Claude Team oder Enterprise fügt zuerst ein Owner den Connector unter Organization settings › Connectors hinzu.",
+    "claudeStep3": "Klicken Sie in Claude auf <b>Connect</b>. Ansvisor öffnet sich: Melden Sie sich an und klicken Sie auf <b>Zulassen</b>.",
+    "chooseAccess": "Dort legen Sie fest, ob {app} nur lesen oder auch die von Ihnen gewünschten Änderungen vornehmen darf.",
+    "claudeCodeStep1": "Führen Sie dies in Ihrem Terminal aus:",
+    "claudeCodeStep2": "Führen Sie in Claude Code <b>/mcp</b> aus, wählen Sie <b>ansvisor</b> und melden Sie sich im Browser an.",
+    "chatgptStep2": "Fügen Sie in den Einstellungen von ChatGPT einen <b>benutzerdefinierten Connector (custom connector)</b> namens <b>Ansvisor</b> mit dieser Adresse hinzu. Wenn ChatGPT nach der Anmeldemethode fragt, wählen Sie <b>OAuth</b>.",
+    "chatgptPlanNote": "Welche ChatGPT-Pläne und -Workspaces einen benutzerdefinierten Connector hinzufügen können, entscheidet ChatGPT, nicht Ansvisor. Eventuell muss ein Workspace-Admin dies erlauben.",
+    "chatgptStep3": "ChatGPT öffnet Ansvisor: Melden Sie sich an und klicken Sie auf <b>Zulassen</b>.",
+    "chatgptNeedsSignIn": "ChatGPT verbindet sich nur per Anmeldung, und die ist in dieser Ansvisor-Instanz nicht verfügbar. Nutzen Sie eine andere App mit einem API-Schlüssel.",
+    "keyIntro": "{app} verbindet sich mit einem API-Schlüssel. Der Schlüssel agiert in Ihrem Namen, mit Ihrer Rolle und Ihren Marken.",
+    "keyStep1": "Erstellen Sie in den Einstellungen einen API-Schlüssel. Er wird nur einmal angezeigt, bewahren Sie ihn also sicher auf.",
+    "createKey": "API-Schlüssel erstellen",
+    "cursorStep2": "Fügen Sie dies in <b>~/.cursor/mcp.json</b> (alle Projekte) oder <b>.cursor/mcp.json</b> (ein Projekt) ein und setzen Sie <b>ANSVISOR_TOKEN</b> auf Ihren Schlüssel:",
+    "vscodeStep2": "Fügen Sie dies in <b>.vscode/mcp.json</b> ein oder führen Sie für alle Workspaces <b>MCP: Open User Configuration</b> aus. VS Code fragt beim ersten Verbinden nach dem Schlüssel:",
+    "checkStep": "Testen Sie es: Fragen Sie Ihre App <b>„Liste meine Ansvisor-Marken auf“</b>.",
+    "keyOnlyNote": "Die Anmeldung über Apps ist in dieser Ansvisor-Instanz nicht verfügbar. Verbinden Sie sich stattdessen mit einem API-Schlüssel.",
+    "trialNote": "Die Anmeldung über eine App erfordert einen kostenpflichtigen Plan. Verbinden Sie sich im kostenlosen Testzeitraum mit einem API-Schlüssel: Er liest Ihre Daten.",
+    "endedNote": "Der Plan Ihres Workspaces ist abgelaufen. Apps mit Anmeldung funktionieren wieder, sobald ein Admin einen Plan auswählt. Ein API-Schlüssel kann weiterhin lesen.",
+    "choosePlan": "Plan auswählen",
+    "askAdmin": "Bitten Sie einen Admin, einen Plan auszuwählen.",
+    "chatgptNeedsPlan": "ChatGPT verbindet sich nur per Anmeldung, und dafür ist ein kostenpflichtiger Plan nötig.",
+    "keySetupInSettings": "Im Fenster des Schlüssels finden Sie unter „Client verbinden“ eine sofort einsetzbare Konfiguration für Claude Code und Claude Desktop.",
+    "otherIntro": "Ansvisor funktioniert mit jeder App, die MCP über HTTP unterstützt. Im MCP-Leitfaden finden Sie die Einrichtung für jede einzelne.",
+    "otherSignInTitle": "Anmelden",
+    "otherSignInBody": "Wenn Ihre App die MCP-Anmeldung unterstützt, geben Sie ihr diese Adresse ohne Schlüssel oder Header. Ansvisor öffnet sich: Melden Sie sich an und klicken Sie auf <b>Zulassen</b>.",
+    "otherKeyTitle": "API-Schlüssel",
+    "otherKeyBody": "Für Apps, die keine Anmeldung unterstützen. Erstellen Sie in den Einstellungen einen Schlüssel, um eine sofort einsetzbare Konfiguration für Ihre App zu erhalten.",
+    "waiting": "Warten, bis Sie den Zugriff in Ansvisor zulassen…",
+    "tipsTitle": "Noch nicht zu sehen?",
+    "tipAllow": "Prüfen Sie, ob Sie auf der Seite von Ansvisor auf <b>Zulassen</b> geklickt haben, nicht auf Abbrechen.",
+    "tipWorkspace": "Stellen Sie sicher, dass Sie in diesem Browser bei diesem Workspace angemeldet sind.",
+    "tipUseTool": "Manche Apps verbinden sich erst, wenn Sie zum ersten Mal ein Tool nutzen: Fragen Sie die App etwas zu Ihrer Marke.",
+    "keepWaiting": "Weiter warten",
+    "anApp": "Eine App",
+    "connectedTitle": "{app} ist verbunden",
+    "connectedBody": "Die App agiert in Ihrem Namen, mit Ihrer Rolle und Ihren Marken.",
+    "connectedVia": "Gerade verbunden · über {host}",
+    "readWrite": "Lesen und Ändern",
+    "readOnly": "Nur Lesen",
+    "tryAsking": "Fragen Sie zum Beispiel",
+    "firstQuestion1": "Welche meiner getrackten Prompts haben diese Woche an Sichtbarkeit verloren?",
+    "firstQuestion2": "Vergleiche meine Marke in KI-Antworten mit meinem stärksten Mitbewerber.",
+    "firstQuestion3": "Was sollte ich laut meinem Inhalte-Plan als Nächstes erstellen oder aktualisieren?",
+    "connectAnother": "Weitere App verbinden",
+    "done": "Fertig",
+    "connectedCount": "Verbunden: {count}"
+  },
   "accountMenu": {
     "open": "Konto-Menü",
     "openFor": "{name}, Konto-Menü",
+    "userNameFallback": "Benutzername",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {Testphase · endet heute} one {Testphase · # Tag übrig} other {Testphase · # Tage übrig}}",
     "settings": "Einstellungen",
@@ -869,7 +975,7 @@
       "overview": "Übersicht",
       "mentions": "Erwähnungen",
       "citations": "Zitierungen",
-      "products": "Produkt-Sichtbarkeit"
+      "products": "Produkte"
     },
     "pageName": {
       "mentions": "Sichtbarkeit · Erwähnungen",
@@ -879,6 +985,17 @@
       "reports": "Berichte",
       "testSinglePrompt": "Einzelnen Prompt testen",
       "runAll": "Alle ausführen"
+    },
+    "runAllConfirm": {
+      "title": "Jetzt alle Prompts ausführen?",
+      "cost": "Jede Antwort ist eine kostenpflichtige Anfrage über die KI- und Antwortanbieter-Schlüssel dieser Installation.",
+      "counting": "Ihre Prompts werden gezählt…",
+      "uncounted": "Führt jetzt jeden aktiven Prompt auf seinen Plattformen aus.",
+      "empty": "Es gibt keine aktiven Prompts. Fügen Sie zuerst Prompts hinzu.",
+      "scope": "{prompts, plural, one {# Prompt} other {# Prompts}} auf {platforms, plural, one {# Plattform} other {# Plattformen}}",
+      "answers": "Bis zu {count, plural, one {# Antwort} other {# Antworten}}: eine pro Prompt, Plattform und Standort",
+      "cancel": "Abbrechen",
+      "confirm": "Alle ausführen"
     },
     "readError": {
       "title": "Diese Daten konnten nicht geladen werden",
@@ -892,7 +1009,9 @@
       "trend": "Der Sichtbarkeitstrend konnte nicht geladen werden",
       "gaps": "Die Mitbewerberlücken konnten nicht geladen werden",
       "sections": "Einige Abschnitte konnten nicht geladen werden und werden daher ausgelassen."
-    }
+    },
+    "askWhy": "Im Chat nach dem Grund fragen",
+    "trackingStopped": "Tracking gestoppt"
   },
   "actionCenter": {
     "dismissReason": {
@@ -928,6 +1047,7 @@
     },
     "header": {
       "title": "Aktionszentrum",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "Agenten erledigen wiederkehrende Aufgaben für Sie. Jeder fragt nach, bevor etwas live geht."
     },
     "today": {
@@ -967,6 +1087,7 @@
         "impact": "{level} Auswirkung",
         "effort": "ca. {effort}",
         "steps": "{done} von {total} Schritten erledigt",
+        "past": "Bisher: {improved} von {results} ähnlichen Aktionen verbesserten die Ergebnisse",
         "firstStep": "Erster Schritt: {step}",
         "start": "Starten",
         "continue": "Fortsetzen",
@@ -1126,7 +1247,7 @@
         "worth": {
           "title": "Auch trackingwert",
           "body": "Von Ihrer Website.",
-          "spots": "Von Ihrer Website. Noch {left} von {limit} Plätzen im {plan} verfügbar.",
+          "spots": "Von Ihrer Website. Noch {left} von {limit} Prompt-Standorten im {plan} verfügbar.",
           "track": "Tracken",
           "failed": "Konnte nicht getrackt werden. Versuchen Sie es erneut."
         },
@@ -1212,7 +1333,7 @@
       "hoursLeft": "{hours, plural, one {Noch ~# Std.} other {Noch ~# Std.}}",
       "details": "Details",
       "runningBody": "KI-Assistenten beantworten Ihre Prompts zum ersten Mal. Aktionen, Signale und KPIs werden angezeigt, sobald der Vorgang abgeschlossen ist: in wenigen Minuten oder bei hoher Auslastung in ein bis zwei Stunden. Sie können diese Seite verlassen.",
-      "queuedBody": "Derzeit wird eine andere Analyse ausgeführt. Ihre beginnt, sobald ein Platz frei wird, und läuft im Hintergrund weiter.",
+      "queuedBody": "Derzeit wird eine andere Analyse ausgeführt. Ihre beginnt, sobald sie an der Reihe ist, und läuft im Hintergrund weiter.",
       "link": "Unter Sichtbarkeit verfolgen"
     },
     "pages": {
@@ -1260,6 +1381,9 @@
         "goal_reached": "Ziel erreicht"
       },
       "pointsChange": "{value} Pkt.",
+      "notes": {
+        "no_revenue": "Google Analytics meldet keinen Umsatz; dafür ist E-Commerce-Tracking nötig"
+      },
       "score": "{value}/100",
       "vsGoalAria": "{progress} % des Ziels",
       "editKpis": "KPIs bearbeiten",
@@ -1278,6 +1402,7 @@
       "noResults": "Keine KPIs entsprechen diesem Filter.",
       "clearFilter": "Filter zurücksetzen",
       "removeFailed": "KPI konnte nicht entfernt werden. Nur Administratoren und Manager können KPIs ändern.",
+      "unread": "{count, plural, one {Dieser KPI konnte} other {Diese KPIs konnten}} diesmal nicht gelesen werden: {names}. Die anderen sind aktuell.",
       "error": {
         "title": "Ihre KPIs konnten nicht geladen werden.",
         "retry": "Erneut versuchen"
@@ -1335,6 +1460,7 @@
       "targetAria": "Zielwert für {name}",
       "invalidTarget": "Zielwerte müssen positiv sein; Prozent- und Score-Ziele dürfen 100 nicht überschreiten.",
       "scoreSuffix": "/100",
+      "needsGa": "Erfordert Google Analytics",
       "callout": {
         "title": "Dieses KPI-Framework steuert Ihr Aktionszentrum.",
         "description": "Aktionen und Empfehlungen werden basierend auf Ihren KPI-Zielen priorisiert."
@@ -1365,6 +1491,14 @@
       "ai_referral_traffic": {
         "name": "KI-Referral-Traffic",
         "description": "Besuche über KI-Plattformen"
+      },
+      "ai_conversions": {
+        "name": "KI-Conversions",
+        "description": "Schlüsselereignisse aus KI-vermittelten Sitzungen (Google Analytics)"
+      },
+      "ai_revenue": {
+        "name": "KI-Umsatz",
+        "description": "Umsatz aus KI-vermittelten Sitzungen (Google Analytics)"
       },
       "positive_sentiment": {
         "name": "Positives Sentiment",
@@ -2043,7 +2177,12 @@
         "inProgress": "In Bearbeitung",
         "inProgressSub": "Aktionen, die derzeit laufen",
         "priority": "Höchste Priorität",
-        "prioritySub": "Über alle offenen Aktionen hinweg"
+        "prioritySub": "Über alle offenen Aktionen hinweg",
+        "startHere": "Hier starten",
+        "topLabel": "{count, plural, one {Top-Aktion} other {Top-Aktionen}}",
+        "topNext": "Als Nächstes mit höchster Priorität",
+        "highest": "Höchste Priorität bei offenen Aktionen: {level}",
+        "share": "{percent} % der offenen"
       },
       "allActions": "Alle",
       "fromProducts": "Aus Produkten",
@@ -2151,7 +2290,11 @@
         "open": "{count} offen",
         "closed": "{count} diese Woche abgeschlossen",
         "closedHint": "In den letzten {days} Tagen abgeschlossen oder verworfen. Klicken, um sie aufzulisten.",
-        "new": "{count} neu seit Ihrem letzten Besuch"
+        "new": "{count} neu seit Ihrem letzten Besuch",
+        "openLabel": "{count, plural, one {offene Aktion} other {offene Aktionen}}",
+        "inProgress": "{count} in Bearbeitung",
+        "inProgressHint": "Aktionen, an denen jemand arbeitet. Klicken Sie, um sie aufzulisten.",
+        "bar": "{atRisk} gefährdet, {opportunities} Chancen, {other} sonstige"
       },
       "newMark": {
         "label": "Neu",
@@ -2176,6 +2319,7 @@
         },
         "notScored": "Noch nicht bewertet",
         "why": "Warum diese Priorität?",
+        "pastTag": "{improved} von {results} wirkten",
         "lowConfidence": {
           "tip": "Basierend auf {why}. Google Analytics, Search Console oder ein Site-Audit können eine zweite Art von Beleg hinzufügen. Das ist nur ein Teil der Bewertung; Wirkung und Nachfrage bestimmen die Reihenfolge mit.",
           "sentTip": "Bewertet anhand dessen, womit sie gesendet wurde, nicht anhand erkannter Befunde."
@@ -2238,6 +2382,7 @@
             "medium": "Bestätigt",
             "high": "Gut bestätigt",
             "found": "{kinds, plural, one {eine Art von Befund} other {# Arten von Befunden}}{sources, plural, =0 {} one { aus einer Quelle} other { aus # Quellen}}",
+            "held": "{found}{nights, plural, =0 {} one {, an # Nacht gesehen} other {, an # Nächten in Folge gesehen}}{prompts, plural, =0 {} one { bei # Prompt} other { über # Prompts hinweg}}",
             "sent": "bewertet anhand der übermittelten Daten, nicht anhand erkannter Befunde"
           },
           "sentence": {
@@ -2352,6 +2497,13 @@
         "goal": "Ziel",
         "doneWhen": "Erledigt, wenn",
         "whatHappened": "Was ist passiert",
+        "runs": {
+          "title": "Läufe für diese Aktion",
+          "chat": "Chat",
+          "deletedAgent": "Ein gelöschter Agent",
+          "status": "{status, select, queued {In der Warteschlange · startet, wenn er an der Reihe ist} running {Läuft} needs_you {Braucht Sie} done {Fertig} failed {Fehlgeschlagen} stopped {Gestoppt} skipped {Übersprungen} paused_cap {An seinem KI-Limit pausiert} started {Gestartet} other {}}",
+          "open": "Chat öffnen"
+        },
         "kpis": "KPIs",
         "kpiBrandGoal": "{timeframe, select, weekly {Wochenziel der Marke} quarterly {Quartalsziel der Marke} other {Monatsziel der Marke}}: {target}",
         "noKpis": "Mit dieser Aktion sind keine konfigurierten KPIs verknüpft.",
@@ -2919,11 +3071,11 @@
         "createAgent": "Einen Agenten für diese Art von Aktion erstellen",
         "toast": {
           "started": "{agent} arbeitet an AC-{no}",
-          "queued": "{agent} ist für AC-{no} in der Warteschlange. Der Start erfolgt, sobald ein Durchlauf-Slot frei wird.",
+          "queued": "{agent} ist für AC-{no} in der Warteschlange. Der Start erfolgt, sobald es an der Reihe ist.",
           "repeated": "Bereits vor einer Minute angefordert · kein zweiter Durchlauf",
           "coalesced": "Drei Durchläufe warten bereits auf {agent} für diese Marke · dieser schließt sich dem letzten an",
           "chatStarted": "Chat arbeitet an AC-{no}",
-          "chatQueued": "Chat ist für AC-{no} in der Warteschlange. Der Start erfolgt, sobald ein Durchlauf-Slot frei wird.",
+          "chatQueued": "Chat ist für AC-{no} in der Warteschlange. Der Start erfolgt, sobald es an der Reihe ist.",
           "didntStart": "{reason, select, action_closed {Die Aktion wurde geschlossen, daher wurde der Durchlauf nicht gestartet.} brand_gone {Die Marke der Aktion liegt nicht mehr im Bereich des Agenten, daher wurde der Durchlauf nicht gestartet.} other {Der Durchlauf wurde nicht gestartet. Der Grund steht im Tab „Durchläufe“ des Agenten.}}",
           "failed": "Der Durchlauf konnte nicht gestartet werden. Versuchen Sie es erneut."
         }
@@ -3940,6 +4092,7 @@
     "reviewPage": {
       "title": "Überprüfung erforderlich",
       "subtitle": "Aufgaben, die von einem Agenten ohne Angabe der genauen Seite, der Änderung, des „Fertig, wenn“-Kriteriums oder der Prüfmethode erstellt wurden. Ergänzen Sie fehlende Angaben und geben Sie sie für die Aktion frei, oder verwerfen Sie sie.",
+      "subtitleNamed": "<name>Prüfung nötig</name> · Aufgaben, die ein Agent ohne die genaue Seite, die Änderung, „Erledigt, wenn“ oder die Prüfmethode geschrieben hat. Ergänzen Sie das Fehlende und genehmigen Sie sie für ihre Aktion, oder verwerfen Sie sie.",
       "noBrand": "Wählen Sie eine Marke aus, um deren zur Überprüfung ausstehenden Aufgaben anzuzeigen.",
       "managersOnly": "Nur Administratoren und Manager überprüfen Aufgaben.",
       "empty": "Keine Aufgaben zur Überprüfung vorhanden. Aufgaben, die ein Agent ohne Seite, Änderung, „Erledigt, wenn“ oder „Wie wir prüfen“ erstellt, werden hier angezeigt.",
@@ -4207,6 +4360,8 @@
         }
       },
       "outcomeSoFar": "bisher: Tag {day} von {final}",
+      "firstReading": "erste Messung am {date}",
+      "measureLate": "Messung verspätet: wir prüfen das",
       "outcomeHint": {
         "pending_measurement": "kein Ergebnis erfasst",
         "improved": "im Vergleich zu vorher",
@@ -4225,7 +4380,7 @@
       },
       "dismissedResult": {
         "label": "Nicht gemessen",
-        "hint": "verworfen",
+        "hint": "verworfene Aktionen werden nicht gemessen",
         "explain": "Nicht gemessen: Die Aktion wurde verworfen, und nur abgeschlossene Aktionen werden gemessen."
       }
     },
@@ -4248,8 +4403,8 @@
       "llm": "Es gehört auch zu Ihren Themenideen.",
       "competitors": "KI-Antworten nennen hier {names}."
     },
-    "spots": "Benötigt {count} Prompt-Plätze · {left} übrig im Tarif {plan}",
-    "spotsOpen": "Benötigt {count} Prompt-Plätze",
+    "spots": "Benötigt {count} Prompt-Standorte · {left} übrig im Tarif {plan}",
+    "spotsOpen": "Benötigt {count} Prompt-Standorte",
     "suggest": "{count} Prompts vorschlagen",
     "opening": "Thema wird hinzugefügt…",
     "notNow": "Nicht jetzt",
@@ -4261,13 +4416,13 @@
     "stored": "Bestehende Ideen zu diesem Thema, die meistgesuchten zuerst. Wählen Sie aus, welche getrackt werden sollen.",
     "written": "Gerade für dieses Thema verfasst. Wählen Sie aus, welche getrackt werden sollen.",
     "noneNew": "Sie tracken bereits jeden Prompt, den wir dazu gefunden haben.",
-    "waits": "Wartet auf einen Platz",
+    "waits": "Wartet · Tarif voll",
     "track": "{count, plural, =0 {Prompts tracken} one {# Prompt tracken} other {# Prompts tracken}}",
     "trackFailed": "Konnten nicht getrackt werden. Erneut versuchen.",
     "done": {
       "tracked": "{count, plural, one {# Prompt} other {# Prompts}} zu {topic} hinzugefügt.",
-      "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} in {topic} gespeichert, wartet auf einen Platz.",
-      "some": "{added} zu {topic} hinzugefügt, {waiting} warten auf einen Platz."
+      "allWaiting": "{count, plural, one {# Prompt} other {# Prompts}} in {topic} gespeichert, wartend, weil Ihr Tarif voll ist.",
+      "some": "{added} zu {topic} hinzugefügt, {waiting} warten, weil Ihr Tarif voll ist."
     },
     "openTopic": "Thema öffnen"
   },
@@ -4294,7 +4449,8 @@
     "keyMissingBody": "Der Chat nutzt Ihren eigenen Schlüssel für Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI oder OpenRouter – die Nutzung wird über dieses Konto abgerechnet, nicht über Ansvisor. Fügen Sie in den Einstellungen einen Schlüssel hinzu, um den Chat freizuschalten.",
     "goToSettings": "Zu den Einstellungen",
     "planGateTitle": "Agent ist eine {plan}-Funktion",
-    "planGateBody": "Upgraden Sie Ihren Plan, um mit Ihrem Dashboard über Sichtbarkeit, Mitbewerber, Zitierungen und Inhaltslücken zu chatten."
+    "planGateBody": "Upgraden Sie Ihren Plan, um mit Ihrem Dashboard über Sichtbarkeit, Mitbewerber, Zitierungen und Inhaltslücken zu chatten.",
+    "sendFailed": "Nachricht konnte nicht gesendet werden"
   },
   "chatWhy": {
     "aria": "Warum hat es sich verändert",
@@ -4623,8 +4779,8 @@
       "step": "KI-Antworten lesen"
     },
     "promptInsights": {
-      "name": "Prompt-Insights lesen",
-      "step": "Prompts lesen · Insights"
+      "name": "Prompt-Volumen lesen",
+      "step": "Prompts lesen · Volumen"
     },
     "overviewSummary": {
       "name": "Markenübersicht lesen",
@@ -6321,6 +6477,8 @@
       "files": "Dateien",
       "scheduled": "Geplant",
       "scheduledLabel": "Geplant, {count, plural, one {# Job} other {# Jobs}} aktiv",
+      "more": "Mehr",
+      "toggleMore": "Verbindungen, Dateien und Geplant ein- oder ausblenden",
       "agents": "Agenten",
       "agentsShort": "Agenten",
       "agentsLabel": "Agenten · im Aktionszentrum",
@@ -6394,7 +6552,7 @@
         "greetingNoName": "Willkommen",
         "onTheirWay": "Ihre ersten Ergebnisse sind bald da.",
         "preparing": "Ihre Daten werden vorbereitet",
-        "queued": "startet, sobald ein Platz frei wird",
+        "queued": "startet, sobald es an der Reihe ist",
         "etaMinutes": "erste Ergebnisse in ca. {minutes} Min.",
         "etaHours": "{hours, plural, one {erste Ergebnisse in ca. # Stunde} other {erste Ergebnisse in ca. # Stunden}}",
         "progress": "{current} von {total} Prüfungen",
@@ -6995,6 +7153,7 @@
       "perMonth": "{price}/Monat",
       "trial": "Testversion",
       "custom": "Individueller Vertrag",
+      "includes": "Ihr Tarif enthält {list}.",
       "chips": {
         "platforms": "{count, plural, one {# KI-Plattform} other {# KI-Plattformen}}",
         "fullAuto": "Vollautomatisch",
@@ -7029,8 +7188,14 @@
       }
     },
     "roles": {
-      "title": "Rollen & Zugriff",
-      "lead": "Wer was in diesem Workspace, in der App und über Chat tun darf. Chat agiert als die angemeldete Person und hat niemals mehr Rechte als diese.",
+      "leadShort": "Chat handelt als angemeldete Person und hat nie mehr Rechte als sie.",
+      "cards": {
+        "label": "Wofür jede Rolle da ist",
+        "admin": "Alles in der Tabelle, einschließlich Abrechnung, Team, Chat-Richtlinie und Schlüssel.",
+        "manager": "Ändert den Workspace, startet Tracking und KI und veröffentlicht nach einem Klick; keine Abrechnung, kein Team, keine Richtlinie, keine Schlüssel.",
+        "analyst": "Sieht alles und erledigt die tägliche Arbeit; keine Workspace-Änderungen.",
+        "agency_partner": "Wie Analyst: sieht alles und erledigt die tägliche Arbeit; keine Workspace-Änderungen."
+      },
       "readOnly": "Sie sind {role, select, manager {Manager} analyst {Analyst} other {Agenturpartner}} · hier schreibgeschützt",
       "readOnlyNote": "Nur Admins können Rollen ändern",
       "members": "Mitglieder",
@@ -7055,6 +7220,12 @@
         "manager": "SCHREIBEN mit Genehmigung · AUSFÜHREN nach Klick",
         "analyst": "Schreibgeschützter Composer · fragt einen Admin",
         "agency_partner": "Schreibgeschützter Composer · fragt einen Admin"
+      },
+      "throughChatShort": {
+        "admin": "Alles",
+        "manager": "Mit Freigabe",
+        "analyst": "Nur lesen",
+        "agency_partner": "Nur lesen"
       },
       "matrix": {
         "title": "Was jede Rolle tun kann",
@@ -7150,6 +7321,7 @@
       "switches": {
         "title": "Admin-Schalter",
         "onlyAdmins": "Nur Admins können dies ändern",
+        "managerExecuteShort": "Manager dürfen veröffentlichen und senden",
         "managerExecute": "Manager können nach dem Klick veröffentlichen, PRs öffnen und externe E-Mails senden",
         "managerExecuteNote": "AUSFÜHREN erfordert immer einen Klick, unabhängig davon, wer es ausführt",
         "fullAuto": "Mitglieder können Vollautomatik nutzen",
@@ -7159,6 +7331,7 @@
         "offFor": "Aus für {groups}",
         "needsPlan": "Erfordert {plan}",
         "setBy": "Festgelegt von {name}",
+        "more": "Mehr zu: {name}",
         "groups": {
           "publishing": "Veröffentlichungen",
           "email_outreach": "E-Mail und Outreach",
@@ -7191,6 +7364,8 @@
       "yours": "Ihre Anfragen",
       "lead": "Anfragen an Admins aus Chat und Einstellungen. Der erste Admin, der reagiert, entscheidet darüber.",
       "leadYours": "Was Sie bei Ihren Admins angefragt haben und wie entschieden wurde.",
+      "source": "aus Chat und Einstellungen",
+      "how": "So funktionieren Anfragen",
       "empty": "Keine Anfragen.",
       "emptyYours": "Sie haben bisher nichts angefragt.",
       "loadError": "Anfragen konnten nicht geladen werden.",
@@ -8026,6 +8201,7 @@
     "toast": {
       "ran": "{count, plural, one {Durchlauf für {brand} eingereiht} other {# Durchläufe eingereiht, einer pro Marke}}",
       "ranAgain": "Wurde bereits vor einer Minute gestartet",
+      "openRuns": "Durchläufe öffnen",
       "paused": "{name} pausiert · Trigger werden angehalten, bis Sie ihn fortsetzen",
       "resumed": "{name} fortgesetzt",
       "activated": "Agent ist aktiv. Nächster Durchlauf {when}",
@@ -8046,6 +8222,15 @@
       "body": "„{name}“ wird gelöscht. Bisherige Durchläufe und Dateien bleiben erhalten.",
       "cancel": "Abbrechen",
       "confirm": "Löschen"
+    },
+    "runConfirm": {
+      "title": "{name} jetzt ausführen?",
+      "brands": "{count, plural, one {Läuft für # Marke} other {Läuft für # Marken, ein Durchlauf pro Marke}}",
+      "usage": "Verbraucht die KI-Nutzung Ihres Tarifs.",
+      "usageCap": "Verbraucht die KI-Nutzung Ihres Tarifs: höchstens {cap} Ihres monatlichen KI-Limits pro Durchlauf.",
+      "usageAverage": "Seine Durchläufe haben in den letzten 30 Tagen jeweils etwa {average} verbraucht.",
+      "ownKey": "Wird über Ihren {provider}-Schlüssel abgerechnet, nicht über die KI-Nutzung Ihres Tarifs.",
+      "cancel": "Abbrechen"
     },
     "skills": {
       "winback": "Verlorene Zitierungen zurückgewinnen",
@@ -9608,7 +9793,7 @@
       "loadFailed": "Ihre geplanten Aufgaben konnten nicht geladen werden.",
       "retry": "Erneut versuchen",
       "running": "Wird ausgeführt · Das Ergebnis erscheint in Ihrem Posteingang",
-      "busy": "Alle Ausführungsslots sind belegt. Versuchen Sie es in einer Minute erneut.",
+      "busy": "Gerade laufen zu viele Durchläufe. Versuchen Sie es in einer Minute erneut.",
       "deleted": "Zeitplan gelöscht. Bisherige Ergebnisse bleiben in Dateien erhalten.",
       "takenOver": "Gehört jetzt Ihnen und ist wieder aktiv.",
       "saved": "Gespeichert",
@@ -9711,6 +9896,8 @@
     },
     "lists": {
       "label": "Website-Audit-Listen",
+      "overview": "Übersicht",
+      "issues": "Probleme",
       "opportunities": "Chancen",
       "pages": "Seiten",
       "noPages": "Noch keine Seiten auditiert. Auditieren Sie eine Chance oder geben Sie oben eine URL ein.",
@@ -9876,12 +10063,17 @@
     },
     "autoRun": {
       "label": "Automatisches Audit",
+      "last": "Letztes automatisches Audit <b>{date}</b>",
+      "pages": "{count, plural, one {# Seite} other {# Seiten}}",
+      "critical": "{count, plural, one {# kritisches Problem} other {# kritische Probleme}}",
+      "nextRunPages": "nächster Durchlauf {date} ({count, plural, one {# Seite} other {# Seiten}})",
       "done": "{pages, plural, one {# Seite} other {# Seiten}} geprüft · {issues, plural, one {# kritisches Problem} other {# kritische Probleme}}",
       "running": "{pages, plural, one {# Seite wird} other {# Seiten werden}} geprüft · {completed} abgeschlossen",
       "nextRun": "nächster Durchlauf {date}",
       "nextRunSoon": "nächster Durchlauf innerhalb eines Tages",
       "failed": "{count, plural, one {# Seite konnte} other {# Seiten konnten}} nicht geprüft werden",
       "viewPages": "Seiten anzeigen",
+      "viewIssues": "Probleme anzeigen →",
       "setUp": "Einrichten",
       "dismiss": "Verwerfen"
     },
@@ -10134,7 +10326,121 @@
       "recommend": "KI-Empfehlungen werden generiert…"
     },
     "emptyTitle": "Jede beliebige Seite auf KI-Suchbereitschaft auditieren",
-    "emptyBody": "Geben Sie oben eine URL ein, um sie anhand von 48 AEO/GEO-Signalen zu bewerten und KI-generierte Lösungsvorschläge zu erhalten."
+    "emptyBody": "Geben Sie oben eine URL ein, um sie anhand von 48 AEO/GEO-Signalen zu bewerten und KI-generierte Lösungsvorschläge zu erhalten.",
+    "urlAria": "Website-URL",
+    "chartScore": "Score: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (fehlgeschlagen)",
+      "warning": "{label} (Warnung)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Eignung für Google AI Overviews & AI Mode",
+    "notScored": "Nicht in der Bewertung",
+    "intro": "Google kann eine Seite in AI Overviews und AI Mode zeigen, wenn sie indexiert ist und ein Snippet zeigen darf. Mehr ist nicht nötig.",
+    "info": "Stellen Sie sicher, dass die Website in Search Console › generative AI features (generative KI-Funktionen) einbezogen ist.",
+    "cantVerify": "Nicht überprüfbar",
+    "status": {
+      "pass": "Bestanden",
+      "warn": "Warnung",
+      "fail": "Nicht bestanden",
+      "na": "Nicht geprüft"
+    },
+    "finding": "Befund",
+    "fix": "Behebung",
+    "copyCode": "Code kopieren",
+    "markFixed": "Als behoben markieren",
+    "rechecking": "Seite wird erneut geprüft…",
+    "recheckPassed": "{label} ist jetzt bestanden.",
+    "recheckStill": "{status, select, fail {{label} ist weiterhin nicht bestanden.} warn {{label} zeigt weiterhin eine Warnung.} other {{label} konnte nicht geprüft werden.}}",
+    "recheckFailed": "Die Seite konnte nicht erneut geprüft werden. Versuchen Sie es später noch einmal.",
+    "recheckUnreadable": "Die Seite konnte nicht gelesen werden. Versuchen Sie es später noch einmal oder prüfen Sie die Seite erneut mit einem Audit.",
+    "recheckedAt": "Erneut geprüft: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Indexierbar",
+        "what": "Die Seite antwortet mit 200, nichts verbietet Google die Indexierung (ein robots-Meta-Tag oder der X-Robots-Tag-Header, auch nur für googlebot), und ihr Canonical-Tag verweist auf die Seite selbst oder auf eine gültige Seite."
+      },
+      "google-snippet": {
+        "label": "Snippet erlaubt",
+        "what": "Google darf ein Snippet der Seite zeigen: kein nosnippet, kein max-snippet von 0 oder unter 50 Zeichen und kein data-nosnippet über dem Haupttext. AI Overviews und AI Mode nutzen nur Text, den ein Snippet zeigen darf."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot kann die Seite lesen",
+        "what": "robots.txt erlaubt Googlebot diese Adresse (seine eigene Gruppe, sonst die *-Gruppe), und die Seite beantwortet eine Anfrage als Googlebot mit der Seite, nicht mit einer Sperre oder einer Prüfung."
+      },
+      "google-main-text": {
+        "label": "Haupttext im HTML der Seite",
+        "what": "Der Haupttext der Seite steht als Text im HTML, das der Server sendet, und wird nicht erst später per JavaScript eingefügt oder nur in Bildern gezeigt."
+      },
+      "google-date-consistency": {
+        "label": "Daten stimmen überein",
+        "what": "Das auf der Seite gezeigte Datum, datePublished und dateModified sowie lastmod in der Sitemap passen zusammen, und dateModified ändert sich nur, wenn sich der Haupttext ändert."
+      }
+    },
+    "findings": {
+      "http_ok": "Die Seite antwortete mit {status}.",
+      "http_not_ok": "Die Seite antwortete mit {status} statt 200, daher indexiert Google sie nicht.",
+      "meta_noindex": "{source, select, googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} sagt {directive}: Google indexiert die Seite nicht.",
+      "header_noindex": "Der X-Robots-Tag-Header sagt {directive}: Google indexiert die Seite nicht.",
+      "no_noindex": "Kein noindex in den robots- oder googlebot-Meta-Tags und nicht im X-Robots-Tag-Header.",
+      "header_unread": "Der X-Robots-Tag-Header konnte nicht gelesen werden: Die Seite hat auf die Testanfragen nicht geantwortet.",
+      "canonical_missing": "Kein Canonical-Tag: Google wählt die kanonische Adresse der Seite selbst.",
+      "canonical_self": "Das Canonical-Tag verweist auf die Seite selbst.",
+      "canonical_other_page": "Das Canonical-Tag verweist auf eine andere aktive Seite der Website, {target}: Google zeigt höchstwahrscheinlich stattdessen diese Seite.",
+      "canonical_invalid": "Das Canonical-Tag ist keine gültige Adresse, daher ignoriert Google es.",
+      "canonical_other_host": "Das Canonical-Tag verweist auf eine andere Website: {target}.",
+      "canonical_redirect": "Das Canonical-Tag verweist auf {target}, eine Weiterleitung.",
+      "canonical_noindex": "Das Canonical-Tag verweist auf {target}, eine Seite, die nicht indexiert werden möchte.",
+      "canonical_not_found": "Das Canonical-Tag verweist auf {target}, eine Seite, die es nicht gibt.",
+      "canonical_error_status": "Das Canonical-Tag verweist auf {target}, das mit {status} antwortete.",
+      "canonical_unreadable": "Das Canonical-Tag verweist auf {target}, das nicht gelesen werden konnte.",
+      "nosnippet": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} sagt nosnippet: Google zeigt kein Snippet und nutzt den Text der Seite nicht in AI Overviews oder AI Mode.",
+      "max_snippet_zero": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} setzt max-snippet auf 0: Google kann nichts von der Seite zitieren.",
+      "max_snippet_low": "{source, select, header {Der X-Robots-Tag-Header} googlebot {Das googlebot-Meta-Tag} other {Das robots-Meta-Tag}} setzt max-snippet auf {value} Zeichen: KI-Antworten können nur sehr wenig von der Seite zitieren.",
+      "snippet_ok": "Kein nosnippet und kein max-snippet unter 50 Zeichen.",
+      "data_nosnippet_main": "data-nosnippet deckt {percent} % des Haupttexts ab: Google nutzt diesen Text nicht.",
+      "data_nosnippet_side": "data-nosnippet markiert {count, plural, one {# Block} other {# Blöcke}}, nicht den Haupttext.",
+      "robots_none": "Keine robots.txt: Googlebot darf jede Seite lesen.",
+      "robots_allowed": "robots.txt erlaubt Googlebot, diese Seite zu lesen{group, select, googlebot { (nach den eigenen Regeln für Googlebot)} star { (nach den Regeln für alle Crawler)} other {}}.",
+      "robots_blocked": "robots.txt sperrt Googlebot für diese Seite: {rule}, in {group, select, googlebot {den eigenen Regeln für Googlebot} other {den Regeln für alle Crawler}}.",
+      "live_not_tested": "Die Seite wurde nicht als Googlebot abgerufen, daher wurde nur robots.txt gelesen.",
+      "live_ok": "Als Googlebot abgerufen, antwortete die Seite mit {status}.",
+      "cant_verify_refused": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite mit {status}, während die eigene Anfrage von Ansvisor durchkam. Firewalls lehnen oft Anfragen ab, die sich nur als Googlebot ausgeben, und lassen den echten Googlebot trotzdem herein.",
+      "cant_verify_challenge": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite mit einer Bot-Prüfung, während die eigene Anfrage von Ansvisor durchkam. Firewalls prüfen oft Anfragen, die sich nur als Googlebot ausgeben, und lassen den echten Googlebot trotzdem herein.",
+      "cant_verify_no_answer": "Nicht überprüfbar: Als Googlebot abgerufen, antwortete die Seite nicht rechtzeitig, während die eigene Anfrage von Ansvisor durchkam.",
+      "cant_verify_all": "Nicht überprüfbar: Die Website lehnte sowohl die eigene Anfrage von Ansvisor als auch die Anfrage als Googlebot ab. Den echten Googlebot lässt sie möglicherweise trotzdem herein.",
+      "main_images_only": "Die Seite hat kaum Text ({words, plural, one {# Wort} other {# Wörter}}) und {images, plural, one {# Bild} other {# Bilder}}: Ihr Hauptinhalt scheint in Bildern zu stecken.",
+      "main_too_short": "Zu wenig Haupttext für die Prüfung ({words, plural, one {# Wort} other {# Wörter}}).",
+      "main_in_html": "{percent} % des Haupttexts stehen im HTML, bevor JavaScript läuft.",
+      "main_js_only": "{percent} % des Haupttexts erscheinen erst, nachdem JavaScript läuft.",
+      "main_not_compared": "Es gibt kein HTML vor JavaScript zum Vergleich: Keine Testanfrage hat die Seite erhalten.",
+      "modified_before_published": "dateModified ({modified}) liegt vor datePublished ({published}).",
+      "visible_vs_jsonld": "Das Datum auf der Seite ({visible}) passt weder zu datePublished ({published}) noch zu dateModified ({modified}).",
+      "lastmod_vs_modified": "lastmod in der Sitemap ({lastmod}) passt nicht zum neuesten Datum der Seite ({modified}).",
+      "lastmod_vs_visible": "lastmod in der Sitemap ({lastmod}) passt nicht zum Datum auf der Seite ({visible}).",
+      "modified_without_change": "dateModified hat sich seit dem letzten Audit von {previous} auf {modified} geändert, der Haupttext aber nicht.",
+      "not_in_sitemap": "Die Seite steht in keiner gelesenen Sitemap-Datei, daher wurde ihr lastmod nicht verglichen.",
+      "dates_match": "Die Daten stimmen überein: {date}.",
+      "one_date": "Nur ein Datum gefunden ({date}): nichts zum Vergleichen.",
+      "no_dates": "Keine Daten zum Vergleichen: kein Datum auf der Seite und weder datePublished noch dateModified.",
+      "check_error": "Diese Prüfung konnte auf der Seite nicht laufen."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Entfernen Sie noindex aus dem robots-Meta-Tag der Seite oder setzen Sie es auf index, damit Google die Seite indexieren kann.",
+      "remove_noindex_header": "Entfernen Sie noindex aus dem X-Robots-Tag-Header, den Ihr Server oder CDN für diese Seite sendet.",
+      "serve_ok": "Sorgen Sie dafür, dass die Seite ohne Fehler lädt: Beheben Sie den Serverfehler oder verlinken Sie stattdessen die aktive Adresse der Seite.",
+      "fix_canonical": "Lassen Sie das Canonical-Tag auf die eigene Adresse dieser Seite verweisen oder auf eine aktive Seite Ihrer Website, die ohne Fehler lädt.",
+      "remove_nosnippet": "Entfernen Sie nosnippet aus dem robots-Meta-Tag oder dem X-Robots-Tag-Header, damit Google die Seite zitieren kann.",
+      "raise_max_snippet": "Entfernen Sie max-snippet oder setzen Sie es auf kein Limit, damit KI-Antworten genug von der Seite zitieren können.",
+      "remove_data_nosnippet": "Entfernen Sie data-nosnippet aus dem Haupttext. Nutzen Sie es nur für Blöcke, die Google nicht zitieren soll, etwa eine Seitenleiste.",
+      "allow_googlebot": "Entfernen Sie in robots.txt die Disallow-Regel, die Googlebot von dieser Seite fernhält, oder fügen Sie diese Allow-Zeile in dieselbe Gruppe ein.",
+      "verify_in_search_console": "Öffnen Sie Search Console › URL-Prüfung, führen Sie für diese Seite einen Live-Test aus und prüfen Sie, ob Googlebot die Seite erhält.",
+      "server_render_main": "Liefern Sie den Haupttext im HTML Ihres Servers aus, mit Server-Side Rendering oder Prerendering, nicht erst nachdem JavaScript läuft.",
+      "text_not_images": "Schreiben Sie den Hauptinhalt als Text auf die Seite. Nutzen Sie Bilder zur Veranschaulichung, jeweils mit Alt-Text.",
+      "align_dates": "Zeigen Sie dasselbe Aktualisierungsdatum auf der Seite, in dateModified und in lastmod der Sitemap.",
+      "modified_only_on_change": "Ändern Sie dateModified nur, wenn sich der Haupttext ändert, nicht bei jeder Veröffentlichung oder jedem Build."
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10459,31 +10765,37 @@
   },
   "auth": {
     "signIn": "Anmelden",
-    "signUp": "Registrieren",
-    "signInSubtitle": "Willkommen zurück! Weiter zu Ihrem Arbeitsbereich.",
-    "signUpHeadline": "Seien Sie die Antwort, die KI liefert.",
+    "logIn": "Anmelden",
+    "logInTitle": "Bei Ansvisor anmelden",
+    "signUpTitle": "Ansvisor-Konto erstellen",
+    "noAccountLine": "Noch kein Konto? <link>Registrieren</link>.",
+    "hasAccountLine": "Schon ein Konto? <link>Anmelden</link>.",
+    "logInWith": "Mit {provider} anmelden",
+    "signUpWith": "Mit {provider} registrieren",
+    "or": "oder",
+    "home": "Startseite",
     "signOut": "Abmelden",
     "email": "E-Mail",
     "workEmail": "Geschäftliche E-Mail",
     "workEmailSuggested": "Geschäftliche E-Mail empfohlen",
-    "language": "Sprache",
+    "languageCurrent": "Sprache: {language}",
     "languageFailed": "Die Sprache konnte nicht geändert werden. Bitte versuchen Sie es erneut.",
     "password": "Passwort",
     "forgotPassword": "Passwort vergessen?",
-    "noAccount": "Noch kein Konto?",
-    "hasAccount": "Bereits ein Konto?",
     "createAccount": "Konto erstellen",
-    "signingIn": "Anmeldung läuft...",
+    "loggingIn": "Anmeldung läuft...",
     "signingUp": "Konto wird erstellt...",
     "emailPlaceholder": "name@unternehmen.de",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort ausblenden",
     "passwordRuleLength": "Mindestens 8 Zeichen",
     "fullName": "Vollständiger Name",
     "fullNamePlaceholder": "Max Mustermann",
     "magicLink": "Magic Link senden",
     "magicLinkSent": "Überprüfen Sie Ihre E-Mails auf den Anmeldelink.",
     "verificationEmailSent": "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Prüfen Sie Ihren Posteingang, um Ihr Konto zu bestätigen.",
-    "verificationPending": "Wir haben eine Bestätigungs-E-Mail an Ihren Posteingang gesendet. Bitte klicken Sie vor der Anmeldung auf den Link, um Ihr Konto zu verifizieren.",
+    "verificationPending": "Wir haben eine Bestätigungs-E-Mail an Ihr Postfach gesendet. Klicken Sie auf den Link, um Ihr Konto zu bestätigen, bevor Sie sich anmelden.",
     "forgotPasswordTitle": "Passwort zurücksetzen",
     "forgotPasswordSubtitle": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen Ihres Passworts.",
     "sendResetLink": "Link zum Zurücksetzen senden",
@@ -10497,7 +10809,6 @@
     "updatePassword": "Passwort aktualisieren",
     "updatingPassword": "Wird aktualisiert...",
     "passwordUpdated": "Ihr Passwort wurde aktualisiert. Sie können sich jetzt anmelden.",
-    "orContinueWith": "Oder fortfahren mit",
     "termsAgreement": "Mit der Erstellung eines Kontos stimmen Sie unseren",
     "termsOfService": "Nutzungsbedingungen",
     "and": "und",
@@ -10512,7 +10823,6 @@
       "emailNotConfirmed": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Prüfen Sie Ihren Posteingang auf den Bestätigungslink.",
       "signOutError": "Abmeldung fehlgeschlagen. Bitte versuchen Sie es erneut."
     },
-    "tracksEngines": "Erfasst ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10541,8 +10851,8 @@
       "terms": "AGB",
       "privacy": "Datenschutz"
     },
-    "oauthSignInLine": "<b>Melden Sie sich an, um {app} mit Ansvisor zu verbinden.</b> Als Nächstes wählen Sie die Berechtigungen aus.",
-    "oauthSignInLineUnchecked": "<b>Melden Sie sich an, um eine App mit Ansvisor zu verbinden.</b> Als Nächstes wählen Sie die Berechtigungen aus."
+    "oauthSignInLine": "<b>Melden Sie sich an, um {app} mit Ansvisor zu verbinden.</b> Danach legen Sie fest, was die App darf.",
+    "oauthSignInLineUnchecked": "<b>Melden Sie sich an, um eine App mit Ansvisor zu verbinden.</b> Danach legen Sie fest, was sie darf."
   },
   "oauthConsent": {
     "metaTitle": "App verbinden",
@@ -10670,7 +10980,7 @@
       "queued": "In der Warteschlange — startet automatisch",
       "analyzing": "Prompts werden analysiert...",
       "stop": "Stoppen",
-      "queuedBody": "Derzeit wird eine andere Analyse ausgeführt. Ihre beginnt, sobald ein Platz frei wird — Sie müssen hier nicht warten, sie läuft im Hintergrund weiter.",
+      "queuedBody": "Derzeit wird eine andere Analyse ausgeführt. Ihre beginnt, sobald sie an der Reihe ist — Sie müssen hier nicht warten, sie läuft im Hintergrund weiter.",
       "activeBody": "Dies kann zu Stoßzeiten zwischen wenigen Minuten und 1–2 Stunden dauern. Sie können diese Seite verlassen — der Vorgang läuft im Hintergrund weiter.",
       "activeBodyMinutes": "Noch etwa {minutes} Min. bei aktuellem Tempo. Sie können diese Seite verlassen — der Vorgang läuft im Hintergrund weiter.",
       "activeBodyHours": "{hours, plural, one {Noch etwa # Stunde} other {Noch etwa # Stunden}} bei aktuellem Tempo. Sie können diese Seite verlassen — der Vorgang läuft im Hintergrund weiter.",
@@ -10760,7 +11070,11 @@
       "avgPositionSub": "wenn erwähnt",
       "citationRate": "Zitierungsrate",
       "citationRateTip": "Anteil der Antworten, die Ihre Domain zitieren.",
-      "citationRateSub": "der Antworten zitieren Sie"
+      "citationRateSub": "der Antworten zitieren Sie",
+      "basedOnAnswers": "{count, plural, one {Basierend auf # Antwort} other {Basierend auf # Antworten}}",
+      "answersNameYou": "{count, plural, one {# Antwort nennt Sie} other {# Antworten nennen Sie}}",
+      "seeAnswers": "Antworten ansehen",
+      "seeAnswersLabel": "{metric}: die Antworten dahinter ansehen"
     },
     "summary": {
       "label": "Zusammenfassung",
@@ -10775,6 +11089,7 @@
       "upMost": "Stärkster Anstieg:",
       "downMost": "Stärkster Rückgang:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Warum hat sich unsere Sichtbarkeit verändert? {summary}",
       "copy": "Zusammenfassung kopieren",
       "copied": "Zusammenfassung kopiert",
       "copyFailed": "Zusammenfassung konnte nicht kopiert werden. Bitte Text markieren und manuell kopieren."
@@ -10791,6 +11106,33 @@
       "lowSample": "Geringe Stichprobengröße · {count, plural, one {# Durchlauf} other {# Durchläufe}}",
       "noRuns": "Keine Durchläufe in diesem Zeitraum",
       "biggestDrop": "stärkster Rückgang"
+    },
+    "dataHealth": {
+      "title": "Datenqualität",
+      "summary": "{range} · {percent} der erwarteten Antworten erhalten",
+      "loading": "Datenqualität wird geladen",
+      "tableLabel": "Erhaltene Antworten nach KI-Plattform",
+      "platform": "Plattform",
+      "expected": "Erwartet",
+      "received": "Erhalten",
+      "missing": "Fehlend",
+      "lastAnswer": "Letzte Antwort",
+      "none": "Noch keine",
+      "empty": "In diesem Zeitraum werden noch keine Prompts auf einer KI-Plattform verfolgt.",
+      "loadFailed": "Datenqualität konnte nicht geladen werden",
+      "footnote": "Erwartet = heute verfolgte Prompts × Standorte × Tage seit dem Hinzufügen des jeweiligen Prompts. Ein Tag ohne Antwort zählt als nicht verfolgt, nie als nicht erwähnt.",
+      "pausedNote": "Ein Prompt, der eine Zeit lang pausiert war, kann an diesen Tagen als fehlend erscheinen. Die heutigen Antworten zählen, sobald sie eintreffen, nie als fehlend.",
+      "runNote": "Die letzten 24 Stunden zählen den letzten abgeschlossenen Lauf: Eine Antwort, die dieser Lauf nicht gebracht hat, gilt als fehlend.",
+      "scopePrompts": "{prompts, plural, one {# Prompt} other {# Prompts}}",
+      "scopeLocations": "{prompts, plural, one {# Prompt} other {# Prompts}} an {locations, plural, one {# Prompt-Standort} other {# Prompt-Standorten}}",
+      "range": {
+        "24h": "Letzte 24 Stunden",
+        "7d": "Letzte 7 Tage",
+        "30d": "Letzte 30 Tage",
+        "90d": "Letzte 90 Tage",
+        "all": "Gesamter Zeitraum",
+        "custom": "{from} – {to}"
+      }
     },
     "leaderboard": {
       "title": "Rangliste",
@@ -10842,11 +11184,23 @@
       "pin": "Anpinnen",
       "pinTitle": "Bis zu 5 Mitbewerber anpinnen",
       "pinMenu": "Mitbewerber im Diagramm",
-      "pinLimit": "Bis zu 5 Mitbewerber",
+      "pinLimit": "Bis zu 5 · eine neue Auswahl ersetzt die älteste",
       "pinFailed": "Die angepinnten Mitbewerber konnten nicht gespeichert werden.",
       "promptsAdded": "{count, plural, one {# Prompt} other {# Prompts}} hinzugefügt · {date}",
       "windowRolling": "Gleitendes {days}-Tage-Fenster bis {date} · {count, plural, one {# Antwort} other {# Antworten}}",
       "windowCumulative": "Alle Antworten bis {date} · {count, plural, one {# Antwort} other {# Antworten}}",
+      "subtitlePeriod": "Wert des Zeitraums · {range}",
+      "viewLabel": "Trendansicht",
+      "viewRolling": "Gleitend",
+      "viewDaily": "Täglich",
+      "viewRollingHint": "Jeder Punkt ist der Wert im Fenster bis zu diesem Tag",
+      "viewDailyHint": "Jeder Punkt bewertet nur die Antworten dieses Tages",
+      "dailyPoint": "Nur Antworten dieses Tages · {count, plural, one {# Antwort} other {# Antworten}}",
+      "dailyLowSample": "Kleine Stichprobe",
+      "dailyNoAnswers": "Keine Antworten an diesem Tag",
+      "dailyLowSampleLegend": "Kleine Stichprobe: weniger als {count} Antworten an diesem Tag",
+      "dailyCaveat": "Tägliche Punkte bewerten die Antworten jedes Tages für sich. Eine Veränderung von einem Tag zum nächsten kann auch an einer anderen Mischung aus Prompts oder Plattformen oder an nicht abgeschlossenen Durchläufen liegen, nicht nur an einer echten Veränderung.",
+      "periodLine": "Wert des Zeitraums {value}",
       "goal": "Ziel {value}",
       "goalLegend": "Aktionszentrum-Ziel"
     },
@@ -10886,15 +11240,23 @@
       "leaderScore": "Führend: {score}",
       "youLead": "Sie führen",
       "track": "Tracken",
-      "trackCount": "{count} tracken",
+      "reviewTrack": "Prüfen & tracken",
       "trackHint": "Diesen Prompt tracken",
-      "trackCountHint": "Die {count} für {topic} vorgeschlagenen Prompts tracken",
+      "reviewTrackHint": "Die {count} für {topic} vorgeschlagenen Prompts ansehen und auswählen, welche getrackt werden",
+      "reviewLabel": "Für {topic} vorgeschlagene Prompts",
+      "trackSelected": "{count, plural, one {# Prompt tracken} other {# Prompts tracken}}",
+      "room": "{used, number} von {max, number} Prompt-Plätzen belegt · {left, number} frei",
+      "uses": "Belegt {count, plural, one {# Prompt-Platz} other {# Prompt-Plätze}}",
+      "usesOfLeft": "Belegt {count, number} von {left, plural, one {# freien Prompt-Platz} other {# freien Prompt-Plätzen}}",
+      "inLocation": "Ort: {location}",
+      "usesLocations": "belegt {count, plural, one {# Prompt-Platz} other {# Prompt-Plätze}}",
+      "roomFor": "{count, plural, =0 {Gerade ist kein Platz frei.} one {Jetzt ist Platz für #.} other {Jetzt ist Platz für #.}} Wählen Sie mehr aus, warten diese auf einen freien Slot – oder fügen Sie Slots hinzu.",
+      "addSlots": "Slots hinzufügen",
       "planFull": "Die Prompt-Plätze Ihres Tarifs sind voll",
       "tracked": "Jetzt werden {count, plural, one {# Prompt} other {# Prompts}} getrackt",
       "trackedPartly": "{tracked} von {total} getrackt: Die Prompt-Standorte Ihres Tarifs sind voll.",
       "trackFailed": "Vorschläge konnten nicht getrackt werden.",
       "openPrompts": "Öffnen",
-      "addingPrompts": "Prompts werden zu „Getrackte Prompts“ hinzugefügt…",
       "empty": "Noch keine Prompt-Vorschläge vorhanden. Generieren Sie Ideen, um zu sehen, was als Nächstes getrackt werden soll.",
       "unrated": "Diese Vorschläge sind noch nicht auf ihre Eignung bewertet. Neue Vorschläge werden bei ihrer Aktualisierung bewertet, im Rahmen des monatlichen Kontingents Ihres Tarifs.",
       "noneRelevant": "Aktuell passt kein Vorschlag genau genug zu Ihrer Marke. Für neue Ideen aktualisieren.",
@@ -11118,7 +11480,27 @@
       "tabs": {
         "prompts": "Prompts",
         "platforms": "Plattformen",
-        "topics": "Themen"
+        "topics": "Themen",
+        "answers": "Antworten"
+      },
+      "answers": {
+        "hint": "{metric, select, mentions {Die Antworten, die Sie nennen} other {Alle Antworten}} hinter der Zahl, für diesen Zeitraum und diese Filter, neueste zuerst.",
+        "loadFailed": "Die Antworten konnten nicht geladen werden. Versuchen Sie es erneut.",
+        "empty": "Noch keine Antworten in diesem Zeitraum mit diesen Filtern.",
+        "mentioned": "Genannt",
+        "mentionedAt": "Genannt · #{position}",
+        "notMentioned": "Nicht genannt",
+        "noAnswer": "Kein Antworttext",
+        "noAnswerNote": "Dieser Lauf hat keinen Antworttext gespeichert und sagt daher nichts über Ihre Marke aus.",
+        "sources": "{count, plural, =0 {Keine Quellen} one {# Quelle} other {# Quellen}}",
+        "ownSources": "{count, plural, other {# davon Ihre}}",
+        "open": "Ganze Antwort öffnen",
+        "range": "{from}–{to}",
+        "previous": "Zurück",
+        "next": "Weiter",
+        "detailTitle": "Ganze Antwort",
+        "detailLoadFailed": "Diese Antwort konnte nicht geladen werden. Versuchen Sie es erneut.",
+        "detailMissing": "Diese Antwort ist nicht mehr verfügbar."
       },
       "biggest": "{direction, select, down {Größter Rückgang} other {Größter Zuwachs}}:",
       "topPlatform": "{direction, select, down {Größter Plattform-Rückgang} other {Größter Plattform-Zuwachs}}: {platform}",
@@ -11137,6 +11519,10 @@
     "page": {
       "noDataTitle": "Noch keine Tracking-Daten",
       "noDataBody": "Lassen Sie Ihre Prompts über KI-Plattformen laufen, um zu sehen, wie Ihre Marke in KI-generierten Antworten erscheint.",
+      "noDataBodyCloud": "Ansvisor stellt Ihre Prompts einmal am Tag den KI-Plattformen. Ihre ersten Antworten kommen innerhalb eines Tages, nachdem Sie Prompts hinzugefügt haben.",
+      "noDataWaiting": "{count, plural, one {# Prompt wartet, weil Ihr Tarif voll ist, und wird daher noch nicht gestellt.} other {# Prompts warten, weil Ihr Tarif voll ist, und werden daher noch nicht gestellt.}}",
+      "addPrompts": "Prompts hinzufügen",
+      "seeWaiting": "Wartende Prompts ansehen",
       "testSingle": "Oder einen einzelnen Prompt testen",
       "noResults": "Keine Ergebnisse für {period, select, 24h {die letzten 24 Stunden} 7d {die letzten 7 Tage} 30d {die letzten 30 Tage} 90d {die letzten 90 Tage} other {den ausgewählten Zeitraum}}",
       "otherPeriods": "Für andere Zeiträume liegen Tracking-Daten vor. Versuchen Sie einen größeren Zeitraum oder wechseln Sie zu „Gesamter Zeitraum“.",
@@ -11152,12 +11538,13 @@
       "avgCompetitor": "Ø Wettbewerber",
       "noShareOfVoice": "Keine Share-of-Voice-Daten verfügbar",
       "moreInfo": "Weitere Informationen",
-      "overallShareOfVoice": "Gesamt-Share-of-Voice"
+      "overallShareOfVoice": "Gesamt-Share-of-Voice",
+      "sovTooltip": "Ihr Share of Voice: <strong>{sov}%</strong> — Ihre Marke macht {brand} der {total} Erwähnungen von Marke + Wettbewerbern hier aus",
+      "sovSlice": "{share}% aller getrackten Erwähnungen entfielen auf {provider} (Segmentgröße)"
     }
   },
   "topics": {
     "addTopic": "Thema hinzufügen",
-    "addTopicDescription": "Erstellen Sie ein neues Thema für diese Marke.",
     "topicAlreadyExists": "Dieses Thema existiert bereits",
     "topicAdded": "\"{name}\" hinzugefügt. Weisen Sie diesem Thema Prompts zu, um das Tracking zu starten.",
     "failedToAddTopic": "Thema konnte nicht hinzugefügt werden",
@@ -11165,6 +11552,19 @@
     "noBrandBody": "Wählen Sie im oberen Umschalter eine Marke aus, um Themenanalysen anzuzeigen.",
     "exportHint": "Noch keine Themen – fügen Sie Themen hinzu oder führen Sie zuerst einen Tracking-Auftrag aus.",
     "manageTopics": "Themen verwalten",
+    "manage": {
+      "description": "Fügen Sie die Themen hinzu, die die Prompts dieser Marke gruppieren, benennen Sie sie um oder löschen Sie sie.",
+      "add": "Hinzufügen",
+      "count": "{count, plural, one {# Thema} other {# Themen}}",
+      "empty": "Noch keine Themen.",
+      "rename": "{name} umbenennen",
+      "renameInput": "Neuer Name für {name}",
+      "delete": "{name} löschen",
+      "renamed": "Umbenannt in „{name}“",
+      "renameFailed": "Thema konnte nicht umbenannt werden",
+      "readOnlyTitle": "Nur Lesezugriff",
+      "readOnlyBody": "Ihre Rolle kann Themen ansehen, aber nicht hinzufügen, umbenennen oder löschen. Bitten Sie einen Administrator oder Manager, die Änderungen vorzunehmen."
+    },
     "kpi": {
       "trackedTopics": "Getrackte Themen",
       "unassignedPrompts": "{count, plural, one {# Prompt ohne Thema} other {# Prompts ohne Thema}}",
@@ -11179,7 +11579,7 @@
     "leaderboardTitle": "Themen-Bestenliste",
     "leaderboardHint": "Klicken Sie auf ein Thema, um detaillierte Analysen aufzurufen",
     "emptyTitle": "Noch keine Themen definiert.",
-    "emptyBody": "Fügen Sie Themen in den Markeneinstellungen hinzu, um themenbasierte Analysen zu aktivieren.",
+    "emptyBody": "Fügen Sie Themen hinzu, um themenbasierte Analysen zu aktivieren.",
     "loadError": "Themen konnten nicht geladen werden",
     "columns": {
       "topic": "Thema",
@@ -11209,7 +11609,41 @@
       "deleted": "Thema gelöscht",
       "undo": "Rückgängig",
       "failed": "„{name}“ konnte nicht gelöscht werden und ist wieder in der Liste."
-    }
+    },
+    "addTopicPlaceholder": "z. B. Branche, Vergleich...",
+    "detail": {
+      "competitorsAvg": "Wettbewerber Ø",
+      "brand": "Marke",
+      "pts": "Pkt.",
+      "noData": "Für dieses Thema gibt es noch keine Daten.",
+      "loadFailed": "Dieses Thema konnte nicht geladen werden",
+      "noBrandBody": "Wählen Sie zuerst oben eine Marke aus.",
+      "loadErrorTitle": "Dieses Thema konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "back": "Themen",
+      "notFound": "Thema nicht gefunden",
+      "visibilityHint": "In {mentions} Antworten erwähnt · in {citations} zitiert · in {visible} von {total} Prompts erschienen",
+      "brandMentions": "Markenerwähnungen",
+      "positiveSentiment": "Positive Stimmung",
+      "trendTitle": "Sichtbarkeitstrend",
+      "trendSub": "Tägliche Ø-Sichtbarkeit für dieses Thema vs. Wettbewerber-Ø",
+      "sovTitle": "Share of Voice nach Plattform",
+      "sovSub": "Marke vs. Wettbewerber in Antwort-Engines",
+      "noPlatform": "Noch keine Plattformdaten.",
+      "competitorsTitle": "Wettbewerbervergleich",
+      "competitorsSub": "Ihre Marke vs. direkte Wettbewerber zu diesem Thema",
+      "competitorHint": "In {visible} von {total} Prompts erschienen · Ø-Score {score}%",
+      "you": "SIE",
+      "noCompetitors": "Noch keine Wettbewerber-Erwähnungen.",
+      "performanceTitle": "Prompt-Leistung",
+      "performanceSub": "Beste und schwächste Prompts in diesem Thema (letzte 50 Durchläufe)",
+      "noResults": "Noch keine Prompt-Ergebnisse.",
+      "top": "Top-Performer",
+      "weak": "Verbesserungsbedarf",
+      "runs": "{count} Durchläufe",
+      "viewAll": "Alle Prompt-Ergebnisse zu diesem Thema ansehen →"
+    },
+    "sortBy": "Nach {column} sortieren"
   },
   "contentEditor": {
     "publish": {
@@ -14150,6 +14584,10 @@
     },
     "title": "Inhalte-Chancen",
     "description": "KI-gestützte Empfehlungen für Inhalte zur Verbesserung Ihrer Sichtbarkeit in KI-generierten Antworten.",
+    "header": {
+      "title": "Inhalte",
+      "pageSuffix": ": {page}"
+    },
     "opportunities": "Chancen",
     "autoGeneratedHint": "Chancen werden automatisch generiert, sobald Ihre Tracking-Daten eingehen.",
     "flowNote": {
@@ -14161,6 +14599,13 @@
     },
     "generating": "Wird generiert…",
     "sendToWorkflow": "An Workflow senden",
+    "connectWorkflow": "Workflow verbinden",
+    "sendConfirm": {
+      "title": "{count, plural, one {Diese Chance} other {# Chancen}} an Ihren Workflow senden?",
+      "body": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren Webhook bei {host}, und Ihr Workflow kann sofort damit arbeiten.",
+      "bodyNoHost": "{count, plural, one {Sie geht} other {Sie gehen}} an Ihren verbundenen Webhook, und Ihr Workflow kann sofort damit arbeiten.",
+      "send": "Senden"
+    },
     "generateBrief": "Briefing erstellen",
     "generatingBrief": "Briefing wird erstellt…",
     "briefGenerated": "Briefing erstellt",
@@ -14206,7 +14651,7 @@
       "failed": "Diese Opportunity konnte nicht exportiert werden. Bitte versuchen Sie es erneut."
     },
     "openInActions": "Im Aktionszentrum öffnen",
-    "sendAgain": "Erneut senden",
+    "sendAgain": "Erneut an Workflow senden",
     "copyAllData": "Alle Daten kopieren",
     "copiedToast": "In die Zwischenablage kopiert",
     "copyError": "Konnte nicht in die Zwischenablage kopiert werden",
@@ -14312,7 +14757,7 @@
       "prompt": "Vorgeschlagen aus einem Prompt in der Prompts-Tabelle",
       "action": "Gesendet von einer Aufgabe im Aktionszentrum"
     },
-    "new": "Neu",
+    "new": "Neue Chancen",
     "newDone": "{generated, plural, =0 {Keine neuen Chancen} one {1 Chance erstellt} other {# Chancen erstellt}}{duplicates, plural, =0 {} one { · 1 Duplikat übersprungen (nicht gezählt)} other { · # Duplikate übersprungen (nicht gezählt)}}",
     "newNothing": "Keine neuen Chancen: Jeder passende Bedarf hat bereits eine.",
     "newNone": "Keine neuen Chancen",
@@ -14405,10 +14850,10 @@
     },
     "bulk": {
       "selected": "{count} ausgewählt",
-      "sendAll": "Alle senden",
-      "dismissAll": "Alle verwerfen",
+      "sendToWorkflow": "{count} an Workflow senden",
+      "dismissSelected": "{count} verwerfen",
       "dismissAllTitle": "Chancen verwerfen?",
-      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen.} other {Dadurch werden # Chancen verworfen.}} Dies kann nicht rückgängig gemacht werden.",
+      "dismissAllConfirm": "{count, plural, one {Dadurch wird # Chance verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.} other {Dadurch werden # Chancen verworfen. Sie können sie über den Statusfilter „Verworfen“ wiederherstellen.}}",
       "deleteAll": "Löschen",
       "deleteAllTitle": "Chancen löschen?",
       "deleteAllConfirm": "{count, plural, one {Dadurch wird # Chance dauerhaft gelöscht.} other {Dadurch werden # Chancen dauerhaft gelöscht.}} Das Kontingent an Chancen für diesen Monat wird dadurch nicht zurückerstattet. Wenn Sie sie stattdessen verwerfen, bleiben sie ausgeblendet, ohne gelöscht zu werden.",
@@ -14474,11 +14919,40 @@
       },
       "targetTitle": "Ihre Website",
       "targetStats": "{citations, plural, one {# KI-Zitierung} other {# KI-Zitierungen}} · {sessions, plural, one {# Sitzung} other {# Sitzungen}} in den letzten 30 Tagen",
+      "consideredTitle": "Geprüfte Seiten ({count})",
+      "consideredHint": "Ihre Seiten, die diesen Bedarf bereits abdecken könnten, und warum jede zurückgestellt wurde.",
       "assetsTitle": "Empfohlene Assets",
       "primaryAsset": "Primär",
       "resultsTitle": "Ergebnisse",
       "resultsPending": "Abgeschlossen. Wird ab {date} gemessen, sobald ein vollständiges Zeitfenster vergangen ist.",
-      "resultsUnavailable": "Die aus dieser Opportunity gesendeten Aktionen sind nicht mehr verfügbar."
+      "resultsUnavailable": "Die aus dieser Opportunity gesendeten Aktionen sind nicht mehr verfügbar.",
+      "notFound": "Chance nicht gefunden.",
+      "backAria": "Zurück zur Inhaltsliste",
+      "scoreBadge": "Score: {score}",
+      "intents": {
+        "comparison": "Vergleich",
+        "howTo": "Anleitung",
+        "whatIs": "Was ist",
+        "bestTop": "Beste / Top",
+        "vsReview": "vs. / Test",
+        "recommendation": "Empfehlung",
+        "problemSolving": "Problemlösung",
+        "other": "Sonstiges"
+      },
+      "fanoutTitle": "Beobachtete Fan-out-Anfragen",
+      "fanoutSearched": "{count}× von Antwort-Engines gesucht",
+      "brief": {
+        "title": "Content-Briefing",
+        "words": "~{count} Wörter",
+        "cta": "CTA",
+        "limitTitle": "Monatliches Briefing-Limit erreicht",
+        "limitBody": "Sie haben in diesem Abrechnungszeitraum alle {limit} in Ihrem Tarif enthaltenen Content-Briefings genutzt. Wechseln Sie für ein höheres Limit den Tarif oder warten Sie, bis sich Ihr Abonnement verlängert und das Kontingent zurückgesetzt wird.",
+        "upgrade": "Tarif upgraden",
+        "emptyTitle": "Noch kein Content-Briefing",
+        "remaining": "{remaining}/{limit} Briefings in diesem Zeitraum übrig",
+        "outline": "Briefing-Gliederung",
+        "competitorInsights": "Wettbewerber-Einblicke"
+      }
     },
     "webhook": {
       "title": "Webhook-Einstellungen",
@@ -14576,7 +15050,8 @@
     "newSignal": "Neues Signal erkannt",
     "newSignalScoreRose": "Zuvor abgeschlossen, und die Opportunity ist seitdem gewachsen: Der Score ist von {from} auf {to} gestiegen.",
     "newSignalGainLost": "Zuvor abgeschlossen, aber der Gewinn hielt nicht an: Die Sichtbarkeit bei diesen Prompts lag nach der Bearbeitung bei {after}% und beträgt jetzt {now}%.",
-    "noWorkflowConnected": "Kein Workflow verbunden."
+    "noWorkflowConnected": "Kein Workflow verbunden.",
+    "selectBrand": "Wählen Sie eine Marke, um Content-Chancen zu sehen."
   },
   "traffic": {
     "chat": {
@@ -14642,6 +15117,7 @@
       "failed": "Der Export ist fehlgeschlagen. Bitte versuchen Sie es erneut.",
       "tooLarge": "Dieser Zeitraum enthält mehr als {max} Besuche – zu viele, um sie auf einmal zu exportieren. Wählen Sie einen kürzeren Zeitraum.",
       "sheets": {
+        "aiValue": "Umsatz aus KI",
         "filters": "Filter",
         "kpis": "KPIs",
         "trend": "Trend",
@@ -14659,6 +15135,11 @@
         "visits": "Besuche"
       },
       "columns": {
+        "orders": "Bestellungen",
+        "currency": "Währung",
+        "snippetConversions": "Conversions (Ansvisor-Tracking)",
+        "revenuePerSession": "Umsatz pro Sitzung",
+        "purchases": "Käufe",
         "setting": "Einstellung",
         "metric": "Metrik",
         "value": "Wert",
@@ -14730,6 +15211,10 @@
         "platforms": "Plattformen"
       },
       "notes": {
+        "sameDays": "Dieselben Tage, zum Vergleich",
+        "googleOrganic": "Google organisch",
+        "otherAssistants": "Andere",
+        "noAiValue": "Noch kein Umsatz und keine Conversions aus KI-Besuchen",
         "lowSample": "Geringe Stichprobengröße: weniger als 30 Besuche in diesem oder im vorherigen Zeitraum",
         "new": "Neu: keine Besuche im vorherigen Zeitraum",
         "noPreviousPeriod": "Kein vorheriger Zeitraum für den gesamten Zeitraum",
@@ -14845,6 +15330,15 @@
         "until": "Google-Klicks bis {day}: Google meldet mit etwa zwei Tagen Verzögerung.",
         "legend": "Jede Linie beginnt am ersten Tag mit Daten bei 100. Klicks aus AI Overviews und AI Mode sind Teil der organischen Google-Klicks und können nicht getrennt werden.",
         "markers": "Gestrichelte gelbe Linien markieren die Tage, an denen Aktionen ins Aktionszentrum aufgenommen oder Prompts hinzugefügt wurden."
+      },
+      "titles": {
+        "24h": "KI-Referral-Trend – letzte 24 Stunden",
+        "7d": "KI-Referral-Trend – letzte 7 Tage",
+        "30d": "KI-Referral-Trend – letzte 30 Tage",
+        "90d": "KI-Referral-Trend – letzte 90 Tage",
+        "all": "KI-Referral-Trend – gesamte Zeit",
+        "custom": "KI-Referral-Trend – {from} – {to}",
+        "plain": "KI-Referral-Trend"
       }
     },
     "platforms": {
@@ -14900,6 +15394,84 @@
       "waitGa": "ca. 15 Min.",
       "waitGsc": "bis zu 48 Std.",
       "unmapped": "Wählen Sie eine Property für diese Marke"
+    },
+    "aiValue": {
+      "aiRevenue": "KI-Umsatz",
+      "aiRevenueTip": "Umsatz aus Besuchen, die von einem KI-Assistenten kamen. Aus dem Kaufumsatz von Google Analytics, wenn Ihre Property Käufe meldet, in deren Währung; sonst aus Bestellungen, die das Tracking-Snippet oder das Shopify-Pixel einem KI-Besuch zugeordnet hat, jede Währung für sich. Beides wird nie addiert. Unter 30 KI-Sitzungen (5 Bestellungen) in einem der Zeiträume entfällt die Veränderung.",
+      "revenueSub": "{purchases, plural, one {# Kauf} other {# Käufe}} · {amount} pro KI-Sitzung",
+      "revenueSubNoSessions": "{purchases, plural, one {# Kauf} other {# Käufe}}",
+      "revenueNone": "Keine Käufe aus KI-Besuchen in {range} · {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "ordersSub": "{orders, plural, one {# Bestellung} other {# Bestellungen}}",
+      "ordersSubPerVisit": "{orders, plural, one {# Bestellung} other {# Bestellungen}} · {amount} pro KI-Besuch",
+      "ordersNone": "Keine Bestellungen aus KI-Besuchen in {range}",
+      "ordersLine": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}}",
+      "ordersLineToday": "{source}: {orders, plural, one {# Bestellung} other {# Bestellungen}} · {today, number} heute",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor-Tracking",
+        "both": "Shopify und Ansvisor-Tracking"
+      },
+      "freshGa": "Google Analytics · täglich aktualisiert · Daten bis {day}",
+      "freshOrders": "{source} · live · letzte Bestellung {when}",
+      "freshOrdersNone": "{source} · live",
+      "freshSnippet": "Ansvisor-Tracking · live · letzte Conversion {when}",
+      "freshSnippetNone": "Ansvisor-Tracking · live · noch keine Conversion",
+      "demand": "Nachfrage aus KI",
+      "demandTip": "Conversions aus KI-Besuchen. Mit aktivierten Conversions aus KI-Besuchen die Anmeldungen, Formulare, Demo-Anfragen und Bestellungen des Tracking-Snippets, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat; sonst die Schlüsselereignisse von Google Analytics aus KI-Sitzungen. Das sind verschiedene Messungen, die nie addiert werden. Die Rate ist der Anteil der KI-Sitzungen mit einem Schlüsselereignis, verglichen mit Google organisch, sobald beide 30 Sitzungen und 5 Schlüsselereignisse haben.",
+      "demandRate": "{rate} der KI-Sitzungen konvertiert",
+      "demandRateVsOrganic": "{rate} der KI-Sitzungen konvertiert · {ratio} Google organisch",
+      "demandSessions": "in {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "demandNone": "Keine Conversions aus KI-Besuchen in {range} · {sessions, plural, one {# KI-Sitzung} other {# KI-Sitzungen}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}} · {rate} der KI-Sitzungen",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, one {# Schlüsselereignis} other {# Schlüsselereignisse}} · {rate} · {ratio} Google organisch",
+      "goals": {
+        "signup": "{count, plural, one {# Anmeldung} other {# Anmeldungen}}",
+        "demo": "{count, plural, one {# Demo-Anfrage} other {# Demo-Anfragen}}",
+        "order": "{count, plural, one {# Bestellung} other {# Bestellungen}}",
+        "booking": "{count, plural, one {# Buchung} other {# Buchungen}}",
+        "newsletter": "{count, plural, one {# Newsletter-Anmeldung} other {# Newsletter-Anmeldungen}}",
+        "custom": "{count, plural, one {# weitere Conversion} other {# weitere Conversions}}"
+      },
+      "sendPurchases": "Kaufumsatz aus Google Analytics senden",
+      "sendPurchasesQuestion": "Wie sende ich den Kaufumsatz aus Google Analytics an Ansvisor?",
+      "section": {
+        "revenueTitle": "Umsatz aus KI",
+        "demandTitle": "Nachfrage aus KI",
+        "revenueSub": "Kaufumsatz, den Google Analytics in Sitzungen von KI-Assistenten erfasst hat, {range} · täglich aktualisiert, Daten bis {day}",
+        "ordersSub": "Bestellungen, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat, {range} · {source}, live",
+        "demandSubGa": "Schlüsselereignisse, die Google Analytics in Sitzungen von KI-Assistenten erfasst hat, {range} · täglich aktualisiert, Daten bis {day}",
+        "demandSubSnippet": "Conversions, dem KI-Assistenten zugeordnet, der den Besucher zuerst geschickt hat, {range} · Ansvisor-Tracking, live",
+        "byAssistant": "Nach Assistent",
+        "byPage": "Nach Landingpage",
+        "chartRevenue": "Täglicher Umsatz aus KI nach Assistent",
+        "chartKeyEvents": "Tägliche Schlüsselereignisse aus KI nach Assistent",
+        "chartConversions": "Tägliche Conversions aus KI nach Assistent",
+        "columns": {
+          "assistant": "Assistent",
+          "page": "Landingpage",
+          "revenue": "Umsatz",
+          "purchases": "Käufe",
+          "orders": "Bestellungen",
+          "perSession": "Pro Sitzung",
+          "conversions": "Conversions",
+          "keyEvents": "Schlüsselereignisse",
+          "rate": "Conversion-Rate",
+          "vsOrganic": "vs. Google organisch"
+        },
+        "other": "Andere",
+        "lowSample": "Kleine Stichprobe",
+        "organicPerSession": "Google organisch: {amount} pro Sitzung an denselben Tagen.",
+        "organicNoRevenue": "Google organisch hat an denselben Tagen keinen Kaufumsatz erfasst.",
+        "organicRate": "Google organisch: {rate} der Sitzungen konvertiert an denselben Tagen.",
+        "currency": "Umsatz in der Währung Ihrer Google-Analytics-Property.",
+        "ordersNote": "Bestellungen mit Wert, jede Währung für sich, nie addiert.",
+        "chartCurrency": "Das Diagramm zeigt {currency}; die Tabelle listet jede Währung.",
+        "sources": "Conversions stammen aus dem Ansvisor-Tracking, Schlüsselereignisse und Raten aus Google Analytics. Sie werden nie addiert.",
+        "pagesShown": "Top {shown, number} von {total, plural, one {# Landingpage} other {# Landingpages}}",
+        "footnote": "Besuche aus AI Overviews und AI Mode sehen in Google Analytics wie Google organisch aus und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt.",
+        "footnoteSnippet": "AI Overviews und AI Mode senden keinen eigenen Referrer und sind nicht enthalten. Besuche ohne Referrer zählen als Direkt."
+      }
     },
     "sources": {
       "label": "Datenquellen",
@@ -14988,6 +15560,11 @@
           "what": "Fastly sendet Anfrage-Logs über HTTPS an Ansvisor; nur KI-Bots mit verifiziertem User-Agent und Quell-IP werden gezählt.",
           "cost": "Alle eingehenden Log-Einträge zählen zum monatlichen Roh-Log-Limit, einschließlich Anfragen, die keine KI-Bots sind."
         },
+        "netlify_log_drain": {
+          "name": "Netlify Log Drain",
+          "what": "Netlify sendet die Anfrageprotokolle Ihrer Website per HTTPS an Ansvisor; nur KI-Bots mit verifiziertem User-Agent und verifizierter Quell-IP werden gezählt.",
+          "cost": "Netlify Log Drains gibt es in Enterprise-Tarifen. Alle eingehenden Protokolleinträge zählen zum monatlichen Rohprotokoll-Limit, auch Anfragen, die keine KI-Bots sind."
+        },
         "log_webhook": {
           "name": "Beliebiger Server (Webhook)",
           "what": "Beliebiger Server oder beliebiges CDN: Ihr Log-Shipper sendet Ihr Zugriffsprotokoll als JSON-Lines; Ansvisor behält die KI-Bots und verwirft den Rest.",
@@ -15015,6 +15592,11 @@
           "Öffnen Sie in Fastly Ihren Dienst und fügen Sie einen HTTPS-Logging-Endpunkt hinzu.",
           "Geben Sie die unten stehende Endpunkt-URL an, verwenden Sie POST, setzen Sie Content-Type auf application/json und fügen Sie den unten stehenden benutzerdefinierten Header hinzu (Authorization mit dem Bearer-Wert).",
           "Wählen Sie JSON log entries mit Newline delimited als Ausgabe und einem benutzerdefinierten Logzeilenformat. Fügen Sie das unten stehende Format ein und aktivieren Sie anschließend die Dienstkonfiguration. Ansvisor beantwortet automatisch Fastlys Domain-Control-Challenge für seinen API-Endpunkt; Sie müssen keinen DNS-Eintrag hinzufügen."
+        ],
+        "netlify_log_drain": [
+          "Öffnen Sie in Netlify die Log Drains Ihrer Website (Enterprise-Tarife) und fügen Sie einen Log Drain vom Typ „General HTTP endpoint“ hinzu.",
+          "Tragen Sie unten die Endpoint-URL ein, wählen Sie JSON als Format und fügen Sie dann den unten stehenden benutzerdefinierten Authorization-Header hinzu.",
+          "Ansvisor liest user_agent, client_ip, url, status_code, timestamp und country jedes Eintrags und behält nur die KI-Bots."
         ],
         "log_webhook": [
           "Fügen Sie in Ihrem Log-Shipper (Vector, Fluent Bit, Logstash oder Ihrem eigenen Skript) eine HTTP-Ausgabe hinzu, die per POST an den unten stehenden Endpunkt sendet.",
@@ -15101,6 +15683,7 @@
       "noData": "Keine Daten für diesen Zeitraum in {source}",
       "showAllTime": "Gesamten Zeitraum anzeigen",
       "sections": {
+        "aiRevenue": "Umsatz aus KI",
         "aiShare": "KI-Anteil am Traffic",
         "engagedVisits": "Besuche mit Interaktion",
         "keyEvents": "Schlüsselereignisse durch KI",
@@ -15142,18 +15725,18 @@
       "untracked": {
         "title": "Nicht getrackte Google-Suchanfragen",
         "untilDay": "bis {day}",
-        "legend": "Google-Suchanfragen mit Klicks, die von keinem getrackten Prompt abgedeckt werden. Tracken Sie eine Anfrage, um zu sehen, ob KI-Antworten Sie dafür nennen; jede verbraucht einen Prompt-Slot.",
-        "slotsLeft": "{count, plural, =0 {Keine Prompt-Slots mehr in Ihrem Tarif verfügbar.} one {Noch # Prompt-Slot in Ihrem Tarif verfügbar.} other {Noch # Prompt-Slots in Ihrem Tarif verfügbar.}}",
+        "legend": "Google-Suchanfragen mit Klicks, die von keinem getrackten Prompt abgedeckt werden. Tracken Sie eine Anfrage, um zu sehen, ob KI-Antworten Sie dafür nennen; jede verbraucht einen Prompt-Standort.",
+        "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei.} one {# Prompt-Standort in Ihrem Tarif frei.} other {# Prompt-Standorte in Ihrem Tarif frei.}}",
         "columns": {
           "query": "Suchanfrage",
           "clicks": "Klicks",
           "impressions": "Impr."
         },
         "track": "Tracken",
-        "trackAll": "Alle tracken ({count})",
+        "trackThese": "Diese {count} tracken",
         "count": "{shown} von {count} Suchanfragen · im Export sind alle enthalten",
         "tracked": "{count, plural, one {# Suchanfrage wird als Prompt getrackt} other {# Suchanfragen werden als Prompts getrackt}}",
-        "planLimit": "{count, plural, one {# Suchanfrage benötigt einen weiteren Prompt-Slot} other {# Suchanfragen benötigen weitere Prompt-Slots}}: Das Kontingent Ihres Tarifs ist aufgebraucht.",
+        "planLimit": "{count, plural, one {# Suchanfrage benötigt einen weiteren Prompt-Standort} other {# Suchanfragen benötigen weitere Prompt-Standorte}}: Das Kontingent Ihres Tarifs ist aufgebraucht.",
         "trackNotAllowed": "Nur Administratoren und Manager können Prompts hinzufügen.",
         "failed": "Diese Suchanfragen konnten nicht geladen werden.",
         "noData": "Google Search Console hat noch keine Suchanfragen für diese Marke.",
@@ -15417,6 +16000,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "KI-Traffic",
+      "overview": "Übersicht",
+      "pages": "Seiten",
+      "conversions": "Conversions",
+      "google": "Google-Suche",
+      "bots": "KI-Bots",
+      "visits": "Besuche"
+    },
     "page": {
       "subtitle": "Von KI verwiesene Besuche auf Ihrer Website",
       "range": "{start}–{end} von {total}",
@@ -15434,6 +16026,16 @@
         "time": "Zeit",
         "country": "Land"
       }
+    },
+    "range": {
+      "24h": "letzte 24 Stunden",
+      "7d": "letzte 7 Tage",
+      "30d": "letzte 30 Tage",
+      "90d": "letzte 90 Tage",
+      "custom": "{from} – {to}",
+      "customFrom": "ab {from}",
+      "customTo": "bis {to}",
+      "selected": "gewählter Zeitraum"
     }
   },
   "ads": {
@@ -15821,6 +16423,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Nutzt {count} deiner {left} verbleibenden Prompt-Standorte",
+      "over": "Braucht {count} Prompt-Standorte · {left} in deinem Plan übrig"
+    },
     "bulkPlatforms": {
       "bulkButton": "Plattformen",
       "bulkAdd": "Plattformen hinzufügen",
@@ -15830,10 +16436,10 @@
       "modeRemove": "Entfernen",
       "platforms": "Plattformen",
       "title": "Plattformen hinzufügen",
-      "lead": "Verfolgen Sie die {count} ausgewählten Prompts auf weiteren Plattformen. Jeder Prompt-Standort belegt auf jeder Plattform einen Tracking-Slot. Eine Plattform, auf die ein Prompt wartet, wird erneut ausgeführt.",
+      "lead": "Verfolgen Sie die {count} ausgewählten Prompts auf weiteren Plattformen. Jeder Prompt-Standort belegt auf jeder Plattform einen Slot. Eine Plattform, auf die ein Prompt wartet, wird erneut ausgeführt.",
       "removeTitle": "Plattformen entfernen",
       "removeLead": "Beenden Sie das Tracking der {count} ausgewählten Prompts auf einigen Plattformen. Die Slots werden wieder frei.",
-      "none": "Keine Plattform zum Hinzufügen. Fügen Sie unter Einstellungen › Abrechnung Tracking-Slots hinzu, um weitere Plattformen zu verfolgen.",
+      "none": "Keine Plattform zum Hinzufügen. Fügen Sie unter Einstellungen › Abrechnung Slots hinzu, um weitere Plattformen zu verfolgen.",
       "removeNone": "Die ausgewählten Prompts laufen auf keiner Plattform, die Sie entfernen können.",
       "free": "{count} frei",
       "previewAdd": "{count, plural, one {# Prompt wird geändert} other {# Prompts werden geändert}} · {unchanged} haben sie bereits",
@@ -15846,29 +16452,37 @@
       "removed": "{count, plural, one {Plattformen von # Prompt entfernt} other {Plattformen von # Prompts entfernt}}",
       "saveFailed": "Die Plattformen konnten nicht geändert werden. Bitte versuchen Sie es erneut."
     },
+    "room": {
+      "uses": "Verbraucht {count, number} von {left, plural, one {# verbleibenden Prompt-Standort} other {# verbleibenden Prompt-Standorten}}",
+      "split": "{now, number} starten jetzt · {wait, plural, one {# wartet} other {# warten}}, Tarif voll",
+      "full": "Keine Prompt-Standorte mehr frei in Ihrem Tarif · {count, plural, one {er wartet} other {alle # warten}}",
+      "eachUses": "Jede, die Sie tracken, verbraucht einen Prompt-Standort · {left, number} in Ihrem Tarif frei",
+      "fullEach": "Die Prompt-Standorte Ihres Tarifs sind voll belegt: Was Sie jetzt tracken, wird als wartend gespeichert.",
+      "savedWaiting": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher wird dies als wartend gespeichert."
+    },
     "waiting": {
-      "resultTitle": "{added} hinzugefügt, {waiting} warten auf einen Platz",
+      "resultTitle": "{added} hinzugefügt, {waiting} wartend · Tarif voll",
       "savedTitle": "{count, plural, one {Gespeichert, aber noch nicht getrackt} other {# Prompts gespeichert, aber noch nicht getrackt}}",
-      "body": "Die Prompt-Plätze Ihres Tarifs sind voll belegt, daher {count, plural, one {wartet er} other {warten sie}} auf einen Platz. Um {count, plural, one {ihn} other {sie}} zu tracken, pausieren Sie unter „Getrackte Prompts“ einen weniger benötigten Prompt oder erhöhen Sie das Limit Ihres Tarifs.",
+      "body": "Die Prompt-Standorte Ihres Tarifs sind voll belegt, daher {count, plural, one {wartet er} other {warten sie}}. Um {count, plural, one {ihn} other {sie}} zu tracken, pausieren Sie unter „Getrackte Prompts“ einen weniger benötigten Prompt oder erhöhen Sie das Limit Ihres Tarifs.",
       "open": "Zu „Getrackte Prompts“ gehen",
-      "full": "Die Prompt-Plätze Ihres Tarifs sind voll belegt. Prompts, die Sie jetzt hinzufügen, werden als wartend auf einen Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "overNote": "{count, plural, one {# Prompt} other {# Prompts}} über dem Limit Ihres Tarifs {count, plural, one {wird} other {werden}} als wartend auf einen Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "brandNote": "Ihr Tarif bietet noch Platz für {room} weitere Prompts: Die anderen {count} werden als wartend auf einen Platz gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
-      "status": "Wartet auf einen Platz",
+      "full": "Die Prompt-Standorte Ihres Tarifs sind voll belegt. Prompts, die Sie jetzt hinzufügen, werden als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "overNote": "{count, plural, one {# Prompt} other {# Prompts}} über dem Limit Ihres Tarifs {count, plural, one {wird} other {werden}} als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "brandNote": "Ihr Tarif kann noch {room} weitere Prompts tracken: Die anderen {count} werden als wartend gespeichert und erst getrackt, wenn Sie einen anderen pausieren oder Ihr Limit erhöhen.",
+      "status": "Wartet · Tarif voll",
       "statusHint": "Gespeichert, aber nicht getrackt: Die Prompt-Standorte Ihres Tarifs waren alle belegt",
-      "table": "Prompts, die auf einen Platz warten ({count})",
-      "none": "Keine passenden Prompts, die auf einen Platz warten.",
+      "table": "Wartende Prompts · Tarif voll ({count})",
+      "none": "Keine passenden wartenden Prompts.",
       "cell": "Wartend",
-      "cellTip": "Dieser Prompt wartet auf einen Platz in Ihrem Tarif und wird daher nirgendwo abgefragt, bis Sie ihn tracken.",
+      "cellTip": "Dieser Prompt wartet, weil Ihr Tarif voll ist, und wird daher nirgendwo abgefragt, bis Sie ihn tracken.",
       "track": "Tracken",
       "tracked": "Tracking gestartet",
       "banner": {
-        "title": "{count, plural, one {# Prompt wartet auf einen Platz} other {# Prompts warten auf einen Platz}}",
+        "title": "{count, plural, one {# Prompt wartet · Tarif voll} other {# Prompts warten · Tarif voll}}",
         "body": "Gespeichert, aber nicht getrackt: Die Prompt-Standorte Ihres Tarifs sind alle belegt. Um einen zu tracken, pausieren Sie einen weniger benötigten Prompt oder erhöhen Sie Ihr Limit.",
-        "bodyRoom": "{free, plural, one {# Platz ist frei} other {# Plätze sind frei}} in Ihrem Tarif. Wartende Prompts starten nicht automatisch: Wählen Sie einen zum Tracken aus.",
+        "bodyRoom": "{free, plural, one {# Prompt-Standort ist frei} other {# Prompt-Standorte sind frei}} in Ihrem Tarif. Wartende Prompts starten nicht automatisch: Wählen Sie einen zum Tracken aus.",
         "bodyUnlimited": "Ihr Tarif bietet Platz dafür. Wartende Prompts starten nicht automatisch: Wählen Sie einen zum Tracken aus.",
         "show": "Anzeigen",
-        "freeUp": "Einen Platz freigeben",
+        "freeUp": "Platz schaffen",
         "track": "Wartenden Prompt tracken",
         "addTracking": "Mehr Tracking hinzufügen",
         "moved": "{count, plural, one {Einer davon wurde bis {date} getrackt} other {# davon wurden bis {date} getrackt}}, als das Tracking Ihres Tarifs auf {limit, number} Prompt-Standorte reduziert wurde.",
@@ -15877,18 +16491,18 @@
       "dialog": {
         "pill": "Prompt-Limit erreicht · {used} von {max}",
         "title": "Gespeichert, aber noch nicht getrackt",
-        "titlePaused": "Kein freier Platz zum Fortsetzen",
-        "titleRoom": "Jetzt ist ein Platz dafür frei",
-        "waitingIs": "„{text}“ befindet sich in „Getrackte Prompts“ mit dem Status „Wartet auf einen Platz“.",
+        "titlePaused": "Ihr Tarif ist voll, daher kann er nicht fortgesetzt werden",
+        "titleRoom": "Jetzt ist ein Prompt-Standort für ihn frei",
+        "waitingIs": "„{text}“ befindet sich in „Getrackte Prompts“ mit dem Status „Wartet · Tarif voll“.",
         "pausedIs": "„{text}“ ist pausiert.",
         "limit": "Ihr Tarif {plan} trackt bis zu {max} Prompt-Standorte, und {full, select, yes {alle {max}} other {{used}}} sind belegt.",
-        "needs": "Er wird an {count} Standorten getrackt und benötigt daher {count} Plätze.",
+        "needs": "Er wird an {count} Standorten getrackt und benötigt daher {count} Prompt-Standorte.",
         "howStarter": "Um ihn zu tracken, pausieren Sie einen weniger benötigten Prompt oder wechseln Sie zu einem größeren Tarif.",
         "howContact": "Um ihn zu tracken, pausieren Sie einen weniger benötigten Prompt oder kontaktieren Sie uns, um Ihr Limit zu erhöhen.",
         "howGrowth": "Um ihn zu tracken, pausieren Sie einen weniger wichtigen Prompt oder fügen Sie Ihrem Tarif mehr Tracking hinzu.",
         "room": "Ihr Tarif bietet Platz dafür. Wartende Prompts starten nicht automatisch, daher wartet er darauf, von Ihnen getrackt zu werden.",
         "candidates": "Prompts, die Sie pausieren können",
-        "candidatesMany": "Prompts, die Sie pausieren können: Wählen Sie genügend aus, um {count} Plätze freizugeben",
+        "candidatesMany": "Prompts, die Sie pausieren können: Wählen Sie genügend aus, um {count} Prompt-Standorte freizugeben",
         "order": "Am wenigsten nützliche zuerst: geringe Nachfrage, und die KI nennt Sie dort selten. Pausierte Prompts behalten ihren Verlauf und zählen nicht zu Ihrem Limit.",
         "noCandidates": "Kein getrackter Prompt vorhanden, den Sie pausieren können. Wechseln Sie zu einem größeren Tarif oder lassen Sie ihn in der Warteschlange.",
         "demand": {
@@ -15911,16 +16525,16 @@
         "loadFailed": "Ihre Prompts konnten nicht geladen werden.",
         "retry": "Erneut versuchen",
         "swapped": "{count, plural, =0 {„{text}“ wird jetzt getrackt} one {1 Prompt pausiert. „{text}“ wird jetzt getrackt} other {# Prompts pausiert. „{text}“ wird jetzt getrackt}}",
-        "notEnough": "Nicht genügend Plätze frei",
+        "notEnough": "Nicht genügend Prompt-Standorte frei",
         "failed": "Konnte nicht getrackt werden",
         "restored": "Die von Ihnen ausgewählten Prompts werden wieder getrackt.",
         "notRestored": "Einige der ausgewählten Prompts sind möglicherweise noch pausiert. Überprüfen Sie Getrackte Prompts."
       },
       "today": {
-        "line": "{count, plural, one {# Prompt wartet} other {# Prompts warten}} auf einen Platz.",
-        "freeUp": "Einen Platz freigeben",
+        "line": "{count, plural, one {# Prompt wartet} other {# Prompts warten}} · Tarif voll.",
+        "freeUp": "Platz schaffen",
         "seeGrowth": "Wachstum ansehen",
-        "room": "{free, plural, one {# Platz frei} other {# Plätze frei}} · {count, plural, one {# Prompt wartet} other {# Prompts warten}} auf einen.",
+        "room": "{free, plural, one {# Prompt-Standort frei} other {# Prompt-Standorte frei}} · {count, plural, one {# Prompt wartet} other {# Prompts warten}} darauf.",
         "roomUnlimited": "Platz in Ihrem Tarif · {count, plural, one {# Prompt wartet} other {# Prompts warten}} auf Sie.",
         "track": "Einen wartenden Prompt tracken"
       }
@@ -15940,7 +16554,7 @@
     "visibilityDegraded": "Werte zur Sichtbarkeit sind vorübergehend nicht verfügbar – Prompts werden ohne diese angezeigt.",
     "positions": {
       "slots": {
-        "note": "Noch nicht in Ihrem Tarif enthalten · Fügen Sie Tracking-slots hinzu, um {platform}-Ergebnisse und -Positionen zu verfolgen.",
+        "note": "Noch nicht in Ihrem Tarif enthalten · Fügen Sie Slots hinzu, um {platform}-Ergebnisse und -Positionen zu verfolgen.",
         "add": "Slots hinzufügen"
       },
       "answers": "{count, plural, one {# Antwort} other {# Antworten}}",
@@ -15953,14 +16567,46 @@
       "notMentioned": "Nicht erwähnt",
       "notMentionedTitle": "In keiner von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum erwähnt",
       "citedOnly": "Nur zitiert",
-      "citedOnlyTitle": "In {cited} von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum zitiert, in keiner namentlich genannt"
+      "citedOnlyTitle": "In {cited} von {count, plural, one {# Antwort} other {# Antworten}} in diesem Zeitraum zitiert, in keiner namentlich genannt",
+      "dot": {
+        "early": "früh genannt",
+        "late": "weiter unten genannt",
+        "mentioned": "erwähnt, Position unbekannt",
+        "missing": "nicht erwähnt",
+        "no_runs": "keine Durchläufe",
+        "missingRate": "nicht erwähnt · in {mentioned} von {runs, plural, one {{runs} Durchlauf} other {{runs} Durchläufen}} erwähnt",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
+    "textView": {
+      "label": "Prompt-Text",
+      "full": "Volltext",
+      "fullHint": "Jeden Prompt vollständig zeigen",
+      "compact": "Kompakt",
+      "compactHint": "Jeden Prompt nach zwei Zeilen kürzen; den Rest sehen Sie beim Darüberfahren"
+    },
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
     "similarTopics": {
       "aiTitle": "Geschätztes KI-Volumen",
-      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg"
+      "aiSub": "monatliche KI-Suchanfragen, über alle Prompts hinweg",
+      "title": "Ähnliche Themen",
+      "cardHint": "Meistgesuchte Keyword-Cluster über alle Prompts",
+      "seeAll": "Alle ansehen",
+      "keywordIn": "{keyword} (in {count} Prompts)",
+      "noKeywords": "Noch keine Keyword-Daten",
+      "back": "Zurück zu Volumen",
+      "description": "Keyword-Cluster, aggregiert über analysierte Prompts.",
+      "clustersTitle": "Themen-Cluster",
+      "clustersSub": "eindeutige Keywords",
+      "googleTitle": "Google-Volumen",
+      "googleSub": "monatliche Suchen, über alle Prompts",
+      "allTitle": "Alle ähnlichen Themen",
+      "search": "Themen suchen...",
+      "googleColumn": "Google-Vol.",
+      "topPrompt": "Top-Prompt",
+      "empty": "Keine ähnlichen Themen gefunden."
     },
     "volumesFailed": {
       "title": "Volumendaten konnten nicht geladen werden.",
@@ -15979,7 +16625,32 @@
       "aiTip": "Geschätzte monatliche KI-Suchanfragen als Bereich: Google-Suchanfragen der verwandten Keywords × KI-Adoptionsrate. Grau dargestellt bei geringer Konfidenz.",
       "footnote": "* Das geschätzte KI-Volumen ist eine Schätzung, dargestellt als Bereich: Median der Google-Suchanfragen verwandter Keywords des Prompts × KI-Adoptionsrate. Bewegen Sie den Mauszeiger über einen Bereich, um Quellen, Konfidenz und Datum anzuzeigen. Zur Planung, keine gemessene Zahl.",
       "opportunityVolumeTip": "Geschätzte monatliche KI-Suchanfragen, höchste zuerst. Schätzungen mit geringer Konfidenz werden nicht einzeln aufgeführt.",
-      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe."
+      "opportunityLevelTip": "Chancenstufe basierend auf dem geschätzten KI-Volumen: Hoch = {high}+/Monat, Mittel = {min}–{high}/Monat. Eine Schätzung mit geringer Konfidenz erhält allein keine Stufe.",
+      "analyzing": "Analyse läuft...",
+      "analyzingProgress": "Analyse {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} Analysen übrig",
+      "refreshing": "Wird aktualisiert...",
+      "refresh": "Volumen aktualisieren",
+      "reanalyze": "Keywords neu analysieren",
+      "analyzeNew": "Neue Prompts analysieren",
+      "emptyTitle": "Noch keine Volumendaten",
+      "emptyHint": "Klicken Sie auf „Volumen analysieren“, um Suchvolumen für Ihre Prompts abzurufen.",
+      "emptyNoPrompts": "Fügen Sie Ihrer Marke zuerst Prompts hinzu und analysieren Sie dann deren Volumen.",
+      "analyze": "Volumen analysieren",
+      "limitReached": "Monatliches Analyse-Limit erreicht. Wird bei der Abo-Verlängerung zurückgesetzt.",
+      "analysesRemaining": "{remaining}/{limit} Analysen in diesem Monat übrig",
+      "analyzedTitle": "Analysierte Prompts",
+      "analyzedSub": "über {count} Keywords",
+      "adoptionTitle": "KI-Adoptionsrate",
+      "adoptionSub": "des Google-Suchvolumens",
+      "intent": "Intent",
+      "intentTip": "Die von der KI-Analyse erkannte Suchintention. Verschiedene Intents zeigen, wie Nutzer ihre Anfragen formulieren.",
+      "intentTipShort": "Die erkannte Suchintention.",
+      "opportunityTitle": "Prompts mit hohem Potenzial",
+      "opportunitySub": "Prompts mit der höchsten geschätzten KI-Suchnachfrage",
+      "opportunity": "Potenzial",
+      "levelHigh": "Hoch",
+      "levelMedium": "Mittel"
     },
     "totalVolume": "Gesamtvolumen",
     "trending": "Im Trend",
@@ -15996,6 +16667,12 @@
         "confirm": "Alle verwerfen",
         "cancel": "Abbrechen"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# Vorschlag} other {# Vorschläge}} zu Ihren getrackten Prompts hinzufügen?",
+        "body": "Jeder wird am Standort Ihrer Marke getrackt und verbraucht so einen der Prompt-Standorte Ihres Tarifs.",
+        "confirm": "{count, number} hinzufügen",
+        "cancel": "Abbrechen"
+      },
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
@@ -16008,11 +16685,16 @@
         "categoryLabel": "Kategorie aus Ihrem Katalog: {category}"
       },
       "addAll": "Alle hinzufügen",
+      "newSuggestions": "Neue Vorschläge",
+      "generatingSuggestions": "Wird erstellt…",
       "addingAll": "Wird hinzugefügt…",
       "addAllTitle": "Jeden unten aufgeführten Vorschlag zu Ihren getrackten Prompts hinzufügen",
       "addAllDone": "{count, plural, one {# Prompt zu Ihrer getrackten Liste hinzugefügt} other {# Prompts zu Ihrer getrackten Liste hinzugefügt}}",
       "addAllHandled": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen",
       "addAllFailed": "Vorschläge konnten nicht hinzugefügt werden",
+      "addOne": "Zu getrackten Prompts hinzufügen",
+      "addOneDone": "Prompt zu Ihrer Tracking-Liste hinzugefügt",
+      "addOneFailed": "Prompt konnte nicht hinzugefügt werden",
       "openTracked": "Zu verfolgten Prompts",
       "closeLimitNote": "Schließen",
       "include": "Diesen Prompt einschließen",
@@ -16085,21 +16767,97 @@
         "addFailed": "Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
         "trackingNow": "Werden jetzt getrackt.",
         "trackingNext": "Erste Antworten werden beim nächsten Tracking-Durchlauf erfasst."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "KI-Assistenten",
+        "aiLabel": "KI-Traffic · {sessions} Sitzungen",
+        "aiTooltip": "{engines} hat in den letzten 28 Tagen {sessions} Besuche auf {page} gesendet. Dieses Thema lässt sich nachweislich von einer KI-Engine beantworten, und Sie sind bereits eine mögliche Quelle dafür – ein Prompt dazu macht aus einem Zufall eine gemessene Position.",
+        "earnsRevenue": "{amount} Umsatz",
+        "earnsConversions": "{count} Conversions",
+        "rankLabel": "Platz {rank} nach {by, select, revenue {Umsatz} other {Conversions}}",
+        "blindTooltip": "{page} erzielte in den letzten 28 Tagen {earns} aus {sessions} Sitzungen, und nichts, was Sie tracken, würde das in einer KI-Antwort zeigen. Wer einen Assistenten dazu fragt, kann Sie nicht finden."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Traffic schützen",
+          "tooltip": "Diese Anfrage bringt heute echte Klicks auf Ihre Website. Menschen stellen KI-Assistenten zunehmend dieselben Fragen – tracken Sie sie, damit KI-Antworten nicht Traffic aushöhlen, den Sie schon verdienen."
+        },
+        "capture_demand": {
+          "label": "Nachfrage abgreifen",
+          "tooltip": "Menschen suchen das bei Google oft, und Sie erscheinen in den Ergebnissen, aber kaum jemand klickt. Eine Zitierung in KI-Antworten ist eine zweite Chance, diese belegte Nachfrage zu erreichen."
+        },
+        "low_competition": {
+          "label": "Geringer Wettbewerb",
+          "tooltip": "Der Werbewettbewerb für diesen Begriff ist gering – die von KI-Assistenten zitierte Antwort zu werden, ist hier ein günstiger Gewinn."
+        }
+      },
+      "sources": {
+        "gscTip": "Aus Ihren Google-Search-Console-Daten: Die Anfrage „{query}“ erhielt in den letzten 28 Tagen {impressions} Impressionen.",
+        "dataForSeoTip": "DataForSEO bewertete den Werbewettbewerb für diese Anfrage mit {index}/100.",
+        "gaTip": "Aus Ihrem Google Analytics – abgeleitet von {page}, gelesen von der Seite selbst statt von URL oder Produktname.",
+        "gaTipTitled": "Aus Ihrem Google Analytics – abgeleitet von „{title}“ ({page}), gelesen von der Seite selbst statt von URL oder Produktname.",
+        "agentsTip": "Von Ansvisor formuliert aus Ihrer Marke, den bereits getrackten Prompts und den in Ihren KI-Antworten zitierten Wettbewerbern."
+      },
+      "filters": {
+        "all": "Alle Quellen",
+        "data": "Aus Ihren Daten",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Nur Ansvisor-Agenten"
+      },
+      "notice": {
+        "join": "{first} und {last}",
+        "ready": "Ihre Daten aus {names} sind bereit. Diese Vorschläge wurden vor deren Eintreffen erstellt – erzeugen Sie neue, um sie einzubeziehen.",
+        "waiting": "{names} ist verbunden, die erste Synchronisierung läuft. Vorschläge daraus sind nach Abschluss verfügbar, meist innerhalb weniger Minuten."
+      },
+      "refreshed": "Vorschläge aktualisiert",
+      "dismissFailed": "Verwerfen fehlgeschlagen",
+      "title": "Prompt-Vorschläge",
+      "description": "KI-gestützte Vorschläge auf Basis Ihrer Daten und Branchentrends.",
+      "clearAllTitle": "Alle unten gelisteten Vorschläge verwerfen",
+      "clearAll": "Alle löschen",
+      "generateNew": "Neue Vorschläge erzeugen",
+      "emptyTitle": "Gerade keine Vorschläge",
+      "emptyBody": "Klicken Sie auf Aktualisieren, um neue Prompt-Ideen passend zu Ihrer Marke und den Wettbewerbsaktivitäten zu erzeugen.",
+      "generate": "Vorschläge erzeugen",
+      "source": "Quelle",
+      "noMatch": "Kein Vorschlag passt zu diesem Filter.",
+      "impressions": "{impressions} Impr./Mon.",
+      "dismissOne": "Vorschlag verwerfen"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Ihr Katalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
-      }
+      },
+      "refreshed": "Themenvorschläge aktualisiert",
+      "refreshFailed": "Aktualisierung fehlgeschlagen",
+      "added": "„{name}“ zu Ihren Themen hinzugefügt",
+      "addFailed": "Hinzufügen fehlgeschlagen",
+      "title": "Themenvorschläge",
+      "info": "KI-generierte Themenideen für Ihre Marke. Bereits getrackte Themen und verworfene Ideen erscheinen nie wieder.",
+      "noNewIdeas": "keine neuen Ideen — aufklappen",
+      "expandHint": "für KI-Themenideen aufklappen",
+      "refresh": "Aktualisieren",
+      "refreshLabel": "Themenvorschläge aktualisieren",
+      "more": "{count, plural, one {# weiterer Vorschlag} other {# weitere Vorschläge}}",
+      "fewer": "Weniger anzeigen",
+      "emptyBody": "Erzeugen Sie KI-Themenideen passend zu Ihrer Marke und Branche. Bereits getrackte Themen werden automatisch ausgeschlossen.",
+      "emptyBodyReadOnly": "Für diese Marke wurden noch keine Themenvorschläge erzeugt.",
+      "addOne": "Zu getrackten Themen hinzufügen"
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# getrackt}}",
+        "locationsLeft": "{count, plural, =0 {Keine Prompt-Standorte mehr in Ihrem Tarif frei} one {# Prompt-Standort in Ihrem Tarif frei} other {# Prompt-Standorte in Ihrem Tarif frei}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Query Fan-out",
-        "insights": "Insights"
+        "fanouts": "Fan-outs",
+        "volumes": "Volumen"
       },
       "addPrompt": "Prompt hinzufügen",
       "moreActions": "Weitere Aktionen",
@@ -16109,7 +16867,6 @@
       "locationsUsed": "{used} / {limit} Prompt-Standorte verwendet",
       "planEnded": "Ihr Tarif ist abgelaufen: Prompts werden nicht getrackt, bis Sie einen Tarif wählen",
       "view": {
-        "label": "Prompt-Liste",
         "tracked": "Getrackt",
         "suggestions": "Vorschläge"
       },
@@ -16160,12 +16917,20 @@
     },
     "guide": {
       "title": "So finden Sie die besten Prompts und werden in deren Antworten platziert",
-      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich in einem neuen Tab, damit diese Anleitung erhalten bleibt.",
+      "description": "Führen Sie diese Schritte einmal aus und prüfen Sie dann täglich die Vorschläge. Jeder Schritt öffnet sich im selben Tab neben diesem, damit diese Anleitung erhalten bleibt. Überspringen Sie Schritte, die nicht passen.",
       "progress": "{done} von {total} erledigt",
       "progressLabel": "Erledigte Schritte",
       "done": "Erledigt",
       "comingSoon": "Demnächst verfügbar",
       "footer": "Bitten Sie den Chat, einen Schritt für Sie zu erledigen: „Verbinde meine Search Console“.",
+      "skip": "Überspringen",
+      "markDone": "Als erledigt markieren",
+      "skipped": "Übersprungen",
+      "saveFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+      "finishedTitle": "Sie haben die Anleitung abgeschlossen",
+      "finishedText": "Prüfen Sie weiterhin täglich die Vorschläge auf neue Prompts.",
+      "finish": "Abschließen",
+      "close": "Anleitung schließen",
       "steps": {
         "gsc": {
           "title": "Google Search Console verbinden",
@@ -16234,7 +16999,7 @@
     },
     "usage": {
       "slots": {
-        "title": "Tracking-Slots",
+        "title": "Slots",
         "add": "Slots hinzufügen",
         "usage": "{used} / {limit}",
         "unlimited": "{used} · unbegrenzt",
@@ -16319,13 +17084,42 @@
       "silentTitleNoDate": "{engine} teilt normalerweise die Suchanfragen hinter seinen Antworten, aber in diesem Zeitraum sind keine eingegangen.",
       "silentBody": "Dessen Antworten werden weiterhin wie gewohnt erfasst; es fehlt lediglich die Liste der Suchanfragen.",
       "notSharedNote": "{engines} liefern keine Suchanfragen hinter ihren Antworten, daher können sie hier nicht angezeigt werden.",
+      "notSharedAbout": "Warum diese Engines nicht aufgeführt sind",
       "enginesLegend": "Farbig: geteilte Suchanfragen für diesen Prompt im Zeitraum. Ausgegraut: erfasst, aber keine geteilt.",
       "engineEmptyTitle": "Keine Suchanfragen von {engine} im {range}",
       "engineEmptyBody": "{engine} teilt normalerweise die Suchanfragen hinter seinen Antworten. Versuchen Sie einen längeren Datumsbereich.",
+      "about": "Über Query Fan-out",
+      "byPromptShort": "Ihre getrackten Prompts, gruppiert nach den Teilanfragen, die ihre Antworten tatsächlich ausgelöst haben. Öffnen Sie einen Prompt, um sein Fan-out zu sehen.",
+      "byPromptLong": "Ihre getrackten Prompts, gruppiert nach den Teilanfragen, die ihre Antworten tatsächlich ausgelöst haben – öffnen Sie einen Prompt, um sein beobachtetes Fan-out zu sehen. „Antworten mit Fan-out“ zeigt, wie viele getrackte Antworten dieses Prompts überhaupt eine Live-Suche ausgeführt haben.",
+      "frequencyShort": "Die Teilanfragen, die Antwort-Engines am häufigsten ausgeführt haben ({range}), beobachtet, nie vorhergesagt. Tracken Sie jede mit +.",
+      "frequencyLong": "Die Teilanfragen, die Antwort-Engines beim Erstellen Ihrer Antworten tatsächlich ausgeführt haben ({range}) – beobachtet, nie vorhergesagt. Sortiert nach Suchhäufigkeit. Tracken Sie jede mit +, um ihre eigene Sichtbarkeit zu messen.",
       "sourceNote": "Perplexity wird nicht mehr verfolgt und Bing AI Mode gibt seine Suchanfragen nicht preis. Daher stammen diese nur von ChatGPT, das sie an einigen Tagen bereitstellt. Es sind weniger als zuvor.",
       "emptyTitle": "Noch kein fan-out erfasst",
       "emptyBody": "Die Suchanfragen von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen. Google AI Overviews, AI Mode und Gemini teilen sie nicht. Sobald diese Engines für Ihre Prompts ausgeführt werden, erscheinen die Suchanfragen hier.",
-      "coverageTooltip": "Von {total} erfassten Antworten in diesem Zeitraum enthielten {withFanout} die von der Engine durchgeführten Suchanfragen. Die von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen."
+      "coverageTooltip": "Von {total} erfassten Antworten in diesem Zeitraum enthielten {withFanout} die von der Engine durchgeführten Suchanfragen. Die von ChatGPT werden an manchen Tagen stichprobenartig erfasst, und die ChatGPT API teilt sie bei Suchvorgängen.",
+      "tracked": "Als getrackter Prompt hinzugefügt",
+      "trackFailed": "Diese Anfrage konnte nicht getrackt werden. Versuchen Sie es erneut.",
+      "trackedBadge": "Getrackt",
+      "trackQuery": "„{query}“ als Prompt tracken",
+      "loadFailed": "Query Fan-out konnte nicht geladen werden – bitte erneut versuchen.",
+      "byPrompt": "Nach Prompt",
+      "highFrequency": "Hohe Häufigkeit",
+      "truncated": "Diese Marke hat in diesem Zeitraum mehr getrackte Antworten, als ein Abruf abdeckt, daher fehlen die neuesten – Zahlen und Abdeckung hier sind eine Untergrenze.",
+      "searchSubQueries": "Teilanfragen suchen…",
+      "noSubQueryMatch": "Keine Teilanfragen passen zu Ihrer Suche",
+      "noPromptMatch": "Keine Prompts passen zu Ihrer Suche",
+      "noAnswersInRange": "Keine getrackten Antworten: {range}",
+      "columns": {
+        "subQuery": "Teilanfrage",
+        "engine": "Engine",
+        "timesSearched": "Suchhäufigkeit",
+        "sourcedPrompts": "Prompts als Quelle",
+        "track": "Tracken",
+        "answersWithFanout": "Antworten mit Fan-out",
+        "subQueries": "Teilanfragen"
+      },
+      "showFanout": "Fan-out für „{prompt}“ zeigen",
+      "hideFanout": "Fan-out für „{prompt}“ ausblenden"
     },
     "bulkTags": {
       "bulkButton": "Tags",
@@ -16494,10 +17288,10 @@
       "allShown": "Alle {count, plural, one {# angezeigte Prompt} other {# angezeigten Prompts}}",
       "promptsCount": "{count, plural, one {# Prompt} other {# Prompts}}",
       "usage": "Tarifnutzung",
-      "usageLine": "{used} → {after} von {max} getrackten Standorten",
-      "unlimited": "{used} → {after} getrackte Standorte · unbegrenzt in Ihrem Tarif",
-      "usageHint": "Jeder Prompt an jedem Standort entspricht einem getrackten Standort in Ihrem Tarif, der täglich überprüft wird. Pausierte Prompts zählen nicht mit.",
-      "over": "Hierfür {adding, plural, one {wird # weiterer getrackter Standort} other {werden # weitere getrackte Standorte}} benötigt; in Ihrem {plan}-Tarif {left, plural, =0 {ist keiner mehr} one {ist noch #} other {sind noch #}} übrig.",
+      "usageLine": "{used} → {after} von {max} Prompt-Standorten",
+      "unlimited": "{used} → {after} Prompt-Standorte · unbegrenzt in Ihrem Tarif",
+      "usageHint": "Jeder Prompt an jedem Standort entspricht einem Prompt-Standort in Ihrem Tarif, der täglich überprüft wird. Pausierte Prompts zählen nicht mit.",
+      "over": "Hierfür {adding, plural, one {wird # weiterer Prompt-Standort} other {werden # weitere Prompt-Standorte}} benötigt; in Ihrem {plan}-Tarif {left, plural, =0 {ist keiner mehr} one {ist noch #} other {sind noch #}} übrig.",
       "overHint": "Wählen Sie weniger Prompts oder Orte aus. {plan, select, starter {Oder upgraden Sie Ihren Tarif oder kontaktieren Sie uns für einen individuellen Tarif.} growth {Oder fügen Sie Ihrem Tarif mehr Tracking hinzu.} other {Oder kontaktieren Sie uns, um Ihr Limit zu erhöhen.}}",
       "nothing": "Diese Prompts werden an diesen Standorten bereits getrackt.",
       "cityBlocked": "Keiner dieser Prompts verwendet eine Engine, die von einer Stadt aus antwortet (Google AI Mode, AI Overviews oder ein API-Modell). Fügen Sie den Prompts zuerst eine dieser Engines hinzu.",
@@ -16506,7 +17300,7 @@
       "cancel": "Abbrechen",
       "submit": "An {count, plural, =0 {diesen Standorten} one {# Standort} other {# Standorten}} tracken",
       "done": "{count, plural, one {# Prompt wird} other {# Prompts werden}} jetzt an den neuen Standorten getrackt. Die ersten Ergebnisse erscheinen beim nächsten täglichen Durchlauf innerhalb von 24 Stunden.",
-      "removePreview": "Entfernt {removed, plural, one {# getrackten Standort} other {# getrackte Standorte}} von {count, plural, one {# Prompt} other {# Prompts}} · gibt {freed, plural, one {# Tarif-Standort} other {# Tarif-Standorte}} frei",
+      "removePreview": "Entfernt {removed, plural, one {# Prompt-Standort} other {# Prompt-Standorte}} von {count, plural, one {# Prompt} other {# Prompts}} · gibt {freed, number} in Ihrem Tarif frei",
       "removeBlocked": "{count, plural, one {# Prompt wird} other {# Prompts werden}} nur an diesen Standorten getrackt und {count, plural, one {behält diese daher} other {behalten diese daher}}: Ein Prompt benötigt mindestens einen Standort.",
       "removeNothing": "Keiner dieser Prompts wird an diesen Standorten getrackt.",
       "removeNoPrompts": "Wählen Sie die Prompts aus, die an diesen Standorten nicht mehr getrackt werden sollen.",
@@ -16770,7 +17564,281 @@
       "done": "Erledigt",
       "set": "Status festlegen",
       "setLabel": "Arbeitsstatus festlegen",
-      "none": "Kein Status"
+      "none": "Kein Status",
+      "updateFailed": "Status konnte nicht aktualisiert werden"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24 Std.",
+        "7d": "7 T.",
+        "30d": "30 T.",
+        "90d": "90 T."
+      },
+      "unknownModel": "Unbekannt",
+      "sentiment": {
+        "positive": "positiv",
+        "neutral": "neutral",
+        "negative": "negativ"
+      },
+      "active": "Aktiv",
+      "paused": "Pausiert",
+      "lastRun": "Letzte Ausführung: {time}",
+      "loadFailed": "Prompt-Details konnten nicht geladen werden",
+      "errorTitle": "Dieser Prompt konnte nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "notFoundTitle": "Prompt nicht gefunden",
+      "notFoundBody": "Dieser Prompt wurde möglicherweise gelöscht oder existiert nicht.",
+      "goBack": "Zurück",
+      "statusUpdateFailed": "Status konnte nicht aktualisiert werden",
+      "opportunitiesLoadFailed": "Content-Potenziale konnten nicht geladen werden",
+      "kpi": {
+        "visibility": "Sichtbarkeit — erwähnt in {mentioned} von {total, plural, one {# Antwort} other {# Antworten}}, zitiert in {cited}",
+        "mentions": "Erwähnungen",
+        "citations": "Zitierungen"
+      },
+      "results": {
+        "title": "Plattform-Ergebnisse",
+        "summary": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}, gruppiert nach Plattform und Modell.",
+        "empty": "Noch keine Tracking-Ergebnisse für diesen Prompt.",
+        "emptyRange": "Keine Ergebnisse im gewählten Zeitraum.",
+        "showAll": "Alle Daten anzeigen"
+      },
+      "group": {
+        "runs": "{count, plural, one {# Ausführung} other {# Ausführungen}}",
+        "mentions": "Erwähnungen",
+        "citations": "Zitierungen",
+        "runsHeading": "Ausführungen",
+        "mentionCount": "{count, plural, one {<n>#</n><l> Erwähnung</l>} other {<n>#</n><l> Erwähnungen</l>}}",
+        "citationCount": "{count, plural, one {<n>#</n><l> Zitierung</l>} other {<n>#</n><l> Zitierungen</l>}}",
+        "showResponse": "Antwort anzeigen",
+        "hideResponse": "Antwort ausblenden",
+        "openFullPage": "Ganze Seite öffnen",
+        "showingLatest": "Die neuesten {shown} von {total, plural, one {# Ausführung} other {# Ausführungen}} für diese Plattform."
+      },
+      "sources": {
+        "title": "Top-Quellen",
+        "description": "Quellen, die KI-Plattformen bei der Antwort auf diesen Prompt zitieren.",
+        "filterPlaceholder": "Nach Domain, URL oder Titel filtern...",
+        "domainsTab": "Domains ({count})",
+        "urlsTab": "URLs ({count})",
+        "rank": "Rang",
+        "domain": "Domain",
+        "url": "URL",
+        "platforms": "Plattformen",
+        "usage": "Nutzung",
+        "citations": "Zitierungen",
+        "openDomain": "{domain} in einem neuen Tab öffnen",
+        "openCitedPage": "Zitierte Seite in einem neuen Tab öffnen",
+        "openCitedPageTitle": "Zitierte Seite öffnen"
+      },
+      "notes": {
+        "title": "Notizen",
+        "description": "Halten Sie die Arbeit hinter diesem Prompt fest — was veröffentlicht, geplant oder entschieden wurde.",
+        "placeholder": "z. B. Einen Vergleichs-Blogartikel zu diesem Prompt veröffentlicht…",
+        "add": "Notiz hinzufügen",
+        "empty": "Noch keine Notizen — fügen Sie oben die erste hinzu.",
+        "emptyReadOnly": "Noch keine Notizen.",
+        "unknownAuthor": "Unbekannt",
+        "delete": "Notiz löschen",
+        "addFailed": "Notiz konnte nicht hinzugefügt werden",
+        "deleteFailed": "Notiz konnte nicht gelöscht werden"
+      },
+      "targets": {
+        "title": "Ziel-URLs",
+        "description": "Seiten, die KI-Antworten für diesen Prompt zitieren sollen. Der Zitierstatus wird automatisch aktualisiert, sobald neue Tracking-Ergebnisse eintreffen.",
+        "add": "Hinzufügen",
+        "empty": "Noch keine Ziel-URLs — fügen Sie die Seiten hinzu, die zitiert werden sollen.",
+        "emptyReadOnly": "Noch keine Ziel-URLs.",
+        "remove": "Ziel-URL entfernen",
+        "addFailed": "URL konnte nicht hinzugefügt werden",
+        "removeFailed": "URL konnte nicht entfernt werden",
+        "notCited": "Noch nicht zitiert",
+        "cited": "Zitiert ×{count}",
+        "citedIn": "{count, plural, one {Zitiert in # Antwort} other {Zitiert in # Antworten}}",
+        "first": "zuerst {date}",
+        "last": "zuletzt {date}",
+        "alreadyCited": "wurde schon vor dem Targeting zitiert"
+      },
+      "opportunities": {
+        "title": "Content-Potenziale",
+        "description": "Für diesen Prompt erkannte Potenziale, die auf eine Aktion warten.",
+        "loadFailed": "Content-Potenziale konnten nicht geladen werden.",
+        "empty": "Keine offenen Potenziale für diesen Prompt.",
+        "briefReady": "Brief fertig",
+        "viewAll": "Alle {total} anzeigen"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Keine aktiven Prompts zum Analysieren. Fügen Sie zuerst einer Marke Prompts hinzu.",
+        "startFailed": "Die Volumenanalyse konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+        "refreshFailed": "Die Volumen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
+        "quotaExceeded": "Das monatliche Limit für Volumenanalysen ist erreicht. Upgraden Sie Ihren Plan für mehr.",
+        "notInPlan": "Die Volumenanalyse ist nicht Teil Ihres aktuellen Plans.",
+        "allHaveData": "Jeder aktive Prompt hat bereits Volumendaten.",
+        "analyzing": "{count, plural, one {# Prompt wird analysiert} other {# Prompts werden analysiert}} – das läuft im Hintergrund weiter.",
+        "alreadyRunning": "Die Volumenanalyse läuft für diese Marke bereits.",
+        "finished": "Die Volumenanalyse ist fertig.",
+        "stillRunning": "Die Analyse läuft im Hintergrund weiter – öffnen Sie diese Seite später erneut für den Rest.",
+        "refreshed": "Volumen für {count, plural, one {# Prompt} other {# Prompts}} aktualisiert"
+      },
+      "suggest": {
+        "writing": "Inhaltsvorschlag wird geschrieben…",
+        "writingOf": "Inhaltsvorschläge werden geschrieben… {done} von {total}",
+        "created": "Inhaltsvorschlag erstellt",
+        "open": "Öffnen",
+        "existing": "Dieser Prompt hat bereits einen Inhaltsvorschlag",
+        "openExisting": "Vorhandenen öffnen",
+        "openContent": "Inhalte öffnen",
+        "limited": "Monatliches Inhaltslimit erreicht.",
+        "nothing": "Für diesen Prompt konnte noch kein Vorschlag geschrieben werden",
+        "nothingWhy": "Er braucht zuerst erfasste Antworten und eine Prompt-Gruppe; beides kommt mit seinem nächsten Tracking-Lauf.",
+        "quotaUntouched": "Von Ihrem monatlichen Inhaltskontingent wurde nichts verbraucht.",
+        "failed": "Der Inhaltsvorschlag konnte nicht geschrieben werden",
+        "timeout": "Der Inhaltsvorschlag wird noch geschrieben",
+        "timeoutWhy": "Er erscheint unter Inhalte, sobald er fertig ist.",
+        "limitResets": "Limit erreicht · wird am {date} zurückgesetzt",
+        "monthlyLimit": "Monatslimit erreicht"
+      },
+      "bulk": {
+        "checkingQuota": "Ihr Inhaltskontingent wird geprüft…",
+        "limitReached": "Monatslimit erreicht",
+        "selectUpTo": "Wählen Sie bis zu {max} aus, um Inhalte vorzuschlagen",
+        "detailExisting": "{count} hatten bereits einen",
+        "detailNothing": "{count, plural, one {# braucht} other {# brauchen}} zuerst erfasste Antworten und eine Prompt-Gruppe",
+        "detailStillWriting": "{count} werden noch geschrieben",
+        "detailFailed": "{count} fehlgeschlagen",
+        "detailLimited": "Monatslimit erreicht",
+        "detailNotStarted": "{count} nicht gestartet",
+        "created": "{count, plural, one {# Inhaltsvorschlag erstellt} other {# Inhaltsvorschläge erstellt}}",
+        "limited": "Monatliches Inhaltslimit erreicht.",
+        "allExisting": "{count, plural, one {Dieser Prompt hat bereits einen Inhaltsvorschlag} other {Diese Prompts haben bereits Inhaltsvorschläge}}",
+        "allFailed": "Die Inhaltsvorschläge konnten nicht geschrieben werden",
+        "none": "Keine neuen Inhaltsvorschläge"
+      }
+    },
+    "form": {
+      "placeholder": "z. B. Beste Projektmanagement-Tools für Startups",
+      "noTopics": "Noch keine Themen definiert. Fügen Sie Themen in den Markeneinstellungen hinzu.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Wird gespeichert…"
+    },
+    "addDialog": {
+      "title": "Prompt hinzufügen",
+      "description": "Tracken Sie einen neuen Prompt für diese Marke auf den gewählten Plattformen.",
+      "single": "Einzeln",
+      "bulk": "Massenimport",
+      "addToList": "Zur Liste hinzufügen",
+      "readyToSave": "Bereit zum Speichern ({count})",
+      "removeStaged": "„{text}“ aus der Liste entfernen",
+      "saveAndMore": "Speichern & weitere hinzufügen",
+      "saveAndClose": "Speichern & schließen",
+      "saveCountAndClose": "{count} speichern & schließen",
+      "duplicate": "Dieser Prompt wird bereits getrackt oder steht in der Liste.",
+      "noneAdded": "Nichts wurde hinzugefügt: Ihr Tariflimit ist erreicht, oder diese Prompts werden bereits getrackt.",
+      "addFailed": "Prompts konnten nicht hinzugefügt werden. Bitte erneut versuchen.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompts}} hinzugefügt",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompts}} hinzugefügt · {skipped} nicht hinzugefügt (Tariflimit oder Duplikat)",
+      "analyzingNow": "Wird jetzt analysiert.",
+      "nextRun": "Sie werden beim nächsten Tracking-Lauf erfasst."
+    },
+    "editDialog": {
+      "title": "Prompt bearbeiten",
+      "description": "Änderungen gelten ab dem nächsten Tracking-Lauf; frühere Ergebnisse bleiben diesem Prompt zugeordnet.",
+      "active": "Aktiv — in Tracking-Läufen enthalten",
+      "confirmDelete": "Diesen Prompt und seinen Tracking-Verlauf löschen?",
+      "keep": "Behalten",
+      "save": "Änderungen speichern",
+      "updated": "Prompt aktualisiert.",
+      "deleted": "Prompt gelöscht.",
+      "deleteFailed": "Prompt konnte nicht gelöscht werden. Bitte erneut versuchen."
+    },
+    "page": {
+      "loadFailed": "Prompt-Daten konnten nicht geladen werden",
+      "volumesUnavailable": "Volumendaten sind vorübergehend nicht verfügbar — Prompts werden ohne sie angezeigt.",
+      "selectBrand": "Wählen Sie eine Marke, um Prompts zu sehen."
+    },
+    "intent": {
+      "comparison": "Vergleich",
+      "how-to": "Anleitung",
+      "what-is": "Was ist",
+      "best-top": "Beste / Top",
+      "vs-review": "vs. / Test",
+      "recommendation": "Empfehlung",
+      "problem-solving": "Problemlösung",
+      "other": "Sonstiges"
+    },
+    "noSearchMatch": "Keine Prompts passen zu Ihrer Suche.",
+    "rowMenu": {
+      "label": "Aktionen für {prompt}",
+      "pause": "Tracking pausieren",
+      "resume": "Tracking fortsetzen",
+      "improve": "Position verbessern…",
+      "openSuggestion": "Inhaltsvorschlag öffnen",
+      "suggesting": "Vorschlag wird geschrieben…",
+      "suggest": "Inhalt vorschlagen",
+      "paused": "Tracking pausiert",
+      "resumed": "Tracking fortgesetzt"
+    },
+    "workFilter": {
+      "all": "Alle Arbeit"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt gelöscht} other {{count} Prompts gelöscht}}",
+      "bulkDone": "{action, select, resume {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} fortgesetzt} other {Tracking für {count, plural, one {{count} Prompt} other {{count} Prompts}} pausiert}}",
+      "emptyTitle": "Noch keine Prompts",
+      "emptyBody": "Fügen Sie Ihrer Marke Prompts hinzu, um deren KI-Sichtbarkeit zu tracken.",
+      "selectPage": "Alle Prompts auf dieser Seite auswählen",
+      "actions": "Aktionen",
+      "citedTitle": "{cited} von {total} Ziel-URLs in KI-Antworten zitiert",
+      "cited": "{cited}/{total} zitiert",
+      "visibilityTitle": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
+      "visibilityTitleFactor": "In {mentioned} von {runs} Antworten erwähnt ({range}) · in {cited} zitiert · Positionsfaktor {factor} · Abdeckung {rate}% ({visible}/{runs} Durchläufe)",
+      "viewPositions": "Positionen für {prompt} ansehen",
+      "seePositions": "Positionen ansehen",
+      "selectRow": "{prompt} auswählen",
+      "waitForSelected": "Auf die ausgewählten Prompts warten",
+      "waitForSuggestion": "Auf den Vorschlag warten, der gerade geschrieben wird",
+      "sortBy": "Nach {column} sortieren"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt und Verlauf löschen?",
+      "titleMany": "{count} Prompts und ihren Verlauf löschen?",
+      "bodyOne": "„{text}“ und seine Tracking-Ergebnisse werden entfernt.",
+      "bodyMany": "Diese Prompts und ihre Tracking-Ergebnisse werden entfernt.",
+      "undoHint": "Sie können 10 Sekunden lang rückgängig machen.",
+      "keepThem": "Behalten"
+    },
+    "bulkBar": {
+      "label": "Aktionen für die ausgewählten Prompts",
+      "pause": "Pausieren",
+      "pauseCount": "{count} pausieren",
+      "resume": "Fortsetzen",
+      "resumeCount": "{count} fortsetzen",
+      "clear": "Auswahl aufheben"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
+        "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+      },
+      "hide": "Datenquellen ausblenden",
+      "title": "Intelligentere Prompt-Vorschläge aktivieren",
+      "body": "Verbinden Sie Ihre Datenquellen, um die wertvollsten Prompt-Chancen zu finden.",
+      "connectAll": "Datenquellen verbinden",
+      "secure": "Ihre Daten sind sicher und werden nie geteilt.",
+      "connected": "Verbunden",
+      "enabled": "Aktiv",
+      "syncing": "Verbunden · erste Synchronisierung läuft",
+      "mapProperty": "Property zuordnen",
+      "connect": "Verbinden"
+    },
+    "volumeChart": {
+      "empty": "Keine Volumendaten verfügbar",
+      "estQueries": "Gesch. Anfragen:",
+      "share": "Anteil:"
     }
   },
   "volumeEstimate": {
@@ -16886,7 +17954,7 @@
     "paid": {
       "pending": "Wird ausgelesen. Bereit innerhalb eines Tages.",
       "noVolume": "Analysieren Sie zuerst das Volumen. Trends, „Ähnliche Fragen“ und YouTube werden für das Keyword ausgelesen, das die Volumenanalyse ermittelt.",
-      "noVolumeLink": "Prompts Insights öffnen",
+      "noVolumeLink": "Prompts · Volumen öffnen",
       "noKeyword": "Nichts auszulesen: Google verzeichnet keine Suchanfragen für die Keywords dieses Prompts.",
       "off": "Noch nicht ausgelesen. Wöchentliche Auslesungen sind noch nicht aktiviert.",
       "notRead": "Noch nicht ausgelesen. Es wird etwa einmal pro Woche ausgelesen."
@@ -16914,7 +17982,11 @@
       "allTopics": "Alle Themen",
       "search": "Suchen",
       "searchPlaceholder": "Prompts durchsuchen…",
-      "searchPlaceholderPerception": "Keywords durchsuchen…"
+      "searchPlaceholderPerception": "Keywords durchsuchen…",
+      "searchPlaceholderSummary": "Nach Prompt-Text filtern…",
+      "searchSummary": "Nach Prompt-Text filtern",
+      "searchPerception": "Keywords suchen",
+      "closeSearch": "Suche schließen"
     },
     "overview": {
       "sectionLabel": "Übersicht über Erwähnungen",
@@ -16932,6 +18004,7 @@
         "moverUp": "Der größte Teil des Anstiegs entfällt auf <b>{platform} ({change})</b>.",
         "companionsOne": "Die KI nennt {brand} meist neben <b>{first}</b>.",
         "companionsTwo": "Die KI nennt {brand} meist neben <b>{first}</b> und <b>{second}</b>.",
+        "askWhyText": "Warum haben sich unsere Erwähnungen verändert? {summary}",
         "period": "{days, plural, one {Tag} other {# Tagen}}",
         "period24h": "24 Stunden",
         "basis": "Erstellt aus Aggregaten mit fester Vorlage, kein LLM-Aufruf · {range} · {answers, plural, one {# erfasste Antwort} other {# erfasste Antworten}} · {mentions, plural, one {# Erwähnung} other {# Erwähnungen}}"
@@ -17198,12 +18271,53 @@
       "scoreTip": "Erwähnt in {mentionAnswers} Antworten · zitiert in {citationAnswers} · Positionsfaktor {position} · {mentions} Erwähnungen · {citations} Zitierungen"
     },
     "selected": "Ausgewählt",
+    "showMore": "{count, plural, other {# weitere anzeigen}}",
+    "showFewer": "Weniger anzeigen",
     "rank": {
       "short": "#{rank}",
       "label": "Rang {rank} nach Sichtbarkeits-Score",
       "you": "Sie",
       "lowSample": "Kleine Stichprobe",
-      "lowSampleTip": "In weniger als 10 Prompts in diesem Zeitraum genannt: noch nicht eingestuft."
+      "lowSampleTip": "In weniger als 10 Prompts in diesem Zeitraum genannt: noch nicht eingestuft.",
+      "change": "{period, select, week {{change} diese Woche} month {{change} diesen Monat} other {{change} in diesem Zeitraum}}",
+      "changeTip": "Veränderung des Sichtbarkeitswerts gegenüber dem gleich langen Zeitraum davor"
+    },
+    "goal": {
+      "eyebrow": "Ihr nächstes Ziel",
+      "pass": "{competitor} überholen und auf #{rank} klettern",
+      "level": "Gleichauf mit {competitor} auf #{rank}",
+      "top": "Bleiben Sie auf #1",
+      "away": "Nur noch {gap} Pkt. · {you} → {them}",
+      "levelLine": "Beide bei {score} – ziehen Sie vorbei und halten Sie #{rank} allein",
+      "topLine": "Ihr nächster Verfolger, {competitor}, liegt {gap} Pkt. zurück",
+      "you": "#{rank} Sie · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "{percent} des Weges geschafft",
+      "progressLabel": "Ihr Wert liegt bei {percent} des Werts von {competitor}",
+      "lowSample": "Sie werden in diesem Zeitraum in weniger als 10 Prompts genannt und sind daher noch nicht gerankt. Ihr nächstes Ziel erscheint, sobald Sie es sind.",
+      "fastest": "Schnellster Weg nach oben",
+      "platform": "nennt Sie bei {you} der Prompts, {competitor} bei {them}",
+      "platformTip": "Anteil Ihrer Prompts, die diese Plattform in diesem Zeitraum beantwortet hat und deren Antworten die jeweilige Marke nennen",
+      "topics": "Themen, in denen Sie vorbeiziehen können",
+      "topicTip": "{topic}: Sie {you}, {competitor} {them}",
+      "topicsLoading": "Themen werden gesucht, in denen sie vorn liegen",
+      "plan": "Meinen Überholplan erstellen",
+      "planTip": "Öffnet Chat mit diesem Ziel im Eingabefeld, bereit zum Senden",
+      "compare": "Direkt vergleichen",
+      "planIntro": "{kind, select, level {Auf der Seite Mitbewerber liegen wir mit {competitor} gleichauf auf #{rank}: beide mit einem Sichtbarkeitswert von {you}.} other {Auf der Seite Mitbewerber liegt {competitor} mit einem Sichtbarkeitswert von {them} auf #{rank}; wir liegen bei {you}, {gap} Pkt. dahinter.}}",
+      "planPlatform": "Auf {platform} nennen die Antworten {competitor} bei {them} unserer Prompts und uns bei {you}.",
+      "planTopics": "{count, plural, one {Beim Thema {topics} erzielen sie mehr als wir.} other {Bei den Themen {topics} erzielen sie mehr als wir.}}",
+      "planAsk": "Erstelle mir einen Plan, um sie zu überholen: die Schritte, die die Lücke am schnellsten schließen, bereit zum Senden an das Aktionszentrum."
+    },
+    "road": {
+      "title": "Weg zu #1",
+      "near": "{count, plural, one {# Mitbewerber liegt höchstens {points} Pkt. vor Ihnen – ein Platz in Reichweite} other {# Mitbewerber liegen höchstens {points} Pkt. vor Ihnen – # Plätze in Reichweite}}",
+      "you": "#{rank} Sie",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, {gap} Pkt. vor Ihnen",
+      "passedBadge": "{period, select, week {Diese Woche} month {Diesen Monat} other {In diesem Zeitraum}}",
+      "passed": "Sie haben {names} überholt.",
+      "passedMore": "{count, plural, one {Sie haben {names} und # weiteren überholt.} other {Sie haben {names} und # weitere überholt.}}"
     },
     "noData": "Keine Daten",
     "emptyTitle": "Noch keine Mitbewerber",
@@ -17349,7 +18463,14 @@
         "noMatch": "Kein Prompt gefunden.",
         "more": "{count} weitere anzeigen",
         "caseRepeats": "{count, plural, one {# Prompt wiederholt einen anderen, nur mit abweichender Groß-/Kleinschreibung} other {# Prompts wiederholen andere, nur mit abweichender Groß-/Kleinschreibung}}: Pausieren Sie die zusätzliche Kopie unter Prompts, damit ihre Antworten nur einmal zählen."
-      }
+      },
+      "viewLatest": "Neueste KI-Antwort ansehen",
+      "previousRuns": "Frühere Durchläufe",
+      "date": "Datum",
+      "sentiment": "Stimmung",
+      "viewResponse": "KI-Antwort ansehen",
+      "models": "{count} Modelle",
+      "sentimentValue": "{sentiment, select, positive {positiv} neutral {neutral} negative {negativ} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Seiten von {competitor} im Zeitverlauf",
@@ -17392,6 +18513,13 @@
     "kpiUniqueDomainsSub": "{urls} eindeutige URLs",
     "kpiAvgPerResult": "Durchschn. Zitierungen pro Ergebnis",
     "kpiAvgPerResultSub": "Anzahl der Links pro KI-Antwort",
+    "summary": {
+      "label": "Zusammenfassung",
+      "citations": "{count, plural, one {<b>#</b> Zitierung} other {<b>#</b> Zitierungen}} in {results, plural, one {# getracktem Ergebnis} other {# getrackten Ergebnissen}}",
+      "domains": "{count, plural, one {<b>#</b> Domain} other {<b>#</b> Domains}}",
+      "topSource": "die am häufigsten zitierte Quelle ist <b>{domain}</b> ({share})",
+      "askWhyText": "Warum haben sich unsere Zitierungen verändert? {summary}"
+    },
     "sourcesTitle": "Top-Quellen",
     "sourceTypesTitle": "Quellentypen",
     "tabDomains": "Domains",
@@ -18025,8 +19153,6 @@
       "verifiedDetail": "OpenAI hat nicht bekannt gegeben, wie der Status als verifizierter Verkäufer vergeben wird. In ersten Tests wurden Shops ohne diesen Status in Antworten nicht berücksichtigt. Senden Sie einen direkten Produktfeed, bis weitere Informationen vorliegen."
     },
     "page": {
-      "allTime": "Gesamter Zeitraum",
-      "last": "Letzte {period}",
       "allPlatforms": "Alle Plattformen",
       "allRegions": "Alle Regionen",
       "noProducts": "Keine Produkte gefunden, die den Filtern entsprechen.",
@@ -18218,6 +19344,42 @@
     "dateRange": "Datumsbereich",
     "platforms": "Plattformen",
     "libraryTitle": "Erstellte Berichte",
+    "tabs": {
+      "generated": "Erstellt",
+      "scheduled": "Geplant"
+    },
+    "cards": {
+      "generate": "Erstellen",
+      "generateLabel": "{name} erstellen"
+    },
+    "types": {
+      "weekly_visibility": "Wöchentlich",
+      "executive_summary": "Executive",
+      "competitor_benchmark": "Wettbewerber",
+      "citation_sources": "Zitierungen",
+      "custom": "Benutzerdefiniert"
+    },
+    "scheduled": {
+      "label": "Geplante Berichte",
+      "columns": {
+        "name": "Name",
+        "schedule": "Zeitplan",
+        "status": "Status",
+        "nextRun": "Nächste Ausführung",
+        "lastReport": "Letzter Bericht",
+        "manage": "Verwalten"
+      },
+      "source": {
+        "agent": "Agent",
+        "job": "In Chat geplant"
+      },
+      "manageAgent": "In Agenten verwalten",
+      "manageJob": "In Geplant verwalten",
+      "empty": "Für diese Marke gibt es noch keine geplanten Berichte. Ein Agent kann Ihnen regelmäßig einen schreiben, zum Beispiel jeden Freitag.",
+      "setUp": "Agent „{name}“ einrichten",
+      "openAgents": "Agenten öffnen",
+      "loadFailed": "Die geplanten Berichte konnten nicht geladen werden."
+    },
     "emptyLibrary": "Noch keine Berichte vorhanden. Erstellen Sie Ihren ersten Bericht, um ihn hier zu sehen.",
     "loadFailed": "Berichte konnten nicht geladen werden",
     "generated": "Bericht erstellt",
@@ -18296,6 +19458,7 @@
       "custom": "Benutzerdefiniert"
     },
     "columns": {
+      "type": "Typ",
       "title": "Titel",
       "period": "Zeitraum",
       "created": "Erstellt",
@@ -18385,19 +19548,48 @@
     "mentionEvidenceDescription": "Die Antworten, die Sie in diesem Zeitraum am häufigsten erwähnt haben, einschließlich der Textstelle rund um die Erwähnung.",
     "newestFirst": "Neueste zuerst.",
     "citationEvidence": "Zitierungsbelege",
-    "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind."
+    "citationEvidenceDescription": "Die URLs, die KI-Antworten in diesem Zeitraum am häufigsten zitiert haben, und über welche getrackten Prompts sie erschienen sind.",
+    "newCount": "+{count} neu"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "Gekündigt",
+      "pastDue": "Zahlung überfällig",
+      "trialing": "Testphase",
+      "active": "Aktiv"
+    },
+    "integrations_timedOut": "Zeitüberschreitung bei der Verbindung – versuchen Sie es erneut.",
+    "integrations_connectedToast": "{label} verbunden",
     "title": "Einstellungen",
     "description": "Verwalten Sie Ihre Projekt- und Kontoeinstellungen.",
     "account": "Konto",
     "accountDescription": "Ihr Profil und Ihre Anmeldedaten.",
+    "profile": "Profil",
     "general": "Allgemein",
     "apiKeys": "MCP- & API-Schlüssel",
     "team": "Team",
     "rolesAccess": "Rollen & Zugriff",
     "teamRolesAccess": "Team, Rollen & Zugriff",
+    "teamViews": {
+      "label": "Team-Ansichten",
+      "members": "Mitglieder",
+      "roles": "Rollen & Rechte",
+      "requests": "Anfragen"
+    },
     "chatSettings": "Chat",
+    "nav": {
+      "label": "Einstellungsbereiche",
+      "back": "Einstellungen",
+      "backLabel": "Einstellungen verlassen und zur Startseite zurückkehren",
+      "billing": "Tarife & Abrechnung",
+      "rolesAccess": "Team & Zugriff",
+      "groups": {
+        "account": "Konto",
+        "workspace": "Workspace",
+        "brandData": "Marke & Daten",
+        "chatApi": "Chat & API"
+      }
+    },
     "whiteLabel": {
       "title": "White-Label",
       "description": "Die Marke Ihrer Agentur auf allem, was Sie an Kunden senden: Ihr Logo, Ihre Hauptfarbe, Ihr Unternehmensname und Ihre Fußzeile anstelle von Ansvisor.",
@@ -18449,27 +19641,56 @@
       "title": "Menüzugriff",
       "new": "Neu",
       "notAllowed": "Nur Admins und von einem Admin berechtigte Manager können festlegen, was die einzelnen Rollen im Menü sehen.",
-      "note": "Das Ausblenden eines Bereichs entfernt ihn nur aus dem Menü. Seine Seiten lassen sich weiterhin über einen Link öffnen, und die Berechtigungen der einzelnen Rollen ändern sich nicht. Niemand kann einen Bereich aus dem Menü eines Admins entfernen (nur eigene Arbeitsbereiche können es einschränken), und das Aktionszentrum ist im Menü für alle sichtbar.",
+      "subtitle": "Legen Sie fest, was jede Rolle im linken Menü sieht",
+      "whatHidingDoes": "Was Ausblenden bewirkt",
+      "points": {
+        "hideOnly": "Ausblenden nimmt einen Bereich nur aus dem Menü; seine Seiten öffnen sich weiter über einen Link.",
+        "rights": "Was jede Rolle dort tun darf, bleibt unverändert.",
+        "admins": "Niemand kann einen Bereich aus dem Menü eines Admins nehmen (nur die eigenen Arbeitsbereiche schränken es ein).",
+        "actionCenter": "Das Aktionszentrum ist in jedem Menü."
+      },
+      "views": {
+        "label": "Ansichten des Menüzugriffs",
+        "roles": "Rollen",
+        "people": "Personen",
+        "who": "Wer ändern darf"
+      },
       "rolesTitle": "Sichtbare Bereiche je Rolle",
-      "rolesDescription": "Wählen Sie aus, was für alle Personen mit einer bestimmten Rolle im linken Menü angezeigt wird. Beginnen Sie mit einer Vorlage und passen Sie sie anschließend an.",
       "section": "Bereich",
+      "footGroup": "Menüende",
+      "tabTag": "Tab",
+      "onEveryMenu": "In jedem Menü",
+      "connectAiAppsNote": "Ausblenden entfernt nur die MCP-Schaltfläche im Menü. MCP funktioniert weiter, mit den Rechten jeder Rolle.",
+      "tabNote": "Ausblenden nimmt einen Tab aus den Tabs seines Bereichs; die Seite öffnet sich weiter über einen Link.",
+      "columnCount": "{count} von {total}",
+      "preview": {
+        "label": "Menüvorschau",
+        "title": "Vorschau",
+        "live": "Aktualisiert sich beim Anhaken",
+        "as": "Menü ansehen für",
+        "locked": "Nicht in Ihrem Tarif"
+      },
       "everything": "Alles",
       "useSet": "Vorlage verwenden…",
       "useSetLabel": "{role} aus einer Vorlage ausfüllen",
       "sees": "{role} sieht {section}",
       "alwaysOn": "Alle sehen {section}",
       "adminSees": "Admins sehen {section}",
-      "otherGroup": "Sonstige",
       "saveFailed": "Das Menü konnte nicht gespeichert werden. Versuchen Sie es erneut.",
       "loadFailed": "Menüzugriff konnte nicht geladen werden.",
       "managersTitle": "Wer Menüs bearbeiten kann",
       "managersDescription": "Admins können das immer. Erlauben Sie es auch Managern: Sie sehen diese Seite und sonst keine Admin-Einstellungen.",
       "managersAdminOnly": "Nur Admins legen fest, wer Menüs bearbeiten kann.",
+      "aboutManagers": "Wer Menüs ändern darf",
+      "adminsAlways": "Admins · immer",
+      "openTeam": "Team öffnen",
       "noManagers": "Noch keine Manager vorhanden. Weisen Sie zuerst im Team jemandem die Rolle „Manager“ zu.",
       "canChangeMenus": "Kann Menüs bearbeiten",
       "canChangeMenusLabel": "{name} kann Menüs bearbeiten",
       "peopleTitle": "Personen",
       "peopleDescription": "Das Menü jeder Person basiert auf den Bereichen ihrer Rolle, angepasst durch hier festgelegte Ausnahmen und eingeschränkt auf selbst gewählte Arbeitsbereiche.",
+      "peopleShort": "Ausnahmen für eine Person",
+      "aboutPeople": "Wie das Menü einer Person entsteht",
       "noPeople": "Bisher nur Admins vorhanden. Laden Sie im Team Personen ein.",
       "person": "Person",
       "workAreas": "Ihre Arbeitsbereiche",
@@ -18766,6 +19987,7 @@
     "billing": "Abrechnung",
     "danger": "Gefahrenbereich",
     "displayName": "Anzeigename",
+    "displayNamePlaceholder": "Ihr Name",
     "email": "E-Mail",
     "timeZone": {
       "label": "Zeitzone",
@@ -18812,6 +20034,38 @@
         }
       }
     },
+    "languageTime": {
+      "title": "Sprache & Zeit",
+      "description": "Ihre Zeitzone und die Sprache Ihrer Ansichten, nur für Sie."
+    },
+    "appearance": {
+      "title": "Darstellung",
+      "theme": {
+        "title": "Design",
+        "hint": "Auch mit einem Klick unten im linken Menü (Sonne/Mond-Symbol).",
+        "system": "System",
+        "light": "Hell",
+        "dark": "Dunkel",
+        "systemHint": "Folgt der Einstellung Ihres Computers"
+      },
+      "sidebar": {
+        "title": "Seitenleiste",
+        "hint": "Wie die Pin-Schaltfläche unten im Menü.",
+        "keepOpen": "Geöffnet lassen",
+        "keepOpenHint": "Das Menü bleibt neben der Seite angeheftet.",
+        "autoHide": "Automatisch ausblenden",
+        "autoHideHint": "Schrumpft auf Symbole, wenn die Maus es verlässt, und öffnet sich beim Darüberfahren wieder."
+      },
+      "openIn": {
+        "title": "Ansvisor öffnen in",
+        "hint": "Wo Sie nach der Anmeldung landen.",
+        "chat": "Chat",
+        "workspace": "Workspace",
+        "last": "Zuletzt verwendet",
+        "saved": "Für Ihre nächste Anmeldung gespeichert",
+        "saveFailed": "Konnte nicht gespeichert werden. Bitte versuchen Sie es erneut."
+      }
+    },
     "save": "Änderungen speichern",
     "saved": "Änderungen gespeichert!",
     "signOut": "Abmelden",
@@ -18839,7 +20093,7 @@
       "trialNote": "Ihre kostenlose Testphase enthält ein Start-KI-Guthaben. Wenn Sie Ihren Plan starten, erhalten Sie das volle monatliche KI-Guthaben.",
       "trialWarning": "Ihr Testphasen-KI-Guthaben ist fast aufgebraucht. Starten Sie Ihren Plan jetzt, um das volle monatliche KI-Guthaben zu erhalten.",
       "trialEnds": "Die Testphase endet am {date}",
-      "morePlans": "Ein größerer Plan unten enthält mehr.",
+      "morePlans": "Ein größerer Tarif unter „Tarife“ bietet mehr.",
       "features": {
         "improve": "Optimierungsvorschläge",
         "content": "Content Editor (Briefings, Content Agent, Qualitätsprüfungen)",
@@ -18861,7 +20115,11 @@
       },
       "chat": "Agent-Chat läuft über Ihren eigenen KI-Schlüssel und verbraucht daher dieses Kontingent nicht.",
       "chatMetered": "Chat verbraucht dieses Kontingent ebenfalls. Chat über Ihren eigenen KI-Schlüssel wird nicht angerechnet.",
-      "failed": "Die KI-Nutzung für diesen Zeitraum konnte nicht geladen werden. Versuchen Sie es später erneut."
+      "failed": "Die KI-Nutzung für diesen Zeitraum konnte nicht geladen werden. Versuchen Sie es später erneut.",
+      "short": "Geteilt von den KI-Funktionen der App",
+      "shortChat": "Geteilt von Chat und den KI-Funktionen der App",
+      "howShared": "Wie die KI-Nutzung geteilt wird",
+      "breakdown": "Was sie verbraucht hat"
     },
     "addOns": {
       "title": "Add-ons",
@@ -18933,7 +20191,7 @@
     "planAddOns": {
       "title": "Ihren Tarif erweitern",
       "slots": {
-        "title": "Zusätzliche Tracking-Credits kaufen",
+        "title": "Zusätzliche Slots kaufen",
         "description": "{plan} enthält {included} Slots pro Standardplattform. Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
         "descriptionNone": "Wählen Sie zusätzliche Slots für beliebige Plattformen; Sie können jede Auswahl bis auf 0 verringern.",
         "discount": {
@@ -18946,7 +20204,10 @@
           "stepsLead": "Jede Stufe zieht ihren Satz vom darüber liegenden Anteil ab:",
           "step": "{percent} % Rabatt ab {from}/{interval, select, year {Jahr} other {Monat}}",
           "yours": "· Ihre Stufe",
-          "nextTag": "· nächste"
+          "nextTag": "· nächste",
+          "how": "So funktioniert der Mengenrabatt",
+          "base": "Basis",
+          "markPercent": "{percent} % Rabatt"
         },
         "unit": "<b>1 slot</b> = 1 Prompt, der täglich an 1 Standort auf dieser Plattform getrackt wird.",
         "unitInfo": "Was ist ein Slot?",
@@ -18963,6 +20224,8 @@
         "extraOn": "Zusätzliche slots für {platform}",
         "was": "vorher {slots}",
         "undo": "Rückgängig",
+        "groupIncluded": "In Ihrem Tarif enthalten",
+        "groupAdd": "Plattform hinzufügen",
         "footer": "Die Preise richten sich nach den Kosten für das Tracking der jeweiligen Plattform: Manche Antworten sind aufwendiger (zum Beispiel Perplexity). Jährlich: 2 Monate gratis."
       },
       "tracking": {
@@ -18986,6 +20249,9 @@
         "title": "KI-Nutzungs-Aufladung",
         "description": "Einmalige Zahlung. Fügt KI-Nutzung, Briefings und Chancen hinzu, bis Ihr Tarif am {date} verlängert wird; sie verlängert sich nicht.",
         "descriptionNoDate": "Einmalige Zahlung. Fügt KI-Nutzung, Briefings und Chancen hinzu, bis Ihr Tarif verlängert wird; sie verlängert sich nicht.",
+        "short": "Einmalzahlung · bis {date} · verlängert sich nicht",
+        "shortNoDate": "Einmalzahlung · bis zur Tarifverlängerung · verlängert sich nicht",
+        "what": "Was ein Top-up bringt",
         "label": "KI-Nutzungs-Aufladungen",
         "none": "Keine",
         "option": "+{multiplier}x",
@@ -18998,6 +20264,11 @@
       "review": "Prüfen und bezahlen",
       "reviewPrice": "Prüfen und zahlen {price}",
       "reviewing": "Preis wird geprüft…",
+      "value": {
+        "line": "Bis zu <b>{answers} Antworten im Monat</b> · <b>{price} pro 1.000</b>",
+        "note": "{slots} Slots am Tag × 30 Tage",
+        "cart": "Bis zu {answers} Antworten im Monat · {price} pro 1.000"
+      },
       "dialog": {
         "title": "Ihre Zusatzoptionen prüfen",
         "newLimits": "Neue Limits",
@@ -19021,6 +20292,20 @@
         "slotsWaiting": "{platform}: Die neuesten {count} Prompt-Standorte warten auf einen slot. Nichts wird gelöscht; fügen Sie wieder slots hinzu, um sie zu tracken."
       },
       "done": "Ihre Add-ons wurden aktualisiert. Eine Aufladung gilt, sobald die Zahlung bestätigt ist.",
+      "notice": {
+        "failedTitle": "Nicht abgeschlossen: nichts wurde geändert oder berechnet",
+        "unconfirmedTitle": "Zahlung nicht bestätigt",
+        "paidTitle": "Zahlung abgeschlossen",
+        "savedTitle": "Änderung gespeichert",
+        "added": "Hinzugefügt: {items}.",
+        "removed": "Entfernt: {items}. Die ungenutzte Zeit wird Ihren nächsten Rechnungen gutgeschrieben.",
+        "charged": "Heute berechnet: {price}.",
+        "slots": "{slots} {platform}-Slots",
+        "brands": "{count, plural, one {# Marke} other {# Marken}}",
+        "topUp": "{multiplier}x KI-Nutzung als Aufladung",
+        "topUpNote": "Die Aufladung zählt, sobald die Zahlung bestätigt ist.",
+        "dismiss": "Schließen"
+      },
       "states": {
         "not_admin": "Nur Admins können Add-ons ändern. Wenden Sie sich an einen Admin Ihres Workspace.",
         "starter": "Add-ons sind im Growth-Tarif enthalten. Wechseln Sie zu Growth, um Tracking, Marken und KI-Nutzung hinzuzufügen.",
@@ -19040,6 +20325,7 @@
         "unavailable": "Dieses Add-on kann derzeit nicht gekauft werden.",
         "below_usage": "Sie nutzen {prompts} Prompt-Standorte und {brands} Marken; die neuen Limits sind {limitPrompts} und {limitBrands}. Pausieren Sie zuerst Prompts oder entfernen Sie Marken.",
         "payment_failed": "Die Zahlung ist fehlgeschlagen.",
+        "unconfirmed": "Wir konnten die Zahlung nicht bestätigen. Prüfen Sie Ihre Rechnungen unter Abrechnung, bevor Sie es erneut versuchen: Ein neuer Versuch ist ein neuer Kauf und könnte doppelt berechnet werden.",
         "failed": "Ihre Add-ons konnten nicht geändert werden. Versuchen Sie es erneut."
       },
       "readFailed": "Ihre Add-ons konnten nicht gelesen werden. Versuchen Sie es später erneut.",
@@ -19059,7 +20345,8 @@
         "total": "{interval, select, year {Jährliche} other {Monatliche}} Summe ab der nächsten Verlängerung: <b>{price}</b>",
         "undoAll": "Alle Änderungen rückgängig machen",
         "dueToday": "Heute fällig: die hinzugefügten Positionen für den Rest dieses Zeitraums, angezeigt unter „Prüfen und bezahlen“.",
-        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums."
+        "dueTodayAmount": "Heute fällig: <b>{price}</b> für die hinzugefügten Posten, für den Rest dieses Zeitraums.",
+        "dueTodayUntil": "Heute fällig: <b>{price}</b>, nur für die Tage bis zum {date}. Ab dem {date} zahlen Sie die {interval, select, year {jährliche} other {monatliche}} Summe oben."
       }
     },
     "cancelsOn": "Abonnement endet am {date}",
@@ -19087,6 +20374,8 @@
     "planNotStarted": "Kaufen Sie jetzt einen Tarif oder testen Sie ihn zuerst {days} Tage kostenlos. In beiden Fällen hinterlegen Sie eine Karte im sicheren Checkout von Stripe.",
     "checkoutFailed": "Checkout konnte nicht geöffnet werden. Bitte versuchen Sie es erneut.",
     "planAdminOnly": "Nur Admins können den Tarif kaufen oder ändern. Wenden Sie sich an einen Admin in Ihrer Organisation.",
+    "planManaged": "Ihr Tarif wird per Vertrag verwaltet. Für Änderungen kontaktieren Sie uns.",
+    "contactToChangeOrCancel": "Kontaktieren Sie uns, um Ihren Tarif zu ändern oder zu kündigen",
     "seeAllPlanFeatures": "Alle Leistungen der einzelnen Tarife ansehen",
     "switchToAnnual": "Zu jährlicher Abrechnung wechseln",
     "switchToMonthly": "Zu monatlicher Abrechnung wechseln",
@@ -19137,45 +20426,53 @@
     "invoiceAmount": "Betrag",
     "invoiceStatus": "Status",
     "invoiceDownload": "Herunterladen",
+    "invoiceDownloadOne": "Rechnung {number} herunterladen",
+    "billingTabs": {
+      "label": "Abrechnungsansichten",
+      "addOns": "Add-ons",
+      "plans": "Tarife",
+      "invoices": "Rechnungen"
+    },
     "noInvoices": "Noch keine Rechnungen vorhanden.",
+    "invoicesLoadFailed": "Rechnungen konnten nicht geladen werden",
     "noSubscription": "Kein aktives Abonnement gefunden.",
     "planChanged": "Tarif erfolgreich aktualisiert.",
     "subscriptionCanceled": "Ihr Abonnement wurde gekündigt.",
     "needCustomPlan": "Benötigen Sie einen individuellen Tarif?",
     "customPlanDescription": "Für große Unternehmen und Agenturen, die KI-Sichtbarkeit im großen Maßstab verwalten. Ab ${price}/Monat.",
-    "customPlanPoints": [
-      "1 Marke und 3.000 Prompts zu Beginn, mehr per Vertrag",
-      "Alle Antwort-Engines, Claude per Vertrag",
-      "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
-      "SSO / SAML, Prioritäts-Support und ein SLA",
-      "Rechnungszahlung und API-Zugang",
-      "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Chat und Agenten",
-      "Vollautomatisch, mit Agenten, die selbstständig veröffentlichen"
-    ],
     "planCards": {
       "expandable": "+ Add-ons",
       "expandableHint": "Growth kann jederzeit mehr davon hinzufügen, unter Einstellungen › Abrechnung: zusätzliches Tracking, zusätzliche Marken und Aufladungen der KI-Nutzung.",
+      "includes": "Enthält:",
+      "everythingIn": "Alles aus {plan}, plus:",
+      "mostPopular": "Am beliebtesten",
+      "yourPlan": "Ihr Tarif",
+      "customName": "Individuell",
+      "customTagline": "Für große Unternehmen und Agenturen, die KI-Sichtbarkeit in großem Maßstab verwalten.",
+      "customFrom": "Ab",
+      "lines": {
+        "chatAgents": "Chat und Agenten",
+        "fullAuto": "Vollautomatisch, mit Agenten, die eigenständig veröffentlichen",
+        "mcpApi": "MCP- & API-Zugriff",
+        "multiRegion": "Tracking für mehrere Regionen",
+        "whiteLabel": "White-Label-Berichte & Exporte",
+        "lookerStudio": "Looker Studio",
+        "customStart": "1 Marke und 3.000 Prompts zu Beginn, mehr per Vertrag",
+        "allEngines": "Alle Antwort-Engines, Claude per Vertrag",
+        "unlimitedContent": "Unbegrenzte Content-Briefings, Chancen und Website-Audits",
+        "ssoSupport": "SSO / SAML, Prioritäts-Support und ein SLA",
+        "invoiceApi": "Rechnungszahlung und API-Zugang",
+        "ownKeys": "Ihre eigenen KI-Schlüssel: OpenAI, Anthropic, Google, Azure oder OpenRouter"
+      },
       "starter": {
         "tagline": "Für kleine Teams, die mit dem Monitoring und der Optimierung der KI-Sichtbarkeit beginnen.",
-        "engines": "Tracking für ChatGPT & Gemini",
-        "extras": ["MCP- & API-Zugriff"],
-        "extrasChat": ["Chat und Agenten"]
+        "engines": "2 KI-Plattformen",
+        "enginesHint": "ChatGPT und Google Gemini"
       },
       "growth": {
         "tagline": "Für wachsende Teams, die die KI-Sichtbarkeit überwachen und Inhalte für die KI-Suche optimieren möchten.",
-        "engines": "Tracking für ChatGPT, Gemini, Google AI Mode und Google AI Overviews",
-        "extras": [
-          "Tracking für mehrere Regionen",
-          "White-Label-Berichte & Exporte",
-          "Looker Studio"
-        ],
-        "extrasChat": [
-          "Chat und Agenten",
-          "Vollautomatisch, mit Agenten, die eigenständig veröffentlichen"
-        ]
+        "engines": "5 KI-Plattformen",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode und Bing AI Mode"
       },
       "brands": "{count, plural, one {# Marke} other {# Marken}}",
       "unlimitedBrands": "Unbegrenzte Marken",
@@ -19206,6 +20503,11 @@
     "apiKeys_mcpEndpoint": "MCP-Endpunkt",
     "apiKeys_mcpEndpointHint": "Erstellen Sie einen Schlüssel, um eine sofort einsetzbare Konfiguration für Claude, Codex, Cursor und andere MCP-Clients zu erhalten. Siehe <link>MCP-Leitfaden</link>.",
     "apiKeys_planNote": "Im Starter-Tarif und während der kostenlosen Testphase haben MCP-Tools und die API Lesezugriff. Änderungen erfordern Growth.",
+    "apiKeys_loadFailed": "Laden fehlgeschlagen",
+    "apiKeys_createFailed": "Erstellen fehlgeschlagen",
+    "apiKeys_revokeFailed": "Widerrufen fehlgeschlagen",
+    "apiKeys_revokedToast": "Schlüssel widerrufen",
+    "apiKeys_copied": "In die Zwischenablage kopiert",
     "apiKeys_noKeys": "Noch keine API-Schlüssel vorhanden. Erstellen Sie einen, um den MCP-Server zu verbinden.",
     "apiKeys_revoked": "widerrufen",
     "apiKeys_created": "Erstellt am {date} · Zuletzt verwendet am {lastUsed}",
@@ -19222,6 +20524,7 @@
     "apiKeys_connectHint": "Die Konfiguration enthält diesen Schlüssel, kopieren Sie ihn also jetzt. Der <link>MCP-Leitfaden</link> zeigt, wie Sie den Schlüssel stattdessen in einer Umgebungsvariable speichern.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude und ChatGPT:</b> Fügen Sie diese Adresse als Connector hinzu und melden Sie sich an. <b>Andere Clients:</b> Erstellen Sie einen Schlüssel, um eine sofort einsetzbare Konfiguration zu erhalten. Siehe <link>MCP-Leitfaden</link>.",
     "apiKeys_planNoteSignIn": "Die Anmeldung über eine App erfordert einen kostenpflichtigen Plan.",
+    "apiKeys_setupSteps": "Schritt-für-Schritt-Einrichtung für Ihre App",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Öffnen Sie in Claude Settings → Connectors → Add custom connector und füllen Sie diese Felder aus. Oder geben Sie nur den Namen und die URL ein und melden Sie sich bei Ansvisor an, anstatt einen Schlüssel zu verwenden.",
     "connectedApps": {
       "title": "Verbundene Apps",
@@ -19243,12 +20546,13 @@
       "disconnected": "{app} getrennt",
       "disconnectFailed": "Trennen fehlgeschlagen, bitte erneut versuchen",
       "empty": "Keine verbundenen Apps.",
-      "emptyHint": "Fügen Sie in Claude oder ChatGPT <b>{url}</b> als Connector hinzu und melden Sie sich an.",
       "idleNote": "Eine App, die Sie 30 Tage lang nicht verwendet haben, wird automatisch getrennt.",
       "trialNote": "Die Anmeldung über eine App erfordert einen kostenpflichtigen Plan. Nutzen Sie im kostenlosen Testzeitraum einen API-Schlüssel unten: Er liest Ihre Daten.",
       "endedNote": "Der Plan Ihres Workspaces ist abgelaufen. Verbundene Apps funktionieren wieder, sobald ein Administrator einen Plan auswählt.",
       "askAdmin": "Bitten Sie einen Administrator, einen Tarif auszuwählen.",
-      "choosePlan": "Tarif auswählen"
+      "choosePlan": "Tarif auswählen",
+      "connectApp": "App verbinden",
+      "emptyHintConnect": "Sie nutzen Claude, ChatGPT oder eine andere KI-App? <link>In wenigen Schritten verbinden</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "In Ihrem Terminal ausführen.",
@@ -19263,14 +20567,22 @@
       "zed": "Zu Ihrer settings.json in Zed hinzufügen."
     },
     "apiKeys_name": "Name",
-    "agent_description": "Der Chat von Ansvisor antwortet mit einem KI-Modell über Ihr eigenes Konto beim jeweiligen Anbieter, sodass die Nutzung über dieses Konto und nicht über Ansvisor abgerechnet wird. Fügen Sie einen Schlüssel für einen oder mehrere Anbieter hinzu und wählen Sie den aus, den der Chat nutzt. Schlüssel werden verschlüsselt gespeichert; der Ansvisor-Support kann sie nicht lesen.",
+    "agent_description": "Der Chat von Ansvisor antwortet mit einem KI-Modell über Ihr eigenes Konto beim Anbieter, sodass die Nutzung diesem Konto und nicht Ansvisor berechnet wird. Fügen Sie für einen oder mehrere Anbieter einen Schlüssel hinzu und wählen Sie den, den Chat nutzt.",
+    "agent_tagline": "Chat über Ihr eigenes KI-Konto betreiben",
+    "agent_taglineMetered": "Chat und Agenten über Ihr eigenes KI-Konto betreiben",
+    "agent_howItWorks": "So funktioniert Ihr eigener KI-Schlüssel",
+    "agent_encrypted": "Schlüssel werden verschlüsselt gespeichert; der Ansvisor-Support kann sie nicht lesen.",
+    "agent_keyInUse": "Verwendeter Schlüssel",
+    "agent_otherProviders": "Weitere Anbieter",
+    "agent_allProviders": "Anbieter",
+    "agent_otherProvidersNote": "Wird Ihrem eigenen Konto bei jedem Anbieter berechnet",
     "agent_usedByChat": "Vom Chat verwendet",
     "agent_keySaved": "Schlüssel gespeichert",
     "agent_savedAt": "Gespeichert am {date}",
     "agent_savedBy": "von {email}",
     "agent_modelInUse": "Modell {model}",
     "agent_noKey": "Noch kein Schlüssel vorhanden. Der Chat bleibt für alle in dieser Organisation gesperrt, bis ein Schlüssel gespeichert wird.",
-    "agent_descriptionMetered": "Der Chat nutzt das monatliche KI-Limit Ihres Tarifs. Im Enterprise-Tarif kann ein Administrator stattdessen Ihr eigenes Konto bei einem KI-Anbieter verknüpfen: Der Chat läuft dann darüber und der Anbieter rechnet über dieses Konto ab. Schlüssel werden verschlüsselt gespeichert; der Ansvisor-Support kann sie nicht lesen.",
+    "agent_descriptionMetered": "Chat läuft über das monatliche KI-Limit Ihres Tarifs. Im Enterprise-Tarif kann ein Admin stattdessen Ihr eigenes Konto bei einem KI-Anbieter verbinden: Chat läuft dann darüber, und der Anbieter berechnet dieses Konto.",
     "agent_kept": "Ihr gespeicherter Schlüssel betreibt den Chat noch bis {date}. Danach nutzt der Chat das monatliche KI-Limit Ihres Tarifs. Eigene KI-Schlüssel sind im Enterprise-Tarif enthalten.",
     "agent_locked": "Eigene KI-Schlüssel sind im Enterprise-Tarif enthalten. Der Chat nutzt das monatliche KI-Limit Ihres Tarifs.",
     "agent_comparePlans": "Tarife vergleichen",
@@ -19326,6 +20638,8 @@
       "month": "Diesen Monat: ca. <b>{used}</b> von {cap} · Erneuerung am {date}",
       "monthNoDate": "Diesen Monat: ca. <b>{used}</b> von {cap}",
       "estimated": "Geschätzt",
+      "how": "So funktioniert das Agenten-Limit",
+      "pauses": "Agenten pausieren am Limit und starten im nächsten Monat wieder.",
       "progress": "Limit-Nutzung durch Agenten in diesem Monat",
       "unreadable": "Die Nutzung für diesen Monat konnte gerade nicht gelesen werden. Laden Sie die Seite in einer Minute neu.",
       "unavailable": "Dieses Limit kann noch nicht geändert werden. Versuchen Sie es nach dem nächsten Update erneut.",
@@ -19378,11 +20692,6 @@
     "integrations_propertyMapping": "Property-Zuordnung",
     "integrations_notMapped": "Nicht zugeordnet",
     "integrations_selectProperty": "Property auswählen",
-    "integrations_stores": "Shops und Marktplätze",
-    "integrations_cms": "Content-Management-Systeme",
-    "integrations_team": "Team und Benachrichtigungen",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "Unternehmensprofile",
     "integrations_description": "Verbinden Sie externe Datenquellen. Verbindungen werden für Ihre gesamte Organisation freigegeben.",
     "catalog": {
       "title": "Produktkatalog",
@@ -20072,37 +21381,167 @@
     "integrations_connected": "Verbunden",
     "integrations_notConfigured": "Nicht konfiguriert",
     "integrations_comingSoon": "Demnächst verfügbar",
-    "demoIntegrations": {
-      "sampleData": "Beispieldaten",
-      "shopify": {
-        "label": "Shopify",
-        "description": "Die Produkte Ihres Shopify-Shops für Produkt-Sichtbarkeit und die zugehörigen Seiten."
+    "integrationCards": {
+      "howItWorks": "So funktionieren Integrationen",
+      "about": "Jede Karte zeigt den Status einer Integration für die aktuelle Marke. Klicken Sie auf eine Karte, um sie zu verbinden oder ihre Einstellungen in einem Seitenpanel zu ändern. Google Search Console und Analytics werden einmal für den Workspace verbunden, jede Marke wählt ihre Property. Shops, CMS, IndexNow, Slack und HubSpot werden pro Marke eingerichtet.",
+      "filters": {
+        "label": "Integrationen anzeigen",
+        "all": "Alle",
+        "connected": "Verbunden",
+        "builtin": "Integriert",
+        "data": "Daten",
+        "stores": "Shops",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM",
+        "soon": "Bald"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "Wohin „An CMS senden“ die Seiten einer Marke auf Ihrer WordPress-Website überträgt."
+      "categories": {
+        "data": "Datenquelle",
+        "stores": "Shop",
+        "cms": "CMS",
+        "workflow": "Workflow",
+        "alerts": "Alerts & CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "Wohin „An CMS senden“ die Seiten einer Marke auf Ihrer Framer-Website überträgt."
+      "status": {
+        "checking": "Wird geprüft…",
+        "unavailable": "Prüfung fehlgeschlagen",
+        "no_brand": "Keine Marke gewählt",
+        "connected": "Verbunden",
+        "not_connected": "Nicht verbunden",
+        "not_configured": "Nicht konfiguriert",
+        "attention": "Handlungsbedarf",
+        "off": "Aus",
+        "locked": "Nicht in Ihrem Tarif",
+        "manual": "Manuelle Einrichtung",
+        "empty": "Noch kein Katalog",
+        "offForBrand": "Für diese Marke aus",
+        "notSetUp": "Nicht eingerichtet",
+        "noDomain": "Noch keine Domain",
+        "planNeeded": "{plan}-Tarif"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "Wohin „An CMS senden“ die Seiten einer Marke auf Ihrer Wix-Website überträgt."
+      "meta": {
+        "onThisServer": "auf diesem Server",
+        "sampleData": "Beispieldaten",
+        "mapped": "{mapped} von {total, plural, one {# Marke} other {# Marken}} zugeordnet",
+        "catalog": "{sources, plural, one {# Quelle} other {# Quellen}} · {products, plural, one {# Produkt} other {# Produkte}}"
+      },
+      "actions": {
+        "manage": "Verwalten",
+        "connect": "Verbinden",
+        "addFeed": "Feed hinzufügen",
+        "details": "Details"
+      },
+      "empty": "Noch nichts hier.",
+      "emptyConnected": "Noch nichts verbunden. Wählen Sie unter „Alle“ eine Karte zum Verbinden.",
+      "storeHint": "Verbinden Sie {store} unten unter „Shop verbinden“. Die Produkte kommen in den Produktkatalog der Marke.",
+      "items": {
+        "google-search-console": "Echte Suchanfragen und Impressionen für Ihre Website.",
+        "google-analytics": "Sitzungen und Conversions aus Ihrer GA4-Property.",
+        "chatgpt-business-hub": "Beanspruchen Sie Ihr Unternehmen in ChatGPT und korrigieren Sie, was es sagt.",
+        "merchant-center": "Ihre Produkte und die Probleme, die Merchant Center dazu meldet.",
+        "product-catalog": "Eine Produkt-Feed-URL, täglich gelesen, oder eine hochgeladene Datei.",
+        "store": "Verbinden Sie Ihren {store}-Shop, um seine Produkte zu lesen.",
+        "webflow": "„An CMS senden“ legt Seiten als Entwürfe in einer Webflow-Collection ab.",
+        "wordpress": "„An CMS senden“ legt Seiten als Entwurfsbeiträge auf Ihrer Website ab.",
+        "framer": "„An CMS senden“ legt Seiten als Entwürfe in einer Framer-CMS-Collection ab.",
+        "wix": "„An CMS senden“ legt Seiten als Entwürfe im Blog Ihrer Website ab.",
+        "indexnow": "Meldet Suchmaschinen, wenn eine Seite live geht.",
+        "slack": "Täglicher Pulse und Alerts in einem Slack-Kanal.",
+        "hubspot": "Kontakte, Deals und Umsatz aus KI-Antworten."
+      },
+      "builtIn": {
+        "title": "Integriert",
+        "tag": "Keine Einrichtung nötig",
+        "line": "Läuft bereits für jede Marke in Ihrem Tarif.",
+        "included": "Enthalten",
+        "available": "Verfügbar",
+        "learnMore": "Mehr erfahren",
+        "setUp": "Einrichten",
+        "openGuide": "Anleitung öffnen",
+        "items": {
+          "dataforseo": "Suchnachfrage und Keyword-Daten für Prompts und Chancen.",
+          "keyword-planner": "Google-Suchnachfrage für Prompts und Themen.",
+          "mcp": "Verbinden Sie Claude, ChatGPT, Cursor und andere KI-Agenten.",
+          "looker-studio": "Ansvisor-Daten in Ihren eigenen Dashboards und Berichten."
+        }
+      },
+      "soon": {
+        "title": "Demnächst",
+        "tag": "In Arbeit",
+        "line": "Sagen Sie uns, welche Sie zuerst brauchen: Anfragen rücken sie in der Liste nach oben.",
+        "lineSelfHosted": "Für Ansvisor in Arbeit. Folgen Sie einer auf GitHub, um zu erfahren, wann sie fertig ist.",
+        "badge": "Bald",
+        "want": "Möchte ich",
+        "requested": "Angefragt",
+        "wantLabel": "Möchte ich: {name}",
+        "requestedLabel": "Angefragt: {name}",
+        "requestFailed": "Ihre Anfrage konnte nicht gespeichert werden. Versuchen Sie es erneut.",
+        "followOnGitHub": "Auf GitHub folgen",
+        "other": {
+          "title": "Ihre fehlt?",
+          "label": "Welches Tool sollen wir anbinden?",
+          "placeholder": "z. B. Shopware, Klaviyo",
+          "send": "Anfrage senden",
+          "sent": "Danke, ist angekommen.",
+          "short": "Schreiben Sie den Namen des Tools.",
+          "long": "Höchstens 200 Zeichen.",
+          "tooMany": "Sie haben heute 5 Anfragen gesendet. Weitere morgen.",
+          "failed": "Senden fehlgeschlagen. Versuchen Sie es erneut.",
+          "selfHosted": "Fragen Sie auf GitHub an, wo die Integrationen geplant werden.",
+          "askOnGitHub": "Auf GitHub anfragen"
+        },
+        "items": {
+          "google-merchant-center": "Produkt- und Shopping-Daten für die Sichtbarkeit im KI-Shopping.",
+          "shopify": "Katalogabgleich, Bestellungen und KI-vermittelter Umsatz pro Produkt.",
+          "amazon": "Angebote und Bestellungen, ohne Käuferdaten.",
+          "ebay": "Bestand und Bestellungen.",
+          "walmart": "Marktplatzartikel und Bestellungen.",
+          "etsy": "Angebote und Belege.",
+          "trendyol": "Produkte und Bestellungen.",
+          "hepsiburada": "Produkte und Bestellungen.",
+          "ghost": "Als Entwurfsbeiträge an CMS senden.",
+          "contentful": "Als Entwurfseinträge an CMS senden.",
+          "strapi": "Als Entwurfseinträge an CMS senden.",
+          "sanity": "Als Entwurfsdokumente an CMS senden.",
+          "drupal": "Als Entwurfs-Nodes an CMS senden.",
+          "payload": "Als Entwurfsdokumente an CMS senden.",
+          "directus": "Als Entwurfselemente an CMS senden.",
+          "hubspot-pages": "Website- und Landingpages als Ziele für „An CMS senden“.",
+          "bing-webmaster-tools": "Live-Seiten pro Marke an Bing übermitteln.",
+          "posthog": "Produktnutzungssignale neben KI-Search-Chancen.",
+          "akamai": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
+          "aws-cloudfront": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
+          "google-cloud-cdn": "Besuche von KI-Bots aus Ihren CDN-Protokollen.",
+          "wordpress-plugin": "Von Ihrer Website protokollierte Besuche von KI-Bots.",
+          "google-sheets": "Prompts, Zitierungen und Chancen exportieren.",
+          "google-docs": "Ein Briefing oder einen Entwurf an Google Docs senden.",
+          "notion": "Ein Briefing oder einen Entwurf an Notion senden.",
+          "zapier": "Ansvisor mit Tausenden Apps verbinden."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Beispieldaten"
     },
     "integrations_disconnect": "Trennen",
     "integrations_disconnectDescription": "Die gespeicherte Verbindung wird für die gesamte Organisation entfernt. Sie können sie jederzeit wieder verbinden.",
     "removeMember": "Teammitglied entfernen",
     "invitationActions": "Einladungsaktionen",
     "team_description": "Verwalten Sie Teammitglieder und deren Zugriffsrechte.",
+    "team_subtitleAccess": "Wer dabei ist und was jede Rolle darf.",
     "team_seatsUsedUnlimited": "{count, plural, one {# Lizenz} other {# Lizenzen}} belegt",
     "team_seatsUsed": "{used} von {max} Lizenzen belegt",
+    "team_seatsUnlimitedOn": "Unbegrenzte Plätze im {plan}-Tarif",
+    "team_seatsOn": "{plan}-Tarif",
+    "team_planIncludesLabel": "Was Ihr Tarif enthält",
+    "team_membersLabel": "Mitglieder",
     "team_seatLimitTitle": "Lizenzlimit erreicht",
     "team_seatLimitDescription": "Ihr Tarif „{plan}“ enthält {count, plural, one {# Lizenz} other {# Lizenzen}}. Führen Sie ein Upgrade durch, um weitere Teammitglieder einzuladen.",
     "team_upgrade": "Upgrade durchführen",
     "team_pendingInvitations": "Ausstehende Einladungen",
     "team_pendingInvitationsDescription": "Einladungen, die noch nicht angenommen wurden.",
+    "team_pendingInvitationsAbout": "Zu ausstehenden Einladungen",
     "team_role_admin": "Admin",
     "team_role_manager": "Manager",
     "team_role_analyst": "Analyst",
@@ -20204,6 +21643,14 @@
     "agent_testFailed": "Der Schlüssel konnte nicht getestet werden. Bitte versuchen Sie es erneut.",
     "agent_clearFailed": "Der Schlüssel konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
     "integrations_disconnectFailed": "Die Verbindung konnte nicht getrennt werden. Bitte versuchen Sie es erneut.",
+    "integrations_disconnected": "{label} getrennt",
+    "integrations_notConfiguredHint": "Auf diesem Server gibt es keine Composio-Zugangsdaten für {label}. Setzen Sie <code>COMPOSIO_API_KEY</code> und <code>{env}</code> in der Serverumgebung, um es zu aktivieren.",
+    "integrations_gscDescription": "Echte Suchanfragen und Impressionen für Ihre Website – Grundlage für Prompt-Vorschläge und Search-vs-KI-Einblicke.",
+    "integrations_gaDescription": "Sitzungen und Conversions aus Ihrer GA4-Property – die Basis für den KI-Traffic-Verlauf ohne Tracking-Snippet.",
+    "integrations_gscMappingDescription": "Wählen Sie, aus welcher Search-Console-Property die Daten jeder Marke stammen. Marken, deren Domain zu einer Property passt, werden automatisch zugeordnet.",
+    "integrations_gscNoProperties": "Das verbundene Konto hat keine Search-Console-Properties. Fügen Sie Ihre Website zuerst in der Search Console hinzu und versuchen Sie es dann erneut.",
+    "integrations_gaMappingDescription": "Wählen Sie, aus welcher GA4-Property die Daten jeder Marke stammen. Marken, deren Domain zum Web-Datenstream einer Property passt, werden automatisch zugeordnet.",
+    "integrations_gaNoProperties": "Das verbundene Konto hat keine GA4-Properties. Erstellen Sie zuerst eine in Google Analytics und versuchen Sie es dann erneut.",
     "integrations_propertySaveFailed": "Die Property konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
     "integrations_propertiesLoadFailed": "Die Properties konnten nicht geladen werden."
   },
@@ -20303,6 +21750,11 @@
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",
     "addBrand": "Marke hinzufügen",
     "addBrandAddOn": "Marke zu Ihrem Tarif hinzufügen",
+    "limit": {
+      "title": "Die Marken Ihres Tarifs sind ausgeschöpft",
+      "body": "Ihr {plan}-Tarif umfasst {count, plural, one {# Marke} other {# Marken}}, und alle sind in Gebrauch. Schaffen Sie Platz, bevor Sie eine neue Marke einrichten.",
+      "upgrade": "Tarif upgraden"
+    },
     "showAllBrands": "Alle meine Marken anzeigen",
     "visitBrandSettings": "Markeneinstellungen aufrufen",
     "workspaceSettings": "Workspace-Einstellungen",
@@ -20313,6 +21765,7 @@
     "switchBrand": "Marke wechseln",
     "opensPromptsPage": "Öffnet die Prompts-Seite",
     "selectBrand": "Marke auswählen",
+    "paused": "Pausiert",
     "brand": "Marke",
     "domains": "Domains",
     "domain": "Domain",
@@ -20615,6 +22068,8 @@
       }
     },
     "card": {
+      "paused": "Pausiert",
+      "active": "Aktiv",
       "visibility": "Sichtbarkeits-Score",
       "mentions": "Erwähnungen",
       "citations": "Zitierungen",
@@ -20735,6 +22190,10 @@
       "woocommerce": {
         "name": "WooCommerce",
         "description": "Die Produkte Ihres Shops, ausgelesen mit eigenem Login."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
+        "description": "Die Produkte Ihres Shops, gelesen mit eigener Anmeldung."
       },
       "product_feed": {
         "name": "Produkt-Feed oder Datei",

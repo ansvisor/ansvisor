@@ -33,6 +33,7 @@ vi.mock('@/hooks/use-agent-key-status', () => ({ useAgentKeyStatus }));
 vi.mock('@/components/layout/brand-switcher', () => ({ BrandSwitcher: () => null }));
 vi.mock('@/components/layout/user-profile-nav-item', () => ({ UserProfileNavItem: () => null }));
 vi.mock('@/components/layout/theme-toggle', () => ({ ThemeToggle: () => null }));
+const navConfig = vi.hoisted(() => ({ dashboardNav: [] as unknown[] }));
 vi.mock('@/config/dashboard', () => {
   const Icon = () => <svg />;
   const config = {
@@ -65,6 +66,7 @@ vi.mock('@/config/dashboard', () => {
       },
     ],
   };
+  navConfig.dashboardNav = config.dashboardNav;
   // The simplified menu (SIMPLE_NAV) has tests of its own, on the real menus.
   return { ...config, simpleDashboardNav: [], navFor: () => config.dashboardNav };
 });
@@ -221,5 +223,52 @@ describe('MobileNav', () => {
     await open([], chatOn, true);
     expect(link(href)?.textContent).toBe('Chat');
     expect(document.body.textContent).not.toContain('Soon');
+  });
+
+  // Connect AI apps (MCP): right under Chat, and still at the top of a menu
+  // whose first group has a title, as the sidebar has it (review of #2784).
+  describe('Connect AI apps', () => {
+    const items = () => [
+      ...document.querySelectorAll<HTMLElement>('nav a, nav [data-action="connect-ai-apps.open"]'),
+    ];
+    const connect = () => document.querySelector('[data-action="connect-ai-apps.open"]');
+
+    it('comes right after Chat', async () => {
+      await open([]);
+      const order = items();
+      const chat = order.findIndex((el) => el.getAttribute('href') === '/dashboard/agent');
+      expect(order[chat + 1]).toBe(connect());
+    });
+
+    it('stays when Chat is off the menu', async () => {
+      await open(['agent']);
+      expect(link('/dashboard/agent')).toBeNull();
+      expect(items()[0]).toBe(connect());
+    });
+
+    it('leads a menu whose first group has a title', async () => {
+      const untitled = navConfig.dashboardNav.splice(0, 1);
+      try {
+        await open([]);
+        expect(document.querySelectorAll('[data-action="connect-ai-apps.open"]')).toHaveLength(1);
+        expect(items()[0]).toBe(connect());
+      } finally {
+        navConfig.dashboardNav.unshift(...untitled);
+      }
+    });
+
+    // Menu access can take the button off a menu; the rest of the menu stays.
+    it('is off a menu that leaves its section out, in either place', async () => {
+      await open(['connect-ai-apps']);
+      expect(connect()).toBeNull();
+      expect(link('/dashboard/agent')).not.toBeNull();
+      const untitled = navConfig.dashboardNav.splice(0, 1);
+      try {
+        await open(['connect-ai-apps']);
+        expect(connect()).toBeNull();
+      } finally {
+        navConfig.dashboardNav.unshift(...untitled);
+      }
+    });
   });
 });

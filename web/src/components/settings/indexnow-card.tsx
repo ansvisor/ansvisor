@@ -28,6 +28,7 @@ import {
   type IndexNowState,
 } from '@/lib/indexnow-client';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /** How a CMS that keeps IndexNow off is named. */
 const CMS_NAMES = { webflow: 'Webflow', wix: 'Wix' } as const;
@@ -112,6 +113,31 @@ export function IndexNowCard() {
 
   const on = !!state?.key && !!state.verifiedAt;
   const waiting = !!state?.key && !state.verifiedAt;
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'indexnow',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed || !state
+          ? { state: 'unavailable' }
+          : state.blockedBy
+            ? {
+                state: 'off',
+                label: tCards('status.offForBrand'),
+                meta: CMS_NAMES[state.blockedBy],
+              }
+            : on
+              ? { state: 'connected', label: t('on'), meta: state.host }
+              : waiting
+                ? { state: 'attention', label: t('waiting') }
+                : state.domainHost
+                  ? { state: 'off', label: tCards('status.notSetUp') }
+                  : { state: 'off', label: tCards('status.noDomain') },
+  );
 
   return (
     <div className="space-y-4 rounded-lg border bg-card p-4">

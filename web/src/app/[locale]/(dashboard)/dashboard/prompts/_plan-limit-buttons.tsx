@@ -25,7 +25,7 @@ export function PlanLimitButtons({
 }: {
   planId: string;
   /** Where it shows, for `prompt_limit_see_growth`. */
-  source: 'dialog' | 'import' | 'suggestions' | 'locations';
+  source: 'dialog' | 'import' | 'suggestions' | 'locations' | 'resume';
   growthPrompts?: number;
   /** Small beside the add paths' notes, as _prompt-limit-actions.tsx was. */
   size?: 'default' | 'sm';

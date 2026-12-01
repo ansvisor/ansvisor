@@ -57,9 +57,9 @@ afterEach(() => {
   container.remove();
 });
 
-function tree(ui: ReactElement, isLocked: boolean) {
+function tree(ui: ReactElement, isLocked: boolean, locale = 'en') {
   return (
-    <NextIntlClientProvider locale="en" messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={messages}>
       <UpgradeDialogContext.Provider
         value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
       >
@@ -69,8 +69,8 @@ function tree(ui: ReactElement, isLocked: boolean) {
   );
 }
 
-async function render(ui: ReactElement, { isLocked = false } = {}) {
-  await act(async () => root.render(tree(ui, isLocked)));
+async function render(ui: ReactElement, { isLocked = false, locale = 'en' } = {}) {
+  await act(async () => root.render(tree(ui, isLocked, locale)));
 }
 
 const $ = <T extends Element = HTMLElement>(selector: string) =>
@@ -335,7 +335,12 @@ describe('ApprovalCard', () => {
     };
     await render(<ApprovalCard {...props} disabledReason="After the draft is approved" />);
     expect(action('exec.publish')!.disabled).toBe(true);
-    expect(action('exec.publish')!.title).toBe('After the draft is approved');
+    // The reason shows on hover and focus of the span around it (UX-07).
+    const publish = action('exec.publish')!;
+    expect(publish.closest('[data-slot="disabled-reason"]')).not.toBeNull();
+    expect(document.getElementById(publish.getAttribute('aria-describedby')!)!.textContent).toBe(
+      'After the draft is approved',
+    );
     expect(container.textContent).toContain('After the draft is approved');
     await render(<ApprovalCard {...props} status="saving" />);
     expect(action('exec.publish')!.textContent).toBe('Publishing…');
@@ -527,6 +532,13 @@ describe('ResultCard', () => {
     );
     await render(<ResultCard state="done" {...base} dataAsOf={null} />);
     expect(container.textContent).not.toContain('Data as of');
+  });
+
+  it('writes the times in the interface language', async () => {
+    await render(<ResultCard state="done" {...base} />, { locale: 'tr' });
+    const head = $('[data-slot="agent-head"]')!;
+    expect(head.textContent).toContain('Generated 26 Eki 2026 · 14:32');
+    expect(head.textContent).toContain('Data as of 26 Eki, 08:00');
   });
 
   it('opens files only at a path in the app', async () => {

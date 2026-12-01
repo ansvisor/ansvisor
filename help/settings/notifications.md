@@ -51,7 +51,7 @@ Both are **Off** until you pick them, and each audit is told once. With **Audit 
 
 ## Set a brand apart
 
-With more than one brand, **For** picks what your choices apply to. **All my brands** sets them for every brand you can open. Pick one brand to set it differently: the row then says it's set for that brand only, and **Use my All my brands choice** puts it back. Brand e-mails come one per brand; one e-mail for all brands is coming soon.
+With more than one brand, **For** picks what your choices apply to. **All my brands** sets them for every brand you can open. Pick one brand to set it differently: the row then says it's set for that brand only, and **Use my All my brands choice** puts it back. Brand e-mails come one per brand. E-mails still to come aren't listed until they're ready.
 
 ## Approvals and scheduled jobs
 

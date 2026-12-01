@@ -4,7 +4,7 @@ import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 
 /**
  * When the plan's prompt locations shrink, the newest tracked prompts past
- * the new limit wait for a spot (00535; owner decision 5, 2026-11-18).
+ * the new limit wait (plan full) (00535; owner decision 5, 2026-11-18).
  */
 
 vi.mock('@/lib/supabase/admin', async () => ({

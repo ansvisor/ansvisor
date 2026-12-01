@@ -57,6 +57,7 @@ import {
 } from '@/lib/slack-client';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { SampleDataBadge } from './sample-data-badge';
+import { useReportIntegration } from './integration-status';
 
 /** How long Slack's install waits for Composio to report the account active. */
 const CONNECT_DEADLINE_MS = 120_000;
@@ -254,6 +255,32 @@ export function SlackCard() {
     ids
       .map((id) => brands.find((b) => b.id === id)?.name)
       .filter((name): name is string => Boolean(name));
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  const tCards = useTranslations('settings.integrationCards');
+  useReportIntegration(
+    'slack',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !shown && !current
+        ? { state: 'checking' }
+        : !shown
+          ? { state: 'unavailable' }
+          : !shown.configured
+            ? { state: 'not_configured' }
+            : posting
+              ? {
+                  state: 'connected',
+                  meta: demo ? tCards('meta.sampleData') : `#${shown.channel!.name}`,
+                }
+              : state === 'connected'
+                ? { state: 'attention', label: t('badges.pickChannel') }
+                : state === 'refused'
+                  ? { state: 'attention', label: t('badges.reconnect') }
+                  : state === 'access_lost'
+                    ? { state: 'attention', label: t('badges.paused') }
+                    : { state: 'not_connected' },
+  );
 
   return (
     <div className="space-y-4 rounded-lg border bg-card p-4" data-integration="slack">

@@ -234,11 +234,11 @@ describe('setPromptActive', () => {
     const result = await setPromptActive('p1', true);
 
     expect(result).toMatchObject({ prompt: { id: 'p1', isActive: true } });
-    // Resuming also ends any wait for a spot (00535's check refuses an active waiting prompt).
+    // Resuming also ends any wait (plan full) (00535's check refuses an active waiting prompt).
     expect(writes).toEqual([{ is_active: true, waiting_since: null }]);
   });
 
-  it('tracks a prompt waiting for a spot once there is room, ending its wait', async () => {
+  it('tracks a prompt waiting (plan full) once there is room, ending its wait', async () => {
     promptRow = { regions: ['US'], is_active: false };
     usedLocations = 49;
 
@@ -290,7 +290,7 @@ describe('setPromptActive', () => {
 
     const result = await setPromptActive('p1', true);
 
-    expect(result).toEqual({ error: 'Prompt not found' });
+    expect(result).toEqual({ error: 'Prompt not found', code: 'not_found' });
     expect(writes).toEqual([]);
   });
 
@@ -300,7 +300,10 @@ describe('setPromptActive', () => {
 
     const result = await setPromptActive('p1', true);
 
-    expect(result).toEqual({ error: "Couldn't check your plan's prompt limit. Please try again." });
+    expect(result).toEqual({
+      error: "Couldn't check your plan's prompt locations. Try again.",
+      code: 'limit_check_failed',
+    });
     expect(writes).toEqual([]);
   });
 });
@@ -355,7 +358,11 @@ describe('bulkUpdatePromptLocations (PROMPT-015)', () => {
   it('still refuses to add one, and writes nothing', async () => {
     const result = await bulkUpdatePromptLocations(['p1'], 'add', ['TR~ATLANTIS', 'DE']);
 
-    expect(result).toEqual({ error: 'Unknown location code: TR~ATLANTIS' });
+    expect(result).toEqual({
+      error: 'Unknown location code: TR~ATLANTIS',
+      code: 'unknown_location',
+      values: { codes: 'TR~ATLANTIS', count: 1 },
+    });
     expect(appliedLocations).toEqual([]);
   });
 });
@@ -403,7 +410,7 @@ describe('bulkUpdatePromptTags (#2378)', () => {
   it('refuses an empty tag list before reading anything', async () => {
     const result = await bulkUpdatePromptTags(['p1'], 'add', ['  ', '']);
 
-    expect(result).toEqual({ error: 'Enter at least one tag.' });
+    expect(result).toEqual({ error: 'Enter at least one tag.', code: 'no_tag' });
     expect(writes).toEqual([]);
   });
 
@@ -503,7 +510,7 @@ describe('bulkUpdatePromptPlatforms (00564)', () => {
       'chatgpt-shopping',
       'not-a-platform',
     ]);
-    expect(result).toEqual({ error: 'Select at least one platform.' });
+    expect(result).toEqual({ error: 'Select at least one platform.', code: 'no_platform' });
   });
 });
 

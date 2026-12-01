@@ -39,6 +39,30 @@ describe('useServerErrorText (LOC-008)', () => {
     );
   });
 
+  it('fills a refusal’s words with the names and figures it carries (UX-17)', () => {
+    expect(
+      say(
+        {
+          error: 'Unknown location codes: XX, YY',
+          code: 'unknown_location',
+          values: { codes: 'XX, YY', count: 2 },
+        },
+        'fallback',
+      ),
+    ).toBe("These location codes aren't known: XX, YY.");
+    expect(
+      say(
+        {
+          error: 'Gemini isn’t in your plan.',
+          code: 'plan_limit',
+          limit: 'platforms',
+          values: { platforms: 'Gemini', count: 1 },
+        },
+        'fallback',
+      ),
+    ).toBe("Gemini isn't in your plan. Add platform slots in Settings › Billing.");
+  });
+
   it('says the translation when the language has one', () => {
     const german = {
       ...messages,

@@ -76,17 +76,72 @@ export function locationCode(country: string, state?: string | null): string {
   return `${normalizedCountry}-${normalizeRegionCode(state)}`;
 }
 
+const localRegionNames = new Map<string, Intl.DisplayNames | null>();
+
+/**
+ * A name longer than this takes the language's own short form when it has
+ * one (owner, 30 Nov 2026: "Amerika Birleşik Devletleri" didn't fit the
+ * location filter; Turkish says "ABD"). Shorter names stay whole.
+ */
+export const LONG_COUNTRY_NAME = 20;
+
+function regionNamesFor(locale: string, style: 'long' | 'short'): Intl.DisplayNames | null {
+  const key = `${locale}|${style}`;
+  if (!localRegionNames.has(key)) {
+    try {
+      localRegionNames.set(
+        key,
+        new Intl.DisplayNames([locale], { type: 'region', style, fallback: 'none' }),
+      );
+    } catch {
+      localRegionNames.set(key, null);
+    }
+  }
+  return localRegionNames.get(key) ?? null;
+}
+
+/**
+ * A country's name in the reader's language, from the runtime's own region
+ * names (DE → "Almanya" in Turkish); a long one in its short form where the
+ * language has one (US → "ABD"). English, and no locale, keep the English
+ * name; so does a language the runtime has no name in.
+ */
+/** A country's full name in the reader's language (not English); null without one. */
+function fullCountryIn(country: string, locale?: string): string | null {
+  if (!locale || /^en(-|$)/i.test(locale)) return null;
+  try {
+    return regionNamesFor(locale, 'long')?.of(country) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function countryIn(country: string, english: string, locale?: string): string {
+  if (!locale || /^en(-|$)/i.test(locale)) return english;
+  try {
+    const long = regionNamesFor(locale, 'long')?.of(country);
+    if (!long) return english;
+    if (long.length <= LONG_COUNTRY_NAME) return long;
+    return regionNamesFor(locale, 'short')?.of(country) ?? long;
+  } catch {
+    return english;
+  }
+}
+
 /**
  * The location's own name: the state for a state code, the country
  * otherwise. States are shown without their country because the flag beside
  * them already carries it, and lists group them under a country heading.
+ * With a `locale`, a country is named in that language; cities and states
+ * keep their own names (İstanbul, California).
  */
-export function regionLabel(code: string): string {
+export function regionLabel(code: string, locale?: string): string {
   const parsed = parseLocation(code);
   if (!parsed) return code.trim();
   if (parsed.city) return CITY_LABELS.get(normalizeRegionCode(code)) ?? parsed.city;
   if (parsed.state) return STATE_LABELS.get(parsed.state) ?? parsed.state;
-  return REGION_LABELS.get(parsed.country) ?? countryName(parsed.country);
+  const english = REGION_LABELS.get(parsed.country) ?? countryName(parsed.country);
+  return countryIn(parsed.country, english, locale);
 }
 
 export function regionFlag(code: string): string {
@@ -100,8 +155,8 @@ export function regionFlag(code: string): string {
   );
 }
 
-export function formatRegionDisplay(code: string): string {
-  const label = regionLabel(code);
+export function formatRegionDisplay(code: string, locale?: string): string {
+  const label = regionLabel(code, locale);
   const flag = regionFlag(code);
   return flag ? `${flag} ${label}` : label;
 }
@@ -118,13 +173,21 @@ const COUNTRY_ALIASES: ReadonlyMap<string, readonly string[]> = new Map([['TR', 
  * What the location picker's search finds a code by: its name, the name
  * without its marks ("Ist" finds İstanbul, "Turkiye" Türkiye), a country's
  * other names, and for a city its country's too ("Turkey" finds İzmir).
+ * With a `locale`, a country's name in that language too ("Almanya").
  */
-export function locationSearchText(code: string): string {
+export function locationSearchText(code: string, locale?: string): string {
   const parsed = parseLocation(code);
   if (!parsed) return code.trim();
   const name = regionLabel(code);
   const names = [name, withoutMarks(name)];
-  if (parsed.city) names.push(locationSearchText(parsed.country));
-  else if (!parsed.state) names.push(...(COUNTRY_ALIASES.get(parsed.country) ?? []));
+  if (parsed.city) names.push(locationSearchText(parsed.country, locale));
+  else if (!parsed.state) {
+    names.push(...(COUNTRY_ALIASES.get(parsed.country) ?? []));
+    const local = regionLabel(code, locale);
+    names.push(local, withoutMarks(local));
+    // A name shown short ("ABD") is still found by its full one ("Amerika").
+    const full = fullCountryIn(parsed.country, locale);
+    if (full) names.push(full, withoutMarks(full));
+  }
   return [...new Set(names)].join(' ');
 }

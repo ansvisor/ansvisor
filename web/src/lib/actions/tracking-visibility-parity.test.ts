@@ -401,4 +401,27 @@ describe('Trend tooltip data (#2371)', () => {
       ['2026-09-15', 30],
     ]);
   });
+  it('the Daily view scores each day on its own, from the same single trend read', async () => {
+    calls = [];
+    // A warm-up day, then two days with a gap between them.
+    TREND_ROWS = [
+      trendRow('2026-09-14', 10),
+      trendRow('2026-09-15', 40),
+      trendRow('2026-09-17', 8),
+    ];
+    const trend = await getVisibilityRateTrend('b1', thirtyDays);
+    // Rolling stays as it was: the trailing window's sums.
+    expect(trend.points.map((p) => [p.day, p.answers])).toEqual([
+      ['2026-09-15', 50],
+      ['2026-09-17', 58],
+    ]);
+    expect(trend.daily.map((p) => [p.day, p.answers, p.lowSample])).toEqual([
+      ['2026-09-15', 40, false],
+      ['2026-09-16', 0, false],
+      ['2026-09-17', 8, true],
+    ]);
+    expect(trend.daily[1].values).toEqual({});
+    expect(trend.daily[0].values.you).toBeGreaterThan(0);
+    expect(calls.filter((c) => c.name.startsWith('visibility_rate_trend'))).toHaveLength(1);
+  });
 });

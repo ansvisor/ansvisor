@@ -4,8 +4,8 @@ route: /dashboard/chat/connections
 keywords: [connections, integrations, connect, disconnect, search console, google analytics, cms, webflow, wordpress, merchant center, product feed, connected tools, slack, hubspot]
 synonyms: [connected apps, linked tools, data sources, plug in a tool, hook up]
 plan: all
-updated: 2026-11-29
-last_checked: 2026-11-29
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ sources: [web/messages/en.json, web/src/lib/chat/connections.ts, web/src/lib/cha
 
 ## In the chat menu
 
-Under **Skills** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect, then the ones coming soon. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open.
+Under **More** in the chat menu, click **Connections** to open the Connections page, or the arrow beside it to open the list under the row: connected tools first, with a green dot and ✓, then the ones you can connect. Tools still to come aren't listed. With more than 20 tools, a **Search connections** box shows above the list. The menu remembers whether you left the list open.
 
 ## The Connections page
 
@@ -25,14 +25,14 @@ Each card shows the tool, its group and its status. A connected card shows the a
 
 ## Connect, reconnect and disconnect
 
-Only Admins connect tools. **Connect** opens the tool's card in Settings, Integrations, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.
+Only Admins connect tools. **Connect** opens the tool's panel in **Settings › Integrations**, where you sign in. **Sign-in failed** means the tool refused the saved sign-in: click **Reconnect**.
 
 **Disconnect** asks first and lists the agents that need the tool and would pause. For a CMS, pages stop going to that site for this brand. For Search Console or Analytics, Ansvisor stops reading it for this brand; other brands keep theirs. Catalog sources and workflow webhooks are managed in **Settings**.
 
 If you're not an Admin, click **Ask your Admin to connect** to send them a request.
 
-## Tools coming soon
+## Tools that aren't listed
 
-Cards marked **Soon**, such as Shopify or Zapier, can't be connected yet. To ask for a tool that isn't listed, click **Request a connection**.
+Only tools you can connect today are listed; ones still to come, such as Shopify or Zapier, show once they're ready. To ask for a tool that isn't listed, click **Request a connection**.
 
 Slack can be connected: it receives the brand's Pulse and alerts. HubSpot (Growth and above) ties AI visits to deals and revenue: its card shows the connected HubSpot account, and **Connect** opens it in **Settings › Integrations** (see **Connect HubSpot**).

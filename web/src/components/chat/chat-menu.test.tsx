@@ -57,7 +57,7 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
   }),
 }));
 
-const { ChatMenuView } = await import('./chat-menu');
+const { ChatMenuView, MoreMenu } = await import('./chat-menu');
 const { ChatShell } = await import('./chat-shell');
 const { useChatCrumb } = await import('./chat-crumb');
 const { AgentsSeen } = await import('./agents/agents-seen');
@@ -89,7 +89,8 @@ const chat = (id: string, row: Partial<ChatListItem> = {}): ChatListItem => ({
 
 let root: Root;
 let host: HTMLDivElement;
-let wide = true;
+/** The window's width, as the shell's media queries read it. */
+let windowWidth = 1280;
 
 beforeEach(() => {
   host = document.createElement('div');
@@ -101,9 +102,9 @@ beforeEach(() => {
   usage.percentUsed = null;
   usage.trial = false;
   window.sessionStorage.clear();
-  wide = true;
+  windowWidth = 1280;
   window.matchMedia = ((query: string) => ({
-    matches: wide,
+    matches: windowWidth >= Number(/min-width:\s*(\d+)px/.exec(query)?.[1] ?? 0),
     media: query,
     addEventListener: () => undefined,
     removeEventListener: () => undefined,
@@ -147,10 +148,10 @@ function menu(chats: ChatListItem[], extra: Partial<Parameters<typeof ChatMenuVi
 }
 
 describe('ChatMenuView', () => {
-  it('puts the Connections row under Skills, its list closed until opened (W4-25)', async () => {
+  it('puts the Connections row first under More, its list closed until opened (W4-25)', async () => {
     await render(menu([]));
-    const skills = action('chatMenu.openSkills')[0];
-    const row = skills.nextElementSibling as HTMLElement;
+    await act(async () => action('chatMenu.toggleMore')[0].click());
+    const row = host.querySelector<HTMLElement>('#chat-menu-more')!.firstElementChild!;
     expect(row.textContent).toBe('Connections▾');
     expect(
       row.querySelector('[data-action="chatMenu.openConnections"]')?.getAttribute('href'),
@@ -166,6 +167,9 @@ describe('ChatMenuView', () => {
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.getAttribute('title')).toBe('Hide menu · Ctrl+\\');
     expect(action('chat.new')[0].textContent).toContain('New chat');
+    // Plain: its keys are in the hover tip only (owner, 30 Nov 2026).
+    expect(action('chat.new')[0].textContent).not.toMatch(/⌘|Ctrl/);
+    expect(action('chat.new')[0].getAttribute('title')).toMatch(/⌘⇧O|Ctrl ⇧ O/);
     expect(action('chatMenu.openHome')[0].getAttribute('aria-current')).toBe('page');
     // Settings' pages, once its list is opened.
     await act(async () => action('chatMenu.toggleSettings')[0].click());
@@ -183,6 +187,8 @@ describe('ChatMenuView', () => {
     // Settings alone: no usage beside it, only its ▴.
     expect(action('chatMenu.toggleSettings')[0].textContent).toBe('Settings▴');
     expect(action('chatMenu.openInbox')[0].getAttribute('href')).toBe('/dashboard/chat/inbox');
+    // Files and Scheduled, once More is opened.
+    await act(async () => action('chatMenu.toggleMore')[0].click());
     expect(action('chatMenu.openFiles')[0].getAttribute('href')).toBe('/dashboard/chat/files');
     // Action Center › Agents, out of Chat, with "New" until it is first opened (governance mockup #cnav).
     expect(action('chatMenu.openAgents')[0].getAttribute('href')).toBe('/dashboard/agents');
@@ -242,16 +248,16 @@ describe('ChatMenuView', () => {
       // No Governance title or section of its own any more.
       expect(text()).not.toContain('Governance');
       expect(action('chatMenu.toggleGovernance')).toHaveLength(0);
-      // In Menu, right after Connections and before Scheduled.
+      // In Menu, right after Skills and before More.
       const row = toggle();
       expect(row.closest('#chat-menu-items')).not.toBeNull();
       const order = [...host.querySelectorAll('#chat-menu-items [data-action]')].map((el) =>
         el.getAttribute('data-action'),
       );
       expect(order.indexOf('chatMenu.toggleSettings')).toBe(
-        order.indexOf('chatMenu.toggleConnections') + 1,
+        order.indexOf('chatMenu.openSkills') + 1,
       );
-      expect(order[order.indexOf('chatMenu.toggleSettings') + 1]).toBe('chatMenu.openScheduled');
+      expect(order[order.indexOf('chatMenu.toggleSettings') + 1]).toBe('chatMenu.toggleMore');
       // A button that folds, not a link.
       expect(row.tagName).toBe('BUTTON');
       expect(row.getAttribute('type')).toBe('button');
@@ -370,6 +376,184 @@ describe('ChatMenuView', () => {
       expect(toggle().getAttribute('aria-expanded')).toBe('false');
       expect(items()).toBeNull();
       expect(stored()).toBe(true);
+    });
+  });
+
+  describe('More (the short menu, option A)', () => {
+    // A browser's storage, where the menu's folds are kept.
+    const kept = new Map<string, string>();
+    beforeEach(() => {
+      kept.clear();
+      vi.stubGlobal('localStorage', {
+        getItem: (key: string) => kept.get(key) ?? null,
+        setItem: (key: string, value: string) => void kept.set(key, value),
+        removeItem: (key: string) => void kept.delete(key),
+        clear: () => kept.clear(),
+      });
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    const toggle = () => action('chatMenu.toggleMore')[0];
+    const items = () => host.querySelector<HTMLElement>('#chat-menu-more');
+    const chevron = () => toggle().querySelector<HTMLElement>('[data-slot="more-chevron"]')!;
+    const stored = () => JSON.parse(kept.get('ansvisor.chatMenu.sections') ?? '{}').more;
+    /** The menu again, as on the next visit to a page. */
+    async function revisit(pathname = '/dashboard/chat') {
+      act(() => root.unmount());
+      root = createRoot(host);
+      await render(menu([], { pathname, scheduled: 2 }));
+    }
+    const menuOrder = () =>
+      [...host.querySelectorAll('#chat-menu-items [data-action]')].map((el) =>
+        el.getAttribute('data-action'),
+      );
+
+    it('shows Home, Inbox, Agents, Skills and Settings, then More, closed at first', async () => {
+      const needsYou = [chat('a', { state: 'needsYou' })];
+      await render(menu(needsYou, { scheduled: 2 }));
+      expect(menuOrder()).toEqual([
+        'chatMenu.openHome',
+        'chatMenu.openInbox',
+        'chatMenu.openAgents',
+        'chatMenu.openSkills',
+        'chatMenu.toggleSettings',
+        'chatMenu.toggleMore',
+      ]);
+      // The Inbox keeps its count.
+      expect(action('chatMenu.openInbox')[0].textContent).toBe('Inbox1');
+      // A muted row that folds, its ▸ before its name: a button, so the keyboard opens it.
+      const row = toggle();
+      expect(row.tagName).toBe('BUTTON');
+      expect(row.getAttribute('type')).toBe('button');
+      expect(row.textContent).toBe('▸More');
+      expect(row.getAttribute('title')).toBe('Show or hide Connections, Files and Scheduled');
+      expect(row.getAttribute('aria-expanded')).toBe('false');
+      expect(row.getAttribute('aria-controls')).toBe('chat-menu-more');
+      expect(row.className.split(' ')).toContain('text-muted-foreground');
+      expect(chevron().getAttribute('aria-hidden')).toBe('true');
+      expect(chevron().className.split(' ')).not.toContain('rotate-90');
+      // Mirrored in right-to-left, with logical classes only.
+      expect(chevron().className.split(' ')).toContain('rtl:-scale-x-100');
+      // Its pages hidden until it is opened.
+      expect(items()).toBeNull();
+      expect(action('chatMenu.openConnections')).toHaveLength(0);
+      expect(action('chatMenu.openFiles')).toHaveLength(0);
+      expect(action('chatMenu.openScheduled')).toHaveLength(0);
+      expect(stored()).toBeUndefined();
+    });
+
+    it('opens and closes in place, Connections, Files and Scheduled under it in that order', async () => {
+      const onNavigate = vi.fn();
+      await render(menu([], { onNavigate, scheduled: 2 }));
+      await act(async () => toggle().click());
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(chevron().className.split(' ')).toContain('rotate-90');
+      // Opening goes nowhere: the drawer stays open.
+      expect(onNavigate).not.toHaveBeenCalled();
+      expect(
+        [...items()!.querySelectorAll('[data-action]')].map((el) => el.getAttribute('data-action')),
+      ).toEqual([
+        'chatMenu.openConnections',
+        'chatMenu.toggleConnections',
+        'chatMenu.openFiles',
+        'chatMenu.openScheduled',
+      ]);
+      // Indented under the row; each page at its own address, Scheduled with its jobs on.
+      expect(items()!.className).toContain('ps-4');
+      expect(action('chatMenu.openConnections')[0].getAttribute('href')).toBe(
+        '/dashboard/chat/connections',
+      );
+      expect(action('chatMenu.openFiles')[0].getAttribute('href')).toBe('/dashboard/chat/files');
+      expect(action('chatMenu.openScheduled')[0].getAttribute('href')).toBe(
+        '/dashboard/chat/scheduled',
+      );
+      expect(action('chatMenu.openScheduled')[0].textContent).toBe('Scheduled2');
+      // Connections' own list still folds on its own, closed at first.
+      expect(action('chatMenu.toggleConnections')[0].getAttribute('aria-expanded')).toBe('false');
+      expect(items()!.querySelector('[aria-current]')).toBeNull();
+
+      await act(async () => toggle().click());
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(chevron().className.split(' ')).not.toContain('rotate-90');
+      expect(items()).toBeNull();
+    });
+
+    it('remembers whether it was left open or closed in this browser', async () => {
+      await render(menu([]));
+      await act(async () => toggle().click());
+      expect(stored()).toBe(false);
+      await revisit();
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(items()).not.toBeNull();
+
+      await act(async () => toggle().click());
+      expect(stored()).toBe(true);
+      await revisit();
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(items()).toBeNull();
+    });
+
+    it('starts closed when the browser keeps nothing, or its storage fails', async () => {
+      vi.stubGlobal('localStorage', {
+        getItem: () => {
+          throw new Error('blocked');
+        },
+        setItem: () => {
+          throw new Error('blocked');
+        },
+      });
+      await render(menu([]));
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      // It still opens, for this visit.
+      await act(async () => toggle().click());
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    });
+
+    it('is open on one of its pages, with that page marked, without remembering it', async () => {
+      await revisit('/dashboard/chat/files');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(action('chatMenu.openFiles')[0].getAttribute('aria-current')).toBe('page');
+      expect(items()!.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+      // The row itself is never marked: its page is.
+      expect(toggle().getAttribute('aria-current')).toBeNull();
+      expect(stored()).toBeUndefined();
+
+      // A scheduled job's page marks Scheduled; left closed before, it still opens.
+      kept.set('ansvisor.chatMenu.sections', JSON.stringify({ more: true }));
+      await revisit('/dashboard/chat/scheduled/1f0c9a3e-0000-4000-8000-000000000000');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(action('chatMenu.openScheduled')[0].getAttribute('aria-current')).toBe('page');
+
+      await revisit('/dashboard/chat/connections');
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+      expect(action('chatMenu.openConnections')[0].getAttribute('aria-current')).toBe('page');
+
+      // Moving to one of its pages from elsewhere opens it too.
+      await revisit('/dashboard/chat/inbox');
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      await render(menu([], { pathname: '/dashboard/chat/files' }));
+      expect(toggle().getAttribute('aria-expanded')).toBe('true');
+
+      // The person can still close it there, and that is kept.
+      await act(async () => toggle().click());
+      expect(toggle().getAttribute('aria-expanded')).toBe('false');
+      expect(items()).toBeNull();
+      expect(stored()).toBe(true);
+    });
+
+    it('folds away with the Menu section, and has no row with no page under it to show', async () => {
+      await render(menu([]));
+      await act(async () => action('chatMenu.toggleMenuSection')[0].click());
+      expect(action('chatMenu.toggleMore')).toHaveLength(0);
+      // With all three of its pages off the menu, no More row.
+      await render(
+        <MoreMenu open onToggle={() => undefined}>
+          {false}
+          {null}
+        </MoreMenu>,
+      );
+      expect(action('chatMenu.toggleMore')).toHaveLength(0);
+      expect(items()).toBeNull();
     });
   });
 
@@ -597,6 +781,107 @@ describe('ChatMenuView', () => {
 });
 
 describe('ChatShell', () => {
+  /**
+   * The place the app sidebar keeps for Chat's menu on Chat's routes (the
+   * Sidebar's data-slot="sidebar-chat-menu", out of Chat's providers): the
+   * shell draws its menu there, a portal, while it is shown on a wide window.
+   */
+  function MenuSlot() {
+    const setSlot = useChatRailStore((s) => s.setSlot);
+    return <div data-slot="sidebar-chat-menu" ref={setSlot} />;
+  }
+  /** The shell beside the sidebar's place for its menu, as on a Chat route. */
+  const shell = (menuOpen = true, children: ReactNode = <p>page</p>) => (
+    <>
+      <MenuSlot />
+      <ChatShell menuOpen={menuOpen}>{children}</ChatShell>
+    </>
+  );
+  const slot = () => host.querySelector<HTMLElement>('[data-slot="sidebar-chat-menu"]')!;
+  const frame = () => host.querySelector<HTMLElement>('[data-slot="chat-column"]')!.parentElement!;
+  const strip = () => host.querySelector<HTMLElement>('[role="toolbar"]');
+
+  beforeEach(() => useChatRailStore.setState({ open: false, slot: null }));
+
+  it("draws its menu in the sidebar's place for it, not in its own frame, while shown", async () => {
+    await render(shell());
+    expect(useChatRailStore.getState().slot).toBe(slot());
+    const menu = slot().querySelector<HTMLElement>('#chat-menu')!;
+    expect(menu).not.toBeNull();
+    expect(host.querySelectorAll('#chat-menu')).toHaveLength(1);
+    expect(frame().querySelector('#chat-menu')).toBeNull();
+    // The whole menu, its toggle saying it hides it.
+    expect(menu.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
+      'Hide chat menu',
+    );
+    // Still the shell's: its New chat starts one.
+    await act(async () => menu.querySelector<HTMLElement>('[data-action="chat.new"]')!.click());
+    expect(nav.push).toHaveBeenCalledWith('/dashboard/chat');
+    // Shown, Chat's header has no strip.
+    expect(strip()).toBeNull();
+  });
+
+  it("shows the strip, not nothing, while the sidebar's place for the menu isn't there", async () => {
+    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+  });
+
+  it('draws no menu while hidden, and shows the strip in its place', async () => {
+    await render(shell(false));
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(slot().childElementCount).toBe(0);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+    // The strip as before the short menu: its Inbox, and no More.
+    expect(strip()!.querySelector('[data-action="chatMenu.openInbox"]')).not.toBeNull();
+    expect(action('chatMenu.toggleMore')).toHaveLength(0);
+  });
+
+  it("follows the sidebar's collapse and expand: one switch", async () => {
+    await render(shell());
+    await act(async () => useChatRailStore.getState().setOpen(false));
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
+    await act(async () => useChatRailStore.getState().setOpen(true));
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(strip()).toBeNull();
+    // The sidebar saves its own change; the shell saves nothing.
+    expect(saveChatMenuOpen).not.toHaveBeenCalled();
+  });
+
+  it("moves the focus with the toggle: to the strip's once hidden, to the menu's once shown", async () => {
+    await render(shell());
+    const menuToggle = () =>
+      slot().querySelector<HTMLElement>('#chat-menu [data-action="chatMenu.toggle"]');
+    await act(async () => menuToggle()!.click());
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
+    const stripToggle = strip()!.querySelector<HTMLElement>('[data-action="chatMenu.toggle"]')!;
+    expect(document.activeElement).toBe(stripToggle);
+
+    await act(async () => stripToggle.click());
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
+    expect(document.activeElement).toBe(menuToggle());
+  });
+
+  it('opens the search palette from the menu in the sidebar, under its Search chats, with no strip', async () => {
+    await render(shell());
+    await act(async () => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
+    });
+    expect(document.body.querySelector('[data-action="search.input"]')).not.toBeNull();
+    // No strip, so no Search button: the palette opens at the menu, in the sidebar, under
+    // its Search chats field, or under its New chat while the chats aren't read (as here).
+    expect(host.querySelector('[data-action="search.open"]')).toBeNull();
+    const anchor =
+      document.getElementById('chat-menu-search') ??
+      document.querySelector('#chat-menu [data-action="chat.new"]');
+    expect(anchor?.closest('[data-slot="sidebar-chat-menu"]')).toBe(slot());
+  });
+
   it('scrolls the page in a positioned area, so screen-reader text in a long chat never stretches the page', async () => {
     await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
     const area = host.querySelector('[data-slot="chat-scroll"]')!;
@@ -607,26 +892,31 @@ describe('ChatShell', () => {
   });
 
   it('hides the menu with Ctrl+\\, keeps the choice and shows the strip; again shows it', async () => {
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    await render(shell());
+    expect(strip()).toBeNull();
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', ctrlKey: true }));
     });
     expect(saveChatMenuOpen).toHaveBeenCalledWith(false);
-    expect(host.querySelector('#chat-menu')?.className).toContain('w-0');
-    const strip = host.querySelector('[role="toolbar"]')!;
-    expect(strip.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
+    // The one switch the sidebar reads too: it goes to its icon rail.
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    const bar = strip()!;
+    expect(bar.querySelector('[data-action="chatMenu.toggle"]')?.getAttribute('aria-label')).toBe(
       'Show chat menu',
     );
-    expect(strip.querySelector('[data-action="chat.new"]')).not.toBeNull();
-    expect(strip.querySelector('[data-action="search.open"]')?.textContent).toBe('SearchCtrl K');
-    expect(strip.querySelector('[data-action="runs.toggleTray"]')).not.toBeNull();
-    expect(strip.querySelector('[data-action="chatMenu.openInbox"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="chat.new"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="search.open"]')?.textContent).toBe('SearchCtrl K');
+    expect(bar.querySelector('[data-action="runs.toggleTray"]')).not.toBeNull();
+    expect(bar.querySelector('[data-action="chatMenu.openInbox"]')).not.toBeNull();
     await act(async () =>
-      (strip.querySelector('[data-action="chatMenu.toggle"]') as HTMLElement).click(),
+      (bar.querySelector('[data-action="chatMenu.toggle"]') as HTMLElement).click(),
     );
     expect(saveChatMenuOpen).toHaveBeenLastCalledWith(true);
-    expect(host.querySelector('[role="toolbar"]')).toBeNull();
+    expect(useChatRailStore.getState().open).toBe(true);
+    expect(strip()).toBeNull();
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
   });
 
   it('starts a new chat with Ctrl+Shift+O, and leaves Ctrl+B to the composer', async () => {
@@ -649,13 +939,28 @@ describe('ChatShell', () => {
     expect(nav.push).toHaveBeenCalledWith('/dashboard/chat');
   });
 
-  it('below 1100px opens a drawer and leaves the saved choice alone', async () => {
-    wide = false;
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+  it("below 768px (the sidebar's breakpoint) opens a drawer and leaves the saved choice alone", async () => {
+    // From 768px the sidebar shows, and the menu in it.
+    windowWidth = 768;
+    await render(shell());
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(strip()).toBeNull();
+
+    act(() => root.unmount());
+    root = createRoot(host);
+    windowWidth = 767;
+    await render(shell());
+    // No sidebar there: the strip, and the menu in a drawer.
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    expect(strip()).not.toBeNull();
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: '\\', metaKey: true }));
     });
     expect(saveChatMenuOpen).not.toHaveBeenCalled();
+    expect(useChatRailStore.getState().open).toBe(true);
+    const drawer = document.body.querySelector<HTMLElement>('[role="dialog"]')!;
+    expect(drawer.textContent).toContain('New chat');
+    expect(slot().childElementCount).toBe(0);
   });
 
   it('opens the search palette with Ctrl K, with New chat and the Chat pages, and closes it again', async () => {
@@ -749,7 +1054,7 @@ describe('ChatShell', () => {
       clear: () => kept.clear(),
     });
     nav.pathname = '/dashboard/chat/inbox';
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     const item = () =>
       host.querySelector<HTMLAnchorElement>('#chat-menu [data-action="chatMenu.openAgents"]')!;
     expect(item().getAttribute('href')).toBe('/dashboard/agents');
@@ -765,7 +1070,7 @@ describe('ChatShell', () => {
     act(() => root.unmount());
     root = createRoot(host);
     nav.pathname = '/dashboard/chat/all';
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     expect(item().textContent).toBe('Agents');
     vi.unstubAllGlobals();
   });
@@ -809,7 +1114,7 @@ describe('ChatShell', () => {
   });
 
   it('closes only the palette with Esc, and never navigates', async () => {
-    await render(<ChatShell menuOpen>{<p>page</p>}</ChatShell>);
+    await render(shell());
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
     });
@@ -821,18 +1126,20 @@ describe('ChatShell', () => {
     });
     expect(document.body.querySelector('[data-action="search.input"]')).toBeNull();
     // The menu stays as it was, and nothing went back.
-    expect(host.querySelector('#chat-menu')?.className).toContain('w-64');
+    expect(slot().querySelector('#chat-menu')).not.toBeNull();
+    expect(useChatRailStore.getState().open).toBe(true);
     expect(nav.push).not.toHaveBeenCalled();
     expect(saveChatMenuOpen).not.toHaveBeenCalled();
   });
 
-  it("sets the app sidebar beside Chat to the person's saved rail state", async () => {
+  it("sets the menu in the app sidebar to the person's saved choice (menu_open)", async () => {
     useChatRailStore.setState({ open: false });
-    await render(
-      <ChatShell menuOpen railOpen>
-        {<p>page</p>}
-      </ChatShell>,
-    );
+    await render(shell(true));
     expect(useChatRailStore.getState().open).toBe(true);
+    await render(shell(false));
+    expect(useChatRailStore.getState().open).toBe(false);
+    expect(host.querySelector('#chat-menu')).toBeNull();
+    // Setting it from the server saves nothing.
+    expect(saveChatMenuOpen).not.toHaveBeenCalled();
   });
 });

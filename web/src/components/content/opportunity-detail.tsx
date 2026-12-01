@@ -78,6 +78,12 @@ import { isNoPlan } from '@/lib/billing/no-plan';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAiText } from '@/hooks/use-ai-text';
 import { OpportunityActions } from '@/components/content/opportunity-actions';
+import {
+  WorkflowSendDialog,
+  useWorkflowDestination,
+  workflowHost,
+  workflowMissing,
+} from '@/components/content/workflow-send';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { WriteThisDialog } from '@/components/content/write-this-dialog';
 import { useAssetTypeLabel } from '@/hooks/use-asset-type-label';
@@ -102,15 +108,16 @@ const STATUS_COLORS: Record<string, string> = {
   archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
 };
 
-const INTENT_LABELS: Record<string, string> = {
-  comparison: 'Comparison',
-  'how-to': 'How-to',
-  'what-is': 'What is',
-  'best-top': 'Best / Top',
-  'vs-review': 'vs. / Review',
-  recommendation: 'Recommendation',
-  'problem-solving': 'Problem Solving',
-  other: 'Other',
+/** A search intent's label, as its key under content.detail.intents. */
+const INTENT_KEYS: Record<string, string> = {
+  comparison: 'comparison',
+  'how-to': 'howTo',
+  'what-is': 'whatIs',
+  'best-top': 'bestTop',
+  'vs-review': 'vsReview',
+  recommendation: 'recommendation',
+  'problem-solving': 'problemSolving',
+  other: 'other',
 };
 
 /**
@@ -183,6 +190,7 @@ export function OpportunityDetail({
   onChanged,
   onPrioritized,
   onOpportunity,
+  workflowSend,
 }: {
   id: string;
   /** In the list's drawer: no back link, and the layout follows the drawer's width. */
@@ -196,6 +204,17 @@ export function OpportunityDetail({
   onPrioritized?: (id: string) => void;
   /** Its own page: the opportunity as read, for Chat's side panel (the page sends it). */
   onOpportunity?: (opportunity: ContentOpportunity) => void;
+  /**
+   * In the list's drawer, the list's Send to workflow (UX-02): its question
+   * (`ask` runs the send once confirmed) and, while no webhook takes
+   * opportunities, Connect a workflow. null while the list hasn't read the
+   * webhook. Left out on its own page, which asks with its own read.
+   */
+  workflowSend?: {
+    missing: boolean;
+    ask: (send: () => void) => void;
+    connect: () => void;
+  } | null;
 }) {
   const t = useTranslations('content');
   const failureToast = useFailureToast();
@@ -273,6 +292,10 @@ export function OpportunityDetail({
       cancelled = true;
     };
   }, [brandId, id, canManage]);
+  // Send to workflow on its own page asks with its own read (UX-02); in the
+  // list's drawer the list's question and read are used instead.
+  const ownWorkflow = useWorkflowDestination(brandId, canManage && workflowSend === undefined);
+  const [askSend, setAskSend] = useState(false);
   const handleSendToPlan = async () => {
     if (!brandId) return;
     try {
@@ -493,7 +516,7 @@ export function OpportunityDetail({
   if (!opportunity) {
     return (
       <div className="flex items-center justify-center min-h-[400px]">
-        <p className="text-muted-foreground">Opportunity not found.</p>
+        <p className="text-muted-foreground">{t('detail.notFound')}</p>
       </div>
     );
   }
@@ -510,6 +533,25 @@ export function OpportunityDetail({
   const actionId = sd.actions?.all ?? Object.values(sd.actions ?? {})[0];
   // Sending to the webhook is for admins and managers, as the server allows it.
   const canSendToWorkflow = canManage && !['dismissed', 'archived'].includes(opportunity.status);
+
+  // Send to workflow asks first (UX-02): the list's question in its drawer,
+  // its own here; with no webhook for opportunities, the drawer offers
+  // Connect a workflow and its own page leaves Send out.
+  const sendItem = (ask: () => void) => ({
+    sending,
+    sentBefore: !!opportunity.webhookSentAt,
+    onSend: guard(ask, { action: tActions('sendToWorkflow') }),
+  });
+  const workflowItem =
+    workflowSend !== undefined
+      ? workflowSend === null
+        ? null
+        : workflowSend.missing
+          ? { onConnect: workflowSend.connect }
+          : sendItem(() => workflowSend.ask(() => void handleSend()))
+      : ownWorkflow === null || workflowMissing(ownWorkflow)
+        ? null
+        : sendItem(() => setAskSend(true));
 
   // Export (the user's spec): what Copy All Data copies, as a file.
   const handleExport = async (format: OpportunityExportFormat) => {
@@ -561,7 +603,7 @@ export function OpportunityDetail({
           <div className="flex items-start gap-3">
             {!inDrawer && (
               <Link href="/dashboard/content">
-                <Button variant="ghost" size="icon" aria-label="Go back to content list">
+                <Button variant="ghost" size="icon" aria-label={t('detail.backAria')}>
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
               </Link>
@@ -613,7 +655,7 @@ export function OpportunityDetail({
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
           </Badge>
           <Badge variant="outline" className="text-xs tabular-nums">
-            Score: {Math.round(opportunity.opportunityScore)}
+            {t('detail.scoreBadge', { score: Math.round(opportunity.opportunityScore) })}
           </Badge>
           {/* The UI's language, not the browser's: an English page showed "25 Eyl". */}
           <span
@@ -687,15 +729,7 @@ export function OpportunityDetail({
                 }
               : null
           }
-          workflow={
-            canSendToWorkflow
-              ? {
-                  sending,
-                  sentBefore: !!opportunity.webhookSentAt,
-                  onSend: guard(() => void handleSend(), { action: tActions('sendToWorkflow') }),
-                }
-              : null
-          }
+          workflow={canSendToWorkflow ? workflowItem : null}
           onCopy={() => void handleCopy()}
           onExport={(format) => void handleExport(format)}
           onReviewed={
@@ -703,8 +737,10 @@ export function OpportunityDetail({
               ? guard(() => void handleReviewed(), { action: tActions('markOpportunityReviewed') })
               : undefined
           }
+          // A dismissed one comes back too: the bulk Dismiss says it can (UX-08),
+          // and bringing it back is for admins and managers, as the server allows it.
           onRestore={
-            opportunity.status === 'archived'
+            opportunity.status === 'archived' || (canManage && opportunity.status === 'dismissed')
               ? guard(() => void handleRestore(), { action: tActions('restoreOpportunities') })
               : undefined
           }
@@ -876,7 +912,11 @@ export function OpportunityDetail({
                   <StatCard
                     icon={Tag}
                     label={t('detail.intent')}
-                    value={INTENT_LABELS[sd.intent] || sd.intent}
+                    value={
+                      INTENT_KEYS[sd.intent]
+                        ? t(`detail.intents.${INTENT_KEYS[sd.intent]}`)
+                        : sd.intent
+                    }
                   />
                 )}
               </div>
@@ -896,14 +936,14 @@ export function OpportunityDetail({
 
               {fanoutQueries.length > 0 && (
                 <div>
-                  <p className="text-xs text-muted-foreground mb-1.5">Observed fan-out queries</p>
+                  <p className="text-xs text-muted-foreground mb-1.5">{t('detail.fanoutTitle')}</p>
                   <div className="flex flex-wrap gap-1">
                     {fanoutQueries.map((sq) => (
                       <Badge
                         key={sq.query}
                         variant="outline"
                         className="text-xs border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400 gap-1"
-                        title={`Searched ${sq.timesSearched}× by answer engines`}
+                        title={t('detail.fanoutSearched', { count: sq.timesSearched })}
                       >
                         <Search className="h-2.5 w-2.5 shrink-0" />
                         {sq.query}
@@ -941,7 +981,7 @@ export function OpportunityDetail({
             <CardHeader className="pb-3">
               <div className="flex items-center gap-2">
                 <FileText className="h-4 w-4 text-primary" />
-                <CardTitle className="text-sm font-medium">Content Brief</CardTitle>
+                <CardTitle className="text-sm font-medium">{t('detail.brief.title')}</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -952,7 +992,7 @@ export function OpportunityDetail({
                     {brief.contentType.replace(/-/g, ' ')}
                   </Badge>
                   <Badge variant="outline" className="text-xs tabular-nums">
-                    ~{formatNumber(brief.targetWordCount)} words
+                    {t('detail.brief.words', { count: formatNumber(brief.targetWordCount) })}
                   </Badge>
                 </div>
               </div>
@@ -960,7 +1000,7 @@ export function OpportunityDetail({
               <div>
                 <div className="flex items-center gap-2 mb-1.5">
                   <Target className="h-3.5 w-3.5 text-muted-foreground" />
-                  <p className="text-xs font-medium">Keywords</p>
+                  <p className="text-xs font-medium">{t('detail.keywords')}</p>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {brief.targetKeywords.map((kw) => (
@@ -976,7 +1016,7 @@ export function OpportunityDetail({
               </div>
 
               <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-                <p className="text-xs text-muted-foreground mb-0.5">CTA</p>
+                <p className="text-xs text-muted-foreground mb-0.5">{t('detail.brief.cta')}</p>
                 <p className="text-xs font-medium">{brief.callToAction}</p>
               </div>
             </CardContent>
@@ -987,23 +1027,21 @@ export function OpportunityDetail({
               {quotaExhausted ? (
                 <>
                   <Crown className="h-10 w-10 text-amber-500/60 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">Monthly Brief Limit Reached</h3>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.limitTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">
-                    You&apos;ve used all {quota.limit} content briefs included in your plan this
-                    billing period. Upgrade for a higher limit, or wait until your subscription
-                    renews and the quota resets.
+                    {t('detail.brief.limitBody', { limit: quota.limit })}
                   </p>
                   <Link href="/dashboard/settings?tab=billing">
                     <Button className="gap-2">
                       <Crown className="h-4 w-4" />
-                      Upgrade Plan
+                      {t('detail.brief.upgrade')}
                     </Button>
                   </Link>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-10 w-10 text-muted-foreground/40 mb-3" />
-                  <h3 className="text-sm font-medium mb-1">No Content Brief Yet</h3>
+                  <h3 className="text-sm font-medium mb-1">{t('detail.brief.emptyTitle')}</h3>
                   <p className="text-xs text-muted-foreground mb-4 max-w-sm">{t('briefEmpty')}</p>
                   {canManage ? (
                     <Button
@@ -1021,7 +1059,10 @@ export function OpportunityDetail({
                     <p className="text-xs text-muted-foreground mt-3 tabular-nums">
                       {noPlan
                         ? tReadOnly('noPlan')
-                        : `${quota.remaining}/${quota.limit} briefs remaining this billing period`}
+                        : t('detail.brief.remaining', {
+                            remaining: quota.remaining,
+                            limit: quota.limit,
+                          })}
                     </p>
                   )}
                 </>
@@ -1037,7 +1078,7 @@ export function OpportunityDetail({
           <CardHeader className="pb-3">
             <div className="flex items-center gap-2">
               <ListOrdered className="h-4 w-4 text-primary" />
-              <CardTitle className="text-sm font-medium">Brief Outline</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('detail.brief.outline')}</CardTitle>
             </div>
           </CardHeader>
           <CardContent className="space-y-5">
@@ -1061,7 +1102,7 @@ export function OpportunityDetail({
             <div>
               <div className="flex items-center gap-2 mb-2">
                 <Users className="h-4 w-4 text-muted-foreground" />
-                <p className="text-sm font-medium">Competitor Insights</p>
+                <p className="text-sm font-medium">{t('detail.brief.competitorInsights')}</p>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 {brief.competitorInsights}
@@ -1093,6 +1134,17 @@ export function OpportunityDetail({
         onOpenChange={setWriteThisOpen}
         siteType={siteTypeOf(opportunityBrand ?? {})}
       />
+      {workflowSend === undefined && (
+        <WorkflowSendDialog
+          count={askSend ? 1 : null}
+          host={workflowHost(ownWorkflow)}
+          onConfirm={() => {
+            setAskSend(false);
+            void handleSend();
+          }}
+          onCancel={() => setAskSend(false)}
+        />
+      )}
     </div>
   );
 }

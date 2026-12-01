@@ -14,6 +14,7 @@ import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
 import {
+  failureIsNoAnswer,
   isLegacyChatgptTask,
   parseScraperResponse,
   submitPromptTask,
@@ -152,6 +153,16 @@ router.post('/', async (req, res) => {
     }
 
     if (status === 'FAILED') {
+      // Meta AI's failed task is its "no answer" to the prompt (#2779): not
+      // an error, and never asked again (NO_ANSWER_ON_FAILURE).
+      if (failureIsNoAnswer(pending.scraper_id)) {
+        req.log.info(
+          { taskId, scraperId: pending.scraper_id, reason: task?.failedReason ?? null },
+          'cloro callback: no answer for this prompt',
+        );
+        await supabaseAdmin.from('cloro_pending_tasks').delete().eq('task_id', taskId);
+        return;
+      }
       req.log.error({ taskId, scraperId: pending.scraper_id }, 'cloro callback: task failed');
       if (isLegacyChatgptTask({ scraperId: pending.scraper_id, legacy: pending.legacy })) {
         await resubmitWithoutLegacy(pending, req.log);

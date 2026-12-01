@@ -5,11 +5,14 @@ import messages from '../../../../messages/en.json';
 import { newUserThemeScript } from '@/components/theme/new-user-theme';
 
 /**
- * What each page in the auth frame shows (the owner's options D and E,
- * 2026-11-10): sign-up under one headline, sign-in with the logo above its
- * card, both with the agent animation behind; forgot and reset password and
- * the consent page with nothing behind them. On Ansvisor Cloud, sign-up,
- * sign-in and the password pages start a browser with no theme yet on dark.
+ * What each page in the auth frame shows. Sign-up and log-in (the approved
+ * mockups, 2026-11-30, after Resend's): no card, the logo, a title and the
+ * link to the other page, Google and GitHub first, the form, its button
+ * last; a Home link and the language button above, the agent animation
+ * behind. Forgot and reset password (options D and E, 2026-11-10) keep the
+ * logo above a card, and the consent page the logo in the header, with
+ * nothing behind them. On Ansvisor Cloud, sign-up, log-in and the password
+ * pages start a browser with no theme yet on dark.
  */
 
 vi.mock('next/image', () => ({
@@ -52,9 +55,12 @@ vi.mock('@/lib/mcp-oauth/consent-actions', () => ({
 }));
 vi.mock('@/lib/mcp-oauth/authorize', () => ({ CONSENT_ERROR_CODES: ['invalid_request'] }));
 
-// The sign-up page reads the language field's state from the request; only English is offered.
+// Sign-up and log-in read the language button's state from the request; English only, unless a test offers more.
+const languageState = vi.hoisted(() => ({
+  value: { options: ['en'], selected: 'en' } as { options: string[]; selected: string },
+}));
 vi.mock('@/lib/i18n/sign-up-language', () => ({
-  getSignUpLanguageState: async () => ({ options: ['en'], selected: 'en' }),
+  getSignUpLanguageState: async () => languageState.value,
 }));
 
 const { default: SignUpPage } = await import('./sign-up/page');
@@ -82,111 +88,180 @@ const OLD_PITCH = ['AI visibility platform', 'Drive Growth.', 'Discover new oppo
 
 const signUpPage = await SignUpPage();
 
-describe('the sign-up page (option D)', () => {
+/** Where each needle first shows, to check the order of the page's parts. */
+const order = (markup: string, needles: string[]) => needles.map((n) => markup.indexOf(n));
+const ascending = (at: number[]) => at.every((n, i) => n >= 0 && (i === 0 || n > at[i - 1]));
+
+describe('the sign-up page', () => {
   const markup = html(signUpPage);
   const words = text(markup);
 
-  it('leads with one headline, and the card has no title of its own', () => {
-    expect(markup).toMatch(/<h1 data-slot="auth-headline"[^>]*>Be the answer AI gives\.<\/h1>/);
+  it('has one title, Create an Ansvisor account, under the logo, and a Log in link under it', () => {
     expect(markup.match(/<h1/g)).toHaveLength(1);
-    expect(words).not.toContain('Create your account to start tracking');
+    expect(markup).toMatch(/<h1[^>]*>Create an Ansvisor account<\/h1>/);
+    expect(markup).toContain('data-slot="auth-mark"');
+    expect(markup.indexOf('data-slot="auth-mark"')).toBeLessThan(markup.indexOf('<h1'));
+    expect(words).toContain('Already have an account? Log in .');
+    expect(markup).toMatch(/<p data-slot="auth-subtitle" class="mt-5 [^"]*">/);
+    expect(markup).toMatch(/<a href="\/sign-in" class="[^"]*">Log in<\/a>/);
+    expect(words).not.toContain('Sign in');
   });
 
-  it('names the six AI engines it tracks, under the card', () => {
-    const footnote = markup.match(/<p data-slot="auth-footnote"[^>]*>([^<]*)<\/p>/)?.[1];
-    expect(footnote).toBe(
-      'Tracks ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode',
-    );
-    for (const engine of [
-      'ChatGPT',
-      'Claude',
-      'Gemini',
-      'Google AI Overviews',
-      'Google AI Mode',
-      'Bing AI Mode',
-    ])
-      expect(footnote).toContain(engine);
-  });
-
-  it('asks for an Email, suggesting a work one', () => {
-    expect(markup).toMatch(/<label[^>]*for="email"[^>]*>Email<\/label>/);
-    expect(markup).toMatch(/<p id="email-hint"[^>]*>Work email suggested<\/p>/);
-    expect(markup).toMatch(/<input[^>]*aria-describedby="email-hint"[^>]*>/);
-    expect(markup).not.toMatch(/>Work email</);
-  });
-
-  it('keeps the logo in the header, an outlined Sign in beside the question, and no pitch', () => {
-    expect(markup).toContain('data-place="header"');
-    expect(markup).not.toContain('data-place="above-card"');
-    expect(words).toContain('Already have an account? Sign in');
-    expect(markup).toMatch(/<a href="\/sign-in" class="[^"]*border-black\/10[^"]*">Sign in<\/a>/);
-    // Under the headline, the card has no shadow of its own (option D).
-    expect(markup).toContain('data-card="flat"');
-    // Behind it, the agent animation.
+  it('has no card, headline, footnote or pitch, and keeps the animation behind', () => {
+    expect(markup).toContain('data-card="none"');
+    expect(markup).not.toContain('data-slot="auth-card"');
+    expect(words).not.toContain('Be the answer AI gives.');
+    expect(words).not.toContain('Tracks ChatGPT');
+    expect(markup).not.toContain('auth-footnote');
     expect(markup).toContain('data-slot="agent-backdrop"');
+    expect(markup).toContain('data-slot="auth-fade"');
     for (const line of OLD_PITCH) expect(words).not.toContain(line);
   });
 
-  it('keeps the real form: full name, password rule, Create account, GitHub and Google, terms', () => {
-    expect(words).toContain('Full name');
-    expect(words).toContain('At least 8 characters');
-    expect(words).toContain('Create account');
-    expect(words).toContain('Or continue with');
-    expect(words).toContain('GitHub');
-    expect(words).toContain('Google');
+  it('has a Home link to the website in the top bar, and no logo or Sign in button there', () => {
+    expect(markup).toMatch(
+      /<a href="https:\/\/ansvisor.com" data-slot="auth-home"[^>]*>.*Home<\/a>/,
+    );
+    expect(markup).not.toContain('data-place="header"');
+    expect(markup).not.toContain('border-black/10');
+  });
+
+  it('goes logo, title, link, Google and GitHub, or, the fields, Create account, terms', () => {
+    expect(
+      ascending(
+        order(markup, [
+          'data-slot="auth-mark"',
+          'Create an Ansvisor account',
+          'Already have an account?',
+          'Sign up with Google',
+          'Sign up with GitHub',
+          '>or<',
+          'for="fullName"',
+          'for="email"',
+          'for="password"',
+          'At least 8 characters',
+          'Create account<',
+          'By creating an account, you agree to our',
+        ]),
+      ),
+    ).toBe(true);
+  });
+
+  it('asks for an Email, suggesting a work one at the end of its label row', () => {
+    expect(markup).toMatch(
+      /<label[^>]*for="email"[^>]*>Email<\/label><p id="email-hint"[^>]*>Work email suggested<\/p>/,
+    );
+    expect(markup).toMatch(/<input[^>]*aria-describedby="email-hint"[^>]*>/);
+  });
+
+  it('keeps the terms, with their links', () => {
     expect(words).toContain(
       'By creating an account, you agree to our Terms of Service and Privacy Policy',
     );
+    expect(markup).toContain('href="https://www.ansvisor.com/terms-of-service"');
+    expect(markup).toContain('href="https://www.ansvisor.com/privacy-policy"');
+  });
+
+  it('has no Language field in the form, and no language button with one language', () => {
+    expect(markup).not.toContain('<select');
+    expect(markup).not.toContain('signup-language');
+    expect(markup).not.toContain('data-slot="auth-language"');
   });
 });
 
-describe('the sign-in page (option E)', () => {
-  it('puts the logo above a titled card, and no headline or pitch', async () => {
+describe('the log-in page', () => {
+  it('has one title, Log in to Ansvisor, a Sign up link under it, and no card or welcome line', async () => {
     const markup = html(await SignInPage({ searchParams: Promise.resolve({}) }));
     const words = text(markup);
-    expect(markup).toContain('data-place="above-card"');
-    expect(markup).not.toContain('data-place="header"');
-    expect(markup).toContain('data-card="raised"');
-    expect(markup).toContain('data-slot="agent-backdrop"');
-    expect(markup).not.toContain('data-slot="auth-headline"');
-    expect(markup).not.toContain('data-slot="auth-footnote"');
-    expect(markup).toMatch(/<h1[^>]*>Sign in<\/h1>/);
-    expect(words).toContain('Welcome back! Continue to your workspace.');
-    expect(words).toContain("Don't have an account? Sign up");
+    expect(markup.match(/<h1/g)).toHaveLength(1);
+    expect(markup).toMatch(/<h1[^>]*>Log in to Ansvisor<\/h1>/);
+    expect(words).toContain("Don't have an account? Sign up .");
     expect(markup).toMatch(/<a href="\/sign-up" class="[^"]*">Sign up<\/a>/);
-    expect(markup).toMatch(/<label[^>]*for="email"[^>]*>Email<\/label>/);
-    expect(words).toContain('Forgot password?');
+    expect(words).not.toContain('Welcome back!');
+    expect(words).not.toContain('Sign in');
+    expect(markup).toContain('data-card="none"');
+    expect(markup).not.toContain('data-slot="auth-card"');
+    expect(markup).toContain('data-slot="agent-backdrop"');
+    expect(markup).toContain('data-slot="auth-home"');
     for (const line of OLD_PITCH) expect(words).not.toContain(line);
   });
 
-  it('still says a verification e-mail is on its way, above the card', async () => {
+  it('goes logo, title, link, Google and GitHub, or, Email, Password and Forgot password?, Log in', async () => {
+    const markup = html(await SignInPage({ searchParams: Promise.resolve({}) }));
+    expect(
+      ascending(
+        order(markup, [
+          'data-slot="auth-mark"',
+          'Log in to Ansvisor',
+          'have an account?',
+          'Log in with Google',
+          'Log in with GitHub',
+          '>or<',
+          'for="email"',
+          'for="password"',
+          'href="/forgot-password"',
+          'Log in<svg',
+        ]),
+      ),
+    ).toBe(true);
+  });
+
+  it('still says a verification e-mail is on its way, under the title and before the form', async () => {
     const markup = html(
       await SignInPage({ searchParams: Promise.resolve({ verified: 'pending' }) }),
     );
     const words = text(markup);
-    expect(words).toContain('We sent a verification email to your inbox.');
-    expect(words.indexOf('We sent a verification email')).toBeLessThan(
-      words.indexOf('Welcome back!'),
+    expect(words).toContain(
+      'We sent a verification email to your inbox. Please click the link to verify your account before logging in.',
     );
+    expect(
+      ascending(
+        order(words, ['Log in to Ansvisor', 'We sent a verification email', 'Log in with Google']),
+      ),
+    ).toBe(true);
+  });
+});
+
+describe('the language button on sign-up and log-in', () => {
+  afterEach(() => {
+    languageState.value = { options: ['en'], selected: 'en' };
+  });
+
+  it.each([
+    ['sign-up', async () => html(await SignUpPage())],
+    ['log-in', async () => html(await SignInPage({ searchParams: Promise.resolve({}) }))],
+  ] as const)('%s: shows the current language at the end of the top bar', async (_, page) => {
+    languageState.value = { options: ['en', 'tr', 'de'], selected: 'de' };
+    const host = document.createElement('div');
+    host.innerHTML = await page();
+    const button = host.querySelector('header [data-slot="auth-language"]')!;
+    expect(button.textContent).toBe('Deutsch');
+    expect(button.getAttribute('aria-label')).toBe('Language: Deutsch');
+    expect(host.querySelector('select')).toBeNull();
   });
 });
 
 describe('the other pages in the auth frame', () => {
-  it('forgot password: like sign-in, with Sign in in the header, and nothing behind it', () => {
+  it('forgot password: the logo above a card, Sign in in the header, and nothing behind it', () => {
     const markup = html(<ForgotPasswordPage />);
     expect(text(markup)).toContain('Reset your password');
     expect(markup).toContain('data-place="above-card"');
     expect(markup).not.toContain('data-slot="agent-backdrop"');
     expect(markup).toMatch(/<a href="\/sign-in" class="[^"]*">Sign in<\/a>/);
-    expect(markup).not.toContain('data-slot="auth-headline"');
+    expect(markup).toContain('data-slot="auth-card"');
+    expect(markup).toContain('data-card="raised"');
+    expect(markup).not.toContain('data-slot="auth-title"');
+    expect(markup).not.toContain('data-slot="auth-home"');
   });
 
-  it('reset password: like sign-in, with Sign in in the header, and nothing behind it', () => {
+  it('reset password: the logo above a card, Sign in in the header, and nothing behind it', () => {
     const markup = html(<ResetPasswordPage />);
     expect(text(markup)).toContain('Set a new password');
     expect(markup).toContain('data-place="above-card"');
     expect(markup).not.toContain('data-slot="agent-backdrop"');
     expect(markup).toMatch(/<a href="\/sign-in" class="[^"]*">Sign in<\/a>/);
+    expect(markup).toContain('data-slot="auth-card"');
+    expect(markup).not.toContain('data-slot="auth-title"');
   });
 
   it('the consent page: the logo in the header and a wider column', async () => {
@@ -198,7 +273,8 @@ describe('the other pages in the auth frame', () => {
     expect(markup).toContain('max-w-lg');
     // Nothing behind the consent page.
     expect(markup).not.toContain('data-slot="agent-backdrop"');
-    expect(markup).not.toContain('data-slot="auth-headline"');
+    expect(markup).not.toContain('data-slot="auth-title"');
+    expect(markup).not.toContain('data-slot="auth-home"');
   });
 });
 
@@ -206,7 +282,7 @@ describe('a browser with no theme yet starts on dark (config/theme.ts)', () => {
   const script = `<script>${newUserThemeScript('dark', 'theme')}</script>`;
   const pages = [
     ['sign-up', async () => html(await SignUpPage())],
-    ['sign-in', async () => html(await SignInPage({ searchParams: Promise.resolve({}) }))],
+    ['log-in', async () => html(await SignInPage({ searchParams: Promise.resolve({}) }))],
     ['forgot password', async () => html(<ForgotPasswordPage />)],
     ['reset password', async () => html(<ResetPasswordPage />)],
   ] as const;

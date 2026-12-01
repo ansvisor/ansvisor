@@ -128,10 +128,10 @@ afterEach(() => {
   host.remove();
 });
 
-async function render(node: ReactNode) {
+async function render(node: ReactNode, locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         {node}
       </NextIntlClientProvider>,
     );
@@ -171,15 +171,15 @@ describe('ConnectionsMenu', () => {
       ['webflow', 'connected'],
       ['wix', 'failing'],
       ['google_search_console', 'not_connected'],
-      ['hubspot', 'soon'],
     ]);
+    // A tool still to come isn't listed (UX-16).
+    expect(q('li[data-connection="hubspot"]')).toBeNull();
+    expect(host.textContent).not.toContain('Soon');
     expect(rows[0].textContent).toContain('✓');
     expect(rows[1].querySelector('a')?.textContent).toBe('Reconnect');
     expect(rows[2].querySelector('a')?.getAttribute('href')).toBe(
       '/dashboard/settings/integrations#google-search-console',
     );
-    expect(rows[3].textContent).toContain('Soon');
-    expect(rows[3].querySelector('a, button')).toBeNull();
     // 20 tools or fewer: no search box.
     expect(q('[data-action="chatMenu.searchConnections"]')).toBeNull();
   });
@@ -206,19 +206,25 @@ describe('ConnectionsMenu', () => {
     expect(host.textContent).toContain('Couldn’t load connections.');
     answer = { connections: CONNECTIONS, canConnect: true };
     await click(all('#chat-menu-connections button').find((b) => b.textContent === 'Try again')!);
-    expect(all('li[data-connection]')).toHaveLength(4);
+    expect(all('li[data-connection]')).toHaveLength(3);
   });
 });
 
 describe('ChatConnections', () => {
+  it('writes when a tool was connected in the interface language', async () => {
+    await render(<ChatConnections />, 'tr');
+    const webflow = q('article[data-connection="webflow"]')!;
+    expect(webflow.textContent).toContain('by Sam Lee · 9 Eki ·');
+  });
+
   it('shows the tabs with their counts, each card’s state, and Connect for an Admin', async () => {
     await render(<ChatConnections />);
     expect(host.querySelector('h1')?.textContent).toBe('Connections');
     expect(host.textContent).toContain('What Acme has connected.');
     expect(all('[role="tab"]').map((tab) => tab.textContent)).toEqual([
-      'All 4',
+      'All 3',
       'Connected 2',
-      'Not connected 2',
+      'Not connected 1',
     ]);
     const webflow = q('article[data-connection="webflow"]')!;
     expect(webflow.textContent).toContain('Acme site · by Sam Lee · Oct 9 · read + write drafts');
@@ -231,9 +237,10 @@ describe('ChatConnections', () => {
     expect(gsc.textContent).toContain('Would unlock /winback · /report');
     expect(gsc.querySelector('[data-action="integrations.connect"]')?.textContent).toBe('Connect');
     expect(q('article[data-connection="wix"]')?.textContent).toContain('Sign-in failed');
-    const hubspot = q('article[data-connection="hubspot"]')!;
-    expect(hubspot.textContent).toContain('Soon');
-    expect(hubspot.querySelector('a, button')).toBeNull();
+    // A tool still to come has no card, and its group no chip, when it is the only one (UX-16).
+    expect(q('article[data-connection="hubspot"]')).toBeNull();
+    expect(host.textContent).not.toContain('Soon');
+    expect(q('[data-action="integrations.filter"][data-filter="crm"]')).toBeNull();
     expect(q('[data-action="integrations.request"]')?.getAttribute('target')).toBe('_blank');
   });
 
@@ -242,18 +249,18 @@ describe('ChatConnections', () => {
     await click(all('[role="tab"]')[1]);
     expect(all('article').map((a) => a.dataset.connection)).toEqual(['webflow', 'wix']);
     await click(all('[role="tab"]')[0]);
-    await click(q('[data-action="integrations.filter"][data-filter="crm"]'));
-    expect(all('article').map((a) => a.dataset.connection)).toEqual(['hubspot']);
+    await click(q('[data-action="integrations.filter"][data-filter="cms"]'));
+    expect(all('article').map((a) => a.dataset.connection)).toEqual(['webflow', 'wix']);
     const box = q<HTMLInputElement>('[data-action="integrations.search"]')!;
     await act(async () => {
       const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
-      set.call(box, 'webflow');
+      set.call(box, 'search console');
       box.dispatchEvent(new Event('input', { bubbles: true }));
     });
     expect(all('article')).toHaveLength(0);
     expect(host.textContent).toContain('No connections match.');
     await click(q('[data-action="emptyState.clearFilters"]'));
-    expect(all('article')).toHaveLength(4);
+    expect(all('article')).toHaveLength(3);
   });
 
   it('asks before Disconnect, names the agents that would stop, and reads the list again', async () => {

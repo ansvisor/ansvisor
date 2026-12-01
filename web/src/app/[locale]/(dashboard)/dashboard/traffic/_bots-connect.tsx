@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
@@ -16,7 +16,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { formatRelative } from '@/lib/format-relative';
 import {
   botsCardState,
@@ -34,6 +34,7 @@ import {
 } from '@/lib/actions/ai-bots';
 import { SourceCard } from './_source-card';
 import { getBotConnections } from '@/lib/traffic-reads';
+import { forgetTrafficReads } from '@/lib/traffic-read-cache';
 import {
   BOT_LOG_UPLOAD_ACCEPT,
   BOT_LOG_UPLOAD_MAX_BYTES,
@@ -49,6 +50,7 @@ const KINDS: BotConnectionKind[] = [
   'cloudflare_logpush',
   'vercel_drain',
   'fastly_log_stream',
+  'netlify_log_drain',
   'log_webhook',
 ];
 
@@ -165,6 +167,12 @@ function SetupSteps({ created }: { created: NewBotConnection }) {
           <CopyBlock label={t('copyEndpoint')} value={created.endpoint} />
           <CopyBlock label={t('copyHeader')} value={`Authorization: Bearer ${created.secret}`} />
           <CopyBlock label={t('copyFastlyFormat')} value={created.fastlyLogFormat} code />
+        </>
+      )}
+      {kind === 'netlify_log_drain' && created.netlifyDrain && (
+        <>
+          <CopyBlock label={t('copyEndpoint')} value={created.netlifyDrain.endpoint} />
+          <CopyBlock label={t('copyHeader')} value={created.netlifyDrain.headers.join('\n')} />
         </>
       )}
     </div>
@@ -300,6 +308,7 @@ export function BotsDialog({
 }) {
   const t = useTranslations('traffic.bots');
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const [kind, setKind] = useState<BotConnectionKind>('cloudflare_worker');
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<NewBotConnection | null>(null);
@@ -356,7 +365,7 @@ export function BotsDialog({
   const pausedUntil = rowsPausedUntil(usage);
   const logsPaused = logsPausedUntil(info);
   const shortDay = (day: string) =>
-    new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', {
+    new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',
       timeZone: 'UTC',
@@ -639,7 +648,12 @@ export function BotsSource({
           info={info}
           canConnect={canConnect}
           onOpenChange={setOpen}
-          onChanged={() => (onChanged ? onChanged() : load())}
+          onChanged={() => {
+            // A connection changed: the page's kept reads are out of date.
+            forgetTrafficReads();
+            if (onChanged) onChanged();
+            else load();
+          }}
         />
       )}
     </>

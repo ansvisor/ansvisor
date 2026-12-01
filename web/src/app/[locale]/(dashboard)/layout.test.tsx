@@ -108,7 +108,11 @@ vi.mock('next/headers', async (original) => ({
 const redirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT ${url}`);
 });
-vi.mock('next/navigation', () => ({ redirect: (url: string) => redirect(url) }));
+vi.mock('next/navigation', () => ({
+  redirect: (url: string) => redirect(url),
+  // The Connect AI apps window reads ?connect.
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
@@ -117,7 +121,7 @@ vi.mock('@/i18n/navigation', () => ({
     </a>
   ),
   usePathname: () => '/dashboard/insights',
-  useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock('@/lib/demo/demo-client', () => ({
   ensureDemoBrand: vi.fn(),
@@ -160,7 +164,10 @@ vi.mock('@/lib/actions/chat-tour', () => ({
   endChatTour: vi.fn(async () => ({ ok: false })),
   prepareChatTour: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatPanelSize: vi.fn() }));
+vi.mock('@/lib/actions/chat-prefs', () => ({
+  saveChatPanelSize: vi.fn(),
+  saveLastMode: vi.fn(async () => ({ ok: true })),
+}));
 const ownKey = vi.hoisted(() => ({ chatRunsOnOwnKey: vi.fn(async () => false) }));
 vi.mock('@/lib/chat/key', () => ownKey);
 vi.mock('@/lib/chat/key-health', () => ({ failingKeyFor: vi.fn(async () => null) }));
@@ -197,6 +204,39 @@ vi.mock('@/lib/actions/brand', () => ({
 // The theme provider, as KeepCurrentTheme reads it: what it saves.
 const themes = vi.hoisted(() => ({ setTheme: vi.fn() }));
 vi.mock('next-themes', () => ({ useTheme: () => themes }));
+
+// Extensions (src/extensions): none listed unless a test lists the fake one;
+// what the layout hands ExtensionsProvider is kept for the test to read.
+const ext = vi.hoisted(() => ({
+  list: [] as unknown[],
+  server: [] as unknown[],
+  provided: [] as { ids: readonly string[]; messages: unknown }[],
+}));
+vi.mock('@/extensions', () => ({
+  get default() {
+    return ext.list;
+  },
+}));
+vi.mock('@/extensions/server', () => ({
+  get default() {
+    return ext.server;
+  },
+}));
+vi.mock('@/components/extensions/extension-slot', async (original) => ({
+  ...(await original<typeof import('@/components/extensions/extension-slot')>()),
+  ExtensionsProvider: ({
+    ids,
+    messages,
+    children,
+  }: {
+    ids: readonly string[];
+    messages: unknown;
+    children: ReactNode;
+  }) => {
+    ext.provided.push({ ids, messages });
+    return <>{children}</>;
+  },
+}));
 
 const { default: DashboardLayout } = await import('./layout');
 const { useBrandStore } = await import('@/stores/use-brand-store');
@@ -280,6 +320,9 @@ beforeEach(() => {
     tracking_runs: { data: [{ id: 'r1' }], error: null },
   };
   loaded = [];
+  ext.list = [];
+  ext.server = [];
+  ext.provided.length = 0;
   useBrandStore.setState({ loaded: true });
   container = document.createElement('div');
   document.body.appendChild(container);
@@ -996,5 +1039,47 @@ describe('the dashboard layout and the sign-up event', () => {
     await expect(runLater()).resolves.toBeUndefined();
     vi.mocked(console.error).mockRestore();
     vi.mocked(console.warn).mockRestore();
+  });
+});
+
+describe('the dashboard layout and extensions', () => {
+  const fake = async () => import('@/lib/extensions/testing/fake-extension');
+
+  it('hands nothing down with the public, empty registry', async () => {
+    vi.stubEnv('EXTENSIONS_ENABLED', 'true');
+    expect(await open()).toBeNull();
+    expect(ext.provided.length).toBeGreaterThan(0);
+    for (const props of ext.provided) expect(props).toEqual({ ids: [], messages: {} });
+  });
+
+  it("hands a workspace off an extension's allowlist none of its ids or strings", async () => {
+    const { fakeRegistry, fakeServerRegistry, FAKE_MESSAGES } = await fake();
+    ext.list = [...fakeRegistry];
+    ext.server = [...fakeServerRegistry];
+    vi.stubEnv('EXTENSIONS_ENABLED', 'true');
+    vi.stubEnv('EXTENSIONS_ORGS', 'org-other');
+    expect(await open()).toBeNull();
+    expect(ext.provided.length).toBeGreaterThan(0);
+    for (const props of ext.provided) expect(props).toEqual({ ids: [], messages: {} });
+    const handed = JSON.stringify(ext.provided);
+    for (const text of Object.values(FAKE_MESSAGES)) {
+      expect(handed).not.toContain(text);
+      expect(container.textContent).not.toContain(text);
+    }
+  });
+
+  it('hands a workspace on the allowlist the extension and its strings only', async () => {
+    const { fakeRegistry, fakeServerRegistry, FAKE_EXTENSION_ID, FAKE_MESSAGES } = await fake();
+    ext.list = [...fakeRegistry];
+    ext.server = [...fakeServerRegistry];
+    vi.stubEnv('EXTENSIONS_ENABLED', 'true');
+    vi.stubEnv('EXTENSIONS_ORGS', 'org1');
+    expect(await open()).toBeNull();
+    for (const props of ext.provided) {
+      expect(props).toEqual({
+        ids: [FAKE_EXTENSION_ID],
+        messages: { [FAKE_EXTENSION_ID]: FAKE_MESSAGES },
+      });
+    }
   });
 });

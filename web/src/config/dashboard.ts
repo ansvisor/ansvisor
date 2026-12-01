@@ -71,7 +71,12 @@ export interface NavChild {
 export interface NavItem {
   title: string;
   href: string;
-  /** Opens as a submenu under the item; the item itself then toggles it. */
+  /**
+   * The area's pages. The sidebar shows the item as one link (to its first
+   * page); the pages are the tabs on the area's own page (SectionTabs and
+   * the area tabs), and the mobile menu's submenu. Every one must be
+   * reachable from those tabs: lib/nav-pages-reachable.test.ts checks it.
+   */
   children?: NavChild[];
   icon: React.ComponentType<{ className?: string }>;
   badge?: string;
@@ -144,6 +149,9 @@ export const dashboardNav: NavGroup[] = [
           // Was the Topics page (/dashboard/topics, which redirects here).
           { title: 'Topics', href: '/dashboard/prompts/topics' },
           { title: 'Query Fan-outs', href: '/dashboard/prompts/fan-outs' },
+          // Named Volumes on the menu and its tab (nav.promptsInsights, the
+          // owner's mockup of 2026-11-30); the title and the address stay, so
+          // its links keep working.
           { title: 'Prompts Insights', href: '/dashboard/prompts/insights' },
         ],
       },

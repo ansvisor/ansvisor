@@ -7,7 +7,7 @@
  * collaboration surface.
  */
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { ContentOpportunity } from '@/types';
 import { useCallback, useState } from 'react';
@@ -30,6 +30,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { toast } from 'sonner';
 import {
   addPromptNote,
@@ -40,10 +41,10 @@ import {
   type PromptTargetUrl,
 } from '@/lib/actions/prompt-workflow';
 
-function formatShortDate(iso: string): string {
+function formatShortDate(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
 }
 
 /**
@@ -51,23 +52,25 @@ function formatShortDate(iso: string): string {
  * targeting it" (the win) from "was already cited before targeting".
  */
 function CitedBadge({ target }: { target: PromptTargetUrl }) {
+  const t = useTranslations('prompts.detail.targets');
+  const locale = intlLocaleOf(useLocale());
   if (target.citedCount === 0) {
     return (
       <Badge
         variant="outline"
         className="shrink-0 border-dashed border-muted-foreground/30 text-[10px] text-muted-foreground whitespace-nowrap"
       >
-        Not cited yet
+        {t('notCited')}
       </Badge>
     );
   }
   const alreadyCited =
     target.firstCitedAt !== null && new Date(target.firstCitedAt) < new Date(target.createdAt);
   const tooltip = [
-    `Cited in ${target.citedCount} answer${target.citedCount !== 1 ? 's' : ''}`,
-    target.firstCitedAt ? `first ${formatShortDate(target.firstCitedAt)}` : null,
-    target.lastCitedAt ? `last ${formatShortDate(target.lastCitedAt)}` : null,
-    alreadyCited ? 'was already cited before targeting' : null,
+    t('citedIn', { count: target.citedCount }),
+    target.firstCitedAt ? t('first', { date: formatShortDate(target.firstCitedAt, locale) }) : null,
+    target.lastCitedAt ? t('last', { date: formatShortDate(target.lastCitedAt, locale) }) : null,
+    alreadyCited ? t('alreadyCited') : null,
   ]
     .filter(Boolean)
     .join(' · ');
@@ -81,16 +84,16 @@ function CitedBadge({ target }: { target: PromptTargetUrl }) {
       )}
     >
       <CheckCircle2 className="h-3 w-3" />
-      Cited ×{target.citedCount}
+      {t('cited', { count: target.citedCount })}
     </Badge>
   );
 }
 
 /** A note's time on the viewer's clock, written as the answer times above it. */
-function formatNoteDate(iso: string): string {
+function formatNoteDate(iso: string, locale = 'en-US'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -112,6 +115,8 @@ export function NotesCard({
   onNotesChange: (notes: PromptNote[]) => void;
   canManage: boolean;
 }) {
+  const t = useTranslations('prompts.detail.notes');
+  const locale = intlLocaleOf(useLocale());
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
 
@@ -128,17 +133,17 @@ export function NotesCard({
       onNotesChange([result.note, ...notes]);
       setDraft('');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to add note');
+      toast.error(err instanceof Error ? err.message : t('addFailed'));
     } finally {
       setSaving(false);
     }
-  }, [draft, promptId, notes, onNotesChange]);
+  }, [draft, promptId, notes, onNotesChange, t]);
 
   const handleDelete = (note: PromptNote) => {
     onNotesChange(notes.filter((n) => n.id !== note.id));
     deletePromptNote(note.id).catch(() => {
       onNotesChange(notes);
-      toast.error('Failed to delete note');
+      toast.error(t('deleteFailed'));
     });
   };
 
@@ -147,22 +152,20 @@ export function NotesCard({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <MessageSquare className="h-4 w-4" />
-          Notes
+          {t('title')}
           {notes.length > 0 && (
             <Badge variant="secondary" className="text-xs tabular-nums">
               {notes.length}
             </Badge>
           )}
         </CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Keep track of the work behind this prompt — what was published, planned or decided.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="space-y-3">
         {canManage && (
           <div className="space-y-2">
             <Textarea
-              placeholder="e.g. Published a comparison blog post targeting this prompt…"
+              placeholder={t('placeholder')}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               rows={2}
@@ -183,14 +186,14 @@ export function NotesCard({
                 ) : (
                   <Send className="h-3.5 w-3.5" />
                 )}
-                Add note
+                {t('add')}
               </Button>
             </div>
           </div>
         )}
         {notes.length === 0 ? (
           <p className="py-4 text-center text-xs text-muted-foreground">
-            No notes yet{canManage ? ' — add the first one above.' : '.'}
+            {canManage ? t('empty') : t('emptyReadOnly')}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -199,14 +202,15 @@ export function NotesCard({
                 <p className="whitespace-pre-wrap text-sm leading-relaxed">{note.body}</p>
                 <div className="mt-1.5 flex items-center justify-between gap-2">
                   <p className="text-[11px] text-muted-foreground">
-                    {note.authorName ?? 'Unknown'} · {formatNoteDate(note.createdAt)}
+                    {note.authorName ?? t('unknownAuthor')} ·{' '}
+                    {formatNoteDate(note.createdAt, locale)}
                   </p>
                   {canManage && (
                     <button
                       type="button"
                       className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
                       onClick={() => handleDelete(note)}
-                      aria-label="Delete note"
+                      aria-label={t('delete')}
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -235,6 +239,7 @@ export function TargetUrlsCard({
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
+  const t = useTranslations('prompts.detail.targets');
 
   const handleAdd = useCallback(async () => {
     const value = draft.trim();
@@ -249,17 +254,17 @@ export function TargetUrlsCard({
       onUrlsChange([...urls, result.targetUrl]);
       setDraft('');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to add URL');
+      toast.error(err instanceof Error ? err.message : t('addFailed'));
     } finally {
       setSaving(false);
     }
-  }, [draft, promptId, urls, onUrlsChange]);
+  }, [draft, promptId, urls, onUrlsChange, t]);
 
   const handleDelete = (target: PromptTargetUrl) => {
     onUrlsChange(urls.filter((u) => u.id !== target.id));
     deletePromptTargetUrl(target.id).catch(() => {
       onUrlsChange(urls);
-      toast.error('Failed to remove URL');
+      toast.error(t('removeFailed'));
     });
   };
 
@@ -268,17 +273,14 @@ export function TargetUrlsCard({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <Link2 className="h-4 w-4" />
-          Target URLs
+          {t('title')}
           {urls.length > 0 && (
             <Badge variant="secondary" className="text-xs tabular-nums">
               {urls.length}
             </Badge>
           )}
         </CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Pages you want AI answers to cite for this prompt. Citation status updates automatically
-          as new tracking results arrive.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('description')}</p>
       </CardHeader>
       <CardContent className="space-y-3">
         {canManage && (
@@ -310,14 +312,14 @@ export function TargetUrlsCard({
               ) : (
                 <Plus className="h-3.5 w-3.5" />
               )}
-              Add
+              {t('add')}
             </Button>
             {urlError && <p className="text-xs text-destructive">{urlError}</p>}
           </div>
         )}
         {urls.length === 0 ? (
           <p className="py-4 text-center text-xs text-muted-foreground">
-            No target URLs yet{canManage ? ' — add the pages you want cited.' : '.'}
+            {canManage ? t('empty') : t('emptyReadOnly')}
           </p>
         ) : (
           <ul className="space-y-1.5">
@@ -342,7 +344,7 @@ export function TargetUrlsCard({
                     type="button"
                     className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive group-hover:opacity-100"
                     onClick={() => handleDelete(target)}
-                    aria-label="Remove target URL"
+                    aria-label={t('remove')}
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -372,22 +374,21 @@ export function ContentOpportunitiesCard({
   failed?: boolean;
 }) {
   const t = useTranslations('content');
+  const tCard = useTranslations('prompts.detail.opportunities');
 
   return (
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-sm font-medium">
           <Lightbulb className="h-4 w-4" />
-          Content opportunities
+          {tCard('title')}
           {total > 0 && (
             <Badge variant="secondary" className="text-xs tabular-nums">
               {total}
             </Badge>
           )}
         </CardTitle>
-        <p className="text-xs text-muted-foreground">
-          Opportunities identified for this prompt that are waiting for action.
-        </p>
+        <p className="text-xs text-muted-foreground">{tCard('description')}</p>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -395,13 +396,9 @@ export function ContentOpportunitiesCard({
             <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
           </div>
         ) : failed ? (
-          <p className="py-4 text-center text-xs text-muted-foreground">
-            Content opportunities couldn&apos;t be loaded.
-          </p>
+          <p className="py-4 text-center text-xs text-muted-foreground">{tCard('loadFailed')}</p>
         ) : opportunities.length === 0 ? (
-          <p className="py-4 text-center text-xs text-muted-foreground">
-            No open opportunities for this prompt.
-          </p>
+          <p className="py-4 text-center text-xs text-muted-foreground">{tCard('empty')}</p>
         ) : (
           <div className="space-y-3">
             <ul className="space-y-1.5">
@@ -434,7 +431,7 @@ export function ContentOpportunitiesCard({
                         className="text-[10px] gap-1 bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20"
                       >
                         <FileText className="h-3 w-3" />
-                        Brief ready
+                        {tCard('briefReady')}
                       </Badge>
                     )}
                   </div>
@@ -447,7 +444,7 @@ export function ContentOpportunitiesCard({
                   href={`/dashboard/content?prompt=${encodeURIComponent(promptId)}&status=new`}
                   className="text-xs text-muted-foreground hover:text-foreground hover:underline"
                 >
-                  View all {total}
+                  {tCard('viewAll', { total })}
                 </Link>
               </div>
             )}

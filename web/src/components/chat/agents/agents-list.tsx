@@ -37,6 +37,7 @@ import { readAgents } from './agent-requests';
 import { AgentsKeyBanner } from '@/components/chat/own-key-notice';
 import { useAgentWords, type AgentWords } from './agent-words';
 import { useAgentActions } from './use-agent-actions';
+import { RunNowDialog } from './run-now-dialog';
 
 /**
  * Agent Center's Your agents tab (CHAT-21 §B; governance mockup `#g-agents`;
@@ -384,6 +385,11 @@ export function AgentsList({
       {data?.keyFailure && <AgentsKeyBanner failing={data.keyFailure} />}
 
       {actions.denial && <AgentDenial denial={actions.denial} onClose={actions.clearDenial} />}
+      <RunNowDialog
+        ask={actions.runAsk}
+        onConfirm={actions.confirmRun}
+        onCancel={actions.cancelRun}
+      />
 
       <div className="my-3 flex flex-wrap items-center gap-1.5">
         <input

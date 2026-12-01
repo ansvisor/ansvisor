@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import messages from '../../messages/en.json';
-import { SERVER_ERROR_CODES, caughtErrorText, refusalError, serverErrorKey } from './server-error';
+import {
+  SERVER_ERROR_CODES,
+  caughtErrorText,
+  refusalError,
+  serverErrorKey,
+  serverErrorValues,
+} from './server-error';
 
 /** The text at a dotted key in en.json, or undefined. */
 function text(key: string | null): unknown {
@@ -102,5 +108,37 @@ describe('serverErrorKey (LOC-008)', () => {
     expect(serverErrorKey({ code: 'something_new' })).toBeNull();
     expect(serverErrorKey(null)).toBeNull();
     expect(serverErrorKey('boom')).toBeNull();
+  });
+});
+
+describe('the prompt actions’ refusals (UX-17)', () => {
+  it('map to words of their own, with what they name', () => {
+    const cases: Array<[unknown, string]> = [
+      [{ error: 'Select at least one location.', code: 'no_location' }, 'serverErrors.no_location'],
+      [
+        { error: 'Unknown location code: XX', code: 'unknown_location', values: { codes: 'XX' } },
+        'serverErrors.unknown_location',
+      ],
+      [{ error: 'Prompt not found', code: 'not_found' }, 'apiFailure.not_found'],
+      [
+        { error: 'Gemini isn’t in your plan…', code: 'plan_limit', limit: 'platforms' },
+        'serverErrors.platforms_not_in_plan',
+      ],
+      [{ code: 'too_many_prompts', values: { max: 1000 } }, 'serverErrors.too_many_prompts'],
+    ];
+    for (const [body, key] of cases) {
+      expect(serverErrorKey(body), JSON.stringify(body)).toBe(key);
+      expect(typeof text(key), key).toBe('string');
+    }
+  });
+
+  it('keep only the names and figures of `values`', () => {
+    expect(serverErrorValues({ values: { codes: 'XX, YY', count: 2, bad: { x: 1 } } })).toEqual({
+      codes: 'XX, YY',
+      count: 2,
+    });
+    expect(serverErrorValues({ values: ['x'] })).toBeUndefined();
+    expect(serverErrorValues({ code: 'no_tag' })).toBeUndefined();
+    expect(serverErrorValues(null)).toBeUndefined();
   });
 });

@@ -3,7 +3,10 @@ import type { TopicCompetitors } from './insights-topics';
 import {
   contentLeft,
   gapWeight,
+  inBatches,
+  locationRoom,
   opportunities,
+  preselected,
   RELEVANCE_THRESHOLD,
   secondaryBlock,
   topicStandings,
@@ -231,5 +234,41 @@ describe('secondaryBlock', () => {
     expect(secondaryBlock(item({ standing: { kind: 'notTracked' } }), 2)).toBe('trackFirst');
     expect(secondaryBlock(item({ topicId: null }), 2)).toBe('trackFirst');
     expect(secondaryBlock(item({}), 0)).toBe('contentLimit');
+  });
+});
+
+describe('locationRoom', () => {
+  it('reads used, limit and what is left, never below zero', () => {
+    expect(locationRoom({ maxPrompts: 50, used: 44 })).toEqual({ used: 44, max: 50, left: 6 });
+    expect(locationRoom({ maxPrompts: 50, used: 53 })).toEqual({ used: 53, max: 50, left: 0 });
+  });
+
+  it('is null on an unlimited plan or an unread quota', () => {
+    expect(locationRoom({ maxPrompts: -1, used: 900 })).toBeNull();
+    expect(locationRoom(null)).toBeNull();
+    expect(locationRoom(undefined)).toBeNull();
+  });
+});
+
+describe('preselected', () => {
+  const ids = ['a', 'b', 'c'];
+
+  it('ticks all when the room is unknown or enough', () => {
+    expect(preselected(ids, null)).toEqual(ids);
+    expect(preselected(ids, 5)).toEqual(ids);
+  });
+
+  it('ticks the first (highest-volume) ones up to the room left', () => {
+    expect(preselected(ids, 2)).toEqual(['a', 'b']);
+    expect(preselected(ids, 0)).toEqual([]);
+  });
+});
+
+describe('inBatches', () => {
+  it('splits ids into batches of 25, in order', () => {
+    const ids = Array.from({ length: 53 }, (_, i) => i);
+    expect(inBatches(ids).map((b) => b.length)).toEqual([25, 25, 3]);
+    expect(inBatches(ids).flat()).toEqual(ids);
+    expect(inBatches([])).toEqual([]);
   });
 });

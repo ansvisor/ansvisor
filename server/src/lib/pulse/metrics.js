@@ -61,7 +61,10 @@ const MOVER_LIMIT = 3;
 
 // Cloro scraper platforms, as stored in prompt_results.platform. Keep in
 // sync with SCRAPER_TASK_TYPES in ../cloro-scraper.js (minus shopping,
-// which is excluded from Insights per #155).
+// which is excluded from Insights per #155). Meta AI (`meta-ai-web`) is left
+// out on purpose: logged out it gives no answer to some product prompts
+// (#2779), so its volume moves with the prompts, not with an outage, and only
+// the workspaces that bought its slots track it.
 const TRACKED_PLATFORMS = [
   'chatgpt-web',
   'google-aio',

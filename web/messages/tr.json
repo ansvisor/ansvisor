@@ -41,6 +41,8 @@
     "cityNote": "Şehir bazlı sorguları Google AI Mode, AI Overviews ve API modelleri yanıtlar. ChatGPT, Gemini ve Grok ülke bazında yanıt verir; bu yüzden onları görmek için ülkeyi de takip edin."
   },
   "promptCard": {
+    "apiGroup": "{provider} (API)",
+    "scraperGroup": "{provider} (Scraper)",
     "save": "Değişiklikleri kaydet",
     "cancelEdit": "Düzenlemeyi iptal et",
     "edit": "Prompt'u düzenle",
@@ -62,7 +64,8 @@
     "description": "Test edilecek bir Prompt seçin. Yalnızca bu Prompt etkin platformlarınızda çalıştırılır.",
     "empty": "Aktif Prompt bulunamadı. Önce marka ayarlarından Prompt ekleyin.",
     "loadFailed": "Promptlar yüklenemedi. Tekrar deneyin.",
-    "runFailed": "Prompt çalıştırılamadı. Tekrar deneyin."
+    "runFailed": "Prompt çalıştırılamadı. Tekrar deneyin.",
+    "run": "Çalıştır"
   },
   "responseDetail": {
     "response": "AI Yanıtı",
@@ -83,7 +86,17 @@
     "location_limit": "Planınızdaki Prompt konum hakkı doldu: her Prompt, takip ettiği her konum için bir kez sayılır ve duraklatılan Prompt'lar sayılmaz. Bazılarını kaldırın veya duraklatın ya da planınızı yükseltin.",
     "brand_limit": "Planınızdaki tüm marka hakları kullanımda. Daha fazla eklemek için planınızı yükseltin.",
     "demo_brand": "Bu demo markasıdır: verileri örnek veridir, bu nedenle değiştirilemez veya çalıştırılamaz. Değişikliği kendi markanızda yapın.",
-    "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin."
+    "admin_required": "Bunu yalnızca bir Admin yapabilir. Çalışma alanınızdaki bir Admin ile iletişime geçin.",
+    "no_platform": "En az bir platform veya model seçin.",
+    "no_location": "En az bir konum seçin.",
+    "unknown_location": "{count, plural, one {Bu konum kodu tanınmıyor} other {Bu konum kodları tanınmıyor}}: {codes}.",
+    "no_prompt": "En az bir Prompt seçin.",
+    "no_tag": "En az bir etiket girin.",
+    "prompts_unavailable": "Seçilen Prompt'ların hiçbiri artık kullanılamıyor. Sayfayı yenileyip tekrar deneyin.",
+    "text_required": "Prompt metnini girin.",
+    "limit_check_failed": "Planınızdaki Prompt konumları kontrol edilemedi. Tekrar deneyin.",
+    "too_many_prompts": "Tek seferde en fazla {max, number} Prompt içe aktarın.",
+    "platforms_not_in_plan": "{platforms} planınızda yok. Ayarlar › Faturalandırma'dan platform slot'u ekleyin."
   },
   "aiUsage": {
     "meter": {
@@ -175,7 +188,7 @@
       "details": "Ayrıntıları gör"
     },
     "banner": {
-      "warning": "Bu ayki AI limitinizin %{percent} kadarını kullandınız.",
+      "warning": "Bu ayki AI limitinizin {percent} kadarını kullandınız.",
       "warningTrial": "Deneme AI krediniz tükenmek üzere. Planınızı hemen başlatmak, tam aylık AI kullanım hakkını verir.",
       "seeUsage": "Kullanımı gör",
       "exhausted": "Bu ayki AI limitinizi doldurdunuz. AI özellikleri {date} tarihine kadar durur; kendi AI anahtarınızdaki Agent Chat çalışmaya devam eder.",
@@ -436,6 +449,7 @@
       "setByline": "Yazar satırı ayarını değiştirmek bir plan gerektirir",
       "changeContentSettings": "İçerik ayarlarını değiştirmek bir plan gerektirir",
       "disconnectIntegrations": "Bir entegrasyonun bağlantısını kesmek bir plan gerektirir",
+      "requestIntegrations": "Entegrasyon istemek için bir plan gerekir",
       "changeChatSettings": "Chat ayarlarını değiştirmek bir plan gerektirir",
       "changeTags": "Etiketleri değiştirmek bir plan gerektirir",
       "removeTags": "Etiketleri kaldırmak bir plan gerektirir"
@@ -467,6 +481,12 @@
     }
   },
   "onboarding": {
+    "theme": {
+      "label": "Tema",
+      "light": "Açık",
+      "dark": "Koyu",
+      "hint": "İstediğin zaman menüde logonun yanındaki ☀︎/☾ düğmesinden değiştirebilirsin."
+    },
     "setup": {
       "brandTitle": "Markanızı ayarlayın",
       "brandIntro": "AI platformlarının sizden nasıl bahsettiğini görün. Başlamak için ilk markanızı ekleyin.",
@@ -655,7 +675,7 @@
   },
   "firstRun": {
     "arriving": "İlk yanıtlarınız geliyor",
-    "queued": "İlk takibiniz uygun bir yer açılır açılmaz başlayacak",
+    "queued": "İlk takibiniz sırası gelince hemen başlayacak",
     "count": "({current} / {total})",
     "minutesLeft": "~{minutes} dk.",
     "hoursLeft": "{hours, plural, one {~# saat} other {~# saat}}",
@@ -680,6 +700,11 @@
     "close": "Kapat"
   },
   "common": {
+    "pager": {
+      "next": "Sonraki",
+      "previous": "Önceki",
+      "range": "{start}–{end} / {total}"
+    },
     "loading": "Yükleniyor...",
     "error": "Bir sorun oluştu.",
     "retry": "Tekrar dene",
@@ -719,7 +744,7 @@
     "noPromptsMatch": "Eşleşen prompt bulunamadı.",
     "sources": "Kaynaklar",
     "sourceAll": "Tümü",
-    "sourceBrand": "Marka",
+    "sourceBrand": "Siz",
     "sourceCompetitors": "Rakipler",
     "sourceThirdParty": "Üçüncü Taraf",
     "all": "Tümü",
@@ -744,16 +769,22 @@
     "reports": "Raporlar",
     "settings": "Ayarlar",
     "analytics": "Analitik",
-    "execution": "Yürütme",
+    "execution": "Aksiyonlar",
     "today": "Bugün",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
     "agents": "Ajanlar",
     "history": "Geçmiş",
     "agentsInActionCenter": "Ajanlar · Aksiyon Merkezi'nde",
+    "connectAiAppsSection": "AI uygulamalarını bağla (MCP)",
     "toggleMenu": "Gezinme menüsünü aç/kapat",
     "keepSidebarOpen": "Kenar çubuğunu açık tut",
     "collapseSidebar": "Kenar çubuğunu daralt",
+    "unpinSidebar": "Kenar çubuğu gizlenebilsin",
+    "modes": "Sohbet veya Çalışma alanı",
+    "modeChat": "Sohbet",
+    "modeWorkspace": "Çalışma alanı",
+    "sectionTabs": "{section} sayfaları",
     "switchToDark": "Koyu moda geç",
     "switchToLight": "Açık moda geç",
     "feedback": "Geri bildirim gönder",
@@ -761,7 +792,7 @@
     "promptSuggestions": "Prompt Önerileri",
     "topics": "Konular",
     "queryFanouts": "Sorgu Fan-out'ları",
-    "promptsInsights": "İçgörüler",
+    "promptsInsights": "Hacimler",
     "contentOpportunities": "Fırsatlar",
     "contentLibrary": "Kütüphane",
     "contentPlan": "Plan",
@@ -773,9 +804,84 @@
     "collapseRail": "Ansvisor menüsünü daralt",
     "railTip": "Ansvisor · genişletmek için üzerine gelin veya tıklayın"
   },
+  "connectAiApps": {
+    "menuLabel": "MCP",
+    "mcpTag": "MCP",
+    "title": "AI uygulamalarını bağlayın",
+    "intro": "Markanızın AI görünürlüğünü zaten kullandığınız uygulamadan sorun. Uygulama rolünüz ve markalarınızla sizin adınıza işlem yapar.",
+    "back": "Uygulamalara dön",
+    "groupChat": "Sohbet uygulamaları · giriş yapın, anahtar gerekmez",
+    "groupChatKey": "Sohbet uygulamaları",
+    "groupEditors": "Kod düzenleyiciler",
+    "groupMore": "Diğer uygulamalar",
+    "pillSignIn": "Giriş yap",
+    "pillApiKey": "API anahtarı",
+    "claudeSub": "Web, masaüstü, mobil ve Claude Code",
+    "chatgptSub": "Planınız izin veriyorsa özel bağlayıcı olarak",
+    "otherName": "Diğer MCP istemcileri",
+    "otherSub": "Codex, Gemini CLI, Windsurf, Zed ve daha fazlası",
+    "serverAddress": "Sunucu adresi",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "copyFailed": "Kopyalanamadı. Metni seçip kendiniz kopyalayın.",
+    "manageInSettings": "Ayarlar'da yönetin",
+    "guide": "MCP kılavuzu",
+    "connectApp": "{app} uygulamasını bağlayın",
+    "claudeTabApp": "Claude uygulaması",
+    "claudeTabCode": "Claude Code",
+    "stepCopyAddress": "Sunucu adresini kopyalayın.",
+    "claudeStep2": "Claude'da <b>Settings › Connectors</b> bölümünü açın ve <b>Add custom connector</b> seçeneğini seçin. Adını <b>Ansvisor</b> koyun ve adresi yapıştırın. Anahtar ve başlık alanlarını boş bırakın.",
+    "claudeTeamNote": "Claude Team veya Enterprise'da önce bir sahip, bağlayıcıyı Organization settings › Connectors altında ekler.",
+    "claudeStep3": "Claude'da <b>Connect</b> düğmesine tıklayın. Ansvisor açılır: giriş yapın ve <b>İzin ver</b> düğmesine tıklayın.",
+    "chooseAccess": "{app} uygulamasının yalnızca okuyup okuyamayacağını veya istediğiniz değişiklikleri de yapıp yapamayacağını orada siz seçersiniz.",
+    "claudeCodeStep1": "Bunu terminalinizde çalıştırın:",
+    "claudeCodeStep2": "Claude Code'da <b>/mcp</b> komutunu çalıştırın, <b>ansvisor</b> öğesini seçin ve tarayıcınızda giriş yapın.",
+    "chatgptStep2": "ChatGPT ayarlarında bu adresle <b>Ansvisor</b> adlı bir <b>özel bağlayıcı (custom connector)</b> ekleyin. ChatGPT nasıl giriş yapılacağını sorarsa <b>OAuth</b> seçin.",
+    "chatgptPlanNote": "Hangi ChatGPT planlarının ve çalışma alanlarının özel bağlayıcı ekleyebileceğine Ansvisor değil, ChatGPT karar verir. Bir çalışma alanı yöneticisinin buna izin vermesi gerekebilir.",
+    "chatgptStep3": "ChatGPT, Ansvisor'u açar: giriş yapın ve <b>İzin ver</b> düğmesine tıklayın.",
+    "chatgptNeedsSignIn": "ChatGPT yalnızca giriş yaparak bağlanır ve bu Ansvisor'da giriş yapma kullanılamıyor. API anahtarıyla başka bir uygulama kullanın.",
+    "keyIntro": "{app} bir API anahtarıyla bağlanır. Anahtar rolünüz ve markalarınızla sizin adınıza işlem yapar.",
+    "keyStep1": "Ayarlar'da bir API anahtarı oluşturun. Anahtar yalnızca bir kez gösterilir, bu yüzden güvenli bir yerde saklayın.",
+    "createKey": "API anahtarı oluşturun",
+    "cursorStep2": "Bunu <b>~/.cursor/mcp.json</b> (tüm projeler) veya <b>.cursor/mcp.json</b> (tek proje) dosyasına yapıştırın ve <b>ANSVISOR_TOKEN</b> değerini anahtarınız olarak ayarlayın:",
+    "vscodeStep2": "Bunu <b>.vscode/mcp.json</b> dosyasına yapıştırın veya tüm çalışma alanları için <b>MCP: Open User Configuration</b> komutunu çalıştırın. VS Code ilk bağlandığında anahtarı sorar:",
+    "checkStep": "Kontrol edin: uygulamanıza <b>“Ansvisor markalarımı listele”</b> diye sorun.",
+    "keyOnlyNote": "Bu Ansvisor'da uygulamalardan giriş yapılamıyor. Bunun yerine API anahtarıyla bağlanın.",
+    "trialNote": "Bir uygulamadan giriş yapmak ücretli bir plan gerektirir. Ücretsiz deneme süresince API anahtarıyla bağlanın: anahtar verilerinizi okur.",
+    "endedNote": "Çalışma alanınızın planı sona erdi. Giriş yapan uygulamalar, bir Admin plan seçtiğinde yeniden çalışır. API anahtarı okumaya devam edebilir.",
+    "choosePlan": "Plan seçin",
+    "askAdmin": "Bir Admin'den plan seçmesini isteyin.",
+    "chatgptNeedsPlan": "ChatGPT yalnızca giriş yaparak bağlanır ve bunun için ücretli bir plan gerekir.",
+    "keySetupInSettings": "Anahtar penceresinde, Bir istemci bağlayın altında Claude Code ve Claude Desktop için yapıştırmaya hazır bir kurulum bulunur.",
+    "otherIntro": "Ansvisor, HTTP üzerinden MCP kullanan her uygulamayla çalışır. MCP kılavuzunda her biri için kurulum adımları yer alır.",
+    "otherSignInTitle": "Giriş yap",
+    "otherSignInBody": "Uygulamanız MCP ile giriş yapmayı destekliyorsa ona bu adresi anahtar veya başlık olmadan verin. Ansvisor açılır: giriş yapın ve <b>İzin ver</b> düğmesine tıklayın.",
+    "otherKeyTitle": "API anahtarı",
+    "otherKeyBody": "Giriş yapamayan uygulamalar için. Uygulamanıza yapıştırmaya hazır bir kurulum almak için Ayarlar'da bir anahtar oluşturun.",
+    "waiting": "Ansvisor'da erişime izin vermeniz bekleniyor…",
+    "tipsTitle": "Hâlâ görünmüyor mu?",
+    "tipAllow": "Ansvisor sayfasında İptal'e değil, <b>İzin ver</b> düğmesine tıkladığınızdan emin olun.",
+    "tipWorkspace": "O tarayıcıda bu çalışma alanına giriş yaptığınızdan emin olun.",
+    "tipUseTool": "Bazı uygulamalar ancak bir aracı ilk kez kullandığınızda bağlanır: uygulamaya markanızla ilgili bir şey sorun.",
+    "keepWaiting": "Beklemeye devam et",
+    "anApp": "Bir uygulama",
+    "connectedTitle": "{app} bağlandı",
+    "connectedBody": "Rolünüz ve markalarınızla sizin adınıza işlem yapar.",
+    "connectedVia": "Az önce bağlandı · {host} üzerinden",
+    "readWrite": "Okuma ve değişiklikler",
+    "readOnly": "Salt okunur",
+    "tryAsking": "Şunları sormayı deneyin",
+    "firstQuestion1": "Takip ettiğim prompt'lardan hangileri bu hafta görünürlük kaybetti?",
+    "firstQuestion2": "Markamı AI yanıtlarında en büyük rakibimle karşılaştır.",
+    "firstQuestion3": "İçerik planıma göre sırada neyi oluşturmalı veya güncellemeliyim?",
+    "connectAnother": "Başka bir uygulama bağlayın",
+    "done": "Bitti",
+    "connectedCount": "Bağlı: {count}"
+  },
   "accountMenu": {
     "open": "Hesap menüsü",
     "openFor": "{name}, hesap menüsü",
+    "userNameFallback": "Kullanıcı adı",
     "workspacePlan": "{workspace} · {plan}",
     "trialLeft": "{days, plural, =0 {Deneme · bugün bitiyor} one {Deneme · # gün kaldı} other {Deneme · # gün kaldı}}",
     "settings": "Ayarlar",
@@ -869,7 +975,7 @@
       "overview": "Genel Bakış",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
-      "products": "Ürün Görünürlüğü"
+      "products": "Ürünler"
     },
     "pageName": {
       "mentions": "Görünürlük · Bahsedilmeler",
@@ -879,6 +985,17 @@
       "reports": "Raporlar",
       "testSinglePrompt": "Tek Bir Prompt'u Test Et",
       "runAll": "Tümünü Çalıştır"
+    },
+    "runAllConfirm": {
+      "title": "Tüm Prompt'lar şimdi çalıştırılsın mı?",
+      "cost": "Her yanıt, bu kurulumun kullandığı AI ve yanıt sağlayıcı anahtarlarında ücretli bir istektir.",
+      "counting": "Prompt'larınız sayılıyor…",
+      "uncounted": "Tüm aktif Prompt'ları kendi platformlarında şimdi çalıştırır.",
+      "empty": "Çalıştırılacak aktif Prompt yok. Önce Prompt ekleyin.",
+      "scope": "{platforms, plural, one {# platformda} other {# platformda}} {prompts, plural, one {# Prompt} other {# Prompt}}",
+      "answers": "En fazla {count, plural, one {# yanıt} other {# yanıt}}: Prompt, platform ve konum başına bir",
+      "cancel": "İptal",
+      "confirm": "Tümünü Çalıştır"
     },
     "readError": {
       "title": "Bu veri yüklenemedi",
@@ -892,7 +1009,9 @@
       "trend": "Görünürlük trendi yüklenemedi",
       "gaps": "Rakip açıkları yüklenemedi",
       "sections": "Bazı bölümler yüklenemediği için hariç tutuldu."
-    }
+    },
+    "askWhy": "Nedenini Chat'e sor",
+    "trackingStopped": "Takip durduruldu"
   },
   "actionCenter": {
     "dismissReason": {
@@ -928,6 +1047,7 @@
     },
     "header": {
       "title": "Aksiyon Merkezi",
+      "pageSuffix": ": {page}",
       "agentsSubtitle": "Ajanlar sizin için yinelenen işleri yürütür. Her biri herhangi bir şey yayına girmeden önce onayınızı ister."
     },
     "today": {
@@ -967,6 +1087,7 @@
         "impact": "{level} etki",
         "effort": "yaklaşık {effort}",
         "steps": "{total} adımdan {done} tanesi tamamlandı",
+        "past": "Önceki: benzer {results} aksiyonun {improved} tanesi sonuçları iyileştirdi",
         "firstStep": "İlk adım: {step}",
         "start": "Başlat",
         "continue": "Devam et",
@@ -1126,7 +1247,7 @@
         "worth": {
           "title": "İzlemeye de değer",
           "body": "Web sitenizden.",
-          "spots": "Web sitenizden. {plan} planında {limit} yerden {left} kaldı.",
+          "spots": "Web sitenizden. {plan} planında {limit} prompt konumundan {left} kaldı.",
           "track": "İzle",
           "failed": "İzlenemedi. Tekrar deneyin."
         },
@@ -1212,7 +1333,7 @@
       "hoursLeft": "{hours, plural, one {~# saat kaldı} other {~# saat kaldı}}",
       "details": "Ayrıntılar",
       "runningBody": "AI asistanları promptlarınızı ilk kez yanıtlıyor. Tamamlandığında aksiyonlar, sinyaller ve KPI'lar doldurulur: yoğun zamanlarda birkaç dakika veya bir iki saat sürebilir. Bu sayfadan ayrılabilirsiniz.",
-      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki bir yer açıldığı anda başlar ve arka planda devam eder.",
+      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki sırası gelince hemen başlar ve arka planda devam eder.",
       "link": "Görünürlük üzerinden takip edin"
     },
     "pages": {
@@ -1260,6 +1381,9 @@
         "goal_reached": "Hedefe Ulaşıldı"
       },
       "pointsChange": "{value} puan",
+      "notes": {
+        "no_revenue": "Google Analytics gelir bildirmedi; bunun için e-ticaret izlemesi gerekir"
+      },
       "score": "{value}/100",
       "vsGoalAria": "Hedefin %{progress}'i",
       "editKpis": "KPI'ları Düzenle",
@@ -1278,6 +1402,7 @@
       "noResults": "Bu filtreyle eşleşen KPI yok.",
       "clearFilter": "Filtreyi temizle",
       "removeFailed": "KPI kaldırılamadı. Yalnızca yöneticiler KPI'ları değiştirebilir.",
+      "unread": "{count, plural, one {Bu KPI} other {Bu KPI'lar}} bu sefer okunamadı: {names}. Diğerleri güncel.",
       "error": {
         "title": "KPI'larınız yüklenemedi.",
         "retry": "Tekrar dene"
@@ -1335,6 +1460,7 @@
       "targetAria": "{name} hedefi",
       "invalidTarget": "Hedefler pozitif olmalıdır; yüzde ve skor hedefleri 100'ü aşamaz.",
       "scoreSuffix": "/100",
+      "needsGa": "Google Analytics gerekir",
       "callout": {
         "title": "Bu KPI çerçevesi Aksiyon Merkezi'nizi yönlendirecektir.",
         "description": "Eylemler ve öneriler KPI hedeflerinize göre önceliklendirilir."
@@ -1365,6 +1491,14 @@
       "ai_referral_traffic": {
         "name": "AI Yönlendirme Trafiği",
         "description": "AI platformlarından gelen ziyaretler"
+      },
+      "ai_conversions": {
+        "name": "AI Dönüşümleri",
+        "description": "AI kaynaklı oturumlardaki önemli etkinlikler (Google Analytics)"
+      },
+      "ai_revenue": {
+        "name": "AI Geliri",
+        "description": "AI kaynaklı oturumlardan gelen gelir (Google Analytics)"
       },
       "positive_sentiment": {
         "name": "Olumlu Yaklaşım",
@@ -2043,7 +2177,12 @@
         "inProgress": "Devam Ediyor",
         "inProgressSub": "Şu anda yürütülen aksiyonlar",
         "priority": "En Yüksek Öncelik",
-        "prioritySub": "Açık aksiyonlar genelinde"
+        "prioritySub": "Açık aksiyonlar genelinde",
+        "startHere": "Buradan başlayın",
+        "topLabel": "{count, plural, one {öncelikli aksiyon} other {öncelikli aksiyon}}",
+        "topNext": "Sıradaki en yüksek öncelik",
+        "highest": "Açık aksiyonlardaki en yüksek öncelik: {level}",
+        "share": "Açık olanların %{percent}'i"
       },
       "allActions": "Tümü",
       "fromProducts": "Ürünlerden",
@@ -2151,7 +2290,11 @@
         "open": "{count} açık",
         "closed": "Bu hafta {count} kapatıldı",
         "closedHint": "Son {days} gün içinde tamamlandı veya kapatıldı. Listelemek için tıklayın.",
-        "new": "Son ziyaretinizden bu yana {count} yeni"
+        "new": "Son ziyaretinizden bu yana {count} yeni",
+        "openLabel": "{count, plural, one {açık aksiyon} other {açık aksiyon}}",
+        "inProgress": "{count} devam ediyor",
+        "inProgressHint": "Biri üzerinde çalışılan aksiyonlar. Listelemek için tıklayın.",
+        "bar": "{atRisk} risk altında, {opportunities} fırsat, {other} diğer"
       },
       "newMark": {
         "label": "Yeni",
@@ -2176,6 +2319,7 @@
         },
         "notScored": "Henüz puanlanmadı",
         "why": "Neden bu öncelik?",
+        "pastTag": "{results} aksiyonun {improved} tanesi işe yaradı",
         "lowConfidence": {
           "tip": "{why} temel alınmıştır. Google Analytics, Search Console veya bir site denetimi ikinci bir kanıt türü ekleyebilir. Bu, puanın yalnızca bir parçasıdır; sıralamayı etki ve talep de belirler.",
           "sentTip": "Tespit edilen bulgulara göre değil, birlikte gönderildiği içeriğe göre derecelendirildi."
@@ -2238,6 +2382,7 @@
             "medium": "Doğrulandı",
             "high": "Güçlü şekilde doğrulandı",
             "found": "{sources, plural, =0 {} other {# kaynaktan }}{kinds, plural, other {# tür bulgu}}",
+            "held": "{prompts, plural, =0 {} other {# Prompt'ta }}{nights, plural, =0 {} other {# gece üst üste }}görülen {found}",
             "sent": "tespit edilen bulgulardan değil, birlikte gönderildiği verilerden değerlendirildi"
           },
           "sentence": {
@@ -2352,6 +2497,13 @@
         "goal": "Hedef",
         "doneWhen": "Tamamlanma kriteri",
         "whatHappened": "Ne oldu",
+        "runs": {
+          "title": "Bu aksiyondaki çalıştırmalar",
+          "chat": "Chat",
+          "deletedAgent": "Silinmiş bir agent",
+          "status": "{status, select, queued {Sırada · sırası gelince başlar} running {Çalışıyor} needs_you {Sizi bekliyor} done {Tamamlandı} failed {Başarısız} stopped {Durduruldu} skipped {Atlandı} paused_cap {AI limitinde duraklatıldı} started {Başladı} other {}}",
+          "open": "Sohbeti aç"
+        },
         "kpis": "KPI'lar",
         "kpiBrandGoal": "{timeframe, select, weekly {Marka haftalık hedefi} quarterly {Marka üç aylık hedefi} other {Marka aylık hedefi}}: {target}",
         "noKpis": "Bu aksiyona bağlı yapılandırılmış KPI yok.",
@@ -2919,11 +3071,11 @@
         "createAgent": "Bu tür aksiyonlar için bir ajan oluşturun",
         "toast": {
           "started": "{agent}, AC-{no} üzerinde çalışıyor",
-          "queued": "{agent}, AC-{no} için sıraya alındı. Boş bir çalıştırma alanı açıldığında başlar.",
+          "queued": "{agent}, AC-{no} için sıraya alındı. Sırası gelince başlar.",
           "repeated": "Bir dakika önce zaten istendi · ikinci kez çalıştırılmaz",
           "coalesced": "Bu markada {agent} için zaten üç çalıştırma bekliyor · bu çalıştırma sonuncusuna katılır",
           "chatStarted": "Chat, AC-{no} üzerinde çalışıyor",
-          "chatQueued": "Chat, AC-{no} için sıraya alındı. Boş bir çalıştırma alanı açıldığında başlar.",
+          "chatQueued": "Chat, AC-{no} için sıraya alındı. Sırası gelince başlar.",
           "didntStart": "{reason, select, action_closed {Aksiyon kapatıldığı için çalıştırma başlamadı.} brand_gone {Aksiyonun markası artık ajanın kapsamında olmadığı için çalıştırma başlamadı.} other {Çalıştırma başlamadı. Nedenini ajanın Çalıştırmalar sekmesinde görebilirsiniz.}}",
           "failed": "Çalıştırma başlatılamadı. Tekrar deneyin."
         }
@@ -3928,6 +4080,7 @@
     "reviewPage": {
       "title": "İnceleme gerekiyor",
       "subtitle": "Bir aracının tam sayfa, değişiklik, Tamamlanma koşulu veya kontrol yöntemi olmadan yazdığı görevler. Eksikleri tamamlayıp ilgili aksiyona ekleyin veya yoksayın.",
+      "subtitleNamed": "<name>İnceleme gerekli</name> · Bir ajanın; tam sayfa, değişiklik, Tamamlanma kriteri veya doğrulama yöntemi olmadan yazdığı görevler. Eksikleri doldurup aksiyonuna onaylayın ya da reddedin.",
       "noBrand": "İnceleme bekleyen görevlerini görmek için bir marka seçin.",
       "managersOnly": "Görevleri yalnızca yöneticiler ve adminler inceleyebilir.",
       "empty": "İnceleme bekleyen görev yok. Bir aracının sayfa, değişiklik, Tamamlanma koşulu veya kontrol yöntemi olmadan yazdığı görevler burada görünür.",
@@ -4195,6 +4348,8 @@
         }
       },
       "outcomeSoFar": "şu ana kadar: {final} günün {day}. günü",
+      "firstReading": "ilk ölçüm {date}",
+      "measureLate": "ölçüm gecikti: kontrol ediyoruz",
       "outcomeHint": {
         "pending_measurement": "sonuç kaydedilmedi",
         "improved": "önceye kıyasla",
@@ -4213,7 +4368,7 @@
       },
       "dismissedResult": {
         "label": "Ölçülmedi",
-        "hint": "yoksayıldı",
+        "hint": "kapatılan action'lar ölçülmez",
         "explain": "Ölçülmedi: Yoksayıldı ve yalnızca tamamlanan aksiyonlar ölçülür."
       }
     },
@@ -4236,8 +4391,8 @@
       "llm": "Ayrıca konu fikirleriniz arasında da yer alıyor.",
       "competitors": "AI yanıtlarında burada {names} isimleri geçiyor."
     },
-    "spots": "{count} prompt alanı gerekiyor · {plan} planında {left} kaldı",
-    "spotsOpen": "{count} prompt alanı gerekiyor",
+    "spots": "{count} prompt konumu gerekiyor · {plan} planında {left} kaldı",
+    "spotsOpen": "{count} prompt konumu gerekiyor",
     "suggest": "{count} prompt öner",
     "opening": "Konu ekleniyor…",
     "notNow": "Şimdi değil",
@@ -4249,13 +4404,13 @@
     "stored": "Bu konu için zaten sahip olduğunuz fikirler; en çok arananlar başta. Takip etmek istediklerinizi işaretleyin.",
     "written": "Bu konu için az önce yazıldı. Takip etmek istediklerinizi işaretleyin.",
     "noneNew": "Bunun için bulduğumuz tüm prompt'ları zaten takip ediyorsunuz.",
-    "waits": "Yer açılmasını bekliyor",
+    "waits": "Bekliyor · plan dolu",
     "track": "{count, plural, =0 {Prompt'ları takip et} one {# prompt'u takip et} other {# prompt'u takip et}}",
     "trackFailed": "Takip edilemedi. Tekrar deneyin.",
     "done": {
       "tracked": "{topic} konusuna {count, plural, one {# prompt} other {# prompt}} eklendi.",
-      "allWaiting": "{count, plural, one {# prompt} other {# prompt}} {topic} konusuna kaydedildi, yer açılmasını bekliyor.",
-      "some": "{topic} konusuna {added} eklendi, {waiting} yer açılmasını bekliyor."
+      "allWaiting": "{count, plural, one {# prompt} other {# prompt}} {topic} konusuna kaydedildi, planınız dolu olduğu için bekliyor.",
+      "some": "{topic} konusuna {added} eklendi, {waiting} tanesi planınız dolu olduğu için bekliyor."
     },
     "openTopic": "Konuyu aç"
   },
@@ -4282,7 +4437,8 @@
     "keyMissingBody": "Sohbet; Anthropic, OpenAI, Google Gemini, Microsoft Azure OpenAI veya OpenRouter için kendi anahtarınızı kullanır — kullanım Ansvisor'a değil, bu hesaba faturalandırılır. Sohbetin kilidini açmak için Ayarlar'a bir anahtar ekleyin.",
     "goToSettings": "Ayarlar'a Git",
     "planGateTitle": "Ajan bir {plan} özelliğidir",
-    "planGateBody": "Görünürlük, rakipler, atıflar ve içerik boşlukları hakkında panelinizle sohbet etmek için planınızı yükseltin."
+    "planGateBody": "Görünürlük, rakipler, atıflar ve içerik boşlukları hakkında panelinizle sohbet etmek için planınızı yükseltin.",
+    "sendFailed": "Mesaj gönderilemedi"
   },
   "chatWhy": {
     "aria": "Neden değişti",
@@ -4611,8 +4767,8 @@
       "step": "AI yanıtlarını Oku"
     },
     "promptInsights": {
-      "name": "Prompt içgörülerini oku",
-      "step": "Prompts · İçgörüleri Oku"
+      "name": "Prompt hacimlerini oku",
+      "step": "Prompts · Hacimleri Oku"
     },
     "overviewSummary": {
       "name": "Marka genel bakışını oku",
@@ -5645,7 +5801,7 @@
       "ownKeyUntil": "{date} tarihine kadar geçerli",
       "ownKeyLocked": "Kendi API anahtarlarını kullanma Enterprise ile gelir · şu an {plan} planındasınız",
       "usage": "Bu ayki AI kullanımı",
-      "usageLine": "%{percent} · Sıfırlanma tarihi: {date}",
+      "usageLine": "{percent} · Sıfırlanma tarihi: {date}",
       "plan": "Planınız",
       "planTrial": "{plan} · ücretsiz deneme",
       "seePlans": "Planları gör"
@@ -6235,7 +6391,7 @@
         "hours": "İlk sonuçlarınız henüz hazırlanıyor (yaklaşık {n} sa.); bu sayfa sonuçlar geldikçe dolacaktır."
       },
       "endAsk": "Turu sonlandır",
-      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Yürütme ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
+      "endLine": "Tur bu kadar. Sohbet her sayfada mevcuttur: **Ctrl J** (Mac''te **⌘J**) tuşlarına basın veya Aksiyonlar ve Analitik sayfalarının sağ üst köşesindeki **Sohbete Sor** seçeneğine tıklayın. Tekrar okumak isterseniz bu tur sohbetlerinizde kalır."
     }
   },
   "chatShell": {
@@ -6309,6 +6465,8 @@
       "files": "Dosyalar",
       "scheduled": "Zamanlanmış",
       "scheduledLabel": "Zamanlanmış, {count, plural, one {# iş} other {# iş}} etkin",
+      "more": "Daha fazla",
+      "toggleMore": "Bağlantılar, Dosyalar ve Zamanlanmış sayfalarını göster veya gizle",
       "agents": "Ajanlar",
       "agentsShort": "Ajanlar",
       "agentsLabel": "Ajanlar · Aksiyon Merkezi içinde",
@@ -6382,7 +6540,7 @@
         "greetingNoName": "Hoş geldiniz",
         "onTheirWay": "İlk sonuçlarınız yolda.",
         "preparing": "Verileriniz hazırlanıyor",
-        "queued": "uygun bir yer açılır açılmaz başlar",
+        "queued": "sırası gelince hemen başlar",
         "etaMinutes": "ilk sonuçlar yaklaşık {minutes} dk. içinde",
         "etaHours": "{hours, plural, one {ilk sonuçlar yaklaşık # saat içinde} other {ilk sonuçlar yaklaşık # saat içinde}}",
         "progress": "{total} denetimden {current} tamamlandı",
@@ -6983,6 +7141,7 @@
       "perMonth": "{price}/ay",
       "trial": "Deneme",
       "custom": "Özel sözleşme",
+      "includes": "Planınız şunları içerir: {list}.",
       "chips": {
         "platforms": "{count, plural, one {# AI platformu} other {# AI platformu}}",
         "fullAuto": "Tam otomatik",
@@ -6994,7 +7153,7 @@
       "locked": "{plan} gerektirir · şu anki planınız: {current}",
       "lockedTrial": "Deneme sürümünde yok · {plan} ve üzeri",
       "aiLimit": "AI limiti",
-      "aiUsed": "%{percent} kullanıldı",
+      "aiUsed": "{percent} kullanıldı",
       "comparePlans": "Planları karşılaştırın",
       "upgrade": "Yükselt",
       "choosePlan": "Bir plan seçin",
@@ -7017,8 +7176,14 @@
       }
     },
     "roles": {
-      "title": "Roller ve erişim",
-      "lead": "Bu çalışma alanında, uygulamada ve Chat üzerinden kimin ne yapabileceği. Chat, oturum açmış kişi adına hareket eder ve asla o kişiden daha fazla yetkiye sahip olmaz.",
+      "leadShort": "Sohbet, oturum açan kişi adına çalışır ve onun yetkilerinden fazlasına sahip olmaz.",
+      "cards": {
+        "label": "Her rol ne işe yarar",
+        "admin": "Tablodaki her şey; faturalama, ekip, Sohbet politikası ve anahtarlar dahil.",
+        "manager": "Çalışma alanını değiştirir, takibi ve AI'ı çalıştırır, bir tıklamayla yayımlar; faturalama, ekip, politika ve anahtarlar yok.",
+        "analyst": "Her şeyi görür ve günlük işleri yapar; çalışma alanını değiştiremez.",
+        "agency_partner": "Analist gibi: her şeyi görür ve günlük işleri yapar; çalışma alanını değiştiremez."
+      },
       "readOnly": "{role, select, manager {Yönetici} analyst {Analist} other {Ajans ortağı}} rolündesiniz · burada salt okunur",
       "readOnlyNote": "Rolleri yalnızca Adminler değiştirebilir",
       "members": "Üyeler",
@@ -7043,6 +7208,12 @@
         "manager": "Onayla YAZ · Tıklama sonrası ÇALIŞTIR",
         "analyst": "Salt okunur düzenleyici · bir Admin'e sorar",
         "agency_partner": "Salt okunur düzenleyici · bir Admin'e sorar"
+      },
+      "throughChatShort": {
+        "admin": "Her şey",
+        "manager": "Onay ile",
+        "analyst": "Salt okunur",
+        "agency_partner": "Salt okunur"
       },
       "matrix": {
         "title": "Her bir rolün yapabilecekleri",
@@ -7138,6 +7309,7 @@
       "switches": {
         "title": "Admin anahtarları",
         "onlyAdmins": "Bunları yalnızca Adminler değiştirebilir",
+        "managerExecuteShort": "Yöneticiler yayımlayıp gönderebilir",
         "managerExecute": "Yöneticiler tıklamadan sonra yayınlayabilir, PR açabilir ve harici e-posta gönderebilir",
         "managerExecuteNote": "Kim çalıştırırsa çalıştırsın, YÜRÜTME işlemi her zaman bir tıklama gerektirir",
         "fullAuto": "Üyeler Tam otomatik özelliğini kullanabilir",
@@ -7147,6 +7319,7 @@
         "offFor": "{groups} için kapalı",
         "needsPlan": "{plan} gerektirir",
         "setBy": "{name} tarafından ayarlandı",
+        "more": "Daha fazla: {name}",
         "groups": {
           "publishing": "yayınlama",
           "email_outreach": "e-posta ve tanıtım",
@@ -7179,6 +7352,8 @@
       "yours": "Talepleriniz",
       "lead": "Sohbet ve Ayarlar'dan gelen Admininize Sorun talepleri. İşlem yapan ilk Admin kararı verir.",
       "leadYours": "Adminlerinizden ne talep ettiğiniz ve ne karar verdikleri.",
+      "source": "Sohbet ve Ayarlar'dan",
+      "how": "İstekler nasıl işler",
       "empty": "Talep yok.",
       "emptyYours": "Herhangi bir talepte bulunmadınız.",
       "loadError": "Talepler yüklenemedi.",
@@ -7610,12 +7785,12 @@
         "didntStart": "“{agent}” başlatılamadı ({status})."
       },
       "card": {
-        "uses": "Aylık AI limitinin en fazla %{share}'i"
+        "uses": "Aylık AI limitinin en fazla {share}'i"
       },
       "step": {
         "ran": "{agent} çalıştırıldı",
         "ranPrefix": "Çalıştırıldı",
-        "detail": "{status} · Aylık AI limitinin %{share}'i"
+        "detail": "{status} · Aylık AI limitinin {share}'i"
       },
       "status": {
         "done": "Tamamlandı",
@@ -8014,6 +8189,7 @@
     "toast": {
       "ran": "{count, plural, one {{brand} için çalıştırma sıraya alındı} other {Marka başına bir olmak üzere # çalıştırma sıraya alındı}}",
       "ranAgain": "Zaten bir dakika önce başlatıldı",
+      "openRuns": "Çalıştırmaları aç",
       "paused": "{name} duraklatıldı · siz devam ettirene kadar tetikleyicileri durur",
       "resumed": "{name} devam ettirildi",
       "activated": "Ajan açık. Sonraki çalıştırma: {when}",
@@ -8034,6 +8210,15 @@
       "body": "“{name}” silinecek. Geçmiş çalıştırmaları ve dosyaları kalır.",
       "cancel": "İptal",
       "confirm": "Sil"
+    },
+    "runConfirm": {
+      "title": "{name} şimdi çalıştırılsın mı?",
+      "brands": "{count, plural, one {# markada çalışır} other {# markada, her birinde bir kez çalışır}}",
+      "usage": "Planınızın AI kullanımını harcar.",
+      "usageCap": "Planınızın AI kullanımını harcar: çalıştırma başına aylık AI sınırınızın en fazla {cap} kadarı.",
+      "usageAverage": "Son 30 günde her çalıştırması yaklaşık {average} kullandı.",
+      "ownKey": "Planınızın AI kullanımına değil, {provider} anahtarınıza faturalandırılır.",
+      "cancel": "İptal"
     },
     "skills": {
       "winback": "Kaybedilen Atıfları geri kazan",
@@ -9477,7 +9662,7 @@
       "changeOnlyHint": "Yalnızca yinelenen görevler. İlk çalıştırma her zaman teslim edilir.",
       "submit": "Zamanlama oluştur",
       "model": "Otomatik · Normal üzerinde çalışır",
-      "usage": "Çalıştırma başına aylık AI kullanımının ≈ %{share}'i",
+      "usage": "Çalıştırma başına aylık AI kullanımının ≈ {share}'i",
       "usageUnknown": "Her çalıştırma, tıpkı bir sohbet gibi aylık AI limitinizi kullanır",
       "ownKey": "Çalışma alanınızın kendi AI anahtarıyla çalışır",
       "emailTo": "E-posta size gönderilir",
@@ -9596,7 +9781,7 @@
       "loadFailed": "Zamanlanmış işleriniz yüklenemedi.",
       "retry": "Yeniden dene",
       "running": "Şimdi çalışıyor · sonuç Gelen Kutunuzda görünecek",
-      "busy": "Tüm çalıştırma yuvaları meşgul. Bir dakika sonra tekrar deneyin.",
+      "busy": "Şu anda çok fazla çalıştırma sürüyor. Bir dakika sonra tekrar deneyin.",
       "deleted": "Zamanlama silindi. Geçmiş sonuçlar Dosyalar'da kalır.",
       "takenOver": "Artık sizin ve tekrar etkin.",
       "saved": "Kaydedildi",
@@ -9699,6 +9884,8 @@
     },
     "lists": {
       "label": "Site Denetimi listeleri",
+      "overview": "Genel bakış",
+      "issues": "Sorunlar",
       "opportunities": "Fırsatlar",
       "pages": "Sayfalar",
       "noPages": "Henüz denetlenen sayfa yok. Bir fırsatı denetleyin veya yukarıya bir URL girin.",
@@ -9864,12 +10051,17 @@
     },
     "autoRun": {
       "label": "Otomatik denetim",
+      "last": "Son otomatik denetim <b>{date}</b>",
+      "pages": "{count, plural, one {# sayfa} other {# sayfa}}",
+      "critical": "{count, plural, one {# kritik sorun} other {# kritik sorun}}",
+      "nextRunPages": "sonraki çalışma {date} ({count, plural, one {# sayfa} other {# sayfa}})",
       "done": "{pages, plural, one {# sayfa} other {# sayfa}} denetlendi · {issues, plural, one {# kritik sorun} other {# kritik sorun}}",
       "running": "{pages, plural, one {# sayfa} other {# sayfa}} denetleniyor · {completed} tamamlandı",
       "nextRun": "sonraki çalışma {date}",
       "nextRunSoon": "sonraki çalışma 1 gün içinde",
       "failed": "{count, plural, one {# sayfa} other {# sayfa}} denetlenemedi",
       "viewPages": "Sayfaları görüntüle",
+      "viewIssues": "Sorunları görüntüle →",
       "setUp": "Ayarla",
       "dismiss": "Kapat"
     },
@@ -10122,7 +10314,121 @@
       "recommend": "AI önerileri oluşturuluyor…"
     },
     "emptyTitle": "Herhangi bir sayfayı AI arama hazırlığı için denetleyin",
-    "emptyBody": "48 AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin."
+    "emptyBody": "48 AEO/GEO sinyaline göre puanlamak ve AI tarafından yazılmış düzeltmeler almak için yukarıya bir URL girin.",
+    "urlAria": "Web sitesi URL'si",
+    "chartScore": "Skor: <b>{score}</b>/100",
+    "viewRow": {
+      "failed": "{label} (başarısız)",
+      "warning": "{label} (uyarı)"
+    }
+  },
+  "auditGoogle": {
+    "title": "Google AI Overviews ve AI Mode uygunluğu",
+    "notScored": "Puana dahil değil",
+    "intro": "Google, dizine eklenmiş ve snippet gösterilebilen bir sayfayı AI Overviews ve AI Mode'da gösterebilir. Başka bir şey gerekmez.",
+    "info": "Sitenin Search Console › generative AI features (üretken yapay zeka özellikleri) ayarına dahil olduğundan emin olun.",
+    "cantVerify": "Doğrulanamıyor",
+    "status": {
+      "pass": "Geçti",
+      "warn": "Uyarı",
+      "fail": "Başarısız",
+      "na": "Kontrol edilmedi"
+    },
+    "finding": "Bulgu",
+    "fix": "Düzeltme",
+    "copyCode": "Kodu kopyala",
+    "markFixed": "Düzeltildi olarak işaretle",
+    "rechecking": "Sayfa yeniden kontrol ediliyor…",
+    "recheckPassed": "{label} artık geçiyor.",
+    "recheckStill": "{status, select, fail {{label} hâlâ başarısız.} warn {{label} hâlâ uyarı veriyor.} other {{label} kontrol edilemedi.}}",
+    "recheckFailed": "Sayfa yeniden kontrol edilemedi. Daha sonra tekrar deneyin.",
+    "recheckUnreadable": "Sayfa okunamadı. Daha sonra tekrar deneyin ya da sayfayı yeniden denetleyin.",
+    "recheckedAt": "Yeniden kontrol edildi: {date}",
+    "checks": {
+      "google-indexable": {
+        "label": "Dizine eklenebilir",
+        "what": "Sayfa 200 yanıtı veriyor, hiçbir şey Google'a sayfayı dizine eklememesini söylemiyor (robots meta etiketi ya da X-Robots-Tag başlığı, googlebot'a özel olanlar dahil) ve canonical etiketi sayfanın kendisini ya da geçerli bir sayfayı gösteriyor."
+      },
+      "google-snippet": {
+        "label": "Snippet'e izin var",
+        "what": "Google sayfadan snippet gösterebilir: nosnippet yok, 0 ya da 50 karakterin altında max-snippet yok, ana metnin üzerinde data-nosnippet yok. AI Overviews ve AI Mode yalnızca snippet'te gösterilebilecek metni kullanır."
+      },
+      "google-googlebot-access": {
+        "label": "Googlebot sayfayı okuyabiliyor",
+        "what": "robots.txt Googlebot'un bu adresi okumasına izin veriyor (kendi grubu, yoksa * grubu) ve sayfa Googlebot olarak yapılan isteğe engel ya da doğrulama sayfasıyla değil, sayfanın kendisiyle yanıt veriyor."
+      },
+      "google-main-text": {
+        "label": "Ana metin sayfanın HTML'inde",
+        "what": "Sayfanın ana metni, sunucunun gönderdiği HTML'de metin olarak yer alıyor; yalnızca sonradan JavaScript ile eklenmiyor ya da görsellerin içinde gösterilmiyor."
+      },
+      "google-date-consistency": {
+        "label": "Tarihler tutarlı",
+        "what": "Sayfada gösterilen tarih, datePublished ve dateModified ile site haritasındaki lastmod aynı şeyi söylüyor; dateModified yalnızca ana metin değiştiğinde değişiyor."
+      }
+    },
+    "findings": {
+      "http_ok": "Sayfa {status} yanıtı verdi.",
+      "http_not_ok": "Sayfa 200 değil {status} yanıtı verdi, bu yüzden Google onu dizine eklemez.",
+      "meta_noindex": "{source, select, googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} {directive} diyor: Google sayfayı dizine eklemez.",
+      "header_noindex": "X-Robots-Tag başlığı {directive} diyor: Google sayfayı dizine eklemez.",
+      "no_noindex": "Robots ya da googlebot meta etiketlerinde ve X-Robots-Tag başlığında noindex yok.",
+      "header_unread": "X-Robots-Tag başlığı okunamadı: sayfa test isteklerine yanıt vermedi.",
+      "canonical_missing": "Canonical etiketi yok: Google sayfanın canonical adresini kendisi seçer.",
+      "canonical_self": "Canonical etiketi sayfanın kendisini gösteriyor.",
+      "canonical_other_page": "Canonical etiketi sitenin canlı başka bir sayfasını gösteriyor ({target}): Google büyük olasılıkla bunun yerine o sayfayı gösterir.",
+      "canonical_invalid": "Canonical etiketi geçerli bir adres değil, bu yüzden Google onu yok sayar.",
+      "canonical_other_host": "Canonical etiketi başka bir siteyi gösteriyor: {target}.",
+      "canonical_redirect": "Canonical etiketi yönlendirme yapan {target} adresini gösteriyor.",
+      "canonical_noindex": "Canonical etiketi dizine eklenmemeyi isteyen {target} adresini gösteriyor.",
+      "canonical_not_found": "Canonical etiketi artık var olmayan {target} adresini gösteriyor.",
+      "canonical_error_status": "Canonical etiketi {status} yanıtı veren {target} adresini gösteriyor.",
+      "canonical_unreadable": "Canonical etiketi okunamayan {target} adresini gösteriyor.",
+      "nosnippet": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} nosnippet diyor: Google snippet göstermez ve sayfanın metnini AI Overviews ya da AI Mode'da kullanmaz.",
+      "max_snippet_zero": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} max-snippet değerini 0 yapıyor: Google sayfadan hiçbir şey alıntılayamaz.",
+      "max_snippet_low": "{source, select, header {X-Robots-Tag başlığı} googlebot {Googlebot meta etiketi} other {Robots meta etiketi}} max-snippet değerini {value} karakter yapıyor: yapay zeka yanıtları sayfadan çok az alıntı yapabilir.",
+      "snippet_ok": "nosnippet yok, 50 karakterin altında max-snippet de yok.",
+      "data_nosnippet_main": "data-nosnippet ana metnin %{percent} kadarını kapsıyor: Google bu metni kullanmaz.",
+      "data_nosnippet_side": "data-nosnippet ana metni değil, {count, plural, one {# bloğu} other {# bloğu}} işaretliyor.",
+      "robots_none": "robots.txt yok: Googlebot her sayfayı okuyabilir.",
+      "robots_allowed": "robots.txt, Googlebot'un bu sayfayı okumasına izin veriyor{group, select, googlebot { (Googlebot'a özel kurallarla)} star { (tüm tarayıcılar için olan kurallarla)} other {}}.",
+      "robots_blocked": "robots.txt Googlebot'u bu sayfadan uzak tutuyor: {group, select, googlebot {Googlebot'a özel kurallardaki} other {tüm tarayıcılar için olan kurallardaki}} {rule}.",
+      "live_not_tested": "Sayfa Googlebot olarak istenmedi, bu yüzden yalnızca robots.txt okundu.",
+      "live_ok": "Googlebot olarak istendiğinde sayfa {status} yanıtı verdi.",
+      "cant_verify_refused": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa {status} yanıtı verdi, Ansvisor'ın kendi isteği ise içeri girdi. Güvenlik duvarları çoğu zaman yalnızca Googlebot olduğunu iddia eden istekleri reddeder ve gerçek Googlebot'u yine de içeri alır.",
+      "cant_verify_challenge": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa bir bot doğrulamasıyla yanıt verdi, Ansvisor'ın kendi isteği ise içeri girdi. Güvenlik duvarları çoğu zaman yalnızca Googlebot olduğunu iddia eden isteklere doğrulama sorar ve gerçek Googlebot'u yine de içeri alır.",
+      "cant_verify_no_answer": "Doğrulanamıyor: Googlebot olarak istendiğinde sayfa zamanında yanıt vermedi, Ansvisor'ın kendi isteği ise içeri girdi.",
+      "cant_verify_all": "Doğrulanamıyor: site hem Ansvisor'ın kendi isteğini hem de Googlebot olarak yapılan isteği reddetti. Gerçek Googlebot'u yine de içeri alıyor olabilir.",
+      "main_images_only": "Sayfada neredeyse hiç metin yok ({words, plural, one {# kelime} other {# kelime}}) ve {images, plural, one {# görsel} other {# görsel}} var: ana içerik görsellerin içinde gibi görünüyor.",
+      "main_too_short": "Kontrol için ana metin çok kısa ({words, plural, one {# kelime} other {# kelime}}).",
+      "main_in_html": "Ana metnin %{percent} kadarı JavaScript çalışmadan önceki HTML'de.",
+      "main_js_only": "Ana metnin %{percent} kadarı yalnızca JavaScript çalıştıktan sonra görünüyor.",
+      "main_not_compared": "Karşılaştırılacak JavaScript öncesi HTML yok: hiçbir test isteği sayfayı alamadı.",
+      "modified_before_published": "dateModified ({modified}), datePublished tarihinden ({published}) önce.",
+      "visible_vs_jsonld": "Sayfadaki tarih ({visible}) ne datePublished ({published}) ne de dateModified ({modified}) ile eşleşiyor.",
+      "lastmod_vs_modified": "Site haritasındaki lastmod ({lastmod}), sayfanın en son tarihiyle ({modified}) eşleşmiyor.",
+      "lastmod_vs_visible": "Site haritasındaki lastmod ({lastmod}), sayfadaki tarihle ({visible}) eşleşmiyor.",
+      "modified_without_change": "dateModified son denetimden bu yana {previous} tarihinden {modified} tarihine değişti, ama ana metin değişmedi.",
+      "not_in_sitemap": "Sayfa okunan site haritası dosyalarında yok, bu yüzden lastmod karşılaştırılmadı.",
+      "dates_match": "Tarihler tutarlı: {date}.",
+      "one_date": "Yalnızca bir tarih bulundu ({date}): karşılaştırılacak başka tarih yok.",
+      "no_dates": "Karşılaştırılacak tarih yok: sayfada tarih, datePublished ya da dateModified yok.",
+      "check_error": "Bu kontrol sayfada çalıştırılamadı."
+    },
+    "fixes": {
+      "remove_noindex_meta": "Google'ın sayfayı dizine ekleyebilmesi için robots meta etiketinden noindex'i kaldırın ya da değerini index yapın.",
+      "remove_noindex_header": "Sunucunuzun ya da CDN'inizin bu sayfa için gönderdiği X-Robots-Tag başlığından noindex'i kaldırın.",
+      "serve_ok": "Sayfanın hatasız yüklenmesini sağlayın: sunucu hatasını düzeltin ya da bunun yerine sayfanın canlı adresine bağlantı verin.",
+      "fix_canonical": "Canonical etiketini bu sayfanın kendi adresine ya da sitenizde hatasız yüklenen canlı bir sayfaya yönlendirin.",
+      "remove_nosnippet": "Google'ın sayfadan alıntı yapabilmesi için robots meta etiketinden ya da X-Robots-Tag başlığından nosnippet'i kaldırın.",
+      "raise_max_snippet": "Yapay zeka yanıtlarının sayfadan yeterince alıntı yapabilmesi için max-snippet'i kaldırın ya da sınırsız yapın.",
+      "remove_data_nosnippet": "data-nosnippet'i ana metinden kaldırın. Yalnızca Google'ın alıntılamaması gereken bloklarda, örneğin kenar çubuğunda tutun.",
+      "allow_googlebot": "robots.txt'de Googlebot'u bu sayfadan uzak tutan Disallow kuralını kaldırın ya da bu Allow satırını aynı gruba ekleyin.",
+      "verify_in_search_console": "Search Console › URL denetimi'ni açın, bu sayfa için canlı testi çalıştırın ve Googlebot'un sayfayı aldığını kontrol edin.",
+      "server_render_main": "Ana metni yalnızca JavaScript çalıştıktan sonra değil, sunucunuzun gönderdiği HTML'de verin: sunucu tarafında oluşturma ya da ön oluşturma kullanın.",
+      "text_not_images": "Ana içeriği sayfada metin olarak yazın. Görselleri açıklama için kullanın ve her birine alt metin ekleyin.",
+      "align_dates": "Sayfada, dateModified'da ve site haritasındaki lastmod'da aynı son güncelleme tarihini gösterin.",
+      "modified_only_on_change": "dateModified'ı her yayında ya da yeniden derlemede değil, yalnızca ana metin değiştiğinde değiştirin."
+    }
   },
   "auditRubric": {
     "categories": {
@@ -10447,31 +10753,37 @@
   },
   "auth": {
     "signIn": "Giriş yap",
-    "signUp": "Kayıt ol",
-    "signInSubtitle": "Tekrar hoş geldiniz! Çalışma alanınıza devam edin.",
-    "signUpHeadline": "AI'ın verdiği yanıt siz olun.",
+    "logIn": "Giriş yap",
+    "logInTitle": "Ansvisor'a giriş yapın",
+    "signUpTitle": "Ansvisor hesabı oluşturun",
+    "noAccountLine": "Hesabınız yok mu? <link>Kayıt olun</link>.",
+    "hasAccountLine": "Zaten hesabınız var mı? <link>Giriş yapın</link>.",
+    "logInWith": "{provider} ile giriş yap",
+    "signUpWith": "{provider} ile kayıt ol",
+    "or": "veya",
+    "home": "Ana sayfa",
     "signOut": "Çıkış yap",
     "email": "E-posta",
     "workEmail": "İş e-postası",
     "workEmailSuggested": "İş e-postası önerilir",
-    "language": "Dil",
+    "languageCurrent": "Dil: {language}",
     "languageFailed": "Dil değiştirilemedi. Lütfen tekrar deneyin.",
     "password": "Şifre",
     "forgotPassword": "Şifrenizi mi unuttunuz?",
-    "noAccount": "Hesabınız yok mu?",
-    "hasAccount": "Zaten bir hesabınız var mı?",
     "createAccount": "Hesap oluştur",
-    "signingIn": "Giriş yapılıyor...",
+    "loggingIn": "Giriş yapılıyor...",
     "signingUp": "Hesap oluşturuluyor...",
     "emailPlaceholder": "siz@sirket.com",
     "passwordPlaceholder": "••••••••",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
     "passwordRuleLength": "En az 8 karakter",
     "fullName": "Ad soyad",
     "fullNamePlaceholder": "John Doe",
     "magicLink": "Sihirli bağlantı gönder",
     "magicLinkSent": "Giriş bağlantısı için e-postanızı kontrol edin.",
     "verificationEmailSent": "Size bir doğrulama e-postası gönderdik. Hesabınızı onaylamak için gelen kutunuzu kontrol edin.",
-    "verificationPending": "Gelen kutunuza bir doğrulama e-postası gönderdik. Giriş yapmadan önce lütfen hesabınızı doğrulamak için bağlantıya tıklayın.",
+    "verificationPending": "E-posta kutunuza bir doğrulama e-postası gönderdik. Giriş yapmadan önce hesabınızı doğrulamak için bağlantıya tıklayın.",
     "forgotPasswordTitle": "Şifrenizi sıfırlayın",
     "forgotPasswordSubtitle": "E-postanızı girin, size şifrenizi sıfırlamanız için bir bağlantı gönderelim.",
     "sendResetLink": "Sıfırlama bağlantısı gönder",
@@ -10485,13 +10797,12 @@
     "updatePassword": "Şifreyi güncelle",
     "updatingPassword": "Güncelleniyor...",
     "passwordUpdated": "Şifreniz güncellendi. Artık giriş yapabilirsiniz.",
-    "orContinueWith": "Veya şununla devam edin",
     "termsAgreement": "Bir hesap oluşturarak şunları kabul etmiş olursunuz:",
     "termsOfService": "Hizmet Şartları",
     "and": "ve",
     "privacyPolicy": "Gizlilik Politikası",
     "errors": {
-      "invalidCredentials": "Geçersiz e-posta veya şifre.",
+      "invalidCredentials": "Yanlış e-posta ya da şifre girdiniz.",
       "emailRequired": "E-posta gereklidir.",
       "passwordRequired": "Şifre gereklidir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
@@ -10500,7 +10811,6 @@
       "emailNotConfirmed": "Lütfen önce e-posta adresinizi doğrulayın. Onay bağlantısı için gelen kutunuzu kontrol edin.",
       "signOutError": "Çıkış yapılamadı. Lütfen tekrar deneyin."
     },
-    "tracksEngines": "ChatGPT · Claude · Gemini · Google AI Overviews · Google AI Mode · Bing AI Mode izler",
     "agent": {
       "name": "Ansvisor",
       "hubs": {
@@ -10529,8 +10839,8 @@
       "terms": "Koşullar",
       "privacy": "Gizlilik"
     },
-    "oauthSignInLine": "<b>{app} uygulamasını Ansvisor'a bağlamak için giriş yapın.</b> Bir sonraki adımda neler yapabileceğini seçeceksiniz.",
-    "oauthSignInLineUnchecked": "<b>Bir uygulamayı Ansvisor'a bağlamak için giriş yapın.</b> Bir sonraki adımda neler yapabileceğini seçeceksiniz."
+    "oauthSignInLine": "<b>{app} uygulamasını Ansvisor'a bağlamak için giriş yapın.</b> Sonra ne yapabileceğini siz seçeceksiniz.",
+    "oauthSignInLineUnchecked": "<b>Bir uygulamayı Ansvisor'a bağlamak için giriş yapın.</b> Sonra ne yapabileceğini siz seçeceksiniz."
   },
   "oauthConsent": {
     "metaTitle": "Bir uygulama bağlayın",
@@ -10658,7 +10968,7 @@
       "queued": "Sıraya alındı — otomatik olarak başlıyor",
       "analyzing": "Prompt'lar analiz ediliyor...",
       "stop": "Durdur",
-      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki uygun bir yer açılır açılmaz başlayacak — burada beklemenize gerek yok, arka planda çalışmaya devam edecek.",
+      "queuedBody": "Şu anda başka bir analiz çalışıyor. Sizinki sırası gelince hemen başlayacak — burada beklemenize gerek yok, arka planda çalışmaya devam edecek.",
       "activeBody": "Bu işlem yoğun zamanlarda birkaç dakikadan 1–2 saate kadar sürebilir. Bu sayfadan ayrılabilirsiniz — arka planda çalışmaya devam eder.",
       "activeBodyMinutes": "Mevcut hızda yaklaşık {minutes} dk kaldı. Bu sayfadan ayrılabilirsiniz; işlem arka planda çalışmaya devam eder.",
       "activeBodyHours": "{hours, plural, one {Mevcut hızda yaklaşık # saat kaldı} other {Mevcut hızda yaklaşık # saat kaldı}}. Bu sayfadan ayrılabilirsiniz; işlem arka planda çalışmaya devam eder.",
@@ -10748,7 +11058,11 @@
       "avgPositionSub": "bahsedildiğinde",
       "citationRate": "Atıf oranı",
       "citationRateTip": "Alan adınıza atıfta bulunan yanıtların oranı.",
-      "citationRateSub": "yanıt size atıfta bulundu"
+      "citationRateSub": "yanıt size atıfta bulundu",
+      "basedOnAnswers": "{count, plural, one {# yanıta dayalı} other {# yanıta dayalı}}",
+      "answersNameYou": "{count, plural, one {# yanıt adınızı geçiriyor} other {# yanıt adınızı geçiriyor}}",
+      "seeAnswers": "Yanıtları gör",
+      "seeAnswersLabel": "{metric}: arkasındaki yanıtları gör"
     },
     "summary": {
       "label": "Özet",
@@ -10763,6 +11077,7 @@
       "upMost": "En çok artan:",
       "downMost": "En çok düşen:",
       "vs": "vs. {from} – {to}",
+      "askWhyText": "Görünürlük seviyemiz neden değişti? {summary}",
       "copy": "Özeti kopyala",
       "copied": "Özet kopyalandı",
       "copyFailed": "Özet kopyalanamadı. Bunun yerine metni seçip kopyalayın."
@@ -10779,6 +11094,33 @@
       "lowSample": "Düşük örneklem · {count, plural, one {# çalıştırma} other {# çalıştırma}}",
       "noRuns": "Bu dönemde çalıştırma yok",
       "biggestDrop": "en büyük düşüş"
+    },
+    "dataHealth": {
+      "title": "Veri sağlığı",
+      "summary": "{range} · beklenen yanıtların {percent} kadarı alındı",
+      "loading": "Veri sağlığı yükleniyor",
+      "tableLabel": "AI platformuna göre alınan yanıtlar",
+      "platform": "Platform",
+      "expected": "Beklenen",
+      "received": "Alınan",
+      "missing": "Eksik",
+      "lastAnswer": "Son yanıt",
+      "none": "Henüz yok",
+      "empty": "Bu aralıkta hiçbir AI platformunda takip edilen Prompt yok.",
+      "loadFailed": "Veri sağlığı yüklenemedi",
+      "footnote": "Beklenen = bugün takip edilen Prompt'lar × konumlar × her Prompt eklendiğinden beri geçen günler. Yanıt gelmeyen bir gün \"takip edilmedi\" sayılır, asla \"bahsedilmedi\" sayılmaz.",
+      "pausedNote": "Bir süre duraklatılan bir Prompt o günlerde eksik görünebilir. Bugünün yanıtları geldikçe sayılır, asla eksik sayılmaz.",
+      "runNote": "Son 24 saat, son tamamlanan çalıştırmayı sayar: o çalıştırmada gelmeyen bir yanıt eksik sayılır.",
+      "scopePrompts": "{prompts, plural, one {# prompt} other {# prompt}}",
+      "scopeLocations": "{prompts, plural, one {# prompt} other {# prompt}}, {locations, plural, one {# prompt konumu} other {# prompt konumu}}",
+      "range": {
+        "24h": "Son 24 saat",
+        "7d": "Son 7 gün",
+        "30d": "Son 30 gün",
+        "90d": "Son 90 gün",
+        "all": "Tüm zamanlar",
+        "custom": "{from} – {to}"
+      }
     },
     "leaderboard": {
       "title": "Liderlik Tablosu",
@@ -10830,11 +11172,23 @@
       "pin": "Sabitle",
       "pinTitle": "En fazla 5 rakip sabitleyin",
       "pinMenu": "Grafikteki rakipler",
-      "pinLimit": "En fazla 5 rakip",
+      "pinLimit": "En fazla 5 · yeni seçim en eskinin yerini alır",
       "pinFailed": "Sabitlenen rakipler kaydedilemedi.",
       "promptsAdded": "{count, plural, one {# prompt} other {# prompt}} eklendi · {date}",
       "windowRolling": "{date} tarihinde biten hareketli {days} günlük aralık · {count, plural, one {# yanıt} other {# yanıt}}",
       "windowCumulative": "{date} tarihine kadarki tüm yanıtlar · {count, plural, one {# yanıt} other {# yanıt}}",
+      "subtitlePeriod": "Dönem puanı · {range}",
+      "viewLabel": "Trend görünümü",
+      "viewRolling": "Hareketli",
+      "viewDaily": "Günlük",
+      "viewRollingHint": "Her nokta o gün biten aralığın puanıdır",
+      "viewDailyHint": "Her nokta yalnızca o günün yanıtlarını puanlar",
+      "dailyPoint": "Yalnızca o günün yanıtları · {count, plural, one {# yanıt} other {# yanıt}}",
+      "dailyLowSample": "Düşük örneklem",
+      "dailyNoAnswers": "Bu gün yanıt yok",
+      "dailyLowSampleLegend": "Düşük örneklem: o gün {count} yanıttan az",
+      "dailyCaveat": "Günlük noktalar her günün yanıtlarını kendi başına puanlar. Bir günden diğerine değişim, gerçek bir değişimin yanı sıra farklı bir prompt veya platform karışımından ya da tamamlanmamış çalıştırmalardan da kaynaklanabilir.",
+      "periodLine": "Dönem puanı {value}",
       "goal": "Hedef: {value}",
       "goalLegend": "Aksiyon Merkezi hedefi"
     },
@@ -10874,15 +11228,23 @@
       "leaderScore": "lider {score}",
       "youLead": "öndesiniz",
       "track": "Takip et",
-      "trackCount": "{count} tanesini takip et",
+      "reviewTrack": "İncele ve takip et",
       "trackHint": "Bu Prompt'u takip etmeye başlayın",
-      "trackCountHint": "{topic} için önerilen {count} Prompt'u takip etmeye başlayın",
+      "reviewTrackHint": "{topic} için önerilen {count} Prompt'u görün ve hangilerini takip edeceğinizi seçin",
+      "reviewLabel": "{topic} için önerilen Prompt'lar",
+      "trackSelected": "{count, plural, one {# Prompt'u takip et} other {# Prompt'u takip et}}",
+      "room": "{max, number} Prompt konumundan {used, number} tanesi kullanılıyor · {left, number} kaldı",
+      "uses": "{count, plural, one {# Prompt konumu kullanır} other {# Prompt konumu kullanır}}",
+      "usesOfLeft": "Kalan {left, plural, one {# Prompt konumunuzdan} other {# Prompt konumunuzdan}} {count, number} tanesini kullanır",
+      "inLocation": "{location} konumunda",
+      "usesLocations": "{count, plural, one {# Prompt konumu kullanır} other {# Prompt konumu kullanır}}",
+      "roomFor": "{count, plural, =0 {Şu an yer yok.} one {Şu an # Prompt için yer var.} other {Şu an # Prompt için yer var.}} Daha fazlasını işaretlerseniz boş bir slot için sırada bekler ya da slot ekleyebilirsiniz.",
+      "addSlots": "Slot ekle",
       "planFull": "Planınızın Prompt konumları dolu",
       "tracked": "Artık {count, plural, one {# Prompt} other {# Prompt}} takip ediliyor",
       "trackedPartly": "{total} içerisinden {tracked} takip edildi: planınızın Prompt konumları dolu.",
       "trackFailed": "Öneriler takip edilemedi.",
       "openPrompts": "Aç",
-      "addingPrompts": "Prompt'lar Takip Edilen Prompt'lara ekleniyor…",
       "empty": "Henüz Prompt önerisi yok. Sırada neyi takip edeceğinizi görmek için fikirler üretin.",
       "unrated": "Bu öneriler henüz uygunluk açısından puanlanmadı. Yeni öneriler, planınızdaki aylık hak dahilinde yenilendiklerinde puanlanır.",
       "noneRelevant": "Şu anda markanıza yeterince uyan bir öneri yok. Yeni fikirler için yenileyin.",
@@ -11106,7 +11468,27 @@
       "tabs": {
         "prompts": "Prompts",
         "platforms": "Platformlar",
-        "topics": "Konular"
+        "topics": "Konular",
+        "answers": "Yanıtlar"
+      },
+      "answers": {
+        "hint": "Bu dönem ve bu filtreler için sayının arkasındaki {metric, select, mentions {adınızı geçiren yanıtlar} other {tüm yanıtlar}}, en yeniden eskiye.",
+        "loadFailed": "Yanıtlar yüklenemedi. Tekrar deneyin.",
+        "empty": "Bu dönemde ve bu filtrelerle henüz yanıt yok.",
+        "mentioned": "Bahsedildi",
+        "mentionedAt": "Bahsedildi · #{position}",
+        "notMentioned": "Bahsedilmedi",
+        "noAnswer": "Yanıt metni yok",
+        "noAnswerNote": "Bu çalıştırmada yanıt metni kaydedilmedi, bu yüzden markanız hakkında bir şey göstermiyor.",
+        "sources": "{count, plural, =0 {Kaynak yok} one {# kaynak} other {# kaynak}}",
+        "ownSources": "{count, plural, other {# tanesi sizin}}",
+        "open": "Yanıtın tamamını aç",
+        "range": "{from}–{to}",
+        "previous": "Önceki",
+        "next": "Sonraki",
+        "detailTitle": "Yanıtın tamamı",
+        "detailLoadFailed": "Bu yanıt yüklenemedi. Tekrar deneyin.",
+        "detailMissing": "Bu yanıt artık mevcut değil."
       },
       "biggest": "{direction, select, down {En büyük düşüş} other {En büyük artış}}:",
       "topPlatform": "En çok {direction, select, down {düşen} other {artan}} platform: {platform}",
@@ -11125,6 +11507,10 @@
     "page": {
       "noDataTitle": "Henüz takip verisi yok",
       "noDataBody": "Markanızın yapay zekâ yanıtlarında nasıl göründüğünü görmek için Prompt'larınızı AI platformlarında çalıştırın.",
+      "noDataBodyCloud": "Ansvisor, Prompt'larınızı her gün AI platformlarına sorar. İlk yanıtlarınız Prompt ekledikten sonra bir gün içinde gelir.",
+      "noDataWaiting": "{count, plural, one {# Prompt planınız dolu olduğu için bekliyor, bu yüzden henüz sorulmuyor.} other {# Prompt planınız dolu olduğu için bekliyor, bu yüzden henüz sorulmuyor.}}",
+      "addPrompts": "Prompt ekle",
+      "seeWaiting": "Sıra bekleyen Prompt'ları gör",
       "testSingle": "Veya tek bir Prompt'u test edin",
       "noResults": "{period, select, 24h {Son 24 saat} 7d {Son 7 gün} 30d {Son 30 gün} 90d {Son 90 gün} other {Seçilen dönem}} için sonuç yok",
       "otherPeriods": "Diğer zaman aralıklarında takip verisi mevcut. Daha geniş bir aralık deneyin veya \"Tüm zamanlar\"a geçin.",
@@ -11140,12 +11526,13 @@
       "avgCompetitor": "Ort. Rakip",
       "noShareOfVoice": "Share of voice verisi yok",
       "moreInfo": "Daha fazla bilgi",
-      "overallShareOfVoice": "Genel Share of Voice"
+      "overallShareOfVoice": "Genel Share of Voice",
+      "sovTooltip": "Ses payınız: <strong>{sov}%</strong> — burada markanız, {total} marka + rakip bahsinin {brand} tanesini oluşturuyor",
+      "sovSlice": "Takip edilen tüm bahsedilmelerin %{share}'i {provider} üzerinde gerçekleşti (dilim boyutu)"
     }
   },
   "topics": {
     "addTopic": "Konu Ekle",
-    "addTopicDescription": "Bu marka için yeni bir konu oluşturun.",
     "topicAlreadyExists": "Bu konu zaten mevcut",
     "topicAdded": "\"{name}\" eklendi. Takip etmeye başlamak için bu konuya Prompt atayın.",
     "failedToAddTopic": "Konu eklenemedi",
@@ -11153,6 +11540,19 @@
     "noBrandBody": "Konu analitiğini görüntülemek için üst kısımdaki seçiciden bir marka seçin.",
     "exportHint": "Henüz konu yok; önce konuları ekleyin veya bir takip işi çalıştırın.",
     "manageTopics": "Konuları yönet",
+    "manage": {
+      "description": "Bu markanın Prompt'larını gruplayan konuları ekleyin, yeniden adlandırın veya silin.",
+      "add": "Ekle",
+      "count": "{count, plural, one {# konu} other {# konu}}",
+      "empty": "Henüz konu yok.",
+      "rename": "Yeniden adlandır: {name}",
+      "renameInput": "{name} için yeni ad",
+      "delete": "Sil: {name}",
+      "renamed": "Konunun yeni adı \"{name}\"",
+      "renameFailed": "Konu yeniden adlandırılamadı",
+      "readOnlyTitle": "Salt okunur erişim",
+      "readOnlyBody": "Rolünüz konuları görebilir ama ekleyemez, yeniden adlandıramaz veya silemez. Değişiklik için bir yönetici veya müdürden yardım isteyin."
+    },
     "kpi": {
       "trackedTopics": "Takip edilen konular",
       "unassignedPrompts": "{count, plural, one {Konusuz # prompt} other {Konusuz # prompt}}",
@@ -11167,7 +11567,7 @@
     "leaderboardTitle": "Konu sıralaması",
     "leaderboardHint": "Detaylı analitiğe inmek için bir konuya tıklayın",
     "emptyTitle": "Henüz tanımlanmış bir konu yok.",
-    "emptyBody": "Konu bazlı analitiği etkinleştirmek için marka ayarlarından konu ekleyin.",
+    "emptyBody": "Konu bazlı analitiği etkinleştirmek için konu ekleyin.",
     "loadError": "Konular yüklenemedi",
     "columns": {
       "topic": "Konu",
@@ -11197,7 +11597,41 @@
       "deleted": "Konu silindi",
       "undo": "Geri al",
       "failed": "\"{name}\" silinemediği için listeye geri alındı."
-    }
+    },
+    "addTopicPlaceholder": "örn. Sektör, Karşılaştırma...",
+    "detail": {
+      "competitorsAvg": "Rakip ort.",
+      "brand": "Marka",
+      "pts": "puan",
+      "noData": "Bu konu için henüz veri yok.",
+      "loadFailed": "Bu konu yüklenemedi",
+      "noBrandBody": "Önce üstteki değiştiriciden bir marka seçin.",
+      "loadErrorTitle": "Bu konu yüklenemedi",
+      "retry": "Tekrar dene",
+      "back": "Konular",
+      "notFound": "Konu bulunamadı",
+      "visibilityHint": "{mentions} yanıtta bahsedildi · {citations} yanıtta atıf aldı · {total} Prompt'un {visible} tanesinde göründü",
+      "brandMentions": "Marka bahsedilmeleri",
+      "positiveSentiment": "Olumlu duygu",
+      "trendTitle": "Görünürlük trendi",
+      "trendSub": "Bu konunun günlük ortalama görünürlüğü ve rakip ortalaması",
+      "sovTitle": "Platforma göre ses payı",
+      "sovSub": "Yanıt motorlarında marka ve rakipler",
+      "noPlatform": "Henüz platform verisi yok.",
+      "competitorsTitle": "Rakip karşılaştırması",
+      "competitorsSub": "Markanız ve bu konudaki doğrudan rakipler",
+      "competitorHint": "{total} Prompt'un {visible} tanesinde göründü · ort. skor %{score}",
+      "you": "SİZ",
+      "noCompetitors": "Henüz rakip bahsedilmesi yok.",
+      "performanceTitle": "Prompt performansı",
+      "performanceSub": "Bu konudaki en iyi ve en zayıf Prompt'lar (son 50 çalıştırma)",
+      "noResults": "Henüz Prompt sonucu yok.",
+      "top": "En iyiler",
+      "weak": "Geliştirilmeli",
+      "runs": "{count} çalıştırma",
+      "viewAll": "Bu konunun tüm Prompt sonuçlarını gör →"
+    },
+    "sortBy": "{column} sütununa göre sırala"
   },
   "contentEditor": {
     "publish": {
@@ -13103,7 +13537,7 @@
         "byAgent": "Bu adımı İçerik Ajanı gerçekleştirir",
         "byYou": "Bu adımı yalnızca siz gerçekleştirebilirsiniz",
         "raisesTitle": "Bunu ne yükseltir",
-        "cost": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}} · Bu ayki AI kullanımının %{percent} kadarı",
+        "cost": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}} · Bu ayki AI kullanımının {percent} kadarı",
         "costTime": "Yaklaşık {minutes, plural, one {# dakika} other {# dakika}}",
         "tipLine": "{state} →",
         "states": {
@@ -14138,6 +14572,10 @@
     },
     "title": "İçerik Fırsatları",
     "description": "AI tarafından oluşturulan yanıtlarda Görünürlük durumunuzu artırmaya yönelik AI destekli İçerik önerileri.",
+    "header": {
+      "title": "İçerik",
+      "pageSuffix": ": {page}"
+    },
     "opportunities": "Fırsatlar",
     "autoGeneratedHint": "Takip verileriniz geldikçe fırsatlar otomatik olarak oluşturulur.",
     "flowNote": {
@@ -14149,6 +14587,13 @@
     },
     "generating": "Oluşturuluyor…",
     "sendToWorkflow": "İş Akışına Gönder",
+    "connectWorkflow": "İş akışı bağla",
+    "sendConfirm": {
+      "title": "{count, plural, one {Bu fırsat} other {# fırsat}} iş akışınıza gönderilsin mi?",
+      "body": "{count, plural, one {Fırsat} other {Fırsatlar}} {host} adresindeki webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
+      "bodyNoHost": "{count, plural, one {Fırsat} other {Fırsatlar}} bağlı webhook'unuza gider ve iş akışınız hemen işleme alabilir.",
+      "send": "Gönder"
+    },
     "generateBrief": "Brief oluştur",
     "generatingBrief": "Brief oluşturuluyor…",
     "briefGenerated": "Brief oluşturuldu",
@@ -14194,7 +14639,7 @@
       "failed": "Bu fırsat dışa aktarılamadı. Lütfen tekrar deneyin."
     },
     "openInActions": "Aksiyon Merkezi'nde aç",
-    "sendAgain": "Tekrar Gönder",
+    "sendAgain": "İş Akışına Tekrar Gönder",
     "copyAllData": "Tüm Verileri Kopyala",
     "copiedToast": "Panoya kopyalandı",
     "copyError": "Panoya kopyalanamadı",
@@ -14300,7 +14745,7 @@
       "prompt": "Prompts tablosundaki bir prompttan önerildi",
       "action": "Aksiyon Merkezi içindeki bir görevden gönderildi"
     },
-    "new": "Yeni",
+    "new": "Yeni fırsatlar",
     "newDone": "{generated, plural, =0 {Yeni fırsat yok} one {1 fırsat oluşturuldu} other {# fırsat oluşturuldu}}{duplicates, plural, =0 {} one { · 1 yinelenen atlandı (sayılmadı)} other { · # yinelenen atlandı (sayılmadı)}}",
     "newNothing": "Yeni fırsat yok: eşleşen her ihtiyacın zaten bir fırsatı var.",
     "newNone": "Yeni fırsat yok",
@@ -14393,10 +14838,10 @@
     },
     "bulk": {
       "selected": "{count} seçildi",
-      "sendAll": "Tümünü Gönder",
-      "dismissAll": "Tümünü Yoksay",
+      "sendToWorkflow": "{count} fırsatı İş Akışına Gönder",
+      "dismissSelected": "{count} fırsatı yoksay",
       "dismissAllTitle": "Fırsatlar yoksayılsın mı?",
-      "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak.} other {Bu işlem # fırsatı yoksayacak.}} Bu işlem geri alınamaz.",
+      "dismissAllConfirm": "{count, plural, one {Bu işlem # fırsatı yoksayacak. Durum filtresindeki “Yoksayıldı” seçeneğinden geri yükleyebilirsiniz.} other {Bu işlem # fırsatı yoksayacak. Durum filtresindeki “Yoksayıldı” seçeneğinden geri yükleyebilirsiniz.}}",
       "deleteAll": "Sil",
       "deleteAllTitle": "Fırsatlar silinsin mi?",
       "deleteAllConfirm": "{count, plural, one {Bu işlem # fırsatı kalıcı olarak siler.} other {Bu işlem # fırsatı kalıcı olarak siler.}} Bu ayki fırsat hakkınızı geri vermez. Bunun yerine yoksaymak, fırsatları silmeden gözünüzün önünden kaldırır.",
@@ -14462,11 +14907,40 @@
       },
       "targetTitle": "Siteniz",
       "targetStats": "Son 30 günde {citations, plural, one {# AI atfı} other {# AI atfı}} · {sessions, plural, one {# oturum} other {# oturum}}",
+      "consideredTitle": "Değerlendirilen sayfalar ({count})",
+      "consideredHint": "Bu ihtiyaca zaten yanıt verebilecek sayfalarınız ve her birinin neden elendiği.",
       "assetsTitle": "Önerilen Varlıklar",
       "primaryAsset": "Birincil",
       "resultsTitle": "Sonuçlar",
       "resultsPending": "Tamamlandı. Tam bir dönem geçtikten sonra {date} tarihinden itibaren ölçülecek.",
-      "resultsUnavailable": "Bu fırsattan gönderilen aksiyonlar artık mevcut değil."
+      "resultsUnavailable": "Bu fırsattan gönderilen aksiyonlar artık mevcut değil.",
+      "notFound": "Fırsat bulunamadı.",
+      "backAria": "İçerik listesine dön",
+      "scoreBadge": "Skor: {score}",
+      "intents": {
+        "comparison": "Karşılaştırma",
+        "howTo": "Nasıl yapılır",
+        "whatIs": "Nedir",
+        "bestTop": "En iyi / Top",
+        "vsReview": "vs. / İnceleme",
+        "recommendation": "Öneri",
+        "problemSolving": "Sorun çözme",
+        "other": "Diğer"
+      },
+      "fanoutTitle": "Gözlemlenen fan-out sorguları",
+      "fanoutSearched": "Yanıt motorları {count} kez aradı",
+      "brief": {
+        "title": "İçerik brief'i",
+        "words": "~{count} kelime",
+        "cta": "CTA",
+        "limitTitle": "Aylık brief limitine ulaşıldı",
+        "limitBody": "Bu faturalama döneminde planınızdaki {limit} içerik brief'inin tümünü kullandınız. Daha yüksek limit için yükseltin ya da aboneliğiniz yenilenip kota sıfırlanana kadar bekleyin.",
+        "upgrade": "Planı yükselt",
+        "emptyTitle": "Henüz içerik brief'i yok",
+        "remaining": "Bu dönem {remaining}/{limit} brief kaldı",
+        "outline": "Brief taslağı",
+        "competitorInsights": "Rakip içgörüleri"
+      }
     },
     "webhook": {
       "title": "Webhook Ayarları",
@@ -14564,7 +15038,8 @@
     "newSignal": "Yeni sinyal algılandı",
     "newSignalScoreRose": "Daha önce tamamlandı ve fırsatı o zamandan bu yana büyüdü: puan {from} değerinden {to} değerine yükseldi.",
     "newSignalGainLost": "Daha önce tamamlandı ancak elde edilen kazanım korunamadı: bu prompt'lardaki Görünürlük çalışmadan sonra %{after} iken şu anda %{now}.",
-    "noWorkflowConnected": "Bağlı iş akışı yok."
+    "noWorkflowConnected": "Bağlı iş akışı yok.",
+    "selectBrand": "İçerik fırsatlarını görmek için bir marka seçin."
   },
   "traffic": {
     "chat": {
@@ -14630,6 +15105,7 @@
       "failed": "Dışa aktarma başarısız oldu. Lütfen tekrar deneyin.",
       "tooLarge": "Bu aralık {max} üzerinde ziyaret içeriyor ve tek seferde dışa aktarmak için çok fazla. Lütfen daha kısa bir aralık seçin.",
       "sheets": {
+        "aiValue": "Yapay zekâdan gelir",
         "filters": "Filtreler",
         "kpis": "KPI'lar",
         "trend": "Trend",
@@ -14647,6 +15123,11 @@
         "visits": "Ziyaretler"
       },
       "columns": {
+        "orders": "Siparişler",
+        "currency": "Para birimi",
+        "snippetConversions": "Dönüşümler (Ansvisor izleme)",
+        "revenuePerSession": "Oturum başına gelir",
+        "purchases": "Satın almalar",
         "setting": "Ayar",
         "metric": "Metrik",
         "value": "Değer",
@@ -14718,6 +15199,10 @@
         "platforms": "Platformlar"
       },
       "notes": {
+        "sameDays": "Karşılaştırma için aynı günler",
+        "googleOrganic": "Google organik",
+        "otherAssistants": "Diğer",
+        "noAiValue": "Henüz yapay zekâ ziyaretlerinden gelir veya dönüşüm yok",
         "lowSample": "Düşük örneklem: Bu dönemde veya bir öncekinde 30'dan az ziyaret",
         "new": "Yeni: Önceki dönemde ziyaret yok",
         "noPreviousPeriod": "Tüm zamanlar için önceki dönem bulunmuyor",
@@ -14833,6 +15318,15 @@
         "until": "{day} tarihine kadarki Google tıklamaları: Google yaklaşık iki gün gecikmeyle bildirir.",
         "legend": "Her çizgi, veri bulunan ilk gününde 100 değerinden başlar. AI Overviews ve AI Mode tıklamaları Google organik tıklamalarının bir parçasıdır ve ayrılamaz.",
         "markers": "Kesikli sarı çizgiler, Aksiyon Merkezi'ne aksiyonların geldiği veya Prompt'ların eklendiği günleri gösterir."
+      },
+      "titles": {
+        "24h": "AI Yönlendirme Trendi — Son 24 Saat",
+        "7d": "AI Yönlendirme Trendi — Son 7 Gün",
+        "30d": "AI Yönlendirme Trendi — Son 30 Gün",
+        "90d": "AI Yönlendirme Trendi — Son 90 Gün",
+        "all": "AI Yönlendirme Trendi — Tüm Zamanlar",
+        "custom": "AI Yönlendirme Trendi — {from} – {to}",
+        "plain": "AI Yönlendirme Trendi"
       }
     },
     "platforms": {
@@ -14888,6 +15382,84 @@
       "waitGa": "yaklaşık 15 dk",
       "waitGsc": "48 saate kadar",
       "unmapped": "Bu marka için bir mülk seçin"
+    },
+    "aiValue": {
+      "aiRevenue": "Yapay zekâ geliri",
+      "aiRevenueTip": "Bir yapay zekâ asistanından gelen ziyaretlerin geliri. Mülkünüz satın alma bildiriyorsa Google Analytics satın alma geliri (mülkün para biriminde); bildirmiyorsa izleme kodunun veya Shopify pikselinin bir yapay zekâ ziyaretine bağladığı siparişler, her para birimi ayrı. İkisi asla toplanmaz. Dönemlerden birinde 30 yapay zekâ oturumunun (5 siparişin) altında değişim gösterilmez.",
+      "revenueSub": "{purchases, plural, other {# satın alma}} · yapay zekâ oturumu başına {amount}",
+      "revenueSubNoSessions": "{purchases, plural, other {# satın alma}}",
+      "revenueNone": "{range} içinde yapay zekâ ziyaretlerinden satın alma yok · {sessions, plural, other {# yapay zekâ oturumu}}",
+      "ordersSub": "{orders, plural, other {# sipariş}}",
+      "ordersSubPerVisit": "{orders, plural, other {# sipariş}} · yapay zekâ ziyareti başına {amount}",
+      "ordersNone": "{range} içinde yapay zekâ ziyaretlerinden sipariş yok",
+      "ordersLine": "{source}: {orders, plural, other {# sipariş}}",
+      "ordersLineToday": "{source}: {orders, plural, other {# sipariş}} · bugün {today, number}",
+      "via": {
+        "shopify": "Shopify",
+        "tracking": "Ansvisor izleme",
+        "both": "Shopify ve Ansvisor izleme"
+      },
+      "freshGa": "Google Analytics · her gün güncellenir · {day} tarihine kadar veri",
+      "freshOrders": "{source} · canlı · son sipariş {when}",
+      "freshOrdersNone": "{source} · canlı",
+      "freshSnippet": "Ansvisor izleme · canlı · son dönüşüm {when}",
+      "freshSnippetNone": "Ansvisor izleme · canlı · henüz dönüşüm yok",
+      "demand": "Yapay zekâdan talep",
+      "demandTip": "Yapay zekâ ziyaretlerinden dönüşümler. Yapay zekâ ziyaretlerinden dönüşümler açıksa izleme kodunun kayıtları, formları, demo talepleri ve siparişleri, ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanarak; kapalıysa yapay zekâ oturumlarının Google Analytics önemli etkinlikleri. Bunlar farklı ölçümlerdir ve asla toplanmaz. Oran, önemli etkinlik içeren yapay zekâ oturumlarının payıdır; iki tarafta da 30 oturum ve 5 önemli etkinlik olunca Google organik ile karşılaştırılır.",
+      "demandRate": "Yapay zekâ oturumlarının {rate} kadarı dönüştü",
+      "demandRateVsOrganic": "Yapay zekâ oturumlarının {rate} kadarı dönüştü · Google organiğin {ratio} katı",
+      "demandSessions": "{sessions, plural, other {# yapay zekâ oturumunda}}",
+      "demandNone": "{range} içinde yapay zekâ ziyaretlerinden dönüşüm yok · {sessions, plural, other {# yapay zekâ oturumu}}",
+      "gaLine": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}} · yapay zekâ oturumlarının {rate} kadarı",
+      "gaLineNoRate": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}}",
+      "gaLineVsOrganic": "Google Analytics: {keyEvents, plural, other {# önemli etkinlik}} · {rate} · Google organiğin {ratio} katı",
+      "goals": {
+        "signup": "{count, plural, other {# kayıt}}",
+        "demo": "{count, plural, other {# demo talebi}}",
+        "order": "{count, plural, other {# sipariş}}",
+        "booking": "{count, plural, other {# rezervasyon}}",
+        "newsletter": "{count, plural, other {# bülten kaydı}}",
+        "custom": "{count, plural, other {# diğer dönüşüm}}"
+      },
+      "sendPurchases": "Google Analytics’ten satın alma gelirini gönderin",
+      "sendPurchasesQuestion": "Google Analytics’teki satın alma gelirini Ansvisor’a nasıl gönderirim?",
+      "section": {
+        "revenueTitle": "Yapay zekâdan gelir",
+        "demandTitle": "Yapay zekâdan talep",
+        "revenueSub": "Google Analytics’in yapay zekâ asistanlarından gelen oturumlarda kaydettiği satın alma geliri, {range} · her gün güncellenir, {day} tarihine kadar veri",
+        "ordersSub": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanan siparişler, {range} · {source}, canlı",
+        "demandSubGa": "Google Analytics’in yapay zekâ asistanlarından gelen oturumlarda kaydettiği önemli etkinlikler, {range} · her gün güncellenir, {day} tarihine kadar veri",
+        "demandSubSnippet": "Ziyaretçiyi ilk gönderen yapay zekâ asistanına bağlanan dönüşümler, {range} · Ansvisor izleme, canlı",
+        "byAssistant": "Asistana göre",
+        "byPage": "Açılış sayfasına göre",
+        "chartRevenue": "Asistana göre günlük yapay zekâ geliri",
+        "chartKeyEvents": "Asistana göre günlük yapay zekâ önemli etkinlikleri",
+        "chartConversions": "Asistana göre günlük yapay zekâ dönüşümleri",
+        "columns": {
+          "assistant": "Asistan",
+          "page": "Açılış sayfası",
+          "revenue": "Gelir",
+          "purchases": "Satın almalar",
+          "orders": "Siparişler",
+          "perSession": "Oturum başına",
+          "conversions": "Dönüşümler",
+          "keyEvents": "Önemli etkinlikler",
+          "rate": "Dönüşüm oranı",
+          "vsOrganic": "Google organiğe göre"
+        },
+        "other": "Diğer",
+        "lowSample": "Düşük örneklem",
+        "organicPerSession": "Google organik: aynı günlerde oturum başına {amount}.",
+        "organicNoRevenue": "Google organik aynı günlerde satın alma geliri kaydetmedi.",
+        "organicRate": "Google organik: aynı günlerde oturumların {rate} kadarı dönüştü.",
+        "currency": "Gelir, Google Analytics mülkünüzün para birimindedir.",
+        "ordersNote": "Değeri olan siparişler, her para birimi ayrı, asla toplanmaz.",
+        "chartCurrency": "Grafik {currency} gösterir; tablo tüm para birimlerini listeler.",
+        "sources": "Dönüşümler Ansvisor izlemeden, önemli etkinlikler ve oranlar Google Analytics’ten gelir. Asla toplanmaz.",
+        "pagesShown": "{total, plural, other {# açılış sayfasından}} ilk {shown, number}",
+        "footnote": "AI Overviews ve AI Mode ziyaretleri Google Analytics’te Google organik gibi görünür ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır.",
+        "footnoteSnippet": "AI Overviews ve AI Mode kendi yönlendiricisini göndermez ve dahil edilmez. Yönlendireni olmayan ziyaretler Doğrudan sayılır."
+      }
     },
     "sources": {
       "label": "Veri kaynakları",
@@ -14976,6 +15548,11 @@
           "what": "Fastly, istek günlüklerini HTTPS üzerinden Ansvisor'a gönderir; yalnızca doğrulanmış bir kullanıcı aracısına ve kaynak IP'ye sahip AI botları sayılır.",
           "cost": "AI botu olmayan istekler de dahil olmak üzere gelen tüm günlük kayıtları aylık ham günlük sınırına dahil edilir."
         },
+        "netlify_log_drain": {
+          "name": "Netlify log drain",
+          "what": "Netlify, sitenizin istek günlüklerini HTTPS üzerinden Ansvisor'a gönderir; yalnızca user agent'ı ve kaynak IP'si doğrulanmış AI botları sayılır.",
+          "cost": "Netlify log drain'leri Enterprise planlarındadır. AI botu olmayanlar dahil gelen tüm günlük kayıtları aylık ham günlük sınırına sayılır."
+        },
         "log_webhook": {
           "name": "Herhangi bir sunucu (webhook)",
           "what": "Herhangi bir sunucu veya CDN: günlük aktarıcınız erişim günlüğünüzü JSON satırları halinde gönderir; Ansvisor AI botlarını tutar ve gerisini eler.",
@@ -15003,6 +15580,11 @@
           "Fastly'de hizmetinizi açın ve bir HTTPS günlük kaydı uç noktası ekleyin.",
           "Aşağıdaki uç nokta URL'sini ayarlayın, POST kullanın, Content-Type değerini application/json yapın ve aşağıdaki özel başlığı ekleyin (Bearer değerine sahip Authorization).",
           "Newline delimited çıktısı ve özel günlük satırı biçimiyle JSON log entries seçeneğini belirleyin. Biçimi aşağıya yapıştırın, ardından hizmet yapılandırmasını etkinleştirin. Ansvisor, API uç noktası için Fastly'nin etki alanı denetim doğrulamasını otomatik olarak yanıtlar; bir DNS kaydı eklemenize gerek yoktur."
+        ],
+        "netlify_log_drain": [
+          "Netlify'da sitenizin Log drain'lerini açın (Enterprise planları) ve bir General HTTP endpoint drain ekleyin.",
+          "Aşağıdaki endpoint URL'sini girin, biçim olarak JSON seçin, ardından aşağıdaki özel Authorization başlığını ekleyin.",
+          "Ansvisor her kaydın user_agent, client_ip, url, status_code, timestamp ve country alanlarını okur ve yalnızca AI botlarını tutar."
         ],
         "log_webhook": [
           "Günlük ileticinizde (Vector, Fluent Bit, Logstash veya kendi betiğiniz), aşağıdaki uç noktaya POST isteği gönderen bir HTTP çıktısı ekleyin.",
@@ -15089,6 +15671,7 @@
       "noData": "{source} içinde bu aralık için veri yok",
       "showAllTime": "Tüm zamanları göster",
       "sections": {
+        "aiRevenue": "yapay zekâdan gelir",
         "aiShare": "Trafiğin AI payı",
         "engagedVisits": "etkileşimli ziyaretler",
         "keyEvents": "yapay zekadan gelen temel etkinlikler",
@@ -15130,18 +15713,18 @@
       "untracked": {
         "title": "Takip edilmeyen Google sorguları",
         "untilDay": "{day} tarihine kadar",
-        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google sorguları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir Prompt hakkı kullanır.",
-        "slotsLeft": "{count, plural, =0 {Planınızda hiç Prompt hakkı kalmadı.} other {Planınızda # Prompt hakkı kaldı.}}",
+        "legend": "Tıklama alan ancak takip edilen hiçbir Prompt tarafından kapsanmayan Google sorguları. Yapay zeka yanıtlarının sizi anıp anmadığını görmek için birini takip edin; her biri bir prompt konumu kullanır.",
+        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı.} one {Planınızda # prompt konumu kaldı.} other {Planınızda # prompt konumu kaldı.}}",
         "columns": {
           "query": "Sorgu",
           "clicks": "Tıklamalar",
           "impressions": "Gösterim"
         },
         "track": "Takip et",
-        "trackAll": "Tümünü takip et ({count})",
+        "trackThese": "Bu {count} sorguyu takip et",
         "count": "{shown} / {count} sorgu gösteriliyor · dışa aktarma tümünü içerir",
         "tracked": "{count, plural, other {# sorgu Prompt olarak takip ediliyor}}",
-        "planLimit": "{count, plural, one {# sorgu için başka bir prompt yuvası gerekiyor} other {# sorgu için daha fazla prompt yuvası gerekiyor}}: planınızdakiler tükendi.",
+        "planLimit": "{count, plural, one {# sorgu için başka bir prompt konumu gerekiyor} other {# sorgu için daha fazla prompt konumu gerekiyor}}: planınızdakiler tükendi.",
         "trackNotAllowed": "Yalnızca adminler ve yöneticiler prompt ekleyebilir.",
         "failed": "Bu sorgular yüklenemedi.",
         "noData": "Google Search Console'da bu marka için henüz sorgu bulunmuyor.",
@@ -15405,6 +15988,15 @@
         }
       }
     },
+    "tabs": {
+      "label": "AI Trafiği",
+      "overview": "Genel bakış",
+      "pages": "Sayfalar",
+      "conversions": "Dönüşümler",
+      "google": "Google Arama",
+      "bots": "AI botları",
+      "visits": "Ziyaretler"
+    },
     "page": {
       "subtitle": "Web sitenize AI kaynaklı ziyaretler",
       "range": "{start}–{end} / {total}",
@@ -15422,6 +16014,16 @@
         "time": "Zaman",
         "country": "Ülke"
       }
+    },
+    "range": {
+      "24h": "son 24 saat",
+      "7d": "son 7 gün",
+      "30d": "son 30 gün",
+      "90d": "son 90 gün",
+      "custom": "{from} – {to}",
+      "customFrom": "{from} tarihinden",
+      "customTo": "{to} tarihine kadar",
+      "selected": "seçilen dönem"
     }
   },
   "ads": {
@@ -15809,6 +16411,10 @@
     }
   },
   "prompts": {
+    "bulkResume": {
+      "uses": "Kalan {left} prompt konumunuzdan {count} tanesini kullanır",
+      "over": "{count} prompt konumu gerekiyor · planınızda {left} kaldı"
+    },
     "bulkPlatforms": {
       "bulkButton": "Platformlar",
       "bulkAdd": "Platform ekle",
@@ -15818,10 +16424,10 @@
       "modeRemove": "Kaldır",
       "platforms": "Platformlar",
       "title": "Platform ekle",
-      "lead": "Seçili {count} Prompt'u daha fazla platformda takip edin. Her Prompt konumu, her platformda bir takip slot'u kullanır. Bir Prompt'un beklediği platform yeniden çalışır.",
+      "lead": "Seçili {count} Prompt'u daha fazla platformda takip edin. Her prompt konumu, her platformda bir slot kullanır. Bir Prompt'un beklediği platform yeniden çalışır.",
       "removeTitle": "Platformları kaldır",
       "removeLead": "Seçili {count} Prompt'un bazı platformlardaki takibini durdurun. Slot'ları yeniden boşa çıkar.",
-      "none": "Eklenecek platform yok. Daha fazla platformda takip etmek için Ayarlar › Faturalama bölümünden takip slot'u ekleyin.",
+      "none": "Eklenecek platform yok. Daha fazla platformda takip etmek için Ayarlar › Faturalama bölümünden slot ekleyin.",
       "removeNone": "Seçili Prompt'lar, kaldırabileceğiniz hiçbir platformda çalışmıyor.",
       "free": "{count} boş",
       "previewAdd": "{count, plural, one {# Prompt değişecek} other {# Prompt değişecek}} · {unchanged} zaten sahip",
@@ -15834,26 +16440,34 @@
       "removed": "{count, plural, one {# Prompt'tan platform kaldırıldı} other {# Prompt'tan platform kaldırıldı}}",
       "saveFailed": "Platformlar değiştirilemedi. Lütfen tekrar deneyin."
     },
+    "room": {
+      "uses": "Kalan {left, plural, one {# prompt konumunuzdan} other {# prompt konumunuzdan}} {count, number} tanesini kullanır",
+      "split": "{now, number} tanesi şimdi takip edilir · {wait, plural, one {# tanesi} other {# tanesi}} bekler, plan dolu",
+      "full": "Planınızda prompt konumu kalmadı · {count, plural, one {bekler} other {# tanesinin tümü bekler}}",
+      "eachUses": "Takip ettiğiniz her biri bir prompt konumu kullanır · planınızda {left, number} kaldı",
+      "fullEach": "Planınızdaki prompt konumlarının tümü kullanımda: şimdi takip ettikleriniz bekleyen olarak kaydedilir.",
+      "savedWaiting": "Planınızdaki prompt konumlarının tümü kullanımda, bu yüzden bu bekleyen olarak kaydedilir."
+    },
     "waiting": {
-      "resultTitle": "{added} eklendi, {waiting} sıra bekliyor",
+      "resultTitle": "{added} eklendi, {waiting} bekliyor · plan dolu",
       "savedTitle": "{count, plural, one {Kaydedildi, ancak henüz takip edilmiyor} other {# Prompt kaydedildi, ancak henüz takip edilmiyor}}",
-      "body": "Planınızdaki Prompt kontenjanlarının tümü kullanımda olduğundan {count, plural, one {sıra bekliyor} other {sıra bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompts bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
+      "body": "Planınızdaki prompt konumlarının tümü kullanımda olduğundan {count, plural, one {bekliyor} other {bekliyorlar}}. {count, plural, one {Takip etmek} other {Onları takip etmek}} için Takip Edilen Prompts bölümünden daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya plan limitinizi artırın.",
       "open": "Takip Edilen Prompts'a Git",
-      "full": "Planınızdaki Prompt kontenjanlarının tümü kullanımda. Şimdi ekleyeceğiniz Prompts sıra bekliyor olarak kaydedilir ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmez.",
-      "overNote": "Plan limitinizi aşan {count, plural, one {# Prompt} other {# Prompt}}, sıra bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
-      "brandNote": "Planınızda {room} Prompt daha için yer var: Diğer {count} tanesi sıra bekliyor olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
-      "status": "Sıra bekliyor",
+      "full": "Planınızdaki prompt konumlarının tümü kullanımda. Şimdi ekleyeceğiniz Prompts bekleyen olarak kaydedilir ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmez.",
+      "overNote": "Plan limitinizi aşan {count, plural, one {# Prompt} other {# Prompt}}, bekleyen olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
+      "brandNote": "Planınız {room} Prompt daha takip edebilir: Diğer {count} tanesi bekleyen olarak kaydedilecek ve başka birini duraklatana ya da limitinizi artırana kadar takip edilmeyecektir.",
+      "status": "Bekliyor · plan dolu",
       "statusHint": "Kaydedildi ancak takip edilmiyor: Planınızdaki Prompt kontenjanlarının tümü doluydu",
-      "table": "Sıra bekleyen Prompts ({count})",
-      "none": "Eşleşen sıra bekleyen Prompt yok.",
+      "table": "Bekleyen Prompts · plan dolu ({count})",
+      "none": "Eşleşen bekleyen Prompt yok.",
       "cell": "Bekliyor",
-      "cellTip": "Bu Prompt planınızda yer açılmasını bekliyor, bu nedenle siz takip edene kadar hiçbir yerde sorulmaz.",
+      "cellTip": "Bu Prompt planınız dolu olduğu için bekliyor, bu nedenle siz takip edene kadar hiçbir yerde sorulmaz.",
       "track": "Takip et",
       "tracked": "Takip başlatıldı",
       "banner": {
-        "title": "{count, plural, one {# prompt yer bekliyor} other {# prompt yer bekliyor}}",
+        "title": "{count, plural, one {# prompt bekliyor · plan dolu} other {# prompt bekliyor · plan dolu}}",
         "body": "Kaydedildi ancak takip edilmiyor: Planınızın prompt konumlarının tümü kullanımda. Birini takip etmek için daha az ihtiyaç duyduğunuz bir prompt'u duraklatın veya limitinizi yükseltin.",
-        "bodyRoom": "{free, plural, one {Planınızda # yer boş} other {Planınızda # yer boş}}. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
+        "bodyRoom": "{free, plural, one {Planınızda # prompt konumu boş} other {Planınızda # prompt konumu boş}}. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
         "bodyUnlimited": "Planınızda bunlar için yer var. Bekleyen prompt'lar kendiliğinden başlamaz: Takip etmek için birini seçin.",
         "show": "Onları göster",
         "freeUp": "Yer aç",
@@ -15865,18 +16479,18 @@
       "dialog": {
         "pill": "Prompt limitine ulaşıldı · {used} / {max}",
         "title": "Kaydedildi ancak henüz takip edilmiyor",
-        "titlePaused": "Devam ettirmek için boş yer yok",
-        "titleRoom": "Artık bunun için yer var",
-        "waitingIs": "“{text}”, Takip Edilen Prompts içinde Yer Bekliyor olarak görünüyor.",
+        "titlePaused": "Planınız dolu olduğu için devam ettirilemiyor",
+        "titleRoom": "Artık bunun için bir prompt konumu boş",
+        "waitingIs": "“{text}”, Takip Edilen Prompts içinde Bekliyor · plan dolu olarak görünüyor.",
         "pausedIs": "“{text}” duraklatıldı.",
         "limit": "{plan} planınız en fazla {max} prompt konumunu takip eder ve {full, select, yes {{max} konumun tümü} other {{used} tanesi}} kullanımda.",
-        "needs": "{count} konumda takip ediliyor, bu nedenle {count} yere ihtiyacı var.",
+        "needs": "{count} konumda takip ediliyor, bu nedenle {count} prompt konumuna ihtiyacı var.",
         "howStarter": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya daha üst bir plana geçin.",
         "howContact": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya limitinizi artırmak için bizimle iletişime geçin.",
         "howGrowth": "Takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın veya planınıza daha fazla takip ekleyin.",
         "room": "Planınızda bunun için yer var. Bekleyen Prompts kendiliğinden başlamaz, bu yüzden takip etmenizi bekliyor.",
         "candidates": "Duraklatabileceğiniz Prompts",
-        "candidatesMany": "Duraklatabileceğiniz Prompts: {count} yer açmaya yetecek kadar seçin",
+        "candidatesMany": "Duraklatabileceğiniz Prompts: {count} prompt konumu boşaltmaya yetecek kadar seçin",
         "order": "Önce en az faydalı olanlar: talep düşük ve yapay zeka adınızı burada nadiren anıyor. Duraklatılan Prompts geçmişini korur ve limitinize dahil edilmez.",
         "noCandidates": "Duraklatabileceğiniz takip edilen bir Prompt yok. Daha üst bir plana geçin veya bekletmeye devam edin.",
         "demand": {
@@ -15899,16 +16513,16 @@
         "loadFailed": "Prompts okunamadı.",
         "retry": "Yeniden deneyin",
         "swapped": "{count, plural, =0 {Şimdi “{text}” takip ediliyor} one {1 Prompt duraklatıldı. Şimdi “{text}” takip ediliyor} other {# Prompt duraklatıldı. Şimdi “{text}” takip ediliyor}}",
-        "notEnough": "Yeterli boş yer yok",
+        "notEnough": "Yeterli boş prompt konumu yok",
         "failed": "Takip edilemedi",
         "restored": "Seçtiğiniz Prompts tekrar takip ediliyor.",
         "notRestored": "Seçtiğiniz bazı Prompts hâlâ duraklatılmış olabilir. Takip Edilen Prompts bölümünü kontrol edin."
       },
       "today": {
-        "line": "{count, plural, one {# Prompt yer bekliyor.} other {# Prompt yer bekliyor.}}",
-        "freeUp": "Yer açın",
+        "line": "{count, plural, one {# Prompt bekliyor · plan dolu.} other {# Prompt bekliyor · plan dolu.}}",
+        "freeUp": "Yer aç",
         "seeGrowth": "Growth planına bakın",
-        "room": "{free, plural, one {# yer boş} other {# yer boş}} · {count, plural, one {# Prompt yer bekliyor} other {# Prompt yer bekliyor}}.",
+        "room": "{free, plural, one {# prompt konumu boş} other {# prompt konumu boş}} · {count, plural, one {# Prompt bir konum bekliyor} other {# Prompt bir konum bekliyor}}.",
         "roomUnlimited": "Planınızda yer var · {count, plural, one {# Prompt sizi bekliyor} other {# Prompt sizi bekliyor}}.",
         "track": "Bekleyen bir Prompt'u takip et"
       }
@@ -15928,7 +16542,7 @@
     "visibilityDegraded": "Görünürlük verileri geçici olarak kullanılamıyor; Promptlar bunlar olmadan gösteriliyor.",
     "positions": {
       "slots": {
-        "note": "Henüz planınızda yok · {platform} sonuçlarını ve konumlarını takip etmek için takip slot'ları ekleyin.",
+        "note": "Henüz planınızda yok · {platform} sonuçlarını ve konumlarını takip etmek için slot ekleyin.",
         "add": "Slot ekle"
       },
       "answers": "{count, plural, one {# yanıt} other {# yanıt}}",
@@ -15941,14 +16555,46 @@
       "notMentioned": "Bahsedilmedi",
       "notMentionedTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} hiçbirinde bahsedilmedi",
       "citedOnly": "Yalnızca atıf yapıldı",
-      "citedOnlyTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} {cited} tanesinde atıf yapıldı, hiçbirinde adı geçmedi"
+      "citedOnlyTitle": "Bu dönemdeki {count, plural, one {# yanıtın} other {# yanıtın}} {cited} tanesinde atıf yapıldı, hiçbirinde adı geçmedi",
+      "dot": {
+        "early": "erken anıldı",
+        "late": "daha aşağıda anıldı",
+        "mentioned": "anıldı, pozisyon bilinmiyor",
+        "missing": "anılmadı",
+        "no_runs": "çalıştırma yok",
+        "missingRate": "anılmadı · {runs, plural, one {{runs} çalıştırmanın} other {{runs} çalıştırmanın}} {mentioned} tanesinde anıldı",
+        "withAverage": "{label} (#{avg})"
+      }
     },
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
+    "textView": {
+      "label": "Prompt metni",
+      "full": "Tam metin",
+      "fullHint": "Her Prompt'u tam göster",
+      "compact": "Kısa",
+      "compactHint": "Her Prompt iki satırda kesilir; kalanı için üzerine gelin"
+    },
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
     "similarTopics": {
       "aiTitle": "Tahmini AI Hacmi",
-      "aiSub": "Promptlar genelinde aylık AI aramaları"
+      "aiSub": "Promptlar genelinde aylık AI aramaları",
+      "title": "Benzer konular",
+      "cardHint": "En çok aranan anahtar kelime kümeleri (tüm Prompt'larda)",
+      "seeAll": "Tümünü gör",
+      "keywordIn": "{keyword} ({count} Prompt'ta)",
+      "noKeywords": "Henüz anahtar kelime verisi yok",
+      "back": "Hacimlere dön",
+      "description": "Analiz edilen Prompt'lar genelinde toplanmış anahtar kelime kümeleri.",
+      "clustersTitle": "Konu kümeleri",
+      "clustersSub": "benzersiz anahtar kelime",
+      "googleTitle": "Google hacmi",
+      "googleSub": "Prompt'lar genelinde aylık arama",
+      "allTitle": "Tüm benzer konular",
+      "search": "Konu ara...",
+      "googleColumn": "Google hacmi",
+      "topPrompt": "En iyi Prompt",
+      "empty": "Benzer konu bulunamadı."
     },
     "volumesFailed": {
       "title": "Hacim verileri yüklenemedi.",
@@ -15960,14 +16606,39 @@
       "totalSub": "{google} Google aramasından",
       "averageTitle": "Ort. AI Hacmi",
       "averageSub": "Prompt başına",
-      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × %{rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
+      "chartCaption": "Tüm konu kümeleri genelinde tahmini toplam AI yanıtlı sorgular (Google hacmi × {rate} AI benimseme oranı); yanıt motoru payına göre dağıtılmıştır: Google AI Overviews, Google AI Mode ve bağımsız sohbet botları.",
       "googleColumn": "Google Hacmi (ana terimler)",
       "googleTip": "DataForSEO'dan alınan, prompt ile ilgili ana terimlerin aylık Google aramaları: arama verisi olanların medyanı. Kendi kelimeleri değil: uzun bir soru yazıldığı haliyle çok daha az aranır.",
       "aiColumn": "Tahmini AI Hacmi",
       "aiTip": "Bir aralık olarak tahmini aylık AI aramaları: ilgili anahtar kelimelerin Google aramaları × AI benimseme oranı. Güvenilirlik düşük olduğunda gri renkte gösterilir.",
       "footnote": "* Tahmini AI Hacmi bir tahmindir ve bir aralık olarak gösterilir: prompt ile ilgili anahtar kelimelerin medyan Google aramaları × AI benimseme oranı. Kaynakları, güvenilirliği ve tarihi görmek için aralığın üzerine gelin. Ölçülen bir sayı değil, planlama amaçlıdır.",
       "opportunityVolumeTip": "En yüksekten başlayarak tahmini aylık AI aramaları. Düşük güvenilirlikli tahminler tek başlarına listelenmez.",
-      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz."
+      "opportunityLevelTip": "Tahmini AI hacmine göre fırsat seviyesi: Yüksek = {high}+/ay, Orta = {min}–{high}/ay. Düşük güvenilirlikli bir tahmin tek başına bir seviye almaz.",
+      "analyzing": "Analiz ediliyor...",
+      "analyzingProgress": "Analiz ediliyor {done}/{total}...",
+      "analysesLeft": "{remaining}/{limit} analiz kaldı",
+      "refreshing": "Yenileniyor...",
+      "refresh": "Hacimleri yenile",
+      "reanalyze": "Anahtar kelimeleri yeniden analiz et",
+      "analyzeNew": "Yeni Prompt'ları analiz et",
+      "emptyTitle": "Henüz hacim verisi yok",
+      "emptyHint": "Prompt'larınızın arama hacmi verisini almak için \"Hacimleri analiz et\"e tıklayın.",
+      "emptyNoPrompts": "Önce markanıza Prompt ekleyin, sonra hacimlerini analiz edin.",
+      "analyze": "Hacimleri analiz et",
+      "limitReached": "Aylık analiz limitine ulaşıldı. Aboneliğiniz yenilendiğinde sıfırlanır.",
+      "analysesRemaining": "Bu ay {remaining}/{limit} analiz kaldı",
+      "analyzedTitle": "Analiz edilen Prompt'lar",
+      "analyzedSub": "{count} anahtar kelime genelinde",
+      "adoptionTitle": "AI benimseme oranı",
+      "adoptionSub": "Google arama hacminin",
+      "intent": "Niyet",
+      "intentTip": "AI analizinin tespit ettiği arama niyeti. Farklı niyetler, kullanıcıların sorgularını nasıl kurduğunu gösterir.",
+      "intentTipShort": "Tespit edilen arama niyeti.",
+      "opportunityTitle": "Yüksek fırsatlı Prompt'lar",
+      "opportunitySub": "Tahmini AI arama talebi en yüksek Prompt'lar",
+      "opportunity": "Fırsat",
+      "levelHigh": "Yüksek",
+      "levelMedium": "Orta"
     },
     "totalVolume": "Toplam Hacim",
     "trending": "Trend Olanlar",
@@ -15984,6 +16655,12 @@
         "confirm": "Tümünü temizle",
         "cancel": "İptal"
       },
+      "addAllConfirm": {
+        "title": "{count, plural, one {# öneri} other {# öneri}} takip edilen Prompt'larınıza eklensin mi?",
+        "body": "Her biri markanızın konumunda takip edilir, bu yüzden planınızın prompt konumlarından birini kullanır.",
+        "confirm": "{count, number} tanesini ekle",
+        "cancel": "İptal"
+      },
       "clearAllPartial": "{count, plural, one {# öneri} other {# öneri}} kapatılamadı. Tekrar deneyin.",
       "clearAllFailed": "Öneriler temizlenemedi. Tekrar deneyin.",
       "catalog": {
@@ -15996,11 +16673,16 @@
         "categoryLabel": "Kataloğunuzdaki kategori: {category}"
       },
       "addAll": "Tümünü Ekle",
+      "newSuggestions": "Yeni öneriler",
+      "generatingSuggestions": "Oluşturuluyor…",
       "addingAll": "Ekleniyor…",
       "addAllTitle": "Aşağıda listelenen tüm önerileri takip edilen prompt'larınıza ekleyin",
       "addAllDone": "{count, plural, one {Takip listenize # prompt eklendi} other {Takip listenize # prompt eklendi}}",
       "addAllHandled": "Bu öneriler zaten eklendi veya kapatıldı",
       "addAllFailed": "Öneriler eklenemedi",
+      "addOne": "Takip edilen Prompt'lara ekle",
+      "addOneDone": "Prompt takip listenize eklendi",
+      "addOneFailed": "Prompt eklenemedi",
       "openTracked": "Takip Edilen Prompts'a Git",
       "closeLimitNote": "Kapat",
       "include": "Bu prompt'u dahil et",
@@ -16073,21 +16755,97 @@
         "addFailed": "Prompt'lar eklenemedi. Tekrar deneyin.",
         "trackingNow": "Şimdi takip ediliyor.",
         "trackingNext": "İlk yanıtlarını bir sonraki takip çalıştırmasında alacaklar."
-      }
+      },
+      "evidence": {
+        "aiAssistants": "AI asistanları",
+        "aiLabel": "AI trafiği · {sessions} oturum",
+        "aiTooltip": "{engines} son 28 günde {page} sayfasına {sessions} ziyaret gönderdi. Bu konu bir AI motoru tarafından yanıtlanabiliyor ve siz zaten bir aday kaynaksınız; çevresinde bir Prompt takip etmek tesadüfü ölçülen bir pozisyona çevirir.",
+        "earnsRevenue": "{amount} gelir",
+        "earnsConversions": "{count} dönüşüm",
+        "rankLabel": "{by, select, revenue {gelire} other {dönüşüme}} göre #{rank}",
+        "blindTooltip": "{page}, son 28 günde {sessions} oturumdan {earns} üretti ve takip ettiğiniz hiçbir şey bunu bir AI yanıtında göstermezdi. Bir asistana bunu soran kişi sizi bulamaz."
+      },
+      "gscBadges": {
+        "protect_traffic": {
+          "label": "Trafiği koru",
+          "tooltip": "Bu sorgu bugün sitenize gerçek tıklamalar getiriyor. İnsanlar aynı soruları giderek daha çok AI asistanlarına soruyor; zaten kazandığınız trafiği AI yanıtları aşındırmasın diye takip edin."
+        },
+        "capture_demand": {
+          "label": "Talebi yakala",
+          "tooltip": "İnsanlar bunu Google'da çok arıyor ve sonuçlarda görünüyorsunuz, ama neredeyse kimse tıklamıyor. AI yanıtlarında atıf almak, kanıtlanmış bu talebi yakalamak için ikinci bir şans."
+        },
+        "low_competition": {
+          "label": "Düşük rekabet",
+          "tooltip": "Bu terimde reklamveren rekabeti düşük; AI asistanlarının atıf yaptığı yanıt olmak burada ucuz bir kazanç."
+        }
+      },
+      "sources": {
+        "gscTip": "Google Search Console verinizden: \"{query}\" sorgusu son 28 günde {impressions} gösterim aldı.",
+        "dataForSeoTip": "DataForSEO bu sorgunun reklamveren rekabetini {index}/100 olarak puanladı.",
+        "gaTip": "Google Analytics'inizden: URL'sinden veya ürün adından değil, sayfanın kendisinden okunarak {page} sayfasından türetildi.",
+        "gaTipTitled": "Google Analytics'inizden: URL'sinden veya ürün adından değil, sayfanın kendisinden okunarak \"{title}\" ({page}) sayfasından türetildi.",
+        "agentsTip": "Ansvisor tarafından markanızdan, zaten takip ettiğiniz Prompt'lardan ve AI yanıtlarınızda atıf alan rakiplerden yola çıkılarak yazıldı."
+      },
+      "filters": {
+        "all": "Tüm kaynaklar",
+        "data": "Verilerinizden",
+        "gsc": "Google Search Console",
+        "ga": "Google Analytics (GA4)",
+        "agents": "Yalnızca Ansvisor Ajanları"
+      },
+      "notice": {
+        "join": "{first} ve {last}",
+        "ready": "{names} verileriniz hazır. Bu öneriler veriler gelmeden önce üretildi; dahil etmek için yenilerini üretin.",
+        "waiting": "{names} bağlandı ve ilk senkronizasyonu sürüyor. Bitince, genellikle birkaç dakika içinde, ondan öneriler gelecek."
+      },
+      "refreshed": "Öneriler yenilendi",
+      "dismissFailed": "Reddedilemedi",
+      "title": "Prompt önerileri",
+      "description": "Verilerinize ve sektör trendlerine dayalı AI destekli öneriler.",
+      "clearAllTitle": "Aşağıda listelenen her öneriyi reddet",
+      "clearAll": "Tümünü temizle",
+      "generateNew": "Yeni öneriler üret",
+      "emptyTitle": "Şu an öneri yok",
+      "emptyBody": "Markanıza ve rakip hareketlerine göre yeni Prompt fikirleri üretmek için yenile'ye tıklayın.",
+      "generate": "Öneri üret",
+      "source": "Kaynak",
+      "noMatch": "Bu filtreye uyan öneri yok.",
+      "impressions": "{impressions} gösterim/ay",
+      "dismissOne": "Öneriyi reddet"
     },
     "topicSuggestions": {
       "catalog": {
         "badge": "Kataloğunuz",
         "tooltip": "Ürün kataloğunuzdan önerildi: Henüz hiçbir konunuzun kapsamadığı ve stokta ürünleri bulunan bir kategori.",
         "evidence": "Kataloğunuzun “{category}” kategorisinden: Stokta {inStock, plural, one {# ürün} other {# ürün}} var ve henüz hiçbir konu bunu kapsamıyor."
-      }
+      },
+      "refreshed": "Konu önerileri yenilendi",
+      "refreshFailed": "Yenilenemedi",
+      "added": "\"{name}\" konularınıza eklendi",
+      "addFailed": "Eklenemedi",
+      "title": "Konu önerileri",
+      "info": "Markanız için AI tarafından üretilen konu fikirleri. Zaten takip ettiğiniz konular ve reddettiğiniz fikirler bir daha çıkmaz.",
+      "noNewIdeas": "yeni fikir yok — genişlet",
+      "expandHint": "AI konu fikirleri için genişlet",
+      "refresh": "Yenile",
+      "refreshLabel": "Konu önerilerini yenile",
+      "more": "{count, plural, one {# öneri daha} other {# öneri daha}}",
+      "fewer": "Daha az göster",
+      "emptyBody": "Markanıza ve sektörünüze uygun AI konu fikirleri üretin. Zaten takip ettiğiniz konular otomatik hariç tutulur.",
+      "emptyBodyReadOnly": "Bu marka için henüz konu önerisi üretilmedi.",
+      "addOne": "Takip edilen konulara ekle"
     },
     "header": {
       "title": "Prompts",
+      "summary": {
+        "tracked": "{count, plural, other {# takip ediliyor}}",
+        "locationsLeft": "{count, plural, =0 {Planınızda prompt konumu kalmadı} one {Planınızda # prompt konumu kaldı} other {Planınızda # prompt konumu kaldı}}"
+      },
       "tabs": {
         "prompts": "Prompts",
         "fanout": "Sorgu Fan-out",
-        "insights": "İçgörüler"
+        "fanouts": "Fan-out'lar",
+        "volumes": "Hacimler"
       },
       "addPrompt": "Prompt ekle",
       "moreActions": "Diğer işlemler",
@@ -16097,7 +16855,6 @@
       "locationsUsed": "{used} / {limit} prompt konumu kullanıldı",
       "planEnded": "Planınız sona erdi: bir plan seçene kadar Prompt'lar takip edilmez",
       "view": {
-        "label": "Prompt listesi",
         "tracked": "Takip Edilenler",
         "suggestions": "Öneriler"
       },
@@ -16148,12 +16905,20 @@
     },
     "guide": {
       "title": "En iyi Prompt'lar nasıl bulunur ve yanıtlarda nasıl konumlanılır",
-      "description": "Bunları bir kez yapın, sonra Önerileri her gün kontrol edin. Her adım yeni sekmede açılır, böylece bu rehber burada kalır.",
+      "description": "Bunları bir kez yapın, sonra Önerileri her gün kontrol edin. Her adım bunun yanındaki tek bir sekmede açılır, böylece rehber burada kalır. Size uymayan bir adımı atlayın.",
       "progress": "{done}/{total} tamamlandı",
       "progressLabel": "Tamamlanan adımlar",
       "done": "Tamamlandı",
       "comingSoon": "Yakında",
       "footer": "Chat'ten bir adımı sizin yerinize yapmasını isteyin: “Search Console'umu bağla”.",
+      "skip": "Atla",
+      "markDone": "Tamamlandı olarak işaretle",
+      "skipped": "Atlandı",
+      "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
+      "finishedTitle": "Rehberi tamamladınız",
+      "finishedText": "Yeni Prompt'lar için Önerileri her gün kontrol etmeye devam edin.",
+      "finish": "Bitir",
+      "close": "Rehberi kapat",
       "steps": {
         "gsc": {
           "title": "Google Search Console'u bağlayın",
@@ -16222,7 +16987,7 @@
     },
     "usage": {
       "slots": {
-        "title": "Takip slot'ları",
+        "title": "Slot'lar",
         "add": "Slot ekle",
         "usage": "{used} / {limit}",
         "unlimited": "{used} · sınırsız",
@@ -16299,7 +17064,7 @@
     "fanout": {
       "engines": "Arama Motorları",
       "allEngines": "Tüm arama motorları",
-      "share": "Yanıtların %{percent}'i",
+      "share": "Yanıtların {percent}'i",
       "noneSince": "{date} tarihinden beri yok",
       "noneInWindow": "bu aralıkta yok",
       "notShared": "paylaşılmadı",
@@ -16307,13 +17072,42 @@
       "silentTitleNoDate": "{engine} genellikle yanıtlarının arkasındaki aramaları paylaşır, ancak bu aralıkta hiçbiri gelmedi.",
       "silentBody": "Yanıtları her zamanki gibi takip edilmeye devam ediyor; yalnızca arama listesi eksik.",
       "notSharedNote": "{engines} yanıtlarının arkasındaki aramaları paylaşmaz, bu nedenle burada görünemezler.",
+      "notSharedAbout": "Bu motorlar neden listelenmiyor",
       "enginesLegend": "Renkli: Bu Prompt için bu aralıkta paylaşılan aramalar. Soluk: Takip ediliyor ancak hiçbiri paylaşılmadı.",
       "engineEmptyTitle": "{range} aralığında {engine} araması yok",
       "engineEmptyBody": "{engine} genellikle yanıtlarının arkasındaki aramaları paylaşır. Daha uzun bir tarih aralığı deneyin.",
+      "about": "Query Fan-out hakkında",
+      "byPromptShort": "Takip ettiğiniz Prompt'lar, yanıtlarının gerçekte tetiklediği alt sorgulara göre gruplanır. Fan-out'unu görmek için bir Prompt'u açın.",
+      "byPromptLong": "Takip ettiğiniz Prompt'lar, yanıtlarının gerçekte tetiklediği alt sorgulara göre gruplanır; gözlenen fan-out'u görmek için bir Prompt'u açın. \"Fan-out'lu yanıtlar\", o Prompt'un takipteki yanıtlarından kaçının canlı arama yaptığını gösterir.",
+      "frequencyShort": "Yanıt motorlarının en sık çalıştırdığı alt sorgular ({range}); gözlemlenmiş, asla tahmin değil. Herhangi birini + ile takip edin.",
+      "frequencyLong": "Yanıt motorlarının yanıtlarınızı oluştururken gerçekte çalıştırdığı alt sorgular ({range}); gözlemlenmiş, asla tahmin değil. En sık aranandan başlayarak sıralanır. Kendi görünürlüğünü ölçmek için herhangi birini + ile takip edin.",
       "sourceNote": "Perplexity artık takip edilmiyor ve Bing AI Mode aramalarını paylaşmıyor; bu yüzden bunlar yalnızca bazı günlerde paylaşan ChatGPT'den gelir. Öncekine göre daha az sayıdalar.",
       "emptyTitle": "Henüz yakalanan fan-out yok",
       "emptyBody": "ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır. Google AI Overviews, AI Mode ve Gemini bunları paylaşmaz. Bu motorlar Prompt'larınız için çalıştığında aramalar burada görünecektir.",
-      "coverageTooltip": "Bu aralıktaki izlenen {total} yanıttan {withFanout} tanesi motorun yaptığı aramalarla birlikte geldi. ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır."
+      "coverageTooltip": "Bu aralıktaki izlenen {total} yanıttan {withFanout} tanesi motorun yaptığı aramalarla birlikte geldi. ChatGPT aramalarından bazı günlerde örneklem alınır ve ChatGPT API arama yaptığında bunları paylaşır.",
+      "tracked": "Takip edilen Prompt olarak eklendi",
+      "trackFailed": "Bu sorgu takip edilemedi. Tekrar deneyin.",
+      "trackedBadge": "Takipte",
+      "trackQuery": "“{query}” sorgusunu Prompt olarak takip et",
+      "loadFailed": "Sorgu fan-out yüklenemedi — tekrar deneyin.",
+      "byPrompt": "Prompt'a göre",
+      "highFrequency": "Yüksek sıklık",
+      "truncated": "Bu markanın bu aralıkta tek okumanın kapsadığından fazla takipli yanıtı var; en yeniler eksik, bu yüzden buradaki sayılar ve kapsam alt sınırdır.",
+      "searchSubQueries": "Alt sorgu ara…",
+      "noSubQueryMatch": "Aramanıza uyan alt sorgu yok",
+      "noPromptMatch": "Aramanıza uyan Prompt yok",
+      "noAnswersInRange": "{range} aralığında takipli yanıt yok",
+      "columns": {
+        "subQuery": "Alt sorgu",
+        "engine": "Motor",
+        "timesSearched": "Aranma sayısı",
+        "sourcedPrompts": "Kaynaklı Prompt'lar",
+        "track": "Takip et",
+        "answersWithFanout": "Fan-out'lu yanıtlar",
+        "subQueries": "Alt sorgular"
+      },
+      "showFanout": "\"{prompt}\" için fan-out'u göster",
+      "hideFanout": "\"{prompt}\" için fan-out'u gizle"
     },
     "bulkTags": {
       "bulkButton": "Etiketler",
@@ -16482,10 +17276,10 @@
       "allShown": "Gösterilen tüm ({count, plural, one {# Prompt} other {# Prompt}})",
       "promptsCount": "{count, plural, one {# Prompt} other {# Prompt}}",
       "usage": "Plan kullanımı",
-      "usageLine": "{used} → {after} / {max} takip edilen konum",
-      "unlimited": "{used} → {after} takip edilen konum · planınızda sınır yok",
-      "usageHint": "Her konumdaki her Prompt, planınızda her gün kontrol edilen bir takip edilen konum sayılır. Duraklatılan Prompt'lar sayılmaz.",
-      "over": "Bunun için {adding, plural, one {# takip edilen konum daha gerekiyor} other {# takip edilen konum daha gerekiyor}}; {plan} planınızda {left, plural, =0 {hiç kalmadı} one {# adet kaldı} other {# adet kaldı}}.",
+      "usageLine": "{used} → {after} / {max} prompt konumu",
+      "unlimited": "{used} → {after} prompt konumu · planınızda sınır yok",
+      "usageHint": "Her konumdaki her Prompt, planınızda her gün kontrol edilen bir prompt konumu sayılır. Duraklatılan Prompt'lar sayılmaz.",
+      "over": "Bunun için {adding, plural, one {# prompt konumu daha gerekiyor} other {# prompt konumu daha gerekiyor}}; {plan} planınızda {left, plural, =0 {hiç kalmadı} one {# adet kaldı} other {# adet kaldı}}.",
       "overHint": "Daha az Prompt veya konum seçin. {plan, select, starter {Ya da planınızı yükseltin veya özel bir plan için bizimle iletişime geçin.} growth {Ya da planınıza daha fazla takip ekleyin.} other {Ya da limitinizi artırmak için bizimle iletişime geçin.}}",
       "nothing": "Bu Prompt'lar zaten bu konumlarda takip ediliyor.",
       "cityBlocked": "Bu Prompt'ların hiçbiri bir şehirden yanıt veren bir motor (Google AI Mode, AI Overviews veya bir API modeli) çalıştırmıyor. Önce Prompt'lara bu motorlardan birini ekleyin.",
@@ -16494,7 +17288,7 @@
       "cancel": "İptal",
       "submit": "{count, plural, =0 {Bu konumlarda} one {# konumda} other {# konumda}} takip et",
       "done": "{count, plural, one {# Prompt} other {# Prompt}} artık yeni konumlarda takip ediliyor. İlk sonuçlar 24 saat içinde, bir sonraki günlük çalıştırmayla gelir.",
-      "removePreview": "{count, plural, one {# Prompt'tan} other {# Prompt'tan}} {removed, plural, one {# takip edilen konumu} other {# takip edilen konumu}} kaldırır · {freed, plural, one {# plan konumunu} other {# plan konumunu}} serbest bırakır",
+      "removePreview": "{count, plural, one {# Prompt'tan} other {# Prompt'tan}} {removed, plural, one {# prompt konumunu} other {# prompt konumunu}} kaldırır · planınızda {freed, number} yer açar",
       "removeBlocked": "{count, plural, one {# Prompt} other {# Prompt}} yalnızca bu konumlarda takip edildiğinden {count, plural, one {bunları korur} other {bunları korur}}: bir Prompt için en az bir konum gerekir.",
       "removeNothing": "Bu Prompt'ların hiçbiri bu konumlarda takip edilmiyor.",
       "removeNoPrompts": "Bu konumlarda takibi durdurulacak Prompt'ları seçin.",
@@ -16758,7 +17552,281 @@
       "done": "Tamamlandı",
       "set": "Durumu ayarla",
       "setLabel": "Çalışma durumunu ayarla",
-      "none": "Durum yok"
+      "none": "Durum yok",
+      "updateFailed": "Durum güncellenemedi"
+    },
+    "detail": {
+      "presets": {
+        "24h": "24 sa",
+        "7d": "7g",
+        "30d": "30g",
+        "90d": "90g"
+      },
+      "unknownModel": "Bilinmiyor",
+      "sentiment": {
+        "positive": "olumlu",
+        "neutral": "nötr",
+        "negative": "olumsuz"
+      },
+      "active": "Aktif",
+      "paused": "Duraklatıldı",
+      "lastRun": "Son çalıştırma: {time}",
+      "loadFailed": "Prompt ayrıntıları yüklenemedi",
+      "errorTitle": "Bu Prompt yüklenemedi",
+      "retry": "Tekrar dene",
+      "notFoundTitle": "Prompt bulunamadı",
+      "notFoundBody": "Bu Prompt silinmiş veya hiç var olmamış olabilir.",
+      "goBack": "Geri dön",
+      "statusUpdateFailed": "Durum güncellenemedi",
+      "opportunitiesLoadFailed": "İçerik fırsatları yüklenemedi",
+      "kpi": {
+        "visibility": "Görünürlük — {total, plural, one {# yanıtın} other {# yanıtın}} {mentioned} tanesinde bahsedildi, {cited} tanesinde atıf yapıldı",
+        "mentions": "Bahsedilmeler",
+        "citations": "Atıflar"
+      },
+      "results": {
+        "title": "Platform Sonuçları",
+        "summary": "Platform ve modele göre gruplanmış {count, plural, one {# sonuç} other {# sonuç}}.",
+        "empty": "Bu Prompt için henüz takip sonucu yok.",
+        "emptyRange": "Seçilen tarih aralığında sonuç yok.",
+        "showAll": "Tüm verileri göster"
+      },
+      "group": {
+        "runs": "{count, plural, one {# çalıştırma} other {# çalıştırma}}",
+        "mentions": "Bahsedilmeler",
+        "citations": "Atıflar",
+        "runsHeading": "Çalıştırmalar",
+        "mentionCount": "{count, plural, one {<n>#</n><l> bahsedilme</l>} other {<n>#</n><l> bahsedilme</l>}}",
+        "citationCount": "{count, plural, one {<n>#</n><l> atıf</l>} other {<n>#</n><l> atıf</l>}}",
+        "showResponse": "Yanıtı göster",
+        "hideResponse": "Yanıtı gizle",
+        "openFullPage": "Tam sayfada aç",
+        "showingLatest": "Bu platform için {total, plural, one {# çalıştırmanın} other {# çalıştırmanın}} en son {shown} tanesi gösteriliyor."
+      },
+      "sources": {
+        "title": "En İyi Kaynaklar",
+        "description": "AI platformlarının bu Prompt'u yanıtlarken atıf yaptığı kaynaklar.",
+        "filterPlaceholder": "Alan adı, URL veya başlığa göre filtrele...",
+        "domainsTab": "Alan Adları ({count})",
+        "urlsTab": "URL'ler ({count})",
+        "rank": "Sıra",
+        "domain": "Alan adı",
+        "url": "URL",
+        "platforms": "Platformlar",
+        "usage": "Kullanım",
+        "citations": "Atıflar",
+        "openDomain": "{domain} sitesini yeni sekmede aç",
+        "openCitedPage": "Atıf yapılan sayfayı yeni sekmede aç",
+        "openCitedPageTitle": "Atıf yapılan sayfayı aç"
+      },
+      "notes": {
+        "title": "Notlar",
+        "description": "Bu Prompt'un arkasındaki çalışmayı takip edin — neyin yayımlandığını, planlandığını veya kararlaştırıldığını.",
+        "placeholder": "ör. Bu Prompt'u hedefleyen bir karşılaştırma blog yazısı yayımlandı…",
+        "add": "Not ekle",
+        "empty": "Henüz not yok — ilkini yukarıdan ekleyin.",
+        "emptyReadOnly": "Henüz not yok.",
+        "unknownAuthor": "Bilinmiyor",
+        "delete": "Notu sil",
+        "addFailed": "Not eklenemedi",
+        "deleteFailed": "Not silinemedi"
+      },
+      "targets": {
+        "title": "Hedef URL'ler",
+        "description": "AI yanıtlarının bu Prompt için atıf yapmasını istediğiniz sayfalar. Yeni takip sonuçları geldikçe atıf durumu otomatik olarak güncellenir.",
+        "add": "Ekle",
+        "empty": "Henüz hedef URL yok — atıf almasını istediğiniz sayfaları ekleyin.",
+        "emptyReadOnly": "Henüz hedef URL yok.",
+        "remove": "Hedef URL'yi kaldır",
+        "addFailed": "URL eklenemedi",
+        "removeFailed": "URL kaldırılamadı",
+        "notCited": "Henüz atıf yok",
+        "cited": "Atıf ×{count}",
+        "citedIn": "{count, plural, one {# yanıtta atıf yapıldı} other {# yanıtta atıf yapıldı}}",
+        "first": "ilk {date}",
+        "last": "son {date}",
+        "alreadyCited": "hedeflenmeden önce zaten atıf alıyordu"
+      },
+      "opportunities": {
+        "title": "İçerik fırsatları",
+        "description": "Bu Prompt için belirlenen ve aksiyon bekleyen fırsatlar.",
+        "loadFailed": "İçerik fırsatları yüklenemedi.",
+        "empty": "Bu Prompt için açık fırsat yok.",
+        "briefReady": "Brief hazır",
+        "viewAll": "Tümünü gör ({total})"
+      }
+    },
+    "outcomes": {
+      "volumes": {
+        "noActive": "Analiz edilecek aktif Prompt yok. Önce bir markaya Prompt ekleyin.",
+        "startFailed": "Hacim analizi başlatılamadı. Lütfen tekrar deneyin.",
+        "refreshFailed": "Hacimler yenilenemedi. Lütfen tekrar deneyin.",
+        "quotaExceeded": "Aylık hacim analizi limitine ulaşıldı. Daha fazlası için planınızı yükseltin.",
+        "notInPlan": "Hacim analizi mevcut planınıza dahil değil.",
+        "allHaveData": "Her aktif Prompt'un zaten hacim verisi var.",
+        "analyzing": "{count, plural, one {# Prompt analiz ediliyor} other {# Prompt analiz ediliyor}}; arka planda devam eder.",
+        "alreadyRunning": "Bu marka için hacim analizi zaten çalışıyor.",
+        "finished": "Hacim analizi tamamlandı.",
+        "stillRunning": "Arka planda analiz sürüyor; kalanlar için bu sayfayı daha sonra yeniden açın.",
+        "refreshed": "{count, plural, one {# Prompt için hacimler yenilendi} other {# Prompt için hacimler yenilendi}}"
+      },
+      "suggest": {
+        "writing": "İçerik önerisi yazılıyor…",
+        "writingOf": "İçerik önerileri yazılıyor… {done}/{total}",
+        "created": "İçerik önerisi oluşturuldu",
+        "open": "Aç",
+        "existing": "Bu Prompt'un zaten bir içerik önerisi var",
+        "openExisting": "Mevcut olanı aç",
+        "openContent": "İçerik'i aç",
+        "limited": "Aylık içerik limitine ulaşıldı.",
+        "nothing": "Bu Prompt için henüz öneri yazılamadı",
+        "nothingWhy": "Önce takip edilen yanıtlara ve bir Prompt grubuna ihtiyacı var; ikisi de bir sonraki takip çalıştırmasıyla gelir.",
+        "quotaUntouched": "Aylık içerik kotanızdan hiçbir şey kullanılmadı.",
+        "failed": "İçerik önerisi yazılamadı",
+        "timeout": "İçerik önerisi hâlâ yazılıyor",
+        "timeoutWhy": "Bittiğinde İçerik'te görünecek.",
+        "limitResets": "Limite ulaşıldı · {date} tarihinde sıfırlanır",
+        "monthlyLimit": "Aylık limite ulaşıldı"
+      },
+      "bulk": {
+        "checkingQuota": "İçerik kotanız kontrol ediliyor…",
+        "limitReached": "Aylık limite ulaşıldı",
+        "selectUpTo": "İçerik önermek için en fazla {max} seçin",
+        "detailExisting": "{count} tanesinin zaten vardı",
+        "detailNothing": "{count} tanesi önce takip edilen yanıtlara ve bir Prompt grubuna ihtiyaç duyuyor",
+        "detailStillWriting": "{count} tanesi hâlâ yazılıyor",
+        "detailFailed": "{count} tanesi başarısız oldu",
+        "detailLimited": "aylık limite ulaşıldı",
+        "detailNotStarted": "{count} tanesi başlatılmadı",
+        "created": "{count, plural, one {# içerik önerisi oluşturuldu} other {# içerik önerisi oluşturuldu}}",
+        "limited": "Aylık içerik limitine ulaşıldı.",
+        "allExisting": "{count, plural, one {Bu Prompt'un zaten bir içerik önerisi var} other {Bu Prompt'ların zaten içerik önerileri var}}",
+        "allFailed": "İçerik önerileri yazılamadı",
+        "none": "Yeni içerik önerisi yok"
+      }
+    },
+    "form": {
+      "placeholder": "örn. Girişimler için en iyi proje yönetimi araçları",
+      "noTopics": "Henüz konu tanımlanmadı. Marka ayarlarından konu ekleyin.",
+      "scraperGroup": "{provider} (Scraper)",
+      "apiGroup": "{provider} (API)",
+      "saving": "Kaydediliyor…"
+    },
+    "addDialog": {
+      "title": "Prompt ekle",
+      "description": "Bu marka için seçili platformlarda yeni bir Prompt takip edin.",
+      "single": "Tek",
+      "bulk": "Toplu içe aktarma",
+      "addToList": "Listeye ekle",
+      "readyToSave": "Kaydetmeye hazır ({count})",
+      "removeStaged": "\"{text}\" öğesini listeden kaldır",
+      "saveAndMore": "Kaydet ve daha ekle",
+      "saveAndClose": "Kaydet ve kapat",
+      "saveCountAndClose": "{count} kaydet ve kapat",
+      "duplicate": "Bu Prompt zaten takipte veya listede.",
+      "noneAdded": "Hiçbir şey eklenmedi: plan limitine ulaşıldı ya da bu Prompt'lar zaten takipte.",
+      "addFailed": "Prompt'lar eklenemedi. Lütfen tekrar deneyin.",
+      "added": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi",
+      "addedSkipped": "{count, plural, one {{count} Prompt} other {{count} Prompt}} eklendi · {skipped} eklenmedi (plan limiti veya yinelenen)",
+      "analyzingNow": "Şimdi analiz ediliyor.",
+      "nextRun": "Bir sonraki takip çalıştırmasında alınacaklar."
+    },
+    "editDialog": {
+      "title": "Prompt'u düzenle",
+      "description": "Değişiklikler bir sonraki takip çalıştırmasından itibaren geçerli olur; geçmiş sonuçlar bu Prompt'a bağlı kalır.",
+      "active": "Aktif — takip çalıştırmalarına dahil",
+      "confirmDelete": "Bu Prompt ve takip geçmişi silinsin mi?",
+      "keep": "Kalsın",
+      "save": "Değişiklikleri kaydet",
+      "updated": "Prompt güncellendi.",
+      "deleted": "Prompt silindi.",
+      "deleteFailed": "Prompt silinemedi. Lütfen tekrar deneyin."
+    },
+    "page": {
+      "loadFailed": "Prompt verileri yüklenemedi",
+      "volumesUnavailable": "Hacim verisi geçici olarak kullanılamıyor — Prompt'lar onsuz gösteriliyor.",
+      "selectBrand": "Prompt'ları görmek için bir marka seçin."
+    },
+    "intent": {
+      "comparison": "Karşılaştırma",
+      "how-to": "Nasıl yapılır",
+      "what-is": "Nedir",
+      "best-top": "En iyi / Top",
+      "vs-review": "vs. / İnceleme",
+      "recommendation": "Öneri",
+      "problem-solving": "Sorun çözme",
+      "other": "Diğer"
+    },
+    "noSearchMatch": "Aramanıza uyan Prompt yok.",
+    "rowMenu": {
+      "label": "{prompt} için işlemler",
+      "pause": "Takibi duraklat",
+      "resume": "Takibi sürdür",
+      "improve": "Pozisyonu iyileştir…",
+      "openSuggestion": "İçerik önerisini aç",
+      "suggesting": "Öneri yazılıyor…",
+      "suggest": "İçerik öner",
+      "paused": "Takip duraklatıldı",
+      "resumed": "Takip sürdürüldü"
+    },
+    "workFilter": {
+      "all": "Tüm işler"
+    },
+    "table": {
+      "deleted": "{count, plural, =1 {Prompt silindi} other {{count} Prompt silindi}}",
+      "bulkDone": "{action, select, resume {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip sürdürüldü} other {{count, plural, one {{count} Prompt} other {{count} Prompt}} için takip duraklatıldı}}",
+      "emptyTitle": "Henüz Prompt yok",
+      "emptyBody": "AI görünürlüğünü takip etmek için markanıza Prompt ekleyin.",
+      "selectPage": "Bu sayfadaki tüm Prompt'ları seç",
+      "actions": "İşlemler",
+      "citedTitle": "AI yanıtlarında {total} hedef URL'nin {cited} tanesi atıf aldı",
+      "cited": "{cited}/{total} atıf",
+      "visibilityTitle": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · kapsam %{rate} ({visible}/{runs} çalıştırma)",
+      "visibilityTitleFactor": "{runs} yanıtın {mentioned} tanesinde bahsedildi ({range}) · {cited} yanıtta atıf aldı · pozisyon faktörü {factor} · kapsam %{rate} ({visible}/{runs} çalıştırma)",
+      "viewPositions": "{prompt} için pozisyonları gör",
+      "seePositions": "Pozisyonları gör",
+      "selectRow": "{prompt} öğesini seç",
+      "waitForSelected": "Seçili Prompt'ları bekleyin",
+      "waitForSuggestion": "Yazılmakta olan öneriyi bekleyin",
+      "sortBy": "{column} sütununa göre sırala"
+    },
+    "deleteDialog": {
+      "titleOne": "Prompt ve geçmişi silinsin mi?",
+      "titleMany": "{count} Prompt ve geçmişleri silinsin mi?",
+      "bodyOne": "“{text}” ve takip sonuçları kaldırılacak.",
+      "bodyMany": "Bu Prompt'lar ve takip sonuçları kaldırılacak.",
+      "undoHint": "10 saniye içinde geri alabilirsiniz.",
+      "keepThem": "Kalsınlar"
+    },
+    "bulkBar": {
+      "label": "Seçili Prompt'lar için işlemler",
+      "pause": "Duraklat",
+      "pauseCount": "{count} duraklat",
+      "resume": "Sürdür",
+      "resumeCount": "{count} sürdür",
+      "clear": "Seçimi temizle"
+    },
+    "dataSources": {
+      "blurbs": {
+        "gsc": "Yüksek fırsatlı Prompt'ları bulmak için sorgu ve gösterim verilerini görün.",
+        "ga": "Alakalı Prompt'ları ortaya çıkarmak için kullanıcı niyetini ve davranışını anlayın.",
+        "dataforseo": "İçerik boşluklarını bulmak için anahtar kelime ve SERP verilerini ortaya çıkarın."
+      },
+      "hide": "Veri kaynaklarını gizle",
+      "title": "Daha akıllı Prompt önerilerini etkinleştirin",
+      "body": "En değerli Prompt fırsatlarını ortaya çıkarmak için veri kaynaklarınızı bağlayın.",
+      "connectAll": "Veri kaynaklarını bağla",
+      "secure": "Verileriniz güvendedir ve asla paylaşılmaz.",
+      "connected": "Bağlı",
+      "enabled": "Etkin",
+      "syncing": "Bağlı · ilk senkronizasyon sürüyor",
+      "mapProperty": "Mülkü eşle",
+      "connect": "Bağla"
+    },
+    "volumeChart": {
+      "empty": "Hacim verisi yok",
+      "estQueries": "Tahm. sorgu:",
+      "share": "Pay:"
     }
   },
   "volumeEstimate": {
@@ -16874,7 +17942,7 @@
     "paid": {
       "pending": "Okunuyor. Bir gün içinde hazır olur.",
       "noVolume": "Önce hacmi analiz edin. Trends, People Also Ask ve YouTube, hacim analizinin bulduğu anahtar kelime için okunur.",
-      "noVolumeLink": "Prompts Insights'ı Açın",
+      "noVolumeLink": "Prompts · Hacimler'i açın",
       "noKeyword": "Okunacak bir şey yok: Google bu prompt'un anahtar kelimeleri için hiçbir arama göstermiyor.",
       "off": "Henüz okunmadı. Haftalık okumalar henüz etkinleştirilmedi.",
       "notRead": "Henüz okunmadı. Yaklaşık haftada bir okunur."
@@ -16902,7 +17970,11 @@
       "allTopics": "Tüm konular",
       "search": "Ara",
       "searchPlaceholder": "Prompt'ları ara…",
-      "searchPlaceholderPerception": "Anahtar kelimeleri ara…"
+      "searchPlaceholderPerception": "Anahtar kelimeleri ara…",
+      "searchPlaceholderSummary": "Prompt metnine göre filtrele…",
+      "searchSummary": "Prompt metnine göre filtrele",
+      "searchPerception": "Anahtar kelime ara",
+      "closeSearch": "Aramayı kapat"
     },
     "overview": {
       "sectionLabel": "Bahsedilmelere genel bakış",
@@ -16920,6 +17992,7 @@
         "moverUp": "Artışın büyük kısmı <b>{platform} ({change})</b> üzerinde.",
         "companionsOne": "AI genellikle {brand} ile birlikte <b>{first}</b> markasından bahsediyor.",
         "companionsTwo": "Yapay zeka {brand} markasını genellikle <b>{first}</b> ve <b>{second}</b> ile birlikte anıyor.",
+        "askWhyText": "Bahsedilmelerimiz neden değişti? {summary}",
         "period": "{days, plural, one {# gün} other {# gün}}",
         "period24h": "24 saat",
         "basis": "Sabit bir şablonla toplam verilerden oluşturuldu, LLM çağrısı yok · {range} · {answers, plural, one {# izlenen yanıt} other {# izlenen yanıt}} · {mentions, plural, one {# bahsedilme} other {# bahsedilme}}"
@@ -17144,8 +18217,8 @@
       },
       "gap": {
         "title": "En büyük fark",
-        "unplaced": "“{term}”: Adının geçtiği yanıtların %{competitorShare}'inde {competitor} yer alıyor; AI bunu {brand} için kullanmıyor.",
-        "ranked": "“{term}”: Adının geçtiği yanıtların %{competitorShare}'inde {competitor}, %{brandShare}'inde {brand} yer alıyor (#{rank})."
+        "unplaced": "“{term}”: Adının geçtiği yanıtların {competitorShare}'inde {competitor} yer alıyor; AI bunu {brand} için kullanmıyor.",
+        "ranked": "“{term}”: Adının geçtiği yanıtların {competitorShare}'inde {competitor}, {brandShare}'inde {brand} yer alıyor (#{rank})."
       },
       "heatmap": {
         "title": "Marka × nitelik",
@@ -17186,12 +18259,53 @@
       "scoreTip": "{mentionAnswers} yanıtta bahsedildi · {citationAnswers} yanıtta atıfta bulunuldu · konum faktörü {position} · {mentions} bahsedilme · {citations} atıf"
     },
     "selected": "Seçildi",
+    "showMore": "{count, plural, other {# tane daha göster}}",
+    "showFewer": "Daha az göster",
     "rank": {
       "short": "#{rank}",
       "label": "Görünürlük puanına göre {rank}. sırada",
       "you": "Siz",
       "lowSample": "Düşük örneklem",
-      "lowSampleTip": "Bu dönemde 10'dan az prompt'ta adı geçti: henüz sıralanmadı."
+      "lowSampleTip": "Bu dönemde 10'dan az prompt'ta adı geçti: henüz sıralanmadı.",
+      "change": "{period, select, week {bu hafta {change}} month {bu ay {change}} other {bu dönem {change}}}",
+      "changeTip": "Görünürlük skorunun, hemen önceki eşit uzunluktaki döneme göre değişimi"
+    },
+    "goal": {
+      "eyebrow": "Sıradaki hedefiniz",
+      "pass": "{competitor} rakibini geçip #{rank} olun",
+      "level": "{competitor} ile #{rank} sırada başa baş",
+      "top": "#1'de kalın",
+      "away": "{gap} puan kaldı · {you} → {them}",
+      "levelLine": "İkiniz de {score} puanda — öne geçin, #{rank} tek başına sizin olsun",
+      "topLine": "En yakın takipçiniz {competitor}, {gap} puan geride",
+      "you": "#{rank} Siz · {score}",
+      "them": "#{rank} {competitor} · {score}",
+      "progress": "Yolun {percent} kadarı geride",
+      "progressLabel": "Skorunuz, {competitor} skorunun {percent} kadarı",
+      "lowSample": "Bu dönemde adınız 10'dan az prompt'ta geçiyor, bu yüzden henüz sıralamada değilsiniz. Sıralamaya girdiğiniz anda sıradaki hedefiniz burada görünür.",
+      "fastest": "En hızlı yükseliş yolu",
+      "platform": "sizi prompt'ların {you} kadarında, {competitor} rakibini {them} kadarında anıyor",
+      "platformTip": "Bu dönemde bu platformun yanıtladığı prompt'larınız içinde, yanıtında her markanın adı geçenlerin payı",
+      "topics": "Onları geçebileceğiniz konular",
+      "topicTip": "{topic}: siz {you}, {competitor} {them}",
+      "topicsLoading": "Önde oldukları konular bulunuyor",
+      "plan": "Onları geçme planımı oluştur",
+      "planTip": "Chat'i bu hedef kutuya yazılmış olarak açar, göndermeniz yeterli",
+      "compare": "Bire bir karşılaştır",
+      "planIntro": "{kind, select, level {Rakipler sayfasında {competitor} ile #{rank} sırada başa başız: ikimizin de Görünürlük skoru {you}.} other {Rakipler sayfasında {competitor}, {them} Görünürlük skoruyla #{rank} sırada; biz {you} puandayız, {gap} puan gerideyiz.}}",
+      "planPlatform": "{platform} yanıtları prompt'larımızın {them} kadarında {competitor} rakibini, {you} kadarında bizi anıyor.",
+      "planTopics": "{count, plural, one {Şu konuda bizden yüksek skor alıyorlar: {topics}.} other {Şu konularda bizden yüksek skor alıyorlar: {topics}.}}",
+      "planAsk": "Onları geçmemiz için bir plan hazırla: farkı en hızlı kapatacak adımlar, Aksiyon Merkezi'ne gönderilmeye hazır."
+    },
+    "road": {
+      "title": "Zirveye giden yol",
+      "near": "{count, plural, one {# rakip en fazla {points} puan önünüzde — bir sıra ulaşabileceğiniz mesafede} other {# rakip en fazla {points} puan önünüzde — # sıra ulaşabileceğiniz mesafede}}",
+      "you": "#{rank} Siz",
+      "rung": "#{rank} {competitor}",
+      "rungLabel": "#{rank} {competitor}, sizden {gap} puan önde",
+      "passedBadge": "{period, select, week {Bu hafta} month {Bu ay} other {Bu dönem}}",
+      "passed": "Geçtikleriniz: {names}.",
+      "passedMore": "{count, plural, one {Geçtikleriniz: {names} ve # rakip daha.} other {Geçtikleriniz: {names} ve # rakip daha.}}"
     },
     "noData": "Veri yok",
     "emptyTitle": "Henüz rakip yok",
@@ -17337,7 +18451,14 @@
         "noMatch": "Eşleşen Prompt yok.",
         "more": "{count} tane daha göster",
         "caseRepeats": "{count, plural, one {# Prompt, büyük/küçük harf farkı dışında başka bir Prompt'un aynısı} other {# Prompt, büyük/küçük harf farkı dışında diğerlerinin aynısı}}: yanıtları bir kez sayılsın diye fazla kopyayı Prompts sayfasında duraklatın."
-      }
+      },
+      "viewLatest": "En son AI yanıtını gör",
+      "previousRuns": "Önceki çalıştırmalar",
+      "date": "Tarih",
+      "sentiment": "Duygu",
+      "viewResponse": "AI yanıtını gör",
+      "models": "{count} model",
+      "sentimentValue": "{sentiment, select, positive {olumlu} neutral {nötr} negative {olumsuz} other {{sentiment}}}"
     },
     "timeline": {
       "title": "Zaman içinde {competitor} sayfaları",
@@ -17380,6 +18501,13 @@
     "kpiUniqueDomainsSub": "{urls} benzersiz URL",
     "kpiAvgPerResult": "Sonuç başına ortalama atıf",
     "kpiAvgPerResultSub": "AI yanıtı başına bağlantı sayısı",
+    "summary": {
+      "label": "Özet",
+      "citations": "Takip edilen {results, plural, other {# sonuç}} genelinde {count, plural, other {<b>#</b> atıf}}",
+      "domains": "{count, plural, other {<b>#</b> alan adı}}",
+      "topSource": "en çok atıf alan kaynak <b>{domain}</b> ({share})",
+      "askWhyText": "Atıflarımız neden değişti? {summary}"
+    },
     "sourcesTitle": "En İyi Kaynaklar",
     "sourceTypesTitle": "Kaynak Türleri",
     "tabDomains": "Alan Adları",
@@ -17980,11 +19108,11 @@
     },
     "resellerPrices": {
       "title": "Sizden daha ucuz olan satıcılar",
-      "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az %{percent} daha ucuza başka yerlerde satılan ürünleriniz.",
+      "description": "Seçilen aralıkta, mağazanızdaki en düşük fiyattan aynı para biriminde en az {percent} daha ucuza başka yerlerde satılan ürünleriniz.",
       "empty": "Bu zaman aralığında mağazanızdan daha ucuza satan satıcı yok.",
       "yourStore": "Mağazanız",
       "reseller": "Satıcı",
-      "lowerBy": "%{percent} daha düşük",
+      "lowerBy": "{percent} daha düşük",
       "untitled": "Adsız ürün",
       "unknownMerchant": "Bilinmeyen satıcı",
       "openLink": "{merchant} satıcısını yeni sekmede aç"
@@ -18013,8 +19141,6 @@
       "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün akışı gönderin."
     },
     "page": {
-      "allTime": "Tüm zamanlar",
-      "last": "Son {period}",
       "allPlatforms": "Tüm platformlar",
       "allRegions": "Tüm bölgeler",
       "noProducts": "Filtrelerle eşleşen ürün bulunamadı.",
@@ -18206,6 +19332,42 @@
     "dateRange": "Tarih Aralığı",
     "platforms": "Platformlar",
     "libraryTitle": "Oluşturulan Raporlar",
+    "tabs": {
+      "generated": "Oluşturulan",
+      "scheduled": "Zamanlananlar"
+    },
+    "cards": {
+      "generate": "Oluştur",
+      "generateLabel": "{name} oluştur"
+    },
+    "types": {
+      "weekly_visibility": "Haftalık",
+      "executive_summary": "Yönetici",
+      "competitor_benchmark": "Rakipler",
+      "citation_sources": "Atıflar",
+      "custom": "Özel"
+    },
+    "scheduled": {
+      "label": "Zamanlanmış raporlar",
+      "columns": {
+        "name": "Ad",
+        "schedule": "Zamanlama",
+        "status": "Durum",
+        "nextRun": "Sonraki çalıştırma",
+        "lastReport": "Son rapor",
+        "manage": "Yönet"
+      },
+      "source": {
+        "agent": "Ajan",
+        "job": "Sohbet'te zamanlandı"
+      },
+      "manageAgent": "Ajanlar'da yönet",
+      "manageJob": "Zamanlananlar'da yönet",
+      "empty": "Bu marka için henüz zamanlanmış rapor yok. Bir ajan, örneğin her cuma, sizin için düzenli olarak bir rapor yazabilir.",
+      "setUp": "{name} ajanını kur",
+      "openAgents": "Ajanlar'ı aç",
+      "loadFailed": "Zamanlanmış raporlar yüklenemedi."
+    },
     "emptyLibrary": "Henüz rapor yok. Burada görmek için ilk raporunuzu oluşturun.",
     "loadFailed": "Raporlar yüklenemedi",
     "generated": "Rapor oluşturuldu",
@@ -18284,6 +19446,7 @@
       "custom": "Özel"
     },
     "columns": {
+      "type": "Tür",
       "title": "Başlık",
       "period": "Dönem",
       "created": "Oluşturuldu",
@@ -18373,19 +19536,48 @@
     "mentionEvidenceDescription": "Bu dönemde sizden en çok bahseden yanıtlar ve bahsedilmenin etrafındaki pasaj.",
     "newestFirst": "En yeni ilk sırada.",
     "citationEvidence": "Atıf Kanıtı",
-    "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar."
+    "citationEvidenceDescription": "Bu dönemde AI yanıtlarının en çok atıfta bulunduğu URL'ler ve bunları ortaya çıkaran takip edilen Prompt'lar.",
+    "newCount": "+{count} yeni"
   },
   "settings": {
+    "billingStatus": {
+      "canceled": "İptal edildi",
+      "pastDue": "Ödeme gecikti",
+      "trialing": "Deneme",
+      "active": "Aktif"
+    },
+    "integrations_timedOut": "Bağlantı zaman aşımına uğradı — tekrar deneyin.",
+    "integrations_connectedToast": "{label} bağlandı",
     "title": "Ayarlar",
     "description": "Proje ve hesap ayarlarınızı yönetin.",
     "account": "Hesap",
     "accountDescription": "Profiliniz ve giriş bilgileriniz.",
+    "profile": "Profil",
     "general": "Genel",
     "apiKeys": "MCP ve API Anahtarları",
     "team": "Ekip",
     "rolesAccess": "Roller ve erişim",
     "teamRolesAccess": "Ekip, roller ve erişim",
+    "teamViews": {
+      "label": "Ekip görünümleri",
+      "members": "Üyeler",
+      "roles": "Roller ve izinler",
+      "requests": "İstekler"
+    },
     "chatSettings": "Sohbet",
+    "nav": {
+      "label": "Ayar bölümleri",
+      "back": "Ayarlar",
+      "backLabel": "Ayarlardan çıkıp ana sayfanıza dön",
+      "billing": "Planlar ve faturalama",
+      "rolesAccess": "Ekip ve erişim",
+      "groups": {
+        "account": "Hesap",
+        "workspace": "Çalışma alanı",
+        "brandData": "Marka ve veri",
+        "chatApi": "Sohbet ve API"
+      }
+    },
     "whiteLabel": {
       "title": "Beyaz etiket",
       "description": "Müşterilere gönderdiğiniz içeriklerde ajansınızın markası yer alsın: Ansvisor yerine logonuz, ana renginiz, şirket adınız ve altbilginiz.",
@@ -18437,27 +19629,56 @@
       "title": "Menü erişimi",
       "new": "Yeni",
       "notAllowed": "Her rolün menüde ne göreceğini yalnızca yöneticiler ve yöneticinin izin verdiği müdürler seçebilir.",
-      "note": "Bir bölümü gizlemek onu yalnızca menüden kaldırır. Sayfaları bağlantı üzerinden yine açılır ve her rolün orada neler yapabileceği değişmez. Kimse bir yöneticinin menüsünden bir bölümü kaldıramaz (yalnızca kendi çalışma alanları bunu daraltır) ve Aksiyon Merkezi herkesin menüsünde yer alır.",
+      "subtitle": "Sol menüde her rolün göreceklerini seçin",
+      "whatHidingDoes": "Gizlemek ne yapar",
+      "points": {
+        "hideOnly": "Bir bölümü gizlemek onu yalnızca menüden kaldırır; sayfaları bir bağlantıdan yine açılır.",
+        "rights": "Rollerin orada yapabilecekleri değişmez.",
+        "admins": "Hiç kimse bir bölümü Admin'in menüsünden kaldıramaz (yalnızca kendi çalışma alanları daraltır).",
+        "actionCenter": "Aksiyon Merkezi herkesin menüsündedir."
+      },
+      "views": {
+        "label": "Menü erişimi görünümleri",
+        "roles": "Roller",
+        "people": "Kişiler",
+        "who": "Kimler değiştirebilir"
+      },
       "rolesTitle": "Her rolün gördüğü bölümler",
-      "rolesDescription": "Herhangi bir role sahip herkes için sol menüde nelerin yer alacağını seçin. Hazır bir setten başlayın, ardından düzenleyin.",
       "section": "Bölüm",
+      "footGroup": "Menünün alt kısmı",
+      "tabTag": "sekme",
+      "onEveryMenu": "Herkesin menüsünde",
+      "connectAiAppsNote": "Gizlemek yalnızca menüdeki MCP düğmesini kaldırır. MCP, her rolün yetkileriyle çalışmaya devam eder.",
+      "tabNote": "Bir sekmeyi gizlemek onu alanının sekmelerinden kaldırır; sayfası bir bağlantıdan yine açılır.",
+      "columnCount": "{count} / {total}",
+      "preview": {
+        "label": "Menü önizlemesi",
+        "title": "Önizleme",
+        "live": "İşaretledikçe güncellenir",
+        "as": "Şu kişinin menüsünü önizle",
+        "locked": "Planınızda yok"
+      },
       "everything": "Her şey",
       "useSet": "Bir set kullan…",
       "useSetLabel": "{role} rolünü hazır bir setten doldurun",
       "sees": "{role} {section} bölümünü görür",
       "alwaysOn": "Herkes {section} bölümünü görür",
       "adminSees": "Adminler {section} bölümünü görür",
-      "otherGroup": "Diğer",
       "saveFailed": "Menü kaydedilemedi. Tekrar deneyin.",
       "loadFailed": "Menü erişimi yüklenemedi.",
       "managersTitle": "Menüleri kimler değiştirebilir",
       "managersDescription": "Adminler her zaman erişebilir. Bir yöneticinin de erişmesine izin verin: Bu sayfayı görürler ve adminlerin diğer ayarlarını göremezler.",
       "managersAdminOnly": "Menüleri kimin değiştirebileceğini yalnızca yöneticiler seçebilir.",
+      "aboutManagers": "Menüleri kimler değiştirebilir",
+      "adminsAlways": "Admin'ler · her zaman",
+      "openTeam": "Ekibi aç",
       "noManagers": "Henüz yönetici yok. Önce Ekip bölümünden birine Yönetici rolü verin.",
       "canChangeMenus": "Menüleri değiştirebilir",
       "canChangeMenusLabel": "{name} menüleri değiştirebilir",
       "peopleTitle": "Kişiler",
       "peopleDescription": "Her kişinin menüsü, rollerinin bölümlerinden oluşur; burada belirlediğiniz istisnalar ve kendilerinin seçtiği çalışma alanlarıyla daraltılır.",
+      "peopleShort": "tek kişiye özel istisnalar",
+      "aboutPeople": "Bir kişinin menüsü nasıl oluşur",
       "noPeople": "Şimdilik yalnızca yöneticiler var. Ekip bölümünden kişileri davet edin.",
       "person": "Kişi",
       "workAreas": "Çalışma alanları",
@@ -18754,6 +19975,7 @@
     "billing": "Faturalandırma",
     "danger": "Tehlikeli Bölge",
     "displayName": "Görünen Ad",
+    "displayNamePlaceholder": "Adınız",
     "email": "E-posta",
     "timeZone": {
       "label": "Saat dilimi",
@@ -18800,6 +20022,38 @@
         }
       }
     },
+    "languageTime": {
+      "title": "Dil ve saat",
+      "description": "Saat diliminiz ve ekranlarınızın dili, yalnızca sizin için."
+    },
+    "appearance": {
+      "title": "Görünüm",
+      "theme": {
+        "title": "Tema",
+        "hint": "Sol menünün altındaki güneş/ay simgesiyle de tek tıkla değiştirebilirsiniz.",
+        "system": "Sistem",
+        "light": "Açık",
+        "dark": "Koyu",
+        "systemHint": "Bilgisayarınızın ayarını izler"
+      },
+      "sidebar": {
+        "title": "Kenar çubuğu",
+        "hint": "Menünün altındaki sabitleme düğmesiyle aynı ayar.",
+        "keepOpen": "Açık tut",
+        "keepOpenHint": "Menü sayfanın yanında sabit kalır.",
+        "autoHide": "Otomatik gizle",
+        "autoHideHint": "Fare ayrılınca simgelere küçülür, üzerine gelince yeniden açılır."
+      },
+      "openIn": {
+        "title": "Açılış ekranı",
+        "hint": "Giriş yaptıktan sonra açılan yer.",
+        "chat": "Sohbet",
+        "workspace": "Çalışma alanı",
+        "last": "Son kullanılan",
+        "saved": "Bir sonraki girişiniz için kaydedildi",
+        "saveFailed": "Kaydedilemedi. Tekrar deneyin."
+      }
+    },
     "save": "Değişiklikleri kaydet",
     "saved": "Değişiklikler kaydedildi!",
     "signOut": "Çıkış yap",
@@ -18814,7 +20068,7 @@
       "title": "Bu dönemin AI kullanımı",
       "description": "İyileştirme önerileri, İçerik Düzenleyici'nin AI'ı ve Aksiyon Merkezi'nin görev yazımı, planınızın aylık AI hakkını ortak kullanır.",
       "descriptionChat": "Sohbet, İyileştirme önerileri, İçerik Düzenleyici'nin AI'ı ve Aksiyon Merkezi'nin görev yazımı, planınızın aylık AI hakkını ortak kullanır.",
-      "used": "%{percent} kullanıldı",
+      "used": "{percent} kullanıldı",
       "resets": "{date} tarihinde sıfırlanır",
       "exhausted": "Bu dönemin AI kullanımı tükendi. AI özellikleri {date} tarihinde tekrar açılacak.",
       "exhaustedNoDate": "Bu dönemin AI kullanımı tükendi. AI özellikleri sıfırlandığında tekrar açılacak.",
@@ -18827,7 +20081,7 @@
       "trialNote": "Ücretsiz deneme sürümünüz bir başlangıç AI kredisiyle gelir. Planınızı başlatmak, aylık AI kullanımının tamamını sağlar.",
       "trialWarning": "Deneme sürümü AI krediniz neredeyse bitti. Planınızı şimdi başlatmak, aylık AI kullanımının tamamını sağlar.",
       "trialEnds": "Deneme sürümü {date} tarihinde sona eriyor",
-      "morePlans": "Aşağıdaki daha büyük bir plan daha fazlasını sunar.",
+      "morePlans": "Daha büyük bir plan (Planlar bölümünde) daha fazlasını sunar.",
       "features": {
         "improve": "İyileştirme önerileri",
         "content": "İçerik Düzenleyici (özetler, İçerik Ajanı, kalite kontrolleri)",
@@ -18849,7 +20103,11 @@
       },
       "chat": "Aracı Sohbeti kendi AI anahtarınızla çalışır, bu nedenle bu kotayı kullanmaz.",
       "chatMetered": "Sohbet de bu kotayı kullanır. Kendi AI anahtarınızla yapılan sohbetler sayılmaz.",
-      "failed": "Bu dönemin AI kullanımı okunamadı. Daha sonra tekrar deneyin."
+      "failed": "Bu dönemin AI kullanımı okunamadı. Daha sonra tekrar deneyin.",
+      "short": "Uygulamanın AI özellikleri arasında paylaşılır",
+      "shortChat": "Sohbet ve uygulamanın AI özellikleri arasında paylaşılır",
+      "howShared": "AI kullanımı nasıl paylaşılır",
+      "breakdown": "Neler harcadı"
     },
     "addOns": {
       "title": "Eklentiler",
@@ -18921,7 +20179,7 @@
     "planAddOns": {
       "title": "Planınıza daha fazlasını ekleyin",
       "slots": {
-        "title": "Ek takip kredisi satın alın",
+        "title": "Ek slot satın alın",
         "description": "{plan}, her standart platformda {included} slot içerir. Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "descriptionNone": "Herhangi bir platformda ek slot seçin; bunların her birini 0'a kadar azaltabilirsiniz.",
         "discount": {
@@ -18934,7 +20192,10 @@
           "stepsLead": "Her kademe, oranını kendisinin üzerindeki kısımdan düşer:",
           "step": "{from}/{interval, select, year {yıl} other {ay}} üzerinde %{percent} indirim",
           "yours": "· sizin",
-          "nextTag": "· sonraki"
+          "nextTag": "· sonraki",
+          "how": "Hacim indirimi nasıl işler",
+          "base": "baz",
+          "markPercent": "%{percent} indirim"
         },
         "unit": "<b>1 slot</b> = o platformda 1 konumda her gün takip edilen 1 Prompt.",
         "unitInfo": "Slot nedir?",
@@ -18951,6 +20212,8 @@
         "extraOn": "{platform} üzerinde ekstra slots",
         "was": "önceki: {slots}",
         "undo": "Geri al",
+        "groupIncluded": "Planınıza dahil",
+        "groupAdd": "Platform ekle",
         "footer": "Fiyatlar, her platformun takip maliyetine göre belirlenir: bazı yanıtlar daha fazla iş gerektirir (örneğin Perplexity). Yıllık: 2 ay ücretsiz."
       },
       "tracking": {
@@ -18974,6 +20237,9 @@
         "title": "AI kullanım paketi",
         "description": "Tek ödeme. Planınız {date} tarihinde yenilenene kadar AI kullanımı, brief ve fırsat ekler; yenilenmez.",
         "descriptionNoDate": "Tek ödeme. Planınız yenilenene kadar AI kullanımı, brief ve fırsat ekler; yenilenmez.",
+        "short": "Tek ödeme · {date} tarihine kadar · yenilenmez",
+        "shortNoDate": "Tek ödeme · planınız yenilenene kadar · yenilenmez",
+        "what": "Ek kredi ne ekler",
         "label": "AI kullanım paketleri",
         "none": "Yok",
         "option": "+{multiplier}x",
@@ -18986,6 +20252,11 @@
       "review": "İncele ve öde",
       "reviewPrice": "İncele ve öde {price}",
       "reviewing": "Fiyat kontrol ediliyor…",
+      "value": {
+        "line": "Ayda <b>{answers} yanıta kadar</b> · <b>1.000 yanıt başına {price}</b>",
+        "note": "Günde {slots} slot × 30 gün",
+        "cart": "Ayda {answers} yanıta kadar · 1.000 yanıt başına {price}"
+      },
       "dialog": {
         "title": "Eklentilerinizi inceleyin",
         "newLimits": "Yeni limitler",
@@ -19009,6 +20280,20 @@
         "slotsWaiting": "{platform}: en yeni {count} Prompt konumu bir slot bekleyecek. Hiçbir şey silinmez; takip etmek için tekrar slot ekleyin."
       },
       "done": "Eklentileriniz güncellendi. Yükleme, ödeme onaylanır onaylanmaz hesaba katılır.",
+      "notice": {
+        "failedTitle": "Tamamlanmadı: hiçbir şey değişmedi, ücret alınmadı",
+        "unconfirmedTitle": "Ödeme doğrulanamadı",
+        "paidTitle": "Ödeme tamamlandı",
+        "savedTitle": "Değişiklik kaydedildi",
+        "added": "Eklendi: {items}.",
+        "removed": "Çıkarıldı: {items}. Kullanılmayan süre sonraki faturalarınıza alacak olarak yansır.",
+        "charged": "Bugün tahsil edilen: {price}.",
+        "slots": "{slots} {platform} slot",
+        "brands": "{count, plural, one {# marka} other {# marka}}",
+        "topUp": "{multiplier}x AI kullanım paketi",
+        "topUpNote": "Paket, ödeme onaylanır onaylanmaz geçerli olur.",
+        "dismiss": "Kapat"
+      },
       "states": {
         "not_admin": "Eklentileri yalnızca adminler değiştirebilir. Çalışma alanınızın bir adminine danışın.",
         "starter": "Eklentiler Growth planıyla birlikte gelir. Takip, marka ve AI kullanımı eklemek için Growth'a yükseltin.",
@@ -19028,6 +20313,7 @@
         "unavailable": "Bu eklenti şu anda satın alınamıyor.",
         "below_usage": "{prompts} Prompt konumu ve {brands} marka kullanıyorsunuz; yeni limitler {limitPrompts} ve {limitBrands}. Önce Prompt'ları duraklatın veya markaları kaldırın.",
         "payment_failed": "Ödeme gerçekleşmedi.",
+        "unconfirmed": "Ödemeyi doğrulayamadık. Tekrar denemeden önce Faturalandırma'daki faturalarınızı kontrol edin: yeniden denemek yeni bir satın alma olur ve iki kez ücret alınabilir.",
         "failed": "Eklentileriniz değiştirilemedi. Tekrar deneyin."
       },
       "readFailed": "Eklentileriniz okunamadı. Daha sonra tekrar deneyin.",
@@ -19047,7 +20333,8 @@
         "total": "Bir sonraki yenilemeden itibaren {interval, select, year {yıllık} other {aylık}} toplam: <b>{price}</b>",
         "undoAll": "Tüm değişiklikleri geri al",
         "dueToday": "Bugün ödenecek tutar: bu dönemin kalan süresi için eklenen öğeler, Gözden geçir ve öde adımında gösterilir.",
-        "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>."
+        "dueTodayAmount": "Bugün ödenecek: eklenenler için, bu dönemin kalanı için <b>{price}</b>.",
+        "dueTodayUntil": "Bugün ödenecek: <b>{price}</b>, yalnızca {date} tarihine kadar kalan günler için. {date} tarihinden itibaren yukarıdaki {interval, select, year {yıllık} other {aylık}} toplamı ödersiniz."
       }
     },
     "cancelsOn": "Abonelik {date} tarihinde sona eriyor",
@@ -19075,6 +20362,8 @@
     "planNotStarted": "Hemen bir plan satın alın veya önce {days} gün ücretsiz deneyin. Her iki durumda da kartınızı Stripe'ın güvenli ödeme sayfasında eklersiniz.",
     "checkoutFailed": "Ödeme sayfası açılamadı. Tekrar deneyin.",
     "planAdminOnly": "Yalnızca yöneticiler plan satın alabilir veya değiştirebilir. Kuruluşunuzdaki bir yöneticiye danışın.",
+    "planManaged": "Planınız sözleşmeyle yönetiliyor. Değiştirmek için bize ulaşın.",
+    "contactToChangeOrCancel": "Planınızı değiştirmek veya iptal etmek için bize ulaşın",
     "seeAllPlanFeatures": "Her planın neleri içerdiğini görün",
     "switchToAnnual": "Yıllık faturalandırmaya geçin",
     "switchToMonthly": "Aylık faturalandırmaya geçin",
@@ -19125,42 +20414,53 @@
     "invoiceAmount": "Tutar",
     "invoiceStatus": "Durum",
     "invoiceDownload": "İndir",
+    "invoiceDownloadOne": "{number} numaralı faturayı indir",
+    "billingTabs": {
+      "label": "Faturalama görünümleri",
+      "addOns": "Eklentiler",
+      "plans": "Planlar",
+      "invoices": "Faturalar"
+    },
     "noInvoices": "Henüz fatura yok.",
+    "invoicesLoadFailed": "Faturalar yüklenemedi",
     "noSubscription": "Aktif abonelik bulunamadı.",
     "planChanged": "Plan başarıyla güncellendi.",
     "subscriptionCanceled": "Aboneliğiniz iptal edildi.",
     "needCustomPlan": "Özel bir plana mı ihtiyacınız var?",
     "customPlanDescription": "AI görünürlüğünü büyük ölçekte yöneten büyük şirketler ve ajanslar için. Aylık ${price} fiyatından başlayan fiyatlarla.",
-    "customPlanPoints": [
-      "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
-      "Tüm yanıt motorları, Claude sözleşmeyle",
-      "Sınırsız içerik brief'i, fırsat ve site denetimi",
-      "SSO / SAML, öncelikli destek ve SLA",
-      "Faturayla ödeme ve API erişimi",
-      "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
-    ],
-    "customPlanPointsChat": [
-      "Sohbet ve Ajanlar",
-      "Kendi kendine yayın yapan ajanlarla tam otomatik"
-    ],
     "planCards": {
       "expandable": "+ eklentiler",
       "expandableHint": "Growth, Ayarlar › Faturalandırma bölümünden istediği zaman bunlardan daha fazlasını ekleyebilir: ek takip, ek markalar ve AI kullanım yüklemeleri.",
+      "includes": "Şunları içerir:",
+      "everythingIn": "{plan} içindeki her şey, ayrıca:",
+      "mostPopular": "En popüler",
+      "yourPlan": "Planınız",
+      "customName": "Özel",
+      "customTagline": "AI görünürlüğünü geniş ölçekte yöneten büyük şirketler ve ajanslar için.",
+      "customFrom": "Başlangıç fiyatı",
+      "lines": {
+        "chatAgents": "Sohbet ve Ajanlar",
+        "fullAuto": "Kendi başına yayın yapan ajanlarla tam otomatik",
+        "mcpApi": "MCP ve API erişimi",
+        "multiRegion": "Çoklu bölge takibi",
+        "whiteLabel": "White-label raporlar ve dışa aktarmalar",
+        "lookerStudio": "Looker Studio",
+        "customStart": "Başlangıç için 1 marka ve 3.000 Prompt, daha fazlası sözleşmeyle",
+        "allEngines": "Tüm yanıt motorları, Claude sözleşmeyle",
+        "unlimitedContent": "Sınırsız içerik brief'i, fırsat ve site denetimi",
+        "ssoSupport": "SSO / SAML, öncelikli destek ve SLA",
+        "invoiceApi": "Faturayla ödeme ve API erişimi",
+        "ownKeys": "Kendi AI anahtarlarınız: OpenAI, Anthropic, Google, Azure veya OpenRouter"
+      },
       "starter": {
         "tagline": "AI Görünürlük takibi ve optimizasyonuna yeni başlayan küçük ekipler için.",
-        "engines": "ChatGPT ve Gemini takibi",
-        "extras": ["MCP ve API erişimi"],
-        "extrasChat": ["Sohbet ve Ajanlar"]
+        "engines": "2 AI platformu",
+        "enginesHint": "ChatGPT ve Google Gemini"
       },
       "growth": {
         "tagline": "AI Görünürlük takibi yapmak ve içeriklerini AI araması için optimize etmek isteyen büyüyen ekipler için.",
-        "engines": "ChatGPT, Gemini, Google AI Mode ve Google AI Overviews takibi",
-        "extras": [
-          "Çoklu bölge takibi",
-          "White-label Raporlar ve dışa aktarmalar",
-          "Looker Studio"
-        ],
-        "extrasChat": ["Sohbet ve Ajanlar", "Kendi başına yayın yapan ajanlarla tam otomatik"]
+        "engines": "5 AI platformu",
+        "enginesHint": "ChatGPT, Google Gemini, Google AI Overviews, Google AI Mode ve Bing AI Mode"
       },
       "brands": "{count, plural, one {# marka} other {# marka}}",
       "unlimitedBrands": "Sınırsız marka",
@@ -19191,6 +20491,11 @@
     "apiKeys_mcpEndpoint": "MCP uç noktası",
     "apiKeys_mcpEndpointHint": "Claude, Codex, Cursor ve diğer MCP istemcileri için yapıştırmaya hazır bir kurulum almak üzere bir anahtar oluşturun. <link>MCP kılavuzuna</link> göz atın.",
     "apiKeys_planNote": "Starter planında ve ücretsiz denemede MCP araçları ve API salt okuma yapabilir. Değişiklikler için Growth gerekir.",
+    "apiKeys_loadFailed": "Yüklenemedi",
+    "apiKeys_createFailed": "Oluşturulamadı",
+    "apiKeys_revokeFailed": "İptal edilemedi",
+    "apiKeys_revokedToast": "Anahtar iptal edildi",
+    "apiKeys_copied": "Panoya kopyalandı",
     "apiKeys_noKeys": "Henüz bir API anahtarı yok. MCP sunucusunu bağlamak için bir tane oluşturun.",
     "apiKeys_revoked": "iptal edildi",
     "apiKeys_created": "Oluşturulma: {date} · Son kullanım: {lastUsed}",
@@ -19207,6 +20512,7 @@
     "apiKeys_connectHint": "Kurulum bu anahtarı içerir, bu yüzden şimdi kopyalayın. <link>MCP kılavuzu</link>, anahtarı bunun yerine bir ortam değişkeninde nasıl tutacağınızı gösterir.",
     "apiKeys_mcpEndpointHintSignIn": "<b>Claude ve ChatGPT:</b> bu adresi bağlayıcı olarak ekleyin ve giriş yapın. <b>Diğer istemciler:</b> yapıştırmaya hazır bir kurulum almak için bir anahtar oluşturun. <link>MCP kılavuzuna</link> bakın.",
     "apiKeys_planNoteSignIn": "Bir uygulamadan giriş yapmak ücretli bir plan gerektirir.",
+    "apiKeys_setupSteps": "Uygulamanız için adım adım kurulum",
     "apiKeys_connectWhereClaudeDesktopSignIn": "Claude'da Ayarlar → Bağlayıcılar → Özel bağlayıcı ekle adımlarını izleyin ve bu alanları doldurun. Ya da yalnızca adı ve URL'yi girip anahtar kullanmak yerine Ansvisor'a giriş yapın.",
     "connectedApps": {
       "title": "Bağlı uygulamalar",
@@ -19228,12 +20534,13 @@
       "disconnected": "{app} bağlantısı kesildi",
       "disconnectFailed": "Bağlantı kesilemedi, tekrar deneyin",
       "empty": "Bağlı uygulama yok.",
-      "emptyHint": "Claude veya ChatGPT'de <b>{url}</b> adresini bağlayıcı olarak ekleyin ve giriş yapın.",
       "idleNote": "30 gün boyunca kullanmadığınız bir uygulamanın bağlantısı kendiliğinden kesilir.",
       "trialNote": "Bir uygulamadan giriş yapmak ücretli bir plan gerektirir. Ücretsiz deneme süresince aşağıdaki API anahtarını kullanın: bu anahtar verilerinizi okur.",
       "endedNote": "Çalışma alanınızın planı sona erdi. Bir yönetici plan seçtiğinde bağlı uygulamalar yeniden çalışır.",
       "askAdmin": "Bir yöneticiden plan seçmesini isteyin.",
-      "choosePlan": "Plan seçin"
+      "choosePlan": "Plan seçin",
+      "connectApp": "Bir uygulama bağlayın",
+      "emptyHintConnect": "Claude, ChatGPT veya başka bir AI uygulaması mı kullanıyorsunuz? <link>Birkaç adımda bağlayın</link>"
     },
     "apiKeysConnectWhere": {
       "claude-code": "Terminalinizde çalıştırın.",
@@ -19248,14 +20555,22 @@
       "zed": "Zed settings.json dosyanıza ekleyin."
     },
     "apiKeys_name": "Ad",
-    "agent_description": "Ansvisor Chat, sağlayıcıdaki kendi hesabınızda bulunan bir AI modeliyle yanıt verir; böylece kullanım Ansvisor yerine ilgili hesaba faturalandırılır. Bir veya daha fazla sağlayıcı için anahtar ekleyin ve Chat'in kullanacağı sağlayıcıyı seçin. Anahtarlar şifrelenmiş olarak saklanır; Ansvisor destek ekibi bunları okuyamaz.",
+    "agent_description": "Ansvisor'ın Sohbet'i, sağlayıcıdaki kendi hesabınızla bir AI modeli kullanarak yanıt verir; bu yüzden kullanım Ansvisor'a değil o hesaba faturalanır. Bir veya daha fazla sağlayıcı için anahtar ekleyin ve Sohbet'in kullanacağını seçin.",
+    "agent_tagline": "Sohbet'i kendi AI hesabınızda çalıştırın",
+    "agent_taglineMetered": "Sohbet'i ve ajanları kendi AI hesabınızda çalıştırın",
+    "agent_howItWorks": "Kendi AI anahtarınız nasıl çalışır",
+    "agent_encrypted": "Anahtarlar şifreli saklanır; Ansvisor desteği bunları okuyamaz.",
+    "agent_keyInUse": "Kullanılan anahtar",
+    "agent_otherProviders": "Diğer sağlayıcılar",
+    "agent_allProviders": "Sağlayıcılar",
+    "agent_otherProvidersNote": "Her sağlayıcıdaki kendi hesabınıza faturalanır",
     "agent_usedByChat": "Chat tarafından kullanılıyor",
     "agent_keySaved": "Anahtar kaydedildi",
     "agent_savedAt": "{date} tarihinde kaydedildi",
     "agent_savedBy": "{email} tarafından",
     "agent_modelInUse": "Model {model}",
     "agent_noKey": "Henüz anahtar yok. Bir anahtar kaydedilene kadar Chat bu organizasyondaki herkes için kilitli kalır.",
-    "agent_descriptionMetered": "Chat, planınızın aylık AI limitiyle çalışır. Enterprise planında bir yönetici, bunun yerine bir AI sağlayıcısındaki kendi hesabınızı bağlayabilir: Chat bu hesap üzerinden çalışır ve sağlayıcı o hesabı faturalandırır. Anahtarlar şifrelenmiş olarak saklanır; Ansvisor destek ekibi bunları okuyamaz.",
+    "agent_descriptionMetered": "Sohbet, planınızın aylık AI limitiyle çalışır. Enterprise planında bir admin bunun yerine kendi AI sağlayıcı hesabınızı bağlayabilir: Sohbet o hesapla çalışır ve sağlayıcı o hesaba fatura keser.",
     "agent_kept": "Kaydedilen anahtarınız Chat'i {date} tarihine kadar çalıştırmaya devam eder. Bu tarihten sonra Chat, planınızın aylık AI limitini kullanır. Kendi AI anahtarlarını kullanma özelliği Enterprise planıyla sunulur.",
     "agent_locked": "Kendi AI anahtarlarınızı kullanmak Kurumsal plana dahildir. Sohbet, planınızın aylık AI sınırından çalışır.",
     "agent_comparePlans": "Planları karşılaştırın",
@@ -19311,6 +20626,8 @@
       "month": "Bu ay: {cap} üzerinden yaklaşık <b>{used}</b> · yenilenme: {date}",
       "monthNoDate": "Bu ay: {cap} üzerinden yaklaşık <b>{used}</b>",
       "estimated": "Tahmini",
+      "how": "Ajan limiti nasıl işler",
+      "pauses": "Ajanlar limitte durur ve gelecek ay yeniden başlar.",
       "progress": "Bu ay ajanların sınır kullanımı",
       "unreadable": "Bu ayki kullanım şu anda okunamadı. Sayfayı bir dakika içinde yeniden yükleyin.",
       "unavailable": "Bu sınır henüz değiştirilemiyor. Bir sonraki güncellemeden sonra tekrar deneyin.",
@@ -19363,11 +20680,6 @@
     "integrations_propertyMapping": "Mülk eşleme",
     "integrations_notMapped": "Eşlenmedi",
     "integrations_selectProperty": "Bir mülk seçin",
-    "integrations_stores": "Mağazalar ve pazaryerleri",
-    "integrations_cms": "İçerik yönetim sistemleri",
-    "integrations_team": "Ekip ve uyarılar",
-    "integrations_crm": "CRM",
-    "integrations_businessProfiles": "İşletme profilleri",
     "integrations_description": "Harici veri kaynaklarını bağlayın. Bağlantılar tüm kuruluşunuzla paylaşılır.",
     "catalog": {
       "title": "Ürün kataloğu",
@@ -20057,37 +21369,167 @@
     "integrations_connected": "Bağlandı",
     "integrations_notConfigured": "Yapılandırılmadı",
     "integrations_comingSoon": "Yakında",
-    "demoIntegrations": {
-      "sampleData": "Örnek veri",
-      "shopify": {
-        "label": "Shopify",
-        "description": "Ürün Görünürlüğü ve sayfaları için Shopify mağazanızın ürünleri."
+    "integrationCards": {
+      "howItWorks": "Entegrasyonlar nasıl çalışır",
+      "about": "Her kart, bulunduğunuz marka için bir entegrasyonun durumunu gösterir. Bağlamak veya ayarlarını değiştirmek için karta tıklayın; yan panelde açılır. Google Search Console ve Analytics çalışma alanı için bir kez bağlanır, her marka kendi mülkünü seçer. Mağazalar, CMS'ler, IndexNow, Slack ve HubSpot marka başına kurulur.",
+      "filters": {
+        "label": "Entegrasyonları göster",
+        "all": "Tümü",
+        "connected": "Bağlı",
+        "builtin": "Yerleşik",
+        "data": "Veri",
+        "stores": "Mağazalar",
+        "cms": "CMS",
+        "workflow": "İş akışı",
+        "alerts": "Uyarılar ve CRM",
+        "soon": "Yakında"
       },
-      "wordpress": {
-        "label": "WordPress",
-        "description": "CMS'e Gönder özelliğinin bir markanın sayfalarını WordPress sitenize yerleştirdiği yer."
+      "categories": {
+        "data": "Veri kaynağı",
+        "stores": "Mağaza",
+        "cms": "CMS",
+        "workflow": "İş akışı",
+        "alerts": "Uyarılar ve CRM"
       },
-      "framer": {
-        "label": "Framer",
-        "description": "CMS'e Gönder özelliğinin bir markanın sayfalarını Framer sitenize yerleştirdiği yer."
+      "status": {
+        "checking": "Kontrol ediliyor…",
+        "unavailable": "Kontrol edilemedi",
+        "no_brand": "Marka seçilmedi",
+        "connected": "Bağlı",
+        "not_connected": "Bağlı değil",
+        "not_configured": "Yapılandırılmadı",
+        "attention": "Dikkat gerekiyor",
+        "off": "Kapalı",
+        "locked": "Planınızda yok",
+        "manual": "Manuel kurulum",
+        "empty": "Henüz katalog yok",
+        "offForBrand": "Bu marka için kapalı",
+        "notSetUp": "Kurulmadı",
+        "noDomain": "Henüz alan adı yok",
+        "planNeeded": "{plan} planı"
       },
-      "wix": {
-        "label": "Wix",
-        "description": "CMS'e Gönder özelliğinin bir markanın sayfalarını Wix sitenize yerleştirdiği yer."
+      "meta": {
+        "onThisServer": "bu sunucuda",
+        "sampleData": "Örnek veri",
+        "mapped": "{total, plural, one {# marka} other {# marka}} içinde {mapped} eşlendi",
+        "catalog": "{sources, plural, one {# kaynak} other {# kaynak}} · {products, plural, one {# ürün} other {# ürün}}"
+      },
+      "actions": {
+        "manage": "Yönet",
+        "connect": "Bağla",
+        "addFeed": "Feed ekle",
+        "details": "Ayrıntılar"
+      },
+      "empty": "Henüz bir şey yok.",
+      "emptyConnected": "Henüz bağlı bir şey yok. Bağlamak için Tümü altından bir kart seçin.",
+      "storeHint": "{store} mağazanızı aşağıdaki Mağaza bağla bölümünden bağlayın. Ürünleri markanın ürün kataloğuna katılır.",
+      "items": {
+        "google-search-console": "Sitenizin gerçek arama sorguları ve gösterimleri.",
+        "google-analytics": "GA4 mülkünüzden oturumlar ve dönüşümler.",
+        "chatgpt-business-hub": "İşletmenizi ChatGPT'de sahiplenin ve söylediklerini düzeltin.",
+        "merchant-center": "Ürünleriniz ve Merchant Center'ın bunlar için bildirdiği sorunlar.",
+        "product-catalog": "Her gün okunan bir ürün feed'i URL'si ya da yüklediğiniz bir dosya.",
+        "store": "{store} mağazanızı bağlayıp ürünlerini okuyun.",
+        "webflow": "CMS'e gönder, sayfaları Webflow koleksiyonuna taslak olarak koyar.",
+        "wordpress": "CMS'e gönder, sayfaları sitenize taslak yazı olarak koyar.",
+        "framer": "CMS'e gönder, sayfaları Framer CMS koleksiyonuna taslak olarak koyar.",
+        "wix": "CMS'e gönder, sayfaları sitenizin Blog'una taslak olarak koyar.",
+        "indexnow": "Bir sayfa yayına girdiğinde arama motorlarına haber verir.",
+        "slack": "Slack kanalında günlük Pulse ve uyarılar.",
+        "hubspot": "AI yanıtlarından gelen kişiler, anlaşmalar ve gelir."
+      },
+      "builtIn": {
+        "title": "Yerleşik",
+        "tag": "Kurulum gerekmez",
+        "line": "Planınızdaki her marka için zaten çalışıyor.",
+        "included": "Dahil",
+        "available": "Mevcut",
+        "learnMore": "Daha fazla bilgi",
+        "setUp": "Kur",
+        "openGuide": "Kılavuzu aç",
+        "items": {
+          "dataforseo": "Prompt'lar ve fırsatlar için arama talebi ve anahtar kelime verisi.",
+          "keyword-planner": "Prompt'lar ve konular için Google arama talebi.",
+          "mcp": "Claude, ChatGPT, Cursor ve diğer AI ajanlarını bağlayın.",
+          "looker-studio": "Ansvisor verileri kendi panolarınızda ve raporlarınızda."
+        }
+      },
+      "soon": {
+        "title": "Çok yakında",
+        "tag": "Yolda",
+        "line": "Önce hangisine ihtiyacınız olduğunu söyleyin: istekler onları listede yukarı taşır.",
+        "lineSelfHosted": "Ansvisor için yolda. Hazır olunca haber almak için GitHub'da birini takip edin.",
+        "badge": "Yakında",
+        "want": "İstiyorum",
+        "requested": "İstendi",
+        "wantLabel": "İstiyorum: {name}",
+        "requestedLabel": "İstendi: {name}",
+        "requestFailed": "İsteğiniz kaydedilemedi. Tekrar deneyin.",
+        "followOnGitHub": "GitHub'da takip et",
+        "other": {
+          "title": "Aradığınız yok mu?",
+          "label": "Hangi aracı bağlamalıyız?",
+          "placeholder": "örn. Shopware, Klaviyo",
+          "send": "İstek gönder",
+          "sent": "Teşekkürler, aldık.",
+          "short": "Aracın adını yazın.",
+          "long": "200 karakterin altında tutun.",
+          "tooMany": "Bugün 5 istek gönderdiniz. Yenilerini yarın gönderin.",
+          "failed": "Gönderilemedi. Tekrar deneyin.",
+          "selfHosted": "GitHub'dan isteyin; entegrasyonlar orada planlanıyor.",
+          "askOnGitHub": "GitHub'da iste"
+        },
+        "items": {
+          "google-merchant-center": "AI Alışveriş görünürlüğü için ürün ve alışveriş verileri.",
+          "shopify": "Katalog senkronu, siparişler ve ürün başına AI kaynaklı gelir.",
+          "amazon": "Alıcı verisi olmadan ilanlar ve siparişler.",
+          "ebay": "Stok ve siparişler.",
+          "walmart": "Pazaryeri ürünleri ve siparişleri.",
+          "etsy": "İlanlar ve makbuzlar.",
+          "trendyol": "Ürünler ve siparişler.",
+          "hepsiburada": "Ürünler ve siparişler.",
+          "ghost": "CMS'e taslak yazı olarak gönderin.",
+          "contentful": "CMS'e taslak girdi olarak gönderin.",
+          "strapi": "CMS'e taslak girdi olarak gönderin.",
+          "sanity": "CMS'e taslak belge olarak gönderin.",
+          "drupal": "CMS'e taslak düğüm olarak gönderin.",
+          "payload": "CMS'e taslak belge olarak gönderin.",
+          "directus": "CMS'e taslak öğe olarak gönderin.",
+          "hubspot-pages": "Site ve açılış sayfaları, CMS'e gönder hedefleri olarak.",
+          "bing-webmaster-tools": "Yayındaki sayfaları marka başına Bing'e gönderin.",
+          "posthog": "AI Search fırsatlarının yanında ürün kullanım sinyalleri.",
+          "akamai": "CDN günlüklerinizden AI botu ziyaretleri.",
+          "aws-cloudfront": "CDN günlüklerinizden AI botu ziyaretleri.",
+          "google-cloud-cdn": "CDN günlüklerinizden AI botu ziyaretleri.",
+          "wordpress-plugin": "Sitenizin kaydettiği AI botu ziyaretleri.",
+          "google-sheets": "Prompt'ları, atıfları ve fırsatları dışa aktarın.",
+          "google-docs": "Bir brief'i veya taslağı Google Docs'a gönderin.",
+          "notion": "Bir brief'i veya taslağı Notion'a gönderin.",
+          "zapier": "Ansvisor'ı binlerce uygulamaya bağlayın."
+        }
       }
+    },
+    "demoIntegrations": {
+      "sampleData": "Örnek veri"
     },
     "integrations_disconnect": "Bağlantıyı kes",
     "integrations_disconnectDescription": "Kayıtlı bağlantı tüm kuruluş için kaldırılır. İstediğiniz zaman tekrar bağlanabilirsiniz.",
     "removeMember": "Ekip üyesini kaldır",
     "invitationActions": "Davet eylemleri",
     "team_description": "Ekip üyelerini ve erişimlerini yönetin.",
+    "team_subtitleAccess": "Kimlerin burada olduğu ve her rolün neler yapabildiği.",
     "team_seatsUsedUnlimited": "{count, plural, one {# koltuk} other {# koltuk}} kullanılıyor",
     "team_seatsUsed": "{used} / {max} koltuk kullanılıyor",
+    "team_seatsUnlimitedOn": "{plan} planında sınırsız koltuk",
+    "team_seatsOn": "{plan} planı",
+    "team_planIncludesLabel": "Planınızın içerdikleri",
+    "team_membersLabel": "Üyeler",
     "team_seatLimitTitle": "Koltuk sınırına ulaşıldı",
     "team_seatLimitDescription": "{plan} planınız {count, plural, one {# koltuk} other {# koltuk}} içerir. Daha fazla ekip arkadaşı davet etmek için planınızı yükseltin.",
     "team_upgrade": "Yükselt",
     "team_pendingInvitations": "Bekleyen davetler",
     "team_pendingInvitationsDescription": "Henüz kabul edilmemiş davetler.",
+    "team_pendingInvitationsAbout": "Bekleyen davetler hakkında",
     "team_role_admin": "Admin",
     "team_role_manager": "Yönetici",
     "team_role_analyst": "Analist",
@@ -20189,6 +21631,14 @@
     "agent_testFailed": "Anahtar test edilemedi. Lütfen tekrar deneyin.",
     "agent_clearFailed": "Anahtar kaldırılamadı. Lütfen tekrar deneyin.",
     "integrations_disconnectFailed": "Bağlantı kesilemedi. Lütfen tekrar deneyin.",
+    "integrations_disconnected": "{label} bağlantısı kesildi",
+    "integrations_notConfiguredHint": "Bu sunucuda {label} için Composio kimlik bilgileri yok. Etkinleştirmek için sunucu ortamında <code>COMPOSIO_API_KEY</code> ve <code>{env}</code> değerlerini ayarlayın.",
+    "integrations_gscDescription": "Sitenizin gerçek arama sorguları ve gösterimleri; Prompt önerilerini ve arama-AI karşılaştırmalarını besler.",
+    "integrations_gaDescription": "GA4 mülkünüzden oturumlar ve dönüşümler; izleme kodu kurmadan AI trafik geçmişinin temeli.",
+    "integrations_gscMappingDescription": "Her markanın verisinin hangi Search Console mülkünden geleceğini seçin. Alan adıyla bir mülke uyan markalar otomatik eşlenir.",
+    "integrations_gscNoProperties": "Bağlı hesapta Search Console mülkü yok. Önce sitenizi Search Console'a ekleyin, sonra tekrar deneyin.",
+    "integrations_gaMappingDescription": "Her markanın verisinin hangi GA4 mülkünden geleceğini seçin. Alan adı bir mülkün web veri akışıyla eşleşen markalar otomatik eşlenir.",
+    "integrations_gaNoProperties": "Bağlı hesapta GA4 mülkü yok. Önce Google Analytics'te bir tane oluşturun, sonra tekrar deneyin.",
     "integrations_propertySaveFailed": "Mülk kaydedilemedi. Lütfen tekrar deneyin.",
     "integrations_propertiesLoadFailed": "Mülkler yüklenemedi."
   },
@@ -20288,6 +21738,11 @@
     "description": "Yapay zeka platformlarında takip ettiğiniz tüm markaları yönetin.",
     "addBrand": "Marka Ekle",
     "addBrandAddOn": "Planınıza marka ekleyin",
+    "limit": {
+      "title": "Planınızdaki marka hakkı doldu",
+      "body": "{plan} planınız {count, plural, one {# marka} other {# marka}} içeriyor ve hepsi kullanımda. Yeni bir markayı kurmadan önce ona yer açın.",
+      "upgrade": "Planı yükselt"
+    },
     "showAllBrands": "Tüm Markalarımı Göster",
     "visitBrandSettings": "Marka Ayarlarına Git",
     "workspaceSettings": "Çalışma Alanı Ayarları",
@@ -20298,6 +21753,7 @@
     "switchBrand": "Marka değiştir",
     "opensPromptsPage": "Prompts sayfasını açar",
     "selectBrand": "Bir marka seçin",
+    "paused": "Duraklatıldı",
     "brand": "Marka",
     "domains": "Alan Adları",
     "domain": "Alan Adı",
@@ -20600,6 +22056,8 @@
       }
     },
     "card": {
+      "paused": "Duraklatıldı",
+      "active": "Aktif",
       "visibility": "Görünürlük Skoru",
       "mentions": "Bahsedilmeler",
       "citations": "Atıflar",
@@ -20719,6 +22177,10 @@
       },
       "woocommerce": {
         "name": "WooCommerce",
+        "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
+      },
+      "bigcommerce": {
+        "name": "BigCommerce",
         "description": "Mağazanızın ürünleri, kendi girişiyle okunur."
       },
       "product_feed": {

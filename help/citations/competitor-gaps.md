@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [competitor gaps, gap list, by competitor, outreach targets, strength, third-party sources]
 synonyms: [sources citing competitors, citation gaps, where competitors get cited, outreach list, sites that skip us]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -40,9 +40,9 @@ When your brand appears in fewer than one answer in ten in the window, a note sa
 
 ## Filters and export
 
-Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **Brand**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.
+Competitor Gaps follows the page's date, topic, prompt, platform and region filters. It doesn't follow the **You**, **Competitors**, **Third-Party** or **All** choice above the Domains and URLs tables.
 
-**Export CSV** in the page header, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength.
+**Export CSV**, the download icon at the right of Visibility's tabs, with this tab open, downloads the gap list: each domain with its source type, competitor answers, competitors and strength.
 
 ## Close a gap with these sources
 

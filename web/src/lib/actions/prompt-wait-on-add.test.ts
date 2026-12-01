@@ -4,7 +4,7 @@ import type { FakeSupabase } from '@/lib/chat/testing/fake-supabase';
 
 /**
  * Prompts added over the plan's limit (Simplify PR 15): every add path
- * saves the ones past the limit "Waiting for a spot" (inactive,
+ * saves the ones past the limit "Waiting for room" (inactive,
  * waiting_since set; 00535) instead of refusing them, and says how many
  * wait. The limit is the
  * organization's, across its brands, counted in prompt locations.
@@ -164,7 +164,7 @@ describe('addPromptToSet (Add prompt, suggestions, Track N, traffic, page prompt
     expect(added()?.waiting_since).toBeUndefined();
   });
 
-  it('saves it waiting for a spot at the limit', async () => {
+  it('saves it waiting (plan full) at the limit', async () => {
     prompts().push(tracked('set-1'), tracked('set-1'), tracked('set-1'));
 
     const result = await add();

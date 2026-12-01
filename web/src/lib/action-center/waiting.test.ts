@@ -103,7 +103,7 @@ describe('Waiting for you', () => {
     ).toEqual([]);
   });
 
-  it('says prompts wait for a spot, for admins and managers with Prompts on their menu', () => {
+  it('says prompts wait (plan full), for admins and managers with Prompts on their menu', () => {
     const prompts = { count: 3, free: 0, fits: false, plan: 'starter' };
     const rows = waitingRows(input({ prompts }));
     expect(types(rows)).toEqual([

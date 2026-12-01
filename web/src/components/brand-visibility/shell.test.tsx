@@ -1,4 +1,4 @@
-import { act, useEffect } from 'react';
+import { act, useEffect, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -79,6 +79,7 @@ vi.hoisted(() => {
 
 const { BrandVisibilityShellView } = await import('./shell');
 const { TabHeaderActions, useBrandRead, useBrandVisibilityShell } = await import('./shell-context');
+const { TabDateRange } = await import('./tab-date-range');
 const { TabError } = await import('./tab-error');
 const { CitationsSkeleton, MentionsSkeleton, OverviewSkeleton } = await import('./tab-skeleton');
 const { useBrandStore } = await import('@/stores/use-brand-store');
@@ -188,6 +189,23 @@ describe('Visibility’s header and tabs', () => {
     expect(container.textContent).not.toContain('Brand Visibility');
   });
 
+  // The left menu has one line for Visibility: its tabs say which page shows.
+  it('mark the tab shown as current, on each tab', async () => {
+    for (const [path, tab] of [
+      ['/dashboard/insights', 'Overview'],
+      ['/dashboard/mentions', 'Mentions'],
+      ['/dashboard/citations', 'Citations'],
+    ] as const) {
+      await render(path);
+      expect(
+        [...container.querySelectorAll('nav[aria-label="Visibility"] a[aria-current="page"]')].map(
+          (a) => a.textContent,
+        ),
+        path,
+      ).toEqual([tab]);
+    }
+  });
+
   it('leave off a tab whose section the person’s menu hides, as the menu does', async () => {
     await render('/dashboard/mentions', <Tab />, ['citations']);
     expect(
@@ -208,21 +226,183 @@ describe('Visibility’s header and tabs', () => {
     expect(container.querySelector('[data-testid="run-line-loading"]')).toBeNull();
   });
 
-  it('put the tab’s own actions in the header, beside Reports', async () => {
+  it('put the tab’s own actions on the tabs’ row, before Reports and Run All', async () => {
     await render('/dashboard/citations');
     const slot = container.querySelector('[data-testid="tab-actions"]')!;
     expect(slot.textContent).toBe('Export CSV');
-    expect(container.querySelector('a[href="/dashboard/reports"]')?.textContent).toBe('Reports');
-    // The run buttons: admins and managers on a self-hosted install.
-    expect(container.textContent).toContain('Run All');
-    expect(container.textContent).toContain('Test Single Prompt');
+    // On the tabs' row's right, not in the title's (the redesign's header).
+    const actions = container.querySelector('[data-slot="visibility-actions"]')!;
+    expect(actions.contains(slot)).toBe(true);
+    expect(
+      actions.parentElement!.contains(container.querySelector('nav[aria-label="Visibility"]')),
+    ).toBe(true);
+    expect(container.querySelector('h1')!.parentElement!.contains(slot)).toBe(false);
+    // Reports is an icon named on hover, still the link to Reports.
+    const reports = actions.querySelector<HTMLAnchorElement>('a[href="/dashboard/reports"]')!;
+    expect(reports.getAttribute('aria-label')).toBe('Reports');
+    expect(reports.textContent).toBe('');
+    // A report's icon (a page with a chart), not a plain page.
+    expect(reports.querySelector('svg')!.getAttribute('class')).toContain(
+      'lucide-file-chart-column',
+    );
+    // The run buttons: admins and managers on a self-hosted install. Test
+    // Single Prompt is an icon; Run All keeps its word, the one word button.
+    const test = actions.querySelector<HTMLButtonElement>(
+      'button[aria-label="Test Single Prompt"]',
+    )!;
+    expect(test.textContent).toBe('');
+    const words = [...actions.querySelectorAll('button')].map((b) => b.textContent).filter(Boolean);
+    expect(words).toEqual(['Export CSV', 'Run All']);
+    // In that order: the tab's, Reports, Test Single Prompt, Run All.
+    const order = [...actions.querySelectorAll('a, button')].map(
+      (el) => el.getAttribute('aria-label') ?? el.textContent,
+    );
+    expect(order).toEqual(['Export CSV', 'Reports', 'Test Single Prompt', 'Run All']);
+  });
+
+  it('put the tab’s date range at the right of the tabs, before a divider and its actions', async () => {
+    function Dated() {
+      const [range, setRange] = useState<'7d' | '30d' | 'custom'>('7d');
+      return (
+        <>
+          <TabDateRange
+            value={range}
+            presets={['7d', '30d', 'custom'] as const}
+            onChange={setRange}
+            from=""
+            to=""
+            onFromChange={() => {}}
+            onToChange={() => {}}
+          />
+          <TabHeaderActions>
+            <button type="button">Export CSV</button>
+          </TabHeaderActions>
+          <p>TAB CONTENT</p>
+        </>
+      );
+    }
+    await render('/dashboard/citations', <Dated />);
+    const actions = container.querySelector('[data-slot="visibility-actions"]')!;
+    const group = actions.querySelector<HTMLElement>('[role="group"][aria-label="Date Range"]')!;
+    expect(group).not.toBeNull();
+    // No label above it on the tabs' row; the group keeps the name.
+    expect(actions.querySelector('label')).toBeNull();
+    // The range, a thin divider, the tab's actions, then Reports.
+    const order = [
+      ...actions.querySelectorAll(
+        '[role="group"], [data-slot="date-range-divider"], [data-testid="tab-actions"] button, a',
+      ),
+    ].map((el) =>
+      el === group
+        ? 'range'
+        : el.matches('[data-slot="date-range-divider"]')
+          ? 'divider'
+          : (el.getAttribute('aria-label') ?? el.textContent),
+    );
+    expect(order).toEqual(['range', 'divider', 'Export CSV', 'Reports']);
+    expect(
+      actions.querySelector('[data-slot="date-range-divider"]')!.getAttribute('aria-hidden'),
+    ).toBe('true');
+    // Custom: its From and To stay in the tab, not on the tabs' row.
+    const custom = [...group.querySelectorAll('button')].find((b) => b.textContent === 'Custom')!;
+    await act(async () => custom.click());
+    expect(custom.getAttribute('aria-pressed')).toBe('true');
+    expect(actions.querySelector('[aria-label^="From:"]')).toBeNull();
+    expect(container.querySelector('[aria-label^="From:"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label^="To:"]')).not.toBeNull();
+  });
+
+  it('name Reports and Test Single Prompt on hover', async () => {
+    vi.useRealTimers();
+    await render('/dashboard/insights');
+    for (const name of ['Reports', 'Test Single Prompt']) {
+      const icon = container.querySelector<HTMLElement>(`[aria-label="${name}"]`)!;
+      const trigger = icon.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      await act(async () => {
+        trigger.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        trigger.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+        trigger.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+      expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(name);
+      await act(async () => {
+        trigger.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        trigger.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+    }
+    vi.useFakeTimers();
   });
 
   it('leave Run All to self-hosted installs', async () => {
     access.isCloud = true;
     await render('/dashboard/insights');
     expect(container.textContent).not.toContain('Run All');
-    expect(container.textContent).not.toContain('Test Single Prompt');
+    expect(container.querySelector('[aria-label="Test Single Prompt"]')).toBeNull();
+    // Reports is for everyone.
+    expect(container.querySelector('a[href="/dashboard/reports"]')).not.toBeNull();
+  });
+});
+
+describe('Run All', () => {
+  afterEach(() => tracking.getBrandPrompts.mockReset().mockResolvedValue([]));
+
+  const button = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  it('asks first, saying what it runs, and starts only on Run All in the question', async () => {
+    tracking.getBrandPrompts.mockResolvedValue([
+      {
+        id: 'p1',
+        text: 'a',
+        platforms: ['chatgpt-web', 'perplexity-web'],
+        models: [],
+        regions: ['US', 'TR'],
+      },
+      { id: 'p2', text: 'b', platforms: ['chatgpt-web'], models: [], regions: [] },
+    ] as never);
+    tracking.triggerTrackingCheck.mockReset().mockResolvedValue({ jobId: 'j1' });
+    // The started job's progress isn't this test's: it never answers.
+    tracking.getJobStatus.mockReset().mockReturnValue(new Promise(() => {}));
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    const dialog = document.body.querySelector('[data-slot="run-all-dialog"]')!;
+    expect(dialog.textContent).toContain('Run every prompt now?');
+    expect(dialog.textContent).toContain('2 prompts on 2 platforms');
+    expect(dialog.textContent).toContain('ChatGPT, Perplexity');
+    expect(dialog.textContent).toContain('Up to 5 answers');
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+
+    await act(async () =>
+      dialog.querySelector<HTMLButtonElement>('[data-action="runAll.confirm"]')!.click(),
+    );
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+    // The job this browser saved is gone before the next test.
+    window.localStorage.clear();
+  });
+
+  it('starts nothing when the question is cancelled', async () => {
+    tracking.triggerTrackingCheck.mockReset();
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    await act(async () =>
+      document.body.querySelector<HTMLButtonElement>('[data-action="runAll.cancel"]')!.click(),
+    );
+    expect(document.body.querySelector('[data-slot="run-all-dialog"]')).toBeNull();
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+  });
+
+  it('can’t start with no active prompt', async () => {
+    tracking.getBrandPrompts.mockResolvedValue([]);
+    await render('/dashboard/insights');
+    await act(async () => button('Run All').click());
+    const dialog = document.body.querySelector('[data-slot="run-all-dialog"]')!;
+    expect(dialog.textContent).toContain('There are no active prompts to run.');
+    expect(
+      dialog.querySelector<HTMLButtonElement>('[data-action="runAll.confirm"]')!.disabled,
+    ).toBe(true);
   });
 });
 
@@ -268,13 +448,14 @@ describe('Product Visibility, the fourth tab', () => {
       ['Overview', '/dashboard/insights', 'page'],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
-      ['Product Visibility', '/dashboard/shopping', null],
+      // Named Products on the tab (the redesign), as the menu's entry.
+      ['Products', '/dashboard/shopping', null],
     ]);
   });
 
   it('shows for an e-commerce brand whose Shopping mode is still off', async () => {
     await withBrand({ shoppingModeEnabled: false, siteType: 'ecommerce' });
-    expect(tabs().map(([name]) => name)).toContain('Product Visibility');
+    expect(tabs().map(([name]) => name)).toContain('Products');
   });
 
   it('is not there when the member’s menu hides Product Visibility', async () => {
@@ -295,7 +476,7 @@ describe('Product Visibility, the fourth tab', () => {
       ['Overview', '/dashboard/insights', null],
       ['Mentions', '/dashboard/mentions', null],
       ['Citations', '/dashboard/citations', null],
-      ['Product Visibility', '/dashboard/shopping?tab=readiness', 'page'],
+      ['Products', '/dashboard/shopping?tab=readiness', 'page'],
     ]);
   });
 });

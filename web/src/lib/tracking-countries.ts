@@ -15,6 +15,7 @@ export const ENGINE_LABELS: Record<string, string> = {
   aimode: ENGINE_NAMES['google-aimode'],
   aioverview: ENGINE_NAMES['google-aio'],
   bing_aimode: ENGINE_NAMES['copilot-web'],
+  meta_ai: ENGINE_NAMES['meta-ai-web'],
 };
 
 /** The provider's model for each scraper, as the API's CLORO_COUNTRY_MODELS. */
@@ -26,6 +27,8 @@ export const PLATFORM_MODELS: Record<string, string> = {
   'google-aio': 'aioverview',
   // Copilot is asked through Bing AI Mode, whose list this is.
   'copilot-web': 'bing_aimode',
+  // Meta AI, sold as tracking slots (#2779).
+  'meta-ai-web': 'meta_ai',
 };
 
 /** Engines that answer from a city, by the provider's model name (PROMPT-015d). */

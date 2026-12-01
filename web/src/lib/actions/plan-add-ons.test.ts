@@ -379,12 +379,27 @@ describe('applying', () => {
     expect(org()).toMatchObject({ add_on_prompts: 0, add_on_brands: 0 });
   });
 
-  it('answers failed, without throwing, when Stripe is down', async () => {
+  it('answers unconfirmed, without throwing, when Stripe doesn’t answer the change', async () => {
+    // A timeout or 5xx may still have changed and charged the plan.
     stripeApi.update.mockRejectedValue(new Error('timeout'));
+    await expect(applyAddOnChange({ trackingUnits: 100, extraBrands: 0 })).resolves.toEqual({
+      ok: false,
+      failure: 'unconfirmed',
+    });
+    stripeApi.update.mockRejectedValue({ type: 'StripeAPIError', statusCode: 500, message: 'x' });
+    await expect(applyAddOnChange({ trackingUnits: 100, extraBrands: 0 })).resolves.toEqual({
+      ok: false,
+      failure: 'unconfirmed',
+    });
+  });
+
+  it('answers failed when it stops before anything is sent to Stripe', async () => {
+    stripeApi.retrieve.mockRejectedValue(new Error('timeout'));
     await expect(applyAddOnChange({ trackingUnits: 100, extraBrands: 0 })).resolves.toEqual({
       ok: false,
       failure: 'failed',
     });
+    expect(stripeApi.update).not.toHaveBeenCalled();
   });
 });
 
@@ -576,6 +591,23 @@ describe('an AI usage top-up', () => {
     );
     expect(stripeApi.voidInvoice).toHaveBeenCalledWith('in_topup');
     expect(purchases()[0].status).toBe('failed');
+  });
+
+  it('unconfirmed when Pay times out: the purchase stays pending for the webhook', async () => {
+    stripeApi.pay.mockRejectedValue(new Error('timeout'));
+    await expect(applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).resolves.toEqual(
+      { ok: false, failure: 'unconfirmed' },
+    );
+    expect(stripeApi.voidInvoice).not.toHaveBeenCalled();
+    expect(purchases()[0].status).toBe('pending');
+  });
+
+  it('failed when the invoice can’t be finalized: Pay was never sent', async () => {
+    stripeApi.finalize.mockRejectedValue(new Error('timeout'));
+    await expect(applyAddOnChange({ trackingUnits: 0, extraBrands: 0, topUp: 5 })).resolves.toEqual(
+      { ok: false, failure: 'failed' },
+    );
+    expect(stripeApi.pay).not.toHaveBeenCalled();
   });
 
   it('declined with a plan change: nothing changes and the purchase fails', async () => {

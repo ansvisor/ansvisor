@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { AlertTriangle, ArrowLeftRight, Check, Loader2 } from 'lucide-react';
@@ -20,6 +20,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { useConnectAiAppsStore } from '@/stores/use-connect-ai-apps-store';
 
 /**
  * Settings › MCP & API Keys › Connected apps (MCP over OAuth, #2141; the
@@ -82,11 +83,8 @@ function Pill({ tone, children }: { tone: 'ok' | 'warn' | 'plain'; children: Rea
 }
 
 export function ConnectedAppsCard({
-  endpoint,
   onAvailable,
 }: {
-  /** The MCP endpoint's address, for the empty state. */
-  endpoint: string;
   /** Called once the list answers: true while app sign-in is on. */
   onAvailable?: (available: boolean) => void;
 }) {
@@ -121,6 +119,16 @@ export function ConnectedAppsCard({
     void load();
   }, [load]);
 
+  // Connect an app opens the Connect AI apps window; the list reads again
+  // when it closes, with the app that was just connected in it.
+  const openConnect = useConnectAiAppsStore((s) => s.openFor);
+  const windowOpen = useConnectAiAppsStore((s) => s.open);
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !windowOpen) void load();
+    wasOpen.current = windowOpen;
+  }, [windowOpen, load]);
+
   const appName = (app: ConnectedApp) => app.name ?? t('anApp');
 
   const disconnect = async (app: ConnectedApp) => {
@@ -142,12 +150,17 @@ export function ConnectedAppsCard({
 
   return (
     <Card data-slot="connected-apps">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <ArrowLeftRight className="h-4 w-4" />
-          {t('title')}
-        </CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
+      <CardHeader className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <CardTitle className="flex items-center gap-2">
+            <ArrowLeftRight className="h-4 w-4" />
+            {t('title')}
+          </CardTitle>
+          <CardDescription>{t('description')}</CardDescription>
+        </div>
+        <Button data-action="connect-ai-apps.open" onClick={() => openConnect()}>
+          {t('connectApp')}
+        </Button>
       </CardHeader>
       <CardContent className="space-y-3">
         {!loaded ? (
@@ -156,9 +169,16 @@ export function ConnectedAppsCard({
           <p className="rounded-md border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
             {t('empty')}
             <br />
-            {t.rich('emptyHint', {
-              url: endpoint,
-              b: (chunks) => <b className="font-medium text-foreground">{chunks}</b>,
+            {t.rich('emptyHintConnect', {
+              link: (chunks) => (
+                <button
+                  type="button"
+                  onClick={() => openConnect()}
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  {chunks}
+                </button>
+              ),
             })}
           </p>
         ) : (

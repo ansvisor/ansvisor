@@ -24,6 +24,9 @@ import {
   PlanLimitError,
 } from '../lib/plan-guard.js';
 import { buildAuditContext, normalizeUrl } from '../lib/audit/context.js';
+import { createSiteFiles } from '../lib/audit/site-files.js';
+import { evaluateGoogleEligibility } from '../lib/audit/google-eligibility.js';
+import { recheckGoogleEligibility } from '../lib/audit/google-recheck.js';
 import { preferredAuditUrl } from '../lib/audit/audit-address.js';
 import { normStoredDomain } from '../lib/audit/host.js';
 import {
@@ -110,6 +113,8 @@ function assembleAudit(audit, signalRows) {
     completedAt: audit.completed_at ?? null,
     signals,
     recommendations: audit.recommendations ?? [],
+    // Google's AI Overviews & AI Mode eligibility, beside the score (google-eligibility.js).
+    googleEligibility: audit.google_eligibility ?? null,
   };
 }
 
@@ -236,13 +241,82 @@ async function knownAuditUrls(brandId) {
   return (data ?? []).flatMap((row) => (row.final_url ? [row.final_url] : []));
 }
 
+/** Audits of a page read for its last Google eligibility group: the newest few. */
+const PREVIOUS_GOOGLE_AUDITS = 5;
+
+/**
+ * The page's last completed audit's Google eligibility group (by its page
+ * key, 00431), for the date check's hash rule; null for none. Never throws.
+ */
+async function previousGoogleEligibility(brandId, url, auditId) {
+  try {
+    const key = pageKey(normalizeUrl(url))?.key;
+    if (!key) return null;
+    const { data, error } = await supabaseAdmin
+      .from('site_audits')
+      .select('id, google_eligibility')
+      .eq('brand_id', brandId)
+      .eq('page_key', key)
+      .eq('status', 'completed')
+      .order('completed_at', { ascending: false })
+      .limit(PREVIOUS_GOOGLE_AUDITS);
+    if (error) return null;
+    return (
+      (data ?? []).find((row) => row.id !== auditId && row.google_eligibility)
+        ?.google_eligibility ?? null
+    );
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The page's Google AI Overviews & AI Mode eligibility group: never part of
+ * its score (google-eligibility.js). Null when it couldn't be worked out:
+ * it never fails the audit.
+ */
+async function googleEligibilityOf(ctx, { brandId, url, auditId }) {
+  try {
+    const previous = await previousGoogleEligibility(brandId, url, auditId);
+    return evaluateGoogleEligibility(ctx, { previous });
+  } catch (err) {
+    logger.warn({ err, auditId }, 'google eligibility checks failed');
+    return null;
+  }
+}
+
+/** A missing column's error: the API deployed ahead of its migration. */
+const missingColumn = (error, column) =>
+  (error?.code === '42703' || error?.code === 'PGRST204') && (error.message ?? '').includes(column);
+
+/**
+ * Marks an audit completed with what it found. A database without the
+ * Google eligibility column yet (00574) completes it without the group.
+ */
+async function completeAudit(auditId, fields) {
+  const { error } = await supabaseAdmin.from('site_audits').update(fields).eq('id', auditId);
+  if (!missingColumn(error, 'google_eligibility')) return { error };
+  const { google_eligibility: _group, ...rest } = fields;
+  return supabaseAdmin.from('site_audits').update(rest).eq('id', auditId);
+}
+
 /**
  * Run the full audit (fetch → deterministic + LLM + Wikidata → score →
  * persist) for an already-created `running` row. Runs detached from the
  * request so the client gets an id immediately and polls GET /:id. Always
  * resolves — on failure it marks the row `failed` rather than throwing.
+ * `siteFiles`: the run's (site-files.js), shared by the pages of one bulk or
+ * auto-audit run, so each site's robots.txt, llms.txt and sitemap are read
+ * once.
  */
-async function runAuditJob(auditId, brandId, url, orgId, source = 'user') {
+async function runAuditJob(
+  auditId,
+  brandId,
+  url,
+  orgId,
+  source = 'user',
+  siteFiles = createSiteFiles(),
+) {
   try {
     // The brand name is needed for the Wikidata brand-entity lookup. The page
     // is otherwise evaluated entirely on its own terms — the LLM infers the
@@ -260,6 +334,7 @@ async function runAuditJob(auditId, brandId, url, orgId, source = 'user') {
         ...(await knownAuditUrls(brandId)),
         ...(domainRows ?? []).map((d) => d.domain),
       ]),
+      { siteFiles },
     );
     // The sites the brand trusts count as authority links (00449).
     ctx.trustedSources = brandRow?.trusted_sources ?? [];
@@ -275,6 +350,9 @@ async function runAuditJob(auditId, brandId, url, orgId, source = 'user') {
       evaluateBrandEntity(brandRow?.name),
     ]);
     const results = [...deterministic, ...llm.results, brandEntity];
+
+    // Its own section, never in the score: the results above are all the score reads.
+    const googleEligibility = await googleEligibilityOf(ctx, { brandId, url, auditId });
 
     const { totalScore, categoryScores } = scoreAudit(results);
     const signalsEvaluated = results.filter((r) => r.status !== 'na').length;
@@ -301,20 +379,18 @@ async function runAuditJob(auditId, brandId, url, orgId, source = 'user') {
       auditId,
     });
 
-    const { error: completeErr } = await supabaseAdmin
-      .from('site_audits')
-      .update({
-        status: 'completed',
-        final_url: ctx.url,
-        total_score: totalScore,
-        partial: llm.partial,
-        category_scores: categoryScores,
-        signals_evaluated: signalsEvaluated,
-        signals_total: TOTAL_SIGNALS,
-        recommendations,
-        completed_at: new Date().toISOString(),
-      })
-      .eq('id', auditId);
+    const { error: completeErr } = await completeAudit(auditId, {
+      status: 'completed',
+      final_url: ctx.url,
+      total_score: totalScore,
+      partial: llm.partial,
+      category_scores: categoryScores,
+      signals_evaluated: signalsEvaluated,
+      signals_total: TOTAL_SIGNALS,
+      recommendations,
+      google_eligibility: googleEligibility,
+      completed_at: new Date().toISOString(),
+    });
     // Don't let a failed completion update leave the row stuck in 'running'.
     if (completeErr) throw completeErr;
 
@@ -583,8 +659,10 @@ export async function createAndQueueAudits(brandId, urls, orgId, { force = false
   const { created, running, recent } = await startPages(brandId, uniquePages(urls), orgId, {
     force,
   });
+  // One run: each site's robots.txt, llms.txt and sitemap read once for all its pages.
+  const siteFiles = createSiteFiles();
   for (const row of created) {
-    runInBulkPool(() => runAuditJob(row.id, brandId, row.url, orgId));
+    runInBulkPool(() => runAuditJob(row.id, brandId, row.url, orgId, 'user', siteFiles));
   }
   return { audits: [...created, ...running].map((row) => assembleAudit(row, [])), recent };
 }
@@ -602,8 +680,11 @@ export async function startAutoAudits(brandId, urls, orgId) {
     source: 'auto',
     force: true,
   });
+  const siteFiles = createSiteFiles();
   const done = Promise.all(
-    created.map((row) => runInAutoPool(() => runAuditJob(row.id, brandId, row.url, orgId, 'auto'))),
+    created.map((row) =>
+      runInAutoPool(() => runAuditJob(row.id, brandId, row.url, orgId, 'auto', siteFiles)),
+    ),
   );
   return { auditIds: created.map((row) => row.id), done };
 }
@@ -893,10 +974,12 @@ router.get('/overview', async (req, res) => {
 const OPPORTUNITY_VISITS_DAYS = 30;
 
 /**
- * Pages closest to the prompts a competitor is cited on and the brand never
- * is, over the last 30 days (empty without competitor domains).
+ * The prompts a competitor is cited on and the brand never is, over the last
+ * 30 days, with their target URLs: what competitorGapPages turns into the
+ * site's closest pages. Read beside the site's pages, which it doesn't need.
+ * Null without competitor domains, or when there is no such prompt.
  */
-async function competitorOpportunityPages(brandId, sitePages) {
+async function competitorGapPrompts(brandId) {
   const [{ data: competitors, error: compErr }, { data: domains, error: domErr }] =
     await Promise.all([
       supabaseAdmin.from('competitors').select('name, domain').eq('brand_id', brandId),
@@ -911,7 +994,7 @@ async function competitorOpportunityPages(brandId, sitePages) {
     if (host) competitorNames.set(host, c.name);
   }
   const ownHosts = (domains ?? []).map((d) => normStoredDomain(d.domain)).filter(Boolean);
-  if (competitorNames.size === 0 || ownHosts.length === 0) return [];
+  if (competitorNames.size === 0 || ownHosts.length === 0) return null;
 
   const { data: prompts, error } = await supabaseAdmin.rpc('audit_competitor_cited_prompts', {
     p_brand_id: brandId,
@@ -920,11 +1003,11 @@ async function competitorOpportunityPages(brandId, sitePages) {
     p_competitor_domains: [...competitorNames.keys()],
   });
   // A server deployed before migration 00166 lists the other sources without this one.
-  if (error?.code === 'PGRST202') return [];
+  if (error?.code === 'PGRST202') return null;
   if (error) throw error;
 
   const gaps = (prompts ?? []).filter((p) => Number(p.own_results) === 0);
-  if (gaps.length === 0) return [];
+  if (gaps.length === 0) return null;
   const { data: targetUrls, error: targetErr } = await supabaseAdmin
     .from('prompt_target_urls')
     .select('prompt_id, url')
@@ -934,27 +1017,27 @@ async function competitorOpportunityPages(brandId, sitePages) {
     );
   if (targetErr) throw targetErr;
 
-  return competitorGapPages({
-    prompts: gaps,
-    targetUrls: targetUrls ?? [],
-    sitePages,
-    competitorNames,
-  });
+  return { prompts: gaps, targetUrls: targetUrls ?? [], competitorNames };
 }
 
 const isoDay = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+/** Whether the brand has Google Analytics or the tracking snippet: AI visits can be read. */
+async function hasAiVisitSource(brandId) {
+  const [{ data: brand }, { data: logs }] = await Promise.all([
+    supabaseAdmin.from('brands').select('ga_property_id').eq('id', brandId).maybeSingle(),
+    supabaseAdmin.from('ai_traffic_logs').select('id').eq('brand_id', brandId).limit(1),
+  ]);
+  return Boolean(brand?.ga_property_id) || (logs ?? []).length > 0;
+}
 
 /**
  * AI visits per page over the last 30 days (null when the brand has neither
  * Google Analytics nor the tracking snippet, so 0 would be a guess).
  */
-async function opportunityAiVisits(brandId, urls) {
+async function opportunityAiVisits(brandId, urls, { measured } = {}) {
   if (urls.length === 0) return new Map();
-  const [{ data: brand }, { data: logs }] = await Promise.all([
-    supabaseAdmin.from('brands').select('ga_property_id').eq('id', brandId).maybeSingle(),
-    supabaseAdmin.from('ai_traffic_logs').select('id').eq('brand_id', brandId).limit(1),
-  ]);
-  if (!brand?.ga_property_id && (logs ?? []).length === 0) return null;
+  if (!(await (measured ?? hasAiVisitSource(brandId)))) return null;
 
   const now = Date.now();
   const from = isoDay(now - OPPORTUNITY_VISITS_DAYS * 24 * 60 * 60 * 1000);
@@ -1013,6 +1096,14 @@ const SLOW_INBOX_MS = 2000;
 
 export async function readOpportunityInbox(brandId) {
   const startedAt = Date.now();
+  // Read beside the brand's own rows, as they don't need them: the prompts
+  // a competitor is cited on (a slow read over the answers) and whether AI
+  // visits can be read at all.
+  const competitorGaps = competitorGapPrompts(brandId);
+  const measured = hasAiVisitSource(brandId);
+  // Settled here so a failure surfaces where it's awaited, not as unhandled.
+  competitorGaps.catch(() => {});
+  measured.catch(() => {});
   const [primary, gaPages, sitePages, audits, prefs, excludePatterns] = await Promise.all([
     primaryDomainOf(brandId),
     // Up to 30% of GA's 5,000 pages a day: past PostgREST's 1000-row page.
@@ -1042,10 +1133,18 @@ export async function readOpportunityInbox(brandId) {
 
   const primaryHost = normStoredDomain(primary);
   const auditPages = buildAuditPages(audits.data);
-  const [competitorPages, templates] = await Promise.all([
-    competitorOpportunityPages(brandId, sitePages.data ?? []),
-    readTemplateGroups({ primaryHost, sitePages: sitePages.data ?? [], auditPages }),
-  ]);
+  // The template groups are read while the rows' AI visits are: the rows
+  // don't need them, and only a template's own pages wait for its visits.
+  const templatesRead = readTemplateGroups({
+    primaryHost,
+    sitePages: sitePages.data ?? [],
+    auditPages,
+  });
+  templatesRead.catch(() => {});
+  const gaps = await competitorGaps;
+  const competitorPages = gaps
+    ? competitorGapPages({ ...gaps, sitePages: sitePages.data ?? [] })
+    : [];
   const sourcesDoneAt = Date.now();
   const { rows, excluded } = buildOpportunities({
     primaryHost,
@@ -1067,12 +1166,24 @@ export async function readOpportunityInbox(brandId) {
   });
   // Templates whose pages share gaps are rows too (SA-007, the mockup's
   // "/blog/* · 38 pages"), with their pages' AI visits added up.
+  const rowUrls = [...new Set(rows.map((r) => r.url))];
+  const [templates, rowVisits] = await Promise.all([
+    templatesRead,
+    opportunityAiVisits(brandId, rowUrls, { measured }),
+  ]);
   const shared = templates.filter((t) => t.sharedGaps.length > 0);
   const templateRows = templateOpportunities(shared, excludePatternMatcher(excludePatterns));
   const urlsOf = new Map(shared.map((t) => [`template:${t.template}`, t.urls]));
-  const visits = await opportunityAiVisits(brandId, [
-    ...new Set([...rows.map((r) => r.url), ...templateRows.flatMap((r) => urlsOf.get(r.key))]),
-  ]);
+  // A template's pages not among the rows are asked for after, once each.
+  const asked = new Set(rowUrls);
+  const templateUrls = [
+    ...new Set(templateRows.flatMap((r) => urlsOf.get(r.key)).filter((url) => !asked.has(url))),
+  ];
+  const templateVisits =
+    templateUrls.length > 0 ? await opportunityAiVisits(brandId, templateUrls, { measured }) : null;
+  // Null without a source to read them from, as before: 0 would be a guess.
+  const unmeasured = rowVisits === null || (templateUrls.length > 0 && templateVisits === null);
+  const visits = unmeasured ? null : new Map([...rowVisits, ...(templateVisits ?? [])]);
   const visitsOf = (urls) =>
     visits === null ? null : urls.reduce((sum, url) => sum + (visits.get(url) ?? 0), 0);
 
@@ -1656,6 +1767,78 @@ router.get('/', async (req, res) => {
 });
 
 // DELETE /api/audits/:id — remove an audit (signal rows cascade via FK)
+/** A re-check this recent answers with the group it found: no new requests. */
+export const GOOGLE_RECHECK_COOLDOWN_MS = 30_000;
+
+// POST /api/audits/:id/google-eligibility/recheck — "Mark fixed" on a check of
+// Google's AI Overviews & AI Mode eligibility: the group read again on the
+// page now with the free reader (google-recheck.js), kept on the audit with
+// when (`recheckedAt`). The audit's own main-text hash and dateModified stay,
+// for the page's next audit. 409 `page_unreadable` when the page couldn't be
+// read: the group stays as it was.
+router.post(
+  '/:id/google-eligibility/recheck',
+  requireFeature('content_optimization'),
+  async (req, res) => {
+    const userId = req.user?.id;
+    const { id } = req.params;
+
+    try {
+      const { data: audit, error } = await supabaseAdmin
+        .from('site_audits')
+        .select('id, brand_id, url, final_url, status, google_eligibility')
+        .eq('id', id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!audit) {
+        return res.status(404).json({ success: false, message: 'Audit not found' });
+      }
+      await assertBrandAccess(audit.brand_id, userId);
+      if (audit.status !== 'completed') {
+        return res
+          .status(409)
+          .json({ success: false, error: 'not_completed', message: 'The audit hasn’t finished.' });
+      }
+
+      const previous = audit.google_eligibility ?? null;
+      const lastAt = Date.parse(previous?.recheckedAt ?? '');
+      if (Number.isFinite(lastAt) && Date.now() - lastAt < GOOGLE_RECHECK_COOLDOWN_MS) {
+        return res.json({ success: true, googleEligibility: previous });
+      }
+      const group = await recheckGoogleEligibility(audit.final_url || audit.url, previous);
+      if (!group) {
+        return res.status(409).json({
+          success: false,
+          error: 'page_unreadable',
+          message: 'The page couldn’t be read. Try again later, or audit it again.',
+        });
+      }
+      const kept = {
+        ...group,
+        checkedAt: previous?.checkedAt ?? group.checkedAt,
+        recheckedAt: group.checkedAt,
+        // The audit's own reads, which the next audit's date check compares with.
+        mainHash: previous?.mainHash ?? null,
+        mainWords: previous?.mainWords ?? group.mainWords,
+        dateModified: previous?.dateModified ?? null,
+      };
+      const { error: writeErr } = await supabaseAdmin
+        .from('site_audits')
+        .update({ google_eligibility: kept })
+        .eq('id', id)
+        .eq('brand_id', audit.brand_id);
+      if (writeErr) throw writeErr;
+      return res.json({ success: true, googleEligibility: kept });
+    } catch (err) {
+      if (err.status) {
+        return res.status(err.status).json({ success: false, message: err.message });
+      }
+      req.log.error({ err }, 'google eligibility re-check failed');
+      return res.status(500).json({ success: false, message: err.message });
+    }
+  },
+);
+
 router.delete('/:id', async (req, res) => {
   const userId = req.user?.id;
   const { id } = req.params;

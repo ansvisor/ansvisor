@@ -33,6 +33,10 @@ import type { GoLiveFacts } from './precedence';
  * and no event names a tool or carries an id.
  */
 
+// The build's extension list (src/extensions/server.ts): empty, as in the public build, unless
+// a test lists one.
+const extensionList = vi.hoisted(() => [] as import('@/lib/extensions/types').ServerExtension[]);
+vi.mock('@/extensions/server', () => ({ default: extensionList }));
 vi.mock('@/lib/supabase/admin', async () => ({
   supabaseAdmin: (await import('@/lib/chat/testing/fake-supabase')).createFakeSupabase(),
 }));
@@ -1929,6 +1933,21 @@ describe('the fact check (W1-21)', () => {
     expect(streamed).toBe(
       'Over the last 30 days you are up [real metric], with [real metric] visits.',
     );
+  });
+
+  it('takes no figure from today’s date: on November 30, 30 and 11 are still metrics', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    vi.setSystemTime(new Date('2026-11-30T12:00:00.000Z'));
+    try {
+      useModels([READY], [text('Today you had 30 visits and 11 sign-ups.')]);
+      const runId = await turn(ADMIN, 'How are we doing?');
+      const streamed = ofType(await eventsOf(runId), 'text.delta')
+        .map((e) => e.data.text)
+        .join('');
+      expect(streamed).toBe('Today you had [real metric] visits and [real metric] sign-ups.');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('keeps a link whole when the stream is cut just before its figure', async () => {
@@ -10961,5 +10980,81 @@ describe('a saved report as an editable deck (issue #2298)', () => {
     const runId = await turn(ADMIN, 'Turn the October report into slides', 'full_auto');
     expect(ofType(await eventsOf(runId), 'deliverable.created')).toEqual([]);
     expect(JSON.stringify(sonnet.seen[1].prompt.at(-1))).toContain('not_found');
+  });
+});
+
+describe('extension Chat tools (registry/extension-tools.ts)', () => {
+  // Not a React hook: a name the hooks rule doesn't read as one (as the Operator's tests do).
+  const models = useModels;
+  const extensionRead = vi.fn(async () => ({ rows: [] }));
+  const extensionWrite = vi.fn(async () => ({ ok: true }));
+  const on = (orgs: string) => {
+    vi.stubEnv('EXTENSIONS_ENABLED', 'true');
+    vi.stubEnv('EXTENSIONS_ORGS', orgs);
+  };
+  const list = async () => {
+    const fake = await import('@/lib/extensions/testing/fake-extension');
+    extensionList.splice(0, extensionList.length, {
+      id: fake.FAKE_EXTENSION_ID,
+      chatTools: [
+        { ...fake.fakeReadTool, run: extensionRead },
+        { ...fake.fakeWriteTool, run: extensionWrite },
+      ],
+    });
+  };
+  /** Every tool name the run's models could call, reading and writing. */
+  const toolsSeen = async (actor: ChatActor = ADMIN) => {
+    const { haiku, sonnet } = models([READY], [text('Done.')]);
+    await turn(actor, 'Hi');
+    return [...haiku.seen, ...sonnet.seen]
+      .flatMap((options) => (options.tools ?? []).map((tool) => tool.name))
+      .filter((name, i, all) => all.indexOf(name) === i)
+      .sort();
+  };
+
+  afterEach(() => {
+    extensionList.length = 0;
+    vi.unstubAllEnvs();
+    extensionRead.mockClear();
+    extensionWrite.mockClear();
+  });
+
+  it("leaves Chat's tools as they are with no extension, or with the flags off", async () => {
+    const { runChatTools } = await import('./registry/extension-tools');
+    on('');
+    expect(runChatTools(ORG)).toBe(CHAT_TOOLS);
+    const none = await toolsSeen();
+    await list();
+    vi.unstubAllEnvs();
+    expect(runChatTools(ORG)).toBe(CHAT_TOOLS);
+    expect(await toolsSeen()).toEqual(none);
+  });
+
+  it('lists an extension tool only in a workspace it is on for, to the roles its row allows', async () => {
+    await list();
+    on(OTHER_ORG);
+    const elsewhere = await toolsSeen();
+    expect(elsewhere).not.toContain('demo_read');
+    expect(elsewhere).not.toContain('demo_write');
+    on(ORG);
+    const here = await toolsSeen();
+    expect(here).toEqual([...elsewhere, 'demo_read', 'demo_write'].sort());
+    // demo_write is for Managers and up: an Analyst gets the read only.
+    const analyst = await toolsSeen(ANALYST);
+    expect(analyst).toContain('demo_read');
+    expect(analyst).not.toContain('demo_write');
+  });
+
+  it('asks before an extension change, even in Full auto, and runs it once approved', async () => {
+    await list();
+    on(ORG);
+    useModels([READY], [calls(toolCall('w1', 'demo_write', { brand_id: BRAND })), text('Saved.')]);
+    const runId = await turn(ADMIN, 'Save a note', 'full_auto');
+    expect(runRow(runId).status).toBe('waiting');
+    expect(ofType(await eventsOf(runId), 'confirm.required')).toHaveLength(1);
+    expect(extensionWrite).not.toHaveBeenCalled();
+    expect((await approve(ADMIN, runId)).ok).toBe(true);
+    expect(extensionWrite).toHaveBeenCalledTimes(1);
+    expect(runRow(runId).status).toBe('done');
   });
 });

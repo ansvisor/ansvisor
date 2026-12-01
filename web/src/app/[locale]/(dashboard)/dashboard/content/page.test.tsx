@@ -26,6 +26,7 @@ const content = vi.hoisted(() => ({
   bulkUpdateStatus: vi.fn(),
   bulkDeleteOpportunities: vi.fn(),
   getWebhookConfig: vi.fn(),
+  getWorkflowDestination: vi.fn(),
   saveWebhookConfig: vi.fn(),
   testWebhook: vi.fn(),
 }));
@@ -60,6 +61,12 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
+// Content's tabs are section-tabs.test.tsx's: here, where the header draws them.
+vi.mock('@/components/layout/section-tabs', () => ({
+  SectionTabs: ({ section }: { section: string }) => (
+    <nav data-testid="content-tabs" data-section={section} />
+  ),
+}));
 // The dialogs are their own tests'; here, whether the page opens them.
 const opened = vi.hoisted(() => ({ newOpportunities: false, newContent: false }));
 vi.mock('@/components/content/new-opportunities-dialog', () => ({
@@ -74,10 +81,19 @@ vi.mock('@/components/content/new-content-dialog', () => ({
     return null;
   },
 }));
-const detail = vi.hoisted(() => ({ id: null as string | null }));
+type PanelWorkflow = {
+  missing: boolean;
+  ask: (send: () => void) => void;
+  connect: () => void;
+} | null;
+const detail = vi.hoisted(() => ({
+  id: null as string | null,
+  workflowSend: undefined as unknown,
+}));
 vi.mock('@/components/content/opportunity-detail', () => ({
-  OpportunityDetail: ({ id }: { id: string }) => {
+  OpportunityDetail: ({ id, workflowSend }: { id: string; workflowSend?: unknown }) => {
     detail.id = id;
+    detail.workflowSend = workflowSend;
     return null;
   },
 }));
@@ -184,6 +200,7 @@ beforeEach(() => {
     promptOpportunity: {},
   });
   content.bulkUpdateStatus.mockResolvedValue({ updated: 1 });
+  content.getWorkflowDestination.mockResolvedValue({ ready: true, host: 'hooks.example' });
   content.getWebhookConfig.mockResolvedValue({
     webhookUrl: 'https://hooks.example/acme',
     webhookSecret: '',
@@ -237,7 +254,7 @@ describe('Content Opportunities counters (Content test 2026-11-19, item 10)', ()
 describe('Content Opportunities on a read-only workspace', () => {
   it('asks the AI for nothing: New opens the upgrade dialog, not its own', async () => {
     await render(true);
-    await act(async () => buttonNamed('New').click());
+    await act(async () => buttonNamed('New opportunities').click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Generating opportunities needs a plan');
     expect(opened.newOpportunities).toBe(false);
   });
@@ -245,11 +262,11 @@ describe('Content Opportunities on a read-only workspace', () => {
   it('opens the upgrade dialog from the bulk bar, without asking first', async () => {
     await render(true);
     await pickRow();
-    await act(async () => buttonNamed('Send All').click());
+    await act(async () => buttonNamed('Send 1 to Workflow').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Sending to your workflow needs a plan');
     await act(async () => buttonNamed('Done').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Marking opportunities done needs a plan');
-    await act(async () => buttonNamed('Dismiss All').click());
+    await act(async () => buttonNamed('Dismiss 1').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Dismissing opportunities needs a plan');
     await act(async () => buttonNamed('Delete').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('Deleting opportunities needs a plan');
@@ -291,6 +308,97 @@ describe('Content Opportunities on a read-only workspace', () => {
   });
 });
 
+describe('Send to workflow asks first, naming where it goes (UX-02)', () => {
+  // Every dialog open, the opportunity drawer's too.
+  const dialogText = () =>
+    [...document.body.querySelectorAll('[role="dialog"]')].map((d) => d.textContent).join(' ');
+  const dialogButton = (name: string) =>
+    [...document.body.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find(
+      (b) => b.textContent?.trim() === name,
+    )!;
+
+  it('sends the selected ones only once confirmed, naming the webhook’s host and the count', async () => {
+    content.bulkSendToWebhook.mockResolvedValue({ success: true, sent: 1, failed: 0 });
+    await render(false);
+    expect(content.getWorkflowDestination).toHaveBeenCalledWith('b1');
+    await pickRow();
+    await act(async () => buttonNamed('Send 1 to Workflow').click());
+    expect(dialogText()).toContain('Send this opportunity to your workflow?');
+    expect(dialogText()).toContain('It goes to your webhook at hooks.example');
+    expect(dialogText()).not.toContain('https://');
+    expect(content.bulkSendToWebhook).not.toHaveBeenCalled();
+
+    await act(async () => dialogButton('Send').click());
+    expect(content.bulkSendToWebhook).toHaveBeenCalledExactlyOnceWith(['o1']);
+  });
+
+  it('asks from the row’s menu too, and Cancel sends nothing', async () => {
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await rowItem('Send to Workflow');
+    expect(dialogText()).toContain('hooks.example');
+    await act(async () => dialogButton('Cancel').click());
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+
+    await rowItem('Send to Workflow');
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+  });
+
+  it('offers Connect a workflow instead while no webhook takes opportunities', async () => {
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: null });
+    await render(false);
+    await pickRow();
+    expect(buttonNamed('Send 1 to Workflow')).toBeUndefined();
+    await act(async () => buttonNamed('Connect a workflow').click());
+    // The webhook settings, where it is set up.
+    expect(content.getWebhookConfig).toHaveBeenCalledWith('b1');
+    expect(dialogText()).toContain('Webhook Settings');
+    expect(content.bulkSendToWebhook).not.toHaveBeenCalled();
+  });
+
+  it('offers Connect a workflow in the row’s menu as well', async () => {
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: 'hooks.example' });
+    await render(false);
+    await rowItem('Connect a workflow');
+    expect(dialogText()).toContain('Webhook Settings');
+    expect(content.sendToWebhook).not.toHaveBeenCalled();
+  });
+
+  it("hands the drawer's panel the same question and Connect a workflow", async () => {
+    window.history.replaceState(null, '', '/dashboard/content?opportunity=o1');
+    await render(false);
+    expect(detail.id).toBe('o1');
+    const panel = detail.workflowSend as PanelWorkflow;
+    expect(panel?.missing).toBe(false);
+    const send = vi.fn();
+    await act(async () => panel!.ask(send));
+    expect(dialogText()).toContain('It goes to your webhook at hooks.example');
+    expect(send).not.toHaveBeenCalled();
+    await act(async () => dialogButton('Send').click());
+    expect(send).toHaveBeenCalledTimes(1);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    content.getWorkflowDestination.mockResolvedValue({ ready: false, host: null });
+    await render(false);
+    const missing = detail.workflowSend as PanelWorkflow;
+    expect(missing?.missing).toBe(true);
+    await act(async () => missing!.connect());
+    expect(dialogText()).toContain('Webhook Settings');
+  });
+
+  it('still sends after the question when the webhook can’t be read, without a host', async () => {
+    content.getWorkflowDestination.mockRejectedValue(new Error('down'));
+    content.sendToWebhook.mockResolvedValue({ success: true, webhookStatus: 200 });
+    await render(false);
+    await rowItem('Send to Workflow');
+    expect(dialogText()).toContain('It goes to your connected webhook');
+    await act(async () => dialogButton('Send').click());
+    expect(content.sendToWebhook).toHaveBeenCalledExactlyOnceWith('o1');
+  });
+});
+
 describe('the usage card and New without an active plan', () => {
   // The server reads limits of 0 and `noPlan` once the plan has ended.
   const usage = (over: Record<string, unknown> = {}) => ({
@@ -321,8 +429,8 @@ describe('the usage card and New without an active plan', () => {
     const hint = card.querySelector('[title]')!.getAttribute('title');
     expect(hint).toContain('Every new opportunity counts once');
     expect(hint).not.toContain('when your subscription renews');
-    expect(buttonNamed('New').disabled).toBe(false);
-    await act(async () => buttonNamed('New').click());
+    expect(buttonNamed('New opportunities').disabled).toBe(false);
+    await act(async () => buttonNamed('New opportunities').click());
     expect(openUpgrade).toHaveBeenCalledExactlyOnceWith('Generating opportunities needs a plan');
   });
 
@@ -343,7 +451,7 @@ describe('the usage card and New without an active plan', () => {
     expect(card.querySelector('[title]')!.getAttribute('title')).toContain(
       "Unused allowance doesn't carry over. Both reset on Nov 1, when your subscription renews.",
     );
-    expect(buttonNamed('New').disabled).toBe(true);
+    expect(buttonNamed('New opportunities').disabled).toBe(true);
     // The note says nightly runs stop too, until the renewal.
     expect(container.querySelector('[role="status"]')?.textContent).toContain(
       "This month's new opportunities are used up. Nightly runs add more again from Nov 1.",
@@ -377,16 +485,20 @@ describe('Content Opportunities note on why none arrive overnight', () => {
 describe('Content Opportunities on an active plan', () => {
   it('runs the actions', async () => {
     await render(false);
-    await act(async () => buttonNamed('New').click());
+    await act(async () => buttonNamed('New opportunities').click());
     expect(opened.newOpportunities).toBe(true);
     await pickRow();
     await act(async () => buttonNamed('Done').click());
     expect(content.bulkUpdateStatus).toHaveBeenCalledWith(['o1'], 'done');
     await pickRow();
-    await act(async () => buttonNamed('Dismiss All').click());
-    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
-      'Dismiss opportunities?',
+    // Named by the rows it dismisses, which can be restored (UX-08).
+    await act(async () => buttonNamed('Dismiss 1').click());
+    const dialog = document.querySelector('[role="dialog"]')?.textContent;
+    expect(dialog).toContain('Dismiss opportunities?');
+    expect(dialog).toContain(
+      'This will dismiss 1 opportunity. You can restore it from the Dismissed status filter.',
     );
+    expect(dialog).not.toContain("can't be undone");
     expect(openUpgrade).not.toHaveBeenCalled();
   });
 });
@@ -426,19 +538,20 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     await render(false);
     expect(container.querySelector('tbody [role="checkbox"]')).toBeNull();
     expect(container.querySelector('thead [role="checkbox"]')).toBeNull();
-    for (const label of ['Send All', 'Done', 'Dismiss All', 'Delete']) {
+    for (const label of ['Send 1 to Workflow', 'Done', 'Delete']) {
       expect(labels(), label).not.toContain(label);
     }
+    expect(labels().some((label) => /^Dismiss \d/.test(label ?? ''))).toBe(false);
   });
 
-  it('leaves New out, and says who generates opportunities', async () => {
+  it('leaves New opportunities out, and says who generates opportunities', async () => {
     viewer.canManage = false;
     await render(false);
-    expect(labels()).not.toContain('New');
+    expect(labels()).not.toContain('New opportunities');
     expect(container.textContent).toContain('Ask an admin or a manager to generate opportunities.');
   });
 
-  it("leaves Send to Workflow and Dismiss out of the row's menu", async () => {
+  it("leaves Send to workflow and Dismiss out of the row's menu", async () => {
     viewer.canManage = false;
     await render(false);
     const trigger = container.querySelector<HTMLElement>(
@@ -446,9 +559,11 @@ describe('Content Opportunities for an analyst or an agency partner', () => {
     )!;
     await act(async () => trigger.click());
     expect(document.body.querySelector('[role="menu"]')).not.toBeNull();
-    for (const label of ['Send to Workflow', 'Dismiss']) {
+    for (const label of ['Send to Workflow', 'Connect a workflow', 'Dismiss']) {
       expect(labels(), label).not.toContain(label);
     }
+    // The webhook isn't read for them.
+    expect(content.getWorkflowDestination).not.toHaveBeenCalled();
   });
 });
 
@@ -605,5 +720,118 @@ describe("what Chat's side panel sees", () => {
     const setPage = vi.fn();
     await renderWithPanel(setPage);
     expect(setPage.mock.lastCall![0].view).toEqual({ sort: { key: 'newest', dir: 'desc' } });
+  });
+});
+
+/**
+ * The redesign's header, as the Action Center's: one title for Content with
+ * this page's line under it, then Content's tabs and the page's actions in
+ * one row: Export CSV and Webhook Settings as icons named on hover, New
+ * opportunities the one word button.
+ */
+describe('the header', () => {
+  const row = () => container.querySelector<HTMLElement>('[data-slot="content-tabs-row"]')!;
+  const actions = () => row().querySelector<HTMLElement>('[data-slot="content-actions"]')!;
+  const tip = () => document.querySelector('[data-slot="tooltip-content"]');
+  async function hover(el: HTMLElement) {
+    await act(async () => {
+      el.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+      el.dispatchEvent(new MouseEvent('mouseenter', { bubbles: false }));
+      el.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 250)));
+  }
+
+  it('titles the area Content, names the page for screen readers, and keeps its line', async () => {
+    await render(false);
+    const h1 = container.querySelector('h1')!;
+    expect(h1.textContent).toBe('Content: Opportunities');
+    expect(h1.querySelector('.sr-only')?.textContent).toBe(': Opportunities');
+    expect(container.textContent).toContain(
+      'AI-powered content recommendations to improve your visibility in AI-generated answers.',
+    );
+    expect(container.textContent).not.toContain('Content Opportunities');
+  });
+
+  it('puts Content’s tabs and the page’s actions in one row, the word button last', async () => {
+    await render(false);
+    expect(row().querySelector('[data-testid="content-tabs"]')?.getAttribute('data-section')).toBe(
+      '/dashboard/content',
+    );
+    const named = [...actions().querySelectorAll('button')].map(
+      (b) => b.textContent?.trim() || b.getAttribute('aria-label'),
+    );
+    expect(named).toEqual(['Export CSV', 'Webhook Settings', 'New opportunities']);
+  });
+
+  it('shows Export CSV and Webhook Settings as icons, named on hover only', async () => {
+    await render(false);
+    for (const name of ['Export CSV', 'Webhook Settings']) {
+      const button = actions().querySelector<HTMLButtonElement>(`button[aria-label="${name}"]`)!;
+      expect(button.textContent, name).toBe('');
+      const span = button.closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+      expect(span, name).not.toBeNull();
+      // Never pinned open.
+      expect(tip(), name).toBeNull();
+      await hover(span);
+      expect(tip()?.textContent, name).toBe(name);
+      await act(async () => {
+        span.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+        span.dispatchEvent(new MouseEvent('mouseleave', { bubbles: false }));
+      });
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 50)));
+    }
+  });
+
+  it('opens the webhook settings and exports from the icons, as before', async () => {
+    content.getOpportunities.mockResolvedValue({
+      opportunities: [OPPORTUNITY],
+      total: 1,
+      aggregates: { avgScore: 74, highImpactCount: 1, sentCount: 0, signalCount: 0 },
+    });
+    await render(false);
+    await act(async () =>
+      actions().querySelector<HTMLButtonElement>('button[aria-label="Webhook Settings"]')!.click(),
+    );
+    await act(async () => {});
+    expect(content.getWebhookConfig).toHaveBeenCalledWith('b1');
+    expect(
+      actions().querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!.disabled,
+    ).toBe(false);
+  });
+
+  it('keeps the reason New is off reachable, in its tooltip and description', async () => {
+    content.getContentUsage.mockResolvedValue({
+      plan: 'growth',
+      planName: 'Growth',
+      periodStart: '2026-10-01T00:00:00.000Z',
+      periodEnd: '2026-11-01T00:00:00.000Z',
+      opportunities: { used: 50, limit: 50, remaining: 0, perRequest: 5 },
+      briefs: { used: 4, limit: 50, remaining: 46 },
+    });
+    await render(false);
+    const button = [...actions().querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'New opportunities',
+    )!;
+    expect(button.disabled).toBe(true);
+    const wrapper = button.closest<HTMLElement>('[data-slot="disabled-reason"]')!;
+    expect(wrapper.getAttribute('tabindex')).toBe('0');
+    const described = (button.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ');
+    expect(described).toContain('Monthly limit reached. Resets on Nov 1.');
+  });
+
+  it('keeps the title and the tabs without a brand', async () => {
+    brandState.activeBrandId = null as unknown as string;
+    try {
+      await render(false);
+      expect(container.querySelector('h1')?.textContent).toBe('Content: Opportunities');
+      expect(row().querySelector('[data-testid="content-tabs"]')).not.toBeNull();
+      expect(row().querySelector('[data-slot="content-actions"]')).toBeNull();
+    } finally {
+      brandState.activeBrandId = 'b1';
+    }
   });
 });

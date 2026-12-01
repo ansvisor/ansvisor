@@ -11,6 +11,8 @@ let llm;
 let nextId;
 let fetchedUrls;
 let knownFinalUrls;
+/** A database without 00574's column yet: the completion that writes it is refused. */
+let noGoogleColumn;
 
 const BRAND = '33333333-3333-3333-3333-333333333333';
 const PAGE = 'https://acme.com/pricing';
@@ -40,6 +42,15 @@ function query(table) {
             return { data: knownFinalUrls.map((final_url) => ({ final_url })), error: null };
           }
           if (op === 'select') return { data: one ? null : [], error: null };
+          if (op === 'update' && noGoogleColumn && 'google_eligibility' in values) {
+            return {
+              data: null,
+              error: {
+                code: 'PGRST204',
+                message: "Could not find the 'google_eligibility' column",
+              },
+            };
+          }
           writes.push({ table, op, values });
           if (op === 'update') return { data: null, error: null };
           const rows = (Array.isArray(values) ? values : [values]).map((row) => ({
@@ -108,6 +119,7 @@ beforeEach(() => {
   nextId = 0;
   fetchedUrls = [];
   knownFinalUrls = [];
+  noGoogleColumn = false;
 });
 
 describe('an audit run and the monthly quota', () => {
@@ -141,5 +153,34 @@ describe('the address an audit fetches', () => {
     llm = { results: [], partial: false };
     await runAudit();
     expect(fetchedUrls).toEqual([PAGE]);
+  });
+});
+
+describe('Google’s AI Overviews & AI Mode eligibility', () => {
+  it('is kept beside the score, never in it', async () => {
+    llm = { results: [], partial: false };
+    const { completed } = await runAudit();
+    expect(completed.google_eligibility).toMatchObject({ info: ['search_console'] });
+    expect(completed.google_eligibility.checks.map((c) => c.key)).toEqual([
+      'google-indexable',
+      'google-snippet',
+      'google-googlebot-access',
+      'google-main-text',
+      'google-date-consistency',
+    ]);
+    // No signal row of its own.
+    const signalRows = writes.filter((w) => w.table === 'audit_signal_results');
+    expect(signalRows.flatMap((w) => w.values).some((r) => /^google-/.test(r.signal_key))).toBe(
+      false,
+    );
+  });
+
+  it('leaves the audit to complete without it on a database not migrated yet', async () => {
+    llm = { results: [], partial: false };
+    noGoogleColumn = true;
+    const { completed, charged } = await runAudit();
+    expect(completed).not.toHaveProperty('google_eligibility');
+    expect(completed.status).toBe('completed');
+    expect(charged).toHaveLength(1);
   });
 });

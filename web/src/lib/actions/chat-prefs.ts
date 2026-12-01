@@ -10,6 +10,8 @@ import {
   readChatGeneral,
 } from '@/lib/chat/general-settings';
 import { PANEL_SIZES, type PanelSize } from '@/lib/chat/panel';
+import { DEFAULT_OPEN_IN, appMode, openInChoice, type OpenIn } from '@/lib/chat/open-in';
+import { readOpenInPrefs } from '@/lib/chat/open-in-prefs';
 
 /**
  * A person's Chat settings that follow them to every device (DECISIONS N3;
@@ -187,4 +189,36 @@ export async function saveChatGeneralSettings(patch: unknown): Promise<ChatPrefR
     console.error('[chat-prefs] could not keep a General setting:', error);
     return { ok: false };
   }
+}
+
+/**
+ * Settings › Appearance › Open Ansvisor in (00572): where a sign-in opens for
+ * the person, or null while the new Chat is off for their workspace (the page
+ * then doesn't show it). Unread, Workspace: where everyone landed before.
+ */
+export async function getOpenIn(): Promise<OpenIn | null> {
+  try {
+    const person = await chatPerson();
+    if (!person) return null;
+    return (await readOpenInPrefs(person.client, person.userId))?.openIn ?? DEFAULT_OPEN_IN;
+  } catch {
+    return null;
+  }
+}
+
+/** Chat, Workspace or Last used, picked in Settings › Appearance (00572). */
+export async function saveOpenIn(choice: unknown): Promise<ChatPrefResult> {
+  const parsed = openInChoice.safeParse(choice);
+  if (!parsed.success) return { ok: false };
+  return keepPref({ open_in: parsed.data }, 'where a sign-in opens');
+}
+
+/**
+ * The mode the person moved into, Chat or Workspace (00572), recorded as it
+ * changes, so Open Ansvisor in › Last used opens it on their next sign-in.
+ */
+export async function saveLastMode(mode: unknown): Promise<ChatPrefResult> {
+  const parsed = appMode.safeParse(mode);
+  if (!parsed.success) return { ok: false };
+  return keepPref({ last_mode: parsed.data }, 'the last mode');
 }

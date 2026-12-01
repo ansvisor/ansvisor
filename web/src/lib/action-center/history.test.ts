@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { compareHistory, controlNetOf, summarize, type ActionHistoryItem } from './history';
+import {
+  compareHistory,
+  controlNetOf,
+  firstReadingState,
+  summarize,
+  type ActionHistoryItem,
+} from './history';
 
 const item = (over: Partial<ActionHistoryItem> = {}): ActionHistoryItem =>
   ({
@@ -87,5 +93,32 @@ describe('controlNetOf', () => {
         },
       })?.basis,
     ).toBe('brand');
+  });
+});
+
+describe('firstReadingState', () => {
+  const now = new Date('2026-11-29T12:00:00Z');
+
+  it('dates the first reading 8 days after the close', () => {
+    expect(firstReadingState(item({ completedAt: '2026-11-21T10:00:00Z' }), now)).toEqual({
+      kind: 'due',
+      on: new Date('2026-11-29T10:00:00Z'),
+    });
+  });
+
+  it('calls it late two days past that', () => {
+    expect(firstReadingState(item({ completedAt: '2026-11-18T10:00:00Z' }), now)).toEqual({
+      kind: 'late',
+    });
+  });
+
+  it('says nothing for a dismissed action, one with a reading, or one measured', () => {
+    const completedAt = '2026-11-01T00:00:00Z';
+    expect(firstReadingState(item({ status: 'dismissed', completedAt }), now)).toBeNull();
+    expect(
+      firstReadingState(item({ completedAt, readings: [{ day: 7, outcome: 'improved' }] }), now),
+    ).toBeNull();
+    expect(firstReadingState(item({ completedAt, outcome: 'improved' }), now)).toBeNull();
+    expect(firstReadingState(item({ completedAt: undefined }), now)).toBeNull();
   });
 });

@@ -31,7 +31,7 @@ describe('POSITION_PLATFORMS', () => {
       'ChatGPT with ads',
       'Meta AI',
       'Naver',
-      'Wenxin',
+      'Wenxin (ERNIE)',
       'Claude API',
     ]);
   });
@@ -380,6 +380,35 @@ describe('summarizePositions', () => {
     expect(platforms[2].runs).toBe(0);
     expect(platforms[2].latest).toBeNull();
     expect(summary.trackedDays).toBe(0);
+  });
+
+  it('lists Claude API only for the answers the prompt has on it, never locked', () => {
+    const claude = { id: 'claude' as const, label: 'Claude API' };
+    const claudeAnswer = answer({
+      createdAt: '2026-10-08T02:00:00Z',
+      platform: 'claude',
+      mentioned: true,
+    });
+    const notEnabled = { state: 'locked', requiredPlan: 'enterprise' } as const;
+
+    // Locked: no row to sell it, though a locked app (Google AI Overviews) keeps its own.
+    const locked = summarizePositions(
+      [claudeAnswer],
+      [...PLATFORMS, { ...claude, access: notEnabled }],
+      WEEK,
+    );
+    expect(locked.platforms.map((p) => p.id)).toEqual(['chatgpt-web', 'gemini-web', 'google-aio']);
+
+    // Included without answers in the window: no empty row either.
+    const withClaude = [...PLATFORMS, { ...claude, access: included }];
+    expect(summarizePositions([], withClaude, WEEK).platforms.map((p) => p.id)).not.toContain(
+      'claude',
+    );
+
+    // Included with answers: listed and counted, as the table counts them.
+    const answered = summarizePositions([claudeAnswer], withClaude, WEEK);
+    expect(answered.platforms.at(-1)).toMatchObject({ id: 'claude', runs: 1, mentionedDays: 1 });
+    expect(answered.summary.answers).toBe(1);
   });
 
   it('flags a mention seen earlier in the window when the latest answer has none', () => {
