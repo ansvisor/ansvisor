@@ -423,7 +423,7 @@ describe('brand settings role gates', () => {
 
     expect(fieldset().disabled).toBe(true);
     expect(container.textContent).toContain('settings.managersOnlyEdit');
-    for (const tab of ['settings.domainsTab', 'Competitors']) {
+    for (const tab of ['settings.domainsTab', 'settings.competitorsTab']) {
       await openTab(tab);
       expect(fieldset().disabled).toBe(true);
     }
@@ -583,15 +583,15 @@ describe('brand settings on a read-only workspace', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('saveBrandSettings');
     await act(async () => (container.querySelector('#shopping-mode') as HTMLElement).click());
     expect(openUpgrade).toHaveBeenLastCalledWith('changeShoppingMode');
-    await act(async () => button('Pause tracking').click());
+    await act(async () => button('pause').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('pauseBrands');
 
-    await openTab('Competitors');
+    await openTab('settings.competitorsTab');
     await type(
-      panel().querySelector<HTMLInputElement>('input[placeholder="Competitor name"]')!,
+      panel().querySelector<HTMLInputElement>('input[placeholder="namePlaceholder"]')!,
       'Rival',
     );
-    await act(async () => button('Add').click());
+    await act(async () => button('add').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('addCompetitors');
 
     await openTab('settings.dangerTab');
@@ -611,7 +611,7 @@ describe('brand settings on a read-only workspace', () => {
     openUpgrade.mockReset();
     setBrandActive.mockResolvedValue(undefined);
     const { root, button } = await render(false);
-    await act(async () => button('Pause tracking').click());
+    await act(async () => button('pause').click());
     expect(setBrandActive).toHaveBeenCalledWith(brand.id, false);
     expect(openUpgrade).not.toHaveBeenCalled();
     await act(async () => root.unmount());
@@ -647,7 +647,7 @@ describe('competitor types in brand settings', () => {
       );
     });
     const tab = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (el) => el.textContent?.trim() === 'Competitors',
+      (el) => el.textContent?.trim() === 'settings.competitorsTab',
     )!;
     await act(async () => {
       tab.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -703,5 +703,37 @@ describe('brand settings in Settings › Brands', () => {
     const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
     expect(hrefs.filter((h) => /\/(topics|prompts)\b/.test(h))).toEqual([]);
     await act(async () => root.unmount());
+  });
+
+  it('takes its tabs and General card from the messages, and keeps the logo URL out of General', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    const tabs = [...container.querySelectorAll('[role="tab"]')].map((x) => x.textContent);
+    expect(tabs).toContain('settings.trackingTab');
+    expect(tabs).toContain('settings.competitorsTab');
+    expect(container.textContent).toContain('settings.generalDescription');
+    expect(container.querySelector('#logo-url')).toBeNull();
+    await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings words', () => {
+  it('has English for every string the brand settings tabs show', async () => {
+    const { default: en } = await import('../../../../../../../../messages/en.json');
+    const settings = en.brands.settings;
+    for (const key of ['trackingTab', 'competitorsTab', 'generalDescription', 'deleted']) {
+      expect(typeof settings[key as keyof typeof settings]).toBe('string');
+    }
+    expect(settings.clientLogo.title).toBe('Brand logo');
+    expect(settings.traffic.title).toBeTruthy();
+    expect(settings.competitors.add).toBe('Add');
   });
 });

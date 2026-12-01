@@ -7,7 +7,7 @@ import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 import type { Brand } from '@/types';
 
 /**
- * Brand settings › Client logo: Admins and Managers set the client's logo
+ * Brand settings › Brand logo: Admins and Managers set the client's logo
  * on a plan with white label; others see it; Starter names Growth; a
  * the card isn't shown where white label isn't offered.
  */
@@ -30,13 +30,18 @@ vi.mock('@/lib/white-label/kit', async (importOriginal) => ({
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
+const updateBrand = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/brand', () => ({ updateBrand }));
+const role = vi.hoisted(() => ({ canManage: true }));
+vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => role }));
+const onUpdate = vi.hoisted(() => vi.fn());
 
 const { ClientLogoCard } = await import('./_client-logo-card');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
-const brand = { id: 'brand-1', name: 'Northwind' } as Brand;
+const brand = { id: 'brand-1', name: 'Northwind', logoUrl: null } as unknown as Brand;
 const signed = 'https://store.example/sign/logo.png';
 
 let container: HTMLDivElement;
@@ -47,6 +52,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   plan.isCloud = true;
   offered.value = true;
+  role.canManage = true;
+  updateBrand.mockResolvedValue({ logoUrl: 'https://cdn.example/logo.png', updatedAt: 'now' });
   actions.getBrandClientLogo.mockResolvedValue({
     ok: true,
     view: { available: true, requiredPlan: 'growth', canEdit: true, logoUrl: null },
@@ -69,7 +76,7 @@ async function render(isLocked = false) {
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
-          <ClientLogoCard brand={brand} />
+          <ClientLogoCard brand={brand} onUpdate={onUpdate} />
         </UpgradeDialogContext.Provider>
       </NextIntlClientProvider>,
     );
@@ -83,7 +90,7 @@ describe('ClientLogoCard', () => {
   it('names the brand the cover is prepared for', async () => {
     await render();
     expect(container.textContent).toContain(
-      'Your client\'s logo for this brand\'s report cover, beside "Prepared for Northwind".',
+      'Your brand\'s logo, shown on report covers beside "Prepared for Northwind".',
     );
     expect(actions.getBrandClientLogo).toHaveBeenCalledWith('brand-1');
   });
@@ -98,7 +105,7 @@ describe('ClientLogoCard', () => {
     });
     await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })));
     expect(actions.setBrandClientLogo).toHaveBeenCalledWith('brand-1', 'org/brands/brand-1/id.png');
-    expect(toast.success).toHaveBeenCalledWith('Client logo saved.');
+    expect(toast.success).toHaveBeenCalledWith('Brand logo saved.');
   });
 
   it('removes the logo', async () => {
@@ -119,7 +126,7 @@ describe('ClientLogoCard', () => {
     });
     await render(true);
     await act(async () => button('Remove')!.click());
-    expect(openUpgrade).toHaveBeenCalledWith('Changing the client logo needs a plan');
+    expect(openUpgrade).toHaveBeenCalledWith('Changing the brand logo needs a plan');
     expect(actions.setBrandClientLogo).not.toHaveBeenCalled();
   });
 
@@ -130,7 +137,7 @@ describe('ClientLogoCard', () => {
     });
     await render();
     expect(button('Replace')).toBeUndefined();
-    expect(container.textContent).toContain('Only admins and managers change the client logo.');
+    expect(container.textContent).toContain('Only admins and managers change the brand logo.');
   });
 
   it('names Growth on Starter', async () => {
@@ -140,7 +147,7 @@ describe('ClientLogoCard', () => {
     });
     await render();
     expect(container.textContent).toContain(
-      'Client logos come with white label, on the Growth plan.',
+      'Uploading a brand logo comes with white label, on the Growth plan.',
     );
     expect(container.querySelector('input[type="file"]')).toBeNull();
   });
@@ -152,10 +159,53 @@ describe('ClientLogoCard', () => {
     expect(paper.className).not.toMatch(/\bbg-muted|dark:/);
   });
 
-  it('isn’t shown where white label isn’t offered', async () => {
+  it('is titled Brand logo', async () => {
+    await render();
+    expect(container.querySelector('[data-slot="card-title"]')?.textContent).toBe('Brand logo');
+  });
+
+  it('saves a pasted logo URL into the same brand column, and tells the store', async () => {
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#logo-url')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      set.call(input, ' https://cdn.example/logo.png ');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button('Save URL')!.click());
+    expect(updateBrand).toHaveBeenCalledWith('brand-1', {
+      logoUrl: 'https://cdn.example/logo.png',
+    });
+    expect(onUpdate).toHaveBeenCalledWith({
+      logoUrl: 'https://cdn.example/logo.png',
+      updatedAt: 'now',
+    });
+    expect(toast.success).toHaveBeenCalledWith('Logo URL saved.');
+  });
+
+  it('refuses a URL that does not start with http(s)://', async () => {
+    await render();
+    const input = container.querySelector<HTMLInputElement>('#logo-url')!;
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      set.call(input, 'logo.png');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(container.textContent).toContain('URL must start with https:// or http://');
+    expect(button('Save URL')!.disabled).toBe(true);
+  });
+
+  it('keeps the URL field where white label is not offered, with no upload', async () => {
     offered.value = false;
     await render();
-    expect(container.textContent).toBe('');
+    expect(container.querySelector('#logo-url')).not.toBeNull();
+    expect(container.querySelector('input[type="file"]')).toBeNull();
     expect(actions.getBrandClientLogo).not.toHaveBeenCalled();
+  });
+
+  it('leaves the URL to admins and managers', async () => {
+    role.canManage = false;
+    await render();
+    expect(container.querySelector<HTMLInputElement>('#logo-url')!.disabled).toBe(true);
   });
 });

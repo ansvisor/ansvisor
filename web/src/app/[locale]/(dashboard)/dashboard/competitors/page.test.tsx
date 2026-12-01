@@ -616,6 +616,12 @@ describe('the Prompt-by-Prompt list (UX audit CP-11, CP-12)', () => {
     await render(false);
     // The range has its own row, not the header's (CP-11).
     expect(container.querySelector('[data-slot="competitors-filters"]')).not.toBeNull();
+    // The Visibility link is as tall as the range buttons, on the row's bottom edge: centred on them, under the label.
+    const filters = container.querySelector('[data-slot="competitors-filters"]')!;
+    expect(filters.className).toContain('items-end');
+    expect(
+      filters.querySelector('[data-action="competitors.openVisibility"]')!.className,
+    ).toContain('h-8');
     expect(container.querySelector('[data-slot="prompt-list-count"]')!.textContent).toBe(
       '3 of 3 prompts',
     );

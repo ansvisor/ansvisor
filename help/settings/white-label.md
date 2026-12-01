@@ -1,7 +1,7 @@
 ---
 title: Brand what you send clients with white label
 route: /dashboard/settings/white-label
-keywords: [white label, agency branding, logo, brand color, company name, report footer, client logo]
+keywords: [white label, agency branding, logo, brand color, company name, report footer, brand logo]
 synonyms: [remove Ansvisor branding, my own logo, rebrand reports, agency reports, custom branding]
 plan: growth
 updated: 2026-10-31
@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/reports.mdx]
 ---
-**White label** in Settings is your agency's kit: your logo, main color, company name and a footer line, for what you send your clients instead of Ansvisor's look. Each brand can also have its client's logo, for the cover of that brand's reports.
+**White label** in Settings is your agency's kit: your logo, main color, company name and a footer line, for what you send your clients instead of Ansvisor's look. Each brand can also have its own logo, for the cover of that brand's reports.
 
 ## Set up your kit
 
@@ -30,7 +30,7 @@ A light main color, such as yellow, is hard to read as text on white paper. The 
 
 ## Where your kit appears
 
-With the kit in use, a brand's reports carry it. The report's page opens with a cover: your logo (or your company name without one), "Prepared for" and the brand's name, and the client's logo when the brand has one.
+With the kit in use, a brand's reports carry it. The report's page opens with a cover: your logo (or your company name without one), "Prepared for" and the brand's name, and the brand's logo when it has one.
 
 **Download PDF** makes the PDF with the same cover, your main color on its rules and bars, your footer line at the bottom of each page, and your company name as its author. It no longer carries Ansvisor's footer or names Ansvisor as its author, and its file name starts with your company's name.
 
@@ -42,8 +42,8 @@ Only admins change the kit; everyone else in the workspace sees it. Under it, th
 
 On a plan without white label, the section is locked and names the plan that has it. Admins see **Upgrade**, which opens Billing; everyone else is asked to turn to an admin.
 
-## Add a client logo to a brand
+## Add a logo to a brand
 
-Open the brand's **Brand settings**. On the **General** tab, **Client logo** takes the client's logo for that brand, in the same formats as your own. It goes on the cover of the brand's reports, beside "Prepared for" and the brand's name.
+Open the brand's **Brand settings**. On the **General** tab, **Brand logo** takes the logo for that brand, such as your client's, in the same formats as your own. It goes on the cover of the brand's reports, beside "Prepared for" and the brand's name.
 
 Admins and managers upload, replace and remove it; everyone who can see the brand sees it. The demo brand has none.
