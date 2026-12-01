@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
  * Billing once a plan has ended (either period, back to Billing on cancel).
  * Admins only, and never beside a subscription that is still there. Two ways
  * to start, both with a card: buy now (the first-month offer on a monthly
- * plan, no trial), or the free trial (no offer), for a first subscription.
+ * plan, no trial), or the free trial (the first-month offer kept for its first
+ * paid month), for a first subscription.
  */
 
 let role: string;
@@ -323,16 +324,71 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
     expect(session().subscription_data.trial_period_days).toBe(7);
   });
 
-  it('refuses a code with the trial', async () => {
+  it('starts the trial with the first-month offer noted for its first paid month, not applied at Checkout', async () => {
+    const res = await post({
+      planId: 'growth',
+      organizationId: 'org1',
+      mode: 'trial',
+      promotionCode: 'save50',
+    });
+    expect(res.status).toBe(200);
+    expect(stripeApi.listCodes).toHaveBeenCalledWith(expect.objectContaining({ code: 'save50' }));
+    expect(session().subscription_data).toEqual({
+      trial_period_days: 7,
+      metadata: {
+        organization_id: 'org1',
+        plan_id: 'growth',
+        first_month_promotion_code: 'promo_save50',
+      },
+    });
+    // Applied here, a once-only coupon would be used up on the trial's $0 invoice.
+    expect(session().discounts).toBeUndefined();
+    expect(session().allow_promotion_codes).toBeUndefined();
+  });
+
+  it('starts the trial at the plan price once Stripe no longer takes the offer code', async () => {
+    stripeApi.listCodes.mockResolvedValue({ data: [] });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
     const res = await post({
       planId: 'starter',
       organizationId: 'org1',
       mode: 'trial',
       promotionCode: 'SAVE50',
     });
+    expect(res.status).toBe(200);
+    expect(session().subscription_data.trial_period_days).toBe(7);
+    expect(session().subscription_data.metadata).not.toHaveProperty('first_month_promotion_code');
+    expect(session().discounts).toBeUndefined();
+    expect(session().allow_promotion_codes).toBeUndefined();
+  });
+
+  it('refuses any other code with the trial', async () => {
+    const res = await post({
+      planId: 'starter',
+      organizationId: 'org1',
+      mode: 'trial',
+      promotionCode: 'WELCOME10',
+    });
     expect(res.status).toBe(400);
     expect(await res.json()).toMatchObject({ code: 'promo_with_trial' });
     expect(stripeApi.createSession).not.toHaveBeenCalled();
+  });
+
+  it('refuses the offer code with the trial while the offer is off', async () => {
+    vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
+    try {
+      const res = await post({
+        planId: 'starter',
+        organizationId: 'org1',
+        mode: 'trial',
+        promotionCode: 'SAVE50',
+      });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toMatchObject({ code: 'promo_with_trial' });
+      expect(stripeApi.createSession).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('refuses the trial to an organization that had a subscription', async () => {

@@ -238,7 +238,7 @@
     "banner": {
       "ended": "您的工作区处于只读状态。您可以浏览内容；添加、运行和使用 AI 功能需要有效方案。",
       "payment_failed": "您最近的一笔付款未成功，因此工作区处于只读状态。您可以浏览内容；更新付款方式后方可添加、运行和使用 AI 功能。",
-      "trial": "尚未跟踪您的品牌。{offer, select, both {开启 {days} 天免费试用，或享受首月半价优惠。} other {开启 {days} 天免费试用。}}",
+      "trial": "尚未跟踪您的品牌。{offer, select, both {开启 {days} 天免费试用或立即购买：无论哪种方式，首个付费月均享 5 折优惠。} other {开启 {days} 天免费试用。}}",
       "seePlans": "查看方案"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "演示 <note>· 无需绑卡</note>"
     },
     "dueToday": "今日应付",
-    "orStartNow": "或立即开始：首月 {price}（{code}）",
+    "orStartNow": "或立即开始：今日 {price}（{code}）",
     "freeUntil": "{date} 前免费，之后 {price}/月",
+    "freeUntilOffer": "{date} 前免费，之后首月 {first}（{code}），再之后 {price}/月",
     "trustLine": "<part>通过 Stripe 安全结账</part> · <part>随时取消</part>",
     "haveCode": "有优惠码？",
     "showDetails": "显示方案详情",

@@ -58,7 +58,7 @@ import {
   toPlanId,
   type PlanId,
 } from '@/config/plans';
-import { choicePeriod, type CheckoutMode } from '@/lib/billing/plan-purchase';
+import { checkoutCode, choicePeriod, type CheckoutMode } from '@/lib/billing/plan-purchase';
 import {
   PlanDetailsToggle,
   PlanStart,
@@ -1369,7 +1369,7 @@ export default function OnboardingPage() {
     setPersonProperties({
       intended_plan: planId,
     });
-    void start(planId, mode, mode === 'buy' && choice === 'month' ? offer?.code : undefined, orgId);
+    void start(planId, mode, checkoutCode(choice, offer), orgId);
   };
 
   // The sample brand, the plan step's other way in (choice: 'demo'). From the

@@ -21,6 +21,7 @@ import {
   choicePeriod,
   dueToday,
   periodPrice,
+  trialOffer,
   type BillingInterval,
   type CheckoutMode,
   type StartChoice,
@@ -37,7 +38,8 @@ import { cn } from '@/lib/utils';
  * offer, or a year up front), then on each card what is due today and one
  * button to Stripe Checkout, with a card either way. Buying now gives the
  * full plan from day one; the free trial, for a workspace that never had a
- * plan, comes with limited AI usage and no offer.
+ * plan, comes with limited AI usage and the first-month offer on its first
+ * paid month.
  */
 
 /** Dollars as the cards show them: whole dollars bare, anything else to the cent. */
@@ -457,7 +459,7 @@ export function PlanPrice({
 /**
  * How a plan starts with the choice made above the cards, for an admin: what
  * is due today (nothing for the free trial, which says when it ends and what
- * it costs then; the first month with the code on a monthly plan), one
+ * it costs then, its first paid month with the first-month offer; the first month with the code on a monthly plan), one
  * button to Stripe Checkout, and a word on that checkout beside it — or,
  * once Checkout didn't open, why.
  */
@@ -497,6 +499,8 @@ export function PlanStart({
   const mode = choiceMode(choice);
   const due = dueToday(planId, choice, offer);
   const monthly = periodPrice(planId, 'month');
+  // The trial's first paid month with the first-month offer, while it's on.
+  const trialDeal = trialOffer(offer);
 
   return (
     <div className="space-y-2">
@@ -513,10 +517,17 @@ export function PlanStart({
         </p>
         {choice === 'trial' ? (
           <p data-slot="start-terms" className="mt-0.5">
-            {tOffer('freeUntil', {
-              date: formatMonthDay(trialEndDate().toISOString()),
-              price: monthly != null ? money(monthly) : '—',
-            })}
+            {trialDeal && monthly != null
+              ? tOffer('freeUntilOffer', {
+                  date: formatMonthDay(trialEndDate().toISOString()),
+                  first: money(discountedPrice(monthly, trialDeal)),
+                  code: trialDeal.code,
+                  price: money(monthly),
+                })
+              : tOffer('freeUntil', {
+                  date: formatMonthDay(trialEndDate().toISOString()),
+                  price: monthly != null ? money(monthly) : '—',
+                })}
             <span className="block">{tOffer('limitedAi', { days: TRIAL_DAYS })}</span>
             {offer && onPickMonth && monthly != null && (
               <button

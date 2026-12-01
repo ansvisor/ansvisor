@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Votre espace de travail est en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent un forfait.",
       "payment_failed": "Votre dernier paiement a échoué, votre espace de travail est donc en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent la mise à jour du moyen de paiement.",
-      "trial": "Votre marque n'est pas encore suivie. {offer, select, both {Commencez un essai gratuit de {days} jours ou profitez de 50 % de réduction sur votre premier mois.} other {Commencez un essai gratuit de {days} jours.}}",
+      "trial": "Votre marque n'est pas encore suivie. {offer, select, both {Démarrez un essai gratuit de {days} jours ou achetez maintenant : dans les deux cas, votre premier mois payant est à -50 %.} other {Commencez un essai gratuit de {days} jours.}}",
       "seePlans": "Voir les forfaits"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Démo <note>· sans carte</note>"
     },
     "dueToday": "Dû aujourd'hui",
-    "orStartNow": "Ou commencez maintenant : premier mois à {price} avec {code}",
+    "orStartNow": "Ou commencez maintenant : {price} aujourd'hui avec {code}",
     "freeUntil": "Gratuit jusqu'au {date}, puis {price}/mois",
+    "freeUntilOffer": "Gratuit jusqu'au {date}, puis {first} le premier mois ({code}), puis {price}/mois",
     "trustLine": "<part>Paiement sécurisé avec Stripe</part> · <part>Annulez à tout moment</part>",
     "haveCode": "Vous avez un code ?",
     "showDetails": "Afficher les détails du forfait",

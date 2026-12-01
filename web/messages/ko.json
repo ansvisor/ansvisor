@@ -238,7 +238,7 @@
     "banner": {
       "ended": "워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 플랜이 필요합니다.",
       "payment_failed": "최근 결제가 처리되지 않아 워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 결제 수단을 업데이트해야 합니다.",
-      "trial": "아직 브랜드가 추적되지 않고 있습니다. {offer, select, both {{days}일 무료 체험을 시작하거나 첫 달 50% 할인을 받아보세요.} other {{days}일 무료 체험을 시작해 보세요.}}",
+      "trial": "아직 브랜드가 추적되지 않고 있습니다. {offer, select, both {{days}일 무료 체험을 시작하거나 지금 구매하세요. 어느 쪽이든 첫 유료 달은 50% 할인됩니다.} other {{days}일 무료 체험을 시작해 보세요.}}",
       "seePlans": "플랜 보기"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "데모 <note>· 카드 불필요</note>"
     },
     "dueToday": "오늘 결제 금액",
-    "orStartNow": "지금 시작하기: 첫 달 {price} ({code})",
+    "orStartNow": "지금 시작하기: 오늘 {price} ({code})",
     "freeUntil": "{date}까지 무료, 이후 월 {price}",
+    "freeUntilOffer": "{date}까지 무료, 이후 첫 달 {first}({code}), 그다음 월 {price}",
     "trustLine": "<part>Stripe를 통한 안전한 결제</part> · <part>언제든 취소 가능</part>",
     "haveCode": "코드가 있으신가요?",
     "showDetails": "플랜 상세 정보 표시",

@@ -217,7 +217,7 @@ describe('ReadOnlyBanner', () => {
     );
     await render({ status: null, neverSubscribed: true });
     expect(container.textContent).toContain(
-      "Your brand isn't tracked yet. Start a 7-day free trial, or get 50% off your first month.",
+      "Your brand isn't tracked yet. Start a 7-day free trial or buy now: your first paid month is 50% off either way.",
     );
     const start = seePlans()!;
     expect(seeTheDemo()).toBeDefined();

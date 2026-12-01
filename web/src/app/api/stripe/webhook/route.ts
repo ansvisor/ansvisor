@@ -9,6 +9,7 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
+import { applyTrialFirstMonthOffer } from '@/lib/billing/trial-offer';
 import type Stripe from 'stripe';
 
 /**
@@ -119,6 +120,9 @@ export async function POST(req: NextRequest) {
               await syncAddOns(subscriptionId);
             }
           }
+          // A trial started with the first-month offer: the code goes on now,
+          // after the trial's $0 invoice, for the first paid month.
+          await applyTrialFirstMonthOffer(stripe, subscription);
         } else {
           console.log(
             '[webhook] checkout.session.completed — missing customerId or subscriptionId:',

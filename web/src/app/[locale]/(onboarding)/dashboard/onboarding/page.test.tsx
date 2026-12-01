@@ -718,14 +718,14 @@ describe('the plan step', () => {
     ]);
     expect(slots('due-amount')).toEqual(['$0', '$0']);
     expect(slots('start-terms')).toEqual([
-      'Free until Nov 4, then $49/monthLimited AI usage for 7 daysOr start now: first month $24.50 with SAVE50',
-      'Free until Nov 4, then $249/monthLimited AI usage for 7 daysOr start now: first month $124.50 with SAVE50',
+      'Free until Nov 4, then $24.50 for your first month (SAVE50), then $49/monthLimited AI usage for 7 daysOr start now: $24.50 today with SAVE50',
+      'Free until Nov 4, then $124.50 for your first month (SAVE50), then $249/monthLimited AI usage for 7 daysOr start now: $124.50 today with SAVE50',
     ]);
-    // No offer with the trial: the plain price.
+    // The offer waits for the first paid month: no Limited offer price on the trial.
     expect(text()).not.toContain('Limited offer');
   });
 
-  it('buys now with the first-month offer, and starts the trial without it', async () => {
+  it('buys now with the first-month offer, and starts the trial with it for its first paid month', async () => {
     await render();
     await choose('month');
     await act(async () => modeButtons('buy')[0].click());
@@ -747,6 +747,7 @@ describe('the plan step', () => {
       organizationId: 'org-1',
       interval: 'month',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 
@@ -981,6 +982,7 @@ describe('the plan step', () => {
         organizationId: db.orgId,
         interval: 'month',
         mode: 'trial',
+        promotionCode: 'SAVE50',
       });
       expect(track).toHaveBeenCalledWith('onboarding_step_completed', {
         step: 6,

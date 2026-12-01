@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Ihr Workspace ist schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern einen Tarif.",
       "payment_failed": "Ihre letzte Zahlung ist fehlgeschlagen, daher ist Ihr Workspace schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern eine Aktualisierung der Zahlungsmethode.",
-      "trial": "Ihre Marke wird noch nicht getrackt. {offer, select, both {Starten Sie eine kostenlose {days}-tägige Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} other {Starten Sie eine kostenlose {days}-tägige Testversion.}}",
+      "trial": "Ihre Marke wird noch nicht getrackt. {offer, select, both {Starten Sie eine {days}-tägige kostenlose Testversion oder kaufen Sie jetzt: Ihr erster bezahlter Monat ist so oder so 50 % günstiger.} other {Starten Sie eine kostenlose {days}-tägige Testversion.}}",
       "seePlans": "Tarife ansehen"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· keine Kreditkarte</note>"
     },
     "dueToday": "Heute fällig",
-    "orStartNow": "Oder jetzt starten: erster Monat {price} mit {code}",
+    "orStartNow": "Oder jetzt starten: heute {price} mit {code}",
     "freeUntil": "Kostenlos bis {date}, danach {price}/Monat",
+    "freeUntilOffer": "Kostenlos bis {date}, dann {first} für den ersten Monat ({code}), danach {price}/Monat",
     "trustLine": "<part>Sicherer Checkout mit Stripe</part> · <part>Jederzeit kündbar</part>",
     "haveCode": "Haben Sie einen Code?",
     "showDetails": "Tarifdetails anzeigen",

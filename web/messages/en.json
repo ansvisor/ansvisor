@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Your workspace is read-only. You can look around; adding, running and AI need a plan.",
       "payment_failed": "Your last payment didn't go through, so your workspace is read-only. You can look around; adding, running and AI need the payment method updated.",
-      "trial": "Your brand isn't tracked yet. {offer, select, both {Start a {days}-day free trial, or get 50% off your first month.} other {Start a {days}-day free trial.}}",
+      "trial": "Your brand isn't tracked yet. {offer, select, both {Start a {days}-day free trial or buy now: your first paid month is 50% off either way.} other {Start a {days}-day free trial.}}",
       "seePlans": "See plans"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· no card</note>"
     },
     "dueToday": "Due today",
-    "orStartNow": "Or start now: first month {price} with {code}",
+    "orStartNow": "Or start now: {price} today with {code}",
     "freeUntil": "Free until {date}, then {price}/month",
+    "freeUntilOffer": "Free until {date}, then {first} for your first month ({code}), then {price}/month",
     "trustLine": "<part>Secure checkout with Stripe</part> · <part>Cancel any time</part>",
     "haveCode": "Have a code?",
     "showDetails": "Show plan details",

@@ -682,10 +682,12 @@ describe('choosing a plan once the old one has ended', () => {
     expect(startButton('Starter', 'buy')).toBeNull();
     expect(startButton('Growth', 'trial')?.textContent).toBe('Start 7-day free trial');
     expect(dueToday('Growth')).toBe('$0');
-    expect(cardText().Growth).toMatch(/Free until [A-Z][a-z]{2} \d{1,2}, then \$249\/month/);
+    expect(cardText().Growth).toMatch(
+      /Free until [A-Z][a-z]{2} \d{1,2}, then \$124\.50 for your first month \(SAVE50\), then \$249\/month/,
+    );
     expect(cardText().Growth).toContain('Limited AI usage for 7 days');
 
-    // The trial comes without the offer's code.
+    // The trial carries the offer's code, for its first paid month.
     await act(async () => startButton('Growth', 'trial')!.click());
     expect(sent('/api/stripe/checkout')).toEqual({
       planId: 'growth',
@@ -693,6 +695,7 @@ describe('choosing a plan once the old one has ended', () => {
       interval: 'month',
       returnTo: 'billing',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 

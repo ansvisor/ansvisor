@@ -597,14 +597,14 @@ describe('ChoosePlanDialog from the demo brand', () => {
     expect(mode('starter')).toBe('trial');
     expect(startButton('starter').textContent).toBe('Start 7-day free trial');
     expect(startButton('growth').textContent).toBe('Start 7-day free trial');
-    // No offer with the trial: the plain price.
+    // The trial's card price stays the plan's; its terms carry the offer to the first paid month.
     expect(price('starter')).toBe('$49/mo');
     expect(due('starter')).toBe('$0');
     expect(terms('starter')).toBe(
-      'Free until Nov 4, then $49/monthLimited AI usage for 7 daysOr start now: first month $24.50 with SAVE50',
+      'Free until Nov 4, then $24.50 for your first month (SAVE50), then $49/monthLimited AI usage for 7 daysOr start now: $24.50 today with SAVE50',
     );
     expect(terms('growth')).toBe(
-      'Free until Nov 4, then $249/monthLimited AI usage for 7 daysOr start now: first month $124.50 with SAVE50',
+      'Free until Nov 4, then $124.50 for your first month (SAVE50), then $249/monthLimited AI usage for 7 daysOr start now: $124.50 today with SAVE50',
     );
   });
 
@@ -621,7 +621,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     expect(startButton('starter').textContent).toBe('Buy now');
   });
 
-  it('opens Checkout for the trial without the offer', async () => {
+  it('opens Checkout for the trial with the first-month offer, for its first paid month', async () => {
     await render({ demo: 'trial' });
     await choose('trial');
     await press(startButton('growth'));
@@ -631,6 +631,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
       interval: 'month',
       returnTo: 'billing',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 
