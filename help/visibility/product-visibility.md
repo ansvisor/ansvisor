@@ -5,7 +5,7 @@ keywords: [product visibility, ai shelf, shopping, products tab, shelf share, re
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
 updated: 2026-12-01
-last_checked: 2026-11-30
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -28,6 +28,16 @@ A second row of tabs holds its views, as on the Mentions tab:
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
 - **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
 - **Competitors**: your competitors' products in AI answers.
+
+## Reading a shelf
+
+Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter.
+
+## Shelves of ideas, and what's counted
+
+Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
+
+Which brand a card is counted for follows your brand's names, other names, domains and competitors. After you change them in Settings, the stored cards are checked again within minutes. On **Competitors**, the counts come from every AI shopping answer tracked in the period, not from your product feed.
 
 ## Filters, market and sources
 

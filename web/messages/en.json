@@ -18352,6 +18352,11 @@
       "you": "You",
       "via": "via {place}",
       "absent": "You're not on this shelf",
+      "ideas": {
+        "label": "Ideas, not products",
+        "next": "A guide on this topic can put your products in this answer.",
+        "create": "Create content"
+      },
       "whyNot": {
         "yours": "Yours, not here",
         "link": "Why not you?",
@@ -18737,6 +18742,7 @@
     "compDistinctProducts": "Distinct Products",
     "compSov": "Shopping SOV",
     "compSummaryTitle": "Competitor Summary",
+    "compSummaryNote": "Counted from all AI shopping answers tracked in this period, not from your product feed.",
     "competitorName": "Competitor",
     "searchPrompts": "Search prompts...",
     "drawerTimestamp": "Timestamp",

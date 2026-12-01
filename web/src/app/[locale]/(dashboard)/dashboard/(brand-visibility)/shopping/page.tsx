@@ -11,6 +11,13 @@ const DynamicPlatformCardRateChart = dynamic(
   },
 );
 
+// The Content Editor's Start, for a shelf of ideas' Create content: loaded
+// when it opens.
+const DynamicNewContentDialog = dynamic(
+  () => import('@/components/content/new-content-dialog').then((m) => m.NewContentDialog),
+  { ssr: false },
+);
+
 const DynamicShoppingTrendChart = dynamic(
   () => import('./shopping_charts').then((m) => m.ShoppingTrendChartView),
   {
@@ -106,7 +113,10 @@ import { ProductDataStrip, useProductSources } from './_data-strip';
 import { CategoriesTable } from './_categories-table';
 import { ProductsTable } from './_products-table';
 import { ReadinessTab } from './_readiness';
-import { ShelfFailed, ShelfKpis, ShelfRows } from './_shelf';
+import { ProductImage } from './_product-image';
+import { ShelfFailed, ShelfKpis, ShelfRows, type ShelfContentStart } from './_shelf';
+import { siteTypeOf } from '@/lib/content/page-types';
+import type { DialogPreset } from '@/components/content/new-content-dialog';
 import { ShoppingMarketSwitch, useShoppingMarket } from './_market-switch';
 import { ShoppingModeOff } from './_shopping-off';
 import { WhyDialog } from './_why-dialog';
@@ -166,6 +176,18 @@ export default function ShoppingPage() {
 
   const [datePreset, setDatePreset] = useState<ShoppingDatePreset>('30d');
   const [platform, setPlatform] = useState<string>('all');
+  // A shelf of ideas' question the Content Editor's Start is open on.
+  const [contentStart, setContentStart] = useState<ShelfContentStart | null>(null);
+  const contentPreset = useMemo<DialogPreset | null>(
+    () =>
+      contentStart && {
+        kind: 'prompt',
+        id: contentStart.promptId,
+        text: contentStart.promptText,
+        method: 'create',
+      },
+    [contentStart],
+  );
   const [region, setRegion] = useState<string>('all');
   const shoppingMarket = useShoppingMarket(activeBrandId, region);
 
@@ -580,6 +602,7 @@ export default function ShoppingPage() {
                       products={
                         catalogTable && catalogTable !== 'failed' ? catalogTable.rows : undefined
                       }
+                      onCreateContent={setContentStart}
                     />
                   )}
                   <h2 className="pt-2 text-sm font-semibold">{t('shelf.trends')}</h2>
@@ -826,6 +849,16 @@ export default function ShoppingPage() {
           onOpenChange={(open) => {
             if (!open) setSelectedProduct(null);
           }}
+        />
+      )}
+
+      {contentPreset && activeBrandId && (
+        <DynamicNewContentDialog
+          open
+          onOpenChange={(open) => !open && setContentStart(null)}
+          brandId={activeBrandId}
+          siteType={siteTypeOf(activeBrand ?? {})}
+          preset={contentPreset}
         />
       )}
     </div>
@@ -1140,21 +1173,12 @@ function ProductTable({
                 onClick={() => onRowClick(p)}
               >
                 <TableCell>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted overflow-hidden">
-                    {p.image_url ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={p.image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <ShoppingBag className="h-5 w-5 text-muted-foreground/40" />
-                    )}
-                  </div>
+                  <ProductImage
+                    src={p.image_url}
+                    title={p.product_title}
+                    className="h-10 w-10 rounded-md border"
+                    imgClassName="p-0.5"
+                  />
                 </TableCell>
                 <TableCell className="font-medium max-w-[240px] truncate">
                   <div>
@@ -1240,6 +1264,7 @@ function CompetitorSummaryList({ t, summaries, loading }: CompetitorSummaryListP
       <h3 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
         {t('compSummaryTitle')}
       </h3>
+      <p className="text-xs text-muted-foreground">{t('compSummaryNote')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaries.map((s) => (
           <Card key={s.competitor_id} className="relative overflow-hidden bg-card">

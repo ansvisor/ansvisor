@@ -248,6 +248,61 @@ describe('ShelfRows', () => {
     ).toEqual(['All', 'Under €50', '€50–€100', '€100–€200', '€200 and up']);
   });
 
+  it('labels a shelf of ideas, not products, and offers content for its question', () => {
+    const idea = (position: number, product_title: string) =>
+      card({
+        prompt_id: 'p3',
+        prompt_text: 'which fabric weave breathes best',
+        prompt_result_id: 'r3',
+        position,
+        product_title,
+        price_amount: null,
+        price_currency: null,
+        merchant_domain: null,
+        rating: null,
+        review_count: null,
+        matched_brand_role: 'other',
+        merchant_kind: null,
+      });
+    const rows = buildShelf([idea(0, 'Plain weave'), idea(1, 'Twill')]);
+    const onCreateContent = vi.fn();
+    const text = render(
+      <ShelfRows
+        shelf={{ ...shelf, rows }}
+        platforms={[]}
+        platform="all"
+        onPlatform={() => {}}
+        onCreateContent={onCreateContent}
+      />,
+    );
+    expect(text).toContain('Ideas, not products');
+    expect(text).not.toContain("You're not on this shelf");
+    expect(text).toContain('A guide on this topic can put your products in this answer.');
+    const create = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Create content',
+    )!;
+    act(() => create.click());
+    expect(onCreateContent).toHaveBeenCalledWith({
+      promptId: 'p3',
+      promptText: 'which fabric weave breathes best',
+    });
+  });
+
+  it('shows a placeholder with the product’s letter when its photo fails to load', () => {
+    const rows = buildShelf([card({ image_url: 'https://img.example/broken.jpg' })]);
+    render(
+      <ShelfRows shelf={{ ...shelf, rows }} platforms={[]} platform="all" onPlatform={() => {}} />,
+    );
+    const img = container.querySelector('img[src="https://img.example/broken.jpg"]')!;
+    expect(img.className).toContain('object-contain');
+    act(() => {
+      img.dispatchEvent(new Event('error'));
+    });
+    expect(container.querySelector('img[src="https://img.example/broken.jpg"]')).toBeNull();
+    const placeholder = container.querySelector('[data-testid="product-image-placeholder"]')!;
+    expect(placeholder.querySelector('[data-initial]')?.getAttribute('data-initial')).toBe('S');
+  });
+
   it('says when there is nothing to show', () => {
     expect(
       render(

@@ -18741,6 +18741,11 @@
       "you": "Ty",
       "via": "przez {place}",
       "absent": "Nie ma Cię na tej półce",
+      "ideas": {
+        "label": "Pomysły, nie produkty",
+        "next": "Poradnik na ten temat może wprowadzić Twoje produkty do tej odpowiedzi.",
+        "create": "Utwórz treść"
+      },
       "whyNot": {
         "yours": "Twoje, brak tutaj",
         "link": "Dlaczego nie Ty?",
@@ -19126,6 +19131,7 @@
     "compDistinctProducts": "Unikalne produkty",
     "compSov": "SOV w zakupach",
     "compSummaryTitle": "Podsumowanie konkurencji",
+    "compSummaryNote": "Liczone ze wszystkich odpowiedzi zakupowych AI śledzonych w tym okresie, a nie z Twojego feedu produktowego.",
     "competitorName": "Konkurent",
     "searchPrompts": "Szukaj promptów...",
     "drawerTimestamp": "Znacznik czasu",

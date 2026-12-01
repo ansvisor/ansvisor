@@ -18745,6 +18745,11 @@
       "you": "Usted",
       "via": "vía {place}",
       "absent": "No aparece en este escaparate",
+      "ideas": {
+        "label": "Ideas, no productos",
+        "next": "Una guía sobre este tema puede llevar sus productos a esta respuesta.",
+        "create": "Crear contenido"
+      },
       "whyNot": {
         "yours": "Suyo, no aquí",
         "link": "¿Por qué no usted?",
@@ -19130,6 +19135,7 @@
     "compDistinctProducts": "Productos distintos",
     "compSov": "SOV de Shopping",
     "compSummaryTitle": "Resumen de competidores",
+    "compSummaryNote": "Contado a partir de todas las respuestas de compras de IA registradas en este periodo, no de su feed de productos.",
     "competitorName": "Competidor",
     "searchPrompts": "Buscar prompts...",
     "drawerTimestamp": "Marca de tiempo",

@@ -18751,6 +18751,11 @@
       "you": "Vous",
       "via": "via {place}",
       "absent": "Vous n'êtes pas dans cette sélection",
+      "ideas": {
+        "label": "Des idées, pas des produits",
+        "next": "Un guide sur ce sujet peut faire apparaître vos produits dans cette réponse.",
+        "create": "Créer du contenu"
+      },
       "whyNot": {
         "yours": "Les vôtres, absents d'ici",
         "link": "Pourquoi pas vous ?",
@@ -19136,6 +19141,7 @@
     "compDistinctProducts": "Produits distincts",
     "compSov": "Part de voix Shopping",
     "compSummaryTitle": "Résumé des concurrents",
+    "compSummaryNote": "Calculé sur toutes les réponses d'achat de l'IA suivies sur cette période, pas sur votre flux de produits.",
     "competitorName": "Concurrent",
     "searchPrompts": "Rechercher des prompts...",
     "drawerTimestamp": "Horodatage",
