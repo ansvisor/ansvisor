@@ -4250,6 +4250,8 @@
       "route": "/dashboard/brands/new",
       "keywords": [
         "add brand",
+        "first paid month",
+        "trial discount",
         "product feed during setup",
         "select all prompts",
         "onboarding",
@@ -4287,6 +4289,10 @@
         {
           "heading": "On the cloud: choose how to start",
           "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly**, **Yearly** or **Demo** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nNot ready to add a card? Pick **Demo**, then **Explore the sample brand**. It's sample data: every page opens, but nothing runs or changes. Picking a plan there sets up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nA self-hosted install has no such screen."
+        },
+        {
+          "heading": "The first-month offer, with the trial too",
+          "text": "While the first-month offer is on, your first paid month is 50% off either way, then the plan's usual price each month:\n\n- With **Buy now** on **Monthly**, you pay the offer price today: $24.50 for Starter, $124.50 for Growth.\n- With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.\n\nStripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after."
         },
         {
           "heading": "Step 1: Brand basics",
@@ -6521,6 +6527,8 @@
       "route": "/dashboard/settings/billing",
       "keywords": [
         "trial ai credit",
+        "first paid month",
+        "SAVE50",
         "free trial",
         "start my plan now",
         "ai usage",
@@ -6536,7 +6544,7 @@
         "ai used up"
       ],
       "plan": "starter",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6549,6 +6557,10 @@
         {
           "heading": "Start your plan now",
           "text": "Once the credit is almost or all used, an admin can click **Start my plan now**: in the note under the page header, in the AI button's panel, or in the Billing card. A dialog shows the plan, what your card is charged today and that the free trial ends now. There's nothing to type: the card you added for the trial is on file.\n\nClick **Start my plan now** in the dialog. The trial ends, the card pays the plan's first period, and the plan's full monthly AI usage starts from zero. On a monthly plan, the first-month offer applies while it's on."
+        },
+        {
+          "heading": "Your first paid month after the trial",
+          "text": "If you started the trial while the first-month offer was on, the offer is already on your subscription: when the trial ends on its own, your first paid month is 50% off ($24.50 on Starter, $124.50 on Growth), then the plan's usual price each month. Starting your plan now keeps the same offer for today's first month. The reminder email before your trial ends shows the discounted amount."
         },
         {
           "heading": "If the card is declined",

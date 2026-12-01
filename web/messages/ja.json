@@ -238,7 +238,7 @@
     "banner": {
       "ended": "ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはプランが必要です。",
       "payment_failed": "最後のお支払いが処理されなかったため、ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはお支払い方法の更新が必要です。",
-      "trial": "ブランドはまだ追跡されていません。{offer, select, both {{days}日間の無料トライアルを開始するか、初月50%オフをご利用ください。} other {{days}日間の無料トライアルを開始しましょう。}}",
+      "trial": "ブランドはまだ追跡されていません。{offer, select, both {{days}日間の無料トライアルを開始するか、今すぐ購入できます。どちらでも最初の有料月は50%オフです。} other {{days}日間の無料トライアルを開始しましょう。}}",
       "seePlans": "プランを見る"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "デモ <note>· カード不要</note>"
     },
     "dueToday": "本日のお支払い",
-    "orStartNow": "今すぐ始める：初月 {price}（{code}）",
+    "orStartNow": "今すぐ始める：本日{price}（{code}）",
     "freeUntil": "{date}まで無料、その後は{price}/月",
+    "freeUntilOffer": "{date}まで無料、その後初月{first}（{code}）、以降{price}/月",
     "trustLine": "<part>Stripeによる安全な決済</part> · <part>いつでも解約可能</part>",
     "haveCode": "コードをお持ちですか？",
     "showDetails": "プランの詳細を表示",

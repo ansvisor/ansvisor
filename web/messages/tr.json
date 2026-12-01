@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için bir plan gerekir.",
       "payment_failed": "Son ödemeniz alınamadı, bu nedenle çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için ödeme yönteminin güncellenmesi gerekir.",
-      "trial": "Markanız henüz takip edilmiyor. {offer, select, both {{days} günlük ücretsiz deneme başlatın veya ilk ayınızda %50 indirim kazanın.} other {{days} günlük ücretsiz deneme başlatın.}}",
+      "trial": "Markanız henüz takip edilmiyor. {offer, select, both {{days} günlük ücretsiz deneme başlatın veya hemen satın alın: iki durumda da ilk ücretli ayınız %50 indirimli.} other {{days} günlük ücretsiz deneme başlatın.}}",
       "seePlans": "Planları gör"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· kart gerekmez</note>"
     },
     "dueToday": "Bugün ödenecek tutar",
-    "orStartNow": "Ya da hemen başla: ilk ay {price} ({code})",
+    "orStartNow": "Ya da hemen başla: bugün {price} ({code})",
     "freeUntil": "{date} tarihine kadar ücretsiz, ardından {price}/ay",
+    "freeUntilOffer": "{date} tarihine kadar ücretsiz, ardından ilk ay {first} ({code}), sonra {price}/ay",
     "trustLine": "<part>Stripe ile güvenli ödeme</part> · <part>İstediğiniz zaman iptal edin</part>",
     "haveCode": "Kodunuz var mı?",
     "showDetails": "Plan ayrıntılarını göster",

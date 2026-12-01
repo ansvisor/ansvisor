@@ -28,7 +28,12 @@ import {
   firstMonthOfferOn,
 } from '@/config/plans';
 import { useUserRole } from '@/hooks/use-user-role';
-import { FIRST_MONTH_CODE, choicePeriod, periodPrice } from '@/lib/billing/plan-purchase';
+import {
+  FIRST_MONTH_CODE,
+  checkoutCode,
+  choicePeriod,
+  periodPrice,
+} from '@/lib/billing/plan-purchase';
 import { ownBrandOf, type DemoOffer } from '@/lib/demo/demo-brand';
 import { cn } from '@/lib/utils';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -74,8 +79,8 @@ const PROMO_NOTE_ID = 'upgrade-promo-note';
  * (FIRST_MONTH_OFFER), applied for an admin from the first frame; without it
  * (the offer off, a year, a code Stripe refused) the button is the plain
  * Choose {plan}. And, for a workspace that never had a subscription
- * (`pitch.offer` 'trial'), the free trial, with no offer and limited AI
- * usage. A `pitch` also says where the dialog was opened from: the demo
+ * (`pitch.offer` 'trial'), the free trial, with limited AI usage and the
+ * first-month offer on its first paid month. A `pitch` also says where the dialog was opened from: the demo
  * brand, or a brand never tracked; either names the workspace's own brand
  * once it has one.
  */
@@ -355,14 +360,8 @@ export function ChoosePlanDialog({
                     periodPrice(planId, period) == null || !organizationId || checkout != null
                   }
                   error={failed?.planId === planId ? failed.message : null}
-                  // A code goes with buying monthly only: the trial comes without an offer.
-                  onStart={(mode) =>
-                    void start(
-                      planId,
-                      mode,
-                      mode === 'buy' && choice === 'month' ? offer?.code : undefined,
-                    )
-                  }
+                  // A code goes with buying monthly; the trial takes the first-month offer only.
+                  onStart={(mode) => void start(planId, mode, checkoutCode(choice, offer))}
                 />
               ) : (
                 <p
