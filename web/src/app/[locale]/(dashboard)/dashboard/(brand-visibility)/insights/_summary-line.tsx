@@ -2,7 +2,7 @@
 
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Copy, Sparkles } from 'lucide-react';
+import { Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -19,8 +19,18 @@ import { summaryContext, summaryFacts, summaryText, type SummaryInput } from './
  * "Ask why in Chat" opens Chat's side panel with the question and this line
  * in its box, unsent, and Copy, an icon named on hover, puts the same line
  * on the clipboard as text.
+ *
+ * It sits in the Overview's "what to do first" band, under the next goal
+ * (the owner's mockup, 1 Dec 2026), led by `since` ("Since yesterday"): it
+ * shows what moved, the Visibility change and the platforms that moved most,
+ * as the score and the rank are the cards' and the goal's right there. Ask
+ * why and Copy still take the whole line, the score and the rank included.
  */
-export function SummaryLine(props: SummaryInput) {
+export function SummaryLine({
+  since,
+  className,
+  ...props
+}: SummaryInput & { since?: string; className?: string }) {
   const t = useTranslations('insights.summary');
   const tCompare = useTranslations('insights.compare');
   const input = { ...props, locale: useLocale() };
@@ -30,6 +40,17 @@ export function SummaryLine(props: SummaryInput) {
   if (facts.length === 0 && !context) return null;
 
   const text = summaryText(facts, context);
+  // What the line shows: the score and its label, and the rank, are left
+  // out (the change and a low sample stay); a mover's "Up most:" is read out
+  // to a screen reader, its sign and colour say it on screen.
+  const shown = facts.flatMap((fact) => {
+    if (fact.key === 'rank') return [];
+    if (fact.key === 'visibility') {
+      const moved = fact.parts.slice(2);
+      return moved.length > 0 ? [{ ...fact, parts: moved, labelled: false }] : [];
+    }
+    return [{ ...fact, labelled: true }];
+  });
   const copy = async () => {
     try {
       // Missing outside a secure context (e.g. a self-hosted install over http).
@@ -44,10 +65,11 @@ export function SummaryLine(props: SummaryInput) {
   return (
     <section
       aria-label={t('label')}
-      className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-xl border bg-card px-3.5 py-2.5 text-[13.5px]"
+      data-slot="since-line"
+      className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]', className)}
     >
-      <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-      {facts.map((fact, i) => (
+      {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
+      {shown.map((fact, i) => (
         <Fragment key={fact.key}>
           {i > 0 && (
             <span className="text-muted-foreground/40" aria-hidden>
@@ -63,6 +85,7 @@ export function SummaryLine(props: SummaryInput) {
                     'tabular-nums',
                     part.bold && 'font-semibold',
                     part.tone && ['font-medium', TONE_TEXT[part.tone]],
+                    fact.labelled && j === 0 && 'sr-only',
                   )}
                 >
                   {part.text}

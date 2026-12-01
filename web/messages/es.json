@@ -11222,6 +11222,25 @@
       "hours": "{n} h",
       "days": "{n} d"
     },
+    "firstMoves": {
+      "label": "Qué hacer primero",
+      "passLine": "Está en el #{rank} de {count} · faltan <b>{gap} pts</b>",
+      "topLine": "Está en el #1 de {count} · el rival más cercano, {competitor}, está {gap} pts por detrás",
+      "since": "{period, select, day {Desde ayer} week {Desde la semana pasada} month {Desde el mes pasado} other {Desde el periodo anterior}}",
+      "title": "Haga esto primero",
+      "source": "{period, select, day {Según las respuestas de hoy} other {Según las respuestas del periodo}}",
+      "platformTitle": "Cierre su brecha en {platform}",
+      "platformWhy": "{platform} le menciona en el {you} de los prompts, {bestPlatform} en el {best} · su palanca para el #{rank}",
+      "platformWhyRival": "{platform} menciona a {competitor} en el {them} de los prompts y a usted en el {you} · su palanca para el #{rank}",
+      "buildPlan": "Crear mi plan",
+      "topicTitle": "Gane «{topic}»",
+      "topicWhy": "Usted {you} · {leader} {them} · su mayor brecha por tema",
+      "createContent": "Crear contenido",
+      "createContentHint": "Escribe una sugerencia de contenido para este tema a partir de las respuestas que obtienen sus prompts rastreados.",
+      "trackTopicTitle": "Rastree los prompts de «{topic}»",
+      "trackPromptTitle": "Rastree «{prompt}»",
+      "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}"
+    },
     "opportunities": {
       "title": "Oportunidades",
       "seeAll": "Ver todo",

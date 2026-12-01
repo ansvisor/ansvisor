@@ -11224,6 +11224,25 @@
       "hours": "{n}u",
       "days": "{n}d"
     },
+    "firstMoves": {
+      "label": "Wat eerst te doen",
+      "passLine": "U staat #{rank} van {count} · nog <b>{gap} pt.</b> te gaan",
+      "topLine": "U staat #1 van {count} · de dichtste rivaal, {competitor}, staat {gap} pt. achter",
+      "since": "{period, select, day {Sinds gisteren} week {Sinds vorige week} month {Sinds vorige maand} other {Sinds de periode ervoor}}",
+      "title": "Doe dit eerst",
+      "source": "{period, select, day {Uit de antwoorden van vandaag} other {Uit de antwoorden van deze periode}}",
+      "platformTitle": "Dicht uw kloof op {platform}",
+      "platformWhy": "{platform} noemt u in {you} van de prompts, {bestPlatform} in {best} · uw hefboom voor #{rank}",
+      "platformWhyRival": "{platform} noemt {competitor} in {them} van de prompts, u in {you} · uw hefboom voor #{rank}",
+      "buildPlan": "Maak mijn plan",
+      "topicTitle": "Win “{topic}”",
+      "topicWhy": "U {you} · {leader} {them} · uw grootste kloof per onderwerp",
+      "createContent": "Content maken",
+      "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts.",
+      "trackTopicTitle": "Volg de prompts van “{topic}”",
+      "trackPromptTitle": "Volg “{prompt}”",
+      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}"
+    },
     "opportunities": {
       "title": "Kansen",
       "seeAll": "Alles bekijken",

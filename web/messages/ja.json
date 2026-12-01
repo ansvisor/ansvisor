@@ -11217,6 +11217,25 @@
       "hours": "{n}時間",
       "days": "{n}日"
     },
+    "firstMoves": {
+      "label": "最初にやること",
+      "passLine": "{count}社中#{rank}位 · あと<b>{gap}pt</b>",
+      "topLine": "{count}社中#1位 · 最も近いライバルの{competitor}は{gap}pt後ろです",
+      "since": "{period, select, day {昨日から} week {先週から} month {先月から} other {前の期間から}}",
+      "title": "まずこれをやりましょう",
+      "source": "{period, select, day {今日の回答から} other {この期間の回答から}}",
+      "platformTitle": "{platform}での差を縮める",
+      "platformWhy": "{platform}はPromptの{you}で自社に言及、{bestPlatform}は{best} · #{rank}へのレバー",
+      "platformWhyRival": "{platform}はPromptの{them}で{competitor}に、{you}で自社に言及 · #{rank}へのレバー",
+      "buildPlan": "プランを作成",
+      "topicTitle": "「{topic}」で勝つ",
+      "topicWhy": "自社 {you} · {leader} {them} · トピック別で最大の差",
+      "createContent": "コンテンツを作成",
+      "createContentHint": "追跡中のPromptが得た回答から、このトピックのコンテンツ提案を作成します。",
+      "trackTopicTitle": "「{topic}」のPromptを追跡",
+      "trackPromptTitle": "「{prompt}」を追跡",
+      "untracked": "{count, plural, other {未追跡のPrompt #件}}"
+    },
     "opportunities": {
       "title": "機会",
       "seeAll": "すべて表示",

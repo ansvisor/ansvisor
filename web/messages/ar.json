@@ -11209,6 +11209,25 @@
       "hours": "{n} س",
       "days": "{n} ي"
     },
+    "firstMoves": {
+      "label": "ما الذي تفعله أولًا",
+      "passLine": "أنت في المرتبة #{rank} من {count} · يتبقى <b>{gap} نقطة</b>",
+      "topLine": "أنت في المرتبة #1 من {count} · أقرب منافس، {competitor}، متأخر بـ {gap} نقطة",
+      "since": "{period, select, day {منذ الأمس} week {منذ الأسبوع الماضي} month {منذ الشهر الماضي} other {مقارنةً بالفترة السابقة}}",
+      "title": "ابدأ بهذه",
+      "source": "{period, select, day {من إجابات اليوم} other {من إجابات هذه الفترة}}",
+      "platformTitle": "قلّص فجوتك في {platform}",
+      "platformWhy": "يذكرك {platform} في {you} من الـ Prompts، و{bestPlatform} في {best} · أداة تأثيرك للوصول إلى #{rank}",
+      "platformWhyRival": "يذكر {platform} {competitor} في {them} من الـ Prompts ويذكرك في {you} · أداة تأثيرك للوصول إلى #{rank}",
+      "buildPlan": "أنشئ خطتي",
+      "topicTitle": "تصدّر «{topic}»",
+      "topicWhy": "أنت {you} · {leader} {them} · أكبر فجوة لك في موضوع",
+      "createContent": "إنشاء محتوى",
+      "createContentHint": "يكتب اقتراح محتوى لهذا الموضوع من الإجابات التي تحصل عليها الـ Prompts المتتبعة فيه.",
+      "trackTopicTitle": "تتبّع Prompts موضوع «{topic}»",
+      "trackPromptTitle": "تتبّع «{prompt}»",
+      "untracked": "{count, plural, zero {# Prompt لا تتتبعه} one {Prompt واحد لا تتتبعه} two {Promptان لا تتتبعهما} few {# Prompts لا تتتبعها} many {# Prompt لا تتتبعه} other {# Prompt لا تتتبعه}}"
+    },
     "opportunities": {
       "title": "الفرص",
       "seeAll": "عرض الكل",

@@ -11218,6 +11218,25 @@
       "hours": "{n} godz.",
       "days": "{n} dni"
     },
+    "firstMoves": {
+      "label": "Co zrobić najpierw",
+      "passLine": "Jesteś #{rank} z {count} · brakuje <b>{gap} pkt</b>",
+      "topLine": "Jesteś #1 z {count} · najbliższy rywal, {competitor}, jest {gap} pkt za Tobą",
+      "since": "{period, select, day {Od wczoraj} week {Od zeszłego tygodnia} month {Od zeszłego miesiąca} other {Od poprzedniego okresu}}",
+      "title": "Zrób to najpierw",
+      "source": "{period, select, day {Na podstawie dzisiejszych odpowiedzi} other {Na podstawie odpowiedzi z tego okresu}}",
+      "platformTitle": "Zmniejsz lukę w {platform}",
+      "platformWhy": "{platform} wymienia Cię w {you} Promptów, {bestPlatform} w {best} · Twoja dźwignia do #{rank}",
+      "platformWhyRival": "{platform} wymienia markę {competitor} w {them} Promptów, Ciebie w {you} · Twoja dźwignia do #{rank}",
+      "buildPlan": "Zbuduj mój plan",
+      "topicTitle": "Wygraj „{topic}”",
+      "topicWhy": "Ty {you} · {leader} {them} · Twoja największa luka w temacie",
+      "createContent": "Utwórz treść",
+      "createContentHint": "Pisze propozycję treści dla tego tematu na podstawie odpowiedzi na jego śledzone Prompty.",
+      "trackTopicTitle": "Śledź Prompty z tematu „{topic}”",
+      "trackPromptTitle": "Śledź „{prompt}”",
+      "untracked": "{count, plural, one {# Prompt, którego nie śledzisz} few {# Prompty, których nie śledzisz} many {# Promptów, których nie śledzisz} other {# Promptu, których nie śledzisz}}"
+    },
     "opportunities": {
       "title": "Szanse",
       "seeAll": "Zobacz wszystkie",

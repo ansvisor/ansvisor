@@ -11228,6 +11228,25 @@
       "hours": "{n} h",
       "days": "{n} j"
     },
+    "firstMoves": {
+      "label": "Par quoi commencer",
+      "passLine": "Vous êtes #{rank} sur {count} · encore <b>{gap} pts</b>",
+      "topLine": "Vous êtes #1 sur {count} · le rival le plus proche, {competitor}, est {gap} pts derrière",
+      "since": "{period, select, day {Depuis hier} week {Depuis la semaine dernière} month {Depuis le mois dernier} other {Depuis la période précédente}}",
+      "title": "À faire en premier",
+      "source": "{period, select, day {D’après les réponses du jour} other {D’après les réponses de la période}}",
+      "platformTitle": "Comblez votre écart sur {platform}",
+      "platformWhy": "{platform} vous cite dans {you} des prompts, {bestPlatform} dans {best} · votre levier pour le #{rank}",
+      "platformWhyRival": "{platform} cite {competitor} dans {them} des prompts, vous dans {you} · votre levier pour le #{rank}",
+      "buildPlan": "Créer mon plan",
+      "topicTitle": "Gagnez « {topic} »",
+      "topicWhy": "Vous {you} · {leader} {them} · votre plus gros écart par sujet",
+      "createContent": "Créer du contenu",
+      "createContentHint": "Rédige une suggestion de contenu pour ce sujet à partir des réponses obtenues par ses prompts suivis.",
+      "trackTopicTitle": "Suivez les prompts « {topic} »",
+      "trackPromptTitle": "Suivez « {prompt} »",
+      "untracked": "{count, plural, one {# prompt que vous ne suivez pas} other {# prompts que vous ne suivez pas}}"
+    },
     "opportunities": {
       "title": "Opportunités",
       "seeAll": "Tout afficher",
