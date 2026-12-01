@@ -18726,11 +18726,11 @@
         "unread": "読み込めませんでした"
       },
       "sources": {
-        "chatgpt_us": "OpenAI商品インデックス",
-        "chatgpt_europe": "Googleショッピング · Merchant Center経由",
-        "google-aio": "Merchant Center経由",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品の出どころ: OpenAIの商品インデックス",
+        "chatgpt_europe": "商品の出どころ: Google ショッピング（Merchant Center 経由）",
+        "google-aio": "商品の出どころ: Google Merchant Center",
+        "google-aimode": "商品の出どころ: Google Shopping Graph",
+        "gemini-web": "商品の出どころ: Google Shopping Graph"
       },
       "view": "商品を表示",
       "connect": "連携",

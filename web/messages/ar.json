@@ -18718,11 +18718,11 @@
         "unread": "تعذرت القراءة"
       },
       "sources": {
-        "chatgpt_us": "فهرس منتجات OpenAI",
-        "chatgpt_europe": "Google Shopping · عبر Merchant Center",
-        "google-aio": "عبر Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "مصدر المنتجات: فهرس منتجات OpenAI",
+        "chatgpt_europe": "مصدر المنتجات: Google Shopping عبر Merchant Center",
+        "google-aio": "مصدر المنتجات: Google Merchant Center",
+        "google-aimode": "مصدر المنتجات: Google Shopping Graph",
+        "gemini-web": "مصدر المنتجات: Google Shopping Graph"
       },
       "view": "عرض المنتجات",
       "connect": "ربط",

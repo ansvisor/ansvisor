@@ -18725,11 +18725,11 @@
         "unread": "Okunamadı"
       },
       "sources": {
-        "chatgpt_us": "OpenAI ürün dizini",
-        "chatgpt_europe": "Google Shopping · Merchant Center aracılığıyla",
-        "google-aio": "Merchant Center aracılığıyla",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Ürünler buradan gelir: OpenAI ürün dizini",
+        "chatgpt_europe": "Ürünler buradan gelir: Google Shopping, Merchant Center üzerinden",
+        "google-aio": "Ürünler buradan gelir: Google Merchant Center",
+        "google-aimode": "Ürünler buradan gelir: Google Shopping Graph",
+        "gemini-web": "Ürünler buradan gelir: Google Shopping Graph"
       },
       "view": "Ürünleri görüntüle",
       "connect": "Bağla",

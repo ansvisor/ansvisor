@@ -18731,11 +18731,11 @@
         "unread": "No se pudo leer"
       },
       "sources": {
-        "chatgpt_us": "Índice de productos de OpenAI",
-        "chatgpt_europe": "Google Shopping · a través de Merchant Center",
-        "google-aio": "A través de Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Los productos vienen de: el índice de productos de OpenAI",
+        "chatgpt_europe": "Los productos vienen de: Google Shopping, a través de Merchant Center",
+        "google-aio": "Los productos vienen de: Google Merchant Center",
+        "google-aimode": "Los productos vienen de: Google Shopping Graph",
+        "gemini-web": "Los productos vienen de: Google Shopping Graph"
       },
       "view": "Ver productos",
       "connect": "Conectar",

@@ -18684,11 +18684,11 @@
         "unread": "无法读取"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 商品索引",
-        "chatgpt_europe": "Google Shopping · 通过 Merchant Center",
-        "google-aio": "通过 Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品来源：OpenAI 商品索引",
+        "chatgpt_europe": "商品来源：Google 购物（通过 Merchant Center）",
+        "google-aio": "商品来源：Google Merchant Center",
+        "google-aimode": "商品来源：Google Shopping Graph",
+        "gemini-web": "商品来源：Google Shopping Graph"
       },
       "view": "查看商品",
       "connect": "连接",
