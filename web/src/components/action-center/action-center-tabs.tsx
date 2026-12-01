@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { cn } from '@/lib/utils';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
 import {
   ACTION_CENTER_TABS,
   AGENTS_SECTION,
@@ -31,9 +32,15 @@ import { FirstRunNote } from './first-run-note';
  * nothing. A plain number, as in the mockup: the menu's green and yellow
  * dots keep their colours to themselves. The first run's note sits under
  * it while a new brand's first analysis goes on.
+ *
+ * `actions` sit at the row's right (the redesign's header): the page's date
+ * range, its secondary actions as icons named on hover, and at most one word
+ * button.
  */
-export function ActionCenterTabs() {
+export function ActionCenterTabs({ actions }: { actions?: ReactNode } = {}) {
   const pathname = usePathname();
+  // The menu's dot for each tab (Actions' yellow, Agents' red), as its submenu showed it.
+  const dots = useTabDots();
   const t = useTranslations('actionCenter.tabs');
   const chatAgentic = useChatAgentic();
   const { canUse } = useFeatureGate();
@@ -64,41 +71,56 @@ export function ActionCenterTabs() {
   const current = actionCenterTabOf(pathname);
   const tabs = ACTION_CENTER_TABS.filter((tab) => tab.key !== 'agents' || agentsOn);
 
-  return (
-    <>
-      <nav className="flex gap-6 border-b" aria-label={t('label')}>
-        {tabs.map((tab) => {
-          const isActive = tab.key === current;
-          const counted = tab.key in counts;
-          const count = counts[tab.key] ?? 0;
-          return (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={isActive ? 'page' : undefined}
-              className={cn(
-                'relative -mb-px border-b-2 pb-2 text-sm font-medium transition-colors',
-                isActive
-                  ? 'border-foreground text-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(tab.key)}
-              {/* The count sits in the gap after its tab, taking no width: every
+  const nav = (
+    <nav className={AREA_TABS} aria-label={t('label')}>
+      {tabs.map((tab) => {
+        const isActive = tab.key === current;
+        const counted = tab.key in counts;
+        const count = counts[tab.key] ?? 0;
+        return (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={areaTabClass(isActive)}
+          >
+            {t(tab.key)}
+            <TabDot dot={dots.dotOf(tab.href)} />
+            {/* The count sits in the gap after its tab, taking no width: every
                   tab keeps the same gap (UX audit GL-03), and the row doesn't
                   move under an early click when the count arrives. */}
-              {counted && (
-                <span
-                  data-count={tab.key}
-                  className="absolute start-full top-0 ms-1.5 font-normal tabular-nums text-muted-foreground"
-                >
-                  {count > 0 ? count : null}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
+            {counted && (
+              <span
+                data-count={tab.key}
+                className="absolute -end-1 -top-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground"
+              >
+                {count > 0 ? count : null}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+
+  return (
+    <>
+      {actions ? (
+        <div
+          data-slot="action-center-tabs-row"
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+        >
+          <div className="min-w-0 max-w-full">{nav}</div>
+          <div
+            data-slot="action-center-actions"
+            className="flex shrink-0 flex-wrap items-center gap-1"
+          >
+            {actions}
+          </div>
+        </div>
+      ) : (
+        nav
+      )}
       {/* Under the tabs on every section: they all fill in from the first run. */}
       <FirstRunNote />
     </>

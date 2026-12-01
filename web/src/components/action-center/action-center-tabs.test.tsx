@@ -52,13 +52,14 @@ afterEach(() => {
 async function render({
   chatAgentic = false,
   hidden = [] as string[],
-}: { chatAgentic?: boolean; hidden?: string[] } = {}) {
+  actions,
+}: { chatAgentic?: boolean; hidden?: string[]; actions?: React.ReactNode } = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <ChatAgenticProvider enabled={chatAgentic}>
           <MenuAccessProvider hidden={hidden} canManageMenus={false}>
-            <ActionCenterTabs />
+            <ActionCenterTabs actions={actions} />
           </MenuAccessProvider>
         </ChatAgenticProvider>
       </NextIntlClientProvider>,
@@ -160,8 +161,8 @@ describe('ActionCenterTabs', () => {
     await render({ chatAgentic: true });
     const room = container.querySelector('[data-count="agents"]')!;
     expect(room.textContent).toBe('');
-    // In the gap after the tab, taking no width: the gaps stay equal (GL-03).
-    expect(room.className).toMatch(/absolute start-full/);
+    // Over the tab's corner, taking no width: the tabs keep their place (GL-03).
+    expect(room.className).toMatch(/(^|\s)absolute(\s|$)/);
   });
 
   it('mark the tab of the page shown: Today, Agents under its pages, and History on KPIs', async () => {
@@ -179,5 +180,20 @@ describe('ActionCenterTabs', () => {
     pathname = '/dashboard/action-center/review';
     await render({ chatAgentic: true });
     expect(current()).toBeUndefined();
+  });
+
+  /** The redesign's header: the page's range and actions on the tabs' row, at its right. */
+  it('put a page’s actions at the row’s right, and draw the tabs alone without any', async () => {
+    await render({ actions: <button type="button">Export CSV</button> });
+    const row = container.querySelector('[data-slot="action-center-tabs-row"]')!;
+    const nav = row.querySelector('nav')!;
+    const right = row.querySelector('[data-slot="action-center-actions"]')!;
+    expect(right.textContent).toBe('Export CSV');
+    expect(nav.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(row.className).toContain('justify-between');
+
+    await render();
+    expect(container.querySelector('[data-slot="action-center-tabs-row"]')).toBeNull();
+    expect(container.querySelector('nav')).not.toBeNull();
   });
 });

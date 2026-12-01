@@ -7,6 +7,8 @@
  * approved ones that are still on the site.
  */
 
+import { brandSettingsPath } from '@/lib/brand-path';
+
 export const FACT_KINDS = ['price', 'trial', 'founded', 'claim'] as const;
 export type FactKind = (typeof FACT_KINDS)[number];
 export const FACT_SOURCES = ['pricing', 'about', 'product'] as const;
@@ -57,9 +59,8 @@ export interface BrandFactsRead {
   noDomain: boolean;
 }
 
-/** Where a brand's facts are approved: Brand settings › Brand facts. */
-export const brandFactsPath = (brandId: string) =>
-  `/dashboard/brands/${brandId}/settings?tab=facts`;
+/** Where a brand's facts are approved: Settings › Brands › the brand › Brand facts. */
+export const brandFactsPath = (brandId: string) => brandSettingsPath(brandId, 'facts');
 
 export const isPrice = (
   fact: Pick<BrandFact, 'kind' | 'value'>,

@@ -75,6 +75,8 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own Today focus: which open actions they keep in view, nothing that costs",
   'user-brand-state.ts:hideCard':
     "the person's own hidden or snoozed Today cards, nothing that costs",
+  'user-brand-state.ts:showCard':
+    "the person's own hidden Today card shown again, nothing that costs",
   'user-brand-state.ts:markPageSeen':
     "the person's own record of opening an action or an Audit tab (a page dot clears), nothing that costs",
   'menu-access.ts:setMyWorkAreas':
@@ -103,6 +105,10 @@ const OPEN_ACTIONS: Record<string, string> = {
   'chat-prefs.ts:skipChatFocus': "the person's own Chat focus left empty, nothing that costs",
   'chat-prefs.ts:markFocusPrompted':
     "the person's own record of being asked their focus, nothing that costs",
+  'chat-prefs.ts:saveOpenIn':
+    "the person's own Open Ansvisor in (00572): where their sign-in opens, nothing that costs",
+  'chat-prefs.ts:saveLastMode':
+    "the person's own record of the mode they were in (00572), nothing that costs",
   'chat-range.ts:saveChatDateRange':
     "the person's own Chat date range (00528): it only sets the period a run reads, nothing that costs",
   // requestAccess writes through lib/chat/access-request-store.ts: asking an Admin
@@ -218,6 +224,9 @@ const OPEN_ROUTES: Record<string, string> = {
   // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
   'internal/visibility-prewarm:POST':
     "warms the Visibility cache with reads after the server's run stamp; no table written",
+  // The API server, after counting a brand's answers again (CRON_SECRET): drops its cached results.
+  'internal/visibility-invalidate:POST':
+    "drops the brand's cached Visibility results after the server's recount; no table written",
 };
 
 /** What checks a route's plan before it writes. */

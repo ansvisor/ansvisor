@@ -120,7 +120,7 @@ export function UserProfileNavItem({
   // What's new's unread dot, as Chat's chip reads it: asked when the menu opens.
   const [whatsNewUnread, setWhatsNewUnread] = useState(false);
 
-  const label = displayName || email || 'User Name';
+  const label = displayName || email || tMenu('userNameFallback');
   const initials = displayName
     ? displayName
         .trim()

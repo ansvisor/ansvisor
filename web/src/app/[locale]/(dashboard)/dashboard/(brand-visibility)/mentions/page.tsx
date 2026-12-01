@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { TabHeaderActions, useBrandRead } from '@/components/brand-visibility/shell-context';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -86,6 +86,7 @@ export default function MentionsPage() {
 
   const tRange = useTranslations('chatPanel.range');
   const tFilters = useTranslations('mentions.filters');
+  const locale = useLocale();
   const tTrend = useTranslations('mentions.overview.trend');
   const tPlatforms = useTranslations('mentions.overview.platforms');
   const platformName = POSITION_PLATFORMS.find((p) => p.id === filters.platform)?.label;
@@ -109,7 +110,7 @@ export default function MentionsPage() {
               ? [
                   {
                     key: 'region',
-                    label: formatRegionDisplay(filters.region),
+                    label: formatRegionDisplay(filters.region, locale),
                     value: filters.region,
                   },
                 ]
@@ -160,7 +161,7 @@ export default function MentionsPage() {
       )}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as MentionsTab)}>
-        <TabsList aria-label={t('tabs.label')}>
+        <TabsList variant="sub" aria-label={t('tabs.label')}>
           {MENTIONS_TABS.map((id) => (
             <TabsTrigger key={id} value={id}>
               {t(`tabs.${id}`)}
@@ -175,7 +176,20 @@ export default function MentionsPage() {
             regions={regions}
             topics={topics}
             searchPlaceholder={
-              tab === 'perception' ? t('filters.searchPlaceholderPerception') : undefined
+              tab === 'perception'
+                ? t('filters.searchPlaceholderPerception')
+                : tab === 'overview'
+                  ? t('filters.searchPlaceholderSummary')
+                  : undefined
+            }
+            // Answers keeps the full-width field; Summary and Perception keep their
+            // search as a small icon that opens it.
+            searchIcon={
+              tab === 'perception'
+                ? t('filters.searchPerception')
+                : tab === 'overview'
+                  ? t('filters.searchSummary')
+                  : undefined
             }
           />
         </div>

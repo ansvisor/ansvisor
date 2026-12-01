@@ -1,17 +1,37 @@
 ---
 title: Compare your AI visibility with competitors
 route: /dashboard/competitors
-keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types]
-synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors]
+keywords: [competitors, head-to-head, competitor comparison, gaps, strengths, platform breakdown, prompt-by-prompt, competitor types, next goal, road to #1, rank]
+synonyms: [benchmark competitors, how do we compare, competitor visibility, us versus them, competitor score, filter competitors, group competitors, how do I climb, pass a competitor, beat competitors]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-02
+last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/competitors.mdx, docs/concepts/visibility-scoring.mdx]
 ---
 The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand.
+
+## Your next goal
+
+Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.
+
+**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below.
+
+## Road to #1
+
+**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.
+
+When a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.
+
+The goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows.
+
+## The same goal as on Visibility
+
+Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Change the **Date Range** and the goal changes with it.
+
+Visibility's Overview sets its goal the same way, so over the same date range both pages show the same goal. The range carries between them: **Head-to-Head** on Visibility's **Leaderboard** opens this page on Visibility's range, and **Open this period on Visibility**, beside the date range here, opens the Overview on this one, a custom range with its days. Visibility can also filter by topic, region or AI model; its goal then says **with your filters** and can differ from the one here, which has no filters.
 
 ## Tracked Competitors
 
@@ -22,11 +42,13 @@ The **Tracked Competitors** card lists every competitor with its logo (its site'
 
 **No data** means no answer in the window was measured for that competitor yet, such as one you've just added.
 
-The **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as "Scores cover the last 7 days." **Export CSV** on the card downloads every brand's scores, visible prompts, mentions and citations.
+The **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as "Scores cover the last 7 days." The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations.
 
 ## Order and rank
 
-The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them as **You**, in its place. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.
+The cards run from the highest score to the lowest, each with its rank, such as **#2**. Your brand sits among them in its place as **You**, with its logo (the one in the sidebar's brand menu), its primary domain and a thicker border. Beside the domain, its score's change against the period of the same length before, such as **+0.1 this month**. One named in fewer than 10 prompts in the window shows **Low sample** and no rank, after the ranked ones.
+
+With more than 12 competitors, the first 12 show: **Show 7 more**, with the number left, opens the rest, and **Show fewer** folds them again. Each type's group folds the same way. Your brand's card always shows, even ranked lower, and so does the competitor open in the comparison.
 
 ## Filter and group by type
 
@@ -39,7 +61,7 @@ They only change which cards show and in what order: scores, the date range and 
 
 ## Open a head-to-head comparison
 
-Click a competitor's card to compare it with your brand under **Your brand vs competitor**, with both names filled in. The selected card has a dark border. Click the card again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.
+Click a competitor's card, or press Enter on it, and the page scrolls to **Your brand vs competitor**, with both names filled in, to compare it with yours. The selected card has a dark border. Click it again to close the comparison. The selected competitor is kept in the page's address, so a refresh or a shared link opens the same one.
 
 The comparison reads the same **Date Range** as the cards: its scores, **Gaps**, **Strengths**, **Prompt-by-Prompt** and the runs you open cover those days, and change with it. Its scores are the same AI Visibility Score as the cards, from 0 to 100 and not a percentage, for your brand and for the competitor alike over your answers: for the whole comparison, each platform, each prompt and each answer.
 

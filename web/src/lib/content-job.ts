@@ -158,3 +158,40 @@ export async function suggestForPage(
     return { kind: 'failed', message: err instanceof Error ? err.message : null };
   }
 }
+
+/** How a draft the Content Agent is writing ended, as far as we waited. */
+export type DraftWritingOutcome = 'ready' | 'failed' | 'timeout';
+
+/**
+ * Following the Content Agent's run on a draft to its end (the Overview's
+ * first moves' Create content): the draft is `writing` while the agent
+ * holds it (content-writer.js), and lets go when the page is written, or
+ * marks it `failed`. A read that fails or finds nothing is a blip: keep
+ * waiting.
+ */
+export async function waitForDraftWriting(
+  draftId: string,
+  {
+    getState,
+    intervalMs = 5000,
+    timeoutMs = 5 * 60 * 1000,
+    sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+    now = () => Date.now(),
+  }: {
+    /** The draft's agent state (writing, failed or null); undefined when it can't be read. */
+    getState: (draftId: string) => Promise<'writing' | 'failed' | null | undefined>;
+    intervalMs?: number;
+    timeoutMs?: number;
+    sleep?: (ms: number) => Promise<void>;
+    now?: () => number;
+  },
+): Promise<DraftWritingOutcome> {
+  const startedAt = now();
+  while (now() - startedAt < timeoutMs) {
+    await sleep(intervalMs);
+    const state = await getState(draftId).catch(() => undefined);
+    if (state === undefined || state === 'writing') continue;
+    return state === 'failed' ? 'failed' : 'ready';
+  }
+  return 'timeout';
+}

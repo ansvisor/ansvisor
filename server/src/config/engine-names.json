@@ -12,7 +12,7 @@
   "claude-web": "Claude",
   "copilot-app": "Microsoft Copilot",
   "naver-web": "Naver",
-  "wenxin-web": "Wenxin",
+  "wenxin-web": "Wenxin (ERNIE)",
   "chatgpt": "ChatGPT API",
   "gemini": "Gemini API",
   "claude": "Claude API",

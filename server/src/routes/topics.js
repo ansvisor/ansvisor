@@ -13,6 +13,11 @@ import { getLanguageName } from '../lib/languages.js';
 import { sendTopicGapToActionCenter } from '../lib/action-center/from-topic-gap.js';
 import { sendTopicOpportunityToActionCenter } from '../lib/action-center/from-topic-opportunity.js';
 import { getCatalogTopicCandidates } from '../lib/catalog-suggestions.js';
+import {
+  buyingTopicsKeepRule,
+  buyingTopicsRule,
+  onlineStoreSignal,
+} from '../lib/setup-buying-questions.js';
 
 const router = Router();
 
@@ -149,7 +154,9 @@ function formatTopicSignals(signals) {
  * Two-phase generation (web research → structured extraction), shared by the
  * ephemeral onboarding endpoint below and the persisted Topics-page
  * suggestions (#463). `signals` (optional) injects tracked-prompt data into
- * the research phase; onboarding has none and passes nothing.
+ * the research phase; onboarding has none and passes nothing. `store`
+ * (optional, setup only) asks an online store's buying topics: 'yes' or
+ * 'maybe' (onlineStoreSignal).
  */
 async function generateTopicIdeas({
   brandName,
@@ -158,6 +165,7 @@ async function generateTopicIdeas({
   website,
   language,
   signals,
+  store,
 }) {
   const langName = getLanguageName(language);
   const topicModel = process.env.TOPIC_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
@@ -180,7 +188,7 @@ Good topics examples:
 Each topic must focus on a SINGLE concept. Do NOT combine two ideas with "and" or "&" in a single topic. For example, instead of "Fabric types and care", create two separate topics: "Fabric types" and "Fabric care".
 
 Topics should be diverse: include competitive comparisons, product features, industry trends, use cases, and problem-solving areas.
-
+${buyingTopicsRule({ store, brandName, langName })}
 IMPORTANT: Generate all topic names in ${langName}.`;
 
   // #379 — retry the WHOLE two-phase flow: a schema miss in the structuring
@@ -196,7 +204,7 @@ IMPORTANT: Generate all topic names in ${langName}.`;
       return generateObject({
         model: resolveModel(topicModel),
         schema: topicSchema,
-        system: `Extract AEO tracking topics from the research below. Each topic should be concise (3-8 words) and represent an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&". IMPORTANT: All topic names MUST be written in ${langName}.`,
+        system: `Extract AEO tracking topics from the research below. Each topic should be concise (3-8 words) and represent an area where AI assistants might mention or discuss "${brandName}". Do NOT include the brand name "${brandName}" in any topic — keep them generic. Include a mix of: competitive comparisons, product/service features, industry trends, use cases, and problem-solving topics. Each topic MUST focus on a single concept — never combine two ideas with "and" or "&".${buyingTopicsKeepRule(store)} IMPORTANT: All topic names MUST be written in ${langName}.`,
         prompt: research.text,
       });
     },
@@ -216,8 +224,11 @@ const SUGGEST_TOPICS_REFUSAL = 'Only admins and managers can generate topic sugg
 
 /**
  * POST /api/topics/suggest
- * Body: { brandName, industry, description?, website?, language? }
+ * Body: { brandName, industry, description?, website?, language?, siteType? }
  * Returns: { topics: [{ name }] }
+ *
+ * An online store (siteType 'ecommerce', or no type known yet and the
+ * research finds one) gets buying topics too (setup-buying-questions.js).
  */
 router.post('/suggest', async (req, res) => {
   try {
@@ -225,7 +236,7 @@ router.post('/suggest', async (req, res) => {
     if (!parsed.success) {
       return res.status(400).json({ error: 'Invalid request', details: parsed.error.message });
     }
-    const { brandName, industry, description, website, language } = parsed.data;
+    const { brandName, industry, description, website, language, siteType } = parsed.data;
     await assertRole(req.user.id, MANAGER_ROLES, SUGGEST_TOPICS_REFUSAL);
 
     const topics = await generateTopicIdeas({
@@ -234,6 +245,7 @@ router.post('/suggest', async (req, res) => {
       description,
       website,
       language,
+      store: onlineStoreSignal(siteType),
     });
     return res.json({ topics });
   } catch (error) {

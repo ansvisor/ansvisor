@@ -1,8 +1,8 @@
 'use client';
 
-import type { MouseEvent } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
-import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useState, type MouseEvent } from 'react';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { BarChart3, CreditCard, Download, Loader2, MoreHorizontal, Plug } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -19,74 +19,132 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { tabsListVariants } from '@/components/ui/tabs';
-import { sectionFor, type PromptsListView } from '@/lib/prompts-routes';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { PROMPTS_SECTIONS, type PromptsSection } from '@/lib/prompts-routes';
 import { formatRegionDisplay } from '@/lib/region';
 import { cn } from '@/lib/utils';
+import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import type { LocationsWarning } from './_usage-cards';
+import { useDataSourcesDismissed } from './_data-sources-panel';
 
 /**
- * The Prompts page's header pieces (the owner's simpler header, 2026-11-17):
- * the "…" menu beside Add prompt, the Tracked | Suggestions switch, the
+ * The Prompts page's header pieces (the owner's one-row mockup, 2026-11-30,
+ * after the simpler header of 2026-11-17): the line under the title, the
+ * page's five tabs, Export CSV and the "…" menu beside Add prompt, the
  * Location filter in the table's filter row, and the quiet lines in the
  * table's status line: the prompt locations near the plan's limit, and how
  * many prompts still need their volume analyzed.
  */
 
 /**
- * "…" beside Add prompt: Export CSV, Plan & usage, and Show usage (the usage
- * cards that used to fold under the Tracked Prompts bar). Each item does
- * what its button did; one the tab doesn't offer is left out. Prompts are
- * managed on this page itself, so the brand's Manage prompts page has no
- * item here.
+ * "233 tracked · 709 prompt locations left on your plan", under the Prompts
+ * title: the tracked prompts (Tracked's count), and the prompt locations the
+ * plan has free. Each part shows once it is known; the second is left out
+ * with no limit (self-hosted) and once the plan ended, which the table's
+ * status line says. The line keeps its height while they load, so the
+ * header doesn't move.
+ */
+export function PromptsSummaryLine({
+  tracked,
+  locationsLeft,
+}: {
+  /** Tracked prompts (Active + New); undefined until the prompts are read. */
+  tracked?: number;
+  /** The plan's free prompt locations; null when there is none to say. */
+  locationsLeft: number | null;
+}) {
+  const t = useTranslations('prompts.header.summary');
+  const parts = [
+    tracked !== undefined ? t('tracked', { count: tracked }) : null,
+    locationsLeft !== null ? t('locationsLeft', { count: locationsLeft }) : null,
+  ].filter((part): part is string => part !== null);
+  return (
+    <p
+      data-prompts-summary
+      className="mt-1 flex min-h-5 flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground tabular-nums"
+    >
+      {parts.map((part, i) => (
+        <span key={i} className="inline-flex items-center gap-x-1.5">
+          {i > 0 && <span aria-hidden>·</span>}
+          {part}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Export CSV, an icon beside "…" (it was the menu's first item): says why when there's nothing to export. */
+export function PromptsExportButton({
+  onExport,
+  disabled = false,
+}: {
+  onExport: () => void;
+  /** No prompts to export yet: the button says so and does nothing. */
+  disabled?: boolean;
+}) {
+  const t = useTranslations('prompts.header');
+  const tCommon = useTranslations('common');
+  return (
+    <HeaderIconAction label={tCommon('exportCsv')} reason={disabled ? t('exportHint') : undefined}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        aria-label={tCommon('exportCsv')}
+        onClick={onExport}
+        disabled={disabled}
+        className="text-muted-foreground"
+        data-action="export-csv"
+      >
+        <Download className="h-4 w-4" />
+      </Button>
+    </HeaderIconAction>
+  );
+}
+
+/**
+ * "…" beside Add prompt: Plan & usage, and Show usage (the usage cards that
+ * used to fold under the Tracked Prompts bar). Each item does what its button
+ * did; one the tab doesn't offer is left out. Prompts are managed on this
+ * page itself, so the brand's Manage prompts page has no item here, and
+ * Export CSV is an icon of its own beside it (PromptsExportButton). While
+ * Suggestions' data sources panel is hidden, Connect data sources brings it
+ * back (owner, 30 Nov 2026).
  */
 export function PromptsMoreMenu({
-  onExportCsv,
-  exportDisabled = false,
   planHref,
   usage,
+  onShowSources,
 }: {
-  /** Export CSV; left out on a tab without an export. */
-  onExportCsv?: () => void;
-  /** No prompts to export yet: the item says so and does nothing. */
-  exportDisabled?: boolean;
   /** Plan & usage; none on self-hosted, or before the counts are read. */
   planHref?: string;
   /** Show or hide the usage cards; left out off Tracked, where they don't show. */
   usage?: { open: boolean; onToggle: () => void; warning: LocationsWarning | null };
+  /** Brings the hidden data sources panel back, on Suggestions. */
+  onShowSources?: () => void;
 }) {
   const t = useTranslations('prompts.header');
   const tUsage = useTranslations('prompts.usage');
-  const tCommon = useTranslations('common');
+  const tSources = useTranslations('prompts.dataSources');
   const format = useFormatter();
+  const sourcesHidden = useDataSourcesDismissed();
+  const showSources = onShowSources && sourcesHidden ? onShowSources : undefined;
   // Nothing to offer on this tab: no menu.
-  if (!onExportCsv && !planHref && !usage) return null;
+  if (!planHref && !usage && !showSources) return null;
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button type="button" variant="outline" size="icon-sm" />}
-        aria-label={t('moreActions')}
-      >
-        <MoreHorizontal />
-      </DropdownMenuTrigger>
+      <HeaderIconAction label={t('moreActions')}>
+        <DropdownMenuTrigger
+          render={
+            <Button type="button" variant="ghost" size="icon" className="text-muted-foreground" />
+          }
+          aria-label={t('moreActions')}
+        >
+          <MoreHorizontal />
+        </DropdownMenuTrigger>
+      </HeaderIconAction>
       <DropdownMenuContent align="end" className="w-60">
-        {onExportCsv && (
-          <DropdownMenuItem
-            onClick={onExportCsv}
-            disabled={exportDisabled}
-            className="gap-2"
-            data-action="export-csv"
-          >
-            <Download />
-            <span className="flex min-w-0 flex-col">
-              {tCommon('exportCsv')}
-              {exportDisabled && (
-                <span className="text-xs text-muted-foreground">{t('exportHint')}</span>
-              )}
-            </span>
-          </DropdownMenuItem>
-        )}
-        {onExportCsv && (planHref || usage) && <DropdownMenuSeparator />}
         {planHref && (
           <DropdownMenuItem
             render={<Link href={planHref} />}
@@ -97,6 +155,7 @@ export function PromptsMoreMenu({
             {tUsage('planAndUsage')}
           </DropdownMenuItem>
         )}
+        {planHref && usage && <DropdownMenuSeparator />}
         {usage && (
           <DropdownMenuItem onClick={usage.onToggle} className="gap-2" data-action="usage-cards">
             <BarChart3 />
@@ -121,6 +180,13 @@ export function PromptsMoreMenu({
             </span>
           </DropdownMenuItem>
         )}
+        {showSources && (planHref || usage) && <DropdownMenuSeparator />}
+        {showSources && (
+          <DropdownMenuItem onClick={showSources} className="gap-2" data-action="show-sources">
+            <Plug />
+            {tSources('connectAll')}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -131,61 +197,139 @@ function plainClick(e: MouseEvent) {
   return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 }
 
+/** The counts beside the tabs; each is left out until it is known. */
+export interface PromptsTabCounts {
+  tracked?: number;
+  suggestions?: number;
+  topics?: number;
+}
+
 /**
- * Tracked | Suggestions: two views of the same roster, each its own route
- * (PROMPT-001). A click moves the page in place, as the sub-tabs it replaces
- * did; the links' addresses let a new tab open on the same view. Tracked
- * carries its count once the prompts are read; Suggestions has none on hand.
+ * The Prompts page's tabs, one row (the owner's mockup, 2026-11-30): Tracked,
+ * Suggestions, Topics, Fan-outs and Volumes, each its own route
+ * (PROMPT-001), in the menu's order (PROMPTS_SECTIONS). Volumes was named
+ * Insights; its address stays /dashboard/prompts/insights, so every link to
+ * it still opens it. A click moves the page in place, as the tabs it replaces
+ * did; the links' addresses let a new tab open on the same view. Tracked,
+ * Suggestions and Topics carry their counts once known, and each tab the
+ * menu's dot for its page (Tracked's green or yellow, Suggestions' yellow).
+ * All five are the menu's one Prompts section, so menu access shows or
+ * hides them together, with the Prompts line.
  */
-export function PromptsListSwitch({
-  view,
+export function PromptsTabs({
+  current,
   onSelect,
-  trackedCount,
+  counts,
 }: {
-  view: PromptsListView;
-  onSelect: (view: PromptsListView) => void;
-  /** Tracked prompts (Active + New); undefined until the prompts are read. */
-  trackedCount?: number;
+  current: PromptsSection['slug'];
+  onSelect: (section: PromptsSection) => void;
+  counts: PromptsTabCounts;
 }) {
-  const t = useTranslations('prompts.header.view');
+  const t = useTranslations('prompts.header');
+  const tNav = useTranslations('nav');
   const format = useFormatter();
-  const items: { id: PromptsListView; label: string; count?: number }[] = [
-    { id: 'tracked', label: t('tracked'), count: trackedCount },
-    { id: 'suggestions', label: t('suggestions') },
-  ];
+  const dots = useTabDots();
+  const labels: Record<PromptsSection['slug'], string> = {
+    tracked: t('view.tracked'),
+    suggestions: t('view.suggestions'),
+    topics: tNav('topics'),
+    'fan-outs': t('tabs.fanouts'),
+    insights: t('tabs.volumes'),
+  };
+  const countOf: Partial<Record<PromptsSection['slug'], number | undefined>> = {
+    tracked: counts.tracked,
+    suggestions: counts.suggestions,
+    topics: counts.topics,
+  };
   return (
-    <nav aria-label={t('label')} className={cn(tabsListVariants(), 'h-8')}>
-      {items.map(({ id, label, count }) => {
-        const active = view === id;
+    <nav
+      aria-label={tNav('sectionTabs', { section: tNav('prompts') })}
+      className={cn(AREA_TABS, 'flex-nowrap overflow-x-auto')}
+    >
+      {PROMPTS_SECTIONS.map((section) => {
+        const active = section.slug === current;
+        const count = countOf[section.slug];
         return (
           <Link
-            key={id}
-            href={sectionFor('all', id).href}
+            key={section.slug}
+            href={section.href}
             prefetch={false}
             aria-current={active ? 'page' : undefined}
             onClick={(e: MouseEvent) => {
               if (!plainClick(e)) return;
               e.preventDefault();
-              if (!active) onSelect(id);
+              if (!active) onSelect(section);
             }}
-            className={cn(
-              'flex h-[calc(100%-1px)] items-center gap-1.5 rounded-md border border-transparent px-2.5 text-sm font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-              active
-                ? 'bg-card text-foreground shadow-sm dark:border-input dark:bg-input/30'
-                : 'text-foreground/60 hover:text-foreground dark:text-muted-foreground dark:hover:text-foreground',
-            )}
+            className={areaTabClass(active)}
           >
-            {label}
+            {labels[section.slug]}
             {count !== undefined && (
               <span className="text-xs font-normal text-muted-foreground tabular-nums">
                 {format.number(count)}
               </span>
             )}
+            <TabDot dot={dots.dotOf(section.href)} />
           </Link>
         );
       })}
     </nav>
   );
+}
+
+/** What GET /api/prompts/counts answers. */
+function isListCounts(body: unknown): body is { suggestions: number; topics: number } {
+  const counts = body as { suggestions?: unknown; topics?: unknown } | null;
+  return !!counts && typeof counts.suggestions === 'number' && typeof counts.topics === 'number';
+}
+
+type ListCounts = { brandId: string; suggestions?: number; topics?: number };
+
+/**
+ * Suggestions' and Topics' counts for the tabs: read for the brand from GET
+ * /api/prompts/counts (again on `version`, after a change to the brand's
+ * prompts), and from each tab's own list once it has read it (`report`), so
+ * a count follows what is added, dismissed or deleted there. A failed read
+ * leaves the tabs without their counts: nothing else waits on them.
+ */
+export function usePromptListCounts(brandId: string | null, version: number) {
+  const [counts, setCounts] = useState<ListCounts | null>(null);
+
+  useEffect(() => {
+    if (!brandId) return;
+    const controller = new AbortController();
+    fetch(`/api/prompts/counts?brandId=${encodeURIComponent(brandId)}`, {
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+      .then(async (res) => (res.ok ? ((await res.json()) as unknown) : null))
+      .then((body) => {
+        if (!isListCounts(body)) return;
+        setCounts((prev) => ({
+          ...(prev?.brandId === brandId ? prev : {}),
+          brandId,
+          suggestions: body.suggestions,
+          topics: body.topics,
+        }));
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [brandId, version]);
+
+  const report = useCallback(
+    (key: 'suggestions' | 'topics', count: number) => {
+      if (!brandId) return;
+      setCounts((prev) => ({
+        ...(prev?.brandId === brandId ? prev : {}),
+        brandId,
+        [key]: count,
+      }));
+    },
+    [brandId],
+  );
+
+  // Another brand's counts never show while the new brand's load.
+  const current = counts?.brandId === brandId ? counts : null;
+  return { suggestions: current?.suggestions, topics: current?.topics, report };
 }
 
 /**
@@ -202,9 +346,10 @@ export function LocationFilter({
   onChange: (region: string) => void;
 }) {
   const t = useTranslations('prompts.header.location');
+  const locale = useLocale();
   const items = [
     { value: '__all__', label: t('all') },
-    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r) })),
+    ...regions.map((r) => ({ value: r, label: formatRegionDisplay(r, locale) })),
   ];
   return (
     <Select
@@ -214,7 +359,7 @@ export function LocationFilter({
     >
       <SelectTrigger className="h-8 w-44 text-xs" aria-label={t('label')}>
         <SelectValue placeholder={t('all')}>
-          {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v)) : t('all'))}
+          {(v) => (v && v !== '__all__' ? formatRegionDisplay(String(v), locale) : t('all'))}
         </SelectValue>
       </SelectTrigger>
       <SelectContent>

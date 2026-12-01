@@ -13,8 +13,15 @@ let plan: string;
 let profile: Record<string, unknown> | null;
 let profileError: { code: string; message: string } | null;
 let lists: Record<string, Record<string, unknown>[]>;
+/** The key's request count this minute (mcp_rate_hit), and the credentials counted. */
+let hits: number;
+let counted: string[];
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
+    rpc: async (_name: string, args: { p_credential_id: string }) => {
+      counted.push(args.p_credential_id);
+      return { data: [{ hit_count: hits, retry_after_seconds: 30 }], error: null };
+    },
     from: (table: string) => {
       const row =
         table === 'api_keys'
@@ -54,6 +61,8 @@ beforeEach(() => {
   profile = { organization_id: 'org-1', role: 'analyst', brand_scope: 'all' };
   profileError = null;
   lists = {};
+  hits = 1;
+  counted = [];
 });
 
 afterEach(() => {
@@ -155,5 +164,40 @@ describe("authenticateMcpRequest carries the key owner's brand access (BRAND-ACC
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const res = (await authenticateMcpRequest(request('GET'))) as Response;
     expect(res.status).toBe(503);
+  });
+});
+
+describe('authenticateMcpRequest and the request limit', () => {
+  it("counts the request against the key's id and lets it through under the limit", async () => {
+    hits = 120;
+    expect(await authenticateMcpRequest(request('GET'))).toMatchObject({ apiKeyId: 'key-1' });
+    expect(counted).toEqual(['key-1']);
+  });
+
+  it('answers a REST route over the limit with 429 and Retry-After', async () => {
+    hits = 121;
+    const res = (await authenticateMcpRequest(request('GET'))) as Response;
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('30');
+    expect(await res.json()).toMatchObject({ code: 'rate_limited', retry_after_seconds: 30 });
+  });
+
+  it('answers the MCP endpoint over the limit with a JSON-RPC error', async () => {
+    hits = 121;
+    const req = new Request('http://localhost/api/mcp', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ans_test' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call' }),
+    });
+    const res = (await authenticateMcpRequest(req, {
+      gateWrites: false,
+      allowOAuth: true,
+    })) as Response;
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({
+      jsonrpc: '2.0',
+      id: 3,
+      error: { message: expect.stringContaining('Try again in 30 seconds') },
+    });
   });
 });

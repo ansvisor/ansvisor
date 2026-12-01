@@ -48,7 +48,11 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+/* The light theme's tokens. `.light` also gives them to a part of a dark
+   page, as `.dark` gives the dark ones to a part of a light page: Settings ›
+   Appearance's theme previews show both themes in either. */
+:root,
+.light {
   /* Page ground a shade lighter than the sidebar, so white cards stand out. */
   --background: oklch(0.985 0.001 106.4);
   --foreground: oklch(0.145 0 0);

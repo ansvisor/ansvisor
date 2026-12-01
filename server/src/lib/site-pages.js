@@ -22,6 +22,10 @@ import supabaseAdmin from '../config/supabase.js';
 import { fetchViaScrapeDo, proxyFetcherConfigured } from './audit/fetcher.js';
 import { isExcludedPath } from './page-paths.js';
 import { logger } from './logger.js';
+import { decode, parseSitemap, robotsSitemaps } from './sitemap-xml.js';
+
+// Still the page inventory's own exports: its tests read them here.
+export { parseSitemap, robotsSitemaps };
 
 export const MAX_PAGES = 500;
 const REFRESH_DAYS = 30;
@@ -62,47 +66,6 @@ export function normalizePageUrl(raw, domain) {
   // www. is dropped so the same page listed both ways is one entry; reading
   // it follows the site's redirect.
   return `https://${host}${path === '/' ? '' : path}`;
-}
-
-const decode = (s) =>
-  s
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/\s+/g, ' ')
-    .trim();
-
-const tag = (block, name) => {
-  const m = block.match(new RegExp(`<(?:[a-z]+:)?${name}>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'i'));
-  return m ? decode(m[1]) : null;
-};
-
-/** Page entries and child sitemaps of one sitemap (or sitemap index) document. */
-export function parseSitemap(xml) {
-  const blocks = (name) =>
-    [
-      ...String(xml).matchAll(
-        new RegExp(`<(?:[a-z]+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:[a-z]+:)?${name}>`, 'gi'),
-      ),
-    ].map((m) => m[1]);
-  return {
-    sitemaps: blocks('sitemap')
-      .map((b) => tag(b, 'loc'))
-      .filter(Boolean),
-    urls: blocks('url')
-      .map((b) => ({ loc: tag(b, 'loc'), lastmod: tag(b, 'lastmod') }))
-      .filter((u) => u.loc),
-  };
-}
-
-/** Sitemap URLs a robots.txt declares. */
-export function robotsSitemaps(robots) {
-  return [...String(robots).matchAll(/^\s*sitemap:\s*(\S+)/gim)].map((m) => m[1]);
 }
 
 const clip = (s) => (s ? decode(s.replace(/<[^>]+>/g, ' ')).slice(0, FIELD_MAX) || null : null);

@@ -4,14 +4,14 @@ route: /dashboard/content/library
 keywords: [new content, create page, optimize page, content agent, import page, page type, site type]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/content-editor.mdx]
 ---
-**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. **Editor** in the sidebar opens it too when you have no draft to go back to, or when that draft was deleted or archived.
+**New content** starts a page, either a new one or one you already have, written by you, the Content Agent or a teammate. It opens from the Plan and the Library, from a Plan row's button, from **Send to Editor** on an opportunity, and from **Create content** in a prompt's menu on Tracked Prompts. The **Editor** tab of **Content** opens it too when you have no draft to go back to, or when that draft was deleted or archived.
 
 ## Create a new page
 
@@ -42,6 +42,10 @@ The character count shown under the content is the one the editor shows once it 
 - a card's title stays on its own line, above its text.
 
 The draft's author is the person the page names, in its byline or its schema. If your team already has an author of that name in **Authors**, the draft uses them. If not, the author is added there for you to complete. A page that names no one keeps your brand's byline.
+
+## Pictures on an imported page
+
+Pictures come in only when they are part of the content, such as a chart in the article with a description. Logos, icons, badges, tracking pixels, rows of customer logos and their "trusted by" line, and pictures outside the article without a description stay out.
 
 ## Pick the page type
 

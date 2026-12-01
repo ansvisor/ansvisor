@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { refusalError } from '@/lib/server-error';
 import { useCaughtErrorText } from '@/hooks/use-server-error';
@@ -17,6 +17,7 @@ import {
 } from '@/components/billing/plan-start';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -29,6 +30,7 @@ import {
 } from '@/components/ui/dialog';
 import {
   CONTACT_SALES_URL,
+  PLAN_ORDER,
   PLANS,
   PRICING_URL,
   SUBSCRIBABLE_PLANS,
@@ -39,6 +41,7 @@ import {
 import {
   FIRST_MONTH_CODE,
   annualSaving,
+  checkoutCode,
   choicePeriod,
   periodPrice,
   subscriptionEnded,
@@ -48,15 +51,20 @@ import { TRIAL_DAYS } from '@/lib/billing/trial';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useRouter } from '@/i18n/navigation';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { CancelSubscriptionDialog } from './cancel-subscription-dialog';
 import { ExpandableMark } from './plan-feature-mark';
+import { HoverDetail } from './info-tip';
+import { useBillingPortal } from './use-billing-portal';
 import { trackCancelOpened, trackReactivated } from '@/lib/billing/cancel-events';
 import {
+  CUSTOM_PLAN_LINES,
+  CUSTOM_PLAN_LINES_CHAT,
   aiUsageMultiple,
   usePlanCardsChatMetered,
   usePlanFeatures,
+  usePlanLines,
   type PlanFeature,
 } from './plan-features';
 
@@ -92,8 +100,10 @@ export function PlanSwitcher({
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.planCards');
   const tPlans = useTranslations('readOnly.plans');
+  const locale = intlLocaleOf(useLocale());
   const caughtError = useCaughtErrorText();
   const planFeatures = usePlanFeatures();
+  const planLines = usePlanLines();
   // Buying or changing the plan charges the organization's card: admins only,
   // as the subscription route checks.
   const { canAdmin } = useUserRole();
@@ -104,7 +114,9 @@ export function PlanSwitcher({
   const { refresh: refreshAiUsage } = useAiUsage();
   const chatMetered = usePlanCardsChatMetered();
   const [loading, setLoading] = useState(false);
-  const [portalLoading, setPortalLoading] = useState(false);
+  // Stripe's billing page, for Update card when a payment fails. Manage
+  // billing itself is on Billing's summary card, with the same handler.
+  const { handleOpenPortal } = useBillingPortal();
   const [cancelOpen, setCancelOpen] = useState(false);
   // The plan a card's button asked for: bought now during a trial, or changed to.
   const [pending, setPending] = useState<{ planId: PlanId; buy: boolean } | null>(null);
@@ -119,6 +131,10 @@ export function PlanSwitcher({
   // starts a new one through Stripe Checkout (the workspace is read-only
   // until then).
   const ended = subscriptionEnded(subscription.status);
+  // A plan the app doesn't sell (Enterprise, a custom contract): it changes
+  // or ends through us, never from a card (owner, 2026-11-30). The cards
+  // show the other plans for reference, with a way to contact us.
+  const managed = !ended && !SUBSCRIBABLE_PLANS.includes(currentPlanId);
   // With no plan active, a plan starts as the plan dialog does: one choice
   // above the cards (the free trial for a workspace that never had a plan,
   // monthly with the first-month offer, or a year), then a card's button.
@@ -235,23 +251,6 @@ export function PlanSwitcher({
     }
   }
 
-  async function handleOpenPortal() {
-    setPortalLoading(true);
-    try {
-      const res = await fetch('/api/stripe/portal', { method: 'POST' });
-      if (!res.ok) {
-        const err = await res.json();
-        throw refusalError(err, t('portalFailed'), res.status);
-      }
-      const { url } = await res.json();
-      window.location.href = url;
-      // No loading reset — we're navigating away to Stripe.
-    } catch (err) {
-      toast.error(caughtError(err, t('portalFailed')));
-      setPortalLoading(false);
-    }
-  }
-
   /**
    * The custom plan's points: its AI usage first, set per customer above
    * Enterprise's floor (2026-10-27), then the pricing page's points. With the
@@ -265,76 +264,161 @@ export function PlanSwitcher({
       ...(aiUsage
         ? [{ text: tCards('aiUsageCustom', { count: aiUsage }), hint: tCards(hint) }]
         : []),
-      ...(chatMetered ? (t.raw('customPlanPointsChat') as string[]) : []).map((text) => ({ text })),
-      ...(t.raw('customPlanPoints') as string[]).map((text) => ({ text })),
+      ...planLines(chatMetered ? CUSTOM_PLAN_LINES_CHAT : []),
+      ...planLines(CUSTOM_PLAN_LINES),
     ];
   }
 
+  /**
+   * Whether a plan is above the current one. A plan missing from the order
+   * is never taken as below the others, so it never makes every plan an upgrade.
+   */
   function isUpgrade(targetPlan: PlanId): boolean {
-    const order = SUBSCRIBABLE_PLANS;
-    return order.indexOf(targetPlan) > order.indexOf(currentPlanId);
+    const from = PLAN_ORDER.indexOf(currentPlanId);
+    const to = PLAN_ORDER.indexOf(targetPlan);
+    return from !== -1 && to > from;
+  }
+
+  /**
+   * The cards' lists, as the pricing page puts them: the first plan's in
+   * full ("This includes"), each next one's "Everything in {plan}, plus" what
+   * the plan before it doesn't list (the same worded line, else the same
+   * words). The custom plan's follow the last paid plan's. Nothing is left
+   * out: a line both plans have is in the one before.
+   */
+  function featureList(planId: PlanId | 'custom') {
+    const at = planId === 'custom' ? SUBSCRIBABLE_PLANS.length : SUBSCRIBABLE_PLANS.indexOf(planId);
+    const before = at > 0 ? SUBSCRIBABLE_PLANS[at - 1] : null;
+    const lineOf = (f: PlanFeature) => f.id ?? f.text;
+    const shown = new Set(before ? planFeatures(before).map(lineOf) : []);
+    const list = planId === 'custom' ? customPlanPoints() : planFeatures(planId);
+    return {
+      heading: before ? tCards('everythingIn', { plan: PLANS[before].name }) : tCards('includes'),
+      items: list.filter((f) => !shown.has(lineOf(f))),
+    };
+  }
+
+  /** One card's list: a check, the line, its full wording on hover where it has more. */
+  function renderFeatureList(planId: PlanId | 'custom') {
+    const { heading, items } = featureList(planId);
+    return (
+      <div className="space-y-2 border-t pt-4">
+        <p className="text-xs font-medium text-muted-foreground">{heading}</p>
+        <ul className="space-y-1.5 text-sm">
+          {items.map((feature) => (
+            <li key={feature.text} className="flex items-start gap-2">
+              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              {feature.hint ? (
+                <HoverDetail hint={feature.hint}>{feature.text}</HoverDetail>
+              ) : (
+                <span>{feature.text}</span>
+              )}
+              {feature.expandable && <ExpandableMark />}
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-4">
-      {!canAdmin && <p className="text-sm text-muted-foreground">{t('planAdminOnly')}</p>}
+    <div className="space-y-5">
+      {/* A contract plan changes through us, whoever asks: the way to reach us. */}
+      {managed ? (
+        <div
+          data-slot="plan-managed"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-muted/30 px-4 py-3"
+        >
+          <p className="text-sm">{t('planManaged')}</p>
+          <a
+            href={CONTACT_SALES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: 'outline' })}
+          >
+            <Mail />
+            {t('contactUs')}
+          </a>
+        </div>
+      ) : (
+        !canAdmin && <p className="text-sm text-muted-foreground">{t('planAdminOnly')}</p>
+      )}
       {ended && canAdmin && (
         <p className="text-sm text-muted-foreground">
           {trialOffered ? t('planNotStarted', { days: TRIAL_DAYS }) : t('planEnded')}
         </p>
       )}
-      {/* How a plan starts, or the billing period: a year up front saves 20% */}
+      {/* How a plan starts, or the billing period (a year up front saves 20%),
+          and every feature on the pricing page. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {ended ? (
-          <StartChoicePicker
-            choice={choice}
-            onChange={setChoice}
-            trialOffered={trialOffered && canAdmin}
-          />
-        ) : (
-          <div
-            role="group"
-            aria-label={t('billingPeriod')}
-            className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+        <div className="flex flex-wrap items-center gap-3">
+          {ended ? (
+            <StartChoicePicker
+              choice={choice}
+              onChange={setChoice}
+              trialOffered={trialOffered && canAdmin}
+              monthOffer={offer}
+            />
+          ) : (
+            <div
+              role="group"
+              aria-label={t('billingPeriod')}
+              className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+            >
+              {(['month', 'year'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={period === value}
+                  onClick={() => setPeriod(value)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors',
+                    // Filled, as the start choice above a new plan's cards.
+                    period === value
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {value === 'month' ? t('monthly') : t('annual')}
+                  {value === 'year' && saving > 0 && (
+                    <span
+                      className={cn(
+                        'rounded-full bg-emerald-100 px-1.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
+                        period === value && 'dark:bg-emerald-950',
+                      )}
+                    >
+                      {t('savePercent', { percent: saving })}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+          {trialing && !managed && period === 'month' && (
+            <p className="text-xs text-muted-foreground">
+              {t('firstMonthOffer', { code: FIRST_MONTH_CODE })}
+            </p>
+          )}
+        </div>
+        {/* The cards list the highlights; the pricing page has every feature */}
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          {ended && (
+            <PlanDetailsToggle open={details} onToggle={() => setDetails((open) => !open)} />
+          )}
+          <a
+            href={PRICING_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
           >
-            {(['month', 'year'] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={period === value}
-                onClick={() => setPeriod(value)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors',
-                  // Filled, as the start choice above a new plan's cards.
-                  period === value
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                {value === 'month' ? t('monthly') : t('annual')}
-                {value === 'year' && saving > 0 && (
-                  <span
-                    className={cn(
-                      'rounded-full bg-emerald-100 px-1.5 text-xs font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400',
-                      period === value && 'dark:bg-emerald-950',
-                    )}
-                  >
-                    {t('savePercent', { percent: saving })}
-                  </span>
-                )}
-              </button>
-            ))}
-          </div>
-        )}
-        {trialing && period === 'month' && (
-          <p className="text-xs text-muted-foreground">
-            {t('firstMonthOffer', { code: FIRST_MONTH_CODE })}
-          </p>
-        )}
+            {t('seeAllPlanFeatures')}
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
-      {/* Plan cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {/* Plan cards, then the custom plan's */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {SUBSCRIBABLE_PLANS.map((planId) => {
           const plan = PLANS[planId];
           // Once the plan has ended, a card starts a new one as the plan
@@ -354,19 +438,14 @@ export function PlanSwitcher({
                     choice={choice}
                     offer={offer}
                     trialOffered={trialOffered}
+                    onPickMonth={() => setChoice('month')}
                     opening={checkout?.planId === planId ? checkout.mode : null}
                     disabled={
                       periodPrice(planId, period) == null || !organizationId || checkout != null
                     }
                     error={failed?.planId === planId ? failed.message : null}
-                    // A code goes with buying monthly only: the trial comes without an offer.
-                    onStart={(mode) =>
-                      void start(
-                        planId,
-                        mode,
-                        mode === 'buy' && choice === 'month' ? offer?.code : undefined,
-                      )
-                    }
+                    // A code goes with buying monthly; the trial takes the first-month offer only.
+                    onStart={(mode) => void start(planId, mode, checkoutCode(choice, offer))}
                   />
                 )}
               </PlanStartCard>
@@ -378,41 +457,49 @@ export function PlanSwitcher({
           const fullYear = plan.pricing ? plan.pricing.monthly * 12 : null;
           const planSaving = annualSaving(planId);
           // What its button does: buy it now during a trial; otherwise switch
-          // the period of the current plan, or change to this one.
-          const action = trialing
-            ? 'buy'
-            : isCurrent
-              ? period === currentInterval
-                ? null
-                : 'period'
-              : 'change';
+          // the period of the current plan, or change to this one. None on a
+          // contract plan: the note above the cards says to contact us.
+          const action = managed
+            ? null
+            : trialing
+              ? 'buy'
+              : isCurrent
+                ? period === currentInterval
+                  ? null
+                  : 'period'
+                : 'change';
 
           return (
-            <Card key={planId} className={isCurrent ? 'border-primary' : undefined}>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <CardTitle className="text-base">{plan.name}</CardTitle>
-                    {plan.highlighted && <Badge variant="secondary">{t('popular')}</Badge>}
-                  </div>
+            <Card
+              key={planId}
+              data-plan-card={planId}
+              className={cn(
+                'gap-4',
+                isCurrent ? 'ring-2 ring-primary' : plan.highlighted && 'ring-primary/40',
+              )}
+            >
+              <CardHeader className="gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <CardTitle className="text-lg">{plan.name}</CardTitle>
+                  {plan.highlighted && <Badge variant="secondary">{tCards('mostPopular')}</Badge>}
                   {isCurrent && (
                     <Badge variant="default">
                       <Check className="me-1 h-3 w-3" />
-                      {t('currentPlan')}
+                      {tCards('yourPlan')}
                     </Badge>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground">{tCards(`${planId}.tagline`)}</p>
               </CardHeader>
-              <CardContent>
-                <div className="mb-4 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <CardContent className="flex flex-1 flex-col gap-4">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   {period === 'year' && fullYear != null && price != null && (
                     <span className="text-base text-muted-foreground line-through">
                       <span className="sr-only">{t('regularPrice')} </span>${formatNumber(fullYear)}
                     </span>
                   )}
                   <span>
-                    <span className="text-2xl font-bold">
+                    <span className="text-3xl font-bold tracking-tight tabular-nums">
                       {price != null ? `$${formatNumber(price)}` : '—'}
                     </span>
                     <span className="text-sm text-muted-foreground">
@@ -428,25 +515,6 @@ export function PlanSwitcher({
                     </Badge>
                   )}
                 </div>
-
-                <ul className="mb-4 space-y-1.5 text-sm">
-                  {planFeatures(planId).map((feature) => (
-                    <li key={feature.text} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                      <span
-                        title={feature.hint}
-                        className={
-                          feature.hint
-                            ? 'cursor-help underline decoration-dotted underline-offset-4'
-                            : undefined
-                        }
-                      >
-                        {feature.text}
-                      </span>
-                      {feature.expandable && <ExpandableMark />}
-                    </li>
-                  ))}
-                </ul>
 
                 {action && canAdmin && (
                   <Button
@@ -489,24 +557,50 @@ export function PlanSwitcher({
                     )}
                   </Button>
                 )}
+
+                {renderFeatureList(planId)}
               </CardContent>
             </Card>
           );
         })}
-      </div>
 
-      {/* The cards list the highlights; the pricing page has every feature */}
-      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-        {ended && <PlanDetailsToggle open={details} onToggle={() => setDetails((open) => !open)} />}
-        <a
-          href={PRICING_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline"
+        {/* Custom plan: what it adds, from the pricing page */}
+        <Card
+          data-plan-card="custom"
+          className={cn('gap-4', currentPlanId === 'enterprise' && 'ring-2 ring-primary')}
         >
-          {t('seeAllPlanFeatures')}
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+          <CardHeader className="gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <CardTitle className="text-lg">{tCards('customName')}</CardTitle>
+              {currentPlanId === 'enterprise' && (
+                <Badge variant="default">
+                  <Check className="me-1 h-3 w-3" />
+                  {tCards('yourPlan')}
+                </Badge>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground">{tCards('customTagline')}</p>
+          </CardHeader>
+          <CardContent className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-wrap items-baseline gap-x-1.5">
+              <span className="text-sm text-muted-foreground">{tCards('customFrom')}</span>
+              <span className="text-3xl font-bold tracking-tight tabular-nums">
+                ${formatNumber(CUSTOM_PLAN_STARTING_PRICE)}
+              </span>
+              <span className="text-sm text-muted-foreground">/{t('month')}</span>
+            </div>
+            <a
+              href={CONTACT_SALES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex w-full items-center justify-center rounded-md border bg-background px-5 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+            >
+              <Mail className="me-2 h-4 w-4" />
+              {t('contactUs')}
+            </a>
+            {renderFeatureList('custom')}
+          </CardContent>
+        </Card>
       </div>
 
       {/* Buy now / change confirmation */}
@@ -602,53 +696,15 @@ export function PlanSwitcher({
         )}
       </Dialog>
 
-      {/* Custom plan: what it adds, from the pricing page */}
-      <div className="space-y-3 rounded-lg border bg-muted/30 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <p className="text-sm font-medium">{t('needCustomPlan')}</p>
-            <p className="text-xs text-muted-foreground">
-              {t('customPlanDescription', { price: formatNumber(CUSTOM_PLAN_STARTING_PRICE) })}
-            </p>
-          </div>
-          <a
-            href={CONTACT_SALES_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center justify-center rounded-md border bg-background px-5 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
-          >
-            <Mail className="me-2 h-4 w-4" />
-            {t('contactUs')}
-          </a>
-        </div>
-        <ul className="grid gap-x-4 gap-y-1.5 text-xs sm:grid-cols-2">
-          {customPlanPoints().map((point) => (
-            <li key={point.text} className="flex items-start gap-2">
-              <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-              <span
-                title={point.hint}
-                className={
-                  point.hint
-                    ? 'cursor-help underline decoration-dotted underline-offset-4'
-                    : undefined
-                }
-              >
-                {point.text}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      {/* Cancel / Reactivate + Stripe billing portal. An ended plan has
-          neither: a card above starts a new one. */}
+      {/* Cancel / Reactivate. An ended plan has neither: a card above starts a
+          new one. Manage billing (Stripe's billing page) is on the summary card. */}
       {subscription.cancelAtPeriodEnd && !ended && (
         <div className="flex items-center justify-between rounded-lg border border-destructive/20 bg-destructive/5 p-4">
           <div>
             <p className="text-sm font-medium">
               {t('cancelsOn', {
                 date: subscription.currentPeriodEnd
-                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString('en-US', {
+                  ? new Date(subscription.currentPeriodEnd).toLocaleDateString(locale, {
                       year: 'numeric',
                       month: 'long',
                       day: 'numeric',
@@ -664,35 +720,39 @@ export function PlanSwitcher({
           )}
         </div>
       )}
-      <div className="flex items-center justify-between gap-4">
-        {/* Cancelling is the admins', as changing the plan is. */}
-        {subscription.cancelAtPeriodEnd || !canAdmin || ended ? (
-          <span />
-        ) : (
-          <Button
-            variant="ghost"
-            className="text-destructive hover:text-destructive"
-            onClick={() => {
-              trackCancelOpened(
-                { plan: currentPlanId, interval: currentInterval },
-                subscription.currentPeriodEnd,
-              );
-              setCancelOpen(true);
-            }}
-          >
-            {t('cancelSubscription')}
-          </Button>
-        )}
-        <Button
-          variant="outline"
-          onClick={handleOpenPortal}
-          disabled={portalLoading}
-          title={t('manageBillingHint')}
-        >
-          {portalLoading ? t('processing') : t('manageBilling')}
-          <ExternalLink className="ms-2 h-4 w-4" />
-        </Button>
-      </div>
+      {/* Cancelling is the admins', as changing the plan is: a quiet word at
+          the bottom. A contract plan ends through us: the word says to contact us. */}
+      {!(subscription.cancelAtPeriodEnd || !canAdmin || ended) && (
+        <div className="flex justify-center border-t pt-4">
+          {managed ? (
+            <a
+              href={CONTACT_SALES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-slot="contact-to-cancel"
+              className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <Mail className="h-3.5 w-3.5" />
+              {t('contactToChangeOrCancel')}
+            </a>
+          ) : (
+            <button
+              type="button"
+              data-slot="cancel-subscription"
+              className="rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              onClick={() => {
+                trackCancelOpened(
+                  { plan: currentPlanId, interval: currentInterval },
+                  subscription.currentPeriodEnd,
+                );
+                setCancelOpen(true);
+              }}
+            >
+              {t('cancelSubscription')}
+            </button>
+          )}
+        </div>
+      )}
       {/* Mounted outside the button's branch: it still sends the answer once
           the plan is cancelled. Admins only, as the button is. */}
       {canAdmin && (

@@ -32,7 +32,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
-import { menuSectionOf } from '@/lib/menu-access';
+import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { NEW_RESULTS_ITEM } from '@/lib/menu-dots';
 import { MenuDot, NewResultsWords, useMenuDots } from '@/components/layout/menu-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -60,6 +60,8 @@ export function MobileNav() {
   const brandPrefs = { ecommerce: isEcommerceBrand(activeBrand) };
   const childGates = { brandPrefs, canUse, chatAgentic };
   const hiddenSections = useHiddenMenuSections();
+  // Connect AI apps, unless the viewer's menu leaves it off (menu access): MCP still works.
+  const connectAiApps = showsConnectAiApps(hiddenSections);
   // The menu's dots and the Action Center's count, as the sidebar shows them.
   const dots = useMenuDots(nav);
   const { resolvedTheme } = useTheme();
@@ -109,7 +111,7 @@ export function MobileNav() {
                 menu's own Prompts item opens, as the sidebar has it. */}
             {/* A menu whose first group has a title (no untitled Chat group
                 first): Connect AI apps still leads it, as the sidebar has it. */}
-            {nav[0]?.title ? (
+            {connectAiApps && nav[0]?.title ? (
               <ConnectAiAppsItem
                 key="connect-ai-apps"
                 onOpen={() => setOpen(false)}
@@ -267,7 +269,7 @@ export function MobileNav() {
               }),
               // Connect AI apps, right under Chat (the untitled first group):
               // it opens its window, and this menu closes behind it.
-              groupIndex === 0 && !group.title ? (
+              connectAiApps && groupIndex === 0 && !group.title ? (
                 <ConnectAiAppsItem
                   key="connect-ai-apps"
                   onOpen={() => setOpen(false)}

@@ -4,8 +4,8 @@ route: /dashboard/action-center/signals
 keywords: [signals, what changed, visibility drop, lost citation, signal status, signal code, find signal by number]
 synonyms: [alerts, changes, detections, findings]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-14
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,9 +15,11 @@ The **Signals** tab lists what changed: a visibility drop, a lost citation, a co
 
 ## Cards and filters
 
-The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for the selected range (7, 30 or 90 days) against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.
+Pick the range (7d, 30d or 90d) at the right of the Action Center's tabs. The cards show Total, Important (high impact), New and Resolved signals, and the average signal impact, for that range against the range before. **Resolved** can be higher than **New**: it also counts signals opened before the range and resolved in it.
 
 Filter by category (Visibility, Citation, Mention, Traffic, Technical, Competitor), **Impact**, **Status**, **Source** (AI Results, Google Analytics, Google Search Console, Site Audit) and **Platform**, or search. Each signal has a code beside its title, such as S-12: each brand numbers its own signals from S-01, and searching for S-12 or 12 finds it.
+
+**Export CSV**, the download icon beside the range (point at it to see its name), downloads the signals in the current view.
 
 ## Signal status
 

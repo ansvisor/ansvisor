@@ -17,6 +17,7 @@ vi.mock('@/lib/actions/audits', () => ({
   getAudit,
   runAudit: vi.fn(),
   deleteAudit: vi.fn(),
+  recheckGoogleEligibility: vi.fn(),
   sendAuditToActionCenter: vi.fn(),
 }));
 vi.mock('@/components/audit/audit-report', async (importOriginal) => ({

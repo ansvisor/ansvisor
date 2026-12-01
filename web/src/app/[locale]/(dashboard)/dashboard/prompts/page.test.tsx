@@ -14,8 +14,9 @@ import type { FirstRun } from '@/hooks/use-first-run';
  * before. The volumes the server refuses it don't read as an outage. The
  * Location filter stays off Query Fan-out, which doesn't use it, and Chat's
  * side panel hears of a location only on the tab that reads one. The header
- * (the owner's simpler one, 2026-11-17): Add prompt and a "…" menu, the
- * Tracked | Suggestions switch beside the date range, Location in the
+ * (the owner's one-row mockup, 2026-11-30): a line under the title, one row
+ * of tabs (Tracked, Suggestions, Topics, Fan-outs, Volumes) with the date
+ * range, Export CSV, a "…" menu and Add prompt at its right, Location in the
  * table's filter row and a quiet line for the prompts missing volume and
  * competition, a little apart from the filters.
  */
@@ -184,6 +185,7 @@ const jobStore = vi.hoisted(() => ({ saveTrackingJob: vi.fn(), loadTrackingJob: 
 vi.mock('@/lib/tracking-job-store', () => jobStore);
 
 const { default: PromptsPage } = await import('./page');
+const { PROMPT_TEXT_VIEW_KEY } = await import('./prompt-text-view');
 const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -821,9 +823,9 @@ describe("what Chat's side panel sees", () => {
   });
 
   it.each([
-    ['Query Fan-out', '/dashboard/prompts/fan-outs'],
+    ['Fan-outs', '/dashboard/prompts/fan-outs'],
     ['Topics', '/dashboard/prompts/topics'],
-    ['Insights', '/dashboard/prompts/insights'],
+    ['Volumes', '/dashboard/prompts/insights'],
   ])("leaves the location out on %s, which doesn't read it", async (_tab, pathname) => {
     expect(await filtersOn(pathname)).toEqual([]);
   });
@@ -1014,6 +1016,73 @@ describe("Add Prompt's prompt_add flow", () => {
       ['flow_started', { flow: 'prompt_add' }],
       ['flow_failed', { flow: 'prompt_add', error_code: 'none_added' }],
     ]);
+  });
+});
+
+describe('Add Prompt: Save & add more', () => {
+  const TEA_TOPIC = { ...COFFEE_TOPIC, id: 't2', name: 'Tea' };
+  const promptField = () => dialog()!.querySelector<HTMLInputElement>('input')!;
+  const topicSelect = () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!;
+  const typePrompt = async (text: string) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(promptField(), text);
+      promptField().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  // A real click leaves the button focused; it is disabled once nothing is left to add.
+  const press = async (name: string) => {
+    const b = button(name)!;
+    b.focus();
+    await act(async () => b.click());
+  };
+
+  beforeEach(() => {
+    topicActions.getTopics.mockResolvedValue([COFFEE_TOPIC, TEA_TOPIC]);
+    actions.importPrompts.mockResolvedValue({
+      importedIdx: [0],
+      promptIds: ['p2'],
+      analysisStarted: false,
+    });
+  });
+
+  it('keeps the picked topic and puts the cursor back in the prompt field', async () => {
+    await render(false);
+    await act(async () => button('Add prompt')!.click());
+    await act(async () => topicSelect().click());
+    const tea = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (el) => el.textContent === 'Tea',
+    )!;
+    await act(async () => {
+      tea.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => tea.click());
+
+    await typePrompt('Best green tea?');
+    await press('Save & add more');
+    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
+      expect.objectContaining({ text: 'Best green tea?', topic: 'Tea' }),
+    ]);
+    expect(dialog()).not.toBeNull();
+    expect(promptField().value).toBe('');
+    expect(document.activeElement).toBe(promptField());
+    expect(topicSelect().textContent).toContain('Tea');
+
+    await typePrompt('Best oolong?');
+    await press('Save & add more');
+    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
+      expect.objectContaining({ text: 'Best oolong?', topic: 'Tea' }),
+    ]);
+    expect(document.activeElement).toBe(promptField());
+  });
+
+  it('puts the cursor back in the prompt field after Add to list', async () => {
+    await render(false);
+    await act(async () => button('Add prompt')!.click());
+    await typePrompt('Best espresso beans?');
+    await press('Add to list');
+    expect(dialog()?.textContent).toContain('Ready to save (1)');
+    expect(document.activeElement).toBe(promptField());
   });
 });
 
@@ -1321,25 +1390,63 @@ describe('the header', () => {
   const item = (items: HTMLElement[], text: string) =>
     items.find((el) => el.textContent?.startsWith(text))!;
   const usagePanel = () => container.querySelector('section[aria-label="Prompt usage"]');
+  const exportButton = () =>
+    container.querySelector<HTMLButtonElement>('[aria-label="Export CSV"]');
+  const summary = () => container.querySelector<HTMLElement>('[data-prompts-summary]');
 
-  it('says only "Prompts" under the title, and keeps Add prompt and "…" beside the tabs', async () => {
+  it('keeps Export CSV, "…" and Add prompt at the right of the tabs, in that order', async () => {
     await render(false);
     expect(container.querySelector('h1')?.textContent).toBe('Prompts');
     expect(container.textContent).not.toContain('Manage every tracked prompt');
-    expect(button('Add prompt')).toBeDefined();
+    expect(exportButton()?.tagName).toBe('BUTTON');
     expect(more()?.tagName).toBe('BUTTON');
-    // Gone from the row: they are in "…" now, and so is the Tracked Prompts card.
-    expect(button('Export CSV')).toBeUndefined();
+    const add = button('Add prompt')!;
+    // One row: the tabs, then the date range, Export CSV, "…" and Add prompt.
+    const row = container.querySelector('nav[aria-label="Prompts pages"]')!.parentElement!
+      .parentElement!;
+    const order = [
+      row.querySelector('[role="group"][aria-label="Date Range"]')!,
+      exportButton()!,
+      more()!,
+      add,
+    ];
+    for (const el of order) expect(row.contains(el)).toBe(true);
+    for (let i = 1; i < order.length; i++) {
+      expect(
+        order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
     expect(container.querySelector('a[href="/dashboard/brands/b1/prompts"]')).toBeNull();
     expect(container.textContent).not.toContain('Every tracked prompt for this brand');
     expect(usagePanel()).toBeNull();
   });
 
-  it('holds Export CSV, Plan & usage and Show usage in "…", and no Manage prompts', async () => {
+  it('says under the title how many are tracked, and the prompt locations left on the plan', async () => {
+    usageReads();
+    await render(false);
+    expect(summary()?.textContent).toBe('1 tracked·40 prompt locations left on your plan');
+  });
+
+  it('says only how many are tracked with no limit to count against', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          ...usageSummary(10),
+          plan: { key: 'self_hosted', name: 'Self-Hosted plan', locationLimit: null, cta: null },
+        }),
+      })),
+    );
+    await render(false);
+    expect(summary()?.textContent).toBe('1 tracked');
+  });
+
+  it('holds Plan & usage and Show usage in "…", and no Manage prompts', async () => {
     usageReads();
     await render(false);
     const items = await openMore();
-    expect(items.map((el) => el.textContent)).toEqual(['Export CSV', 'Plan & usage', 'Show usage']);
+    expect(items.map((el) => el.textContent)).toEqual(['Plan & usage', 'Show usage']);
     expect(document.querySelector('[data-action="manage-prompts"]')).toBeNull();
     expect(document.querySelector('a[href="/dashboard/brands/b1/prompts"]')).toBeNull();
     expect(item(items, 'Plan & usage').getAttribute('href')).toBe(
@@ -1358,8 +1465,7 @@ describe('the header', () => {
       downloads.push(this.download);
     });
     await render(false);
-    const items = await openMore();
-    await act(async () => item(items, 'Export CSV').click());
+    await act(async () => exportButton()!.click());
     expect(urls.create).toHaveBeenCalledOnce();
     expect(urls.create.mock.calls[0][0].type).toBe('text/csv;charset=utf-8;');
     expect(downloads).toEqual([
@@ -1377,9 +1483,9 @@ describe('the header', () => {
       positions: {},
     });
     await render(false);
-    const exportItem = item(await openMore(), 'Export CSV');
-    expect(exportItem.textContent).toBe('Export CSVNo prompts yet: add prompts first.');
-    expect(exportItem.hasAttribute('data-disabled')).toBe(true);
+    expect(exportButton()!.disabled).toBe(true);
+    const reason = document.getElementById(exportButton()!.getAttribute('aria-describedby')!);
+    expect(reason?.textContent).toBe('No prompts yet: add prompts first.');
   });
 
   it('opens the usage cards from Show usage, and folds them from Hide usage or their Hide', async () => {
@@ -1407,19 +1513,21 @@ describe('the header', () => {
     );
   });
 
-  it('gives a member "…" too, without Add prompt', async () => {
+  it('gives a member Export CSV and "…" too, without Add prompt', async () => {
     role.canManage = false;
     await render(false);
     expect(button('Add prompt')).toBeUndefined();
+    expect(exportButton()).not.toBeNull();
     // Plan & usage waits for the counts, which this test's read refuses.
-    expect((await openMore()).map((el) => el.textContent)).toEqual(['Export CSV', 'Show usage']);
+    expect((await openMore()).map((el) => el.textContent)).toEqual(['Show usage']);
   });
 
-  it('has no "…" on Query Fan-out and Insights, now Manage prompts is gone, and Topics its own buttons', async () => {
+  it('has no "…" or Export CSV on Query Fan-out and Volumes, and Topics its own buttons', async () => {
     nav.pathname = '/dashboard/prompts/fan-outs';
     await render(false);
     expect(button('Add prompt')).toBeUndefined();
     expect(more()).toBeNull();
+    expect(exportButton()).toBeNull();
     expect(document.querySelector('a[href="/dashboard/brands/b1/prompts"]')).toBeNull();
 
     act(() => root.unmount());
@@ -1437,35 +1545,73 @@ describe('the header', () => {
   });
 });
 
-describe('the Tracked | Suggestions switch', () => {
+describe('the tabs, in one row', () => {
   const links = () => [
-    ...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Prompt list"] a'),
+    ...container.querySelectorAll<HTMLAnchorElement>('nav[aria-label="Prompts pages"] a'),
   ];
   const current = () => links().find((a) => a.getAttribute('aria-current') === 'page');
+  const range = () => container.querySelector('[role="group"][aria-label="Date Range"]');
   afterEach(() => window.history.replaceState(null, '', '/dashboard/prompts/tracked'));
 
-  it('links each view to its route, Tracked with its count, beside the date range', async () => {
+  it('links each tab to its route, Tracked with its count, with the date range in the row', async () => {
     await render(false);
     expect(links().map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Tracked1', '/dashboard/prompts/tracked'],
       ['Suggestions', '/dashboard/prompts/suggestions'],
+      ['Topics', '/dashboard/prompts/topics'],
+      ['Fan-outs', '/dashboard/prompts/fan-outs'],
+      ['Volumes', '/dashboard/prompts/insights'],
     ]);
     expect(current()?.textContent).toBe('Tracked1');
+    // The tour's mark, around the tabs.
+    expect(links()[0].closest('[data-tour="prompts"]')).not.toBeNull();
     // The date range in the same row, without its label.
-    const row = links()[0].closest('nav')!.parentElement!;
-    expect(row.querySelector('[role="group"][aria-label="Date Range"]')).not.toBeNull();
+    const row = links()[0].closest('[data-tour="prompts"]')!.parentElement!;
+    expect(row.contains(range())).toBe(true);
     expect([...container.querySelectorAll('label')].map((l) => l.textContent)).not.toContain(
       'Date Range',
     );
   });
 
-  it('moves to Suggestions and back in place, on their routes', async () => {
+  it("counts Suggestions and Topics from the brand's counts", async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.startsWith('/api/prompts/counts?brandId=b1')
+          ? { ok: true, json: async () => ({ suggestions: 15, topics: 17 }) }
+          : { ok: false, json: async () => ({}) },
+      ),
+    );
+    await render(false);
+    expect(links().map((a) => a.textContent)).toEqual([
+      'Tracked1',
+      'Suggestions15',
+      'Topics17',
+      'Fan-outs',
+      'Volumes',
+    ]);
+  });
+
+  it('follows the Topics tab’s own count once it has read its topics', async () => {
+    nav.pathname = '/dashboard/prompts/topics';
+    await render(false);
+    const { onCountChange } = topicsTab.props.at(-1) as { onCountChange: (n: number) => void };
+    await act(async () => onCountChange(3));
+    expect(current()?.textContent).toBe('Topics3');
+  });
+
+  it('moves between tabs in place, on their routes', async () => {
     await render(false);
     await act(async () => links()[1].click());
     expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
     expect(current()?.textContent).toBe('Suggestions');
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
     expect(container.querySelector('[data-tour="positions"]')).toBeNull();
+
+    await act(async () => links()[3].click());
+    expect(window.location.pathname).toBe('/dashboard/prompts/fan-outs');
+    expect(current()?.textContent).toBe('Fan-outs');
+    expect(container.querySelector('[data-testid="fanout-tab"]')).not.toBeNull();
 
     await act(async () => links()[0].click());
     expect(window.location.pathname).toBe('/dashboard/prompts/tracked');
@@ -1480,11 +1626,27 @@ describe('the Tracked | Suggestions switch', () => {
     expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
   });
 
-  it('is left off the other tabs, which keep the date range', async () => {
-    nav.pathname = '/dashboard/prompts/topics';
+  it('opens on Volumes from the Insights route, which links keep', async () => {
+    nav.pathname = '/dashboard/prompts/insights';
     await render(false);
-    expect(links()).toHaveLength(0);
-    expect(container.querySelector('[role="group"][aria-label="Date Range"]')).not.toBeNull();
+    expect(current()?.textContent).toBe('Volumes');
+    expect(current()?.getAttribute('href')).toBe('/dashboard/prompts/insights');
+  });
+
+  it('keeps the date range on Topics and Fan-outs, and leaves it off Suggestions and Volumes', async () => {
+    for (const [pathname, shown] of [
+      ['/dashboard/prompts/topics', true],
+      ['/dashboard/prompts/fan-outs', true],
+      ['/dashboard/prompts/suggestions', false],
+      ['/dashboard/prompts/insights', false],
+    ] as const) {
+      act(() => root.unmount());
+      root = createRoot(container);
+      nav.pathname = pathname;
+      await render(false);
+      expect(links(), pathname).toHaveLength(5);
+      expect(range() !== null, pathname).toBe(shown);
+    }
   });
 });
 
@@ -2229,5 +2391,138 @@ describe('Insights while its volumes load', () => {
     await act(async () => button('Retry')!.click());
     expect(container.textContent).toContain('Prompts Analyzed');
     error.mockRestore();
+  });
+});
+
+describe('the Prompt column: always readable (full text or Compact)', () => {
+  const long: Prompt = {
+    ...prompt,
+    text: 'What are the most effective ways to measure brand visibility in AI search answers for a small coffee roaster?',
+  };
+
+  beforeEach(() => {
+    window.localStorage.removeItem(PROMPT_TEXT_VIEW_KEY);
+    actions.getPromptsPageData.mockResolvedValue({
+      volumes: [],
+      quota: null,
+      promptSets: [{ prompts: [long] }],
+      visibility: {},
+      positions: {},
+    });
+  });
+  afterEach(() => {
+    window.localStorage.removeItem(PROMPT_TEXT_VIEW_KEY);
+    window.history.replaceState(null, '', window.location.pathname);
+  });
+
+  const promptCell = () => container.querySelector<HTMLTableCellElement>('td[data-prompt-cell]')!;
+  const promptText = () => promptCell().querySelector<HTMLElement>('[data-prompt-text]')!;
+  const textSwitch = () =>
+    container.querySelector<HTMLElement>(
+      '[data-filter-row] [role="group"][aria-label="Prompt text"]',
+    )!;
+  const choice = (name: string) =>
+    [...textSwitch().querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    )!;
+
+  it('shows the whole prompt by default, wrapping, with no clamp and no hover needed', async () => {
+    await render(false);
+    expect(choice('Full text').getAttribute('aria-pressed')).toBe('true');
+    expect(choice('Compact').getAttribute('aria-pressed')).toBe('false');
+    const text = promptText();
+    expect(text.textContent).toBe(long.text);
+    expect(text.dataset.promptText).toBe('full');
+    expect(text.className).not.toContain('line-clamp');
+    expect(text.className).not.toContain('truncate');
+    expect(text.className).toContain('whitespace-normal');
+    expect(promptCell().getAttribute('title')).toBeNull();
+    // It still opens the prompt's page.
+    expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
+  });
+
+  it('sits in the filter row right before Columns', async () => {
+    await render(false);
+    const row = container.querySelector('[data-filter-row]')!;
+    const children = [...row.children];
+    const at = children.indexOf(textSwitch());
+    expect(at).toBeGreaterThan(-1);
+    expect(children[at + 1]?.textContent).toContain('Columns');
+  });
+
+  it('cuts the prompt at two lines in Compact, with no second tooltip over its own, and remembers it', async () => {
+    await render(false);
+    await act(async () => choice('Compact').click());
+    expect(choice('Compact').getAttribute('aria-pressed')).toBe('true');
+    expect(promptText().className).toContain('line-clamp-2');
+    expect(promptText().dataset.promptText).toBe('compact');
+    // Its own Show full text says it in full; no title on top of it.
+    expect(promptCell().getAttribute('title')).toBeNull();
+    expect(window.localStorage.getItem(PROMPT_TEXT_VIEW_KEY)).toBe('compact');
+
+    // A new visit opens on the choice.
+    act(() => root.unmount());
+    root = createRoot(container);
+    await render(false);
+    expect(choice('Compact').getAttribute('aria-pressed')).toBe('true');
+    expect(promptText().className).toContain('line-clamp-2');
+
+    await act(async () => choice('Full text').click());
+    expect(promptText().className).not.toContain('line-clamp');
+    expect(promptCell().getAttribute('title')).toBeNull();
+    expect(window.localStorage.getItem(PROMPT_TEXT_VIEW_KEY)).toBe('full');
+  });
+
+  it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {
+    await render(false);
+    const table = container.querySelector('table')!;
+    expect(table.className).toContain('[&_tr>*:first-child]:sticky');
+    expect(table.className).toContain('[&_tr>*:first-child]:start-0');
+    expect(table.className).toContain('[&_tr>*:first-child]:bg-card');
+    expect(table.className).toContain('[&_tbody_tr:hover>*:first-child]:bg-');
+    // The pinned cell is the row's first, and holds the checkbox, the prompt and its icons.
+    const cell = promptCell();
+    expect(cell.parentElement!.firstElementChild).toBe(cell);
+    expect(cell.querySelector('[role="checkbox"]')).not.toBeNull();
+    expect(cell.querySelector('[data-prompt-text]')).not.toBeNull();
+    expect(cell.querySelector('.min-w-\\[320px\\]')).not.toBeNull();
+    expect(cell.className).not.toContain('max-w-');
+    // The header's first cell, with Select all and "Prompt", is pinned with it.
+    const head = table.querySelector('thead th')!;
+    expect(head.textContent).toContain('Prompt');
+    expect(head.querySelector('[role="checkbox"]')).not.toBeNull();
+  });
+
+  it('marks a ticked row as selected, so its pinned cell takes the selected tint', async () => {
+    await render(false);
+    const row = promptCell().parentElement!;
+    expect(row.getAttribute('data-state')).toBeNull();
+    await act(async () => promptCell().querySelector<HTMLElement>('[role="checkbox"]')!.click());
+    expect(row.getAttribute('data-state')).toBe('selected');
+    expect(container.querySelector('table')!.className).toContain(
+      '[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted',
+    );
+  });
+
+  it('shows the same full or Compact prompt, pinned, in the Locations view', async () => {
+    actions.getPromptLocationMatrix.mockResolvedValue({});
+    actions.getLocationQuota.mockResolvedValue({
+      maxPrompts: 200,
+      used: 3,
+      planId: 'growth',
+      planName: 'Growth',
+    });
+    await render(false);
+    await act(async () => button('Locations')!.click());
+    await act(async () => {});
+    expect(textSwitch()).not.toBeNull();
+    expect(promptText().textContent).toBe(long.text);
+    expect(promptText().className).not.toContain('line-clamp');
+    expect(container.querySelector('table')!.className).toContain('[&_tr>*:first-child]:sticky');
+    expect(promptCell().querySelector('.min-w-\\[320px\\]')).not.toBeNull();
+
+    await act(async () => choice('Compact').click());
+    expect(promptText().className).toContain('line-clamp-2');
+    expect(promptCell().getAttribute('title')).toBe(long.text);
   });
 });

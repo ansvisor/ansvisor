@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useRouter } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { ChatListItem, ChatListResult } from '@/lib/chat/conversations';
 import { agoOf } from '@/lib/chat/home';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { useChatActions } from './chat-actions';
 import { useChatList } from './chat-list-provider';
 import { ChatDot } from './chat-dot';
@@ -84,6 +85,7 @@ export function ChatAllChats({
   const t = useTranslations('chatShell.allChats');
   const tMenu = useTranslations('chatShell.menu');
   const tActions = useTranslations('chatShell.actions');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
   const now = useNow();
   const { refresh: refreshMenu } = useChatList();
@@ -206,7 +208,7 @@ export function ChatAllChats({
     if (ago.kind === 'now') return t('ago.now');
     if (ago.kind === 'minutes') return t('ago.minutes', { minutes: ago.minutes });
     if (ago.kind === 'yesterday') return t('ago.yesterday');
-    return rowTime(iso, now);
+    return rowTime(iso, now, locale);
   };
 
   return (
@@ -348,7 +350,7 @@ export function ChatAllChats({
         {!loading &&
           lists.status === 'ready' &&
           rows.map((chat) => {
-            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined);
+            const { line, tone } = chatLineOf(chat, tMenu, now ?? undefined, locale);
             const href = `/dashboard/chat/${chat.id}`;
             return (
               <div

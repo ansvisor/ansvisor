@@ -118,7 +118,19 @@ describe('siteRows: audits', () => {
       now: new Date(NOW.getTime() + 2 * DAY),
     });
     expect(other.audits[0].id).not.toBe(rows.audits[0].id);
-    const strip = ({ id: _i, brand_id: _b, created_at: _c, completed_at: _d, ...a }) => a;
+    const strip = ({ id: _i, brand_id: _b, created_at: _c, completed_at: _d, ...a }) => ({
+      ...a,
+      // Google's eligibility checks: when they ran, and the page's dates they read, are dates too.
+      google_eligibility: {
+        ...a.google_eligibility,
+        checkedAt: null,
+        dateModified: null,
+        checks: a.google_eligibility.checks.map((c) => ({
+          ...c,
+          findings: c.findings.map(({ params: _p, ...f }) => f),
+        })),
+      },
+    });
     expect(other.audits.map(strip)).toEqual(rows.audits.map(strip));
   }, 30_000);
 });

@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Link, useRouter } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -19,12 +20,20 @@ import {
 } from '@/lib/actions/reports';
 import { getReportBranding } from '@/lib/actions/white-label';
 import { brandHasShipped } from '@/lib/actions/impact-report';
+import { getScheduledReports } from '@/lib/actions/scheduled-reports';
+import type { ScheduledReportsRead } from '@/lib/reports/scheduled';
 import { saveReportPdf } from './_save-pdf';
+import { ScheduledReports } from './_scheduled-reports';
+import { TemplateCards } from './_template-cards';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { viewRows } from '@/lib/chat/page-view';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
+import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
+import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
+import { AGENTS_SECTION } from '@/lib/action-center/tabs';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
 import {
@@ -51,8 +60,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { REPORT_TEMPLATE_TITLES } from '@/lib/reports/template-titles';
 import { samePeriodReport } from '@/lib/reports/same-period';
+import { reportPeriod, titleWithoutPeriod } from '@/lib/reports/title-period';
 import {
   Check,
   Crown,
@@ -64,6 +73,7 @@ import {
   Pencil,
   Plus,
   Trash2,
+  Trophy,
 } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -77,14 +87,21 @@ import {
 import {
   REPORT_TEMPLATES,
   ALL_REPORT_SECTIONS,
+  reportTypeOf,
   type ReportSection,
   type ReportTemplateId,
 } from '@/lib/reports/templates';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 
 type DatePreset = '7d' | '30d' | '90d' | 'custom';
 
-const KNOWN_TEMPLATE_IDS = new Set<string>(REPORT_TEMPLATES.map((tpl) => tpl.id));
+/** The page's tabs (the owner's mockup, 2026-11-30): `?tab=scheduled` opens Scheduled. */
+type ReportsTab = 'generated' | 'scheduled';
+const TAB_HREF: Record<ReportsTab, string> = {
+  generated: '/dashboard/reports',
+  scheduled: '/dashboard/reports?tab=scheduled',
+};
 
 /** Resolve a preset into the concrete [from, to] ISO range a report snapshots. */
 function getDateRange(preset: DatePreset, custom: { from: string; to: string }) {
@@ -103,6 +120,8 @@ function getDateRange(preset: DatePreset, custom: { from: string; to: string }) 
 
 export default function ReportsPage() {
   const t = useTranslations('reports');
+  const tNav = useTranslations('nav');
+  const format = useFormatter();
   const chatAgentic = useChatAgentic();
   const tc = useTranslations('common');
   // A read-only workspace (plan not active): Generate report and Delete open
@@ -118,6 +137,8 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  // The template card whose report is being made.
+  const [cardGenerating, setCardGenerating] = useState<ReportTemplateId | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<string | null>(null);
@@ -161,13 +182,42 @@ export default function ReportsPage() {
   const reportBrand = brands.find((b) => b.id === (reportBrandId ?? activeBrandId));
   // Shopping is brand-pref-gated: hidden here exactly like the sidebar hides
   // the Shopping nav item (and the server refuses to gather it regardless).
-  const pickableSections = ALL_REPORT_SECTIONS.filter(
-    (s) => s !== 'shoppingVisibility' || reportBrand?.shoppingModeEnabled,
-  );
+  const pickableFor = (brandId: string | null) =>
+    ALL_REPORT_SECTIONS.filter(
+      (s) =>
+        s !== 'shoppingVisibility' || brands.find((b) => b.id === brandId)?.shoppingModeEnabled,
+    );
+  const pickableSections = pickableFor(reportBrand?.id ?? null);
   // HubSpot's AI-sourced pipeline (#2140) comes with the plan's
   // crm_integrations: below it, shown off with the plan it needs.
   const { canUse, requiredPlanFor } = useFeatureGate();
   const lockedSection = (s: ReportSection) => s === 'aiPipeline' && !canUse('crm_integrations');
+
+  // Scheduled (the owner's mockup, 2026-11-30): the reports Chat's agents and
+  // scheduled jobs make. A tab only where Agents is, as the Action Center
+  // shows its Agents tab: the new Chat on, a plan with agents and Agents on
+  // the person's menu. The tab is in the address, so a link or a reload keeps it.
+  const hiddenSections = useHiddenMenuSections();
+  const agentsOn = chatAgentic && canUse('ai_agent') && !hiddenSections.has(AGENTS_SECTION);
+  const tabParam = useSearchParams().get('tab');
+  const tab: ReportsTab = agentsOn && tabParam === 'scheduled' ? 'scheduled' : 'generated';
+  const [scheduled, setScheduled] = useState<{
+    brandId: string;
+    read: ScheduledReportsRead;
+  } | null>(null);
+  const loadScheduled = useCallback(async () => {
+    if (!agentsOn || !activeBrandId) return;
+    setScheduled(null);
+    const read = await getScheduledReports(activeBrandId).catch(
+      (): ScheduledReportsRead => ({ ok: false }),
+    );
+    setScheduled({ brandId: activeBrandId, read });
+  }, [agentsOn, activeBrandId]);
+  useEffect(() => {
+    void loadScheduled();
+  }, [loadScheduled]);
+  // Another brand's rows never show while the new brand's load.
+  const scheduledRead = scheduled?.brandId === activeBrandId ? scheduled.read : null;
 
   const selectTemplate = (id: ReportTemplateId) => {
     setTemplate(id);
@@ -227,7 +277,7 @@ export default function ReportsPage() {
             : {
                 rows: viewRows(reports, (report) => ({
                   ref: report.id,
-                  label: `${report.title} (${report.dateFrom.slice(0, 10)} – ${report.dateTo.slice(0, 10)})`,
+                  label: `${titleWithoutPeriod(report.title)} (${report.dateFrom.slice(0, 10)} – ${report.dateTo.slice(0, 10)})`,
                 })),
                 total: reports.length,
               },
@@ -261,14 +311,34 @@ export default function ReportsPage() {
       return;
     }
     setDuplicate(null);
+    await makeReport(targetBrandId, {
+      dateFrom,
+      dateTo,
+      title: reportTitle,
+      template,
+      sections,
+    });
+  };
+
+  /** Makes the report, and opens it once made. Generate Report's window and the cards both. */
+  const makeReport = async (
+    brandId: string,
+    input: {
+      dateFrom: string;
+      dateTo: string;
+      title: string;
+      template: ReportTemplateId;
+      sections: ReadonlySet<ReportSection>;
+    },
+  ) => {
     setGenerating(true);
     try {
-      const { id } = await createReport(targetBrandId, {
-        dateFrom,
-        dateTo,
-        title: reportTitle || undefined,
-        template,
-        sections: pickableSections.filter((s) => sections.has(s) && !lockedSection(s)),
+      const { id } = await createReport(brandId, {
+        dateFrom: input.dateFrom,
+        dateTo: input.dateTo,
+        title: input.title || undefined,
+        template: input.template,
+        sections: pickableFor(brandId).filter((s) => input.sections.has(s) && !lockedSection(s)),
       });
       toast.success(t('generated'));
       setDialogOpen(false);
@@ -278,7 +348,37 @@ export default function ReportsPage() {
       toast.error(serverError(err, t('generateFailed')));
     } finally {
       setGenerating(false);
+      setCardGenerating(null);
     }
+  };
+
+  /**
+   * A template card's Generate: the template over its default period, with
+   * its default sections, for the brand open. A report of the same template
+   * and days asks first, in Generate Report's window opened on that template
+   * (UX audit RP-11): Open it, or Generate anyway.
+   */
+  const generateFromCard = async (id: ReportTemplateId) => {
+    const def = REPORT_TEMPLATES.find((tpl) => tpl.id === id);
+    if (!activeBrandId || !def || generating) return;
+    const { dateFrom, dateTo } = getDateRange(def.defaultPreset, { from: '', to: '' });
+    const same = samePeriodReport(reports, { template: id, dateFrom, dateTo });
+    if (same) {
+      setReportBrandId(activeBrandId);
+      setReportTitle('');
+      selectTemplate(id);
+      setDuplicate(same);
+      setDialogOpen(true);
+      return;
+    }
+    setCardGenerating(id);
+    await makeReport(activeBrandId, {
+      dateFrom,
+      dateTo,
+      title: '',
+      template: id,
+      sections: new Set(def.sections),
+    });
   };
 
   const handleRename = async () => {
@@ -353,235 +453,286 @@ export default function ReportsPage() {
     }
   };
 
+  // A tab's count once its list is read: the reports here, the scheduled ones beside them.
+  const counts: Record<ReportsTab, number | null> = {
+    generated: loading ? null : reports.length,
+    scheduled: scheduledRead?.ok ? scheduledRead.rows.length : null,
+  };
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <HeaderWithAiUsage>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground">{t('description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            {/* What Ansvisor did for you (CHAT-22 §2 item 5): with the new Chat on, once the brand has shipped. */}
-            {showImpact && (
-              <Link
-                href="/dashboard/reports/impact"
-                data-action="reports.openImpact"
-                className={buttonVariants({ variant: 'outline' })}
-              >
-                {t('impactLink')}
-              </Link>
-            )}
-            <Button className="gap-2" onClick={openDialog} disabled={!activeBrandId}>
-              <Plus className="h-4 w-4" />
-              {t('generateReport')}
-            </Button>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('description')}</p>
         </div>
       </HeaderWithAiUsage>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">{t('libraryTitle')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {loading ? (
-            <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {tc('loading')}
-            </div>
-          ) : reports.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-center">
-              <FileBarChart className="h-8 w-8 text-muted-foreground/50" />
-              <p className="text-sm text-muted-foreground">{t('emptyLibrary')}</p>
-            </div>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>{t('columns.title')}</TableHead>
-                    <TableHead>{t('columns.period')}</TableHead>
-                    <TableHead>{t('columns.created')}</TableHead>
-                    <TableHead className="w-[140px] text-end">{t('columns.actions')}</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {reports.map((report) => (
-                    <TableRow key={report.id}>
-                      <TableCell>
-                        <span className="font-medium">{report.title}</span>
-                        {/* The template's name under a title of the person's own;
-                            a default title already is it. */}
-                        {KNOWN_TEMPLATE_IDS.has(report.template) &&
-                          report.title !==
-                            REPORT_TEMPLATE_TITLES[report.template as ReportTemplateId] &&
-                          t.has(`templates.${report.template}.name`) && (
-                            <span className="mt-0.5 block text-xs text-muted-foreground">
-                              {t(`templates.${report.template}.name`)}
-                            </span>
-                          )}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {formatDate(report.dateFrom)} — {formatDate(report.dateTo)}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {formatDate(report.createdAt)}
-                      </TableCell>
-                      <TableCell className="text-end">
-                        <div className="flex items-center justify-end gap-1">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => router.push(`/dashboard/reports/${report.id}`)}
-                          >
-                            {tc('view')}
-                          </Button>
-                          {/* Delete sits in the row's menu, away from View, and asks
-                              first (UX audit RP-10). */}
-                          <DropdownMenu>
-                            <DropdownMenuTrigger
-                              className="rounded p-1.5 text-muted-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
-                              disabled={deletingId === report.id || downloadingId === report.id}
-                              aria-label={t('rowMenuLabel', { title: report.title })}
-                            >
-                              {deletingId === report.id || downloadingId === report.id ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <MoreHorizontal className="h-4 w-4" />
-                              )}
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-44">
-                              {canManage && (
-                                <DropdownMenuItem
-                                  data-action="reports.rename"
-                                  onClick={guard(
-                                    () => {
-                                      setNewTitle(report.title);
-                                      setRenaming(report);
-                                    },
-                                    { action: tActions('renameReports') },
-                                  )}
-                                >
-                                  <Pencil className="h-4 w-4" />
-                                  {t('rename.item')}
-                                </DropdownMenuItem>
-                              )}
-                              <DropdownMenuItem
-                                data-action="reports.copyLink"
-                                onClick={() => void handleCopyLink(report.id)}
-                              >
-                                <Link2 className="h-4 w-4" />
-                                {t('copyLink')}
-                              </DropdownMenuItem>
-                              <DropdownMenuItem
-                                data-action="reports.downloadPdf"
-                                onClick={() => void handleDownload(report)}
-                              >
-                                <FileDown className="h-4 w-4" />
-                                {t('downloadPDF')}
-                              </DropdownMenuItem>
-                              <DropdownMenuSeparator />
-                              <DropdownMenuItem
-                                variant="destructive"
-                                onClick={guard(() => setPendingConfirm(report.id), {
-                                  action: tActions('deleteReports'),
-                                })}
-                              >
-                                <Trash2 className="h-4 w-4" />
-                                {t('deleteTitle')}
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-              <Dialog
-                open={renaming !== null}
-                onOpenChange={(v) => !v && !savingTitle && setRenaming(null)}
+      {/* The tabs, and the page's actions at the row's right (the redesign's
+          header): What Ansvisor did for you as an icon named on hover, then
+          Generate Report, the one word button. */}
+      <div
+        data-slot="reports-tabs-row"
+        className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
+      >
+        {agentsOn && (
+          <nav className={AREA_TABS} aria-label={tNav('sectionTabs', { section: t('title') })}>
+            {(['generated', 'scheduled'] as const).map((key) => (
+              <Link
+                key={key}
+                href={TAB_HREF[key]}
+                data-tab={key}
+                aria-current={tab === key ? 'page' : undefined}
+                className={areaTabClass(tab === key)}
               >
-                <DialogContent className="sm:max-w-sm">
-                  <DialogHeader>
-                    <DialogTitle>{t('rename.title')}</DialogTitle>
-                    <DialogDescription>{t('rename.description')}</DialogDescription>
-                  </DialogHeader>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void handleRename();
-                    }}
-                    className="space-y-4"
-                  >
-                    <Input
-                      autoFocus
-                      aria-label={t('rename.label')}
-                      data-action="reports.renameTitle"
-                      value={newTitle}
-                      maxLength={200}
-                      onChange={(e) => setNewTitle(e.target.value)}
-                      disabled={savingTitle}
-                    />
-                    <DialogFooter>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => setRenaming(null)}
-                        disabled={savingTitle}
-                      >
-                        {tc('cancel')}
-                      </Button>
-                      <Button
-                        type="submit"
-                        data-action="reports.saveTitle"
-                        disabled={savingTitle || !newTitle.trim()}
-                      >
-                        {savingTitle && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
-                        {t('rename.save')}
-                      </Button>
-                    </DialogFooter>
-                  </form>
-                </DialogContent>
-              </Dialog>
-              <Dialog
-                open={pendingConfirm !== null}
-                onOpenChange={(v) => !v && setPendingConfirm(null)}
+                {t(`tabs.${key}`)}
+                {counts[key] !== null && (
+                  <span className="text-xs font-normal text-muted-foreground tabular-nums">
+                    {format.number(counts[key])}
+                  </span>
+                )}
+              </Link>
+            ))}
+          </nav>
+        )}
+        <div className="ms-auto flex shrink-0 items-center gap-2">
+          {/* What Ansvisor did for you (CHAT-22 §2 item 5): with the new Chat on, once the brand has shipped. */}
+          {showImpact && (
+            <HeaderIconAction label={t('impactLink')}>
+              <Link
+                href="/dashboard/reports/impact"
+                data-action="reports.openImpact"
+                aria-label={t('impactLink')}
+                className={cn(
+                  buttonVariants({ variant: 'ghost', size: 'icon' }),
+                  'text-muted-foreground',
+                )}
               >
-                <DialogContent className="sm:max-w-sm">
-                  <DialogHeader>
-                    <DialogTitle>{t('deleteTitle')}</DialogTitle>
-                    <DialogDescription>{t('deleteConfirm')}</DialogDescription>
-                  </DialogHeader>
-                  <DialogFooter>
-                    <DialogClose render={<Button variant="outline" />}>{tc('cancel')}</DialogClose>
-                    <Button
-                      type="button"
-                      variant="destructive"
-                      disabled={deletingId === pendingConfirm}
-                      onClick={(e) => {
-                        e.stopPropagation();
-
-                        if (pendingConfirm === null) {
-                          return;
-                        }
-
-                        void handleDelete(pendingConfirm);
-                      }}
-                    >
-                      {deletingId === pendingConfirm && (
-                        <Loader2 className="me-2 h-4 w-4 animate-spin" />
-                      )}
-                      {tc('delete')}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </>
+                <Trophy className="h-4 w-4" />
+              </Link>
+            </HeaderIconAction>
           )}
-        </CardContent>
-      </Card>
+          <Button className="gap-2" onClick={openDialog} disabled={!activeBrandId}>
+            <Plus className="h-4 w-4" />
+            {t('generateReport')}
+          </Button>
+        </div>
+      </div>
+
+      {tab === 'scheduled' ? (
+        <ScheduledReports
+          read={scheduledRead}
+          onRetry={() => void loadScheduled()}
+          canManage={canManage}
+        />
+      ) : (
+        <>
+          <TemplateCards
+            onGenerate={guard((id: ReportTemplateId) => void generateFromCard(id), {
+              action: tActions('generateReports'),
+            })}
+            generating={cardGenerating}
+            disabled={!activeBrandId || generating}
+          />
+          <Card className="py-0">
+            <CardContent className="px-0">
+              {loading ? (
+                <div className="flex items-center gap-2 px-4 py-8 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {tc('loading')}
+                </div>
+              ) : reports.length === 0 ? (
+                <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
+                  <FileBarChart className="h-8 w-8 text-muted-foreground/50" />
+                  <p className="text-sm text-muted-foreground">{t('emptyLibrary')}</p>
+                </div>
+              ) : (
+                <Table aria-label={t('libraryTitle')}>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="ps-4">{t('columns.title')}</TableHead>
+                      <TableHead>{t('columns.type')}</TableHead>
+                      <TableHead>{t('columns.period')}</TableHead>
+                      <TableHead>{t('columns.created')}</TableHead>
+                      <TableHead className="w-[120px] pe-4 text-end">
+                        <span className="sr-only">{t('columns.actions')}</span>
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {reports.map((report) => {
+                      // The period shows in its own column, so the title leaves it out.
+                      const title = titleWithoutPeriod(report.title);
+                      const type = reportTypeOf(report.template);
+                      return (
+                        <TableRow key={report.id}>
+                          <TableCell
+                            className="max-w-[22rem] truncate ps-4 font-medium"
+                            title={title}
+                          >
+                            {title}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" data-type={type}>
+                              {t(`types.${type}`)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>{reportPeriod(report.dateFrom, report.dateTo)}</TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {formatDate(report.createdAt)}
+                          </TableCell>
+                          <TableCell className="pe-4 text-end">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => router.push(`/dashboard/reports/${report.id}`)}
+                              >
+                                {tc('view')}
+                              </Button>
+                              {/* Delete sits in the row's menu, away from View, and asks
+                              first (UX audit RP-10). */}
+                              <DropdownMenu>
+                                <DropdownMenuTrigger
+                                  className="rounded p-1.5 text-muted-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-50"
+                                  disabled={deletingId === report.id || downloadingId === report.id}
+                                  aria-label={t('rowMenuLabel', { title })}
+                                >
+                                  {deletingId === report.id || downloadingId === report.id ? (
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                  ) : (
+                                    <MoreHorizontal className="h-4 w-4" />
+                                  )}
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end" className="w-44">
+                                  {canManage && (
+                                    <DropdownMenuItem
+                                      data-action="reports.rename"
+                                      onClick={guard(
+                                        () => {
+                                          setNewTitle(report.title);
+                                          setRenaming(report);
+                                        },
+                                        { action: tActions('renameReports') },
+                                      )}
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                      {t('rename.item')}
+                                    </DropdownMenuItem>
+                                  )}
+                                  <DropdownMenuItem
+                                    data-action="reports.copyLink"
+                                    onClick={() => void handleCopyLink(report.id)}
+                                  >
+                                    <Link2 className="h-4 w-4" />
+                                    {t('copyLink')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuItem
+                                    data-action="reports.downloadPdf"
+                                    onClick={() => void handleDownload(report)}
+                                  >
+                                    <FileDown className="h-4 w-4" />
+                                    {t('downloadPDF')}
+                                  </DropdownMenuItem>
+                                  <DropdownMenuSeparator />
+                                  <DropdownMenuItem
+                                    variant="destructive"
+                                    onClick={guard(() => setPendingConfirm(report.id), {
+                                      action: tActions('deleteReports'),
+                                    })}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                    {t('deleteTitle')}
+                                  </DropdownMenuItem>
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      )}
+
+      <Dialog
+        open={renaming !== null}
+        onOpenChange={(v) => !v && !savingTitle && setRenaming(null)}
+      >
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('rename.title')}</DialogTitle>
+            <DialogDescription>{t('rename.description')}</DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleRename();
+            }}
+            className="space-y-4"
+          >
+            <Input
+              autoFocus
+              aria-label={t('rename.label')}
+              data-action="reports.renameTitle"
+              value={newTitle}
+              maxLength={200}
+              onChange={(e) => setNewTitle(e.target.value)}
+              disabled={savingTitle}
+            />
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRenaming(null)}
+                disabled={savingTitle}
+              >
+                {tc('cancel')}
+              </Button>
+              <Button
+                type="submit"
+                data-action="reports.saveTitle"
+                disabled={savingTitle || !newTitle.trim()}
+              >
+                {savingTitle && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+                {t('rename.save')}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={pendingConfirm !== null} onOpenChange={(v) => !v && setPendingConfirm(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('deleteTitle')}</DialogTitle>
+            <DialogDescription>{t('deleteConfirm')}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <DialogClose render={<Button variant="outline" />}>{tc('cancel')}</DialogClose>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={deletingId === pendingConfirm}
+              onClick={(e) => {
+                e.stopPropagation();
+
+                if (pendingConfirm === null) {
+                  return;
+                }
+
+                void handleDelete(pendingConfirm);
+              }}
+            >
+              {deletingId === pendingConfirm && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
+              {tc('delete')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !generating && setDialogOpen(open)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">

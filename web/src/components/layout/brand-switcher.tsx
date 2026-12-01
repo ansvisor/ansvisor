@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
-import { brandPagePath } from '@/lib/brand-path';
+import { BRANDS_SETTINGS_PATH, brandPagePath, brandSettingsPath } from '@/lib/brand-path';
 import type { Brand } from '@/types';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -41,8 +41,8 @@ interface BrandSwitcherProps {
 /**
  * The brand switcher at the top of the menu. Beside the selected brand, its
  * settings (a separate button, so the switcher still opens on the name and
- * the chevron); in the list, every brand to switch to, then all brands and a
- * new one. The brands page has no menu item of its own: this is its way in.
+ * the chevron), in Settings › Brands; in the list, every brand to switch to,
+ * then all brands (Settings › Brands) and a new one.
  * The demo brand (sample data) is listed as one; once an admin or a manager
  * hides it (after buying a plan), the menu's last item shows it again. A
  * workspace without one (set up before it, or never chose it) gets the same
@@ -206,7 +206,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           <DropdownMenuSeparator />
 
           <DropdownMenuItem
-            onClick={() => go('/dashboard/brands')}
+            onClick={() => go(BRANDS_SETTINGS_PATH)}
             className="flex items-center gap-2 text-muted-foreground"
           >
             <div className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border">
@@ -260,7 +260,7 @@ export function BrandSwitcher({ collapsed = false, onOpenChange, onNavigate }: B
           <TooltipTrigger
             render={
               <Link
-                href={`/dashboard/brands/${activeBrand.id}/settings`}
+                href={brandSettingsPath(activeBrand.id)}
                 onClick={onNavigate}
                 aria-label={t('visitBrandSettings')}
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
@@ -290,6 +290,7 @@ export function BrandSwitchItems({
   currentId: string | null;
   onSelect: (brandId: string) => void;
 }) {
+  const t = useTranslations('brands');
   const tDemo = useTranslations('demo.switcher');
   const { neverSubscribed } = useDemoBrand();
   const { subscriptionActive } = usePlanContext();
@@ -320,7 +321,7 @@ export function BrandSwitchItems({
             <span className="truncate">{brand.name}</span>
             {!brand.isActive && (
               <span className="shrink-0 rounded bg-amber-500/15 px-1 py-px text-[9px] font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400">
-                Paused
+                {t('paused')}
               </span>
             )}
           </p>

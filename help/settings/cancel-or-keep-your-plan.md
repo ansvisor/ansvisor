@@ -4,8 +4,8 @@ route: /dashboard/settings/billing
 keywords: [cancel subscription, keep my plan, plan ends, reactivate subscription, cancel plan, add-ons on a plan change]
 synonyms: [stop my subscription, undo cancel, resume my plan, when does my plan end]
 plan: starter
-updated: 2026-11-18
-last_checked: 2026-11-18
+updated: 2026-11-30
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,13 +15,13 @@ Canceling doesn't end your plan at once: it runs to the end of the period you've
 
 ## Cancel
 
-In **Settings › Billing**, an admin clicks **Cancel Subscription**. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period.
+In **Settings › Plans & billing**, an admin opens **Plans** and clicks **Cancel Subscription**, the small link at the bottom of the plans. A short form asks what went wrong; both the reasons and the message are optional. You can also choose to give the team a few days to put it right, and your plan stays as it is meanwhile. **Send and cancel** cancels the plan at the end of the current period.
 
 ## While the plan runs out
 
 A thin band at the top of every page reads **Your plan ends on** and the date. For a canceled free trial, it says the trial ends on that date and the plan won't start.
 
-An admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** in **Settings › Billing** does the same. Other members see a note to ask an admin.
+An admin can click **Keep my plan** in the band: the plan renews as before, and the band goes. **Reactivate Subscription** under **Plans** in **Settings › Plans & billing** does the same; while the plan runs out, the page opens on **Plans**. Other members see a note to ask an admin.
 
 The band's close button hides it in that browser tab. It comes back in a new tab, after the browser is closed, and when the plan is canceled to another date.
 

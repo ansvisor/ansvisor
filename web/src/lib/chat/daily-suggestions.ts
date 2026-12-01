@@ -236,11 +236,17 @@ export function dayIn(now: Date, zone: string): string {
 /**
  * The day a suggestion was sent, as "Oct 29", and whether that is the
  * person's today ("Today · Oct 29"), as the read dated it: not today when
- * it couldn't.
+ * it couldn't. The day is in `locale` (an Intl locale: intlLocaleOf the
+ * interface language), en-US when not given, the same on the server and in
+ * the browser.
  */
-export function sentDay(sentOn: string, today: string | null): { date: string; today: boolean } {
+export function sentDay(
+  sentOn: string,
+  today: string | null,
+  locale = 'en-US',
+): { date: string; today: boolean } {
   return {
-    date: formatMonthDay(`${sentOn}T00:00:00Z`, 'UTC'),
+    date: formatMonthDay(`${sentOn}T00:00:00Z`, 'UTC', locale),
     today: today === sentOn,
   };
 }

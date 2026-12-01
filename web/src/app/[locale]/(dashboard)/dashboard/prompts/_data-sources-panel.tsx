@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -13,6 +14,7 @@ import {
   Lock,
   Radar,
   Search,
+  ShoppingBag,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -49,9 +51,10 @@ type SourceState =
 interface Source {
   key: string;
   name: string;
+  /** What it adds, under prompts.dataSources.blurbs. */
   blurb: string;
   /** Official mark under web/public. Falls back to `icon` when absent. */
-  logo: string;
+  logo: string | null;
   icon: typeof Search;
   iconClass: string;
   state: SourceState;
@@ -61,12 +64,72 @@ interface Source {
    * plan, so it has a state to report but nothing to click.
    */
   connectable: boolean;
+  /** Where its Connect goes: Settings › Integrations, or a source's own panel there. */
+  href?: string;
+  /** Its Connect button's label, under prompts.dataSources; "connect" by default. */
+  connectLabel?: 'connect' | 'addFeed';
 }
 
 const SETTINGS_HREF = '/dashboard/settings?tab=integrations';
+/** Settings › Integrations with the product catalog's panel open. */
+const CATALOG_HREF = '/dashboard/settings/integrations?integration=product-catalog';
 
 /** Remembered across visits: a dismissed panel should stay dismissed. */
 const DISMISSED_KEY = 'aeo:suggestion-sources-dismissed';
+
+/** Told when the panel is hidden or brought back, so the "…" menu follows. */
+const SOURCES_EVENT = 'prompts:data-sources';
+
+/** Hidden in this visit, for a browser that keeps nothing (private windows). */
+let hiddenThisVisit = false;
+
+/** Whether this person hid the panel on this device. */
+export function dataSourcesDismissed(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (hiddenThisVisit) return true;
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** The panel's ×: hidden, and remembered on this device. */
+function hideDataSources(): void {
+  hiddenThisVisit = true;
+  try {
+    localStorage.setItem(DISMISSED_KEY, '1');
+  } catch {
+    // Remembered for this visit only.
+  }
+  window.dispatchEvent(new Event(SOURCES_EVENT));
+}
+
+/**
+ * Brings a hidden panel back: "Connect data sources" in the Prompts "…" menu
+ * (owner, 30 Nov 2026: once closed with ×, nothing brought it back). Any
+ * source added later (a store, say) shows in the same panel.
+ */
+export function showDataSources(): void {
+  hiddenThisVisit = false;
+  try {
+    localStorage.removeItem(DISMISSED_KEY);
+  } catch {
+    // Shown for this visit only.
+  }
+  window.dispatchEvent(new Event(SOURCES_EVENT));
+}
+
+/** Whether the panel is hidden, kept in step as it is hidden or brought back. */
+export function useDataSourcesDismissed(): boolean {
+  const [dismissed, setDismissed] = useState(dataSourcesDismissed);
+  useEffect(() => {
+    const follow = () => setDismissed(dataSourcesDismissed());
+    window.addEventListener(SOURCES_EVENT, follow);
+    return () => window.removeEventListener(SOURCES_EVENT, follow);
+  }, []);
+  return dismissed;
+}
 
 /**
  * The provider's own mark, falling back to a generic icon.
@@ -79,7 +142,7 @@ function SourceMark({ source }: { source: Source }) {
   const [failed, setFailed] = useState(false);
   const Icon = source.icon;
 
-  if (failed) return <Icon className={`h-4 w-4 shrink-0 ${source.iconClass}`} />;
+  if (failed || !source.logo) return <Icon className={`h-4 w-4 shrink-0 ${source.iconClass}`} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -98,17 +161,11 @@ export function DataSourcesPanel({
   /** undefined while loading, null when the read failed. */
   states: SuggestionSourceStates | null | undefined;
 }) {
+  const t = useTranslations('prompts.dataSources');
   // Read during the initial render rather than from an effect: setting it in
   // an effect dismisses on a second pass, so a previously hidden panel flashes
-  // into view before disappearing again.
-  const [dismissed, setDismissed] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    try {
-      return localStorage.getItem(DISMISSED_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
+  // into view before disappearing again. Brought back from the "…" menu.
+  const dismissed = useDataSourcesDismissed();
 
   const sources = useMemo<Source[] | null>(() => {
     // Ansvisor Cloud has every source's credentials, so the panel is known to
@@ -140,7 +197,7 @@ export function DataSourcesPanel({
       {
         key: 'gsc',
         name: 'Google Search Console',
-        blurb: 'See query and impression data to find high-opportunity prompts.',
+        blurb: 'gsc',
         logo: '/google-search-console.svg',
         icon: Search,
         iconClass: 'text-blue-500',
@@ -150,7 +207,7 @@ export function DataSourcesPanel({
       {
         key: 'ga',
         name: 'Google Analytics (GA4)',
-        blurb: 'Understand user intent and behaviour to uncover relevant prompts.',
+        blurb: 'ga',
         logo: '/google-analytics.svg',
         icon: BarChart3,
         iconClass: 'text-amber-500',
@@ -160,7 +217,7 @@ export function DataSourcesPanel({
       {
         key: 'dataforseo',
         name: 'DataForSEO',
-        blurb: 'Uncover keyword and SERP data to find content gaps.',
+        blurb: 'dataforseo',
         logo: '/dataforseo.svg',
         icon: Radar,
         iconClass: 'text-violet-500',
@@ -174,17 +231,32 @@ export function DataSourcesPanel({
                 : 'not_configured',
         connectable: false,
       },
+      // The product catalog, for a brand that sells online only (owner,
+      // 1 Dec 2026): a brand that doesn't never sees a store's source here.
+      ...(states?.catalog?.sellsOnline
+        ? [
+            {
+              key: 'catalog',
+              name: t('catalogName'),
+              blurb: 'catalog',
+              logo: null,
+              icon: ShoppingBag,
+              iconClass: 'text-emerald-600 dark:text-emerald-400',
+              state: states.catalog.synced
+                ? ('feeding' as const)
+                : states.catalog.connected
+                  ? ('awaiting_data' as const)
+                  : ('not_connected' as const),
+              connectable: true,
+              href: CATALOG_HREF,
+              connectLabel: 'addFeed' as const,
+            },
+          ]
+        : []),
     ];
-  }, [states]);
+  }, [states, t]);
 
-  const dismiss = useCallback(() => {
-    setDismissed(true);
-    try {
-      localStorage.setItem(DISMISSED_KEY, '1');
-    } catch {
-      // Preference just won't persist.
-    }
-  }, []);
+  const dismiss = useCallback(() => hideDataSources(), []);
 
   if (dismissed || sources === null) return null;
 
@@ -200,44 +272,49 @@ export function DataSourcesPanel({
   // it is the one doing the work. Dismissing it is the way to hide it.
 
   return (
-    <div className="relative rounded-lg border bg-muted/20 p-4">
+    // Owner (30 Nov 2026): tighter and tidier. The pitch is at most two lines
+    // and the privacy line one, in every language; the close button has its
+    // own gutter instead of sitting on the last card's corner.
+    <div className="relative rounded-lg border bg-muted/20 p-4 pe-12">
       <button
         type="button"
         onClick={dismiss}
-        aria-label="Hide data sources"
-        className="absolute end-3 top-3 rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={t('hide')}
+        className="absolute end-2.5 top-2.5 flex size-7 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <X className="h-4 w-4" />
+        <X className="size-4" />
       </button>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,17rem)_1fr]">
-        <div className="flex gap-3 pe-6">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-            <Sparkles className="h-4 w-4 text-primary" />
-          </span>
-          <div className="space-y-2">
-            <p className="text-sm font-medium leading-snug">Enable smarter prompt suggestions</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              Connect your data sources to surface the most valuable prompt opportunities.
-            </p>
-            <Link href={SETTINGS_HREF} className={buttonVariants({ size: 'sm' })}>
-              Connect data sources
-            </Link>
-            <p className="flex items-center gap-1.5 pt-1 text-[11px] text-muted-foreground">
-              <Lock className="h-3 w-3" />
-              Your data is secure and never shared.
-            </p>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <div className="flex items-center gap-3">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+              <Sparkles className="size-4 text-primary" />
+            </span>
+            <p className="text-sm font-medium leading-snug">{t('title')}</p>
           </div>
+          <p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground">{t('body')}</p>
+          <Link href={SETTINGS_HREF} className={`${buttonVariants({ size: 'sm' })} self-start`}>
+            {t('connectAll')}
+          </Link>
+          <p className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Lock className="size-3 shrink-0" />
+            <span className="truncate">{t('secure')}</span>
+          </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div
+          className={`grid gap-3 sm:grid-cols-2 ${visible.length > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+        >
           {visible.map((source) => (
             <div key={source.key} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
               <div className="flex items-center gap-2">
                 <SourceMark source={source} />
                 <span className="text-sm font-medium">{source.name}</span>
               </div>
-              <p className="flex-1 text-xs text-muted-foreground leading-relaxed">{source.blurb}</p>
+              <p className="flex-1 text-xs text-muted-foreground leading-relaxed">
+                {t(`blurbs.${source.blurb}`)}
+              </p>
               {/* As tall as Connect's button in every state, so a status
                   landing, whichever it is, moves nothing. */}
               <div className="flex min-h-8 items-center" data-source-status={source.state}>
@@ -246,19 +323,21 @@ export function DataSourcesPanel({
                 ) : source.state === 'unknown' ? null : source.state === 'feeding' ? (
                   <span className="flex items-center gap-1.5 text-xs font-medium text-green-600 dark:text-green-400">
                     <Check className="h-3.5 w-3.5" />
-                    {source.connectable ? 'Connected' : 'Enabled'}
+                    {source.connectable ? t('connected') : t('enabled')}
                   </span>
                 ) : source.state === 'awaiting_data' ? (
                   <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                     <Clock className="h-3.5 w-3.5" />
-                    Connected · first sync in progress
+                    {t('syncing')}
                   </span>
                 ) : !source.connectable ? null : (
                   <Link
-                    href={SETTINGS_HREF}
+                    href={source.href ?? SETTINGS_HREF}
                     className={`${buttonVariants({ variant: 'outline', size: 'sm' })} gap-1.5`}
                   >
-                    {source.state === 'connected_unmapped' ? 'Map property' : 'Connect'}
+                    {source.state === 'connected_unmapped'
+                      ? t('mapProperty')
+                      : t(source.connectLabel ?? 'connect')}
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 )}

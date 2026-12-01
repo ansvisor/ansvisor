@@ -1,8 +1,9 @@
 'use client';
 
 import { brandGoalText } from '@/lib/kpis/brand-goal';
+import { intlLocaleOf } from '@/lib/format';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useRouter } from '@/i18n/navigation';
 import { toast } from 'sonner';
@@ -205,6 +206,7 @@ export function ActionDrawer({
   const tTasks = useTranslations('actionCenter.actionTasks');
   const tTaskStatus = useTranslations('actionCenter.taskStatus');
   const tPriority = useTranslations('actionCenter.actionsPage.priority');
+  const locale = intlLocaleOf(useLocale());
 
   const router = useRouter();
   const [tab, setTab] = useState<DrawerTab>('overview');
@@ -1127,7 +1129,7 @@ export function ActionDrawer({
                   <div>
                     <p className="text-xs font-medium">{actionEventText(event, t, tTasks)}</p>
                     <p className="text-xs text-muted-foreground">
-                      {new Date(event.createdAt).toLocaleDateString('en-US', {
+                      {new Date(event.createdAt).toLocaleDateString(locale, {
                         month: 'short',
                         day: 'numeric',
                         hour: 'numeric',

@@ -53,6 +53,7 @@ import {
   pickPageCluster,
 } from './opportunity-page-focus.js';
 import { reopenStrengthened } from './opportunity-reopen.js';
+import { mentionsTopic, topicFocusInstruction, topicPages } from './opportunity-topic-focus.js';
 import {
   NIGHTLY_ANGLES,
   angleCandidates,
@@ -67,9 +68,12 @@ import {
 import {
   DECISIONS,
   MAX_SUPPORTING_ASSETS,
+  PAGE_NOTE_MAX,
   assetTypes,
   buildAssets,
   candidatePages,
+  consideredPages,
+  markChosen,
 } from './page-matching.js';
 import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-types.js';
 import { brandRulesSection } from './brand-rules.js';
@@ -101,7 +105,8 @@ Rules:
   - refresh: a listed page covers the need but is out of date (old year, old last-modified date, stale facts).
   - consolidate: two or more listed pages are each mainly about this same need, close to duplicates, and split its signals. Merge them into one. Pages of different kinds (a head-to-head comparison and a general list, a glossary entry and a guide) are not duplicates: pick the page closest to the need and expand or optimize it instead.
   - defend: the brand is already visible for this need and a listed page answers it. Keep it ahead of competitors.
-  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the AI rank tracker comparison with Google AI Overviews coverage".
+  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the pricing comparison page with a plan-by-plan feature table".
+  For each listed page the decision does not act on, add a pageNote: its P index and one plain sentence (under ${PAGE_NOTE_MAX} characters) on why it was set aside, for example "A pricing page: it never compares trackers." The marketing team reads these to see which pages were weighed. Leave pageNotes empty when no page is listed.
 - The opportunity is the primary asset above. Set assetType to what that content is: the content type, of those listed for the brand's site, that answers this need there.
 - Add supporting assets only when the data calls for them, up to ${MAX_SUPPORTING_ASSETS}, each a different piece of work. Owned ones are of the brand's content types too. For example: a comparison or alternatives page when people compare named products; a definition or FAQ page for a term the main content relies on; an earned third-party article when competitors are visible and the brand is not; a backlink when the brand's page exists but is not cited. Give each a short title saying what to make or do. Most opportunities need none or one.
 - Earned assets (third_party_article, backlink) live on other sites: set their channel to "earned", decision to "create" and pageIndexes to empty.
@@ -111,7 +116,7 @@ Rules:
 - When BRAND RULES are given, every opportunity follows them: shape it to fit a rule, and when no opportunity for a cluster can, write the closest one that does, never one against a rule.`;
 
 /** @param {string[]} types - what an asset can be on the brand's site (assetTypes) */
-function buildSchema(count, types) {
+export function buildSchema(count, types) {
   return z.object({
     opportunities: z
       .array(
@@ -133,6 +138,24 @@ function buildSchema(count, types) {
           pageIndexes: z
             .array(z.number())
             .describe('The P indexes of the existing pages the decision is about'),
+          pageNotes: z
+            .array(
+              z.object({
+                // A note that doesn't read is dropped on its own (consideredPages).
+                pageIndex: z.number().catch(-1).describe('The P index of a listed page'),
+                reason: z
+                  .string()
+                  .catch('')
+                  .describe(
+                    `One plain sentence, under ${PAGE_NOTE_MAX} characters, on why the page was set aside`,
+                  ),
+              }),
+            )
+            .optional()
+            // Notes are a trail, never a reason to lose the opportunity:
+            // missing or malformed ones read as none.
+            .catch(undefined)
+            .describe('Why each listed page the decision does not act on was set aside'),
           assetType: z.enum(types).describe('What the primary content is'),
           supportingAssets: z
             .array(
@@ -497,6 +520,8 @@ export async function generateContentOpportunities(
 
   const topicNames = new Map((topicsRes.data || []).map((t) => [t.id, t.name]));
   const topicName = (c) => (c.topic_id ? topicNames.get(c.topic_id) || null : null);
+  // A request for one topic keeps it as the subject (opportunity-topic-focus.js).
+  const focusTopic = topicId ? topicNames.get(topicId) || null : null;
   const clusterById = new Map(
     clusters.map((c) => [
       c.id,
@@ -703,13 +728,23 @@ export async function generateContentOpportunities(
     .sort((a, b) => b.opportunity_score - a.opportunity_score)
     .slice(0, EXISTING_SHOWN);
 
+  // A topic the brand is seen in none of the answers for is written on a
+  // page about that topic, else on a new page.
+  const unseenTopic = !!focusTopic && picked.every((cand) => !(cand.metrics.visibility > 0));
   // Each cluster's candidate pages, by the words its need shares with them.
   const pagesFor = new Map(
     picked.map((cand) => {
       const c = clusterById.get(cand.id);
       const basket = basketSummary([c.id], basketRows || []);
-      const need = [c.label, c.primary_intent, ...c.promptTexts, ...basket.top.map((q) => q.query)];
-      const pages = candidatePages(need.join(' '), pagesRes.data || []);
+      const need = [
+        focusTopic,
+        c.label,
+        c.primary_intent,
+        ...c.promptTexts,
+        ...basket.top.map((q) => q.query),
+      ].filter(Boolean);
+      const matched = candidatePages(need.join(' '), pagesRes.data || []);
+      const pages = unseenTopic ? topicPages(matched, focusTopic) : matched;
       // The page asked about leads, so the model can work on it ([P0]).
       return [
         cand.id,
@@ -766,15 +801,15 @@ Existing opportunities in other topics:
 ${shown.map((o, i) => `[E${i}] ${o.title} (topic: ${topicName(clusterById.get(o.cluster_id)) || 'none'})`).join('\n') || 'none'}
 
 ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
-    focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''
-  }${
+    focusTopic ? `${topicFocusInstruction({ name: focusTopic, unseen: unseenTopic })}\n\n` : ''
+  }${focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''}${
     idea
       ? `The user asked for ideas around: "${idea.slice(0, IDEA_MAX_LENGTH)}". Shape the opportunities toward it wherever the clusters' prompts allow; never invent a need the data doesn't show.\n\n`
       : ''
   }Year rule for titles and descriptions:
 ${yearRule()}
 
-Write every title and description in ${getLanguageName(brand.language)}.`;
+Write every title, description and page note in ${getLanguageName(brand.language)}.`;
 
   onProgress?.({ phase: 'analyzing', message: 'Generating opportunities with AI...' });
   const { object } = await generateObject({
@@ -845,6 +880,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
             // The decision, its pages and the assets stay as first made.
             ...(target.targetPages ? { targetPages: target.targetPages } : {}),
             ...(target.assets ? { assets: target.assets } : {}),
+            ...(target.consideredPages ? { consideredPages: target.consideredPages } : {}),
           },
           updated_at: new Date().toISOString(),
         })
@@ -866,6 +902,11 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
       );
       continue;
     }
+    // Asked for a topic: one whose title is about something else isn't it.
+    if (focusTopic && !mentionsTopic(opp.title, focusTopic)) {
+      logger.info({ brandId, topicId }, '[opportunities] one off the topic asked for skipped');
+      continue;
+    }
     const sameAs = sameTitleAs(opp.title, [...openTitles, ...inserts.map((row) => row.title)]);
     if (sameAs) {
       logger.info({ brandId }, '[opportunities] one repeating an open one in other words skipped');
@@ -873,6 +914,10 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
     }
 
     const c = clusterById.get(cand.id);
+    // The pages weighed and why (#2394), taken before buildAssets: an
+    // unusable decision there falls back to create with no pages, and the
+    // trail of what was considered has to survive that.
+    const considered = consideredPages(pagesFor.get(cand.id), opp.pageNotes, clean);
     const assets = buildAssets(
       {
         type: opp.assetType,
@@ -908,6 +953,7 @@ Write every title and description in ${getLanguageName(brand.language)}.`;
         }),
         targetPages: primary.pages,
         assets,
+        ...(considered.length ? { consideredPages: markChosen(considered, primary.pages) } : {}),
         ...(alternativeOf || cand.angleOf
           ? {
               alternativeOf: {

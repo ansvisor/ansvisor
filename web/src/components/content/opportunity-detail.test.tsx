@@ -253,6 +253,40 @@ describe('the brief quota without an active plan', () => {
   });
 });
 
+describe("the panel's words come from the messages (2026-11-30)", () => {
+  it('shows the score, intent and brief from en.json, so a language can translate them', async () => {
+    content.getOpportunity.mockResolvedValue({
+      ...OPPORTUNITY,
+      sourceData: { intent: 'how-to' },
+      brief: {
+        suggestedTitle: 'Office coffee subscriptions',
+        contentType: 'how-to',
+        targetWordCount: 1200,
+        outline: [{ heading: 'Why subscribe', keyPoints: ['Less waste'] }],
+        targetKeywords: ['office coffee'],
+        competitorInsights: 'Rivals list prices.',
+        callToAction: 'Start a trial',
+      },
+    });
+    await render(false);
+    const text = container.textContent ?? '';
+    expect(text).toContain('Score: 74');
+    expect(text).toContain(messages.content.detail.intents.howTo);
+    expect(text).toContain('Content Brief');
+    expect(text).toContain('~1,200 words');
+    expect(text).toContain('CTA');
+    expect(text).toContain('Brief Outline');
+    expect(text).toContain('Competitor Insights');
+  });
+
+  it('shows the briefs left this period', async () => {
+    content.getBriefQuota.mockResolvedValue({ used: 3, limit: 10, remaining: 7 });
+    await render(false);
+    expect(container.textContent).toContain('No Content Brief Yet');
+    expect(container.textContent).toContain('7/10 briefs remaining this billing period');
+  });
+});
+
 describe("the opportunity panel's costly AI work", () => {
   const labels = () =>
     [...document.body.querySelectorAll('button, [role="menuitem"]')].map((el) =>

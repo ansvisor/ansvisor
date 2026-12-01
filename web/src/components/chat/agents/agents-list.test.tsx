@@ -75,10 +75,10 @@ const fetchMock = vi.fn(async (url: string, init?: RequestInit) => answer(url, i
 async function settle() {
   await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
 }
-async function render(role: TeamRole = 'manager') {
+async function render(role: TeamRole = 'manager', locale = 'en') {
   await act(async () => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <RoleProvider role={role}>
           <AgentCenter now={NOW} timeZone="UTC" />
         </RoleProvider>
@@ -190,6 +190,13 @@ describe('AgentsList (Agent Center › Your agents)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('writes the next and last run in the interface language', async () => {
+    await render('manager', 'tr');
+    const [first] = cards();
+    expect(cell(first, 'nextRun')).toBe('Next runPzt 09:00');
+    expect(cell(first, 'lastRun')).toContain('Today 09:14');
   });
 
   it("shows each card's state, skills, triggers, next run, scope, last run and outcomes", async () => {
@@ -566,8 +573,10 @@ describe('Action Center › Agents', () => {
     expect(container.querySelector('[data-slot="agents-count"]')?.textContent).toBe('4');
     expect(cards()).toHaveLength(2);
     // Ask Chat to make one only fills Chat's box: the person reads it and sends it.
+    // An icon named on hover (the redesign's header), named for screen readers too.
     const ask = action('agents.askChat')[0];
-    expect(ask.textContent).toBe('Ask Chat to make one');
+    expect(ask.textContent).toBe('');
+    expect(ask.getAttribute('aria-label')).toBe('Ask Chat to make one');
     expect(ask.getAttribute('href')).toBe(
       `/dashboard/chat?${new URLSearchParams({
         compose:

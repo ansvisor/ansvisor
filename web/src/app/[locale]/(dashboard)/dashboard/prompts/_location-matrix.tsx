@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Clock, Lock, MoreHorizontal, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -156,6 +156,7 @@ export function LocationPending({
 }) {
   const t = useTranslations('prompts.locations');
   const tWaiting = useTranslations('prompts.waiting');
+  const locale = useLocale();
   const countries = useTrackingCountries();
   const firstRun = useFirstRun();
   const tipId = useId();
@@ -189,7 +190,7 @@ export function LocationPending({
       ? tWaiting('cellTip')
       : !region && state === 'pending'
         ? t('promptPendingTip')
-        : t(`${state}Tip`, { location: region ? regionLabel(region) : '' });
+        : t(`${state}Tip`, { location: region ? regionLabel(region, locale) : '' });
   // Why, on hover and on keyboard focus; and for a screen reader, as the
   // label's description.
   return (
@@ -243,6 +244,7 @@ export function LocationMatrix({
   rows,
   pageRows,
   window,
+  compactText = false,
   onOpenCell,
   onTrack,
   onStopTracking,
@@ -255,6 +257,11 @@ export function LocationMatrix({
   pageRows: Prompt[];
   /** The table's window. */
   window: { from: string; to?: string };
+  /**
+   * The table's Full text | Compact choice: the prompt wraps in full, or is
+   * cut at two lines with the whole text in the cell's title.
+   */
+  compactText?: boolean;
   onOpenCell: (promptId: string, region: string) => void;
   /** Adds the location to the prompt; undefined for members who can't edit. */
   onTrack?: (prompt: Prompt, region: string) => void;
@@ -268,6 +275,7 @@ export function LocationMatrix({
 }) {
   const t = useTranslations('prompts.locations');
   const tAdd = useTranslations('prompts.addLocations');
+  const locale = useLocale();
   const [metric, setMetric] = useState<LocationMetric>('visibility');
   const allRegions = matrixLocations(rows);
   const regions = allRegions.slice(0, MATRIX_REGIONS);
@@ -349,7 +357,7 @@ export function LocationMatrix({
   const insights = matrixInsights(matrix, rows, regions);
   const shown = (v: number) =>
     metric === 'position' ? `#${v.toFixed(1)}` : formatNumber(Math.round(v));
-  const label = (r: string) => `${regionFlag(r)} ${regionLabel(r)}`.trim();
+  const label = (r: string) => `${regionFlag(r)} ${regionLabel(r, locale)}`.trim();
 
   return (
     <div className="space-y-4 pt-2">
@@ -420,9 +428,9 @@ export function LocationMatrix({
             <p className="text-xs text-muted-foreground">
               {t('widestBody', {
                 low: insights.widest.low,
-                lowAt: regionLabel(insights.widest.lowAt),
+                lowAt: regionLabel(insights.widest.lowAt, locale),
                 high: insights.widest.high,
-                highAt: regionLabel(insights.widest.highAt),
+                highAt: regionLabel(insights.widest.highAt, locale),
               })}
             </p>
           </div>
@@ -442,13 +450,13 @@ export function LocationMatrix({
                     <DropdownMenu>
                       <DropdownMenuTrigger
                         className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
-                        aria-label={t('columnMenu', { location: regionLabel(r) })}
+                        aria-label={t('columnMenu', { location: regionLabel(r, locale) })}
                       >
                         <MoreHorizontal className="h-3.5 w-3.5" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-56">
                         <DropdownMenuItem onClick={() => onStopTracking(null, r)}>
-                          {t('stopColumn', { location: regionLabel(r) })}
+                          {t('stopColumn', { location: regionLabel(r, locale) })}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -501,8 +509,19 @@ export function LocationMatrix({
             );
             return (
               <TableRow key={p.id}>
-                <TableCell className="max-w-[320px] ps-6 text-sm font-medium">
-                  <span className="line-clamp-2" title={p.text}>
+                {/* Pinned on the left (stickyFirstColumn), never narrower than 320px. */}
+                <TableCell
+                  className="ps-6 text-sm font-medium"
+                  title={compactText ? p.text : undefined}
+                  data-prompt-cell
+                >
+                  <span
+                    data-prompt-text={compactText ? 'compact' : 'full'}
+                    className={cn(
+                      'block min-w-[320px] wrap-break-word whitespace-normal',
+                      compactText && 'line-clamp-2',
+                    )}
+                  >
                     {p.text}
                   </span>
                 </TableCell>
@@ -514,7 +533,7 @@ export function LocationMatrix({
                 {regions.map((r, i) => {
                   const cell = matrix[p.id]?.[r];
                   const v = values[i];
-                  const where = regionLabel(r);
+                  const where = regionLabel(r, locale);
                   if (!p.regions.includes(r)) {
                     return (
                       <TableCell key={r} className="px-1 py-1.5">

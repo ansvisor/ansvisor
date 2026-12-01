@@ -185,6 +185,53 @@ describe('What a Track uses on the Query Fan-out tab (UX-01)', () => {
   });
 });
 
+describe("the tab's header: one short line, the full text in an ⓘ", () => {
+  const info = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="About Query Fan-out"]')!;
+  const description = () =>
+    document.getElementById(info().getAttribute('aria-describedby')!)!.textContent;
+  const intro = () => container.querySelector('[data-fanout-intro]')!.textContent;
+  const tip = () => document.querySelector('[data-slot="tooltip-content"]')?.textContent;
+  const openTip = async () => {
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+      info().focus();
+    });
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 300)));
+  };
+  const source =
+    "Perplexity is no longer tracked and Bing AI Mode doesn't share its searches, so these come from ChatGPT only, which shares them on some days. There are fewer of them than before.";
+
+  it('words each view in one short line, and keeps every sentence of the long text in the ⓘ', async () => {
+    // render() ends on High frequency.
+    await render(false);
+    expect(intro()).toBe(
+      'The sub-queries answer engines ran most often (last 7 days), observed, never predicted. Track any of them with +.',
+    );
+    const frequencyLong =
+      'The sub-queries answer engines actually ran while building your answers (last 7 days) — observed, never predicted. Sorted by how often they were searched. Track any of them with the + to measure its own visibility.';
+    expect(description()).toBe(`${frequencyLong} ${source}`);
+    await openTip();
+    expect(tip()).toBe(`${frequencyLong}${source}`);
+    // The long text is no longer a paragraph on the page.
+    const paragraphs = [...container.querySelectorAll('[data-slot="card-header"] p')];
+    expect(paragraphs.map((p) => p.textContent).join(' ')).not.toContain('Sorted by how often');
+    expect(paragraphs.map((p) => p.textContent).join(' ')).not.toContain('Perplexity');
+
+    const byPrompt = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'By prompt',
+    )!;
+    await act(async () => byPrompt.click());
+    expect(intro()).toBe(
+      'Your tracked prompts, grouped by the sub-queries their answers actually triggered. Expand a prompt to see its fan-out.',
+    );
+    expect(description()).toBe(
+      'Your tracked prompts grouped by the sub-queries their answers actually triggered — expand a prompt to see its observed fan-out. "Answers with fan-out" is how many of that prompt’s tracked answers ran a live search at all. ' +
+        source,
+    );
+  });
+});
+
 describe('intentKey', () => {
   it('keys a sub-query as the server caches its intent', async () => {
     const { intentKey } = await import('./_fanout-tab');

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { Plus, Send } from 'lucide-react';
@@ -84,7 +84,7 @@ import { BulkSendDialog } from './_bulk-send-dialog';
 import { readCmsSources } from '@/lib/content/cms-sources';
 import { LibraryExportMenu, useLibraryExport } from './_library-export';
 import { LibraryTable, type LibraryRowActions, type LibrarySelection } from './_library-table';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { ContentHeader } from '@/components/content/content-header';
 
 /** A read of the brand's drafts: null until it comes back. */
 interface LibraryRead {
@@ -107,6 +107,7 @@ interface LibraryRead {
  */
 export default function ContentLibraryPage() {
   const t = useTranslations('contentEditor.library');
+  const tNav = useTranslations('nav');
   const tMadeIn = useTranslations('contentEditor.library.madeIn');
   const router = useRouter();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
@@ -535,10 +536,18 @@ export default function ContentLibraryPage() {
       : null,
   );
 
+  // Content's header: its title, this page's line, and the tabs row.
+  const header = (actions?: ReactNode) => (
+    <ContentHeader page={tNav('contentLibrary')} subtitle={t('description')} actions={actions} />
+  );
+
   if (!activeBrandId) {
     return (
-      <div className="flex min-h-[400px] items-center justify-center">
-        <p className="text-muted-foreground">{t('selectBrand')}</p>
+      <div className="space-y-6">
+        {header()}
+        <div className="flex min-h-[400px] items-center justify-center">
+          <p className="text-muted-foreground">{t('selectBrand')}</p>
+        </div>
       </div>
     );
   }
@@ -566,28 +575,23 @@ export default function ContentLibraryPage() {
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-sm text-muted-foreground">{t('description')}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <LibraryExportMenu
-              disabled={listed.length === 0}
-              exporting={exporting}
-              onExport={(format) => void exportList(listed, tab, format)}
-            />
-            <Button
-              className="gap-2"
-              onClick={guard(() => setStarting(true), { action: tActions('createContent') })}
-            >
-              <Plus className="h-4 w-4" />
-              {t('newContent')}
-            </Button>
-          </div>
-        </div>
-      </HeaderWithAiUsage>
+      {/* At the tabs' right: Export as an icon named on hover, then New content, the one word button. */}
+      {header(
+        <>
+          <LibraryExportMenu
+            disabled={listed.length === 0}
+            exporting={exporting}
+            onExport={(format) => void exportList(listed, tab, format)}
+          />
+          <Button
+            className="ms-1 gap-2"
+            onClick={guard(() => setStarting(true), { action: tActions('createContent') })}
+          >
+            <Plus className="h-4 w-4" />
+            {t('newContent')}
+          </Button>
+        </>,
+      )}
       <NewContentDialog
         open={starting}
         onOpenChange={setStarting}
@@ -616,7 +620,7 @@ export default function ContentLibraryPage() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="flex flex-col items-start gap-3">
         <Tabs value={tab} onValueChange={(v) => changeTab(v as LibraryTab)}>
           <TabsList variant="line" aria-label={t('tabsLabel')}>
             {LIBRARY_TABS.map((id) => (
@@ -627,8 +631,9 @@ export default function ContentLibraryPage() {
             ))}
           </TabsList>
         </Tabs>
-        {/* On the tabs' line when they fit, else on their own, on the right. */}
-        <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+        {/* Under the tabs, from the start of the line (owner, 30 Nov 2026): read
+            first, where the eye starts, rather than pushed to the far side. */}
+        <div className="flex flex-wrap items-center gap-2">
           {/* Once a page of the brand's was sent, or while the URL names one. */}
           {(anySent || sent !== 'all') && (
             <Select
@@ -642,7 +647,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={t('lastSend.label')}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SEND_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`lastSend.${filter}`)}
@@ -663,7 +668,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={tMadeIn('label')} data-action="library.madeIn">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {MADE_IN_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {tMadeIn(filter)}
@@ -683,7 +688,7 @@ export default function ContentLibraryPage() {
             <SelectTrigger size="sm" aria-label={t('created.label')}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent align="end">
+            <SelectContent align="start">
               {CREATED_RANGES.map((range) => (
                 <SelectItem key={range} value={range}>
                   {t(`created.${range}`)}
@@ -703,7 +708,7 @@ export default function ContentLibraryPage() {
               <SelectTrigger size="sm" aria-label={t('shopping.label')}>
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent align="end">
+              <SelectContent align="start">
                 {SHOPPING_FILTERS.map((filter) => (
                   <SelectItem key={filter} value={filter}>
                     {t(`shopping.filters.${filter}`)}

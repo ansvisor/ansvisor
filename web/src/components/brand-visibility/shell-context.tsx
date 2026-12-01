@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import type { ArrivingRun } from '@/components/first-run/first-run-empty-state';
 import type { TrackingWindow } from '@/lib/actions/tracking';
 import { NO_READ_CACHE, readKey, type ReadCache } from './read-cache';
 
@@ -17,12 +18,22 @@ export interface BrandVisibilityShell {
    */
   actionsSlot: HTMLElement | null | undefined;
   /**
+   * Where the tab's date range goes (TabDateRange): on the tabs' row, before
+   * the actions. Null and undefined as for `actionsSlot`.
+   */
+  dateRangeSlot: HTMLElement | null | undefined;
+  /**
    * Bumped while a run brings answers in (about every 10 s), when it ends,
    * and when a daily run seen going finishes: the Overview reads again, quietly.
    */
   refreshes: number;
   /** A run this browser started is going. */
   isRunning: boolean;
+  /**
+   * Answers are on their way: a run goes on (this browser's or the ledger's).
+   * A tab with nothing to show says so (AnswersArrivingNote), not "No data".
+   */
+  arriving: boolean;
   /** Run All, for admins and managers on a self-hosted install; absent otherwise. */
   runAll?: () => void;
   /** Test a single prompt, as Run All. */
@@ -44,8 +55,10 @@ const noop = () => {};
 
 const OUTSIDE: BrandVisibilityShell = {
   actionsSlot: undefined,
+  dateRangeSlot: undefined,
   refreshes: 0,
   isRunning: false,
+  arriving: false,
   reportRunWindow: noop,
   reportData: noop,
   cache: NO_READ_CACHE,
@@ -56,6 +69,17 @@ export const BrandVisibilityShellContext = createContext<BrandVisibilityShell>(O
 
 export function useBrandVisibilityShell(): BrandVisibilityShell {
   return useContext(BrandVisibilityShellContext);
+}
+
+/**
+ * The run bringing answers in, as far as it is known (how many are in of
+ * those expected, about how long is left), apart from the shell's context:
+ * it changes with every poll, and only the notes that show it re-render.
+ */
+export const AnswersArrivingContext = createContext<ArrivingRun | null>(null);
+
+export function useAnswersArriving(): ArrivingRun | null {
+  return useContext(AnswersArrivingContext);
 }
 
 /**

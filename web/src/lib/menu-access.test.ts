@@ -7,18 +7,22 @@ import {
   ADS_SECTIONS,
   ALWAYS_ON_SECTION,
   CHAT_AGENTIC_SECTIONS,
+  CONNECT_AI_APPS_SECTION,
   MENU_SECTIONS,
+  MENU_SECTION_ENTRIES,
   WORK_AREAS,
   WORK_AREAS_RESET_AT,
   WORK_AREA_IDS,
   cleanMenuSections,
   hiddenMenuSections,
   hiddenWithWorkAreas,
+  isWorkAreaSection,
   menuOfProfile,
   menuSectionEntries,
   menuSectionOf,
   menuSectionsFor,
   readRoleHidden,
+  showsConnectAiApps,
   workAreaSections,
   workAreasOf,
   type MenuAccess,
@@ -62,6 +66,8 @@ describe('MENU_SECTIONS', () => {
       'content',
       'audit',
       'reports',
+      // The foot of the menu: the Connect AI apps (MCP) button.
+      CONNECT_AI_APPS_SECTION,
     ]);
     expect(MENU_SECTIONS).toEqual(
       expect.arrayContaining(['agent', 'content', 'audit', 'insights', 'shopping', 'reports']),
@@ -87,7 +93,13 @@ describe('MENU_SECTIONS', () => {
       menuSectionEntries(dashboardNav.flatMap((group) => group.items)).find(
         (entry) => entry.section === 'shopping',
       ),
-    ).toEqual({ section: 'shopping', title: 'Product Visibility', icon: ShoppingBag });
+    ).toEqual({
+      section: 'shopping',
+      title: 'Product Visibility',
+      icon: ShoppingBag,
+      // A tab of Visibility, named Products there.
+      tab: { of: 'Visibility', title: 'Products' },
+    });
     expect(hidden({ roleHidden: ['mentions'] })).toEqual(['mentions']);
   });
 
@@ -111,6 +123,52 @@ describe('MENU_SECTIONS', () => {
     for (const area of WORK_AREAS) {
       for (const section of area.sections) expect(MENU_SECTIONS).toContain(section);
     }
+  });
+});
+
+// Connect AI apps (MCP), the button at the foot of the menu: a section a role
+// or a person can have off their menu, saved by its name like any other.
+// Off, only the button goes; MCP itself is no menu's to hide.
+describe('Connect AI apps', () => {
+  it('is the last section, with its own line where the sections are listed', () => {
+    expect(MENU_SECTIONS.at(-1)).toBe(CONNECT_AI_APPS_SECTION);
+    expect(MENU_SECTION_ENTRIES.at(-1)).toMatchObject({
+      section: 'connect-ai-apps',
+      title: 'Connect AI apps (MCP)',
+    });
+    expect(MENU_SECTION_ENTRIES.map((entry) => entry.section)).toEqual(MENU_SECTIONS);
+    // Every workspace has it, Chat and Ads on or off.
+    for (const chat of [false, true]) {
+      for (const ads of [false, true]) {
+        expect(menuSectionsFor(chat, ads)).toContain(CONNECT_AI_APPS_SECTION);
+      }
+    }
+  });
+
+  it('is saved and hidden like any section, by roles and by people', () => {
+    expect(cleanMenuSections(['connect-ai-apps', 'content'])).toEqual([
+      'content',
+      'connect-ai-apps',
+    ]);
+    expect(hidden({ roleHidden: ['connect-ai-apps'] })).toEqual(['connect-ai-apps']);
+    expect(hidden({ roleHidden: ['connect-ai-apps'], shown: ['connect-ai-apps'] })).toEqual([]);
+    expect(hidden({ hidden: ['connect-ai-apps'] })).toEqual(['connect-ai-apps']);
+    // Nobody takes it off an admin's menu.
+    expect(hidden({ role: 'admin', roleHidden: ['connect-ai-apps'] })).toEqual([]);
+  });
+
+  it('is in no work area, so picking work areas never takes it off', () => {
+    expect(isWorkAreaSection(CONNECT_AI_APPS_SECTION)).toBe(false);
+    for (const area of WORK_AREAS) {
+      expect(hidden({ workAreas: [area.id] })).not.toContain(CONNECT_AI_APPS_SECTION);
+    }
+    expect(isWorkAreaSection('content')).toBe(true);
+  });
+
+  it('shows the button unless the menu leaves its section out', () => {
+    expect(showsConnectAiApps(new Set())).toBe(true);
+    expect(showsConnectAiApps(new Set(['content']))).toBe(true);
+    expect(showsConnectAiApps(new Set(['connect-ai-apps']))).toBe(false);
   });
 });
 

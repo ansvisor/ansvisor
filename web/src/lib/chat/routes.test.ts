@@ -22,6 +22,14 @@ describe('routeRegistry', () => {
       name: 'AI Providers',
       section: 'Settings',
     });
+    expect(routeById('settings/language', routes)).toMatchObject({
+      name: 'Language & time',
+      section: 'Settings',
+    });
+    expect(routeById('settings/appearance', routes)).toMatchObject({
+      name: 'Appearance',
+      section: 'Settings',
+    });
     expect(routeById('action-center/signals')).toMatchObject({
       name: 'Signals',
       section: 'Action Center',
@@ -152,8 +160,9 @@ describe('routeRegistry', () => {
       href: '/dashboard/insights?range=30d',
       applied: [{ key: 'range', value: '30d' }],
     });
+    // Competitors offers the Overview's presets, 24h among them, and no platform.
     expect(hrefWithFilters(routeById('competitors')!, { range: '24h', platform: 'x' }).href).toBe(
-      '/dashboard/competitors',
+      '/dashboard/competitors?preset=24h',
     );
     // A platform the pages don't filter by isn't set.
     expect(hrefWithFilters(insights, { platform: 'javascript:alert(1)' }).href).toBe(
@@ -187,6 +196,9 @@ describe('routeRequest', () => {
 
   it('takes the longest name it finds: Prompts Insights over Insights', () => {
     expect(to('open prompt insights')).toBe('/dashboard/prompts/insights');
+    // Its name since 2026-11-30.
+    expect(to('open prompt volumes')).toBe('/dashboard/prompts/insights');
+    expect(to('take me to volumes')).toBe('/dashboard/prompts/insights');
     expect(to('open content plan')).toBe('/dashboard/content/plan');
   });
 
@@ -196,8 +208,10 @@ describe('routeRequest', () => {
     expect(routeRequest('open plan', routeRegistry({ cloud: false }))?.route.id).toBe(
       'content/plan',
     );
-    // Visibility's address, or Prompts › Insights.
-    expect(to('open insights')).toBeNull();
+  });
+
+  it('takes "insights" alone to Visibility, now Prompts › Insights is Volumes', () => {
+    expect(to('open insights')).toBe('/dashboard/insights');
   });
 
   it('opens no address it was given, only pages it knows', () => {

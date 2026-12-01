@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
+  Banknote,
   Flag,
   Globe,
   LayoutGrid,
@@ -19,11 +20,10 @@ import {
   type TrafficSources,
   type TrafficSummary,
 } from '@/lib/actions/traffic';
-import { formatNumber } from '@/lib/format';
-import { LOW_SAMPLE_VISITS, visitChange, type VisitChange } from '@/lib/traffic-change';
+import { formatNumber, intlLocaleOf } from '@/lib/format';
+import { LOW_SAMPLE_VISITS, visitChange } from '@/lib/traffic-change';
 import {
   formatGoogleDays,
-  formatPctChange,
   formatRatio,
   formatShare,
   gscLatestDays,
@@ -34,10 +34,14 @@ import { getPlatformName, isNamedPlatform } from '@/lib/traffic-platforms';
 import { googleSourceStatus, TRAFFIC_SECTION_SOURCES } from '@/lib/traffic-sources';
 import { MetricCard } from '../(brand-visibility)/insights/_kpi-cards';
 import { SummaryLine } from './_summary-line';
-import type { Change } from '../(brand-visibility)/insights/kpi-format';
 import { SourceKpiCard } from './_source-gate';
 import { getTrafficGoogleTotals } from '@/lib/traffic-reads';
+import { fromKeptRead } from '@/lib/traffic-read-cache';
 import { useRangeReady } from './_range-ready';
+import type { Change } from '../(brand-visibility)/insights/kpi-format';
+import { AiValueCard, AiValueSection, useChangeDelta } from './_ai-value';
+import { aiValueMode } from '@/lib/traffic-ai-value';
+import { utcDay } from '@/lib/dates';
 
 // Four in a row from 1,100px, two below (spec §3.2), one on a phone. In rem,
 // so Tailwind orders it after sm: (a px breakpoint would sort before it).
@@ -49,17 +53,6 @@ type GaTotals = NonNullable<TrafficGoogleTotals['ga']>;
 
 /** A Google card while its numbers load, or when they failed to. */
 const PENDING: CardBody = { value: '—' };
-
-/** A count's change as a card shows it: none, "new", "Low sample", or a %. */
-function useChangeDelta() {
-  const t = useTranslations('traffic.change');
-  return (change: VisitChange): Change | null => {
-    if (change.kind === 'none') return null;
-    if (change.kind === 'new') return { text: t('new'), tone: 'good' };
-    if (change.kind === 'low') return { text: t('lowSample'), tone: 'neutral' };
-    return { text: formatPctChange(change.pct), tone: change.pct > 0 ? 'good' : 'bad' };
-  };
-}
 
 /** A link-styled button inside a card's sub-line. */
 function SubAction({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -101,6 +94,8 @@ export function TrafficKpis({
   onRangeChange,
   rangeLabel,
   queriesRevision = 0,
+  conversionsOn = false,
+  valueActions,
 }: {
   brandId: string;
   dateWindow: TrafficDateWindow;
@@ -120,10 +115,19 @@ export function TrafficKpis({
   rangeLabel: string;
   /** Bumped when Google queries were tracked: the summary line counts them again. */
   queriesRevision?: number;
+  /**
+   * The brand has conversions from AI visits on: the first card reads the
+   * snippet's and Shopify's orders and conversions even without Analytics.
+   */
+  conversionsOn?: boolean;
+  /** The "Revenue from AI" table's export buttons. */
+  valueActions?: ReactNode;
 }) {
   const t = useTranslations('traffic.kpis');
   const tVisits = useTranslations('traffic.visits');
   const tPlatforms = useTranslations('traffic.platforms');
+  const tValue = useTranslations('traffic.aiValue');
+  const locale = intlLocaleOf(useLocale());
   const delta = useChangeDelta();
 
   const sourceReady = (state: TrafficSources['ga'] | undefined) =>
@@ -131,25 +135,46 @@ export function TrafficKpis({
   const gaReady = sourceReady(sources?.ga);
   const gscReady = sourceReady(sources?.gsc);
   const latestDays = gscLatestDays(preset);
-  const key = [brandId, dateWindow.dateFrom, dateWindow.dateTo, gaReady, gscReady, latestDays].join(
-    '|',
-  );
+  const key = [
+    brandId,
+    dateWindow.dateFrom,
+    dateWindow.dateTo,
+    gaReady,
+    gscReady,
+    latestDays,
+    conversionsOn,
+  ].join('|');
+  const reads = gaReady || gscReady || conversionsOn;
   // The loaded totals carry the request they answer, as on the GA card, so
   // no loading flag is reset inside the effect. Totals for another range
   // show as "—" until the new ones arrive, and AI share of traffic waits for
   // the summary too: it divides one range's visits by the same range's
   // sessions, and either one from the old range would give a wrong share.
+  // Back on its tab, it starts on what it read a moment ago (traffic-read-cache.ts).
   const [loaded, setLoaded] = useState<{ key: string; totals: TrafficGoogleTotals | null } | null>(
-    null,
+    () =>
+      reads
+        ? fromKeptRead(
+            'googleTotals',
+            [
+              brandId,
+              dateWindow,
+              { ga: gaReady, gsc: gscReady, gscLatestDays: latestDays, value: true },
+            ],
+            (totals: TrafficGoogleTotals) => ({ key, totals }),
+          )
+        : null,
   );
 
   useEffect(() => {
-    if (!gaReady && !gscReady) return;
+    if (!reads) return;
     let cancelled = false;
     getTrafficGoogleTotals(brandId, dateWindow, {
       ga: gaReady,
       gsc: gscReady,
       gscLatestDays: latestDays,
+      // What AI visits are worth, in the same read (the first card and the section).
+      value: true,
     })
       .then((totals) => {
         if (!cancelled) setLoaded({ key, totals });
@@ -162,8 +187,8 @@ export function TrafficKpis({
     return () => {
       cancelled = true;
     };
-  }, [brandId, dateWindow, gaReady, gscReady, latestDays, key]);
-  useRangeReady('kpis', (!gaReady && !gscReady) || loaded?.key === key);
+  }, [brandId, dateWindow, gaReady, gscReady, latestDays, key, reads]);
+  useRangeReady('kpis', !reads || loaded?.key === key);
 
   const totalVisits = summary?.totalVisits ?? 0;
   const totalVisitsPrev = summary?.totalVisitsPrev ?? 0;
@@ -182,6 +207,15 @@ export function TrafficKpis({
   const totals = loaded?.key === key ? loaded.totals : null;
   const ga = totals?.ga ?? null;
   const gsc = totals?.gsc ?? null;
+  // What AI visits are worth: undefined while it loads, null when it failed.
+  const value = loaded?.key === key ? (loaded.totals?.value ?? null) : undefined;
+  // Analytics counts when it's connected, or when its state couldn't be read.
+  const valueMode = value ? aiValueMode(value, { gaConnected: gaReady }) : null;
+  const valueRange = {
+    since: utcDay(dateWindow.dateFrom) ?? null,
+    until: utcDay(dateWindow.dateTo) ?? new Date().toISOString().slice(0, 10),
+    label: rangeLabel,
+  };
 
   /** A Google card's compact state while its source has no data yet; null once it has. */
   const gate = (section: keyof typeof TRAFFIC_SECTION_SOURCES, card: CardHead) => {
@@ -203,6 +237,29 @@ export function TrafficKpis({
   const fromGa = (fill: (totals: GaTotals) => CardBody): CardBody =>
     !ga ? PENDING : ga.sessions === 0 ? { value: '—', sub: t('noRangeData') } : fill(ga);
 
+  const aiRevenue = {
+    label: tValue('aiRevenue'),
+    tooltip: tValue('aiRevenueTip'),
+    icon: Banknote,
+  };
+  // Without Analytics, the connect card, unless the snippet's orders or
+  // conversions give the first card something to show.
+  const revenueGate = gate('aiRevenue', aiRevenue);
+  const valueCard =
+    revenueGate &&
+    (value === undefined ? !conversionsOn : valueMode === null || valueMode === 'none') ? (
+      revenueGate
+    ) : (
+      <AiValueCard
+        value={value}
+        mode={valueMode}
+        range={valueRange}
+        gaConnected={gaReady}
+        // The page's visits are the snippet's alone when Analytics filled no day.
+        snippetVisits={summary && analyticsDays === 0 ? totalVisits : null}
+      />
+    );
+
   const aiShare = { label: t('aiShare'), tooltip: t('aiShareTip'), icon: PieChart };
   const engaged = { label: t('engaged'), tooltip: t('engagedTip'), icon: Timer };
   const keyEvents = { label: t('keyEvents'), tooltip: t('keyEventsTip'), icon: Flag };
@@ -214,7 +271,7 @@ export function TrafficKpis({
 
   const clicksBody = (): CardBody => {
     if (!gsc) return PENDING;
-    const days = formatGoogleDays(gsc.since, gsc.until);
+    const days = formatGoogleDays(gsc.since, gsc.until, locale);
     return {
       value: formatNumber(gsc.clicks),
       delta: delta(
@@ -254,6 +311,8 @@ export function TrafficKpis({
         queriesRevision={queriesRevision}
       />
       <div className={TRAFFIC_KPI_GRID}>
+        {/* What AI visits are worth, first (the owner's mockup). */}
+        {valueCard}
         {/* One visit per session; the sub-line gives the pageviews and the
             previous period's visits (AT-003). Google Analytics reports no
             pageviews, so when it filled any day (AT-004) the line says how
@@ -390,6 +449,10 @@ export function TrafficKpis({
         )}
         {gate('googleClicks', clicks) ?? <MetricCard {...clicks} {...clicksBody()} />}
       </div>
+      {/* Right under the cards: the first card's figure by day, assistant and page. */}
+      {value && valueMode && valueMode !== 'none' && (
+        <AiValueSection value={value} mode={valueMode} range={valueRange} actions={valueActions} />
+      )}
     </div>
   );
 }

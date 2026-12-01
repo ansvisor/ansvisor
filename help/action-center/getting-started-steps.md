@@ -1,17 +1,17 @@
 ---
 title: Finish setting up: the 7 set-up steps
 route: /dashboard/action-center/today
-keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup]
-synonyms: [first steps, setup list, where do I start, onboarding]
+keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog]
+synonyms: [first steps, setup list, where do I start, onboarding, bring back getting started, reopen setup card]
 plan: all
-updated: 2026-11-16
-last_checked: 2026-11-16
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-**Finish setting up** is a card on the Action Center's **Today** tab: the 7 steps that set a brand up, with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists all 7. The card goes away once all 7 are done.
+**Finish setting up** is a card on the Action Center's **Today** tab: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
 
 ## The 7 steps
 
@@ -27,6 +27,10 @@ The snippet comes first, because AI Traffic shows no AI visits, conversions or r
 
 Each step opens its page. Steps are checked from your data, such as three competitors saved or a first AI visit detected, so what you did before counts: an existing brand shows its real count on the first day.
 
+## Online stores: add your product feed
+
+A brand that sells online (Shopping mode on, or site type e-commerce) gets an 8th step right after the snippet: **Add your product feed**. It opens **Settings › Integrations › Product catalog**, where you add a feed URL, upload a file or connect your store. It's done once one of them syncs without an error. Other sites don't see this step.
+
 ## Search Console and Analytics
 
 **Connect Google Search Console** and **Connect Google Analytics** are optional. A skipped one counts as done, and you can still connect later from Settings. Without either one, prompt and content suggestions are less accurate.
@@ -34,6 +38,8 @@ Each step opens its page. Steps are checked from your data, such as three compet
 ## Hide the card
 
 **Hide** takes the card away. For admins and managers it hides the steps for everyone on the brand; for anyone else, only for themselves. Steps you finished stay done.
+
+To bring it back, click **Getting started · 2 steps left** next to the date line at the top of Today. The link shows while the card is hidden and steps are left. If an admin or manager hid the steps for the brand, only an admin or manager can bring them back.
 
 A brand added to an organization that already has one asks first, on Today, whether to run the set-up steps for it.
 

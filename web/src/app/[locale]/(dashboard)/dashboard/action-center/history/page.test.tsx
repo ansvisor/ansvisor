@@ -24,8 +24,11 @@ vi.mock('@/stores/use-brand-store', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: React.ReactNode }) => children,
 }));
+// The tabs as a row: their right holds the page's range and header actions.
 vi.mock('@/components/action-center/action-center-tabs', () => ({
-  ActionCenterTabs: () => null,
+  ActionCenterTabs: ({ actions }: { actions?: React.ReactNode }) => (
+    <div data-testid="tabs-row">{actions}</div>
+  ),
 }));
 vi.mock('@/components/action-center/history-table', () => ({ HistoryTable: () => null }));
 vi.mock('@/i18n/navigation', () => ({
@@ -245,5 +248,47 @@ describe("what Chat's side panel sees (the owner's plan, step 9)", () => {
     root = createRoot(container);
     getActionScorecard.mockResolvedValue([{ kind: 'comparison_page', completed: 1 }]);
     expect((await seen('/?view=scorecard&by=play')).view).toEqual({ tab: 'scorecard' });
+  });
+});
+
+/**
+ * The redesign's header: one title for the Action Center, History named for
+ * screen readers, and the range at the tabs' right, there while the list
+ * reads and when the range holds nothing, so another range is a click away.
+ */
+describe('History header', () => {
+  const row = () => container.querySelector('[data-testid="tabs-row"]')!;
+
+  it('titles the page Action Center, naming History for screen readers', async () => {
+    await renderAt('/');
+    const h1 = container.querySelector('h1')!;
+    expect(h1.querySelector('.sr-only')?.textContent).toBe('pageSuffix');
+    expect(h1.textContent).toBe('titlepageSuffix');
+  });
+
+  it('puts the range at the tabs’ right, saying which one is on', async () => {
+    await renderAt('/');
+    const range = row().querySelector('[role="group"][aria-label="dateRange"]')!;
+    const presets = [...range.querySelectorAll('button')];
+    expect(presets.map((b) => b.textContent)).toEqual([
+      'range.7d',
+      'range.30d',
+      'range.90d',
+      'range.all',
+    ]);
+    expect(presets.map((b) => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false',
+    ]);
+  });
+
+  it('keeps the range when the window holds nothing, to reach a wider one', async () => {
+    getActionHistory.mockResolvedValue([]);
+    await renderAt('/');
+    expect(container.textContent).toContain('empty.title');
+    await act(async () => button('range.all').click());
+    expect(getActionHistory.mock.calls.at(-1)?.[1]).toEqual({ from: undefined });
   });
 });

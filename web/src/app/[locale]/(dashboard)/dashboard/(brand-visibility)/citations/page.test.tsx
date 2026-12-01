@@ -12,17 +12,20 @@ import type { SourceCategory } from '@/lib/citations/classify';
  * unique URLs under it do (#745).
  */
 
-const { getCitationsOverview, getBrandFilterOptions, getCitationGaps } = vi.hoisted(() => ({
-  getCitationsOverview: vi.fn(),
-  getBrandFilterOptions: vi.fn(),
-  getCitationGaps: vi.fn(),
-}));
+const { getCitationsOverview, getBrandFilterOptions, getCitationGaps, getTopics, getBrandPrompts } =
+  vi.hoisted(() => ({
+    getCitationsOverview: vi.fn(),
+    getBrandFilterOptions: vi.fn(),
+    getCitationGaps: vi.fn(),
+    getTopics: vi.fn(async (): Promise<unknown[]> => []),
+    getBrandPrompts: vi.fn(async (): Promise<unknown[]> => []),
+  }));
 vi.mock('@/lib/visibility-reads', () => ({
   getCitationsOverview,
   getCitationGaps,
   brandHasCitations: vi.fn(async () => true),
-  getTopics: vi.fn(async () => []),
-  getBrandPrompts: vi.fn(async () => []),
+  getTopics,
+  getBrandPrompts,
   getBrandFilterOptions,
 }));
 vi.mock('@/stores/use-brand-store', () => ({
@@ -38,7 +41,9 @@ vi.mock('next/dynamic', () => ({ default: () => () => null }));
 vi.mock('sonner', () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 const { default: CitationsPage } = await import('./page');
-const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
+const { ChatPageSetterContext, ChatPanelContext } =
+  await import('@/components/chat/panel/chat-panel-context');
+type ChatPanelState = import('@/components/chat/panel/chat-panel-context').ChatPanelState;
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -312,5 +317,156 @@ describe("CitationsPage: what Chat's side panel sees", () => {
       ],
       total: 2,
     });
+  });
+});
+
+describe('CitationsPage: Export CSV', () => {
+  const exportIcon = () =>
+    container.querySelector<HTMLButtonElement>('button[aria-label="Export CSV"]')!;
+  const description = (el: Element) =>
+    (el.getAttribute('aria-describedby') ?? '')
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent)
+      .join(' ')
+      .trim();
+
+  it('is an icon named on hover, and on Source Types says why it can’t export', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const icon = exportIcon();
+    // An icon: its name is its aria-label, which its tooltip repeats.
+    expect(icon.textContent).toBe('');
+    expect(icon.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+    expect(icon.disabled).toBe(false);
+    expect(icon.hasAttribute('aria-describedby')).toBe(false);
+
+    const types = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
+      (tab) => tab.textContent === messages.citations.sourceTypesTitle,
+    )!;
+    await act(async () => types.click());
+    expect(exportIcon().disabled).toBe(true);
+    // The reason stays reachable: as the button's description, and in the
+    // tooltip of the span that takes the focus.
+    expect(description(exportIcon())).toBe(messages.citations.page.typesNotExportable);
+    const span = exportIcon().closest<HTMLElement>('[data-slot="header-icon-action"]')!;
+    expect(span.tabIndex).toBe(0);
+    await act(async () => {
+      span.focus();
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    });
+    expect(document.querySelector('[data-slot="tooltip-content"]')?.textContent).toBe(
+      `Export CSV${messages.citations.page.typesNotExportable}`,
+    );
+  });
+});
+
+// The redesign's first screen: compact filters ("Topic: All"), then a summary strip
+// ending with Ask why in Chat, as on Visibility's Overview.
+describe('CitationsPage: the filters and the summary strip', () => {
+  const filter = (name: string) =>
+    container.querySelector<HTMLElement>(`[data-slot$="-trigger"][aria-label="${name}"]`);
+  const strip = () => container.querySelector<HTMLElement>('section[aria-label="Summary"]');
+  const askWhy = () =>
+    container.querySelector<HTMLButtonElement>('[data-action="citations.askWhy"]');
+  const LINE =
+    '40 citations across 10 tracked results · 5 domains · the most cited source is ' +
+    'acme.example (40.0%)';
+
+  async function renderWithPanel(panel: ChatPanelState | null) {
+    window.history.replaceState(null, '', '/dashboard/citations');
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <ChatPanelContext.Provider value={panel}>
+            <CitationsPage />
+          </ChatPanelContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+  }
+  const panelOf = (open: boolean) =>
+    ({ available: true, open, fill: vi.fn(), toggle: vi.fn() }) as unknown as ChatPanelState;
+
+  it('are compact buttons named Topic, Prompt, Platform and Region, showing All', async () => {
+    getTopics.mockResolvedValueOnce([{ id: 't1', name: 'Espresso' }]);
+    getBrandPrompts.mockResolvedValueOnce([{ id: 'p1', text: 'Best espresso beans?' }]);
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await render('all');
+    const names = ['Topic', 'Prompt', 'Platform', 'Region'];
+    for (const name of names) {
+      const button = filter(name)!;
+      expect(button, name).not.toBeNull();
+      expect(button.textContent!.startsWith(`${name}:All`), name).toBe(true);
+      expect(button.className).toContain('h-8');
+    }
+    // In that order, with no label above them.
+    expect(
+      [...container.querySelectorAll('[data-slot$="-trigger"][aria-label]')]
+        .map((b) => b.getAttribute('aria-label'))
+        .filter((name) => names.includes(name!)),
+    ).toEqual(names);
+    const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
+    expect(labels).not.toContain('Platform');
+    expect(labels).not.toContain('Prompt');
+  });
+
+  it('sums up the citations, the domains and the source cited most', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await renderWithPanel(null);
+    expect(strip()!.textContent).toBe(LINE);
+    // Under the filters, before the cards.
+    expect(
+      strip()!.compareDocumentPosition(container.querySelector('[data-slot="card"]')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // No Ask why where Chat's panel isn't.
+    expect(askWhy()).toBeNull();
+  });
+
+  it('ends with Ask why in Chat, which opens Chat with the question and the line, unsent', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    const panel = panelOf(false);
+    await renderWithPanel(panel);
+    const button = askWhy()!;
+    expect(button.textContent).toBe('Ask why in Chat');
+    expect(strip()!.lastElementChild).toBe(button);
+    await act(async () => button.click());
+    expect(panel.fill).toHaveBeenCalledWith(`Why did our citations change? ${LINE}`);
+    expect(panel.toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an open panel open', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    const panel = panelOf(true);
+    await renderWithPanel(panel);
+    await act(async () => askWhy()!.click());
+    expect(panel.fill).toHaveBeenCalledTimes(1);
+    expect(panel.toggle).not.toHaveBeenCalled();
+  });
+
+  it('takes the domains and the top source within the source choice, as Unique Domains does', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(7),
+      rows: [
+        { ...row('reddit.com', 'forum'), totalCitations: 30, usagePct: 70 },
+        row('acme.example', 'you'),
+        row('blog.acme.example', 'you'),
+      ],
+    });
+    await render('own');
+    expect(strip()!.textContent).toBe(
+      '40 citations across 10 tracked results · 2 domains · the most cited source is ' +
+        'acme.example (40.0%)',
+    );
+  });
+
+  it('is left out while there are no citations', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(0),
+      rows: [],
+      totals: { domains: 0, urls: 0, citations: 0, results: 0, avgCitationsPerResult: 0 },
+    });
+    await render('all');
+    expect(strip()).toBeNull();
   });
 });

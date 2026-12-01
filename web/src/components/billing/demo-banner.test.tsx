@@ -6,8 +6,8 @@ import messages from '../../../messages/en.json';
 import type { Brand } from '@/types';
 
 /**
- * The demo brand's band: what the brand on screen is, and the way to the same
- * for the workspace's own brand. Only on the demo brand, and alone there.
+ * The demo brand's band: that it is sample data, and the way to the same for
+ * the workspace's own brand. Only on the demo brand, and alone there.
  */
 
 // An in-memory localStorage for the brand store, before it loads: the test environment has none.
@@ -131,18 +131,15 @@ afterEach(() => {
 });
 
 describe('DemoBanner', () => {
-  it('says the brand is a demo, alone, and offers the trial to a new workspace for its own brand', async () => {
+  it('says it is sample data, alone, and offers the trial to a new workspace for its own brand', async () => {
     await render();
     expect(bands()).toHaveLength(1);
-    expect(band()?.textContent).toContain(
-      "You're exploring Brewline Coffee, a demo brand with sample data. Start tracking Acme Coffee with a 7-day free trial, or get 50% off your first month.",
-    );
-    expect(band()?.textContent).not.toContain('then 50% off');
+    expect(band()?.textContent).toContain('This is sample data. Try it on Acme Coffee.');
+    expect(band()?.textContent).toContain('7 days free · then 50% off your first month');
     expect([...band()!.querySelectorAll('strong')].map((b) => b.textContent)).toEqual([
-      'Brewline Coffee',
       'Acme Coffee',
     ]);
-    expect(bandButton()?.textContent).toBe('See plans');
+    expect(bandButton()?.textContent).toBe('Start free trial');
     await act(async () => {
       bandButton()!.click();
     });
@@ -153,9 +150,9 @@ describe('DemoBanner', () => {
 
   it('says it generally before the workspace has a brand of its own', async () => {
     await render({ ownBrand: false });
-    expect(band()?.textContent).toContain(
-      "You're exploring Brewline Coffee, a demo brand with sample data. Start a 7-day free trial, or get 50% off your first month.",
-    );
+    expect(band()?.textContent).toContain('This is sample data. Try it on your own brand.');
+    expect(band()?.textContent).toContain('7 days free · then 50% off your first month');
+    expect(band()!.querySelector('strong')).toBeNull();
     await act(async () => {
       bandButton()!.click();
     });
@@ -167,29 +164,40 @@ describe('DemoBanner', () => {
   it('offers 50% off the first month once the plan ended, and no trial', async () => {
     await render({ status: 'canceled', everSubscribed: true });
     expect(bands()).toHaveLength(1);
-    expect(band()?.textContent).toContain(
-      'a demo brand with sample data. Get 50% off your first month of tracking Acme Coffee.',
+    expect(band()?.textContent).toContain('This is sample data. Try it on Acme Coffee.');
+    expect(band()?.textContent).toContain('50% off your first month');
+    expect(band()?.textContent).not.toContain('free');
+    expect(bandButton()?.textContent).toBe('Get 50% off');
+    await act(async () => {
+      bandButton()!.click();
+    });
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Use Ansvisor for Acme Coffee',
     );
-    expect(band()?.textContent).not.toContain('trial');
-    expect(bandButton()?.textContent).toBe('See plans');
   });
 
   it('says only the trial, or neither, with the first-month offer off', async () => {
     vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
     await render();
-    expect(band()?.textContent).toContain(
-      'sample data. Start tracking Acme Coffee with a 7-day free trial.',
-    );
+    expect(band()?.textContent).toContain('7 days free');
     expect(band()?.textContent).not.toContain('50%');
+    expect(bandButton()?.textContent).toBe('Start free trial');
     await render({ status: 'canceled', everSubscribed: true });
-    expect(band()?.textContent).toContain('sample data. Pick a plan to track Acme Coffee.');
-    await render({ status: 'canceled', everSubscribed: true, ownBrand: false });
-    expect(band()?.textContent).toContain('sample data. Pick a plan to use it for your own brand.');
+    expect(band()?.textContent).toContain('Pick a plan to use it for your own brand.');
+    expect(band()?.textContent).not.toContain('50%');
+    expect(bandButton()?.textContent).toBe('See plans');
+    await act(async () => {
+      bandButton()!.click();
+    });
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain(
+      'Use Ansvisor for Acme Coffee',
+    );
   });
 
   it('points back to the own brand, by name, while the plan is active', async () => {
     await render({ active: true, status: 'active', everSubscribed: true });
-    expect(band()?.textContent).toContain('Nothing here runs or uses AI.');
+    expect(band()?.textContent).toContain('This is sample data. Nothing here runs or uses AI.');
+    expect(band()?.textContent).not.toContain('free');
     expect(bandButton()?.textContent).toBe('Switch to Acme Coffee');
     await act(async () => {
       bandButton()!.click();
@@ -202,7 +210,7 @@ describe('DemoBanner', () => {
     await render({ ownBrand: false });
     expect(band()?.textContent).not.toContain('Switch');
     expect([...band()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-      'See plans',
+      'Start free trial',
     ]);
     // With a plan on and setup put off: still no brand to switch to.
     await render({ active: true, status: 'trialing', everSubscribed: true, ownBrand: false });

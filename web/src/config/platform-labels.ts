@@ -27,7 +27,7 @@ export const ENGINE_NAMES: Readonly<Record<string, string>> = {
   'claude-web': 'Claude',
   'copilot-app': 'Microsoft Copilot',
   'naver-web': 'Naver',
-  'wenxin-web': 'Wenxin',
+  'wenxin-web': 'Wenxin (ERNIE)',
 
   // API-model platforms.
   chatgpt: 'ChatGPT API',

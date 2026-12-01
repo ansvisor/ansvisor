@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from '@/i18n/navigation';
-import { useTranslations } from 'next-intl';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
+import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
@@ -22,6 +24,7 @@ import {
   getCompetitorComparison,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
+  getInsightsSections,
   type CompetitorComparisonData,
 } from '@/lib/actions/tracking';
 import {
@@ -30,7 +33,25 @@ import {
   type HeadToHeadGroup,
   type HeadToHeadRun,
 } from '@/lib/head-to-head';
-import { rankWithYou } from '@/lib/competitors/grid-rank';
+import { foldGrid, rankWithYou } from '@/lib/competitors/grid-rank';
+import {
+  COMPETITOR_DATE_PRESETS,
+  COMPETITORS_DEFAULT_RANGE,
+  competitorComparisonWindow,
+  latestRunWindow,
+} from '@/lib/competitors/range';
+import { sharedFilterQuery } from '@/lib/brand-visibility';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
+import { comparisonBoard } from '@/lib/insights-first-moves';
+import {
+  nextGoal,
+  passedRivals,
+  platformLever,
+  roadToTop,
+  trailingTopics,
+  type TopicLever,
+} from '@/lib/competitors/next-goal';
+import { NextGoalCard, RoadToTop, type PeriodKind } from './_next-goal';
 import { toCsv } from '@/lib/csv';
 import { slugify } from '@/lib/slug';
 import { readUrlChoice, readUrlParam, writeUrlParams } from '@/lib/url-state';
@@ -43,8 +64,9 @@ import { MODEL_LABELS } from '@/config/platform-labels';
 import { PLANS } from '@/config/plans';
 import { usePlanContext } from '@/components/providers/plan-provider';
 import { breakdownForPlan, planEngineKeys } from '@/lib/competitors/plan-engines';
-import type { Competitor } from '@/types';
+import type { Brand, Competitor } from '@/types';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -68,9 +90,11 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
+import { numberFormat } from '@/lib/number-format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { AIProviderAvatar, resolveAIProvider } from '@/components/ai-provider-avatar';
-import { BrandAvatar } from '@/components/brand-avatar';
+import { BrandAvatar, getPrimaryDomain } from '@/components/brand-avatar';
 import { engineCount, engineRows, lowSample } from '@/lib/competitors/prompt-engines';
 import {
   PROMPT_PAGE_SIZE,
@@ -101,6 +125,7 @@ import {
   Tag,
   Merge,
   MessageSquarePlus,
+  ArrowRight,
 } from 'lucide-react';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import {
@@ -175,6 +200,7 @@ function LowSampleBadge() {
 }
 
 function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'negative' }) {
+  const t = useTranslations('competitors.h2h');
   return (
     <Badge
       variant="outline"
@@ -188,7 +214,7 @@ function SentimentBadge({ sentiment }: { sentiment: 'positive' | 'neutral' | 'ne
           'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
       )}
     >
-      {sentiment}
+      {t('sentimentValue', { sentiment })}
     </Badge>
   );
 }
@@ -415,12 +441,15 @@ interface CardStats {
 }
 
 /** Its place by Visibility score (UX audit CP-06): "#2", blank when not ranked. */
-function RankNumber({ rank }: { rank: number | null }) {
+function RankNumber({ rank, className }: { rank: number | null; className?: string }) {
   const t = useTranslations('competitors');
   return (
     <span
       data-slot="grid-rank"
-      className="w-6 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums"
+      className={cn(
+        'w-6 shrink-0 text-center text-xs font-medium text-muted-foreground tabular-nums',
+        className,
+      )}
       aria-label={rank ? t('rank.label', { rank }) : undefined}
     >
       {rank ? t('rank.short', { rank }) : ''}
@@ -440,16 +469,18 @@ function CardScore({
 }) {
   const t = useTranslations('competitors');
   const tMetrics = useTranslations('metrics');
+  // Never shrinks or wraps: the name and domain beside it give way instead.
   if (!stats) {
     return (
-      <div className="text-end">
+      <div data-slot="card-score" className="shrink-0 whitespace-nowrap text-end">
         <span className="text-xs text-muted-foreground">{t('noData')}</span>
       </div>
     );
   }
   return (
     <div
-      className="text-end"
+      data-slot="card-score"
+      className="shrink-0 whitespace-nowrap text-end"
       title={t('card.scoreTip', {
         mentionAnswers: stats.mentionAnswers,
         citationAnswers: stats.citationAnswers,
@@ -479,33 +510,86 @@ function CardScore({
   );
 }
 
-/** The brand's own card in the grid, in its place by score ("You"). */
+/**
+ * The brand's own card in the grid, in its place by score ("You"): its own
+ * logo as the sidebar's brand switcher shows it, its primary domain, a 2px
+ * border with a soft tint, and its score's change against the window of the
+ * same length before, when known (the owner's mockup, 1 Dec 2026).
+ */
 function YouCard({
-  name,
+  brand,
   stats,
   rank,
   lowSample,
   period,
+  change,
+  periodKind,
 }: {
-  name: string;
+  brand: Pick<Brand, 'name' | 'logoUrl' | 'domains'>;
   stats: CardStats | null;
   rank: number | null;
   lowSample: boolean;
   period: string;
+  /** Score change against the window before; null without one (All time). */
+  change: number | null;
+  periodKind: PeriodKind;
 }) {
   const t = useTranslations('competitors');
+  const f = numberFormat(intlLocaleOf(useLocale()));
+  const domain = getPrimaryDomain(brand.domains) ?? brand.domains[0]?.domain;
   return (
     <div
       data-slot="you-card"
-      className="flex items-center gap-3 rounded-lg border border-dashed bg-muted/30 p-3"
+      className="flex min-w-0 items-center gap-3 rounded-lg border-2 border-primary bg-primary/5 p-3 dark:bg-primary/10"
     >
-      <RankNumber rank={rank} />
+      <RankNumber rank={rank} className="font-semibold text-foreground" />
+      <BrandAvatar
+        logoUrl={brand.logoUrl}
+        name={brand.name}
+        primaryDomain={domain}
+        className="h-9 w-9 shrink-0 rounded-md bg-zinc-50 dark:bg-zinc-100"
+        fallbackClassName="rounded-md text-xs"
+      />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <span className="truncate text-sm font-medium">{name}</span>
-          <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-            {t('rank.you')}
-          </Badge>
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            data-slot="card-name"
+            className="min-w-0 truncate text-sm font-medium"
+            title={brand.name}
+          >
+            {brand.name}
+          </span>
+          <Badge className="shrink-0 px-1.5 py-0 text-[10px]">{t('rank.you')}</Badge>
+        </div>
+        <div className="flex min-w-0 items-center gap-1.5 text-xs">
+          <span
+            data-slot="card-domain"
+            className="min-w-0 truncate text-muted-foreground"
+            title={domain}
+          >
+            {domain || '—'}
+          </span>
+          {change !== null && (
+            <span
+              data-slot="you-change"
+              title={t('rank.changeTip')}
+              className={cn(
+                'inline-flex shrink-0 items-center gap-0.5 font-medium whitespace-nowrap',
+                change > 0 && 'text-green-600 dark:text-green-400',
+                change < 0 && 'text-red-600 dark:text-red-400',
+                change === 0 && 'text-muted-foreground',
+              )}
+            >
+              {change > 0 ? (
+                <ArrowUpRight className="h-3 w-3" aria-hidden />
+              ) : change < 0 ? (
+                <ArrowDownRight className="h-3 w-3" aria-hidden />
+              ) : (
+                <Minus className="h-3 w-3" aria-hidden />
+              )}
+              {t('rank.change', { period: periodKind, change: f.signed(change) })}
+            </span>
+          )}
         </div>
       </div>
       <CardScore stats={stats} period={period} lowSample={lowSample} />
@@ -545,13 +629,23 @@ function CompetitorCard({
 }) {
   const t = useTranslations('competitors');
 
+  // Picked with a click, or Enter or Space once focused; not with the keys
+  // of its own buttons (Set type, Delete).
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
       className={cn(
-        'group relative flex items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer hover:bg-accent/50',
+        'group relative flex min-w-0 items-center gap-3 rounded-lg border p-3 transition-colors cursor-pointer outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring',
         isSelected && 'border-primary bg-primary/5 ring-1 ring-primary/20',
       )}
       onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        onSelect();
+      }}
     >
       <RankNumber rank={rank} />
       {/* Its favicon, then its initials: never a generic globe (UX audit CP-14). */}
@@ -564,14 +658,25 @@ function CompetitorCard({
 
       <div className="flex-1 min-w-0">
         {/* Selected shows as the card's border, so the name keeps its width (UX audit CP-10). */}
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium truncate" title={competitor.name}>
+        {/* Name and domain end in an ellipsis, never under the score (full text on hover). */}
+        <div className="flex min-w-0 items-center gap-2">
+          <span
+            data-slot="card-name"
+            className="min-w-0 text-sm font-medium truncate"
+            title={competitor.name}
+          >
             {competitor.name}
           </span>
           {isSelected && <span className="sr-only">{t('selected')}</span>}
         </div>
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="text-xs text-muted-foreground truncate">{competitor.domain || '—'}</span>
+          <span
+            data-slot="card-domain"
+            className="min-w-0 text-xs text-muted-foreground truncate"
+            title={competitor.domain || undefined}
+          >
+            {competitor.domain || '—'}
+          </span>
           <CompetitorTypeBadge type={competitor.type} className="shrink-0" />
         </div>
         <CompetitorAliases name={competitor.name} aliases={aliases} />
@@ -771,9 +876,9 @@ function groupH2HByPrompt(groups: HeadToHeadGroup[]): PromptComparisonGroup[] {
     .sort((a, b) => b.latestAt.localeCompare(a.latestAt));
 }
 
-function formatTimestamp(iso: string): string {
+function formatTimestamp(iso: string, locale = 'en-US'): string {
   const d = new Date(iso);
-  return d.toLocaleDateString('en-US', {
+  return d.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',
   });
@@ -804,6 +909,7 @@ function ModelSubGroup({
   showModel?: boolean;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const hasHistory = group.runs > 1;
   const model = MODEL_LABELS[group.modelUsed] ?? group.modelUsed;
   const [runs, setRuns] = useState<HeadToHeadRun[] | null>(null);
@@ -891,13 +997,13 @@ function ModelSubGroup({
             variant="ghost"
             size="icon"
             className="h-7 w-7"
-            title="View latest AI response"
+            title={t('h2h.viewLatest')}
             disabled={openingLatest}
             onClick={(e) => {
               e.stopPropagation();
               void viewLatest();
             }}
-            aria-label="View latest AI response"
+            aria-label={t('h2h.viewLatest')}
           >
             {openingLatest ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -911,7 +1017,7 @@ function ModelSubGroup({
       {expanded && hasHistory && (
         <div className="border-t bg-muted/20 px-3 py-2">
           <p className="text-[10px] uppercase tracking-wide text-muted-foreground font-medium mb-1.5">
-            Previous runs
+            {t('h2h.previousRuns')}
           </p>
           {runsFailed ? (
             <p className="py-2 text-xs text-muted-foreground">{t('h2h.loadError')}</p>
@@ -923,11 +1029,13 @@ function ModelSubGroup({
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="text-[10px] h-7">Date</TableHead>
+                  <TableHead className="text-[10px] h-7">{t('h2h.date')}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{brandName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{competitorName}</TableHead>
                   <TableHead className="text-[10px] h-7 text-center">{t('h2h.diff')}</TableHead>
-                  <TableHead className="text-[10px] h-7 text-center">Sentiment</TableHead>
+                  <TableHead className="text-[10px] h-7 text-center">
+                    {t('h2h.sentiment')}
+                  </TableHead>
                   <TableHead className="text-[10px] h-7 w-[60px]" />
                 </TableRow>
               </TableHeader>
@@ -935,7 +1043,7 @@ function ModelSubGroup({
                 {runs.map((row) => (
                   <TableRow key={row.resultId} className="hover:bg-muted/30">
                     <TableCell className="text-xs text-muted-foreground py-1.5">
-                      {formatTimestamp(row.createdAt)}
+                      {formatTimestamp(row.createdAt, locale)}
                     </TableCell>
                     <TableCell className="text-center py-1.5 text-xs font-semibold tabular-nums">
                       {row.brandScore}
@@ -956,12 +1064,12 @@ function ModelSubGroup({
                         variant="ghost"
                         size="icon"
                         className="h-6 w-6"
-                        title="View AI response"
+                        title={t('h2h.viewResponse')}
                         onClick={(e) => {
                           e.stopPropagation();
                           onViewResult(row.resultId);
                         }}
-                        aria-label="View AI response"
+                        aria-label={t('h2h.viewResponse')}
                       >
                         <Eye className="h-3 w-3" />
                       </Button>
@@ -1262,9 +1370,10 @@ function groupGapStrengthByPrompt(items: HeadToHeadGroup[]): GapStrengthGroup[] 
 
 /**
  * A gap's next steps (UX audit CP-09): Create action and Ask Chat open Chat's
- * side panel with the gap written in its box, for the person to send. Chat's
- * Send to Action Center writes the action's tasks, checks for an action that
- * already covers it and asks before creating. Nothing where the panel isn't.
+ * side panel (when it is closed) with the gap written in its box, for the
+ * person to send. Chat's Send to Action Center writes the action's tasks,
+ * checks for an action that already covers it and asks before creating.
+ * Nothing where the panel isn't.
  */
 function GapNextSteps({
   promptText,
@@ -1302,6 +1411,7 @@ function GapNextSteps({
         onClick={(e) => {
           e.stopPropagation();
           panel.fill(t('h2h.gapCreateText', values));
+          if (!panel.open) panel.toggle();
         }}
       >
         <Plus className="h-3.5 w-3.5" aria-hidden />
@@ -1317,6 +1427,7 @@ function GapNextSteps({
         onClick={(e) => {
           e.stopPropagation();
           panel.fill(t('h2h.gapAskText', values));
+          if (!panel.open) panel.toggle();
         }}
       >
         <MessageSquarePlus className="h-3.5 w-3.5" aria-hidden />
@@ -1336,6 +1447,7 @@ function GapStrengthList({
   competitorName: string;
 }) {
   const t = useTranslations('competitors');
+  const locale = intlLocaleOf(useLocale());
   const isGap = type === 'gap';
   const groups = groupGapStrengthByPrompt(items);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
@@ -1422,7 +1534,7 @@ function GapStrengthList({
                     {t('h2h.them')}: {group.avgCompetitorScore}
                   </span>
                   {hasMultiple ? (
-                    <span>{group.items.length} models</span>
+                    <span>{t('h2h.models', { count: group.items.length })}</span>
                   ) : group.items[0].modelUsed || group.items[0].platform ? (
                     <ModelBadge
                       model={group.items[0].modelUsed || group.items[0].platform}
@@ -1433,7 +1545,7 @@ function GapStrengthList({
                   )}
                   {!hasMultiple && group.items[0].latestAt && (
                     <span className="text-muted-foreground">
-                      {new Date(group.items[0].latestAt).toLocaleDateString('en-US', {
+                      {new Date(group.items[0].latestAt).toLocaleDateString(locale, {
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',
@@ -1492,7 +1604,7 @@ function GapStrengthList({
                     </span>
                     {item.latestAt && (
                       <span className="text-muted-foreground whitespace-nowrap">
-                        {new Date(item.latestAt).toLocaleDateString('en-US', {
+                        {new Date(item.latestAt).toLocaleDateString(locale, {
                           day: 'numeric',
                           month: 'short',
                         })}
@@ -1634,31 +1746,11 @@ function HeadToHeadSection({
   );
 }
 
-type CompetitorDatePreset = Exclude<DateRangePreset, '24h'>;
-
 /** The type filter's All types: no stored type starts with a space (00542). */
 const ALL_TYPES = ' all';
 
-const COMPETITOR_DATE_PRESETS: readonly CompetitorDatePreset[] = [
-  '7d',
-  '30d',
-  '90d',
-  'all',
-  'custom',
-];
-
 /** The days each fixed preset covers, as getDateRange counts them. */
 const PRESET_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const;
-
-function competitorComparisonWindow(
-  preset: CompetitorDatePreset,
-  custom: { from: string; to: string },
-) {
-  const range = getDateRange(preset, custom);
-  // Always provide a days window so competitor_aggregates_daily is used, even
-  // for all-time and partially specified custom ranges.
-  return { ...range, days: range.days ?? {} };
-}
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -1702,12 +1794,17 @@ export default function CompetitorsPage() {
   const common = useTranslations('common');
   const { canUse, isCloud } = useFeatureGate();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  // The brand's first run while it goes on: the cards' "No data" and an
+  // empty head-to-head are answers on their way, and the page says so.
+  const firstRun = useFirstRun();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
   const [loading, setLoading] = useState(true);
   const [comparisonLoading, setComparisonLoading] = useState(false);
-  const [datePreset, setDatePreset] = useState<CompetitorDatePreset>('30d');
+  // The Overview's presets and default (lib/competitors/range.ts): the same
+  // period sets the same next goal on both pages.
+  const [datePreset, setDatePreset] = useState<DateRangePreset>(COMPETITORS_DEFAULT_RANGE);
   const tMetrics = useTranslations('metrics');
   // The picker's range in words, for the counts it scopes (UX audit CP-03).
   const periodWords =
@@ -1715,7 +1812,9 @@ export default function CompetitorsPage() {
       ? tMetrics('period.all')
       : datePreset === 'custom'
         ? tMetrics('period.custom')
-        : tMetrics('period.lastDays', { days: { '7d': 7, '30d': 30, '90d': 90 }[datePreset] });
+        : tMetrics('period.lastDays', {
+            days: datePreset === '24h' ? 1 : PRESET_DAYS[datePreset],
+          });
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [dateParamsReady, setDateParamsReady] = useState(false);
@@ -1757,7 +1856,7 @@ export default function CompetitorsPage() {
 
   useEffect(() => {
     setLinkedCompetitorId(readUrlParam('competitor') || null);
-    setDatePreset(readUrlChoice('preset', COMPETITOR_DATE_PRESETS, '30d'));
+    setDatePreset(readUrlChoice('preset', COMPETITOR_DATE_PRESETS, COMPETITORS_DEFAULT_RANGE));
     setDateFrom(readUrlParam('from'));
     setDateTo(readUrlParam('to'));
     setDateParamsReady(true);
@@ -1765,14 +1864,99 @@ export default function CompetitorsPage() {
 
   useEffect(() => {
     if (!dateParamsReady) return;
-    writeUrlParams({ preset: datePreset, from: dateFrom, to: dateTo }, { preset: '30d' });
+    writeUrlParams(
+      { preset: datePreset, from: dateFrom, to: dateTo },
+      { preset: COMPETITORS_DEFAULT_RANGE },
+    );
   }, [dateParamsReady, dateFrom, datePreset, dateTo]);
+
+  // The 24h preset's window as its read resolved it (the latest run's, as on
+  // the Overview), for the brand it was read for.
+  const [runWindow, setRunWindow] = useState<{
+    brandId: string;
+    window: ReturnType<typeof latestRunWindow>;
+  } | null>(null);
+  // The window the head-to-head and the goal's topics read: the ranking's.
+  // Null while it isn't known yet: a custom range without both days, or 24h
+  // before its read is back.
+  const rangeWindow = useMemo(() => {
+    if (!dateParamsReady || (datePreset === 'custom' && (!dateFrom || !dateTo))) return null;
+    if (datePreset === '24h') {
+      return runWindow && runWindow.brandId === brand?.id ? runWindow.window : null;
+    }
+    return competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo });
+  }, [brand?.id, dateFrom, dateParamsReady, datePreset, dateTo, runWindow]);
+
+  /**
+   * The ranking over the picked range, read as the Overview reads it: 24h
+   * through the Overview's own read (getInsightsSections, the latest run's
+   * window resolved on the server), every other range from the same
+   * comparison with the same window. No filters: Competitors has none.
+   */
+  const readComparison = useCallback(
+    async (brandId: string): Promise<CompetitorComparisonData> => {
+      if (datePreset !== '24h') {
+        return getCompetitorComparison(
+          brandId,
+          competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
+        );
+      }
+      const read = await getInsightsSections(
+        brandId,
+        { ...getDateRange('24h', { from: '', to: '' }), samePrompts: true, anchor24h: true },
+        ['competitors'],
+      );
+      if (!read.sections.competitors) throw new Error('The competitor comparison was not read');
+      const resolved = latestRunWindow(read.trackingWindow);
+      // The same window read again keeps its object: the head-to-head isn't read again.
+      setRunWindow((last) =>
+        last?.brandId === brandId && JSON.stringify(last.window) === JSON.stringify(resolved)
+          ? last
+          : { brandId, window: resolved },
+      );
+      return read.sections.competitors;
+    },
+    [dateFrom, datePreset, dateTo],
+  );
 
   const selectCompetitor = useCallback((id: string | null) => {
     setSelectedCompetitorId(id);
     writeUrlParams({ competitor: id });
   }, []);
+  // A competitor picked on its card brings the head-to-head under the grid
+  // into view, its heading at the top, and moves focus there: with many
+  // competitors it starts below the screen. Not one opened from the address
+  // (?competitor=) or kept by a merge; a second click closes it.
+  const comparisonHeading = useRef<HTMLHeadingElement>(null);
+  const revealComparison = useRef(false);
+  const revealHeading = useCallback(() => {
+    const heading = comparisonHeading.current;
+    if (!revealComparison.current || !heading) return;
+    revealComparison.current = false;
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView?.({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+  }, []);
+  const pickCompetitor = (id: string) => {
+    const next = selectedCompetitorId === id ? null : id;
+    revealComparison.current = next !== null;
+    selectCompetitor(next);
+  };
+  // The next goal's Compare head-to-head: picks the competitor as its card
+  // does, and when it is open already, brings the comparison into view again.
+  const showCompetitor = (id: string) => {
+    revealComparison.current = true;
+    if (selectedCompetitorId === id) revealHeading();
+    else selectCompetitor(id);
+  };
+  useEffect(() => {
+    if (selectedCompetitorId) revealHeading();
+  }, [selectedCompetitorId, revealHeading]);
+  // The grid's groups shown whole ("Show N more"), by their key; folded at first.
+  const [openGroups, setOpenGroups] = useState<string[]>([]);
   const [h2hData, setH2hData] = useState<HeadToHeadData | null>(null);
+  // Whose h2hData is: the next goal reads its rival's topics from it when open.
+  const [h2hOf, setH2hOf] = useState<string | null>(null);
   const [h2hLoading, setH2hLoading] = useState(false);
   // The selected competitor's pages over time (learning C3), kept with whose they are.
   const [timeline, setTimeline] = useState<{
@@ -1814,10 +1998,7 @@ export default function CompetitorsPage() {
 
     setComparisonLoading(true);
     try {
-      const comparison = await getCompetitorComparison(
-        brand.id,
-        competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
-      );
+      const comparison = await readComparison(brand.id);
       if (requestId !== comparisonRequestId.current) return;
       setComparisonData(comparison.brands.length > 1 ? comparison : null);
     } catch {
@@ -1825,7 +2006,7 @@ export default function CompetitorsPage() {
     } finally {
       if (requestId === comparisonRequestId.current) setComparisonLoading(false);
     }
-  }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, t]);
+  }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, readComparison, t]);
 
   useEffect(() => {
     loadCompetitors();
@@ -1849,22 +2030,28 @@ export default function CompetitorsPage() {
   const loadH2H = useCallback(
     async (competitorId: string) => {
       const requestId = ++h2hRequestId.current;
-      if (!brand || !dateParamsReady) return;
-      // An incomplete custom range is not a query yet: the last one stays.
-      if (datePreset === 'custom' && (!dateFrom || !dateTo)) return;
+      // An incomplete custom range, or 24h before its window is known, is
+      // not a query yet: the last one stays.
+      if (!brand || !rangeWindow) return;
       setH2hLoading(true);
       setH2hData(null);
       try {
-        const { days } = competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo });
+        const { days } = rangeWindow;
         const data = await getHeadToHeadComparison(brand.id, competitorId, days);
-        if (requestId === h2hRequestId.current) setH2hData(data);
+        if (requestId === h2hRequestId.current) {
+          setH2hData(data);
+          setH2hOf(competitorId);
+        }
       } catch {
-        if (requestId === h2hRequestId.current) toast.error(t('h2h.loadError'));
+        if (requestId === h2hRequestId.current) {
+          toast.error(t('h2h.loadError'));
+          setH2hOf(competitorId);
+        }
       } finally {
         if (requestId === h2hRequestId.current) setH2hLoading(false);
       }
     },
-    [brand, dateFrom, dateParamsReady, datePreset, dateTo, t],
+    [brand, rangeWindow, t],
   );
 
   useEffect(() => {
@@ -1896,10 +2083,8 @@ export default function CompetitorsPage() {
   const loadRuns = useCallback(
     (group: HeadToHeadGroup, limit: number) => {
       if (!brand || !selectedCompetitorId) return Promise.resolve([]);
-      const { dateFrom: from, dateTo: to } = competitorComparisonWindow(datePreset, {
-        from: dateFrom,
-        to: dateTo,
-      });
+      const from = rangeWindow?.dateFrom;
+      const to = rangeWindow?.dateTo;
       return getHeadToHeadRuns(
         brand.id,
         selectedCompetitorId,
@@ -1913,8 +2098,122 @@ export default function CompetitorsPage() {
         { dateFrom: from, dateTo: to },
       );
     },
-    [brand, dateFrom, datePreset, dateTo, selectedCompetitorId],
+    [brand, rangeWindow, selectedCompetitorId],
   );
+
+  // Build score map from comparison data. The headline number is the AI
+  // Visibility Score — the same metric as the Insights leaderboard — with
+  // coverage kept for the sub-line and components in the tooltip.
+  const scoreMap = new Map<string, CardStats>();
+  // The brand's own numbers, for its card among them (UX audit CP-06).
+  let ownStats: CardStats | null = null;
+  if (comparisonData) {
+    for (const entry of comparisonData.brands) {
+      const stats: CardStats = {
+        score: entry.score,
+        mentionAnswers: entry.mentionAnswers,
+        citationAnswers: entry.citationAnswers,
+        positionFactor: entry.positionFactor,
+        visiblePrompts: entry.visiblePrompts,
+        promptCount: entry.promptCount,
+        mentions: entry.totalMentions,
+        citations: entry.totalCitations,
+      };
+      if (entry.isOwnBrand) ownStats = stats;
+      else scoreMap.set(entry.name, stats);
+    }
+  }
+
+  // The next goal and the Road to #1 (the owner's mockup, 1 Dec 2026), over the
+  // whole ranking: every competitor, whatever the type filter or groups show.
+  // Ranked by the function Visibility's band ranks with (comparisonBoard), from
+  // the same comparison, so the same period sets the same goal on both pages.
+  const ownEntry = comparisonData?.brands.find((entry) => entry.isOwnBrand) ?? null;
+  const board = comparisonBoard(comparisonData?.brands ?? []);
+  const goal = nextGoal(board);
+  const road = roadToTop(board);
+  const passed = passedRivals(board);
+  const goalRival = goal?.kind === 'pass' || goal?.kind === 'level' ? goal.rival : null;
+  const periodKind: PeriodKind =
+    datePreset === '7d' ? 'week' : datePreset === '30d' ? 'month' : 'other';
+  // Fastest way up: the platform where the rival's share of your prompts leads
+  // yours most, from the comparison already read, among the plan's engines.
+  const plan = usePlanContext();
+  const planEngines = plan.isCloud
+    ? planEngineKeys(PLANS[plan.planId]?.limits.allowedScrapers, plan.allowedModelIds)
+    : null;
+  const goalPlatform =
+    goalRival && ownEntry && comparisonData
+      ? platformLever(
+          comparisonData.providerRows,
+          ownEntry.name,
+          goalRival.name,
+          planEngines ? (platform) => planEngines.has(resolveAIProvider('', platform)) : undefined,
+        )
+      : null;
+  // And the topics where the rival scores higher, from its head-to-head: read
+  // after the page shows, never on its first render, once per rival and
+  // window, and not while a new range's ranking is on its way; the open
+  // comparison's own when the rival is the one open.
+  const goalDays = rangeWindow?.days ?? null;
+  const goalReadKey =
+    brand &&
+    goalRival?.id &&
+    goalDays &&
+    !comparisonLoading &&
+    goalRival.id !== selectedCompetitorId
+      ? JSON.stringify([brand.id, goalRival.id, goalDays.dayFrom ?? null, goalDays.dayTo ?? null])
+      : null;
+  const [goalH2h, setGoalH2h] = useState<{ key: string; data: HeadToHeadData | null } | null>(null);
+  // The key goalH2h holds: coming back to it reads nothing again.
+  const goalH2hKey = useRef<string | null>(null);
+  useEffect(() => {
+    if (!goalReadKey || goalH2hKey.current === goalReadKey) return;
+    const [brandId, competitorId, dayFrom, dayTo] = JSON.parse(goalReadKey) as [
+      string,
+      string,
+      string | null,
+      string | null,
+    ];
+    let cancelled = false;
+    const done = (data: HeadToHeadData | null) => {
+      if (cancelled) return;
+      goalH2hKey.current = goalReadKey;
+      setGoalH2h({ key: goalReadKey, data });
+    };
+    Promise.resolve()
+      .then(() =>
+        getHeadToHeadComparison(brandId, competitorId, {
+          dayFrom: dayFrom ?? undefined,
+          dayTo: dayTo ?? undefined,
+        }),
+      )
+      .then(
+        (data) => done(data ?? null),
+        () => done(null),
+      );
+    return () => {
+      cancelled = true;
+    };
+  }, [goalReadKey]);
+  let goalTopics: TopicLever[] | 'loading' | null = null;
+  if (goalRival && goalDays && goalRival.id === selectedCompetitorId) {
+    goalTopics =
+      h2hOf === goalRival.id && !h2hLoading
+        ? h2hData
+          ? trailingTopics(h2hData.groups)
+          : null
+        : 'loading';
+  } else if (goalRival && goalDays && comparisonLoading) {
+    goalTopics = 'loading';
+  } else if (goalReadKey) {
+    goalTopics =
+      goalH2h?.key === goalReadKey
+        ? goalH2h.data
+          ? trailingTopics(goalH2h.data.groups)
+          : null
+        : 'loading';
+  }
 
   // Chat's side panel sees the page (the owner's plan of 2026-11-16, step 9): its period, the
   // competitors listed by id with their domains, and the one open for the head-to-head (its id
@@ -1956,29 +2255,6 @@ export default function CompetitorsPage() {
 
   if (!brand) return <NoBrandSelected />;
 
-  // Build score map from comparison data. The headline number is the AI
-  // Visibility Score — the same metric as the Insights leaderboard — with
-  // coverage kept for the sub-line and components in the tooltip.
-  const scoreMap = new Map<string, CardStats>();
-  // The brand's own numbers, for its card among them (UX audit CP-06).
-  let ownStats: CardStats | null = null;
-  if (comparisonData) {
-    for (const entry of comparisonData.brands) {
-      const stats: CardStats = {
-        score: entry.score,
-        mentionAnswers: entry.mentionAnswers,
-        citationAnswers: entry.citationAnswers,
-        positionFactor: entry.positionFactor,
-        visiblePrompts: entry.visiblePrompts,
-        promptCount: entry.promptCount,
-        mentions: entry.totalMentions,
-        citations: entry.totalCitations,
-      };
-      if (entry.isOwnBrand) ownStats = stats;
-      else scoreMap.set(entry.name, stats);
-    }
-  }
-
   async function handleAdd(name: string, domain: string, type: string | null) {
     if (!brand) return;
     // One merged into another (00543) already counts there: never a second copy.
@@ -2018,10 +2294,7 @@ export default function CompetitorsPage() {
         const comparisonPromise =
           datePreset === 'custom' && (!dateFrom || !dateTo)
             ? Promise.resolve(null)
-            : getCompetitorComparison(
-                brand.id,
-                competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
-              );
+            : readComparison(brand.id);
         const [currentCompetitors, comparison] = await Promise.all([
           getCompetitors(brand.id),
           comparisonPromise,
@@ -2077,6 +2350,27 @@ export default function CompetitorsPage() {
   const listedCompetitors = competitors.filter((c) =>
     matchesCompetitorType(c.type, activeTypeFilter === ALL_TYPES ? '' : activeTypeFilter),
   );
+  // The grid's list, or one per type: by Visibility score, You in its place,
+  // each ranked (UX audit CP-06). Its first 12 show until "Show N more"; You
+  // and the open competitor always do (the owner's mockup).
+  const gridGroups = (
+    groupByType && anyTyped
+      ? groupCompetitorsByType(listedCompetitors)
+      : [{ type: undefined, items: listedCompetitors }]
+  ).map((group) => {
+    const key = group.type === undefined ? ' all' : (group.type ?? ' none');
+    const open = openGroups.includes(key);
+    const ranked = rankWithYou(
+      group.items,
+      (comp) => scoreMap.get(comp.name) ?? null,
+      (comp) => comp.name,
+      ownStats,
+    );
+    const folded = foldGrid(ranked, (comp) => comp.id === selectedCompetitorId, open);
+    return { ...group, key, open, ...folded };
+  });
+  const toggleGroup = (key: string) =>
+    setOpenGroups((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
   const typeOf = (competitorId: string | undefined) =>
     competitors.find((c) => c.id === competitorId)?.type ?? null;
 
@@ -2162,40 +2456,66 @@ export default function CompetitorsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header as on Visibility (UX audit CP-11): the title and the page's buttons on
-          its row, the meter and Ask Chat at its end; the date range on its own row under it. */}
+      {/* Header as on Visibility (UX audit CP-11): the title, the meter and Ask Chat
+          at its end. Under it the date range, and at that row's right the page's
+          buttons (the redesign's header): Suggest as an icon named on hover, Add
+          the one word button. */}
       <HeaderWithAiUsage>
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
-            <p className="text-muted-foreground">{t('description')}</p>
-          </div>
-          {canManage && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <Button variant="outline" className="gap-2" onClick={openSuggest}>
-                <Sparkles className="h-4 w-4" />
-                {t('suggestCompetitors')}
-              </Button>
-              <Button className="gap-2" onClick={openAdd}>
-                <Plus className="h-4 w-4" />
-                {t('addCompetitor')}
-              </Button>
-            </div>
-          )}
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight">{t('title')}</h1>
+          <p className="text-muted-foreground">{t('description')}</p>
         </div>
       </HeaderWithAiUsage>
-      <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
-        <DateRangeFilter
-          value={datePreset}
-          presets={COMPETITOR_DATE_PRESETS}
-          onChange={setDatePreset}
-          from={dateFrom}
-          to={dateTo}
-          onFromChange={setDateFrom}
-          onToChange={setDateTo}
-        />
-        {comparisonLoading && (
-          <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
+          <DateRangeFilter
+            value={datePreset}
+            presets={COMPETITOR_DATE_PRESETS}
+            onChange={setDatePreset}
+            from={dateFrom}
+            to={dateTo}
+            onFromChange={setDateFrom}
+            onToChange={setDateTo}
+          />
+          {comparisonLoading && (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+          )}
+          {/* Visibility on this range: the range carries both ways, as between its tabs. */}
+          <Link
+            href={`/dashboard/insights${sharedFilterQuery('overview', {
+              range: datePreset,
+              from: dateFrom,
+              to: dateTo,
+              engine: '',
+              region: '',
+              topic: '',
+            })}`}
+            data-action="competitors.openVisibility"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t('seeOnVisibility')}
+            <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
+          </Link>
+        </div>
+        {canManage && (
+          <div data-slot="competitors-actions" className="flex shrink-0 items-center gap-1">
+            <HeaderIconAction label={t('suggestCompetitors')}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('suggestCompetitors')}
+                className="text-muted-foreground"
+                onClick={openSuggest}
+              >
+                <Sparkles className="h-4 w-4" />
+              </Button>
+            </HeaderIconAction>
+            {/* "Add" on the button; its full name for screen readers. */}
+            <Button className="ms-1 gap-2" aria-label={t('addCompetitor')} onClick={openAdd}>
+              <Plus className="h-4 w-4" />
+              {t('add')}
+            </Button>
+          </div>
         )}
       </div>
 
@@ -2206,6 +2526,23 @@ export default function CompetitorsPage() {
         />
       ) : (
         <>
+          {firstRun && <FirstRunEmptyState run={firstRun} />}
+          {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026). */}
+          {(goal || road) && (
+            <div className="space-y-3">
+              {goal && (
+                <NextGoalCard
+                  goal={goal}
+                  period={rangePresetPhrase(datePreset, common)}
+                  platform={goalPlatform}
+                  topics={goalTopics}
+                  onCompare={showCompetitor}
+                />
+              )}
+              {road && <RoadToTop {...road} passed={passed} periodKind={periodKind} />}
+            </div>
+          )}
+
           {/* Competitor List */}
           <Card>
             <CardHeader className="pb-3">
@@ -2217,29 +2554,33 @@ export default function CompetitorsPage() {
                     {competitors.length}
                   </Badge>
                 </CardTitle>
-                <div className="flex items-center gap-2">
+                {/* Icons named on hover (the redesign's header). */}
+                <div className="flex items-center gap-1">
                   {canManage && competitors.length >= 2 && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2"
-                      title={t('merge.openHint')}
-                      onClick={() => openMerge()}
-                    >
-                      <Merge className="h-4 w-4" />
-                      {t('merge.open')}
-                    </Button>
+                    <HeaderIconAction label={t('merge.openHint')}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t('merge.openHint')}
+                        className="text-muted-foreground"
+                        onClick={() => openMerge()}
+                      >
+                        <Merge className="h-4 w-4" />
+                      </Button>
+                    </HeaderIconAction>
                   )}
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={exportBenchmark}
-                    disabled={!comparisonData?.brands.length}
-                  >
-                    <Download className="h-4 w-4" />
-                    {common('exportCsv')}
-                  </Button>
+                  <HeaderIconAction label={common('exportCsv')}>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={common('exportCsv')}
+                      className="text-muted-foreground"
+                      onClick={exportBenchmark}
+                      disabled={!comparisonData?.brands.length}
+                    >
+                      <Download className="h-4 w-4" />
+                    </Button>
+                  </HeaderIconAction>
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
@@ -2249,7 +2590,9 @@ export default function CompetitorsPage() {
                   ? t('windowAllTime')
                   : datePreset === 'custom'
                     ? t('windowSelectedRange')
-                    : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
+                    : datePreset === '24h'
+                      ? t('windowLatestRun')
+                      : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
               </p>
               {hint && (
                 <DuplicateHint
@@ -2302,12 +2645,9 @@ export default function CompetitorsPage() {
                 </p>
               ) : (
                 <div className="space-y-4">
-                  {(groupByType && anyTyped
-                    ? groupCompetitorsByType(listedCompetitors)
-                    : [{ type: undefined, items: listedCompetitors }]
-                  ).map((group) => (
+                  {gridGroups.map((group) => (
                     <section
-                      key={group.type === undefined ? ' all' : (group.type ?? ' none')}
+                      key={group.key}
                       className="space-y-2"
                       aria-label={
                         group.type === undefined
@@ -2323,22 +2663,18 @@ export default function CompetitorsPage() {
                           </span>
                         </h3>
                       )}
-                      {/* By Visibility score, You in its place, each ranked (UX audit CP-06). */}
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                        {rankWithYou(
-                          group.items,
-                          (comp) => scoreMap.get(comp.name) ?? null,
-                          (comp) => comp.name,
-                          ownStats,
-                        ).map(({ item: comp, rank, lowSample }) =>
+                        {group.shown.map(({ item: comp, rank, lowSample }) =>
                           comp === null ? (
                             <YouCard
                               key=" you"
-                              name={brand.name}
+                              brand={brand}
                               stats={ownStats}
                               rank={rank}
                               lowSample={lowSample}
                               period={periodWords}
+                              change={ownEntry?.scoreChange ?? null}
+                              periodKind={periodKind}
                             />
                           ) : (
                             <CompetitorCard
@@ -2350,9 +2686,7 @@ export default function CompetitorsPage() {
                               aliases={aliasesOf(comp.id)}
                               stats={scoreMap.get(comp.name) ?? null}
                               isSelected={selectedCompetitorId === comp.id}
-                              onSelect={() =>
-                                selectCompetitor(selectedCompetitorId === comp.id ? null : comp.id)
-                              }
+                              onSelect={() => pickCompetitor(comp.id)}
                               onSetType={
                                 canManage
                                   ? guard(() => setTypeFor(comp), {
@@ -2372,6 +2706,17 @@ export default function CompetitorsPage() {
                           ),
                         )}
                       </div>
+                      {group.hidden > 0 && (
+                        <button
+                          type="button"
+                          data-action="competitors.showMore"
+                          aria-expanded={group.open}
+                          onClick={() => toggleGroup(group.key)}
+                          className="rounded-sm text-sm text-muted-foreground underline-offset-2 outline-none hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          {group.open ? t('showFewer') : t('showMore', { count: group.hidden })}
+                        </button>
+                      )}
                     </section>
                   ))}
                 </div>
@@ -2392,7 +2737,12 @@ export default function CompetitorsPage() {
             <>
               <div className="flex items-center gap-2 pt-2">
                 <Swords className="h-5 w-5 text-primary" />
-                <h2 className="text-lg font-semibold">
+                {/* Where a card's pick scrolls to and moves focus. */}
+                <h2
+                  ref={comparisonHeading}
+                  tabIndex={-1}
+                  className="scroll-mt-6 text-lg font-semibold outline-none"
+                >
                   {t('h2h.title', {
                     brand: brand.name,
                     competitor: selectedCompetitor?.name ?? '',
@@ -2422,6 +2772,9 @@ export default function CompetitorsPage() {
                   competitorName={selectedCompetitor?.name ?? ''}
                   loadRuns={loadRuns}
                 />
+              ) : firstRun ? (
+                // Not "run a tracking check": the first one is under way.
+                <FirstRunEmptyState run={firstRun} />
               ) : (
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center py-12 text-center">

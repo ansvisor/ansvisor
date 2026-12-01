@@ -35,6 +35,9 @@ export interface CatalogSourcesRead {
   sources: CatalogSource[] | null;
 }
 
+/** The stores the API can connect, as the card read them: null when they couldn't be read. */
+export type StoreConnectorsRead = Awaited<ReturnType<typeof listStoreConnectors>>;
+
 /**
  * Product catalog (#1263): where the active brand's catalog comes from, a
  * product feed URL read daily, a CSV / feed file uploaded, or a store
@@ -47,14 +50,17 @@ export interface CatalogSourcesRead {
  *
  * `refreshKey`: changed by the page to read the sources again (an account
  * added elsewhere). `onSources` hears each read, for the Merchant Center
- * picker to mark the accounts the brand has already.
+ * picker to mark the accounts the brand has already. `onStores` hears the
+ * stores the API can connect once they're read, for the page's store cards.
  */
 export function CatalogSourcesCard({
   refreshKey = 0,
   onSources,
+  onStores,
 }: {
   refreshKey?: number;
   onSources?: (read: CatalogSourcesRead | null) => void;
+  onStores?: (stores: StoreConnectorsRead) => void;
 }) {
   const t = useTranslations('settings.catalog');
   const format = useFormatter();
@@ -88,15 +94,22 @@ export function CatalogSourcesCard({
   const [connecting, setConnecting] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState<string | null>(null);
 
+  // Whether the stores were read (a null `stores` may be a read that failed).
+  const [storesRead, setStoresRead] = useState(false);
   useEffect(() => {
     let cancelled = false;
     void listStoreConnectors().then((list) => {
-      if (!cancelled) setStores(list);
+      if (cancelled) return;
+      setStores(list);
+      setStoresRead(true);
     });
     return () => {
       cancelled = true;
     };
   }, []);
+  useEffect(() => {
+    if (storesRead) onStores?.(stores);
+  }, [storesRead, stores, onStores]);
   const connectorOf = (kind: string) => stores?.connectors.find((c) => c.kind === kind) ?? null;
   const signInOf = (kind: string) => stores?.signIns.find((c) => c.kind === kind) ?? null;
 

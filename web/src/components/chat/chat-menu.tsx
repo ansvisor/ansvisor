@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { Children, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ArrowUpRight } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { DotLegend } from '@/components/agentic/dot-legend';
@@ -12,6 +12,7 @@ import type { ChatListItem } from '@/lib/chat/conversations';
 import { AT_WORK_ROWS, chatMenuLists, type DayGroup } from '@/lib/chat/menu-groups';
 import { CHAT_SETTINGS_TABS } from '@/lib/chat/settings-tabs';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { readAgentsSeen } from './agents/agents-seen';
 import { ConnectionsMenu } from './connections/connections-menu';
 import { useChatList, type ChatListStatus } from './chat-list-provider';
@@ -23,15 +24,16 @@ import { MenuToggleIcon, shortcutLabel, useIsMac } from './chat-shortcuts';
 
 /** The menu's sections the person folded, remembered in this browser. */
 const SECTIONS_KEY = 'ansvisor.chatMenu.sections';
-type Section = 'menu' | 'settings' | 'atWork' | 'chats' | 'connections';
+type Section = 'menu' | 'settings' | 'more' | 'atWork' | 'chats' | 'connections';
 
 /**
  * As the menu opens: every section shown, but Connections' list (agentic
- * plan §6: closed by default) and Settings' list, closed until opened.
+ * plan §6: closed by default), Settings' list and More's, closed until opened.
  */
 const FOLDED: Record<Section, boolean> = {
   menu: false,
   settings: true,
+  more: true,
   atWork: false,
   chats: false,
   connections: true,
@@ -232,9 +234,64 @@ function SettingsMenu({
   );
 }
 
-function groupLabel(group: DayGroup, t: ReturnType<typeof useTranslations>, now: Date): string {
+/**
+ * More in the menu (owner decision, 30 Nov 2026, the short menu's option
+ * A): a muted row whose ▸ turns down while it shows the pages under it,
+ * indented: Connections, Files and Scheduled. Closed until opened, open on
+ * one of its pages and remembered as Settings' list is, so the chats start
+ * higher. With no page under it to show, no row.
+ */
+export function MoreMenu({
+  open,
+  onToggle,
+  children,
+}: {
+  open: boolean;
+  onToggle: () => void;
+  children?: ReactNode;
+}) {
+  const t = useTranslations('chatShell.menu');
+  if (Children.toArray(children).length === 0) return null;
+  return (
+    <div>
+      <button
+        type="button"
+        data-action="chatMenu.toggleMore"
+        title={t('toggleMore')}
+        aria-expanded={open}
+        aria-controls="chat-menu-more"
+        onClick={onToggle}
+        className={cn(MENU_ROW, 'gap-1.5 text-muted-foreground hover:text-foreground')}
+      >
+        <span
+          aria-hidden
+          data-slot="more-chevron"
+          className={cn(
+            'flex w-2.5 shrink-0 justify-center text-[11px] transition-transform duration-150 motion-reduce:transition-none rtl:-scale-x-100',
+            open && 'rotate-90 rtl:-rotate-90',
+          )}
+        >
+          ▸
+        </span>
+        {t('more')}
+      </button>
+      {open && (
+        <div id="chat-menu-more" className="flex flex-col gap-0.5 ps-4 pt-0.5 pb-1">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function groupLabel(
+  group: DayGroup,
+  t: ReturnType<typeof useTranslations>,
+  now: Date,
+  locale = 'en-US',
+): string {
   if (group.kind !== 'calendar') return t(`groups.${group.kind}`);
-  return group.month.toLocaleDateString('en-US', {
+  return group.month.toLocaleDateString(locale, {
     month: 'long',
     ...(group.month.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),
   });
@@ -268,17 +325,18 @@ export interface ChatMenuViewProps {
  * CHAT-mockup-v2.html, the menu on every #s-… screen): the toggle and
  * "＋ New chat"; Menu (Home; Inbox, with its count and an amber dot while
  * something needs the person; Agents, with "New" until it is first opened
- * (governance mockup #cnav); Settings, a plain row whose list holds
+ * (governance mockup #cnav); Skills; Settings, a plain row whose list holds
  * General (Chat's Settings page), Activity, What Chat can do and Tool
- * policy (once Governance, the governance mockup's #cnav);
- * Scheduled, with the person's jobs on; Files); Agents at work (needs you,
+ * policy (once Governance, the governance mockup's #cnav); More, whose
+ * list holds Connections, Files and Scheduled, with the person's jobs on
+ * (the short menu, option A, 30 Nov 2026)); Agents at work (needs you,
  * running, unread results: three rows, See all, Show less, the dots'
  * legend); Chats with its count, Search chats (typing lists the chats
  * whose title or messages match, in place of the days; Ctrl K opens the
  * palette under it), Pinned, then by day, and All chats and Archived at the
- * end. Items whose pages aren't built yet stay out (Skills, Integrations). Sections fold, remembered in this
- * browser; Settings' list folds with the same ▴ / ▾, closed until opened
- * and open on one of its pages.
+ * end. Items whose pages aren't built yet stay out. Sections fold, remembered in this
+ * browser; Settings' list folds with the same ▴ / ▾, and More's with its ▸,
+ * each closed until opened and open on one of its pages.
  */
 export function ChatMenuView({
   status,
@@ -297,6 +355,7 @@ export function ChatMenuView({
   scheduled = 0,
 }: ChatMenuViewProps) {
   const t = useTranslations('chatShell.menu');
+  const locale = intlLocaleOf(useLocale());
   const isMac = useIsMac();
   const [folded, setFolded] = useState<Record<Section, boolean>>(FOLDED);
   // Settings' list folds as the sections do, with one difference: open on
@@ -305,6 +364,13 @@ export function ChatMenuView({
   const onSettingsPage = SETTINGS_PAGES.includes(pathname);
   const [settingsForPage, setSettingsForPage] = useState(onSettingsPage);
   const settingsOpen = settingsForPage || !folded.settings;
+  // More's list, the same way: open on one of its pages, so that page's row shows.
+  const onConnections = pathname === '/dashboard/chat/connections';
+  const onFiles = pathname === '/dashboard/chat/files';
+  const onScheduled = pathname.startsWith('/dashboard/chat/scheduled');
+  const onMorePage = onConnections || onFiles || onScheduled;
+  const [moreForPage, setMoreForPage] = useState(onMorePage);
+  const moreOpen = moreForPage || !folded.more;
   const [allRuns, setAllRuns] = useState(false);
   const [query, setQuery] = useState('');
   const found = useChatSearch(query);
@@ -321,6 +387,10 @@ export function ChatMenuView({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (onSettingsPage) setSettingsForPage(true);
   }, [onSettingsPage]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (onMorePage) setMoreForPage(true);
+  }, [onMorePage]);
   const fold = (section: Section, to?: boolean) =>
     setFolded((was) => {
       const next = { ...was, [section]: to ?? !was[section] };
@@ -330,6 +400,10 @@ export function ChatMenuView({
   const toggleSettings = () => {
     setSettingsForPage(false);
     fold('settings', settingsOpen);
+  };
+  const toggleMore = () => {
+    setMoreForPage(false);
+    fold('more', moreOpen);
   };
 
   // Read the clock again with every list read, so a menu left open past
@@ -394,10 +468,9 @@ export function ChatMenuView({
             className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-[10px] border bg-card px-2.5 font-medium outline-none hover:bg-sidebar-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
           >
             <span aria-hidden>＋</span>
+            {/* Plain, as the owner asked (30 Nov 2026): its keys show in the
+                hover tip only, so the menu reads calm. */}
             {t('newChat')}
-            <kbd className="ms-auto font-sans text-[11px] text-muted-foreground">
-              {shortcutLabel('new', isMac)}
-            </kbd>
           </button>
         </div>
         {status === 'ready' && (
@@ -501,41 +574,43 @@ export function ChatMenuView({
           >
             {t('skills')}
           </MenuItem>
-          {/* Connections right under Skills (agentic plan §6). */}
-          <ConnectionsMenu
-            open={!folded.connections}
-            onToggle={() => fold('connections')}
-            active={pathname === '/dashboard/chat/connections'}
-            onNavigate={onNavigate}
-          />
           <SettingsMenu
             open={settingsOpen}
             onToggle={toggleSettings}
             pathname={pathname}
             onNavigate={onNavigate}
           />
-          <MenuItem
-            href="/dashboard/chat/scheduled"
-            action="chatMenu.openScheduled"
-            active={pathname.startsWith('/dashboard/chat/scheduled')}
-            onNavigate={onNavigate}
-            label={scheduled ? t('scheduledLabel', { count: scheduled }) : undefined}
-          >
-            {t('scheduled')}
-            {scheduled > 0 && (
-              <span className="ms-auto min-w-[22px] rounded-md bg-foreground/10 px-1.5 text-center text-[11px] leading-[18px] text-foreground/80 tabular-nums">
-                {scheduled}
-              </span>
-            )}
-          </MenuItem>
-          <MenuItem
-            href="/dashboard/chat/files"
-            action="chatMenu.openFiles"
-            active={pathname === '/dashboard/chat/files'}
-            onNavigate={onNavigate}
-          >
-            {t('files')}
-          </MenuItem>
+          {/* Used less often: one click in, under More (the short menu, option A). */}
+          <MoreMenu open={moreOpen} onToggle={toggleMore}>
+            <ConnectionsMenu
+              open={!folded.connections}
+              onToggle={() => fold('connections')}
+              active={onConnections}
+              onNavigate={onNavigate}
+            />
+            <MenuItem
+              href="/dashboard/chat/files"
+              action="chatMenu.openFiles"
+              active={onFiles}
+              onNavigate={onNavigate}
+            >
+              {t('files')}
+            </MenuItem>
+            <MenuItem
+              href="/dashboard/chat/scheduled"
+              action="chatMenu.openScheduled"
+              active={onScheduled}
+              onNavigate={onNavigate}
+              label={scheduled ? t('scheduledLabel', { count: scheduled }) : undefined}
+            >
+              {t('scheduled')}
+              {scheduled > 0 && (
+                <span className="ms-auto min-w-[22px] rounded-md bg-foreground/10 px-1.5 text-center text-[11px] leading-[18px] text-foreground/80 tabular-nums">
+                  {scheduled}
+                </span>
+              )}
+            </MenuItem>
+          </MoreMenu>
         </div>
       )}
 
@@ -632,7 +707,7 @@ export function ChatMenuView({
                   <p className="px-2 py-1 text-xs text-muted-foreground">{t('empty')}</p>
                 )}
                 {groups.map((group) => {
-                  const label = groupLabel(group.group, t, now);
+                  const label = groupLabel(group.group, t, now, locale);
                   // Pinned chats were kept on purpose: no Clear there.
                   const own = group.chats.filter((chat) => chat.mine);
                   const clearable = onClearGroup && group.group.kind !== 'pinned' && own.length > 0;

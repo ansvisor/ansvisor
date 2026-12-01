@@ -1,19 +1,19 @@
 ---
 title: Topics tab for prompts grouped by theme
 route: /dashboard/prompts/topics
-keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
+keywords: [topics, topic, add topic, delete topic, rename topic, manage topics, export topics, topic suggestions, topic leaderboard, topic visibility, top competitor, catalog topics]
 synonyms: [themes, prompt groups, clusters, categories]
 plan: all
-updated: 2026-11-21
-last_checked: 2026-11-21
+updated: 2026-12-01
+last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/topics.mdx, docs/guides/prompts.mdx, docs/guides/add-your-first-brand.mdx]
 ---
-**Topics** is a tab of the **Prompts** page. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
+**Topics** is a tab of the **Prompts** page, after **Tracked** and **Suggestions**; the number beside it is how many topics your brand has. It groups your tracked prompts by theme, so you can see how your brand does in AI answers at a higher level than single prompts.
 
-The **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. To rename a topic, use **Manage topics** (see below).
+The **Topics** tab of a brand in **Brands** opens this tab too, with that brand picked, as its **Prompts** tab opens **Tracked Prompts**. You add, rename and delete topics right here, in **Manage topics** (see below).
 
 The tab uses the page's date range (24h, 7d, 30d, 90d or custom) and opens on the last 24 hours. It has no Location selector, because topics aren't split by location.
 
@@ -41,9 +41,13 @@ Click **Prompts**, **Visibility**, **SoV**, **Mentions**, **Citations** or **Las
 
 ## The buttons beside the tabs
 
-- **Add Topic** creates a new, empty topic.
-- **Export CSV** downloads the leaderboard as a CSV file.
-- **Manage topics** opens the brand's topic settings.
+At the right of the tabs, after the date range:
+
+- **Export CSV**, the download icon, downloads the leaderboard as a CSV file. With no topics yet it's off, and its label says why.
+- **Manage topics**, the sliders icon, opens a panel on the side of this tab to add, rename and delete topics.
+- **Add Topic** opens the same panel, ready to type a new topic's name. Only admins and managers see it.
+
+The two icons show their names when you point at them or move to them with the keyboard.
 
 ## A topic's page
 
@@ -59,11 +63,11 @@ A topic's page shows all of its results, not only the date range picked on the T
 
 ## Topic Suggestions
 
-The **Topic Suggestions** card on the Topics tab starts folded, and remembers whether you left it open. Open it to see AI-generated topic ideas for your brand. Topics you already track and ideas you dismissed don't come back.
+The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.
 
-Admins and managers can **Refresh** for new ideas, add an idea to your topics, or dismiss it. A new topic starts empty: assign prompts to it to start tracking it.
+Admins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.
 
-On an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Your catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category.
+On an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category.
 
 ## New area to track
 
@@ -71,16 +75,18 @@ On the Action Center's **Today** tab, admins and managers may also see **New are
 
 ## Add and rename topics
 
-Only admins and managers can change topics; other roles can view them.
+Only admins and managers can change topics; other roles can open **Manage topics** to view them.
 
-- **Add Topic** creates a new, empty topic.
-- To rename a topic, click **Manage topics** and use the pencil icon beside it in the brand's topic settings. Its prompts stay attached.
+- **Add Topic**, or the field at the top of **Manage topics**: type a name, then press Enter or click **Add**. The new topic starts empty.
+- To rename a topic, click the pencil beside it in **Manage topics**, type the new name, then press Enter or click away. Esc keeps the old name. Its prompts stay attached.
+
+The leaderboard, the cards and the count beside the tab update after each change.
 
 Keep topic names short (two to four words) and intent-driven: "Pricing" works better than a long descriptive phrase.
 
 ## Delete a topic
 
-Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**. The dialog says how many prompts are in the topic.
+Admins and managers open the **…** menu at the end of a topic's row and choose **Delete topic**, or click the trash icon beside the topic in **Manage topics**. The dialog says how many prompts are in the topic.
 
 The prompts aren't deleted: they keep their tracking and results, and move to prompts without a topic. After you confirm, **Undo** puts the topic back for 10 seconds.
 

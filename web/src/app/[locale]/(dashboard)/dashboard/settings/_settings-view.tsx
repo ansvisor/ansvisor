@@ -22,11 +22,13 @@ import { OrganizationSection } from '@/components/settings/organization-section'
 import { WhiteLabelSection } from '@/components/settings/white-label-section';
 import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
-import { TimeZoneField } from '@/components/settings/time-zone-field';
-import { LanguageField } from '@/components/settings/language-field';
+import { LanguageTimeSection } from '@/components/settings/language-time-section';
+import { AppearanceSection } from '@/components/settings/appearance-section';
+import { BrandsSection, type BrandsSectionData } from '@/components/settings/brands-section';
+import { BRANDS_SETTINGS_PATH } from '@/lib/brand-path';
+import { useRouter } from '@/i18n/navigation';
 import { useCanManageMenus } from '@/components/providers/menu-access-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
-import { RolesAccessSection } from '@/components/chat-access/roles-access-section';
 import { YourAccessSlot } from '@/components/chat-access/your-access-card';
 import { ChatSettingsSection } from '@/components/chat-access/chat-settings-section';
 import { countPendingAccessRequests } from '@/lib/actions/chat-access-requests';
@@ -35,7 +37,6 @@ import { updateAccountName } from '@/lib/actions/organization';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
-  SETTINGS_SECTIONS,
   hasSettingsSection,
   settingsSectionPath,
   teamSection,
@@ -49,6 +50,8 @@ import {
   useJoinedNames,
   useSettingsDots,
 } from '@/components/layout/settings-dots';
+import { useSettingsNav } from '@/components/settings/settings-nav';
+import { useSettingsNavStore } from '@/stores/use-settings-nav-store';
 import { SETTINGS_SEEN_KEYS, type SettingsState } from '@/lib/settings-dots';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -63,13 +66,17 @@ import type { ExtensionSettingsKey } from '@/lib/extensions/access';
  * `extensionSection`: the address named an extension's section
  * (/dashboard/settings/x-<id>-<section>); it opens when that extension is on
  * for the workspace and the viewer may see it, else `section` does.
+ * `brands`: Settings › Brands' list, read on the server by its own page
+ * (settings/brands); Brands opened anywhere else goes to that page.
  */
 export function SettingsView({
   section,
   extensionSection,
+  brands,
 }: {
   section: SettingsSection;
   extensionSection?: ExtensionSettingsKey;
+  brands?: BrandsSectionData;
 }) {
   const t = useTranslations('settings');
   const tAuth = useTranslations('auth');
@@ -92,6 +99,11 @@ export function SettingsView({
       live = false;
     };
   }, [chatAgentic, requestsRead]);
+  // The sidebar's Settings menu shows the same count on Team & access.
+  const setNavPendingRequests = useSettingsNavStore((s) => s.setPendingRequests);
+  useEffect(() => {
+    setNavPendingRequests(pendingRequests);
+  }, [pendingRequests, setNavPendingRequests]);
   // Roles & access and Chat are the new Chat's: with it off, their addresses open Account.
   // With it on, Team's address opens Team, roles & access, where the team now is.
   const opened: SettingsSection =
@@ -114,9 +126,16 @@ export function SettingsView({
     }
   }, [opened, section, extensionSection, openedExtension]);
   const activeExtension = extensionSections.find((x) => x.key === active);
+  // The sidebar's Settings menu marks the section shown, also after an in-page
+  // jump that only replaced the address; none once Settings closes.
+  const setNavActive = useSettingsNavStore((s) => s.setActive);
+  useEffect(() => {
+    setNavActive(active);
+    return () => setNavActive(null);
+  }, [active, setNavActive]);
 
   // Settings' dots on the tabs (admins and managers); opening a tab clears its green.
-  const { dots, state: dotState } = useSettingsDots();
+  const { state: dotState } = useSettingsDots();
   const { canManage } = useUserRole();
   const brandId = useBrandStore((s) => s.activeBrandId);
   const place = settingsPlaceOf(active);
@@ -134,7 +153,19 @@ export function SettingsView({
   const membersRef = useRef<HTMLDivElement>(null);
   const tDots = useTranslations('settingsDots');
 
+  // Brands' list is read on its own page: picked here, or named by an older
+  // ?tab=brands, it opens there.
+  const router = useRouter();
+  const brandsElsewhere = active === 'brands' && !brands;
+  useEffect(() => {
+    if (brandsElsewhere) router.replace(BRANDS_SETTINGS_PATH);
+  }, [brandsElsewhere, router]);
+
   const show = (next: SettingsSection | ExtensionSettingsKey) => {
+    if (next === 'brands' && !brands) {
+      router.push(BRANDS_SETTINGS_PATH);
+      return;
+    }
     setActive(next);
     window.history.replaceState(null, '', settingsSectionPath(window.location.pathname, next));
   };
@@ -171,39 +202,8 @@ export function SettingsView({
     }
   }
 
-  const labels: Record<SettingsSection, string> = {
-    account: t('account'),
-    organization: t('organization'),
-    'white-label': t('whiteLabel.title'),
-    team: t('team'),
-    // The team is in it with the new Chat on (owner, 2026-11-09).
-    'roles-access': t('teamRolesAccess'),
-    'menu-access': t('menuAccess.title'),
-    authors: t('authors.title'),
-    content: t('content.title'),
-    notifications: t('notifications'),
-    integrations: t('integrations'),
-    'api-keys': t('apiKeys'),
-    'ai-providers': t('aiProviders'),
-    billing: t('billing'),
-    chat: t('chatSettings'),
-  };
-  // AI Providers (bring your own key) and Billing are cloud-only: self-host
-  // operators set ANTHROPIC_API_KEY in their own env.
-  // Menu access is listed for admins and the managers they let change menus,
-  // Roles & access and Chat for everyone while the new Chat is on.
-  const navItems = SETTINGS_SECTIONS.filter(
-    (id) =>
-      hasSettingsSection(id, { isCloud }) &&
-      (id !== 'menu-access' || canManageMenus) &&
-      ((id !== 'roles-access' && id !== 'chat') || chatAgentic) &&
-      // With the new Chat on, Team is in Team, roles & access.
-      (id !== 'team' || !chatAgentic),
-  ).map((id) => {
-    const at = settingsPlaceOf(id);
-    return { id, label: labels[id], dot: at ? (dots[at] ?? null) : null };
-  });
-  const extensionItems = extensionSections.map((x) => ({ id: x.key, label: x.label }));
+  // The sections in their groups, as the sidebar's Settings menu lists them.
+  const navGroups = useSettingsNav();
 
   return (
     <div className="space-y-6">
@@ -216,53 +216,53 @@ export function SettingsView({
 
       <Separator />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Sidebar nav */}
-        <nav className="space-y-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => show(item.id)}
-              className={cn(
-                'w-full text-start rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                active === item.id
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+      <div className="space-y-6">
+        {/* The sections, on narrow screens only: from md up the sidebar lists
+            them (its Settings menu), and below md the sidebar is hidden. */}
+        <nav
+          aria-label={t('nav.label')}
+          data-slot="settings-page-nav"
+          className="space-y-4 md:hidden"
+        >
+          {navGroups.map((group) => (
+            <div key={group.id} className="space-y-1">
+              {group.title && (
+                <div className="px-3 text-xs font-medium tracking-wider text-muted-foreground uppercase">
+                  {group.title}
+                </div>
               )}
-            >
-              {item.label}
-              {item.dot && <SettingsDotMark dot={item.dot} className="ms-2 align-middle" />}
-              {item.id === 'roles-access' && pendingRequests > 0 && (
-                <Badge className="ms-2 px-1.5 py-0 text-[10px] tabular-nums">
-                  {pendingRequests}
-                </Badge>
-              )}
-              {item.id === 'menu-access' && (
-                <Badge variant="secondary" className="ms-2 px-1.5 py-0 text-[10px]">
-                  {t('menuAccess.new')}
-                </Badge>
-              )}
-            </button>
-          ))}
-          {extensionItems.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => show(item.id)}
-              aria-current={active === item.id ? 'page' : undefined}
-              className={cn(
-                'w-full text-start rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                active === item.id
-                  ? 'bg-accent text-accent-foreground'
-                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-              )}
-            >
-              {item.label}
-            </button>
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => show(item.id)}
+                  aria-current={active === item.id ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center gap-3 rounded-md px-3 py-2 text-start text-sm font-medium transition-colors',
+                    active === item.id
+                      ? 'bg-accent text-accent-foreground'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                  )}
+                >
+                  <item.icon className="h-4 w-4 shrink-0" />
+                  {item.label}
+                  {item.dot && <SettingsDotMark dot={item.dot} className="align-middle" />}
+                  {item.count > 0 && (
+                    <Badge className="px-1.5 py-0 text-[10px] tabular-nums">{item.count}</Badge>
+                  )}
+                  {item.isNew && (
+                    <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                      {t('menuAccess.new')}
+                    </Badge>
+                  )}
+                </button>
+              ))}
+            </div>
           ))}
         </nav>
 
         {/* Main content — only active section shown */}
-        <div className="lg:col-span-2">
+        <div>
           {/* Who joined since the last visit, with the way to their role and menu access. */}
           {place === 'members' && joinedNote && (
             <p
@@ -295,11 +295,12 @@ export function SettingsView({
             </p>
           )}
 
-          {/* Account */}
+          {/* Profile (Account's address): the name, sign-in details and sign-out.
+              The time zone and language are in Language & time (2026-11-30). */}
           {active === 'account' && (
             <Card>
               <CardHeader>
-                <CardTitle>{t('account')}</CardTitle>
+                <CardTitle>{t('profile')}</CardTitle>
                 <CardDescription>{t('accountDescription')}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -307,7 +308,7 @@ export function SettingsView({
                   <Label htmlFor="name">{t('displayName')}</Label>
                   <Input
                     id="name"
-                    placeholder="Your name"
+                    placeholder={t('displayNamePlaceholder')}
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                   />
@@ -317,7 +318,7 @@ export function SettingsView({
                   <Input
                     id="email"
                     type="email"
-                    placeholder="you@company.com"
+                    placeholder={tAuth('emailPlaceholder')}
                     value={email}
                     onChange={() => {}}
                     disabled
@@ -327,12 +328,6 @@ export function SettingsView({
                   {savingName && <Loader2 className="me-2 h-4 w-4 animate-spin" />}
                   {t('save')}
                 </Button>
-                <Separator className="my-2" />
-                {/* Saved as it changes, apart from Save changes above. */}
-                <TimeZoneField />
-                <Separator className="my-2" />
-                {/* The language of their own screens (LOC-005), saved as it is picked. */}
-                <LanguageField />
                 <Separator className="my-2" />
                 <Button
                   variant="outline"
@@ -355,6 +350,15 @@ export function SettingsView({
             </div>
           )}
 
+          {/* The person's time zone and screens' language, each saved as it is picked. */}
+          {active === 'language' && <LanguageTimeSection />}
+
+          {/* Theme, sidebar and where a sign-in opens. */}
+          {active === 'appearance' && <AppearanceSection />}
+
+          {/* Brands: each brand's row opens its settings (settings/brands/[id]). */}
+          {active === 'brands' && brands && <BrandsSection {...brands} />}
+
           {/* Organization */}
           {active === 'organization' && <OrganizationSection />}
 
@@ -369,13 +373,13 @@ export function SettingsView({
             </div>
           )}
 
-          {/* Team, roles & access: the team and its invitations, then the roles and access. */}
+          {/* Team & access: Members (the team, with the roles' columns, and its
+              invitations), Roles & permissions and Requests, as tabs. */}
           {active === 'roles-access' && chatAgentic && (
-            <div ref={membersRef} className="space-y-6">
-              {/* One members table: the team's, with the roles' columns (owner, 2026-11-09). */}
-              <TeamSection withChatAccess />
-              <RolesAccessSection
-                showMembers={false}
+            <div ref={membersRef}>
+              <TeamSection
+                withChatAccess
+                pendingRequests={pendingRequests}
                 onRequestsChanged={() => setRequestsRead((n) => n + 1)}
               />
             </div>

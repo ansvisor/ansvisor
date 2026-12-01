@@ -13,6 +13,8 @@ import { useAssetTypeLabel } from '@/hooks/use-asset-type-label';
 import { getOpportunityActions, type OpportunityActionResult } from '@/lib/actions/content';
 import { formatDate } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
+import { ConsideredPagesSection } from '@/components/content/considered-pages';
+import { pagesSetAside } from '@/lib/content/considered-pages';
 import type {
   ContentOpportunityDecision,
   ContentOpportunitySourceData,
@@ -194,6 +196,7 @@ export function TargetPagesCard({
 }) {
   const t = useTranslations('content');
   const pages = sourceData.targetPages ?? [];
+  const setAside = pagesSetAside(decision, sourceData).length > 0;
 
   return (
     <Card>
@@ -207,7 +210,7 @@ export function TargetPagesCard({
         </div>
         <p className="text-xs text-muted-foreground">{t(`decisionHint.${decision}`)}</p>
       </CardHeader>
-      {pages.length > 0 && (
+      {(pages.length > 0 || setAside) && (
         <CardContent className="space-y-2">
           {pages.map((p) => (
             <a
@@ -230,6 +233,7 @@ export function TargetPagesCard({
               <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground mt-1" />
             </a>
           ))}
+          <ConsideredPagesSection decision={decision} sourceData={sourceData} />
         </CardContent>
       )}
     </Card>

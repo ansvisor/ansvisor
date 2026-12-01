@@ -52,7 +52,7 @@ const answer = (over: Partial<PositionAnswer> & { createdAt: string }): Position
   ...over,
 });
 
-function data({ locked = false, unanswered = false } = {}): PromptPositionsData {
+function data({ locked = false, unanswered = false, slots = false } = {}): PromptPositionsData {
   const { summary, platforms } = summarizePositions(
     [
       answer({
@@ -87,6 +87,18 @@ function data({ locked = false, unanswered = false } = {}): PromptPositionsData 
             },
           ]
         : []),
+      // Platforms sold as tracking slots: Grok's sentence is short, Claude's long.
+      ...(slots
+        ? (['grok-web', 'claude-web'] as const).map((id) => ({
+            id,
+            label: id === 'grok-web' ? 'Grok' : 'Claude',
+            access: {
+              state: 'locked' as const,
+              requiredPlan: 'growth' as const,
+              addSlots: true as const,
+            },
+          }))
+        : []),
     ],
     WEEK,
   );
@@ -120,10 +132,11 @@ const openUpgrade = vi.fn();
 async function open(
   preset: '7d' | '24h' = '7d',
   more: Partial<React.ComponentProps<typeof PromptPositionsSheet>> = {},
+  locale = 'en',
 ) {
   await act(async () =>
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -242,6 +255,25 @@ describe('PromptPositionsSheet', () => {
     );
   });
 
+  it.each(['7d', '24h'] as const)(
+    'puts Add slots on its own row under the sentence, however short (%s)',
+    async (preset) => {
+      getPromptPositions.mockResolvedValue(data({ slots: true }));
+      await open(preset);
+      for (const id of ['grok-web', 'claude-web']) {
+        const row = document.querySelector<HTMLElement>(`[data-locked="${id}"]`)!;
+        // A column: the sentence first, the button under it at the start.
+        expect(row.className).toContain('flex-col');
+        expect(row.className).toContain('items-start');
+        expect(row.className).not.toContain('justify-between');
+        const [sentence, button] = [...row.children];
+        expect(sentence.textContent).toContain('Not in your plan yet');
+        expect(button.textContent).toBe('Add slots');
+        expect(button.getAttribute('href')).toBe('/dashboard/settings/billing#plan-add-ons');
+      }
+    },
+  );
+
   it("shows a day's positions in a tooltip when its block is hovered", async () => {
     await open();
     const block = document.querySelector<HTMLElement>('[data-day="2026-10-08"]')!;
@@ -257,5 +289,17 @@ describe('PromptPositionsSheet', () => {
     expect(tooltip?.textContent).toContain('Oct 8, 2026 · 1 run');
     expect(tooltip?.textContent).toContain('Mentioned · Mid · #2 of 3');
     expect(tooltip?.textContent).toContain('Cited · Early · #1 of 4');
+  });
+
+  it("dates a day's tooltip in the interface language", async () => {
+    await open('7d', {}, 'tr');
+    const block = document.querySelector<HTMLElement>('[data-day="2026-10-08"]')!;
+    await act(async () => {
+      block.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      block.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const tooltip = document.querySelector('[data-slot="tooltip-content"]');
+    expect(tooltip?.textContent).toContain('8 Eki 2026 · 1 run');
   });
 });

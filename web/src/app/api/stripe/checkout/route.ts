@@ -12,6 +12,9 @@ import {
   takesPromoCode,
 } from '@/lib/billing/plan-purchase';
 import { findPromotionCode } from '@/lib/billing/promo-code';
+import { TRIAL_OFFER_METADATA_KEY } from '@/lib/billing/trial-offer';
+import { CHECKOUT_USER_METADATA_KEY } from '@/lib/billing/trial-events';
+import { firstMonthOfferOn } from '@/config/plans';
 
 /** POST /api/stripe/checkout's body. */
 const checkoutSchema = z.object({
@@ -23,13 +26,14 @@ const checkoutSchema = z.object({
   returnTo: z.literal('billing').optional(),
   /**
    * `buy`: the full plan from day one, no trial. `trial`: the free trial, for
-   * an organization that never had a subscription, with no promotion code.
-   * A card is taken either way.
+   * an organization that never had a subscription; its only code is the
+   * first-month offer, for its first paid month. A card is taken either way.
    */
   mode: z.enum(CHECKOUT_MODES),
   /**
    * A promotion code for a monthly plan bought now (the first-month offer, or
-   * one the plan dialog checked): Checkout opens with it applied. Checked
+   * one the plan dialog checked): Checkout opens with it applied. With the
+   * trial, the first-month offer only, for the first paid month. Checked
    * again here; the caller's word isn't taken.
    */
   promotionCode: z.string().trim().min(1).max(64).optional(),
@@ -51,8 +55,12 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
     const { planId, organizationId, interval, returnTo, mode, promotionCode } = parsed.data;
-    // The trial comes without an offer: its code is the price of buying now.
-    if (mode === 'trial' && promotionCode) {
+    // The trial takes the first-month offer, while it's on, and no other code.
+    if (
+      mode === 'trial' &&
+      promotionCode &&
+      (!firstMonthOfferOn() || promotionCode.toUpperCase() !== FIRST_MONTH_CODE)
+    ) {
       return NextResponse.json(
         { error: 'A free trial takes no promo code', code: 'promo_with_trial' },
         { status: 400 },
@@ -178,20 +186,36 @@ export async function POST(req: NextRequest) {
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: {
         ...(trial ? { trial_period_days: TRIAL_DAYS } : {}),
-        metadata: { organization_id: organizationId, plan_id: planId },
+        metadata: {
+          organization_id: organizationId,
+          plan_id: planId,
+          // Who started it: the webhook's PostHog events are theirs, as the
+          // browser's are (lib/billing/trial-events.ts).
+          [CHECKOUT_USER_METADATA_KEY]: user.id,
+          // The trial's offer goes on the subscription after its $0 invoice,
+          // so it's the first paid month's (lib/billing/trial-offer.ts).
+          ...(trial && promotionCodeId ? { [TRIAL_OFFER_METADATA_KEY]: promotionCodeId } : {}),
+        },
       },
       // A card either way: the trial too, so the plan starts on its own when it ends.
       payment_method_collection: 'always',
       success_url: `${appUrl}/api/stripe/success?session_id={CHECKOUT_SESSION_ID}`,
       // Marked, so the page says nothing was charged (CheckoutCanceledNote).
       cancel_url: `${appUrl}${returnTo === 'billing' ? '/dashboard/settings/billing' : '/dashboard/onboarding'}?${CHECKOUT_CANCELED_PARAM}=${CHECKOUT_CANCELED_VALUE}`,
-      // Stripe takes either a code applied here or its own code box, not both;
-      // the trial takes neither.
-      ...(promotionCodeId
-        ? { discounts: [{ promotion_code: promotionCodeId }] }
-        : trial
-          ? {}
-          : { allow_promotion_codes: true }),
+      // Stripe takes either a code applied here or its own code box, not both.
+      // The trial takes neither: a code applied here would be used up on the
+      // trial's $0 invoice, so its offer waits in the metadata above. A year
+      // gets no code box either: a code lasting some months covers every
+      // invoice in those months, and a year's one invoice is in the first, so
+      // a month's offer would take its share off the whole year (codes are for
+      // buying monthly, as takesPromoCode says).
+      ...(trial
+        ? {}
+        : promotionCodeId
+          ? { discounts: [{ promotion_code: promotionCodeId }] }
+          : takesPromoCode(interval ?? 'month')
+            ? { allow_promotion_codes: true }
+            : {}),
       // Collect billing address + VAT/tax ID up front so invoices are
       // complete; later edits happen in the Customer Portal (/api/stripe/portal).
       billing_address_collection: 'required',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import {
   BarChart3,
   Check,
@@ -56,6 +56,7 @@ import type { SignalWhere } from '@/lib/signals/where';
 import { groupLead, groupStatus, groupWhere, type SignalGroup } from '@/lib/signals/group';
 import { formatRelative } from '@/lib/format-relative';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { signalCode } from '@/lib/signals/signal-code';
 
 // Kept here for the pages that import it with the table.
@@ -325,16 +326,17 @@ function SignalMenu({
 
 function DetectedCell({ iso }: { iso: string }) {
   const tCommon = useTranslations('common');
+  const locale = intlLocaleOf(useLocale());
   const detected = new Date(iso);
   return (
     <TableCell>
       <p className="text-xs tabular-nums">
-        {detected.toLocaleDateString('en-US', {
+        {detected.toLocaleDateString(locale, {
           month: 'short',
           day: 'numeric',
         })}
         {', '}
-        {detected.toLocaleTimeString('en-US', {
+        {detected.toLocaleTimeString(locale, {
           hour: 'numeric',
           minute: '2-digit',
         })}

@@ -194,7 +194,7 @@ export function SuggestTranslationDialog({
 }
 
 /**
- * The link in Settings › Account › Language, with its own form. Nothing in
+ * The link in Settings › Language & time › Language, with its own form. Nothing in
  * English.
  */
 export function SuggestTranslationLink() {

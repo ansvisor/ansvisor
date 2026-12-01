@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ShoppingBag } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -29,6 +28,7 @@ import {
 } from '@/lib/shopping/products';
 import { priceText } from '@/lib/shopping/price';
 import { viewRows as chatViewRows, type ChatPageView } from '@/lib/chat/page-view';
+import { ProductImage } from './_product-image';
 
 /** Rows shown before "Show more". */
 const ROWS_SHOWN = 50;
@@ -88,20 +88,12 @@ function ProductCell({ row }: { row: ProductRow }) {
   const { product } = row;
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <div className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-md border bg-muted/50">
-        {product.image ? (
-          // eslint-disable-next-line @next/next/no-img-element -- catalog images from the brand's store
-          <img
-            src={product.image}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <ShoppingBag className="h-4 w-4 text-muted-foreground/40" aria-hidden />
-        )}
-      </div>
+      <ProductImage
+        src={product.image}
+        title={product.title}
+        className="h-10 w-10 rounded-md border"
+        imgClassName="p-0.5"
+      />
       <div className="min-w-0">
         <Link
           href={`/dashboard/shopping/products/${product.id}`}

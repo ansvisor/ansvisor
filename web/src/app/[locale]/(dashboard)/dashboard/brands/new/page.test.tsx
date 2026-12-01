@@ -23,7 +23,12 @@ vi.mock('@/lib/actions/topic', () => ({ createTopics: vi.fn() }));
 const promptActions = vi.hoisted(() => ({ getPromptCapacity: vi.fn(), savePromptSet: vi.fn() }));
 vi.mock('@/lib/actions/prompt', () => promptActions);
 vi.mock('@/lib/actions/competitor', () => ({ addCompetitor: vi.fn() }));
-vi.mock('@/lib/actions/tracking', () => ({ triggerTrackingCheck: vi.fn() }));
+const catalog = vi.hoisted(() => ({ addFeedSource: vi.fn(), syncCatalogSource: vi.fn() }));
+vi.mock('@/lib/actions/catalog', () => ({ addFeedSource: catalog.addFeedSource }));
+vi.mock('@/lib/catalog-client', () => ({ syncCatalogSource: catalog.syncCatalogSource }));
+const tracking = vi.hoisted(() => ({ triggerTrackingCheck: vi.fn() }));
+vi.mock('@/lib/actions/tracking', () => tracking);
+const triggerTrackingCheck = tracking.triggerTrackingCheck;
 vi.mock('@/lib/actions/volumes', () => ({ bootstrapBrandVolumes: vi.fn() }));
 const suggestTopics = vi.hoisted(() => vi.fn());
 const detectSiteType = vi.hoisted(() => vi.fn());
@@ -55,7 +60,8 @@ const store = vi.hoisted(() => ({
   updateBrand: vi.fn(),
 }));
 vi.mock('@/stores/use-brand-store', () => ({ useBrandStore: () => store }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const { default: NewBrandPage } = await import('./page');
@@ -153,6 +159,22 @@ describe('the new brand page', () => {
     });
   });
 
+  it("asks an online store's prompts with its detected kind of site", async () => {
+    detectSiteType.mockResolvedValue({ siteType: 'ecommerce', industry: null });
+    suggestTopics.mockResolvedValue({ topics: ['Polo'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Polo', prompts: ['best polo shirt brands'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    // Asked as the brand is made, before its home page is read: the research looks.
+    expect(suggestTopics.mock.calls[0][0].siteType).toBeUndefined();
+    await clickButton('Looks good');
+    expect(generatePromptsFromTopics.mock.calls[0][0]).toMatchObject({ siteType: 'ecommerce' });
+  });
+
   it('goes on to the topics when the detection fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     detectSiteType.mockRejectedValue(new Error('down'));
@@ -167,15 +189,55 @@ describe('the new brand page', () => {
   });
 });
 
+describe("the new brand page's market step", () => {
+  async function reachMarket(website: string) {
+    await type('brandName', 'Acme');
+    await type('website', website);
+    await clickContinue();
+  }
+
+  it("starts on the region and language of the website's country ending", async () => {
+    await render(false);
+    await reachMarket('www.lacoste.com.tr');
+    expect(container.textContent).toContain('Türkiye');
+    expect(container.textContent).toContain('Turkish (tr)');
+    await clickContinue();
+    expect(brandActions.createBrand).toHaveBeenCalledWith(
+      expect.objectContaining({ region: 'TR', language: 'tr', state: undefined }),
+    );
+  });
+
+  it('keeps the United States and English for a generic ending', async () => {
+    await render(false);
+    await reachMarket('acme.com');
+    expect(container.textContent).toContain('United States');
+    expect(container.textContent).toContain('English (en)');
+    await clickContinue();
+    expect(brandActions.createBrand).toHaveBeenCalledWith(
+      expect.objectContaining({ region: 'US', language: 'en' }),
+    );
+  });
+
+  it('follows a website changed on the way back', async () => {
+    await render(false);
+    await reachMarket('www.lacoste.com.tr');
+    await clickButton('Back');
+    await type('website', 'acme.de');
+    await clickContinue();
+    expect(container.textContent).toContain('Germany');
+    expect(container.textContent).toContain('German (de)');
+  });
+});
+
 describe("the new brand page's prompts step", () => {
-  async function reachPrompts() {
+  async function reachPrompts(capacity = { maxPrompts: 50, used: 0 }) {
     suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
     generatePromptsFromTopics.mockResolvedValue({
       topicPrompts: [
         { topic: 'Coffee', prompts: ['best coffee beans', 'cheapest coffee grinder'] },
       ],
     });
-    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.getPromptCapacity.mockResolvedValue(capacity);
     promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
     suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce: false });
     await render(false);
@@ -189,6 +251,35 @@ describe("the new brand page's prompts step", () => {
     await reachPrompts();
     expect(container.textContent).toContain('2 of 2 prompts ticked');
     expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['true', 'true']);
+  });
+
+  it('clears and selects every prompt at once', async () => {
+    await reachPrompts();
+    await clickButton('Clear');
+    expect(container.textContent).toContain('0 of 2 prompts ticked');
+    expect([...boxes()].map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'false']);
+    await clickButton('Select all');
+    expect(container.textContent).toContain('2 of 2 prompts ticked');
+  });
+
+  it("selects all within the plan's room", async () => {
+    await reachPrompts({ maxPrompts: 10, used: 9 });
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect(container.textContent).toContain('Select all ticks up to 1 prompt, the room left');
+    await clickButton('Clear');
+    await clickButton('Select all');
+    expect(container.textContent).toContain('1 of 2 prompts ticked');
+    expect(container.textContent).not.toContain('saved as waiting');
+  });
+
+  it("selects and clears one topic's prompts from its header", async () => {
+    await reachPrompts();
+    const byLabel = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+    await act(async () => byLabel('Clear the prompts in Coffee').click());
+    expect(container.textContent).toContain('0 of 2 prompts ticked');
+    await act(async () => byLabel('Select all prompts in Coffee').click());
+    expect(container.textContent).toContain('2 of 2 prompts ticked');
   });
 
   it('saves only the ticked prompts', async () => {
@@ -260,5 +351,107 @@ describe("the new brand page's brand_add flow", () => {
       ['flow_started', { flow: 'brand_add' }],
       ['flow_failed', { flow: 'brand_add', error_code: null }],
     ]);
+  });
+});
+
+describe("an online store's product feed step", () => {
+  async function reachCompetitors(isEcommerce: boolean) {
+    suggestTopics.mockResolvedValue({ topics: ['Polo'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Polo', prompts: ['best polo shirt brands'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
+    suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce });
+    brandActions.markBrandAsEcommerce.mockResolvedValue({ industry: null, siteType: 'ecommerce' });
+    catalog.addFeedSource.mockResolvedValue({ ok: true, id: 'src1' });
+    catalog.syncCatalogSource.mockResolvedValue({ ok: true, status: 'ok' });
+    tracking.triggerTrackingCheck.mockResolvedValue({ jobId: 'j1' });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    await clickContinue();
+  }
+  const feedUrl = 'https://www.lacoste.com.tr/feed.xml';
+
+  it('is not offered to a site that is not a store', async () => {
+    await reachCompetitors(false);
+    await clickButton('Skip & start tracking');
+    expect(container.textContent).not.toContain('Your product feed');
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('comes after the competitors and adds the feed to the new brand', async () => {
+    await reachCompetitors(true);
+    await clickContinue();
+    expect(container.textContent).toContain('Your product feed');
+    expect(container.textContent).toContain(
+      'Prices, stock and your products in AI shopping answers from day one.',
+    );
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+    await type('feedUrl', feedUrl);
+    await clickButton('Add feed & start tracking');
+    expect(catalog.addFeedSource).toHaveBeenCalledExactlyOnceWith('b1', feedUrl);
+    // Read now, so its products are in the first run.
+    expect(catalog.syncCatalogSource).toHaveBeenCalledExactlyOnceWith('src1');
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('can be skipped', async () => {
+    await reachCompetitors(true);
+    await clickContinue();
+    await clickButton('Skip & start tracking');
+    expect(catalog.addFeedSource).not.toHaveBeenCalled();
+    expect(tracking.triggerTrackingCheck).toHaveBeenCalledWith('b1');
+  });
+
+  it('says why a feed is refused and stays on the step', async () => {
+    await reachCompetitors(true);
+    catalog.addFeedSource.mockResolvedValue({ ok: false, code: 'invalid' });
+    await clickContinue();
+    await type('feedUrl', 'ftp://www.lacoste.com.tr/feed.xml');
+    await clickButton('Add feed & start tracking');
+    expect(container.textContent).toContain(
+      'Enter a feed address starting with http:// or https://.',
+    );
+    expect(catalog.syncCatalogSource).not.toHaveBeenCalled();
+    expect(tracking.triggerTrackingCheck).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * Finish lands on the new brand's Tracked Prompts: with the first run's job,
+ * which /dashboard opens there whatever the workspace's other brands have,
+ * and without one on the home, which reads the brand on screen.
+ */
+describe("the new brand page's landing", () => {
+  async function finish() {
+    suggestTopics.mockResolvedValue({ topics: ['Coffee'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Coffee', prompts: ['best coffee beans'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    promptActions.savePromptSet.mockResolvedValue({ promptSet: { id: 'ps1' } });
+    suggestCompetitors.mockResolvedValue({ competitors: [], isEcommerce: false });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    await clickButton('Looks good');
+    await clickContinue();
+    await clickButton('Skip & start tracking');
+  }
+
+  it('opens the dashboard with the first run’s job', async () => {
+    triggerTrackingCheck.mockResolvedValue({ jobId: 'job-1' });
+    await finish();
+    expect(triggerTrackingCheck).toHaveBeenCalledWith('b1');
+    expect(push).toHaveBeenCalledWith('/dashboard?jobId=job-1');
+  });
+
+  it('opens the dashboard without a job when the run didn’t start', async () => {
+    triggerTrackingCheck.mockRejectedValue(new Error('queue down'));
+    await finish();
+    expect(push).toHaveBeenCalledWith('/dashboard');
   });
 });

@@ -1,0 +1,198 @@
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { NextIntlClientProvider } from 'next-intl';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import messages from '../../../../../../../messages/en.json';
+import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
+
+/**
+ * The Overview's summary line (VIS-006) as in the redesign: at its end
+ * "Ask why in Chat", which opens Chat's side panel with the question and
+ * the line in its box, then Copy summary, an icon named on hover.
+ */
+
+const panel = vi.hoisted(() => ({
+  current: null as null | {
+    available: boolean;
+    open: boolean;
+    fill: (text: string) => void;
+    toggle: () => void;
+  },
+}));
+vi.mock('@/components/chat/panel/chat-panel-context', () => ({
+  useChatPanel: () => panel.current,
+}));
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
+
+const { SummaryLine } = await import('./_summary-line');
+
+(globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+const trend = {
+  entities: [],
+  points: [],
+  summary: { rate: 27.4, prevRate: null, change: 0.1, prevFrom: null, prevTo: null },
+  pinned: [],
+  windowDays: null,
+  daily: [],
+} as unknown as VisibilityRateTrendData;
+
+let container: HTMLDivElement;
+let root: Root;
+
+async function render({
+  since,
+  full,
+  competitors = null,
+}: { since?: string; full?: boolean; competitors?: CompetitorComparisonData | null } = {}) {
+  await act(async () => {
+    root.render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <SummaryLine
+          since={since}
+          full={full}
+          trend={trend}
+          competitors={competitors}
+          comparison={null}
+          platformChanges={[
+            { name: 'Google AI Mode', cur: 31.3, prev: 29.8, change: 1.5 },
+            { name: 'Gemini', cur: 36.7, prev: 38.1, change: -1.4 },
+          ]}
+        />
+      </NextIntlClientProvider>,
+    );
+  });
+}
+
+const askWhy = () =>
+  [...container.querySelectorAll('button')].find((b) => b.textContent === 'Ask why in Chat');
+const copy = () => container.querySelector<HTMLButtonElement>('button[aria-label="Copy summary"]');
+
+beforeEach(() => {
+  panel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+  container = document.createElement('div');
+  document.body.appendChild(container);
+  root = createRoot(container);
+});
+
+afterEach(() => {
+  act(() => root.unmount());
+  container.remove();
+});
+
+describe('the summary line', () => {
+  it('ends with Ask why in Chat, then Copy summary', async () => {
+    await render();
+    const buttons = [...container.querySelectorAll('section button')];
+    expect(buttons.map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual([
+      'Ask why in Chat',
+      'Copy summary',
+    ]);
+    // Copy is an icon: its name shows on hover, not as words or a native title.
+    expect(copy()!.textContent).toBe('');
+    expect(copy()!.hasAttribute('title')).toBe(false);
+    expect(copy()!.closest('[data-slot="header-icon-action"]')).not.toBeNull();
+  });
+
+  it('opens Chat with the question about the change and the line, unsent', async () => {
+    await render();
+    await act(async () => askWhy()!.click());
+    expect(panel.current!.fill).toHaveBeenCalledWith(
+      'Why did our visibility change? 27.4 visibility +0.1 · Up most: Google AI Mode +1.5 · ' +
+        'Down most: Gemini −1.4',
+    );
+    expect(panel.current!.toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves an open panel open', async () => {
+    panel.current!.open = true;
+    await render();
+    await act(async () => askWhy()!.click());
+    expect(panel.current!.fill).toHaveBeenCalledTimes(1);
+    expect(panel.current!.toggle).not.toHaveBeenCalled();
+  });
+
+  it('has no Ask why where Chat’s panel isn’t, and keeps Copy summary', async () => {
+    panel.current = null;
+    await render();
+    expect(askWhy()).toBeUndefined();
+    expect(copy()).not.toBeNull();
+  });
+
+  it('copies the same line as text', async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    await render();
+    await act(async () => copy()!.click());
+    expect(writeText).toHaveBeenCalledWith(
+      '27.4 visibility +0.1 · Up most: Google AI Mode +1.5 · Down most: Gemini −1.4',
+    );
+    expect(toast.success).toHaveBeenCalledWith('Summary copied');
+  });
+
+  it('in the first moves band, shows what moved since the period before, not the score or the rank', async () => {
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ since: 'Since yesterday', competitors });
+    const line = container.querySelector('[data-slot="since-line"]')!;
+    const shown = [...line.querySelectorAll('span')]
+      .filter((span) => !span.className.includes('sr-only') && span.children.length === 0)
+      .map((span) => span.textContent)
+      .filter((text) => text && text !== '•');
+    expect(shown.slice(0, 5)).toEqual([
+      'Since yesterday',
+      '+0.1',
+      'Google AI Mode',
+      '+1.5',
+      'Gemini',
+    ]);
+    expect(line.textContent).not.toContain('27.4');
+    expect(line.textContent).not.toContain('#2');
+    // A mover's label is still read out.
+    expect(line.querySelector('.sr-only')!.textContent).toBe('Up most:');
+  });
+
+  it('still asks Chat and copies the whole line, the score and the rank included', async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ since: 'Since yesterday', competitors });
+    await act(async () => copy()!.click());
+    expect(writeText).toHaveBeenCalledWith(
+      '27.4 visibility +0.1 · #2 of 2 · 5.8 pts behind Peec AI · Up most: Google AI Mode +1.5 · ' +
+        'Down most: Gemini −1.4',
+    );
+  });
+
+  it('with the band hidden, shows the whole line as before: the score, the rank and the labels', async () => {
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ full: true, competitors });
+    const line = container.querySelector('[data-slot="since-line"]')!;
+    expect(line.textContent).toContain('27.4 visibility +0.1');
+    expect(line.textContent).toContain('#2 of 2');
+    expect(line.textContent).toContain('Up most: Google AI Mode +1.5');
+    expect(line.querySelector('.sr-only')).toBeNull();
+    expect(line.textContent).not.toContain('Since yesterday');
+    expect(askWhy()).toBeDefined();
+    expect(copy()).not.toBeNull();
+  });
+});

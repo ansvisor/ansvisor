@@ -46,10 +46,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function render(guard: OwnKeyGuard | null, isLocked = false) {
+function render(guard: OwnKeyGuard | null, isLocked = false, locale = 'en') {
   act(() => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages}>
         <UpgradeDialogContext.Provider
           value={{ isLocked, reason: 'ended', adminName: null, openUpgrade }}
         >
@@ -75,6 +75,11 @@ function type(value: string) {
 }
 
 describe('OwnKeyGuardCard', () => {
+  it('writes the renewal day in the interface language, the dollars as before', () => {
+    render(GUARD, false, 'tr');
+    expect(container.textContent).toContain('This month: about $182 of $250 · renews 20 Kas');
+  });
+
   it('shows the limit and this month’s estimate, with when it renews', () => {
     render(GUARD);
     expect(container.textContent).toContain('Agents on your key');
@@ -83,6 +88,16 @@ describe('OwnKeyGuardCard', () => {
     expect(container.textContent).toContain('This month: about $182 of $250 · renews Nov 20');
     expect(container.textContent).toContain('Estimated');
     expect(container.textContent).toContain("An estimate at the providers' list prices.");
+    // That explanation is behind the (i) beside the title, read on hover.
+    const tip = container.querySelector<HTMLElement>(
+      'button[aria-label="How the agent limit works"]',
+    )!;
+    expect(document.getElementById(tip.getAttribute('aria-describedby')!)!.textContent).toContain(
+      "An estimate at the providers' list prices.",
+    );
+    expect(container.textContent).toContain(
+      'Agents pause at the limit and start again next month.',
+    );
     expect(bar().getAttribute('aria-valuenow')).toBe('73');
     expect(bar().firstElementChild!.className).not.toMatch(/amber|destructive/);
     expect(save().disabled).toBe(true);

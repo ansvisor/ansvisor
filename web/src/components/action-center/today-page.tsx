@@ -26,7 +26,7 @@ import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
 import { FocusSection } from './today/focus-section';
-import { SetupSection } from './today/setup-section';
+import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
 import { TopicCard } from './today/topic-card';
 import { WaitingSection } from './today/waiting-section';
@@ -89,7 +89,9 @@ const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem
  * last came in, with how many changes and things wait; the loop strip; a
  * summary row with Waiting for you and Where you stand side by side; then
  * Since yesterday and Today's focus across the page, with New area to
- * track and Finish setting up under them when they show. Ask Chat is the
+ * track and Finish setting up under them when they show (once hidden with
+ * steps left, the header's "Getting started · 3 steps left" brings it
+ * back). Ask Chat is the
  * header's, on every page. A brand's
  * first day, before its first run is stamped, asks the person to check the
  * prompts tracked for them instead (mockup Bugun-ilk-gun). On the person's
@@ -132,6 +134,10 @@ export function TodayPage() {
 
   // Steps done, for today_viewed when it has read by then.
   const [setupDone, setSetupDone] = useState<number | null>(null);
+  // Finish setting up hidden with steps left: the header's link brings it back.
+  const [setupReopen, setSetupReopen] = useState<SetupReopen | null>(null);
+  const onSetupReopen = useCallback((reopen: SetupReopen | null) => setSetupReopen(reopen), []);
+  const tSetup = useTranslations('actionCenter.today.setup');
   const personState = useTodayRead(parts?.state ?? null, () => parts!.state);
   const visit = useTodayVisit(brandId, personState, VISIT_PARTS[mode], () => ({
     state: mode === 'day1' || mode === 'ended' ? mode : monday ? 'monday' : 'normal',
@@ -286,9 +292,24 @@ export function TodayPage() {
   return (
     <div className="space-y-6">
       <ActionCenterHeader
+        page={tTabs('today')}
         subtitle={subtitle}
         note={summary}
-        aside={mode === 'ended' ? tEnded('readOnly') : null}
+        aside={
+          mode === 'ended' ? (
+            tEnded('readOnly')
+          ) : mode === 'normal' && setupReopen ? (
+            <button
+              type="button"
+              data-setup-reopen
+              onClick={setupReopen.reopen}
+              title={tSetup('reopenHint')}
+              className="underline underline-offset-2 hover:text-foreground"
+            >
+              {tSetup('reopen', { count: setupReopen.left })}
+            </button>
+          ) : null
+        }
       />
       <ActionCenterTabs />
       {week ? (
@@ -359,6 +380,7 @@ export function TodayPage() {
             brandName={brandName ?? null}
             visit={visit}
             onDone={setSetupDone}
+            onReopen={onSetupReopen}
           />
         </div>
       )}

@@ -24,8 +24,10 @@ import {
   getAudit,
   runAudit,
   deleteAudit,
+  recheckGoogleEligibility,
   sendAuditToActionCenter,
   type AuditResult,
+  type GoogleEligibility,
 } from '@/lib/actions/audits';
 import { AuditReport, CATEGORY_META } from '@/components/audit/audit-report';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -166,7 +168,9 @@ export default function AuditDetailPage() {
                     ),
                     (s) => ({
                       ref: s.key,
-                      label: `${s.label} (${s.status === 'fail' ? 'failed' : 'warning'})`,
+                      label: t(s.status === 'fail' ? 'viewRow.failed' : 'viewRow.warning', {
+                        label: s.label,
+                      }),
                     }),
                   ),
                 }
@@ -178,7 +182,7 @@ export default function AuditDetailPage() {
 
   // The page and the checks it fails, sent to the Action Center as one Fix action (learning D2).
   const [sendingToAction, setSendingToAction] = useState(false);
-  const failing = failingChecks(audit?.signals ?? []);
+  const failing = failingChecks(audit?.signals ?? [], audit?.googleEligibility ?? null);
   const handleSendToAction = async () => {
     if (!audit) return;
     setSendingToAction(true);
@@ -267,6 +271,22 @@ export default function AuditDetailPage() {
     if (!audit) return;
     await rerun(audit.brandId, audit.url);
   };
+
+  // Mark fixed on a Google AI Overviews eligibility check: the page read again
+  // now, the group kept on the audit. A read-only workspace gets the upgrade
+  // dialog instead (null: nothing ran).
+  const recheckGoogle = async () => {
+    if (!audit) return null;
+    if (isLocked) {
+      openUpgrade(tActions('runAudit'));
+      return null;
+    }
+    return recheckGoogleEligibility(audit.brandId, audit.id);
+  };
+  const keepGoogleEligibility = (group: GoogleEligibility) =>
+    setAudit((current) =>
+      current && current.id === audit?.id ? { ...current, googleEligibility: group } : current,
+    );
 
   return (
     <div className="space-y-6">
@@ -393,7 +413,11 @@ export default function AuditDetailPage() {
           </CardContent>
         </Card>
       ) : audit ? (
-        <AuditReport audit={audit} />
+        <AuditReport
+          audit={audit}
+          recheckGoogle={recheckGoogle}
+          onGoogleEligibilityChange={keepGoogleEligibility}
+        />
       ) : null}
     </div>
   );

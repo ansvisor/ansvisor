@@ -143,8 +143,8 @@ export function mentionsPlatformOf(engine: string): string {
   if (slugs.length === 0) return '';
   const byId = POSITION_PLATFORMS.find((platform) => slugs.includes(platform.id));
   if (byId) return byId.id;
-  // Only a slug with a name of its own: an unknown one would read as
-  // ChatGPT (resolveAIProvider's default), as modelFamilyValue notes.
+  // Only a slug with a name of its own names a platform, as in
+  // modelFamilyValue.
   const name = MODEL_PROVIDER_LABELS[slugs[0]] ?? PLATFORM_LABELS[slugs[0]];
   if (!name) return '';
   // Claude's API models answer under "claude", not the Claude app (claude-web).

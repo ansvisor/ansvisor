@@ -164,7 +164,10 @@ vi.mock('@/lib/actions/chat-tour', () => ({
   endChatTour: vi.fn(async () => ({ ok: false })),
   prepareChatTour: vi.fn(async () => undefined),
 }));
-vi.mock('@/lib/actions/chat-prefs', () => ({ saveChatPanelSize: vi.fn() }));
+vi.mock('@/lib/actions/chat-prefs', () => ({
+  saveChatPanelSize: vi.fn(),
+  saveLastMode: vi.fn(async () => ({ ok: true })),
+}));
 const ownKey = vi.hoisted(() => ({ chatRunsOnOwnKey: vi.fn(async () => false) }));
 vi.mock('@/lib/chat/key', () => ownKey);
 vi.mock('@/lib/chat/key-health', () => ({ failingKeyFor: vi.fn(async () => null) }));
@@ -672,7 +675,7 @@ describe('the dashboard layout and the demo brand', () => {
     expect(container.textContent).toContain('Page content');
     // Read-only on the own brand, with its free trial and the way to the demo.
     expect(band()?.textContent).toContain(
-      "Your brand isn't tracked yet. Start a 7-day free trial, or get 50% off your first month.",
+      "Your brand isn't tracked yet. Start a 7-day free trial or buy now: your first paid month is 50% off either way.",
     );
     expect([...band()!.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
       'See plans',

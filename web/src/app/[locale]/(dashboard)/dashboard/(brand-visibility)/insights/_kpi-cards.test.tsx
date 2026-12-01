@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import type { PromptComparison } from '@/lib/insights-same-prompts';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
 (
@@ -41,7 +42,11 @@ const onNavigate = vi.fn();
 function render(
   trackedPrompts: TrackedPromptsKpi,
   over: Partial<InsightsSummary> = {},
-  props: { mentionsHref?: string; trendPending?: boolean } = {},
+  props: {
+    mentionsHref?: string;
+    trendPending?: boolean;
+    comparison?: PromptComparison | null;
+  } = {},
 ) {
   act(() => {
     root.render(
@@ -80,6 +85,40 @@ beforeEach(() => {
 afterEach(() => {
   act(() => root.unmount());
   container.remove();
+});
+
+describe('the two rows', () => {
+  const cards = (row: string) => [
+    ...container.querySelectorAll<HTMLElement>(`[data-slot="${row}"] > [data-slot="card"]`),
+  ];
+  const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
+
+  it('put four larger cards first and five smaller below, as in the mockup', () => {
+    render(plan(47, 50));
+    const main = cards('kpi-row-main');
+    const more = cards('kpi-row-more');
+    expect(main.map(label)).toEqual(['Visibility', 'Mentions', 'Citations', 'Net sentiment']);
+    expect(more.map(label)).toEqual([
+      'Tracked prompts',
+      'Coverage',
+      'Share of voice',
+      'Avg. position',
+      'Citation rate',
+    ]);
+    expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
+    expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
+  });
+
+  it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {
+    render(plan(47, 50));
+    const tracked = cards('kpi-row-more')[0];
+    expect(tracked.querySelector('[role="img"]')?.getAttribute('aria-label')).toBe(
+      '47 of 50 active prompt locations used',
+    );
+    expect(tracked.getAttribute('aria-label')).toBe('Tracked prompts: open Prompts');
+    act(() => tracked.click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/prompts');
+  });
 });
 
 describe('the Tracked prompts card', () => {
@@ -155,6 +194,33 @@ describe('the Mentions and Citations cards', () => {
   it('say nothing of a change they do not have', () => {
     render(plan(47, 50), { mentionsChange: null, citationsChange: null });
     expect(container.textContent).not.toContain('vs previous period');
+  });
+});
+
+/**
+ * A brand's first measurement (no prompt answered in the period before):
+ * nothing to compare, so no card shows a change, and Tracked prompts no
+ * "+50" for prompts that are all new.
+ */
+describe('a first measurement', () => {
+  const first: PromptComparison = {
+    basis: 'same',
+    samePrompts: 0,
+    newPrompts: 50,
+    droppedPrompts: 0,
+  };
+
+  it('shows no change on any card, nor new prompts on Tracked prompts', () => {
+    render(plan(47, 50), {}, { comparison: first });
+    expect(container.textContent).not.toContain('vs previous period');
+    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+  });
+
+  it('shows them once an earlier period has answers', () => {
+    render(plan(47, 50), {}, { comparison: { ...first, samePrompts: 10 } });
+    expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
+    expect(container.textContent).toMatch(/\+12/);
+    expect(container.textContent).toMatch(/\+50/);
   });
 });
 

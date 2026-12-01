@@ -30,14 +30,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { ActionCenterTabs } from '@/components/action-center/action-center-tabs';
 import { HistoryViews } from '@/components/action-center/history-views';
 import { KpiFrameworkDrawer } from '@/components/action-center/kpi-framework-drawer';
 import { KpiTable } from '@/components/action-center/kpi-table';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -60,25 +62,23 @@ export default function ActionCenterKpisPage() {
   const t = useTranslations('actionCenter.kpis');
   const tHistory = useTranslations('actionCenter.historyPage');
   // KPIs is one of History's views: the tab shown above it is History's, and so is
-  // the title; the KPIs view is picked below it (AC-64).
+  // the line under the Action Center's title; the KPIs view is picked below it (AC-64).
 
   return (
     <div className="space-y-6">
-      <HeaderWithAiUsage>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{tHistory('title')}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{tHistory('subtitle')}</p>
-        </div>
-      </HeaderWithAiUsage>
-      <ActionCenterTabs />
-      <HistoryViews current="kpis" />
+      <ActionCenterHeader page={tHistory('title')} subtitle={tHistory('subtitle')} />
       {brand ? (
+        // The tabs and views come with the content: the range and KPI actions sit at the tabs' right.
         <KpisContent key={brand.id} brand={brand} />
       ) : (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
-        </div>
+        <>
+          <ActionCenterTabs />
+          <HistoryViews current="kpis" />
+          <div className="flex flex-col items-center justify-center py-20 text-center">
+            <h2 className="text-lg font-semibold">{t('noBrand.title')}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{t('noBrand.description')}</p>
+          </div>
+        </>
       )}
     </div>
   );
@@ -226,6 +226,7 @@ function KpisContent({ brand }: { brand: Brand }) {
   // filters, and once read the KPIs listed by key, with how many.
   const tChatRange = useTranslations('chatPanel.range');
   const tRegistry = useTranslations('actionCenter.registry');
+  const tCommon = useTranslations('common');
   const statuses = KPI_STATUSES.filter((status) => statusFilter.has(status));
   const chatFilters: ChatPageFilter[] = [
     ...(category !== 'all'
@@ -261,8 +262,72 @@ function KpisContent({ brand }: { brand: Brand }) {
           },
   });
 
+  // At the tabs' right (the redesign's header): the date range, then once the
+  // KPIs are set up, Edit KPIs as an icon named on hover and Add KPI, the one
+  // word button. Both open the KPI drawer, as they did.
+  const canEdit = !isLoading && !loadFailed && !previewing && Boolean(result?.configured);
+  const headerActions = (
+    <>
+      <div
+        className="flex h-8 overflow-hidden rounded-md border"
+        role="group"
+        aria-label={t('dateRangeAria')}
+      >
+        {KPI_DATE_PRESETS.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            onClick={() => setDatePreset(preset)}
+            aria-pressed={datePreset === preset}
+            className={cn(
+              'px-3 text-xs font-medium transition-colors',
+              datePreset === preset
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-card text-foreground hover:bg-muted',
+            )}
+          >
+            {rangePresetShortLabel(preset, tCommon)}
+          </button>
+        ))}
+      </div>
+      {canEdit && (
+        <>
+          <HeaderIconAction label={t('editKpis')}>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={t('editKpis')}
+              data-action="kpis.edit"
+              className="ms-1 text-muted-foreground"
+              onClick={() => openDrawer()}
+            >
+              <Settings2 className="h-4 w-4" />
+            </Button>
+          </HeaderIconAction>
+          <Button
+            type="button"
+            data-action="kpis.add"
+            className="ms-1 gap-2"
+            onClick={() => openDrawer()}
+          >
+            <Plus className="h-4 w-4" />
+            {t('addKpi')}
+          </Button>
+        </>
+      )}
+    </>
+  );
+  const frame = (body: React.ReactNode) => (
+    <>
+      <ActionCenterTabs actions={headerActions} />
+      <HistoryViews current="kpis" />
+      {body}
+    </>
+  );
+
   if (isLoading) {
-    return (
+    return frame(
       <div className="space-y-3">
         <div className="flex gap-2">
           {[0, 1, 2].map((i) => (
@@ -274,19 +339,19 @@ function KpisContent({ brand }: { brand: Brand }) {
             <Skeleton key={i} className="h-14 w-full" />
           ))}
         </div>
-      </div>
+      </div>,
     );
   }
 
   if (loadFailed) {
-    return (
+    return frame(
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
         <AlertCircle className="h-8 w-8 text-muted-foreground" />
         <h2 className="mt-4 font-semibold">{t('error.title')}</h2>
         <Button variant="outline" className="mt-4" onClick={() => void load()}>
           {t('error.retry')}
         </Button>
-      </div>
+      </div>,
     );
   }
 
@@ -301,7 +366,7 @@ function KpisContent({ brand }: { brand: Brand }) {
   );
 
   if (!result?.configured && !previewing) {
-    return (
+    return frame(
       <>
         <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-20 text-center">
           <Target className="h-8 w-8 text-muted-foreground" />
@@ -313,11 +378,11 @@ function KpisContent({ brand }: { brand: Brand }) {
           </Button>
         </div>
         {drawer}
-      </>
+      </>,
     );
   }
 
-  return (
+  return frame(
     <div className="space-y-4">
       {(justSetUp || previewing) && (
         <div className="flex items-start gap-3 rounded-lg border bg-muted/40 px-4 py-3 text-sm">
@@ -358,29 +423,6 @@ function KpisContent({ brand }: { brand: Brand }) {
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          {/* The date range first, where History's other tabs have it. */}
-          <div
-            className="flex h-8 overflow-hidden rounded-md border"
-            role="group"
-            aria-label={t('dateRangeAria')}
-          >
-            {KPI_DATE_PRESETS.map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setDatePreset(preset)}
-                aria-pressed={datePreset === preset}
-                className={cn(
-                  'px-3 text-xs font-medium transition-colors',
-                  datePreset === preset
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-foreground hover:bg-muted',
-                )}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
           <CategoryPill
             label={t('allKpis')}
             count={kpis.length}
@@ -427,18 +469,6 @@ function KpisContent({ brand }: { brand: Brand }) {
               </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          {!previewing && (
-            <>
-              <Button variant="outline" size="sm" className="text-xs" onClick={() => openDrawer()}>
-                <Settings2 className="h-3.5 w-3.5" />
-                {t('editKpis')}
-              </Button>
-              <Button size="sm" className="text-xs" onClick={() => openDrawer()}>
-                <Plus className="h-3.5 w-3.5" />
-                {t('addKpi')}
-              </Button>
-            </>
-          )}
         </div>
       </div>
 
@@ -487,7 +517,7 @@ function KpisContent({ brand }: { brand: Brand }) {
       )}
 
       {drawer}
-    </div>
+    </div>,
   );
 }
 

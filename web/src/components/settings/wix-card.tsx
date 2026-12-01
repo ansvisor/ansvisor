@@ -24,6 +24,7 @@ import { useUserRole } from '@/hooks/use-user-role';
 import { connectWix, disconnectWix, readWix, type WixConnection } from '@/lib/wix-client';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useReportIntegration } from './integration-status';
 
 /**
  * Send to CMS → Wix (#1331, phase 2; 00372): the active brand's Wix site.
@@ -80,6 +81,24 @@ export function WixCard() {
   const setConnection = (next: WixConnection | null) =>
     setRead((r) => (r && r.brandId === activeBrandId ? { ...r, connection: next } : r));
   const site = connection ? (connection.siteName ?? connection.siteId) : '';
+
+  // Its state for its card on Settings › Integrations, as this card reads it.
+  useReportIntegration(
+    'wix',
+    !activeBrandId
+      ? { state: 'no_brand' }
+      : !current
+        ? { state: 'checking' }
+        : current.failed
+          ? { state: 'unavailable' }
+          : !current.configured
+            ? { state: 'not_configured' }
+            : !connection
+              ? { state: 'not_connected' }
+              : connection.status === 'auth_failed'
+                ? { state: 'attention', label: t('refused') }
+                : { state: 'connected', meta: connection.siteName },
+  );
 
   const disconnect = async () => {
     if (!activeBrandId) return;

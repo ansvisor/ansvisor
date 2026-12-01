@@ -6,7 +6,7 @@ import messages from '../../../messages/en.json';
 import { UpgradeDialogContext } from '@/components/providers/upgrade-gate';
 
 /**
- * The links to a new brand that AddBrandLink makes: the brands page's empty
+ * The links to a new brand that AddBrandLink makes: Settings › Brands' empty
  * state and the dashboard's "No brands yet". On a read-only workspace (plan
  * not active) they open the upgrade dialog instead of the new brand's page.
  */
@@ -31,7 +31,7 @@ vi.mock('@/stores/use-brand-store', () => ({
 }));
 vi.mock('@/hooks/use-user-role', () => ({ useUserRole: () => ({ canManage: true }) }));
 
-const { BrandsClient } = await import('@/app/[locale]/(dashboard)/dashboard/brands/_brands-client');
+const { BrandsSection } = await import('@/components/settings/brands-section');
 const { BrandGuard } = await import('@/components/providers/brand-guard');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -85,7 +85,21 @@ async function followAddBrand() {
 }
 
 describe.each([
-  ['the brands page with no brand', () => <BrandsClient brands={[]} />],
+  [
+    'Settings › Brands with no brand',
+    () => (
+      <BrandsSection
+        brands={[]}
+        canManage
+        counted={0}
+        maxBrands={1}
+        canAddBrand
+        needsUpgrade={false}
+        brandAddOn={false}
+        promptCounts={{}}
+      />
+    ),
+  ],
   [
     "the dashboard's No brands yet",
     () => (

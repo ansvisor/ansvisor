@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  nextPins,
   OWN_BRAND_COLOR,
   parseTrendMarkers,
   trendAxisTop,
@@ -23,6 +24,22 @@ const point = (day: string, values: Record<string, number> = {}) => ({
   date: day.slice(5),
   day,
   values,
+});
+
+describe('nextPins', () => {
+  it('adds a pick at the end and drops an unticked one', () => {
+    expect(nextPins(['a', 'b'], 'c')).toEqual(['a', 'b', 'c']);
+    expect(nextPins(['a', 'b', 'c'], 'b')).toEqual(['a', 'c']);
+  });
+
+  // Owner (30 Nov 2026): with the chart full, a new pick needed an untick first.
+  it('lets the oldest pick go when a sixth is ticked', () => {
+    expect(nextPins(['a', 'b', 'c', 'd', 'e'], 'f')).toEqual(['b', 'c', 'd', 'e', 'f']);
+  });
+
+  it('never drops the last pin, which would bring back the automatic four', () => {
+    expect(nextPins(['a'], 'a')).toBeNull();
+  });
 });
 
 describe('trendLines', () => {
@@ -52,7 +69,8 @@ describe('trendLines', () => {
     for (const { color } of lines.slice(1)) {
       const token = /^var\((--chart-competitor-\d)\)$/.exec(color)?.[1];
       expect(token).toBeDefined();
-      expect(block(':root')).toContain(`${token}:`);
+      // The light theme's block reads `:root,\n.light {` (Settings › Appearance's previews).
+      expect(block('.light')).toContain(`${token}:`);
     }
     // The first line's navy is lost on the dark card, so dark mode sets its own.
     expect(block('.dark')).toContain('--chart-competitor-1:');

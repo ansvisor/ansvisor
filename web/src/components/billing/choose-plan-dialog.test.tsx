@@ -206,7 +206,7 @@ describe('ChoosePlanDialog', () => {
     expect(price('starter')).toBe('$49/mo');
     expect(price('growth')).toBe('$249/mo');
     expect(card('growth').textContent).toContain('Popular');
-    expect(card('starter').textContent).toContain('ChatGPT & Gemini tracking');
+    expect(card('starter').textContent).toContain('2 AI platforms');
     expect(card('starter').textContent).toContain('1x AI usage');
     expect(card('growth').textContent).toContain('5x AI usage');
     expect(card('growth').textContent).toContain('White-label reports & exports');
@@ -271,7 +271,7 @@ describe('ChoosePlanDialog', () => {
     );
     expect(codeInput()).toBeNull();
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toBe(
       'SAVE50: first month 50% offRegular price $49$24.50first monththen $49/mo',
     );
@@ -487,7 +487,7 @@ describe('ChoosePlanDialog with the first-month offer on', () => {
       'SAVE50 · 50% off your first month',
     );
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toContain('$24.50first month');
     expect(due('starter')).toBe('$24.50');
     expect(startButton('starter').textContent).toBe('Buy now');
@@ -575,7 +575,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     );
     expect(dialog().querySelector('h2')?.textContent).toBe('Use Ansvisor for your own brand');
     expect(dialog().textContent).toContain(demoBody);
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
+    expect(choices()).toEqual(['7-day trial', 'Monthly50% off 1st month', 'YearlySave 20%']);
     // The demo is onboarding's way in, not a choice here.
     expect(dialog().querySelector('[data-choice="demo"]')).toBeNull();
     expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
@@ -597,14 +597,31 @@ describe('ChoosePlanDialog from the demo brand', () => {
     expect(mode('starter')).toBe('trial');
     expect(startButton('starter').textContent).toBe('Start 7-day free trial');
     expect(startButton('growth').textContent).toBe('Start 7-day free trial');
-    // No offer with the trial: the plain price.
+    // The trial's card price stays the plan's; its terms carry the offer to the first paid month.
     expect(price('starter')).toBe('$49/mo');
     expect(due('starter')).toBe('$0');
-    expect(terms('starter')).toBe('Free until Nov 4, then $49/monthLimited AI usage for 7 days');
-    expect(terms('growth')).toBe('Free until Nov 4, then $249/monthLimited AI usage for 7 days');
+    expect(terms('starter')).toBe(
+      'Free until Nov 4, then $24.50 for your first month (SAVE50), then $49/monthLimited AI usage for 7 daysOr start now: $24.50 today with SAVE50',
+    );
+    expect(terms('growth')).toBe(
+      'Free until Nov 4, then $124.50 for your first month (SAVE50), then $249/monthLimited AI usage for 7 daysOr start now: $124.50 today with SAVE50',
+    );
   });
 
-  it('opens Checkout for the trial without the offer', async () => {
+  it('picks Monthly from the trial card’s start-now line', async () => {
+    await render({ demo: 'trial' });
+    await choose('trial');
+    await press(
+      dialog().querySelector<HTMLButtonElement>(
+        '[data-plan="starter"] [data-slot="start-now-offer"]',
+      )!,
+    );
+    expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
+    expect(due('starter')).toBe('$24.50');
+    expect(startButton('starter').textContent).toBe('Buy now');
+  });
+
+  it('opens Checkout for the trial with the first-month offer, for its first paid month', async () => {
     await render({ demo: 'trial' });
     await choose('trial');
     await press(startButton('growth'));
@@ -614,6 +631,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
       interval: 'month',
       returnTo: 'billing',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 

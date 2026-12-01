@@ -49,7 +49,7 @@ describe('useFailureToast (BUG-001)', () => {
     expect(message).toBe("This brand isn't in your workspace. Switch to one of your brands.");
     expect(options.action?.label).toBe('Your brands');
     options.action?.onClick();
-    expect(push).toHaveBeenCalledWith('/dashboard/brands');
+    expect(push).toHaveBeenCalledWith('/dashboard/settings/brands');
   });
 
   it('asks to sign in again for an expired session, and to upgrade for a limit', () => {

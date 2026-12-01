@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Paperclip } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import {
   type OutsideEmail,
   type OutsideEmailResult,
 } from '@/lib/actions/chat-outbound';
+import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 /**
@@ -53,8 +54,9 @@ const KNOWN = new Set([
   ...SETTLED,
 ]);
 
-const dayOf = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+/** The day, in the interface language: "Nov 3". */
+const dayOf = (iso: string, locale: string) =>
+  new Date(iso).toLocaleDateString(intlLocaleOf(locale), { month: 'short', day: 'numeric' });
 
 const sizeOf = (bytes: number) =>
   bytes >= 1024 * 1024
@@ -63,6 +65,7 @@ const sizeOf = (bytes: number) =>
 
 function OutsideEmailRow({ email, onGone }: { email: OutsideEmail; onGone: () => void }) {
   const t = useTranslations('chatShell.inbox.outside');
+  const locale = useLocale();
   const [busy, setBusy] = useState<'send' | 'cancel' | null>(null);
   const [problem, setProblem] = useState<string | null>(email.sendError);
 
@@ -104,7 +107,7 @@ function OutsideEmailRow({ email, onGone }: { email: OutsideEmail; onGone: () =>
         <span className="min-w-0 flex-1 text-[13.5px]">
           <span className="block truncate font-semibold">{t('title', { to: email.to })}</span>
           <span className="block truncate text-xs text-amber-700 dark:text-amber-400">
-            {t('line', { job: email.title, date: dayOf(email.expiresAt) })}
+            {t('line', { job: email.title, date: dayOf(email.expiresAt, locale) })}
           </span>
         </span>
       </div>

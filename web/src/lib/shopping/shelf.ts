@@ -17,6 +17,8 @@ export interface ShelfCardRow {
   created_at: string;
   platform: string;
   product_title: string | null;
+  /** The brand the card names; none on a card for an idea rather than a product. */
+  product_brand?: string | null;
   price_amount: number | null;
   price_currency: string | null;
   image_url: string | null;
@@ -59,6 +61,11 @@ export interface ShelfRow {
   cards: ShelfCard[];
   /** The brand's best place on the latest shelf, or null when it isn't on it. */
   ownRank: number | null;
+  /**
+   * Its latest shelf holds ideas, not products (isIdeasShelf): an
+   * informational question's concepts. Never one the brand is on.
+   */
+  ideas: boolean;
   /** The shelves read in the last 7 days, and how many had one of the brand's products. */
   weekShelves: number;
   weekOwnShelves: number;
@@ -69,10 +76,34 @@ export const SHELF_CARDS = 6;
 
 const WEEK_MS = 7 * 86_400_000;
 
+const blank = (value: string | null | undefined) => !value?.trim();
+
+/**
+ * Whether a shelf holds ideas rather than products: an informational
+ * question ("which weave breathes best?") makes ChatGPT show concept cards
+ * (weave types, fabric features) that no brand sells. Such a shelf has
+ * cards, none of them the brand's own, and not one names a brand, a
+ * merchant or a price: any product card has at least one of the three.
+ * "You're not on this shelf" means nothing there.
+ */
+export function isIdeasShelf(cards: readonly ShelfCardRow[]): boolean {
+  return (
+    cards.length > 0 &&
+    cards.every(
+      (card) =>
+        card.matched_brand_role !== 'own' &&
+        blank(card.product_brand) &&
+        blank(card.merchant_domain) &&
+        card.price_amount === null,
+    )
+  );
+}
+
 /**
  * The shelves: one row per question and channel, its newest answer's
  * products in order. The rows the brand isn't on come first, then those it
- * ranks lowest on: what needs work first.
+ * ranks lowest on: what needs work first. Shelves of ideas, not products,
+ * come last.
  */
 export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.now()): ShelfRow[] {
   const groups = new Map<
@@ -139,6 +170,7 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
       at: latest.at,
       cards: shelf.slice(0, SHELF_CARDS),
       ownRank: shelf.find((card) => card.own)?.rank ?? null,
+      ideas: isIdeasShelf(latest.cards),
       weekShelves: week.length,
       weekOwnShelves: week.filter((run) =>
         run.cards.some((card) => card.matched_brand_role === 'own'),
@@ -147,6 +179,7 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
   }
   return rows.sort(
     (a, b) =>
+      Number(a.ideas) - Number(b.ideas) ||
       (a.ownRank === null ? 0 : 1) - (b.ownRank === null ? 0 : 1) ||
       (b.ownRank ?? 0) - (a.ownRank ?? 0) ||
       a.promptText.localeCompare(b.promptText) ||
@@ -336,10 +369,10 @@ export const WHY_NOT_WORDS = 2;
  * words, or when its category or type is what the question names (all its
  * words in it), past who it's for: "best running shoes for men under $100"
  * isn't "Men's Best Seller Tee", even of "Clothing > Men". Null when none
- * is, or the brand is on the shelf.
+ * is, the brand is on the shelf, or the shelf holds ideas, not products.
  */
 export function whyNotYou(row: ShelfRow, products: readonly ProductRow[]): ProductRow | null {
-  if (row.ownRank !== null) return null;
+  if (row.ownRank !== null || row.ideas) return null;
   const asked = new Set(productWords(row.promptText));
   const names = (text: string | null) => {
     const words = productWords(text ?? '');

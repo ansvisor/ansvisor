@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,6 +25,7 @@ import { getActionSignals } from '@/lib/actions/action-center';
 import type { Signal } from '@/lib/signals/map';
 import { improvePlatformLabels } from '@/lib/improve-outcome';
 import { cn } from '@/lib/utils';
+import { intlLocaleOf } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
 
 /**
@@ -95,6 +96,7 @@ export function HistoryDrawer({
   const tDismiss = useTranslations('actionCenter.dismissReason');
   const tOutcome = useTranslations('actionCenter.actionOutcome');
   const tAffected = useTranslations('actionCenter.historyPage.affected');
+  const locale = intlLocaleOf(useLocale());
   const router = useRouter();
 
   // The signals the action took as evidence, read once it opens as the Actions
@@ -170,7 +172,7 @@ export function HistoryDrawer({
             <div className="min-w-0">
               <SheetTitle>{texts.title}</SheetTitle>
               <SheetDescription>
-                {new Date(date).toLocaleDateString('en-US', {
+                {new Date(date).toLocaleDateString(locale, {
                   month: 'long',
                   day: 'numeric',
                   year: 'numeric',
