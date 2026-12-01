@@ -12642,6 +12642,7 @@
         "heading": "Bu işlem başlığa bir başlıktan fazlasını ekler. Bunu reddedin ve metni başlığın altına kendiniz ekleyin.",
         "links": "Bağlantılar",
         "basedOn": "Temel alınan",
+        "replaces": "Öneri · aşağıdaki üstü çizili kelimelerin yerine geçer",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

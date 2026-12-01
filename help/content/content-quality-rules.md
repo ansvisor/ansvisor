@@ -4,8 +4,8 @@ route: /dashboard/content/editor
 keywords: [content rules, run agent, fix open rules, rewrite the whole page, agent suggestions, accept suggestions, rules tab, brand rules, banned phrases]
 synonyms: [writing rules, style guide rules, apply rules with agent, rewrite page, let the agent fix the page]
 plan: all
-updated: 2026-11-19
-last_checked: 2026-11-19
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -46,6 +46,14 @@ A decided suggestion can be taken back with **Undo** or **Restore**, and **Undo 
 ## What a suggestion keeps
 
 A suggestion keeps the links of the words it changes: a shorter sentence keeps its link, or the agent doesn't suggest it. Its label only names a rule the change itself meets, so one called a dated point adds a date.
+
+## How a suggestion reads in the page
+
+A suggestion that replaces words shows them once: struck through in red in your page, under its card. The card shows only the new words in green, marked **Proposed · replaces the crossed-out words below**. **Accept** puts the new words in their place; **Reject** keeps yours. Where the words can't be replaced, such as a passage AI quotes, the card names them itself.
+
+## Competitors and statistics
+
+On your own pages, the agent never names or recommends one of the competitors you track, never links their sites or "best tools" lists, and answers a "best tools" search with your brand and the kinds of tools instead. A comparison, alternatives or best-of page still names them. A new statistic, such as a percent, comes only with a link to its data owner, an official body or a well-known publication, or one of your allowed domains, and never to a blocked one. Without one, the agent leaves it out.
 
 ## Rules that are yours
 

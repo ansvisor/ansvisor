@@ -2424,10 +2424,22 @@ describe('the content editor', () => {
       expect(replace.textContent).toContain(
         'Content Agent · answer fan-out “how accurate is CRM forecasting”',
       );
-      expect(replace.querySelector('del')!.textContent).toBe(VAGUE);
+      // The words it replaces show once, struck through in the page under
+      // the card, which holds only the new words (owner, 2026-12-01).
+      expect(replace.querySelector('del')).toBeNull();
+      expect(replace.textContent).not.toContain(VAGUE);
+      expect(replace.querySelector('[data-suggestion-replaces]')!.textContent).toBe(
+        'Proposed · replaces the crossed-out words below',
+      );
       expect(replace.querySelector('ins')!.textContent).toBe(
         'Accuracy is shown per team, each week, against closed revenue.',
       );
+      const struck = container.querySelector<HTMLElement>(
+        '.ProseMirror [data-suggestion-before="s1"]',
+      )!;
+      expect(struck.textContent).toBe(VAGUE);
+      expect(struck.className).toContain('line-through');
+      expect(struck.className).toContain('dark:text-red-300/80');
       expect(cardOf('s2')!.textContent).toContain('Does it work with custom stages?');
       // The page itself is unchanged until one is accepted.
       expect(pageText()).not.toContain('Accuracy is shown');
@@ -2491,7 +2503,11 @@ describe('the content editor', () => {
       await press('s1', 'Undo');
       expect(decideDraftSuggestions).toHaveBeenLastCalledWith(['s1'], 'open');
       expect(pageText()).toContain(VAGUE);
-      expect(cardOf('s1')!.querySelector('del')).not.toBeNull();
+      // Open again: its words struck through in the page under its card.
+      expect(cardOf('s1')!.querySelector('ins')).not.toBeNull();
+      expect(
+        container.querySelector('.ProseMirror [data-suggestion-before="s1"]')!.textContent,
+      ).toBe(VAGUE);
       // History kept the page once, before the first change.
       await press('s1', 'Accept');
       expect(keepAgentBeforeVersion).toHaveBeenCalledTimes(1);
@@ -2656,8 +2672,12 @@ describe('the content editor', () => {
       expect(
         [...locked.querySelectorAll('button')].find((b) => b.textContent === 'Accept')!.disabled,
       ).toBe(true);
+      // Words it can't replace aren't struck through: its card names them.
+      expect(locked.querySelector('del')!.textContent).toBe(VAGUE);
+      expect(container.querySelector('[data-suggestion-before]')).toBeNull();
       const stale = cardOf('s3')!;
       expect(stale.textContent).toContain('The page changed here since the agent read it.');
+      expect(stale.querySelector('del')!.textContent).toBe('Gone since.');
 
       await act(async () => barButton('Accept all').click());
       await act(async () => {});

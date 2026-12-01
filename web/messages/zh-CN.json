@@ -12598,6 +12598,7 @@
         "heading": "这会导致标题中包含标题以外的内容。请拒绝此建议，并自行将文本添加到标题下方。",
         "links": "链接",
         "basedOn": "基于",
+        "replaces": "建议 · 替换下方划掉的文字",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

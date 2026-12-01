@@ -1074,6 +1074,44 @@ describe('runDraftWriting on an existing page', () => {
       budget,
     });
 
+  it('drops a suggestion naming a competitor, and tells the agent who they are (owner, 2026-12-01)', async () => {
+    rows.competitors = [{ id: 'c1', name: 'RivalOne', domain: 'rivalone.example' }];
+    generateObject.mockResolvedValue({
+      object: {
+        suggestions: [
+          {
+            kind: 'replace',
+            passage: 3,
+            before: 'good coffee',
+            after: 'good coffee, as RivalOne suggests',
+            reason: 'answer the tools search',
+            rules: [],
+          },
+          {
+            kind: 'replace',
+            passage: 3,
+            before: 'good coffee',
+            after: 'freshly ground coffee',
+            reason: 'answer the ratio search',
+            rules: [],
+          },
+        ],
+      },
+      usage: {},
+    });
+    try {
+      await expect(run()).resolves.toEqual({ suggestions: 1 });
+    } finally {
+      delete rows.competitors;
+    }
+    const batch = writes.find((w) => w.table === 'content_draft_suggestions').value;
+    expect(batch.map((row) => row.after_text)).toEqual(['freshly ground coffee']);
+    const call = generateObject.mock.calls[0][0];
+    expect(call.prompt).toContain('never name, list or recommend a competitor');
+    expect(call.prompt).toContain('"RivalOne"');
+    expect(call.system).toContain('A statistic (a percent, a share');
+  });
+
   it('leaves its suggestions for review, never on a locked passage', async () => {
     generateObject.mockResolvedValue({
       object: {

@@ -12654,6 +12654,7 @@
         "heading": "Dadurch würde mehr als eine Überschrift in die Überschrift eingefügt. Lehnen Sie dies ab und fügen Sie den Text selbst unter der Überschrift ein.",
         "links": "Links",
         "basedOn": "Basiert auf",
+        "replaces": "Vorschlag · ersetzt die durchgestrichenen Wörter darunter",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
