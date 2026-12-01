@@ -21540,6 +21540,8 @@
       "otherNames": "Other names",
       "otherNamesPlaceholder": "e.g. Nike Inc., Nike Store",
       "otherNamesHint": "Names AI may use for your brand, e.g. without a legal suffix. Separate them with commas; answers using any of them count as mentions.",
+      "recounting": "Saved. Counting your existing answers again with the new name; Visibility updates in a few minutes.",
+      "recountFailed": "Saved, but your existing answers couldn't be counted again. New answers use the new name.",
       "deleteWarning": "This action cannot be undone. All data for this brand (insights, content, competitors) will be permanently deleted.",
       "confirmDelete": "Type the brand name to confirm:",
       "deleteConfirmPlaceholder": "Brand name",

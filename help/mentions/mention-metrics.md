@@ -19,7 +19,7 @@ Each tracked answer that names your brand is tagged **Positive**, **Neutral** or
 
 ## Your brand's other names
 
-An answer names your brand when it uses your brand name, that name without a note in brackets ("Lacoste (Eren)" also counts "Lacoste"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix ("Acme" for "Acme Inc."). A name counts only as a whole word, so "Acme" never counts inside "Acmeville". Answers are counted with them from the save on.
+An answer names your brand when it uses your brand name, that name without a note in brackets ("Lacoste (Eren)" also counts "Lacoste"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix ("Acme" for "Acme Inc."). A name counts only as a whole word, so "Acme" never counts inside "Acmeville". When you save a new brand name or new other names, your answers of the last 90 days are counted again with them, and Visibility shows the new figures within a few minutes.
 
 ## Rates, sentiment and position
 

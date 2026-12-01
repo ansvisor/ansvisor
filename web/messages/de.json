@@ -21939,6 +21939,8 @@
       "otherNames": "Weitere Namen",
       "otherNamesPlaceholder": "z. B. Nike Inc., Nike Store",
       "otherNamesHint": "Namen, die KI für Ihre Marke verwenden kann, z. B. ohne Rechtsform. Mit Kommas trennen; Antworten mit einem dieser Namen zählen als Erwähnungen.",
+      "recounting": "Gespeichert. Ihre bisherigen Antworten werden mit dem neuen Namen neu gezählt; Sichtbarkeit aktualisiert sich in wenigen Minuten.",
+      "recountFailed": "Gespeichert, aber Ihre bisherigen Antworten konnten nicht neu gezählt werden. Neue Antworten nutzen den neuen Namen.",
       "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Alle Daten für diese Marke (Insights, Inhalte, Mitbewerber) werden dauerhaft gelöscht.",
       "confirmDelete": "Geben Sie zur Bestätigung den Markennamen ein:",
       "deleteConfirmPlaceholder": "Markenname",
