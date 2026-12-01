@@ -1078,16 +1078,11 @@ function TrackingTab({ brand }: { brand: Brand }) {
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {t.rich('serverUrlBody', {
-                    name: (
-                      <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
-                        NEXT_PUBLIC_API_URL
-                      </code>
-                    ),
-                    file: <code className="text-[11px] bg-muted px-1 py-0.5 rounded">.env</code>,
-                    url: (
-                      <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
-                        https://api.yourdomain.com
-                      </code>
+                    name: 'NEXT_PUBLIC_API_URL',
+                    file: '.env',
+                    url: 'https://api.yourdomain.com',
+                    c: (chunks) => (
+                      <code className="text-[11px] bg-muted px-1 py-0.5 rounded">{chunks}</code>
                     ),
                   })}
                 </p>
@@ -1121,7 +1116,8 @@ function TrackingTab({ brand }: { brand: Brand }) {
                 <Label className="text-sm font-medium">{t('snippet')}</Label>
                 <p className="text-xs text-muted-foreground">
                   {t.rich('snippetHint', {
-                    tag: <code className="text-[11px]">&lt;/head&gt;</code>,
+                    tag: '</head>',
+                    c: (chunks) => <code className="text-[11px]">{chunks}</code>,
                   })}
                 </p>
                 <div className="relative">
