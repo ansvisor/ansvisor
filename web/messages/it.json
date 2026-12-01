@@ -19723,7 +19723,7 @@
     },
     "nav": {
       "label": "Sezioni delle impostazioni",
-      "back": "Impostazioni",
+      "back": "Torna al Workspace",
       "backLabel": "Esci dalle Impostazioni e torna alla home",
       "billing": "Piani e fatturazione",
       "rolesAccess": "Team e accesso",

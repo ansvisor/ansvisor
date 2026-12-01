@@ -228,11 +228,11 @@ describe('the sidebar on Settings', () => {
     expect(link('account')?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('heads the menu with ‹ Settings, back to the person’s home', async () => {
+  it('heads the menu with ‹ Back to Workspace, back to the person’s home', async () => {
     await render();
     const back = container.querySelector<HTMLAnchorElement>('[data-slot="settings-back"]')!;
     expect(back.getAttribute('href')).toBe('/dashboard');
-    expect(back.textContent).toBe('Settings');
+    expect(back.textContent).toBe('Back to Workspace');
     expect(back.getAttribute('aria-label')).toBe('Leave Settings and go back to your home page');
   });
 

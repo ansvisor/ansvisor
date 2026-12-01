@@ -19715,7 +19715,7 @@
     },
     "nav": {
       "label": "Ayar bölümleri",
-      "back": "Ayarlar",
+      "back": "Workspace'e dön",
       "backLabel": "Ayarlardan çıkıp ana sayfanıza dön",
       "billing": "Planlar ve faturalama",
       "rolesAccess": "Ekip ve erişim",

@@ -19698,7 +19698,7 @@
     },
     "nav": {
       "label": "설정 섹션",
-      "back": "설정",
+      "back": "Workspace로 돌아가기",
       "backLabel": "설정을 나가 홈으로 돌아가기",
       "billing": "플랜 및 결제",
       "rolesAccess": "팀 및 액세스",

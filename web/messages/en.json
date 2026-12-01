@@ -19328,7 +19328,7 @@
     },
     "nav": {
       "label": "Settings sections",
-      "back": "Settings",
+      "back": "Back to Workspace",
       "backLabel": "Leave Settings and go back to your home page",
       "billing": "Plans & billing",
       "rolesAccess": "Team & access",

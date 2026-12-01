@@ -19716,7 +19716,7 @@
     },
     "nav": {
       "label": "設定のセクション",
-      "back": "設定",
+      "back": "Workspace に戻る",
       "backLabel": "設定を閉じてホームに戻る",
       "billing": "プランと請求",
       "rolesAccess": "チームとアクセス",

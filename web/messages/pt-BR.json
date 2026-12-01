@@ -19725,7 +19725,7 @@
     },
     "nav": {
       "label": "Seções das configurações",
-      "back": "Configurações",
+      "back": "Voltar ao Workspace",
       "backLabel": "Sair das Configurações e voltar ao início",
       "billing": "Planos e cobrança",
       "rolesAccess": "Equipe e acesso",
