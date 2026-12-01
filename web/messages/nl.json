@@ -21935,6 +21935,8 @@
       "otherNames": "Andere namen",
       "otherNamesPlaceholder": "bijv. Nike Inc., Nike Store",
       "otherNamesHint": "Namen die AI voor uw merk kan gebruiken, bijv. zonder rechtsvorm. Scheid ze met komma's; antwoorden met een van deze namen tellen als vermeldingen.",
+      "recounting": "Opgeslagen. Uw bestaande antwoorden worden opnieuw geteld met de nieuwe naam; Zichtbaarheid wordt binnen een paar minuten bijgewerkt.",
+      "recountFailed": "Opgeslagen, maar uw bestaande antwoorden konden niet opnieuw worden geteld. Nieuwe antwoorden gebruiken de nieuwe naam.",
       "deleteWarning": "Deze actie kan niet ongedaan worden gemaakt. Alle gegevens voor dit merk (inzichten, content, concurrenten) worden permanent verwijderd.",
       "confirmDelete": "Typ de merknaam ter bevestiging:",
       "deleteConfirmPlaceholder": "Merknaam",

@@ -21886,6 +21886,8 @@
       "otherNames": "其他名称",
       "otherNamesPlaceholder": "例如 Nike Inc.、Nike Store",
       "otherNamesHint": "AI 可能用来称呼你品牌的名称，例如不带公司类型后缀。用逗号分隔；使用其中任一名称的回答都计为提及。",
+      "recounting": "已保存。正在用新名称重新统计已有回答；可见度将在几分钟内更新。",
+      "recountFailed": "已保存，但无法重新统计已有回答。新回答会使用新名称。",
       "deleteWarning": "此操作无法撤销。该品牌的所有数据（洞察、内容、竞争对手）都将被永久删除。",
       "confirmDelete": "请输入品牌名称以确认：",
       "deleteConfirmPlaceholder": "品牌名称",

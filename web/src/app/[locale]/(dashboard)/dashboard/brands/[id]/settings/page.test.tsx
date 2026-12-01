@@ -73,8 +73,10 @@ const setBrandShoppingMode = vi.hoisted(() => vi.fn());
 const updateBrand = vi.hoisted(() => vi.fn());
 const deleteBrand = vi.hoisted(() => vi.fn());
 const setBrandActive = vi.hoisted(() => vi.fn());
+const recountBrandMentions = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({
   deleteBrand,
+  recountBrandMentions,
   setBrandActive,
   setBrandShoppingMode,
   updateBrand,
@@ -100,6 +102,7 @@ vi.mock('sonner', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
+    warning: vi.fn(),
   },
 }));
 
@@ -113,6 +116,7 @@ vi.mock('./_client-logo-card', () => ({ ClientLogoCard: () => null }));
 vi.mock('./_people-tab', () => ({ PeopleTab: () => null }));
 vi.mock('./_integrations-tab', () => ({ IntegrationsTab: () => null }));
 
+import { toast } from 'sonner';
 import BrandSettingsPage from './page';
 
 afterEach(() => {
@@ -120,6 +124,9 @@ afterEach(() => {
   brand.industry = 'Technology';
   brand.siteType = undefined;
   updateBrand.mockReset();
+  recountBrandMentions.mockReset();
+  vi.mocked(toast.success).mockClear();
+  vi.mocked(toast.warning).mockClear();
   Object.assign(role, { canAdmin: true, canManage: true });
   setBrandShoppingMode.mockReset();
   document.body.replaceChildren();
@@ -281,7 +288,7 @@ describe('brand settings other names (00575)', () => {
     await act(async () => root.unmount());
   });
 
-  it('leaves them out of a save that did not change them', async () => {
+  it('leaves them out of a save that did not change them, and counts nothing again', async () => {
     brand.aliases = ['Acme Inc.'];
     updateBrand.mockResolvedValue({ ...brand });
     const { root, save } = await render();
@@ -290,6 +297,30 @@ describe('brand settings other names (00575)', () => {
       brand.id,
       expect.not.objectContaining({ aliases: expect.anything() }),
     );
+    expect(recountBrandMentions).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith('settings.saved');
+    await act(async () => root.unmount());
+  });
+
+  it('counts the stored answers again after new other names, and says so', async () => {
+    recountBrandMentions.mockResolvedValue({ started: true });
+    updateBrand.mockResolvedValue({ ...brand, aliases: ['Acme Inc.'] });
+    const { root, input, save } = await render();
+    await act(async () => type(input, 'Acme Inc.'));
+    await act(async () => save.click());
+    expect(recountBrandMentions).toHaveBeenCalledWith(brand.id);
+    expect(toast.success).toHaveBeenCalledWith('settings.recounting');
+    await act(async () => root.unmount());
+  });
+
+  it('counts them again after a rename, and says when that could not start', async () => {
+    recountBrandMentions.mockResolvedValue({ error: 'down' });
+    updateBrand.mockResolvedValue({ ...brand, name: 'Acme Store' });
+    const { container, root, save } = await render();
+    await act(async () => type(container.querySelector<HTMLInputElement>('#name')!, 'Acme Store'));
+    await act(async () => save.click());
+    expect(recountBrandMentions).toHaveBeenCalledWith(brand.id);
+    expect(toast.warning).toHaveBeenCalledWith('settings.recountFailed');
     await act(async () => root.unmount());
   });
 });

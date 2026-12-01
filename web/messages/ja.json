@@ -21928,6 +21928,8 @@
       "otherNames": "別名",
       "otherNamesPlaceholder": "例: Nike Inc.、Nike Store",
       "otherNamesHint": "AIがブランドを呼ぶときに使う名前（法人格なしの表記など）。カンマで区切ってください。いずれかを含む回答は言及として数えます。",
+      "recounting": "保存しました。既存の回答を新しい名前で数え直しています。可視性は数分で更新されます。",
+      "recountFailed": "保存しましたが、既存の回答を数え直せませんでした。新しい回答には新しい名前が使われます。",
       "deleteWarning": "この操作は取り消せません。このブランドのすべてのデータ（インサイト、コンテンツ、競合）が完全に削除されます。",
       "confirmDelete": "確認のためブランド名を入力してください：",
       "deleteConfirmPlaceholder": "ブランド名",

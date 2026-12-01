@@ -494,6 +494,41 @@ export async function markBrandAsEcommerce(
 }
 
 /**
+ * Counts the brand's stored answers again with its names as they are now
+ * (00575): Settings › General asks for it after a save that changed the
+ * brand's name or its other names, which counted only new answers before.
+ * The API server recounts its last 90 days in the background and refreshes
+ * what the Visibility pages read (POST /api/brands/:id/recount); this returns
+ * once it has started (or queued behind one already running). Failures are
+ * returned rather than thrown, as deleteBrand's are.
+ */
+export async function recountBrandMentions(
+  brandId: string,
+): Promise<{ started: boolean } | { error: string; code?: string }> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { error: 'Not authenticated' };
+
+  const res = await fetch(`${API_BASE_URL}/api/brands/${brandId}/recount`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    started?: boolean;
+    queued?: boolean;
+    error?: string;
+    code?: string;
+  };
+  if (!res.ok) {
+    return { error: body.error || 'Failed to count the answers again.', code: body.code };
+  }
+  return { started: Boolean(body.started || body.queued) };
+}
+
+/**
  * Pause / resume a brand (#286).
  *
  * Sets `brands.is_active`. When `false`, the daily tracking cron skips the

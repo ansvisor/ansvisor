@@ -21937,6 +21937,8 @@
       "otherNames": "Outros nomes",
       "otherNamesPlaceholder": "ex.: Nike Inc., Nike Store",
       "otherNamesHint": "Nomes que a IA pode usar para sua marca, ex.: sem o tipo de empresa. Separe com vírgulas; respostas que usam algum deles contam como menções.",
+      "recounting": "Salvo. Estamos recontando suas respostas existentes com o novo nome; Visibilidade é atualizada em alguns minutos.",
+      "recountFailed": "Salvo, mas não foi possível recontar suas respostas existentes. As novas respostas usam o novo nome.",
       "deleteWarning": "Esta ação não pode ser desfeita. Todos os dados desta marca (insights, Conteúdo, concorrentes) serão excluídos permanentemente.",
       "confirmDelete": "Digite o nome da marca para confirmar:",
       "deleteConfirmPlaceholder": "Nome da marca",

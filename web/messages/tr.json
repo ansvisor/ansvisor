@@ -21927,6 +21927,8 @@
       "otherNames": "Diğer adlar",
       "otherNamesPlaceholder": "ör. Nike Inc., Nike Store",
       "otherNamesHint": "AI'ın markanız için kullanabileceği adlar, ör. şirket türü eki olmadan. Virgülle ayırın; bunlardan birini kullanan yanıtlar bahsedilme sayılır.",
+      "recounting": "Kaydedildi. Mevcut yanıtlarınız yeni adla yeniden sayılıyor; Görünürlük birkaç dakika içinde güncellenir.",
+      "recountFailed": "Kaydedildi, ancak mevcut yanıtlarınız yeniden sayılamadı. Yeni yanıtlar yeni adla sayılır.",
       "deleteWarning": "Bu işlem geri alınamaz. Bu markaya ait tüm veriler (öngörüler, içerik, rakipler) kalıcı olarak silinecektir.",
       "confirmDelete": "Onaylamak için marka adını yazın:",
       "deleteConfirmPlaceholder": "Marka adı",

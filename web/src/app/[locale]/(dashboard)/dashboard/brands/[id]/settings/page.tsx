@@ -7,6 +7,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import {
   updateBrand,
   deleteBrand,
+  recountBrandMentions,
   setBrandShoppingMode,
   setBrandActive,
 } from '@/lib/actions/brand';
@@ -273,7 +274,15 @@ function GeneralTab({
         updatedAt: updated.updatedAt,
       });
       setOtherNames((updated.aliases ?? []).join(', '));
-      toast.success(t('settings.saved'));
+      // A new name counts only new answers: the stored ones are counted again
+      // in the background, and the Visibility pages follow in a few minutes.
+      if (updated.name !== brand.name || aliasesChanged) {
+        const recount = await recountBrandMentions(brand.id).catch(() => null);
+        if (recount && 'started' in recount) toast.success(t('settings.recounting'));
+        else toast.warning(t('settings.recountFailed'));
+      } else {
+        toast.success(t('settings.saved'));
+      }
     } catch (err) {
       toast.error(caughtError(err, t('settings.errors.save')));
     } finally {
