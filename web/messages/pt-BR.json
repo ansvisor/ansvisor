@@ -676,7 +676,7 @@
       },
       "usual": "Isso leva alguns segundos na primeira vez.",
       "slow": "Isso está demorando mais do que o normal.",
-      "ready": "Pronto. Abrindo Prompts…",
+      "ready": "Pronto. Abrindo a demo…",
       "failed": "Não foi possível preparar a demonstração. Verifique sua conexão e tente novamente.",
       "stuck": "A demo está pronta, mas a página não abriu. Abra de novo, ou feche isto e tente mais tarde.",
       "open": "Abrir a demo",

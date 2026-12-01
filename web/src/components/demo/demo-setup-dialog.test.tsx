@@ -92,7 +92,7 @@ describe('DemoSetupDialog', () => {
     await show({ startedAt, answeredAt: startedAt + 1000, failed: false });
     for (const key of ['brand', 'answers', 'reports']) expect(row(key).dataset.state).toBe('done');
     expect(count('reports')).toBe('2');
-    expect(document.body.textContent).toContain('Ready. Opening Prompts…');
+    expect(document.body.textContent).toContain('Ready. Opening your demo…');
   });
 
   it('says a failure, with Try again and Close', async () => {
@@ -119,7 +119,7 @@ describe('DemoSetupDialog', () => {
     expect(document.body.querySelector('[role="alert"]')?.textContent).toBe(
       "The demo is ready, but its page didn't open. Open it again, or close this and try later.",
     );
-    expect(document.body.textContent).not.toContain('Ready. Opening Prompts…');
+    expect(document.body.textContent).not.toContain('Ready. Opening your demo…');
     const open = [...document.body.querySelectorAll('button')].find(
       (b) => b.textContent === 'Open the demo',
     )!;
