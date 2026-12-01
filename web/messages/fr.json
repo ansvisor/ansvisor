@@ -543,7 +543,12 @@
       "title": "Choisissez vos prompts",
       "intro": "Cochez les questions que vous souhaitez suivre : certaines sont déjà cochées pour chaque sujet. Dès que le suivi démarre, Ansvisor les pose quotidiennement sur les plateformes d'IA. Ajoutez les vôtres sous n'importe quel sujet.",
       "count": "{picked} sur {total, plural, one {# prompt coché} other {# prompts cochés}}",
-      "topicCount": "{picked} sur {total} cochés"
+      "topicCount": "{picked} sur {total} cochés",
+      "selectAll": "Tout cocher",
+      "clear": "Tout décocher",
+      "selectAllRoom": "« Tout cocher » coche jusqu'à {room, plural, one {# prompt} other {# prompts}}, la place restante de votre forfait.",
+      "selectTopic": "Tout cocher dans {topic}",
+      "clearTopic": "Tout décocher dans {topic}"
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",
@@ -11021,7 +11026,9 @@
     "compare": {
       "hint": "Les variations comparent uniquement les Prompts suivis sur les deux périodes",
       "newExcluded": "{count, plural, one {# nouveau prompt exclu} other {# nouveaux prompts exclus}}",
-      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}"
+      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}",
+      "firstMeasurement": "Première mesure · aucune période précédente à comparer",
+      "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
       "sectionLabel": "Indicateurs clés",
@@ -16676,7 +16683,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion n'a pas pu être masquée.} other {# suggestions n'ont pas pu être masquées.}} Réessayez.",
       "clearAllFailed": "Impossible d'effacer les suggestions. Réessayez.",
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}.",
         "tooltipPrice": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}, la plupart à moins de {price}.",
         "tooltipProduct": "Une question d'acheteur sur « {product} », l'un des produits les plus vendus de votre catalogue ou les plus affichés dans les réponses d'achat de l'IA.",
@@ -16819,6 +16826,9 @@
       "generateNew": "Générer de nouvelles suggestions",
       "emptyTitle": "Aucune suggestion pour le moment",
       "emptyBody": "Cliquez sur actualiser pour générer de nouvelles idées de Prompts adaptées à votre marque et à l'activité de vos concurrents.",
+      "firstListTitle": "Rédaction de vos premières suggestions",
+      "firstListBody": "Ansvisor prépare votre première liste à partir de votre marque, de vos concurrents et de vos données. Cela prend environ une minute.",
+      "firstListReady": "Vos premières suggestions sont prêtes",
       "generate": "Générer des suggestions",
       "source": "Source",
       "noMatch": "Aucune suggestion ne correspond à ce filtre.",
@@ -16827,7 +16837,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Suggéré à partir de votre catalogue de produits : une catégorie avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
         "evidence": "Issu de la catégorie « {category} » de votre catalogue : {inStock, plural, one {# produit} other {# produits}} en stock, et aucun sujet ne la couvre encore."
       },
@@ -17520,15 +17530,22 @@
       "platformsAnswered": "{count, plural, one {# plateforme a répondu} other {# plateformes ont répondu}}"
     },
     "bulkImport": {
-      "intro": "Placez vos Prompts dans <b>une seule colonne</b>, un Prompt par ligne, vers le bas. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique et la localisation de la marque ; définissez ensuite le sujet et la localisation de chacun avec Modifier dans Tous les Prompts.",
+      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier qui les place dans <b>une seule colonne</b>, un par ligne. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique, le sujet choisi ici et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
       "drop": "Déposez un fichier .xlsx ou .csv, ou cliquez pour parcourir",
       "perRow": "Un Prompt par ligne · jusqu'à {max} lignes",
       "template": "Télécharger le modèle",
+      "topic": "Sujet",
+      "noTopic": "Aucun sujet",
+      "fileLabel": "Importer un fichier",
+      "pasteLabel": "Coller des Prompts",
+      "pastePlaceholder": "Un Prompt par ligne",
+      "pasteHint": "Jusqu'à {max} lignes",
       "chooseFile": "Choisissez un fichier .xlsx ou .csv.",
       "unreadable": "Ce fichier n'a pas pu être lu. Vérifiez qu'il s'agit d'un fichier .xlsx ou .csv valide.",
       "counts": "<b>{valid} valide(s)</b> · {duplicates, plural, one {# doublon} other {# doublons}} · {errors, plural, one {# erreur} other {# erreurs}}",
       "inUse": "· {used} / {max} localisations de Prompts utilisées",
       "truncated": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées. Divisez les fichiers plus volumineux.",
+      "truncatedLines": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées.",
       "extraColumns": "Seule la colonne des Prompts est lue ; les autres colonnes du fichier ont été ignorées.",
       "noneImportable": "Aucun Prompt ne peut être importé. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées.",
       "someImportable": "Seuls {valid} Prompts sur {total} seront importés. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées. {count, plural, one {Le # Prompt restant (à partir de la ligne {row}) ne sera pas importé} other {Les # Prompts restants (à partir de la ligne {row}) ne seront pas importés}}.",
@@ -17822,7 +17839,8 @@
       "blurbs": {
         "gsc": "Voyez les données de requêtes et d'impressions pour trouver des Prompts à fort potentiel.",
         "ga": "Comprenez l'intention et le comportement des utilisateurs pour trouver des Prompts pertinents.",
-        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu."
+        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu.",
+        "catalog": "Trouvez les questions d'achat sur vos catégories et vos produits les plus vendus."
       },
       "hide": "Masquer les sources de données",
       "title": "Activez des suggestions de Prompts plus fines",
@@ -17833,6 +17851,8 @@
       "enabled": "Activé",
       "syncing": "Connecté · première synchro en cours",
       "mapProperty": "Associer la propriété",
+      "catalogName": "Catalogue de produits",
+      "addFeed": "Ajouter un flux",
       "connect": "Connecter"
     },
     "volumeChart": {
@@ -19159,6 +19179,35 @@
       "appearances": "{count, plural, one {# apparition} other {# apparitions}}",
       "brandAppearances": "{brand} • {count, plural, one {# apparition} other {# apparitions}}",
       "viewPrompt": "Voir les détails du Prompt"
+    },
+    "addFeed": {
+      "title": "Ajoutez votre flux de produits",
+      "value": "Vos prix, votre stock et vos pages produits dans les réponses de l'IA.",
+      "button": "Ajouter un flux",
+      "askAdmin": "Les administrateurs et gestionnaires peuvent l'ajouter dans Paramètres › Intégrations."
+    },
+    "noCards": {
+      "collecting": "Les réponses sont en cours de collecte. Les fiches produits s'affichent ici dès leur arrivée.",
+      "shelf": {
+        "title": "Votre rayon IA s'affichera ici",
+        "description": "Votre part des emplacements produits dans les réponses shopping de l'IA, et lesquels de vos produits sont en rayon."
+      },
+      "categories": {
+        "title": "Vos catégories s'afficheront ici",
+        "description": "Chaque catégorie de votre catalogue, sa part de linéaire et son principal concurrent."
+      },
+      "products": {
+        "title": "Vos produits s'afficheront ici",
+        "description": "Les produits montrés par les réponses shopping de l'IA, ou ceux de votre catalogue une fois votre flux ajouté."
+      },
+      "readiness": {
+        "title": "Votre liste de préparation s'affichera ici",
+        "description": "Ce dont le shopping IA a besoin de votre catalogue et de votre flux, et où commence chaque correction."
+      },
+      "competitors": {
+        "title": "Les produits de vos concurrents s'afficheront ici",
+        "description": "Quels produits de vos concurrents les réponses shopping de l'IA montrent, et à quelle fréquence."
+      }
     }
   },
   "reports": {
@@ -21943,6 +21992,11 @@
       "siteTypeHint": "Définit les types de pages proposés par l'éditeur de Contenu : pages de fonctionnalités et de comparaison pour le SaaS B2B ; pages de produits et de catégories pour l'e-commerce ; pages de destination et d'aide pour le B2C ; pages de fonctionnalités, de tarifs et d'aide pour une application mobile.",
       "siteTypeGuessed": "Déduit à partir du secteur et du mode Shopping jusqu'à ce que vous en choisissiez un.",
       "siteTypeDetected": "Détecté automatiquement à partir de votre site web. Choisissez-en un autre si cela est incorrect.",
+      "otherNames": "Autres noms",
+      "otherNamesPlaceholder": "p. ex. Nike Inc., Nike Store",
+      "otherNamesHint": "Noms que l'IA peut utiliser pour votre marque, p. ex. sans forme juridique. Séparez-les par des virgules ; les réponses qui en utilisent un comptent comme mentions.",
+      "recounting": "Enregistré. Vos réponses existantes sont recomptées avec le nouveau nom ; Visibilité se met à jour dans quelques minutes.",
+      "recountFailed": "Enregistré, mais vos réponses existantes n'ont pas pu être recomptées. Les nouvelles réponses utilisent le nouveau nom.",
       "deleteWarning": "Cette action est irréversible. Toutes les données de cette marque (insights, Contenu, concurrents) seront définitivement supprimées.",
       "confirmDelete": "Saisissez le nom de la marque pour confirmer :",
       "deleteConfirmPlaceholder": "Nom de la marque",

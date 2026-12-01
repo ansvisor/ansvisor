@@ -543,7 +543,12 @@
       "title": "Wählen Sie Ihre Prompts",
       "intro": "Markieren Sie die Fragen, die Sie erfassen möchten: Einige aus jedem Thema sind bereits ausgewählt. Sobald das Tracking beginnt, stellt Ansvisor diese täglich auf den KI-Plattformen. Fügen Sie unter jedem Thema eigene hinzu.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
-      "topicCount": "{picked} von {total} ausgewählt"
+      "topicCount": "{picked} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "selectAllRoom": "„Alle auswählen“ markiert bis zu {room, plural, one {# Prompt} other {# Prompts}} – so viel Platz ist noch in Ihrem Tarif.",
+      "selectTopic": "Alle auswählen: {topic}",
+      "clearTopic": "Auswahl aufheben: {topic}"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
@@ -11021,7 +11026,9 @@
     "compare": {
       "hint": "Änderungen vergleichen nur Prompts, die in beiden Zeiträumen getrackt wurden",
       "newExcluded": "{count, plural, one {# neuer Prompt ausgeschlossen} other {# neue Prompts ausgeschlossen}}",
-      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}"
+      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}",
+      "firstMeasurement": "Erste Messung · kein früherer Zeitraum zum Vergleich",
+      "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
       "sectionLabel": "Wichtigste Kennzahlen",
@@ -16676,7 +16683,7 @@
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}.",
         "tooltipPrice": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}, die meisten unter {price}.",
         "tooltipProduct": "Eine Käuferfrage zu „{product}“, einem der meistverkauften Produkte Ihres Katalogs oder einem, das in KI-Shopping-Antworten am häufigsten angezeigt wird.",
@@ -16819,6 +16826,9 @@
       "generateNew": "Neue Vorschläge erzeugen",
       "emptyTitle": "Gerade keine Vorschläge",
       "emptyBody": "Klicken Sie auf Aktualisieren, um neue Prompt-Ideen passend zu Ihrer Marke und den Wettbewerbsaktivitäten zu erzeugen.",
+      "firstListTitle": "Ihre ersten Vorschläge werden geschrieben",
+      "firstListBody": "Ansvisor erstellt Ihre erste Liste aus Ihrer Marke, Ihren Mitbewerbern und Ihren Daten. Das dauert etwa eine Minute.",
+      "firstListReady": "Ihre ersten Vorschläge sind fertig",
       "generate": "Vorschläge erzeugen",
       "source": "Quelle",
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
@@ -16827,7 +16837,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
       },
@@ -17520,15 +17530,22 @@
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
     "bulkImport": {
-      "intro": "Tragen Sie Ihre Prompts in <b>eine Spalte</b> ein, ein Prompt pro Zeile, untereinander. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; legen Sie Thema und Standort anschließend jeweils über „Bearbeiten“ in „Alle Prompts“ fest.",
+      "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit den Prompts in <b>einer Spalte</b>, einem pro Zeile. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen, das hier gewählte Thema und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",
       "template": "Vorlage herunterladen",
+      "topic": "Thema",
+      "noTopic": "Kein Thema",
+      "fileLabel": "Datei hochladen",
+      "pasteLabel": "Prompts einfügen",
+      "pastePlaceholder": "Ein Prompt pro Zeile",
+      "pasteHint": "Bis zu {max} Zeilen",
       "chooseFile": "Wählen Sie eine .xlsx- oder .csv-Datei aus.",
       "unreadable": "Diese Datei konnte nicht gelesen werden. Prüfen Sie, ob es sich um eine gültige .xlsx- oder .csv-Datei handelt.",
       "counts": "<b>{valid} gültig</b> · {duplicates, plural, one {# Duplikat} other {# Duplikate}} · {errors, plural, one {# Fehler} other {# Fehler}}",
       "inUse": "· {used} / {max} Prompt-Standorte belegt",
       "truncated": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen. Teilen Sie größere Dateien auf.",
+      "truncatedLines": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen.",
       "extraColumns": "Nur die Prompt-Spalte wird gelesen; die übrigen Spalten der Datei wurden ignoriert.",
       "noneImportable": "Es können keine Prompts importiert werden. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt.",
       "someImportable": "Nur {valid} von {total} Prompts werden importiert. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt. Die übrigen {count, plural, one {# Prompt} other {# Prompts}} (ab Zeile {row}) werden nicht importiert.",
@@ -17822,7 +17839,8 @@
       "blurbs": {
         "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
         "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
-        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden.",
+        "catalog": "Finden Sie die Kauffragen zu Ihren Kategorien und meistverkauften Produkten."
       },
       "hide": "Datenquellen ausblenden",
       "title": "Intelligentere Prompt-Vorschläge aktivieren",
@@ -17833,6 +17851,8 @@
       "enabled": "Aktiv",
       "syncing": "Verbunden · erste Synchronisierung läuft",
       "mapProperty": "Property zuordnen",
+      "catalogName": "Produktkatalog",
+      "addFeed": "Feed hinzufügen",
       "connect": "Verbinden"
     },
     "volumeChart": {
@@ -19159,6 +19179,35 @@
       "appearances": "{count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "brandAppearances": "{brand} • {count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "viewPrompt": "Prompt-Details anzeigen"
+    },
+    "addFeed": {
+      "title": "Produkt-Feed hinzufügen",
+      "value": "Ihre Preise, Ihr Lagerbestand und Ihre Produktseiten in KI-Antworten.",
+      "button": "Feed hinzufügen",
+      "askAdmin": "Admins und Manager können ihn unter Einstellungen › Integrationen hinzufügen."
+    },
+    "noCards": {
+      "collecting": "Antworten werden gesammelt. Shopping-Cards erscheinen hier, sobald sie eintreffen.",
+      "shelf": {
+        "title": "Ihr KI-Regal erscheint hier",
+        "description": "Ihr Anteil an den Produktplätzen in KI-Shopping-Antworten und welche Ihrer Produkte ins Regal kamen."
+      },
+      "categories": {
+        "title": "Ihre Kategorien erscheinen hier",
+        "description": "Jede Kategorie Ihres Katalogs, ihr Regalanteil und ihr stärkster Wettbewerber."
+      },
+      "products": {
+        "title": "Ihre Produkte erscheinen hier",
+        "description": "Die Produkte, die KI-Shopping-Antworten zeigten, oder die Produkte Ihres Katalogs, sobald Ihr Feed hinzugefügt ist."
+      },
+      "readiness": {
+        "title": "Ihre Bereitschafts-Checkliste erscheint hier",
+        "description": "Was KI-Shopping von Ihrem Katalog und Feed braucht und wo jede Korrektur beginnt."
+      },
+      "competitors": {
+        "title": "Die Produkte Ihrer Wettbewerber erscheinen hier",
+        "description": "Welche Produkte Ihrer Wettbewerber KI-Shopping-Antworten zeigen und wie oft."
+      }
     }
   },
   "reports": {
@@ -21943,6 +21992,11 @@
       "siteTypeHint": "Legt die Seitentypen fest, die der Content-Editor anbietet: Feature- und Vergleichsseiten für B2B-SaaS; Produkt- und Kategorieseiten für den E-Commerce; Ziel- und Hilfeseiten für B2C; Feature-, Preis- und Hilfeseiten für eine mobile App.",
       "siteTypeGuessed": "Wird anhand der Branche und des Shopping-Modus geschätzt, bis Sie einen Typ auswählen.",
       "siteTypeDetected": "Automatisch anhand Ihrer Website erkannt. Wählen Sie einen anderen aus, falls dies nicht zutrifft.",
+      "otherNames": "Weitere Namen",
+      "otherNamesPlaceholder": "z. B. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen, die KI für Ihre Marke verwenden kann, z. B. ohne Rechtsform. Mit Kommas trennen; Antworten mit einem dieser Namen zählen als Erwähnungen.",
+      "recounting": "Gespeichert. Ihre bisherigen Antworten werden mit dem neuen Namen neu gezählt; Sichtbarkeit aktualisiert sich in wenigen Minuten.",
+      "recountFailed": "Gespeichert, aber Ihre bisherigen Antworten konnten nicht neu gezählt werden. Neue Antworten nutzen den neuen Namen.",
       "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Alle Daten für diese Marke (Insights, Inhalte, Mitbewerber) werden dauerhaft gelöscht.",
       "confirmDelete": "Geben Sie zur Bestätigung den Markennamen ein:",
       "deleteConfirmPlaceholder": "Markenname",

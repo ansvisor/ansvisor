@@ -1,12 +1,13 @@
 /**
- * Bulk import of prompts from a spreadsheet (PROMPT-005): reading the rows,
- * and the preview that decides, before anything is written, which rows are
- * imported, skipped or left out by the plan limit.
+ * Bulk import of prompts from a spreadsheet or pasted text (PROMPT-005):
+ * reading the rows, and the preview that decides, before anything is written,
+ * which rows are imported, skipped or left out by the plan limit.
  *
  * The file is one column of prompts, one per row, with an optional "Prompt"
- * header — the shape a list exported from another tool already has. Topic and
- * location are set afterwards from each prompt's Edit; imported prompts get
- * the dialog's platforms and the brand's location, like a single add.
+ * header — the shape a list exported from another tool already has. Pasted
+ * text is one prompt per line. Imported prompts get the dialog's platforms,
+ * the topic picked for the batch (none by default) and the brand's location,
+ * like a single add; each prompt's Edit changes them afterwards.
  *
  * Pure on purpose. The dialog runs it to show the preview; the server action
  * re-runs the limit inside one locked database call, so the preview is a
@@ -88,6 +89,19 @@ export function parseCsv(input: string): string[][] {
     rows.push(row);
   }
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
+}
+
+/**
+ * Pasted text as rows: one prompt per line, blank lines dropped. Lines copied
+ * from a spreadsheet keep their cells (tab-separated), so a pasted "Prompt"
+ * column is read as a file's would be.
+ */
+export function parsePasted(text: string): string[][] {
+  return text
+    .replace(/^\uFEFF/, '')
+    .split(/\r\n|\r|\n/)
+    .map((line) => line.split('\t').map((c) => c.trim()))
+    .filter((r) => r.some((c) => c !== ''));
 }
 
 /** Spreadsheet cells (numbers, dates, booleans, nulls) as trimmed text. */

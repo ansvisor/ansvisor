@@ -27,6 +27,7 @@
 
 import { logger } from './logger.js';
 import { extractDomain } from './citation-rows.js';
+import { ownBrandNames, withoutBracketNote } from './brand-aliases.js';
 
 // Loose set of currency codes Perplexity / Copilot embed in price strings
 // like "$29.99", "EUR 19,90", "₺499". Anything else falls back to null —
@@ -478,7 +479,8 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  * scheme, and a shop on a subdomain of the domain counts. A brand saved as
  * www.example.com.tr then matches the card's example.com.tr, which an exact
  * comparison missed. The name is also tried without a note in brackets
- * ("Lacoste (Eren)" → "lacoste"): the card names the brand as shoppers do.
+ * ("Lacoste (Eren)" → "lacoste"), and the brand's other names (00575) are
+ * tried as its name: the card names the brand as shoppers do.
  *   - `competitor` when those same fields contain a tracked competitor's
  *     name or merchant domain. `matched_brand_id` is the competitor's uuid.
  *   - `other` otherwise. `matched_brand_id` is null.
@@ -487,7 +489,7 @@ export function normalizeInlineProducts(platform, items, afterPosition = 0) {
  * keeps the two surfaces aligned without an extra dependency.
  *
  * @param {ReturnType<typeof parsePerplexityCard>} card
- * @param {{ brandId: string, brandName: string, domains: string[] }} brand
+ * @param {{ brandId: string, brandName: string, domains: string[], aliases?: string[] }} brand
  * @param {Array<{ id: string, name: string, domain: string|null }>} competitors
  */
 export function matchCardBrand(card, brand, competitors) {
@@ -497,7 +499,7 @@ export function matchCardBrand(card, brand, competitors) {
     .toLowerCase();
   const merchant = card.merchant_domain ? extractDomain(card.merchant_domain) : null;
 
-  if (namesOf(brand.brandName).some((name) => blob.includes(name))) {
+  if (ownBrandNames(brand).some((name) => blob.includes(name.toLowerCase()))) {
     return { matched_brand_id: brand.brandId, matched_brand_role: 'own' };
   }
   if ((brand.domains ?? []).some((domain) => sameShop(merchant, domain))) {
@@ -522,10 +524,7 @@ function namesOf(name) {
     .toLowerCase()
     .trim();
   if (!full) return [];
-  const bare = full
-    .replace(/\s*[([][^)\]]*[)\]]\s*/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const bare = withoutBracketNote(full);
   return bare && bare !== full ? [full, bare] : [full];
 }
 

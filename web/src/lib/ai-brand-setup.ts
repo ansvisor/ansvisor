@@ -65,6 +65,17 @@ export interface BrandSetupParams {
   language: string;
   /** The brand's industry, where one is kept: a brand's Prompts page sends it; setup has none. */
   industry?: string;
+  /**
+   * The brand's kind of site, once setup has detected it: an online store's
+   * topics and prompts ask buying questions too. Unknown, the topics'
+   * research looks at the site itself; another kind changes nothing.
+   */
+  siteType?: SiteType;
+}
+
+/** A site type the API takes, or nothing: a brand's own may be any text. */
+export function setupSiteType(value: string | null | undefined): SiteType | undefined {
+  return isSiteType(value) ? value : undefined;
 }
 
 /**
@@ -117,6 +128,7 @@ export async function suggestTopics(params: BrandSetupParams): Promise<SuggestTo
       description: cut(params.description, BRAND_SETUP_LIMITS.description),
       website: cut(params.website, BRAND_SETUP_LIMITS.website),
       language: params.language,
+      siteType: params.siteType,
     }),
   });
 
@@ -168,6 +180,7 @@ export async function generatePromptsFromTopics(
           description: cut(params.description, BRAND_SETUP_LIMITS.description),
           topics: batch,
           language: params.language,
+          siteType: params.siteType,
         }),
       });
 

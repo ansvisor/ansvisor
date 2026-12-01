@@ -34,7 +34,9 @@ function table(name) {
       return { data: null, error: null };
     }
     // The undecided batch the refresh replaces.
-    if (name === 'prompt_suggestions') return { data: db.current, error: null };
+    if (name === 'prompt_suggestions') {
+      return { data: db.current, count: db.everCount ?? 0, error: null };
+    }
     if (name === 'brands') {
       const brand = { id: 'b1', name: 'Acme', language: 'en', organization_id: 'o1' };
       return { data: brand, error: null };
@@ -99,6 +101,8 @@ vi.mock('../lib/plan-guard.js', () => ({
   requireFeature: () => (req, res, next) => next(),
   reserveRelevanceAllowance,
   settleRelevanceUsage,
+  // A plan that tracks up to 50 prompts: a refresh writes 50 in two parts.
+  getOrgPlan: vi.fn(async () => ({ limits: { maxPrompts: 50 } })),
 }));
 vi.mock('ai', () => ({ generateObject, NoObjectGeneratedError: class extends Error {} }));
 vi.mock('../lib/ai-provider.js', () => ({ resolveModel: vi.fn(() => 'model') }));
@@ -198,7 +202,8 @@ describe('suggestion refresh relevance', () => {
     const res = await refresh();
 
     expect(res.status).toBe(200);
-    expect(generateObject).toHaveBeenCalledTimes(1);
+    // Two parts of 25 side by side, each rated in its own call.
+    expect(generateObject).toHaveBeenCalledTimes(2);
     expect(askedForRelevance()).toEqual({ schema: true, rule: true });
     expect(reserveRelevanceAllowance).toHaveBeenCalledWith('o1', {
       brandId: 'b1',
@@ -260,7 +265,8 @@ describe('suggestion refresh relevance', () => {
     generateObject.mockRejectedValue(new Error('No object generated'));
 
     expect((await refresh()).status).toBe(500);
-    expect(generateObject).toHaveBeenCalledTimes(3);
+    // Each of the two parts tries three times.
+    expect(generateObject).toHaveBeenCalledTimes(6);
     expect(settleRelevanceUsage).toHaveBeenCalledWith('r1', {
       attempts: 3,
       usage: undefined,
@@ -352,7 +358,7 @@ describe('suggestion refresh from the top products (AC plan P-8)', () => {
 
     expect((await refresh()).status).toBe(200);
     // One model call for every source.
-    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(generateObject).toHaveBeenCalledTimes(2); // two parts; the first holds the product
     const { system, prompt } = generateObject.mock.calls[0][0];
     expect(system).toContain("THE BRAND'S TOP PRODUCTS");
     expect(system).toContain('Derive at least 1 buyer suggestions');
@@ -537,5 +543,16 @@ describe('the suggestions list', () => {
     expect(body.suggestions.map((s) => s.id)).toEqual(['h1', 'l1']);
     // The refresh's batch is past its 48 hours: stale, whatever Business Hub's say.
     expect(body.stale).toBe(true);
+    expect(body.everGenerated).toBe(true);
+  });
+
+  it('says whether the brand ever had a list, so a first visit writes one', async () => {
+    db.current = [];
+    db.everCount = 0;
+    expect((await (await fetch(`${baseUrl}/suggestions/b1`)).json()).everGenerated).toBe(false);
+
+    // Every suggestion decided: no list now, but the brand had one.
+    db.everCount = 12;
+    expect((await (await fetch(`${baseUrl}/suggestions/b1`)).json()).everGenerated).toBe(true);
   });
 });
