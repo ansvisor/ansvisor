@@ -15,7 +15,7 @@ When you start with Ansvisor, a setup wizard walks you through your first brand.
 
 ## On the cloud: choose how to start
 
-The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly**, **Yearly** or **Demo** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.
+The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.
 
 - **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.
 - **Buy now**, or a plan without a trial, starts the plan the same day.
@@ -35,7 +35,7 @@ Stripe's checkout page for the trial shows the plan's usual price; the offer is 
 
 ## Explore the sample brand
 
-Not ready to add a card? Pick **Demo**, then **Explore the sample brand**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.
+Not ready to add a card? Under the plans, select **Explore a sample brand first →**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.
 
 On the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
 
@@ -123,7 +123,7 @@ Whenever your workspace has an active plan or free trial but no brand of its own
 
 ## A brand set up before choosing a plan
 
-If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Demo** keeps your brand saved until you pick a plan.
+If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan.
 
 ## Add another brand later
 

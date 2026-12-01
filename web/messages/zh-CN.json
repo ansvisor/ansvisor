@@ -616,8 +616,7 @@
       "trial": "{days} 天试用",
       "month": "按月付费",
       "monthOffer": "首月优惠 {discount}",
-      "year": "按年付费",
-      "demo": "演示 <note>· 无需绑卡</note>"
+      "year": "按年付费"
     },
     "dueToday": "今日应付",
     "orStartNow": "或立即开始：今日 {price}（{code}）",
@@ -651,12 +650,6 @@
       "failed": "无法打开演示品牌。请重试。"
     },
     "onboarding": {
-      "title": "浏览示例品牌",
-      "badge": "{demoBrand} · 示例数据",
-      "body": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据，而非 <b>{brand}</b>。您可以查看所有页面，但此处不会实际运行或产生变更。{named, select, yes {{brand}} other {您的品牌}}已为您保存，选择方案后即可开始追踪。无需信用卡。",
-      "bodyNoBrand": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据。您可以查看所有页面，但此处不会实际运行或产生变更。选择方案后，即可设置您自己的品牌并开始追踪。无需信用卡。",
-      "yourBrand": "您的品牌",
-      "cta": "探索示例品牌",
       "notReady": "暂不绑定银行卡？<link>先探索示例品牌 →</link>"
     },
     "seeTheDemo": "查看演示",

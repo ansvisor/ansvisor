@@ -616,8 +616,7 @@
       "trial": "Prueba de {days} días",
       "month": "Mensual",
       "monthOffer": "{discount} de descuento el 1.er mes",
-      "year": "Anual",
-      "demo": "Demo <note>· sin tarjeta</note>"
+      "year": "Anual"
     },
     "dueToday": "A pagar hoy",
     "orStartNow": "O empieza ya: {price} hoy con {code}",
@@ -651,12 +650,6 @@
       "failed": "No se pudo abrir la marca de demostración. Inténtelo de nuevo."
     },
     "onboarding": {
-      "title": "Eche un vistazo a una marca de muestra",
-      "badge": "{demoBrand} · datos de muestra",
-      "body": "Explorará <b>{demoBrand}</b>, una marca ficticia con datos de muestra, no <b>{brand}</b>. Puede abrir todas las páginas, pero allí nada se ejecuta ni cambia. {named, select, yes {{brand}} other {Su marca}} se mantiene guardada y el seguimiento comenzará cuando elija un plan. Sin tarjeta.",
-      "bodyNoBrand": "Explorará <b>{demoBrand}</b>, una marca ficticia con datos de muestra. Puede abrir todas las páginas, pero allí nada se ejecuta ni cambia. Cuando elija un plan, configurará su propia marca y comenzará su seguimiento. Sin tarjeta.",
-      "yourBrand": "su marca",
-      "cta": "Explorar la marca de muestra",
       "notReady": "¿No desea usar una tarjeta todavía? <link>Explore primero una marca de muestra →</link>"
     },
     "seeTheDemo": "Ver la demo",

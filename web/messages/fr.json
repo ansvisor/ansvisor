@@ -616,8 +616,7 @@
       "trial": "Essai de {days} jours",
       "month": "Mensuel",
       "monthOffer": "-{discount} le 1er mois",
-      "year": "Annuel",
-      "demo": "Démo <note>· sans carte</note>"
+      "year": "Annuel"
     },
     "dueToday": "Dû aujourd'hui",
     "orStartNow": "Ou commencez maintenant : {price} aujourd'hui avec {code}",
@@ -651,12 +650,6 @@
       "failed": "Impossible d'ouvrir la marque de démo. Réessayez."
     },
     "onboarding": {
-      "title": "Découvrez une marque d'exemple",
-      "badge": "{demoBrand} · données d'exemple",
-      "body": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple, et non <b>{brand}</b>. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. {named, select, yes {{brand}} other {Votre marque}} reste enregistrée, et le suivi débutera dès que vous choisirez un forfait. Aucune carte requise.",
-      "bodyNoBrand": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. Lorsque vous choisirez un forfait, vous configurerez votre propre marque et son suivi débutera. Aucune carte requise.",
-      "yourBrand": "votre marque",
-      "cta": "Explorer la marque d'exemple",
       "notReady": "Pas encore prêt à renseigner une carte ? <link>Explorez d'abord une marque d'exemple →</link>"
     },
     "seeTheDemo": "Voir la démo",

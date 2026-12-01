@@ -616,8 +616,7 @@
       "trial": "{days}-tägige Testversion",
       "month": "Monatlich",
       "monthOffer": "{discount} Rabatt im 1. Monat",
-      "year": "Jährlich",
-      "demo": "Demo <note>· keine Kreditkarte</note>"
+      "year": "Jährlich"
     },
     "dueToday": "Heute fällig",
     "orStartNow": "Oder jetzt starten: heute {price} mit {code}",
@@ -651,12 +650,6 @@
       "failed": "Demo-Marke konnte nicht geöffnet werden. Versuchen Sie es erneut."
     },
     "onboarding": {
-      "title": "Erkunden Sie eine Beispielmarke",
-      "badge": "{demoBrand} · Beispieldaten",
-      "body": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten, nicht <b>{brand}</b>. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. {named, select, yes {{brand}} other {Ihre Marke}} bleibt gespeichert, und das Tracking beginnt, sobald Sie einen Tarif wählen. Keine Kreditkarte erforderlich.",
-      "bodyNoBrand": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. Wenn Sie einen Tarif wählen, richten Sie Ihre eigene Marke ein und das Tracking beginnt. Keine Kreditkarte erforderlich.",
-      "yourBrand": "Ihre Marke",
-      "cta": "Beispielmarke erkunden",
       "notReady": "Noch nicht bereit für eine Kreditkarte? <link>Zuerst eine Beispielmarke erkunden →</link>"
     },
     "seeTheDemo": "Demo ansehen",

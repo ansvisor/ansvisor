@@ -616,8 +616,7 @@
       "trial": "Proefperiode van {days} dagen",
       "month": "Maandelijks",
       "monthOffer": "{discount} korting 1e maand",
-      "year": "Jaarlijks",
-      "demo": "Demo <note>· geen betaalkaart</note>"
+      "year": "Jaarlijks"
     },
     "dueToday": "Vandaag verschuldigd",
     "orStartNow": "Of begin nu: vandaag {price} met {code}",
@@ -651,12 +650,6 @@
       "failed": "Kon het demomerk niet openen. Probeer het opnieuw."
     },
     "onboarding": {
-      "title": "Bekijk een voorbeeldmerk",
-      "badge": "{demoBrand} · voorbeeldgegevens",
-      "body": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens, niet <b>{brand}</b>. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. {named, select, yes {{brand}} other {Uw merk}} blijft opgeslagen en het volgen begint zodra u een abonnement kiest. Geen creditcard nodig.",
-      "bodyNoBrand": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. Zodra u een abonnement kiest, stelt u uw eigen merk in en begint het volgen. Geen creditcard nodig.",
-      "yourBrand": "uw merk",
-      "cta": "Het voorbeeldmerk bekijken",
       "notReady": "Nog niet klaar voor een creditcard? <link>Verken eerst een voorbeeldmerk →</link>"
     },
     "seeTheDemo": "Bekijk de demo",
