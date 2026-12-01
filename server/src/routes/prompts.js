@@ -321,7 +321,19 @@ router.get('/suggestions/:brandId', async (req, res) => {
     const suggestions = (data || []).filter((r) => !isExpiredBusinessHubRow(r, now));
     const batch = suggestions.filter((r) => r.source !== BUSINESS_HUB_SOURCE);
     const stale = batch.every((r) => new Date(r.expires_at).getTime() < now);
-    return res.json({ suggestions, stale: batch.length === 0 || stale });
+    // Whether the brand ever had a list, decided or not: a first visit with
+    // none writes the first one (the Suggestions tab asks for it).
+    let everGenerated = batch.length > 0;
+    if (!everGenerated) {
+      const { count, error: everError } = await supabaseAdmin
+        .from('prompt_suggestions')
+        .select('id', { count: 'exact', head: true })
+        .eq('brand_id', req.params.brandId)
+        .neq('source', BUSINESS_HUB_SOURCE);
+      if (everError) throw everError;
+      everGenerated = (count ?? 0) > 0;
+    }
+    return res.json({ suggestions, stale: batch.length === 0 || stale, everGenerated });
   } catch (error) {
     const status = error.status || 500;
     req.log.error({ err: error }, 'prompt-suggestions list error');
