@@ -136,6 +136,7 @@ describe('POST /api/stripe/checkout', () => {
     expect(session().subscription_data.metadata).toEqual({
       organization_id: 'org1',
       plan_id: 'growth',
+      checkout_user_id: 'u1',
     });
   });
 
@@ -338,6 +339,7 @@ describe('POST /api/stripe/checkout, the two ways to start', () => {
       metadata: {
         organization_id: 'org1',
         plan_id: 'growth',
+        checkout_user_id: 'u1',
         first_month_promotion_code: 'promo_save50',
       },
     });
