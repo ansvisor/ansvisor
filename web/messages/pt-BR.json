@@ -18769,6 +18769,11 @@
       "you": "Você",
       "via": "via {place}",
       "absent": "Você não está nesta vitrine",
+      "ideas": {
+        "label": "Ideias, não produtos",
+        "next": "Um guia sobre este tema pode colocar seus produtos nesta resposta.",
+        "create": "Criar conteúdo"
+      },
       "whyNot": {
         "yours": "Seu produto, não está aqui",
         "link": "Por que não você?",
@@ -19154,6 +19159,7 @@
     "compDistinctProducts": "Produtos distintos",
     "compSov": "SOV de compras",
     "compSummaryTitle": "Resumo de concorrentes",
+    "compSummaryNote": "Contado a partir de todas as respostas de compras de IA acompanhadas neste período, não do seu feed de produtos.",
     "competitorName": "Concorrente",
     "searchPrompts": "Pesquisar prompts...",
     "drawerTimestamp": "Carimbo de data/hora",

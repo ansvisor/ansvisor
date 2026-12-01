@@ -18760,6 +18760,11 @@
       "you": "あなた",
       "via": "{place} 経由",
       "absent": "このシェルフには掲載されていません",
+      "ideas": {
+        "label": "製品ではなくアイデア",
+        "next": "このテーマのガイドを作成すると、この回答に自社製品が表示される可能性があります。",
+        "create": "コンテンツを作成"
+      },
       "whyNot": {
         "yours": "自社商品（ここには未掲載）",
         "link": "選ばれなかった理由",
@@ -19145,6 +19150,7 @@
     "compDistinctProducts": "ユニーク商品数",
     "compSov": "ショッピングSOV",
     "compSummaryTitle": "競合の概要",
+    "compSummaryNote": "この期間に追跡したすべてのAIショッピング回答から集計しています（商品フィードからではありません）。",
     "competitorName": "競合",
     "searchPrompts": "Promptを検索...",
     "drawerTimestamp": "タイムスタンプ",

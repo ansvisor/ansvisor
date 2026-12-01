@@ -3,12 +3,14 @@ import express from 'express';
 
 /**
  * POST /api/brands/:id/recount (00575): the brand's answers counted again
- * after a rename, in the background, for admins and managers of the brand.
+ * after a rename, and its shopping cards matched again (00577), in the
+ * background, for admins and managers of the brand.
  */
 
 let role;
 const assertBrandAccess = vi.fn();
 const startBrandRecount = vi.fn();
+const startShoppingCardRematch = vi.fn();
 
 vi.mock('../config/supabase.js', () => ({ default: { from: vi.fn() } }));
 vi.mock('../lib/access.js', async (importOriginal) => {
@@ -32,6 +34,10 @@ vi.mock('../lib/brand-recount.js', () => ({
   startBrandRecount: (...a) => startBrandRecount(...a),
 }));
 
+vi.mock('../lib/shopping-card-rematch.js', () => ({
+  startShoppingCardRematch: (...a) => startShoppingCardRematch(...a),
+}));
+
 const { default: router } = await import('./brands.js');
 
 let server;
@@ -40,6 +46,7 @@ beforeEach(async () => {
   role = 'admin';
   assertBrandAccess.mockReset().mockResolvedValue(undefined);
   startBrandRecount.mockReset().mockReturnValue({ started: true, done: Promise.resolve() });
+  startShoppingCardRematch.mockReset().mockReturnValue({ started: true, done: Promise.resolve() });
   const app = express();
   app.use((req, _res, next) => {
     req.user = { id: 'u1' };
@@ -66,6 +73,8 @@ describe('POST /api/brands/:id/recount', () => {
     }
     expect(assertBrandAccess).toHaveBeenCalledWith('b1', 'u1');
     expect(startBrandRecount).toHaveBeenCalledWith('b1');
+    // The brand's shopping cards are matched again with its new names.
+    expect(startShoppingCardRematch).toHaveBeenCalledWith('b1');
   });
 
   it('answers queued when one is already running', async () => {
@@ -81,6 +90,7 @@ describe('POST /api/brands/:id/recount', () => {
     expect(res.status).toBe(403);
     expect((await res.json()).code).toBe('forbidden');
     expect(startBrandRecount).not.toHaveBeenCalled();
+    expect(startShoppingCardRematch).not.toHaveBeenCalled();
   });
 
   it("answers the brand access check's refusal, and starts nothing", async () => {

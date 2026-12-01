@@ -25,6 +25,8 @@ vi.mock('next/server', () => ({
   },
 }));
 vi.mock('@/lib/chat/agent-triggers', () => ({ fireBrandAdded: later.fire }));
+const rematch = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/shopping-card-rematch', () => ({ scheduleShoppingCardRematch: rematch }));
 
 vi.mock('@/lib/guards/plan-guard', () => ({
   getOrgPlan: vi.fn(async () => plan),
@@ -226,5 +228,22 @@ describe('updateBrand conversions (CE-017)', () => {
       }),
     ).rejects.toThrow('Unknown consent mode');
     expect(updates).toEqual([]);
+  });
+});
+
+describe('updateBrand shopping cards (00577)', () => {
+  beforeEach(() => rematch.mockClear());
+
+  it('has the brand’s stored shopping cards matched again after a save of its names', async () => {
+    await updateBrand('b1', { name: 'Lacoste' });
+    expect(rematch).toHaveBeenCalledWith('b1');
+    rematch.mockClear();
+    await updateBrand('b1', { aliases: ['Lacoste Kids'] });
+    expect(rematch).toHaveBeenCalledWith('b1');
+  });
+
+  it('leaves them for a save without names', async () => {
+    await updateBrand('b1', { siteType: 'ecommerce' });
+    expect(rematch).not.toHaveBeenCalled();
   });
 });

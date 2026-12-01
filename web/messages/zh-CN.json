@@ -18715,6 +18715,11 @@
       "you": "您",
       "via": "通过 {place}",
       "absent": "您未在此货架上展示",
+      "ideas": {
+        "label": "是创意，不是产品",
+        "next": "撰写这一主题的指南，可以让您的产品出现在这条回答中。",
+        "create": "创建内容"
+      },
       "whyNot": {
         "yours": "您的商品，未在此展示",
         "link": "为什么不是您？",
@@ -19100,6 +19105,7 @@
     "compDistinctProducts": "不同产品数",
     "compSov": "购物 SOV",
     "compSummaryTitle": "竞争对手摘要",
+    "compSummaryNote": "基于此期间跟踪的所有 AI 购物回答统计，而非您的产品 Feed。",
     "competitorName": "竞争对手",
     "searchPrompts": "搜索 Prompt...",
     "drawerTimestamp": "时间戳",

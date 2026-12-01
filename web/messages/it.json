@@ -18767,6 +18767,11 @@
       "you": "Tu",
       "via": "tramite {place}",
       "absent": "Non sei presente in questa vetrina",
+      "ideas": {
+        "label": "Idee, non prodotti",
+        "next": "Una guida su questo tema può portare i tuoi prodotti in questa risposta.",
+        "create": "Crea contenuto"
+      },
       "whyNot": {
         "yours": "Tuo, non qui",
         "link": "Perché non tu?",
@@ -19152,6 +19157,7 @@
     "compDistinctProducts": "Prodotti distinti",
     "compSov": "SOV shopping",
     "compSummaryTitle": "Riepilogo competitor",
+    "compSummaryNote": "Calcolato su tutte le risposte di shopping dell'IA monitorate in questo periodo, non sul tuo feed prodotti.",
     "competitorName": "Competitor",
     "searchPrompts": "Cerca prompt...",
     "drawerTimestamp": "Timestamp",

@@ -6,6 +6,7 @@ import { revalidatePath } from 'next/cache';
 import { invalidateVisibilityCache } from '@/lib/visibility-cache/invalidate';
 import type { Competitor } from '@/types';
 import { assertWritable } from '@/lib/subscription-guard';
+import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
 import { isManager } from '@/lib/session-role';
 import { z } from 'zod';
 import { readAllRpcRows } from '@/lib/supabase/rpc-pages';
@@ -119,6 +120,8 @@ export async function addCompetitor(
 
   revalidatePath('/dashboard/brands');
   await invalidateVisibilityCache(brandId);
+  // Cards naming it, stored before, become its (00577).
+  scheduleShoppingCardRematch(brandId);
   return mapRow(data as Record<string, unknown>);
 }
 
@@ -324,7 +327,10 @@ export async function deleteCompetitor(id: string): Promise<void> {
   if (!data?.length) throw new Error("The competitor couldn't be removed.");
 
   revalidatePath('/dashboard/brands');
-  await invalidateVisibilityCache((data[0] as { brand_id?: string }).brand_id);
+  const brandId = (data[0] as { brand_id?: string }).brand_id;
+  await invalidateVisibilityCache(brandId);
+  // Its cards are no competitor's any more (00577).
+  scheduleShoppingCardRematch(brandId);
 }
 
 /** A database without merged_competitors yet (the web deployed ahead of 00543). */

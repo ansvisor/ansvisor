@@ -15,6 +15,7 @@ import { assertWritable } from '@/lib/subscription-guard';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
 import { cleanBrandAliases } from '@/lib/brand-aliases';
+import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -284,6 +285,9 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
   if (error || !data) throw new Error(error?.message ?? 'Failed to update brand');
 
   revalidatePath('/dashboard/brands');
+  // Saved names (Settings › General sends the name with every save): the
+  // brand's stored shopping cards are matched again with them (00577).
+  if (payload.name !== undefined || payload.aliases !== undefined) scheduleShoppingCardRematch(id);
   return mapBrandRow(
     data as Record<string, unknown>,
     (data.brand_domains as Record<string, unknown>[]) ?? [],

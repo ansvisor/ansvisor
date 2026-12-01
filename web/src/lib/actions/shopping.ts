@@ -1185,6 +1185,7 @@ const SHELF_CARD_COLUMNS = `
       created_at,
       platform,
       product_title,
+      product_brand,
       price_amount,
       price_currency,
       image_url,

@@ -18767,6 +18767,11 @@
       "you": "U",
       "via": "via {place}",
       "absent": "U staat niet op dit schap",
+      "ideas": {
+        "label": "Ideeën, geen producten",
+        "next": "Een gids over dit onderwerp kan uw producten in dit antwoord brengen.",
+        "create": "Content maken"
+      },
       "whyNot": {
         "yours": "Van u, niet hier",
         "link": "Waarom u niet?",
@@ -19152,6 +19157,7 @@
     "compDistinctProducts": "Unieke producten",
     "compSov": "Shopping-SOV",
     "compSummaryTitle": "Overzicht concurrenten",
+    "compSummaryNote": "Geteld uit alle AI-shoppingantwoorden die in deze periode zijn gevolgd, niet uit uw productfeed.",
     "competitorName": "Concurrent",
     "searchPrompts": "Prompts zoeken...",
     "drawerTimestamp": "Tijdstempel",

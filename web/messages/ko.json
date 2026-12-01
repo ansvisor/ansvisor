@@ -18742,6 +18742,11 @@
       "you": "나",
       "via": "{place} 경유",
       "absent": "이 진열대에 제품이 없습니다",
+      "ideas": {
+        "label": "제품이 아닌 아이디어",
+        "next": "이 주제에 대한 가이드가 있으면 이 답변에 제품이 표시될 수 있습니다.",
+        "create": "콘텐츠 만들기"
+      },
       "whyNot": {
         "yours": "보유 중, 여기에 없음",
         "link": "왜 제외되었을까요?",
@@ -19127,6 +19132,7 @@
     "compDistinctProducts": "개별 제품 수",
     "compSov": "쇼핑 SOV",
     "compSummaryTitle": "경쟁사 요약",
+    "compSummaryNote": "이 기간에 추적한 모든 AI 쇼핑 답변을 기준으로 집계하며, 제품 피드 기준이 아닙니다.",
     "competitorName": "경쟁사",
     "searchPrompts": "Prompts 검색...",
     "drawerTimestamp": "타임스탬프",

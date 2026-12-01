@@ -18771,6 +18771,11 @@
       "you": "Sie",
       "via": "über {place}",
       "absent": "Sie sind nicht auf diesem Shelf",
+      "ideas": {
+        "label": "Ideen, keine Produkte",
+        "next": "Ein Ratgeber zu diesem Thema kann Ihre Produkte in diese Antwort bringen.",
+        "create": "Inhalt erstellen"
+      },
       "whyNot": {
         "yours": "Ihr Produkt, nicht hier",
         "link": "Warum nicht Sie?",
@@ -19156,6 +19161,7 @@
     "compDistinctProducts": "Eindeutige Produkte",
     "compSov": "Shopping-SOV",
     "compSummaryTitle": "Wettbewerber-Übersicht",
+    "compSummaryNote": "Gezählt aus allen in diesem Zeitraum erfassten KI-Shopping-Antworten, nicht aus Ihrem Produktfeed.",
     "competitorName": "Wettbewerber",
     "searchPrompts": "Prompts durchsuchen...",
     "drawerTimestamp": "Zeitstempel",
