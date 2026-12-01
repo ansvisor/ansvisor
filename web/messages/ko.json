@@ -18708,11 +18708,11 @@
         "unread": "읽을 수 없음"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 제품 색인",
-        "chatgpt_europe": "Google Shopping · Merchant Center 경유",
-        "google-aio": "Merchant Center 경유",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "상품 출처: OpenAI 상품 색인",
+        "chatgpt_europe": "상품 출처: Google 쇼핑(Merchant Center 경유)",
+        "google-aio": "상품 출처: Google Merchant Center",
+        "google-aimode": "상품 출처: Google Shopping Graph",
+        "gemini-web": "상품 출처: Google Shopping Graph"
       },
       "view": "제품 보기",
       "connect": "연결",

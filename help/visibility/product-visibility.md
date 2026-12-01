@@ -26,7 +26,7 @@ A second row of tabs holds its views, as on the Mentions tab:
 - **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.
 - **Categories**: each category of your catalog, its shelf share and its rival.
 - **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed.
-- **Readiness**: a checklist of what AI shopping needs from your catalog and feed.
+- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
 - **Competitors**: your competitors' products in AI answers.
 
 ## Filters, market and sources
