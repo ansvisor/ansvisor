@@ -130,6 +130,9 @@ describe('POST /api/stripe/checkout', () => {
     });
     expect(res.status).toBe(200);
     expect(session().line_items).toEqual([{ price: 'price_growth_year', quantity: 1 }]);
+    // No code box on a year: a month's offer would come off the whole year.
+    expect(session().allow_promotion_codes).toBeUndefined();
+    expect(session().discounts).toBeUndefined();
     expect(session().cancel_url).toBe(
       'http://localhost:3000/dashboard/settings/billing?checkout=canceled',
     );
