@@ -1223,6 +1223,16 @@ export async function getBotCaps(orgId, { readOnly = false } = {}) {
 }
 
 /**
+ * The organization's plan with its overrides, as its features are checked
+ * (resolveOrgPlanByOrgId): for work that runs without a person, such as a
+ * suggestion refresh sizing its list by the plan. Throws PlanLimitError
+ * without an active subscription.
+ */
+export async function getOrgPlan(orgId) {
+  return resolveOrgPlanByOrgId(orgId);
+}
+
+/**
  * Live catalog products an organization's brands may have across their
  * sources (ECOM-019): -1 = no cap. Throws PlanLimitError (402) without an
  * active subscription, like every billed feature.
