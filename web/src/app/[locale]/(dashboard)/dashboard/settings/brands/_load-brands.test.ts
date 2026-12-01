@@ -25,7 +25,7 @@ vi.mock('@/lib/supabase/server', () => ({
 vi.mock('@/lib/actions/brand', () => ({ getBrands: async () => brands.list }));
 const prompts = vi.hoisted(() => ({ counts: {} as Record<string, number | Error> }));
 vi.mock('@/lib/actions/prompt', () => ({
-  getTrackedPromptCount: async (id: string) => {
+  getActivePromptCount: async (id: string) => {
     const count = prompts.counts[id] ?? 0;
     if (count instanceof Error) throw count;
     return count;

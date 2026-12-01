@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server';
 import { getBrands } from '@/lib/actions/brand';
-import { getTrackedPromptCount } from '@/lib/actions/prompt';
+import { getActivePromptCount } from '@/lib/actions/prompt';
 import { getPlan, isCloud } from '@/config/plans';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { countPlanBrands } from '@/lib/plan-brand-count';
@@ -38,9 +38,11 @@ export async function loadBrandsSection(): Promise<BrandsSectionData> {
   const maxBrands = plan.limits.maxBrands;
   const canAddBrand = maxBrands === -1 || counted < maxBrands;
 
-  // A count that fails leaves its brand's cell empty, not the list.
+  // The prompts each brand tracks now (active ones, as Today and Visibility
+  // count them), not every prompt added. A count that fails leaves its
+  // brand's cell empty, not the list.
   const counts = await Promise.all(
-    listed.map(async (b) => [b.id, await getTrackedPromptCount(b.id).catch(() => null)] as const),
+    listed.map(async (b) => [b.id, await getActivePromptCount(b.id).catch(() => null)] as const),
   );
   const promptCounts: Record<string, number> = {};
   for (const [id, count] of counts) if (count !== null) promptCounts[id] = count;

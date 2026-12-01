@@ -15,7 +15,7 @@ Your brands and their settings are in **Settings › Brands**, the first section
 
 ## The brands list
 
-**Brands** lists every brand you can see, with its domain, market, tracked prompts and status: **Tracking** or **Paused**. If you see only some brands, an admin gave you **Selected brands**. Under the list, Ansvisor shows how many brands your plan uses and allows. Admins and managers add a brand with **Add Brand**; at your plan's limit, the button leads to more brands. Click a brand, or **Open**, to open its settings.
+**Brands** lists every brand you can see, with its domain, market, the prompts it tracks now (active ones, not paused) and status: **Tracking** or **Paused**. If you see only some brands, an admin gave you **Selected brands**. Under the list, Ansvisor shows how many brands your plan uses and allows. Admins and managers add a brand with **Add Brand**; at your plan's limit, the button leads to more brands. Click a brand, or **Open**, to open its settings.
 
 ## A brand's settings
 
