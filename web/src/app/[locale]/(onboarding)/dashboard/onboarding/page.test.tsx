@@ -515,7 +515,7 @@ describe('the plan step', () => {
     [...container.querySelectorAll(`[data-slot="${slot}"]`)].map((el) => el.textContent);
   const choices = () =>
     [...container.querySelectorAll('[data-choice]')].map((el) => el.textContent);
-  async function choose(choice: 'trial' | 'month' | 'year' | 'demo') {
+  async function choose(choice: 'trial' | 'month' | 'year') {
     await act(async () => {
       container.querySelector<HTMLButtonElement>(`[data-choice="${choice}"]`)!.click();
     });
@@ -584,57 +584,41 @@ describe('the plan step', () => {
     expect(exploreDemo.explore).toHaveBeenCalledTimes(1);
   });
 
-  it('offers the demo as the last choice: its card in place of the plans, the same action', async () => {
+  it('offers the demo only as the line under the plans, not as a choice: the trial stays the main path', async () => {
     await render();
-    expect(container.querySelector('[data-slot="start-choice-divider"]')).not.toBeNull();
-    expect(container.querySelector('[data-choice="demo"]')?.textContent).toBe('Demo · no card');
-    expect(container.querySelector('[data-slot="demo-choice"]')).toBeNull();
-
-    await choose('demo');
-    const pressed = () =>
-      [...container.querySelectorAll('[data-choice][aria-pressed="true"]')].map(
-        (el) => (el as HTMLElement).dataset.choice,
-      );
-    expect(pressed()).toEqual(['demo']);
-    const card = container.querySelector('[data-slot="demo-choice"]')!;
-    expect(card.querySelector('h3')?.textContent).toBe('Look around a sample brand');
-    expect(card.textContent).toContain('Brewline Coffee · sample data');
-    // A made-up brand, not the own one, which stays saved.
-    expect(card.textContent).toContain(
-      "You'll explore Brewline Coffee, a made-up brand with sample data, not Acme. You can open every page, but nothing runs or changes there. Acme stays saved, and tracking starts when you pick a plan. No card needed.",
-    );
-    // In place of the plans, their note and the line under them.
-    expect(container.querySelector('[data-plan]')).toBeNull();
-    expect(container.querySelector('[data-slot="card-note"]')).toBeNull();
-    expect(container.querySelector('[data-slot="explore-demo"]')).toBeNull();
-    const explore = [...card.querySelectorAll('button')].find(
-      (b) => b.textContent === 'Explore the sample brand',
-    )!;
-    await act(async () => explore.click());
+    expect(choices()).not.toContain('Demo · no card');
+    expect(container.querySelector('[data-choice="demo"]')).toBeNull();
+    expect(container.querySelector('[data-slot="start-choice-divider"]')).toBeNull();
+    // The trial is chosen, its plans shown, the demo's line below them.
+    expect(
+      container.querySelector('[data-choice][aria-pressed="true"]')?.getAttribute('data-choice'),
+    ).toBe('trial');
+    expect(container.querySelector('[data-plan]')).not.toBeNull();
+    const line = container.querySelector('[data-slot="explore-demo"]')!;
+    expect(line.textContent).toBe('Not ready for a card? Explore a sample brand first →');
+    expect(
+      container.querySelector('[data-slot="card-note"]')!.compareDocumentPosition(line) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    await act(async () => button('Explore a sample brand first →')!.click());
     expect(exploreDemo.explore).toHaveBeenCalledTimes(1);
+    // The demo's one event, as before, saying it came from the line.
+    expect(track).toHaveBeenCalledWith('onboarding_step_completed', {
+      step: 6,
+      step_name: 'plan',
+      choice: 'demo',
+      entry: 'link',
+    });
     // No Checkout for the demo.
     expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/stripe/checkout');
-
-    // Monthly again: the plans are back, as they were.
-    await choose('month');
-    expect(pressed()).toEqual(['month']);
-    expect(container.querySelector('[data-slot="demo-choice"]')).toBeNull();
-    expect(slots('due-amount')).toEqual(['$24.50', '$124.50']);
-    expect(container.querySelector('[data-slot="explore-demo"]')).not.toBeNull();
   });
 
-  it('waits while the demo opens, on its card and on the line', async () => {
+  it('waits on the line while the demo opens', async () => {
     exploreDemo.opening = true;
     await render();
     const line = container.querySelector<HTMLButtonElement>('[data-slot="explore-demo"] button')!;
     expect(line.disabled).toBe(true);
     expect(line.textContent).toBe('Setting up the demo…');
-    await choose('demo');
-    const cardButton = container.querySelector<HTMLButtonElement>(
-      '[data-slot="demo-choice"] button',
-    )!;
-    expect(cardButton.disabled).toBe(true);
-    expect(cardButton.textContent).toBe('Setting up the demo…');
   });
 
   it('opens on the free trial, while the workspace may have one', async () => {
@@ -654,13 +638,8 @@ describe('the plan step', () => {
     expect(text()).toContain('Choose how to start');
     expect(text()).not.toContain('Start Your 7-Day Free Trial');
     expect(text()).not.toContain('No charge today');
-    // The first-month offer is on the cards, not by Monthly; the demo comes last.
-    expect(choices()).toEqual([
-      '7-day trial',
-      'Monthly50% off 1st month',
-      'YearlySave 20%',
-      'Demo · no card',
-    ]);
+    // The first-month offer is on the cards, not by Monthly.
+    expect(choices()).toEqual(['7-day trial', 'Monthly50% off 1st month', 'YearlySave 20%']);
     expect(text()).not.toContain('50% off the first month');
     // Monthly, with the first-month offer: its price large on the card.
     expect(modeButtons('buy').map((b) => b.textContent)).toEqual(['Buy now', 'Buy now']);
@@ -794,7 +773,7 @@ describe('the plan step', () => {
         : answer(url),
     );
     await act(async () => modeButtons('trial')[0].click());
-    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%']);
     expect(container.querySelector('[data-plan="starter"] [role="alert"]')?.textContent).toBe(
       "This workspace's free trial has been used. Buy now to start the plan.",
     );
@@ -815,7 +794,7 @@ describe('the plan step', () => {
     trialAvailable.value = false;
     await render();
     expect(text()).toContain('Choose Your Plan');
-    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%']);
     expect(modeButtons('trial')).toEqual([]);
     expect(slots('start-terms')).toEqual([]);
     expect(container.querySelector('[data-slot="card-note"]')?.textContent).toBe('Card required.');
@@ -825,7 +804,7 @@ describe('the plan step', () => {
     vi.stubEnv('NEXT_PUBLIC_FIRST_MONTH_OFFER', 'off');
     await render();
     await choose('month');
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
     expect(modeButtons('buy').map((b) => b.textContent)).toEqual([
       'Choose Starter',
       'Choose Growth',
@@ -887,14 +866,17 @@ describe('the plan step', () => {
       'Ready to track for Acme: 10 prompts · 1 topic · 1 competitor',
     );
     expect(button('Back')).toBeDefined();
-    await choose('demo');
-    expect(container.querySelector('[data-slot="demo-choice"]')?.textContent).toContain(
-      'not Acme. You can open every page, but nothing runs or changes there. Acme stays saved',
-    );
-    // Its demo opens as before: onboarding is marked completed already.
-    await act(async () => button('Explore the sample brand')!.click());
+    // Its demo opens from the line as before: onboarding is marked completed
+    // already, and the brand stays as set up (nothing written or removed).
+    await act(async () => button('Explore a sample brand first →')!.click());
     expect(exploreDemo.explore).toHaveBeenCalledTimes(1);
     expect(db.log).toEqual([]);
+    expect(track).toHaveBeenCalledWith('onboarding_step_completed', {
+      step: 6,
+      step_name: 'plan',
+      choice: 'demo',
+      entry: 'link',
+    });
   });
 
   describe('as the first screen (the choice)', () => {
@@ -918,12 +900,7 @@ describe('the plan step', () => {
       expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
         'With the 7-day free trial, you add a card and nothing is charged until it ends. Cancel any time. Then set up your brand, and its tracking starts.',
       );
-      expect(choices()).toEqual([
-        '7-day trial',
-        'Monthly50% off 1st month',
-        'YearlySave 20%',
-        'Demo · no card',
-      ]);
+      expect(choices()).toEqual(['7-day trial', 'Monthly50% off 1st month', 'YearlySave 20%']);
       expect(modeButtons('trial').map((b) => b.textContent)).toEqual([
         'Start 7-day free trial',
         'Start 7-day free trial',
@@ -1024,17 +1001,7 @@ describe('the plan step', () => {
         db.log.push('explore');
       });
       await render();
-      await choose('demo');
-      const card = container.querySelector('[data-slot="demo-choice"]')!;
-      // No brand of the person's own to name: it is set up after buying.
-      expect(card.textContent).toContain(
-        "You'll explore Brewline Coffee, a made-up brand with sample data. You can open every page, but nothing runs or changes there. When you pick a plan, you set up your own brand and its tracking starts. No card needed.",
-      );
-      expect(card.textContent).not.toContain('stays saved');
-      expect([...card.querySelectorAll('strong')].map((b) => b.textContent)).toEqual([
-        'Brewline Coffee',
-      ]);
-      await act(async () => button('Explore the sample brand')!.click());
+      await act(async () => button('Explore a sample brand first →')!.click());
       // The organization first, then onboarding marked completed, then the demo.
       expect(db.log).toEqual([
         ...inserted(),
@@ -1048,17 +1015,11 @@ describe('the plan step', () => {
         step: 6,
         step_name: 'plan',
         choice: 'demo',
+        entry: 'link',
         position: 'first',
       });
       expect(fetchMock.mock.calls.map(([url]) => url)).not.toContain('/api/stripe/checkout');
       expect(createBrand).not.toHaveBeenCalled();
-    });
-
-    it('opens it from the line under the plans too', async () => {
-      await render();
-      await act(async () => button('Explore a sample brand first →')!.click());
-      expect(db.log.at(-1)).toEqual({ profiles: { onboarding_completed: true } });
-      expect(exploreDemo.explore).toHaveBeenCalledTimes(1);
     });
 
     it('stays on the choice, saying so, when onboarding could not be marked completed', async () => {
@@ -1129,10 +1090,9 @@ describe('the plan step', () => {
       expect(text()).toContain('How do you want to start?');
       expect(button('Back')).toBeUndefined();
       expect(inserted()).toEqual([]);
-      await choose('demo');
-      expect(container.querySelector('[data-slot="demo-choice"]')?.textContent).toContain(
-        'When you pick a plan, you set up your own brand',
-      );
+      // The demo is still one line away, under the plans.
+      expect(container.querySelector('[data-slot="explore-demo"]')).not.toBeNull();
+      expect(container.querySelector('[data-choice="demo"]')).toBeNull();
     });
 
     it.each(['canceled', 'past_due', 'unpaid', 'incomplete_expired'])(

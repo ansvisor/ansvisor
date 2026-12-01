@@ -616,8 +616,7 @@
       "trial": "{days} günlük deneme",
       "month": "Aylık",
       "monthOffer": "İlk ay {discount} indirim",
-      "year": "Yıllık",
-      "demo": "Demo <note>· kart gerekmez</note>"
+      "year": "Yıllık"
     },
     "dueToday": "Bugün ödenecek tutar",
     "orStartNow": "Ya da hemen başla: bugün {price} ({code})",
@@ -651,12 +650,6 @@
       "failed": "Demo marka açılamadı. Tekrar deneyin."
     },
     "onboarding": {
-      "title": "Örnek bir markayı inceleyin",
-      "badge": "{demoBrand} · örnek veriler",
-      "body": "<b>{brand}</b> yerine örnek veriler içeren kurgusal bir marka olan <b>{demoBrand}</b> markasını inceleyeceksiniz. Her sayfayı açabilirsiniz ancak burada hiçbir işlem çalışmaz veya değişmez. {named, select, yes {{brand}} other {Markanız}} kayıtlı kalır ve bir plan seçtiğinizde takip başlar. Kart gerekmez.",
-      "bodyNoBrand": "Örnek veriler içeren kurgusal bir marka olan <b>{demoBrand}</b> markasını inceleyeceksiniz. Her sayfayı açabilirsiniz ancak burada hiçbir işlem çalışmaz veya değişmez. Bir plan seçtiğinizde kendi markanızı ayarlarsınız ve takibi başlar. Kart gerekmez.",
-      "yourBrand": "markanız",
-      "cta": "Örnek markayı inceleyin",
       "notReady": "Kart bilgisi girmeye hazır değil misiniz? <link>Önce örnek bir markayı inceleyin →</link>"
     },
     "seeTheDemo": "Demoyu görün",

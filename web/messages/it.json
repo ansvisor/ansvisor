@@ -616,8 +616,7 @@
       "trial": "Prova di {days} giorni",
       "month": "Mensile",
       "monthOffer": "{discount} di sconto il 1° mese",
-      "year": "Annuale",
-      "demo": "Demo <note>· senza carta</note>"
+      "year": "Annuale"
     },
     "dueToday": "Dovuto oggi",
     "orStartNow": "Oppure inizia ora: {price} oggi con {code}",
@@ -651,12 +650,6 @@
       "failed": "Impossibile aprire il brand demo. Riprova."
     },
     "onboarding": {
-      "title": "Esplora un brand di esempio",
-      "badge": "{demoBrand} · dati di esempio",
-      "body": "Esplorerai <b>{demoBrand}</b>, un brand fittizio con dati di esempio, non <b>{brand}</b>. Puoi aprire ogni pagina, ma non verrà eseguito o modificato nulla. {named, select, yes {{brand}} other {Il tuo brand}} rimarrà salvato e il monitoraggio si avvierà quando sceglierai un piano. Nessuna carta richiesta.",
-      "bodyNoBrand": "Esplorerai <b>{demoBrand}</b>, un brand fittizio con dati di esempio. Puoi aprire ogni pagina, ma non verrà eseguito o modificato nulla. Quando sceglierai un piano, configurerai il tuo brand e il monitoraggio si avvierà. Nessuna carta richiesta.",
-      "yourBrand": "il tuo brand",
-      "cta": "Esplora il brand di esempio",
       "notReady": "Non vuoi ancora inserire una carta? <link>Esplora prima un brand di esempio →</link>"
     },
     "seeTheDemo": "Guarda la demo",
