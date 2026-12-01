@@ -16670,7 +16670,7 @@
       "clearAllPartial": "No se {count, plural, one {pudo descartar # sugerencia} other {pudieron descartar # sugerencias}}. Inténtelo de nuevo.",
       "clearAllFailed": "No se pudieron borrar las sugerencias. Inténtelo de nuevo.",
       "catalog": {
-        "badge": "Su catálogo",
+        "badge": "Catálogo de productos",
         "tooltip": "Una pregunta de compra de la categoría «{category}» de su catálogo, con {products, plural, one {# producto} other {# productos}}.",
         "tooltipPrice": "Una pregunta de compra de la categoría «{category}» de su catálogo, con {products, plural, one {# producto} other {# productos}}, la mayoría por debajo de {price}.",
         "tooltipProduct": "Una pregunta de compradores sobre «{product}», uno de los productos de su catálogo que más se venden o que más muestran las respuestas de compras con IA.",
@@ -16821,7 +16821,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Su catálogo",
+        "badge": "Catálogo de productos",
         "tooltip": "Sugerido a partir de su catálogo de productos: una categoría con productos en stock que aún no cubre ninguno de sus temas.",
         "evidence": "De la categoría “{category}” de su catálogo: {inStock, plural, one {# producto} other {# productos}} en stock, y ningún tema la cubre todavía."
       },
@@ -17816,7 +17816,8 @@
       "blurbs": {
         "gsc": "Vea datos de consultas e impresiones para encontrar Prompts de alta oportunidad.",
         "ga": "Comprenda la intención y el comportamiento del usuario para descubrir Prompts relevantes.",
-        "dataforseo": "Descubra datos de palabras clave y SERP para encontrar huecos de contenido."
+        "dataforseo": "Descubra datos de palabras clave y SERP para encontrar huecos de contenido.",
+        "catalog": "Descubra las preguntas de compra sobre sus categorías y productos más vendidos."
       },
       "hide": "Ocultar fuentes de datos",
       "title": "Active sugerencias de Prompts más inteligentes",
@@ -17827,6 +17828,8 @@
       "enabled": "Activada",
       "syncing": "Conectada · primera sincronización en curso",
       "mapProperty": "Asignar propiedad",
+      "catalogName": "Catálogo de productos",
+      "addFeed": "Añadir feed",
       "connect": "Conectar"
     },
     "volumeChart": {

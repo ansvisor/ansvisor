@@ -16676,7 +16676,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion n'a pas pu être masquée.} other {# suggestions n'ont pas pu être masquées.}} Réessayez.",
       "clearAllFailed": "Impossible d'effacer les suggestions. Réessayez.",
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}.",
         "tooltipPrice": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}, la plupart à moins de {price}.",
         "tooltipProduct": "Une question d'acheteur sur « {product} », l'un des produits les plus vendus de votre catalogue ou les plus affichés dans les réponses d'achat de l'IA.",
@@ -16827,7 +16827,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Suggéré à partir de votre catalogue de produits : une catégorie avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
         "evidence": "Issu de la catégorie « {category} » de votre catalogue : {inStock, plural, one {# produit} other {# produits}} en stock, et aucun sujet ne la couvre encore."
       },
@@ -17822,7 +17822,8 @@
       "blurbs": {
         "gsc": "Voyez les données de requêtes et d'impressions pour trouver des Prompts à fort potentiel.",
         "ga": "Comprenez l'intention et le comportement des utilisateurs pour trouver des Prompts pertinents.",
-        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu."
+        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu.",
+        "catalog": "Trouvez les questions d'achat sur vos catégories et vos produits les plus vendus."
       },
       "hide": "Masquer les sources de données",
       "title": "Activez des suggestions de Prompts plus fines",
@@ -17833,6 +17834,8 @@
       "enabled": "Activé",
       "syncing": "Connecté · première synchro en cours",
       "mapProperty": "Associer la propriété",
+      "catalogName": "Catalogue de produits",
+      "addFeed": "Ajouter un flux",
       "connect": "Connecter"
     },
     "volumeChart": {

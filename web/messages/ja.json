@@ -16665,7 +16665,7 @@
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
-        "badge": "あなたのカタログ",
+        "badge": "商品カタログ",
         "tooltip": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}）からのショッピングに関する質問です。",
         "tooltipPrice": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}、大半が {price} 未満）からのショッピングに関する質問です。",
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
@@ -16816,7 +16816,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "カタログ",
+        "badge": "商品カタログ",
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
       },
@@ -17811,7 +17811,8 @@
       "blurbs": {
         "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
         "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
-        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。"
+        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。",
+        "catalog": "カテゴリーや売れ筋商品について、購入前の質問を見つけます。"
       },
       "hide": "データソースを非表示",
       "title": "より賢いPrompt提案を有効にする",
@@ -17822,6 +17823,8 @@
       "enabled": "有効",
       "syncing": "連携済み · 初回同期中",
       "mapProperty": "プロパティをマッピング",
+      "catalogName": "商品カタログ",
+      "addFeed": "フィードを追加",
       "connect": "連携"
     },
     "volumeChart": {

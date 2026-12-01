@@ -92,10 +92,24 @@ export interface SourceState {
   property: string | null;
 }
 
+/**
+ * The brand's product catalog as a suggestion source: only for a brand that
+ * sells online (isEcommerceBrand), where each refresh asks buying questions
+ * from its categories and top products. `connected` once it has a feed or an
+ * upload; `synced` once one of them was read without error.
+ */
+export interface CatalogSourceState {
+  sellsOnline: boolean;
+  connected: boolean;
+  synced: boolean;
+}
+
 export interface SuggestionSourceStates {
   gsc: SourceState;
   ga: SourceState;
   dataForSeo: { configured: boolean };
+  /** Absent where the reader doesn't need it. */
+  catalog?: CatalogSourceState;
 }
 
 export async function getSuggestionSourceStates(brandId: string): Promise<SuggestionSourceStates> {
@@ -125,8 +139,8 @@ export async function getSuggestionSourceStates(brandId: string): Promise<Sugges
       .limit(1)
       .maybeSingle();
 
-  const [configRes, brandRes, integrations, gscFirst, gaFirst, gscLast, gaLast] = await Promise.all(
-    [
+  const [configRes, brandRes, integrations, gscFirst, gaFirst, gscLast, gaLast, catalogRes] =
+    await Promise.all([
       fetch(`${API_BASE_URL}/api/integrations/config`, {
         headers: await authHeaders(),
         cache: 'no-store',
@@ -136,7 +150,7 @@ export async function getSuggestionSourceStates(brandId: string): Promise<Sugges
         .catch(() => ({}) as ConfigBody),
       supabase
         .from('brands')
-        .select('gsc_property, ga_property_id')
+        .select('gsc_property, ga_property_id, site_type, shopping_mode_enabled')
         .eq('id', brandId)
         .maybeSingle(),
       // A failed read is "not connected", as the Account's row read was.
@@ -145,8 +159,11 @@ export async function getSuggestionSourceStates(brandId: string): Promise<Sugges
       firstRow('ga_page_stats'),
       latestRow('gsc_query_stats'),
       latestRow('ga_page_stats'),
-    ],
-  );
+      supabase
+        .from('catalog_sources')
+        .select('last_status, last_synced_at')
+        .eq('brand_id', brandId),
+    ]);
 
   const connected = (provider: IntegrationProvider) =>
     Boolean(integrations.get(provider)?.connected);
@@ -169,6 +186,12 @@ export async function getSuggestionSourceStates(brandId: string): Promise<Sugges
       property: brandRes.data?.ga_property_id ?? null,
     },
     dataForSeo: { configured: Boolean(configRes.dataForSeo) },
+    catalog: {
+      sellsOnline:
+        brandRes.data?.shopping_mode_enabled === true || brandRes.data?.site_type === 'ecommerce',
+      connected: (catalogRes.data ?? []).length > 0,
+      synced: (catalogRes.data ?? []).some((row) => row.last_status === 'ok' && row.last_synced_at),
+    },
   };
 }
 

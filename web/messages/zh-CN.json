@@ -16623,7 +16623,7 @@
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}。",
         "tooltipPrice": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}，多数价格低于 {price}。",
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
@@ -16774,7 +16774,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
       },
@@ -17769,7 +17769,8 @@
       "blurbs": {
         "gsc": "查看查询和展示数据，找出高机会 Prompt。",
         "ga": "了解用户意图和行为，发现相关 Prompt。",
-        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。"
+        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。",
+        "catalog": "发现与您的品类和畅销商品相关的购物问题。"
       },
       "hide": "隐藏数据源",
       "title": "启用更智能的 Prompt 建议",
@@ -17780,6 +17781,8 @@
       "enabled": "已启用",
       "syncing": "已关联 · 首次同步进行中",
       "mapProperty": "映射资源",
+      "catalogName": "产品目录",
+      "addFeed": "添加数据源",
       "connect": "关联"
     },
     "volumeChart": {

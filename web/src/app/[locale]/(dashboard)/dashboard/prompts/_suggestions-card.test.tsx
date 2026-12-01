@@ -693,11 +693,11 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
 
   afterEach(() => window.history.replaceState(null, '', '/'));
 
-  it('marks a suggestion drawn from the catalog as Your catalog', async () => {
+  it('marks a suggestion drawn from the catalog as Product catalog', async () => {
     await show();
     const [plain, shopping] = [...rows()];
-    expect(plain.textContent).not.toContain('Your catalog');
-    expect(shopping.textContent).toContain('Your catalog');
+    expect(plain.textContent).not.toContain('Product catalog');
+    expect(shopping.textContent).toContain('Product catalog');
     expect(shopping.textContent).toContain('Ansvisor Agents');
   });
 
@@ -726,7 +726,7 @@ describe('SuggestionsCard — shopping questions from the catalog (ECOM-003)', (
     expect(chip?.textContent).toBe('Atmos AG 65');
     expect(product.textContent).toContain('Hiking backpacks');
     expect(product.textContent).toContain('/mo');
-    expect(product.textContent).toContain('Your catalog');
+    expect(product.textContent).toContain('Product catalog');
     // Its category isn't shown as well: the product says more.
     expect(product.querySelector('[title^="Category from your catalog"]')).toBeNull();
   });

@@ -14,6 +14,7 @@ import {
   Lock,
   Radar,
   Search,
+  ShoppingBag,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -53,7 +54,7 @@ interface Source {
   /** What it adds, under prompts.dataSources.blurbs. */
   blurb: string;
   /** Official mark under web/public. Falls back to `icon` when absent. */
-  logo: string;
+  logo: string | null;
   icon: typeof Search;
   iconClass: string;
   state: SourceState;
@@ -63,9 +64,15 @@ interface Source {
    * plan, so it has a state to report but nothing to click.
    */
   connectable: boolean;
+  /** Where its Connect goes: Settings › Integrations, or a source's own panel there. */
+  href?: string;
+  /** Its Connect button's label, under prompts.dataSources; "connect" by default. */
+  connectLabel?: 'connect' | 'addFeed';
 }
 
 const SETTINGS_HREF = '/dashboard/settings?tab=integrations';
+/** Settings › Integrations with the product catalog's panel open. */
+const CATALOG_HREF = '/dashboard/settings/integrations?integration=product-catalog';
 
 /** Remembered across visits: a dismissed panel should stay dismissed. */
 const DISMISSED_KEY = 'aeo:suggestion-sources-dismissed';
@@ -135,7 +142,7 @@ function SourceMark({ source }: { source: Source }) {
   const [failed, setFailed] = useState(false);
   const Icon = source.icon;
 
-  if (failed) return <Icon className={`h-4 w-4 shrink-0 ${source.iconClass}`} />;
+  if (failed || !source.logo) return <Icon className={`h-4 w-4 shrink-0 ${source.iconClass}`} />;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -224,8 +231,30 @@ export function DataSourcesPanel({
                 : 'not_configured',
         connectable: false,
       },
+      // The product catalog, for a brand that sells online only (owner,
+      // 1 Dec 2026): a brand that doesn't never sees a store's source here.
+      ...(states?.catalog?.sellsOnline
+        ? [
+            {
+              key: 'catalog',
+              name: t('catalogName'),
+              blurb: 'catalog',
+              logo: null,
+              icon: ShoppingBag,
+              iconClass: 'text-emerald-600 dark:text-emerald-400',
+              state: states.catalog.synced
+                ? ('feeding' as const)
+                : states.catalog.connected
+                  ? ('awaiting_data' as const)
+                  : ('not_connected' as const),
+              connectable: true,
+              href: CATALOG_HREF,
+              connectLabel: 'addFeed' as const,
+            },
+          ]
+        : []),
     ];
-  }, [states]);
+  }, [states, t]);
 
   const dismiss = useCallback(() => hideDataSources(), []);
 
@@ -274,7 +303,9 @@ export function DataSourcesPanel({
           </p>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div
+          className={`grid gap-3 sm:grid-cols-2 ${visible.length > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
+        >
           {visible.map((source) => (
             <div key={source.key} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
               <div className="flex items-center gap-2">
@@ -301,10 +332,12 @@ export function DataSourcesPanel({
                   </span>
                 ) : !source.connectable ? null : (
                   <Link
-                    href={SETTINGS_HREF}
+                    href={source.href ?? SETTINGS_HREF}
                     className={`${buttonVariants({ variant: 'outline', size: 'sm' })} gap-1.5`}
                   >
-                    {source.state === 'connected_unmapped' ? t('mapProperty') : t('connect')}
+                    {source.state === 'connected_unmapped'
+                      ? t('mapProperty')
+                      : t(source.connectLabel ?? 'connect')}
                     <ExternalLink className="h-3 w-3" />
                   </Link>
                 )}
