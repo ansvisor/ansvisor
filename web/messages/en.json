@@ -893,7 +893,13 @@
     "firstQuestion3": "What should I create or update next, from my Content plan?",
     "connectAnother": "Connect another app",
     "done": "Done",
-    "connectedCount": "{count} connected"
+    "connectedCount": "{count} connected",
+    "connectedNow": "Connected now",
+    "manage": "Manage",
+    "lastUsed": "Last used {date}",
+    "notUsed": "Not used yet",
+    "pillConnected": "Connected",
+    "alreadyConnected": "{app} is already connected ({access}). Follow these steps only to connect it on another device or account."
   },
   "accountMenu": {
     "open": "Account menu",
