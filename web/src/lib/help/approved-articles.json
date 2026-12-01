@@ -5352,7 +5352,7 @@
         },
         {
           "heading": "Platforms in the positions panel",
-          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on shows **Add slots**, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
+          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
         },
         {
           "heading": "Organize with tags",

@@ -96,7 +96,7 @@ Late and Missing list the furthest behind first. A prompt with no answers in the
 
 ## Platforms in the positions panel
 
-The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on shows **Add slots**, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
+The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them.
 
 ## Organize with tags
 
