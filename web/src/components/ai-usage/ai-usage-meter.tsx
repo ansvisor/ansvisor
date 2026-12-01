@@ -106,21 +106,26 @@ export function HeaderWithAiUsage({
         className={cn('flex flex-col gap-2 sm:flex-row sm:gap-3', ALIGN_CLASS[align], className)}
       >
         <div className="min-w-0 sm:flex-1">{children}</div>
-        {reserveMeter && isCloud() ? (
-          // On a phone the meter goes under the row as it always does.
-          <div
-            data-ai-meter-slot
-            className={cn(
-              'contents sm:flex sm:justify-end',
-              compactMeter ? 'sm:min-w-[5.5rem]' : 'sm:min-w-[8.5rem]',
-            )}
-          >
-            {meter}
-          </div>
-        ) : (
-          meter
-        )}
-        {askChat && <AskChatButton className="self-end sm:self-auto" />}
+        {/* The meter and Ask Chat centred on each other (the meter is a little
+            shorter), the pair placed as the row's align says; on a phone each
+            goes under the row as before. */}
+        <div className="contents sm:flex sm:items-center sm:gap-3">
+          {reserveMeter && isCloud() ? (
+            // On a phone the meter goes under the row as it always does.
+            <div
+              data-ai-meter-slot
+              className={cn(
+                'contents sm:flex sm:justify-end',
+                compactMeter ? 'sm:min-w-[5.5rem]' : 'sm:min-w-[8.5rem]',
+              )}
+            >
+              {meter}
+            </div>
+          ) : (
+            meter
+          )}
+          {askChat && <AskChatButton className="self-end sm:self-auto" />}
+        </div>
       </div>
       {banner && <AiUsageBanner />}
     </>
