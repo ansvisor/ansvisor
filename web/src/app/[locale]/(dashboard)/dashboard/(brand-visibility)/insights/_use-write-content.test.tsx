@@ -38,7 +38,7 @@ vi.mock('@/lib/content/agent-write', () => ({
 const push = vi.hoisted(() => vi.fn());
 vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push }) }));
 const toast = vi.hoisted(() => ({
-  loading: vi.fn(() => 't1'),
+  loading: vi.fn<(text: string, options?: unknown) => string>(() => 't1'),
   success: vi.fn(),
   error: vi.fn(),
   info: vi.fn(),
