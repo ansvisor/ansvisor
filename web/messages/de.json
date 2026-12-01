@@ -21745,6 +21745,13 @@
         "finishing": "Einrichtung wird abgeschlossen...",
         "start": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten",
         "skip": "Überspringen & Tracking starten"
+      },
+      "feed": {
+        "title": "Ihr Produkt-Feed",
+        "value": "Preise, Lagerbestand und Ihre Produkte in KI-Shopping-Antworten – vom ersten Tag an.",
+        "hint": "Optional: ein Google-Produkt-Feed (XML) oder ein CSV-Export Ihres Shops, täglich gelesen. Sie können ihn auch später unter Einstellungen › Integrationen › Produktkatalog hinzufügen.",
+        "add": "Feed hinzufügen & Tracking starten",
+        "skip": "Überspringen & Tracking starten"
       }
     },
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",

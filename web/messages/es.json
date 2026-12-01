@@ -21739,6 +21739,13 @@
         "finishing": "Finalizando la configuración...",
         "start": "Comenzar seguimiento con {count, plural, one {# competidor} other {# competidores}}",
         "skip": "Omitir y comenzar seguimiento"
+      },
+      "feed": {
+        "title": "Su feed de productos",
+        "value": "Precios, stock y sus productos en las respuestas de compra de la IA desde el primer día.",
+        "hint": "Opcional: un feed de productos de Google (XML) o una exportación CSV de su tienda, que se lee cada día. También puede añadirlo más tarde en Configuración › Integraciones › Catálogo de productos.",
+        "add": "Añadir feed y comenzar seguimiento",
+        "skip": "Omitir y comenzar seguimiento"
       }
     },
     "description": "Gestione todas las marcas a las que hace seguimiento en las plataformas de IA.",

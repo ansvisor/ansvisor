@@ -1,11 +1,11 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
+keywords: [add brand, product feed during setup, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -75,6 +75,12 @@ On **Add your competitors**, Ansvisor suggests competitors for your brand. Check
 Select at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.
 
 If your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings.
+
+## Online stores: your product feed
+
+When you add a brand with **Add Brand** and its site looks like an online store, an optional step, **Your product feed**, follows the competitors; the competitors step's button says **Continue** instead.
+
+Paste your product feed's URL, such as a Google product feed (XML) or your store's CSV export, and select **Add feed & start tracking**. The feed is added to the brand's product catalog and read right away, then every day, so your prices, stock and products can show in AI shopping answers from the first run. **Skip & start tracking** finishes without one; you can add it later in **Settings › Integrations › Product catalog**.
 
 ## Last, optional: Connect your site
 

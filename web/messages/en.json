@@ -21346,6 +21346,13 @@
         "finishing": "Finishing setup...",
         "start": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
         "skip": "Skip & start tracking"
+      },
+      "feed": {
+        "title": "Your product feed",
+        "value": "Prices, stock and your products in AI shopping answers from day one.",
+        "hint": "Optional: a Google product feed (XML) or your store's CSV export, read every day. You can also add it later in Settings › Integrations › Product catalog.",
+        "add": "Add feed & start tracking",
+        "skip": "Skip & start tracking"
       }
     },
     "description": "Manage all the brands you track across AI platforms.",

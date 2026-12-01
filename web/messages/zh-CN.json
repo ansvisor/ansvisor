@@ -21692,6 +21692,13 @@
         "finishing": "正在完成设置...",
         "start": "开始追踪（包含 {count, plural, other {# 个竞争对手}}）",
         "skip": "跳过并开始追踪"
+      },
+      "feed": {
+        "title": "您的产品 Feed",
+        "value": "从第一天起，您的价格、库存和产品就会出现在 AI 购物回答中。",
+        "hint": "可选：Google 产品 Feed（XML）或商店导出的 CSV，每天读取。之后也可以在“设置 › 集成 › 产品目录”中添加。",
+        "add": "添加 Feed 并开始追踪",
+        "skip": "跳过并开始追踪"
       }
     },
     "description": "管理您在各 AI 平台上追踪的所有品牌。",

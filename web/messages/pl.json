@@ -21735,6 +21735,13 @@
         "finishing": "Kończenie konfiguracji...",
         "start": "Rozpocznij monitorowanie z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurenta}}",
         "skip": "Pomiń i rozpocznij monitorowanie"
+      },
+      "feed": {
+        "title": "Twój plik produktowy",
+        "value": "Ceny, stany magazynowe i Twoje produkty w zakupowych odpowiedziach AI od pierwszego dnia.",
+        "hint": "Opcjonalnie: plik produktowy Google (XML) lub eksport CSV z Twojego sklepu, odczytywany codziennie. Możesz go też dodać później w Ustawienia › Integracje › Katalog produktów.",
+        "add": "Dodaj plik i rozpocznij monitorowanie",
+        "skip": "Pomiń i rozpocznij monitorowanie"
       }
     },
     "description": "Zarządzaj wszystkimi markami monitorowanymi na platformach AI.",

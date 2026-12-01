@@ -21743,6 +21743,13 @@
         "finishing": "Finalizando a configuração...",
         "start": "Iniciar monitoramento com {count, plural, one {# concorrente} other {# concorrentes}}",
         "skip": "Pular e começar a monitorar"
+      },
+      "feed": {
+        "title": "Seu feed de produtos",
+        "value": "Preços, estoque e seus produtos nas respostas de compras da IA desde o primeiro dia.",
+        "hint": "Opcional: um feed de produtos do Google (XML) ou uma exportação CSV da sua loja, lido todos os dias. Você também pode adicioná-lo depois em Configurações › Integrações › Catálogo de produtos.",
+        "add": "Adicionar feed e começar a monitorar",
+        "skip": "Pular e começar a monitorar"
       }
     },
     "description": "Gerencie todas as marcas que você monitora nas plataformas de IA.",
