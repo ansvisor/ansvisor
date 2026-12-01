@@ -1881,7 +1881,9 @@ export default function CompetitorsPage() {
   // before its read is back.
   const rangeWindow = useMemo(() => {
     if (!dateParamsReady || (datePreset === 'custom' && (!dateFrom || !dateTo))) return null;
-    if (datePreset === '24h') return runWindow?.brandId === brand?.id ? runWindow.window : null;
+    if (datePreset === '24h') {
+      return runWindow && runWindow.brandId === brand?.id ? runWindow.window : null;
+    }
     return competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo });
   }, [brand?.id, dateFrom, dateParamsReady, datePreset, dateTo, runWindow]);
 
