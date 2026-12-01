@@ -398,7 +398,7 @@ Esc closes only the box or menu on top, such as search or a **⋯** menu, and ne
 
 ## Chat and Workspace
 
-Two icons at the top of the main menu switch between **Chat** and **Workspace**; point at one to see its name. **Chat** shows the chat menu and opens Chat Home. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.
+Two icons at the top of the main menu switch between **Workspace** (left) and **Chat** (right); point at one to see its name. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. **Chat** shows the chat menu and opens Chat Home. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.
 
 On other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it.
 

@@ -717,8 +717,9 @@ describe('Sidebar', () => {
         'aside nav [href="/dashboard/chat"], aside nav [href="/dashboard/agent"]',
       );
 
-    it("switches between Chat and Workspace beside the logo, and takes Chat off the areas' list", async () => {
+    it("switches between Workspace and Chat beside the logo, Workspace first, and takes Chat off the areas' list", async () => {
       await render(true);
+      // Workspace first: Ansvisor opens there unless the person picks Chat.
       expect(
         [...modes()!.querySelectorAll('a')].map((a) => [
           a.dataset.mode,
@@ -726,8 +727,8 @@ describe('Sidebar', () => {
           a.getAttribute('aria-label'),
         ]),
       ).toEqual([
-        ['chat', '/dashboard/chat', 'Chat'],
         ['workspace', '/dashboard', 'Workspace'],
+        ['chat', '/dashboard/chat', 'Chat'],
       ]);
       // At the top, with the logo; side by side.
       expect(modes()!.closest('aside > div:first-child')).not.toBeNull();

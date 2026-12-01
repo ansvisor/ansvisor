@@ -109,9 +109,11 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * Chat and Workspace, the two modes (the redesign): two icons, each named on
- * hover. Chat opens Chat Home; Workspace, the person's home among the areas.
- * On Settings neither is shown as current: Settings' menu is in their place.
+ * Workspace and Chat, the two modes (the redesign): two icons, each named on
+ * hover. Workspace comes first, as it is where Ansvisor opens unless the
+ * person picks Chat (Open Ansvisor in, DEFAULT_OPEN_IN). Workspace opens the
+ * person's home among the areas; Chat opens Chat Home. On Settings neither is
+ * shown as current: Settings' menu is in their place.
  */
 function ModeSwitch({
   current,
@@ -123,18 +125,18 @@ function ModeSwitch({
   const t = useTranslations('nav');
   const modes = [
     {
-      key: 'chat',
-      href: CHAT_AGENTIC_HREF,
-      icon: Sparkles,
-      label: t('modeChat'),
-      active: current === 'chat',
-    },
-    {
       key: 'workspace',
       href: '/dashboard',
       icon: LayoutGrid,
       label: t('modeWorkspace'),
       active: current === 'workspace',
+    },
+    {
+      key: 'chat',
+      href: CHAT_AGENTIC_HREF,
+      icon: Sparkles,
+      label: t('modeChat'),
+      active: current === 'chat',
     },
   ];
   return (
