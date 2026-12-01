@@ -31,6 +31,8 @@ const facts = (over: Partial<GettingStartedFacts> = {}): GettingStartedFacts => 
   audits: 0,
   draftsCreated: 0,
   draftsOptimized: 0,
+  sellsOnline: false,
+  catalogSynced: false,
   ...over,
 });
 

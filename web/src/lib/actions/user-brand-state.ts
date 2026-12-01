@@ -13,6 +13,7 @@ import {
   parseUserBrandState,
   readSeenKeys,
   withHidden,
+  withoutHidden,
   withSeen,
   withSeenKey,
   type FocusPin,
@@ -211,4 +212,15 @@ export async function hideCard(
     return { ok: false, error: 'invalid' };
   }
   return keep(brandId, 'hidden', (current) => withHidden(current, key, time, now), `card ${key}`);
+}
+
+/**
+ * Shows a card the person hid on the brand again (Today's "Getting started
+ * · 3 steps left" brings back "Finish setting up"). Its other hidden cards
+ * stay hidden.
+ */
+export async function showCard(brandId: string, key: string): Promise<UserBrandStateResult> {
+  if (!isUuid(brandId) || !isHiddenKey(key)) return { ok: false, error: 'invalid' };
+  const now = new Date();
+  return keep(brandId, 'hidden', (current) => withoutHidden(current, key, now), `card ${key}`);
 }

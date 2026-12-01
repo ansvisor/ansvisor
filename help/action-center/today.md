@@ -41,7 +41,7 @@ Both run across the page, under the two cards.
 
 ## Finish setting up
 
-Under **Today's focus**, **Finish setting up** lists the next of the 7 set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console, Analytics), until all 7 are done. **Hide** hides the steps for the brand when an admin or manager hides them, and for you otherwise.
+Under **Today's focus**, **Finish setting up** lists the next of the 7 set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console, Analytics; an online store also adds its product feed), until all are done. **Hide** hides the steps for the brand when an admin or manager hides them, and for you otherwise. While it's hidden with steps left, **Getting started · 2 steps left** at the top of Today brings it back.
 
 ## Prompts waiting · plan full
 

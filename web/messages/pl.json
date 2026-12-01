@@ -1218,7 +1218,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "Do zrobienia",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Ukrywa kroki konfiguracji dla wszystkich w tej marce. Ukończone kroki pozostaną oznaczone jako zrobione.",
         "hideHintPerson": "Ukrywa tę kartę dla Ciebie. Ukończone kroki pozostaną oznaczone jako zrobione.",
         "hideFailed": "Nie udało się ukryć. Spróbuj ponownie.",
+        "reopen": "Pierwsze kroki · {count, plural, one {został # krok} few {zostały # kroki} many {zostało # kroków} other {zostało # kroku}}",
+        "reopenHint": "Ponownie pokazuje kroki konfiguracji.",
+        "reopenFailed": "Nie udało się pokazać. Spróbuj ponownie.",
         "askFailed": "Nie udało się zapisać. Spróbuj ponownie."
       },
       "firstDay": {
@@ -3259,6 +3263,21 @@
             "Skopiuj kod",
             "Wklej go w sekcji head swojej witryny",
             "Opublikuj. Wykryjemy pierwszą wizytę"
+          ]
+        },
+        "feed": {
+          "title": "Dodaj swój feed produktowy",
+          "summary": "URL feedu, plik lub Twój sklep.",
+          "open": "Dodaj feed produktowy",
+          "doneWhen": "Katalog zsynchronizowany",
+          "why": [
+            "Odpowiedzi AI polecają produkty. Śledzimy Twoje.",
+            "Prompty zakupowe powstają z Twoich kategorii i najważniejszych produktów."
+          ],
+          "how": [
+            "Otwórz Katalog produktów",
+            "Dodaj URL feedu, prześlij plik lub połącz swój sklep",
+            "Synchronizujemy go. Gotowe, gdy pierwsza synchronizacja się uda"
           ]
         },
         "visibility": {

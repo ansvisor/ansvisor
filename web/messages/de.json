@@ -1218,7 +1218,8 @@
           "prompts": "3 Min.",
           "gsc": "2 Min.",
           "ga": "2 Min.",
-          "snippet": "5 Min."
+          "snippet": "5 Min.",
+          "feed": "3 Min."
         },
         "state": {
           "new": "Zu erledigen",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Blendet die Einrichtungsschritte für alle bei dieser Marke aus. Bereits abgeschlossene Schritte bleiben erhalten.",
         "hideHintPerson": "Blendet diese Karte für Sie aus. Bereits abgeschlossene Schritte bleiben erhalten.",
         "hideFailed": "Konnte nicht ausgeblendet werden. Versuchen Sie es erneut.",
+        "reopen": "Erste Schritte · {count, plural, one {# Schritt offen} other {# Schritte offen}}",
+        "reopenHint": "Zeigt die Einrichtungsschritte wieder an.",
+        "reopenFailed": "Konnte nicht angezeigt werden. Versuchen Sie es erneut.",
         "askFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
       },
       "firstDay": {
@@ -3267,6 +3271,21 @@
             "Kopieren Sie den Code",
             "Fügen Sie ihn in den Head-Bereich Ihrer Website ein",
             "Veröffentlichen Sie die Website. Wir erkennen den ersten Besuch"
+          ]
+        },
+        "feed": {
+          "title": "Produkt-Feed hinzufügen",
+          "summary": "Eine Feed-URL, eine Datei oder Ihr Shop.",
+          "open": "Produkt-Feed hinzufügen",
+          "doneWhen": "Katalog synchronisiert",
+          "why": [
+            "KI-Antworten empfehlen Produkte. Wir verfolgen Ihre.",
+            "Shopping-Prompts entstehen aus Ihren Kategorien und Top-Produkten."
+          ],
+          "how": [
+            "Öffnen Sie den Produktkatalog",
+            "Fügen Sie eine Feed-URL hinzu, laden Sie eine Datei hoch oder verbinden Sie Ihren Shop",
+            "Wir synchronisieren ihn. Erledigt, sobald die erste Synchronisierung klappt"
           ]
         },
         "visibility": {

@@ -1218,7 +1218,8 @@
           "prompts": "3 dk",
           "gsc": "2 dk",
           "ga": "2 dk",
-          "snippet": "5 dk"
+          "snippet": "5 dk",
+          "feed": "3 dk"
         },
         "state": {
           "new": "Yapılacak",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Bu markadaki herkes için kurulum adımlarını gizler. Tamamladığınız adımlar geçerli kalır.",
         "hideHintPerson": "Bu kartı sizin için gizler. Tamamladığınız adımlar geçerli kalır.",
         "hideFailed": "Gizlenemedi. Tekrar deneyin.",
+        "reopen": "Başlarken · {count, plural, one {# adım kaldı} other {# adım kaldı}}",
+        "reopenHint": "Kurulum adımlarını yeniden gösterir.",
+        "reopenFailed": "Gösterilemedi. Tekrar deneyin.",
         "askFailed": "Kaydedilemedi. Tekrar deneyin."
       },
       "firstDay": {
@@ -3259,6 +3263,21 @@
             "Kodu kopyalayın",
             "Sitenizin head bölümüne yapıştırın",
             "Yayınlayın. İlk ziyareti biz algılarız"
+          ]
+        },
+        "feed": {
+          "title": "Ürün kataloğunuzu ekleyin",
+          "summary": "Feed URL'si, dosya veya mağazanız.",
+          "open": "Ürün kataloğunu ekle",
+          "doneWhen": "Katalog senkronize edildi",
+          "why": [
+            "AI yanıtları ürün önerir. Sizinkileri takip ederiz.",
+            "Alışveriş prompt'ları kategorilerinizden ve öne çıkan ürünlerinizden gelir."
+          ],
+          "how": [
+            "Ürün kataloğunu açın",
+            "Feed URL'si ekleyin, dosya yükleyin veya mağazanızı bağlayın",
+            "Biz senkronize ederiz. İlk senkronizasyon başarılı olunca tamamlanır"
           ]
         },
         "visibility": {

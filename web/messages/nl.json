@@ -1218,7 +1218,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "Te doen",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Verbergt de installatiestappen voor iedereen binnen dit merk. Voltooide stappen blijven bewaard.",
         "hideHintPerson": "Verbergt deze kaart voor u. Voltooide stappen blijven bewaard.",
         "hideFailed": "Verbergen is mislukt. Probeer het opnieuw.",
+        "reopen": "Aan de slag · {count, plural, one {nog # stap} other {nog # stappen}}",
+        "reopenHint": "Toont de instelstappen opnieuw.",
+        "reopenFailed": "Tonen is mislukt. Probeer het opnieuw.",
         "askFailed": "Opslaan is mislukt. Probeer het opnieuw."
       },
       "firstDay": {
@@ -3263,6 +3267,21 @@
             "Kopieer de code",
             "Plak deze in de head van uw site",
             "Publiceer. Wij detecteren het eerste bezoek"
+          ]
+        },
+        "feed": {
+          "title": "Voeg uw productfeed toe",
+          "summary": "Een feed-URL, een bestand of uw winkel.",
+          "open": "Productfeed toevoegen",
+          "doneWhen": "Catalogus gesynchroniseerd",
+          "why": [
+            "AI-antwoorden raden producten aan. Wij volgen de uwe.",
+            "Shopping-prompts komen uit uw categorieën en topproducten."
+          ],
+          "how": [
+            "Open Productcatalogus",
+            "Voeg een feed-URL toe, upload een bestand of koppel uw winkel",
+            "Wij synchroniseren hem. Klaar zodra de eerste synchronisatie lukt"
           ]
         },
         "visibility": {
