@@ -655,7 +655,12 @@ describe('the plan step', () => {
     expect(text()).not.toContain('Start Your 7-Day Free Trial');
     expect(text()).not.toContain('No charge today');
     // The first-month offer is on the cards, not by Monthly; the demo comes last.
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual([
+      '7-day trial',
+      'Monthly50% off 1st month',
+      'YearlySave 20%',
+      'Demo · no card',
+    ]);
     expect(text()).not.toContain('50% off the first month');
     // Monthly, with the first-month offer: its price large on the card.
     expect(modeButtons('buy').map((b) => b.textContent)).toEqual(['Buy now', 'Buy now']);
@@ -713,8 +718,8 @@ describe('the plan step', () => {
     ]);
     expect(slots('due-amount')).toEqual(['$0', '$0']);
     expect(slots('start-terms')).toEqual([
-      'Free until Nov 4, then $49/monthLimited AI usage for 7 days',
-      'Free until Nov 4, then $249/monthLimited AI usage for 7 days',
+      'Free until Nov 4, then $49/monthLimited AI usage for 7 daysOr start now: first month $24.50 with SAVE50',
+      'Free until Nov 4, then $249/monthLimited AI usage for 7 daysOr start now: first month $124.50 with SAVE50',
     ]);
     // No offer with the trial: the plain price.
     expect(text()).not.toContain('Limited offer');
@@ -788,7 +793,7 @@ describe('the plan step', () => {
         : answer(url),
     );
     await act(async () => modeButtons('trial')[0].click());
-    expect(choices()).toEqual(['Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%', 'Demo · no card']);
     expect(container.querySelector('[data-plan="starter"] [role="alert"]')?.textContent).toBe(
       "This workspace's free trial has been used. Buy now to start the plan.",
     );
@@ -809,7 +814,7 @@ describe('the plan step', () => {
     trialAvailable.value = false;
     await render();
     expect(text()).toContain('Choose Your Plan');
-    expect(choices()).toEqual(['Monthly', 'YearlySave 20%', 'Demo · no card']);
+    expect(choices()).toEqual(['Monthly50% off 1st month', 'YearlySave 20%', 'Demo · no card']);
     expect(modeButtons('trial')).toEqual([]);
     expect(slots('start-terms')).toEqual([]);
     expect(container.querySelector('[data-slot="card-note"]')?.textContent).toBe('Card required.');
@@ -912,7 +917,12 @@ describe('the plan step', () => {
       expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
         'With the 7-day free trial, you add a card and nothing is charged until it ends. Cancel any time. Then set up your brand, and its tracking starts.',
       );
-      expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%', 'Demo · no card']);
+      expect(choices()).toEqual([
+        '7-day trial',
+        'Monthly50% off 1st month',
+        'YearlySave 20%',
+        'Demo · no card',
+      ]);
       expect(modeButtons('trial').map((b) => b.textContent)).toEqual([
         'Start 7-day free trial',
         'Start 7-day free trial',

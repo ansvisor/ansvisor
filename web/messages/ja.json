@@ -615,10 +615,12 @@
       "label": "開始方法",
       "trial": "{days}日間トライアル",
       "month": "月払い",
+      "monthOffer": "初月{discount}オフ",
       "year": "年払い",
       "demo": "デモ <note>· カード不要</note>"
     },
     "dueToday": "本日のお支払い",
+    "orStartNow": "今すぐ始める：初月 {price}（{code}）",
     "freeUntil": "{date}まで無料、その後は{price}/月",
     "trustLine": "<part>Stripeによる安全な決済</part> · <part>いつでも解約可能</part>",
     "haveCode": "コードをお持ちですか？",

@@ -615,10 +615,12 @@
       "label": "Hoe u wilt starten",
       "trial": "Proefperiode van {days} dagen",
       "month": "Maandelijks",
+      "monthOffer": "{discount} korting 1e maand",
       "year": "Jaarlijks",
       "demo": "Demo <note>· geen betaalkaart</note>"
     },
     "dueToday": "Vandaag verschuldigd",
+    "orStartNow": "Of begin nu: eerste maand {price} met {code}",
     "freeUntil": "Gratis tot {date}, daarna {price}/maand",
     "trustLine": "<part>Veilig afrekenen met Stripe</part> · <part>Altijd opzegbaar</part>",
     "haveCode": "Heeft u een code?",

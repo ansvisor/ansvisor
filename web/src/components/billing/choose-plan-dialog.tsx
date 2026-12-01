@@ -273,6 +273,7 @@ export function ChoosePlanDialog({
             choice={choice}
             onChange={setChoice}
             trialOffered={trialOffered && canAdmin}
+            monthOffer={offer}
           />
 
           {canAdmin &&
@@ -348,6 +349,7 @@ export function ChoosePlanDialog({
                   choice={choice}
                   offer={offer}
                   trialOffered={trialOffered}
+                  onPickMonth={() => setChoice('month')}
                   opening={checkout?.planId === planId ? checkout.mode : null}
                   disabled={
                     periodPrice(planId, period) == null || !organizationId || checkout != null

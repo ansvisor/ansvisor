@@ -615,10 +615,12 @@
       "label": "Cómo empezar",
       "trial": "Prueba de {days} días",
       "month": "Mensual",
+      "monthOffer": "{discount} de descuento el 1.er mes",
       "year": "Anual",
       "demo": "Demo <note>· sin tarjeta</note>"
     },
     "dueToday": "A pagar hoy",
+    "orStartNow": "O empieza ya: primer mes por {price} con {code}",
     "freeUntil": "Gratis hasta el {date}, luego {price}/mes",
     "trustLine": "<part>Pago seguro con Stripe</part> · <part>Cancele en cualquier momento</part>",
     "haveCode": "¿Tiene un código?",

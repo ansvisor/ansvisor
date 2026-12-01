@@ -649,9 +649,9 @@ describe('choosing a plan once the old one has ended', () => {
     expect(cardText().Starter).toContain('$24.50first monththen $49/mo');
     expect(dueToday('Starter')).toBe('$24.50');
     expect(cardText().Starter).toContain('Secure checkout with Stripe · Cancel any time');
-    // The offer is on the cards, not by Monthly; and no demo, which is onboarding's.
+    // The offer is on the cards, its word by Monthly too; and no demo, which is onboarding's.
     expect([...container.querySelectorAll('[data-choice]')].map((b) => b.textContent)).toEqual([
-      'Monthly',
+      'Monthly50% off 1st month',
       'YearlySave 20%',
     ]);
     expect(container.textContent).not.toContain('Demo · no card');

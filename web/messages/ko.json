@@ -615,10 +615,12 @@
       "label": "시작 방법",
       "trial": "{days}일 체험",
       "month": "월간",
+      "monthOffer": "첫 달 {discount} 할인",
       "year": "연간",
       "demo": "데모 <note>· 카드 불필요</note>"
     },
     "dueToday": "오늘 결제 금액",
+    "orStartNow": "지금 시작하기: 첫 달 {price} ({code})",
     "freeUntil": "{date}까지 무료, 이후 월 {price}",
     "trustLine": "<part>Stripe를 통한 안전한 결제</part> · <part>언제든 취소 가능</part>",
     "haveCode": "코드가 있으신가요?",

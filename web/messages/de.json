@@ -615,10 +615,12 @@
       "label": "Startoption",
       "trial": "{days}-tägige Testversion",
       "month": "Monatlich",
+      "monthOffer": "{discount} Rabatt im 1. Monat",
       "year": "Jährlich",
       "demo": "Demo <note>· keine Kreditkarte</note>"
     },
     "dueToday": "Heute fällig",
+    "orStartNow": "Oder jetzt starten: erster Monat {price} mit {code}",
     "freeUntil": "Kostenlos bis {date}, danach {price}/Monat",
     "trustLine": "<part>Sicherer Checkout mit Stripe</part> · <part>Jederzeit kündbar</part>",
     "haveCode": "Haben Sie einen Code?",

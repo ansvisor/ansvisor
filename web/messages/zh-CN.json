@@ -615,10 +615,12 @@
       "label": "开始方式",
       "trial": "{days} 天试用",
       "month": "按月付费",
+      "monthOffer": "首月优惠 {discount}",
       "year": "按年付费",
       "demo": "演示 <note>· 无需绑卡</note>"
     },
     "dueToday": "今日应付",
+    "orStartNow": "或立即开始：首月 {price}（{code}）",
     "freeUntil": "{date} 前免费，之后 {price}/月",
     "trustLine": "<part>通过 Stripe 安全结账</part> · <part>随时取消</part>",
     "haveCode": "有优惠码？",

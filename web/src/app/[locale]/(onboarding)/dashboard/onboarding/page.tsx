@@ -2251,6 +2251,7 @@ export default function OnboardingPage() {
               trialOffered={trialOffered}
               centered
               demo={{ chosen: demoChosen, onChoose: () => setDemoChosen(true) }}
+              monthOffer={offer}
             />
           </div>
 
@@ -2286,6 +2287,7 @@ export default function OnboardingPage() {
                       choice={choice}
                       offer={offer}
                       trialOffered={trialOffered}
+                      onPickMonth={() => setChoice('month')}
                       opening={
                         checkout?.planId === planId
                           ? checkout.mode
