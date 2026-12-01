@@ -68,7 +68,7 @@ async function render() {
 }
 
 async function openSwitch() {
-  const trigger = container.querySelector<HTMLButtonElement>('[aria-label="Switch brand"]')!;
+  const trigger = container.querySelector<HTMLButtonElement>('h1 button')!;
   await act(async () => {
     trigger.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
     trigger.click();
@@ -84,6 +84,16 @@ describe('the brand settings header', () => {
     expect(crumb.querySelector('a')!.getAttribute('href')).toBe('/dashboard/settings/brands');
     expect(crumb.querySelector('[aria-current="page"]')!.textContent).toBe('Acme');
     expect(container.querySelector('h1')!.textContent).toBe('Acme');
+  });
+
+  it('makes the title the switcher: the name, then a chevron, in one button', async () => {
+    await render();
+    const trigger = container.querySelector<HTMLButtonElement>('h1 button')!;
+    expect(trigger.textContent).toBe('Acme');
+    expect(trigger.getAttribute('aria-haspopup')).toBe('menu');
+    expect(trigger.getAttribute('aria-label')).toBe('Acme, Switch brand');
+    expect(trigger.querySelector('svg')).not.toBeNull();
+    expect(container.querySelectorAll('button')).toHaveLength(1);
   });
 
   it("opens another brand's settings from the switcher, and picks it", async () => {

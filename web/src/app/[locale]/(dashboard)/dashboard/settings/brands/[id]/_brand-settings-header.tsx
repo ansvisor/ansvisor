@@ -1,10 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { ChevronRight, ChevronsUpDown } from 'lucide-react';
+import { ChevronDown, ChevronRight } from 'lucide-react';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useBrandStore } from '@/stores/use-brand-store';
-import { BrandAvatar } from '@/components/brand-avatar';
 import { BrandSwitchItems } from '@/components/layout/brand-switcher';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import {
@@ -20,9 +19,8 @@ import type { Brand } from '@/types';
 
 /**
  * Settings › Brands › a brand (2026-12-01): "Brands › <name>" back to the
- * list, the brand's name, and a switcher that opens another brand's
- * settings, which becomes the brand the app shows, as the brand page's
- * header did.
+ * list, and the brand's name as the switcher ("Acme ⌄", 2026-12-02): it
+ * opens another brand's settings, which becomes the brand the app shows.
  */
 export function BrandSettingsHeader({ brand }: { brand: Brand }) {
   const t = useTranslations('settings.brandsSection');
@@ -54,25 +52,16 @@ export function BrandSettingsHeader({ brand }: { brand: Brand }) {
             </li>
           </ol>
         </nav>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="min-w-0 truncate text-2xl font-bold tracking-tight">{brand.name}</h1>
+        <h1 className="min-w-0 text-2xl font-bold tracking-tight">
           <DropdownMenu>
             <DropdownMenuTrigger
-              aria-label={tBrands('switchBrand')}
-              className="inline-flex h-9 max-w-full items-center gap-2 rounded-md border bg-card px-2.5 text-sm font-medium transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
+              aria-label={`${brand.name}, ${tBrands('switchBrand')}`}
+              className="-mx-2 inline-flex max-w-full items-center gap-1.5 rounded-md px-2 py-0.5 text-start font-bold tracking-tight transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <BrandAvatar
-                logoUrl={brand.logoUrl}
-                name={brand.name}
-                domains={brand.domains}
-                className="h-5 w-5 rounded bg-zinc-50 dark:bg-zinc-100"
-                fallbackClassName="rounded bg-primary text-primary-foreground text-[10px] font-semibold"
-                imageClassName="object-contain p-0.5"
-              />
               <span className="truncate">{brand.name}</span>
-              <ChevronsUpDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56" align="end">
+            <DropdownMenuContent className="w-56" align="start">
               <DropdownMenuGroup>
                 <DropdownMenuLabel className="text-xs text-muted-foreground">
                   {tBrands('switchBrand')}
@@ -82,7 +71,7 @@ export function BrandSettingsHeader({ brand }: { brand: Brand }) {
               <BrandSwitchItems brands={brands} currentId={brand.id} onSelect={switchTo} />
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+        </h1>
       </div>
     </HeaderWithAiUsage>
   );

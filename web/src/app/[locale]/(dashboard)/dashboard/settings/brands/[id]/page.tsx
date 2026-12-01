@@ -117,10 +117,10 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
   if (!brand) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
-        <h2 className="text-lg font-semibold">Brand not found</h2>
-        <p className="text-muted-foreground text-sm mt-1">This brand may have been deleted.</p>
+        <h2 className="text-lg font-semibold">{t('settings.notFound.title')}</h2>
+        <p className="text-muted-foreground text-sm mt-1">{t('settings.notFound.description')}</p>
         <Link href={BRANDS_SETTINGS_PATH} className="mt-4">
-          <Button variant="outline">Back to Brands</Button>
+          <Button variant="outline">{t('settings.notFound.back')}</Button>
         </Link>
       </div>
     );
@@ -135,8 +135,8 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
         <TabsList>
           <TabsTrigger value="general">{t('settings.generalTab')}</TabsTrigger>
           <TabsTrigger value="domains">{t('settings.domainsTab')}</TabsTrigger>
-          <TabsTrigger value="tracking">Tracking</TabsTrigger>
-          <TabsTrigger value="competitors">Competitors</TabsTrigger>
+          <TabsTrigger value="tracking">{t('settings.trackingTab')}</TabsTrigger>
+          <TabsTrigger value="competitors">{t('settings.competitorsTab')}</TabsTrigger>
           {factsOn && <TabsTrigger value="facts">{t('settings.facts.tab')}</TabsTrigger>}
           <TabsTrigger value="integrations">{t('settings.integrations.tab')}</TabsTrigger>
           <TabsTrigger value="people">{t('settings.people.tab')}</TabsTrigger>
@@ -150,7 +150,10 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
 
         <TabsContent value="general" className="space-y-6">
           <GeneralTab brand={brand} onUpdate={(updated) => updateBrandStore(brand.id, updated)} />
-          <ClientLogoCard brand={brand} />
+          <ClientLogoCard
+            brand={brand}
+            onUpdate={(updated) => updateBrandStore(brand.id, updated)}
+          />
           <ShoppingModeCard
             brand={brand}
             onUpdate={(updated) => updateBrandStore(brand.id, updated)}
@@ -197,11 +200,7 @@ export default function BrandSettingsPage({ params, searchParams }: PageProps) {
             brand={brand}
             onDelete={async (pending) => {
               removeBrand(brand.id);
-              toast.success(
-                pending
-                  ? 'Deleting the brand. It has a lot of data, so this can take a few minutes.'
-                  : 'Brand deleted.',
-              );
+              toast.success(pending ? t('settings.deleting') : t('settings.deleted'));
               router.push(BRANDS_SETTINGS_PATH);
             }}
           />
@@ -230,7 +229,6 @@ function GeneralTab({
   const [name, setName] = useState(brand.name);
   // Other names (00575), one comma-separated field.
   const [otherNames, setOtherNames] = useState((brand.aliases ?? []).join(', '));
-  const [logoUrl, setLogoUrl] = useState(brand.logoUrl ?? '');
   const [industry, setIndustry] = useState(brand.industry ?? '');
   const [description, setDescription] = useState(brand.description ?? '');
   const [region, setRegion] = useState(brand.region ?? 'US');
@@ -249,8 +247,6 @@ function GeneralTab({
 
   const handleSave = async () => {
     if (!name.trim()) return;
-    const trimmedLogoUrl = logoUrl.trim();
-    if (trimmedLogoUrl && !trimmedLogoUrl.match(/^https?:\/\/.+/)) return;
     // Sent only when changed: a save that leaves them alone works before 00575 too.
     const aliases = parseBrandAliases(otherNames);
     const aliasesChanged = !sameBrandAliases(aliases, brand.aliases ?? []);
@@ -259,7 +255,6 @@ function GeneralTab({
       const updated = await updateBrand(brand.id, {
         name: name.trim(),
         ...(aliasesChanged ? { aliases } : {}),
-        logoUrl: trimmedLogoUrl || null,
         industry: industry || null,
         description: description || null,
         region,
@@ -270,7 +265,6 @@ function GeneralTab({
         name: updated.name,
         slug: updated.slug,
         aliases: updated.aliases,
-        logoUrl: updated.logoUrl,
         industry: updated.industry,
         description: updated.description,
         region: updated.region,
@@ -299,7 +293,7 @@ function GeneralTab({
     <Card>
       <CardHeader>
         <CardTitle>{t('settings.generalTab')}</CardTitle>
-        <CardDescription>Update your brand&apos;s basic information.</CardDescription>
+        <CardDescription>{t('settings.generalDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Admins and managers write the brand (RLS); others read it. */}
@@ -323,21 +317,6 @@ function GeneralTab({
               placeholder={t('settings.otherNamesPlaceholder')}
             />
             <p className="text-xs text-muted-foreground">{t('settings.otherNamesHint')}</p>
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="logo-url">{t('logoUrl')}</Label>
-            <Input
-              id="logo-url"
-              type="text"
-              value={logoUrl}
-              onChange={(e) => setLogoUrl(e.target.value)}
-              placeholder="https://example.com/logo.png"
-            />
-            {logoUrl.trim() && !logoUrl.trim().match(/^https?:\/\/.+/) && (
-              <p className="text-xs text-destructive">URL must start with https:// or http://</p>
-            )}
-            <p className="text-xs text-muted-foreground">{t('logoUrlHint')}</p>
           </div>
 
           <div className="space-y-2">
@@ -575,6 +554,7 @@ function PauseBrandCard({
   const tActions = useTranslations('readOnly.actions');
   const caughtError = useCaughtErrorText();
   const tErrors = useTranslations('brands.settings.errors');
+  const tPause = useTranslations('brands.settings.pause');
 
   async function handleToggle(nextActive: boolean) {
     if (!canAdmin) return;
@@ -582,7 +562,7 @@ function PauseBrandCard({
     try {
       await setBrandActive(brand.id, nextActive);
       onUpdate({ isActive: nextActive });
-      toast.success(nextActive ? 'Tracking resumed' : 'Tracking paused');
+      toast.success(nextActive ? tPause('resumedToast') : tPause('pausedToast'));
     } catch (err) {
       toast.error(caughtError(err, tErrors('save')));
     } finally {
@@ -599,20 +579,18 @@ function PauseBrandCard({
           ) : (
             <Play className="h-4 w-4" />
           )}
-          Tracking
+          {tPause('title')}
           {paused && (
             <Badge
               variant="secondary"
               className="gap-1 border-amber-500/30 bg-amber-500/15 text-[10px] text-amber-700 dark:text-amber-400"
             >
-              Paused
+              {tPause('paused')}
             </Badge>
           )}
         </CardTitle>
         <CardDescription>
-          {paused
-            ? 'Tracking is paused — historical data is kept and stays viewable, but daily tracking is suspended and on-demand runs are blocked. No credits are spent until you resume.'
-            : 'Pause this brand to stop daily tracking and all on-demand runs. Historical data is preserved and stays viewable; resume any time to pick tracking back up on the next run.'}
+          {paused ? tPause('pausedDescription') : tPause('activeDescription')}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -632,11 +610,9 @@ function PauseBrandCard({
             ) : (
               <Pause className="h-4 w-4" />
             )}
-            {paused ? 'Resume tracking' : 'Pause tracking'}
+            {paused ? tPause('resume') : tPause('pause')}
           </Button>
-          {!canAdmin && (
-            <p className="text-xs text-muted-foreground">Only admins can change this setting.</p>
-          )}
+          {!canAdmin && <p className="text-xs text-muted-foreground">{tPause('adminsOnly')}</p>}
         </div>
       </CardContent>
     </Card>
@@ -723,9 +699,7 @@ function DomainsTab({
     <Card>
       <CardHeader>
         <CardTitle>{t('settings.domainsTab')}</CardTitle>
-        <CardDescription>
-          Manage the domains tracked for this brand. One domain must be set as primary.
-        </CardDescription>
+        <CardDescription>{t('settings.domainsDescription')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Admins and managers write the brand (RLS); others read it. */}
@@ -759,7 +733,7 @@ function DomainsTab({
                     size="icon"
                     className="h-7 w-7 shrink-0 text-destructive hover:text-destructive"
                     onClick={() => removeDomainLocal(d.id)}
-                    aria-label="Remove domain"
+                    aria-label={t('removeDomain')}
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
@@ -792,7 +766,7 @@ function DomainsTab({
                 size="icon"
                 onClick={addDomain}
                 disabled={!newDomain.trim()}
-                aria-label="Add domain"
+                aria-label={t('addDomain')}
               >
                 <Plus className="h-4 w-4" />
               </Button>
@@ -827,6 +801,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
   // confirm) open the upgrade dialog instead.
   const { guard } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
+  const tc = useTranslations('brands.settings.competitors');
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isAdding, setIsAdding] = useState(false);
@@ -879,7 +854,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
       setNewDomain('');
       setNewType(null);
       setNewTypeKey((k) => k + 1);
-      toast.success(`${added.name} added`);
+      toast.success(tc('added', { name: added.name }));
     } catch (err) {
       toast.error(caughtError(err, t('settings.errors.addCompetitor')));
     } finally {
@@ -893,7 +868,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
       await deleteCompetitor(id);
       setCompetitors((prev) => prev.filter((c) => c.id !== id));
       setDeletingId(null);
-      toast.success('Competitor removed');
+      toast.success(tc('removed'));
     } catch (err) {
       toast.error(serverError(err, t('settings.errors.removeCompetitor')));
     }
@@ -902,11 +877,8 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Competitors</CardTitle>
-        <CardDescription>
-          Add your competitors to compare AI visibility. When prompts run, the system will
-          automatically detect how often each competitor is mentioned alongside your brand.
-        </CardDescription>
+        <CardTitle>{tc('title')}</CardTitle>
+        <CardDescription>{tc('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {/* Admins and managers write the brand (RLS); others read it. */}
@@ -968,24 +940,21 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
                           onClick={guard(() => setDeletingId(c.id), {
                             action: tActions('deleteCompetitors'),
                           })}
-                          aria-label="Delete competitor"
+                          aria-label={tc('deleteAria')}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                         <DialogContent>
                           <DialogHeader>
-                            <DialogTitle>Remove {c.name}?</DialogTitle>
-                            <DialogDescription>
-                              This will remove the competitor and its comparison data. This action
-                              cannot be undone.
-                            </DialogDescription>
+                            <DialogTitle>{tc('removeTitle', { name: c.name })}</DialogTitle>
+                            <DialogDescription>{tc('removeDescription')}</DialogDescription>
                           </DialogHeader>
                           <DialogFooter>
                             <Button variant="outline" onClick={() => setDeletingId(null)}>
-                              Cancel
+                              {tc('cancel')}
                             </Button>
                             <Button variant="destructive" onClick={() => handleDelete(c.id)}>
-                              Remove
+                              {tc('remove')}
                             </Button>
                           </DialogFooter>
                         </DialogContent>
@@ -997,19 +966,17 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
 
               {competitors.length === 0 && (
                 <div className="rounded-lg border border-dashed py-8 text-center">
-                  <p className="text-sm text-muted-foreground">
-                    No competitors added yet. Add your competitors below.
-                  </p>
+                  <p className="text-sm text-muted-foreground">{tc('empty')}</p>
                 </div>
               )}
 
               <Separator />
 
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Add Competitor</Label>
+                <Label className="text-sm font-medium">{tc('addLabel')}</Label>
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
                   <Input
-                    placeholder="Competitor name"
+                    placeholder={tc('namePlaceholder')}
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && newName.trim() && submitAdd()}
@@ -1046,7 +1013,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
                     ) : (
                       <Plus className="h-4 w-4" />
                     )}
-                    Add
+                    {tc('add')}
                   </Button>
                 </div>
               </div>
@@ -1075,6 +1042,7 @@ function CompetitorsTab({ brandId }: { brandId: string }) {
 // ─── Tracking Tab ────────────────────────────────────────────────────────
 
 function TrackingTab({ brand }: { brand: Brand }) {
+  const t = useTranslations('brands.settings.traffic');
   const [copied, setCopied] = useState<'code' | 'snippet' | null>(null);
   const apiUrl = getPublicApiBaseUrl();
   // With conversions on, the tag that follows AI visitors to them (CE-017).
@@ -1096,12 +1064,9 @@ function TrackingTab({ brand }: { brand: Brand }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Code className="h-4 w-4" />
-          AI Traffic Tracking
+          {t('title')}
         </CardTitle>
-        <CardDescription>
-          Track visits to your website that come from AI platforms like ChatGPT, Perplexity, Claude,
-          and more.
-        </CardDescription>
+        <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {brand.trackingCode ? (
@@ -1109,26 +1074,29 @@ function TrackingTab({ brand }: { brand: Brand }) {
             {!apiUrl && (
               <div className="rounded-lg border border-yellow-500/30 bg-yellow-500/5 px-4 py-3 text-sm">
                 <p className="font-medium text-yellow-700 dark:text-yellow-400">
-                  Server URL not configured
+                  {t('serverUrlTitle')}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Set{' '}
-                  <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
-                    NEXT_PUBLIC_API_URL
-                  </code>{' '}
-                  in your <code className="text-[11px] bg-muted px-1 py-0.5 rounded">.env</code>{' '}
-                  file to your aeo-server URL (e.g.{' '}
-                  <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
-                    https://api.yourdomain.com
-                  </code>
-                  ).
+                  {t.rich('serverUrlBody', {
+                    name: (
+                      <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
+                        NEXT_PUBLIC_API_URL
+                      </code>
+                    ),
+                    file: <code className="text-[11px] bg-muted px-1 py-0.5 rounded">.env</code>,
+                    url: (
+                      <code className="text-[11px] bg-muted px-1 py-0.5 rounded">
+                        https://api.yourdomain.com
+                      </code>
+                    ),
+                  })}
                 </p>
               </div>
             )}
 
             {/* Tracking Code */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Tracking Code</Label>
+              <Label className="text-sm font-medium">{t('code')}</Label>
               <div className="flex items-center gap-2">
                 <Input value={brand.trackingCode} readOnly className="font-mono text-sm" />
                 <Button
@@ -1136,7 +1104,7 @@ function TrackingTab({ brand }: { brand: Brand }) {
                   size="icon"
                   className="shrink-0"
                   onClick={() => copyToClipboard(brand.trackingCode!, 'code')}
-                  aria-label="Copy tracking code"
+                  aria-label={t('copyCode')}
                 >
                   {copied === 'code' ? (
                     <Check className="h-4 w-4 text-green-500" />
@@ -1150,10 +1118,11 @@ function TrackingTab({ brand }: { brand: Brand }) {
             {/* Snippet */}
             {apiUrl && (
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Installation Snippet</Label>
+                <Label className="text-sm font-medium">{t('snippet')}</Label>
                 <p className="text-xs text-muted-foreground">
-                  Add this script tag before the closing{' '}
-                  <code className="text-[11px]">&lt;/head&gt;</code> tag of your website.
+                  {t.rich('snippetHint', {
+                    tag: <code className="text-[11px]">&lt;/head&gt;</code>,
+                  })}
                 </p>
                 <div className="relative">
                   <pre className="text-[12px] bg-muted rounded-md px-4 py-3 overflow-x-auto font-mono leading-relaxed">
@@ -1164,7 +1133,7 @@ function TrackingTab({ brand }: { brand: Brand }) {
                     size="icon"
                     className="absolute top-2 end-2 h-7 w-7"
                     onClick={() => copyToClipboard(snippet, 'snippet')}
-                    aria-label="Copy tracking script"
+                    aria-label={t('copyScript')}
                   >
                     {copied === 'snippet' ? (
                       <Check className="h-3.5 w-3.5 text-green-500" />
@@ -1178,27 +1147,20 @@ function TrackingTab({ brand }: { brand: Brand }) {
 
             {/* How it works */}
             <div className="rounded-lg border p-4 space-y-2">
-              <p className="text-sm font-medium">How it works</p>
+              <p className="text-sm font-medium">{t('howTitle')}</p>
               <ul className="text-xs text-muted-foreground space-y-1 list-disc ps-4">
-                <li>
-                  The script detects visitors coming from AI platforms (ChatGPT, Perplexity, Claude,
-                  Gemini, Copilot, etc.)
-                </li>
-                <li>Only AI-referred visits are tracked — regular traffic is ignored</li>
-                <li>Data appears in your AI Traffic Analytics dashboard</li>
-                <li>The script is lightweight (~1KB) and does not affect page performance</li>
+                <li>{t('how1')}</li>
+                <li>{t('how2')}</li>
+                <li>{t('how3')}</li>
+                <li>{t('how4')}</li>
               </ul>
             </div>
           </>
         ) : (
           <div className="rounded-lg border border-dashed py-8 text-center">
             <Code className="h-8 w-8 mx-auto text-muted-foreground/50" />
-            <p className="text-sm text-muted-foreground mt-2">
-              No tracking code available for this brand.
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">
-              A tracking code is automatically generated when the brand is created.
-            </p>
+            <p className="text-sm text-muted-foreground mt-2">{t('none')}</p>
+            <p className="text-xs text-muted-foreground mt-1">{t('noneHint')}</p>
           </div>
         )}
       </CardContent>
