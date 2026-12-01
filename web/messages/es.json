@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Su espacio de trabajo es de solo lectura. Puede explorar; añadir, ejecutar y usar IA requieren un plan.",
       "payment_failed": "Su último pago no se procesó, por lo que su espacio de trabajo es de solo lectura. Puede explorar; añadir, ejecutar y usar IA requieren actualizar el método de pago.",
-      "trial": "Su marca aún no está monitorizada. {offer, select, both {Comience una prueba gratuita de {days} días u obtenga un 50 % de descuento en su primer mes.} other {Comience una prueba gratuita de {days} días.}}",
+      "trial": "Su marca aún no está monitorizada. {offer, select, both {Comience una prueba gratuita de {days} días o compre ahora: en ambos casos, su primer mes de pago tiene un 50 % de descuento.} other {Comience una prueba gratuita de {days} días.}}",
       "seePlans": "Ver planes"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· sin tarjeta</note>"
     },
     "dueToday": "A pagar hoy",
-    "orStartNow": "O empieza ya: primer mes por {price} con {code}",
+    "orStartNow": "O empieza ya: {price} hoy con {code}",
     "freeUntil": "Gratis hasta el {date}, luego {price}/mes",
+    "freeUntilOffer": "Gratis hasta el {date}, luego {first} el primer mes ({code}) y después {price}/mes",
     "trustLine": "<part>Pago seguro con Stripe</part> · <part>Cancele en cualquier momento</part>",
     "haveCode": "¿Tiene un código?",
     "showDetails": "Mostrar detalles del plan",

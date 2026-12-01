@@ -74,6 +74,10 @@ vi.mock('@/lib/billing/add-on-sync', () => ({ syncAddOns: sync }));
 const trialEnding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/trial-ending', () => ({ handleTrialWillEnd: trialEnding }));
 
+// The trial's first-month offer (lib/billing/trial-offer.ts): its own module, tested on its own.
+const trialOffer = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/trial-offer', () => ({ applyTrialFirstMonthOffer: trialOffer }));
+
 const { POST } = await import('./route');
 
 const deliver = (type: string, object: unknown, previous?: Record<string, unknown>) => {
@@ -111,6 +115,7 @@ beforeEach(() => {
   addOns.mockResolvedValue(false);
   sync.mockResolvedValue(undefined);
   trialEnding.mockResolvedValue('done');
+  trialOffer.mockResolvedValue('none');
   db.eq.mockResolvedValue({ error: null });
   brands.filters = [];
   brands.answer = { error: null };
@@ -157,6 +162,25 @@ describe('checkout.session.completed', () => {
  * The first run starts from the webhook too, as the return page may never
  * load; the API keeps it to one run per purchase.
  */
+describe('checkout.session.completed, the trial’s first-month offer', () => {
+  it('hands the new subscription over, so the offer goes on after the $0 invoice', async () => {
+    const sub = subscription('trialing');
+    stripeApi.retrieve.mockResolvedValue(sub);
+    const res = await deliver('checkout.session.completed', {
+      customer: 'cus1',
+      subscription: 'sub1',
+      created: 1,
+    });
+    expect(res.status).toBe(200);
+    expect(trialOffer).toHaveBeenCalledWith(expect.anything(), sub);
+  });
+
+  it('is never called for other events', async () => {
+    await deliver('customer.subscription.updated', subscription('trialing'));
+    expect(trialOffer).not.toHaveBeenCalled();
+  });
+});
+
 describe('checkout.session.completed, the first run', () => {
   const checkout = { customer: 'cus1', subscription: 'sub1', created: 1_800_000_000 };
 

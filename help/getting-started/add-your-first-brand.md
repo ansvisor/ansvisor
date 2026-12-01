@@ -1,7 +1,7 @@
 ---
 title: Add your first brand
 route: /dashboard/brands/new
-keywords: [add brand, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
+keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
 updated: 2026-12-01
@@ -23,6 +23,15 @@ The first screen, **How do you want to start?**, opens on the free trial. You ca
 After checkout, the five setup steps open; your brand's first run starts when you finish.
 
 A self-hosted install has no such screen.
+
+## The first-month offer, with the trial too
+
+While the first-month offer is on, your first paid month is 50% off either way, then the plan's usual price each month:
+
+- With **Buy now** on **Monthly**, you pay the offer price today: $24.50 for Starter, $124.50 for Growth.
+- With the free trial, nothing is due today. The trial's card shows the offer, such as **Free until Dec 8, then $24.50 for your first month (SAVE50), then $49/month**, and the offer is charged when the trial ends.
+
+Stripe's checkout page for the trial shows the plan's usual price; the offer is added to your subscription right after.
 
 ## Explore the sample brand
 

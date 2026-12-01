@@ -30,10 +30,21 @@ type SubscriptionRaw = {
   cancel_at_period_end: boolean;
   metadata: Record<string, string>;
   items: { data: SubscriptionItem[] };
+  /** Its discounts, expanded where it's read for a change. */
+  discounts?: (string | { promotion_code?: string | { id: string } | null })[];
   // Some older API versions still return this on the subscription itself.
   // Newer versions (2025-03-31+) moved it to subscription items.
   current_period_end?: number;
 };
+
+/** Whether the subscription has a discount from this promotion code already. */
+function holdsPromotionCode(sub: SubscriptionRaw, promotionCodeId: string): boolean {
+  return (sub.discounts ?? []).some((discount) => {
+    if (typeof discount === 'string') return false;
+    const code = discount.promotion_code;
+    return (typeof code === 'string' ? code : code?.id) === promotionCodeId;
+  });
+}
 
 async function getOrgStripeIds() {
   const supabase = await createClient();
@@ -216,9 +227,9 @@ export async function PATCH(req: NextRequest) {
       });
     }
 
-    const currentSub = (await stripe.subscriptions.retrieve(
-      subscriptionId,
-    )) as unknown as SubscriptionRaw;
+    const currentSub = (await stripe.subscriptions.retrieve(subscriptionId, {
+      expand: ['discounts'],
+    })) as unknown as SubscriptionRaw;
     // The plan's item: a storage pack's (CHAT-18) stays as it is.
     const itemId = planItemOf(currentSub.items.data)?.id;
 
@@ -271,7 +282,10 @@ export async function PATCH(req: NextRequest) {
           cancel_at_period_end: false,
           proration_behavior: 'none',
           payment_behavior: 'error_if_incomplete',
-          ...(promotionCodeId ? { discounts: [{ promotion_code: promotionCodeId }] } : {}),
+          // A code it holds already (the trial's first-month offer) stays as it is.
+          ...(promotionCodeId && !holdsPromotionCode(currentSub, promotionCodeId)
+            ? { discounts: [{ promotion_code: promotionCodeId }] }
+            : {}),
           metadata: { plan_id: change.planId, organization_id: org.id },
         })) as unknown as SubscriptionRaw;
       } catch (err) {

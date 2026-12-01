@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Uw werkruimte is alleen-lezen. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen een abonnement.",
       "payment_failed": "Uw laatste betaling is niet gelukt, waardoor uw werkruimte alleen-lezen is. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen dat de betaalmethode wordt bijgewerkt.",
-      "trial": "Uw merk wordt nog niet gevolgd. {offer, select, both {Start een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} other {Start een gratis proefperiode van {days} dagen.}}",
+      "trial": "Uw merk wordt nog niet gevolgd. {offer, select, both {Start een gratis proefperiode van {days} dagen of koop nu: in beide gevallen krijgt u 50% korting op uw eerste betaalde maand.} other {Start een gratis proefperiode van {days} dagen.}}",
       "seePlans": "Abonnementen bekijken"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· geen betaalkaart</note>"
     },
     "dueToday": "Vandaag verschuldigd",
-    "orStartNow": "Of begin nu: eerste maand {price} met {code}",
+    "orStartNow": "Of begin nu: vandaag {price} met {code}",
     "freeUntil": "Gratis tot {date}, daarna {price}/maand",
+    "freeUntilOffer": "Gratis tot {date}, daarna {first} voor de eerste maand ({code}), dan {price}/maand",
     "trustLine": "<part>Veilig afrekenen met Stripe</part> · <part>Altijd opzegbaar</part>",
     "haveCode": "Heeft u een code?",
     "showDetails": "Abonnementsdetails tonen",

@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają planu.",
       "payment_failed": "Ostatnia płatność nie powiodła się, więc Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają zaktualizowania metody płatności.",
-      "trial": "Twoja marka nie jest jeszcze monitorowana. {offer, select, both {Rozpocznij {days}-dniowy bezpłatny okres próbny lub zyskaj 50% zniżki na pierwszy miesiąc.} other {Rozpocznij {days}-dniowy bezpłatny okres próbny.}}",
+      "trial": "Twoja marka nie jest jeszcze monitorowana. {offer, select, both {Rozpocznij {days}-dniowy bezpłatny okres próbny lub kup teraz: w obu przypadkach pierwszy płatny miesiąc jest 50% tańszy.} other {Rozpocznij {days}-dniowy bezpłatny okres próbny.}}",
       "seePlans": "Zobacz plany"
     },
     "dialog": {
@@ -620,8 +620,9 @@
       "demo": "Demo <note>· bez karty</note>"
     },
     "dueToday": "Do zapłaty dzisiaj",
-    "orStartNow": "Albo zacznij teraz: pierwszy miesiąc {price} z kodem {code}",
+    "orStartNow": "Albo zacznij teraz: dziś {price} z kodem {code}",
     "freeUntil": "Bezpłatnie do {date}, potem {price}/mies.",
+    "freeUntilOffer": "Bezpłatnie do {date}, potem {first} za pierwszy miesiąc ({code}), następnie {price}/mies.",
     "trustLine": "<part>Bezpieczna płatność przez Stripe</part> · <part>Anuluj w dowolnym momencie</part>",
     "haveCode": "Masz kod?",
     "showDetails": "Pokaż szczegóły planu",
