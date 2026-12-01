@@ -543,7 +543,12 @@
       "title": "Prompt'larınızı seçin",
       "intro": "Takip etmek istediğiniz soruları işaretleyin: her konudan bazıları işaretli gelir. Takip başladığında Ansvisor bu soruları AI platformlarında günlük olarak sorar. Herhangi bir konunun altına kendi sorularınızı ekleyin.",
       "count": "{picked} / {total, plural, one {# prompt} other {# prompt}} işaretlendi",
-      "topicCount": "{picked} / {total} işaretlendi"
+      "topicCount": "{picked} / {total} işaretlendi",
+      "selectAll": "Tümünü seç",
+      "clear": "Temizle",
+      "selectAllRoom": "“Tümünü seç” en fazla {room, plural, one {# Prompt} other {# Prompt}} işaretler: planınızda kalan yer bu kadar.",
+      "selectTopic": "{topic} konusunda tümünü seç",
+      "clearTopic": "{topic} konusundaki işaretleri temizle"
     },
     "competitors": {
       "continue": "{count, plural, one {# rakip} other {# rakip}} ile devam et",
@@ -11009,7 +11014,9 @@
     "compare": {
       "hint": "Değişiklikler yalnızca her iki dönemde de takip edilen promptları karşılaştırır",
       "newExcluded": "{count, plural, one {# yeni prompt hariç tutuldu} other {# yeni prompt hariç tutuldu}}",
-      "newIncluded": "{count, plural, one {# yeni prompt içerir} other {# yeni prompt içerir}}"
+      "newIncluded": "{count, plural, one {# yeni prompt içerir} other {# yeni prompt içerir}}",
+      "firstMeasurement": "İlk ölçüm · karşılaştırılacak önceki dönem yok",
+      "firstMeasurementHint": "Değişimler, önceki bir dönemde karşılaştırılacak yanıt olduğunda görünür."
     },
     "kpi": {
       "sectionLabel": "Temel metrikler",
@@ -16683,7 +16690,7 @@
       "clearAllPartial": "{count, plural, one {# öneri} other {# öneri}} kapatılamadı. Tekrar deneyin.",
       "clearAllFailed": "Öneriler temizlenemedi. Tekrar deneyin.",
       "catalog": {
-        "badge": "Kataloğunuz",
+        "badge": "Ürün kataloğu",
         "tooltip": "Kataloğunuzun {products, plural, one {# ürün} other {# ürün}} içeren “{category}” kategorisinden bir alışveriş sorusu.",
         "tooltipPrice": "Kataloğunuzun çoğu {price} altında {products, plural, one {# ürün} other {# ürün}} içeren “{category}” kategorisinden bir alışveriş sorusu.",
         "tooltipProduct": "Kataloğunuzda en çok satan veya AI alışveriş yanıtlarında en çok gösterilen ürünlerden biri olan “{product}” hakkında bir alıcı sorusu.",
@@ -16826,6 +16833,9 @@
       "generateNew": "Yeni öneriler üret",
       "emptyTitle": "Şu an öneri yok",
       "emptyBody": "Markanıza ve rakip hareketlerine göre yeni Prompt fikirleri üretmek için yenile'ye tıklayın.",
+      "firstListTitle": "İlk önerileriniz yazılıyor",
+      "firstListBody": "Ansvisor markanızdan, rakiplerinizden ve verilerinizden ilk listenizi hazırlıyor. Yaklaşık bir dakika sürer.",
+      "firstListReady": "İlk önerileriniz hazır",
       "generate": "Öneri üret",
       "source": "Kaynak",
       "noMatch": "Bu filtreye uyan öneri yok.",
@@ -16834,7 +16844,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Kataloğunuz",
+        "badge": "Ürün kataloğu",
         "tooltip": "Ürün kataloğunuzdan önerildi: Henüz hiçbir konunuzun kapsamadığı ve stokta ürünleri bulunan bir kategori.",
         "evidence": "Kataloğunuzun “{category}” kategorisinden: Stokta {inStock, plural, one {# ürün} other {# ürün}} var ve henüz hiçbir konu bunu kapsamıyor."
       },
@@ -17527,15 +17537,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platform}} yanıtladı"
     },
     "bulkImport": {
-      "intro": "Prompt'larınızı <b>tek bir sütuna</b>, her satıra bir Prompt gelecek şekilde aşağı doğru yazın. <b>Prompt</b> başlıklı ilk satır üst bilgi olarak okunur (isteğe bağlı). İçe aktarılan Prompt'lar, Tekli bölümünde seçilen platformları ve markanın konumunu kullanır; her birinin konusunu ve konumunu daha sonra Tüm Prompt'lar içinde Düzenle ile belirleyin.",
+      "intro": "Prompt'ları her satıra bir tane gelecek şekilde yapıştırın ya da <b>tek bir sütunda</b>, her satırda bir Prompt olan bir dosya kullanın. <b>Prompt</b> başlıklı ilk satır üst bilgi olarak okunur (isteğe bağlı). İçe aktarılan Prompt'lar, Tek sekmesinde seçilen platformları, burada seçtiğiniz konuyu ve markanın konumunu kullanır; bunları daha sonra Tüm Prompt'lar içinde Düzenle ile değiştirebilirsiniz.",
       "drop": ".xlsx veya .csv dosyasını bırakın ya da göz atmak için tıklayın",
       "perRow": "Satır başına bir Prompt · en fazla {max} satır",
       "template": "Şablonu indir",
+      "topic": "Konu",
+      "noTopic": "Konu yok",
+      "fileLabel": "Dosya yükle",
+      "pasteLabel": "Prompt yapıştır",
+      "pastePlaceholder": "Her satıra bir Prompt",
+      "pasteHint": "En fazla {max} satır",
       "chooseFile": "Bir .xlsx veya .csv dosyası seçin.",
       "unreadable": "Bu dosya okunamadı. Geçerli bir .xlsx veya .csv dosyası olduğunu kontrol edin.",
       "counts": "<b>{valid} geçerli</b> · {duplicates, plural, one {# yinelenen} other {# yinelenen}} · {errors, plural, one {# hata} other {# hata}}",
       "inUse": "· {used} / {max} Prompt konumu kullanımda",
       "truncated": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı. Daha büyük dosyaları bölün.",
+      "truncatedLines": "Yalnızca ilk {max} satır okundu; {more} satır dışarıda bırakıldı.",
       "extraColumns": "Yalnızca Prompt sütunu okunur; dosyadaki diğer sütunlar yok sayıldı.",
       "noneImportable": "Hiçbir Prompt içe aktarılamıyor. {plan} planınız en fazla {max} Prompt konumunu takip eder ve {used} tanesi zaten kullanımda.",
       "someImportable": "{total} Prompt'tan yalnızca {valid} tanesi içe aktarılacak. {plan} planınız en fazla {max} Prompt konumunu takip eder ve {used} tanesi zaten kullanımda. Kalan {count, plural, one {# Prompt} other {# Prompt}} ({row}. satırdan itibaren) içe aktarılmayacak.",
@@ -17829,7 +17846,8 @@
       "blurbs": {
         "gsc": "Yüksek fırsatlı Prompt'ları bulmak için sorgu ve gösterim verilerini görün.",
         "ga": "Alakalı Prompt'ları ortaya çıkarmak için kullanıcı niyetini ve davranışını anlayın.",
-        "dataforseo": "İçerik boşluklarını bulmak için anahtar kelime ve SERP verilerini ortaya çıkarın."
+        "dataforseo": "İçerik boşluklarını bulmak için anahtar kelime ve SERP verilerini ortaya çıkarın.",
+        "catalog": "Kategorileriniz ve en çok satan ürünleriniz için alışveriş sorularını ortaya çıkarın."
       },
       "hide": "Veri kaynaklarını gizle",
       "title": "Daha akıllı Prompt önerilerini etkinleştirin",
@@ -17840,6 +17858,8 @@
       "enabled": "Etkin",
       "syncing": "Bağlı · ilk senkronizasyon sürüyor",
       "mapProperty": "Mülkü eşle",
+      "catalogName": "Ürün kataloğu",
+      "addFeed": "Feed ekle",
       "connect": "Bağla"
     },
     "volumeChart": {
@@ -19166,6 +19186,35 @@
       "appearances": "{count, plural, one {# görünüm} other {# görünüm}}",
       "brandAppearances": "{brand} • {count, plural, one {# görünüm} other {# görünüm}}",
       "viewPrompt": "Prompt Ayrıntılarını Görüntüle"
+    },
+    "addFeed": {
+      "title": "Ürün feed'inizi ekleyin",
+      "value": "Fiyatlarınız, stok durumunuz ve ürün sayfalarınız AI yanıtlarında.",
+      "button": "Feed ekle",
+      "askAdmin": "Adminler ve yöneticiler bunu Ayarlar › Entegrasyonlar'dan ekleyebilir."
+    },
+    "noCards": {
+      "collecting": "Yanıtlar toplanıyor. Alışveriş kartları geldikçe burada görünür.",
+      "shelf": {
+        "title": "AI rafınız burada görünecek",
+        "description": "AI alışveriş yanıtlarındaki ürün yerlerinden payınız ve hangi ürünlerinizin rafa girdiği."
+      },
+      "categories": {
+        "title": "Kategorileriniz burada görünecek",
+        "description": "Kataloğunuzdaki her kategori, raf payı ve en güçlü rakibi."
+      },
+      "products": {
+        "title": "Ürünleriniz burada görünecek",
+        "description": "AI alışveriş yanıtlarının gösterdiği ürünler; feed'inizi ekleyince kataloğunuzdaki ürünler."
+      },
+      "readiness": {
+        "title": "Hazırlık listeniz burada görünecek",
+        "description": "AI alışverişin kataloğunuzdan ve feed'inizden neye ihtiyaç duyduğu ve her düzeltmenin nereden başladığı."
+      },
+      "competitors": {
+        "title": "Rakiplerinizin ürünleri burada görünecek",
+        "description": "AI alışveriş yanıtlarının rakiplerinizin hangi ürünlerini ne sıklıkla gösterdiği."
+      }
     }
   },
   "reports": {
@@ -21943,6 +21992,11 @@
       "siteTypeHint": "İçerik Düzenleyicinin sunduğu sayfa türlerini belirler: B2B SaaS için özellik ve karşılaştırma sayfaları; e-ticaret için ürün ve kategori sayfaları; B2C için hedef ve yardım sayfaları; mobil uygulama için özellik, fiyatlandırma ve yardım sayfaları.",
       "siteTypeGuessed": "Siz birini seçene kadar sektörden ve Alışveriş modundan tahmin edilir.",
       "siteTypeDetected": "Web sitenizden otomatik olarak algılandı. Yanlışsa başka bir tane seçin.",
+      "otherNames": "Diğer adlar",
+      "otherNamesPlaceholder": "ör. Nike Inc., Nike Store",
+      "otherNamesHint": "AI'ın markanız için kullanabileceği adlar, ör. şirket türü eki olmadan. Virgülle ayırın; bunlardan birini kullanan yanıtlar bahsedilme sayılır.",
+      "recounting": "Kaydedildi. Mevcut yanıtlarınız yeni adla yeniden sayılıyor; Görünürlük birkaç dakika içinde güncellenir.",
+      "recountFailed": "Kaydedildi, ancak mevcut yanıtlarınız yeniden sayılamadı. Yeni yanıtlar yeni adla sayılır.",
       "deleteWarning": "Bu işlem geri alınamaz. Bu markaya ait tüm veriler (öngörüler, içerik, rakipler) kalıcı olarak silinecektir.",
       "confirmDelete": "Onaylamak için marka adını yazın:",
       "deleteConfirmPlaceholder": "Marka adı",

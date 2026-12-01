@@ -65,4 +65,53 @@ describe('TopicAccordion', () => {
     expect(container.querySelectorAll('[role="checkbox"]')).toHaveLength(2);
     act(() => root.unmount());
   });
+
+  it('selects all and clears the topic from its header, without opening it', async () => {
+    const onPickAll = vi.fn();
+    const onClear = vi.fn();
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    const draw = (canPickAll: boolean, picked: boolean) =>
+      act(async () => {
+        root.render(
+          <NextIntlClientProvider locale="en" messages={messages}>
+            <TopicAccordion
+              data={{
+                topic: 'Coffee',
+                prompts: data.prompts.map((p) => ({ ...p, picked: picked && p.picked })),
+              }}
+              onRemoveTopic={vi.fn()}
+              onAddPrompt={vi.fn()}
+              onTogglePrompt={vi.fn()}
+              onPickAll={onPickAll}
+              onClear={onClear}
+              canPickAll={canPickAll}
+            />
+          </NextIntlClientProvider>,
+        );
+      });
+    const button = (label: string) =>
+      container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
+
+    await draw(true, true);
+    expect(container.querySelector('[role="checkbox"]')).toBeNull();
+    expect(button('Select all prompts in Coffee').textContent).toBe('Select all');
+    await act(async () => button('Select all prompts in Coffee').click());
+    await act(async () => button('Clear the prompts in Coffee').click());
+    expect(onPickAll).toHaveBeenCalledOnce();
+    expect(onClear).toHaveBeenCalledOnce();
+
+    // Nothing to tick (or no room), nothing to clear: both are off.
+    await draw(false, false);
+    expect(button('Select all prompts in Coffee').disabled).toBe(true);
+    expect(button('Clear the prompts in Coffee').disabled).toBe(true);
+    act(() => root.unmount());
+  });
+
+  it('has no header buttons where the page offers none', async () => {
+    const { container, root } = await render();
+    expect(container.textContent).not.toContain('Select all');
+    act(() => root.unmount());
+  });
 });

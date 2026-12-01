@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
 import type { InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import type { PromptComparison } from '@/lib/insights-same-prompts';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
 (
@@ -41,7 +42,11 @@ const onNavigate = vi.fn();
 function render(
   trackedPrompts: TrackedPromptsKpi,
   over: Partial<InsightsSummary> = {},
-  props: { mentionsHref?: string; trendPending?: boolean } = {},
+  props: {
+    mentionsHref?: string;
+    trendPending?: boolean;
+    comparison?: PromptComparison | null;
+  } = {},
 ) {
   act(() => {
     root.render(
@@ -189,6 +194,33 @@ describe('the Mentions and Citations cards', () => {
   it('say nothing of a change they do not have', () => {
     render(plan(47, 50), { mentionsChange: null, citationsChange: null });
     expect(container.textContent).not.toContain('vs previous period');
+  });
+});
+
+/**
+ * A brand's first measurement (no prompt answered in the period before):
+ * nothing to compare, so no card shows a change, and Tracked prompts no
+ * "+50" for prompts that are all new.
+ */
+describe('a first measurement', () => {
+  const first: PromptComparison = {
+    basis: 'same',
+    samePrompts: 0,
+    newPrompts: 50,
+    droppedPrompts: 0,
+  };
+
+  it('shows no change on any card, nor new prompts on Tracked prompts', () => {
+    render(plan(47, 50), {}, { comparison: first });
+    expect(container.textContent).not.toContain('vs previous period');
+    expect(container.textContent).not.toMatch(/\+12|−4|\+50/);
+  });
+
+  it('shows them once an earlier period has answers', () => {
+    render(plan(47, 50), {}, { comparison: { ...first, samePrompts: 10 } });
+    expect(container.textContent?.match(/vs previous period/g)).toHaveLength(2);
+    expect(container.textContent).toMatch(/\+12/);
+    expect(container.textContent).toMatch(/\+50/);
   });
 });
 

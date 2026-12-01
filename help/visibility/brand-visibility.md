@@ -39,7 +39,7 @@ A move without data doesn't show. **Create content** and **Review & track** are 
 
 ## The summary line
 
-Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary, your score and rank included, in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard, ready to paste into a message or a report.
+Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard.
 
 ## The key metric cards
 
@@ -94,7 +94,7 @@ Expected is today's tracked prompts × their locations × the days since each wa
 
 ## Why it changed
 
-**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change.
+**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 

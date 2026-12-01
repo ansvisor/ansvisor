@@ -543,7 +543,12 @@
       "title": "Promptを選択",
       "intro": "追跡したい質問にチェックを入れます。各トピックからいくつかがあらかじめ選択されています。追跡が開始されると、Ansvisorが毎日AIプラットフォーム上でそれらを質問します。どのトピックの下にでも独自に追加できます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
-      "topicCount": "{total}件中{picked}件選択済み"
+      "topicCount": "{total}件中{picked}件選択済み",
+      "selectAll": "すべて選択",
+      "clear": "選択を解除",
+      "selectAllRoom": "「すべて選択」で選択されるのは最大{room}件のPromptです（プランの残り枠）。",
+      "selectTopic": "{topic}ですべて選択",
+      "clearTopic": "{topic}で選択を解除"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",
@@ -11010,7 +11015,9 @@
     "compare": {
       "hint": "変更の比較には、両方の期間で追跡されたPromptsのみが含まれます",
       "newExcluded": "{count, plural, other {# 件の新しいPromptを除外}}",
-      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}"
+      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}",
+      "firstMeasurement": "初回の計測 · 比較できる前の期間はありません",
+      "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
       "sectionLabel": "主要指標",
@@ -16684,7 +16691,7 @@
       "clearAllPartial": "{count, plural, other {# 件の提案}} を非表示にできませんでした。もう一度お試しください。",
       "clearAllFailed": "提案を消去できませんでした。もう一度お試しください。",
       "catalog": {
-        "badge": "あなたのカタログ",
+        "badge": "商品カタログ",
         "tooltip": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}）からのショッピングに関する質問です。",
         "tooltipPrice": "カタログの「{category}」カテゴリー（{products, plural, other {# 件の商品}}、大半が {price} 未満）からのショッピングに関する質問です。",
         "tooltipProduct": "カタログで最も売れている商品、または AI ショッピングの回答で最も頻繁に表示される商品の1つである「{product}」に関する購入者の質問です。",
@@ -16827,6 +16834,9 @@
       "generateNew": "新しい提案を生成",
       "emptyTitle": "現在、提案はありません",
       "emptyBody": "更新をクリックすると、ブランドと競合の動きに合わせた新しいPromptのアイデアを生成します。",
+      "firstListTitle": "最初の提案を作成中",
+      "firstListBody": "Ansvisorがブランド、競合、データをもとに最初のリストを作成しています。1分ほどかかります。",
+      "firstListReady": "最初の提案ができました",
       "generate": "提案を生成",
       "source": "ソース",
       "noMatch": "このフィルターに一致する提案はありません。",
@@ -16835,7 +16845,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "カタログ",
+        "badge": "商品カタログ",
         "tooltip": "商品カタログからの提案：在庫のある商品があり、まだどのトピックでもカバーされていないカテゴリーです。",
         "evidence": "カタログの「{category}」カテゴリーから：在庫あり {inStock, plural, other {# 件の商品}}（まだどのトピックでもカバーされていません）。"
       },
@@ -17528,15 +17538,22 @@
       "platformsAnswered": "{count, plural, other {#個のプラットフォーム}}が回答しました"
     },
     "bulkImport": {
-      "intro": "Prompt を<b>1列</b>に、1行につき1つ、上から下へ入力してください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、単一で選択したプラットフォームとブランドの地域が適用されます。トピックと地域は、あとから「すべての Prompts」の編集で設定してください。",
+      "intro": "Prompt を1行に1つずつ貼り付けるか、Prompt を<b>1列</b>に1行1つずつ入力したファイルを使ってください。1行目が<b>Prompt</b>というタイトルの場合はヘッダーとして読み込まれます(省略可)。インポートされた Prompt には、「単体」で選択したプラットフォーム、ここで選んだトピック、ブランドの地域が適用されます。あとから「すべての Prompts」の編集で変更できます。",
       "drop": ".xlsx または .csv ファイルをドロップするか、クリックして選択してください",
       "perRow": "1行に1つの Prompt · 最大{max}行",
       "template": "テンプレートをダウンロード",
+      "topic": "トピック",
+      "noTopic": "トピックなし",
+      "fileLabel": "ファイルをアップロード",
+      "pasteLabel": "Prompt を貼り付け",
+      "pastePlaceholder": "1行に1つの Prompt",
+      "pasteHint": "最大{max}行",
       "chooseFile": ".xlsx または .csv ファイルを選択してください。",
       "unreadable": "このファイルを読み込めませんでした。有効な .xlsx または .csv ファイルか確認してください。",
       "counts": "<b>{valid}件が有効</b> · {duplicates, plural, other {重複 #件}} · {errors, plural, other {エラー #件}}",
       "inUse": "· Prompt の地域枠 {used} / {max} 使用中",
       "truncated": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。大きなファイルは分割してください。",
+      "truncatedLines": "最初の{max}行のみ読み込まれ、残りの{more}行は除外されました。",
       "extraColumns": "Prompt の列のみ読み込まれます。ファイルのその他の列は無視されました。",
       "noneImportable": "Prompt をインポートできません。{plan}プランでは最大{max}件の Prompt の地域を追跡でき、すでに{used}件が使用中です。",
       "someImportable": "{total}件中{valid}件のPromptのみインポートされます。ご利用の{plan}プランでは最大{max}件のPromptロケーションを追跡でき、すでに{used}件が使用されています。残りの{count, plural, other {#件のPrompt}}（{row}行目以降）はインポートされません。",
@@ -17830,7 +17847,8 @@
       "blurbs": {
         "gsc": "クエリとインプレッションのデータから、オポチュニティの高いPromptを見つけます。",
         "ga": "ユーザーのインテントと行動を理解し、関連するPromptを見つけます。",
-        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。"
+        "dataforseo": "キーワードとSERPのデータから、コンテンツのギャップを見つけます。",
+        "catalog": "カテゴリーや売れ筋商品について、購入前の質問を見つけます。"
       },
       "hide": "データソースを非表示",
       "title": "より賢いPrompt提案を有効にする",
@@ -17841,6 +17859,8 @@
       "enabled": "有効",
       "syncing": "連携済み · 初回同期中",
       "mapProperty": "プロパティをマッピング",
+      "catalogName": "商品カタログ",
+      "addFeed": "フィードを追加",
       "connect": "連携"
     },
     "volumeChart": {
@@ -19167,6 +19187,35 @@
       "appearances": "{count, plural, other {#件の表示}}",
       "brandAppearances": "{brand} • {count, plural, other {#件の表示}}",
       "viewPrompt": "Promptの詳細を見る"
+    },
+    "addFeed": {
+      "title": "商品フィードを追加",
+      "value": "価格、在庫、商品ページがAIの回答に反映されます。",
+      "button": "フィードを追加",
+      "askAdmin": "管理者とマネージャーは、設定 › 連携から追加できます。"
+    },
+    "noCards": {
+      "collecting": "回答を収集中です。ショッピングカードは届きしだいここに表示されます。",
+      "shelf": {
+        "title": "AIシェルフはここに表示されます",
+        "description": "AIショッピング回答の商品枠に占める貴社のシェアと、シェルフに並んだ商品です。"
+      },
+      "categories": {
+        "title": "カテゴリーはここに表示されます",
+        "description": "カタログの各カテゴリー、そのシェルフシェアと最大の競合です。"
+      },
+      "products": {
+        "title": "製品はここに表示されます",
+        "description": "AIショッピング回答に表示された商品です。フィードを追加すると、カタログの商品が表示されます。"
+      },
+      "readiness": {
+        "title": "準備状況のチェックリストはここに表示されます",
+        "description": "AIショッピングがカタログとフィードに求めることと、各修正の始め方です。"
+      },
+      "competitors": {
+        "title": "競合の製品はここに表示されます",
+        "description": "AIショッピング回答に競合のどの商品がどれくらい表示されるかです。"
+      }
     }
   },
   "reports": {
@@ -21944,6 +21993,11 @@
       "siteTypeHint": "コンテンツエディターで提案されるページタイプを設定します：B2B SaaS向けには機能ページや比較ページ、Eコマース向けには商品ページやカテゴリーページ、B2C向けには目的地ページやヘルプページ、モバイルアプリ向けには機能、価格、ヘルプページ。",
       "siteTypeGuessed": "選択するまでは、業界やショッピングモードから推測されます。",
       "siteTypeDetected": "Webサイトから自動検出されました。誤っている場合は別の一覧から選択してください。",
+      "otherNames": "別名",
+      "otherNamesPlaceholder": "例: Nike Inc.、Nike Store",
+      "otherNamesHint": "AIがブランドを呼ぶときに使う名前（法人格なしの表記など）。カンマで区切ってください。いずれかを含む回答は言及として数えます。",
+      "recounting": "保存しました。既存の回答を新しい名前で数え直しています。可視性は数分で更新されます。",
+      "recountFailed": "保存しましたが、既存の回答を数え直せませんでした。新しい回答には新しい名前が使われます。",
       "deleteWarning": "この操作は取り消せません。このブランドのすべてのデータ（インサイト、コンテンツ、競合）が完全に削除されます。",
       "confirmDelete": "確認のためブランド名を入力してください：",
       "deleteConfirmPlaceholder": "ブランド名",

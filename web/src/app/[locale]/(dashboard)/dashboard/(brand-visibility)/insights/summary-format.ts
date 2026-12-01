@@ -40,17 +40,35 @@ export interface SummaryInput {
   locale?: string;
 }
 
+/**
+ * The brand's first measurement: no prompt was answered in the period
+ * before this one (none in both periods, none only before), so there is
+ * nothing to compare with. On a brand's first day every prompt is new, and
+ * "50 new prompts excluded" or a +50 read as data dropped. Without the
+ * prompt comparison's read, nothing is claimed.
+ */
+export function isFirstMeasurement({ comparison }: Pick<SummaryInput, 'comparison'>): boolean {
+  return (
+    comparison !== null &&
+    comparison.newPrompts > 0 &&
+    comparison.samePrompts === 0 &&
+    comparison.droppedPrompts === 0
+  );
+}
+
 /** The line's facts, left to right; a fact without its data is left out. */
 export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
   const facts: SummaryFact[] = [];
   const locale = input.locale ?? 'en';
   const f = numberFormat(locale);
   const lowSample = input.answers !== undefined && input.answers < LOW_SAMPLE_ANSWERS;
+  // Nothing before this period: no change, nothing moved.
+  const first = isFirstMeasurement(input);
 
   // No score without the trend: a missing read must not read as 0. Under 20
   // answers the score says so, and no change is read into so few.
   if (input.trend) {
-    const change = lowSample ? null : upIsGood(input.trend.summary.change, { locale });
+    const change = lowSample || first ? null : upIsGood(input.trend.summary.change, { locale });
     facts.push({
       key: 'visibility',
       parts: [
@@ -85,7 +103,7 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
     });
   }
 
-  const { up, down } = platformMovers(input.platformChanges ?? []);
+  const { up, down } = platformMovers(first ? [] : (input.platformChanges ?? []));
   for (const [key, label, mover] of [
     ['up', t('upMost'), up],
     ['down', t('downMost'), down],
@@ -105,12 +123,16 @@ export function summaryFacts(input: SummaryInput, t: Translate): SummaryFact[] {
   return facts;
 }
 
-/** What the change compares: the previous window and the prompts left out or in. */
+/**
+ * What the change compares: the previous window and the prompts left out or
+ * in; on a first measurement, that there is nothing earlier to compare.
+ */
 export function summaryContext(
   input: SummaryInput,
   t: Translate,
   tCompare: Translate,
 ): string | null {
+  if (isFirstMeasurement(input)) return tCompare('firstMeasurement');
   const { trend, comparison } = input;
   const parts = [
     trend && trend.summary.change !== null && trend.summary.prevFrom

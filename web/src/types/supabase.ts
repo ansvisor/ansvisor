@@ -1002,6 +1002,7 @@ export type Database = {
       }
       brands: {
         Row: {
+          aliases: string[]
           brand_rules: string[]
           client_logo_path: string | null
           content_byline: boolean
@@ -1048,6 +1049,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          aliases?: string[]
           brand_rules?: string[]
           client_logo_path?: string | null
           content_byline?: boolean
@@ -1094,6 +1096,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          aliases?: string[]
           brand_rules?: string[]
           client_logo_path?: string | null
           content_byline?: boolean

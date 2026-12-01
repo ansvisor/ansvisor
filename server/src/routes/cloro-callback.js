@@ -13,6 +13,7 @@
 import { Router } from 'express';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
+import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import {
   failureIsNoAnswer,
   isLegacyChatgptTask,
@@ -197,10 +198,12 @@ router.post('/', async (req, res) => {
 
     // Fetch context for result handler
     // The competitors with the names and domains merged into each (00543).
-    const [{ data: brand }, { data: domains }, competitors] = await Promise.all([
+    // The brand's other names (00575), matched as its name.
+    const [{ data: brand }, { data: domains }, competitors, aliases] = await Promise.all([
       supabaseAdmin.from('brands').select('id, name').eq('id', pending.brand_id).single(),
       supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', pending.brand_id),
       loadTrackedCompetitors(pending.brand_id),
+      readBrandAliases(pending.brand_id),
     ]);
 
     if (!brand) {
@@ -215,6 +218,7 @@ router.post('/', async (req, res) => {
     const brandInfo = {
       brandName: brand.name,
       domains: (domains || []).map((d) => d.domain),
+      aliases,
     };
 
     // A completed task with nothing to store — google-aio for a query Google

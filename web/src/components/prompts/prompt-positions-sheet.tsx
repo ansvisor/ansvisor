@@ -579,11 +579,10 @@ function LockedRow({ platform, planId }: { platform: PlatformPositions; planId: 
   if (platform.access.state !== 'locked') return null;
   // A platform sold as tracking slots: bought in Billing, never a sales call (00564).
   if (platform.access.addSlots) {
+    // The button always sits on its own row under the sentence, so a short
+    // sentence (Grok, Naver) doesn't pull it up to the row's end.
     return (
-      <div
-        className="flex flex-wrap items-center justify-between gap-3 px-3 py-3"
-        data-locked={platform.id}
-      >
+      <div className="flex flex-col items-start gap-3 px-3 py-3" data-locked={platform.id}>
         <div className="flex min-w-0 items-center gap-3">
           <AIProviderAvatar
             plain

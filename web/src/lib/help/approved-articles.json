@@ -226,11 +226,11 @@
         "home page"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once your brands have answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
+          "text": "The **Action Center** is where Ansvisor turns what changed in AI search into a ranked list of work. Open it from **Action Center**, first under **Execution** in the main menu, after the **Analytics** group: it opens on its **Today** tab, and its tabs are listed under it too. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, on **Prompts › Tracked Prompts** before that, or on **Today** when neither is on your menu. Everything in it is per brand: switch brands to see another brand's work."
         },
         {
           "heading": "The tabs",
@@ -731,11 +731,11 @@
         "my day"
       ],
       "plan": "all",
-      "updated": "2026-11-26",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "**Today** is the first tab of the **Action Center**: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once your brands have answers, and on **Prompts › Tracked Prompts** before that; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
+          "text": "**Today** is the first tab of the **Action Center**: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead."
         },
         {
           "heading": "The tabs",
@@ -4250,6 +4250,7 @@
       "route": "/dashboard/brands/new",
       "keywords": [
         "add brand",
+        "select all prompts",
         "onboarding",
         "setup wizard",
         "first brand",
@@ -4276,7 +4277,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4292,19 +4293,23 @@
         },
         {
           "heading": "Step 2: Region and language",
-          "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nYour choice decides:\n\n- the language your suggested topics and prompts are written in, and so the language AI engines answer in;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nYou can track prompts in more locations later."
+          "text": "On **Select your target market**, pick the region and language your audience uses. For the United States you can also pick a state, which localizes AI answers to it; leave it empty for nationwide results.\n\nWhen you add a brand with **Add Brand**, the step starts on the country your website's ending names, in its main language: a .com.tr site on Türkiye and Turkish, a .de site on Germany and German. Other sites, such as .com, start on the United States and English. Change either if your audience is elsewhere.\n\nYour choice decides:\n\n- the language your suggested topics and prompts are written in, and so the language AI engines answer in;\n- the location your prompts are asked from;\n- the competitors suggested in step 5.\n\nYou can track prompts in more locations later."
         },
         {
           "heading": "Step 3: Topics",
-          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.\n\nCheck the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nAim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read."
+          "text": "On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.\n\nCheck the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.\n\nFor an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.\n\nAim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read."
         },
         {
           "heading": "Step 4: Prompts",
           "text": "On **Choose your prompts**, Ansvisor writes five starter prompts for each topic you chose: real questions a potential customer would ask an AI engine. They come as a checklist, up to 15 ticked, within your plan's room:\n\n- untick the ones that don't fit; only ticked prompts are saved;\n- remove a whole topic from its **…** menu with **Remove topic**;\n- add your own under each topic; they come ticked.\n\nTick more than your plan has room for, and the rest are saved as waiting: not tracked until you pause a prompt or raise your limit. Once tracking starts, the prompts are asked daily, on every AI platform your plan allows.\n\nKeep prompts free of your brand name. A question about your brand by name almost always scores high, because the AI talks about you when asked, so it doesn't measure how AI engines find you on their own."
         },
         {
+          "heading": "Tick or untick every prompt at once",
+          "text": "When you add a brand with **Add Brand**, **Select all** and **Clear** above the prompt list tick or untick every prompt. Each topic has its own **Select all** and **Clear** beside its count, so you don't have to open it first.\n\n**Select all** ticks only as many prompts as your plan has room for, a topic at a time, and says how many that is. Tick more by hand, and the rest are saved as waiting."
+        },
+        {
           "heading": "Step 5: Competitors",
-          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
+          "text": "On **Add your competitors**, Ansvisor suggests competitors for your brand: the best-known brands of your category worldwide and your local rivals in your market, each once. Check the real rivals, and uncheck or remove the ones that aren't comparable. Add your own with a company name and domain, using the name as it appears in AI answers rather than the website address.\n\nSelect at least one competitor to continue. **Start tracking with N competitors** finishes the brand and starts its first run. Competitor tracking is on every plan.\n\nIf your site looks like an online store, Ansvisor turns on Product Visibility for the brand and says so on this step. You can turn it off in the brand settings."
         },
         {
           "heading": "Last, optional: Connect your site",
@@ -4414,7 +4419,7 @@
         "how long until results"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4430,7 +4435,7 @@
         },
         {
           "heading": "Add another brand",
-          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. In the prompts step, tick the prompts you want to track: only ticked ones are saved. Its first run starts when you finish. Your plan sets how many brands you can have."
+          "text": "To add another brand, admins and managers pick **Add Brand** in the brand switcher. It walks through the same first five steps as your first brand: brand basics, region and language, topics, prompts and competitors. In the prompts step, tick the prompts you want to track: only ticked ones are saved. Its first run starts when you finish, and Ansvisor opens on the new brand's **Prompts › Tracked Prompts**, where the run's progress shows, even when your other brands already have answers. Your plan sets how many brands you can have."
         },
         {
           "heading": "Add the tracking snippet",
@@ -4601,16 +4606,19 @@
         "net sentiment",
         "low sample",
         "position",
-        "prompts with mentions"
+        "prompts with mentions",
+        "other names"
       ],
       "synonyms": [
         "what does net sentiment mean",
         "times named",
         "mention count",
-        "sentiment score"
+        "sentiment score",
+        "brand alias",
+        "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4618,7 +4626,11 @@
         },
         {
           "heading": "Total mentions and mentions",
-          "text": "**Total mentions** counts every time an answer names your brand, by its name or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+          "text": "**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+        },
+        {
+          "heading": "Your brand's other names",
+          "text": "An answer names your brand when it uses your brand name, that name without a note in brackets (\"Lacoste (Eren)\" also counts \"Lacoste\"), one of your domains or one of your **Other names**. Add other names in your brand's **Settings › General**, separated by commas: the names AI may use for your brand, such as the name without a legal suffix (\"Acme\" for \"Acme Inc.\"). A name counts only as a whole word, so \"Acme\" never counts inside \"Acmeville\". When you save a new brand name or new other names, your answers of the last 90 days are counted again with them, and Visibility shows the new figures within a few minutes."
         },
         {
           "heading": "Rates, sentiment and position",
@@ -4733,6 +4745,7 @@
       "keywords": [
         "add prompt",
         "bulk import",
+        "paste prompts",
         "track prompts",
         "new prompt",
         "generate by topic",
@@ -4744,7 +4757,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-11-18",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4756,11 +4769,11 @@
         },
         {
           "heading": "Add one prompt",
-          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. It is tracked in the brand's location; add more later with **Track in more locations**."
+          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**."
+          "text": "In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**."
         },
         {
           "heading": "Add from suggestions",
@@ -4768,7 +4781,7 @@
         },
         {
           "heading": "When the first results come",
-          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
+          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
         },
         {
           "heading": "What counts on your plan",
@@ -5059,23 +5072,23 @@
         "prompts for a topic"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
-          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes up to 25 prompt ideas, each with a topic label and a one-line reason."
+          "text": "**Prompt Suggestions** gives you new prompts to track. Open it from the **Suggestions** tab of the **Prompts** page, after **Tracked**; the number beside it is how many suggestions are waiting. Each refresh writes a list of up to 100 prompt ideas (50 on a plan that tracks up to 50 prompts), each with a topic label and a one-line reason. Your first visit to **Suggestions** writes the first list by itself."
         },
         {
           "heading": "Where suggestions come from",
-          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Your catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
+          "text": "Suggestions come from four sources. The sources filter (**All sources**) shows one of them, **From your data** for both Google sources, or **Ansvisor Agents only**:\n\n- **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.\n- **Google Search Console**: queries people already search, with their impressions over the last 28 days.\n- **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.\n- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.\n\nWhen Search Console or Analytics is connected, a share of each refresh is drawn from their data."
         },
         {
           "heading": "Your data sources",
-          "text": "The panel above the list shows the data sources behind your suggestions and whether each is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**."
+          "text": "The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**."
         },
         {
           "heading": "Shopping suggestions from your catalog",
-          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Your catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band;\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEach row names the category or the product it's about; hover **Your catalog** for more. A product one of your prompts already names isn't asked about again."
+          "text": "For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:\n\n- the questions a shopper asks before buying in a category, using its price band;\n- buyer questions about the products that sell most, or that AI shopping answers show most.\n\nEach row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again."
         },
         {
           "heading": "A brand without topics",
@@ -5083,11 +5096,11 @@
         },
         {
           "heading": "Add, dismiss or refresh suggestions",
-          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions expire after 48 hours. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
+          "text": "Use **Search prompts…** to narrow the list, **+** to add a suggestion, **×** to dismiss it and **New suggestions** to generate a fresh list. **Clear All** asks first, then dismisses every suggestion listed. Admins and managers can add and generate suggestions; analysts can also dismiss them. Those from Search Console or Analytics stay hidden for 30 days once dismissed.\n\nSuggestions stay until a new list replaces them. Click **New suggestions** for fresh ideas, for example after you change your content.\n\nA prompt added from suggestions gets its first results with the next daily run."
         },
         {
           "heading": "New suggestions on their own",
-          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new."
+          "text": "When every group of prompts already has a content opportunity, Ansvisor writes a fresh list by itself after the daily run, so you have new prompts to add and new opportunities can follow. It does that at most once a week, only when no suggestion is waiting for you, and for a brand with a topic. The **Suggestions** dot in the sidebar then shows there's something new.\n\nA full new list also comes when your plan renews: on the first night of each billing period, Ansvisor puts a fresh list in place of the suggestions still waiting."
         },
         {
           "heading": "Edit a suggestion before adding it",
@@ -5196,7 +5209,7 @@
         "categories"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -5220,7 +5233,7 @@
         },
         {
           "heading": "Topic Suggestions",
-          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Your catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
+          "text": "The **Topic Suggestions** card starts folded and remembers whether you left it open; the number beside its title counts the ideas waiting. Open it for AI-generated topic ideas, in two columns: six show, and **N more suggestions** shows the rest. Topics you already track and ideas you dismissed don't come back.\n\nAdmins and managers use the refresh icon for new ideas, **+** to add an idea as a topic, or **×** to dismiss it. A new topic starts empty: assign prompts to it to track it.\n\nOn an online shop with a product catalog, **Refresh** also suggests the catalog's categories that have at least three products in stock and that none of your topics covers yet. They come first, marked **Product catalog**, with the category and how many of its products are in stock. Adding one creates a topic named after the category, which links it to that category."
         },
         {
           "heading": "New area to track",
@@ -5288,7 +5301,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -5316,7 +5329,7 @@
         },
         {
           "heading": "Track new prompts now",
-          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either."
+          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes, and every Visibility tab (Overview, Mentions, Citations, Topics and Perception) counts them within a minute, in the 7, 30 and 90-day views too. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either."
         },
         {
           "heading": "Rows without figures",
@@ -5340,7 +5353,7 @@
         },
         {
           "heading": "Platforms in the positions panel",
-          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on shows **Add slots**, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
+          "text": "The positions panel lists each platform with its logo and its results in the range. A platform you have no slots on says it is not in your plan yet, with **Add slots** on its own line under that sentence, which opens **Settings › Billing**; one that comes with another plan shows **Upgrade** or **Contact us**. Answers from an AI model asked directly, such as **Claude API**, are listed only when the prompt has some in the range: the panel never offers them."
         },
         {
           "heading": "Organize with tags",
@@ -7032,7 +7045,7 @@
         },
         {
           "heading": "The summary line",
-          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary, your score and rank included, in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard, ready to paste into a message or a report."
+          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard."
         },
         {
           "heading": "The key metric cards",
@@ -7064,7 +7077,7 @@
         },
         {
           "heading": "Why it changed",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.\n\nClick a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "Topics vs competitors",
@@ -7112,7 +7125,7 @@
         "online store visibility"
       ],
       "plan": "growth",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -7124,7 +7137,7 @@
         },
         {
           "heading": "Its views",
-          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
+          "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
         },
         {
           "heading": "Filters, market and sources",
@@ -7133,6 +7146,10 @@
         {
           "heading": "Loading",
           "text": "The tab opens on the view in its address, the Shelf by default, and loads only that view's figures, all at once. Each other view loads when you open it. A view you opened before shows its figures at once while they're refreshed. A shelf that can't be read says so, with **Try again**, and the rest keeps working."
+        },
+        {
+          "heading": "Before your first shopping cards",
+          "text": "Until AI answers show a shopping card for your brand, as on its first day, each view says what it will show. Under that, while the brand's first run goes on, you see how many answers are in, such as **Your first answers are arriving (16 of 300)**, and about how long is left once that can be told. While a run you started goes on, it says answers are being collected. Otherwise it explains which prompts bring shopping cards.\n\nWhile the brand has no product catalog, **Add feed** shows there too, and on **Products** and **Categories**: a feed brings your prices, stock and product pages into AI answers. It opens **Settings › Integrations › Product catalog**. Admins and managers can add one; others are told who can."
         }
       ]
     },
@@ -7277,7 +7294,7 @@
         "score change explained"
       ],
       "plan": "all",
-      "updated": "2026-11-28",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -7289,7 +7306,7 @@
         },
         {
           "heading": "The Why it changed card",
-          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
+          "text": "**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.\n\nA note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel."
         },
         {
           "heading": "The Visibility Breakdown panel",

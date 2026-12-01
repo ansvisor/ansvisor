@@ -1,0 +1,173 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const generateObject = vi.fn();
+const getOrgPlan = vi.fn();
+let inserted;
+
+vi.mock('ai', () => ({ generateObject }));
+vi.mock('./ai-provider.js', () => ({ resolveModel: (id) => id }));
+vi.mock('./plan-guard.js', () => ({
+  getOrgPlan,
+  reserveRelevanceAllowance: vi.fn(async () => ({ unlimited: false, id: null })),
+  settleRelevanceUsage: vi.fn(),
+}));
+vi.mock('./gsc-suggestions.js', () => ({
+  getGscSuggestionCandidates: vi.fn(async () =>
+    ['q1', 'q2', 'q3', 'q4', 'q5', 'q6', 'q7', 'q8'].map((query) => ({
+      query,
+      impressions: 100,
+      clicks: 1,
+      avgPosition: 5,
+    })),
+  ),
+}));
+vi.mock('./ga-suggestions.js', () => ({ getGaSuggestionCandidates: vi.fn(async () => []) }));
+vi.mock('./catalog-suggestions.js', () => ({
+  getCatalogSuggestionCandidates: vi.fn(async () => []),
+  getCatalogProductCandidates: vi.fn(async () => []),
+}));
+
+/** A query chain that resolves every read to rows the test needs and records inserts. */
+function query(table) {
+  const chain = {
+    select: () => chain,
+    eq: () => chain,
+    neq: () => chain,
+    ilike: () => chain,
+    in: () => chain,
+    order: () => chain,
+    limit: () => chain,
+    delete: () => chain,
+    update: () => chain,
+    insert: (rows) => {
+      if (table === 'prompt_suggestions') inserted = rows;
+      chain.rows = Array.isArray(rows) ? rows.map((r, i) => ({ id: `s${i}`, ...r })) : rows;
+      return chain;
+    },
+    single: async () => ({
+      data: table === 'brands' ? { name: 'Acme', language: 'en' } : { id: 't1' },
+      error: null,
+    }),
+    maybeSingle: async () => ({ data: { id: 't1' }, error: null }),
+    then: (resolve, reject) =>
+      Promise.resolve({ data: chain.rows ?? [], error: null }).then(resolve, reject),
+  };
+  return chain;
+}
+
+vi.mock('../config/supabase.js', () => ({ default: { from: (t) => query(t) } }));
+
+const {
+  SUGGESTIONS_ON_SMALL_PLANS,
+  SUGGESTIONS_PER_REFRESH,
+  mergeParts,
+  partOf,
+  refreshBrandSuggestions,
+  suggestionTarget,
+} = await import('./prompt-suggestion-refresh.js');
+
+const log = { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+const growth = { limits: { maxPrompts: 250 } };
+const starter = { limits: { maxPrompts: 50 } };
+
+/** 25 suggestions the part writes, its texts marked with the part it came from. */
+function partList(part) {
+  return Array.from({ length: 25 }, (_, i) => ({
+    text: `Question ${i} from part ${part} about something useful`,
+    topic: 'Topic',
+    reason: 'A concrete reason why this prompt matters for the brand.',
+    estVolume: 100,
+  }));
+}
+
+beforeEach(() => {
+  inserted = undefined;
+  getOrgPlan.mockReset().mockResolvedValue(growth);
+  generateObject.mockReset().mockImplementation(async ({ system }) => {
+    const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+    return { object: { suggestions: partList(part) }, usage: {} };
+  });
+});
+
+describe('suggestionTarget', () => {
+  it('writes 100, or 50 on a plan that tracks at most 50 prompts', () => {
+    expect(suggestionTarget(growth)).toBe(SUGGESTIONS_PER_REFRESH);
+    expect(suggestionTarget({ limits: { maxPrompts: 3000 } })).toBe(100);
+    expect(suggestionTarget({ limits: { maxPrompts: -1 } })).toBe(100);
+    expect(suggestionTarget(starter)).toBe(SUGGESTIONS_ON_SMALL_PLANS);
+    expect(suggestionTarget(null)).toBe(100);
+  });
+});
+
+describe('partOf', () => {
+  it('splits a list so no two parts get the same item', () => {
+    const list = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const parts = [0, 1, 2, 3].map((p) => partOf(list, p, 4));
+    expect(parts).toEqual([
+      [1, 5, 9],
+      [2, 6],
+      [3, 7],
+      [4, 8],
+    ]);
+    expect(partOf(list, 0, 1)).toBe(list);
+  });
+});
+
+describe('mergeParts', () => {
+  it('keeps the first of two equal prompts, in part order, up to the target', () => {
+    const merged = mergeParts(
+      [
+        [{ text: 'Best running shoes?' }, { text: 'Shoes for flat feet' }],
+        [{ text: 'best running shoes' }, { text: 'Trail shoes for winter' }],
+      ],
+      3,
+    );
+    expect(merged.map((s) => s.text)).toEqual([
+      'Best running shoes?',
+      'Shoes for flat feet',
+      'Trail shoes for winter',
+    ]);
+  });
+});
+
+describe('refreshBrandSuggestions', () => {
+  it('asks for 100 in four parts side by side, each with its own lean and share of the data', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log });
+    expect(generateObject).toHaveBeenCalledTimes(4);
+    const systems = generateObject.mock.calls.map(([args]) => args.system);
+    expect(systems.map((s) => /part (\d) of 4/.exec(s)?.[1])).toEqual(['1', '2', '3', '4']);
+    expect(systems[0]).toContain('comparisons and alternatives');
+    expect(systems[2]).toContain('how-to and problem-solving');
+    // Part 1 gets every fourth Search Console query: q1 and q5.
+    const firstPrompt = generateObject.mock.calls[0][0].prompt;
+    expect(firstPrompt).toContain('"q1"');
+    expect(firstPrompt).toContain('"q5"');
+    expect(firstPrompt).not.toContain('"q2"');
+    expect(inserted).toHaveLength(100);
+  });
+
+  it('asks for 50 in two parts on a plan that tracks at most 50 prompts', async () => {
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter });
+    expect(getOrgPlan).not.toHaveBeenCalled();
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    expect(inserted).toHaveLength(50);
+  });
+
+  it('keeps the parts that wrote a list when another fails', async () => {
+    generateObject.mockImplementation(async ({ system }) => {
+      const part = Number(/part (\d+) of/.exec(system)?.[1] ?? 1);
+      if (part === 2) throw new Error('model down');
+      return { object: { suggestions: partList(part) }, usage: {} };
+    });
+    await refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: growth });
+    expect(inserted).toHaveLength(75);
+    expect(log.warn).toHaveBeenCalled();
+  });
+
+  it('fails when every part fails', async () => {
+    generateObject.mockRejectedValue(new Error('model down'));
+    await expect(
+      refreshBrandSuggestions('b1', { orgId: 'o1', log, plan: starter }),
+    ).rejects.toThrow('model down');
+  });
+});

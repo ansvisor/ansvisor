@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
 import { useUserRole } from '@/hooks/use-user-role';
 import type {
   ShoppingDatePreset,
@@ -99,6 +100,7 @@ import { readinessChecklist } from '@/lib/shopping/readiness';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { AddFeed } from './_add-feed';
 import { CatalogNote } from './_catalog-note';
 import { ProductDataStrip, useProductSources } from './_data-strip';
 import { CategoriesTable } from './_categories-table';
@@ -108,6 +110,7 @@ import { ShelfFailed, ShelfKpis, ShelfRows } from './_shelf';
 import { ShoppingMarketSwitch, useShoppingMarket } from './_market-switch';
 import { ShoppingModeOff } from './_shopping-off';
 import { WhyDialog } from './_why-dialog';
+import { NoCardsYet } from './_no-cards-yet';
 import { MerchantSplitCard } from './merchant_split_card';
 import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
@@ -154,7 +157,7 @@ export default function ShoppingPage() {
   const t = useTranslations('shopping');
   const tCommon = useTranslations('common');
   const locale = useLocale();
-  const { shown } = useBrandVisibilityShell();
+  const { shown, isRunning } = useBrandVisibilityShell();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
   const { canUse } = useFeatureGate();
@@ -250,6 +253,10 @@ export default function ShoppingPage() {
   // sufficient as a "do we have any data at all?" check.
   const totalCards = (charts?.ownPresenceTrend ?? []).reduce((sum, p) => sum + p.totalCards, 0);
   const isEmpty = !!overview && overview.kpis.shoppingCardRateSampleSize === 0 && totalCards === 0;
+  // No card yet: the brand's first run, while it goes on, says how far it is.
+  const firstRun = useFirstRun({ enabled: isEmpty });
+  // The catalog sources read, and none: "Add feed" where the catalog counts.
+  const catalogMissing = sources.loaded && sources.catalog !== null && !sources.catalog.length;
 
   // ── Shelf (ECOM-006) ───────────────────────────────────────────────────────
   // Readiness reads it too, for its channel cards, with every channel shown.
@@ -538,7 +545,15 @@ export default function ShoppingPage() {
         )}
 
         {isEmpty ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
+          // No shopping card in the period yet (a first run, say): what the
+          // view will show, where the answers are, and "Add feed".
+          <NoCardsYet
+            view={activeTab}
+            firstRun={firstRun}
+            collecting={isRunning}
+            catalogMissing={catalogMissing}
+            canConnect={canManage}
+          />
         ) : (
           <>
             <TabsContent value="shelf" className="space-y-6">
@@ -587,6 +602,7 @@ export default function ShoppingPage() {
             </TabsContent>
 
             <TabsContent value="categories" className="space-y-6">
+              {hasFullAccess && catalogMissing && <AddFeed canConnect={canManage} />}
               {hasFullAccess ? (
                 <CategoriesTable
                   brandId={activeBrandId}
@@ -615,7 +631,10 @@ export default function ShoppingPage() {
                       {t('products.failed')}
                     </p>
                   ) : (
-                    <CatalogNote sources={sources.loaded ? sources.catalog : null} />
+                    <CatalogNote
+                      sources={sources.loaded ? sources.catalog : null}
+                      canConnect={canManage}
+                    />
                   )}
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold">{t('tabMyProducts')}</h2>

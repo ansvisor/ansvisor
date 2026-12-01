@@ -543,7 +543,12 @@
       "title": "Choose your prompts",
       "intro": "Tick the questions you want to track: some from each topic come ticked. Once tracking starts, Ansvisor asks them on the AI platforms daily. Add your own under any topic.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
-      "topicCount": "{picked} of {total} ticked"
+      "topicCount": "{picked} of {total} ticked",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
+      "selectTopic": "Select all prompts in {topic}",
+      "clearTopic": "Clear the prompts in {topic}"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
@@ -10652,7 +10657,9 @@
     "compare": {
       "hint": "Changes compare only prompts tracked in both periods",
       "newExcluded": "{count, plural, one {# new prompt excluded} other {# new prompts excluded}}",
-      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}"
+      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}",
+      "firstMeasurement": "First measurement · no earlier period to compare",
+      "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
       "sectionLabel": "Key metrics",
@@ -16296,7 +16303,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}.",
         "tooltipPrice": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}, most under {price}.",
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
@@ -16439,6 +16446,9 @@
       "generateNew": "Generate new suggestions",
       "emptyTitle": "No suggestions right now",
       "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
+      "firstListTitle": "Writing your first suggestions",
+      "firstListBody": "Ansvisor is writing your first list from your brand, your competitors and your data. It takes about a minute.",
+      "firstListReady": "Your first suggestions are ready",
       "generate": "Generate Suggestions",
       "source": "Source",
       "noMatch": "No suggestions match this filter.",
@@ -16447,7 +16457,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
       },
@@ -17140,15 +17150,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
     "bulkImport": {
-      "intro": "Put your prompts in <b>one column</b>, one prompt per row, going down. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single and the brand's location; set each one's topic and location afterwards with Edit in All Prompts.",
+      "intro": "Paste prompts one per line, or use a file with them in <b>one column</b>, one per row. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single, the topic you pick here and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",
       "template": "Download template",
+      "topic": "Topic",
+      "noTopic": "No topic",
+      "fileLabel": "Upload a file",
+      "pasteLabel": "Paste prompts",
+      "pastePlaceholder": "One prompt per line",
+      "pasteHint": "Up to {max} lines",
       "chooseFile": "Choose an .xlsx or .csv file.",
       "unreadable": "This file could not be read. Check that it is a valid .xlsx or .csv file.",
       "counts": "<b>{valid} valid</b> · {duplicates, plural, one {# duplicate} other {# duplicates}} · {errors, plural, one {# error} other {# errors}}",
       "inUse": "· {used} / {max} prompt locations in use",
       "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
+      "truncatedLines": "Only the first {max} lines were read; {more} more were left out.",
       "extraColumns": "Only the prompt column is read; the file's other columns were ignored.",
       "noneImportable": "No prompts can be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use.",
       "someImportable": "Only {valid} of {total} prompts will be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use. The remaining {count, plural, one {# prompt} other {# prompts}} (from row {row}) won't be imported.",
@@ -17442,7 +17459,8 @@
       "blurbs": {
         "gsc": "See query and impression data to find high-opportunity prompts.",
         "ga": "Understand user intent and behaviour to uncover relevant prompts.",
-        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+        "dataforseo": "Uncover keyword and SERP data to find content gaps.",
+        "catalog": "Find the buying questions shoppers ask about your categories and best-selling products."
       },
       "hide": "Hide data sources",
       "title": "Enable smarter prompt suggestions",
@@ -17453,6 +17471,8 @@
       "enabled": "Enabled",
       "syncing": "Connected · first sync in progress",
       "mapProperty": "Map property",
+      "catalogName": "Product catalog",
+      "addFeed": "Add feed",
       "connect": "Connect"
     },
     "volumeChart": {
@@ -18779,6 +18799,35 @@
       "appearances": "{count, plural, one {# appearance} other {# appearances}}",
       "brandAppearances": "{brand} • {count, plural, one {# appearance} other {# appearances}}",
       "viewPrompt": "View Prompt Details"
+    },
+    "addFeed": {
+      "title": "Add your product feed",
+      "value": "Your prices, stock and product pages in AI answers.",
+      "button": "Add feed",
+      "askAdmin": "Admins and managers can add it in Settings › Integrations."
+    },
+    "noCards": {
+      "collecting": "Answers are being collected. Shopping cards show here as they arrive.",
+      "shelf": {
+        "title": "Your AI shelf will show here",
+        "description": "Your share of the product slots in AI shopping answers, and which of your products made the shelf."
+      },
+      "categories": {
+        "title": "Your categories will show here",
+        "description": "Each category of your catalog, its shelf share and its top rival."
+      },
+      "products": {
+        "title": "Your products will show here",
+        "description": "The products AI shopping answers showed, or your catalog's products once your feed is added."
+      },
+      "readiness": {
+        "title": "Your readiness checklist will show here",
+        "description": "What AI shopping needs from your catalog and feed, and where each fix starts."
+      },
+      "competitors": {
+        "title": "Your competitors' products will show here",
+        "description": "Which of your competitors' products AI shopping answers show, and how often."
+      }
     }
   },
   "reports": {
@@ -21556,6 +21605,11 @@
       "siteTypeHint": "Sets the page types the Content Editor offers: feature and comparison pages for B2B SaaS; product and category pages for e-commerce; destination and help pages for B2C; feature, pricing and help pages for a mobile app.",
       "siteTypeGuessed": "Guessed from the industry and Shopping mode until you pick one.",
       "siteTypeDetected": "Detected automatically from your website. Pick another if it's wrong.",
+      "otherNames": "Other names",
+      "otherNamesPlaceholder": "e.g. Nike Inc., Nike Store",
+      "otherNamesHint": "Names AI may use for your brand, e.g. without a legal suffix. Separate them with commas; answers using any of them count as mentions.",
+      "recounting": "Saved. Counting your existing answers again with the new name; Visibility updates in a few minutes.",
+      "recountFailed": "Saved, but your existing answers couldn't be counted again. New answers use the new name.",
       "deleteWarning": "This action cannot be undone. All data for this brand (insights, content, competitors) will be permanently deleted.",
       "confirmDelete": "Type the brand name to confirm:",
       "deleteConfirmPlaceholder": "Brand name",

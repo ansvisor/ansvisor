@@ -543,7 +543,12 @@
       "title": "选择您的 Prompt",
       "intro": "勾选您想要跟踪的问题：每个主题下已预先勾选部分问题。跟踪启动后，Ansvisor 将每天在各大 AI 平台上提问这些问题。您也可以在任何主题下添加自定义问题。",
       "count": "已勾选 {picked} / {total, plural, other {# 个 Prompt}}",
-      "topicCount": "已勾选 {picked} / {total} 个"
+      "topicCount": "已勾选 {picked} / {total} 个",
+      "selectAll": "全选",
+      "clear": "全部取消",
+      "selectAllRoom": "“全选”最多勾选 {room} 个 Prompt，即您套餐的剩余额度。",
+      "selectTopic": "全选：{topic}",
+      "clearTopic": "全部取消：{topic}"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
@@ -10968,7 +10973,9 @@
     "compare": {
       "hint": "变化仅对比两个周期中均被跟踪的 Prompt",
       "newExcluded": "{count, plural, other {已排除 # 个新 Prompt}}",
-      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}"
+      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}",
+      "firstMeasurement": "首次测量 · 没有可比较的上一周期",
+      "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
       "sectionLabel": "关键指标",
@@ -16642,7 +16649,7 @@
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}。",
         "tooltipPrice": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}，多数价格低于 {price}。",
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
@@ -16785,6 +16792,9 @@
       "generateNew": "生成新建议",
       "emptyTitle": "暂无建议",
       "emptyBody": "点击刷新，生成适合您品牌和竞争对手动态的新 Prompt 创意。",
+      "firstListTitle": "正在生成您的首批建议",
+      "firstListBody": "Ansvisor 正在根据您的品牌、竞争对手和数据生成第一份列表，大约需要一分钟。",
+      "firstListReady": "您的首批建议已准备好",
       "generate": "生成建议",
       "source": "来源",
       "noMatch": "没有符合此筛选条件的建议。",
@@ -16793,7 +16803,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
       },
@@ -17486,15 +17496,22 @@
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
     "bulkImport": {
-      "intro": "请将您的 Prompt 放在<b>同一列</b>中,每行一个 Prompt,自上而下排列。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个添加”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”设置每个 Prompt 的主题和地区。",
+      "intro": "每行粘贴一个 Prompt,或使用将 Prompt 放在<b>同一列</b>、每行一个的文件。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个”中所选的平台、此处选择的主题以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",
       "template": "下载模板",
+      "topic": "主题",
+      "noTopic": "无主题",
+      "fileLabel": "上传文件",
+      "pasteLabel": "粘贴 Prompt",
+      "pastePlaceholder": "每行一个 Prompt",
+      "pasteHint": "最多 {max} 行",
       "chooseFile": "请选择 .xlsx 或 .csv 文件。",
       "unreadable": "无法读取此文件。请确认其为有效的 .xlsx 或 .csv 文件。",
       "counts": "<b>{valid} 条有效</b> · {duplicates, plural, other {# 条重复}} · {errors, plural, other {# 条错误}}",
       "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
+      "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
       "extraColumns": "仅读取 Prompt 列,文件中的其他列已被忽略。",
       "noneImportable": "无法导入任何 Prompt。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。",
       "someImportable": "在 {total} 个 Prompt 中,仅会导入 {valid} 个。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。其余 {count, plural, other {# 个 Prompt}}(从第 {row} 行起)将不会被导入。",
@@ -17788,7 +17805,8 @@
       "blurbs": {
         "gsc": "查看查询和展示数据，找出高机会 Prompt。",
         "ga": "了解用户意图和行为，发现相关 Prompt。",
-        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。"
+        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。",
+        "catalog": "发现与您的品类和畅销商品相关的购物问题。"
       },
       "hide": "隐藏数据源",
       "title": "启用更智能的 Prompt 建议",
@@ -17799,6 +17817,8 @@
       "enabled": "已启用",
       "syncing": "已关联 · 首次同步进行中",
       "mapProperty": "映射资源",
+      "catalogName": "产品目录",
+      "addFeed": "添加数据源",
       "connect": "关联"
     },
     "volumeChart": {
@@ -19125,6 +19145,35 @@
       "appearances": "{count, plural, other {# 次出现}}",
       "brandAppearances": "{brand} • {count, plural, other {# 次出现}}",
       "viewPrompt": "查看 Prompt 详情"
+    },
+    "addFeed": {
+      "title": "添加产品 Feed",
+      "value": "让 AI 回答中出现您的价格、库存和产品页面。",
+      "button": "添加 Feed",
+      "askAdmin": "管理员和经理可以在设置 › 集成中添加。"
+    },
+    "noCards": {
+      "collecting": "正在收集回答。购物卡片到达后会显示在这里。",
+      "shelf": {
+        "title": "您的 AI 货架将显示在这里",
+        "description": "您在 AI 购物回答商品位中的份额，以及哪些产品上了货架。"
+      },
+      "categories": {
+        "title": "您的类别将显示在这里",
+        "description": "产品目录中的每个类别、其货架份额和最强竞对。"
+      },
+      "products": {
+        "title": "您的产品将显示在这里",
+        "description": "AI 购物回答展示过的产品；添加 Feed 后，显示产品目录中的产品。"
+      },
+      "readiness": {
+        "title": "您的就绪清单将显示在这里",
+        "description": "AI 购物对产品目录和 Feed 的要求，以及每项修复从哪里开始。"
+      },
+      "competitors": {
+        "title": "竞对的产品将显示在这里",
+        "description": "AI 购物回答展示了竞对的哪些产品，以及展示频率。"
+      }
     }
   },
   "reports": {
@@ -21902,6 +21951,11 @@
       "siteTypeHint": "设置内容编辑器提供的页面类型：B2B SaaS 提供功能和对比页面；电子商务提供产品和分类页面；B2C 提供目的地和帮助页面；移动应用提供功能、定价和帮助页面。",
       "siteTypeGuessed": "在您选择之前，系统会根据行业和购物模式进行推测。",
       "siteTypeDetected": "已从您的网站自动检测。如果有误，请选择其他类型。",
+      "otherNames": "其他名称",
+      "otherNamesPlaceholder": "例如 Nike Inc.、Nike Store",
+      "otherNamesHint": "AI 可能用来称呼你品牌的名称，例如不带公司类型后缀。用逗号分隔；使用其中任一名称的回答都计为提及。",
+      "recounting": "已保存。正在用新名称重新统计已有回答；可见度将在几分钟内更新。",
+      "recountFailed": "已保存，但无法重新统计已有回答。新回答会使用新名称。",
       "deleteWarning": "此操作无法撤销。该品牌的所有数据（洞察、内容、竞争对手）都将被永久删除。",
       "confirmDelete": "请输入品牌名称以确认：",
       "deleteConfirmPlaceholder": "品牌名称",
