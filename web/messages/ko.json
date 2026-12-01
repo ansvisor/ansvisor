@@ -630,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. {offer, select, both {{days}일 무료 체험을 시작하거나 첫 달 50% 할인을 받아보세요.} trial {{days}일 무료 체험을 시작해 보세요.} discount {첫 달 50% 할인을 받아보세요.} other {플랜을 선택하여 내 브랜드에 직접 사용해 보세요.}}",
-      "textFor": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. {offer, select, both {{days}일 무료 체험으로 <b>{ownBrand}</b> 추적을 시작하거나 첫 달 50% 할인을 받아보세요.} trial {{days}일 무료 체험으로 <b>{ownBrand}</b> 추적을 시작해 보세요.} discount {<b>{ownBrand}</b> 추적 첫 달 50% 할인을 받아보세요.} other {플랜을 선택하여 <b>{ownBrand}</b> 추적을 시작해 보세요.}}",
-      "textPlanActive": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. 여기서는 아무것도 실행되지 않으며 AI를 사용하지 않습니다.",
+      "title": "샘플 데이터입니다. 내 브랜드로 사용해 보세요.",
+      "titleFor": "샘플 데이터입니다. <b>{ownBrand}</b>(으)로 사용해 보세요.",
+      "offer": "{offer, select, both {{days}일 무료 · 이후 첫 달 50% 할인} trial {{days}일 무료} discount {첫 달 50% 할인} other {내 브랜드에 사용하려면 플랜을 선택하세요.}}",
+      "titlePlanActive": "샘플 데이터입니다. 여기서는 아무것도 실행되지 않으며 AI도 사용하지 않습니다.",
+      "startTrial": "무료 체험 시작",
+      "getDiscount": "50% 할인 받기",
       "switchToOwnBrand": "내 브랜드로 전환",
       "switchToBrand": "{brand}(으)로 전환"
     },

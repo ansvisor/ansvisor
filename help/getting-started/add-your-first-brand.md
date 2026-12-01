@@ -9,7 +9,7 @@ last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
-sources: [docs/guides/add-your-first-brand.mdx, web/src/hooks/use-explore-demo.ts]
+sources: [docs/guides/add-your-first-brand.mdx, web/src/hooks/use-explore-demo.ts, web/src/components/billing/demo-banner.tsx]
 ---
 When you start with Ansvisor, a setup wizard walks you through your first brand. It usually takes a few minutes, and you need the website of the brand you want to track. On the cloud, you first choose how to start: the free trial, a plan, or the sample brand. The setup itself has five steps, then on the cloud an optional last screen, **Connect your site**. From the second step on, your progress is saved as you go, so if you leave, you pick up where you stopped.
 
@@ -22,9 +22,13 @@ The first screen, **How do you want to start?**, opens on the free trial. You ca
 
 After checkout, the five setup steps open; your brand's first run starts when you finish.
 
-Not ready to add a card? Pick **Demo**, then **Explore the sample brand**. It's sample data: every page opens, but nothing runs or changes. Picking a plan there sets up your own brand. If it doesn't open after it's prepared, **Open the demo** loads it again.
-
 A self-hosted install has no such screen.
+
+## Explore the sample brand
+
+Not ready to add a card? Pick **Demo**, then **Explore the sample brand**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.
+
+On the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
 
 ## Step 1: Brand basics
 
