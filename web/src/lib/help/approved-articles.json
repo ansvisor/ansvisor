@@ -4744,7 +4744,7 @@
         "track a search"
       ],
       "plan": "all",
-      "updated": "2026-11-18",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4768,7 +4768,7 @@
         },
         {
           "heading": "When the first results come",
-          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
+          "text": "A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**."
         },
         {
           "heading": "What counts on your plan",
@@ -5288,7 +5288,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -5316,7 +5316,7 @@
         },
         {
           "heading": "Track new prompts now",
-          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either."
+          "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts with no answers yet.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which shows the run as it goes. Answers arrive over the next minutes, and every Visibility tab (Overview, Mentions, Citations, Topics and Perception) counts them within a minute, in the 7, 30 and 90-day views too. Your plan sets how many runs you can start a day, and how long to wait between them; the message says so when you've reached either."
         },
         {
           "heading": "Rows without figures",
