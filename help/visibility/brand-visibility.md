@@ -1,11 +1,11 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, waiting for answers, answers arriving, overview tab, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
 updated: 2026-12-01
-last_checked: 2026-11-30
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -25,9 +25,21 @@ The header is the same on every tab: the brand's name, when the last run finishe
 
 A self-hosted instance also has **Test Single Prompt** and **Run All**, for admins and managers to start a run. **Run All** asks first: it says how many active prompts it runs, on which platforms, and up to how many answers that makes (one per prompt, platform and location). Each answer is a paid request on your own AI keys, so nothing starts until you click **Run All** in the question.
 
+## What to do first
+
+Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5** and "5.8 pts to go", with a progress bar. It is worked out as on **Competitors**, so both pages agree. At #1 it says **Stay #1** and how far behind the nearest rival is.
+
+**Do these first** lists up to three moves, in this order:
+
+1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.
+2. The topic you trail its leader in most: **Create content** writes a content suggestion for it.
+3. The first item on **Opportunities**: **Review & track** opens it there.
+
+A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
+
 ## The summary line
 
-Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. On a brand's first measurement, when no prompt had answers in the period before, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report.
+Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard.
 
 ## The key metric cards
 

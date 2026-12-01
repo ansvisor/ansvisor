@@ -10870,6 +10870,25 @@
       "hours": "{n}h",
       "days": "{n}d"
     },
+    "firstMoves": {
+      "label": "What to do first",
+      "passLine": "You're #{rank} of {count} · <b>{gap} pts</b> to go",
+      "topLine": "You're #1 of {count} · the nearest rival, {competitor}, is {gap} pts behind",
+      "since": "{period, select, day {Since yesterday} week {Since last week} month {Since last month} other {Since the period before}}",
+      "title": "Do these first",
+      "source": "{period, select, day {From today's answers} other {From this period's answers}}",
+      "platformTitle": "Close your {platform} gap",
+      "platformWhy": "{platform} names you in {you} of prompts, {bestPlatform} in {best} · your lever for #{rank}",
+      "platformWhyRival": "{platform} names {competitor} in {them} of prompts, you in {you} · your lever for #{rank}",
+      "buildPlan": "Build my plan",
+      "topicTitle": "Win “{topic}”",
+      "topicWhy": "You {you} · {leader} {them} · your biggest topic gap",
+      "createContent": "Create content",
+      "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get.",
+      "trackTopicTitle": "Track the “{topic}” prompts",
+      "trackPromptTitle": "Track “{prompt}”",
+      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}"
+    },
     "opportunities": {
       "title": "Opportunities",
       "seeAll": "See all",

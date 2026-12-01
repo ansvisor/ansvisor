@@ -1,9 +1,8 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
-import { useFailureToast } from '@/hooks/use-failure-toast';
 import { ArrowRight, ChevronDown, Loader2, MessageCircle, Tag } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -17,8 +16,6 @@ import { ADD_ONS_HREF } from '@/lib/billing/add-on-links';
 import { getLocationQuota, type LocationQuota } from '@/lib/actions/prompt';
 import { trackSuggestions, type TrackSuggestionsResult } from '@/lib/actions/prompt-suggestions';
 import { sendTopicOpportunityToActionCenter } from '@/lib/actions/topic';
-import { generateOpportunitiesOnDemand, getGenerationJobStatus } from '@/lib/actions/content';
-import { waitForContentJob } from '@/lib/content-job';
 import type { ContentUsage } from '@/lib/content-usage';
 import {
   contentLeft,
@@ -41,6 +38,7 @@ import { useTopicFirstDialog } from '@/components/prompts/topic-first';
 import { NO_TOPICS } from '@/lib/topics-required';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
+import { useWriteTopicContent } from './_use-write-content';
 
 /** Items shown, as in the mockup; "See all" opens the rest. */
 const VISIBLE_ITEMS = 4;
@@ -57,6 +55,8 @@ const TRACKED_HREF = '/dashboard/prompts/tracked';
  * one. Past the room left, prompts wait for a spot, as everywhere else.
  * Beside Track, a topic item sends a Growth action to the Action Center, and
  * a prompt item has content written for its topic (the Content quota).
+ * The Overview's first moves can ask for an item (`openRequest`): it comes
+ * into view, and a topic opens for review as its own button opens it.
  */
 export function Opportunities({
   brandId,
@@ -66,6 +66,8 @@ export function Opportunities({
   entities,
   contentUsage,
   onTracked,
+  onHandled,
+  openRequest,
   className,
 }: {
   brandId: string;
@@ -78,6 +80,10 @@ export function Opportunities({
   /** The month's content quota (CONTENT-001); null when it couldn't be read. */
   contentUsage: ContentUsage | null;
   onTracked: (count: number) => void;
+  /** Suggestions tracked, or found handled elsewhere: they leave the list (and the first moves). */
+  onHandled?: (ids: string[]) => void;
+  /** An item asked for by its key; a new `n` asks again. */
+  openRequest?: { key: string; n: number } | null;
   className?: string;
 }) {
   const t = useTranslations('insights.opportunities');
@@ -90,10 +96,10 @@ export function Opportunities({
   const { canManage } = useUserRole();
   const tManagers = useTranslations('managersOnly');
   const serverError = useServerErrorText();
-  const failureToast = useFailureToast();
   const format = useFormatter();
   const f = numberFormat(useLocale());
   const router = useRouter();
+  const writeContent = useWriteTopicContent(brandId);
   const [trackedIds, setTrackedIds] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
   // Send action and Suggest content run on their own: writing content takes a while.
@@ -192,53 +198,13 @@ export function Opportunities({
 
   const suggestContent = (item: Opportunity) =>
     run(item.key, async () => {
-      const description = item.title;
-      const toastId = toast.loading(t('writing'), { description });
-      const open = (label: string, id: string) => ({
-        label,
-        onClick: () => router.push(`/dashboard/content?opportunity=${id}`),
+      // "+ New" for the prompt's topic, steered by the prompt (CONTENT-003).
+      const written = await writeContent({
+        topicId: item.topicId,
+        idea: item.title,
+        description: item.title,
       });
-      try {
-        // "+ New" for the prompt's topic, steered by the prompt (CONTENT-003).
-        const started = await generateOpportunitiesOnDemand({
-          brandId,
-          count: 1,
-          topicId: item.topicId,
-          idea: item.title,
-          idempotencyKey: crypto.randomUUID(),
-        });
-        if (!started.ok) {
-          if (started.quotaExhausted) toast.error(t('contentLimit'), { id: toastId, description });
-          else failureToast(started.failure, { id: toastId, description });
-          return;
-        }
-        const outcome = await waitForContentJob(started.jobId, {
-          getStatus: getGenerationJobStatus,
-        });
-        if (outcome.kind === 'completed') {
-          const createdId = outcome.result.opportunityIds?.[0];
-          if (createdId) {
-            setContentSpent((n) => n + 1);
-            toast.success(t('written'), {
-              id: toastId,
-              description,
-              duration: 10_000,
-              action: open(t('openContent'), createdId),
-            });
-          } else if (outcome.result.limited) {
-            toast.error(t('contentLimit'), { id: toastId, description });
-          } else {
-            toast.info(t('notWritten'), { id: toastId, description: t('notWrittenWhy') });
-          }
-        } else if (outcome.kind === 'failed') {
-          toast.error(t('writeFailed'), { id: toastId, description });
-        } else {
-          toast.info(t('stillWriting'), { id: toastId, description: t('stillWritingWhy') });
-        }
-      } catch (err) {
-        // Nothing may be left spinning, whatever went wrong on the way.
-        toast.error(serverError(err, t('writeFailed')), { id: toastId, description });
-      }
+      if (written) setContentSpent((n) => n + 1);
     });
 
   /** Why an item's second button is off, as its hint, or null when it can be used. */
@@ -269,6 +235,28 @@ export function Opportunities({
       return next;
     });
 
+  // An item the first moves asked for: into view and, a topic, open for
+  // review as its own button opens it. Each request once, after the room
+  // is read (it decides what starts ticked); one made before the card was
+  // shown (another brand's, another range's) isn't this card's to answer.
+  const answered = useRef(openRequest?.n ?? 0);
+  useEffect(() => {
+    if (!openRequest || openRequest.n === answered.current || quota === undefined) return;
+    answered.current = openRequest.n;
+    if (result.status !== 'ready') return;
+    const index = result.items
+      .slice(0, VISIBLE_ITEMS)
+      .findIndex((item) => item.key === openRequest.key);
+    if (index < 0) return;
+    document
+      .getElementById(`${panelPrefix}-item-${index}`)
+      ?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+    const item = result.items[index];
+    if (item.kind === 'topic' && canManage && reviewing !== item.key) {
+      guard(() => review(item), { action: tActions('trackPrompts') })();
+    }
+  });
+
   /** Tracks `ids` of the item: a topic's ticked suggestions, or a prompt's one. */
   const track = async (item: Opportunity, ids: string[] = item.suggestionIds) => {
     // The page stays where it is (no new tab): the toast says what was added
@@ -295,6 +283,7 @@ export function Opportunities({
       // Skipped ones were accepted or dismissed elsewhere: they leave the list too.
       if (done.length + skippedIds.length > 0) {
         setTrackedIds((prev) => new Set([...prev, ...done, ...skippedIds]));
+        onHandled?.([...done, ...skippedIds]);
       }
       if (done.length > 0) {
         setReviewing(null);
@@ -498,7 +487,11 @@ export function Opportunities({
                 // The room decides what starts ticked: wait for it to be read.
                 const roomLoading = quota === undefined;
                 return (
-                  <li key={item.key} className="py-2.5 first:pt-0 last:pb-0">
+                  <li
+                    key={item.key}
+                    id={`${panelPrefix}-item-${index}`}
+                    className="py-2.5 first:pt-0 last:pb-0"
+                  >
                     <div className="flex items-center gap-2.5">
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
                         <Icon className="h-3.5 w-3.5" aria-hidden />

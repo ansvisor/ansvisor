@@ -11235,6 +11235,25 @@
       "hours": "{n} h",
       "days": "{n} g"
     },
+    "firstMoves": {
+      "label": "Cosa fare per prima",
+      "passLine": "Sei #{rank} su {count} · mancano <b>{gap} pt</b>",
+      "topLine": "Sei #1 su {count} · il rivale più vicino, {competitor}, è {gap} pt dietro",
+      "since": "{period, select, day {Da ieri} week {Dalla settimana scorsa} month {Dal mese scorso} other {Dal periodo precedente}}",
+      "title": "Fai prima questo",
+      "source": "{period, select, day {Dalle risposte di oggi} other {Dalle risposte del periodo}}",
+      "platformTitle": "Colma il divario su {platform}",
+      "platformWhy": "{platform} ti cita nel {you} dei Prompt, {bestPlatform} nel {best} · la tua leva per il #{rank}",
+      "platformWhyRival": "{platform} cita {competitor} nel {them} dei Prompt, te nel {you} · la tua leva per il #{rank}",
+      "buildPlan": "Crea il mio piano",
+      "topicTitle": "Vinci «{topic}»",
+      "topicWhy": "Tu {you} · {leader} {them} · il tuo divario più grande per argomento",
+      "createContent": "Crea contenuto",
+      "createContentHint": "Scrive un suggerimento di contenuto per questo argomento dalle risposte che ricevono i suoi Prompt monitorati.",
+      "trackTopicTitle": "Monitora i Prompt di «{topic}»",
+      "trackPromptTitle": "Monitora «{prompt}»",
+      "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}"
+    },
     "opportunities": {
       "title": "Opportunità",
       "seeAll": "Vedi tutti",

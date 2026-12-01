@@ -78,7 +78,8 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import { formatWindowBound } from './kpi-format';
 import { KpiRows } from './_kpi-cards';
-import { SummaryLine } from './_summary-line';
+import { FirstMovesBand } from './_first-moves';
+import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { DataHealthCard } from './_data-health';
 import type { DataHealthRun } from '@/lib/data-health';
@@ -433,6 +434,10 @@ export default function InsightsPage() {
   // numbers rather than recomputing "now" on every render (VIS-001).
   const [loadedFilters, setLoadedFilters] = useState<BreakdownFilters>();
   const [isExporting, setIsExporting] = useState(false);
+  // Suggestions tracked on Opportunities since the page loaded (they leave
+  // the first moves too), and the item Review & track there asked for.
+  const [handledSuggestions, setHandledSuggestions] = useState<ReadonlySet<string>>(new Set());
+  const [reviewRequest, setReviewRequest] = useState<{ key: string; n: number } | null>(null);
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
   // The single models already read as their family (modelFamilyValue): each
@@ -1025,13 +1030,22 @@ export default function InsightsPage() {
                 </div>
               )}
 
-              {/* Summary line (VIS-006): the page's story in one line. */}
-              <SummaryLine
+              {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
+                  summary line (VIS-006) as "Since yesterday", and up to three moves, from
+                  what the page already read. */}
+              <FirstMovesBand
+                brandId={brand.id}
+                period={sincePeriod(filters.datePreset)}
                 trend={rateTrend}
                 competitors={competitorData}
                 comparison={comparison}
                 platformChanges={platformChanges}
                 answers={summary?.totalResults}
+                platforms={platforms}
+                topics={topicCompetitors}
+                opportunities={opportunities ?? null}
+                handled={handledSuggestions}
+                onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
               />
 
               {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
@@ -1173,6 +1187,10 @@ export default function InsightsPage() {
                       (current) => current && { ...current, quotaUsed: current.quotaUsed + count },
                     )
                   }
+                  onHandled={(ids) =>
+                    setHandledSuggestions((handled) => new Set([...handled, ...ids]))
+                  }
+                  openRequest={reviewRequest}
                 />
               )}
             </>

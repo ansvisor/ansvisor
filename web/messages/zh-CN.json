@@ -11186,6 +11186,25 @@
       "hours": "{n}小时",
       "days": "{n}天"
     },
+    "firstMoves": {
+      "label": "先做什么",
+      "passLine": "您在 {count} 个品牌中排第 {rank} 名 · 还差 <b>{gap} 分</b>",
+      "topLine": "您在 {count} 个品牌中排第 1 名 · 最近的对手 {competitor} 落后 {gap} 分",
+      "since": "{period, select, day {较昨天} week {较上周} month {较上月} other {较上一周期}}",
+      "title": "先做这些",
+      "source": "{period, select, day {基于今天的回答} other {基于本周期的回答}}",
+      "platformTitle": "缩小在 {platform} 上的差距",
+      "platformWhy": "{platform} 在 {you} 的 Prompt 中提及您，{bestPlatform} 为 {best} · 冲上第 {rank} 名的关键抓手",
+      "platformWhyRival": "{platform} 在 {them} 的 Prompt 中提及 {competitor}，在 {you} 中提及您 · 冲上第 {rank} 名的关键抓手",
+      "buildPlan": "制定我的计划",
+      "topicTitle": "拿下“{topic}”",
+      "topicWhy": "您 {you} · {leader} {them} · 您差距最大的主题",
+      "createContent": "创建内容",
+      "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议。",
+      "trackTopicTitle": "追踪“{topic}”的 Prompt",
+      "trackPromptTitle": "追踪“{prompt}”",
+      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}"
+    },
     "opportunities": {
       "title": "机会",
       "seeAll": "查看全部",

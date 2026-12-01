@@ -11210,6 +11210,25 @@
       "hours": "{n}시간",
       "days": "{n}일"
     },
+    "firstMoves": {
+      "label": "먼저 할 일",
+      "passLine": "{count}개 중 #{rank}위 · <b>{gap}점</b> 남음",
+      "topLine": "{count}개 중 #1위 · 가장 가까운 경쟁사 {competitor}, {gap}점 뒤",
+      "since": "{period, select, day {어제 대비} week {지난주 대비} month {지난달 대비} other {이전 기간 대비}}",
+      "title": "이것부터 하세요",
+      "source": "{period, select, day {오늘의 답변 기준} other {이 기간의 답변 기준}}",
+      "platformTitle": "{platform} 격차 줄이기",
+      "platformWhy": "{platform}은(는) Prompt의 {you}에서 귀사 언급, {bestPlatform}은(는) {best} · #{rank}위를 위한 레버",
+      "platformWhyRival": "{platform}은(는) Prompt의 {them}에서 {competitor}, {you}에서 귀사 언급 · #{rank}위를 위한 레버",
+      "buildPlan": "내 계획 만들기",
+      "topicTitle": "“{topic}”에서 이기기",
+      "topicWhy": "귀사 {you} · {leader} {them} · 가장 큰 주제 격차",
+      "createContent": "콘텐츠 만들기",
+      "createContentHint": "추적 중인 Prompt가 받은 답변을 바탕으로 이 주제의 콘텐츠 제안을 작성합니다.",
+      "trackTopicTitle": "“{topic}” Prompt 추적하기",
+      "trackPromptTitle": "“{prompt}” 추적하기",
+      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}"
+    },
     "opportunities": {
       "title": "기회",
       "seeAll": "모두 보기",

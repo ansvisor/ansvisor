@@ -11227,6 +11227,25 @@
       "hours": "{n} sa",
       "days": "{n} g"
     },
+    "firstMoves": {
+      "label": "Önce ne yapmalı",
+      "passLine": "{count} marka içinde #{rank} sıradasınız · <b>{gap} puan</b> kaldı",
+      "topLine": "{count} marka içinde #1 sıradasınız · en yakın rakip {competitor}, {gap} puan geride",
+      "since": "{period, select, day {Dünden bu yana} week {Geçen haftadan bu yana} month {Geçen aydan bu yana} other {Önceki döneme göre}}",
+      "title": "Önce bunları yapın",
+      "source": "{period, select, day {Bugünkü yanıtlardan} other {Bu dönemin yanıtlarından}}",
+      "platformTitle": "{platform} farkını kapatın",
+      "platformWhy": "{platform} sizi prompt'ların {you} kadarında anıyor, {bestPlatform} {best} kadarında · #{rank} için kaldıracınız",
+      "platformWhyRival": "{platform}, {competitor} rakibini prompt'ların {them} kadarında, sizi {you} kadarında anıyor · #{rank} için kaldıracınız",
+      "buildPlan": "Planımı oluştur",
+      "topicTitle": "“{topic}” konusunu kazanın",
+      "topicWhy": "Siz {you} · {leader} {them} · en büyük konu farkınız",
+      "createContent": "İçerik oluştur",
+      "createContentHint": "Bu konunun takip edilen prompt'larının aldığı yanıtlardan bir içerik önerisi yazar.",
+      "trackTopicTitle": "“{topic}” prompt'larını takip edin",
+      "trackPromptTitle": "“{prompt}” prompt'unu takip edin",
+      "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}"
+    },
     "opportunities": {
       "title": "Fırsatlar",
       "seeAll": "Tümünü gör",

@@ -11239,6 +11239,25 @@
       "hours": "{n} Std.",
       "days": "{n} T."
     },
+    "firstMoves": {
+      "label": "Was zuerst zu tun ist",
+      "passLine": "Sie sind #{rank} von {count} · noch <b>{gap} Pkt.</b>",
+      "topLine": "Sie sind #1 von {count} · der nächste Rivale, {competitor}, liegt {gap} Pkt. zurück",
+      "since": "{period, select, day {Seit gestern} week {Seit letzter Woche} month {Seit letztem Monat} other {Seit dem Zeitraum davor}}",
+      "title": "Zuerst erledigen",
+      "source": "{period, select, day {Aus den heutigen Antworten} other {Aus den Antworten dieses Zeitraums}}",
+      "platformTitle": "Schließen Sie Ihre Lücke bei {platform}",
+      "platformWhy": "{platform} nennt Sie bei {you} der Prompts, {bestPlatform} bei {best} · Ihr Hebel für #{rank}",
+      "platformWhyRival": "{platform} nennt {competitor} bei {them} der Prompts, Sie bei {you} · Ihr Hebel für #{rank}",
+      "buildPlan": "Meinen Plan erstellen",
+      "topicTitle": "„{topic}“ gewinnen",
+      "topicWhy": "Sie {you} · {leader} {them} · Ihre größte Themenlücke",
+      "createContent": "Inhalt erstellen",
+      "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts.",
+      "trackTopicTitle": "Die Prompts zu „{topic}“ tracken",
+      "trackPromptTitle": "„{prompt}“ tracken",
+      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}"
+    },
     "opportunities": {
       "title": "Chancen",
       "seeAll": "Alle anzeigen",

@@ -36,12 +36,26 @@ vi.mock('@/lib/visibility-reads', () => ({
 }));
 vi.mock('@/lib/actions/tracking', () => ({ exportPromptResults: actions.exportPromptResults }));
 vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => null }));
-// What the page tells Chat's side panel, last.
+// What the page tells Chat's side panel, last; and the panel itself, where a test gives one.
 const chatPage = vi.hoisted(() => ({ last: undefined as unknown }));
+const chatPanel = vi.hoisted(() => ({
+  current: null as null | {
+    available: boolean;
+    open: boolean;
+    fill: (text: string) => void;
+    toggle: () => void;
+  },
+}));
 vi.mock('@/components/chat/panel/chat-panel-context', () => ({
   useChatPageContext: (page: unknown) => {
     chatPage.last = page;
   },
+  useChatPanel: () => chatPanel.current,
+}));
+// Create content writes a content suggestion: never from these tests.
+vi.mock('@/lib/actions/content', () => ({
+  generateOpportunitiesOnDemand: vi.fn(),
+  getGenerationJobStatus: vi.fn(),
 }));
 const plan = vi.hoisted(() => ({ isCloud: true }));
 vi.mock('@/components/providers/plan-provider', () => ({
@@ -62,7 +76,14 @@ vi.mock('./_leaderboard', () => ({ Leaderboard: () => <div>LEADERBOARD</div> }))
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
 vi.mock('./_topic-heatmap', () => ({ TopicHeatmap: () => <div>TOPICS</div> }));
-vi.mock('./_opportunities', () => ({ Opportunities: () => <div>OPPORTUNITIES</div> }));
+// The Opportunities card, with what the page last gave it.
+const opportunitiesCard = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
+vi.mock('./_opportunities', () => ({
+  Opportunities: (props: Record<string, unknown>) => {
+    opportunitiesCard.props = props;
+    return <div>OPPORTUNITIES</div>;
+  },
+}));
 vi.mock('./_metric-breakdown-sheet', () => ({ MetricBreakdownSheet: () => null }));
 // The ChatGPT Business Hub card reads for itself: with BUSINESS_HUB_ENABLED off
 // it reads nothing, so a Supabase client asked for here is a failure.
@@ -96,6 +117,7 @@ const { useBrandStore } = await import('@/stores/use-brand-store');
 const { useMenuStateStore } = await import('@/stores/use-menu-state-store');
 const { BrandVisibilityShellContext } = await import('@/components/brand-visibility/shell-context');
 const { createReadCache } = await import('@/components/brand-visibility/read-cache');
+const { RoleContext } = await import('@/components/providers/role-provider');
 type Shell = import('@/components/brand-visibility/shell-context').BrandVisibilityShell;
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -162,10 +184,15 @@ function shellWith(over: Partial<Shell> = {}): Shell {
   };
 }
 
+/** The signed-in person's role: an analyst, unless a test says otherwise. */
+let role: 'admin' | 'manager' | 'analyst' = 'analyst';
+
 async function render(shell?: Shell) {
   const page = (
     <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-      <InsightsPage />
+      <RoleContext.Provider value={{ role }}>
+        <InsightsPage />
+      </RoleContext.Provider>
     </NextIntlClientProvider>
   );
   await act(async () => {
@@ -193,6 +220,9 @@ const retryButton = () =>
 
 beforeEach(() => {
   plan.isCloud = true;
+  role = 'analyst';
+  chatPanel.current = null;
+  opportunitiesCard.props = null;
   useMenuStateStore.setState({ read: null });
   actions.getInsightsData.mockReset();
   // By default a section read again fails again.
@@ -676,5 +706,207 @@ describe('on the demo brand', () => {
     expect(actions.getInsightsData).toHaveBeenCalledWith('demo', expect.anything());
     expect(container.textContent).toContain('KPI CARDS');
     expect(container.textContent).not.toContain('No tracking data yet');
+  });
+});
+
+// ─── What to do first (the owner's mockup, 1 Dec 2026) ─────────────────────
+
+/** A brand on the leaderboard, as the comparison reads it. */
+const ranked = (name: string, score: number, extra: Record<string, unknown> = {}) => ({
+  name,
+  score,
+  scoreChange: null,
+  visiblePrompts: 40,
+  promptCount: 50,
+  totalMentions: 10,
+  isOwnBrand: false,
+  competitorId: name.toLowerCase().replace(/\s/g, '-'),
+  ...extra,
+});
+const own = (score: number) =>
+  ranked('Brewline Coffee', score, { isOwnBrand: true, competitorId: undefined });
+/** Mentioned in `m` of a topic's 100 answers: a score of 0.6 × m. */
+const named = (m: number) => ({
+  mentionAnswers: m,
+  citationAnswers: 0,
+  sumInvPosition: 0,
+  positionCount: 0,
+});
+
+/** The figures the band reads: the leaderboard, its platforms, the trend and Topics vs competitors. */
+function withFirstMoves(
+  brands = [ranked('Profound', 45.9), ranked('Peec AI', 33.2), own(27.4), ranked('Scrunch', 20.9)],
+) {
+  return insights({
+    competitors: {
+      brands,
+      providerRows: [
+        { provider: 'ChatGPT', 'Brewline Coffee': 11, 'Peec AI': 40, Profound: 30 },
+        { provider: 'Gemini', 'Brewline Coffee': 37, 'Peec AI': 39, Profound: 30 },
+      ],
+    } as unknown as InsightsData['competitors'],
+    platforms: [
+      { name: 'ChatGPT', status: 'ok', change: 0.1 },
+      { name: 'Gemini', status: 'ok', change: -1.4 },
+    ] as unknown as InsightsData['platforms'],
+    trend: {
+      entities: [
+        { key: 'you', name: 'Brewline Coffee', isOwnBrand: true },
+        { key: 'profound', name: 'Profound', isOwnBrand: false },
+      ],
+      points: [{ date: '2026-11-30', day: '2026-11-30', values: { you: 27.4, profound: 45.9 } }],
+      summary: { rate: 27.4, prevRate: 27.3, change: 0.1, prevFrom: null, prevTo: null },
+      pinned: [],
+    } as unknown as InsightsData['trend'],
+    topicCompetitors: [
+      {
+        topicId: 't1',
+        name: 'Open Source AEO',
+        prompts: 5,
+        answers: 100,
+        brand: named(70),
+        competitors: { profound: named(30) },
+      },
+      {
+        topicId: 't2',
+        name: 'Conversational search',
+        prompts: 5,
+        answers: 100,
+        brand: named(1),
+        competitors: { profound: named(100) },
+      },
+    ],
+  });
+}
+
+/** Two suggested prompts in a topic not tracked yet: Opportunities' first item. */
+const suggested = (id: string) => ({
+  id,
+  text: `Prompt ${id}`,
+  topicId: 't9',
+  topicName: 'AI Citations',
+  estVolume: 8000,
+  relevance: 0.9,
+});
+
+describe('what to do first', () => {
+  const band = () => container.querySelector('[data-slot="first-moves"]');
+  const moves = () => [...container.querySelectorAll('[data-slot="first-move"]')];
+  const action = (name: string) =>
+    container.querySelector<HTMLButtonElement>(`button[data-action="visibility.${name}"]`);
+
+  beforeEach(() => {
+    // The mock's own type has room for no suggestion (an empty list).
+    actions.getInsightsOpportunities.mockResolvedValueOnce({
+      suggestions: [suggested('a'), suggested('b')],
+      trackedTopicIds: ['t1', 't2'],
+      contentUsage: null,
+    } as never);
+  });
+
+  it('sits under the filters, above the KPI cards, with the summary line in it', async () => {
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(band()).not.toBeNull();
+    expect(band()!.textContent).toContain('SUMMARY');
+    // The summary line is the band's now, not a line of its own.
+    expect(container.textContent!.match(/SUMMARY/g)).toHaveLength(1);
+    const cards = [...container.querySelectorAll('div')].find(
+      (d) => d.textContent === 'KPI CARDS',
+    )!;
+    expect(band()!.compareDocumentPosition(cards) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('sets the next goal as Competitors does: the brand above, the points to go and how far you are', async () => {
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
+    expect(goal.getAttribute('data-goal')).toBe('pass');
+    expect(goal.querySelector('h2')!.textContent).toBe('Pass Peec AI for #2');
+    expect(goal.textContent).toContain("You're #3 of 4 · 5.8 pts to go");
+    expect(goal.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('83');
+    expect(goal.textContent).toContain('#3 You · 27.4');
+    expect(goal.textContent).toContain('#2 Peec AI · 33.2');
+  });
+
+  it('gives an admin three moves in order, each with one button', async () => {
+    role = 'admin';
+    chatPanel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(moves().map((move) => move.getAttribute('data-move'))).toEqual([
+      'platform',
+      'topic',
+      'opportunity',
+    ]);
+    expect(moves()[0].textContent).toContain('Close your ChatGPT gap');
+    expect(moves()[0].textContent).toContain(
+      'ChatGPT names you in 11% of prompts, Gemini in 37% · your lever for #2',
+    );
+    expect(moves()[1].textContent).toContain('Win “Conversational search”');
+    expect(moves()[1].textContent).toContain('You 0.6 · Profound 60.0 · your biggest topic gap');
+    expect(moves()[2].textContent).toContain('Track the “AI Citations” prompts');
+    expect(moves()[2].textContent).toContain("2 prompts you don't track");
+    expect(action('firstMovesPlan')!.textContent).toBe('Build my plan');
+    expect(action('firstMovesContent')!.textContent).toBe('Create content');
+    expect(action('firstMovesTrack')!.textContent).toBe('Review & track');
+  });
+
+  it('Build my plan puts the goal and its platform in Chat’s box, unsent, as on Competitors', async () => {
+    const fill = vi.fn();
+    const toggle = vi.fn();
+    chatPanel.current = { available: true, open: false, fill, toggle };
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    await act(async () => action('firstMovesPlan')!.click());
+    const text = fill.mock.lastCall![0] as string;
+    expect(text).toContain(
+      "On Competitors Peec AI is #2 with a Visibility score of 33.2; we're on 27.4, 5.8 pts behind.",
+    );
+    expect(text).toContain('On ChatGPT, answers name Peec AI in 40% of our prompts and us in 11%.');
+    expect(text).toContain('Build me a plan to pass them');
+    expect(toggle).toHaveBeenCalledTimes(1);
+  });
+
+  it('Review & track opens the item on Opportunities, and a tracked item leaves the moves', async () => {
+    role = 'manager';
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    await act(async () => action('firstMovesTrack')!.click());
+    expect(opportunitiesCard.props!.openRequest).toEqual({ key: 't9', n: 1 });
+    await act(async () => action('firstMovesTrack')!.click());
+    expect(opportunitiesCard.props!.openRequest).toEqual({ key: 't9', n: 2 });
+
+    const onHandled = opportunitiesCard.props!.onHandled as (ids: string[]) => void;
+    await act(async () => onHandled(['a', 'b']));
+    expect(moves().map((move) => move.getAttribute('data-move'))).toEqual(['platform', 'topic']);
+  });
+
+  it('leaves writing content and tracking to admins and managers', async () => {
+    chatPanel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(moves().map((move) => move.getAttribute('data-move'))).toEqual(['platform']);
+  });
+
+  it('at #1 is to stay #1, with how far behind the nearest rival is', async () => {
+    actions.getInsightsData.mockResolvedValue(
+      withFirstMoves([own(50.1), ranked('Profound', 45.9), ranked('Peec AI', 33.2)]),
+    );
+    await render();
+    const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
+    expect(goal.querySelector('h2')!.textContent).toBe('Stay #1');
+    expect(goal.textContent).toContain(
+      "You're #1 of 3 · the nearest rival, Profound, is 4.2 pts behind",
+    );
+    // Nobody above, and an analyst neither writes content nor tracks: no moves to list.
+    expect(container.querySelector('[data-slot="first-moves-list"]')).toBeNull();
+  });
+
+  it('is the summary line alone without a goal or a move', async () => {
+    actions.getInsightsData.mockResolvedValue(insights());
+    await render();
+    expect(band()).toBeNull();
+    expect(container.textContent).toContain('SUMMARY');
   });
 });

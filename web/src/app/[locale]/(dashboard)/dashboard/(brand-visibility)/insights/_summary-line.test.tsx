@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { VisibilityRateTrendData } from '@/lib/actions/tracking';
+import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
 
 /**
  * The Overview's summary line (VIS-006) as in the redesign: at its end
@@ -42,13 +42,17 @@ const trend = {
 let container: HTMLDivElement;
 let root: Root;
 
-async function render() {
+async function render({
+  since,
+  competitors = null,
+}: { since?: string; competitors?: CompetitorComparisonData | null } = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <SummaryLine
+          since={since}
           trend={trend}
-          competitors={null}
+          competitors={competitors}
           comparison={null}
           platformChanges={[
             { name: 'Google AI Mode', cur: 31.3, prev: 29.8, change: 1.5 },
@@ -124,5 +128,50 @@ describe('the summary line', () => {
       '27.4 visibility +0.1 · Up most: Google AI Mode +1.5 · Down most: Gemini −1.4',
     );
     expect(toast.success).toHaveBeenCalledWith('Summary copied');
+  });
+
+  it('in the first moves band, shows what moved since the period before, not the score or the rank', async () => {
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ since: 'Since yesterday', competitors });
+    const line = container.querySelector('[data-slot="since-line"]')!;
+    const shown = [...line.querySelectorAll('span')]
+      .filter((span) => !span.className.includes('sr-only') && span.children.length === 0)
+      .map((span) => span.textContent)
+      .filter((text) => text && text !== '•');
+    expect(shown.slice(0, 5)).toEqual([
+      'Since yesterday',
+      '+0.1',
+      'Google AI Mode',
+      '+1.5',
+      'Gemini',
+    ]);
+    expect(line.textContent).not.toContain('27.4');
+    expect(line.textContent).not.toContain('#2');
+    // A mover's label is still read out.
+    expect(line.querySelector('.sr-only')!.textContent).toBe('Up most:');
+  });
+
+  it('still asks Chat and copies the whole line, the score and the rank included', async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ since: 'Since yesterday', competitors });
+    await act(async () => copy()!.click());
+    expect(writeText).toHaveBeenCalledWith(
+      '27.4 visibility +0.1 · #2 of 2 · 5.8 pts behind Peec AI · Up most: Google AI Mode +1.5 · ' +
+        'Down most: Gemini −1.4',
+    );
   });
 });
