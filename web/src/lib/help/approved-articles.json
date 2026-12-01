@@ -4745,6 +4745,7 @@
       "keywords": [
         "add prompt",
         "bulk import",
+        "paste prompts",
         "track prompts",
         "new prompt",
         "generate by topic",
@@ -4768,11 +4769,11 @@
         },
         {
           "heading": "Add one prompt",
-          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. It is tracked in the brand's location; add more later with **Track in more locations**."
+          "text": "On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**."
         },
         {
           "heading": "Add many at once",
-          "text": "In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**."
+          "text": "In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**."
         },
         {
           "heading": "Add from suggestions",

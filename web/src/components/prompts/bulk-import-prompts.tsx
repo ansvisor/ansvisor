@@ -2,18 +2,27 @@
 
 /**
  * Add prompt → Bulk import (PROMPT-005): read a one-column .xlsx or .csv of
- * prompts in the browser, preview every row (valid, duplicate, error, over
- * the plan limit), then import the rows that fit in one locked server call.
- * Topic and location are set afterwards from each prompt's Edit.
+ * prompts in the browser, or prompts pasted one per line, preview every row
+ * (valid, duplicate, error, over the plan limit), then import the rows that
+ * fit in one locked server call. The batch takes the topic picked here (none
+ * by default); location is set afterwards from each prompt's Edit.
  */
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Download, FileSpreadsheet, Info, Loader2, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { cn } from '@/lib/utils';
 import { toCsv } from '@/lib/csv';
 import { formatNumber } from '@/lib/format';
@@ -27,14 +36,18 @@ import {
   buildPreview,
   cellsToText,
   parseCsv,
+  parsePasted,
   rowsForCsv,
   type ImportRow,
 } from '@/lib/prompt-import';
+import type { Topic } from '@/types';
 
 interface Props {
   brandId: string;
   /** Prompt texts the brand already tracks, for duplicate detection. */
   existingTexts: string[];
+  /** The brand's topics, one of which the batch may take. */
+  topics: Topic[];
   /** The dialog's platform and model selection, given to every imported prompt. */
   defaults: { platforms: string[]; models: string[] };
   /** The brand's location, given to every imported prompt. */
@@ -56,6 +69,9 @@ function downloadCsv(name: string, csv: string) {
   a.click();
   URL.revokeObjectURL(url);
 }
+
+/** The topic select's "No topic": the batch gets none, as a file always did. */
+const NO_TOPIC = '__none__';
 
 /** Each status's look; its name is prompts.bulkImport.status.<status>. */
 const STATUS_BADGE: Record<ImportRow['status'], { className: string }> = {
@@ -86,6 +102,7 @@ function reasonKey(row: ImportRow): 'empty' | 'tooLong' | 'duplicate' | null {
 export function BulkImportPrompts({
   brandId,
   existingTexts,
+  topics,
   defaults,
   defaultRegion,
   quota,
@@ -93,6 +110,11 @@ export function BulkImportPrompts({
   onImported,
 }: Props) {
   const [sheet, setSheet] = useState<string[][] | null>(null);
+  // Where the rows came from: a file, or the paste box. The latest one wins.
+  const [source, setSource] = useState<'file' | 'paste' | null>(null);
+  const [pasted, setPasted] = useState('');
+  const [topicId, setTopicId] = useState(NO_TOPIC);
+  const pasteId = useId();
   const [fileName, setFileName] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -120,6 +142,8 @@ export function BulkImportPrompts({
     async (file: File) => {
       setReadError(null);
       setSheet(null);
+      setSource('file');
+      setPasted('');
       setFileName(file.name);
       const name = file.name.toLowerCase();
       try {
@@ -139,6 +163,22 @@ export function BulkImportPrompts({
     [t],
   );
 
+  /** The paste box's text, read as the file's rows would be. */
+  const readPasted = (text: string) => {
+    setPasted(text);
+    setReadError(null);
+    setFileName(null);
+    const rows = parsePasted(text);
+    setSheet(rows.length > 0 ? rows : null);
+    setSource(rows.length > 0 ? 'paste' : null);
+  };
+
+  const topicItems = [
+    { value: NO_TOPIC, label: t('noTopic') },
+    ...topics.map((topic) => ({ value: topic.id, label: topic.name })),
+  ];
+  const topic = topics.find((item) => item.id === topicId) ?? null;
+
   const overRows = preview?.rows.filter((r) => r.status === 'over_limit') ?? [];
   const errorRows = preview?.rows.filter((r) => r.status === 'error') ?? [];
   const totalCandidates = (preview?.counts.valid ?? 0) + overRows.length;
@@ -152,7 +192,8 @@ export function BulkImportPrompts({
         preview.importable.map((r, idx) => ({
           idx,
           text: r.text,
-          topic: null,
+          topic: topic?.name ?? null,
+          ...(topic ? { topicId: topic.id } : {}),
           platforms: defaults.platforms,
           models: defaults.models,
           regions: [defaultRegion],
@@ -197,47 +238,92 @@ export function BulkImportPrompts({
         </p>
       </div>
 
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
-        onDragOver={(e) => {
-          e.preventDefault();
-          setDragging(true);
-        }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setDragging(false);
-          const file = e.dataTransfer.files?.[0];
-          if (file) void readFile(file);
-        }}
-        className={cn(
-          'flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center text-sm transition-colors',
-          dragging ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
-        )}
-      >
-        {fileName && !readError ? (
-          <FileSpreadsheet className="h-6 w-6 text-muted-foreground" />
-        ) : (
-          <Upload className="h-6 w-6 text-muted-foreground" />
-        )}
-        <p className="font-medium">{fileName ?? t('drop')}</p>
-        <p className="text-xs text-muted-foreground">
-          {t('perRow', { max: formatNumber(MAX_IMPORT_ROWS) })}
-        </p>
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void readFile(file);
-            e.target.value = '';
-          }}
-        />
+      <div>
+        <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+          {t('topic')}
+        </label>
+        <Select
+          items={topicItems}
+          value={topicId}
+          onValueChange={(v) => setTopicId(v ? String(v) : NO_TOPIC)}
+          disabled={importing}
+        >
+          <SelectTrigger className="w-full sm:w-72" aria-label={t('topic')}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {topicItems.map((item) => (
+              <SelectItem key={item.value} value={item.value}>
+                {item.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-xs font-medium text-muted-foreground">{t('fileLabel')}</p>
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => inputRef.current?.click()}
+            onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) void readFile(file);
+            }}
+            className={cn(
+              'flex flex-1 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed px-4 py-6 text-center text-sm transition-colors',
+              dragging ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
+            )}
+          >
+            {fileName && !readError ? (
+              <FileSpreadsheet className="h-6 w-6 text-muted-foreground" />
+            ) : (
+              <Upload className="h-6 w-6 text-muted-foreground" />
+            )}
+            <p className="font-medium">{fileName ?? t('drop')}</p>
+            <p className="text-xs text-muted-foreground">
+              {t('perRow', { max: formatNumber(MAX_IMPORT_ROWS) })}
+            </p>
+            <input
+              ref={inputRef}
+              type="file"
+              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void readFile(file);
+                e.target.value = '';
+              }}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={pasteId} className="text-xs font-medium text-muted-foreground">
+            {t('pasteLabel')}
+          </label>
+          <Textarea
+            id={pasteId}
+            value={pasted}
+            onChange={(e) => readPasted(e.target.value)}
+            placeholder={t('pastePlaceholder')}
+            disabled={importing}
+            className="max-h-40 min-h-24 flex-1 overflow-y-auto"
+          />
+          <p className="text-xs text-muted-foreground">
+            {t('pasteHint', { max: formatNumber(MAX_IMPORT_ROWS) })}
+          </p>
+        </div>
       </div>
 
       <button
@@ -269,7 +355,7 @@ export function BulkImportPrompts({
           </p>
           {preview.truncated > 0 && (
             <p className="text-xs text-amber-700 dark:text-amber-400">
-              {t('truncated', {
+              {t(source === 'paste' ? 'truncatedLines' : 'truncated', {
                 max: formatNumber(MAX_IMPORT_ROWS),
                 more: formatNumber(preview.truncated),
               })}
