@@ -543,7 +543,12 @@
       "title": "Scegli i tuoi prompt",
       "intro": "Seleziona le domande che desideri monitorare: alcune sono già selezionate per ciascun argomento. Una volta avviato il monitoraggio, Ansvisor le porrà quotidianamente sulle piattaforme IA. Aggiungi le tue sotto qualsiasi argomento.",
       "count": "{picked} di {total, plural, one {# prompt} other {# prompt}} selezionati",
-      "topicCount": "{picked} di {total} selezionati"
+      "topicCount": "{picked} di {total} selezionati",
+      "selectAll": "Seleziona tutto",
+      "clear": "Deseleziona tutto",
+      "selectAllRoom": "«Seleziona tutto» seleziona fino a {room, plural, one {# prompt} other {# prompt}}, lo spazio rimasto nel tuo piano.",
+      "selectTopic": "Seleziona tutto in {topic}",
+      "clearTopic": "Deseleziona tutto in {topic}"
     },
     "competitors": {
       "continue": "Continua con {count, plural, one {# concorrente} other {# concorrenti}}",
@@ -11021,7 +11026,9 @@
     "compare": {
       "hint": "Le variazioni confrontano solo i Prompt monitorati in entrambi i periodi",
       "newExcluded": "{count, plural, one {# nuovo Prompt escluso} other {# nuovi Prompts esclusi}}",
-      "newIncluded": "{count, plural, one {include # nuovo Prompt} other {include # nuovi Prompts}}"
+      "newIncluded": "{count, plural, one {include # nuovo Prompt} other {include # nuovi Prompts}}",
+      "firstMeasurement": "Prima misurazione · nessun periodo precedente da confrontare",
+      "firstMeasurementHint": "Le variazioni compaiono quando un periodo precedente ha risposte da confrontare."
     },
     "kpi": {
       "sectionLabel": "Metriche chiave",
@@ -16676,7 +16683,7 @@
       "clearAllPartial": "Impossibile rimuovere {count, plural, one {# suggerimento} other {# suggerimenti}}. Riprova.",
       "clearAllFailed": "Impossibile cancellare i suggerimenti. Riprova.",
       "catalog": {
-        "badge": "Il tuo catalogo",
+        "badge": "Catalogo prodotti",
         "tooltip": "Una domanda di acquisto dalla categoria “{category}” del tuo catalogo, con {products, plural, one {# prodotto} other {# prodotti}}.",
         "tooltipPrice": "Una domanda di acquisto dalla categoria “{category}” del tuo catalogo, con {products, plural, one {# prodotto} other {# prodotti}}, la maggior parte sotto {price}.",
         "tooltipProduct": "Una domanda dell'acquirente su “{product}”, uno dei prodotti più venduti del tuo catalogo o più mostrati nelle risposte di acquisto dell'IA.",
@@ -16819,6 +16826,9 @@
       "generateNew": "Genera nuovi suggerimenti",
       "emptyTitle": "Nessun suggerimento al momento",
       "emptyBody": "Clicca su aggiorna per generare nuove idee di Prompt su misura per il tuo brand e l'attività dei concorrenti.",
+      "firstListTitle": "Stiamo scrivendo i tuoi primi suggerimenti",
+      "firstListBody": "Ansvisor sta preparando la tua prima lista dal tuo brand, dai tuoi concorrenti e dai tuoi dati. Ci vuole circa un minuto.",
+      "firstListReady": "I tuoi primi suggerimenti sono pronti",
       "generate": "Genera suggerimenti",
       "source": "Fonte",
       "noMatch": "Nessun suggerimento corrisponde a questo filtro.",
@@ -16827,7 +16837,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Il tuo catalogo",
+        "badge": "Catalogo prodotti",
         "tooltip": "Suggerito dal tuo catalogo prodotti: una categoria con prodotti disponibili che nessuno dei tuoi argomenti copre ancora.",
         "evidence": "Dalla categoria “{category}” del tuo catalogo: {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}}, e nessun argomento la copre ancora."
       },
@@ -17520,15 +17530,22 @@
       "platformsAnswered": "{count, plural, one {# piattaforma ha risposto} other {# piattaforme hanno risposto}}"
     },
     "bulkImport": {
-      "intro": "Inserisci i tuoi Prompt in <b>una sola colonna</b>, un Prompt per riga, andando verso il basso. Una prima riga intitolata <b>Prompt</b> viene letta come intestazione (facoltativa). I Prompt importati usano le piattaforme selezionate in Singolo e la località del brand; imposta argomento e località di ciascuno in seguito con Modifica in Tutti i Prompt.",
+      "intro": "Incolla i Prompt, uno per riga, oppure usa un file con i Prompt in <b>una sola colonna</b>, uno per riga. Una prima riga intitolata <b>Prompt</b> viene letta come intestazione (facoltativa). I Prompt importati usano le piattaforme selezionate in Singolo, l'argomento scelto qui e la località del brand; puoi cambiarli in seguito con Modifica in Tutti i Prompt.",
       "drop": "Trascina qui un file .xlsx o .csv, oppure fai clic per sfogliare",
       "perRow": "Un Prompt per riga · fino a {max} righe",
       "template": "Scarica il modello",
+      "topic": "Argomento",
+      "noTopic": "Nessun argomento",
+      "fileLabel": "Carica un file",
+      "pasteLabel": "Incolla i Prompt",
+      "pastePlaceholder": "Un Prompt per riga",
+      "pasteHint": "Fino a {max} righe",
       "chooseFile": "Scegli un file .xlsx o .csv.",
       "unreadable": "Impossibile leggere questo file. Verifica che sia un file .xlsx o .csv valido.",
       "counts": "<b>{valid} validi</b> · {duplicates, plural, one {# duplicato} other {# duplicati}} · {errors, plural, one {# errore} other {# errori}}",
       "inUse": "· {used} / {max} località dei Prompt in uso",
       "truncated": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse. Dividi i file più grandi.",
+      "truncatedLines": "Sono state lette solo le prime {max} righe; altre {more} sono state escluse.",
       "extraColumns": "Viene letta solo la colonna dei Prompt; le altre colonne del file sono state ignorate.",
       "noneImportable": "Nessun Prompt può essere importato. Il tuo piano {plan} monitora fino a {max} località dei Prompt e {used} sono già in uso.",
       "someImportable": "Verranno importati solo {valid} Prompt su {total}. Il tuo piano {plan} monitora fino a {max} località dei Prompt e {used} sono già in uso. {count, plural, one {Il Prompt rimanente (dalla riga {row}) non verrà importato} other {I # Prompt rimanenti (dalla riga {row}) non verranno importati}}.",
@@ -17822,7 +17839,8 @@
       "blurbs": {
         "gsc": "Vedi i dati di query e impressioni per trovare Prompt ad alta opportunità.",
         "ga": "Capisci intento e comportamento degli utenti per scoprire Prompt rilevanti.",
-        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto."
+        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto.",
+        "catalog": "Scopri le domande di acquisto sulle tue categorie e sui prodotti più venduti."
       },
       "hide": "Nascondi le fonti di dati",
       "title": "Attiva suggerimenti di Prompt più intelligenti",
@@ -17833,6 +17851,8 @@
       "enabled": "Attivata",
       "syncing": "Collegata · prima sincronizzazione in corso",
       "mapProperty": "Associa proprietà",
+      "catalogName": "Catalogo prodotti",
+      "addFeed": "Aggiungi feed",
       "connect": "Collega"
     },
     "volumeChart": {
@@ -19159,6 +19179,35 @@
       "appearances": "{count, plural, one {# apparizione} other {# apparizioni}}",
       "brandAppearances": "{brand} • {count, plural, one {# apparizione} other {# apparizioni}}",
       "viewPrompt": "Visualizza dettagli del Prompt"
+    },
+    "addFeed": {
+      "title": "Aggiungi il tuo feed di prodotti",
+      "value": "I tuoi prezzi, le scorte e le pagine prodotto nelle risposte dell'IA.",
+      "button": "Aggiungi feed",
+      "askAdmin": "Gli amministratori e i gestori possono aggiungerlo in Impostazioni › Integrazioni."
+    },
+    "noCards": {
+      "collecting": "Stiamo raccogliendo le risposte. Le schede di shopping compaiono qui man mano che arrivano.",
+      "shelf": {
+        "title": "La tua vetrina IA comparirà qui",
+        "description": "La tua quota degli spazi prodotto nelle risposte shopping dell'IA e quali dei tuoi prodotti sono finiti in vetrina."
+      },
+      "categories": {
+        "title": "Le tue categorie compariranno qui",
+        "description": "Ogni categoria del tuo catalogo, la sua quota scaffale e il principale rivale."
+      },
+      "products": {
+        "title": "I tuoi prodotti compariranno qui",
+        "description": "I prodotti mostrati dalle risposte shopping dell'IA, o quelli del tuo catalogo dopo aver aggiunto il feed."
+      },
+      "readiness": {
+        "title": "La tua checklist di idoneità comparirà qui",
+        "description": "Cosa serve allo shopping IA dal tuo catalogo e dal feed, e da dove parte ogni correzione."
+      },
+      "competitors": {
+        "title": "I prodotti dei tuoi competitor compariranno qui",
+        "description": "Quali prodotti dei tuoi competitor mostrano le risposte shopping dell'IA, e con quale frequenza."
+      }
     }
   },
   "reports": {
@@ -21936,6 +21985,11 @@
       "siteTypeHint": "Imposta i tipi di pagina offerti dall'editor di Contenuti: pagine di funzionalità e confronto per SaaS B2B; pagine di prodotto e categoria per e-commerce; pagine di destinazione e guida per B2C; pagine di funzionalità, prezzi e guida per un'app mobile.",
       "siteTypeGuessed": "Ipotizzato dal settore e dalla modalità Shopping finché non ne selezioni uno.",
       "siteTypeDetected": "Rilevato automaticamente dal tuo sito web. Selezionane un altro se non è corretto.",
+      "otherNames": "Altri nomi",
+      "otherNamesPlaceholder": "es. Nike Inc., Nike Store",
+      "otherNamesHint": "Nomi che l'IA può usare per il tuo brand, ad es. senza la forma societaria. Separali con virgole; le risposte che ne usano uno contano come menzioni.",
+      "recounting": "Salvato. Stiamo ricontando le risposte esistenti con il nuovo nome; Visibilità si aggiorna tra pochi minuti.",
+      "recountFailed": "Salvato, ma non è stato possibile ricontare le risposte esistenti. Le nuove risposte usano il nuovo nome.",
       "deleteWarning": "Questa azione non può essere annullata. Tutti i dati relativi a questo brand (insight, Contenuti, concorrenti) verranno eliminati definitivamente.",
       "confirmDelete": "Digita il nome del brand per confermare:",
       "deleteConfirmPlaceholder": "Nome del brand",

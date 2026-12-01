@@ -543,7 +543,12 @@
       "title": "Wybierz swoje Prompty",
       "intro": "Zaznacz pytania, które chcesz śledzić: część z każdego tematu jest już zaznaczona. Po rozpoczęciu śledzenia Ansvisor zadaje je na platformach AI codziennie. Możesz dodać własne w dowolnym temacie.",
       "count": "Zaznaczono {picked} z {total, plural, one {# Promptu} few {# Promptów} many {# Promptów} other {# Promptów}}",
-      "topicCount": "Zaznaczono {picked} z {total}"
+      "topicCount": "Zaznaczono {picked} z {total}",
+      "selectAll": "Zaznacz wszystko",
+      "clear": "Odznacz wszystko",
+      "selectAllRoom": "„Zaznacz wszystko” zaznacza najwyżej {room} – tyle Promptów zmieści jeszcze Twój plan.",
+      "selectTopic": "Zaznacz wszystko w temacie {topic}",
+      "clearTopic": "Odznacz wszystko w temacie {topic}"
     },
     "competitors": {
       "continue": "Kontynuuj z {count, plural, one {# konkurentem} few {# konkurentami} many {# konkurentami} other {# konkurentami}}",
@@ -11015,7 +11020,9 @@
     "compare": {
       "hint": "Zmiany porównują tylko Prompty śledzone w obu okresach",
       "newExcluded": "{count, plural, one {# nowy Prompt wykluczony} few {# nowe Prompty wykluczone} many {# nowych Promptów wykluczonych} other {# nowego Promptu wykluczone}}",
-      "newIncluded": "{count, plural, one {zawiera # nowy Prompt} few {zawiera # nowe Prompty} many {zawiera # nowych Promptów} other {zawiera # nowego Promptu}}"
+      "newIncluded": "{count, plural, one {zawiera # nowy Prompt} few {zawiera # nowe Prompty} many {zawiera # nowych Promptów} other {zawiera # nowego Promptu}}",
+      "firstMeasurement": "Pierwszy pomiar · brak wcześniejszego okresu do porównania",
+      "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
       "sectionLabel": "Kluczowe wskaźniki",
@@ -16670,7 +16677,7 @@
       "clearAllPartial": "{count, plural, one {# sugestia nie mogła zostać odrzucona} few {# sugestie nie mogły zostać odrzucone} many {# sugestii nie mogło zostać odrzuconych} other {# sugestii nie mogło zostać odrzuconych}}. Spróbuj ponownie.",
       "clearAllFailed": "Nie udało się wyczyścić sugestii. Spróbuj ponownie.",
       "catalog": {
-        "badge": "Twój katalog",
+        "badge": "Katalog produktów",
         "tooltip": "Pytanie zakupowe z kategorii „{category}” w Twoim katalogu, obejmującej {products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}.",
         "tooltipPrice": "Pytanie zakupowe z kategorii „{category}” w Twoim katalogu, obejmującej {products, plural, one {# produkt} few {# produkty} many {# produktów} other {# produktu}}, w większości poniżej {price}.",
         "tooltipProduct": "Pytanie kupującego o „{product}”, jeden z produktów w Twoim katalogu, które sprzedają się najlepiej lub najczęściej pojawiają się w odpowiedziach zakupowych AI.",
@@ -16813,6 +16820,9 @@
       "generateNew": "Wygeneruj nowe sugestie",
       "emptyTitle": "Brak sugestii",
       "emptyBody": "Kliknij odśwież, aby wygenerować nowe pomysły na Prompty dopasowane do Twojej marki i działań konkurencji.",
+      "firstListTitle": "Piszemy Twoje pierwsze sugestie",
+      "firstListBody": "Ansvisor przygotowuje Twoją pierwszą listę na podstawie Twojej marki, konkurentów i danych. Zajmuje to około minuty.",
+      "firstListReady": "Twoje pierwsze sugestie są gotowe",
       "generate": "Generuj sugestie",
       "source": "Źródło",
       "noMatch": "Żadne sugestie nie pasują do tego filtra.",
@@ -16821,7 +16831,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Twój katalog",
+        "badge": "Katalog produktów",
         "tooltip": "Zasugerowano na podstawie Twojego katalogu produktów: kategoria z dostępnymi produktami, której nie obejmuje jeszcze żaden z Twoich tematów.",
         "evidence": "Z kategorii „{category}” w Twoim katalogu: {inStock, plural, one {# dostępny produkt} few {# dostępne produkty} many {# dostępnych produktów} other {# dostępnego produktu}}, a żaden temat jeszcze jej nie obejmuje."
       },
@@ -17514,15 +17524,22 @@
       "platformsAnswered": "{count, plural, one {Odpowiedziała # platforma} few {Odpowiedziały # platformy} many {Odpowiedziało # platform} other {Odpowiedziało # platformy}}"
     },
     "bulkImport": {
-      "intro": "Umieść swoje Prompty w <b>jednej kolumnie</b>, jeden Prompt w wierszu, od góry do dołu. Pierwszy wiersz zatytułowany <b>Prompt</b> jest traktowany jako nagłówek (opcjonalnie). Importowane Prompty używają platform wybranych w zakładce Pojedynczy oraz lokalizacji marki; temat i lokalizację każdego z nich ustawisz później przez Edytuj w Wszystkie Prompty.",
+      "intro": "Wklej Prompty, po jednym w wierszu, albo użyj pliku z Promptami w <b>jednej kolumnie</b>, po jednym w wierszu. Pierwszy wiersz zatytułowany <b>Prompt</b> jest traktowany jako nagłówek (opcjonalnie). Importowane Prompty używają platform wybranych w zakładce Pojedynczy, tematu wybranego tutaj oraz lokalizacji marki; zmienisz je później przez Edytuj w Wszystkie Prompty.",
       "drop": "Upuść plik .xlsx lub .csv albo kliknij, aby wybrać",
       "perRow": "Jeden Prompt na wiersz · do {max} wierszy",
       "template": "Pobierz szablon",
+      "topic": "Temat",
+      "noTopic": "Brak tematu",
+      "fileLabel": "Prześlij plik",
+      "pasteLabel": "Wklej Prompty",
+      "pastePlaceholder": "Jeden Prompt w wierszu",
+      "pasteHint": "Do {max} wierszy",
       "chooseFile": "Wybierz plik .xlsx lub .csv.",
       "unreadable": "Nie udało się odczytać tego pliku. Sprawdź, czy jest to prawidłowy plik .xlsx lub .csv.",
       "counts": "<b>Prawidłowe: {valid}</b> · {duplicates, plural, one {# duplikat} few {# duplikaty} many {# duplikatów} other {# duplikatu}} · {errors, plural, one {# błąd} few {# błędy} many {# błędów} other {# błędu}}",
       "inUse": "· wykorzystano {used} z {max} lokalizacji Promptów",
       "truncated": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}. Podziel większe pliki.",
+      "truncatedLines": "Odczytano tylko pierwsze {max} wierszy; pominięto jeszcze {more}.",
       "extraColumns": "Odczytywana jest tylko kolumna z Promptem; pozostałe kolumny pliku zostały zignorowane.",
       "noneImportable": "Nie można zaimportować żadnych Promptów. Twój plan {plan} obejmuje do {max} lokalizacji Promptów, a {used} jest już wykorzystanych.",
       "someImportable": "Zaimportowanych zostanie tylko {valid} z {total} Prompts. Twój plan {plan} umożliwia śledzenie maksymalnie {max} lokalizacji Prompts, a {used} jest już wykorzystanych. Pozostałe {count, plural, one {# Prompt} few {# Prompts} many {# Prompts} other {# Prompts}} (od wiersza {row}) nie zostanie zaimportowane.",
@@ -17816,7 +17833,8 @@
       "blurbs": {
         "gsc": "Zobacz dane o zapytaniach i wyświetleniach, aby znaleźć Prompty o dużej szansie.",
         "ga": "Zrozum intencje i zachowania użytkowników, aby odkryć trafne Prompty.",
-        "dataforseo": "Odkryj dane o słowach kluczowych i SERP, aby znaleźć luki w treściach."
+        "dataforseo": "Odkryj dane o słowach kluczowych i SERP, aby znaleźć luki w treściach.",
+        "catalog": "Znajdź pytania zakupowe o Twoje kategorie i najlepiej sprzedające się produkty."
       },
       "hide": "Ukryj źródła danych",
       "title": "Włącz trafniejsze sugestie Promptów",
@@ -17827,6 +17845,8 @@
       "enabled": "Włączone",
       "syncing": "Połączono · trwa pierwsza synchronizacja",
       "mapProperty": "Mapuj usługę",
+      "catalogName": "Katalog produktów",
+      "addFeed": "Dodaj feed",
       "connect": "Połącz"
     },
     "volumeChart": {
@@ -19153,6 +19173,35 @@
       "appearances": "{count, plural, one {# pojawienie się} few {# pojawienia się} many {# pojawień się} other {# pojawienia się}}",
       "brandAppearances": "{brand} • {count, plural, one {# pojawienie się} few {# pojawienia się} many {# pojawień się} other {# pojawienia się}}",
       "viewPrompt": "Zobacz szczegóły Prompt"
+    },
+    "addFeed": {
+      "title": "Dodaj feed produktowy",
+      "value": "Twoje ceny, stany magazynowe i strony produktów w odpowiedziach AI.",
+      "button": "Dodaj feed",
+      "askAdmin": "Administratorzy i Menedżerowie mogą go dodać w Ustawienia › Integracje."
+    },
+    "noCards": {
+      "collecting": "Zbieramy odpowiedzi. Karty zakupowe pojawią się tutaj, gdy tylko dotrą.",
+      "shelf": {
+        "title": "Tu pojawi się Twoja półka AI",
+        "description": "Twój udział w miejscach na produkty w zakupowych odpowiedziach AI i to, które Twoje produkty trafiły na półkę."
+      },
+      "categories": {
+        "title": "Tu pojawią się Twoje kategorie",
+        "description": "Każda kategoria Twojego katalogu, jej udział w półce i główny konkurent."
+      },
+      "products": {
+        "title": "Tu pojawią się Twoje produkty",
+        "description": "Produkty pokazane w zakupowych odpowiedziach AI albo produkty z Twojego katalogu po dodaniu feedu."
+      },
+      "readiness": {
+        "title": "Tu pojawi się lista gotowości",
+        "description": "Czego zakupy z AI potrzebują od Twojego katalogu i feedu oraz od czego zaczyna się każda poprawka."
+      },
+      "competitors": {
+        "title": "Tu pojawią się produkty konkurentów",
+        "description": "Które produkty Twoich konkurentów pokazują zakupowe odpowiedzi AI i jak często."
+      }
     }
   },
   "reports": {
@@ -21930,6 +21979,11 @@
       "siteTypeHint": "Określa typy stron oferowane przez Edytor treści: strony funkcji i porównań dla B2B SaaS; strony produktów i kategorii dla e-commerce; strony docelowe i pomocy dla B2C; strony funkcji, cennika i pomocy dla aplikacji mobilnej.",
       "siteTypeGuessed": "Dopasowano na podstawie branży i trybu Zakupów, dopóki nie wybierzesz innego.",
       "siteTypeDetected": "Wykryto automatycznie z Twojej strony internetowej. Wybierz inny, jeśli jest nieprawidłowy.",
+      "otherNames": "Inne nazwy",
+      "otherNamesPlaceholder": "np. Nike Inc., Nike Store",
+      "otherNamesHint": "Nazwy, których AI może używać dla Twojej marki, np. bez formy prawnej. Oddziel je przecinkami; odpowiedzi z którąkolwiek z nich liczą się jako wzmianki.",
+      "recounting": "Zapisano. Liczymy ponownie Twoje dotychczasowe odpowiedzi z nową nazwą; Widoczność zaktualizuje się w ciągu kilku minut.",
+      "recountFailed": "Zapisano, ale nie udało się ponownie policzyć dotychczasowych odpowiedzi. Nowe odpowiedzi używają nowej nazwy.",
       "deleteWarning": "Tej operacji nie można cofnąć. Wszystkie dane tej marki (analizy, treści, konkurenci) zostaną trwale usunięte.",
       "confirmDelete": "Wpisz nazwę marki, aby potwierdzić:",
       "deleteConfirmPlaceholder": "Nazwa marki",

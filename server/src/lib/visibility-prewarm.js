@@ -183,3 +183,44 @@ export function requestVisibilityPrewarm(request, options = {}) {
     return Promise.resolve();
   }
 }
+
+/** How long the web may take to drop a brand's cached results. */
+export const CACHE_DROP_TIMEOUT_MS = 15_000;
+
+/**
+ * Ask the web app to drop a brand's cached Visibility results at once (POST
+ * /api/internal/visibility-invalidate, the web's
+ * lib/visibility-cache/invalidate.ts), after a change the cache's data
+ * version doesn't see: a recount (brand-recount.js) rewrites the counts of
+ * answers already stored, not the answers. Asked whenever the web can be
+ * reached (PUBLIC_APP_URL and CRON_SECRET), the pre-warm flag aside: a web
+ * app with its cache off has nothing to drop and says so. Fire-and-forget:
+ * the promise it returns (for tests) settles once the web answered or
+ * didn't, and never rejects.
+ *
+ * @param {string} brandId
+ * @param {{ env?: NodeJS.ProcessEnv, fetchImpl?: typeof fetch, timeoutMs?: number }} [options]
+ * @returns {Promise<void>}
+ */
+export function requestVisibilityCacheDrop(brandId, options = {}) {
+  const { env = process.env, fetchImpl = fetch, timeoutMs = CACHE_DROP_TIMEOUT_MS } = options;
+  const origin = env.CRON_SECRET && webOrigin(env.PUBLIC_APP_URL ?? '');
+  if (!brandId || !origin) return Promise.resolve();
+  return (async () => {
+    try {
+      const res = await fetchImpl(`${origin}/api/internal/visibility-invalidate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.CRON_SECRET}` },
+        body: JSON.stringify({ brandId }),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      const log = res.ok ? logger.info.bind(logger) : logger.warn.bind(logger);
+      log({ brandId, status: res.status }, '[visibility/cache] the web was asked to drop a brand');
+    } catch (err) {
+      logger.warn(
+        { err: err?.name ?? String(err), brandId },
+        '[visibility/cache] the web did not answer a drop',
+      );
+    }
+  })();
+}

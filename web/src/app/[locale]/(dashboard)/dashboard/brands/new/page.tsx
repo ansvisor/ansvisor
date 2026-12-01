@@ -18,13 +18,17 @@ import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
+  canPickMore,
+  clearPicks,
   defaultPickCount,
+  pickAll,
   pickedCount,
   promptRoom,
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
 import { getFaviconUrl } from '@/lib/favicon';
+import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
@@ -36,6 +40,7 @@ import {
   LANGUAGE_ITEMS,
 } from '@/config/prompt-options';
 import { ALL_MODELS, ALL_SCRAPERS } from '@/config/prompt-options';
+import { withJobId } from '@/config/home';
 import { getPlan, toPlanId, type PlanId } from '@/config/plans';
 import type { Brand } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -56,6 +61,7 @@ import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
   detectSiteType,
+  setupSiteType,
   suggestTopics,
   generatePromptsFromTopics,
   suggestCompetitors,
@@ -151,9 +157,11 @@ export default function NewBrandPage() {
   const [description, setDescription] = useState('');
 
   // Step 2
-  const [region, setRegion] = useState('US');
+  const [region, setRegion] = useState<string>(DEFAULT_MARKET.region);
   const [usState, setUsState] = useState('');
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState<string>(DEFAULT_MARKET.language);
+  // Once the person picks a region or language, the website no longer sets them.
+  const marketChosen = useRef(false);
 
   // Intermediate state
   const [createdBrand, setCreatedBrand] = useState<Brand | null>(null);
@@ -294,6 +302,18 @@ export default function NewBrandPage() {
     .replace(/\/.*$/, '')
     .trim();
 
+  // ── Step 1 → Step 2: the market the website's country ending names ──
+
+  const goToMarket = () => {
+    if (!marketChosen.current) {
+      const market = marketFromDomain(domain) ?? DEFAULT_MARKET;
+      setRegion(market.region);
+      setLanguage(market.language);
+      if (market.region !== 'US') setUsState('');
+    }
+    setStep(2);
+  };
+
   // ── Step 2 → Step 3 transition: create brand ──
 
   const handleCreateBrand = async () => {
@@ -385,6 +405,8 @@ export default function NewBrandPage() {
         description: description.trim(),
         website: domain,
         language,
+        // Usually not read yet on the first call: the research reads the site.
+        siteType: setupSiteType(createdBrand?.siteType),
       });
       setSuggestedTopics(topics);
       setSelectedTopics(new Set(topics.slice(0, 7)));
@@ -442,6 +464,8 @@ export default function NewBrandPage() {
             description: description.trim(),
             website: domain,
             language,
+            // Read from its home page by now: an online store gets buying questions.
+            siteType: setupSiteType(createdBrand.siteType),
           },
           topicNames,
         ),
@@ -628,8 +652,10 @@ export default function NewBrandPage() {
         );
       }
 
+      // The first run's job, for the landing: Tracked Prompts shows its progress.
+      let jobId: string | null = null;
       try {
-        const { jobId } = await triggerTrackingCheck(createdBrand.id);
+        ({ jobId } = await triggerTrackingCheck(createdBrand.id));
         localStorage.setItem(
           'aeo:tracking-job',
           JSON.stringify({
@@ -650,8 +676,11 @@ export default function NewBrandPage() {
 
       BRAND_ADD.completed();
       toast.success(t('toasts.setupComplete'));
-      // The person's start page, Prompts › Tracked Prompts (config/home.ts).
-      router.push('/dashboard');
+      // The new brand's Tracked Prompts (config/home.ts): it has no answers
+      // yet, so never Visibility's Overview, even in a workspace that has.
+      // The run's job opens it as a first run's does (readMyHome); without
+      // one, the home reads this brand (the active brand's cookie).
+      router.push(withJobId('/dashboard', jobId));
     } catch (err) {
       BRAND_ADD.failed();
       toast.error(caughtError(err, t('errors.saveCompetitors')));
@@ -686,6 +715,15 @@ export default function NewBrandPage() {
           : tp,
       ),
     );
+  };
+
+  // Select all ticks within the plan's room; both act on one topic, given its index.
+  const pickAllPrompts = (topicIndex?: number) => {
+    setTopicPrompts((prev) => pickAll(prev, promptRoom(promptCapacity), topicIndex));
+  };
+
+  const clearPrompts = (topicIndex?: number) => {
+    setTopicPrompts((prev) => clearPicks(prev, topicIndex));
   };
 
   // The prompts offered, and the ticked ones: only those are saved and count
@@ -761,7 +799,7 @@ export default function NewBrandPage() {
             <Button
               className="w-full"
               disabled={!brandName.trim() || !website.trim()}
-              onClick={() => setStep(2)}
+              onClick={goToMarket}
             >
               {t('continue')}
             </Button>
@@ -794,6 +832,7 @@ export default function NewBrandPage() {
                 value={region}
                 onValueChange={(v) => {
                   if (!v) return;
+                  marketChosen.current = true;
                   setRegion(v);
                   if (v !== 'US') setUsState('');
                 }}
@@ -840,7 +879,11 @@ export default function NewBrandPage() {
               <Select
                 items={LANGUAGE_ITEMS}
                 value={language}
-                onValueChange={(v) => v && setLanguage(v)}
+                onValueChange={(v) => {
+                  if (!v) return;
+                  marketChosen.current = true;
+                  setLanguage(v);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
@@ -1065,11 +1108,36 @@ export default function NewBrandPage() {
             </div>
           )}
 
-          <div className="mb-4">
-            <p className="text-sm font-medium">{t('step4.listTitle')}</p>
-            <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-              {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-            </p>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium">{t('step4.listTitle')}</p>
+              <p data-slot="prompt-count" className="text-xs text-muted-foreground">
+                {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
+              </p>
+              {promptLimit !== null && promptLimit < offeredPrompts && (
+                <p className="text-xs text-muted-foreground">
+                  {tPrompts('selectAllRoom', { room: promptLimit })}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => pickAllPrompts()}
+                disabled={!canPickMore(topicPrompts, promptLimit)}
+              >
+                {tPrompts('selectAll')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => clearPrompts()}
+                disabled={totalPrompts === 0}
+              >
+                {tPrompts('clear')}
+              </Button>
+            </div>
           </div>
 
           <div className="rounded-lg border">
@@ -1084,6 +1152,9 @@ export default function NewBrandPage() {
                 onRemoveTopic={() => removeTopic(idx)}
                 onAddPrompt={(p) => addPromptToTopic(idx, p)}
                 onTogglePrompt={(pi) => togglePrompt(idx, pi)}
+                onPickAll={() => pickAllPrompts(idx)}
+                onClear={() => clearPrompts(idx)}
+                canPickAll={canPickMore(topicPrompts, promptLimit, idx)}
               />
             ))}
             {topicPrompts.length === 0 && (

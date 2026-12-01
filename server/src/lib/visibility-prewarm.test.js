@@ -5,8 +5,13 @@ vi.mock('./logger.js', () => ({
 }));
 
 const { logger } = await import('./logger.js');
-const { requestVisibilityPrewarm, resetVisibilityPrewarm, visibilityPrewarmEnabled, DEDUPE_MS } =
-  await import('./visibility-prewarm.js');
+const {
+  requestVisibilityCacheDrop,
+  requestVisibilityPrewarm,
+  resetVisibilityPrewarm,
+  visibilityPrewarmEnabled,
+  DEDUPE_MS,
+} = await import('./visibility-prewarm.js');
 
 /** Asking the web app to pre-warm the Visibility cache after a stamp (visibility-prewarm.js). */
 
@@ -179,5 +184,38 @@ describe('requestVisibilityPrewarm', () => {
     release();
     await Promise.all([a, c]);
     expect(bodies).toEqual(['A', 'A', 'C']);
+  });
+});
+
+describe('requestVisibilityCacheDrop', () => {
+  it("posts the brand to the web's drop, with the secret, the pre-warm switch aside", async () => {
+    const fetchImpl = okFetch({ ok: true });
+    await requestVisibilityCacheDrop('b1', {
+      env: { ...ENV, VISIBILITY_PREWARM_ENABLED: undefined },
+      fetchImpl,
+    });
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchImpl.mock.calls[0];
+    expect(url).toBe('https://app.example.com/api/internal/visibility-invalidate');
+    expect(init.method).toBe('POST');
+    expect(init.headers.Authorization).toBe('Bearer cron-secret');
+    expect(JSON.parse(init.body)).toEqual({ brandId: 'b1' });
+  });
+
+  it('asks nothing without the web’s address or the secret', async () => {
+    const fetchImpl = okFetch();
+    await requestVisibilityCacheDrop('b1', { env: { ...ENV, PUBLIC_APP_URL: '' }, fetchImpl });
+    await requestVisibilityCacheDrop('b1', { env: { ...ENV, CRON_SECRET: '' }, fetchImpl });
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('never rejects when the web does not answer', async () => {
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('ECONNREFUSED');
+    });
+    await expect(requestVisibilityCacheDrop('b1', { env: ENV, fetchImpl })).resolves.toBe(
+      undefined,
+    );
+    expect(logger.warn).toHaveBeenCalled();
   });
 });

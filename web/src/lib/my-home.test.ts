@@ -9,36 +9,60 @@ const menu = vi.hoisted(() => ({ hidden: [] as string[] }));
 const getMyMenu = vi.hoisted(() => vi.fn(async () => menu));
 vi.mock('@/lib/actions/menu-access', () => ({ getMyMenu }));
 
+// The brands the person's client reads, newest first, and the brands with answers.
 const results = vi.hoisted(() => ({
-  rows: [] as { id: string }[],
+  answered: new Set<string>(),
   error: null as { message: string } | null,
-  brands: [{ id: 'b1' }, { id: 'b2' }] as { id: string }[],
+  brands: [{ id: 'b1' }, { id: 'b2' }] as {
+    id: string;
+    is_demo?: boolean;
+    demo_hidden_at?: string | null;
+  }[],
   reads: 0,
-  brandIds: null as string[] | null,
+  brandId: null as string | null,
 }));
 vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({
     from: (table: string) => {
       if (table === 'brands') {
-        return { select: async () => ({ data: results.brands, error: null }) };
+        return {
+          select: () => ({
+            order: async (column: string, { ascending }: { ascending: boolean }) => {
+              expect([column, ascending]).toEqual(['created_at', false]);
+              return { data: results.brands, error: null };
+            },
+          }),
+        };
       }
       expect(table).toBe('prompt_results');
       return {
         select: () => ({
-          in: (column: string, ids: string[]) => {
+          eq: (column: string, id: string) => {
             expect(column).toBe('brand_id');
-            results.brandIds = ids;
+            results.brandId = id;
             return {
               limit: async (n: number) => {
                 expect(n).toBe(1);
                 results.reads += 1;
-                return { data: results.rows, error: results.error };
+                return {
+                  data: results.answered.has(id) ? [{ id: 'r1' }] : [],
+                  error: results.error,
+                };
               },
             };
           },
         }),
       };
     },
+  }),
+}));
+
+// The brand on screen, as the dashboard's BrandLoader hands it to the server.
+const cookie = vi.hoisted(() => ({ brand: null as string | null }));
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name === 'ansvisor_active_brand' && cookie.brand ? { value: cookie.brand } : undefined,
   }),
 }));
 
@@ -62,21 +86,50 @@ const { readMyHome } = await import('./my-home');
 beforeEach(() => {
   getMyMenu.mockReset().mockImplementation(async () => menu);
   menu.hidden = [];
-  results.rows = [];
+  results.answered = new Set();
   results.error = null;
   results.reads = 0;
   results.brands = [{ id: 'b1' }, { id: 'b2' }];
-  results.brandIds = null;
+  results.brandId = null;
+  cookie.brand = null;
   openIn.read = null;
   openIn.reads = 0;
 });
 
 describe('readMyHome', () => {
-  it('opens Brand Visibility’s Overview once the workspace has an answer', async () => {
-    results.rows = [{ id: 'r1' }];
+  it('opens Brand Visibility’s Overview once the brand on screen has an answer', async () => {
+    results.answered = new Set(['b2']);
+    cookie.brand = 'b2';
     expect(await readMyHome()).toBe('/dashboard/insights');
-    // Read by the person's brands: the brand index, never a scan of every answer.
-    expect(results.brandIds).toEqual(['b1', 'b2']);
+    // Read by the brand's id: the brand index, never a scan of every answer.
+    expect(results.brandId).toBe('b2');
+  });
+
+  it('opens Tracked Prompts for a new brand in a workspace with answers', async () => {
+    // b2 has answers; b1, the brand just added and on screen, has none yet.
+    results.answered = new Set(['b2']);
+    cookie.brand = 'b1';
+    expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
+    expect(results.brandId).toBe('b1');
+  });
+
+  it('reads the brand the dashboard opens with when the cookie names none of theirs', async () => {
+    results.answered = new Set(['b2']);
+    // No cookie: the newest brand, as the dashboard opens without a choice.
+    expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
+    expect(results.brandId).toBe('b1');
+    // Another workspace's brand, or one deleted: the same.
+    cookie.brand = 'other-workspace';
+    expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
+    expect(results.brandId).toBe('b1');
+  });
+
+  it('leaves a hidden demo brand out, as the dashboard does', async () => {
+    results.brands = [{ id: 'demo', is_demo: true, demo_hidden_at: '2026-11-01' }, { id: 'b1' }];
+    results.answered = new Set(['demo', 'b1']);
+    cookie.brand = 'demo';
+    expect(await readMyHome()).toBe('/dashboard/insights');
+    expect(results.brandId).toBe('b1');
   });
 
   it('opens Tracked Prompts for a workspace with no brand, without reading answers', async () => {
@@ -87,13 +140,13 @@ describe('readMyHome', () => {
 
   it('opens Tracked Prompts before the first answer, or when the read fails', async () => {
     expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
-    results.rows = [{ id: 'r1' }];
+    results.answered = new Set(['b1']);
     results.error = { message: 'timeout' };
     expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
   });
 
   it('opens Tracked Prompts for a first run under way, without reading answers', async () => {
-    results.rows = [{ id: 'r1' }];
+    results.answered = new Set(['b1']);
     expect(await readMyHome({ firstRun: true })).toBe('/dashboard/prompts/tracked');
     expect(results.reads).toBe(0);
   });
@@ -109,7 +162,7 @@ describe('readMyHome', () => {
   });
 
   it('never opens a page off the person’s menu', async () => {
-    results.rows = [{ id: 'r1' }];
+    results.answered = new Set(['b1']);
     menu.hidden = ['insights'];
     expect(await readMyHome()).toBe('/dashboard/prompts/tracked');
     menu.hidden = ['insights', 'prompts'];
@@ -123,7 +176,7 @@ describe('readMyHome', () => {
  */
 describe('readMyHome at a sign-in’s landing', () => {
   it('opens Chat Home for Chat, and for Last used when Chat was last', async () => {
-    results.rows = [{ id: 'r1' }];
+    results.answered = new Set(['b1']);
     openIn.read = { openIn: 'chat', lastMode: null };
     expect(await readMyHome({ start: true })).toBe('/dashboard/chat');
     openIn.read = { openIn: 'last', lastMode: 'chat' };
@@ -131,7 +184,7 @@ describe('readMyHome at a sign-in’s landing', () => {
   });
 
   it('opens the home for Workspace, Last used in the Workspace or before any, as before', async () => {
-    results.rows = [{ id: 'r1' }];
+    results.answered = new Set(['b1']);
     openIn.read = { openIn: 'workspace', lastMode: 'chat' };
     expect(await readMyHome({ start: true })).toBe('/dashboard/insights');
     openIn.read = { openIn: 'last', lastMode: 'workspace' };

@@ -22,6 +22,8 @@ export interface Brand {
   region?: string;
   /** Optional US state (USPS code) for state-level geo-targeting; US brands only (#554). */
   state?: string;
+  /** Other names AI answers may use for the brand, counted as its name (00575). */
+  aliases?: string[];
   language?: string;
   trackingCode?: string;
   shoppingModeEnabled: boolean;

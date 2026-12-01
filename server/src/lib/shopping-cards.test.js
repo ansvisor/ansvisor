@@ -479,6 +479,17 @@ describe('shopping-cards – matchCardBrand', () => {
     expect(matchCardBrand(card, shop, competitors).matched_brand_role).toBe('own');
   });
 
+  it('matches the brand by one of its other names (00575)', () => {
+    const shop = { brandId: 'b', brandName: 'Eren Giyim A.Ş.', domains: [], aliases: ['Lacoste'] };
+    const card = { product_brand: 'LACOSTE', product_title: 'Kids polo', merchant_domain: null };
+    expect(matchCardBrand(card, shop, competitors)).toEqual({
+      matched_brand_id: 'b',
+      matched_brand_role: 'own',
+    });
+    const other = { product_brand: 'Tommy', product_title: 'Polo', merchant_domain: null };
+    expect(matchCardBrand(other, shop, []).matched_brand_role).toBe('other');
+  });
+
   it("matches a competitor's shop saved with www", () => {
     const comps = [{ id: 'c', name: 'Tommy Hilfiger', domain: 'www.tommy.com' }];
     const card = { product_title: 'Polo', merchant_domain: 'tr.tommy.com' };

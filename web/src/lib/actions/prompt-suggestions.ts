@@ -92,6 +92,11 @@ export type PromptSuggestionsRead =
       suggestions: PromptSuggestion[];
       stale: boolean;
       /**
+       * Whether the brand ever had a list of suggestions, decided or not.
+       * False on a first visit: the Suggestions tab then writes the first list.
+       */
+      everGenerated: boolean;
+      /**
        * Whether ChatGPT Business Hub's topics can be turned into suggestions
        * here (BUSINESS_HUB_ENABLED, read on the server): the list's From
        * ChatGPT Business Hub button.
@@ -123,11 +128,14 @@ export async function getPromptSuggestions(brandId: string): Promise<PromptSugge
     const data = (await res.json()) as {
       suggestions: SuggestionRow[];
       stale: boolean;
+      everGenerated?: boolean;
     };
     return {
       ok: true,
       suggestions: data.suggestions.map(mapRow),
       stale: data.stale,
+      // An older API without the field: treat the brand as having had a list.
+      everGenerated: data.everGenerated !== false,
       businessHub: businessHubEnabled(),
     };
   } catch {

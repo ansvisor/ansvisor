@@ -543,7 +543,12 @@
       "title": "Kies uw prompts",
       "intro": "Vink de vragen aan die u wilt volgen: per onderwerp zijn er al enkele aangevinkt. Zodra het volgen start, stelt Ansvisor ze dagelijks op de AI-platforms. Voeg gerust uw eigen vragen toe onder elk onderwerp.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
-      "topicCount": "{picked} van {total} aangevinkt"
+      "topicCount": "{picked} van {total} aangevinkt",
+      "selectAll": "Alles aanvinken",
+      "clear": "Alles uitvinken",
+      "selectAllRoom": "‘Alles aanvinken’ vinkt tot {room, plural, one {# prompt} other {# prompts}} aan: zoveel ruimte heeft uw abonnement nog.",
+      "selectTopic": "Alles aanvinken in {topic}",
+      "clearTopic": "Alles uitvinken in {topic}"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
@@ -11021,7 +11026,9 @@
     "compare": {
       "hint": "Wijzigingen vergelijken alleen prompts die in beide perioden zijn gevolgd",
       "newExcluded": "{count, plural, one {# nieuwe prompt uitgesloten} other {# nieuwe prompts uitgesloten}}",
-      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}"
+      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}",
+      "firstMeasurement": "Eerste meting · geen eerdere periode om mee te vergelijken",
+      "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
       "sectionLabel": "Belangrijkste statistieken",
@@ -16676,7 +16683,7 @@
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}.",
         "tooltipPrice": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}, de meeste onder {price}.",
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
@@ -16819,6 +16826,9 @@
       "generateNew": "Nieuwe suggesties genereren",
       "emptyTitle": "Nu geen suggesties",
       "emptyBody": "Klik op vernieuwen om nieuwe Prompt-ideeën te genereren, afgestemd op uw merk en de activiteit van concurrenten.",
+      "firstListTitle": "Uw eerste suggesties worden geschreven",
+      "firstListBody": "Ansvisor maakt uw eerste lijst op basis van uw merk, uw concurrenten en uw gegevens. Dit duurt ongeveer een minuut.",
+      "firstListReady": "Uw eerste suggesties zijn klaar",
       "generate": "Suggesties genereren",
       "source": "Bron",
       "noMatch": "Geen suggesties komen overeen met dit filter.",
@@ -16827,7 +16837,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
       },
@@ -17520,15 +17530,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
     "bulkImport": {
-      "intro": "Zet uw Prompts in <b>één kolom</b>, één Prompt per rij, onder elkaar. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd en de locatie van het merk; stel het onderwerp en de locatie van elke Prompt daarna in met Bewerken in Alle Prompts.",
+      "intro": "Plak Prompts, één per regel, of gebruik een bestand met de Prompts in <b>één kolom</b>, één per rij. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd, het onderwerp dat u hier kiest en de locatie van het merk; wijzig ze later met Bewerken in Alle Prompts.",
       "drop": "Sleep een .xlsx- of .csv-bestand hierheen, of klik om te bladeren",
       "perRow": "Eén Prompt per rij · maximaal {max} rijen",
       "template": "Sjabloon downloaden",
+      "topic": "Onderwerp",
+      "noTopic": "Geen onderwerp",
+      "fileLabel": "Bestand uploaden",
+      "pasteLabel": "Prompts plakken",
+      "pastePlaceholder": "Eén Prompt per regel",
+      "pasteHint": "Maximaal {max} regels",
       "chooseFile": "Kies een .xlsx- of .csv-bestand.",
       "unreadable": "Dit bestand kon niet worden gelezen. Controleer of het een geldig .xlsx- of .csv-bestand is.",
       "counts": "<b>{valid} geldig</b> · {duplicates, plural, one {# duplicaat} other {# duplicaten}} · {errors, plural, one {# fout} other {# fouten}}",
       "inUse": "· {used} / {max} Prompt-locaties in gebruik",
       "truncated": "Alleen de eerste {max} rijen zijn gelezen; {more} extra zijn weggelaten. Splits grotere bestanden op.",
+      "truncatedLines": "Alleen de eerste {max} regels zijn gelezen; {more} extra zijn weggelaten.",
       "extraColumns": "Alleen de Prompt-kolom wordt gelezen; de andere kolommen van het bestand zijn genegeerd.",
       "noneImportable": "Er kunnen geen Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik.",
       "someImportable": "Slechts {valid} van {total} Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik. De resterende {count, plural, one {# Prompt} other {# Prompts}} (vanaf rij {row}) worden niet geïmporteerd.",
@@ -17822,7 +17839,8 @@
       "blurbs": {
         "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
         "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
-        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden.",
+        "catalog": "Vind de koopvragen over uw categorieën en best verkochte producten."
       },
       "hide": "Gegevensbronnen verbergen",
       "title": "Schakel slimmere Prompt-suggesties in",
@@ -17833,6 +17851,8 @@
       "enabled": "Ingeschakeld",
       "syncing": "Gekoppeld · eerste synchronisatie bezig",
       "mapProperty": "Property koppelen",
+      "catalogName": "Productcatalogus",
+      "addFeed": "Feed toevoegen",
       "connect": "Koppelen"
     },
     "volumeChart": {
@@ -19159,6 +19179,35 @@
       "appearances": "{count, plural, one {# vermelding} other {# vermeldingen}}",
       "brandAppearances": "{brand} • {count, plural, one {# vermelding} other {# vermeldingen}}",
       "viewPrompt": "Promptdetails bekijken"
+    },
+    "addFeed": {
+      "title": "Voeg uw productfeed toe",
+      "value": "Uw prijzen, voorraad en productpagina's in AI-antwoorden.",
+      "button": "Feed toevoegen",
+      "askAdmin": "Beheerders en managers kunnen hem toevoegen via Instellingen › Integraties."
+    },
+    "noCards": {
+      "collecting": "Antwoorden worden verzameld. Shopping cards verschijnen hier zodra ze binnenkomen.",
+      "shelf": {
+        "title": "Uw AI-schap verschijnt hier",
+        "description": "Uw aandeel in de productplekken in AI-shoppingantwoorden en welke van uw producten in het schap kwamen."
+      },
+      "categories": {
+        "title": "Uw categorieën verschijnen hier",
+        "description": "Elke categorie van uw catalogus, het schapaandeel en de grootste concurrent."
+      },
+      "products": {
+        "title": "Uw producten verschijnen hier",
+        "description": "De producten die AI-shoppingantwoorden toonden, of de producten uit uw catalogus zodra uw feed is toegevoegd."
+      },
+      "readiness": {
+        "title": "Uw gereedheidschecklist verschijnt hier",
+        "description": "Wat AI-shopping nodig heeft van uw catalogus en feed, en waar elke oplossing begint."
+      },
+      "competitors": {
+        "title": "De producten van uw concurrenten verschijnen hier",
+        "description": "Welke producten van uw concurrenten AI-shoppingantwoorden tonen, en hoe vaak."
+      }
     }
   },
   "reports": {
@@ -21936,6 +21985,11 @@
       "siteTypeHint": "Bepaalt de paginatypen die de Content Editor aanbiedt: functie- en vergelijkingspagina's voor B2B SaaS; product- en categoriepagina's voor e-commerce; bestemmings- en hulppagina's voor B2C; functie-, prijzen- en hulppagina's voor een mobiele app.",
       "siteTypeGuessed": "Geschat op basis van de branche en Shopping-modus totdat u er een kiest.",
       "siteTypeDetected": "Automatisch gedetecteerd op basis van uw website. Kies een andere als dit niet klopt.",
+      "otherNames": "Andere namen",
+      "otherNamesPlaceholder": "bijv. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen die AI voor uw merk kan gebruiken, bijv. zonder rechtsvorm. Scheid ze met komma's; antwoorden met een van deze namen tellen als vermeldingen.",
+      "recounting": "Opgeslagen. Uw bestaande antwoorden worden opnieuw geteld met de nieuwe naam; Zichtbaarheid wordt binnen een paar minuten bijgewerkt.",
+      "recountFailed": "Opgeslagen, maar uw bestaande antwoorden konden niet opnieuw worden geteld. Nieuwe antwoorden gebruiken de nieuwe naam.",
       "deleteWarning": "Deze actie kan niet ongedaan worden gemaakt. Alle gegevens voor dit merk (inzichten, content, concurrenten) worden permanent verwijderd.",
       "confirmDelete": "Typ de merknaam ter bevestiging:",
       "deleteConfirmPlaceholder": "Merknaam",

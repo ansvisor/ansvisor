@@ -9,12 +9,19 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { TONE_TEXT } from './kpi-format';
-import { summaryContext, summaryFacts, summaryText, type SummaryInput } from './summary-format';
+import {
+  isFirstMeasurement,
+  summaryContext,
+  summaryFacts,
+  summaryText,
+  type SummaryInput,
+} from './summary-format';
 
 /**
  * The summary line above the KPI cards (VIS-006), as in the v2 mockup: the
  * Visibility score and change, the rank and the gap to the neighbouring
- * brand, the platforms that moved most, and what the change compares. A fixed
+ * brand, the platforms that moved most, and what the change compares (on a
+ * first measurement, that there is nothing earlier to compare). A fixed
  * template over numbers the page already shows. At its end (the redesign),
  * "Ask why in Chat" opens Chat's side panel with the question and this line
  * in its box, unsent, and Copy, an icon named on hover, puts the same line
@@ -74,7 +81,10 @@ export function SummaryLine(props: SummaryInput) {
       ))}
       <span className="flex-1" />
       {context && (
-        <span className="text-xs text-muted-foreground" title={tCompare('hint')}>
+        <span
+          className="text-xs text-muted-foreground"
+          title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+        >
           {context}
         </span>
       )}

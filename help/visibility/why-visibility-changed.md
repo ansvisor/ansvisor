@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [why it changed, visibility breakdown, see answers, answers tab, full breakdown, gains, drops, visibility drop, root cause]
 synonyms: [why did my score drop, why did visibility go up, what moved my score, investigate a drop, score change explained]
 plan: all
-updated: 2026-11-28
+updated: 2026-12-01
 last_checked: 2026-11-28
 owner: Cihan
 app_version: 0.3.0
@@ -21,7 +21,7 @@ Visibility changes are in points; Mentions and Citations change in percent. With
 
 ## The Why it changed card
 
-**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change.
+**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. With **All** selected, the card doesn't show. When either period has fewer than 20 answers, it says there are too few answers to explain the change. When the period before has no answers at all, as on a brand's first day, it says **First measurement · no earlier period to compare**.
 
 A note counts the prompts added during the period: they aren't counted in the change. Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 

@@ -44,6 +44,7 @@ import {
   type RateSample,
 } from './kpi-format';
 import { FormulaDialog, type FormulaSection } from './_formula-dialog';
+import { isFirstMeasurement } from './summary-format';
 
 // ─── Info tooltip ─────────────────────────────────────────────────────────────
 
@@ -387,7 +388,11 @@ export function KpiRows({
     `${tip} ${t(`sampleTip.${s.of}`, { count: s.count })}`;
   const rateSub = (s: RateSample, sub: React.ReactNode, hasValue = true) =>
     hasValue && low(s) ? t('lowSample', { count: s.count }) : sub;
-  const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : delta);
+  // A brand's first measurement has no earlier period: no card shows a
+  // change, and Tracked prompts no "+N" new prompts (every prompt is new).
+  const first = isFirstMeasurement({ comparison });
+  const changeOf = (delta: Change | null) => (first ? null : delta);
+  const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -426,7 +431,7 @@ export function KpiRows({
           })
         : null;
   // Under a change, what it is against; nothing without one.
-  const vsPrevious = (change: number | null) => (change === null ? null : t('vsPrevious'));
+  const vsPrevious = (change: number | null) => (change === null || first ? null : t('vsPrevious'));
 
   const quota =
     trackedPrompts && trackedPrompts.quotaLimit !== -1
@@ -489,7 +494,7 @@ export function KpiRows({
           tooltip={t('mentionsTip')}
           icon={MessageCircle}
           value={f.compact(summary.totalMentions)}
-          delta={upIsGood(summary.mentionsChange, { percent: true, locale })}
+          delta={changeOf(upIsGood(summary.mentionsChange, { percent: true, locale }))}
           sub={vsPrevious(summary.mentionsChange)}
           spark={daily('mentions')}
           onClick={() => onNavigate(mentionsHref)}
@@ -506,7 +511,7 @@ export function KpiRows({
           tooltip={t('citationsTip')}
           icon={Quote}
           value={f.compact(summary.totalCitations)}
-          delta={upIsGood(summary.citationsChange, { percent: true, locale })}
+          delta={changeOf(upIsGood(summary.citationsChange, { percent: true, locale }))}
           sub={vsPrevious(summary.citationsChange)}
           spark={daily('citations')}
           // The card counts the brand's own citations: Citations on Brand.
@@ -556,7 +561,7 @@ export function KpiRows({
           icon={Layers}
           value={f.number(trackedPrompts?.activeInPeriod ?? 0)}
           delta={
-            comparison && comparison.newPrompts > 0
+            comparison && comparison.newPrompts > 0 && !first
               ? { text: signedChange(comparison.newPrompts, locale), tone: 'neutral' }
               : null
           }
@@ -581,7 +586,7 @@ export function KpiRows({
           tooltip={t('coverageTip')}
           icon={Target}
           value={pct(coverage?.value ?? null)}
-          delta={upIsGood(coverage?.change ?? null, { locale })}
+          delta={changeOf(upIsGood(coverage?.change ?? null, { locale }))}
           // Coverage counts prompts, and its line already gives them.
           sub={
             coverage

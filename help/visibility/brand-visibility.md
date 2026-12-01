@@ -27,7 +27,7 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 ## The summary line
 
-Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report.
+Below the filters, one line sums up your Visibility score and its change, your rank and the gap to the brand next to you, and the platforms that moved most. On a brand's first measurement, when no prompt had answers in the period before, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. **Copy summary**, the icon after it, puts the line on your clipboard, ready to paste into a message or a report.
 
 ## The key metric cards
 
@@ -82,7 +82,7 @@ Expected is today's tracked prompts × their locations × the days since each wa
 
 ## Why it changed
 
-**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change.
+**Why it changed** lists the platforms, topics and prompts that moved your Visibility most, under **Gains** and **Drops**. Each row shows its own score before and after, and its effect on your overall score. A note counts the prompts added during the period, which aren't counted in the change. On a first measurement, the card says there is no earlier period to compare instead.
 
 Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 

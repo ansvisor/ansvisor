@@ -543,7 +543,12 @@
       "title": "Prompt 선택",
       "intro": "추적하려는 질문을 선택하세요. 각 주제별로 일부 질문이 미리 선택되어 있습니다. 추적이 시작되면 Ansvisor가 매일 AI 플랫폼에서 해당 질문들을 실행합니다. 원하는 주제에 나만의 질문을 추가할 수도 있습니다.",
       "count": "선택됨: {total, plural, other {#개 Prompt}} 중 {picked}개",
-      "topicCount": "선택됨: {total}개 중 {picked}개"
+      "topicCount": "선택됨: {total}개 중 {picked}개",
+      "selectAll": "모두 선택",
+      "clear": "모두 해제",
+      "selectAllRoom": "'모두 선택'은 플랜에 남은 한도인 최대 {room}개의 Prompt까지 선택합니다.",
+      "selectTopic": "{topic}에서 모두 선택",
+      "clearTopic": "{topic}에서 모두 해제"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
@@ -10996,7 +11001,9 @@
     "compare": {
       "hint": "두 기간 모두에서 추적된 Prompt만 비교하여 변경 사항을 표시합니다",
       "newExcluded": "{count, plural, other {새 Prompt #개 제외됨}}",
-      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}"
+      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}",
+      "firstMeasurement": "첫 측정 · 비교할 이전 기간이 없습니다",
+      "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
       "sectionLabel": "핵심 지표",
@@ -16651,7 +16658,7 @@
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}})에 관한 쇼핑 질문입니다.",
         "tooltipPrice": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}}, 대부분 {price} 이하)에 관한 쇼핑 질문입니다.",
         "tooltipProduct": "가장 많이 판매되거나 AI 쇼핑 답변에 가장 자주 노출되는 카탈로그 제품 중 하나인 \"{product}\"에 대한 구매자 질문입니다.",
@@ -16794,6 +16801,9 @@
       "generateNew": "새 추천 생성",
       "emptyTitle": "지금은 추천이 없습니다",
       "emptyBody": "새로 고침을 클릭하면 내 브랜드와 경쟁사 활동에 맞춘 새 Prompt 아이디어를 생성합니다.",
+      "firstListTitle": "첫 제안을 작성하는 중",
+      "firstListBody": "Ansvisor가 브랜드, 경쟁사, 데이터를 바탕으로 첫 목록을 만들고 있어요. 1분 정도 걸려요.",
+      "firstListReady": "첫 제안이 준비됐어요",
       "generate": "추천 생성",
       "source": "소스",
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
@@ -16802,7 +16812,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "제품 카탈로그 기반 추천: 아직 어떤 주제에도 포함되지 않은 재고 보유 카테고리입니다.",
         "evidence": "카탈로그의 “{category}” 카테고리 기반: 재고 {inStock, plural, other {#개}} 보유 중이며, 아직 어떤 주제에도 포함되지 않았습니다."
       },
@@ -17495,15 +17505,22 @@
       "platformsAnswered": "{count, plural, other {#개 플랫폼}}이 답변함"
     },
     "bulkImport": {
-      "intro": "Prompt를 <b>한 열</b>에 한 행당 하나씩 아래로 입력하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼과 브랜드의 위치를 사용하며, 각 Prompt의 주제와 위치는 나중에 모든 Prompts의 편집에서 설정할 수 있습니다.",
+      "intro": "Prompt를 한 줄에 하나씩 붙여넣거나, Prompt를 <b>한 열</b>에 행마다 하나씩 담은 파일을 사용하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼, 여기서 고른 주제, 브랜드의 위치를 사용하며, 나중에 모든 Prompts의 편집에서 변경할 수 있습니다.",
       "drop": ".xlsx 또는 .csv 파일을 끌어다 놓거나 클릭하여 찾아보세요",
       "perRow": "행당 Prompt 하나 · 최대 {max}행",
       "template": "템플릿 다운로드",
+      "topic": "주제",
+      "noTopic": "주제 없음",
+      "fileLabel": "파일 업로드",
+      "pasteLabel": "Prompt 붙여넣기",
+      "pastePlaceholder": "한 줄에 Prompt 하나",
+      "pasteHint": "최대 {max}줄",
       "chooseFile": ".xlsx 또는 .csv 파일을 선택하세요.",
       "unreadable": "파일을 읽을 수 없습니다. 올바른 .xlsx 또는 .csv 파일인지 확인하세요.",
       "counts": "<b>유효 {valid}건</b> · 중복 {duplicates, plural, other {#건}} · 오류 {errors, plural, other {#건}}",
       "inUse": "· Prompt 위치 {used} / {max} 사용 중",
       "truncated": "처음 {max}행만 읽었으며 {more}행은 제외되었습니다. 파일을 나누어 주세요.",
+      "truncatedLines": "처음 {max}줄만 읽었으며 {more}줄은 제외되었습니다.",
       "extraColumns": "Prompt 열만 읽으며 파일의 다른 열은 무시되었습니다.",
       "noneImportable": "가져올 수 있는 Prompts가 없습니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다.",
       "someImportable": "{total}개 중 {valid}개의 Prompts만 가져옵니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다. 나머지 {count, plural, other {#개 Prompt}}({row}행부터)는 가져오지 않습니다.",
@@ -17797,7 +17814,8 @@
       "blurbs": {
         "gsc": "검색어와 노출 데이터로 기회가 큰 Prompt를 찾아보세요.",
         "ga": "사용자 의도와 행동을 파악해 관련 Prompt를 찾아보세요.",
-        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요."
+        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요.",
+        "catalog": "카테고리와 인기 상품에 대한 구매 질문을 찾아요."
       },
       "hide": "데이터 소스 숨기기",
       "title": "더 똑똑한 Prompt 추천 켜기",
@@ -17808,6 +17826,8 @@
       "enabled": "사용 중",
       "syncing": "연결됨 · 첫 동기화 진행 중",
       "mapProperty": "속성 매핑",
+      "catalogName": "제품 카탈로그",
+      "addFeed": "피드 추가",
       "connect": "연결"
     },
     "volumeChart": {
@@ -19134,6 +19154,35 @@
       "appearances": "{count, plural, other {#회 노출}}",
       "brandAppearances": "{brand} • {count, plural, other {#회 노출}}",
       "viewPrompt": "Prompt 상세 보기"
+    },
+    "addFeed": {
+      "title": "제품 피드 추가",
+      "value": "가격, 재고, 제품 페이지가 AI 답변에 반영됩니다.",
+      "button": "피드 추가",
+      "askAdmin": "관리자와 매니저는 설정 › 연동에서 추가할 수 있습니다."
+    },
+    "noCards": {
+      "collecting": "답변을 수집하고 있습니다. 쇼핑 카드는 도착하는 대로 여기에 표시됩니다.",
+      "shelf": {
+        "title": "AI 진열대가 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변의 제품 자리 중 내 점유율과 진열대에 오른 내 제품입니다."
+      },
+      "categories": {
+        "title": "카테고리가 여기에 표시됩니다",
+        "description": "카탈로그의 각 카테고리와 진열대 점유율, 가장 강한 경쟁사입니다."
+      },
+      "products": {
+        "title": "제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 노출된 제품이며, 피드를 추가하면 카탈로그의 제품이 표시됩니다."
+      },
+      "readiness": {
+        "title": "준비 상태 체크리스트가 여기에 표시됩니다",
+        "description": "AI 쇼핑이 카탈로그와 피드에 필요로 하는 것과 각 수정의 시작점입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 경쟁사의 어떤 제품이 얼마나 자주 노출되는지 보여줍니다."
+      }
     }
   },
   "reports": {
@@ -21911,6 +21960,11 @@
       "siteTypeHint": "콘텐츠 편집기에서 제공하는 페이지 유형을 설정합니다: B2B SaaS의 경우 기능 및 비교 페이지, 전자상거래의 경우 제품 및 카테고리 페이지, B2C의 경우 목적지 및 도움말 페이지, 모바일 앱의 경우 기능, 요금제 및 도움말 페이지.",
       "siteTypeGuessed": "직접 선택할 때까지 업계 및 쇼핑 모드를 기반으로 추정됩니다.",
       "siteTypeDetected": "웹사이트에서 자동으로 감지되었습니다. 잘못된 경우 다른 유형을 선택하세요.",
+      "otherNames": "다른 이름",
+      "otherNamesPlaceholder": "예: Nike Inc., Nike Store",
+      "otherNamesHint": "AI가 브랜드를 부를 때 쓸 수 있는 이름(예: 법인 표기 없이). 쉼표로 구분하세요. 이 중 하나를 쓴 답변은 언급으로 집계됩니다.",
+      "recounting": "저장했습니다. 기존 답변을 새 이름으로 다시 집계하고 있습니다. 가시성은 몇 분 안에 업데이트됩니다.",
+      "recountFailed": "저장했지만 기존 답변을 다시 집계하지 못했습니다. 새 답변에는 새 이름이 적용됩니다.",
       "deleteWarning": "이 작업은 되돌릴 수 없습니다. 이 브랜드의 모든 데이터(인사이트, 콘텐츠, 경쟁사)가 영구적으로 삭제됩니다.",
       "confirmDelete": "확인을 위해 브랜드 이름을 입력하세요:",
       "deleteConfirmPlaceholder": "브랜드 이름",
