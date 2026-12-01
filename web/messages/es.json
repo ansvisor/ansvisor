@@ -19643,6 +19643,24 @@
       "requests": "Solicitudes"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Marcas",
+      "description": "El nombre, los dominios, el seguimiento, los competidores y las personas de cada marca.",
+      "breadcrumb": "Ruta de navegación",
+      "columns": {
+        "brand": "Marca",
+        "domain": "Dominio",
+        "market": "Mercado",
+        "prompts": "Prompts",
+        "status": "Estado",
+        "open": "Abrir"
+      },
+      "tracking": "En seguimiento",
+      "paused": "En pausa",
+      "open": "Abrir",
+      "openLabel": "Abrir la configuración de {name}",
+      "planLine": "{count} de {max, plural, one {# marca} other {# marcas}} de tu plan."
+    },
     "nav": {
       "label": "Secciones de ajustes",
       "back": "Ajustes",

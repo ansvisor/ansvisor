@@ -19620,6 +19620,24 @@
       "requests": "요청"
     },
     "chatSettings": "채팅",
+    "brandsSection": {
+      "title": "브랜드",
+      "description": "각 브랜드의 이름, 도메인, 추적, 경쟁사, 사람.",
+      "breadcrumb": "탐색 경로",
+      "columns": {
+        "brand": "브랜드",
+        "domain": "도메인",
+        "market": "시장",
+        "prompts": "Prompts",
+        "status": "상태",
+        "open": "열기"
+      },
+      "tracking": "추적 중",
+      "paused": "일시 중지됨",
+      "open": "열기",
+      "openLabel": "{name} 설정 열기",
+      "planLine": "플랜의 브랜드 {max}개 중 {count}개 사용 중."
+    },
     "nav": {
       "label": "설정 섹션",
       "back": "설정",

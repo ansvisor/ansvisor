@@ -24,6 +24,9 @@ import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
 import { LanguageTimeSection } from '@/components/settings/language-time-section';
 import { AppearanceSection } from '@/components/settings/appearance-section';
+import { BrandsSection, type BrandsSectionData } from '@/components/settings/brands-section';
+import { BRANDS_SETTINGS_PATH } from '@/lib/brand-path';
+import { useRouter } from '@/i18n/navigation';
 import { useCanManageMenus } from '@/components/providers/menu-access-provider';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { YourAccessSlot } from '@/components/chat-access/your-access-card';
@@ -63,13 +66,17 @@ import type { ExtensionSettingsKey } from '@/lib/extensions/access';
  * `extensionSection`: the address named an extension's section
  * (/dashboard/settings/x-<id>-<section>); it opens when that extension is on
  * for the workspace and the viewer may see it, else `section` does.
+ * `brands`: Settings › Brands' list, read on the server by its own page
+ * (settings/brands); Brands opened anywhere else goes to that page.
  */
 export function SettingsView({
   section,
   extensionSection,
+  brands,
 }: {
   section: SettingsSection;
   extensionSection?: ExtensionSettingsKey;
+  brands?: BrandsSectionData;
 }) {
   const t = useTranslations('settings');
   const tAuth = useTranslations('auth');
@@ -146,7 +153,19 @@ export function SettingsView({
   const membersRef = useRef<HTMLDivElement>(null);
   const tDots = useTranslations('settingsDots');
 
+  // Brands' list is read on its own page: picked here, or named by an older
+  // ?tab=brands, it opens there.
+  const router = useRouter();
+  const brandsElsewhere = active === 'brands' && !brands;
+  useEffect(() => {
+    if (brandsElsewhere) router.replace(BRANDS_SETTINGS_PATH);
+  }, [brandsElsewhere, router]);
+
   const show = (next: SettingsSection | ExtensionSettingsKey) => {
+    if (next === 'brands' && !brands) {
+      router.push(BRANDS_SETTINGS_PATH);
+      return;
+    }
     setActive(next);
     window.history.replaceState(null, '', settingsSectionPath(window.location.pathname, next));
   };
@@ -336,6 +355,9 @@ export function SettingsView({
 
           {/* Theme, sidebar and where a sign-in opens. */}
           {active === 'appearance' && <AppearanceSection />}
+
+          {/* Brands: each brand's row opens its settings (settings/brands/[id]). */}
+          {active === 'brands' && brands && <BrandsSection {...brands} />}
 
           {/* Organization */}
           {active === 'organization' && <OrganizationSection />}

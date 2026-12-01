@@ -19645,6 +19645,24 @@
       "requests": "Verzoeken"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Merken",
+      "description": "De naam, domeinen, tracking, concurrenten en personen van elk merk.",
+      "breadcrumb": "Kruimelpad",
+      "columns": {
+        "brand": "Merk",
+        "domain": "Domein",
+        "market": "Markt",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Openen"
+      },
+      "tracking": "Wordt gevolgd",
+      "paused": "Gepauzeerd",
+      "open": "Openen",
+      "openLabel": "Instellingen van {name} openen",
+      "planLine": "{count} van {max, plural, one {# merk} other {# merken}} in je abonnement."
+    },
     "nav": {
       "label": "Instellingensecties",
       "back": "Instellingen",

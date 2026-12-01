@@ -545,7 +545,7 @@ describe('QualityTab', () => {
     await render({
       ...read(result),
       trust: trustRead,
-      brandFactsPath: '/dashboard/brands/b1/settings?tab=facts',
+      brandFactsPath: '/dashboard/settings/brands/b1?tab=facts',
       todos: qualityTodos({
         eeat: score,
         author,
@@ -558,7 +558,7 @@ describe('QualityTab', () => {
     const row = rows.at(-1)!;
     expect(row.textContent).toContain('Approve 2 brand facts');
     expect(row.querySelector('a')!.getAttribute('href')).toBe(
-      '/dashboard/brands/b1/settings?tab=facts',
+      '/dashboard/settings/brands/b1?tab=facts',
     );
     const suggestion = [...container.querySelectorAll('li')].find((li) =>
       li.textContent?.includes('differs from brand facts'),

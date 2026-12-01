@@ -19250,6 +19250,24 @@
       "requests": "Requests"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Brands",
+      "description": "Each brand's name, domains, tracking, competitors and people.",
+      "breadcrumb": "Breadcrumb",
+      "columns": {
+        "brand": "Brand",
+        "domain": "Domain",
+        "market": "Market",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Open"
+      },
+      "tracking": "Tracking",
+      "paused": "Paused",
+      "open": "Open",
+      "openLabel": "Open {name}'s settings",
+      "planLine": "{count} of {max, plural, one {# brand} other {# brands}} on your plan."
+    },
     "nav": {
       "label": "Settings sections",
       "back": "Settings",

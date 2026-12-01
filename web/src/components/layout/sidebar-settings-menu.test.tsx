@@ -155,6 +155,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/roles-access', 'Team & access'],
       ['/dashboard/settings/menu-access', 'Menu accessNew'],
       ['/dashboard/settings/billing', 'Plans & billing'],
+      ['/dashboard/settings/brands', 'BrandsNew'],
       ['/dashboard/settings/integrations', 'Integrations'],
       ['/dashboard/settings/ai-providers', 'AI Providers'],
       ['/dashboard/settings/content', 'Content'],
@@ -193,6 +194,13 @@ describe('the sidebar on Settings', () => {
     const selfHost = items().map(([href]) => href);
     expect(selfHost).not.toContain('/dashboard/settings/billing');
     expect(selfHost).not.toContain('/dashboard/settings/ai-providers');
+  });
+
+  it("marks Brands on a brand's own settings page (Settings › Brands › a brand)", async () => {
+    nav.pathname = '/dashboard/settings/brands/b1';
+    await render();
+    expect(link('brands')?.getAttribute('aria-current')).toBe('page');
+    expect(link('billing')?.getAttribute('aria-current')).toBeNull();
   });
 
   it('marks the section shown, from the address, then as the page says', async () => {

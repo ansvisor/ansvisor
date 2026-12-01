@@ -15,6 +15,7 @@ import { siteTypeOf } from '@/lib/content/page-types';
 import { formatNumber } from '@/lib/format';
 import { getPlatformName, isNamedPlatform } from '@/lib/traffic-platforms';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { brandSettingsPath } from '@/lib/brand-path';
 
 /** An amount in its currency, in the app's number format; the code itself where it isn't one. */
 function money(value: number, currency: string): string {
@@ -62,7 +63,7 @@ export function ImpactConversions({
         <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
           {t('off')}{' '}
           <Link
-            href={`/dashboard/brands/${brandId}/settings?tab=tracking`}
+            href={brandSettingsPath(brandId, 'tracking')}
             className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             {t('turnOn')}

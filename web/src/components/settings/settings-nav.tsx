@@ -15,6 +15,7 @@ import {
   PenLine,
   Plug,
   Puzzle,
+  Store,
   SunMoon,
   Tag,
   UserRound,
@@ -41,8 +42,8 @@ export type SettingsNavGroupId = 'account' | 'workspace' | 'brandData' | 'chatAp
 /**
  * Settings' menu in groups, in this order (the redesign, 2026-11-30): yours
  * (Profile, Notifications, Language & time, Appearance), the workspace with
- * its people and bill, the brand's data and connections, then Chat and the
- * keys. Every section is in one group; Team is listed while the new Chat is
+ * its people and bill, the brands, their data and connections, then Chat and
+ * the keys. Every section is in one group; Team is listed while the new Chat is
  * off, Team & access while it is on.
  */
 export const SETTINGS_NAV_GROUPS: readonly {
@@ -53,7 +54,7 @@ export const SETTINGS_NAV_GROUPS: readonly {
   { id: 'workspace', sections: ['organization', 'team', 'roles-access', 'menu-access', 'billing'] },
   {
     id: 'brandData',
-    sections: ['integrations', 'ai-providers', 'content', 'authors', 'white-label'],
+    sections: ['brands', 'integrations', 'ai-providers', 'content', 'authors', 'white-label'],
   },
   { id: 'chatApi', sections: ['chat', 'api-keys'] },
 ];
@@ -69,6 +70,7 @@ export const SETTINGS_ICONS: Record<SettingsSection, { icon: Icon; motion: NavIc
   'roles-access': { icon: Users, motion: 'nudge' },
   'menu-access': { icon: Lock, motion: 'lift' },
   billing: { icon: CreditCard, motion: 'lift' },
+  brands: { icon: Store, motion: 'lift' },
   integrations: { icon: Plug, motion: 'plug' },
   'ai-providers': { icon: Cpu, motion: 'lift' },
   content: { icon: FileText, motion: 'write' },
@@ -93,7 +95,7 @@ export interface SettingsNavItem {
   dot: SettingsDot | null;
   /** Access requests waiting for an Admin (Team & access), 0 for none. */
   count: number;
-  /** Marked new: Menu access. */
+  /** Marked new: Menu access, Brands. */
   isNew: boolean;
 }
 
@@ -133,6 +135,7 @@ export function useSettingsNav(): SettingsNavGroup[] {
     'roles-access': t('nav.rolesAccess'),
     'menu-access': t('menuAccess.title'),
     billing: t('nav.billing'),
+    brands: t('brandsSection.title'),
     integrations: t('integrations'),
     'ai-providers': t('aiProviders'),
     content: t('content.title'),
@@ -160,7 +163,8 @@ export function useSettingsNav(): SettingsNavGroup[] {
         ...SETTINGS_ICONS[id],
         dot: place ? (dots[place] ?? null) : null,
         count: id === 'roles-access' ? pendingRequests : 0,
-        isNew: id === 'menu-access',
+        // Brands moved here from its own page (2026-12-01).
+        isNew: id === 'menu-access' || id === 'brands',
       };
     }),
   })).filter((group) => group.items.length > 0);

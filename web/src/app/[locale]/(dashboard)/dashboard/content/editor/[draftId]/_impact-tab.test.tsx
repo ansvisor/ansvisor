@@ -434,7 +434,7 @@ describe('the Live page tab', () => {
       await render();
       expect(section().textContent).toContain("Conversions aren't on for this brand");
       expect(section().querySelector('a')!.getAttribute('href')).toBe(
-        '/dashboard/brands/b1/settings?tab=tracking',
+        '/dashboard/settings/brands/b1?tab=tracking',
       );
       expect(section().querySelectorAll('.grid > div')).toHaveLength(3);
 

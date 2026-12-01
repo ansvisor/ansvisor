@@ -114,6 +114,10 @@ vi.mock('./_brand-facts-tab', () => ({
 // The client logo is _client-logo-card.test.tsx's.
 vi.mock('./_client-logo-card', () => ({ ClientLogoCard: () => null }));
 vi.mock('./_people-tab', () => ({ PeopleTab: () => null }));
+// Its breadcrumb and switcher have their own tests.
+vi.mock('./_brand-settings-header', () => ({
+  BrandSettingsHeader: ({ brand }: { brand: Brand }) => <h1 data-slot="header">{brand.name}</h1>,
+}));
 vi.mock('./_integrations-tab', () => ({ IntegrationsTab: () => null }));
 
 import { toast } from 'sonner';
@@ -679,6 +683,25 @@ describe('competitor types in brand settings', () => {
     expect(panel.textContent).toContain('Airline');
     expect(panel.querySelector('fieldset')!.disabled).toBe(true);
     expect(panel.querySelector('fieldset')!.contains(setType()[0])).toBe(true);
+    await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings in Settings › Brands', () => {
+  it('opens under its header, with no Topics or Prompts shortcuts', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    expect(container.querySelector('[data-slot="header"]')?.textContent).toBe('Acme');
+    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    expect(hrefs.filter((h) => /\/(topics|prompts)\b/.test(h))).toEqual([]);
     await act(async () => root.unmount());
   });
 });

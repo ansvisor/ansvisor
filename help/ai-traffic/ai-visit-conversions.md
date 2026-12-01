@@ -4,8 +4,8 @@ route: /dashboard/traffic
 keywords: [conversions, ai visit conversions, signups from ai, consent, shopify pixel, ask chat, revenue from ai, which pages bring customers]
 synonyms: [track leads from chatgpt, orders from ai, demo requests from ai, first touch]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -15,7 +15,7 @@ Google Analytics' key events say how many AI sessions converted. To see which pa
 
 ## Turn conversions on
 
-In **Brand Settings › Tracking**, under **Conversions from AI visits**, tick **Track conversions from AI visits** and choose **Consent**:
+On the brand's **Tracking** tab in **Settings › Brands**, under **Conversions from AI visits**, tick **Track conversions from AI visits** and choose **Consent**:
 
 - **Wait for the visitor's consent** (recommended): no journey is followed until your site says the visitor agreed. AI visits themselves are counted as before.
 - **Don't wait: our own banner covers it**: only if your cookie banner already asks for analytics storage, or where no consent is needed.
@@ -38,7 +38,7 @@ The visitor has to agree on the page the AI assistant sent them to: agreeing on 
 
 - A form with an email field counts as a signup on its own, once per page load. Contact and newsletter forms count too, unless you give them their own goal. Login forms don't count, and nothing typed in a form is sent.
 - Anything else, such as a thank-you page or a purchase, needs a conversion call from your site's own code.
-- On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** in **Brand Settings › Tracking** and add it in Shopify admin as a custom pixel.
+- On Shopify, orders come from a Customer events pixel. Copy it under **Shopify store** on the brand's **Tracking** tab in **Settings › Brands** and add it in Shopify admin as a custom pixel.
 
 ## Where you see the results
 

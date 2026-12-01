@@ -68,6 +68,16 @@ describe('White label (00429)', () => {
   });
 });
 
+describe('Brands (2026-12-01)', () => {
+  it('is a section everywhere, at its own address', () => {
+    expect(hasSettingsSection('brands', selfHost)).toBe(true);
+    expect(resolveSettingsSection('brands', cloud)).toBe('brands');
+    expect(settingsSectionPath('/tr/dashboard/settings/team', 'brands')).toBe(
+      '/tr/dashboard/settings/brands',
+    );
+  });
+});
+
 describe('settingsSectionPath', () => {
   it('keeps the locale prefix and replaces the section', () => {
     expect(settingsSectionPath('/dashboard/settings', 'team')).toBe('/dashboard/settings/team');

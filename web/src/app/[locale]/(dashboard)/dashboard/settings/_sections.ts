@@ -30,6 +30,10 @@ export const SETTINGS_SECTIONS = [
   'menu-access',
   // Settings › Chat (CHAT-20 §5): listed only while the new Chat is on.
   'chat',
+  // Brands (2026-12-01): every brand the person can see, each opening its own
+  // settings at /dashboard/settings/brands/<id>. Its pages are their own
+  // routes (settings/brands), not this list's [section] page.
+  'brands',
   // Connections and keys.
   'integrations',
   'ai-providers',

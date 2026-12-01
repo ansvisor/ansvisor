@@ -14,6 +14,7 @@ import {
 import { asService, planFactsOf } from './chat-facts';
 import { brandAllowed } from './data';
 import { lastReportedDay, sourcesOf } from './google-reads';
+import { brandSettingsPath } from '@/lib/brand-path';
 
 /**
  * What a brand has set up to measure customers and revenue from AI visits
@@ -33,9 +34,8 @@ const DAY_MS = 86_400_000;
 const GA_LOOKBACK_DAYS = 90;
 const BILLING_PATH = '/dashboard/settings/billing';
 
-/** Brand settings › Tracking: the tag, conversions, consent and the Shopify pixel. */
-export const trackingSettingsPath = (brandId: string) =>
-  `/dashboard/brands/${brandId}/settings?tab=tracking`;
+/** Settings › Brands › the brand › Tracking: the tag, conversions, consent and the Shopify pixel. */
+export const trackingSettingsPath = (brandId: string) => brandSettingsPath(brandId, 'tracking');
 
 export interface SetupStep {
   next_step: string;
