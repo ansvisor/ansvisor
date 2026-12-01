@@ -4071,7 +4071,7 @@
         "regulated page review"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4079,7 +4079,7 @@
         },
         {
           "heading": "The scores",
-          "text": "Quality scores the page from 0 to 100 on three things, each card saying what it scores:\n\n- **E-E-A-T**: who stands behind the page, such as its author and their experience.\n- **Trust**: sources, links and dated facts.\n- **Readability**: how easily it reads.\n\n80 and up is **Strong**, 60 to 79 **Can improve**, and under 60 **Needs work**. The header's **Quality** chip is the average of the three. The scores are Ansvisor's estimates from Google's published quality signals, not a Google score.\n\nIn **Before you publish**, **AI search readiness (Site Audit estimate)** is about where the page would score in Site Audit. It's a different score from Quality. See the Content Editor article.\n\nAt the bottom, **Site trust**, out of 5, comes from Site Audit's checks of your site, with **Fix in Site Audit** when some are missing."
+          "text": "Quality scores the page from 0 to 100 on three things, each card saying what it scores:\n\n- **E-E-A-T**: who stands behind the page, such as its author and their experience.\n- **Trust**: sources, links and dated facts.\n- **Readability**: how easily it reads.\n\n80 and up is **Strong**, 60 to 79 **Can improve**, and under 60 **Needs work**. The header's **Quality** chip is the average of the three. The scores are Ansvisor's estimates from Google's published quality signals, not a Google score.\n\nIn **Before you publish**, **AI search readiness (Site Audit estimate)** is about where the page would score in Site Audit. It's a different score from Quality. See the Content Editor article.\n\nAt the bottom, **Site trust**, out of 5 (4 for a brand with no authors), comes from Site Audit's checks of your site, with **Fix in Site Audit** when some are missing."
         },
         {
           "heading": "Without an author, and short sentences",
@@ -6965,6 +6965,11 @@
       "title": "Site Audit scores, opportunities and pages",
       "route": "/dashboard/audit",
       "keywords": [
+        "site trust",
+        "author pages",
+        "about page",
+        "contact page",
+        "editorial policy",
         "site score",
         "pages audited",
         "audit opportunities",
@@ -6988,7 +6993,7 @@
         "audit priority"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -7008,7 +7013,11 @@
         },
         {
           "heading": "Score over time",
-          "text": "**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. The chart needs audits on at least two days.\n\nWith the Content Editor's Quality on, a **Site trust** card, out of 5, reads your site's trust pages. It counts toward Quality's Trust, not the audit score."
+          "text": "**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. The chart needs audits on at least two days."
+        },
+        {
+          "heading": "Site trust",
+          "text": "With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.\n\nA missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.\n\nAuthor pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5."
         },
         {
           "heading": "Why a page is in Issues",
@@ -7184,6 +7193,14 @@
         {
           "heading": "Its views",
           "text": "A second row of tabs holds its views, as on the Mentions tab:\n\n- **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.\n- **Categories**: each category of your catalog, its shelf share and its rival.\n- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.\n- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.\n- **Competitors**: your competitors' products in AI answers."
+        },
+        {
+          "heading": "Reading a shelf",
+          "text": "Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter."
+        },
+        {
+          "heading": "Shelves of ideas, and what's counted",
+          "text": "Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.\n\nWhich brand a card is counted for follows your brand's names, other names, domains and competitors. After you change them in Settings, the stored cards are checked again within minutes. On **Competitors**, the counts come from every AI shopping answer tracked in the period, not from your product feed."
         },
         {
           "heading": "Filters, market and sources",

@@ -10123,7 +10123,7 @@
     "cancel": "取消",
     "auditsLeft": "本月剩余审计次数",
     "siteTrust": {
-      "title": "网站信任度 {score}/5",
+      "title": "网站信任度 {score}/{outOf}",
       "titleLoading": "网站信任度",
       "description": "读取自您的网站页面。计入内容编辑器质量评估中的信任度，而非此审计得分。",
       "checkAgain": "重新检查",
@@ -10136,6 +10136,7 @@
       "missingLabel": "缺失",
       "notAnswered": "您的网站未响应；几分钟后将再次检查。",
       "notAnsweredLabel": "未读取",
+      "notCountedLabel": "不计入",
       "open": "打开",
       "openLabel": "打开 {name}（新标签页）",
       "refreshFailed": "无法再次检查。上方读取结果仍然有效。",
@@ -10143,17 +10144,17 @@
         "about": {
           "name": "“关于我们”页面",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /about 添加说明您是谁以及您所做业务的页面。"
+          "missing": "在 {path} 添加说明您是谁以及您所做业务的页面。"
         },
         "contact": {
           "name": "“联系我们”页面",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /contact 添加包含联系方式的页面。"
+          "missing": "在 {path} 添加包含联系方式的页面。"
         },
         "editorial": {
           "name": "编辑政策",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /editorial-policy 或 /how-we-review 添加说明内容撰写与审核方式的页面。"
+          "missing": "在 {path} 添加说明内容撰写与审核方式的页面。"
         },
         "organizationSchema": {
           "name": "首页上的 Organization Schema",
@@ -10163,8 +10164,8 @@
         "authorPages": {
           "name": "作者页面",
           "ok": "{count, plural, other {全部 # 位作者均有专属页面。}}",
-          "missing": "未找到以下作者的页面：{names}。请为每位作者添加页面，例如 /authors/their-name。",
-          "noAuthors": "先在“设置 › 作者”中添加您的作者，然后在您的网站上为每位作者添加页面。"
+          "missing": "未找到以下作者的页面：{names}。请为每位作者添加页面，例如 {path}。",
+          "noAuthors": "此品牌尚未设置作者，因此不计入。请在<link>“设置 › 作者”</link>中选择默认作者。"
         }
       }
     },
@@ -13998,7 +13999,7 @@
         "needsAuthor": "页面设置作者后才会评分",
         "site": {
           "label": "网站信任度",
-          "score": "网站信任度 {score}/5",
+          "score": "网站信任度 {score}/{outOf}",
           "missing": "缺失项：{checks}",
           "fix": "在网站审计中修复"
         },
@@ -18718,6 +18719,11 @@
       "you": "您",
       "via": "通过 {place}",
       "absent": "您未在此货架上展示",
+      "ideas": {
+        "label": "是创意，不是产品",
+        "next": "撰写这一主题的指南，可以让您的产品出现在这条回答中。",
+        "create": "创建内容"
+      },
       "whyNot": {
         "yours": "您的商品，未在此展示",
         "link": "为什么不是您？",
@@ -19103,6 +19109,7 @@
     "compDistinctProducts": "不同产品数",
     "compSov": "购物 SOV",
     "compSummaryTitle": "竞争对手摘要",
+    "compSummaryNote": "基于此期间跟踪的所有 AI 购物回答统计，而非您的产品 Feed。",
     "competitorName": "竞争对手",
     "searchPrompts": "搜索 Prompt...",
     "drawerTimestamp": "时间戳",

@@ -80,6 +80,7 @@ import {
 import { sweepAutoAudits } from './lib/audit/auto-audit-sweep.js';
 import { PlanLimitError, getAiUsage, getSiteAuditQuotaStatus } from './lib/plan-guard.js';
 import { recountBrandCitations } from './lib/citation-recount.js';
+import { startShoppingCardRematch } from './lib/shopping-card-rematch.js';
 import supabaseAdmin from './config/supabase.js';
 import { getPlan, hasFeature, isCloud, isSubscriptionActive } from './config/plans.js';
 import { runGscSync } from './lib/gsc-sync.js';
@@ -885,6 +886,9 @@ app.post('/api/internal/recount-citations', async (req, res) => {
     return res.status(400).json({ success: false, message: 'brandId is required' });
   }
 
+  // A shopping card on the brand's shop is its own (00577): its cards are
+  // matched again with the domains as they are now, in the background.
+  startShoppingCardRematch(brandId);
   try {
     const result = await recountBrandCitations(brandId);
     return res.json({ success: true, ...result });
@@ -892,6 +896,25 @@ app.post('/api/internal/recount-citations', async (req, res) => {
     req.log.error({ err, brandId }, 'internal recount-citations error');
     return res.status(500).json({ success: false, message: err.message });
   }
+});
+
+// --- Internal shopping-card rematch endpoint (CRON_SECRET auth, called by the
+// web layer after a brand's settings are saved or its competitors change) ---
+// Matches the brand's stored shopping cards again to the brand, a competitor
+// or neither, in the background (lib/shopping-card-rematch.js, 00577): a card
+// stored under an old name or before a competitor was added keeps its match
+// otherwise. Answers 202 at once.
+app.post('/api/internal/rematch-shopping-cards', (req, res) => {
+  const secret = req.headers.authorization?.replace('Bearer ', '');
+  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+  const { brandId } = req.body || {};
+  if (typeof brandId !== 'string' || !/^[0-9a-f-]{36}$/i.test(brandId)) {
+    return res.status(400).json({ success: false, message: 'brandId is required' });
+  }
+  const { started } = startShoppingCardRematch(brandId);
+  return res.status(202).json({ success: true, started, queued: !started });
 });
 
 // --- Internal trigger-tracking endpoint (routes/internal-trigger-tracking.js) ---

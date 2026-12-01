@@ -10179,7 +10179,7 @@
     "cancel": "Annuler",
     "auditsLeft": "audits restants ce mois-ci",
     "siteTrust": {
-      "title": "Confiance du site {score}/5",
+      "title": "Confiance du site {score}/{outOf}",
       "titleLoading": "Confiance du site",
       "description": "Détecté à partir des pages de votre site. Pris en compte dans la Confiance de la Qualité de l'éditeur de contenu, et non dans ce score d'audit.",
       "checkAgain": "Vérifier à nouveau",
@@ -10192,6 +10192,7 @@
       "missingLabel": "manquant",
       "notAnswered": "Votre site n'a pas répondu ; nouvelle vérification dans quelques minutes.",
       "notAnsweredLabel": "non analysé",
+      "notCountedLabel": "non compté",
       "open": "Ouvrir",
       "openLabel": "Ouvrir la page {name} (nouvel onglet)",
       "refreshFailed": "Impossible de vérifier à nouveau. L'analyse ci-dessus reste valable.",
@@ -10199,17 +10200,17 @@
         "about": {
           "name": "Page À propos",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page qui présente qui vous êtes et ce que vous faites, à l'adresse /about."
+          "missing": "Ajoutez une page qui présente qui vous êtes et ce que vous faites, à l'adresse {path}."
         },
         "contact": {
           "name": "Page de contact",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page expliquant comment vous contacter, à l'adresse /contact."
+          "missing": "Ajoutez une page expliquant comment vous contacter, à l'adresse {path}."
         },
         "editorial": {
           "name": "Ligne éditoriale",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page expliquant comment vous rédigez et vérifiez le contenu, à l'adresse /editorial-policy ou /how-we-review."
+          "missing": "Ajoutez une page expliquant comment vous rédigez et vérifiez le contenu, à l'adresse {path}."
         },
         "organizationSchema": {
           "name": "Schéma Organization sur la page d'accueil",
@@ -10219,8 +10220,8 @@
         "authorPages": {
           "name": "Pages des auteurs",
           "ok": "{count, plural, one {Votre auteur a une page.} other {Tous les # auteurs ont une page.}}",
-          "missing": "Aucune page trouvée pour : {names}. Ajoutez-en une pour chacun, comme /authors/leur-nom.",
-          "noAuthors": "Ajoutez vos auteurs dans Paramètres › Auteurs, puis une page pour chacun sur votre site."
+          "missing": "Aucune page trouvée pour : {names}. Ajoutez-en une pour chacun, comme {path}.",
+          "noAuthors": "Aucun auteur défini pour cette marque : ce point n'est pas compté. Choisissez son auteur par défaut dans <link>Paramètres › Auteurs</link>."
         }
       }
     },
@@ -14054,7 +14055,7 @@
         "needsAuthor": "Évalué dès que la page a un auteur",
         "site": {
           "label": "Confiance du site",
-          "score": "Confiance du site {score}/5",
+          "score": "Confiance du site {score}/{outOf}",
           "missing": "Manquant : {checks}",
           "fix": "Corriger dans l'Audit du site"
         },
@@ -18774,6 +18775,11 @@
       "you": "Vous",
       "via": "via {place}",
       "absent": "Vous n'êtes pas dans cette sélection",
+      "ideas": {
+        "label": "Des idées, pas des produits",
+        "next": "Un guide sur ce sujet peut faire apparaître vos produits dans cette réponse.",
+        "create": "Créer du contenu"
+      },
       "whyNot": {
         "yours": "Les vôtres, absents d'ici",
         "link": "Pourquoi pas vous ?",
@@ -19159,6 +19165,7 @@
     "compDistinctProducts": "Produits distincts",
     "compSov": "Part de voix Shopping",
     "compSummaryTitle": "Résumé des concurrents",
+    "compSummaryNote": "Calculé sur toutes les réponses d'achat de l'IA suivies sur cette période, pas sur votre flux de produits.",
     "competitorName": "Concurrent",
     "searchPrompts": "Rechercher des prompts...",
     "drawerTimestamp": "Horodatage",

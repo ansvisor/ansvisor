@@ -10150,7 +10150,7 @@
     "cancel": "취소",
     "auditsLeft": "이번 달 남은 감사 횟수",
     "siteTrust": {
-      "title": "사이트 신뢰도 {score}/5",
+      "title": "사이트 신뢰도 {score}/{outOf}",
       "titleLoading": "사이트 신뢰도",
       "description": "사이트 페이지에서 확인한 정보입니다. 이 감사 점수가 아닌 콘텐츠 에디터 품질의 신뢰도에 반영됩니다.",
       "checkAgain": "다시 확인",
@@ -10163,6 +10163,7 @@
       "missingLabel": "누락됨",
       "notAnswered": "사이트에서 응답하지 않았습니다. 몇 분 후에 다시 확인합니다.",
       "notAnsweredLabel": "확인 안 됨",
+      "notCountedLabel": "계산 제외",
       "open": "열기",
       "openLabel": "{name} 열기(새 탭)",
       "refreshFailed": "다시 확인할 수 없습니다. 위의 확인 결과가 유지됩니다.",
@@ -10170,17 +10171,17 @@
         "about": {
           "name": "회사 소개 페이지",
           "ok": "사이트에서 발견되었습니다.",
-          "missing": "/about 경로에 회사 소개 및 주요 업무를 설명하는 페이지를 추가하세요."
+          "missing": "{path} 경로에 회사 소개 및 주요 업무를 설명하는 페이지를 추가하세요."
         },
         "contact": {
           "name": "문의 페이지",
           "ok": "사이트에서 확인되었습니다.",
-          "missing": "/contact 경로에 연락처 정보를 담은 페이지를 추가하세요."
+          "missing": "{path} 경로에 연락처 정보를 담은 페이지를 추가하세요."
         },
         "editorial": {
           "name": "편집 정책",
           "ok": "사이트에서 확인되었습니다.",
-          "missing": "/editorial-policy 또는 /how-we-review 경로에 콘텐츠 작성 및 검토 방식을 설명하는 페이지를 추가하세요."
+          "missing": "{path} 경로에 콘텐츠 작성 및 검토 방식을 설명하는 페이지를 추가하세요."
         },
         "organizationSchema": {
           "name": "홈페이지 Organization 스키마",
@@ -10190,8 +10191,8 @@
         "authorPages": {
           "name": "작성자 페이지",
           "ok": "{count, plural, other {작성자 #명 모두 페이지가 있습니다.}}",
-          "missing": "다음에 대한 페이지를 찾을 수 없음: {names}. /authors/작성자이름과 같이 각각의 페이지를 추가하세요.",
-          "noAuthors": "설정 › 작성자에서 작성자를 추가한 후, 사이트에 각 작성자의 페이지를 만드세요."
+          "missing": "다음에 대한 페이지를 찾을 수 없음: {names}. {path} 같이 각각의 페이지를 추가하세요.",
+          "noAuthors": "이 브랜드에 설정된 작성자가 없어 계산에 포함되지 않습니다. <link>설정 › 작성자</link>에서 기본 작성자를 선택하세요."
         }
       }
     },
@@ -14025,7 +14026,7 @@
         "needsAuthor": "작성자가 지정되면 점수가 계산됩니다",
         "site": {
           "label": "사이트 신뢰도",
-          "score": "사이트 신뢰도 {score}/5",
+          "score": "사이트 신뢰도 {score}/{outOf}",
           "missing": "누락 항목: {checks}",
           "fix": "사이트 감사에서 해결하기"
         },
@@ -18745,6 +18746,11 @@
       "you": "나",
       "via": "{place} 경유",
       "absent": "이 진열대에 제품이 없습니다",
+      "ideas": {
+        "label": "제품이 아닌 아이디어",
+        "next": "이 주제에 대한 가이드가 있으면 이 답변에 제품이 표시될 수 있습니다.",
+        "create": "콘텐츠 만들기"
+      },
       "whyNot": {
         "yours": "보유 중, 여기에 없음",
         "link": "왜 제외되었을까요?",
@@ -19130,6 +19136,7 @@
     "compDistinctProducts": "개별 제품 수",
     "compSov": "쇼핑 SOV",
     "compSummaryTitle": "경쟁사 요약",
+    "compSummaryNote": "이 기간에 추적한 모든 AI 쇼핑 답변을 기준으로 집계하며, 제품 피드 기준이 아닙니다.",
     "competitorName": "경쟁사",
     "searchPrompts": "Prompts 검색...",
     "drawerTimestamp": "타임스탬프",

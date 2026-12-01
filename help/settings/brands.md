@@ -19,4 +19,4 @@ Your brands and their settings are in **Settings › Brands**, the first section
 
 ## A brand's settings
 
-A brand opens with **Brands › its name** at the top. Click **Brands** to go back, or use the switcher beside the name to open another brand's settings. The tabs are as before: **General**, **Domains**, **Tracking**, **Competitors**, **Brand facts** where it's on, **Integrations**, **People** and **Danger zone**. Admins and managers change them; only admins delete a brand. Topics and prompts are on the **Prompts** page.
+A brand opens with **Brands › its name** at the top. Click **Brands** to go back, or use the switcher beside the name to open another brand's settings. The tabs are as before: **General**, **Domains**, **Tracking**, **Competitors**, **Brand facts** where it's on, **Integrations**, **People** and **Danger zone**. Admins and managers change them; only admins delete a brand. Saving **General**, or changing the brand's domains or competitors, also checks its stored AI shopping cards again, so **Visibility › Products** shows your products under the names you saved. Topics and prompts are on the **Prompts** page.

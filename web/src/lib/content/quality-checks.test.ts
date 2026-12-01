@@ -248,6 +248,21 @@ describe('trust (Phase 1: figures and links)', () => {
     // Alone, the site's 5 points would be the whole of the page's Trust.
     expect(run('<p>No figures here.</p>').score).toBeNull();
   });
+
+  it("scores the site's trust out of 4 when author pages don't apply (a brand with no authors)", () => {
+    const result = trust({
+      blocks: blocks('<p>Up 40% (<a href="https://src.example/">source</a>).</p>'),
+      links: new Map(),
+      brandDomains: ['acme.com'],
+      siteTrust: { score: 4, checks: { authorPages: { authors: [] } } },
+      now: NOW,
+    });
+    expect(result.checks).toContainEqual({
+      id: 'siteTrust',
+      points: TRUST_WEIGHTS.siteTrust,
+      max: TRUST_WEIGHTS.siteTrust,
+    });
+  });
 });
 
 describe('Your input (Phase 2, CE-048)', () => {
