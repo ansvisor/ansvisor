@@ -19155,6 +19155,35 @@
       "appearances": "{count, plural, one {# apparizione} other {# apparizioni}}",
       "brandAppearances": "{brand} • {count, plural, one {# apparizione} other {# apparizioni}}",
       "viewPrompt": "Visualizza dettagli del Prompt"
+    },
+    "addFeed": {
+      "title": "Aggiungi il tuo feed di prodotti",
+      "value": "I tuoi prezzi, le scorte e le pagine prodotto nelle risposte dell'IA.",
+      "button": "Aggiungi feed",
+      "askAdmin": "Gli amministratori e i gestori possono aggiungerlo in Impostazioni › Integrazioni."
+    },
+    "noCards": {
+      "collecting": "Stiamo raccogliendo le risposte. Le schede di shopping compaiono qui man mano che arrivano.",
+      "shelf": {
+        "title": "La tua vetrina IA comparirà qui",
+        "description": "La tua quota degli spazi prodotto nelle risposte shopping dell'IA e quali dei tuoi prodotti sono finiti in vetrina."
+      },
+      "categories": {
+        "title": "Le tue categorie compariranno qui",
+        "description": "Ogni categoria del tuo catalogo, la sua quota scaffale e il principale rivale."
+      },
+      "products": {
+        "title": "I tuoi prodotti compariranno qui",
+        "description": "I prodotti mostrati dalle risposte shopping dell'IA, o quelli del tuo catalogo dopo aver aggiunto il feed."
+      },
+      "readiness": {
+        "title": "La tua checklist di idoneità comparirà qui",
+        "description": "Cosa serve allo shopping IA dal tuo catalogo e dal feed, e da dove parte ogni correzione."
+      },
+      "competitors": {
+        "title": "I prodotti dei tuoi competitor compariranno qui",
+        "description": "Quali prodotti dei tuoi competitor mostrano le risposte shopping dell'IA, e con quale frequenza."
+      }
     }
   },
   "reports": {

@@ -19159,6 +19159,35 @@
       "appearances": "{count, plural, one {# apparition} other {# apparitions}}",
       "brandAppearances": "{brand} • {count, plural, one {# apparition} other {# apparitions}}",
       "viewPrompt": "Voir les détails du Prompt"
+    },
+    "addFeed": {
+      "title": "Ajoutez votre flux de produits",
+      "value": "Vos prix, votre stock et vos pages produits dans les réponses de l'IA.",
+      "button": "Ajouter un flux",
+      "askAdmin": "Les administrateurs et gestionnaires peuvent l'ajouter dans Paramètres › Intégrations."
+    },
+    "noCards": {
+      "collecting": "Les réponses sont en cours de collecte. Les fiches produits s'affichent ici dès leur arrivée.",
+      "shelf": {
+        "title": "Votre rayon IA s'affichera ici",
+        "description": "Votre part des emplacements produits dans les réponses shopping de l'IA, et lesquels de vos produits sont en rayon."
+      },
+      "categories": {
+        "title": "Vos catégories s'afficheront ici",
+        "description": "Chaque catégorie de votre catalogue, sa part de linéaire et son principal concurrent."
+      },
+      "products": {
+        "title": "Vos produits s'afficheront ici",
+        "description": "Les produits montrés par les réponses shopping de l'IA, ou ceux de votre catalogue une fois votre flux ajouté."
+      },
+      "readiness": {
+        "title": "Votre liste de préparation s'affichera ici",
+        "description": "Ce dont le shopping IA a besoin de votre catalogue et de votre flux, et où commence chaque correction."
+      },
+      "competitors": {
+        "title": "Les produits de vos concurrents s'afficheront ici",
+        "description": "Quels produits de vos concurrents les réponses shopping de l'IA montrent, et à quelle fréquence."
+      }
     }
   },
   "reports": {

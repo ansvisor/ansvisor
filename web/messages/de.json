@@ -19159,6 +19159,35 @@
       "appearances": "{count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "brandAppearances": "{brand} • {count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "viewPrompt": "Prompt-Details anzeigen"
+    },
+    "addFeed": {
+      "title": "Produkt-Feed hinzufügen",
+      "value": "Ihre Preise, Ihr Lagerbestand und Ihre Produktseiten in KI-Antworten.",
+      "button": "Feed hinzufügen",
+      "askAdmin": "Admins und Manager können ihn unter Einstellungen › Integrationen hinzufügen."
+    },
+    "noCards": {
+      "collecting": "Antworten werden gesammelt. Shopping-Cards erscheinen hier, sobald sie eintreffen.",
+      "shelf": {
+        "title": "Ihr KI-Regal erscheint hier",
+        "description": "Ihr Anteil an den Produktplätzen in KI-Shopping-Antworten und welche Ihrer Produkte ins Regal kamen."
+      },
+      "categories": {
+        "title": "Ihre Kategorien erscheinen hier",
+        "description": "Jede Kategorie Ihres Katalogs, ihr Regalanteil und ihr stärkster Wettbewerber."
+      },
+      "products": {
+        "title": "Ihre Produkte erscheinen hier",
+        "description": "Die Produkte, die KI-Shopping-Antworten zeigten, oder die Produkte Ihres Katalogs, sobald Ihr Feed hinzugefügt ist."
+      },
+      "readiness": {
+        "title": "Ihre Bereitschafts-Checkliste erscheint hier",
+        "description": "Was KI-Shopping von Ihrem Katalog und Feed braucht und wo jede Korrektur beginnt."
+      },
+      "competitors": {
+        "title": "Die Produkte Ihrer Wettbewerber erscheinen hier",
+        "description": "Welche Produkte Ihrer Wettbewerber KI-Shopping-Antworten zeigen und wie oft."
+      }
     }
   },
   "reports": {

@@ -19155,6 +19155,35 @@
       "appearances": "{count, plural, one {# vermelding} other {# vermeldingen}}",
       "brandAppearances": "{brand} • {count, plural, one {# vermelding} other {# vermeldingen}}",
       "viewPrompt": "Promptdetails bekijken"
+    },
+    "addFeed": {
+      "title": "Voeg uw productfeed toe",
+      "value": "Uw prijzen, voorraad en productpagina's in AI-antwoorden.",
+      "button": "Feed toevoegen",
+      "askAdmin": "Beheerders en managers kunnen hem toevoegen via Instellingen › Integraties."
+    },
+    "noCards": {
+      "collecting": "Antwoorden worden verzameld. Shopping cards verschijnen hier zodra ze binnenkomen.",
+      "shelf": {
+        "title": "Uw AI-schap verschijnt hier",
+        "description": "Uw aandeel in de productplekken in AI-shoppingantwoorden en welke van uw producten in het schap kwamen."
+      },
+      "categories": {
+        "title": "Uw categorieën verschijnen hier",
+        "description": "Elke categorie van uw catalogus, het schapaandeel en de grootste concurrent."
+      },
+      "products": {
+        "title": "Uw producten verschijnen hier",
+        "description": "De producten die AI-shoppingantwoorden toonden, of de producten uit uw catalogus zodra uw feed is toegevoegd."
+      },
+      "readiness": {
+        "title": "Uw gereedheidschecklist verschijnt hier",
+        "description": "Wat AI-shopping nodig heeft van uw catalogus en feed, en waar elke oplossing begint."
+      },
+      "competitors": {
+        "title": "De producten van uw concurrenten verschijnen hier",
+        "description": "Welke producten van uw concurrenten AI-shoppingantwoorden tonen, en hoe vaak."
+      }
     }
   },
   "reports": {

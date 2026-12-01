@@ -19106,6 +19106,35 @@
       "appearances": "{count, plural, other {# 次出现}}",
       "brandAppearances": "{brand} • {count, plural, other {# 次出现}}",
       "viewPrompt": "查看 Prompt 详情"
+    },
+    "addFeed": {
+      "title": "添加产品 Feed",
+      "value": "让 AI 回答中出现您的价格、库存和产品页面。",
+      "button": "添加 Feed",
+      "askAdmin": "管理员和经理可以在设置 › 集成中添加。"
+    },
+    "noCards": {
+      "collecting": "正在收集回答。购物卡片到达后会显示在这里。",
+      "shelf": {
+        "title": "您的 AI 货架将显示在这里",
+        "description": "您在 AI 购物回答商品位中的份额，以及哪些产品上了货架。"
+      },
+      "categories": {
+        "title": "您的类别将显示在这里",
+        "description": "产品目录中的每个类别、其货架份额和最强竞对。"
+      },
+      "products": {
+        "title": "您的产品将显示在这里",
+        "description": "AI 购物回答展示过的产品；添加 Feed 后，显示产品目录中的产品。"
+      },
+      "readiness": {
+        "title": "您的就绪清单将显示在这里",
+        "description": "AI 购物对产品目录和 Feed 的要求，以及每项修复从哪里开始。"
+      },
+      "competitors": {
+        "title": "竞对的产品将显示在这里",
+        "description": "AI 购物回答展示了竞对的哪些产品，以及展示频率。"
+      }
     }
   },
   "reports": {
