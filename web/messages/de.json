@@ -11281,7 +11281,11 @@
       "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts.",
       "trackTopicTitle": "Die Prompts zu „{topic}“ tracken",
       "trackPromptTitle": "„{prompt}“ tracken",
-      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}"
+      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}",
+      "hide": "Vorschläge ausblenden",
+      "show": "Vorschläge anzeigen",
+      "hideFailed": "Die Vorschläge konnten nicht ausgeblendet werden. Versuchen Sie es erneut.",
+      "showFailed": "Die Vorschläge konnten nicht angezeigt werden. Versuchen Sie es erneut."
     },
     "opportunities": {
       "title": "Chancen",

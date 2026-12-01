@@ -11279,7 +11279,11 @@
       "createContentHint": "Escreve uma sugestão de conteúdo para este tópico a partir das respostas que seus prompts monitorados recebem.",
       "trackTopicTitle": "Monitore os prompts de “{topic}”",
       "trackPromptTitle": "Monitore “{prompt}”",
-      "untracked": "{count, plural, one {# prompt que você não monitora} other {# prompts que você não monitora}}"
+      "untracked": "{count, plural, one {# prompt que você não monitora} other {# prompts que você não monitora}}",
+      "hide": "Ocultar sugestões",
+      "show": "Mostrar sugestões",
+      "hideFailed": "Não foi possível ocultar as sugestões. Tente novamente.",
+      "showFailed": "Não foi possível mostrar as sugestões. Tente novamente."
     },
     "opportunities": {
       "title": "Oportunidades",

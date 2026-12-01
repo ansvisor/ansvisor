@@ -11262,7 +11262,11 @@
       "createContentHint": "يكتب اقتراح محتوى لهذا الموضوع من الإجابات التي تحصل عليها الـ Prompts المتتبعة فيه.",
       "trackTopicTitle": "تتبّع Prompts موضوع «{topic}»",
       "trackPromptTitle": "تتبّع «{prompt}»",
-      "untracked": "{count, plural, zero {# Prompt لا تتتبعه} one {Prompt واحد لا تتتبعه} two {Promptان لا تتتبعهما} few {# Prompts لا تتتبعها} many {# Prompt لا تتتبعه} other {# Prompt لا تتتبعه}}"
+      "untracked": "{count, plural, zero {# Prompt لا تتتبعه} one {Prompt واحد لا تتتبعه} two {Promptان لا تتتبعهما} few {# Prompts لا تتتبعها} many {# Prompt لا تتتبعه} other {# Prompt لا تتتبعه}}",
+      "hide": "إخفاء الاقتراحات",
+      "show": "إظهار الاقتراحات",
+      "hideFailed": "تعذّر إخفاء الاقتراحات. حاول مرة أخرى.",
+      "showFailed": "تعذّر إظهار الاقتراحات. حاول مرة أخرى."
     },
     "opportunities": {
       "title": "الفرص",

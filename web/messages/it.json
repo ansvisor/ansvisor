@@ -11277,7 +11277,11 @@
       "createContentHint": "Scrive un suggerimento di contenuto per questo argomento dalle risposte che ricevono i suoi Prompt monitorati.",
       "trackTopicTitle": "Monitora i Prompt di «{topic}»",
       "trackPromptTitle": "Monitora «{prompt}»",
-      "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}"
+      "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}",
+      "hide": "Nascondi suggerimenti",
+      "show": "Mostra suggerimenti",
+      "hideFailed": "Impossibile nascondere i suggerimenti. Riprova.",
+      "showFailed": "Impossibile mostrare i suggerimenti. Riprova."
     },
     "opportunities": {
       "title": "Opportunità",

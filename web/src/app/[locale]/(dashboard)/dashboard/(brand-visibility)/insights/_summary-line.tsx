@@ -2,7 +2,7 @@
 
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Copy } from 'lucide-react';
+import { Copy, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
@@ -32,12 +32,16 @@ import {
  * shows what moved, the Visibility change and the platforms that moved most,
  * as the score and the rank are the cards' and the goal's right there. Ask
  * why and Copy still take the whole line, the score and the rank included.
+ *
+ * `full`, while the person has hidden the band, shows the whole line as it
+ * was before the band: the score and the rank too, each with its label.
  */
 export function SummaryLine({
   since,
+  full = false,
   className,
   ...props
-}: SummaryInput & { since?: string; className?: string }) {
+}: SummaryInput & { since?: string; full?: boolean; className?: string }) {
   const t = useTranslations('insights.summary');
   const tCompare = useTranslations('insights.compare');
   const input = { ...props, locale: useLocale() };
@@ -51,6 +55,7 @@ export function SummaryLine({
   // out (the change and a low sample stay); a mover's "Up most:" is read out
   // to a screen reader, its sign and colour say it on screen.
   const shown = facts.flatMap((fact) => {
+    if (full) return [{ ...fact, labelled: false }];
     if (fact.key === 'rank') return [];
     if (fact.key === 'visibility') {
       const moved = fact.parts.slice(2);
@@ -73,8 +78,13 @@ export function SummaryLine({
     <section
       aria-label={t('label')}
       data-slot="since-line"
-      className={cn('flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[13px]', className)}
+      className={cn(
+        'flex flex-wrap items-center gap-x-2.5 gap-y-1.5',
+        full ? 'text-[13.5px]' : 'text-[13px]',
+        className,
+      )}
     >
+      {full && <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
       {since && shown.length > 0 && <span className="text-muted-foreground">{since}</span>}
       {shown.map((fact, i) => (
         <Fragment key={fact.key}>

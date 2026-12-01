@@ -10912,7 +10912,11 @@
       "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get.",
       "trackTopicTitle": "Track the “{topic}” prompts",
       "trackPromptTitle": "Track “{prompt}”",
-      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}"
+      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}",
+      "hide": "Hide suggestions",
+      "show": "Show suggestions",
+      "hideFailed": "Couldn't hide the suggestions. Try again.",
+      "showFailed": "Couldn't show the suggestions. Try again."
     },
     "opportunities": {
       "title": "Opportunities",

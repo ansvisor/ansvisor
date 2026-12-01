@@ -11269,7 +11269,11 @@
       "createContentHint": "Bu konunun takip edilen prompt'larının aldığı yanıtlardan bir içerik önerisi yazar.",
       "trackTopicTitle": "“{topic}” prompt'larını takip edin",
       "trackPromptTitle": "“{prompt}” prompt'unu takip edin",
-      "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}"
+      "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}",
+      "hide": "Önerileri gizle",
+      "show": "Önerileri göster",
+      "hideFailed": "Öneriler gizlenemedi. Tekrar deneyin.",
+      "showFailed": "Öneriler gösterilemedi. Tekrar deneyin."
     },
     "opportunities": {
       "title": "Fırsatlar",
