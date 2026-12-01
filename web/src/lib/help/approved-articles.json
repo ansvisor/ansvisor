@@ -6114,6 +6114,8 @@
       "route": "/dashboard/settings/api-keys",
       "keywords": [
         "mcp",
+        "rate limit",
+        "too many requests",
         "mcp server",
         "connect ai apps",
         "api key",
@@ -6140,7 +6142,7 @@
         "disconnect app"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -6197,6 +6199,10 @@
         {
           "heading": "When the plan has ended",
           "text": "On Ansvisor Cloud, a workspace without an active plan is read-only. Its API keys keep working for reading, but every change is refused until an admin chooses a plan in **Settings › Billing**. Retrying doesn't help. New API keys can still be created; on a read-only workspace they only read.\n\nApps connected by signing in stay connected, but Ansvisor answers every request, reads too, by saying the plan has ended, so the assistant can tell you why. They work again once an admin chooses a plan. A self-hosted instance is never read-only."
+        },
+        {
+          "heading": "Too many requests",
+          "text": "Each API key, and each app you connected by signing in, may make 120 requests a minute to Ansvisor. Each one has its own count, so two keys of the same person don't share it.\n\nOver the limit, Ansvisor refuses the request before anything runs and says how long to wait, for example \"Too many requests: this connection may make 120 requests a minute to Ansvisor. Try again in 42 seconds.\" The assistant can tell you that and try again after the wait. Nothing was changed by the refused request.\n\nA self-hosted admin can raise, lower or switch off the limit in the instance's environment variables."
         },
         {
           "heading": "Revoke a key",
