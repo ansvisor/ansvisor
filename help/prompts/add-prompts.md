@@ -4,8 +4,8 @@ route: /dashboard/prompts/tracked
 keywords: [add prompt, bulk import, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-11-18
-last_checked: 2026-11-18
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -33,7 +33,7 @@ To get prompts for chosen topics, click **By topic**, pick topics, and Ansvisor 
 
 ## When the first results come
 
-A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**.
+A prompt has no results until it is first asked. **Add prompt**, **Bulk import** and **Add selected** start right away when they can, and every Visibility tab counts the answers within a minute of their arrival. A prompt added from suggestions, or one whose analysis couldn't start, gets its first results with the next daily run. Until then, for its first two days, its row says **Within 24h**. To ask sooner, admins and managers click **Track now** on **Tracked Prompts**.
 
 ## What counts on your plan
 
