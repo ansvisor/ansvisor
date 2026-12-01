@@ -1,0 +1,64 @@
+/**
+ * Buying questions in brand setup for an online store.
+ *
+ * Setting up www.lacoste.com.tr (1 Dec 2026), the topics and prompts setup
+ * suggested were mostly informational (outfit ideas, care, fabric quality),
+ * so few answers compared brands, and a store is chosen in the answers that
+ * do. For an online store, at least a third of the topics
+ * (/topics/suggest) and of the prompts (/prompts/from-topics) are now
+ * buying questions: the best brands for a product, X vs Y, under a budget,
+ * where to buy an original, which model to choose. Generic, without the
+ * brand's own name, in the brand's language; the other rules stay.
+ */
+
+/** The kinds of buying question, the same for topics and prompts. */
+const BUYING_KINDS = `- the best brands for a product ("best polo shirt brands for men")
+- comparisons between two product types or two rival brands ("cotton vs linen shirts")
+- a product under a budget ("men's sneakers under [budget]")
+- where to buy original or authentic products ("where to buy original leather bags")
+- which model or product to choose for a need ("which running shoes for flat feet")`;
+
+/**
+ * How sure setup is that the brand is an online store, from the site type
+ * the web sends (00379): 'yes' when its site was detected as a store
+ * ('ecommerce'), 'maybe' when no type is known yet (setup asks for topics
+ * while the home page is still being read, so the research, which looks at
+ * the site, decides), null for any other kind of site.
+ */
+export function onlineStoreSignal(siteType) {
+  if (siteType === 'ecommerce') return 'yes';
+  return siteType ? null : 'maybe';
+}
+
+/** The research prompt's rule for an online store's topics; '' when there is none. */
+export function buyingTopicsRule({ store, brandName, langName }) {
+  if (store !== 'yes' && store !== 'maybe') return '';
+  const lead =
+    store === 'yes'
+      ? `ONLINE STORE: "${brandName}" sells products online, so at least a third of the topics must be BUYING topics`
+      : `ONLINE STORE: if your research shows "${brandName}" sells products online through its own store (product pages and a checkout), at least a third of the topics must be BUYING topics`;
+  const otherwise = store === 'maybe' ? `\nIf it doesn't sell online, ignore this rule.` : '';
+  return `
+${lead}: what a shopper asks an AI assistant right before buying, where the answer compares brands and stores. For example:
+${BUYING_KINDS}
+Keep them generic: never the name "${brandName}". Write them in ${langName}, as shoppers there would ask.${otherwise}
+`;
+}
+
+/** The structuring step's line, so the buying topics the research found are kept. */
+export function buyingTopicsKeepRule(store) {
+  if (store === 'yes') {
+    return ` This brand is an online store: at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+  }
+  if (store === 'maybe') {
+    return ` If the research says the brand sells products online, at least a third of the topics must be buying topics (best brands for a product, comparisons, a budget, where to buy originals, which model to choose).`;
+  }
+  return '';
+}
+
+/** The rule for an online store's prompts, a line of /prompts/from-topics' rules. */
+export function buyingPromptsRule({ brandName, langName }) {
+  return `- This brand is an online store: at least 2 of each topic's 5 prompts must be BUYING questions a shopper asks right before buying, where the answer compares brands and stores:
+${BUYING_KINDS.replace(/^- /gm, '  - ')}
+  Generic, never the name "${brandName}", written as shoppers who speak ${langName} would ask.`;
+}

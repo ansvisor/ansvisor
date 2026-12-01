@@ -56,6 +56,8 @@ On **Choose topics to monitor**, Ansvisor uses your brand details and an AI mode
 
 Check the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.
 
+For an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.
+
 Aim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read.
 
 ## Step 4: Prompts

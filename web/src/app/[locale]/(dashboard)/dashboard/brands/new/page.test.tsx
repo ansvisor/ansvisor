@@ -155,6 +155,22 @@ describe('the new brand page', () => {
     });
   });
 
+  it("asks an online store's prompts with its detected kind of site", async () => {
+    detectSiteType.mockResolvedValue({ siteType: 'ecommerce', industry: null });
+    suggestTopics.mockResolvedValue({ topics: ['Polo'] });
+    generatePromptsFromTopics.mockResolvedValue({
+      topicPrompts: [{ topic: 'Polo', prompts: ['best polo shirt brands'] }],
+    });
+    promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
+    await render(false);
+    await reachCreate();
+    await clickContinue();
+    // Asked as the brand is made, before its home page is read: the research looks.
+    expect(suggestTopics.mock.calls[0][0].siteType).toBeUndefined();
+    await clickButton('Looks good');
+    expect(generatePromptsFromTopics.mock.calls[0][0]).toMatchObject({ siteType: 'ecommerce' });
+  });
+
   it('goes on to the topics when the detection fails', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     detectSiteType.mockRejectedValue(new Error('down'));
