@@ -25,11 +25,22 @@ const competitorActions = vi.hoisted(() => ({
   getCompetitorTimeline: vi.fn(async () => ({ weeks: [], events: [] })),
 }));
 vi.mock('@/lib/actions/competitor', () => competitorActions);
-vi.mock('@/lib/actions/tracking', () => ({
-  getCompetitorComparison: vi.fn(async () => ({ brands: [] })),
-  getHeadToHeadComparison: vi.fn(async () => ({ groups: [] })),
-  getHeadToHeadRuns: vi.fn(),
-}));
+vi.mock('@/lib/actions/tracking', () => {
+  const getCompetitorComparison = vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
+    brands: [],
+  }));
+  return {
+    getCompetitorComparison,
+    // 24h, the default, is the Overview's read: here the same comparison.
+    getInsightsSections: vi.fn(async (brandId: string, opts: unknown) => ({
+      sections: { competitors: await getCompetitorComparison(brandId, opts) },
+      failedSections: [],
+      trackingWindow: null,
+    })),
+    getHeadToHeadComparison: vi.fn(async () => ({ groups: [] })),
+    getHeadToHeadRuns: vi.fn(),
+  };
+});
 vi.mock('@/lib/ai-brand-setup', () => ({ suggestCompetitors: vi.fn() }));
 vi.mock('@/hooks/use-feature-gate', () => ({
   useFeatureGate: () => ({ canUse: () => true, isCloud: true }),
@@ -54,7 +65,14 @@ vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock('@/components/filters/date-range-filter', () => ({ DateRangeFilter: () => null }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  Link: ({ href, children, ...props }: { href: string; children?: ReactNode }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 

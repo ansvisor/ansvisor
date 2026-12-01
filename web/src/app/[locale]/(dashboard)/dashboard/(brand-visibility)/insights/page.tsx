@@ -48,6 +48,8 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
 import { mentionsHref } from '@/lib/mentions-filters';
+import { competitorsHref } from '@/lib/competitors/range';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import type { Topic } from '@/types';
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
@@ -337,9 +339,9 @@ function NoDataForPeriod({ datePreset, onReset }: { datePreset: DatePreset; onRe
  * Shown in place of the Competitor Comparison section when the brand has no
  * tracked competitors yet (#507). Gives users a clear path to
  * /dashboard/competitors so the head-to-head feature is discoverable even
- * before any competitors are added.
+ * before any competitors are added. It opens on the Overview's range.
  */
-function NoCompetitorsTeaser() {
+function NoCompetitorsTeaser({ href }: { href: string }) {
   const t = useTranslations('insights.page');
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-muted-foreground/30 p-8 text-center">
@@ -349,7 +351,7 @@ function NoCompetitorsTeaser() {
         <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">{t('noCompetitorsBody')}</p>
       </div>
       <Link
-        href="/dashboard/competitors"
+        href={href}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
       >
         {t('headToHead')}
@@ -1038,6 +1040,8 @@ export default function InsightsPage() {
               <FirstMovesBand
                 brandId={brand.id}
                 period={sincePeriod(filters.datePreset)}
+                rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                filtered={Boolean(filters.topic || filters.region || filters.model)}
                 trend={rateTrend}
                 competitors={competitorData}
                 comparison={comparison}
@@ -1126,10 +1130,22 @@ export default function InsightsPage() {
                     providerRows={competitorData.providerRows}
                     platforms={platforms}
                     answers={summary?.totalResults}
+                    competitorsHref={(competitorId) =>
+                      competitorsHref(
+                        { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
+                        competitorId,
+                      )
+                    }
                   />
                 </div>
               ) : (
-                <NoCompetitorsTeaser />
+                <NoCompetitorsTeaser
+                  href={competitorsHref({
+                    range: filters.datePreset,
+                    from: filters.dateFrom,
+                    to: filters.dateTo,
+                  })}
+                />
               )}
 
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.

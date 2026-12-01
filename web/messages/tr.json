@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "son {count} saat",
       "days": "son {count} gün",
-      "selected": "seçili aralık"
+      "selected": "seçili aralık",
+      "all": "tüm zamanlar"
     }
   },
   "nav": {
@@ -18337,6 +18338,8 @@
     "trackedCompetitors": "Takip Edilen Rakipler",
     "selectToCompare": "Bire bir karşılaştırmayı görmek için bir rakip seçin.",
     "windowLastDays": "{days, plural, one {Skorlar son 1 günü kapsar.} other {Skorlar son # günü kapsar.}}",
+    "windowLatestRun": "Skorlar son 24 saati, yani en son takip çalıştırmasını kapsar.",
+    "seeOnVisibility": "Bu dönemi Görünürlük'te aç",
     "windowAllTime": "Skorlar tüm takip geçmişini kapsar.",
     "windowSelectedRange": "Skorlar seçilen tarih aralığını yansıtır.",
     "card": {
@@ -18356,7 +18359,8 @@
       "changeTip": "Görünürlük skorunun, hemen önceki eşit uzunluktaki döneme göre değişimi"
     },
     "goal": {
-      "eyebrow": "Sıradaki hedefiniz",
+      "eyebrow": "Sıradaki hedefiniz · {period}",
+      "eyebrowFiltered": "Sıradaki hedefiniz · {period} · filtrelerinizle",
       "pass": "{competitor} rakibini geçip #{rank} olun",
       "level": "{competitor} ile #{rank} sırada başa baş",
       "top": "#1'de kalın",

@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "지난 {count}시간",
       "days": "지난 {count}일",
-      "selected": "선택한 기간"
+      "selected": "선택한 기간",
+      "all": "전체 기간"
     }
   },
   "nav": {
@@ -18320,6 +18321,8 @@
     "trackedCompetitors": "추적 중인 경쟁업체",
     "selectToCompare": "경쟁업체를 선택하여 일대일 비교를 확인하세요.",
     "windowLastDays": "{days, plural, other {점수는 최근 #일을 기준으로 합니다.}}",
+    "windowLatestRun": "점수는 최근 24시간(최근 추적 실행)을 기준으로 합니다.",
+    "seeOnVisibility": "이 기간을 가시성에서 열기",
     "windowAllTime": "점수는 추적된 전체 기간을 기준으로 합니다.",
     "windowSelectedRange": "점수는 선택한 기간을 반영합니다.",
     "card": {
@@ -18339,7 +18342,8 @@
       "changeTip": "직전 같은 길이 기간 대비 Visibility 점수 변화"
     },
     "goal": {
-      "eyebrow": "다음 목표",
+      "eyebrow": "다음 목표 · {period}",
+      "eyebrowFiltered": "다음 목표 · {period} · 필터 적용",
       "pass": "{competitor} 추월하고 #{rank} 차지하기",
       "level": "#{rank}에서 {competitor} 브랜드와 동점",
       "top": "#1 지키기",

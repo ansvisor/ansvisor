@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "过去 {count} 小时",
       "days": "过去 {count} 天",
-      "selected": "所选时间范围"
+      "selected": "所选时间范围",
+      "all": "全部时间"
     }
   },
   "nav": {
@@ -18293,6 +18294,8 @@
     "trackedCompetitors": "追踪的竞争对手",
     "selectToCompare": "选择竞争对手以查看正面对比。",
     "windowLastDays": "{days, plural, other {分数涵盖最近 # 天。}}",
+    "windowLatestRun": "分数涵盖最近 24 小时：您最近一次追踪。",
+    "seeOnVisibility": "在可见度中打开此时间段",
     "windowAllTime": "评分涵盖所有追踪历史。",
     "windowSelectedRange": "评分反映所选日期范围。",
     "card": {
@@ -18312,7 +18315,8 @@
       "changeTip": "可见度分数相较前一个等长周期的变化"
     },
     "goal": {
-      "eyebrow": "您的下一个目标",
+      "eyebrow": "您的下一个目标 · {period}",
+      "eyebrowFiltered": "您的下一个目标 · {period} · 已应用筛选",
       "pass": "超越 {competitor}，冲上 #{rank}",
       "level": "与 {competitor} 并列 #{rank}",
       "top": "保持 #1",

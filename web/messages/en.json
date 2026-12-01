@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "last {count, plural, one {hour} other {# hours}}",
       "days": "last {count, plural, one {day} other {# days}}",
-      "selected": "selected range"
+      "selected": "selected range",
+      "all": "all time"
     }
   },
   "nav": {
@@ -17950,6 +17951,8 @@
     "trackedCompetitors": "Tracked Competitors",
     "selectToCompare": "Select a competitor to see head-to-head comparison.",
     "windowLastDays": "{days, plural, one {Scores cover the last day.} other {Scores cover the last # days.}}",
+    "windowLatestRun": "Scores cover the last 24 hours: your latest tracking run.",
+    "seeOnVisibility": "Open this period on Visibility",
     "windowAllTime": "Scores cover all tracked history.",
     "windowSelectedRange": "Scores reflect the selected date range.",
     "card": {
@@ -17969,7 +17972,8 @@
       "changeTip": "Change in Visibility score against the period of the same length just before"
     },
     "goal": {
-      "eyebrow": "Your next goal",
+      "eyebrow": "Your next goal · {period}",
+      "eyebrowFiltered": "Your next goal · {period} · with your filters",
       "pass": "Pass {competitor} for #{rank}",
       "level": "Level with {competitor} at #{rank}",
       "top": "Stay #1",

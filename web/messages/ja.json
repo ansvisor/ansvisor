@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "過去{count}時間",
       "days": "過去{count}日間",
-      "selected": "選択した期間"
+      "selected": "選択した期間",
+      "all": "全期間"
     }
   },
   "nav": {
@@ -18338,6 +18339,8 @@
     "trackedCompetitors": "追跡中の競合他社",
     "selectToCompare": "直接比較を表示する競合他社を選択してください。",
     "windowLastDays": "{days, plural, other {スコアは過去 # 日間が対象です。}}",
+    "windowLatestRun": "スコアは過去24時間（最新のトラッキング実行）を対象としています。",
+    "seeOnVisibility": "この期間を視認性で開く",
     "windowAllTime": "スコアは追跡された全履歴を対象としています。",
     "windowSelectedRange": "スコアは選択した日付範囲を反映しています。",
     "card": {
@@ -18357,7 +18360,8 @@
       "changeTip": "直前の同じ長さの期間と比べた可視性スコアの変化"
     },
     "goal": {
-      "eyebrow": "次の目標",
+      "eyebrow": "次の目標 · {period}",
+      "eyebrowFiltered": "次の目標 · {period} · フィルター適用中",
       "pass": "{competitor}を抜いて#{rank}へ",
       "level": "{competitor}と#{rank}で並んでいます",
       "top": "#1をキープ",

@@ -25,11 +25,12 @@ export function rangePresetShortLabel(preset: string, t: CommonTranslator): stri
 }
 
 /**
- * A preset in words, for a sentence: "last 24 hours", "last 7 days", or
- * "selected range" for a custom one, in English.
+ * A preset in words, for a sentence: "last 24 hours", "last 7 days", "all
+ * time", or "selected range" for a custom one, in English.
  */
 export function rangePresetPhrase(preset: string, t: CommonTranslator): string {
   if (preset === 'custom') return t('rangePhrase.selected');
+  if (preset === 'all') return t('rangePhrase.all');
   const length = presetLength(preset);
   if (!length) return preset;
   return t(`rangePhrase.${length.unit}`, { count: length.count });

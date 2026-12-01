@@ -3257,7 +3257,7 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-02",
       "sections": [
         {
           "heading": null,
@@ -3265,15 +3265,19 @@
         },
         {
           "heading": "Your next goal",
-          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Peec AI for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
+          "text": "Above **Tracked Competitors**, **Your next goal** names the competitor ranked right above you, such as **Pass Acme for #5**, the points between you and a bar of your score against theirs. At **#1** it says **Stay #1** and how far behind your nearest follower is; on the same score as a competitor, that you're level. When fewer than 10 prompts name you in the date range, it says you're not ranked yet and sets no goal.\n\n**Fastest way up** shows the AI platform where their share of your prompts leads yours most, and up to three topics where they score higher, each from 10 runs or more. **Build my plan to pass them** opens Chat beside the page with the request in its box, ready to send. **Compare head-to-head** opens your comparison with them below."
         },
         {
           "heading": "Road to #1",
           "text": "**Road to #1** lists you, then each brand ranked above you, the nearest first, with the points it's ahead, such as **+3.4**. Those within 4 points stand out and the farther ones are muted; with two or more within 4 points, a line says how many places are within reach. On a narrow screen the row scrolls sideways.\n\nWhen a competitor was ahead of you in the period of the same length just before and is behind you now, a line names it: **This month**, **You passed Surfer.** It needs that earlier period, so it doesn't show with **All**.\n\nThe goal and the road follow the **Date Range** and rank every competitor, whatever the type filter shows."
         },
         {
+          "heading": "The same goal as on Visibility",
+          "text": "Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Change the **Date Range** and the goal changes with it.\n\nVisibility's Overview sets its goal the same way, so over the same date range both pages show the same goal. The range carries between them: **Head-to-Head** on Visibility's **Leaderboard** opens this page on Visibility's range, and **Open this period on Visibility**, beside the date range here, opens the Overview on this one, a custom range with its days. Visibility can also filter by topic, region or AI model; its goal then says **with your filters** and can differ from the one here, which has no filters."
+        },
+        {
           "heading": "Tracked Competitors",
-          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the page's title (7d, 30d by default, 90d, All or Custom) sets the window for these scores, and the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
+          "text": "The **Tracked Competitors** card lists every competitor with its logo (its site's icon or initials), its domain and:\n\n- its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.\n- the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.\n\n**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.\n\nThe **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as \"Scores cover the last 7 days.\" The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations."
         },
         {
           "heading": "Order and rank",
@@ -7094,7 +7098,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-02",
       "sections": [
         {
           "heading": null,
@@ -7111,6 +7115,10 @@
         {
           "heading": "What to do first",
           "text": "Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices."
+        },
+        {
+          "heading": "Your goal's period",
+          "text": "Your next goal names the period it's set over, such as **Your next goal · last 24 hours**. Over the same date range, **Competitors** sets the same goal, and the range carries between the two pages: **Head-to-Head** opens Competitors on this range, and **Open this period on Visibility** there opens this tab on its range. With a topic, region or AI model filter on, the goal adds **with your filters**: it's set over the filtered answers, like the **Leaderboard** below it, while Competitors has no filters, so its goal can differ."
         },
         {
           "heading": "The summary line",
@@ -7134,7 +7142,7 @@
         },
         {
           "heading": "Leaderboard",
-          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
+          "text": "The **Leaderboard** ranks you against your competitors, with each brand's score, change, Coverage and share of voice. Under your row it shows the gap to the brand ahead and the platform where that brand leads you most.\n\n**Head-to-Head** opens the **Competitors** page on the same date range. A competitor's name opens it with that competitor selected. Before a brand has competitors, **Head-to-Head Comparison** appears in the Leaderboard's place and opens the same page."
         },
         {
           "heading": "By AI platform",

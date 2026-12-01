@@ -763,7 +763,8 @@
     "rangePhrase": {
       "hours": "afgelopen {count} uur",
       "days": "{count, plural, one {afgelopen dag} other {afgelopen # dagen}}",
-      "selected": "geselecteerde periode"
+      "selected": "geselecteerde periode",
+      "all": "hele periode"
     }
   },
   "nav": {
@@ -18345,6 +18346,8 @@
     "trackedCompetitors": "Gevolgde concurrenten",
     "selectToCompare": "Selecteer een concurrent om een directe vergelijking te zien.",
     "windowLastDays": "{days, plural, one {Scores omvatten de afgelopen dag.} other {Scores omvatten de afgelopen # dagen.}}",
+    "windowLatestRun": "Scores omvatten de afgelopen 24 uur: uw laatste tracking-run.",
+    "seeOnVisibility": "Deze periode openen in Zichtbaarheid",
     "windowAllTime": "Scores hebben betrekking op de gehele gevolgde geschiedenis.",
     "windowSelectedRange": "Scores weerspiegelen het geselecteerde datumbereik.",
     "card": {
@@ -18364,7 +18367,8 @@
       "changeTip": "Verandering van de Visibility-score ten opzichte van de even lange periode ervoor"
     },
     "goal": {
-      "eyebrow": "Uw volgende doel",
+      "eyebrow": "Uw volgende doel · {period}",
+      "eyebrowFiltered": "Uw volgende doel · {period} · met uw filters",
       "pass": "Passeer {competitor} en pak #{rank}",
       "level": "Gelijk met {competitor} op #{rank}",
       "top": "Blijf #1",

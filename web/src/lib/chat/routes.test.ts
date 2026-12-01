@@ -160,8 +160,9 @@ describe('routeRegistry', () => {
       href: '/dashboard/insights?range=30d',
       applied: [{ key: 'range', value: '30d' }],
     });
+    // Competitors offers the Overview's presets, 24h among them, and no platform.
     expect(hrefWithFilters(routeById('competitors')!, { range: '24h', platform: 'x' }).href).toBe(
-      '/dashboard/competitors',
+      '/dashboard/competitors?preset=24h',
     );
     // A platform the pages don't filter by isn't set.
     expect(hrefWithFilters(insights, { platform: 'javascript:alert(1)' }).href).toBe(

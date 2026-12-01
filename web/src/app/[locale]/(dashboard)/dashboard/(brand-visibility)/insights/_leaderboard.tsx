@@ -31,6 +31,8 @@ export function Leaderboard({
   providerRows,
   platforms,
   answers,
+  competitorsHref = (competitorId) =>
+    competitorId ? `/dashboard/competitors?competitor=${competitorId}` : '/dashboard/competitors',
   className,
 }: {
   /** Brands in rank order, yours included. */
@@ -43,6 +45,11 @@ export function Leaderboard({
    * board is a low sample (VIS-005), and no change is read into it.
    */
   answers?: number;
+  /**
+   * Competitors' address, a competitor's open there: on the Overview's
+   * range, so Competitors shows the same period and the same goal.
+   */
+  competitorsHref?: (competitorId?: string) => string;
   className?: string;
 }) {
   const t = useTranslations('insights.leaderboard');
@@ -77,7 +84,7 @@ export function Leaderboard({
             />
           </div>
           <Link
-            href="/dashboard/competitors"
+            href={competitorsHref()}
             className="flex shrink-0 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             {t('headToHead')}
@@ -123,7 +130,7 @@ export function Leaderboard({
                     <span className="flex items-center gap-1.5">
                       {entry.competitorId ? (
                         <Link
-                          href={`/dashboard/competitors?competitor=${entry.competitorId}`}
+                          href={competitorsHref(entry.competitorId)}
                           className="truncate text-sm font-medium hover:underline"
                         >
                           {entry.name}

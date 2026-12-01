@@ -91,7 +91,16 @@ vi.mock('@/lib/actions/user-brand-state', () => ({
 vi.mock('./_kpi-cards', () => ({ KpiRows: () => <div>KPI CARDS</div> }));
 vi.mock('./_summary-line', () => ({ SummaryLine: () => <p>SUMMARY</p> }));
 vi.mock('./_trend-card', () => ({ TrendCard: () => <div>TREND</div> }));
-vi.mock('./_leaderboard', () => ({ Leaderboard: () => <div>LEADERBOARD</div> }));
+// The leaderboard's props, as the page last gave them.
+const leaderboard = vi.hoisted(() => ({
+  props: null as null | { competitorsHref?: (competitorId?: string) => string },
+}));
+vi.mock('./_leaderboard', () => ({
+  Leaderboard: (props: { competitorsHref?: (competitorId?: string) => string }) => {
+    leaderboard.props = props;
+    return <div>LEADERBOARD</div>;
+  },
+}));
 vi.mock('./_platform-table', () => ({ PlatformTable: () => <div>PLATFORMS</div> }));
 vi.mock('./_why-changed', () => ({ WhyChanged: () => <div>WHY</div> }));
 vi.mock('./_topic-heatmap', () => ({ TopicHeatmap: () => <div>TOPICS</div> }));
@@ -857,6 +866,38 @@ describe('what to do first', () => {
     expect(goal.querySelector('[role="progressbar"]')!.getAttribute('aria-valuenow')).toBe('83');
     expect(goal.textContent).toContain('#3 You · 27.4');
     expect(goal.textContent).toContain('#2 Peec AI · 33.2');
+  });
+
+  it('names the period the goal is set over, as Competitors does', async () => {
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
+    expect(goal.textContent).toContain('Your next goal · last 24 hours');
+    expect(goal.textContent).not.toContain('with your filters');
+  });
+
+  it('says a filtered goal is the filters’ (Competitors has none)', async () => {
+    window.history.replaceState(null, '', '/dashboard/insights?range=30d&region=us');
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    const goal = container.querySelector('[data-slot="first-moves-goal"]')!;
+    expect(goal.textContent).toContain('Your next goal · last 30 days · with your filters');
+  });
+
+  it('opens Competitors on the same range, a competitor too', async () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/dashboard/insights?range=custom&from=2026-11-01&to=2026-11-15',
+    );
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(leaderboard.props!.competitorsHref!()).toBe(
+      '/dashboard/competitors?preset=custom&from=2026-11-01&to=2026-11-15',
+    );
+    expect(leaderboard.props!.competitorsHref!('c1')).toBe(
+      '/dashboard/competitors?competitor=c1&preset=custom&from=2026-11-01&to=2026-11-15',
+    );
   });
 
   it('gives an admin three moves in order, each with one button', async () => {
