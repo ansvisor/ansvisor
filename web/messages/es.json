@@ -10173,7 +10173,7 @@
     "cancel": "Cancelar",
     "auditsLeft": "auditorías restantes este mes",
     "siteTrust": {
-      "title": "Confianza del sitio {score}/5",
+      "title": "Confianza del sitio {score}/{outOf}",
       "titleLoading": "Confianza del sitio",
       "description": "Leído de las páginas de su sitio. Cuenta para la confianza en la calidad del editor de Contenido, no para la puntuación de esta auditoría.",
       "checkAgain": "Comprobar de nuevo",
@@ -10186,6 +10186,7 @@
       "missingLabel": "falta",
       "notAnswered": "Su sitio no respondió; comprobando de nuevo en unos minutos.",
       "notAnsweredLabel": "no leído",
+      "notCountedLabel": "no cuenta",
       "open": "Abrir",
       "openLabel": "Abrir {name} (pestaña nueva)",
       "refreshFailed": "No se pudo comprobar de nuevo. La lectura anterior sigue vigente.",
@@ -10193,17 +10194,17 @@
         "about": {
           "name": "Página Acerca de",
           "ok": "Encontrada en su sitio.",
-          "missing": "Añada una página que indique quién es usted y qué hace, en /about."
+          "missing": "Añada una página que indique quién es usted y qué hace, en {path}."
         },
         "contact": {
           "name": "Página de contacto",
           "ok": "Encontrada en su sitio.",
-          "missing": "Añada una página con información de contacto en /contact."
+          "missing": "Añada una página con información de contacto en {path}."
         },
         "editorial": {
           "name": "Política editorial",
           "ok": "Encontrada en su sitio.",
-          "missing": "Añada una página sobre cómo redacta y revisa el contenido en /editorial-policy o /how-we-review."
+          "missing": "Añada una página sobre cómo redacta y revisa el contenido en {path}."
         },
         "organizationSchema": {
           "name": "Schema de Organization en la página de inicio",
@@ -10213,8 +10214,8 @@
         "authorPages": {
           "name": "Páginas de autores",
           "ok": "{count, plural, one {Su autor tiene una página.} other {Todos los # autores tienen una página.}}",
-          "missing": "No se ha encontrado ninguna página para: {names}. Añada una para cada uno, como /authors/nombre-del-autor.",
-          "noAuthors": "Añada sus autores en Configuración › Autores y, a continuación, una página para cada uno en su sitio web."
+          "missing": "No se ha encontrado ninguna página para: {names}. Añada una para cada uno, como {path}.",
+          "noAuthors": "Esta marca no tiene autores, así que no cuenta. Elija su autor predeterminado en <link>Configuración › Autores</link>."
         }
       }
     },
@@ -14044,7 +14045,7 @@
         "needsAuthor": "Se puntuará cuando la página tenga un autor",
         "site": {
           "label": "Confianza del sitio",
-          "score": "Confianza del sitio {score}/5",
+          "score": "Confianza del sitio {score}/{outOf}",
           "missing": "Falta: {checks}",
           "fix": "Corregir en Auditoría del sitio"
         },

@@ -9810,7 +9810,7 @@
     "cancel": "Cancel",
     "auditsLeft": "audits left this month",
     "siteTrust": {
-      "title": "Site trust {score}/5",
+      "title": "Site trust {score}/{outOf}",
       "titleLoading": "Site trust",
       "description": "Read from your site's pages. Counts toward Trust in the Content Editor's Quality, not this audit score.",
       "checkAgain": "Check again",
@@ -9823,6 +9823,7 @@
       "missingLabel": "missing",
       "notAnswered": "Your site didn't answer; checking again in a few minutes.",
       "notAnsweredLabel": "not read",
+      "notCountedLabel": "not counted",
       "open": "Open",
       "openLabel": "Open the {name} (new tab)",
       "refreshFailed": "Couldn't check again. The read above still stands.",
@@ -9830,17 +9831,17 @@
         "about": {
           "name": "About page",
           "ok": "Found on your site.",
-          "missing": "Add a page that says who you are and what you do, at /about."
+          "missing": "Add a page that says who you are and what you do, at {path}."
         },
         "contact": {
           "name": "Contact page",
           "ok": "Found on your site.",
-          "missing": "Add a page with how to reach you, at /contact."
+          "missing": "Add a page with how to reach you, at {path}."
         },
         "editorial": {
           "name": "Editorial policy",
           "ok": "Found on your site.",
-          "missing": "Add a page on how you write and check content, at /editorial-policy or /how-we-review."
+          "missing": "Add a page on how you write and check content, at {path}."
         },
         "organizationSchema": {
           "name": "Organization schema on the home page",
@@ -9850,8 +9851,8 @@
         "authorPages": {
           "name": "Author pages",
           "ok": "{count, plural, one {Your author has a page.} other {All # authors have a page.}}",
-          "missing": "No page found for: {names}. Add one for each, such as /authors/their-name.",
-          "noAuthors": "Add your authors in Settings › Authors, then a page for each on your site."
+          "missing": "No page found for: {names}. Add one for each, such as {path}.",
+          "noAuthors": "No authors set for this brand, so this isn't counted. Pick its default author in <link>Settings › Authors</link>."
         }
       }
     },
@@ -13657,7 +13658,7 @@
         "needsAuthor": "Scored once the page has an author",
         "site": {
           "label": "Site trust",
-          "score": "Site trust {score}/5",
+          "score": "Site trust {score}/{outOf}",
           "missing": "Missing: {checks}",
           "fix": "Fix in Site Audit"
         },

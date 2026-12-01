@@ -10175,7 +10175,7 @@
     "cancel": "Annuleren",
     "auditsLeft": "audits over deze maand",
     "siteTrust": {
-      "title": "Sitevertrouwen {score}/5",
+      "title": "Sitevertrouwen {score}/{outOf}",
       "titleLoading": "Sitevertrouwen",
       "description": "Gelezen van de pagina's van uw site. Telt mee voor Vertrouwen in de Kwaliteit van de Content Editor, niet voor deze auditscore.",
       "checkAgain": "Opnieuw controleren",
@@ -10188,6 +10188,7 @@
       "missingLabel": "ontbreekt",
       "notAnswered": "Uw site antwoordde niet; over een paar minuten wordt het opnieuw gecontroleerd.",
       "notAnsweredLabel": "niet gelezen",
+      "notCountedLabel": "telt niet mee",
       "open": "Openen",
       "openLabel": "Open de {name} (nieuw tabblad)",
       "refreshFailed": "Kon niet opnieuw controleren. De bovenstaande meting blijft van kracht.",
@@ -10195,17 +10196,17 @@
         "about": {
           "name": "Over ons-pagina",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe op /about waarin staat wie u bent en wat u doet."
+          "missing": "Voeg een pagina toe op {path} waarin staat wie u bent en wat u doet."
         },
         "contact": {
           "name": "Contactpagina",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe met contactgegevens, op /contact."
+          "missing": "Voeg een pagina toe met contactgegevens, op {path}."
         },
         "editorial": {
           "name": "Redactioneel beleid",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe over hoe u content schrijft en controleert, op /editorial-policy of /how-we-review."
+          "missing": "Voeg een pagina toe over hoe u content schrijft en controleert, op {path}."
         },
         "organizationSchema": {
           "name": "Organization-schema op de homepage",
@@ -10215,8 +10216,8 @@
         "authorPages": {
           "name": "Auteurspagina's",
           "ok": "{count, plural, one {Uw auteur heeft een pagina.} other {Alle # auteurs hebben een pagina.}}",
-          "missing": "Geen pagina gevonden voor: {names}. Voeg er voor elk een toe, zoals /authors/hun-naam.",
-          "noAuthors": "Voeg uw auteurs toe via Instellingen › Auteurs, en voeg vervolgens voor elk een pagina toe op uw site."
+          "missing": "Geen pagina gevonden voor: {names}. Voeg er voor elk een toe, zoals {path}.",
+          "noAuthors": "Geen auteurs ingesteld voor dit merk, dus dit telt niet mee. Kies de standaardauteur via <link>Instellingen › Auteurs</link>."
         }
       }
     },
@@ -14046,7 +14047,7 @@
         "needsAuthor": "Wordt beoordeeld zodra de pagina een auteur heeft",
         "site": {
           "label": "Sitevertrouwen",
-          "score": "Sitevertrouwen {score}/5",
+          "score": "Sitevertrouwen {score}/{outOf}",
           "missing": "Ontbrekend: {checks}",
           "fix": "Oplossen in Site Audit"
         },

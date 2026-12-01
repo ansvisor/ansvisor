@@ -21,7 +21,12 @@ import {
 import type { QualityTodo } from '@/lib/content/quality-todos';
 import type { AiCheck } from '@/lib/content/page-read';
 import type { Readability } from '@/lib/content/readability';
-import { SITE_TRUST_PATH, siteTrustMissing, type SiteTrust } from '@/lib/content/site-trust';
+import {
+  SITE_TRUST_PATH,
+  siteTrustMissing,
+  siteTrustOutOf,
+  type SiteTrust,
+} from '@/lib/content/site-trust';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
 import { cn } from '@/lib/utils';
 import {
@@ -432,7 +437,9 @@ export function QualityTab({
           aria-label={t('site.label')}
           className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t pt-3 text-xs"
         >
-          <span className="font-medium">{t('site.score', { score: siteTrust.score })}</span>
+          <span className="font-medium">
+            {t('site.score', { score: siteTrust.score, outOf: siteTrustOutOf(siteTrust) })}
+          </span>
           {siteMissing.length > 0 && (
             <span className="min-w-0 text-muted-foreground [overflow-wrap:anywhere]">
               <span aria-hidden>· </span>

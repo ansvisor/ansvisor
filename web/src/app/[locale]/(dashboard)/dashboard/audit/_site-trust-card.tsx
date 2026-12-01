@@ -2,15 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { Check, Clock, ExternalLink, X } from 'lucide-react';
+import { Check, Clock, ExternalLink, Minus, X } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { Skeleton } from '@/components/ui/skeleton';
 import { getSiteTrust } from '@/lib/actions/audits';
 import {
+  SITE_TRUST_AUTHORS_PATH,
   SITE_TRUST_CHECKS,
+  SITE_TRUST_DEFAULT_PATHS,
   SITE_TRUST_RECHECK_MS,
+  siteTrustApplies,
+  siteTrustOutOf,
   type SiteTrust,
   type SiteTrustCheck,
 } from '@/lib/content/site-trust';
@@ -20,7 +25,9 @@ import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 /**
  * Site trust (Content Editor Quality spec §8, CE-043): the brand's five
  * site-level checks, "Site trust {n}/5", each with the page that passes it
- * or what to add. Quality's "Fix in Site Audit" lands here (#site-trust),
+ * or what to add, at the address the site's language uses. A brand with no
+ * authors isn't asked for author pages: that row says so, and the score is
+ * out of 4. Quality's "Fix in Site Audit" lands here (#site-trust),
  * and the score is worth 5 Trust points on every page.
  */
 export function SiteTrustCard({ brandId }: { brandId: string }) {
@@ -80,7 +87,9 @@ export function SiteTrustCard({ brandId }: { brandId: string }) {
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
         <div className="min-w-0">
           <CardTitle className="text-base">
-            {trust ? t('title', { score: trust.score }) : t('titleLoading')}
+            {trust
+              ? t('title', { score: trust.score, outOf: siteTrustOutOf(trust) })
+              : t('titleLoading')}
           </CardTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">{t('description')}</p>
         </div>
@@ -172,22 +181,41 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
   const url = check === 'authorPages' ? null : (trust.checks[check].url ?? null);
   const authors = check === 'authorPages' ? trust.checks.authorPages.authors : [];
   const withoutPage = authors.filter((a) => !a.url).map((a) => a.name);
+  // No authors for the brand (none of its pages by one, no default): not
+  // counted, neither passed nor failed. Never someone else's name.
+  const notCounted = !siteTrustApplies(trust, check);
   // With a partial read, a check that fails may only not have been read: no
-  // advice to add what the site may already have. No authors at all isn't
-  // the site's answer.
-  const unread = !ok && trust.complete === false && (check !== 'authorPages' || authors.length > 0);
+  // advice to add what the site may already have.
+  const unread = !ok && !notCounted && trust.complete === false;
+  // Where to add a missing page: the address the site's language uses
+  // ("/hakkimizda"), or English on a read from before the API said.
+  const path =
+    check === 'organizationSchema'
+      ? ''
+      : (trust.checks[check].suggest ?? SITE_TRUST_DEFAULT_PATHS[check]);
 
-  let detail: string;
+  let detail: React.ReactNode;
   if (unread) {
     detail = t('notAnswered');
+  } else if (notCounted) {
+    detail = t.rich('checks.authorPages.noAuthors', {
+      link: (chunks) => (
+        <Link
+          href={SITE_TRUST_AUTHORS_PATH}
+          className="font-medium text-foreground underline-offset-2 hover:underline"
+        >
+          {chunks}
+        </Link>
+      ),
+    });
   } else if (check === 'authorPages') {
-    detail = !authors.length
-      ? t('checks.authorPages.noAuthors')
-      : ok
-        ? t('checks.authorPages.ok', { count: authors.length })
-        : t('checks.authorPages.missing', { names: format.list(withoutPage) });
+    detail = ok
+      ? t('checks.authorPages.ok', { count: authors.length })
+      : t('checks.authorPages.missing', { names: format.list(withoutPage), path });
+  } else if (check === 'organizationSchema') {
+    detail = ok ? t('checks.organizationSchema.ok') : t('checks.organizationSchema.missing');
   } else {
-    detail = ok ? t(`checks.${check}.ok`) : t(`checks.${check}.missing`);
+    detail = ok ? t(`checks.${check}.ok`) : t(`checks.${check}.missing`, { path });
   }
 
   return (
@@ -198,13 +226,15 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
           'mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full',
           ok
             ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-            : unread
+            : unread || notCounted
               ? 'bg-muted text-muted-foreground'
               : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
         )}
       >
         {ok ? (
           <Check className="h-3 w-3" />
+        ) : notCounted ? (
+          <Minus className="h-3 w-3" />
         ) : unread ? (
           <Clock className="h-3 w-3" />
         ) : (
@@ -216,7 +246,13 @@ function CheckRow({ check, trust }: { check: SiteTrustCheck; trust: SiteTrust })
           {t(`checks.${check}.name`)}
           <span className="sr-only">
             {' · '}
-            {ok ? t('passes') : unread ? t('notAnsweredLabel') : t('missingLabel')}
+            {ok
+              ? t('passes')
+              : notCounted
+                ? t('notCountedLabel')
+                : unread
+                  ? t('notAnsweredLabel')
+                  : t('missingLabel')}
           </span>
         </p>
         <p className="text-xs text-muted-foreground [overflow-wrap:anywhere]">{detail}</p>

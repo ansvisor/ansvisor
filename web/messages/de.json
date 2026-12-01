@@ -10179,7 +10179,7 @@
     "cancel": "Abbrechen",
     "auditsLeft": "verbleibende Audits diesen Monat",
     "siteTrust": {
-      "title": "Website-Vertrauen {score}/5",
+      "title": "Website-Vertrauen {score}/{outOf}",
       "titleLoading": "Website-Vertrauen",
       "description": "Von den Seiten Ihrer Website ausgelesen. Zählt für das Vertrauen in der Qualität des Content-Editors, nicht für dieses Audit-Ergebnis.",
       "checkAgain": "Erneut prüfen",
@@ -10192,6 +10192,7 @@
       "missingLabel": "fehlt",
       "notAnswered": "Ihre Website hat nicht geantwortet; erneute Prüfung in wenigen Minuten.",
       "notAnsweredLabel": "nicht ausgelesen",
+      "notCountedLabel": "zählt nicht",
       "open": "Öffnen",
       "openLabel": "{name} öffnen (neuer Tab)",
       "refreshFailed": "Konnte nicht erneut geprüft werden. Der obige Stand gilt weiterhin.",
@@ -10199,17 +10200,17 @@
         "about": {
           "name": "„Über uns“-Seite",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /about eine Seite hinzu, die beschreibt, wer Sie sind und was Sie tun."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, die beschreibt, wer Sie sind und was Sie tun."
         },
         "contact": {
           "name": "Kontaktseite",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /contact eine Seite hinzu, wie Sie zu erreichen sind."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, wie Sie zu erreichen sind."
         },
         "editorial": {
           "name": "Redaktionelle Richtlinien",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /editorial-policy oder /how-we-review eine Seite hinzu, wie Sie Inhalte verfassen und prüfen."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, wie Sie Inhalte verfassen und prüfen."
         },
         "organizationSchema": {
           "name": "Organization-Schema auf der Startseite",
@@ -10219,8 +10220,8 @@
         "authorPages": {
           "name": "Autorenseiten",
           "ok": "{count, plural, one {Ihr Autor hat eine Seite.} other {Alle # Autoren haben eine Seite.}}",
-          "missing": "Keine Seite gefunden für: {names}. Fügen Sie für jeden eine hinzu, z. B. /authors/ihr-name.",
-          "noAuthors": "Fügen Sie Ihre Autoren unter Einstellungen › Autoren hinzu und anschließend eine Seite für jeden auf Ihrer Website."
+          "missing": "Keine Seite gefunden für: {names}. Fügen Sie für jeden eine hinzu, z. B. {path}.",
+          "noAuthors": "Für diese Marke sind keine Autoren festgelegt, daher zählt dies nicht. Wählen Sie ihren Standardautor unter <link>Einstellungen › Autoren</link>."
         }
       }
     },
@@ -14050,7 +14051,7 @@
         "needsAuthor": "Wird bewertet, sobald die Seite einen Autor hat",
         "site": {
           "label": "Website-Vertrauen",
-          "score": "Website-Vertrauen {score}/5",
+          "score": "Website-Vertrauen {score}/{outOf}",
           "missing": "Fehlt: {checks}",
           "fix": "Im Site-Audit beheben"
         },
