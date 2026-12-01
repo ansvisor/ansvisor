@@ -1026,6 +1026,7 @@ function AddPromptDialog({
               <BulkImportPrompts
                 brandId={brandId}
                 existingTexts={existingTexts}
+                topics={topics}
                 defaults={{ platforms: scrapers, models }}
                 defaultRegion={defaultRegion}
                 quota={locationQuota}

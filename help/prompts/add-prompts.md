@@ -1,11 +1,11 @@
 ---
 title: Add prompts to track
 route: /dashboard/prompts/tracked
-keywords: [add prompt, bulk import, track prompts, new prompt, generate by topic, track now]
+keywords: [add prompt, bulk import, paste prompts, track prompts, new prompt, generate by topic, track now]
 synonyms: [add a question, add queries, track a search]
 plan: all
-updated: 2026-11-18
-last_checked: 2026-11-18
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -19,11 +19,11 @@ Prompts are grouped under topics, so a brand needs at least one topic before it 
 
 ## Add one prompt
 
-On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. It is tracked in the brand's location; add more later with **Track in more locations**.
+On **Prompts › Tracked Prompts**, click **Add prompt**. On the **Single** tab, type the question and pick its topic, platforms and AI models. **Add to list** queues several, and **Save & close** or **Save & add more** saves them. After **Save & add more**, the cursor is back in the question box and the topic stays as picked, ready for the next one. It is tracked in the brand's location; add more later with **Track in more locations**.
 
 ## Add many at once
 
-In the same dialog, open the **Bulk import** tab and upload a one-column Excel or CSV file of prompts. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog and the brand's location. Set their topic afterwards from each prompt's **Edit**, and add locations with **Track in more locations**.
+In the same dialog, open the **Bulk import** tab. Upload a one-column Excel or CSV file of prompts, or paste them in the **Paste prompts** box, one per line; either takes up to 1,000. A preview marks each row **Valid**, **Duplicate** or **Error**, and the valid rows are imported; past your plan's limit, the rest are saved as **Waiting · plan full**. They get the platforms and models picked in the dialog, the **Topic** picked for the batch (**No topic** unless you pick one) and the brand's location. Change a prompt's topic later from its **Edit**, and add locations with **Track in more locations**.
 
 ## Add from suggestions
 
