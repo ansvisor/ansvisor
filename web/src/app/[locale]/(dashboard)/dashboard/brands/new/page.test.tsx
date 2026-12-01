@@ -167,6 +167,46 @@ describe('the new brand page', () => {
   });
 });
 
+describe("the new brand page's market step", () => {
+  async function reachMarket(website: string) {
+    await type('brandName', 'Acme');
+    await type('website', website);
+    await clickContinue();
+  }
+
+  it("starts on the region and language of the website's country ending", async () => {
+    await render(false);
+    await reachMarket('www.lacoste.com.tr');
+    expect(container.textContent).toContain('Türkiye');
+    expect(container.textContent).toContain('Turkish (tr)');
+    await clickContinue();
+    expect(brandActions.createBrand).toHaveBeenCalledWith(
+      expect.objectContaining({ region: 'TR', language: 'tr', state: undefined }),
+    );
+  });
+
+  it('keeps the United States and English for a generic ending', async () => {
+    await render(false);
+    await reachMarket('acme.com');
+    expect(container.textContent).toContain('United States');
+    expect(container.textContent).toContain('English (en)');
+    await clickContinue();
+    expect(brandActions.createBrand).toHaveBeenCalledWith(
+      expect.objectContaining({ region: 'US', language: 'en' }),
+    );
+  });
+
+  it('follows a website changed on the way back', async () => {
+    await render(false);
+    await reachMarket('www.lacoste.com.tr');
+    await clickButton('Back');
+    await type('website', 'acme.de');
+    await clickContinue();
+    expect(container.textContent).toContain('Germany');
+    expect(container.textContent).toContain('German (de)');
+  });
+});
+
 describe("the new brand page's prompts step", () => {
   async function reachPrompts() {
     suggestTopics.mockResolvedValue({ topics: ['Coffee'] });

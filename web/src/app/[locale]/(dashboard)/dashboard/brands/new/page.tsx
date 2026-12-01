@@ -25,6 +25,7 @@ import {
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
 import { getFaviconUrl } from '@/lib/favicon';
+import { DEFAULT_MARKET, marketFromDomain } from '@/lib/market-from-domain';
 import { frictionFlow } from '@/lib/friction-events';
 import { useBrandStore } from '@/stores/use-brand-store';
 import {
@@ -151,9 +152,11 @@ export default function NewBrandPage() {
   const [description, setDescription] = useState('');
 
   // Step 2
-  const [region, setRegion] = useState('US');
+  const [region, setRegion] = useState<string>(DEFAULT_MARKET.region);
   const [usState, setUsState] = useState('');
-  const [language, setLanguage] = useState('en');
+  const [language, setLanguage] = useState<string>(DEFAULT_MARKET.language);
+  // Once the person picks a region or language, the website no longer sets them.
+  const marketChosen = useRef(false);
 
   // Intermediate state
   const [createdBrand, setCreatedBrand] = useState<Brand | null>(null);
@@ -293,6 +296,18 @@ export default function NewBrandPage() {
     .replace(/^https?:\/\//, '')
     .replace(/\/.*$/, '')
     .trim();
+
+  // ── Step 1 → Step 2: the market the website's country ending names ──
+
+  const goToMarket = () => {
+    if (!marketChosen.current) {
+      const market = marketFromDomain(domain) ?? DEFAULT_MARKET;
+      setRegion(market.region);
+      setLanguage(market.language);
+      if (market.region !== 'US') setUsState('');
+    }
+    setStep(2);
+  };
 
   // ── Step 2 → Step 3 transition: create brand ──
 
@@ -761,7 +776,7 @@ export default function NewBrandPage() {
             <Button
               className="w-full"
               disabled={!brandName.trim() || !website.trim()}
-              onClick={() => setStep(2)}
+              onClick={goToMarket}
             >
               {t('continue')}
             </Button>
@@ -794,6 +809,7 @@ export default function NewBrandPage() {
                 value={region}
                 onValueChange={(v) => {
                   if (!v) return;
+                  marketChosen.current = true;
                   setRegion(v);
                   if (v !== 'US') setUsState('');
                 }}
@@ -840,7 +856,11 @@ export default function NewBrandPage() {
               <Select
                 items={LANGUAGE_ITEMS}
                 value={language}
-                onValueChange={(v) => v && setLanguage(v)}
+                onValueChange={(v) => {
+                  if (!v) return;
+                  marketChosen.current = true;
+                  setLanguage(v);
+                }}
               >
                 <SelectTrigger>
                   <SelectValue />
