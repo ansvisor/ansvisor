@@ -130,6 +130,13 @@ describe('refuseDemoBrandWrites', () => {
     });
   });
 
+  it('allows a Sheets export only for a non-demo brand', async () => {
+    const exportFrom = (brandId) =>
+      run({ path: `/integrations/google-sheets/brands/${brandId}/export` });
+    expectRefused(await exportFrom(DEMO), 'demo brand');
+    expectPassed(await exportFrom(REAL), 'real brand');
+  });
+
   it("refuses a write on a demo brand's row, through its brand", async () => {
     expectRefused(
       await run({ path: `/content-drafts/${DEMO_DRAFT}/publish` }),
