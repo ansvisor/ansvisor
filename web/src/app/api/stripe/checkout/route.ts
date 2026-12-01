@@ -13,6 +13,7 @@ import {
 } from '@/lib/billing/plan-purchase';
 import { findPromotionCode } from '@/lib/billing/promo-code';
 import { TRIAL_OFFER_METADATA_KEY } from '@/lib/billing/trial-offer';
+import { CHECKOUT_USER_METADATA_KEY } from '@/lib/billing/trial-events';
 import { firstMonthOfferOn } from '@/config/plans';
 
 /** POST /api/stripe/checkout's body. */
@@ -188,6 +189,9 @@ export async function POST(req: NextRequest) {
         metadata: {
           organization_id: organizationId,
           plan_id: planId,
+          // Who started it: the webhook's PostHog events are theirs, as the
+          // browser's are (lib/billing/trial-events.ts).
+          [CHECKOUT_USER_METADATA_KEY]: user.id,
           // The trial's offer goes on the subscription after its $0 invoice,
           // so it's the first paid month's (lib/billing/trial-offer.ts).
           ...(trial && promotionCodeId ? { [TRIAL_OFFER_METADATA_KEY]: promotionCodeId } : {}),

@@ -30,6 +30,26 @@ describe('capturePostHog', () => {
     });
   });
 
+  it('passes a dedupe uuid and a timestamp on, and leaves them out otherwise', async () => {
+    await capturePostHog(
+      'trial_started',
+      'u1',
+      {},
+      {
+        uuid: '00000000-0000-5000-8000-000000000000',
+        timestamp: '2026-12-01T00:00:00.000Z',
+      },
+    );
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+      uuid: '00000000-0000-5000-8000-000000000000',
+      timestamp: '2026-12-01T00:00:00.000Z',
+    });
+    await capturePostHog('signed_up', 'u1');
+    const body = JSON.parse(fetchMock.mock.calls[1][1].body);
+    expect(body).not.toHaveProperty('uuid');
+    expect(body).not.toHaveProperty('timestamp');
+  });
+
   it('sends nothing without a key or an id, and says which', async () => {
     await expect(capturePostHog('signed_up', '')).resolves.toEqual({
       result: 'refused',
