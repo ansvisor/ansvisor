@@ -13,6 +13,7 @@ import { chatgptFanoutDue, chatgptFanoutMode } from '../lib/chatgpt-fanout.js';
 import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
+import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import { hasFeature, getPlan, isCloud } from '../config/plans.js';
 import { applyPlanOverrides } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
@@ -269,14 +270,16 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     .single();
   if (brandErr || !brand) throw new Error(`Brand not found: ${brandId}`);
 
-  const { data: domains } = await supabaseAdmin
-    .from('brand_domains')
-    .select('domain')
-    .eq('brand_id', brandId);
+  const [{ data: domains }, aliases] = await Promise.all([
+    supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
+    // Its other names (00575): an answer naming one names the brand.
+    readBrandAliases(brandId),
+  ]);
 
   const brandInfo = {
     brandName: brand.name,
     domains: (domains || []).map((d) => d.domain),
+    aliases,
   };
 
   // 2. Fetch active prompts
@@ -866,7 +869,12 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
             const sentimentResult =
               mentionCount > 0
-                ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+                ? await analyzeSentimentAI(
+                    aiResponse.text,
+                    brandInfo.brandName,
+                    brandInfo.domains,
+                    brandInfo.aliases,
+                  )
                 : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
             const metrics = parseResponse(
               aiResponse,
@@ -895,7 +903,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
               region: meta.region,
               rawCards: aiResponse.shopping_cards ?? [],
               rawInlineProducts: aiResponse.inline_products ?? [],
-              brandInfo: { brandId, brandName: brandInfo.brandName, domains: brandInfo.domains },
+              brandInfo: { brandId, ...brandInfo },
               competitors,
             });
 
@@ -961,7 +969,12 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
           const sentimentResult =
             mentionCount > 0
-              ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+              ? await analyzeSentimentAI(
+                  aiResponse.text,
+                  brandInfo.brandName,
+                  brandInfo.domains,
+                  brandInfo.aliases,
+                )
               : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
           const metrics = parseResponse(
             aiResponse,

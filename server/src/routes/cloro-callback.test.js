@@ -67,6 +67,7 @@ vi.mock('../lib/cloro-result-handler.js', () => ({
   handleScraperResult: (...a) => handleScraperResult(...a),
 }));
 vi.mock('../lib/cloro-webhook-verify.js', () => ({ verifyCloroWebhook: () => ({ ok: true }) }));
+vi.mock('../lib/brand-aliases-read.js', () => ({ readBrandAliases: async () => ['Acme Co'] }));
 const isBrandActive = vi.fn();
 const isBrandActiveCached = vi.fn();
 vi.mock('../lib/active-subscriptions.js', () => ({
@@ -162,6 +163,17 @@ describe('POST /cloro/callback once the plan has ended', () => {
 
     expect(handleScraperResult).toHaveBeenCalledTimes(1);
     expect(isBrandActive).not.toHaveBeenCalled();
+  });
+
+  it("counts it with the brand's other names (00575)", async () => {
+    await deliver();
+    await settled();
+
+    expect(handleScraperResult).toHaveBeenCalledWith(
+      expect.objectContaining({
+        brandInfo: { brandName: 'Acme', domains: [], aliases: ['Acme Co'] },
+      }),
+    );
   });
 
   it.each([

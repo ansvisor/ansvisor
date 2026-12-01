@@ -231,6 +231,69 @@ describe('brand settings site type', () => {
   });
 });
 
+describe('brand settings other names (00575)', () => {
+  async function render() {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    const input = container.querySelector<HTMLInputElement>('#other-names')!;
+    const save = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'settings.saveChanges',
+    )!;
+    return { container, root, input, save };
+  }
+
+  function type(input: HTMLInputElement, value: string) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  afterEach(() => {
+    brand.aliases = undefined;
+  });
+
+  it('shows the saved names, with the hint', async () => {
+    brand.aliases = ['Acme Inc.', 'Acme Store'];
+    const { container, root, input } = await render();
+    expect(input.value).toBe('Acme Inc., Acme Store');
+    expect(container.textContent).toContain('settings.otherNamesHint');
+    await act(async () => root.unmount());
+  });
+
+  it('saves the field as a list of names, each once', async () => {
+    updateBrand.mockResolvedValue({ ...brand, aliases: ['Acme Inc.', 'Acme Store'] });
+    const { root, input, save } = await render();
+    await act(async () => type(input, ' Acme Inc., acme inc., Acme Store, '));
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(
+      brand.id,
+      expect.objectContaining({ aliases: ['Acme Inc.', 'Acme Store'] }),
+    );
+    expect(input.value).toBe('Acme Inc., Acme Store');
+    await act(async () => root.unmount());
+  });
+
+  it('leaves them out of a save that did not change them', async () => {
+    brand.aliases = ['Acme Inc.'];
+    updateBrand.mockResolvedValue({ ...brand });
+    const { root, save } = await render();
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(
+      brand.id,
+      expect.not.objectContaining({ aliases: expect.anything() }),
+    );
+    await act(async () => root.unmount());
+  });
+});
+
 describe('brand settings Shopping mode', () => {
   async function render() {
     const container = document.createElement('div');

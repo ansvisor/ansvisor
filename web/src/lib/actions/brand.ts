@@ -14,6 +14,7 @@ import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-
 import { assertWritable } from '@/lib/subscription-guard';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
+import { cleanBrandAliases } from '@/lib/brand-aliases';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -36,6 +37,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     description: (brand.description as string | null) ?? undefined,
     region: (brand.region as string | null) ?? undefined,
     state: (brand.state as string | null) ?? undefined,
+    aliases: Array.isArray(brand.aliases) ? cleanBrandAliases(brand.aliases) : [],
     language: (brand.language as string | null) ?? undefined,
     trackingCode: (brand.tracking_code as string | null) ?? undefined,
     shoppingModeEnabled: !!brand.shopping_mode_enabled,
@@ -230,6 +232,8 @@ interface UpdateBrandInput {
   description?: string | null;
   region?: string;
   state?: string | null;
+  /** Other names AI answers may use for the brand (00575), cleaned as tracking reads them. */
+  aliases?: string[];
   language?: string;
   /** The kind of site, for the Content Editor's page types (CE-023). */
   siteType?: SiteType | null;
@@ -252,6 +256,7 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
   if ('description' in updates) payload.description = updates.description ?? null;
   if (updates.region !== undefined) payload.region = updates.region;
   if ('state' in updates) payload.state = updates.state ?? null;
+  if (updates.aliases !== undefined) payload.aliases = cleanBrandAliases(updates.aliases);
   // A region change away from US invalidates any stored state.
   if (updates.region !== undefined && updates.region !== 'US') payload.state = null;
   if (updates.language !== undefined) payload.language = updates.language;
