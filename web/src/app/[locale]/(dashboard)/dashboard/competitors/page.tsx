@@ -2467,7 +2467,7 @@ export default function CompetitorsPage() {
         </div>
       </HeaderWithAiUsage>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
+        <div data-slot="competitors-filters" className="flex flex-wrap items-end gap-2">
           <DateRangeFilter
             value={datePreset}
             presets={COMPETITOR_DATE_PRESETS}
@@ -2478,7 +2478,10 @@ export default function CompetitorsPage() {
             onToChange={setDateTo}
           />
           {comparisonLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+            <Loader2
+              className="mb-2 h-4 w-4 animate-spin text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
           {/* Visibility on this range: the range carries both ways, as between its tabs. */}
           <Link
@@ -2491,7 +2494,7 @@ export default function CompetitorsPage() {
               topic: '',
             })}`}
             data-action="competitors.openVisibility"
-            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="inline-flex h-8 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
             {t('seeOnVisibility')}
             <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
