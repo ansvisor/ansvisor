@@ -16277,7 +16277,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}.",
         "tooltipPrice": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}, most under {price}.",
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
@@ -16431,7 +16431,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
       },
@@ -17426,7 +17426,8 @@
       "blurbs": {
         "gsc": "See query and impression data to find high-opportunity prompts.",
         "ga": "Understand user intent and behaviour to uncover relevant prompts.",
-        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+        "dataforseo": "Uncover keyword and SERP data to find content gaps.",
+        "catalog": "Find the buying questions shoppers ask about your categories and best-selling products."
       },
       "hide": "Hide data sources",
       "title": "Enable smarter prompt suggestions",
@@ -17437,6 +17438,8 @@
       "enabled": "Enabled",
       "syncing": "Connected · first sync in progress",
       "mapProperty": "Map property",
+      "catalogName": "Product catalog",
+      "addFeed": "Add feed",
       "connect": "Connect"
     },
     "volumeChart": {

@@ -20,22 +20,22 @@ Suggestions come from four sources. The sources filter (**All sources**) shows o
 - **Ansvisor Agents**: written by AI from your brand and tracking data. Each shows an estimated monthly AI volume as a grey range.
 - **Google Search Console**: queries people already search, with their impressions over the last 28 days.
 - **Google Analytics (GA4)**: pages that earn revenue or conversions, or already get AI visits, with that evidence on the row.
-- **Your catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
+- **Product catalog**: for an online shop with a product catalog, shopping questions about its categories and its top products. The **Shopping** filter lists them.
 
 When Search Console or Analytics is connected, a share of each refresh is drawn from their data.
 
 ## Your data sources
 
-The panel above the list shows the data sources behind your suggestions and whether each is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
+The panel above the list shows the data sources behind your suggestions and whether each is connected. For an online shop it also shows the **Product catalog**, with **Add feed** when none is connected. **Connect data sources** opens **Settings › Integrations**. Hide the panel with **×**, and bring it back any time from **…** › **Connect data sources** beside **Add prompt**.
 
 ## Shopping suggestions from your catalog
 
-For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Your catalog**:
+For an online shop with a product catalog, each refresh adds two kinds of shopping suggestions, marked **Product catalog**:
 
 - the questions a shopper asks before buying in a category, using its price band;
 - buyer questions about the products that sell most, or that AI shopping answers show most.
 
-Each row names the category or the product it's about; hover **Your catalog** for more. A product one of your prompts already names isn't asked about again.
+Each row names the category or the product it's about; hover **Product catalog** for more. A product one of your prompts already names isn't asked about again.
 
 ## A brand without topics
 

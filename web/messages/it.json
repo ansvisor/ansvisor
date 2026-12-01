@@ -16672,7 +16672,7 @@
       "clearAllPartial": "Impossibile rimuovere {count, plural, one {# suggerimento} other {# suggerimenti}}. Riprova.",
       "clearAllFailed": "Impossibile cancellare i suggerimenti. Riprova.",
       "catalog": {
-        "badge": "Il tuo catalogo",
+        "badge": "Catalogo prodotti",
         "tooltip": "Una domanda di acquisto dalla categoria “{category}” del tuo catalogo, con {products, plural, one {# prodotto} other {# prodotti}}.",
         "tooltipPrice": "Una domanda di acquisto dalla categoria “{category}” del tuo catalogo, con {products, plural, one {# prodotto} other {# prodotti}}, la maggior parte sotto {price}.",
         "tooltipProduct": "Una domanda dell'acquirente su “{product}”, uno dei prodotti più venduti del tuo catalogo o più mostrati nelle risposte di acquisto dell'IA.",
@@ -16826,7 +16826,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Il tuo catalogo",
+        "badge": "Catalogo prodotti",
         "tooltip": "Suggerito dal tuo catalogo prodotti: una categoria con prodotti disponibili che nessuno dei tuoi argomenti copre ancora.",
         "evidence": "Dalla categoria “{category}” del tuo catalogo: {inStock, plural, one {# prodotto disponibile} other {# prodotti disponibili}}, e nessun argomento la copre ancora."
       },
@@ -17821,7 +17821,8 @@
       "blurbs": {
         "gsc": "Vedi i dati di query e impressioni per trovare Prompt ad alta opportunità.",
         "ga": "Capisci intento e comportamento degli utenti per scoprire Prompt rilevanti.",
-        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto."
+        "dataforseo": "Scopri dati su parole chiave e SERP per trovare lacune di contenuto.",
+        "catalog": "Scopri le domande di acquisto sulle tue categorie e sui prodotti più venduti."
       },
       "hide": "Nascondi le fonti di dati",
       "title": "Attiva suggerimenti di Prompt più intelligenti",
@@ -17832,6 +17833,8 @@
       "enabled": "Attivata",
       "syncing": "Collegata · prima sincronizzazione in corso",
       "mapProperty": "Associa proprietà",
+      "catalogName": "Catalogo prodotti",
+      "addFeed": "Aggiungi feed",
       "connect": "Collega"
     },
     "volumeChart": {

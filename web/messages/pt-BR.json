@@ -16674,7 +16674,7 @@
       "clearAllPartial": "Não foi possível descartar {count, plural, one {# sugestão} other {# sugestões}}. Tente novamente.",
       "clearAllFailed": "Não foi possível limpar as sugestões. Tente novamente.",
       "catalog": {
-        "badge": "Seu catálogo",
+        "badge": "Catálogo de produtos",
         "tooltip": "Uma pergunta de compras da categoria “{category}” do seu catálogo, com {products, plural, one {# produto} other {# produtos}}.",
         "tooltipPrice": "Uma pergunta de compras da categoria “{category}” do seu catálogo, com {products, plural, one {# produto} other {# produtos}}, a maioria abaixo de {price}.",
         "tooltipProduct": "Uma pergunta de comprador sobre “{product}”, um dos produtos do seu catálogo mais vendidos ou mais exibidos em respostas de compras por IA.",
@@ -16828,7 +16828,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Seu catálogo",
+        "badge": "Catálogo de produtos",
         "tooltip": "Sugerido a partir do seu catálogo de produtos: uma categoria com produtos em estoque que nenhum dos seus tópicos cobre ainda.",
         "evidence": "Da categoria “{category}” do seu catálogo: {inStock, plural, one {# produto} other {# produtos}} em estoque, e nenhum tópico a cobre ainda."
       },
@@ -17823,7 +17823,8 @@
       "blurbs": {
         "gsc": "Veja dados de consultas e impressões para encontrar Prompts de alta oportunidade.",
         "ga": "Entenda a intenção e o comportamento dos usuários para descobrir Prompts relevantes.",
-        "dataforseo": "Descubra dados de palavras-chave e SERP para encontrar lacunas de conteúdo."
+        "dataforseo": "Descubra dados de palavras-chave e SERP para encontrar lacunas de conteúdo.",
+        "catalog": "Descubra as perguntas de compra sobre suas categorias e produtos mais vendidos."
       },
       "hide": "Ocultar fontes de dados",
       "title": "Ative sugestões de Prompts mais inteligentes",
@@ -17834,6 +17835,8 @@
       "enabled": "Ativada",
       "syncing": "Conectada · primeira sincronização em andamento",
       "mapProperty": "Mapear propriedade",
+      "catalogName": "Catálogo de produtos",
+      "addFeed": "Adicionar feed",
       "connect": "Conectar"
     },
     "volumeChart": {

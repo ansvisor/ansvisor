@@ -118,7 +118,7 @@ describe('TopicSuggestionsCard by role', () => {
 });
 
 describe('TopicSuggestionsCard — categories from the catalog (AC plan P-8)', () => {
-  it('marks a category no topic covers as Your catalog, with its products in stock', async () => {
+  it('marks a category no topic covers as Product catalog, with its products in stock', async () => {
     await render(true, [
       {
         id: 't1',
@@ -130,11 +130,11 @@ describe('TopicSuggestionsCard — categories from the catalog (AC plan P-8)', (
     ]);
     const [catalog, idea] = [...container.querySelectorAll('li')];
     expect(catalog.textContent).toContain('Tents');
-    expect(catalog.textContent).toContain('Your catalog');
+    expect(catalog.textContent).toContain('Product catalog');
     expect(catalog.textContent).toContain(
       "From your catalog's “Camping > Tents” category: 7 products in stock, and no topic covers it yet.",
     );
-    expect(idea.textContent).not.toContain('Your catalog');
+    expect(idea.textContent).not.toContain('Product catalog');
     // Added and dismissed as any idea.
     expect(catalog.querySelectorAll('button')).toHaveLength(2);
   });

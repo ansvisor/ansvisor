@@ -16672,7 +16672,7 @@
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}.",
         "tooltipPrice": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}, de meeste onder {price}.",
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
@@ -16826,7 +16826,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
       },
@@ -17821,7 +17821,8 @@
       "blurbs": {
         "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
         "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
-        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden.",
+        "catalog": "Vind de koopvragen over uw categorieën en best verkochte producten."
       },
       "hide": "Gegevensbronnen verbergen",
       "title": "Schakel slimmere Prompt-suggesties in",
@@ -17832,6 +17833,8 @@
       "enabled": "Ingeschakeld",
       "syncing": "Gekoppeld · eerste synchronisatie bezig",
       "mapProperty": "Property koppelen",
+      "catalogName": "Productcatalogus",
+      "addFeed": "Feed toevoegen",
       "connect": "Koppelen"
     },
     "volumeChart": {

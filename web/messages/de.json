@@ -16676,7 +16676,7 @@
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}.",
         "tooltipPrice": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}, die meisten unter {price}.",
         "tooltipProduct": "Eine Käuferfrage zu „{product}“, einem der meistverkauften Produkte Ihres Katalogs oder einem, das in KI-Shopping-Antworten am häufigsten angezeigt wird.",
@@ -16830,7 +16830,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
       },
@@ -17825,7 +17825,8 @@
       "blurbs": {
         "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
         "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
-        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden.",
+        "catalog": "Finden Sie die Kauffragen zu Ihren Kategorien und meistverkauften Produkten."
       },
       "hide": "Datenquellen ausblenden",
       "title": "Intelligentere Prompt-Vorschläge aktivieren",
@@ -17836,6 +17837,8 @@
       "enabled": "Aktiv",
       "syncing": "Verbunden · erste Synchronisierung läuft",
       "mapProperty": "Property zuordnen",
+      "catalogName": "Produktkatalog",
+      "addFeed": "Feed hinzufügen",
       "connect": "Verbinden"
     },
     "volumeChart": {
