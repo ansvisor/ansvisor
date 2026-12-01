@@ -56,6 +56,7 @@ import { cn } from '@/lib/utils';
 import {
   BRAND_SETUP_LIMITS,
   detectSiteType,
+  setupSiteType,
   suggestTopics,
   generatePromptsFromTopics,
   suggestCompetitors,
@@ -385,6 +386,8 @@ export default function NewBrandPage() {
         description: description.trim(),
         website: domain,
         language,
+        // Usually not read yet on the first call: the research reads the site.
+        siteType: setupSiteType(createdBrand?.siteType),
       });
       setSuggestedTopics(topics);
       setSelectedTopics(new Set(topics.slice(0, 7)));
@@ -442,6 +445,8 @@ export default function NewBrandPage() {
             description: description.trim(),
             website: domain,
             language,
+            // Read from its home page by now: an online store gets buying questions.
+            siteType: setupSiteType(createdBrand.siteType),
           },
           topicNames,
         ),

@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [add brand, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-11-28
-last_checked: 2026-11-28
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -53,6 +53,8 @@ You can track prompts in more locations later.
 On **Choose topics to monitor**, Ansvisor uses your brand details and an AI model to suggest topics: themes your customers care about. The first seven come checked.
 
 Check the topics that fit your brand and uncheck any that don't apply, up to 10. You can also type a topic name of your own and add it with **+**. If suggestions can't be fetched, add your own. **Looks good** moves on.
+
+For an online store, at least a third of the suggested topics are buying questions, whose answers compare brands: the best brands for a product, one against another, a budget, where to buy originals, which model to choose. With **Add Brand**, two of each topic's five prompts are too.
 
 Aim for four to seven topics. Too few gives a narrow view; too many is noisy and hard to read.
 

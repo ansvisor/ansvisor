@@ -43,6 +43,7 @@ import {
 } from '../lib/action-center/from-prompt-improve.js';
 import { brandPromptKeys, demandResponse } from '../lib/prompt-demand.js';
 import { yearRule } from '../lib/current-year.js';
+import { buyingPromptsRule } from '../lib/setup-buying-questions.js';
 import { businessHubEnabled } from '../lib/business-hub/flag.js';
 import {
   BUSINESS_HUB_ATTEMPTS,
@@ -560,8 +561,11 @@ const topicPromptSchema = z.object({
 
 /**
  * POST /api/prompts/from-topics
- * Body: { brandName, industry, description?, topics: string[] }
+ * Body: { brandName, industry, description?, topics: string[], siteType? }
  * Returns: { topicPrompts: [{ topic, prompts: string[] }] }
+ *
+ * For an online store (siteType 'ecommerce'), at least 2 of each topic's 5
+ * prompts are buying questions (setup-buying-questions.js).
  */
 router.post('/from-topics', async (req, res) => {
   try {
@@ -571,8 +575,10 @@ router.post('/from-topics', async (req, res) => {
     }
     // A model writing prompts: admins and managers, who set brands up (2026-11-03).
     if (!(await allowRole(res, req.user.id, MANAGER_ROLES, SUGGEST_PROMPTS_REFUSAL))) return;
-    const { brandName, industry, description, topics, language } = parsed.data;
+    const { brandName, industry, description, topics, language, siteType } = parsed.data;
     const langName = getLanguageName(language);
+    const buyingRule =
+      siteType === 'ecommerce' ? `\n${buyingPromptsRule({ brandName, langName })}` : '';
 
     const promptModel = process.env.PROMPT_SUGGESTION_MODEL || 'google/gemini-3-flash-preview';
     const aiModel = resolveModel(promptModel);
@@ -595,7 +601,7 @@ ${yearRule()}
 - Do NOT use the brand name "${brandName}" in the prompts.
 - Each prompt should be relevant to the specific topic it belongs to.
 - Focus on queries where the brand could organically appear in AI-generated answers.
-- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.
+- Make prompts diverse: include comparisons, how-tos, best-of lists, recommendations, alternatives.${buyingRule}
 IMPORTANT: All prompts MUST be written in ${langName}.`,
           prompt: `Brand: ${brandName}
 Industry: ${industry || 'Not specified'}
