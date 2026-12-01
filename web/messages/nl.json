@@ -12648,6 +12648,7 @@
         "heading": "Dit zou meer dan een kop in de kop plaatsen. Wijs dit voorstel af en voeg de tekst zelf onder de kop toe.",
         "links": "Links",
         "basedOn": "Gebaseerd op",
+        "replaces": "Voorstel · vervangt de doorgestreepte woorden hieronder",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

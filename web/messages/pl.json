@@ -12642,6 +12642,7 @@
         "heading": "Spowodowałoby to dodanie do nagłówka czegoś więcej niż sam nagłówek. Odrzuć to i samodzielnie dodaj tekst pod nagłówkiem.",
         "links": "Linki",
         "basedOn": "Na podstawie",
+        "replaces": "Propozycja · zastępuje przekreślone słowa poniżej",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

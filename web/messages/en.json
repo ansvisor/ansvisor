@@ -12259,6 +12259,7 @@
         "heading": "This would put more than a heading into the heading. Reject it, and add the text below the heading yourself.",
         "links": "Links",
         "basedOn": "Based on",
+        "replaces": "Proposed · replaces the crossed-out words below",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

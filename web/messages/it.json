@@ -12648,6 +12648,7 @@
         "heading": "Questo inserirebbe più di un'intestazione nell'intestazione. Rifiutalo e aggiungi tu il testo sotto l'intestazione.",
         "links": "Link",
         "basedOn": "Basato su",
+        "replaces": "Proposta · sostituisce le parole barrate qui sotto",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

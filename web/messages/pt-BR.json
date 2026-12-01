@@ -12650,6 +12650,7 @@
         "heading": "Isso colocaria mais do que um título dentro do título. Rejeite e adicione o texto abaixo do título manualmente.",
         "links": "Links",
         "basedOn": "Com base em",
+        "replaces": "Proposta · substitui as palavras riscadas abaixo",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

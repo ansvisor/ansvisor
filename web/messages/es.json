@@ -12646,6 +12646,7 @@
         "heading": "Esto incluiría más que un encabezado dentro del encabezado. Rechácelo y añada el texto debajo del encabezado usted mismo.",
         "links": "Enlaces",
         "basedOn": "Basado en",
+        "replaces": "Propuesta · sustituye las palabras tachadas de abajo",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

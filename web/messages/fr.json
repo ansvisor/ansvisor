@@ -12652,6 +12652,7 @@
         "heading": "Cela insérerait plus qu'un titre dans le titre. Rejetez-le et ajoutez vous-même le texte sous le titre.",
         "links": "Liens",
         "basedOn": "Basé sur",
+        "replaces": "Proposition · remplace les mots barrés ci-dessous",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",

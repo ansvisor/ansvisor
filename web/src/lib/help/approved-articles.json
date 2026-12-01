@@ -3916,7 +3916,7 @@
         "let the agent fix the page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -3953,6 +3953,14 @@
         {
           "heading": "What a suggestion keeps",
           "text": "A suggestion keeps the links of the words it changes: a shorter sentence keeps its link, or the agent doesn't suggest it. Its label only names a rule the change itself meets, so one called a dated point adds a date."
+        },
+        {
+          "heading": "How a suggestion reads in the page",
+          "text": "A suggestion that replaces words shows them once: struck through in red in your page, under its card. The card shows only the new words in green, marked **Proposed · replaces the crossed-out words below**. **Accept** puts the new words in their place; **Reject** keeps yours. Where the words can't be replaced, such as a passage AI quotes, the card names them itself."
+        },
+        {
+          "heading": "Competitors and statistics",
+          "text": "On your own pages, the agent never names or recommends one of the competitors you track, never links their sites or \"best tools\" lists, and answers a \"best tools\" search with your brand and the kinds of tools instead. A comparison, alternatives or best-of page still names them. A new statistic, such as a percent, comes only with a link to its data owner, an official body or a well-known publication, or one of your allowed domains, and never to a blocked one. Without one, the agent leaves it out."
         },
         {
           "heading": "Rules that are yours",
@@ -4217,7 +4225,7 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4234,6 +4242,10 @@
         {
           "heading": "What an imported page keeps",
           "text": "**Import** keeps the page's structure, even when its site builds it from boxes rather than real tables and lists:\n\n- a comparison grid of rows and columns comes in as a table;\n- a list of short items, such as **Key takeaways**, comes in as a bulleted list;\n- a card's title stays on its own line, above its text.\n\nThe draft's author is the person the page names, in its byline or its schema. If your team already has an author of that name in **Authors**, the draft uses them. If not, the author is added there for you to complete. A page that names no one keeps your brand's byline."
+        },
+        {
+          "heading": "Pictures on an imported page",
+          "text": "Pictures come in only when they are part of the content, such as a chart in the article with a description. Logos, icons, badges, tracking pixels, rows of customer logos and their \"trusted by\" line, and pictures outside the article without a description stay out."
         },
         {
           "heading": "Pick the page type",

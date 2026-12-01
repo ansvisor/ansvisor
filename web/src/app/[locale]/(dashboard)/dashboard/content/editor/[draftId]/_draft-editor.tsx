@@ -1829,6 +1829,7 @@ export function DraftEditor({
       stale: t('suggestions.stale'),
       heading: t('suggestions.heading'),
       links: t('suggestions.links'),
+      replaces: t('suggestions.replaces'),
       basedOn: t('suggestions.basedOn'),
       sourceKinds: {
         prompt: t('suggestions.sourceKinds.prompt'),
