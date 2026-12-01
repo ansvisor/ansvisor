@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
-import { summaryContext, summaryFacts, summaryText, type SummaryInput } from './summary-format';
+import {
+  isFirstMeasurement,
+  summaryContext,
+  summaryFacts,
+  summaryText,
+  type SummaryInput,
+} from './summary-format';
 
 // en.json's insights.summary / insights.compare, enough to read the output.
 const messages: Record<string, string> = {
@@ -17,6 +23,7 @@ const messages: Record<string, string> = {
   lowSample: '(low sample · {count} answers)',
   newExcluded: '{count} new prompts excluded',
   newIncluded: 'includes {count} new prompts',
+  firstMeasurement: 'First measurement · no earlier period to compare',
 };
 const t = (key: string, values: Record<string, string | number> = {}) =>
   messages[key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
@@ -118,5 +125,34 @@ describe('summary line', () => {
     expect(text).toContain('1.234,5 visibility −3,2');
     expect(text).toContain('0,9 pts behind Peec AI');
     expect(text).toContain('vs 14 Ağu 2026 – 12 Eyl 2026');
+  });
+});
+
+/**
+ * A brand's first day: every prompt is new and nothing was answered before,
+ * so "50 new prompts excluded" read like data dropped.
+ */
+describe('a first measurement', () => {
+  const first = { basis: 'same' as const, samePrompts: 0, newPrompts: 50, droppedPrompts: 0 };
+
+  it('is no prompt answered in the period before', () => {
+    expect(isFirstMeasurement({ comparison: first })).toBe(true);
+    expect(isFirstMeasurement({ comparison: { ...first, basis: 'all' } })).toBe(true);
+    // Prompts answered before, in both periods or only then: a comparison.
+    expect(isFirstMeasurement({ comparison: { ...first, samePrompts: 1 } })).toBe(false);
+    expect(isFirstMeasurement({ comparison: { ...first, droppedPrompts: 1 } })).toBe(false);
+    // No read, or no answers at all: nothing is claimed.
+    expect(isFirstMeasurement({ comparison: null })).toBe(false);
+    expect(isFirstMeasurement({ comparison: { ...first, newPrompts: 0 } })).toBe(false);
+  });
+
+  it('says so instead of the prompts left out, with no change and no movers', () => {
+    const day1 = input({ comparison: first });
+    const facts = summaryFacts(day1, t);
+    expect(summaryContext(day1, t, t)).toBe('First measurement · no earlier period to compare');
+    expect(summaryText(facts, summaryContext(day1, t, t))).toBe(
+      '17.4 visibility · #3 of 3 · 0.9 pts behind Peec AI · ' +
+        'First measurement · no earlier period to compare',
+    );
   });
 });
