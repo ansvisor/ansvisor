@@ -356,6 +356,7 @@ export function PlanSwitcher({
               choice={choice}
               onChange={setChoice}
               trialOffered={trialOffered && canAdmin}
+              monthOffer={offer}
             />
           ) : (
             <div
@@ -436,6 +437,7 @@ export function PlanSwitcher({
                     choice={choice}
                     offer={offer}
                     trialOffered={trialOffered}
+                    onPickMonth={() => setChoice('month')}
                     opening={checkout?.planId === planId ? checkout.mode : null}
                     disabled={
                       periodPrice(planId, period) == null || !organizationId || checkout != null

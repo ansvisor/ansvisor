@@ -615,10 +615,12 @@
       "label": "طريقة البدء",
       "trial": "تجربة لمدة {days} يومًا",
       "month": "شهريًا",
+      "monthOffer": "خصم {discount} في الشهر الأول",
       "year": "سنويًا",
       "demo": "عرض توضيحي <note>· بدون بطاقة</note>"
     },
     "dueToday": "مستحق اليوم",
+    "orStartNow": "أو ابدأ الآن: الشهر الأول بسعر {price} مع {code}",
     "freeUntil": "مجانًا حتى {date}، ثم {price}/شهر",
     "trustLine": "<part>دفع آمن عبر Stripe</part> · <part>يمكنك الإلغاء في أي وقت</part>",
     "haveCode": "هل لديك رمز؟",

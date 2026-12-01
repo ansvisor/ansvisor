@@ -271,7 +271,7 @@ describe('ChoosePlanDialog', () => {
     );
     expect(codeInput()).toBeNull();
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toBe(
       'SAVE50: first month 50% offRegular price $49$24.50first monththen $49/mo',
     );
@@ -487,7 +487,7 @@ describe('ChoosePlanDialog with the first-month offer on', () => {
       'SAVE50 · 50% off your first month',
     );
     // The offer is on the cards, not by Monthly.
-    expect(choiceButton('month')?.textContent).toBe('Monthly');
+    expect(choiceButton('month')?.textContent).toBe('Monthly50% off 1st month');
     expect(price('starter')).toContain('$24.50first month');
     expect(due('starter')).toBe('$24.50');
     expect(startButton('starter').textContent).toBe('Buy now');
@@ -575,7 +575,7 @@ describe('ChoosePlanDialog from the demo brand', () => {
     );
     expect(dialog().querySelector('h2')?.textContent).toBe('Use Ansvisor for your own brand');
     expect(dialog().textContent).toContain(demoBody);
-    expect(choices()).toEqual(['7-day trial', 'Monthly', 'YearlySave 20%']);
+    expect(choices()).toEqual(['7-day trial', 'Monthly50% off 1st month', 'YearlySave 20%']);
     // The demo is onboarding's way in, not a choice here.
     expect(dialog().querySelector('[data-choice="demo"]')).toBeNull();
     expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
@@ -600,8 +600,25 @@ describe('ChoosePlanDialog from the demo brand', () => {
     // No offer with the trial: the plain price.
     expect(price('starter')).toBe('$49/mo');
     expect(due('starter')).toBe('$0');
-    expect(terms('starter')).toBe('Free until Nov 4, then $49/monthLimited AI usage for 7 days');
-    expect(terms('growth')).toBe('Free until Nov 4, then $249/monthLimited AI usage for 7 days');
+    expect(terms('starter')).toBe(
+      'Free until Nov 4, then $49/monthLimited AI usage for 7 daysOr start now: first month $24.50 with SAVE50',
+    );
+    expect(terms('growth')).toBe(
+      'Free until Nov 4, then $249/monthLimited AI usage for 7 daysOr start now: first month $124.50 with SAVE50',
+    );
+  });
+
+  it('picks Monthly from the trial card’s start-now line', async () => {
+    await render({ demo: 'trial' });
+    await choose('trial');
+    await press(
+      dialog().querySelector<HTMLButtonElement>(
+        '[data-plan="starter"] [data-slot="start-now-offer"]',
+      )!,
+    );
+    expect(choiceButton('month')?.getAttribute('aria-pressed')).toBe('true');
+    expect(due('starter')).toBe('$24.50');
+    expect(startButton('starter').textContent).toBe('Buy now');
   });
 
   it('opens Checkout for the trial without the offer', async () => {

@@ -615,10 +615,12 @@
       "label": "How to start",
       "trial": "{days}-day trial",
       "month": "Monthly",
+      "monthOffer": "{discount} off 1st month",
       "year": "Yearly",
       "demo": "Demo <note>· no card</note>"
     },
     "dueToday": "Due today",
+    "orStartNow": "Or start now: first month {price} with {code}",
     "freeUntil": "Free until {date}, then {price}/month",
     "trustLine": "<part>Secure checkout with Stripe</part> · <part>Cancel any time</part>",
     "haveCode": "Have a code?",

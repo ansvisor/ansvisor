@@ -615,10 +615,12 @@
       "label": "Başlama şekli",
       "trial": "{days} günlük deneme",
       "month": "Aylık",
+      "monthOffer": "İlk ay {discount} indirim",
       "year": "Yıllık",
       "demo": "Demo <note>· kart gerekmez</note>"
     },
     "dueToday": "Bugün ödenecek tutar",
+    "orStartNow": "Ya da hemen başla: ilk ay {price} ({code})",
     "freeUntil": "{date} tarihine kadar ücretsiz, ardından {price}/ay",
     "trustLine": "<part>Stripe ile güvenli ödeme</part> · <part>İstediğiniz zaman iptal edin</part>",
     "haveCode": "Kodunuz var mı?",

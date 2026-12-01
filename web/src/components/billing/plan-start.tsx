@@ -245,10 +245,16 @@ export function StartChoicePicker({
   trialOffered,
   centered = false,
   demo,
+  monthOffer = null,
 }: {
   choice: StartChoice;
   onChange: (choice: StartChoice) => void;
   trialOffered: boolean;
+  /**
+   * The first-month offer monthly is bought with: its word on Monthly
+   * whichever choice is made, so it's seen while the trial is chosen too.
+   */
+  monthOffer?: PromoOffer | null;
   /** Centered in its row (onboarding), not at its start. */
   centered?: boolean;
   /** The demo brand as a choice of its own, and whether it is the one chosen. */
@@ -310,6 +316,11 @@ export function StartChoicePicker({
               : value === 'month'
                 ? tOffer('choice.month')
                 : tOffer('choice.year')}
+            {value === 'month' && monthOffer && (
+              <span data-slot="month-offer" className={pill(chosen(value))}>
+                {tOffer('choice.monthOffer', { discount: discountOf(monthOffer) })}
+              </span>
+            )}
             {value === 'year' && saving > 0 && (
               <span className={pill(chosen(value))}>
                 {tSettings('savePercent', { percent: saving })}
@@ -459,11 +470,17 @@ export function PlanStart({
   disabled,
   error = null,
   onStart,
+  onPickMonth,
 }: {
   planId: PlanId;
   choice: StartChoice;
   /** The code a monthly plan is bought with, if any. */
   offer: PromoOffer | null;
+  /**
+   * Monthly chosen instead of the trial: with an offer, the trial's card says
+   * what starting now costs, and a click on it picks Monthly.
+   */
+  onPickMonth?: () => void;
   /** The workspace never had a plan: buying now says it's the full plan. */
   trialOffered: boolean;
   /** How this plan's Checkout is opening, if it is. */
@@ -501,6 +518,19 @@ export function PlanStart({
               price: monthly != null ? money(monthly) : '—',
             })}
             <span className="block">{tOffer('limitedAi', { days: TRIAL_DAYS })}</span>
+            {offer && onPickMonth && monthly != null && (
+              <button
+                type="button"
+                data-slot="start-now-offer"
+                onClick={onPickMonth}
+                className="mt-1 block text-start font-medium text-emerald-700 underline-offset-2 hover:underline dark:text-emerald-400"
+              >
+                {tOffer('orStartNow', {
+                  price: money(discountedPrice(monthly, offer)),
+                  code: offer.code,
+                })}
+              </button>
+            )}
           </p>
         ) : (
           trialOffered && (
