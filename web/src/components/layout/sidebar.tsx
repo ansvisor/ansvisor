@@ -144,7 +144,9 @@ function ModeSwitch({
       role="group"
       aria-label={t('modes')}
       className={cn(
-        'flex shrink-0 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5',
+        // No tray: each mode is a plain icon, the chosen one marked as the
+        // menu marks its page (owner, 2026-12-02).
+        'flex shrink-0 items-center gap-0.5',
         vertical && 'flex-col',
       )}
     >
@@ -159,8 +161,8 @@ function ModeSwitch({
             className={cn(
               'flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
               active
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
           >
             <Icon className="h-4 w-4" />
