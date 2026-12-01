@@ -59,7 +59,8 @@ vi.mock('@/lib/supabase/server', () => ({
   },
 }));
 
-const { hideCard, markSeen, readUserBrandState, setFocus } = await import('./user-brand-state');
+const { hideCard, markSeen, readUserBrandState, setFocus, showCard } =
+  await import('./user-brand-state');
 
 let errorLog: ReturnType<typeof vi.spyOn>;
 
@@ -245,11 +246,32 @@ describe('hideCard', () => {
   });
 });
 
+describe('showCard', () => {
+  it('shows a hidden card again, keeping the other cards hidden and dropping expired ones', async () => {
+    db.row = { hidden: { setup: null, prompts_check: null, [`skip:${A1}`]: later(-1) } };
+    expect(await showCard(BRAND, 'setup')).toEqual({ ok: true });
+    expect(db.reads[0].columns).toBe('hidden');
+    expect(db.upserts).toEqual([
+      {
+        row: { user_id: USER, brand_id: BRAND, hidden: { prompts_check: null } },
+        options: OWN_ROW,
+      },
+    ]);
+  });
+
+  it('refuses a key or brand it does not know', async () => {
+    expect(await showCard(BRAND, 'nope')).toEqual({ ok: false, error: 'invalid' });
+    expect(await showCard('nope', 'setup')).toEqual({ ok: false, error: 'invalid' });
+    expect(db.upserts).toEqual([]);
+  });
+});
+
 describe('every write', () => {
   const writes = [
     () => markSeen(BRAND, 'today'),
     () => setFocus(BRAND, [{ id: A1 }]),
     () => hideCard(BRAND, 'setup', null),
+    () => showCard(BRAND, 'setup'),
   ];
 
   it('does nothing signed out', async () => {
@@ -274,6 +296,7 @@ describe('every write', () => {
   it('writes only the person’s own row, whatever it is given', async () => {
     for (const write of writes) await write();
     expect(db.upserts.map((u) => [u.row.user_id, u.row.brand_id, u.options])).toEqual([
+      [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],

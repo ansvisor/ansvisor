@@ -8,6 +8,7 @@ import { createFakeSupabase, type FakeSupabase } from '@/lib/chat/testing/fake-s
  * (#1777). The demo brand keeps no steps: nothing is recorded or logged.
  * Skipping Getting started writes the brand's row, made when it has none.
  * The Prompts guide keeps a step's skip or mark under its own key (UX-11).
+ * An online store gets "Add your product feed", done once a catalog synced.
  */
 
 const db = vi.hoisted(() => ({
@@ -32,7 +33,7 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
 
-const { markGettingStartedPageOpened, setPromptsGuideStep, skipGettingStarted } =
+const { getGettingStarted, markGettingStartedPageOpened, setPromptsGuideStep, skipGettingStarted } =
   await import('./getting-started');
 
 let errorLog: ReturnType<typeof vi.spyOn>;
@@ -165,5 +166,58 @@ describe('setPromptsGuideStep', () => {
     expect(await setPromptsGuideStep(BRAND, 'ads', 'skipped')).toEqual({ ok: false });
     expect(await setPromptsGuideStep(BRAND, 'gsc', 'done')).toEqual({ ok: false });
     expect(fake.log).toEqual([]);
+  });
+});
+
+describe('getGettingStarted', () => {
+  const BRAND = 'brand-1';
+  let fake: FakeSupabase;
+  const feed = async () =>
+    (await getGettingStarted(BRAND))?.steps.find((step) => step.key === 'feed');
+
+  beforeEach(() => {
+    fake = createFakeSupabase();
+    fake.tables.brands = [{ id: BRAND, site_type: 'ecommerce', shopping_mode_enabled: false }];
+    fake.tables.catalog_sources = [];
+    db.tables = fake;
+    db.data = { started_at: '2026-10-20T10:00:00Z', confirmed_at: '2026-10-20T10:00:00Z' };
+  });
+
+  it('lists the product feed for an online store, to do until a catalog source synced', async () => {
+    expect((await getGettingStarted(BRAND))?.total).toBe(8);
+    expect(await feed()).toMatchObject({
+      state: 'new',
+      href: '/dashboard/settings/integrations?integration=product-catalog',
+    });
+    // Added but not read yet, or read with an error: still to do.
+    fake.tables.catalog_sources = [
+      { brand_id: BRAND, last_status: null, last_synced_at: null },
+      { brand_id: BRAND, last_status: 'error', last_synced_at: '2026-11-30T10:00:00Z' },
+    ];
+    expect((await feed())?.state).toBe('new');
+    fake.tables.catalog_sources.push({
+      brand_id: BRAND,
+      last_status: 'ok',
+      last_synced_at: '2026-12-01T10:00:00Z',
+    });
+    expect((await feed())?.state).toBe('done');
+  });
+
+  it('counts Shopping mode as selling online, whatever the site type', async () => {
+    fake.tables.brands = [{ id: BRAND, site_type: 'saas', shopping_mode_enabled: true }];
+    expect(await feed()).toBeDefined();
+  });
+
+  it('leaves it out for a site that sells nothing online, or when the brand cannot be read', async () => {
+    fake.tables.brands = [{ id: BRAND, site_type: 'saas', shopping_mode_enabled: false }];
+    expect((await getGettingStarted(BRAND))?.total).toBe(7);
+    expect(await feed()).toBeUndefined();
+    fake.tables.brands = [];
+    expect(await feed()).toBeUndefined();
+  });
+
+  it('answers null for a brand the caller cannot see', async () => {
+    db.data = null;
+    expect(await getGettingStarted(BRAND)).toBeNull();
   });
 });

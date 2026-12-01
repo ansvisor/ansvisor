@@ -1218,7 +1218,8 @@
           "prompts": "3 分钟",
           "gsc": "2 分钟",
           "ga": "2 分钟",
-          "snippet": "5 分钟"
+          "snippet": "5 分钟",
+          "feed": "3 分钟"
         },
         "state": {
           "new": "待办",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "为此品牌下的所有人隐藏设置步骤。已完成的步骤将保持完成状态。",
         "hideHintPerson": "为您隐藏此卡片。已完成的步骤将保持完成状态。",
         "hideFailed": "无法隐藏，请重试。",
+        "reopen": "新手入门 · {count, plural, other {还剩 # 步}}",
+        "reopenHint": "再次显示设置步骤。",
+        "reopenFailed": "无法显示，请重试。",
         "askFailed": "无法保存，请重试。"
       },
       "firstDay": {
@@ -3238,6 +3242,18 @@
             "无需 Google Analytics 即可使用。"
           ],
           "how": ["复制代码", "粘贴到网站的 head 中", "发布。我们将检测首次访问"]
+        },
+        "feed": {
+          "title": "添加商品数据源",
+          "summary": "数据源 URL、文件或您的店铺。",
+          "open": "添加商品数据源",
+          "doneWhen": "目录已同步",
+          "why": ["AI 回答会推荐商品，我们会跟踪您的商品。", "购物提示词来自您的类目和热门商品。"],
+          "how": [
+            "打开商品目录",
+            "添加数据源 URL、上传文件或连接您的店铺",
+            "我们会同步，首次同步成功即完成"
+          ]
         },
         "visibility": {
           "title": "在 Visibility 中查看您的当前状况",

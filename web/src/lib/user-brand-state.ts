@@ -274,3 +274,14 @@ export function withHidden(
   }
   return hidden;
 }
+
+/** hidden with `key` showing again; what has expired goes too. */
+export function withoutHidden(
+  current: unknown,
+  key: string,
+  now: Date,
+): Record<string, string | null> {
+  const hidden = readHidden(current, now);
+  delete hidden[key];
+  return hidden;
+}

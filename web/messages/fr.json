@@ -1218,7 +1218,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "À faire",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Masque les étapes de configuration pour tous les membres de cette marque. Les étapes terminées restent validées.",
         "hideHintPerson": "Masque cette carte pour vous. Les étapes terminées restent validées.",
         "hideFailed": "Impossible de masquer. Veuillez réessayer.",
+        "reopen": "Premiers pas · {count, plural, one {# étape restante} other {# étapes restantes}}",
+        "reopenHint": "Affiche à nouveau les étapes de configuration.",
+        "reopenFailed": "Impossible d'afficher. Veuillez réessayer.",
         "askFailed": "Impossible d'enregistrer. Veuillez réessayer."
       },
       "firstDay": {
@@ -3267,6 +3271,21 @@
             "Copiez le code",
             "Collez-le dans la balise head de votre site",
             "Publiez. Nous détectons la première visite"
+          ]
+        },
+        "feed": {
+          "title": "Ajouter votre flux produits",
+          "summary": "Une URL de flux, un fichier ou votre boutique.",
+          "open": "Ajouter un flux produits",
+          "doneWhen": "Catalogue synchronisé",
+          "why": [
+            "Les réponses IA recommandent des produits. Nous suivons les vôtres.",
+            "Les prompts shopping viennent de vos catégories et de vos meilleurs produits."
+          ],
+          "how": [
+            "Ouvrez Catalogue produits",
+            "Ajoutez une URL de flux, importez un fichier ou connectez votre boutique",
+            "Nous le synchronisons. Terminé dès que la première synchronisation réussit"
           ]
         },
         "visibility": {

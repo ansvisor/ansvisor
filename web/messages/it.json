@@ -1218,7 +1218,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "Da fare",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Nasconde i passaggi di configurazione per tutti gli utenti di questo brand. I passaggi completati rimangono salvati.",
         "hideHintPerson": "Nasconde questa scheda per te. I passaggi completati rimangono salvati.",
         "hideFailed": "Impossibile nascondere. Riprova.",
+        "reopen": "Per iniziare · {count, plural, one {# passaggio rimasto} other {# passaggi rimasti}}",
+        "reopenHint": "Mostra di nuovo i passaggi di configurazione.",
+        "reopenFailed": "Impossibile mostrare. Riprova.",
         "askFailed": "Impossibile salvare. Riprova."
       },
       "firstDay": {
@@ -3263,6 +3267,21 @@
             "Copia il codice",
             "Incollalo nell'head del tuo sito",
             "Pubblica. Rileveremo la prima visita"
+          ]
+        },
+        "feed": {
+          "title": "Aggiungi il tuo feed prodotti",
+          "summary": "Un URL del feed, un file o il tuo negozio.",
+          "open": "Aggiungi feed prodotti",
+          "doneWhen": "Catalogo sincronizzato",
+          "why": [
+            "Le risposte IA consigliano prodotti. Monitoriamo i tuoi.",
+            "I prompt di shopping nascono dalle tue categorie e dai prodotti principali."
+          ],
+          "how": [
+            "Apri Catalogo prodotti",
+            "Aggiungi un URL del feed, carica un file o collega il tuo negozio",
+            "Lo sincronizziamo. Completato quando la prima sincronizzazione riesce"
           ]
         },
         "visibility": {

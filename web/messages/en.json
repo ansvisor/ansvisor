@@ -1218,7 +1218,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "To do",
@@ -1232,6 +1233,9 @@
         "hideHintBrand": "Hides the set-up steps for everyone on this brand. Steps you finished stay done.",
         "hideHintPerson": "Hides this card for you. Steps you finished stay done.",
         "hideFailed": "Couldn't hide it. Try again.",
+        "reopen": "Getting started · {count, plural, one {# step left} other {# steps left}}",
+        "reopenHint": "Shows the set-up steps again.",
+        "reopenFailed": "Couldn't show it. Try again.",
         "askFailed": "Couldn't save that. Try again."
       },
       "firstDay": {
@@ -3255,6 +3259,21 @@
             "Copy the code",
             "Paste it in your site’s head",
             "Publish. We detect the first visit"
+          ]
+        },
+        "feed": {
+          "title": "Add your product feed",
+          "summary": "A feed URL, a file or your store.",
+          "open": "Add product feed",
+          "doneWhen": "Catalog synced",
+          "why": [
+            "AI answers recommend products. We track yours.",
+            "Shopping prompts come from your categories and top products."
+          ],
+          "how": [
+            "Open Product catalog",
+            "Add a feed URL, upload a file or connect your store",
+            "We sync it. Done once the first sync works"
           ]
         },
         "visibility": {
