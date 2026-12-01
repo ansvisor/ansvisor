@@ -7110,7 +7110,7 @@
         },
         {
           "heading": "What to do first",
-          "text": "Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, worked out as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on every device."
+          "text": "Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices."
         },
         {
           "heading": "The summary line",
@@ -7159,6 +7159,10 @@
         {
           "heading": "Volumes on Opportunities",
           "text": "The volumes shown with these suggestions are an AI's guess, since no keyword behind them is measured yet. They are always low confidence: grey, from half to twice the guess. Track a prompt to get an estimate from its keywords' Google searches."
+        },
+        {
+          "heading": "Create content and its draft",
+          "text": "**Create content** on the band does what you'd do by hand in two steps. It writes a content suggestion about that topic, then starts **Write this** on it: the Content Agent builds the brief and writes the page as a draft. The toast shows each step, from **Writing a content suggestion…** to **Writing a draft…**, then **Draft ready**; **Open** goes to the draft in the Content Editor. It uses one of the month's content suggestions and some of your AI usage, as Write this does.\n\nIf the draft can't start, for example when the month's AI usage is spent, the toast says why, and **Open suggestion** opens the suggestion on Content to write it later. **Suggest content** on Opportunities writes the suggestion only."
         },
         {
           "heading": "Filters and date range",

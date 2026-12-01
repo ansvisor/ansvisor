@@ -11281,7 +11281,7 @@
       "topicTitle": "„{topic}“ gewinnen",
       "topicWhy": "Sie {you} · {leader} {them} · Ihre größte Themenlücke",
       "createContent": "Inhalt erstellen",
-      "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts.",
+      "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts und daraus einen Entwurf der Seite.",
       "trackTopicTitle": "Die Prompts zu „{topic}“ tracken",
       "trackPromptTitle": "„{prompt}“ tracken",
       "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}",
@@ -11291,6 +11291,17 @@
       "showFailed": "Die Vorschläge konnten nicht angezeigt werden. Versuchen Sie es erneut."
     },
     "opportunities": {
+      "draft": {
+        "writing": "Entwurf wird geschrieben…",
+        "ready": "Entwurf fertig",
+        "stillWriting": "Entwurf wird noch geschrieben",
+        "stillWritingWhy": "Der Content Agent schreibt weiter. Öffnen Sie den Entwurf, um zuzusehen.",
+        "failed": "Der Entwurf konnte nicht geschrieben werden",
+        "failedWhy": "Öffnen Sie ihn, um den Content Agent erneut zu starten.",
+        "notStarted": "Inhaltsvorschlag erstellt, aber kein Entwurf gestartet",
+        "notOwned": "Dieser Vorschlag ist für andere Websites, daher gibt es keine eigene Seite zum Entwerfen.",
+        "openSuggestion": "Vorschlag öffnen"
+      },
       "title": "Chancen",
       "seeAll": "Alle anzeigen",
       "listLabel": "Was als Nächstes getrackt werden sollte",

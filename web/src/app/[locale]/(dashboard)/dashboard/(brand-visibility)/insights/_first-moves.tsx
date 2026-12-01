@@ -143,7 +143,8 @@ export function FirstMovesBand({
   const panel = useChatPanel();
   const { canManage } = useUserRole();
   const { guard } = useUpgradeGate();
-  const writeContent = useWriteTopicContent(brandId);
+  // Create content: the suggestion, then its draft written (_use-write-content.ts).
+  const writeContent = useWriteTopicContent(brandId, { draft: true });
   const [writing, setWriting] = useState(false);
   const [contentSpent, setContentSpent] = useState(0);
   // Hide and Show hand the focus to each other, so the keyboard isn't lost.
@@ -371,7 +372,8 @@ export function FirstMovesBand({
         setWriting(false);
       }
     },
-    { action: tActions('suggestContent') },
+    // As Write this asks: the suggestion is written as a page.
+    { action: tActions('createContent') },
   );
 
   /** A move's what, its measured why and its one button; the first one's button leads. */

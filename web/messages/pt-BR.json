@@ -11279,7 +11279,7 @@
       "topicTitle": "Vença em “{topic}”",
       "topicWhy": "Você {you} · {leader} {them} · sua maior lacuna por tópico",
       "createContent": "Criar conteúdo",
-      "createContentHint": "Escreve uma sugestão de conteúdo para este tópico a partir das respostas que seus prompts monitorados recebem.",
+      "createContentHint": "Escreve uma sugestão de conteúdo para este tópico a partir das respostas que seus prompts monitorados recebem e, depois, um rascunho da página.",
       "trackTopicTitle": "Monitore os prompts de “{topic}”",
       "trackPromptTitle": "Monitore “{prompt}”",
       "untracked": "{count, plural, one {# prompt que você não monitora} other {# prompts que você não monitora}}",
@@ -11289,6 +11289,17 @@
       "showFailed": "Não foi possível mostrar as sugestões. Tente novamente."
     },
     "opportunities": {
+      "draft": {
+        "writing": "Escrevendo um rascunho…",
+        "ready": "Rascunho pronto",
+        "stillWriting": "O rascunho ainda está sendo escrito",
+        "stillWritingWhy": "O Content Agent continua escrevendo. Abra o rascunho para acompanhar.",
+        "failed": "Não foi possível escrever o rascunho",
+        "failedWhy": "Abra-o para iniciar o Content Agent novamente.",
+        "notStarted": "Sugestão de conteúdo criada, mas nenhum rascunho foi iniciado",
+        "notOwned": "Esta sugestão é para outros sites, então não há uma página sua para redigir.",
+        "openSuggestion": "Abrir sugestão"
+      },
       "title": "Oportunidades",
       "seeAll": "Ver tudo",
       "listLabel": "O que monitorar a seguir",

@@ -11277,7 +11277,7 @@
       "topicTitle": "Vinci «{topic}»",
       "topicWhy": "Tu {you} · {leader} {them} · il tuo divario più grande per argomento",
       "createContent": "Crea contenuto",
-      "createContentHint": "Scrive un suggerimento di contenuto per questo argomento dalle risposte che ricevono i suoi Prompt monitorati.",
+      "createContentHint": "Scrive un suggerimento di contenuto per questo argomento dalle risposte che ricevono i suoi Prompt monitorati, poi una bozza della pagina.",
       "trackTopicTitle": "Monitora i Prompt di «{topic}»",
       "trackPromptTitle": "Monitora «{prompt}»",
       "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}",
@@ -11287,6 +11287,17 @@
       "showFailed": "Impossibile mostrare i suggerimenti. Riprova."
     },
     "opportunities": {
+      "draft": {
+        "writing": "Scrittura della bozza…",
+        "ready": "Bozza pronta",
+        "stillWriting": "La bozza è ancora in scrittura",
+        "stillWritingWhy": "Il Content Agent continua a scrivere. Apri la bozza per seguirlo.",
+        "failed": "Impossibile scrivere la bozza",
+        "failedWhy": "Aprila per riavviare il Content Agent.",
+        "notStarted": "Suggerimento di contenuto creato, ma nessuna bozza è stata avviata",
+        "notOwned": "Questo suggerimento è per altri siti, quindi non c'è una tua pagina da scrivere.",
+        "openSuggestion": "Apri suggerimento"
+      },
       "title": "Opportunità",
       "seeAll": "Vedi tutti",
       "listLabel": "Cosa monitorare in seguito",

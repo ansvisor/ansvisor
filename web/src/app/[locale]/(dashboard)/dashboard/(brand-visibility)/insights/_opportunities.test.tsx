@@ -23,6 +23,13 @@ vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/content', () => ({
   generateOpportunitiesOnDemand: vi.fn(),
   getGenerationJobStatus: vi.fn(),
+  getOpportunity: vi.fn(),
+}));
+vi.mock('@/lib/actions/content-drafts', () => ({
+  createContentDraft: vi.fn(),
+  importContentPage: vi.fn(),
+  startAgentWriting: vi.fn(),
+  getContentDraft: vi.fn(),
 }));
 // The viewer: a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));

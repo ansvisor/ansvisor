@@ -11269,7 +11269,7 @@
       "topicTitle": "“{topic}” konusunu kazanın",
       "topicWhy": "Siz {you} · {leader} {them} · en büyük konu farkınız",
       "createContent": "İçerik oluştur",
-      "createContentHint": "Bu konunun takip edilen prompt'larının aldığı yanıtlardan bir içerik önerisi yazar.",
+      "createContentHint": "Bu konunun takip edilen prompt'larının aldığı yanıtlardan bir içerik önerisi, ardından bu öneriden sayfanın taslağını yazar.",
       "trackTopicTitle": "“{topic}” prompt'larını takip edin",
       "trackPromptTitle": "“{prompt}” prompt'unu takip edin",
       "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}",
@@ -11279,6 +11279,17 @@
       "showFailed": "Öneriler gösterilemedi. Tekrar deneyin."
     },
     "opportunities": {
+      "draft": {
+        "writing": "Taslak yazılıyor…",
+        "ready": "Taslak hazır",
+        "stillWriting": "Taslak hâlâ yazılıyor",
+        "stillWritingWhy": "İçerik Ajanı yazmaya devam ediyor. İzlemek için taslağı açın.",
+        "failed": "Taslak yazılamadı",
+        "failedWhy": "İçerik Ajanını yeniden başlatmak için taslağı açın.",
+        "notStarted": "İçerik önerisi oluşturuldu ama taslak başlatılamadı",
+        "notOwned": "Bu öneri başka siteler için; taslağı yazılacak bir sayfanız yok.",
+        "openSuggestion": "Öneriyi aç"
+      },
       "title": "Fırsatlar",
       "seeAll": "Tümünü gör",
       "listLabel": "Sırada ne takip edilmeli",
