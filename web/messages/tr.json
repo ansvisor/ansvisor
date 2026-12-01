@@ -10148,7 +10148,7 @@
     "cancel": "İptal",
     "auditsLeft": "bu ay kalan denetim",
     "siteTrust": {
-      "title": "Site güveni {score}/5",
+      "title": "Site güveni {score}/{outOf}",
       "titleLoading": "Site güveni",
       "description": "Sitenizin sayfalarından okundu. Bu denetim puanına değil, İçerik Düzenleyici Kalite alanındaki Güven değerine dahil edilir.",
       "checkAgain": "Yeniden kontrol et",
@@ -10161,6 +10161,7 @@
       "missingLabel": "eksik",
       "notAnswered": "Siteniz yanıt vermedi; birkaç dakika içinde tekrar kontrol edilecek.",
       "notAnsweredLabel": "okunamadı",
+      "notCountedLabel": "sayılmıyor",
       "open": "Aç",
       "openLabel": "{name} sayfasını aç (yeni sekme)",
       "refreshFailed": "Tekrar kontrol edilemedi. Yukarıdaki okuma geçerliliğini koruyor.",
@@ -10168,17 +10169,17 @@
         "about": {
           "name": "Hakkında sayfası",
           "ok": "Sitenizde bulundu.",
-          "missing": "/about adresine kim olduğunuzu ve ne yaptığınızı belirten bir sayfa ekleyin."
+          "missing": "{path} adresine kim olduğunuzu ve ne yaptığınızı belirten bir sayfa ekleyin."
         },
         "contact": {
           "name": "İletişim sayfası",
           "ok": "Sitenizde bulundu.",
-          "missing": "/contact adresine size nasıl ulaşılabileceğini gösteren bir sayfa ekleyin."
+          "missing": "{path} adresine size nasıl ulaşılabileceğini gösteren bir sayfa ekleyin."
         },
         "editorial": {
           "name": "Yayın ilkeleri",
           "ok": "Sitenizde bulundu.",
-          "missing": "/editorial-policy veya /how-we-review adresine İçerik oluşturma ve kontrol süreçlerinizi anlatan bir sayfa ekleyin."
+          "missing": "{path} adresine İçerik oluşturma ve kontrol süreçlerinizi anlatan bir sayfa ekleyin."
         },
         "organizationSchema": {
           "name": "Ana sayfada Organization şeması",
@@ -10188,8 +10189,8 @@
         "authorPages": {
           "name": "Yazar sayfaları",
           "ok": "{count, plural, one {Yazarınızın bir sayfası var.} other {Tüm # yazarın bir sayfası var.}}",
-          "missing": "Şunlar için sayfa bulunamadı: {names}. Her biri için bir sayfa ekleyin, örneğin /authors/their-name.",
-          "noAuthors": "Yazarlarınızı Ayarlar › Yazarlar bölümüne ekleyin, ardından sitenizde her biri için bir sayfa oluşturun."
+          "missing": "Şunlar için sayfa bulunamadı: {names}. Her biri için bir sayfa ekleyin, örneğin {path}.",
+          "noAuthors": "Bu marka için yazar belirlenmemiş, bu yüzden sayılmıyor. Varsayılan yazarını <link>Ayarlar › Yazarlar</link> bölümünden seçin."
         }
       }
     },
@@ -14019,7 +14020,7 @@
         "needsAuthor": "Sayfanın yazarı olduğunda puanlanır",
         "site": {
           "label": "Site güvenilirliği",
-          "score": "Site güvenilirliği {score}/5",
+          "score": "Site güvenilirliği {score}/{outOf}",
           "missing": "Eksik: {checks}",
           "fix": "Site Denetimi içinde düzeltin"
         },

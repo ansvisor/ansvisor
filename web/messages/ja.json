@@ -10149,7 +10149,7 @@
     "cancel": "キャンセル",
     "auditsLeft": "今月の残り監査回数",
     "siteTrust": {
-      "title": "サイトの信頼性 {score}/5",
+      "title": "サイトの信頼性 {score}/{outOf}",
       "titleLoading": "サイトの信頼性",
       "description": "サイトのページから読み取られます。この監査スコアではなく、コンテンツエディターの品質内の「信頼性」に反映されます。",
       "checkAgain": "再確認",
@@ -10162,6 +10162,7 @@
       "missingLabel": "未検出",
       "notAnswered": "サイトから応答がありませんでした。数分後に再確認します。",
       "notAnsweredLabel": "未読み取り",
+      "notCountedLabel": "対象外",
       "open": "開く",
       "openLabel": "{name}を開く（新しいタブ）",
       "refreshFailed": "再確認できませんでした。上記の読み取り結果が維持されます。",
@@ -10169,17 +10170,17 @@
         "about": {
           "name": "会社情報／Aboutページ",
           "ok": "サイトで見つかりました。",
-          "missing": "運営者情報や事業内容を説明するページを /about に追加してください。"
+          "missing": "運営者情報や事業内容を説明するページを {path} に追加してください。"
         },
         "contact": {
           "name": "お問い合わせページ",
           "ok": "サイト上で見つかりました。",
-          "missing": "連絡先を記載したページを /contact に追加してください。"
+          "missing": "連絡先を記載したページを {path} に追加してください。"
         },
         "editorial": {
           "name": "編集方針",
           "ok": "サイト上で見つかりました。",
-          "missing": "コンテンツの執筆・確認方法を記載したページを /editorial-policy または /how-we-review に追加してください。"
+          "missing": "コンテンツの執筆・確認方法を記載したページを {path} に追加してください。"
         },
         "organizationSchema": {
           "name": "ホームページのOrganizationスキーマ",
@@ -10189,8 +10190,8 @@
         "authorPages": {
           "name": "著者ページ",
           "ok": "{count, plural, other {#人すべての著者にページがあります。}}",
-          "missing": "次の著者のページが見つかりません: {names}。/authors/their-name などのページをそれぞれ追加してください。",
-          "noAuthors": "「設定」›「著者」で著者を追加し、サイト上に各著者のページを追加してください。"
+          "missing": "次の著者のページが見つかりません: {names}。{path} などのページをそれぞれ追加してください。",
+          "noAuthors": "このブランドには著者が設定されていないため、カウントされません。<link>「設定」›「著者」</link>でデフォルトの著者を選択してください。"
         }
       }
     },
@@ -14020,7 +14021,7 @@
         "needsAuthor": "ページに著者が設定されるとスコアが算出されます",
         "site": {
           "label": "サイトの信頼度",
-          "score": "サイトの信頼度 {score}/5",
+          "score": "サイトの信頼度 {score}/{outOf}",
           "missing": "未対応: {checks}",
           "fix": "サイト診断で修正"
         },

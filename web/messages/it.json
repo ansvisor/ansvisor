@@ -10156,7 +10156,7 @@
     "cancel": "Annulla",
     "auditsLeft": "audit rimanenti questo mese",
     "siteTrust": {
-      "title": "Affidabilità del sito {score}/5",
+      "title": "Affidabilità del sito {score}/{outOf}",
       "titleLoading": "Affidabilità del sito",
       "description": "Rilevata dalle pagine del tuo sito. Influisce sull'Affidabilità nella Qualità dell'Editor dei Contenuti, non sul punteggio di questo audit.",
       "checkAgain": "Controlla di nuovo",
@@ -10169,6 +10169,7 @@
       "missingLabel": "mancante",
       "notAnswered": "Il tuo sito non ha risposto; nuovo controllo tra pochi minuti.",
       "notAnsweredLabel": "non letto",
+      "notCountedLabel": "non conteggiato",
       "open": "Apri",
       "openLabel": "Apri {name} (nuova scheda)",
       "refreshFailed": "Impossibile controllare di nuovo. La lettura precedente resta valida.",
@@ -10176,17 +10177,17 @@
         "about": {
           "name": "Pagina Chi siamo",
           "ok": "Trovata sul tuo sito.",
-          "missing": "Aggiungi una pagina che spieghi chi sei e cosa fai all'indirizzo /about."
+          "missing": "Aggiungi una pagina che spieghi chi sei e cosa fai all'indirizzo {path}."
         },
         "contact": {
           "name": "Pagina dei contatti",
           "ok": "Trovata sul tuo sito.",
-          "missing": "Aggiungi una pagina con i tuoi recapiti, all'indirizzo /contact."
+          "missing": "Aggiungi una pagina con i tuoi recapiti, all'indirizzo {path}."
         },
         "editorial": {
           "name": "Politica editoriale",
           "ok": "Trovata sul tuo sito.",
-          "missing": "Aggiungi una pagina che spieghi come scrivi e verifichi i contenuti, all'indirizzo /editorial-policy o /how-we-review."
+          "missing": "Aggiungi una pagina che spieghi come scrivi e verifichi i contenuti, all'indirizzo {path}."
         },
         "organizationSchema": {
           "name": "Schema Organization sulla home page",
@@ -10196,8 +10197,8 @@
         "authorPages": {
           "name": "Pagine degli autori",
           "ok": "{count, plural, one {Il tuo autore ha una pagina.} other {Tutti i # gli autori hanno una pagina.}}",
-          "missing": "Nessuna pagina trovata per: {names}. Aggiungine una per ciascuno, ad esempio /authors/nome-autore.",
-          "noAuthors": "Aggiungi i tuoi autori in Impostazioni › Autori, quindi crea una pagina per ciascuno sul tuo sito."
+          "missing": "Nessuna pagina trovata per: {names}. Aggiungine una per ciascuno, ad esempio {path}.",
+          "noAuthors": "Nessun autore impostato per questo brand, quindi non viene conteggiato. Scegli il suo autore predefinito in <link>Impostazioni › Autori</link>."
         }
       }
     },
@@ -14027,7 +14028,7 @@
         "needsAuthor": "Il punteggio viene calcolato quando la pagina ha un autore",
         "site": {
           "label": "Affidabilità del sito",
-          "score": "Affidabilità del sito {score}/5",
+          "score": "Affidabilità del sito {score}/{outOf}",
           "missing": "Mancante: {checks}",
           "fix": "Correggi in Audit del sito"
         },

@@ -10150,7 +10150,7 @@
     "cancel": "Anuluj",
     "auditsLeft": "pozostałych audytów w tym miesiącu",
     "siteTrust": {
-      "title": "Zaufanie do witryny {score}/5",
+      "title": "Zaufanie do witryny {score}/{outOf}",
       "titleLoading": "Zaufanie do witryny",
       "description": "Odczytano ze stron Twojej witryny. Wpływa na Zaufanie w sekcji Jakość w Edytorze treści, a nie na wynik tego audytu.",
       "checkAgain": "Sprawdź ponownie",
@@ -10163,6 +10163,7 @@
       "missingLabel": "brak",
       "notAnswered": "Twoja witryna nie odpowiedziała; ponowne sprawdzenie za kilka minut.",
       "notAnsweredLabel": "nieodczytane",
+      "notCountedLabel": "nie liczy się",
       "open": "Otwórz",
       "openLabel": "Otwórz: {name} (nowa karta)",
       "refreshFailed": "Nie udało się sprawdzić ponownie. Powyższy odczyt pozostaje aktualny.",
@@ -10170,17 +10171,17 @@
         "about": {
           "name": "Strona „O nas”",
           "ok": "Znaleziono w Twojej witrynie.",
-          "missing": "Dodaj stronę pod adresem /about, która wyjaśnia, kim jesteś i czym się zajmujesz."
+          "missing": "Dodaj stronę pod adresem {path}, która wyjaśnia, kim jesteś i czym się zajmujesz."
         },
         "contact": {
           "name": "Strona kontaktowa",
           "ok": "Znaleziono w Twojej witrynie.",
-          "missing": "Dodaj stronę z informacjami kontaktowymi pod adresem /contact."
+          "missing": "Dodaj stronę z informacjami kontaktowymi pod adresem {path}."
         },
         "editorial": {
           "name": "Polityka redakcyjna",
           "ok": "Znaleziono w Twojej witrynie.",
-          "missing": "Dodaj stronę opisującą sposób tworzenia i weryfikacji treści pod adresem /editorial-policy lub /how-we-review."
+          "missing": "Dodaj stronę opisującą sposób tworzenia i weryfikacji treści pod adresem {path}."
         },
         "organizationSchema": {
           "name": "Schema Organization na stronie głównej",
@@ -10190,8 +10191,8 @@
         "authorPages": {
           "name": "Strony autorów",
           "ok": "{count, plural, one {Twój autor ma dedykowaną stronę.} few {Wszyscy # autorzy mają dedykowaną stronę.} many {Wszyscy # autorów ma dedykowaną stronę.} other {Wszyscy # autorów ma dedykowaną stronę.}}",
-          "missing": "Nie znaleziono strony dla: {names}. Dodaj stronę dla każdego z nich, np. /authors/imie-nazwisko.",
-          "noAuthors": "Dodaj autorów w sekcji Ustawienia › Autorzy, a następnie utwórz stronę dla każdego z nich w swojej witrynie."
+          "missing": "Nie znaleziono strony dla: {names}. Dodaj stronę dla każdego z nich, np. {path}.",
+          "noAuthors": "Dla tej marki nie ustawiono autorów, więc to się nie liczy. Wybierz domyślnego autora w sekcji <link>Ustawienia › Autorzy</link>."
         }
       }
     },
@@ -14021,7 +14022,7 @@
         "needsAuthor": "Zostanie oceniona, gdy strona będzie miała autora",
         "site": {
           "label": "Zaufanie do witryny",
-          "score": "Zaufanie do witryny {score}/5",
+          "score": "Zaufanie do witryny {score}/{outOf}",
           "missing": "Brakuje: {checks}",
           "fix": "Napraw w Audycie witryny"
         },

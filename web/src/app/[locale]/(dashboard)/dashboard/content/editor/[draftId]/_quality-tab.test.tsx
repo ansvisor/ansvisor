@@ -1032,6 +1032,16 @@ describe('QualityTab', () => {
     expect(container.querySelector('[aria-label="Site trust"]')!.textContent).toBe(
       'Site trust 5/5',
     );
+
+    // A brand with no authors: author pages don't count, so not missing either.
+    const noAuthors = { ...siteTrust.checks.authorPages, authors: [] };
+    await render({
+      ...read(result),
+      siteTrust: { ...siteTrust, checks: { ...siteTrust.checks, authorPages: noAuthors } },
+    });
+    expect(container.querySelector('[aria-label="Site trust"]')!.textContent).toBe(
+      'Site trust 3/4· Missing: Editorial policyFix in Site Audit',
+    );
   });
 
   it('lists a broken link before Trust is scored, its gain out of the Phase 1 points', async () => {
