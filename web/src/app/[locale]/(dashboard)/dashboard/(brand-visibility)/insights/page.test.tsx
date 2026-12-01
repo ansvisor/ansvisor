@@ -52,10 +52,17 @@ vi.mock('@/components/chat/panel/chat-panel-context', () => ({
   },
   useChatPanel: () => chatPanel.current,
 }));
-// Create content writes a content suggestion: never from these tests.
+// Create content writes a content suggestion and its draft: never from these tests.
 vi.mock('@/lib/actions/content', () => ({
   generateOpportunitiesOnDemand: vi.fn(),
   getGenerationJobStatus: vi.fn(),
+  getOpportunity: vi.fn(),
+}));
+vi.mock('@/lib/actions/content-drafts', () => ({
+  createContentDraft: vi.fn(),
+  importContentPage: vi.fn(),
+  startAgentWriting: vi.fn(),
+  getContentDraft: vi.fn(),
 }));
 const plan = vi.hoisted(() => ({ isCloud: true }));
 vi.mock('@/components/providers/plan-provider', () => ({

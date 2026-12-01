@@ -11223,12 +11223,23 @@
       "topicTitle": "拿下“{topic}”",
       "topicWhy": "您 {you} · {leader} {them} · 您差距最大的主题",
       "createContent": "创建内容",
-      "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议。",
+      "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议，再据此撰写页面草稿。",
       "trackTopicTitle": "追踪“{topic}”的 Prompt",
       "trackPromptTitle": "追踪“{prompt}”",
       "untracked": "{count, plural, other {# 个未追踪的 Prompt}}"
     },
     "opportunities": {
+      "draft": {
+        "writing": "正在撰写草稿…",
+        "ready": "草稿已就绪",
+        "stillWriting": "草稿仍在撰写中",
+        "stillWritingWhy": "Content Agent 仍在撰写。打开草稿即可查看。",
+        "failed": "无法撰写草稿",
+        "failedWhy": "打开草稿以重新启动 Content Agent。",
+        "notStarted": "已创建内容建议，但未开始撰写草稿",
+        "notOwned": "此建议针对其他网站，因此没有你的页面可供起草。",
+        "openSuggestion": "打开建议"
+      },
       "title": "机会",
       "seeAll": "查看全部",
       "listLabel": "接下来要追踪的内容",

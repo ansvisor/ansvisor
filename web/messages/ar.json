@@ -11260,12 +11260,23 @@
       "topicTitle": "تصدّر «{topic}»",
       "topicWhy": "أنت {you} · {leader} {them} · أكبر فجوة لك في موضوع",
       "createContent": "إنشاء محتوى",
-      "createContentHint": "يكتب اقتراح محتوى لهذا الموضوع من الإجابات التي تحصل عليها الـ Prompts المتتبعة فيه.",
+      "createContentHint": "يكتب اقتراح محتوى لهذا الموضوع من الإجابات التي تحصل عليها الـ Prompts المتتبعة فيه، ثم مسودة للصفحة منه.",
       "trackTopicTitle": "تتبّع Prompts موضوع «{topic}»",
       "trackPromptTitle": "تتبّع «{prompt}»",
       "untracked": "{count, plural, zero {# Prompt لا تتتبعه} one {Prompt واحد لا تتتبعه} two {Promptان لا تتتبعهما} few {# Prompts لا تتتبعها} many {# Prompt لا تتتبعه} other {# Prompt لا تتتبعه}}"
     },
     "opportunities": {
+      "draft": {
+        "writing": "جارٍ كتابة مسودة…",
+        "ready": "المسودة جاهزة",
+        "stillWriting": "لا تزال المسودة قيد الكتابة",
+        "stillWritingWhy": "يواصل Content Agent الكتابة. افتح المسودة لمتابعته.",
+        "failed": "تعذّرت كتابة المسودة",
+        "failedWhy": "افتحها لتشغيل Content Agent مرة أخرى.",
+        "notStarted": "تم إنشاء اقتراح المحتوى، لكن لم تبدأ أي مسودة",
+        "notOwned": "هذا الاقتراح لمواقع أخرى، لذا لا توجد صفحة لك لكتابة مسودتها.",
+        "openSuggestion": "فتح الاقتراح"
+      },
       "title": "الفرص",
       "seeAll": "عرض الكل",
       "listLabel": "ما يجب تتبعه تاليًا",

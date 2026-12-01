@@ -32,7 +32,7 @@ Under the filters, a band shows what to do first. **Your next goal** names the b
 **Do these first** lists up to three moves, in this order:
 
 1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.
-2. The topic you trail its leader in most: **Create content** writes a content suggestion for it.
+2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.
 3. The first item on **Opportunities**: **Review & track** opens it there.
 
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
@@ -114,6 +114,12 @@ Each tracked prompt uses one prompt location, at your brand's location. On plans
 ## Volumes on Opportunities
 
 The volumes shown with these suggestions are an AI's guess, since no keyword behind them is measured yet. They are always low confidence: grey, from half to twice the guess. Track a prompt to get an estimate from its keywords' Google searches.
+
+## Create content and its draft
+
+**Create content** on the band does what you'd do by hand in two steps. It writes a content suggestion about that topic, then starts **Write this** on it: the Content Agent builds the brief and writes the page as a draft. The toast shows each step, from **Writing a content suggestion…** to **Writing a draft…**, then **Draft ready**; **Open** goes to the draft in the Content Editor. It uses one of the month's content suggestions and some of your AI usage, as Write this does.
+
+If the draft can't start, for example when the month's AI usage is spent, the toast says why, and **Open suggestion** opens the suggestion on Content to write it later. **Suggest content** on Opportunities writes the suggestion only.
 
 ## Filters and date range
 

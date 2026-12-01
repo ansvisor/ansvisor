@@ -53,6 +53,7 @@ import {
   pickPageCluster,
 } from './opportunity-page-focus.js';
 import { reopenStrengthened } from './opportunity-reopen.js';
+import { mentionsTopic, topicFocusInstruction, topicPages } from './opportunity-topic-focus.js';
 import {
   NIGHTLY_ANGLES,
   angleCandidates,
@@ -104,7 +105,7 @@ Rules:
   - refresh: a listed page covers the need but is out of date (old year, old last-modified date, stale facts).
   - consolidate: two or more listed pages are each mainly about this same need, close to duplicates, and split its signals. Merge them into one. Pages of different kinds (a head-to-head comparison and a general list, a glossary entry and a guide) are not duplicates: pick the page closest to the need and expand or optimize it instead.
   - defend: the brand is already visible for this need and a listed page answers it. Keep it ahead of competitors.
-  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the AI rank tracker comparison with Google AI Overviews coverage".
+  Set pageIndexes to the bracketed P indexes of the pages the decision is about, and leave it empty for create. The title should say what to do with which page, for example "Expand the pricing comparison page with a plan-by-plan feature table".
   For each listed page the decision does not act on, add a pageNote: its P index and one plain sentence (under ${PAGE_NOTE_MAX} characters) on why it was set aside, for example "A pricing page: it never compares trackers." The marketing team reads these to see which pages were weighed. Leave pageNotes empty when no page is listed.
 - The opportunity is the primary asset above. Set assetType to what that content is: the content type, of those listed for the brand's site, that answers this need there.
 - Add supporting assets only when the data calls for them, up to ${MAX_SUPPORTING_ASSETS}, each a different piece of work. Owned ones are of the brand's content types too. For example: a comparison or alternatives page when people compare named products; a definition or FAQ page for a term the main content relies on; an earned third-party article when competitors are visible and the brand is not; a backlink when the brand's page exists but is not cited. Give each a short title saying what to make or do. Most opportunities need none or one.
@@ -519,6 +520,8 @@ export async function generateContentOpportunities(
 
   const topicNames = new Map((topicsRes.data || []).map((t) => [t.id, t.name]));
   const topicName = (c) => (c.topic_id ? topicNames.get(c.topic_id) || null : null);
+  // A request for one topic keeps it as the subject (opportunity-topic-focus.js).
+  const focusTopic = topicId ? topicNames.get(topicId) || null : null;
   const clusterById = new Map(
     clusters.map((c) => [
       c.id,
@@ -725,13 +728,23 @@ export async function generateContentOpportunities(
     .sort((a, b) => b.opportunity_score - a.opportunity_score)
     .slice(0, EXISTING_SHOWN);
 
+  // A topic the brand is seen in none of the answers for is written on a
+  // page about that topic, else on a new page.
+  const unseenTopic = !!focusTopic && picked.every((cand) => !(cand.metrics.visibility > 0));
   // Each cluster's candidate pages, by the words its need shares with them.
   const pagesFor = new Map(
     picked.map((cand) => {
       const c = clusterById.get(cand.id);
       const basket = basketSummary([c.id], basketRows || []);
-      const need = [c.label, c.primary_intent, ...c.promptTexts, ...basket.top.map((q) => q.query)];
-      const pages = candidatePages(need.join(' '), pagesRes.data || []);
+      const need = [
+        focusTopic,
+        c.label,
+        c.primary_intent,
+        ...c.promptTexts,
+        ...basket.top.map((q) => q.query),
+      ].filter(Boolean);
+      const matched = candidatePages(need.join(' '), pagesRes.data || []);
+      const pages = unseenTopic ? topicPages(matched, focusTopic) : matched;
       // The page asked about leads, so the model can work on it ([P0]).
       return [
         cand.id,
@@ -788,8 +801,8 @@ Existing opportunities in other topics:
 ${shown.map((o, i) => `[E${i}] ${o.title} (topic: ${topicName(clusterById.get(o.cluster_id)) || 'none'})`).join('\n') || 'none'}
 
 ${alternativeOf ? `${alternativeInstruction(alternativeOf)}\n\n` : ''}${
-    focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''
-  }${
+    focusTopic ? `${topicFocusInstruction({ name: focusTopic, unseen: unseenTopic })}\n\n` : ''
+  }${focus ? `${pageFocusInstruction(focus.page)}\n\n` : ''}${
     idea
       ? `The user asked for ideas around: "${idea.slice(0, IDEA_MAX_LENGTH)}". Shape the opportunities toward it wherever the clusters' prompts allow; never invent a need the data doesn't show.\n\n`
       : ''
@@ -887,6 +900,11 @@ Write every title, description and page note in ${getLanguageName(brand.language
         { brandId, engines: paused },
         '[opportunities] one on an untracked engine skipped',
       );
+      continue;
+    }
+    // Asked for a topic: one whose title is about something else isn't it.
+    if (focusTopic && !mentionsTopic(opp.title, focusTopic)) {
+      logger.info({ brandId, topicId }, '[opportunities] one off the topic asked for skipped');
       continue;
     }
     const sameAs = sameTitleAs(opp.title, [...openTitles, ...inserts.map((row) => row.title)]);

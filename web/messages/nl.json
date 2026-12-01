@@ -11275,12 +11275,23 @@
       "topicTitle": "Win “{topic}”",
       "topicWhy": "U {you} · {leader} {them} · uw grootste kloof per onderwerp",
       "createContent": "Content maken",
-      "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts.",
+      "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts, en daarna een concept van de pagina.",
       "trackTopicTitle": "Volg de prompts van “{topic}”",
       "trackPromptTitle": "Volg “{prompt}”",
       "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}"
     },
     "opportunities": {
+      "draft": {
+        "writing": "Concept wordt geschreven…",
+        "ready": "Concept klaar",
+        "stillWriting": "Concept wordt nog geschreven",
+        "stillWritingWhy": "De Content Agent schrijft verder. Open het concept om mee te kijken.",
+        "failed": "Het concept kon niet worden geschreven",
+        "failedWhy": "Open het om de Content Agent opnieuw te starten.",
+        "notStarted": "Contentsuggestie gemaakt, maar er is geen concept gestart",
+        "notOwned": "Deze suggestie is voor andere sites, dus er is geen eigen pagina om te schrijven.",
+        "openSuggestion": "Suggestie openen"
+      },
       "title": "Kansen",
       "seeAll": "Alles bekijken",
       "listLabel": "Wat u nu kunt volgen",

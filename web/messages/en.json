@@ -10910,12 +10910,23 @@
       "topicTitle": "Win “{topic}”",
       "topicWhy": "You {you} · {leader} {them} · your biggest topic gap",
       "createContent": "Create content",
-      "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get.",
+      "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get, then a draft of the page from it.",
       "trackTopicTitle": "Track the “{topic}” prompts",
       "trackPromptTitle": "Track “{prompt}”",
       "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}"
     },
     "opportunities": {
+      "draft": {
+        "writing": "Writing a draft…",
+        "ready": "Draft ready",
+        "stillWriting": "Still writing the draft",
+        "stillWritingWhy": "The Content Agent keeps writing. Open the draft to watch it.",
+        "failed": "The draft couldn't be written",
+        "failedWhy": "Open it to start the Content Agent again.",
+        "notStarted": "Content suggestion created, but no draft was started",
+        "notOwned": "This suggestion is for other sites, so there's no page of yours to draft.",
+        "openSuggestion": "Open suggestion"
+      },
       "title": "Opportunities",
       "seeAll": "See all",
       "listLabel": "What to track next",

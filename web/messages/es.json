@@ -11273,12 +11273,23 @@
       "topicTitle": "Gane «{topic}»",
       "topicWhy": "Usted {you} · {leader} {them} · su mayor brecha por tema",
       "createContent": "Crear contenido",
-      "createContentHint": "Escribe una sugerencia de contenido para este tema a partir de las respuestas que obtienen sus prompts rastreados.",
+      "createContentHint": "Escribe una sugerencia de contenido para este tema a partir de las respuestas que obtienen sus prompts rastreados y, después, un borrador de la página.",
       "trackTopicTitle": "Rastree los prompts de «{topic}»",
       "trackPromptTitle": "Rastree «{prompt}»",
       "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}"
     },
     "opportunities": {
+      "draft": {
+        "writing": "Escribiendo un borrador…",
+        "ready": "Borrador listo",
+        "stillWriting": "Aún se está escribiendo el borrador",
+        "stillWritingWhy": "El Content Agent sigue escribiendo. Abre el borrador para verlo.",
+        "failed": "No se pudo escribir el borrador",
+        "failedWhy": "Ábrelo para volver a iniciar el Content Agent.",
+        "notStarted": "Sugerencia de contenido creada, pero no se inició ningún borrador",
+        "notOwned": "Esta sugerencia es para otros sitios, así que no hay una página tuya que redactar.",
+        "openSuggestion": "Abrir sugerencia"
+      },
       "title": "Oportunidades",
       "seeAll": "Ver todo",
       "listLabel": "Qué rastrear a continuación",
