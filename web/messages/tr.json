@@ -404,7 +404,7 @@
       "uploadBotLogs": "Bot günlüklerini yüklemek için bir plan gerekir",
       "connectIntegrations": "Bir entegrasyon bağlamak için bir plan gerekir",
       "mapProperties": "Bir mülk seçmek için bir plan gerekir",
-      "setProductFeed": "Ürün akışı ayarını değiştirmek için bir plan gerekir",
+      "setProductFeed": "Ürün feed'i ayarını değiştirmek için bir plan gerekir",
       "generateReports": "Rapor oluşturmak için bir plan gerekir",
       "deleteReports": "Raporları silmek için bir plan gerekir",
       "renameReports": "Raporları yeniden adlandırmak için bir plan gerekir",
@@ -5375,7 +5375,7 @@
       "subscription_inactive": "Bu çalışma alanının planı aktif değil, bu nedenle salt okunur: okuma çalışmaya devam eder ancak hiçbir şey değiştirilemez, çalıştırılamaz veya oluşturulamaz.",
       "demo_brand": "Bu demo markadır: verileri örnek veridir, bu nedenle değiştirilemez veya çalıştırılamaz. Değişikliği kendi markanızda yapın.",
       "policy_never": "Bir Admin Sohbet için “{action}” özelliğini kapattı.",
-      "execute_off": "Bir Admin Yöneticiler için {group, select, publishing {yayınlamayı} email_outreach {e-posta ve erişimi} code_prs {pull request'leri} other {akış gönderimlerini}} kapattı.",
+      "execute_off": "Bir Admin Yöneticiler için {group, select, publishing {yayınlamayı} email_outreach {e-posta ve erişimi} code_prs {pull request'leri} other {feed gönderimlerini}} kapattı.",
       "plan_locked": "Bu işlem için {needs} planı gerekiyor. {current} planındasınız.",
       "plan_locked_trial": "Bu deneme sürümünde yer almıyor. {needs} planı gerekiyor.",
       "forbidden_role": "Rolünüz {roleName} ve {rolePlural} bunu yapamaz."
@@ -7324,7 +7324,7 @@
           "publishing": "yayınlama",
           "email_outreach": "e-posta ve tanıtım",
           "code_prs": "pull request'ler",
-          "feeds": "akış gönderimleri"
+          "feeds": "feed gönderimleri"
         }
       }
     },
@@ -7489,7 +7489,7 @@
           "publishing": "Yayınlama",
           "email_outreach": "E-posta ve erişim",
           "code_prs": "Kod ve pull request'ler",
-          "feeds": "Ürün akışları"
+          "feeds": "Ürün feed'leri"
         }
       },
       "goLive": {
@@ -8066,7 +8066,7 @@
       },
       "counts": {
         "cms": "Webflow, WordPress, Framer, Wix veya bir iş akışı webhook'u",
-        "catalog": "Merchant Center, ürün akışı, yükleme veya bir mağaza"
+        "catalog": "Merchant Center, ürün feed'i, yükleme veya bir mağaza"
       }
     },
     "outcomes": {
@@ -8833,7 +8833,7 @@
       },
       "shopping-readiness": {
         "name": "AI Alışverişe Hazırlık",
-        "description": "Katalog senkronize edildiğinde ürün sayfalarını ve akışı denetler, düzeltme taslaklarını hazırlar."
+        "description": "Katalog senkronize edildiğinde ürün sayfalarını ve feed'i denetler, düzeltme taslaklarını hazırlar."
       },
       "localization": {
         "name": "Yerelleştirme",
@@ -8877,8 +8877,8 @@
         "description": "Alıcıların yapay zekaya sorduğu \"Y için en iyi X\" sorularını bulur; yanıt odaklı ürün metinleri ve karşılaştırma tabloları taslakları hazırlar."
       },
       "shopping-feed-advisor": {
-        "name": "Alışveriş Akışı Danışmanı",
-        "description": "Yapay zeka ile alışveriş için akışınızda eksik olan ürün niteliklerini bulur ve akışınız için düzeltmeleri hazırlar."
+        "name": "Alışveriş Feed Danışmanı",
+        "description": "Yapay zeka ile alışveriş için feed'inizde eksik olan ürün niteliklerini bulur ve feed'iniz için düzeltmeleri hazırlar."
       },
       "seasonal-prompt-planner": {
         "name": "Dönemsel Prompt Planlayıcı",
@@ -12603,9 +12603,9 @@
         "nothingToFix": "Content Agent yeni bilgiler olmadan değiştirebileceği bir şey bulamadı.",
         "breaks": "{names} kuralını bozabilir",
         "nothingToFixLocked": "Content Agent'ın tüm değişiklikleri yapay zekâ yanıtlarının alıntıladığı ve koruduğu pasajlardaydı. Değiştirmenizde sakınca olmayanların kilidini açın (Yine de düzenle) veya bunları kendiniz değiştirin.",
-        "notForAgentFeedShopping": "Content Agent fiyatı, GTIN'i, stoğu veya sayfanın hangi ürünlere bağlantı verdiğini değiştirmez: sayfanın mı yoksa ürün akışınızın mı doğru olduğunu kontrol edip onu düzeltin; ardından stokta olmayan, reddedilen veya kaldırılan ürünlerin bağlantılarını silin ya da değiştirin.",
+        "notForAgentFeedShopping": "Content Agent fiyatı, GTIN'i, stoğu veya sayfanın hangi ürünlere bağlantı verdiğini değiştirmez: sayfanın mı yoksa ürün feed'inizin mi doğru olduğunu kontrol edip onu düzeltin; ardından stokta olmayan, reddedilen veya kaldırılan ürünlerin bağlantılarını silin ya da değiştirin.",
         "notForAgent": "Content Agent başlık seviyelerini değiştirmez: araç çubuğundan fazladan H1'leri H2 yapın.",
-        "notForAgentFeed": "Content Agent fiyatı, GTIN'i veya stoğu değiştirmez: sayfanın mı yoksa ürün akışınızın mı doğru olduğunu kontrol edip onu düzeltin.",
+        "notForAgentFeed": "Content Agent fiyatı, GTIN'i veya stoğu değiştirmez: sayfanın mı yoksa ürün feed'inizin mi doğru olduğunu kontrol edip onu düzeltin.",
         "notForAgentShopping": "Content Agent sayfanın hangi ürünlere bağlantı verdiğini değiştirmez: stokta olmayan, reddedilen veya kaldırılan ürünlerin bağlantılarını kendiniz kaldırın ya da değiştirin.",
         "decideFirst": "{count, plural, one {Önce açık öneriyi inceleyin, ardından ajanı çalıştırın.} other {Önce açık önerileri inceleyin, ardından ajanı çalıştırın.}}",
         "citedLoading": "Ajanın olduğu gibi bırakması için yapay zekânın hangi pasajları alıntıladığı okunuyor…",
@@ -13079,7 +13079,7 @@
         "noPath": {
           "not_a_shop": "Alışveriş yolları çevrim içi satış yapan markalar içindir. Marka ayarlarında site türünü E-ticaret olarak ayarlayın.",
           "page_type": "Bu sayfa türü ürünlere bağlantı vermez. Satın alma rehberleri, en iyiler listeleri, karşılaştırmalar, rehberler ve blog yazıları verir.",
-          "no_catalog": "Henüz seçim yapılabilecek bir katalog yok. Ayarlar › Entegrasyonlar › Ürün kataloğu bölümünden bir ürün akışı URL'si ekleyin veya dosya yükleyin.",
+          "no_catalog": "Henüz seçim yapılabilecek bir katalog yok. Ayarlar › Entegrasyonlar › Ürün kataloğu bölümünden bir ürün feed'i URL'si ekleyin veya dosya yükleyin.",
           "no_match": "Kataloğunuzda bu sayfanın konusuyla eşleşen hiçbir şey yok. Başlıkta veya brief anahtar kelimelerinde ne sattığınızı belirtin, ardından tekrar seçin.",
           "other": "Şu anda bu sayfaya uygun bir alışveriş yolu yok. Daha sonra tekrar deneyin."
         },
@@ -13826,7 +13826,7 @@
           "codeAdded": "Ansvisor'ın sayfaya eklediği kod",
           "showAdded": "Ansvisor'ın eklediği kodu göster",
           "product": "Fiyatıyla birlikte Product şeması",
-          "productDetail": "Sayfadan okunan fiyat: {price}. Ürüne ait olduğunu kontrol edin. Genellikle mağazanızın teması tarafından eklenir; eklenmemişse aşağıdaki kodu sayfaya yapıştırın. Stok durumu, SKU ve değerlendirmeler bir ürün akışı bağlandığında oradan alınır.",
+          "productDetail": "Sayfadan okunan fiyat: {price}. Ürüne ait olduğunu kontrol edin. Genellikle mağazanızın teması tarafından eklenir; eklenmemişse aşağıdaki kodu sayfaya yapıştırın. Stok durumu, SKU ve değerlendirmeler bir ürün feed'i bağlandığında oradan alınır.",
           "itemList": "{count, plural, one {# ürünlü} other {# ürünlü}} ItemList şeması",
           "itemListDetail": "Genellikle bir koleksiyon sayfasında mağazanızın teması tarafından eklenir. Eklenmemişse aşağıdaki kodu sayfaya yapıştırın. Her ürünün fiyatı ve stoğu kendi sayfasındaki Product şemasında yer alır.",
           "itemListNone": "ItemList şeması için ürünlerinize bağlantılar gerekir",
@@ -13837,9 +13837,9 @@
           "productNoName": "Product şeması için ürünün adı gerekir",
           "productNoNameDetail": "Başlık boş veya hâlâ köşeli parantez içinde bir yer tutucu içeriyor: oraya ürünün adını yazın. Bu olmadan arama motorları ürün sonucu göstermez.",
           "productNoPrice": "Product şeması için fiyat gerekir",
-          "productNoPriceDetail": "Sayfada fiyat belirtilmemiş: ürünün fiyatını sayfaya ekleyin veya ürün akışınızı bağlayın. Bu olmadan arama motorları ürün sonucu göstermez.",
+          "productNoPriceDetail": "Sayfada fiyat belirtilmemiş: ürünün fiyatını sayfaya ekleyin veya ürün feed'inizi bağlayın. Bu olmadan arama motorları ürün sonucu göstermez.",
           "productSeveral": "Product şeması için tek bir fiyat gerekir",
-          "productSeveralDetail": "Sayfada birden fazla fiyat belirtilmiş ({prices}), bu nedenle kod hangisinin ürüne ait olduğunu tahmin edemiyor. Fiyatını tek seferde yazın, aralığını tek bir şekilde (\"$119–$139\") belirtin veya ürün akışınızı bağlayın.",
+          "productSeveralDetail": "Sayfada birden fazla fiyat belirtilmiş ({prices}), bu nedenle kod hangisinin ürüne ait olduğunu tahmin edemiyor. Fiyatını tek seferde yazın, aralığını tek bir şekilde (\"$119–$139\") belirtin veya ürün feed'inizi bağlayın.",
           "other": "Bu sayfa türü için şema",
           "otherDetail": "CMS'inizin bunun için ne eklediğini kontrol edin (Product, ItemList…). Ansvisor'ın burada verdiği kod makaleler içindir.",
           "otherDetailTyped": "CMS'inizin bunun için ne eklediğini kontrol edin. Ansvisor'ın burada verdiği kod makaleler, ürün sayfaları ve kategori sayfaları içindir."
@@ -13962,9 +13962,9 @@
         "confirmCaseFailed": "Bu onay kaydedilemedi. Tekrar deneyin.",
         "confirmCaseFull": "Bu sayfa zaten 50 onay içeriyor.",
         "feed": {
-          "none": "Fiyat ve stok kontrol edilmiyor: Bu marka için henüz bir ürün akışı bağlanmadı.",
-          "connect": "Bir akış URL'si veya dosya ekleyin",
-          "notFound": "Fiyat ve stok kontrol edilmiyor: Akışınızdaki hiçbir ürün bu sayfanın URL'sine veya başlığına sahip değil."
+          "none": "Fiyat ve stok kontrol edilmiyor: Bu marka için henüz bir ürün feed'i bağlanmadı.",
+          "connect": "Bir feed URL'si veya dosya ekleyin",
+          "notFound": "Fiyat ve stok kontrol edilmiyor: Feed'inizdeki hiçbir ürün bu sayfanın URL'sine veya başlığına sahip değil."
         },
         "weightsFor": {
           "line": "{type} için kontroller ve ağırlıklar{detected, select, yes { (algılandı)} other {}}:",
@@ -13972,7 +13972,7 @@
           "change": "Değiştir",
           "changeLabel": "Sayfa türünü değiştirin",
           "article": "deneyimli bir yazar, kaynaklı iddialar, kısa cümleler ve önce yanıt.",
-          "product": "yazar yok (markanızın), kendi ürün fotoğraflarınız, iddialar için kanıtlar, ürün akışınızdaki fiyat ve stok, kargo ve iade bilgileri, teknik özellikler tablosu ve kısa, sade metin.",
+          "product": "yazar yok (markanızın), kendi ürün fotoğraflarınız, iddialar için kanıtlar, ürün feed'inizdeki fiyat ve stok, kargo ve iade bilgileri, teknik özellikler tablosu ve kısa, sade metin.",
           "category": "kendi ürün görselleriniz, markanızın kendi sitesindeki bilgileri, eşleşen fiyatlar ve iddialar, bir giriş ve satın alma SSS bölümü.",
           "feature": "kendi ekran görüntüleriniz ve verileriniz, yayınlayabileceğiniz müşteri vaka analizleri, kaynaklı metrikler, eşleşen bir fiyat, bir karşılaştırma tablosu, bölüm başına kanıtlar ve taranabilir bölümlerde kullanım senaryosu adımları.",
           "comparison": "seçimlerin nasıl yapıldığını ve en son ne zaman kontrol edildiğini belirten bir yazar, denge ve bir bilgilendirme metni, yan yana karşılaştırma tablosu, en başta özet."
@@ -14246,8 +14246,8 @@
             "detail": "{count, plural, one {Sayfayı onayladığınız bilgiyle eşleştirin veya Marka ayarlarından kontrol edin} other {# bilgi farklı: sayfayı onayladığınız bilgilerle eşleştirin veya Marka ayarlarından kontrol edin}}"
           },
           "feedMatch": {
-            "line": "{kind, select, price {Fiyat} gtin {GTIN} other {Stok durumu}} ürün akışınızdan farklı · Sayfa: {kind, select, stock {{page, select, in {stokta} other {stokta yok}}} other {{page}}} · Akış: {kind, select, stock {{feed, select, in {stokta} other {stokta yok}}} other {{feed}}}",
-            "detail": "{count, plural, one {Hangisinin doğru olduğunu kontrol edin ve sayfayı veya akışınızı düzeltin: arama motorları ve Merchant Center bunları karşılaştırır} other {# tanesi farklı: hangisinin doğru olduğunu kontrol edin ve sayfayı veya akışınızı düzeltin. Arama motorları ve Merchant Center bunları karşılaştırır}}"
+            "line": "{kind, select, price {Fiyat} gtin {GTIN} other {Stok durumu}} ürün feed'inizden farklı · Sayfa: {kind, select, stock {{page, select, in {stokta} other {stokta yok}}} other {{page}}} · Feed: {kind, select, stock {{feed, select, in {stokta} other {stokta yok}}} other {{feed}}}",
+            "detail": "{count, plural, one {Hangisinin doğru olduğunu kontrol edin ve sayfayı veya feed'inizi düzeltin: arama motorları ve Merchant Center bunları karşılaştırır} other {# tanesi farklı: hangisinin doğru olduğunu kontrol edin ve sayfayı veya feed'inizi düzeltin. Arama motorları ve Merchant Center bunları karşılaştırır}}"
           },
           "disclosure": {
             "line": "Sayfa, açıklama yapmadan {brand} tavsiyesinde bulunuyor",
@@ -14320,7 +14320,7 @@
         "notChecked": {
           "otherType": "{set, select, product_page {Ürün sayfası kuralı. Bu sayfa bir ürün sayfası değil.} other {{type} kuralı. Bu sayfa bunlardan biri değil.}}",
           "setPageType": "Sayfa türünü ayarla",
-          "needsFeed": "Ürün akışınız gereklidir. Bir katalog bağlayın veya bu kuralı kapatın.",
+          "needsFeed": "Ürün feed'iniz gereklidir. Bir katalog bağlayın veya bu kuralı kapatın.",
           "noSizes": "Bu sayfada beden/boyut bilgisi bulunmadığından kontrol edilmedi.",
           "needsSpecs": "Ürününüzün teknik özelliklerine ihtiyaç var. İçerik Ajanı bunları kendiliğinden üretmez."
         },
@@ -14378,7 +14378,7 @@
           "brandBanned": "Marka ayarları › İçerik kuralları bölümünden alınan, büyük/küçük harf fark etmeksizin tam kelime olarak bulunan, markanızın asla kullanmadığı ifadeler. İçerik Ajanı bunları farklı kelimelerle ifade eder.",
           "whoFor": "Sayfanın kimin için olduğu, tek bir cümleyle; ör. \"20–200 kişilik B2B ekiplerindeki satış liderleri\".",
           "first40Words": "ChatGPT, ürün açıklamasının yaklaşık ilk 50 belirtecini (~40 kelime) okur. Geri kalanı yoksayılır.",
-          "feedMatch": "Bu sayfanın URL'sine veya adına sahip ürün akışınızdaki ürünle karşılaştırılır: her ikisinde de belirtildiği durumlarda fiyat, sayfada verilen tüm GTIN bilgileri ve stok durumu.",
+          "feedMatch": "Bu sayfanın URL'sine veya adına sahip ürün feed'inizdeki ürünle karşılaştırılır: her ikisinde de belirtildiği durumlarda fiyat, sayfada verilen tüm GTIN bilgileri ve stok durumu.",
           "shopCategoryLink": "Okuyucuların ve yapay zeka yanıtlarının ürünlere ulaşabilmesi için Özet › Alışveriş yolu bölümündeki kategori sayfasına yönlendiren bir bağlantı.",
           "shopProductLinks": "Özet › Alışveriş yolu bölümünde yer alan ve {merchantCenter, select, yes {stokta olan ve Merchant Center tarafından kabul edilen} other {stokta olan}} ürünlere bağlantılar: bu sayı kadar veya daha az olduğunda tümü. Ürün kartı veya ızgarası geçerli sayılır.",
           "shopLinksLive": "Sayfanın alışveriş yolundan bağlantı verdiği veya buradan kaldırılan her ürün stoktadır{merchantCenter, select, yes {, ücretsiz listelemeler için Merchant Center tarafından kabul edilmiştir,} other {}} ve halen katalogdadır. Sayfada bu şartları karşılamayan ürünlerin bağlantısını kaldırın veya değiştirin.",
@@ -19003,14 +19003,14 @@
       "catalog": "Ürün kataloğu",
       "catalogLine": "{count, plural, one {# ürün} other {# ürün}} · senkronize edildi: {when}",
       "catalogNotSynced": "{count, plural, one {# ürün} other {# ürün}} · henüz senkronize edilmedi",
-      "catalogNone": "Bağlı değil · ürün akışınızın URL'sini ekleyin (her gün okunur) veya bir dosya yükleyin",
+      "catalogNone": "Bağlı değil · ürün feed'inizin URL'sini ekleyin (her gün okunur) veya bir dosya yükleyin",
       "catalogFailed": "Şu anda okunamadı",
       "ga": "Google Analytics",
       "gsc": "Google Search Console",
       "gaPitch": "Bağlı değil · yapay zekâ ziyaretinden siparişe giden yolu görün",
       "gscPitch": "Bağlı değil · gerçek aramalarınızdan gelen alışveriş soruları",
       "googleFailed": "Şu anda okunamadı",
-      "marketplaces": "Pazaryerleri ve akışlar",
+      "marketplaces": "Pazaryerleri ve feed'ler",
       "connected": "Bağlandı",
       "connect": "Bağla",
       "notConnected": "Bağlı değil",
@@ -19055,7 +19055,7 @@
     "tabReadiness": "Hazırlık",
     "tabProducts": "Ürünler",
     "tabMyProducts": "Ürünlerim",
-    "connectCatalog": "Bunlar, AI alışveriş kartlarında gösterildiği şekliyle ürünlerinizdir. Ürün kataloğunuzu (her gün okunan bir ürün akışı URL'si veya bir defa yükleyeceğiniz bir dosya) <link>Ayarlar › Entegrasyonlar</link> bölümünden ekleyin; İçerik Düzenleyici ürün sayfalarınızın fiyat, GTIN ve stok durumunu bu kataloğa göre kontrol etsin.",
+    "connectCatalog": "Bunlar, AI alışveriş kartlarında gösterildiği şekliyle ürünlerinizdir. Ürün kataloğunuzu (her gün okunan bir ürün feed'i URL'si veya bir defa yükleyeceğiniz bir dosya) <link>Ayarlar › Entegrasyonlar</link> bölümünden ekleyin; İçerik Düzenleyici ürün sayfalarınızın fiyat, GTIN ve stok durumunu bu kataloğa göre kontrol etsin.",
     "tabCompetitors": "Rakipler",
     "colProductTitle": "Ürün Başlığı",
     "colPlatforms": "Platformlar",
@@ -19123,22 +19123,22 @@
       "unavailable": "Şu anda okunamadı.",
       "catalogLabel": "OpenAI ürün dizinindeki katalog",
       "status": {
-        "direct_feed": "Doğrudan veri akışı",
+        "direct_feed": "Doğrudan feed",
         "found": "Bulundu, kaynak bilinmiyor",
         "not_found": "İzlenen yanıtlarda bulunamadı"
       },
       "detail": {
-        "direct_feed": "OpenAI'a doğrudan bir ürün veri akışı gönderiyorsunuz.",
+        "direct_feed": "OpenAI'a doğrudan bir ürün feed'i gönderiyorsunuz.",
         "found": "Kendi ürünleriniz, bu aralıkta izlenen ABD ChatGPT Shopping yanıtlarında görünüyor ({count, plural, one {# kart} other {# kart}}). Muhtemelen sitenizin bir kopyasından geliyorlar, ancak kaynağı doğrulayamıyoruz.",
         "not_found": "Bu aralıkta izlenen ABD ChatGPT Shopping yanıtlarında hiçbir ürününüz görünmüyor."
       },
-      "catalogAdvice": "OpenAI'a doğrudan bir ürün veri akışı gönderin veya ChatGPT kanalı açık olan bir Shopify mağazası bağlayın.",
-      "directFeedLabel": "OpenAI'a doğrudan bir ürün veri akışı gönderiyoruz",
+      "catalogAdvice": "OpenAI'a doğrudan bir ürün feed'i gönderin veya ChatGPT kanalı açık olan bir Shopify mağazası bağlayın.",
+      "directFeedLabel": "OpenAI'a doğrudan bir ürün feed'i gönderiyoruz",
       "directFeedManagers": "Bunu yalnızca Admin ve Yöneticiler değiştirebilir.",
       "saveFailed": "Kaydedilemedi. Tekrar deneyin.",
       "verifiedLabel": "ChatGPT'de doğrulanmış satıcı",
       "verifiedStatus": "Bilinmiyor",
-      "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün akışı gönderin."
+      "verifiedDetail": "OpenAI doğrulanmış satıcı işaretinin nasıl verildiğini açıklamadı ve ilk testlerde bu işarete sahip olmayan mağazalar yanıtlara dahil edilmedi. Daha fazla bilgi verilene kadar doğrudan ürün feed'i gönderin."
     },
     "page": {
       "allPlatforms": "Tüm platformlar",
@@ -20683,15 +20683,15 @@
     "integrations_description": "Harici veri kaynaklarını bağlayın. Bağlantılar tüm kuruluşunuzla paylaşılır.",
     "catalog": {
       "title": "Ürün kataloğu",
-      "description": "{brand} ürünlerinin kaynağı: her gün okunan bir ürün akışı URL'si veya yüklediğiniz bir dosya. Google ürün akışları (XML), Meta katalog CSV'leri ve mağaza CSV dışa aktarımları desteklenir.",
+      "description": "{brand} ürünlerinin kaynağı: her gün okunan bir ürün feed'i URL'si veya yüklediğiniz bir dosya. Google ürün feed'leri (XML), Meta katalog CSV'leri ve mağaza CSV dışa aktarımları desteklenir.",
       "noBrand": "Kataloğunu görmek için bir marka seçin.",
       "unavailable": "Katalog kaynakları şu anda okunamadı.",
-      "empty": "Henüz katalog yok. Ürün akışınızın URL'sini ekleyin: her gün okunur, böylece fiyatlar ve stoklar güncel kalır. Veya tek seferlik bir dosya yükleyin.",
+      "empty": "Henüz katalog yok. Ürün feed'inizin URL'sini ekleyin: her gün okunur, böylece fiyatlar ve stoklar güncel kalır. Veya tek seferlik bir dosya yükleyin.",
       "upload": "Yüklenen dosya",
       "status": {
         "ok": "Senkronize edildi",
         "failed": "Senkronize edilemedi",
-        "format_error": "Bir akış değil",
+        "format_error": "Bir feed değil",
         "auth_failed": "Giriş reddedildi",
         "never": "Henüz senkronize edilmedi"
       },
@@ -20705,14 +20705,14 @@
       "syncNow": "Şimdi senkronize et",
       "remove": "Kaldır",
       "removeConfirm": "Bu kaynak kaldırılsın mı? Ürünleri katalogdan çıkarılır.",
-      "urlLabel": "Ürün akışı URL'si",
+      "urlLabel": "Ürün feed'i URL'si",
       "urlPlaceholder": "https://example.com/products.xml",
-      "addFeed": "Akış ekle",
+      "addFeed": "Feed ekle",
       "uploadFile": "Dosya yükle",
-      "uploadHint": "Tek seferlik: Fiyatlar ve stok, siz tekrar yükleyene kadar yüklendiği gibi kalır. CSV veya XML, en fazla 4 MB; daha büyük bir katalog için akış URL'si gerekir.",
+      "uploadHint": "Tek seferlik: Fiyatlar ve stok, siz tekrar yükleyene kadar yüklendiği gibi kalır. CSV veya XML, en fazla 4 MB; daha büyük bir katalog için feed URL'si gerekir.",
       "recommended": "Önerilen",
-      "feedRecommended": "Ürün akışınızın URL'si: Fiyatların ve stokun güncel kalması için her gün okunur.",
-      "uploadStale": "Son yükleme: {when} · Fiyatlar ve stok kendiliğinden yenilenmez. Tekrar yükleyin veya akışın URL'sini ekleyin.",
+      "feedRecommended": "Ürün feed'inizin URL'si: Fiyatların ve stokun güncel kalması için her gün okunur.",
+      "uploadStale": "Son yükleme: {when} · Fiyatlar ve stok kendiliğinden yenilenmez. Tekrar yükleyin veya feed'in URL'sini ekleyin.",
       "managersOnly": "Adminler ve yöneticiler kaynak ekleyebilir ve senkronize edebilir.",
       "categories": {
         "title": "Kategori sayfaları",
@@ -20780,8 +20780,8 @@
       },
       "synced": "{count, plural, one {# ürün okundu} other {# ürün okundu}}",
       "errors": {
-        "invalid": "http:// veya https:// ile başlayan bir akış adresi girin.",
-        "duplicate": "Bu akış zaten bir kaynak olarak ekli.",
+        "invalid": "http:// veya https:// ile başlayan bir feed adresi girin.",
+        "duplicate": "Bu feed zaten bir kaynak olarak ekli.",
         "too_many": "Bir marka en fazla 10 kaynağa sahip olabilir.",
         "forbidden": "Kataloğu yalnızca Adminler ve yöneticiler değiştirebilir.",
         "recent": "Az önce senkronize edildi. Birkaç dakika sonra tekrar deneyin.",
