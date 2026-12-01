@@ -543,7 +543,12 @@
       "title": "Promptを選択",
       "intro": "追跡したい質問にチェックを入れます。各トピックからいくつかがあらかじめ選択されています。追跡が開始されると、Ansvisorが毎日AIプラットフォーム上でそれらを質問します。どのトピックの下にでも独自に追加できます。",
       "count": "{total, plural, other {#件のPrompt}}中{picked}件選択済み",
-      "topicCount": "{total}件中{picked}件選択済み"
+      "topicCount": "{total}件中{picked}件選択済み",
+      "selectAll": "すべて選択",
+      "clear": "選択を解除",
+      "selectAllRoom": "「すべて選択」で選択されるのは最大{room}件のPromptです（プランの残り枠）。",
+      "selectTopic": "{topic}ですべて選択",
+      "clearTopic": "{topic}で選択を解除"
     },
     "competitors": {
       "continue": "{count, plural, other {#社の競合}}で続ける",

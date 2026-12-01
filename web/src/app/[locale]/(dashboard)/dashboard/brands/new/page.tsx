@@ -18,7 +18,10 @@ import { usePlanContext } from '@/components/providers/plan-provider';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { trackSavedWaiting } from '@/components/prompts/waiting-for-spot';
 import {
+  canPickMore,
+  clearPicks,
   defaultPickCount,
+  pickAll,
   pickedCount,
   promptRoom,
   withDefaultPicks,
@@ -688,6 +691,15 @@ export default function NewBrandPage() {
     );
   };
 
+  // Select all ticks within the plan's room; both act on one topic, given its index.
+  const pickAllPrompts = (topicIndex?: number) => {
+    setTopicPrompts((prev) => pickAll(prev, promptRoom(promptCapacity), topicIndex));
+  };
+
+  const clearPrompts = (topicIndex?: number) => {
+    setTopicPrompts((prev) => clearPicks(prev, topicIndex));
+  };
+
   // The prompts offered, and the ticked ones: only those are saved and count
   // toward the plan.
   const offeredPrompts = topicPrompts.reduce((sum, tp) => sum + tp.prompts.length, 0);
@@ -1065,11 +1077,36 @@ export default function NewBrandPage() {
             </div>
           )}
 
-          <div className="mb-4">
-            <p className="text-sm font-medium">{t('step4.listTitle')}</p>
-            <p data-slot="prompt-count" className="text-xs text-muted-foreground">
-              {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
-            </p>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-sm font-medium">{t('step4.listTitle')}</p>
+              <p data-slot="prompt-count" className="text-xs text-muted-foreground">
+                {tPrompts('count', { picked: totalPrompts, total: offeredPrompts })}
+              </p>
+              {promptLimit !== null && promptLimit < offeredPrompts && (
+                <p className="text-xs text-muted-foreground">
+                  {tPrompts('selectAllRoom', { room: promptLimit })}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => pickAllPrompts()}
+                disabled={!canPickMore(topicPrompts, promptLimit)}
+              >
+                {tPrompts('selectAll')}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => clearPrompts()}
+                disabled={totalPrompts === 0}
+              >
+                {tPrompts('clear')}
+              </Button>
+            </div>
           </div>
 
           <div className="rounded-lg border">
@@ -1084,6 +1121,9 @@ export default function NewBrandPage() {
                 onRemoveTopic={() => removeTopic(idx)}
                 onAddPrompt={(p) => addPromptToTopic(idx, p)}
                 onTogglePrompt={(pi) => togglePrompt(idx, pi)}
+                onPickAll={() => pickAllPrompts(idx)}
+                onClear={() => clearPrompts(idx)}
+                canPickAll={canPickMore(topicPrompts, promptLimit, idx)}
               />
             ))}
             {topicPrompts.length === 0 && (

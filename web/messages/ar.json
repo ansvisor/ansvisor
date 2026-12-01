@@ -543,7 +543,12 @@
       "title": "اختر Prompts الخاصة بك",
       "intro": "حدد الأسئلة التي تريد تتبعها: تم تحديد بعضها مسبقًا من كل موضوع. بمجرد بدء التتبع، يطرحها Ansvisor على منصات الذكاء الاصطناعي يوميًا. يمكنك إضافة أسئلتك الخاصة تحت أي موضوع.",
       "count": "تم تحديد {picked} من أصل {total, plural, zero {# Prompt} one {Prompt واحد} two {Promptين} few {# Prompts} many {# Prompts} other {# Prompt}}",
-      "topicCount": "تم تحديد {picked} من أصل {total}"
+      "topicCount": "تم تحديد {picked} من أصل {total}",
+      "selectAll": "تحديد الكل",
+      "clear": "إلغاء تحديد الكل",
+      "selectAllRoom": "يحدد «تحديد الكل» حتى {room} من الـ Prompts، وهي المساحة المتبقية في خطتك.",
+      "selectTopic": "تحديد الكل في {topic}",
+      "clearTopic": "إلغاء تحديد الكل في {topic}"
     },
     "competitors": {
       "continue": "المتابعة مع {count, plural, zero {# منافس} one {منافس واحد} two {منافسين} few {# منافسين} many {# منافسًا} other {# منافس}}",

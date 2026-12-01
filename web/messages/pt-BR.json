@@ -543,7 +543,12 @@
       "title": "Escolha seus prompts",
       "intro": "Marque as perguntas que você quer monitorar: algumas de cada tópico já vêm marcadas. Assim que o monitoramento começar, a Ansvisor fará essas perguntas nas plataformas de IA diariamente. Adicione as suas próprias em qualquer tópico.",
       "count": "{picked} de {total, plural, one {# prompt marcado} other {# prompts marcados}}",
-      "topicCount": "{picked} de {total} marcados"
+      "topicCount": "{picked} de {total} marcados",
+      "selectAll": "Marcar todos",
+      "clear": "Desmarcar todos",
+      "selectAllRoom": "“Marcar todos” marca até {room, plural, one {# prompt} other {# prompts}}, o espaço que resta no seu plano.",
+      "selectTopic": "Marcar todos em {topic}",
+      "clearTopic": "Desmarcar todos em {topic}"
     },
     "competitors": {
       "continue": "Continuar com {count, plural, one {# concorrente} other {# concorrentes}}",

@@ -543,7 +543,12 @@
       "title": "Scegli i tuoi prompt",
       "intro": "Seleziona le domande che desideri monitorare: alcune sono già selezionate per ciascun argomento. Una volta avviato il monitoraggio, Ansvisor le porrà quotidianamente sulle piattaforme IA. Aggiungi le tue sotto qualsiasi argomento.",
       "count": "{picked} di {total, plural, one {# prompt} other {# prompt}} selezionati",
-      "topicCount": "{picked} di {total} selezionati"
+      "topicCount": "{picked} di {total} selezionati",
+      "selectAll": "Seleziona tutto",
+      "clear": "Deseleziona tutto",
+      "selectAllRoom": "«Seleziona tutto» seleziona fino a {room, plural, one {# prompt} other {# prompt}}, lo spazio rimasto nel tuo piano.",
+      "selectTopic": "Seleziona tutto in {topic}",
+      "clearTopic": "Deseleziona tutto in {topic}"
     },
     "competitors": {
       "continue": "Continua con {count, plural, one {# concorrente} other {# concorrenti}}",
