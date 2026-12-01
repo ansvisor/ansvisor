@@ -795,11 +795,12 @@ describe('what to do first', () => {
     container.querySelector<HTMLButtonElement>(`button[data-action="visibility.${name}"]`);
 
   beforeEach(() => {
+    // The mock's own type has room for no suggestion (an empty list).
     actions.getInsightsOpportunities.mockResolvedValueOnce({
       suggestions: [suggested('a'), suggested('b')],
       trackedTopicIds: ['t1', 't2'],
       contentUsage: null,
-    });
+    } as never);
   });
 
   it('sits under the filters, above the KPI cards, with the summary line in it', async () => {
