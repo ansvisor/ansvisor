@@ -10652,7 +10652,9 @@
     "compare": {
       "hint": "Changes compare only prompts tracked in both periods",
       "newExcluded": "{count, plural, one {# new prompt excluded} other {# new prompts excluded}}",
-      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}"
+      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}",
+      "firstMeasurement": "First measurement · no earlier period to compare",
+      "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
       "sectionLabel": "Key metrics",

@@ -11017,7 +11017,9 @@
     "compare": {
       "hint": "Wijzigingen vergelijken alleen prompts die in beide perioden zijn gevolgd",
       "newExcluded": "{count, plural, one {# nieuwe prompt uitgesloten} other {# nieuwe prompts uitgesloten}}",
-      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}"
+      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}",
+      "firstMeasurement": "Eerste meting · geen eerdere periode om mee te vergelijken",
+      "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
       "sectionLabel": "Belangrijkste statistieken",

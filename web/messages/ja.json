@@ -11010,7 +11010,9 @@
     "compare": {
       "hint": "変更の比較には、両方の期間で追跡されたPromptsのみが含まれます",
       "newExcluded": "{count, plural, other {# 件の新しいPromptを除外}}",
-      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}"
+      "newIncluded": "{count, plural, other {# 件の新しいPromptを含む}}",
+      "firstMeasurement": "初回の計測 · 比較できる前の期間はありません",
+      "firstMeasurementHint": "比較できる回答が前の期間にあると、変化が表示されます。"
     },
     "kpi": {
       "sectionLabel": "主要指標",

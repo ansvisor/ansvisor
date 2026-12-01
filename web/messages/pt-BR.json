@@ -11019,7 +11019,9 @@
     "compare": {
       "hint": "As alterações comparam apenas Prompts monitorados em ambos os períodos",
       "newExcluded": "{count, plural, one {# novo Prompt excluído} other {# novos Prompts excluídos}}",
-      "newIncluded": "{count, plural, one {inclui # novo Prompt} other {inclui # novos Prompts}}"
+      "newIncluded": "{count, plural, one {inclui # novo Prompt} other {inclui # novos Prompts}}",
+      "firstMeasurement": "Primeira medição · não há período anterior para comparar",
+      "firstMeasurementHint": "As variações aparecem quando um período anterior tem respostas para comparar."
     },
     "kpi": {
       "sectionLabel": "Métricas principais",

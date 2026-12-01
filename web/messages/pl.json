@@ -11011,7 +11011,9 @@
     "compare": {
       "hint": "Zmiany porównują tylko Prompty śledzone w obu okresach",
       "newExcluded": "{count, plural, one {# nowy Prompt wykluczony} few {# nowe Prompty wykluczone} many {# nowych Promptów wykluczonych} other {# nowego Promptu wykluczone}}",
-      "newIncluded": "{count, plural, one {zawiera # nowy Prompt} few {zawiera # nowe Prompty} many {zawiera # nowych Promptów} other {zawiera # nowego Promptu}}"
+      "newIncluded": "{count, plural, one {zawiera # nowy Prompt} few {zawiera # nowe Prompty} many {zawiera # nowych Promptów} other {zawiera # nowego Promptu}}",
+      "firstMeasurement": "Pierwszy pomiar · brak wcześniejszego okresu do porównania",
+      "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
       "sectionLabel": "Kluczowe wskaźniki",

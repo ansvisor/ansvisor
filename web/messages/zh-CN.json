@@ -10968,7 +10968,9 @@
     "compare": {
       "hint": "变化仅对比两个周期中均被跟踪的 Prompt",
       "newExcluded": "{count, plural, other {已排除 # 个新 Prompt}}",
-      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}"
+      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}",
+      "firstMeasurement": "首次测量 · 没有可比较的上一周期",
+      "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
       "sectionLabel": "关键指标",

@@ -11002,7 +11002,9 @@
     "compare": {
       "hint": "تقارن التغييرات فقط الـ Prompts التي تم تتبعها في كلتا الفترتين",
       "newExcluded": "{count, plural, zero {تم استبعاد # Prompt جديد} one {تم استبعاد Prompt جديد واحد} two {تم استبعاد Promptين جديدين} few {تم استبعاد # Prompts جديدة} many {تم استبعاد # Prompt جديد} other {تم استبعاد # Prompt جديد}}",
-      "newIncluded": "{count, plural, zero {يتضمن # Prompt جديد} one {يتضمن Prompt جديد واحد} two {يتضمن Promptين جديدين} few {يتضمن # Prompts جديدة} many {يتضمن # Prompt جديد} other {يتضمن # Prompt جديد}}"
+      "newIncluded": "{count, plural, zero {يتضمن # Prompt جديد} one {يتضمن Prompt جديد واحد} two {يتضمن Promptين جديدين} few {يتضمن # Prompts جديدة} many {يتضمن # Prompt جديد} other {يتضمن # Prompt جديد}}",
+      "firstMeasurement": "أول قياس · لا توجد فترة سابقة للمقارنة",
+      "firstMeasurementHint": "تظهر التغييرات عندما تتوفر في فترة سابقة إجابات للمقارنة."
     },
     "kpi": {
       "sectionLabel": "المقاييس الرئيسية",

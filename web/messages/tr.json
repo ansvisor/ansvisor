@@ -11009,7 +11009,9 @@
     "compare": {
       "hint": "Değişiklikler yalnızca her iki dönemde de takip edilen promptları karşılaştırır",
       "newExcluded": "{count, plural, one {# yeni prompt hariç tutuldu} other {# yeni prompt hariç tutuldu}}",
-      "newIncluded": "{count, plural, one {# yeni prompt içerir} other {# yeni prompt içerir}}"
+      "newIncluded": "{count, plural, one {# yeni prompt içerir} other {# yeni prompt içerir}}",
+      "firstMeasurement": "İlk ölçüm · karşılaştırılacak önceki dönem yok",
+      "firstMeasurementHint": "Değişimler, önceki bir dönemde karşılaştırılacak yanıt olduğunda görünür."
     },
     "kpi": {
       "sectionLabel": "Temel metrikler",

@@ -11021,7 +11021,9 @@
     "compare": {
       "hint": "Les variations comparent uniquement les Prompts suivis sur les deux périodes",
       "newExcluded": "{count, plural, one {# nouveau prompt exclu} other {# nouveaux prompts exclus}}",
-      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}"
+      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}",
+      "firstMeasurement": "Première mesure · aucune période précédente à comparer",
+      "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
       "sectionLabel": "Indicateurs clés",

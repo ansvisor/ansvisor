@@ -11021,7 +11021,9 @@
     "compare": {
       "hint": "Änderungen vergleichen nur Prompts, die in beiden Zeiträumen getrackt wurden",
       "newExcluded": "{count, plural, one {# neuer Prompt ausgeschlossen} other {# neue Prompts ausgeschlossen}}",
-      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}"
+      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}",
+      "firstMeasurement": "Erste Messung · kein früherer Zeitraum zum Vergleich",
+      "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
       "sectionLabel": "Wichtigste Kennzahlen",
