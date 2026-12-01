@@ -583,6 +583,32 @@ by signing in can't read either until then: every tool answers
 `oauth_plan_required` ([Plans and app sign-in](#plans-and-app-sign-in)). A
 self-hosted instance is never read-only.
 
+## Request limit
+
+Each API key, and each app connected by signing in, may make **120 requests a
+minute** to `/api/mcp` and the REST routes under `/api/mcp/…` and `/api/v1/…`.
+Keys and connections are counted apart, even for the same person. Over the
+limit, a request is refused before any tool runs, with `429 Too Many Requests`
+and a `Retry-After` header in seconds. The MCP endpoint answers a JSON-RPC
+error the assistant can read out:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "error": {
+    "code": -32029,
+    "message": "Too many requests: this connection may make 120 requests a minute to Ansvisor. Try again in 42 seconds.",
+    "data": { "code": "rate_limited", "limit": 120, "retry_after_seconds": 42 }
+  }
+}
+```
+
+A REST route answers
+`{ "error": "…", "code": "rate_limited", "limit": 120, "retry_after_seconds": 42 }`.
+A self-hosted instance sets the limit with `MCP_RATE_LIMIT_PER_MINUTE`, or
+switches it off with `0` ([Environment variables](/self-host/env-variables)).
+
 ## Reading and writing per plan
 
 On Ansvisor Cloud, every plan reads over MCP and the REST routes, the free
