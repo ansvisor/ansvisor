@@ -685,7 +685,10 @@
     "minutesLeft": "약 {minutes}분",
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
-    "ready": "첫 번째 결과가 준비되었습니다"
+    "ready": "첫 번째 결과가 준비되었습니다",
+    "moreArriving": "새 답변이 도착하고 있습니다",
+    "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
+    "updates": "추적이 완료되면 이곳의 수치가 업데이트됩니다."
   },
   "managersOnly": {
     "suggestPrompts": "관리자 또는 매니저에게 프롬프트 추천 생성을 요청하세요.",
@@ -941,7 +944,8 @@
       "agentWorking": "현재 실행 중",
       "agentNeedsOk": "승인을 기다리는 중",
       "agentRunFailed": "마지막 실행 실패"
-    }
+    },
+    "waitingForAnswers": "전송됨 · 답변 대기 중"
   },
   "pageDots": {
     "reasons": {

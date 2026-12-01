@@ -10,6 +10,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { readKey } from '@/components/brand-visibility/read-cache';
@@ -382,6 +383,7 @@ export default function InsightsPage() {
   const {
     refreshes,
     isRunning,
+    arriving,
     runAll,
     openSinglePrompt,
     reportRunWindow,
@@ -930,9 +932,11 @@ export default function InsightsPage() {
     return (
       <div className="space-y-6">
         {headerActions}
-        {/* While the first run goes on, the page says its data is on the way. */}
+        {/* While the first run, or another, goes on, the page says its data is on the way. */}
         {firstRun ? (
           <FirstRunEmptyState run={firstRun} />
+        ) : arriving ? (
+          <AnswersArrivingNote />
         ) : (
           <EmptyState onRunPrompts={runAll} isRunning={isRunning} isCloud={isCloud} />
         )}
@@ -995,6 +999,9 @@ export default function InsightsPage() {
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
           {noResults && firstRun ? (
             <FirstRunEmptyState run={firstRun} />
+          ) : noResults && arriving ? (
+            // A run brings this period's answers in: not "no data".
+            <AnswersArrivingNote />
           ) : noResults ? (
             <NoDataForPeriod datePreset={filters.datePreset} onReset={handleResetFilters} />
           ) : (

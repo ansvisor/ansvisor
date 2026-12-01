@@ -298,6 +298,29 @@ describe('the dots after a nightly run', () => {
     expect(link('/dashboard/audit')?.getAttribute('aria-label')).toBe('Audit, Needs attention');
   });
 
+  it('draws tracking under way as a grey ring, "Sent · waiting for answers", apart from other work', async () => {
+    menu.state = {
+      ...seenSince('insights', 'mentions', 'citations', 'prompts/tracked'),
+      working: { insights: 'trackingRunning', 'content/editor': 'writing' },
+    };
+    await render({ role: 'analyst' });
+    const waiting = container.querySelector<HTMLElement>('[data-dot-waiting]')!;
+    expect(waiting.dataset.menuDot).toBe('grey');
+    expect(waiting.getAttribute('aria-label')).toBe('Sent · waiting for answers');
+    expect(waiting.getAttribute('title')).toBe('Sent · waiting for answers');
+    // A ring, not grey's filled dot, and still for less motion.
+    expect(waiting.className).toContain('border-2');
+    expect(waiting.className).not.toContain('bg-neutral-500');
+    expect(waiting.className).toContain('motion-reduce:animate-none');
+    // Grey's other work keeps its dot and words.
+    const working = [
+      ...container.querySelectorAll<HTMLElement>('[data-menu-dot="grey"]:not([data-dot-waiting])'),
+    ];
+    expect(working.map((dot) => dot.getAttribute('aria-label'))).toContain(
+      'Working on it: the Content Agent is writing a page',
+    );
+  });
+
   it('puts them on the icons when collapsed, the item named with its dot', async () => {
     useSidebarStore.setState({ isCollapsed: true });
     await render();

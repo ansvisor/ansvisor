@@ -5,6 +5,8 @@ import { useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
+import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
@@ -1802,6 +1804,9 @@ export default function CompetitorsPage() {
   const common = useTranslations('common');
   const { canUse, isCloud } = useFeatureGate();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  // The brand's first run while it goes on: the cards' "No data" and an
+  // empty head-to-head are answers on their way, and the page says so.
+  const firstRun = useFirstRun();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
@@ -2492,6 +2497,7 @@ export default function CompetitorsPage() {
         />
       ) : (
         <>
+          {firstRun && <FirstRunEmptyState run={firstRun} />}
           {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026). */}
           {(goal || road) && (
             <div className="space-y-3">
@@ -2734,6 +2740,9 @@ export default function CompetitorsPage() {
                   competitorName={selectedCompetitor?.name ?? ''}
                   loadRuns={loadRuns}
                 />
+              ) : firstRun ? (
+                // Not "run a tracking check": the first one is under way.
+                <FirstRunEmptyState run={firstRun} />
               ) : (
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center py-12 text-center">

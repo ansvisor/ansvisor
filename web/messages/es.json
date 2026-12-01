@@ -685,7 +685,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hora} other {~# horas}}",
     "fillsIn": "Esto se completará cuando finalice el seguimiento.",
-    "ready": "Sus primeros resultados están listos"
+    "ready": "Sus primeros resultados están listos",
+    "moreArriving": "Están llegando nuevas respuestas",
+    "moreQueued": "Su seguimiento comenzará en cuanto le llegue su turno",
+    "updates": "Las cifras se actualizarán cuando finalice el seguimiento."
   },
   "managersOnly": {
     "suggestPrompts": "Pida a un administrador o gestor que genere sugerencias de prompts.",
@@ -941,7 +944,8 @@
       "agentWorking": "se está ejecutando ahora",
       "agentNeedsOk": "está esperando su aprobación",
       "agentRunFailed": "su última ejecución falló"
-    }
+    },
+    "waitingForAnswers": "Enviado · esperando respuestas"
   },
   "pageDots": {
     "reasons": {

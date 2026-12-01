@@ -198,6 +198,24 @@ export const DOT_STYLE: Record<DotColour, string> = {
   grey: 'size-2 bg-neutral-500 dark:bg-neutral-400 animate-menu-dot-pulse motion-reduce:animate-none',
 };
 
+/**
+ * Grey for a tracking run (Visibility, Tracked Prompts): the prompts were
+ * sent and their answers are on the way. Grey's other work (an agent, the
+ * Content Agent, an audit) is Ansvisor's own; this one waits on the AI
+ * engines, so it looks apart, a pulsing ring, and says "Sent · waiting for
+ * answers".
+ */
+export const WAITING_REASON = 'trackingRunning' satisfies WorkingReason;
+
+/** The dot is grey for a tracking run: sent, waiting for answers. */
+export function isWaitingDot(dot: { colour: DotColour; reason?: string }): boolean {
+  return dot.colour === 'grey' && dot.reason === WAITING_REASON;
+}
+
+/** How waiting for answers looks: grey's pulse, as a ring rather than a filled dot. */
+export const WAITING_STYLE =
+  'size-2 border-2 border-neutral-500 bg-transparent dark:border-neutral-400 animate-menu-dot-pulse motion-reduce:animate-none';
+
 export type MenuDots = Partial<Record<DotArea, DotColour>>;
 
 /** `at` happened after `seen` (never seen counts as before). */
