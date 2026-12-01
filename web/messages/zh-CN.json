@@ -616,8 +616,7 @@
       "trial": "{days} 天试用",
       "month": "按月付费",
       "monthOffer": "首月优惠 {discount}",
-      "year": "按年付费",
-      "demo": "演示 <note>· 无需绑卡</note>"
+      "year": "按年付费"
     },
     "dueToday": "今日应付",
     "orStartNow": "或立即开始：今日 {price}（{code}）",
@@ -651,12 +650,6 @@
       "failed": "无法打开演示品牌。请重试。"
     },
     "onboarding": {
-      "title": "浏览示例品牌",
-      "badge": "{demoBrand} · 示例数据",
-      "body": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据，而非 <b>{brand}</b>。您可以查看所有页面，但此处不会实际运行或产生变更。{named, select, yes {{brand}} other {您的品牌}}已为您保存，选择方案后即可开始追踪。无需信用卡。",
-      "bodyNoBrand": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据。您可以查看所有页面，但此处不会实际运行或产生变更。选择方案后，即可设置您自己的品牌并开始追踪。无需信用卡。",
-      "yourBrand": "您的品牌",
-      "cta": "探索示例品牌",
       "notReady": "暂不绑定银行卡？<link>先探索示例品牌 →</link>"
     },
     "seeTheDemo": "查看演示",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "竞品",
     "sourceThirdParty": "第三方",
     "all": "全部",
-    "upgrade": "升级"
+    "upgrade": "升级",
+    "rangePreset": {
+      "hours": "{count}小时",
+      "days": "{count}天"
+    },
+    "rangePhrase": {
+      "hours": "过去 {count} 小时",
+      "days": "过去 {count} 天",
+      "selected": "所选时间范围"
+    }
   },
   "nav": {
     "overview": "概览",
@@ -11226,7 +11228,11 @@
       "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议，再据此撰写页面草稿。",
       "trackTopicTitle": "追踪“{topic}”的 Prompt",
       "trackPromptTitle": "追踪“{prompt}”",
-      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}"
+      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}",
+      "hide": "隐藏建议",
+      "show": "显示建议",
+      "hideFailed": "无法隐藏建议，请重试。",
+      "showFailed": "无法显示建议，请重试。"
     },
     "opportunities": {
       "draft": {
@@ -12607,6 +12613,7 @@
         "heading": "这会导致标题中包含标题以外的内容。请拒绝此建议，并自行将文本添加到标题下方。",
         "links": "链接",
         "basedOn": "基于",
+        "replaces": "建议 · 替换下方划掉的文字",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17212,7 +17219,7 @@
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
         "volume": "此 Prompt 的预估每月 AI 搜索量（区间范围）。置信度低时显示为灰色，排序时排在其他项之后。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
-        "runs": "在 {range} 内收集的 AI 回答。一次运行代表一个 AI 平台对此 Prompt 回答一次。",
+        "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
         "lastRun": "此 Prompt 上次检查的时间。"
       },
@@ -17220,6 +17227,10 @@
         "label": "{code} · 优化中",
         "title": "打开“优化”标签页 · 仍在追踪 {code}",
         "aria": "{code} · 优化中：打开“优化”标签页"
+      },
+      "runsCell": {
+        "even": "{platforms} 个平台 × {times} 次 = {runs}",
+        "uneven": "来自 {platforms} 个平台的 {runs} 个回答"
       }
     },
     "locations": {
@@ -17589,12 +17600,6 @@
       "updateFailed": "更新状态失败"
     },
     "detail": {
-      "presets": {
-        "24h": "24小时",
-        "7d": "7天",
-        "30d": "30天",
-        "90d": "90天"
-      },
       "unknownModel": "未知",
       "sentiment": {
         "positive": "正面",

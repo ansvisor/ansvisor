@@ -616,8 +616,7 @@
       "trial": "{days}일 체험",
       "month": "월간",
       "monthOffer": "첫 달 {discount} 할인",
-      "year": "연간",
-      "demo": "데모 <note>· 카드 불필요</note>"
+      "year": "연간"
     },
     "dueToday": "오늘 결제 금액",
     "orStartNow": "지금 시작하기: 오늘 {price} ({code})",
@@ -651,12 +650,6 @@
       "failed": "데모 브랜드를 열 수 없습니다. 다시 시도해 주세요."
     },
     "onboarding": {
-      "title": "샘플 브랜드 둘러보기",
-      "badge": "{demoBrand} · 샘플 데이터",
-      "body": "<b>{brand}</b> 대신 샘플 데이터가 포함된 가상의 브랜드인 <b>{demoBrand}</b>을(를) 둘러보게 됩니다. 모든 페이지를 열어볼 수 있지만, 실제로 실행되거나 변경되는 작업은 없습니다. {named, select, yes {{brand}} other {귀하의 브랜드}} 정보는 그대로 저장되며, 요금제를 선택하면 추적이 시작됩니다. 신용카드는 필요하지 않습니다.",
-      "bodyNoBrand": "샘플 데이터가 포함된 가상의 브랜드인 <b>{demoBrand}</b>을(를) 둘러보게 됩니다. 모든 페이지를 열어볼 수 있지만, 실제로 실행되거나 변경되는 작업은 없습니다. 요금제를 선택하면 본인의 브랜드를 설정하고 추적을 시작할 수 있습니다. 신용카드는 필요하지 않습니다.",
-      "yourBrand": "귀하의 브랜드",
-      "cta": "샘플 브랜드 둘러보기",
       "notReady": "카드 등록이 아직 망설여지시나요? <link>샘플 브랜드를 먼저 둘러보세요 →</link>"
     },
     "seeTheDemo": "데모 보기",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "경쟁사",
     "sourceThirdParty": "서드파티",
     "all": "전체",
-    "upgrade": "업그레이드"
+    "upgrade": "업그레이드",
+    "rangePreset": {
+      "hours": "{count}시간",
+      "days": "{count}일"
+    },
+    "rangePhrase": {
+      "hours": "지난 {count}시간",
+      "days": "지난 {count}일",
+      "selected": "선택한 기간"
+    }
   },
   "nav": {
     "overview": "개요",
@@ -11253,7 +11255,11 @@
       "createContentHint": "추적 중인 Prompt가 받은 답변을 바탕으로 이 주제의 콘텐츠 제안을 작성한 뒤, 페이지 초안을 작성합니다.",
       "trackTopicTitle": "“{topic}” Prompt 추적하기",
       "trackPromptTitle": "“{prompt}” 추적하기",
-      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}"
+      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}",
+      "hide": "제안 숨기기",
+      "show": "제안 보기",
+      "hideFailed": "제안을 숨기지 못했습니다. 다시 시도하세요.",
+      "showFailed": "제안을 표시하지 못했습니다. 다시 시도하세요."
     },
     "opportunities": {
       "draft": {
@@ -12634,6 +12640,7 @@
         "heading": "제목에 제목 이상의 내용이 포함될 수 있습니다. 거절한 후 제목 아래에 직접 텍스트를 추가하세요.",
         "links": "링크",
         "basedOn": "기준",
+        "replaces": "제안 · 아래 취소선이 그어진 문구를 대체합니다",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17239,7 +17246,7 @@
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
         "volume": "이 프롬프트의 월간 예상 AI 검색량 범위입니다. 신뢰도가 낮으면 회색으로 표시되며, 다른 항목 뒤에 정렬됩니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
-        "runs": "{range} 동안 수집된 AI 답변 수입니다. 1회 실행은 하나의 AI 플랫폼이 이 프롬프트에 한 번 답변한 것을 의미합니다.",
+        "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다."
       },
@@ -17247,6 +17254,10 @@
         "label": "{code} · 개선 중",
         "title": "개선 탭 열기 · {code}은(는) 계속 추적 중입니다",
         "aria": "{code} · 개선 중: 개선 탭 열기"
+      },
+      "runsCell": {
+        "even": "플랫폼 {platforms}개 × {times}회 = {runs}",
+        "uneven": "플랫폼 {platforms}개에서 답변 {runs}개"
       }
     },
     "locations": {
@@ -17616,12 +17627,6 @@
       "updateFailed": "상태를 업데이트하지 못했습니다"
     },
     "detail": {
-      "presets": {
-        "24h": "24시간",
-        "7d": "7일",
-        "30d": "30일",
-        "90d": "90일"
-      },
       "unknownModel": "알 수 없음",
       "sentiment": {
         "positive": "긍정",

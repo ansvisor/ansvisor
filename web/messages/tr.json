@@ -616,8 +616,7 @@
       "trial": "{days} günlük deneme",
       "month": "Aylık",
       "monthOffer": "İlk ay {discount} indirim",
-      "year": "Yıllık",
-      "demo": "Demo <note>· kart gerekmez</note>"
+      "year": "Yıllık"
     },
     "dueToday": "Bugün ödenecek tutar",
     "orStartNow": "Ya da hemen başla: bugün {price} ({code})",
@@ -651,12 +650,6 @@
       "failed": "Demo marka açılamadı. Tekrar deneyin."
     },
     "onboarding": {
-      "title": "Örnek bir markayı inceleyin",
-      "badge": "{demoBrand} · örnek veriler",
-      "body": "<b>{brand}</b> yerine örnek veriler içeren kurgusal bir marka olan <b>{demoBrand}</b> markasını inceleyeceksiniz. Her sayfayı açabilirsiniz ancak burada hiçbir işlem çalışmaz veya değişmez. {named, select, yes {{brand}} other {Markanız}} kayıtlı kalır ve bir plan seçtiğinizde takip başlar. Kart gerekmez.",
-      "bodyNoBrand": "Örnek veriler içeren kurgusal bir marka olan <b>{demoBrand}</b> markasını inceleyeceksiniz. Her sayfayı açabilirsiniz ancak burada hiçbir işlem çalışmaz veya değişmez. Bir plan seçtiğinizde kendi markanızı ayarlarsınız ve takibi başlar. Kart gerekmez.",
-      "yourBrand": "markanız",
-      "cta": "Örnek markayı inceleyin",
       "notReady": "Kart bilgisi girmeye hazır değil misiniz? <link>Önce örnek bir markayı inceleyin →</link>"
     },
     "seeTheDemo": "Demoyu görün",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Rakipler",
     "sourceThirdParty": "Üçüncü Taraf",
     "all": "Tümü",
-    "upgrade": "Yükselt"
+    "upgrade": "Yükselt",
+    "rangePreset": {
+      "hours": "{count}s",
+      "days": "{count}g"
+    },
+    "rangePhrase": {
+      "hours": "son {count} saat",
+      "days": "son {count} gün",
+      "selected": "seçili aralık"
+    }
   },
   "nav": {
     "overview": "Genel Bakış",
@@ -11270,7 +11272,11 @@
       "createContentHint": "Bu konunun takip edilen prompt'larının aldığı yanıtlardan bir içerik önerisi, ardından bu öneriden sayfanın taslağını yazar.",
       "trackTopicTitle": "“{topic}” prompt'larını takip edin",
       "trackPromptTitle": "“{prompt}” prompt'unu takip edin",
-      "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}"
+      "untracked": "{count, plural, one {Takip etmediğiniz # prompt} other {Takip etmediğiniz # prompt}}",
+      "hide": "Önerileri gizle",
+      "show": "Önerileri göster",
+      "hideFailed": "Öneriler gizlenemedi. Tekrar deneyin.",
+      "showFailed": "Öneriler gösterilemedi. Tekrar deneyin."
     },
     "opportunities": {
       "draft": {
@@ -12651,6 +12657,7 @@
         "heading": "Bu işlem başlığa bir başlıktan fazlasını ekler. Bunu reddedin ve metni başlığın altına kendiniz ekleyin.",
         "links": "Bağlantılar",
         "basedOn": "Temel alınan",
+        "replaces": "Öneri · aşağıdaki üstü çizili kelimelerin yerine geçer",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17256,7 +17263,7 @@
         "positions": "{range} boyunca AI yanıtlarının markanızı ortalama nerede andığı. Düşük olması daha iyidir.",
         "volume": "Bu prompt için bir aralık olarak tahmini aylık AI aramaları. Güven düzeyi düşük olduğunda gri görünür; bunlar diğerlerinden sonra sıralanır.",
         "competition": "Anahtar kelimeleri için Google Ads rekabeti: Düşük, Orta veya Yüksek.",
-        "runs": "{range} boyunca toplanan AI yanıtları. Bir çalıştırma, bir AI platformunun bu promptu bir kez yanıtlamasıdır.",
+        "runs": "{range} içinde toplanan yanıtlar: prompt her sorulduğunda her AI platformundan bir yanıt. 5 platform, günde bir kez = günde 5.",
         "added": "Bu promptun eklendiği tarih.",
         "lastRun": "Bu promptun en son kontrol edildiği tarih."
       },
@@ -17264,6 +17271,10 @@
         "label": "{code} · İyileştiriliyor",
         "title": "İyileştir sekmesini aç · {code} hâlâ takip ediliyor",
         "aria": "{code} · İyileştiriliyor: İyileştir sekmesini aç"
+      },
+      "runsCell": {
+        "even": "{platforms} platform × {times} kez = {runs}",
+        "uneven": "{platforms} platformdan {runs} yanıt"
       }
     },
     "locations": {
@@ -17633,12 +17644,6 @@
       "updateFailed": "Durum güncellenemedi"
     },
     "detail": {
-      "presets": {
-        "24h": "24 sa",
-        "7d": "7g",
-        "30d": "30g",
-        "90d": "90g"
-      },
       "unknownModel": "Bilinmiyor",
       "sentiment": {
         "positive": "olumlu",

@@ -616,8 +616,7 @@
       "trial": "{days}-day trial",
       "month": "Monthly",
       "monthOffer": "{discount} off 1st month",
-      "year": "Yearly",
-      "demo": "Demo <note>· no card</note>"
+      "year": "Yearly"
     },
     "dueToday": "Due today",
     "orStartNow": "Or start now: {price} today with {code}",
@@ -651,12 +650,6 @@
       "failed": "Couldn't open the demo brand. Try again."
     },
     "onboarding": {
-      "title": "Look around a sample brand",
-      "badge": "{demoBrand} · sample data",
-      "body": "You'll explore <b>{demoBrand}</b>, a made-up brand with sample data, not <b>{brand}</b>. You can open every page, but nothing runs or changes there. {named, select, yes {{brand}} other {Your brand}} stays saved, and tracking starts when you pick a plan. No card needed.",
-      "bodyNoBrand": "You'll explore <b>{demoBrand}</b>, a made-up brand with sample data. You can open every page, but nothing runs or changes there. When you pick a plan, you set up your own brand and its tracking starts. No card needed.",
-      "yourBrand": "your brand",
-      "cta": "Explore the sample brand",
       "notReady": "Not ready for a card? <link>Explore a sample brand first →</link>"
     },
     "seeTheDemo": "See the demo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Competitors",
     "sourceThirdParty": "Third-Party",
     "all": "All",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "rangePhrase": {
+      "hours": "last {count, plural, one {hour} other {# hours}}",
+      "days": "last {count, plural, one {day} other {# days}}",
+      "selected": "selected range"
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -10913,7 +10915,11 @@
       "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get, then a draft of the page from it.",
       "trackTopicTitle": "Track the “{topic}” prompts",
       "trackPromptTitle": "Track “{prompt}”",
-      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}"
+      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}",
+      "hide": "Hide suggestions",
+      "show": "Show suggestions",
+      "hideFailed": "Couldn't hide the suggestions. Try again.",
+      "showFailed": "Couldn't show the suggestions. Try again."
     },
     "opportunities": {
       "draft": {
@@ -12270,6 +12276,7 @@
         "heading": "This would put more than a heading into the heading. Reject it, and add the text below the heading yourself.",
         "links": "Links",
         "basedOn": "Based on",
+        "replaces": "Proposed · replaces the crossed-out words below",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -16869,9 +16876,13 @@
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
         "volume": "Estimated monthly AI searches for this prompt, as a range. Grey when the confidence is low; those sort after the rest.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
-        "runs": "AI answers collected over the {range}. One run is one AI platform answering this prompt once.",
+        "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
         "lastRun": "When this prompt was last checked."
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# answer} other {# answers}} from {platforms, plural, one {# platform} other {# platforms}}"
       },
       "improving": {
         "label": "{code} · Improving",
@@ -17246,12 +17257,6 @@
       "updateFailed": "Failed to update status"
     },
     "detail": {
-      "presets": {
-        "24h": "24h",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Unknown",
       "sentiment": {
         "positive": "positive",

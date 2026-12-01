@@ -126,6 +126,7 @@ import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   compareLateness,
   opensPositionsPanel,
@@ -173,7 +174,6 @@ import {
   PROMPT_RANGE_PRESETS,
   DEFAULT_PROMPT_RANGE_PRESET,
   isPromptRangePreset,
-  promptRangeLabel,
   resolvePromptRange,
   type PromptRangePreset,
 } from '@/config/prompt-options';
@@ -1542,7 +1542,8 @@ export default function PromptsPage() {
         : resolvePromptRange(rangePreset, { from: customFrom, to: customTo }),
     [rangePreset, customFrom, customTo],
   );
-  const rangeLabel = promptRangeLabel(rangePreset);
+  // The window in words, in the viewer's language ("last 24 hours", "son 24 saat").
+  const rangeLabel = rangePresetPhrase(rangePreset, tCommon);
   // The Positions panel reads the window the table's columns were computed
   // over. An empty custom range loads the table's 30-day default, so the
   // panel follows it there too.
@@ -3451,6 +3452,15 @@ function AllPromptsTab({
     value === 'waiting' ? tWaiting('status') : tStatus(value);
   const tColumns = useTranslations('prompts.columns');
   const tTips = useTranslations('prompts.columns.tips');
+  // A Runs cell's sum: "5 platforms × 2 = 10" for one location, or "9 answers
+  // from 5 platforms" when the platforms changed in the window, an answer is
+  // missing or several locations add up.
+  const runsCellTitle = (runs: number, platforms: number, oneLocation: boolean) => {
+    if (platforms < 1) return undefined;
+    return oneLocation && runs % platforms === 0
+      ? tColumns('runsCell.even', { platforms, times: runs / platforms, runs })
+      : tColumns('runsCell.uneven', { platforms, runs });
+  };
   const now = useNow({ updateInterval: 60_000 }).getTime();
   // A read-only workspace (plan not active): the row menu's and the bulk
   // bar's actions open the upgrade dialog instead.
@@ -4974,7 +4984,19 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   runs: (
-                    <TableCell key="runs" className="text-end tabular-nums text-sm">
+                    <TableCell
+                      key="runs"
+                      className="text-end tabular-nums text-sm"
+                      title={
+                        vis
+                          ? runsCellTitle(
+                              vis.runs,
+                              p.platforms.length,
+                              Boolean(regionFilter) || p.regions.length <= 1,
+                            )
+                          : undefined
+                      }
+                    >
                       {vis ? formatNumber(vis.runs) : noAnswers('runs')}
                     </TableCell>
                   ),

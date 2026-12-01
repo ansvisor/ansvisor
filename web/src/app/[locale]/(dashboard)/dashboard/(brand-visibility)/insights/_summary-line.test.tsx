@@ -44,13 +44,15 @@ let root: Root;
 
 async function render({
   since,
+  full,
   competitors = null,
-}: { since?: string; competitors?: CompetitorComparisonData | null } = {}) {
+}: { since?: string; full?: boolean; competitors?: CompetitorComparisonData | null } = {}) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
         <SummaryLine
           since={since}
+          full={full}
           trend={trend}
           competitors={competitors}
           comparison={null}
@@ -173,5 +175,24 @@ describe('the summary line', () => {
       '27.4 visibility +0.1 · #2 of 2 · 5.8 pts behind Peec AI · Up most: Google AI Mode +1.5 · ' +
         'Down most: Gemini −1.4',
     );
+  });
+
+  it('with the band hidden, shows the whole line as before: the score, the rank and the labels', async () => {
+    const competitors = {
+      brands: [
+        { name: 'Peec AI', score: 33.2, isOwnBrand: false },
+        { name: 'Acme', score: 27.4, isOwnBrand: true },
+      ],
+      providerRows: [],
+    } as unknown as CompetitorComparisonData;
+    await render({ full: true, competitors });
+    const line = container.querySelector('[data-slot="since-line"]')!;
+    expect(line.textContent).toContain('27.4 visibility +0.1');
+    expect(line.textContent).toContain('#2 of 2');
+    expect(line.textContent).toContain('Up most: Google AI Mode +1.5');
+    expect(line.querySelector('.sr-only')).toBeNull();
+    expect(line.textContent).not.toContain('Since yesterday');
+    expect(askWhy()).toBeDefined();
+    expect(copy()).not.toBeNull();
   });
 });

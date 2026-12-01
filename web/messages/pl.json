@@ -616,8 +616,7 @@
       "trial": "{days}-dniowy okres próbny",
       "month": "Miesięcznie",
       "monthOffer": "{discount} taniej w 1. miesiącu",
-      "year": "Rocznie",
-      "demo": "Demo <note>· bez karty</note>"
+      "year": "Rocznie"
     },
     "dueToday": "Do zapłaty dzisiaj",
     "orStartNow": "Albo zacznij teraz: dziś {price} z kodem {code}",
@@ -651,12 +650,6 @@
       "failed": "Nie udało się otworzyć marki demonstracyjnej. Spróbuj ponownie."
     },
     "onboarding": {
-      "title": "Poznaj przykładową markę",
-      "badge": "{demoBrand} · przykładowe dane",
-      "body": "Poznasz markę <b>{demoBrand}</b>, fikcyjną markę z przykładowymi danymi, a nie <b>{brand}</b>. Możesz otworzyć każdą stronę, ale nic się tam nie uruchamia ani nie zmienia. {named, select, yes {{brand}} other {Twoja marka}} pozostaje zapisana, a śledzenie rozpocznie się po wybraniu planu. Karta nie jest wymagana.",
-      "bodyNoBrand": "Poznasz markę <b>{demoBrand}</b>, fikcyjną markę z przykładowymi danymi. Możesz otworzyć każdą stronę, ale nic się tam nie uruchamia ani nie zmienia. Gdy wybierzesz plan, skonfigurujesz własną markę i rozpocznie się jej śledzenie. Karta nie jest wymagana.",
-      "yourBrand": "twoja marka",
-      "cta": "Poznaj przykładową markę",
       "notReady": "Nie chcesz jeszcze podawać karty? <link>Najpierw poznaj przykładową markę →</link>"
     },
     "seeTheDemo": "Zobacz demo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Konkurenci",
     "sourceThirdParty": "Podmioty trzecie",
     "all": "Wszystkie",
-    "upgrade": "Uaktualnij"
+    "upgrade": "Uaktualnij",
+    "rangePreset": {
+      "hours": "{count} godz.",
+      "days": "{count, plural, one {# dzień} other {# dni}}"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {ostatnia godzina} few {ostatnie # godziny} many {ostatnie # godzin} other {ostatnie # godziny}}",
+      "days": "{count, plural, one {ostatni dzień} other {ostatnie # dni}}",
+      "selected": "wybrany zakres"
+    }
   },
   "nav": {
     "overview": "Przegląd",
@@ -11272,7 +11274,11 @@
       "createContentHint": "Pisze propozycję treści dla tego tematu na podstawie odpowiedzi na jego śledzone Prompty, a potem wersję roboczą strony.",
       "trackTopicTitle": "Śledź Prompty z tematu „{topic}”",
       "trackPromptTitle": "Śledź „{prompt}”",
-      "untracked": "{count, plural, one {# Prompt, którego nie śledzisz} few {# Prompty, których nie śledzisz} many {# Promptów, których nie śledzisz} other {# Promptu, których nie śledzisz}}"
+      "untracked": "{count, plural, one {# Prompt, którego nie śledzisz} few {# Prompty, których nie śledzisz} many {# Promptów, których nie śledzisz} other {# Promptu, których nie śledzisz}}",
+      "hide": "Ukryj sugestie",
+      "show": "Pokaż sugestie",
+      "hideFailed": "Nie udało się ukryć sugestii. Spróbuj ponownie.",
+      "showFailed": "Nie udało się pokazać sugestii. Spróbuj ponownie."
     },
     "opportunities": {
       "draft": {
@@ -12653,6 +12659,7 @@
         "heading": "Spowodowałoby to dodanie do nagłówka czegoś więcej niż sam nagłówek. Odrzuć to i samodzielnie dodaj tekst pod nagłówkiem.",
         "links": "Linki",
         "basedOn": "Na podstawie",
+        "replaces": "Propozycja · zastępuje przekreślone słowa poniżej",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17258,7 +17265,7 @@
         "positions": "Gdzie odpowiedzi AI średnio wymieniają Twoją markę w okresie: {range}. Im niższa wartość, tym lepiej.",
         "volume": "Szacowana miesięczna liczba wyszukiwań AI dla tego promptu jako przedział. Szary kolor oznacza niską pewność danych; te pozycje są sortowane na końcu.",
         "competition": "Konkurencja w Google Ads dla powiązanych słów kluczowych: Niska, Średnia lub Wysoka.",
-        "runs": "Odpowiedzi AI zebrane w okresie: {range}. Jedno uruchomienie to jedna platforma AI odpowiadająca raz na ten prompt.",
+        "runs": "Zebrane odpowiedzi ({range}): jedna z każdej platformy AI za każdym razem, gdy prompt jest zadawany. 5 platform raz dziennie = 5 dziennie.",
         "added": "Kiedy dodano ten prompt.",
         "lastRun": "Kiedy ten prompt był ostatnio sprawdzany."
       },
@@ -17266,6 +17273,10 @@
         "label": "{code} · Ulepszanie",
         "title": "Otwórz zakładkę Ulepsz · {code} jest nadal śledzone",
         "aria": "{code} · Ulepszanie: otwórz zakładkę Ulepsz"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platforma} few {# platformy} other {# platform}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# odpowiedź} few {# odpowiedzi} other {# odpowiedzi}} z {platforms, plural, one {# platformy} other {# platform}}"
       }
     },
     "locations": {
@@ -17635,12 +17646,6 @@
       "updateFailed": "Nie udało się zaktualizować statusu"
     },
     "detail": {
-      "presets": {
-        "24h": "24 godz.",
-        "7d": "7 dni",
-        "30d": "30 dni",
-        "90d": "90 dni"
-      },
       "unknownModel": "Nieznany",
       "sentiment": {
         "positive": "pozytywny",

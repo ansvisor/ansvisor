@@ -346,6 +346,152 @@ function findIn($, el, selector) {
   return $(found);
 }
 
+/*
+ * The pictures the Content Editor takes in with a page (owner, 2026-12-01:
+ * an optimized landing page came in with its customer logo strip, badges and
+ * UI images, and read nothing like an article). On top of what every reader
+ * drops (tiny images, avatars, logos and covers by class), the editor keeps
+ * only pictures that are content, by these rules, in order:
+ *
+ * 1. One the page marks as decoration goes: an empty alt (alt=""), or
+ *    role="presentation" or "none".
+ * 2. One named for furniture goes: its file name, alt or class says logo,
+ *    icon, badge, avatar, sprite, favicon, emoji, pixel or spacer.
+ * 3. An SVG file goes (logos and icons), unless its alt describes it in
+ *    three words or more (a diagram).
+ * 4. A grid of pictures with next to no words goes whole: a block within
+ *    GRID_LEVELS of a picture holding MIN_GRID_IMAGES or more, with at most
+ *    GRID_TEXT_PER_IMAGE characters of text each, none declared wider than
+ *    MAX_GRID_IMAGE_WIDTH or described in three words (a logo wall); and
+ *    any group of two or more under a "trusted by", "our customers", "as
+ *    seen in" line, which goes with them.
+ * 5. Outside the text (a hero, a feature block), a picture stays only when
+ *    its alt describes it in three words or more.
+ *
+ * A list's pictures (a category's products) are its own and stay. What a
+ * picture leaves empty (its figure, picture or link) goes with it.
+ */
+const IMAGE_NAME_WORDS =
+  /(?:^|[^a-z0-9])(?:logos?|icons?|badges?|avatars?|sprites?|favicons?|emojis?|pixels?|spacers?)(?:[^a-z0-9]|$)/i;
+const MIN_GRID_IMAGES = 3;
+const GRID_LEVELS = 3;
+const GRID_TEXT_PER_IMAGE = 25;
+const MAX_GRID_IMAGE_WIDTH = 300;
+/** The line over a strip of customer or press logos. */
+const TRUST_STRIP =
+  /\b(?:trusted|used|loved|chosen|relied on) by\b|\bour (?:customers|clients|partners)\b|\b(?:as seen|featured) (?:in|on)\b|\bbacked by\b|\bin the press\b/i;
+const MAX_TRUST_STRIP_TEXT = 300;
+
+/** Whether an alt describes its picture: three words or more. */
+const described = (alt) => (String(alt ?? '').match(/[\p{L}\p{N}]+/gu) ?? []).length >= 3;
+
+/** A picture's file name, as words: "/img/LogoAcme-dark.svg?v=2" → "logo acme dark.svg". */
+function fileWords(src) {
+  let path = String(src ?? '');
+  try {
+    path = new URL(path, 'https://x.invalid').pathname;
+  } catch {
+    // As written.
+  }
+  const file = decodeURIComponent(path.split('/').pop() ?? '');
+  return file.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
+}
+
+function decorativeImages($, root, { inText, inList }) {
+  const gone = new Set();
+  const images = findIn($, root, 'img').toArray();
+  const grids = new Map();
+  /** The block a picture's grid is, or null: the nearest above it holding MIN_GRID_IMAGES. */
+  const gridOf = (el) => {
+    let node = el.parent;
+    for (let level = 0; level < GRID_LEVELS && node && node !== root.parent; level += 1) {
+      if (grids.has(node)) return grids.get(node);
+      const pictures = findIn($, node, 'img').toArray();
+      if (pictures.length >= MIN_GRID_IMAGES) {
+        const words = clean($(node).text()).length;
+        const logoWall =
+          words <= pictures.length * GRID_TEXT_PER_IMAGE &&
+          pictures.every(
+            (img) =>
+              !described(img.attribs.alt) && !(Number(img.attribs.width) > MAX_GRID_IMAGE_WIDTH),
+          );
+        grids.set(node, logoWall ? node : null);
+        return grids.get(node);
+      }
+      if (node === root) break;
+      node = node.parent;
+    }
+    return null;
+  };
+  /** A strip under a "trusted by" line: a block near the picture with two or more and that line. */
+  const strips = new Set();
+  const trustStrip = (el) => {
+    let node = el.parent;
+    for (let level = 0; level <= GRID_LEVELS && node && node !== root.parent; level += 1) {
+      const text = clean($(node).text());
+      if (
+        findIn($, node, 'img').length >= 2 &&
+        text.length <= MAX_TRUST_STRIP_TEXT &&
+        TRUST_STRIP.test(text)
+      ) {
+        if (node !== root) strips.add(node);
+        return true;
+      }
+      if (node === root) break;
+      node = node.parent;
+    }
+    return false;
+  };
+  for (const el of images) {
+    if (inList(el.parent)) continue;
+    const { alt, role, src } = el.attribs;
+    const classes = `${el.attribs.class ?? ''}`;
+    // Read for every picture: a strip is taken out whole once all its pictures go.
+    const strip = trustStrip(el);
+    const drop =
+      strip ||
+      alt === '' ||
+      role === 'presentation' ||
+      role === 'none' ||
+      IMAGE_NAME_WORDS.test(fileWords(src)) ||
+      IMAGE_NAME_WORDS.test(alt ?? '') ||
+      IMAGE_NAME_WORDS.test(classes) ||
+      (/\.svg$/i.test(fileWords(src)) && !described(alt)) ||
+      gridOf(el) !== null ||
+      (!inText(el) && !described(alt));
+    if (drop) gone.add(el);
+  }
+  // What the pictures leave empty goes with them: a figure, a picture, a link.
+  const emptied = new Set();
+  for (const el of gone) {
+    let node = el.parent;
+    while (
+      node &&
+      node !== root &&
+      ['figure', 'picture', 'a', 'span', 'div', 'p'].includes(node.name) &&
+      !clean($(node).text()) &&
+      findIn($, node, 'img')
+        .toArray()
+        .every((img) => gone.has(img))
+    ) {
+      emptied.add(node);
+      node = node.parent;
+    }
+  }
+  // A strip whose pictures all went goes whole, its "trusted by" line too.
+  for (const node of strips) {
+    if (
+      findIn($, node, 'img')
+        .toArray()
+        .every((img) => gone.has(img))
+    )
+      emptied.add(node);
+  }
+  // Only the outermost of each emptied chain is taken out: the rest go with it.
+  const outer = [...emptied].filter((node) => !emptied.has(node.parent));
+  return [...[...gone].filter((el) => ![...emptied].some((node) => inside(el, node))), ...outer];
+}
+
 /** Takes the nodes out of the page, as cheerio's remove does, each parent's in one pass. */
 function removeAll(nodes) {
   const byParent = new Map();
@@ -1061,6 +1207,15 @@ export function extractPageContent(
     if (small || marked) images.push(el);
   }
   removeAll(images);
+  // The editor takes in only the pictures that are content (decorativeImages).
+  if (forEditor) {
+    removeAll(
+      decorativeImages($, root[0], {
+        inText: (el) => !textArea || root[0] === textArea || inTextArea(el.parent),
+        inList,
+      }),
+    );
+  }
 
   // Links and images keep working outside the page: relative addresses
   // become absolute; anything else the editor's cleaning decides on.

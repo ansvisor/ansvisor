@@ -22,8 +22,12 @@ import { blockKey, citedLocks, citedPassagesKey, type CitedLocks } from './_cite
 
 /**
  * An agent's suggestions in the page (CE-018): each open one is a card where
- * it applies, with who made it and why, the words it removes in red and adds
- * in green, and Reject / Accept. An accepted one keeps a thin green line and
+ * it applies, with who made it and why, the words it adds in green, and
+ * Reject / Accept. A replace's words in the page are struck through in red
+ * under its card, so the page reads as one change pending, never the old
+ * and new sentences side by side (owner, 2026-12-01): the card names them
+ * only where the page can't show them (a locked passage, a page changed
+ * since). An accepted one keeps a thin green line and
  * Undo; a rejected one a dashed card and Restore. A suggestion finds its
  * passage by the text the agent read, so one the page changed since can only
  * be rejected, and one on a locked passage (AI quotes it) is never applied.
@@ -52,6 +56,8 @@ export interface SuggestionLabels {
   heading: string;
   /** "Links": before the addresses a suggestion links to. */
   links: string;
+  /** "Proposed · replaces the crossed-out words below": over a replace's new words. */
+  replaces?: string;
   /** "Based on": before the sources a suggestion was written from. */
   basedOn: string;
   /** Each kind of source, as a chip names it: "Fan-out", "Cited page"… */
@@ -545,12 +551,26 @@ function badge(text: string, tone: 'ok' | 'no'): HTMLElement {
   );
 }
 
+/**
+ * The page's words an open replace would replace, struck through in red
+ * (the card's "removes" colours) so only its new words read as what stays.
+ */
+export const PENDING_BEFORE =
+  'rounded-sm bg-red-50 text-red-700/80 line-through decoration-red-500/70 dark:bg-red-950/40 dark:text-red-300/80 dark:decoration-red-400/70';
+/** …and the words one that can't be applied (a locked passage, a heading) would replace. */
+const BLOCKED_BEFORE = 'rounded-sm bg-amber-100 dark:bg-amber-900/40';
+
+/** Whether an open replace's words are struck through in the page, not named on its card. */
+const struckInPage = (s: DraftSuggestion, placed: boolean, blocked: string | null) =>
+  s.kind === 'replace' && s.status === 'open' && placed && blocked === null;
+
 function card(
   s: DraftSuggestion,
   labels: SuggestionLabels,
   blocked: 'stale' | 'locked' | 'heading' | null,
   decide: (id: string, decision: SuggestionDecision) => void,
   open: OpenSource,
+  struck = false,
 ): HTMLElement {
   if (s.status === 'rejected') {
     const box = el('div', 'not-prose my-3 rounded-xl border border-dashed px-3 py-1.5');
@@ -597,7 +617,15 @@ function card(
     box.append(warning);
   }
   const change = el('div', 'mt-1.5');
-  if (s.kind === 'replace') {
+  if (s.kind === 'replace' && struck) {
+    // The words it replaces are struck through right below, in the page.
+    if (labels.replaces) {
+      const note = el('p', 'mb-0.5 text-xs text-muted-foreground', labels.replaces);
+      note.dataset.suggestionReplaces = '';
+      change.append(note);
+    }
+    change.append(linkedWords(s, labels, open));
+  } else if (s.kind === 'replace') {
     change.append(
       el(
         'del',
@@ -677,10 +705,11 @@ export const AgentSuggestions = Extension.create<{
         const placed = placeSuggestion(state, s, suggestions);
         const blocked =
           s.status === 'open' ? blockedReason(state, s, suggestions, state.doc, locks) : null;
+        const struck = struckInPage(s, placed?.at === 'words', blocked);
         const widget = (pos: number) =>
-          Decoration.widget(pos, () => card(s, labels, blocked, decide, open), {
+          Decoration.widget(pos, () => card(s, labels, blocked, decide, open, struck), {
             // Drawn again once the sources are read, for their hover details.
-            key: `${s.id}:${s.status}:${blocked ?? ''}:${s.reason}:${(s as { breaks?: string }).breaks ?? ''}:${labels.sourceTip ? 1 : 0}`,
+            key: `${s.id}:${s.status}:${blocked ?? ''}:${struck ? 1 : 0}:${s.reason}:${(s as { breaks?: string }).breaks ?? ''}:${labels.sourceTip ? 1 : 0}`,
             side: -1,
             ignoreSelection: true,
             stopEvent: () => true,
@@ -693,9 +722,13 @@ export const AgentSuggestions = Extension.create<{
           marks.push(widget(placed.block.pos));
           if (s.status === 'open') {
             marks.push(
-              Decoration.inline(placed.from, placed.to, {
-                class: 'rounded-sm bg-amber-100 dark:bg-amber-900/40',
-              }),
+              Decoration.inline(
+                placed.from,
+                placed.to,
+                struck
+                  ? { class: PENDING_BEFORE, 'data-suggestion-before': s.id }
+                  : { class: BLOCKED_BEFORE },
+              ),
             );
           }
         } else if (placed.at === 'gap') {

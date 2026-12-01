@@ -616,8 +616,7 @@
       "trial": "Prova di {days} giorni",
       "month": "Mensile",
       "monthOffer": "{discount} di sconto il 1° mese",
-      "year": "Annuale",
-      "demo": "Demo <note>· senza carta</note>"
+      "year": "Annuale"
     },
     "dueToday": "Dovuto oggi",
     "orStartNow": "Oppure inizia ora: {price} oggi con {code}",
@@ -651,12 +650,6 @@
       "failed": "Impossibile aprire il brand demo. Riprova."
     },
     "onboarding": {
-      "title": "Esplora un brand di esempio",
-      "badge": "{demoBrand} · dati di esempio",
-      "body": "Esplorerai <b>{demoBrand}</b>, un brand fittizio con dati di esempio, non <b>{brand}</b>. Puoi aprire ogni pagina, ma non verrà eseguito o modificato nulla. {named, select, yes {{brand}} other {Il tuo brand}} rimarrà salvato e il monitoraggio si avvierà quando sceglierai un piano. Nessuna carta richiesta.",
-      "bodyNoBrand": "Esplorerai <b>{demoBrand}</b>, un brand fittizio con dati di esempio. Puoi aprire ogni pagina, ma non verrà eseguito o modificato nulla. Quando sceglierai un piano, configurerai il tuo brand e il monitoraggio si avvierà. Nessuna carta richiesta.",
-      "yourBrand": "il tuo brand",
-      "cta": "Esplora il brand di esempio",
       "notReady": "Non vuoi ancora inserire una carta? <link>Esplora prima un brand di esempio →</link>"
     },
     "seeTheDemo": "Guarda la demo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Competitor",
     "sourceThirdParty": "Terze parti",
     "all": "Tutti",
-    "upgrade": "Effettua l'upgrade"
+    "upgrade": "Effettua l'upgrade",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} g"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {ultima ora} other {ultime # ore}}",
+      "days": "{count, plural, one {ultimo giorno} other {ultimi # giorni}}",
+      "selected": "periodo selezionato"
+    }
   },
   "nav": {
     "overview": "Panoramica",
@@ -11278,7 +11280,11 @@
       "createContentHint": "Scrive un suggerimento di contenuto per questo argomento dalle risposte che ricevono i suoi Prompt monitorati, poi una bozza della pagina.",
       "trackTopicTitle": "Monitora i Prompt di «{topic}»",
       "trackPromptTitle": "Monitora «{prompt}»",
-      "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}"
+      "untracked": "{count, plural, one {# Prompt che non monitori} other {# Prompt che non monitori}}",
+      "hide": "Nascondi suggerimenti",
+      "show": "Mostra suggerimenti",
+      "hideFailed": "Impossibile nascondere i suggerimenti. Riprova.",
+      "showFailed": "Impossibile mostrare i suggerimenti. Riprova."
     },
     "opportunities": {
       "draft": {
@@ -12659,6 +12665,7 @@
         "heading": "Questo inserirebbe più di un'intestazione nell'intestazione. Rifiutalo e aggiungi tu il testo sotto l'intestazione.",
         "links": "Link",
         "basedOn": "Basato su",
+        "replaces": "Proposta · sostituisce le parole barrate qui sotto",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17264,7 +17271,7 @@
         "positions": "Posizione media in cui le risposte dell'IA menzionano il tuo brand nell'intervallo {range}. Più bassa è, meglio è.",
         "volume": "Ricerche IA mensili stimate per questo prompt, espresse come intervallo. In grigio quando l'affidabilità è bassa; queste vengono ordinate dopo le altre.",
         "competition": "Concorrenza di Google Ads per le relative parole chiave: Bassa, Media o Alta.",
-        "runs": "Risposte dell'IA raccolte nell'intervallo {range}. Un'esecuzione corrisponde a una piattaforma IA che risponde a questo prompt una volta.",
+        "runs": "Risposte raccolte ({range}): una per piattaforma di IA ogni volta che il prompt viene posto. 5 piattaforme una volta al giorno = 5 al giorno.",
         "added": "Data di aggiunta di questo prompt.",
         "lastRun": "Data dell'ultima verifica di questo prompt."
       },
@@ -17272,6 +17279,10 @@
         "label": "{code} · In miglioramento",
         "title": "Apri la scheda Migliora · {code} è ancora monitorato",
         "aria": "{code} · In miglioramento: apri la scheda Migliora"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# piattaforma} other {# piattaforme}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# risposta} other {# risposte}} da {platforms, plural, one {# piattaforma} other {# piattaforme}}"
       }
     },
     "locations": {
@@ -17641,12 +17652,6 @@
       "updateFailed": "Impossibile aggiornare lo stato"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 g",
-        "30d": "30 g",
-        "90d": "90 g"
-      },
       "unknownModel": "Sconosciuto",
       "sentiment": {
         "positive": "positivo",

@@ -3,6 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
+import trMessages from '../../../messages/tr.json';
 import { DateRangeFilter } from './date-range-filter';
 
 /**
@@ -27,11 +28,15 @@ afterEach(() => {
   container.remove();
 });
 
-function render(props: Partial<Parameters<typeof DateRangeFilter>[0]> = {}) {
+function render(props: Partial<Parameters<typeof DateRangeFilter>[0]> = {}, locale = 'en') {
   const onChange = vi.fn();
   act(() => {
     root.render(
-      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <NextIntlClientProvider
+        locale={locale}
+        messages={locale === 'tr' ? trMessages : messages}
+        timeZone="UTC"
+      >
         <DateRangeFilter
           value="30d"
           onChange={onChange}
@@ -71,5 +76,12 @@ describe('DateRangeFilter', () => {
     expect(buttons().every((b) => b.disabled && b.dataset.action === 'x.y')).toBe(true);
     act(() => buttons()[2].click());
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("names the presets in the viewer's language, keeping their values", () => {
+    const onChange = render({ presets: ['24h', '7d', '30d', '90d', 'custom'] }, 'tr');
+    expect(buttons().map((b) => b.textContent)).toEqual(['24s', '7g', '30g', '90g', 'Özel']);
+    act(() => buttons()[1].click());
+    expect(onChange).toHaveBeenCalledWith('7d');
   });
 });

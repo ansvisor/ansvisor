@@ -3916,7 +3916,7 @@
         "let the agent fix the page"
       ],
       "plan": "all",
-      "updated": "2026-11-19",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -3953,6 +3953,14 @@
         {
           "heading": "What a suggestion keeps",
           "text": "A suggestion keeps the links of the words it changes: a shorter sentence keeps its link, or the agent doesn't suggest it. Its label only names a rule the change itself meets, so one called a dated point adds a date."
+        },
+        {
+          "heading": "How a suggestion reads in the page",
+          "text": "A suggestion that replaces words shows them once: struck through in red in your page, under its card. The card shows only the new words in green, marked **Proposed · replaces the crossed-out words below**. **Accept** puts the new words in their place; **Reject** keeps yours. Where the words can't be replaced, such as a passage AI quotes, the card names them itself."
+        },
+        {
+          "heading": "Competitors and statistics",
+          "text": "On your own pages, the agent never names or recommends one of the competitors you track, never links their sites or \"best tools\" lists, and answers a \"best tools\" search with your brand and the kinds of tools instead. A comparison, alternatives or best-of page still names them. A new statistic, such as a percent, comes only with a link to its data owner, an official body or a well-known publication, or one of your allowed domains, and never to a blocked one. Without one, the agent leaves it out."
         },
         {
           "heading": "Rules that are yours",
@@ -4217,7 +4225,7 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-01",
       "sections": [
         {
           "heading": null,
@@ -4234,6 +4242,10 @@
         {
           "heading": "What an imported page keeps",
           "text": "**Import** keeps the page's structure, even when its site builds it from boxes rather than real tables and lists:\n\n- a comparison grid of rows and columns comes in as a table;\n- a list of short items, such as **Key takeaways**, comes in as a bulleted list;\n- a card's title stays on its own line, above its text.\n\nThe draft's author is the person the page names, in its byline or its schema. If your team already has an author of that name in **Authors**, the draft uses them. If not, the author is added there for you to complete. A page that names no one keeps your brand's byline."
+        },
+        {
+          "heading": "Pictures on an imported page",
+          "text": "Pictures come in only when they are part of the content, such as a chart in the article with a description. Logos, icons, badges, tracking pixels, rows of customer logos and their \"trusted by\" line, and pictures outside the article without a description stay out."
         },
         {
           "heading": "Pick the page type",
@@ -4297,7 +4309,7 @@
         },
         {
           "heading": "On the cloud: choose how to start",
-          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly**, **Yearly** or **Demo** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
+          "text": "The first screen, **How do you want to start?**, opens on the free trial. You can pick **Monthly** or **Yearly** instead. **Monthly** shows the first-month offer, such as **50% off 1st month**; a line on each trial card switches to it.\n\n- **Start 7-day free trial** opens checkout. Nothing is charged until it ends; cancel any time. Only a first subscription gets a trial.\n- **Buy now**, or a plan without a trial, starts the plan the same day.\n\nAfter checkout, the five setup steps open; your brand's first run starts when you finish.\n\nA self-hosted install has no such screen."
         },
         {
           "heading": "The first-month offer, with the trial too",
@@ -4305,7 +4317,7 @@
         },
         {
           "heading": "Explore the sample brand",
-          "text": "Not ready to add a card? Pick **Demo**, then **Explore the sample brand**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nOn the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead."
+          "text": "Not ready to add a card? Under the plans, select **Explore a sample brand first →**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nOn the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead."
         },
         {
           "heading": "Step 1: Brand basics",
@@ -4345,7 +4357,7 @@
         },
         {
           "heading": "A brand set up before choosing a plan",
-          "text": "If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Demo** keeps your brand saved until you pick a plan."
+          "text": "If your workspace set up its brand before choosing a plan, the plan step comes after the competitors. **Continue with N competitors** saves the brand and opens **Choose how to start**, with the same choices; tracking starts when you start the free trial or buy a plan. There, **Explore a sample brand first →** under the plans keeps your brand saved until you pick a plan."
         },
         {
           "heading": "Add another brand later",
@@ -5285,6 +5297,8 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "runs column",
+        "what runs means",
         "prompts tabs",
         "prompt locations left",
         "positions panel",
@@ -5368,6 +5382,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "What the Runs column counts",
+          "text": "The **Runs** column counts the answers collected in the date range: one from each AI platform every time the prompt is asked, so 5 platforms asked once a day make 5 a day. Hover a number to see its sum, such as **5 platforms × 2 = 10**."
         },
         {
           "heading": "Share a column view with the brand",
@@ -7049,6 +7067,8 @@
         "what to do first",
         "next goal",
         "do these first",
+        "hide suggestions",
+        "show suggestions",
         "mentions tab",
         "citations tab",
         "product visibility tab",
@@ -7090,11 +7110,11 @@
         },
         {
           "heading": "What to do first",
-          "text": "Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5** and \"5.8 pts to go\", with a progress bar. It is worked out as on **Competitors**, so both pages agree. At #1 it says **Stay #1** and how far behind the nearest rival is.\n\n**Do these first** lists up to three moves, in this order:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers."
+          "text": "Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, worked out as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on every device."
         },
         {
           "heading": "The summary line",
-          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard."
+          "text": "Under your goal, one line says what moved **Since yesterday**, or since the week, month or period before: your Visibility change and the platforms that moved most. On a brand's first measurement, it says **First measurement · no earlier period to compare**, and no card shows a change until there is one. At its end, **Ask why in Chat** opens Chat beside the page with that question and the whole summary in its box, ready to send. **Copy summary**, the icon after it, puts that summary on your clipboard. With the band hidden, the line also shows your Visibility score and rank."
         },
         {
           "heading": "The key metric cards",

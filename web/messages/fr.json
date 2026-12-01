@@ -616,8 +616,7 @@
       "trial": "Essai de {days} jours",
       "month": "Mensuel",
       "monthOffer": "-{discount} le 1er mois",
-      "year": "Annuel",
-      "demo": "Démo <note>· sans carte</note>"
+      "year": "Annuel"
     },
     "dueToday": "Dû aujourd'hui",
     "orStartNow": "Ou commencez maintenant : {price} aujourd'hui avec {code}",
@@ -651,12 +650,6 @@
       "failed": "Impossible d'ouvrir la marque de démo. Réessayez."
     },
     "onboarding": {
-      "title": "Découvrez une marque d'exemple",
-      "badge": "{demoBrand} · données d'exemple",
-      "body": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple, et non <b>{brand}</b>. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. {named, select, yes {{brand}} other {Votre marque}} reste enregistrée, et le suivi débutera dès que vous choisirez un forfait. Aucune carte requise.",
-      "bodyNoBrand": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. Lorsque vous choisirez un forfait, vous configurerez votre propre marque et son suivi débutera. Aucune carte requise.",
-      "yourBrand": "votre marque",
-      "cta": "Explorer la marque d'exemple",
       "notReady": "Pas encore prêt à renseigner une carte ? <link>Explorez d'abord une marque d'exemple →</link>"
     },
     "seeTheDemo": "Voir la démo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Concurrents",
     "sourceThirdParty": "Tiers",
     "all": "Tout",
-    "upgrade": "Mettre à niveau"
+    "upgrade": "Mettre à niveau",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} j"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {dernière heure} other {# dernières heures}}",
+      "days": "{count, plural, one {dernier jour} other {# derniers jours}}",
+      "selected": "période sélectionnée"
+    }
   },
   "nav": {
     "overview": "Vue d'ensemble",
@@ -11282,7 +11284,11 @@
       "createContentHint": "Rédige une suggestion de contenu pour ce sujet à partir des réponses obtenues par ses prompts suivis, puis un brouillon de la page.",
       "trackTopicTitle": "Suivez les prompts « {topic} »",
       "trackPromptTitle": "Suivez « {prompt} »",
-      "untracked": "{count, plural, one {# prompt que vous ne suivez pas} other {# prompts que vous ne suivez pas}}"
+      "untracked": "{count, plural, one {# prompt que vous ne suivez pas} other {# prompts que vous ne suivez pas}}",
+      "hide": "Masquer les suggestions",
+      "show": "Afficher les suggestions",
+      "hideFailed": "Impossible de masquer les suggestions. Réessayez.",
+      "showFailed": "Impossible d'afficher les suggestions. Réessayez."
     },
     "opportunities": {
       "draft": {
@@ -12663,6 +12669,7 @@
         "heading": "Cela insérerait plus qu'un titre dans le titre. Rejetez-le et ajoutez vous-même le texte sous le titre.",
         "links": "Liens",
         "basedOn": "Basé sur",
+        "replaces": "Proposition · remplace les mots barrés ci-dessous",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17268,7 +17275,7 @@
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
         "volume": "Nombre estimé de recherches mensuelles par IA pour ce prompt, sous forme de fourchette. En gris lorsque l'indice de confiance est faible ; ces valeurs sont triées après les autres.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
-        "runs": "Réponses de l'IA collectées sur la période suivante : {range}. Une exécution correspond à une plateforme d'IA répondant une fois à ce prompt.",
+        "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
         "lastRun": "Date de la dernière vérification de ce prompt."
       },
@@ -17276,6 +17283,10 @@
         "label": "{code} · En cours d'amélioration",
         "title": "Ouvrir l'onglet Améliorer · {code} est toujours suivi",
         "aria": "{code} · En cours d'amélioration : ouvrir l'onglet Améliorer"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plateforme} other {# plateformes}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# réponse} other {# réponses}} de {platforms, plural, one {# plateforme} other {# plateformes}}"
       }
     },
     "locations": {
@@ -17645,12 +17656,6 @@
       "updateFailed": "Échec de la mise à jour du statut"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 j",
-        "30d": "30 j",
-        "90d": "90 j"
-      },
       "unknownModel": "Inconnu",
       "sentiment": {
         "positive": "positif",

@@ -1,14 +1,17 @@
 'use client';
 
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight, EyeOff, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
+import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { EstimateRange } from '@/components/prompts/volume-estimate';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { useUserRole } from '@/hooks/use-user-role';
 import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
+import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
 import type { ContentUsage } from '@/lib/content-usage';
 import { firstMoves, type FirstMove, type SincePeriod } from '@/lib/insights-first-moves';
 import { contentLeft, type OpportunitySuggestion } from '@/lib/insights-opportunities';
@@ -17,10 +20,61 @@ import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import type { TopicCompetitors } from '@/lib/insights-topics';
 import { trendLines } from '@/lib/insights-trend';
 import { numberFormat } from '@/lib/number-format';
+import { FIRST_MOVES_CARD, isCardHidden } from '@/lib/user-brand-state';
 import { cn } from '@/lib/utils';
 import { guessedVolumeEstimate } from '@/lib/volume-estimate';
 import { SummaryLine } from './_summary-line';
 import { useWriteTopicContent } from './_use-write-content';
+
+/**
+ * Whether the person hid "What to do first" on the brand, and Hide and Show
+ * to change it: their own UI state (user_brand_state.hidden, `first-moves`),
+ * so it holds on every device. Read when the brand opens, with the page's
+ * other reads; shown until then. A change shows at once and goes back, with
+ * a toast, when it doesn't save.
+ */
+export function useFirstMovesHidden(brandId: string | undefined): {
+  hidden: boolean;
+  hide: () => void;
+  show: () => void;
+} {
+  const t = useTranslations('insights.firstMoves');
+  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let live = true;
+    readUserBrandState(brandId)
+      .then((state) => {
+        if (live && state) {
+          setKept({ brandId, hidden: isCardHidden(state.hidden, FIRST_MOVES_CARD) });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [brandId]);
+  const hidden = kept?.brandId === brandId ? (kept?.hidden ?? false) : false;
+
+  const change = async (next: boolean) => {
+    if (!brandId) return;
+    setKept({ brandId, hidden: next });
+    let saved = false;
+    try {
+      const result = next
+        ? await hideCard(brandId, FIRST_MOVES_CARD, null)
+        : await showCard(brandId, FIRST_MOVES_CARD);
+      saved = result.ok;
+    } catch {
+      saved = false;
+    }
+    if (!saved) {
+      setKept((now) => (now?.brandId === brandId ? { brandId, hidden: !next } : now));
+      toast.error(t(next ? 'hideFailed' : 'showFailed'));
+    }
+  };
+  return { hidden, hide: () => void change(true), show: () => void change(false) };
+}
 
 /**
  * "What to do first" at the top of the Overview, under the filters (the
@@ -32,6 +86,10 @@ import { useWriteTopicContent } from './_use-write-content';
  * topic) and Review & track (the item opened on Opportunities, below). All
  * from what the page already read. Without a goal or a move it is the
  * summary line alone; one column below 1100 px.
+ *
+ * Hide (an icon at its top-end corner) folds the whole band, the goal too,
+ * into the summary line as it was before the band, with Show suggestions at
+ * its end to bring it back (the owner, 1 Dec 2026).
  */
 export function FirstMovesBand({
   brandId,
@@ -46,6 +104,9 @@ export function FirstMovesBand({
   opportunities,
   handled,
   onReview,
+  hidden = false,
+  onHide,
+  onShow,
 }: {
   brandId: string;
   period: SincePeriod;
@@ -68,6 +129,10 @@ export function FirstMovesBand({
   handled: ReadonlySet<string>;
   /** Review & track: Opportunities opens the item with this key. */
   onReview: (key: string) => void;
+  /** The person hid the band (useFirstMovesHidden). */
+  hidden?: boolean;
+  onHide?: () => void;
+  onShow?: () => void;
 }) {
   const t = useTranslations('insights.firstMoves');
   const tGoal = useTranslations('competitors.goal');
@@ -82,6 +147,15 @@ export function FirstMovesBand({
   const writeContent = useWriteTopicContent(brandId, { draft: true });
   const [writing, setWriting] = useState(false);
   const [contentSpent, setContentSpent] = useState(0);
+  // Hide and Show hand the focus to each other, so the keyboard isn't lost.
+  const hideButton = useRef<HTMLButtonElement>(null);
+  const showButton = useRef<HTMLButtonElement>(null);
+  const toggled = useRef(false);
+  useEffect(() => {
+    if (!toggled.current) return;
+    toggled.current = false;
+    (hidden ? showButton : hideButton).current?.focus();
+  }, [hidden]);
 
   const { goal, count, moves } = useMemo(() => {
     // Topics vs competitors' columns: you and the trend's competitors, as the table shows them.
@@ -107,9 +181,10 @@ export function FirstMovesBand({
     });
   }, [trend, competitors, platforms, topics, opportunities, handled, canManage]);
 
-  const summaryLine = (className?: string) => (
+  const summaryLine = (className?: string, full = false) => (
     <SummaryLine
-      since={t('since', { period })}
+      since={full ? undefined : t('since', { period })}
+      full={full}
       className={className}
       trend={trend}
       competitors={competitors}
@@ -122,6 +197,32 @@ export function FirstMovesBand({
   // Nothing to aim at and nothing to do: the summary line, as a card of its own.
   if (!goal && moves.length === 0) {
     return summaryLine('rounded-xl border bg-card px-3.5 py-2.5');
+  }
+
+  // Hidden: the summary line as it was before the band, and Show suggestions.
+  if (hidden) {
+    return (
+      <div
+        data-slot="first-moves-hidden"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-card px-3.5 py-2.5"
+      >
+        {summaryLine('min-w-0 flex-1', true)}
+        <Button
+          ref={showButton}
+          type="button"
+          variant="link"
+          size="sm"
+          data-action="visibility.firstMovesShow"
+          className="ms-auto h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
+          onClick={() => {
+            toggled.current = true;
+            onShow?.();
+          }}
+        >
+          {t('show')}
+        </Button>
+      </div>
+    );
   }
 
   const eyebrow = (
@@ -411,11 +512,38 @@ export function FirstMovesBand({
       aria-label={t('label')}
       data-slot="first-moves"
       className={cn(
-        'grid overflow-hidden rounded-xl border border-green-600/25 bg-green-50/60 dark:border-green-400/25 dark:bg-green-950/20',
+        'relative grid overflow-hidden rounded-xl border border-green-600/25 bg-green-50/60 dark:border-green-400/25 dark:bg-green-950/20',
         moves.length > 0 && 'min-[1100px]:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]',
       )}
     >
-      <div className="min-w-0 px-4 py-4 sm:px-5">
+      {onHide && (
+        <div className="absolute end-1.5 top-1.5">
+          <HeaderIconAction label={t('hide')}>
+            <Button
+              ref={hideButton}
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={t('hide')}
+              data-action="visibility.firstMovesHide"
+              className="text-muted-foreground"
+              onClick={() => {
+                toggled.current = true;
+                onHide();
+              }}
+            >
+              <EyeOff className="h-3.5 w-3.5" aria-hidden />
+            </Button>
+          </HeaderIconAction>
+        </div>
+      )}
+      <div
+        className={cn(
+          'min-w-0 px-4 py-4 sm:px-5',
+          onHide && 'pe-10 sm:pe-10',
+          onHide && moves.length > 0 && 'min-[1100px]:pe-5',
+        )}
+      >
         {goalBlock}
         {summaryLine(goalBlock ? 'mt-3.5 border-t pt-3' : undefined)}
       </div>
@@ -424,7 +552,12 @@ export function FirstMovesBand({
           data-slot="first-moves-list"
           className="min-w-0 border-t px-4 py-3 sm:px-5 min-[1100px]:border-t-0 min-[1100px]:border-s"
         >
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <div
+            className={cn(
+              'flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5',
+              onHide && 'min-[1100px]:pe-6',
+            )}
+          >
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t('title')}
             </h2>

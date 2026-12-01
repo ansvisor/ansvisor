@@ -616,8 +616,7 @@
       "trial": "Prueba de {days} días",
       "month": "Mensual",
       "monthOffer": "{discount} de descuento el 1.er mes",
-      "year": "Anual",
-      "demo": "Demo <note>· sin tarjeta</note>"
+      "year": "Anual"
     },
     "dueToday": "A pagar hoy",
     "orStartNow": "O empieza ya: {price} hoy con {code}",
@@ -651,12 +650,6 @@
       "failed": "No se pudo abrir la marca de demostración. Inténtelo de nuevo."
     },
     "onboarding": {
-      "title": "Eche un vistazo a una marca de muestra",
-      "badge": "{demoBrand} · datos de muestra",
-      "body": "Explorará <b>{demoBrand}</b>, una marca ficticia con datos de muestra, no <b>{brand}</b>. Puede abrir todas las páginas, pero allí nada se ejecuta ni cambia. {named, select, yes {{brand}} other {Su marca}} se mantiene guardada y el seguimiento comenzará cuando elija un plan. Sin tarjeta.",
-      "bodyNoBrand": "Explorará <b>{demoBrand}</b>, una marca ficticia con datos de muestra. Puede abrir todas las páginas, pero allí nada se ejecuta ni cambia. Cuando elija un plan, configurará su propia marca y comenzará su seguimiento. Sin tarjeta.",
-      "yourBrand": "su marca",
-      "cta": "Explorar la marca de muestra",
       "notReady": "¿No desea usar una tarjeta todavía? <link>Explore primero una marca de muestra →</link>"
     },
     "seeTheDemo": "Ver la demo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Competidores",
     "sourceThirdParty": "Terceros",
     "all": "Todos",
-    "upgrade": "Mejorar plan"
+    "upgrade": "Mejorar plan",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} d"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {última hora} other {últimas # horas}}",
+      "days": "{count, plural, one {último día} other {últimos # días}}",
+      "selected": "período seleccionado"
+    }
   },
   "nav": {
     "overview": "Resumen",
@@ -11276,7 +11278,11 @@
       "createContentHint": "Escribe una sugerencia de contenido para este tema a partir de las respuestas que obtienen sus prompts rastreados y, después, un borrador de la página.",
       "trackTopicTitle": "Rastree los prompts de «{topic}»",
       "trackPromptTitle": "Rastree «{prompt}»",
-      "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}"
+      "untracked": "{count, plural, one {# prompt que no rastrea} other {# prompts que no rastrea}}",
+      "hide": "Ocultar sugerencias",
+      "show": "Mostrar sugerencias",
+      "hideFailed": "No se pudieron ocultar las sugerencias. Inténtalo de nuevo.",
+      "showFailed": "No se pudieron mostrar las sugerencias. Inténtalo de nuevo."
     },
     "opportunities": {
       "draft": {
@@ -12657,6 +12663,7 @@
         "heading": "Esto incluiría más que un encabezado dentro del encabezado. Rechácelo y añada el texto debajo del encabezado usted mismo.",
         "links": "Enlaces",
         "basedOn": "Basado en",
+        "replaces": "Propuesta · sustituye las palabras tachadas de abajo",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17262,7 +17269,7 @@
         "positions": "Dónde mencionan su marca las respuestas de IA, en promedio, durante el {range}. Cuanto más bajo, mejor.",
         "volume": "Búsquedas mensuales estimadas de IA para este prompt, como un rango. En gris cuando la confianza es baja; esas se ordenan después del resto.",
         "competition": "Competencia en Google Ads para sus palabras clave: Baja, Media o Alta.",
-        "runs": "Respuestas de IA recopiladas durante el {range}. Una ejecución es una plataforma de IA respondiendo a este prompt una vez.",
+        "runs": "Respuestas recogidas ({range}): una por plataforma de IA cada vez que se hace el prompt. 5 plataformas una vez al día = 5 al día.",
         "added": "Cuándo se añadió este prompt.",
         "lastRun": "Cuándo se comprobó este prompt por última vez."
       },
@@ -17270,6 +17277,10 @@
         "label": "{code} · Mejorando",
         "title": "Abrir la pestaña Mejorar · {code} sigue en seguimiento",
         "aria": "{code} · Mejorando: abrir la pestaña Mejorar"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plataforma} other {# plataformas}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# respuesta} other {# respuestas}} de {platforms, plural, one {# plataforma} other {# plataformas}}"
       }
     },
     "locations": {
@@ -17639,12 +17650,6 @@
       "updateFailed": "No se pudo actualizar el estado"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 d",
-        "30d": "30 d",
-        "90d": "90 d"
-      },
       "unknownModel": "Desconocido",
       "sentiment": {
         "positive": "positivo",

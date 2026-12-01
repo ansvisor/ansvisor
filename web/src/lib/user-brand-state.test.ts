@@ -8,6 +8,7 @@ import {
   STATE_MAX_BYTES,
   focusColumn,
   isCardHidden,
+  FIRST_MOVES_CARD,
   isHiddenKey,
   isNavArea,
   jsonbTextBytes,
@@ -63,6 +64,7 @@ describe('the names the state accepts', () => {
     for (const key of [
       'setup',
       'prompts_check',
+      FIRST_MOVES_CARD,
       skipKey(A1),
       skipKey(A1.toUpperCase()),
       topicKey('  Hiking backpacks '),
@@ -75,6 +77,8 @@ describe('the names the state accepts', () => {
     expect(topicKey('  Hiking backpacks ')).toBe('topic:Hiking backpacks');
     for (const key of [
       'Setup',
+      'first_moves',
+      'first-moves:x',
       'skip:42',
       'skip:',
       'topic:',

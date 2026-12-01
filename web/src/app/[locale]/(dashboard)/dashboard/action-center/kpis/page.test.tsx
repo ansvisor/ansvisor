@@ -389,10 +389,11 @@ describe('KPIs header actions', () => {
     getKpiSnapshots.mockResolvedValue({ configured: true, kpis: [snapshot('mentions')] });
     const { container, root } = await renderPage();
     const range = row(container).querySelector('[role="group"][aria-label="dateRangeAria"]')!;
+    // next-intl is mocked: each preset reads as its message's key (7d, 30d, 90d).
     expect([...range.querySelectorAll('button')].map((b) => b.textContent)).toEqual([
-      '7d',
-      '30d',
-      '90d',
+      'rangePreset.days',
+      'rangePreset.days',
+      'rangePreset.days',
     ]);
 
     const edit = row(container).querySelector<HTMLButtonElement>('button[aria-label="editKpis"]')!;

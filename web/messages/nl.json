@@ -616,8 +616,7 @@
       "trial": "Proefperiode van {days} dagen",
       "month": "Maandelijks",
       "monthOffer": "{discount} korting 1e maand",
-      "year": "Jaarlijks",
-      "demo": "Demo <note>· geen betaalkaart</note>"
+      "year": "Jaarlijks"
     },
     "dueToday": "Vandaag verschuldigd",
     "orStartNow": "Of begin nu: vandaag {price} met {code}",
@@ -651,12 +650,6 @@
       "failed": "Kon het demomerk niet openen. Probeer het opnieuw."
     },
     "onboarding": {
-      "title": "Bekijk een voorbeeldmerk",
-      "badge": "{demoBrand} · voorbeeldgegevens",
-      "body": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens, niet <b>{brand}</b>. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. {named, select, yes {{brand}} other {Uw merk}} blijft opgeslagen en het volgen begint zodra u een abonnement kiest. Geen creditcard nodig.",
-      "bodyNoBrand": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. Zodra u een abonnement kiest, stelt u uw eigen merk in en begint het volgen. Geen creditcard nodig.",
-      "yourBrand": "uw merk",
-      "cta": "Het voorbeeldmerk bekijken",
       "notReady": "Nog niet klaar voor een creditcard? <link>Verken eerst een voorbeeldmerk →</link>"
     },
     "seeTheDemo": "Bekijk de demo",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Concurrenten",
     "sourceThirdParty": "Externe partijen",
     "all": "Alles",
-    "upgrade": "Upgraden"
+    "upgrade": "Upgraden",
+    "rangePreset": {
+      "hours": "{count} u",
+      "days": "{count} d"
+    },
+    "rangePhrase": {
+      "hours": "afgelopen {count} uur",
+      "days": "{count, plural, one {afgelopen dag} other {afgelopen # dagen}}",
+      "selected": "geselecteerde periode"
+    }
   },
   "nav": {
     "overview": "Overzicht",
@@ -11278,7 +11280,11 @@
       "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts, en daarna een concept van de pagina.",
       "trackTopicTitle": "Volg de prompts van “{topic}”",
       "trackPromptTitle": "Volg “{prompt}”",
-      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}"
+      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}",
+      "hide": "Suggesties verbergen",
+      "show": "Suggesties tonen",
+      "hideFailed": "De suggesties konden niet worden verborgen. Probeer het opnieuw.",
+      "showFailed": "De suggesties konden niet worden getoond. Probeer het opnieuw."
     },
     "opportunities": {
       "draft": {
@@ -12659,6 +12665,7 @@
         "heading": "Dit zou meer dan een kop in de kop plaatsen. Wijs dit voorstel af en voeg de tekst zelf onder de kop toe.",
         "links": "Links",
         "basedOn": "Gebaseerd op",
+        "replaces": "Voorstel · vervangt de doorgestreepte woorden hieronder",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17264,7 +17271,7 @@
         "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
         "volume": "Geschatte maandelijkse AI-zoekopdrachten voor deze prompt, als bereik. Grijs wanneer de betrouwbaarheid laag is; deze worden na de rest gesorteerd.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
-        "runs": "Verzamelde AI-antwoorden over het {range}. Eén run is één AI-platform dat deze prompt één keer beantwoordt.",
+        "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
         "added": "Wanneer deze prompt is toegevoegd.",
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd."
       },
@@ -17272,6 +17279,10 @@
         "label": "{code} · Verbeteren",
         "title": "Open het tabblad Verbeteren · {code} wordt nog steeds gevolgd",
         "aria": "{code} · Verbeteren: open het tabblad Verbeteren"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# antwoord} other {# antwoorden}} van {platforms, plural, one {# platform} other {# platforms}}"
       }
     },
     "locations": {
@@ -17641,12 +17652,6 @@
       "updateFailed": "Status bijwerken mislukt"
     },
     "detail": {
-      "presets": {
-        "24h": "24u",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Onbekend",
       "sentiment": {
         "positive": "positief",

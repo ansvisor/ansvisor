@@ -616,8 +616,7 @@
       "trial": "{days}-tägige Testversion",
       "month": "Monatlich",
       "monthOffer": "{discount} Rabatt im 1. Monat",
-      "year": "Jährlich",
-      "demo": "Demo <note>· keine Kreditkarte</note>"
+      "year": "Jährlich"
     },
     "dueToday": "Heute fällig",
     "orStartNow": "Oder jetzt starten: heute {price} mit {code}",
@@ -651,12 +650,6 @@
       "failed": "Demo-Marke konnte nicht geöffnet werden. Versuchen Sie es erneut."
     },
     "onboarding": {
-      "title": "Erkunden Sie eine Beispielmarke",
-      "badge": "{demoBrand} · Beispieldaten",
-      "body": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten, nicht <b>{brand}</b>. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. {named, select, yes {{brand}} other {Ihre Marke}} bleibt gespeichert, und das Tracking beginnt, sobald Sie einen Tarif wählen. Keine Kreditkarte erforderlich.",
-      "bodyNoBrand": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. Wenn Sie einen Tarif wählen, richten Sie Ihre eigene Marke ein und das Tracking beginnt. Keine Kreditkarte erforderlich.",
-      "yourBrand": "Ihre Marke",
-      "cta": "Beispielmarke erkunden",
       "notReady": "Noch nicht bereit für eine Kreditkarte? <link>Zuerst eine Beispielmarke erkunden →</link>"
     },
     "seeTheDemo": "Demo ansehen",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Mitbewerber",
     "sourceThirdParty": "Drittanbieter",
     "all": "Alle",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count} Std.",
+      "days": "{count} T."
+    },
+    "rangePhrase": {
+      "hours": "letzte {count, plural, one {Stunde} other {# Stunden}}",
+      "days": "letzte {count, plural, one {Tag} other {# Tage}}",
+      "selected": "gewählter Zeitraum"
+    }
   },
   "nav": {
     "overview": "Übersicht",
@@ -11282,7 +11284,11 @@
       "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts und daraus einen Entwurf der Seite.",
       "trackTopicTitle": "Die Prompts zu „{topic}“ tracken",
       "trackPromptTitle": "„{prompt}“ tracken",
-      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}"
+      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}",
+      "hide": "Vorschläge ausblenden",
+      "show": "Vorschläge anzeigen",
+      "hideFailed": "Die Vorschläge konnten nicht ausgeblendet werden. Versuchen Sie es erneut.",
+      "showFailed": "Die Vorschläge konnten nicht angezeigt werden. Versuchen Sie es erneut."
     },
     "opportunities": {
       "draft": {
@@ -12663,6 +12669,7 @@
         "heading": "Dadurch würde mehr als eine Überschrift in die Überschrift eingefügt. Lehnen Sie dies ab und fügen Sie den Text selbst unter der Überschrift ein.",
         "links": "Links",
         "basedOn": "Basiert auf",
+        "replaces": "Vorschlag · ersetzt die durchgestrichenen Wörter darunter",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17268,7 +17275,7 @@
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
         "volume": "Geschätzte monatliche KI-Suchanfragen für diesen Prompt als Spanne. Grau bei geringer Konfidenz; diese werden nach den übrigen sortiert.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
-        "runs": "KI-Antworten, die über den {range} erfasst wurden. Ein Durchlauf entspricht der einmaligen Beantwortung dieses Prompts durch eine KI-Plattform.",
+        "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde."
       },
@@ -17276,6 +17283,10 @@
         "label": "{code} · Verbessern",
         "title": "Tab „Verbessern“ öffnen · {code} wird weiterhin getrackt",
         "aria": "{code} · Verbessern: Tab „Verbessern“ öffnen"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# Plattform} other {# Plattformen}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# Antwort} other {# Antworten}} von {platforms, plural, one {# Plattform} other {# Plattformen}}"
       }
     },
     "locations": {
@@ -17645,12 +17656,6 @@
       "updateFailed": "Status konnte nicht aktualisiert werden"
     },
     "detail": {
-      "presets": {
-        "24h": "24 Std.",
-        "7d": "7 T.",
-        "30d": "30 T.",
-        "90d": "90 T."
-      },
       "unknownModel": "Unbekannt",
       "sentiment": {
         "positive": "positiv",

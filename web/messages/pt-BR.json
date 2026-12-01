@@ -616,8 +616,7 @@
       "trial": "Teste de {days} dias",
       "month": "Mensal",
       "monthOffer": "{discount} off no 1º mês",
-      "year": "Anual",
-      "demo": "Demo <note>· sem cartão</note>"
+      "year": "Anual"
     },
     "dueToday": "A pagar hoje",
     "orStartNow": "Ou comece agora: {price} hoje com {code}",
@@ -651,12 +650,6 @@
       "failed": "Não foi possível abrir a marca de demonstração. Tente novamente."
     },
     "onboarding": {
-      "title": "Conheça uma marca de exemplo",
-      "badge": "{demoBrand} · dados de exemplo",
-      "body": "Você vai explorar a <b>{demoBrand}</b>, uma marca fictícia com dados de exemplo, e não a <b>{brand}</b>. É possível abrir todas as páginas, mas nada é executado ou alterado lá. {named, select, yes {{brand}} other {Sua marca}} continua salva, e o monitoramento começa assim que você escolher um plano. Nenhum cartão é necessário.",
-      "bodyNoBrand": "Você vai explorar a <b>{demoBrand}</b>, uma marca fictícia com dados de exemplo. É possível abrir todas as páginas, mas nada é executado ou alterado lá. Ao escolher um plano, você configura sua própria marca e o monitoramento dela começa. Nenhum cartão é necessário.",
-      "yourBrand": "sua marca",
-      "cta": "Explorar a marca de exemplo",
       "notReady": "Não quer usar um cartão agora? <link>Explore uma marca de exemplo primeiro →</link>"
     },
     "seeTheDemo": "Ver a demonstração",
@@ -762,7 +755,16 @@
     "sourceCompetitors": "Concorrentes",
     "sourceThirdParty": "Terceiros",
     "all": "Tudo",
-    "upgrade": "Fazer upgrade"
+    "upgrade": "Fazer upgrade",
+    "rangePreset": {
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {última hora} other {últimas # horas}}",
+      "days": "{count, plural, one {último dia} other {últimos # dias}}",
+      "selected": "período selecionado"
+    }
   },
   "nav": {
     "overview": "Visão geral",
@@ -11280,7 +11282,11 @@
       "createContentHint": "Escreve uma sugestão de conteúdo para este tópico a partir das respostas que seus prompts monitorados recebem e, depois, um rascunho da página.",
       "trackTopicTitle": "Monitore os prompts de “{topic}”",
       "trackPromptTitle": "Monitore “{prompt}”",
-      "untracked": "{count, plural, one {# prompt que você não monitora} other {# prompts que você não monitora}}"
+      "untracked": "{count, plural, one {# prompt que você não monitora} other {# prompts que você não monitora}}",
+      "hide": "Ocultar sugestões",
+      "show": "Mostrar sugestões",
+      "hideFailed": "Não foi possível ocultar as sugestões. Tente novamente.",
+      "showFailed": "Não foi possível mostrar as sugestões. Tente novamente."
     },
     "opportunities": {
       "draft": {
@@ -12661,6 +12667,7 @@
         "heading": "Isso colocaria mais do que um título dentro do título. Rejeite e adicione o texto abaixo do título manualmente.",
         "links": "Links",
         "basedOn": "Com base em",
+        "replaces": "Proposta · substitui as palavras riscadas abaixo",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -17266,7 +17273,7 @@
         "positions": "Onde as respostas de IA mencionam sua marca, em média, durante o {range}. Menor é melhor.",
         "volume": "Estimativa de pesquisas mensais de IA para este prompt, como um intervalo. Em cinza quando a confiança for baixa; esses são ordenados após os demais.",
         "competition": "Concorrência do Google Ads para suas palavras-chave: Baixa, Média ou Alta.",
-        "runs": "Respostas de IA coletadas durante o {range}. Uma execução é uma plataforma de IA respondendo a este prompt uma vez.",
+        "runs": "Respostas coletadas ({range}): uma por plataforma de IA a cada vez que o prompt é feito. 5 plataformas uma vez por dia = 5 por dia.",
         "added": "Quando este prompt foi adicionado.",
         "lastRun": "Quando este prompt foi verificado pela última vez."
       },
@@ -17274,6 +17281,10 @@
         "label": "{code} · Otimizando",
         "title": "Abrir a aba Otimizar · {code} ainda está sendo monitorado",
         "aria": "{code} · Otimizando: abrir a aba Otimizar"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plataforma} other {# plataformas}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# resposta} other {# respostas}} de {platforms, plural, one {# plataforma} other {# plataformas}}"
       }
     },
     "locations": {
@@ -17643,12 +17654,6 @@
       "updateFailed": "Não foi possível atualizar o status"
     },
     "detail": {
-      "presets": {
-        "24h": "24h",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Desconhecido",
       "sentiment": {
         "positive": "positivo",
