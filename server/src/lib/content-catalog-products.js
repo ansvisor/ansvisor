@@ -1,7 +1,7 @@
 import * as cheerio from 'cheerio';
 import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
-import { categoryPages } from './catalog/category-pages.js';
+import { categoryPages, leafName } from './catalog/category-pages.js';
 import { siteTypeOf } from './content-page-types.js';
 import { foldLetters } from './letters.js';
 import { logger } from './logger.js';
@@ -124,10 +124,31 @@ export function catalogCards(detailed, { prefer = [], max = MAX_CATALOG_PRODUCTS
       title: offer.title,
       url,
       image: offer.image,
+      type: product.product_type ?? null,
     });
     if (cards.length >= max) break;
   }
   return cards;
+}
+
+/**
+ * The tile that fills a grid one card short: the brand's own mapped page
+ * (categoryPages, never a model's) of the cards' most common product type,
+ * or null with none.
+ */
+export function categoryTile(cards, categories) {
+  const count = new Map();
+  for (const c of cards) {
+    const t = foldLetters(c.type ?? '').trim();
+    if (t) count.set(t, (count.get(t) ?? 0) + 1);
+  }
+  const main = [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
+  if (!main) return null;
+  const hit = categories.find(
+    (c) =>
+      c.page?.url && [c.name, leafName(c.name)].some((n) => foldLetters(n ?? '').trim() === main),
+  );
+  return hit ? { title: `${leafName(hit.name) || hit.name} →`, url: hit.page.url } : null;
 }
 
 /**
@@ -153,7 +174,8 @@ export async function pickCatalogProducts({
       brief: { ...brief, keywords: [...(brief?.keywords ?? []), ...questions] },
     });
     if (!topic.size) return [];
-    const categories = pickCategories(await categoryPages(brandId, { db }).catch(() => []), topic);
+    const allCategories = await categoryPages(brandId, { db }).catch(() => []);
+    const categories = pickCategories(allCategories, topic);
     const candidates = await candidateProducts(db, brandId, categories);
     const scored = scoreCandidates(candidates, topic, categories.length);
     // A topic that names no product type of the catalog (a trust or
@@ -171,10 +193,13 @@ export async function pickCatalogProducts({
       top.map((s) => s.product),
     );
     const byId = new Map(detailed.map((p) => [p.id, p]));
-    return catalogCards(
+    const cards = catalogCards(
       top.map((s) => ({ product: byId.get(s.product.id) })).filter((d) => d.product),
       { prefer, max },
     );
+    const more = categoryTile(cards, allCategories);
+    if (more) for (const c of cards) c.more = more;
+    return cards;
   } catch (err) {
     logger.warn({ err, brandId }, '[content-catalog] products not read; the page has none');
     return [];
@@ -228,6 +253,7 @@ export function productBlockElement(cards) {
   const code = productBlockHtml(
     cards.map((c) => ({ title: c.title, url: c.url, image: c.image, price: null })),
     MAX_CATALOG_PRODUCTS,
+    cards.find((c) => c.more)?.more ?? null,
   );
   return code ? htmlBlockElement(code) : '';
 }

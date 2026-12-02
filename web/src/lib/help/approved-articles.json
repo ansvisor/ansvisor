@@ -3651,7 +3651,7 @@
         },
         {
           "heading": "Products and FAQ the agent writes",
-          "text": "When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell, found by title, type and description words. It shows them as picture cards in a grid, where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, and the agent writes none, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products. A shop page that comes back without cards gets them added.\n\nEvery new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer."
+          "text": "When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell. It shows them as picture cards in a grid, in even rows of 2, 3, 4 or 6 (a fifth gets a link tile to your category page), where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products.\n\nEvery new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer."
         },
         {
           "heading": "Headings and rewrites of new pages",
