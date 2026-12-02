@@ -544,6 +544,20 @@ describe('briefFit (editor UX review 2026-11-03, decision b)', () => {
     expect(briefFit(100)).toEqual({ sections: 1, keyPoints: 2 });
   });
 
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildBriefPrompt({
+        brand: { name: 'Acme', language: 'en', standards },
+        draft: { title: 'Office coffee', page_type: null, method: 'create', source_url: null },
+        prompts: [],
+        sources: sources({ length: 800 }),
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt(undefined)).not.toContain("The brand's standards");
+  });
+
   it('asks the model for that many, and keeps no more of what it answers', async () => {
     // The ask is version 2's: version 1's words stay as its eval baseline has them.
     process.env.CONTENT_BRIEF_RULES = 'true';

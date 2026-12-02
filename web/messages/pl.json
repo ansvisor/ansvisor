@@ -22164,6 +22164,26 @@
       "contentRules": {
         "title": "Zasady dotyczące treści",
         "description": "Wytyczne, których muszą przestrzegać agenci i Chat podczas pisania dla tej marki.",
+        "voice": {
+          "label": "Głos marki",
+          "placeholder": "Ciepły, prosty i pewny siebie. Krótkie zdania. Zwracaj się do czytelnika na „ty”.",
+          "hint": "Ton i styl w kilku zdaniach, do {maxVoice} znaków. Agenci piszą tym głosem."
+        },
+        "always": {
+          "label": "Zawsze",
+          "placeholder": "Wspomnij Acme Weave, gdy temat dotyczy tkaniny",
+          "hint": "Jedna krótka instrukcja w wierszu, do {max}. Agenci stosują je w każdym briefie i szkicu; nie są potem sprawdzane."
+        },
+        "never": {
+          "label": "Nigdy",
+          "placeholder": "Nigdy nie wymieniaj ani nie linkuj innych marek modowych",
+          "hint": "Jedna w wierszu, do {max}. Zwykłe słowo lub nazwa (do trzech słów) jest sprawdzane jak zakazana fraza; dłuższa instrukcja tylko kieruje agenta."
+        },
+        "signatureTerms": {
+          "label": "Terminy marki",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Jeden w wierszu, do {max}. Własne terminy i nazwy produktów marki, które agenci wybierają zamiast ogólnych słów."
+        },
         "bannedPhrases": {
           "label": "Zakazane frazy",
           "placeholder": "najtańszy\ngwarantowany",
@@ -22189,6 +22209,7 @@
         "error": {
           "invalid": "Sprawdź listy: domena wygląda niepoprawnie lub fraza jest zbyt długa.",
           "too_many": "Każda lista może zawierać maksymalnie {max} pozycji.",
+          "too_many_standards": "Zawsze, Nigdy i Terminy marki mieszczą do {maxStandards} pozycji każda.",
           "forbidden": "Tylko Administrator lub Menedżer może zmieniać zasady dotyczące treści.",
           "failed": "Nie udało się zapisać zasad dotyczących treści. Spróbuj ponownie."
         }

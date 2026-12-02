@@ -257,6 +257,22 @@ describe('the page as the agent reads it', () => {
     );
   });
 
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildFixPrompt({
+        brand: { name: 'Acme Coffee', language: 'en', standards },
+        draft: rows.content_drafts,
+        passages: draftPassages(BODY),
+        lockedKeys: new Set(),
+        input: input(),
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt('')).not.toContain("The brand's standards");
+    expect(prompt(undefined)).not.toContain("The brand's standards");
+  });
+
   it('names the brand’s banned phrases only when it has some', () => {
     const prompt = (bannedPhrases) =>
       buildFixPrompt({

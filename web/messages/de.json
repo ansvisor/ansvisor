@@ -22174,6 +22174,26 @@
       "contentRules": {
         "title": "Inhaltsregeln",
         "description": "Vorgaben, die Agenten und Chat beim Verfassen von Inhalten für diese Marke einhalten müssen.",
+        "voice": {
+          "label": "Markenstimme",
+          "placeholder": "Warm, klar und selbstbewusst. Kurze Sätze. Sprich die Leser mit „Sie“ an.",
+          "hint": "Ton und Stil in wenigen Sätzen, bis zu {maxVoice} Zeichen. Agenten schreiben in diesem Ton."
+        },
+        "always": {
+          "label": "Immer",
+          "placeholder": "Acme Weave erwähnen, wenn es um Stoffe geht",
+          "hint": "Eine kurze Anweisung pro Zeile, bis zu {max}. Agenten befolgen sie in jedem Briefing und Entwurf; sie werden danach nicht geprüft."
+        },
+        "never": {
+          "label": "Nie",
+          "placeholder": "Andere Modemarken nie nennen oder verlinken",
+          "hint": "Eins pro Zeile, bis zu {max}. Ein einfaches Wort oder ein Name (bis zu drei Wörter) wird wie eine verbotene Formulierung geprüft; eine längere Anweisung leitet nur den Agenten an."
+        },
+        "signatureTerms": {
+          "label": "Signaturbegriffe",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Eins pro Zeile, bis zu {max}. Die eigenen Begriffe und Produktnamen der Marke, die Agenten allgemeinen Wörtern vorziehen."
+        },
         "bannedPhrases": {
           "label": "Unerwünschte Formulierungen",
           "placeholder": "am billigsten\ngarantiert",
@@ -22199,6 +22219,7 @@
         "error": {
           "invalid": "Überprüfen Sie die Listen: Eine Domain scheint fehlerhaft oder eine Formulierung zu lang zu sein.",
           "too_many": "Jede Liste darf maximal {max} Einträge enthalten.",
+          "too_many_standards": "Immer, Nie und Signaturbegriffe nehmen jeweils bis zu {maxStandards} Einträge auf.",
           "forbidden": "Nur ein Admin oder Manager kann Inhaltsregeln ändern.",
           "failed": "Die Inhaltsregeln konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
         }

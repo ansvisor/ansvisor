@@ -21775,6 +21775,26 @@
       "contentRules": {
         "title": "Content rules",
         "description": "What agents and Chat must follow when they write for this brand.",
+        "voice": {
+          "label": "Brand voice",
+          "placeholder": "Warm, plain and confident. Short sentences. Speak to the reader as \"you\".",
+          "hint": "Tone and style, in a few sentences, up to {maxVoice} characters. Agents write in it."
+        },
+        "always": {
+          "label": "Always",
+          "placeholder": "Mention Acme Weave when the topic is fabric",
+          "hint": "One short instruction per line, up to {max}. Agents follow them in every brief and draft; they are not checked afterward."
+        },
+        "never": {
+          "label": "Never",
+          "placeholder": "Never name or link other fashion brands",
+          "hint": "One per line, up to {max}. A plain word or name (up to three words) is also checked like a banned phrase; a longer instruction guides the agent only."
+        },
+        "signatureTerms": {
+          "label": "Signature terms",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "One per line, up to {max}. The brand's own terms and product names, which agents prefer to generic words."
+        },
         "bannedPhrases": {
           "label": "Banned phrases",
           "placeholder": "cheapest\nguaranteed",
@@ -21800,6 +21820,7 @@
         "error": {
           "invalid": "Check the lists: a domain looks wrong, or a phrase is too long.",
           "too_many": "Each list holds up to {max} items.",
+          "too_many_standards": "Each of Always, Never and Signature terms holds up to {maxStandards} items.",
           "forbidden": "Only an admin or a manager can change content rules.",
           "failed": "Couldn't save the content rules. Try again."
         }

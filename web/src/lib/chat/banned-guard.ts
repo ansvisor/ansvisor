@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase/admin';
-import { contentRulesOf } from '@/lib/content/content-rules';
+import { blockedPhrasesOf, contentRulesOf } from '@/lib/content/content-rules';
 import { bannedPhrasesIssue } from './banned-phrases';
 
 /**
@@ -36,7 +36,7 @@ export async function refuseBannedPhrases(
                   ?.content_rules,
               },
             }));
-    const phrases = contentRulesOf(data?.content_rules).bannedPhrases;
+    const phrases = blockedPhrasesOf(contentRulesOf(data?.content_rules));
     const message = phrases.length > 0 ? bannedPhrasesIssue(texts, phrases) : null;
     return message ? { ok: false, reason: 'invalid', message } : null;
   } catch (err) {

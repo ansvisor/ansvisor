@@ -22162,6 +22162,26 @@
       "contentRules": {
         "title": "İçerik kuralları",
         "description": "Yapay zeka ajanlarının ve Sohbet'in bu marka için yazarken uyması gerekenler.",
+        "voice": {
+          "label": "Marka sesi",
+          "placeholder": "Sıcak, sade ve kendinden emin. Kısa cümleler. Okuyucuya \"siz\" diye hitap et.",
+          "hint": "Ton ve üslup, birkaç cümleyle, en fazla {maxVoice} karakter. Ajanlar bu sesle yazar."
+        },
+        "always": {
+          "label": "Her zaman",
+          "placeholder": "Konu kumaşsa Acme Weave'yi an",
+          "hint": "Satır başına kısa bir talimat, en fazla {max}. Ajanlar her brifte ve taslakta bunlara uyar; sonradan denetlenmez."
+        },
+        "never": {
+          "label": "Asla",
+          "placeholder": "Başka moda markalarını anma ya da bağlantı verme",
+          "hint": "Satır başına bir tane, en fazla {max}. Düz bir kelime ya da ad (en fazla üç kelime) yasaklı ifade gibi denetlenir; daha uzun bir talimat yalnızca ajana yol gösterir."
+        },
+        "signatureTerms": {
+          "label": "İmza terimleri",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Satır başına bir tane, en fazla {max}. Markanın kendi terimleri ve ürün adları; ajanlar genel kelimeler yerine bunları tercih eder."
+        },
         "bannedPhrases": {
           "label": "Yasaklı ifadeler",
           "placeholder": "en ucuz\ngarantili",
@@ -22187,6 +22207,7 @@
         "error": {
           "invalid": "Listeleri kontrol edin: bir alan adı geçersiz görünüyor veya bir ifade çok uzun.",
           "too_many": "Her liste en fazla {max} öge içerebilir.",
+          "too_many_standards": "Her zaman, Asla ve İmza terimleri listelerinin her biri en fazla {maxStandards} öğe alır.",
           "forbidden": "İçerik kurallarını yalnızca bir yönetici veya müdür değiştirebilir.",
           "failed": "İçerik kuralları kaydedilemedi. Tekrar deneyin."
         }

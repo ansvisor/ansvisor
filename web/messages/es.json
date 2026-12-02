@@ -22168,6 +22168,26 @@
       "contentRules": {
         "title": "Reglas de contenido",
         "description": "Lo que los agentes y Chat deben seguir cuando escriben para esta marca.",
+        "voice": {
+          "label": "Voz de la marca",
+          "placeholder": "Cálida, sencilla y segura. Frases cortas. Habla al lector de «tú».",
+          "hint": "Tono y estilo, en pocas frases, hasta {maxVoice} caracteres. Los agentes escriben con ella."
+        },
+        "always": {
+          "label": "Siempre",
+          "placeholder": "Mencionar Acme Weave cuando el tema sea el tejido",
+          "hint": "Una instrucción breve por línea, hasta {max}. Los agentes las siguen en cada brief y borrador; no se comprueban después."
+        },
+        "never": {
+          "label": "Nunca",
+          "placeholder": "Nunca nombrar ni enlazar otras marcas de moda",
+          "hint": "Una por línea, hasta {max}. Una palabra o nombre simple (hasta tres palabras) también se comprueba como una frase prohibida; una instrucción más larga solo guía al agente."
+        },
+        "signatureTerms": {
+          "label": "Términos propios",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Uno por línea, hasta {max}. Los términos y nombres de producto de la marca, que los agentes prefieren a las palabras genéricas."
+        },
         "bannedPhrases": {
           "label": "Frases prohibidas",
           "placeholder": "el más barato\ngarantizado",
@@ -22193,6 +22213,7 @@
         "error": {
           "invalid": "Revise las listas: un dominio no parece válido o una frase es demasiado larga.",
           "too_many": "Cada lista admite hasta {max} elementos.",
+          "too_many_standards": "Siempre, Nunca y Términos propios admiten hasta {maxStandards} elementos cada uno.",
           "forbidden": "Solo un Administrador o un Gestor pueden modificar las reglas de contenido.",
           "failed": "No se pudieron guardar las reglas de contenido. Inténtelo de nuevo."
         }

@@ -14,7 +14,7 @@ import {
 } from './content-brief.js';
 import { inputSources, readDraftInputs } from './content-inputs.js';
 import { brandFactSources } from './content-brand-facts.js';
-import { bannedPhrasesIn, readBannedPhrases, sourceAllowed } from './content-rules.js';
+import { bannedPhrasesIn, readBrandStandards, sourceAllowed } from './content-rules.js';
 import {
   STATS_RULE,
   competitorLine,
@@ -1491,7 +1491,7 @@ export function buildFixPrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page: ${draft.title || 'Untitled'}
 Page type: ${pageTypeFormat(draft.page_type)}
 
@@ -1625,7 +1625,9 @@ export async function fixDraftRules({ draftId, brandId, input, handoff = null })
   // The brand's rules (00450), read here: the prompt puts them first.
   brand.rules = await readBrandRules(brandId);
   // Its banned phrases: the prompt names them, and no suggestion brings one in.
-  brand.bannedPhrases = await readBannedPhrases(brandId);
+  const standards = await readBrandStandards(brandId);
+  brand.bannedPhrases = standards.bannedPhrases;
+  brand.standards = standards.block;
   // Turned off since the draft was made: its automatic hand-off doesn't run.
   if (handoff?.origin === 'auto' && brand.content_quality_handoff !== true) {
     throw Object.assign(new Error('The brand hands off no quality fixes'), {

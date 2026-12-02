@@ -5,6 +5,10 @@ const {
   NO_RULES,
   bannedPhrasesIn,
   bannedPhrasesOf,
+  isPlainTerm,
+  neverTermsOf,
+  standardsBlock,
+  standardsOf,
   preferredDomains,
   sourceAllowed,
   sourceRulesOf,
@@ -77,5 +81,51 @@ describe('bannedPhrasesIn', () => {
   it('finds nothing without phrases or text', () => {
     expect(bannedPhrasesIn([undefined, ''], ['x'])).toEqual([]);
     expect(bannedPhrasesIn(['x'], [])).toEqual([]);
+  });
+});
+
+describe('brand standards', () => {
+  const stored = {
+    always: ['Mention Acme Weave when the topic is fabric', ' '],
+    never: ['Never name or link other brands', 'Rival Co', 'cheap'],
+    voice: '  Warm,   plain and confident. ',
+    signatureTerms: ['Acme Weave', 'A.12'],
+  };
+
+  it('reads them cleaned; anything odd is none', () => {
+    expect(standardsOf(stored)).toEqual({
+      always: ['Mention Acme Weave when the topic is fabric'],
+      never: ['Never name or link other brands', 'Rival Co', 'cheap'],
+      voice: 'Warm, plain and confident.',
+      signatureTerms: ['Acme Weave', 'A.12'],
+    });
+    expect(standardsOf(null)).toEqual({ always: [], never: [], voice: '', signatureTerms: [] });
+    expect(standardsOf({ voice: 3, always: 'x' }).always).toEqual([]);
+    expect(standardsOf({ voice: 'x'.repeat(900) }).voice).toHaveLength(600);
+  });
+
+  it('renders one prompt block, and nothing without standards', () => {
+    const block = standardsBlock(stored);
+    expect(block).toContain('Voice and style: Warm, plain and confident.');
+    expect(block).toContain('Always:\n- Mention Acme Weave when the topic is fabric');
+    expect(block).toContain('Never:\n- Never name or link other brands\n- Rival Co');
+    expect(block).toContain('"Acme Weave", "A.12"');
+    expect(standardsBlock({ bannedPhrases: ['x'] })).toBe('');
+    expect(standardsBlock(undefined)).toBe('');
+  });
+
+  it('checks only plain "never" terms, together with the banned phrases', () => {
+    expect(isPlainTerm('Rival Co')).toBe(true);
+    expect(isPlainTerm('Never name other brands')).toBe(false);
+    expect(isPlainTerm('one two three four')).toBe(false);
+    expect(neverTermsOf(stored)).toEqual(['Rival Co', 'cheap']);
+    expect(bannedPhrasesOf({ bannedPhrases: ['cheap', 'best'], never: ['Rival Co'] })).toEqual([
+      'cheap',
+      'best',
+      'Rival Co',
+    ]);
+    expect(bannedPhrasesIn(['<p>Unlike Rival Co, we...</p>'], bannedPhrasesOf(stored))).toEqual([
+      'Rival Co',
+    ]);
   });
 });
