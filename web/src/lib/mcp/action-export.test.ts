@@ -206,7 +206,7 @@ describe('exportActionFor', () => {
     expect(md).toContain('## Affected (1)');
     expect(md).toContain('Best coffee subscription?');
     // An estimate: its range and how sure (PROMPT-013).
-    expect(md).toContain('4.1–6.9k (estimate, High confidence)');
+    expect(md).toContain('4,100–6,900 (estimate, High confidence)');
     expect(md).toContain('## Tasks (1)\n1. Add a 2026 table to /pricing (To Do)');
     expect(md).toContain('## Signals (1)');
     // The Why in the action's own terms, from its signal, with the day in UTC.
@@ -241,11 +241,11 @@ describe('exportActionFor', () => {
 
     const md = (await exportActionFor(auth, 'a1', 'markdown'))!.body;
     // The list is what it kept…
-    expect(md).toContain('## Affected (1)\n- Best coffee subscription? · 4.1–6.9k');
+    expect(md).toContain('## Affected (1)\n- Best coffee subscription? · 4,100–6,900');
     expect(md).not.toMatch(/^- Coffee delivery near me/m);
     // …and the Why tells the same prompt, with the same demand.
     expect(md).toMatch(
-      /^Why: “Best coffee subscription\?” \(4\.1–6\.9k AI searches a month, estimated\)/m,
+      /^Why: “Best coffee subscription\?” \(4,100–6,900 AI searches a month, estimated\)/m,
     );
     expect(md).not.toMatch(/^Why: 2 prompts/m);
   });

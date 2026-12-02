@@ -1,4 +1,4 @@
-import { formatCompactNumber } from '@/lib/format';
+import { formatCompactNumber, formatNumber } from '@/lib/format';
 import type { PromptVolume } from '@/types';
 
 /**
@@ -277,9 +277,18 @@ export function scaleEstimate(
   };
 }
 
-/** "400–2k", "1–3k", "1.2–4.5M"; "0" when there's nothing to estimate. */
+/**
+ * "640–1,300", "71–190", "1.2–4.5M"; "0" when there's nothing to estimate.
+ * Below a million both ends are written out in full: a compact "B" is "bin"
+ * (thousand) in Turkish but reads as a billion everywhere else.
+ */
 export function formatEstimateRange(estimate: Pick<VolumeEstimate, 'low' | 'high'>): string {
   if (estimate.high <= 0) return '0';
+  if (estimate.high < 1_000_000) {
+    const low = formatNumber(Math.round(estimate.low));
+    const high = formatNumber(Math.round(estimate.high));
+    return low === high ? high : `${low}–${high}`;
+  }
   const low = formatCompactNumber(estimate.low);
   const high = formatCompactNumber(estimate.high);
   if (low === high) return high;

@@ -74,9 +74,9 @@ describe('EstimateRange', () => {
   it('shows the range, not a bare number, and says how it was built on focus', async () => {
     render(<EstimateRange estimate={medium} />);
     const trigger = container.querySelector('button')!;
-    expect(trigger.textContent).toBe('540–1.8k');
+    expect(trigger.textContent).toBe('540–1,800');
     expect(trigger.getAttribute('aria-label')).toBe(
-      '540–1.8k a month, estimated, Medium confidence',
+      '540–1,800 a month, estimated, Medium confidence',
     );
     expect(trigger.className).not.toContain('text-muted-foreground');
 
@@ -93,7 +93,7 @@ describe('EstimateRange', () => {
   it('greys a low-confidence estimate and says it is not ranked on its own', async () => {
     render(<EstimateRange estimate={low} />);
     const trigger = container.querySelector('button')!;
-    expect(trigger.textContent).toBe('450–1.8k');
+    expect(trigger.textContent).toBe('450–1,800');
     expect(trigger.className).toContain('text-muted-foreground');
     const note = await noteOf(trigger);
     expect(note).toContain('With one to go by, the range is half to twice the estimate.');
@@ -145,7 +145,7 @@ describe("the note for a sum of an AI's guesses", () => {
 describe("the note for an opportunity's kept volume", () => {
   it("says it is its question's old estimate, undated, in grey", async () => {
     render(<EstimateRange estimate={snapshotVolumeEstimate(18_660)} perMonth />);
-    expect(container.querySelector('button')!.textContent).toBe('9.3–38k/mo');
+    expect(container.querySelector('button')!.textContent).toBe('9,300–38,000/mo');
     const note = await noteOf(container.querySelector('button')!);
     expect(note).toContain("This opportunity's question's estimate when it was made");
     expect(note).toContain("the opportunity's question's estimate, kept when it was made.");

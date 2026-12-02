@@ -101,7 +101,7 @@ describe('actionStory', () => {
 
     expect(told.family).toBe('citationLoss');
     expect(told.why).toBe(
-      '7 prompts in AI Rank Tracker (28–42k AI searches a month, estimated) lost their citations to acme.example on Gemini, Google AI Overviews, and ChatGPT between Oct 2 and Oct 9.',
+      '7 prompts in AI Rank Tracker (28,000–42,000 AI searches a month, estimated) lost their citations to acme.example on Gemini, Google AI Overviews, and ChatGPT between Oct 2 and Oct 9.',
     );
     // 70% of 7, rounded up; 30 days after the action was raised.
     expect(told.goal).toBe('Citations back on ≥5 of 7 prompts by Nov 8.');
@@ -445,8 +445,8 @@ describe('actionStory over the Affected tab’s set (UX audit AC-20, AC-23)', ()
       t,
       format,
     )!;
-    // Five prompts, their demand alone (5 × 4–6k), and the goal out of five.
-    expect(told.why).toMatch(/^5 prompts in AI Rank Tracker \(20–30k AI searches a month/);
+    // Five prompts, their demand alone (5 × 4,000–6,000), and the goal out of five.
+    expect(told.why).toMatch(/^5 prompts in AI Rank Tracker \(20,000–30,000 AI searches a month/);
     expect(told.goal).toBe('Citations back on ≥4 of 5 prompts by Nov 8.');
   });
 });

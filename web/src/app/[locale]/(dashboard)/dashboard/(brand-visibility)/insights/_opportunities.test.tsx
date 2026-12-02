@@ -96,9 +96,9 @@ describe('Opportunities — estimated volume (PROMPT-013)', () => {
       ...container.querySelectorAll<HTMLButtonElement>('button[aria-label*="a month, estimated"]'),
     ];
     // The topic's 1,200 and the lone prompt's 350, each half to twice, low.
-    expect(ranges.map((r) => r.textContent)).toEqual(['600–2.4k/mo', '170–700/mo']);
+    expect(ranges.map((r) => r.textContent)).toEqual(['600–2,400/mo', '170–700/mo']);
     expect(ranges.every((r) => r.className.includes('text-muted-foreground'))).toBe(true);
-    expect(container.textContent).toContain('2 prompts\u00a0·\u00a0600–2.4k/mo');
+    expect(container.textContent).toContain('2 prompts\u00a0·\u00a0600–2,400/mo');
     expect(container.textContent).not.toContain('~');
   });
 });
@@ -346,7 +346,7 @@ describe('Opportunities — review a topic before tracking it', () => {
     expect(title.getAttribute('aria-controls')).toBe(panelId);
     // Each prompt with its own volume range, as the card formats it.
     expect(document.getElementById(panelId)!.textContent).toContain('Prompt s1');
-    expect(document.getElementById(panelId)!.textContent).toContain('400–1.6k/mo');
+    expect(document.getElementById(panelId)!.textContent).toContain('400–1,600/mo');
 
     await act(async () => title.click());
     expect(document.getElementById(panelId)).toBeNull();
