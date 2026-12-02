@@ -14,7 +14,7 @@ const page = (n, faqHeading = 'FAQ') => ({
 });
 
 describe('FAQ count', () => {
-  it('asks to extend a FAQ below 5, once, and keeps the old questions', async () => {
+  it('asks to extend a FAQ below 6, once, and keeps the old questions', async () => {
     const ask = vi.fn(async () => ({
       faqHeading: 'Questions',
       faq: [...qa(3), ...qa(10).slice(7)],
@@ -28,9 +28,15 @@ describe('FAQ count', () => {
     expect(out.faqHeading).toBe('FAQ');
   });
 
-  it('does not ask when there are 5 or more', async () => {
+  it('asks at 5 questions now, not at 6 or more', async () => {
+    const ask = vi.fn(async () => ({ faqHeading: '', faq: qa(8) }));
+    expect((await enoughFaq({ page: page(5), ask })).faq.length).toBe(8);
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask when there are 6 or more', async () => {
     const ask = vi.fn();
-    const p = page(5);
+    const p = page(6);
     expect(await enoughFaq({ page: p, ask })).toBe(p);
     expect(ask).not.toHaveBeenCalled();
   });
@@ -56,7 +62,8 @@ describe('FAQ count', () => {
     expect(faqMinimum([])).toBe(FAQ_MINIMUM);
     expect(faqMinimum([{ key: 'faq', detail: 'at least 3 questions' }])).toBe(3);
     expect(faqMinimum([{ key: 'faq', detail: 'aim 8' }])).toBe(FAQ_MINIMUM);
-    expect(faqShort(page(4), 5)).toBe(true);
+    expect(FAQ_MINIMUM).toBe(6);
+    expect(faqShort(page(5))).toBe(true);
     expect(faqShort(page(3), 3)).toBe(false);
     expect(faqExtendPrompt({ page: page(4) })).toContain('6 to 8');
   });

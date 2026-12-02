@@ -1,4 +1,6 @@
+import * as cheerio from 'cheerio';
 import { z } from 'zod';
+import { faqInHtml } from './content-page-checks.js';
 
 /**
  * Every written page ends with a FAQ of 6 to 8 questions (owner request
@@ -9,10 +11,10 @@ import { z } from 'zod';
 
 export const FAQ_TARGET_MIN = 6;
 export const FAQ_MAX = 8;
-export const FAQ_MINIMUM = 5;
+export const FAQ_MINIMUM = FAQ_TARGET_MIN;
 
 /** The writer's FAQ lines. */
-export const FAQ_PROMPT = `End the page with a FAQ (faqHeading and faq): ${FAQ_TARGET_MIN} to ${FAQ_MAX} questions, never fewer than ${FAQ_MINIMUM} unless the topic truly has no more. Draw them from the questions and AI searches above, and from questions buyers ask about the products or catalog when the brand sells products. Each answer is short and direct, one to three sentences, with facts from your data only. No filler questions, no repeats.`;
+export const FAQ_PROMPT = `End the page with a FAQ (faqHeading and faq): ${FAQ_TARGET_MIN} to ${FAQ_MAX} questions, never fewer than ${FAQ_MINIMUM}. Every question ends in "?". Draw them from the questions and AI searches above, and from questions buyers ask about the products or catalog when the brand sells products. Each answer is short and direct, one to three sentences, with facts from your data only. No filler questions, no repeats.`;
 
 /** The questions a page needs at least: the rules' own number when lower. */
 export function faqMinimum(rules = []) {
@@ -78,4 +80,70 @@ export async function enoughFaq({
   if (!faqShort(page, minimum)) return page;
   const answer = await ask(faqExtendPrompt({ page, questions, products, language }));
   return answer ? mergeFaq(page, answer) : page;
+}
+
+/** The FAQ lines for a page written as HTML (a rewrite of a new page). */
+export const FAQ_HTML_PROMPT = `End the page with a FAQ: an H2, then ${FAQ_TARGET_MIN} to ${FAQ_MAX} H3 questions (each ends with "?") with a short, direct answer paragraph under each, one to three sentences, with facts from your data only. Keep the FAQ the page has and add to it. No filler questions, no repeats.`;
+
+/** A page's HTML as the object faqExtendPrompt reads: its FAQ, and its sections' text. */
+function pageFromHtml(html, title) {
+  const faq = faqInHtml(html);
+  const $ = faq?.$ ?? cheerio.load(String(html ?? ''), null, false);
+  const inFaq = new Set(faq ? [faq.h2, ...faq.section] : []);
+  const sections = [];
+  $.root()
+    .children()
+    .each((_, el) => {
+      if (inFaq.has(el)) return;
+      if (el.name === 'h2') sections.push({ heading: $(el).text().trim(), paragraphs: [] });
+      else if (el.name === 'p' && sections.length) {
+        sections[sections.length - 1].paragraphs.push($(el).text().trim().slice(0, 400));
+      }
+    });
+  return {
+    title,
+    intro: [],
+    sections,
+    faqHeading: faq?.heading ?? '',
+    faq: (faq?.items ?? []).filter(filled),
+  };
+}
+
+/** How many FAQ questions a page's HTML has. */
+export const faqCountInHtml = (html) => (faqInHtml(html)?.items ?? []).filter(filled).length;
+
+/**
+ * A rewritten page's HTML with a FAQ of enough questions: below `minimum`,
+ * one `ask(prompt)` extends it, the new questions added at the end of its
+ * FAQ (or as a FAQ at the end of the page, headed by `fallbackHeading` when
+ * the answer gives none). Everything else stays as it is.
+ */
+export async function enoughFaqHtml({
+  html,
+  title = '',
+  ask,
+  minimum = FAQ_MINIMUM,
+  questions,
+  products,
+  language,
+  fallbackHeading = 'FAQ',
+}) {
+  const page = pageFromHtml(html, title);
+  if (!faqShort(page, minimum)) return html;
+  const answer = await ask(faqExtendPrompt({ page, questions, products, language }));
+  if (!answer) return html;
+  const merged = mergeFaq(page, answer);
+  const added = merged.faq.slice(page.faq.length);
+  if (!added.length) return html;
+  const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const items = added
+    .map((i) => `<h3>${esc(i.question.trim())}</h3><p>${esc(i.answer.trim())}</p>`)
+    .join('');
+  const faq = faqInHtml(html);
+  if (faq) {
+    faq.$(faq.last).after(items);
+    return faq.$.html();
+  }
+  const heading = String(merged.faqHeading || fallbackHeading).trim();
+  return `${html}<h2>${esc(heading)}</h2>${items}`;
 }
