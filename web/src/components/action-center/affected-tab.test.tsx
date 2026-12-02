@@ -103,7 +103,7 @@ describe('AffectedTab', () => {
     ]);
     const cells = [...container.querySelectorAll('td')].map((td) => td.textContent);
     // An estimate: its range (PROMPT-013).
-    expect(cells[1]).toBe('18–32k');
+    expect(cells[1]).toBe('18,000–32,000');
     expect(cells[3]).toContain('/blog/best-tools');
     expect(cells[4]).toContain('profound.com');
     // The prompt opens its page; its chart icon, the Positions panel.

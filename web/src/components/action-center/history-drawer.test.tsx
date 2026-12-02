@@ -123,7 +123,7 @@ describe('HistoryDrawer', () => {
     await act(async () => answer([signal]));
     const happened = under('What happened?');
     expect(happened).toContain('Best coffee subscription?');
-    expect(happened).toContain('2.7–11k AI searches a month, estimated');
+    expect(happened).toContain('2,700–11,000 AI searches a month, estimated');
     expect(happened).toContain('Oct 9');
     // The goal is dated by the action's due date.
     expect(under('What was the goal?')).toContain('Nov 9');

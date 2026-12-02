@@ -85,7 +85,7 @@ describe('opportunityToMarkdown', () => {
     expect(md).toContain('- Flat feet shoe comparison (Comparison page, Owned, Expand)');
     // No current estimate given: its question's volume kept on it, half to twice.
     expect(md).toContain(
-      '- Est. AI volume: 9.3–38k/mo\n- Volume type: Estimate, kept when it was made or last updated\n- Volume confidence: Low\n- Volume of: Its related prompt, one of 2 prompts',
+      '- Est. AI volume: 9,300–38,000/mo\n- Volume type: Estimate, kept when it was made or last updated\n- Volume confidence: Low\n- Volume of: Its related prompt, one of 2 prompts',
     );
     expect(md).not.toContain('18,660');
     expect(md).toContain('- Visibility: 0%');
@@ -98,7 +98,7 @@ describe('opportunityToMarkdown', () => {
     expect(md).not.toContain('Est. AI volume');
     // A single prompt's sum is that prompt's own.
     const single = opportunityToMarkdown({ ...base, clusterId: null, sourceData: sd }, brief);
-    expect(single).toContain('- Est. AI volume: 18–75k/mo');
+    expect(single).toContain('- Est. AI volume: 18,000–75,000/mo');
   });
 
   it("writes its question's current estimate when the page has it (PROMPT-013)", () => {
@@ -109,7 +109,7 @@ describe('opportunityToMarkdown', () => {
     ]);
     const md = opportunityToMarkdown(base, brief, [], undefined, volume);
     expect(md).toContain(
-      '- Est. AI volume: 5.9–10.1k/mo\n- Volume type: Estimate\n- Volume confidence: Medium',
+      '- Est. AI volume: 5,900–10,100/mo\n- Volume type: Estimate\n- Volume confidence: Medium',
     );
   });
 

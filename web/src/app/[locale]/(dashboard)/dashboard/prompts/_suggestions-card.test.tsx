@@ -417,8 +417,8 @@ describe('SuggestionsCard — estimated volume', () => {
       );
     });
     const range = container.querySelector<HTMLButtonElement>('button[aria-label*="a month"]')!;
-    expect(range.textContent).toBe('600–2.4k/mo');
-    expect(range.getAttribute('aria-label')).toBe('600–2.4k a month, estimated, Low confidence');
+    expect(range.textContent).toBe('600–2,400/mo');
+    expect(range.getAttribute('aria-label')).toBe('600–2,400 a month, estimated, Low confidence');
     expect(range.className).toContain('text-muted-foreground');
     expect(container.textContent).not.toContain('~1,200');
   });
