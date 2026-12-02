@@ -107,7 +107,13 @@ The Content Agent writes steps in order and rankings as a numbered list, never a
 
 When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell, found by words from the title, product type and description. It shows them as picture cards in a grid, where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, and the agent writes none about these products, because prices change. It uses only your own catalog's products. A shop page on a product topic that comes back without cards gets them added.
 
-Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 5, the agent adds questions once.
+Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer.
+
+## Headings and rewrites of new pages
+
+Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.
+
+**Rewrite page** on a new page of an online shop keeps its product cards, or adds them before the FAQ, and brings the FAQ up to 6 questions. Kept blocks stay as they are.
 
 ## Sources
 

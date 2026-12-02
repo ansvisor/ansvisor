@@ -109,6 +109,11 @@ vi.mock('./content-links.js', async (importOriginal) => ({
   ...(await importOriginal()),
   readLinkTargets: (...args) => readLinkTargets(...args),
 }));
+const pickCatalogProducts = vi.hoisted(() => vi.fn());
+vi.mock('./content-catalog-products.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  pickCatalogProducts: (...args) => pickCatalogProducts(...args),
+}));
 // Write this's brief (customer priorities item 9): the editor's Build brief, as its own run.
 const rebuildDraftBrief = vi.hoisted(() => vi.fn());
 vi.mock('./content-brief.js', async (importOriginal) => ({
@@ -196,11 +201,12 @@ const page = {
   faqHeading: 'FAQ',
   faq: [
     { question: 'How long?', answer: '[time] minutes.' },
-    ...[1, 2, 3, 4].map((n) => ({ question: `Question ${n}?`, answer: `Answer ${n}.` })),
+    ...[1, 2, 3, 4, 5].map((n) => ({ question: `Question ${n}?`, answer: `Answer ${n}.` })),
   ],
 };
 
 beforeEach(() => {
+  pickCatalogProducts.mockReset().mockResolvedValue([]);
   readLinkTargets.mockReset().mockResolvedValue({ own: [], sources: [] });
   writes = [];
   rpcCalls = [];
@@ -2263,5 +2269,170 @@ describe('banned phrases in a rewrite', () => {
     generateObject.mockResolvedValue(html('A good way to brew.'));
     await expect(run()).resolves.toEqual({ rewritten: true });
     expect(generateObject).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('page quality checks (owner request 2026-12-02)', () => {
+  const RAW = 'Premium pike örgü kumaşın özellikleri ve avantajları nelerdir, nasıl anlarsınız?';
+  const usage = { inputTokens: 10, outputTokens: 20 };
+  const runNew = () =>
+    runDraftWriting({ draft: draftRow(), brand, model: 'model:m', input: input(), budget });
+  const saved = () => draftUpdates().find((u) => u.body_html);
+
+  it('rewrites a heading that pastes a prompt in, in one headings-only call; keeps short questions', async () => {
+    rows.prompts = [{ id: 'p1', text: RAW }];
+    generateObject
+      .mockResolvedValueOnce({
+        object: {
+          ...page,
+          sections: [
+            { heading: RAW, paragraphs: ['A.'], bullets: [] },
+            { heading: 'Pike nasıl anlaşılır?', paragraphs: ['B.'], bullets: [] },
+          ],
+        },
+        usage,
+      })
+      .mockResolvedValueOnce({
+        object: { headings: [{ index: 0, heading: 'Pike örgünün öne çıkan özellikleri' }] },
+        usage,
+      });
+    await runNew();
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    expect(generateObject.mock.calls[1][0].prompt).toContain(`0: ${RAW}`);
+    expect(generateObject.mock.calls[1][0].prompt).not.toContain('1: Pike nasıl');
+    expect(generateObject.mock.calls[0][0].system).toContain('Never paste a prompt or fan-out in');
+    const html = saved().body_html;
+    expect(html).toContain('<h2>Pike örgünün öne çıkan özellikleri</h2>');
+    expect(html).toContain('<h2>Pike nasıl anlaşılır?</h2>');
+    expect(html).not.toContain(RAW);
+  });
+
+  it('keeps the page when the headings call fails, and makes no call when none is copied', async () => {
+    rows.prompts = [{ id: 'p1', text: RAW }];
+    generateObject
+      .mockResolvedValueOnce({
+        object: { ...page, sections: [{ heading: RAW, paragraphs: ['A.'], bullets: [] }] },
+        usage,
+      })
+      .mockRejectedValueOnce(new Error('down'));
+    await runNew();
+    expect(saved().body_html).toContain(`<h2>${RAW}</h2>`);
+    generateObject.mockReset().mockResolvedValue({ object: page, usage });
+    await runNew();
+    expect(generateObject).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops sentences that send the reader to the sources, in paragraphs and FAQ answers', async () => {
+    generateObject.mockResolvedValue({
+      object: {
+        ...page,
+        intro: ['Pike is a knit. Ayrıntı için markanın kendi kaynaklarına bakın.'],
+        faq: page.faq.map((f, i) =>
+          i === 0 ? { ...f, answer: 'Cold wash. Verify with the manufacturer.' } : f,
+        ),
+      },
+      usage,
+    });
+    await runNew();
+    const html = saved().body_html;
+    expect(html).toContain('<p>Pike is a knit.</p>');
+    expect(html).toContain('<p>Cold wash.</p>');
+    expect(html).not.toMatch(/kaynaklarına|manufacturer/);
+  });
+
+  it('extends a FAQ of 5 questions, up to 8', async () => {
+    generateObject
+      .mockResolvedValueOnce({ object: { ...page, faq: page.faq.slice(0, 5) }, usage })
+      .mockResolvedValueOnce({
+        object: {
+          faqHeading: 'FAQ',
+          faq: [{ question: 'Extra one?', answer: 'Yes.' }],
+        },
+        usage,
+      });
+    await runDraftWriting({
+      draft: draftRow(),
+      brand,
+      model: 'model:m',
+      input: input({ rules: [] }),
+      budget,
+    });
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    expect(saved().body_html).toContain('<h3>Extra one?</h3>');
+  });
+
+  describe('a rewrite of a new page', () => {
+    const catalog = [
+      { key: 'P1', title: 'Pique Polo', url: 'https://shop.example/p1', image: null },
+      { key: 'P2', title: 'Pique Tee', url: 'https://shop.example/p2', image: null },
+    ];
+    const created = draftRow({
+      status: 'in_review',
+      body_html: `<h1>Pique</h1><p>${'Words about pique. '.repeat(10)}</p>`,
+    });
+    const runRewrite = (draft = created) =>
+      runDraftWriting({ draft, brand, model: 'model:m', input: input(), budget, rewrite: true });
+    const suggestion = () => writes.find((w) => w.table === 'content_draft_suggestions').value;
+    const rewritten =
+      '<h1>Pique</h1><p>Pique is a knit. Check the brand’s own sources.</p><h2>FAQ</h2>' +
+      '<h3>Q1?</h3><p>A1.</p><h3>Q2?</h3><p>A2.</p>';
+
+    it('gets the catalog cards before the FAQ, a FAQ extended to 6, and no meta line', async () => {
+      pickCatalogProducts.mockResolvedValue(catalog);
+      generateObject
+        .mockResolvedValueOnce({ object: { html: rewritten, reason: 'r' }, usage })
+        .mockResolvedValueOnce({
+          object: {
+            faqHeading: 'FAQ',
+            faq: [3, 4, 5, 6].map((n) => ({ question: `Q${n}?`, answer: `A${n}.` })),
+          },
+          usage,
+        });
+      await expect(runRewrite()).resolves.toEqual({ rewritten: true });
+      expect(generateObject.mock.calls[0][0].prompt).toContain('End the page with a FAQ');
+      const html = suggestion().after_text;
+      expect(html).toContain('data-html-block');
+      expect(html.indexOf('data-html-block')).toBeLessThan(html.indexOf('<h2>FAQ</h2>'));
+      expect(html.match(/<h3>/g)).toHaveLength(6);
+      expect(html).toContain('<p>Pique is a knit.</p>');
+    });
+
+    it('keeps a product block the page already has (a kept block), adding none', async () => {
+      pickCatalogProducts.mockResolvedValue(catalog);
+      const block = `<div data-html-block="${Buffer.from('<a class="ansvisor-product" href="/p1">x</a>').toString('base64')}"></div>`;
+      const withBlock = draftRow({ ...created, body_html: `${created.body_html}${block}` });
+      generateObject.mockResolvedValue({
+        object: {
+          html: `${rewritten}<p>[[KEEP 1]]</p>`.replace('<h2>FAQ', '<h2>FAQ'),
+          reason: 'r',
+        },
+        usage,
+      });
+      generateObject.mockResolvedValueOnce({
+        object: { html: `<h1>Pique</h1><p>[[KEEP 1]]</p><p>Pique is a knit.</p>`, reason: 'r' },
+        usage,
+      });
+      await runRewrite(withBlock);
+      const html = suggestion().after_text;
+      expect(html.match(/data-html-block/g)).toHaveLength(1);
+    });
+
+    it('leaves a non-store page, and an existing page, as the rewrite wrote them', async () => {
+      generateObject.mockResolvedValueOnce({
+        object: {
+          html: '<h1>Pique</h1><p>Pique is a knit. Check the brand’s own sources.</p>',
+          reason: 'r',
+        },
+        usage,
+      });
+      generateObject.mockResolvedValue({ object: { faqHeading: '', faq: [] }, usage });
+      await runRewrite(
+        draftRow({ ...created, method: 'optimize', source_url: 'https://a.example/p' }),
+      );
+      const html = suggestion().after_text;
+      expect(html).toContain('Check the brand’s own sources.');
+      expect(html).not.toMatch(/ansvisor-product|<h3>/);
+      expect(generateObject).toHaveBeenCalledTimes(1);
+    });
   });
 });

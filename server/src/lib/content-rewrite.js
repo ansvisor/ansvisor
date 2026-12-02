@@ -76,6 +76,8 @@ ${HEALTH_RULE}
 - Put the numbers (S1, S2…) of the data the page uses in "sources".
 - Never give a claim to a source that neither the page nor Your input gives ("According to X…", "X says…"): you don't see what a cited page or a link says. Keep every name the page has (a product, a brand, a person) where it lists or claims it.
 - One H1, the page's title, first. Sections are H2s; questions and sub-sections are H3s.
+- On a page the agent wrote (a new page), section headings (H2, H3) are natural and short (aim at 70 characters or fewer) in the brand's voice; never paste a prompt or fan-out in as it is, nor "Step N:" followed by one. A natural, short question is fine.
+- Never tell the reader to check sources, look at the brand's own sources or verify elsewhere; if a fact is not in your data, leave it out.
 - Answer first: under each heading, a short paragraph that answers it, then the detail.
 - Headings are one short line: an H1 up to ${HEADING_LIMITS.h1} characters, others up to ${HEADING_LIMITS.other}. Never put a sentence or an answer in a heading.
 - Each kept line, e.g. <p>[[KEEP 1]]</p>, stands for a block kept word for word: a passage AI assistants quote today, a table, an image, an HTML block or a quote, described under the page. Write it exactly as <p>[[KEEP n]]</p>, on its own, outside lists and paragraphs, once each, where it fits the page; never change, split, merge or drop one, and don't repeat what it says.
