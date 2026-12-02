@@ -1,0 +1,240 @@
+import { describe, expect, it, vi } from 'vitest';
+
+vi.mock('../config/supabase.js', () => ({ default: {} }));
+
+const {
+  catalogCards,
+  catalogPrompt,
+  hasProductBlock,
+  isStore,
+  missingProductBlock,
+  pickCatalogProducts,
+  productBlockElement,
+  resolveCatalogBlock,
+  scoreCandidates,
+  withProductBlock,
+  withoutPrices,
+  withoutProductPrices,
+} = await import('./content-catalog-products.js');
+const { renderPage, catalogBody } = await import('./content-writer.js');
+const { topicWords } = await import('./shopping-path.js');
+
+const variant = (extra = {}) => ({
+  id: 'v',
+  url: null,
+  price: 80,
+  sale_price: null,
+  currency: 'USD',
+  availability: 'in stock',
+  issues: [],
+  ...extra,
+});
+const product = (id, title, extra = {}) => ({
+  id,
+  title,
+  url: `https://shop.example/p/${id}`,
+  product_type: '',
+  description: '',
+  image: `https://cdn.example/${id}.jpg`,
+  variants: [variant()],
+  ...extra,
+});
+
+const CATALOG = [
+  product('a', 'Classic Linen Shirt', { product_type: 'Apparel > Shirts' }),
+  product('b', 'Slim Linen Trousers', { product_type: 'Apparel > Trousers' }),
+  product('c', 'Leather Belt', { product_type: 'Accessories' }),
+  product('d', 'Linen Summer Shirt', { product_type: 'Apparel > Shirts' }),
+];
+
+const TOPIC = topicWords({
+  title: 'How to wear a linen shirt in summer',
+  brief: { keywords: ['linen shirt'] },
+});
+
+describe('which products match the topic', () => {
+  it('scores by title, product type and description, best first, ties by title', () => {
+    const ranked = scoreCandidates(CATALOG, TOPIC);
+    expect(ranked.map((s) => s.product.id)).toEqual(['d', 'a', 'b']);
+    // Equal scores: by title, then id.
+    const tie = scoreCandidates(
+      [product('2', 'Linen shirt B'), product('1', 'Linen shirt A')],
+      TOPIC,
+    );
+    expect(tie.map((s) => s.product.id)).toEqual(['1', '2']);
+    // The belt names nothing of the topic: never taken.
+    expect(ranked.some((s) => s.product.id === 'c')).toBe(false);
+    // The same catalog, the same list, whatever its order.
+    const again = scoreCandidates([...CATALOG].reverse(), TOPIC);
+    expect(again.map((s) => s.product.id)).toEqual(['d', 'a', 'b']);
+  });
+
+  it('takes a product of a topic category one point more', () => {
+    const [low] = scoreCandidates(
+      [{ ...CATALOG[2], title: 'Linen belt', inCategory: true }],
+      TOPIC,
+      1,
+    );
+    const [plain] = scoreCandidates([{ ...CATALOG[2], title: 'Linen belt' }], TOPIC, 1);
+    expect(low.score).toBe(plain.score + 1);
+  });
+
+  it('keeps 8 at most, those that sell, with a link; the preferred first', () => {
+    const many = Array.from({ length: 12 }, (_, i) => product(`p${i}`, `Linen shirt ${i}`));
+    expect(catalogCards(many.map((p) => ({ product: p }))).length).toBe(8);
+    const cards = catalogCards(
+      [
+        {
+          product: product('x', 'Sold out shirt', {
+            variants: [variant({ availability: 'out of stock' })],
+          }),
+        },
+        { product: product('y', 'No link shirt', { url: null }) },
+        { product: product('z', 'Linen shirt z') },
+        { product: product('w', 'Linen shirt w') },
+      ],
+      { prefer: ['w'] },
+    );
+    expect(cards.map((c) => [c.key, c.id])).toEqual([
+      ['P1', 'w'],
+      ['P2', 'z'],
+    ]);
+  });
+});
+
+describe('cards', () => {
+  const cards = catalogCards(CATALOG.slice(0, 2).map((p) => ({ product: p })));
+
+  it('are image-first cards, the whole card a link, with no price', () => {
+    const html = productBlockElement(cards);
+    const code = Buffer.from(/data-html-block="([^"]+)"/.exec(html)[1], 'base64').toString('utf8');
+    expect(code).toContain('<a class="ansvisor-product" href="https://shop.example/p/a"');
+    expect(code).toMatch(/<a [^>]*><img src="https:\/\/cdn\.example\/a\.jpg"/);
+    expect(code).toContain('Classic Linen Shirt');
+    expect(code).not.toMatch(/\$\d|USD|80\.00|<span/);
+    expect(hasProductBlock(html)).toBe(true);
+  });
+
+  it('are placed after the section the writer names, or in a section of their own before the FAQ', () => {
+    const page = {
+      title: 'Linen shirts',
+      intro: ['Intro.'],
+      sections: [
+        { heading: 'One', paragraphs: ['a'], bullets: [], numbered: false, table: null },
+        { heading: 'Two', paragraphs: ['b'], bullets: [], numbered: false, table: null },
+      ],
+      faqHeading: 'FAQ',
+      faq: [{ question: 'Q?', answer: 'A.' }],
+    };
+    const after1 = renderPage(page, { productBlock: { cards, after: 1, heading: '' } });
+    expect(after1.indexOf('<h2>One</h2>')).toBeLessThan(after1.indexOf('data-html-block'));
+    expect(after1.indexOf('data-html-block')).toBeLessThan(after1.indexOf('<h2>Two</h2>'));
+    const own = renderPage(page, { productBlock: { cards, after: 0, heading: 'Products' } });
+    expect(own.indexOf('<h2>Products</h2>')).toBeGreaterThan(own.indexOf('<h2>Two</h2>'));
+    expect(own.indexOf('data-html-block')).toBeLessThan(own.indexOf('<h2>FAQ</h2>'));
+    expect(renderPage(page)).not.toContain('data-html-block');
+  });
+});
+
+describe("only the brand's own products", () => {
+  const list = catalogCards(CATALOG.slice(0, 2).map((p) => ({ product: p })));
+  it('drops a key that is not in the list, and repeats', () => {
+    const block = resolveCatalogBlock(
+      { heading: 'Products', after: 2, picks: ['P2', 'P9', 'p1', 'P1', 'abc-uuid'] },
+      list,
+    );
+    expect(block.cards.map((c) => c.id)).toEqual(['b', 'a']);
+    expect(block.after).toBe(2);
+  });
+  it('is null when nothing it picked is listed', () => {
+    expect(resolveCatalogBlock({ heading: '', after: 0, picks: ['P7'] }, list)).toBeNull();
+    expect(resolveCatalogBlock(undefined, list)).toBeNull();
+  });
+  it('tells the writer to write no price', () => {
+    expect(catalogPrompt(list)).toMatch(/NEVER write a price/);
+    expect(catalogPrompt([])).toBe('');
+  });
+});
+
+describe('prices', () => {
+  it('are taken out of what is written about a catalog product', () => {
+    expect(withoutPrices('The Classic Linen Shirt ($89.00) is light.')).toBe(
+      'The Classic Linen Shirt is light.',
+    );
+    expect(withoutPrices('Classic Linen Shirt costs $89 and is light.')).toBe(
+      'Classic Linen Shirt and is light.',
+    );
+    expect(withoutPrices('Classic Linen Shirt - 89 TL')).toBe('Classic Linen Shirt');
+    expect(withoutPrices('Only €45 each')).toBe('');
+  });
+
+  it('only where a product is named', () => {
+    const products = [{ title: 'Classic Linen Shirt' }];
+    const page = {
+      intro: ['The Classic Linen Shirt costs $89.'],
+      sections: [
+        {
+          heading: 'H',
+          paragraphs: ['Free shipping over $50.'],
+          bullets: ['classic linen shirt: $89'],
+          numbered: false,
+          table: {
+            columns: ['Name', 'Price'],
+            rows: [
+              ['Classic Linen Shirt', '$89'],
+              ['Other', '$10'],
+            ],
+          },
+        },
+      ],
+      faq: [{ question: 'How much is the Classic Linen Shirt?', answer: 'It is $89.' }],
+    };
+    const out = withoutProductPrices(page, products);
+    expect(out.intro[0]).not.toMatch(/\$/);
+    expect(out.sections[0].paragraphs[0]).toBe('Free shipping over $50.');
+    expect(out.sections[0].bullets[0]).not.toMatch(/\$/);
+    expect(out.sections[0].table.rows).toEqual([
+      ['Classic Linen Shirt', ''],
+      ['Other', '$10'],
+    ]);
+    expect(out.faq[0].answer).not.toMatch(/\$/);
+    // No catalog: the page as it was.
+    expect(withoutProductPrices(page, [])).toBe(page);
+  });
+});
+
+describe('the quality check', () => {
+  const html = '<h1>T</h1><h2>One</h2><p>a</p><h2>FAQ</h2><h3>Q?</h3><p>A.</p>';
+  const list = catalogCards(CATALOG.slice(0, 2).map((p) => ({ product: p })));
+  it('flags a shop page with matching products and no block', () => {
+    expect(missingProductBlock(html, list)).toBe(true);
+    expect(missingProductBlock(html, [])).toBe(false);
+  });
+  it('puts the best products before the FAQ', () => {
+    const fixed = catalogBody({ html, catalog: list, faqHeading: 'FAQ', path: null });
+    expect(hasProductBlock(fixed)).toBe(true);
+    expect(fixed.indexOf('data-html-block')).toBeLessThan(fixed.indexOf('<h2>FAQ</h2>'));
+    expect(missingProductBlock(fixed, list)).toBe(false);
+    expect(withProductBlock(html, list, '')).toMatch(/data-html-block[^>]*><\/div>$/);
+  });
+  it('leaves a page with a block as it is', () => {
+    const once = withProductBlock(html, list, 'FAQ');
+    expect(catalogBody({ html: once, catalog: list, faqHeading: 'FAQ', path: null })).toBe(once);
+  });
+});
+
+describe('a brand that is not a shop', () => {
+  it('has no products and an unchanged page', async () => {
+    expect(isStore({ site_type: 'b2b' })).toBe(false);
+    expect(isStore({ site_type: 'ecommerce' })).toBe(true);
+    expect(
+      await pickCatalogProducts({
+        brand: { site_type: 'b2b' },
+        brandId: 'x',
+        title: 'Linen shirt',
+      }),
+    ).toEqual([]);
+    const html = '<h1>T</h1><h2>One</h2><p>a</p>';
+    expect(catalogBody({ html, catalog: [], faqHeading: '', path: null })).toBe(html);
+  });
+});

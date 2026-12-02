@@ -4,8 +4,8 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-02
+last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -102,6 +102,12 @@ Once the brief has an outline, **Rewrite from brief**, for a new page, or **Sugg
 ## Lists and tables the agent writes
 
 The Content Agent writes steps in order and rankings as a numbered list, never as paragraphs starting "1.", "2.", and takes any numbers written into a bulleted list's items out. On a comparison, alternatives or best-of page, the brief plans a section as a table, and the agent writes it with a row for each option and a column for each criterion. Its suggestions and rewrites can add tables too, so a side-by-side table rule can be met.
+
+## Products and FAQ the agent writes
+
+When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell, found by words from the title, product type and description. It shows them as picture cards in a grid, where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, and the agent writes none about these products, because prices change. It uses only your own catalog's products. A shop page on a product topic that comes back without cards gets them added.
+
+Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 5, the agent adds questions once.
 
 ## Sources
 

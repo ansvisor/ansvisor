@@ -53,11 +53,11 @@ function imageSrc(value) {
 }
 
 /** The block's HTML, as the editor's productBlockHtml writes it; '' with none to show. */
-export function productBlockHtml(products) {
+export function productBlockHtml(products, limit = MAX_BLOCK_PRODUCTS) {
   const items = products
     .map((p) => ({ ...p, url: productHref(p.url), image: imageSrc(p.image) }))
     .filter((p) => p.url && String(p.title ?? '').trim())
-    .slice(0, MAX_BLOCK_PRODUCTS);
+    .slice(0, limit);
   if (!items.length) return '';
   // A space before the price and a line between cards: where the styles
   // are dropped (a text export, a CMS's rich text), each product reads
