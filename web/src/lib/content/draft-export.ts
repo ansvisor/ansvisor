@@ -5,6 +5,7 @@ import { slugify } from '@/lib/slug';
 import { withFileWord } from '@/lib/white-label/kit';
 import { ELEMENT_NODE, TEXT_NODE, parseHtml } from './dom';
 import { safeLinkHref } from './editor';
+import { howMadeHtml } from './how-made';
 import { pageFields, withoutLeadingH1 } from './ready-to-publish';
 
 /**
@@ -212,7 +213,12 @@ const escapeHtml = (value: string) =>
 const escapeAttribute = (value: string) => escapeHtml(value).replace(/"/g, '&quot;');
 
 /** Export HTML: Copy HTML's page as a document of its own, titled. */
-export function draftHtmlDocument(title: string, html: string, fields?: ExportFields): string {
+export function draftHtmlDocument(
+  title: string,
+  html: string,
+  fields?: ExportFields,
+  howMade?: DraftBlock[],
+): string {
   const head = fields?.head;
   return [
     '<!doctype html>',
@@ -230,6 +236,7 @@ export function draftHtmlDocument(title: string, html: string, fields?: ExportFi
     '</head>',
     '<body>',
     html.trim(),
+    ...(howMade?.length ? [howMadeHtml(howMade)] : []),
     '</body>',
     '</html>',
     '',
@@ -430,13 +437,14 @@ export function docxDocument(
 /**
  * Export Word: the blocks as a document, the lists numbered and bulleted as
  * on the page; the page fields, if any, as a table on page 1 to delete or
- * keep.
+ * keep; `howMade`, if any, as a last page of its own.
  */
 export async function draftDocx(
   title: string,
   html: string,
   fields?: ExportFields,
   author?: string,
+  howMade?: DraftBlock[],
 ): Promise<Blob> {
   // Loaded on the click: the library is only needed to write the file.
   const m = await import('docx');
@@ -454,9 +462,12 @@ export async function draftDocx(
         },
       ]
     : [];
-  const sections = table.length
-    ? [docxBlocks(m, table), docxBlocks(m, blocks)]
-    : [docxBlocks(m, blocks)];
+  const sections = [
+    ...(table.length ? [docxBlocks(m, table)] : []),
+    docxBlocks(m, blocks),
+    // Each section starts on a new page.
+    ...(howMade?.length ? [docxBlocks(m, howMade)] : []),
+  ];
   return m.Packer.toBlob(docxDocument(m, name, sections, undefined, author));
 }
 
@@ -465,7 +476,8 @@ export async function draftDocx(
  * Markdown as UTF-8 text; with the page fields, each carries them its own way.
  * `sourceUrl` is the live page an optimize draft is for: without Export's
  * fields, Excel's and CSV's slug is its, as Export's is. `author` is the Word
- * file's (a white label kit's company).
+ * file's (a white label kit's company). `howMade`, the "How this content was
+ * made" page (lib/content/how-made.ts), ends the Word and HTML files only.
  */
 export async function draftExportBlob(
   format: DraftExportFormat,
@@ -474,8 +486,9 @@ export async function draftExportBlob(
   fields?: ExportFields,
   sourceUrl: string | null = null,
   author?: string,
+  howMade?: DraftBlock[],
 ): Promise<Blob> {
-  if (format === 'docx') return draftDocx(title, html, fields, author);
+  if (format === 'docx') return draftDocx(title, html, fields, author, howMade);
   if (format === 'csv') {
     // The mark tells Excel the file is UTF-8, as the Library's CSV does.
     return new Blob([BYTE_ORDER_MARK, pageCsv(title, html, fields, sourceUrl)], {
@@ -488,7 +501,9 @@ export async function draftExportBlob(
     return writeXlsxFile(pageWorkbook(title, html, fields, sourceUrl)).toBlob();
   }
   return format === 'html'
-    ? new Blob([draftHtmlDocument(title, html, fields)], { type: 'text/html;charset=utf-8' })
+    ? new Blob([draftHtmlDocument(title, html, fields, howMade)], {
+        type: 'text/html;charset=utf-8',
+      })
     : new Blob([draftMarkdown(title, html, fields)], { type: 'text/markdown;charset=utf-8' });
 }
 

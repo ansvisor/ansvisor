@@ -13815,7 +13815,12 @@
         "copiedAsHtml": "Skopiowano jako HTML: wklej w edytorze w widoku HTML lub kodu.",
         "copyFailed": "Nie udało się skopiować. Otwórz widok HTML i skopiuj stamtąd.",
         "failed": "Nie udało się wyeksportować strony. Spróbuj ponownie.",
-        "cancel": "Anuluj"
+        "cancel": "Anuluj",
+        "howMade": {
+          "option": "Dodaj ostatnią stronę: jak powstała ta treść",
+          "optionHintWord": "Osobna strona końcowa w pliku Word: szansa, prompty, brief, standardy marki i reguły stojące za stroną.",
+          "optionHintHtml": "Ta sama strona kończy zapisany plik HTML (drukuje się jako osobna strona). Kopiuj HTML jej nie zawiera."
+        }
       },
       "placeholders": {
         "label": "Wymaga Twojego uzupełnienia",
@@ -14602,6 +14607,68 @@
           "tooMany": "Szkic może zawierać maksymalnie {max} reguł tekstowych.",
           "numberCheckHint": "Sprawdzana liczbowo podczas oceny szkicu.",
           "aiCheckHint": "Sprawdzana przez AI podczas oceny szkicu."
+        }
+      },
+      "howMade": {
+        "title": "Jak powstała ta treść",
+        "intro": "Od pierwszego sygnału do gotowego szkicu, tak jak zapisał to Ansvisor.",
+        "more": "+{count} więcej",
+        "method": {
+          "create": "Nowa strona",
+          "optimize": "Zoptymalizowana strona"
+        },
+        "opportunity": {
+          "heading": "Szansa",
+          "name": "Szansa",
+          "method": "Metoda",
+          "type": "Typ",
+          "types": {
+            "owned": "Własny (na Twojej stronie)",
+            "earned": "Zdobyty (na innych stronach)"
+          },
+          "priority": "Priorytet",
+          "impacts": {
+            "high": "Duży wpływ",
+            "medium": "Średni wpływ",
+            "low": "Mały wpływ"
+          },
+          "score": "wynik {score}"
+        },
+        "prompts": "Prompty, na które odpowiada",
+        "fanouts": "Zapytania fan-out silników AI",
+        "brief": {
+          "heading": "Brief",
+          "goal": "Cel",
+          "audience": "Odbiorcy",
+          "outline": "Konspekt",
+          "keywords": "Słowa kluczowe"
+        },
+        "standards": {
+          "heading": "Zastosowane standardy marki",
+          "voice": "Ton",
+          "always": "Zawsze",
+          "never": "Nigdy",
+          "signatureTerms": "Terminy marki"
+        },
+        "rules": {
+          "heading": "Reguły treści",
+          "met": "Spełnione reguły",
+          "count": "{met} z {total}",
+          "passed": "Spełnione",
+          "open": "Nadal otwarte"
+        },
+        "products": "Użyte produkty z katalogu",
+        "sources": "Cytowane źródła",
+        "quality": {
+          "heading": "Jakość",
+          "score": "Wynik jakości",
+          "beforeAfter": "{before} przed, {after} po"
+        },
+        "dates": {
+          "heading": "Daty",
+          "found": "Znaleziono szansę",
+          "created": "Utworzono szkic",
+          "updated": "Ostatnia edycja"
         }
       }
     },

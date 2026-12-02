@@ -3674,6 +3674,10 @@
           "text": "- **History** keeps earlier versions for 90 days: the live page as imported, the page before agent changes, each Mark ready and publish, each Hand off, and the page before a restore. **Restore** makes a new version, so nothing is lost.\n- **Copy HTML** copies the whole page as HTML, HTML blocks and schema included, to paste into your CMS. An article also gets the Article schema Ansvisor adds, with its author.\n- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema.\n\nWith Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs."
         },
         {
+          "heading": "How this content was made",
+          "text": "In **Export**, the checkbox **Add a last page: how this content was made**, shown for **Word** and **HTML**, ends the file with a page of its own. It tells the story of the draft: the opportunity, the prompts it answers, the fan-out queries, the brief, the brand standards applied, the content rules met, the catalog products, the sources cited, the Quality score and the dates. It tells only what Ansvisor stored for the draft and leaves out what's empty. It's on by default; untick it to leave the page out. **Copy HTML** never includes it."
+        },
+        {
           "heading": "Add products from your catalog",
           "text": "On an online shop's draft, **Products** in the toolbar adds products from your catalog: search by name, pick one to four that are in stock, and click **Insert**. One shows as a card, more as a grid, each with its picture, name and price, linked to its page. A card keeps its price: to show today's, delete the card and add the product again."
         },
@@ -3739,6 +3743,10 @@
         {
           "heading": "Export the list",
           "text": "**Export**, the download icon at the right of Content's tabs beside **New content** (point at it to see its name), downloads the drafts listed, that is the current tab within the **Created** range and the **Last send** filter:\n\n- **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.\n- **Export Word**: one document, each draft starting on a page of its own."
+        },
+        {
+          "heading": "How the content was made",
+          "text": "**Export Word** and **Export HTML** on a row end the file with a page of its own on how the content was made: the opportunity, prompts, brief, brand standards and rules behind it. The editor's **Export** lets you leave it out."
         },
         {
           "heading": "Shopping path check for online shops",

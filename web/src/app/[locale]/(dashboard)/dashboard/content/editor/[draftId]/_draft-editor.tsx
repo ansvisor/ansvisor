@@ -4771,6 +4771,7 @@ export function DraftEditor({
       {quality && exportOpen && exportChecks && (
         <ExportDialog
           onClose={() => setExportOpen(null)}
+          draftId={draft.id}
           title={title}
           html={exportOpen.html}
           isNew={draft.method === 'create'}

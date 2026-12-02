@@ -13821,7 +13821,12 @@
         "copiedAsHtml": "Copiato come HTML: incollalo nella vista HTML o codice dell'editor.",
         "copyFailed": "Impossibile copiare. Apri la vista HTML e copialo da lì.",
         "failed": "Impossibile esportare la pagina. Riprova.",
-        "cancel": "Annulla"
+        "cancel": "Annulla",
+        "howMade": {
+          "option": "Aggiungi un'ultima pagina: come è stato creato questo contenuto",
+          "optionHintWord": "Una pagina finale separata nel file Word: l'opportunità, i prompt, il brief, gli standard del marchio e le regole dietro la pagina.",
+          "optionHintHtml": "La stessa pagina chiude il file HTML salvato (si stampa come pagina a sé). Copia HTML non la include."
+        }
       },
       "placeholders": {
         "label": "Richiesto il tuo intervento",
@@ -14608,6 +14613,68 @@
           "tooMany": "Una bozza può contenere al massimo {max} regole di testo.",
           "numberCheckHint": "Verificato come numero al momento della valutazione della bozza.",
           "aiCheckHint": "Verificato dall'IA al momento della valutazione della bozza."
+        }
+      },
+      "howMade": {
+        "title": "Come è stato creato questo contenuto",
+        "intro": "Dal primo segnale alla bozza finita, come Ansvisor l'ha registrato.",
+        "more": "+{count} altri",
+        "method": {
+          "create": "Pagina nuova",
+          "optimize": "Pagina ottimizzata"
+        },
+        "opportunity": {
+          "heading": "L'opportunità",
+          "name": "Opportunità",
+          "method": "Metodo",
+          "type": "Tipo",
+          "types": {
+            "owned": "Proprio (sul tuo sito)",
+            "earned": "Guadagnato (su altri siti)"
+          },
+          "priority": "Priorità",
+          "impacts": {
+            "high": "Impatto alto",
+            "medium": "Impatto medio",
+            "low": "Impatto basso"
+          },
+          "score": "punteggio {score}"
+        },
+        "prompts": "Prompt a cui risponde",
+        "fanouts": "Query fan-out eseguite dai motori IA",
+        "brief": {
+          "heading": "Il brief",
+          "goal": "Obiettivo",
+          "audience": "Pubblico",
+          "outline": "Struttura",
+          "keywords": "Parole chiave"
+        },
+        "standards": {
+          "heading": "Standard del marchio applicati",
+          "voice": "Tono",
+          "always": "Sempre",
+          "never": "Mai",
+          "signatureTerms": "Termini distintivi"
+        },
+        "rules": {
+          "heading": "Regole dei contenuti",
+          "met": "Regole rispettate",
+          "count": "{met} su {total}",
+          "passed": "Rispettate",
+          "open": "Ancora aperte"
+        },
+        "products": "Prodotti del catalogo usati",
+        "sources": "Fonti citate",
+        "quality": {
+          "heading": "Qualità",
+          "score": "Punteggio di qualità",
+          "beforeAfter": "{before} prima, {after} dopo"
+        },
+        "dates": {
+          "heading": "Date",
+          "found": "Opportunità trovata",
+          "created": "Bozza creata",
+          "updated": "Ultima modifica"
         }
       }
     },

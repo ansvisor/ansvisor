@@ -12,6 +12,8 @@ vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
 }));
 vi.mock('sonner', () => ({ toast }));
+const getDraftHowMade = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/actions/content-how-made', () => ({ getDraftHowMade }));
 const saveBlob = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/download', () => ({ saveBlob }));
 const draftExportBlob = vi.hoisted(() => vi.fn());
@@ -108,6 +110,20 @@ beforeEach(() => {
   saveBlob.mockReset();
   toast.success.mockReset();
   draftExportBlob.mockReset().mockResolvedValue(new Blob(['x']));
+  getDraftHowMade.mockReset().mockResolvedValue({
+    method: 'create',
+    opportunity: null,
+    prompts: ['best kettle'],
+    fanouts: [],
+    brief: null,
+    standards: null,
+    rules: null,
+    products: [],
+    sources: [],
+    quality: null,
+    createdAt: '2026-11-25T09:00:00Z',
+    updatedAt: '2026-11-26T09:00:00Z',
+  });
   writeText.mockReset().mockResolvedValue(undefined);
   write.mockReset().mockResolvedValue(undefined);
   Object.defineProperty(navigator, 'clipboard', {
@@ -406,6 +422,7 @@ describe('ExportDialog', () => {
       }),
       null,
       undefined,
+      undefined,
     );
     expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'ansvisor_content_pour-over.docx');
     expect(localStorage.getItem('aeo:content-export-destination')).toBe('docx');
@@ -496,6 +513,7 @@ describe('ExportDialog', () => {
       expect.objectContaining({ front: expect.objectContaining({ slug: 'pour-over' }) }),
       null,
       undefined,
+      undefined,
     );
     expect(saveBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'ansvisor_content_pour-over.xlsx');
     await act(async () => destination('CSV').click());
@@ -506,6 +524,7 @@ describe('ExportDialog', () => {
       '<p>Done.</p>',
       expect.anything(),
       null,
+      undefined,
       undefined,
     );
     expect(saveBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'ansvisor_content_pour-over.csv');
@@ -548,6 +567,7 @@ describe('ExportDialog', () => {
       expect.anything(),
       null,
       undefined,
+      undefined,
     );
     await act(async () => destination('HTML').click());
     await act(async () => button('Copy HTML')!.click());
@@ -569,6 +589,52 @@ describe('ExportDialog', () => {
       expect.anything(),
       null,
       undefined,
+      undefined,
     );
+  });
+
+  describe('How this content was made', () => {
+    const checkbox = () =>
+      [...dialog().querySelectorAll<HTMLInputElement>('input[type="checkbox"]')].find((c) =>
+        c.closest('label')?.textContent?.includes('how this content was made'),
+      );
+
+    it('is offered for Word and HTML, on, and not for Excel, CSV or Markdown', async () => {
+      await render({ draftId: 'd1', html: '<p>Done.</p>' });
+      expect(checkbox()?.checked).toBe(true);
+      await act(async () => destination('HTML').click());
+      expect(checkbox()).toBeDefined();
+      for (const name of ['Excel', 'CSV', 'Markdown']) {
+        await act(async () => destination(name).click());
+        expect(checkbox()).toBeUndefined();
+      }
+    });
+
+    it('is not offered without a draft', async () => {
+      await render();
+      expect(checkbox()).toBeUndefined();
+    });
+
+    it('ends the Word file with the page, in the words of the language', async () => {
+      await render({ draftId: 'd1', html: '<p>Done.</p>' });
+      await act(async () => button('Download Word')!.click());
+      expect(getDraftHowMade).toHaveBeenCalledWith('d1');
+      const blocks = draftExportBlob.mock.calls[0][6] as { runs: { text: string }[] }[];
+      expect(blocks[0].runs[0].text).toBe('How this content was made');
+      expect(JSON.stringify(blocks)).toContain('best kettle');
+    });
+
+    it('leaves it out when unticked, or when it could not be read', async () => {
+      await render({ draftId: 'd1', html: '<p>Done.</p>' });
+      await act(async () => checkbox()!.click());
+      await act(async () => button('Download Word')!.click());
+      expect(getDraftHowMade).not.toHaveBeenCalled();
+      expect(draftExportBlob.mock.calls[0][6]).toBeUndefined();
+      await act(async () => checkbox()!.click());
+      getDraftHowMade.mockResolvedValue(null);
+      await act(async () => button('Download Word')!.click());
+      expect(draftExportBlob).toHaveBeenCalledTimes(2);
+      expect(draftExportBlob.mock.calls[1][6]).toBeUndefined();
+    });
   });
 });

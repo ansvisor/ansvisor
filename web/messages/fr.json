@@ -13825,7 +13825,12 @@
         "copiedAsHtml": "Copié au format HTML : collez-le dans la vue HTML ou code de l'éditeur.",
         "copyFailed": "Impossible de copier. Ouvrez la vue HTML et copiez-le depuis là.",
         "failed": "Impossible d'exporter la page. Réessayez.",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "howMade": {
+          "option": "Ajouter une dernière page : comment ce contenu a été réalisé",
+          "optionHintWord": "Une page finale séparée dans le fichier Word : l'opportunité, les prompts, le brief, les standards de marque et les règles derrière la page.",
+          "optionHintHtml": "La même page termine le fichier HTML enregistré (elle s'imprime sur une page à part). Copier le HTML ne l'inclut pas."
+        }
       },
       "placeholders": {
         "label": "Votre saisie est requise",
@@ -14612,6 +14617,68 @@
           "tooMany": "Un brouillon conserve au maximum {max} règles de texte.",
           "numberCheckHint": "Vérifié sous forme de nombre lors de l'évaluation du brouillon.",
           "aiCheckHint": "Vérifié par l'IA lors de l'évaluation du brouillon."
+        }
+      },
+      "howMade": {
+        "title": "Comment ce contenu a été réalisé",
+        "intro": "Du premier signal au brouillon terminé, tel qu'Ansvisor l'a enregistré.",
+        "more": "+{count} de plus",
+        "method": {
+          "create": "Nouvelle page",
+          "optimize": "Page optimisée"
+        },
+        "opportunity": {
+          "heading": "L'opportunité",
+          "name": "Opportunité",
+          "method": "Méthode",
+          "type": "Type",
+          "types": {
+            "owned": "Propre (sur votre site)",
+            "earned": "Gagné (sur d'autres sites)"
+          },
+          "priority": "Priorité",
+          "impacts": {
+            "high": "Impact élevé",
+            "medium": "Impact moyen",
+            "low": "Impact faible"
+          },
+          "score": "score {score}"
+        },
+        "prompts": "Prompts auxquels il répond",
+        "fanouts": "Requêtes fan-out lancées par les moteurs d'IA",
+        "brief": {
+          "heading": "Le brief",
+          "goal": "Objectif",
+          "audience": "Audience",
+          "outline": "Plan",
+          "keywords": "Mots-clés"
+        },
+        "standards": {
+          "heading": "Standards de marque appliqués",
+          "voice": "Ton",
+          "always": "Toujours",
+          "never": "Jamais",
+          "signatureTerms": "Termes propres"
+        },
+        "rules": {
+          "heading": "Règles de contenu",
+          "met": "Règles respectées",
+          "count": "{met} sur {total}",
+          "passed": "Respectées",
+          "open": "Encore ouvertes"
+        },
+        "products": "Produits du catalogue utilisés",
+        "sources": "Sources citées",
+        "quality": {
+          "heading": "Qualité",
+          "score": "Score de qualité",
+          "beforeAfter": "{before} avant, {after} après"
+        },
+        "dates": {
+          "heading": "Dates",
+          "found": "Opportunité trouvée",
+          "created": "Brouillon créé",
+          "updated": "Dernière modification"
         }
       }
     },

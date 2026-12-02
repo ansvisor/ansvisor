@@ -13312,7 +13312,74 @@
           "lowTrust": "Trust under {gate}"
         }
       },
+      "howMade": {
+        "title": "How this content was made",
+        "intro": "From the first signal to the finished draft, as Ansvisor recorded it.",
+        "more": "+{count} more",
+        "method": {
+          "create": "New page",
+          "optimize": "Optimized page"
+        },
+        "opportunity": {
+          "heading": "The opportunity",
+          "name": "Opportunity",
+          "method": "Method",
+          "type": "Type",
+          "types": {
+            "owned": "Owned (on your own site)",
+            "earned": "Earned (on other sites)"
+          },
+          "priority": "Priority",
+          "impacts": {
+            "high": "High impact",
+            "medium": "Medium impact",
+            "low": "Low impact"
+          },
+          "score": "score {score}"
+        },
+        "prompts": "Prompts it answers",
+        "fanouts": "Fan-out queries AI engines ran",
+        "brief": {
+          "heading": "The brief",
+          "goal": "Goal",
+          "audience": "Audience",
+          "outline": "Outline",
+          "keywords": "Keywords"
+        },
+        "standards": {
+          "heading": "Brand standards applied",
+          "voice": "Voice",
+          "always": "Always",
+          "never": "Never",
+          "signatureTerms": "Signature terms"
+        },
+        "rules": {
+          "heading": "Content rules",
+          "met": "Rules met",
+          "count": "{met} of {total}",
+          "passed": "Passed",
+          "open": "Still open"
+        },
+        "products": "Catalog products used",
+        "sources": "Sources cited",
+        "quality": {
+          "heading": "Quality",
+          "score": "Quality score",
+          "beforeAfter": "{before} before, {after} after"
+        },
+        "dates": {
+          "heading": "Dates",
+          "found": "Opportunity found",
+          "created": "Draft created",
+          "updated": "Last edited"
+        }
+      },
       "exportDialog": {
+        "howMade": {
+          "option": "Add a last page: how this content was made",
+          "optionHintWord": "A separate final page in the Word file: the opportunity, prompts, brief, brand standards and rules behind the page.",
+          "optionHintHtml": "The same page ends the saved HTML file (it prints as its own page). Copy HTML leaves it out."
+        },
         "publish": {
           "quiet": "Before you publish has the author, dates and schema (JSON-LD) for your CMS.",
           "quietOther": "Before you publish has the author and what your CMS adds for this page type.",

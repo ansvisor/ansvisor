@@ -13796,7 +13796,12 @@
         "copiedAsHtml": "HTML로 복사되었습니다. 에디터의 HTML 또는 코드 보기에 붙여넣으세요.",
         "copyFailed": "복사할 수 없습니다. HTML 보기를 열어 직접 복사하세요.",
         "failed": "페이지를 내보낼 수 없습니다. 다시 시도해 주세요.",
-        "cancel": "취소"
+        "cancel": "취소",
+        "howMade": {
+          "option": "마지막 페이지 추가: 이 콘텐츠가 만들어진 과정",
+          "optionHintWord": "Word 파일 끝에 별도 페이지를 붙입니다. 페이지 뒤의 기회, 프롬프트, 브리프, 브랜드 기준, 규칙을 담습니다.",
+          "optionHintHtml": "저장하는 HTML 파일 끝에도 같은 페이지가 붙습니다(인쇄하면 별도 페이지). HTML 복사에는 포함되지 않습니다."
+        }
       },
       "placeholders": {
         "label": "직접 입력 필요",
@@ -14583,6 +14588,68 @@
           "tooMany": "초안 하나당 텍스트 규칙은 최대 {max}개까지 유지됩니다.",
           "numberCheckHint": "초안 점수를 매길 때 수치로 점검합니다.",
           "aiCheckHint": "초안 점수를 매길 때 AI가 점검합니다."
+        }
+      },
+      "howMade": {
+        "title": "이 콘텐츠가 만들어진 과정",
+        "intro": "첫 신호부터 완성된 초안까지, Ansvisor가 기록한 내용입니다.",
+        "more": "외 {count}개",
+        "method": {
+          "create": "새 페이지",
+          "optimize": "최적화한 페이지"
+        },
+        "opportunity": {
+          "heading": "기회",
+          "name": "기회",
+          "method": "방식",
+          "type": "유형",
+          "types": {
+            "owned": "자체 채널 (내 사이트)",
+            "earned": "외부 채널 (다른 사이트)"
+          },
+          "priority": "우선순위",
+          "impacts": {
+            "high": "영향 큼",
+            "medium": "영향 보통",
+            "low": "영향 작음"
+          },
+          "score": "점수 {score}"
+        },
+        "prompts": "답하는 프롬프트",
+        "fanouts": "AI 엔진이 실행한 팬아웃 쿼리",
+        "brief": {
+          "heading": "브리프",
+          "goal": "목표",
+          "audience": "대상 독자",
+          "outline": "개요",
+          "keywords": "키워드"
+        },
+        "standards": {
+          "heading": "적용한 브랜드 기준",
+          "voice": "어조",
+          "always": "항상",
+          "never": "절대 금지",
+          "signatureTerms": "고유 용어"
+        },
+        "rules": {
+          "heading": "콘텐츠 규칙",
+          "met": "충족한 규칙",
+          "count": "{total}개 중 {met}개",
+          "passed": "통과",
+          "open": "아직 열림"
+        },
+        "products": "사용한 카탈로그 상품",
+        "sources": "인용한 출처",
+        "quality": {
+          "heading": "품질",
+          "score": "품질 점수",
+          "beforeAfter": "이전 {before}, 이후 {after}"
+        },
+        "dates": {
+          "heading": "날짜",
+          "found": "기회 발견일",
+          "created": "초안 생성일",
+          "updated": "마지막 편집일"
         }
       }
     },

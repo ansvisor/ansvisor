@@ -194,6 +194,7 @@ const brandState = vi.hoisted(() => ({
 }));
 const updateBrand = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({ updateBrand }));
+vi.mock('@/lib/actions/content-how-made', () => ({ getDraftHowMade: vi.fn(async () => null) }));
 // Brief › Shopping path (shopping path, part 3) reads its own path: none here.
 const getShoppingCheck = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null));
 vi.mock('@/lib/actions/shopping-path', () => ({

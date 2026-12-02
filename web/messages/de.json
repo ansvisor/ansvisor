@@ -13825,7 +13825,12 @@
         "copiedAsHtml": "Als HTML kopiert: Fügen Sie es in die HTML- oder Code-Ansicht des Editors ein.",
         "copyFailed": "Kopieren fehlgeschlagen. Öffnen Sie die HTML-Ansicht und kopieren Sie es von dort.",
         "failed": "Seite konnte nicht exportiert werden. Versuchen Sie es erneut.",
-        "cancel": "Abbrechen"
+        "cancel": "Abbrechen",
+        "howMade": {
+          "option": "Letzte Seite anhängen: So wurde dieser Inhalt erstellt",
+          "optionHintWord": "Eine eigene Schlussseite in der Word-Datei: Chance, Prompts, Briefing, Markenstandards und Regeln hinter der Seite.",
+          "optionHintHtml": "Dieselbe Seite steht am Ende der gespeicherten HTML-Datei (sie druckt als eigene Seite). HTML kopieren lässt sie weg."
+        }
       },
       "placeholders": {
         "label": "Ihre Eingabe erforderlich",
@@ -14612,6 +14617,68 @@
           "tooMany": "Ein Entwurf darf maximal {max} Textregeln enthalten.",
           "numberCheckHint": "Wird bei der Bewertung des Entwurfs als Zahl geprüft.",
           "aiCheckHint": "Wird bei der Bewertung des Entwurfs durch KI geprüft."
+        }
+      },
+      "howMade": {
+        "title": "So wurde dieser Inhalt erstellt",
+        "intro": "Vom ersten Signal bis zum fertigen Entwurf, so wie Ansvisor es festgehalten hat.",
+        "more": "+{count} weitere",
+        "method": {
+          "create": "Neue Seite",
+          "optimize": "Optimierte Seite"
+        },
+        "opportunity": {
+          "heading": "Die Chance",
+          "name": "Chance",
+          "method": "Methode",
+          "type": "Typ",
+          "types": {
+            "owned": "Eigen (auf Ihrer Website)",
+            "earned": "Verdient (auf anderen Websites)"
+          },
+          "priority": "Priorität",
+          "impacts": {
+            "high": "Hohe Wirkung",
+            "medium": "Mittlere Wirkung",
+            "low": "Geringe Wirkung"
+          },
+          "score": "Score {score}"
+        },
+        "prompts": "Beantwortete Prompts",
+        "fanouts": "Fan-out-Suchanfragen der KI-Engines",
+        "brief": {
+          "heading": "Das Briefing",
+          "goal": "Ziel",
+          "audience": "Zielgruppe",
+          "outline": "Gliederung",
+          "keywords": "Keywords"
+        },
+        "standards": {
+          "heading": "Angewendete Markenstandards",
+          "voice": "Tonalität",
+          "always": "Immer",
+          "never": "Nie",
+          "signatureTerms": "Markenbegriffe"
+        },
+        "rules": {
+          "heading": "Inhaltsregeln",
+          "met": "Erfüllte Regeln",
+          "count": "{met} von {total}",
+          "passed": "Bestanden",
+          "open": "Noch offen"
+        },
+        "products": "Verwendete Katalogprodukte",
+        "sources": "Zitierte Quellen",
+        "quality": {
+          "heading": "Qualität",
+          "score": "Qualitätsscore",
+          "beforeAfter": "{before} vorher, {after} nachher"
+        },
+        "dates": {
+          "heading": "Daten",
+          "found": "Chance gefunden",
+          "created": "Entwurf erstellt",
+          "updated": "Zuletzt bearbeitet"
         }
       }
     },
