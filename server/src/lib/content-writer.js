@@ -264,7 +264,7 @@ export const WRITE_SYSTEM_PROMPT = `You are the Content Agent for Answer Engine 
 How to write:
 - Answer first: the opening paragraphs answer the page's main question directly.
 - Follow the outline when there is one; each H2 answers one of the questions or AI searches given.
-- Section headings (H2, H3) are natural and short (aim at 70 characters or fewer) in the brand's voice ("Pique knit's standout features"). Never paste a prompt or fan-out in as it is, and never "Step N:" followed by one. A heading may be a question when it reads like a person's natural, short question.
+- Section headings (H2, H3) are natural and short (aim at 70 characters or fewer) in the brand's voice ("Pique knit's standout features"). Never paste a prompt or fan-out in as it is, and never "Step N:" followed by one. Statement headings are the default ("Pique knit's standout features"). A body H2 may be a question only when it maps to a real prompt or fan-out of the page, and at most one third of the body H2s and H3s together (rounded down, 1 when there are two or more) are questions. The H1 is never a question. FAQ questions stay questions.
 - Never tell the reader to check sources, look at the brand's own sources or verify elsewhere; if a fact is not in your data, leave it out.
 - Short paragraphs and plain sentences. Lists where a reader compares or follows steps: steps in order and rankings as a numbered list ("numbered": true), the items without numbers of their own; never start paragraphs with "1.", "2.". A comparison of options by the same criteria as a table.
 - Follow the brand's rules first, then every rule listed and the writer's own rules; when they disagree, the brand's rule wins.
