@@ -69,6 +69,17 @@ import {
 import { draftLanguage } from './content-language.js';
 import { fitSources } from './content-query-fit.js';
 import { linkAllowList, linkTargetsPrompt, readLinkTargets } from './content-links.js';
+import {
+  catalogProductsSchema,
+  catalogPrompt,
+  missingProductBlock,
+  pickCatalogProducts,
+  productBlockElement,
+  resolveCatalogBlock,
+  withProductBlock,
+  withoutProductPrices,
+} from './content-catalog-products.js';
+import { FAQ_PROMPT, enoughFaq, faqExtendSchema, faqMinimum } from './content-faq.js';
 import { insertProductGrid } from './shopping-blocks.js';
 import {
   linkShoppingPath,
@@ -227,6 +238,7 @@ export const pageSchema = z.object({
     .max(12),
   faqHeading: z.string().describe('The FAQ section heading, in the page language, or "".'),
   faq: z.array(z.object({ question: z.string(), answer: z.string() })).max(8),
+  catalogProducts: catalogProductsSchema,
 });
 
 export const WRITE_SYSTEM_PROMPT = `You are the Content Agent for Answer Engine Optimization (AEO). You write one web page so AI assistants (ChatGPT, Perplexity, Gemini, Copilot, Google's AI Overviews) understand it, trust it and cite it. A person reviews it before it is published.
@@ -313,12 +325,17 @@ export function headingCase(text, language) {
  * each heading starting with a capital (headingCase). Every text is escaped:
  * the model writes text, never markup.
  */
-export function renderPage(page, { language = null } = {}) {
+export function renderPage(page, { language = null, productBlock = null } = {}) {
   const p = (text) => (clean(text) ? `<p>${escapeText(clean(text))}</p>` : '');
   const h = (level, text) => `<h${level}>${escapeText(headingCase(text, language))}</h${level}>`;
   const parts = [h(1, page.title), ...page.intro.map(p)];
+  // The brand's product cards (content-catalog-products.js): after the section
+  // the writer named, else in a section of their own before the FAQ.
+  const cards = productBlock ? productBlockElement(productBlock.cards) : '';
+  let sectionNumber = 0;
   for (const section of page.sections) {
     if (!clean(section.heading)) continue;
+    sectionNumber += 1;
     parts.push(h(2, section.heading), ...section.paragraphs.map(p));
     const bullets = section.bullets.filter((b) => clean(b));
     if (bullets.length) {
@@ -327,6 +344,11 @@ export function renderPage(page, { language = null } = {}) {
     }
     // A comparison as a table (Content test 2026-11-19, item 12).
     parts.push(tableHtml(section.table));
+    if (cards && productBlock.after === sectionNumber) parts.push(cards);
+  }
+  if (cards && !(productBlock.after > 0 && productBlock.after <= sectionNumber)) {
+    if (clean(productBlock.heading)) parts.push(h(2, productBlock.heading));
+    parts.push(cards);
   }
   const faq = page.faq.filter((item) => clean(item.question) && clean(item.answer));
   if (faq.length && clean(page.faqHeading)) {
@@ -1343,6 +1365,19 @@ function startWritingRun(draft, input, rewrite) {
   });
 }
 
+/**
+ * A new page's body with its product cards: the quality check (a shop's
+ * page on a topic its catalog has products for, with no block) puts the best
+ * products before the FAQ; with cards on it, the shopping path's own grid
+ * (with prices) isn't added over them.
+ */
+export function catalogBody({ html, catalog, faqHeading, path }) {
+  const body = missingProductBlock(html, catalog)
+    ? withProductBlock(html, catalog, faqHeading)
+    : html;
+  return catalog.length ? body : insertProductGrid(body, path);
+}
+
 /** The run itself, step by step: nothing is kept once it is stopped. */
 async function writeWithRun({ draft, brand, model, modelId, input, budget, rewrite, run }) {
   await advanceRun(run, 1);
@@ -1411,6 +1446,21 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       ...(await brandFactSources({ id: draft.brand_id, name: brand.name }, draft)),
     ],
   });
+  // The brand's own products for a new page of an online shop (none for any
+  // other brand): their names are the page's own words, like the path's.
+  const questionSources = numbered.filter((s) => s.kind === 'prompt' || s.kind === 'fanout');
+  const catalog =
+    !rewrite && draft.method === 'create'
+      ? await pickCatalogProducts({
+          brand,
+          brandId: draft.brand_id,
+          title: draft.title,
+          brief: draft.brief ?? opportunityRes.data?.brief ?? null,
+          questions: questionSources.map((s) => s.label),
+          prefer: (shoppingPath?.products ?? []).map((p) => p.id),
+        })
+      : [];
+  shopping.names.push(...catalog.map((p) => p.title));
   const known = withNamedNumbers(
     knownNumbers(
       htmlText(draft.body_html),
@@ -1490,7 +1540,7 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
 
   if (draft.method === 'create') {
     await advanceRun(run, 2);
-    const { object, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
+    const { object: answered, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
       generateObject({
         model,
         ...objectOptions(modelId, pageSchema, { maxOutputTokens: CONTENT_WRITE_MAX_TOKENS }),
@@ -1501,13 +1551,37 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
           numbered,
           brief,
           input,
-          linkTargets: shoppingPrompt(shoppingPath),
+          // The shopping path, the catalog's product cards, the FAQ (content-catalog-products.js, content-faq.js).
+          linkTargets: [shoppingPrompt(shoppingPath), catalogPrompt(catalog), FAQ_PROMPT]
+            .filter(Boolean)
+            .join('\n\n'),
         }),
         abortSignal,
       }),
     );
     await budget.charge(usage);
     await advanceRun(run, 3);
+    // No price for a catalog product, and a FAQ of enough questions (one
+    // pass to extend it), before the guards below read the page.
+    const faqReady = await enoughFaq({
+      page: withoutProductPrices(answered, catalog),
+      minimum: faqMinimum(input.rules),
+      questions: questionSources.map((s) => s.label),
+      products: catalog.map((p) => p.title),
+      language: getLanguageName(language),
+      ask: (prompt) =>
+        bannedCall({
+          brand,
+          draft,
+          model,
+          modelId,
+          run,
+          schema: faqExtendSchema,
+          system: writeSystemPrompt(),
+          prompt,
+        }),
+    });
+    const object = faqReady;
     // No health claim the brand didn't make, nor a {{find: …}} for one,
     // before anything is looked up (content-health.js).
     const stats = { health: 0 };
@@ -1575,16 +1649,24 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
         title: page.title,
         // The shopping path's names it wrote, linked (shopping-links.js), and
         // its products as a grid where the page names them most (shopping-blocks.js).
-        body_html: insertProductGrid(
-          linkShoppingPath(
+        body_html: catalogBody({
+          html: linkShoppingPath(
             linkFacts(
-              renderPage({ ...page.written, title: page.title }, { language }),
+              renderPage(
+                { ...page.written, title: page.title },
+                {
+                  language,
+                  productBlock: resolveCatalogBlock(page.written.catalogProducts, catalog),
+                },
+              ),
               looked.links,
             ),
             shoppingPath,
           ).html,
-          shoppingPath && { ...shoppingPath, pageType: draft.page_type },
-        ),
+          catalog,
+          faqHeading: page.written.faqHeading,
+          path: shoppingPath && { ...shoppingPath, pageType: draft.page_type },
+        }),
         status: 'in_review',
         author: 'agent',
         agent_state: null,

@@ -194,7 +194,10 @@ const page = {
     { heading: 'Step by step', paragraphs: ['Rinse, bloom, pour.'], bullets: [] },
   ],
   faqHeading: 'FAQ',
-  faq: [{ question: 'How long?', answer: '[time] minutes.' }],
+  faq: [
+    { question: 'How long?', answer: '[time] minutes.' },
+    ...[1, 2, 3, 4].map((n) => ({ question: `Question ${n}?`, answer: `Answer ${n}.` })),
+  ],
 };
 
 beforeEach(() => {
@@ -239,7 +242,7 @@ const draftUpdates = () =>
 
 describe('renderPage', () => {
   it('writes the editor’s HTML from text, escaped', () => {
-    expect(renderPage({ ...page, title: 'Pour-over <b>101</b>' })).toBe(
+    expect(renderPage({ ...page, faq: page.faq.slice(0, 1), title: 'Pour-over <b>101</b>' })).toBe(
       '<h1>Pour-over &lt;b&gt;101&lt;/b&gt;</h1>' +
         '<p>Use 15 g of coffee for 250 g of water.</p>' +
         '<h2>What you need</h2><p>A dripper &amp; a filter.</p><ul><li><p>Kettle</p></li></ul>' +
@@ -2175,6 +2178,38 @@ describe('banned phrases in a new page', () => {
       { brandId: BRAND, count: 1 },
       expect.stringContaining('banned phrases left'),
     );
+  });
+});
+
+describe('FAQ of enough questions in a new page', () => {
+  const run = () =>
+    runDraftWriting({ draft: draftRow(), brand, model: 'model:m', input: input(), budget });
+  const savedBody = () => draftUpdates().find((v) => v.body_html)?.body_html ?? '';
+
+  it('asks once to extend a FAQ below 5, and saves the longer one', async () => {
+    generateObject
+      .mockResolvedValueOnce({
+        object: { ...page, faq: page.faq.slice(0, 2) },
+        usage: { inputTokens: 1 },
+      })
+      .mockResolvedValueOnce({
+        object: {
+          faqHeading: 'FAQ',
+          faq: [1, 2, 3, 4, 5].map((n) => ({ question: `Extra ${n}?`, answer: `Reply ${n}.` })),
+        },
+        usage: { inputTokens: 1 },
+      });
+    await expect(run()).resolves.toEqual({ written: true });
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    expect(generateObject.mock.calls[1][0].prompt).toContain('6 to 8');
+    expect((savedBody().match(/<h3>/g) ?? []).length).toBe(7);
+  });
+
+  it('asks the writer for 6 to 8 questions', async () => {
+    generateObject.mockResolvedValue({ object: page, usage: { inputTokens: 1 } });
+    await run();
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    expect(generateObject.mock.calls[0][0].prompt).toContain('6 to 8 questions');
   });
 });
 

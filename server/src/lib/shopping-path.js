@@ -283,7 +283,7 @@ function scoredRow(product) {
 }
 
 /** The live products to score: the picked categories' first, then the brand's. */
-async function candidateProducts(db, brandId, categories) {
+export async function candidateProducts(db, brandId, categories) {
   let products = [];
   if (categories.length) {
     const { data: rows, error } = await db
@@ -347,7 +347,7 @@ async function keptProducts(db, brandId, ids) {
 }
 
 /** Each product's live variants, first image and Merchant Center issues, read for the best ones. */
-async function withDetails(db, brandId, products) {
+export async function withDetails(db, brandId, products) {
   const ids = products.map((p) => p.id);
   const [variants, images] = await Promise.all([
     readIn(
