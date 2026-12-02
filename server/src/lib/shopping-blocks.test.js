@@ -74,6 +74,27 @@ describe('productBlockHtml', () => {
   });
 });
 
+describe('productBlockHtml balanced grid', () => {
+  const make = (n) =>
+    Array.from({ length: n }, (_, i) => ({
+      title: `P${i + 1}`,
+      url: `https://s.example/p${i + 1}`,
+      image: null,
+      price: null,
+    }));
+  it.each([
+    [3, 3, 3],
+    [4, 4, 2],
+    [5, 4, 2],
+    [6, 6, 3],
+    [8, 6, 3],
+  ])('%i products -> %i cards, %i columns', (n, cards, cols) => {
+    const code = productBlockHtml(make(n), 8);
+    expect(code.match(/class="ansvisor-product"/g)).toHaveLength(cards);
+    expect(code).toContain(`grid-template-columns:repeat(${cols},1fr)`);
+  });
+});
+
 describe('htmlBlockElement', () => {
   it('stores the code as the editor does: UTF-8 in base64', () => {
     const element = htmlBlockElement('<p>Bot – ü</p>');

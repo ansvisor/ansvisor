@@ -58,7 +58,11 @@ export function productBlockHtml(products, limit = MAX_BLOCK_PRODUCTS) {
     .map((p) => ({ ...p, url: productHref(p.url), image: imageSrc(p.image) }))
     .filter((p) => p.url && String(p.title ?? '').trim())
     .slice(0, limit);
+  // Balanced rows: 2, 3, 4 or 6 cards (5 -> 4, 7 -> 6); 1 stays 1.
+  const count = items.length > 6 ? 6 : items.length === 5 ? 4 : items.length;
+  items.length = count;
   if (!items.length) return '';
+  const columns = count === 3 || count === 6 ? 3 : count === 1 ? 1 : 2;
   // A space before the price and a line between cards: where the styles
   // are dropped (a text export, a CMS's rich text), each product reads
   // "Name $189.00" on its own.
@@ -73,7 +77,7 @@ export function productBlockHtml(products, limit = MAX_BLOCK_PRODUCTS) {
       : '';
     return `<a class="ansvisor-product" href="${escape(p.url)}" style="display:block;border:1px solid #e5e5e5;border-radius:12px;padding:12px;text-decoration:none;color:inherit">${image}<strong style="display:block;margin-top:8px">${escape(String(p.title).trim())}</strong>${price}</a>`;
   });
-  return `<div class="ansvisor-products" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin:16px 0">${cards.join('\n')}</div>`;
+  return `<div class="ansvisor-products" style="display:grid;grid-template-columns:repeat(${columns},1fr);gap:16px;margin:16px 0">${cards.join('\n')}</div>`;
 }
 
 /** An HTML block as a draft stores it (html-allowlist.ts htmlBlockElement). */
