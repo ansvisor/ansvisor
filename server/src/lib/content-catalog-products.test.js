@@ -5,6 +5,8 @@ vi.mock('../config/supabase.js', () => ({ default: {} }));
 const {
   catalogCards,
   catalogPrompt,
+  diversify,
+  namesProductType,
   hasProductBlock,
   isStore,
   missingProductBlock,
@@ -236,5 +238,46 @@ describe('a brand that is not a shop', () => {
     ).toEqual([]);
     const html = '<h1>T</h1><h2>One</h2><p>a</p>';
     expect(catalogBody({ html, catalog: [], faqHeading: '', path: null })).toBe(html);
+  });
+});
+
+describe('diverse cards', () => {
+  const polos = Array.from({ length: 4 }, (_, i) =>
+    product(`p${i}`, `Linen polo ${i}`, { product_type: 'Polo' }),
+  );
+  const coat = product('c1', 'Linen coat', { product_type: 'Coats' });
+  const shirt = product('s1', 'Linen shirt', { product_type: 'Shirts' });
+  const topic = topicWords({ title: 'Linen capsule wardrobe', brief: {} });
+
+  it('takes 2 of a product type at most, the best of each type first', () => {
+    const ranked = scoreCandidates([...polos, coat, shirt], topic);
+    const ids = diversify(ranked).map((s) => s.product.id);
+    expect(ids).toEqual(['c1', 'p0', 's1', 'p1']);
+    expect(diversify(ranked)).toEqual(diversify([...ranked]));
+  });
+
+  it('gives no cards for a trust topic that names no product type', () => {
+    const trust = topicWords({
+      title: 'How to verify authenticity when shopping online',
+      brief: {},
+    });
+    const types = [{ product: polos[0] }, { product: coat }];
+    expect(namesProductType(types, trust)).toBe(false);
+    expect(namesProductType(types, topicWords({ title: 'Best polo for summer', brief: {} }))).toBe(
+      true,
+    );
+  });
+
+  it('gives no cards for a help, FAQ or policy page', async () => {
+    for (const pageType of ['help_faq', 'docs_faq', 'policy']) {
+      expect(
+        await pickCatalogProducts({
+          brand: { site_type: 'ecommerce' },
+          brandId: 'x',
+          title: 'Linen polo',
+          pageType,
+        }),
+      ).toEqual([]);
+    }
   });
 });
