@@ -13813,7 +13813,12 @@
         "copiedAsHtml": "HTML olarak kopyalandı: düzenleyicinin HTML veya kod görünümüne yapıştırın.",
         "copyFailed": "Kopyalanamadı. HTML görünümünü açıp oradan kopyalayın.",
         "failed": "Sayfa dışa aktarılamadı. Tekrar deneyin.",
-        "cancel": "İptal"
+        "cancel": "İptal",
+        "howMade": {
+          "option": "Son sayfa ekle: bu içerik nasıl hazırlandı",
+          "optionHintWord": "Word dosyasında ayrı bir son sayfa: sayfanın arkasındaki fırsat, prompt'lar, brief, marka standartları ve kurallar.",
+          "optionHintHtml": "Aynı sayfa kaydedilen HTML dosyasının sonuna eklenir (yazdırınca ayrı sayfa olur). HTML'i kopyala bunu içermez."
+        }
       },
       "placeholders": {
         "label": "Girdiniz gerekiyor",
@@ -14600,6 +14605,68 @@
           "tooMany": "Bir taslak en fazla {max} metin kuralı içerebilir.",
           "numberCheckHint": "Taslak puanlandığında sayısal olarak denetlenir.",
           "aiCheckHint": "Taslak puanlandığında AI tarafından denetlenir."
+        }
+      },
+      "howMade": {
+        "title": "Bu içerik nasıl hazırlandı",
+        "intro": "İlk sinyalden bitmiş taslağa, Ansvisor'ın kaydettiği şekliyle.",
+        "more": "+{count} tane daha",
+        "method": {
+          "create": "Yeni sayfa",
+          "optimize": "Optimize edilmiş sayfa"
+        },
+        "opportunity": {
+          "heading": "Fırsat",
+          "name": "Fırsat",
+          "method": "Yöntem",
+          "type": "Tür",
+          "types": {
+            "owned": "Sahip olunan (kendi sitenizde)",
+            "earned": "Kazanılan (başka sitelerde)"
+          },
+          "priority": "Öncelik",
+          "impacts": {
+            "high": "Yüksek etki",
+            "medium": "Orta etki",
+            "low": "Düşük etki"
+          },
+          "score": "skor {score}"
+        },
+        "prompts": "Yanıtladığı prompt'lar",
+        "fanouts": "Yapay zekâ motorlarının çalıştırdığı fan-out sorguları",
+        "brief": {
+          "heading": "Brief",
+          "goal": "Hedef",
+          "audience": "Hedef kitle",
+          "outline": "Taslak yapı",
+          "keywords": "Anahtar kelimeler"
+        },
+        "standards": {
+          "heading": "Uygulanan marka standartları",
+          "voice": "Ses tonu",
+          "always": "Her zaman",
+          "never": "Asla",
+          "signatureTerms": "Marka terimleri"
+        },
+        "rules": {
+          "heading": "İçerik kuralları",
+          "met": "Karşılanan kurallar",
+          "count": "{met} / {total}",
+          "passed": "Geçen",
+          "open": "Hâlâ açık"
+        },
+        "products": "Kullanılan katalog ürünleri",
+        "sources": "Atıf yapılan kaynaklar",
+        "quality": {
+          "heading": "Kalite",
+          "score": "Kalite skoru",
+          "beforeAfter": "Önce {before}, sonra {after}"
+        },
+        "dates": {
+          "heading": "Tarihler",
+          "found": "Fırsatın bulunduğu tarih",
+          "created": "Taslağın oluşturulduğu tarih",
+          "updated": "Son düzenleme"
         }
       }
     },

@@ -13821,7 +13821,12 @@
         "copiedAsHtml": "Gekopieerd als HTML: plak het in de HTML- of codeweergave van de editor.",
         "copyFailed": "Kopiëren mislukt. Open de HTML-weergave en kopieer het van daaruit.",
         "failed": "Exporteren van de pagina is mislukt. Probeer het opnieuw.",
-        "cancel": "Annuleren"
+        "cancel": "Annuleren",
+        "howMade": {
+          "option": "Voeg een laatste pagina toe: hoe deze content is gemaakt",
+          "optionHintWord": "Een aparte slotpagina in het Word-bestand: de kans, prompts, briefing, merkstandaarden en regels achter de pagina.",
+          "optionHintHtml": "Dezelfde pagina sluit het opgeslagen HTML-bestand af (het print als eigen pagina). HTML kopiëren laat haar weg."
+        }
       },
       "placeholders": {
         "label": "Uw invoer vereist",
@@ -14608,6 +14613,68 @@
           "tooMany": "Een concept kan maximaal {max} tekstregels bevatten.",
           "numberCheckHint": "Gecontroleerd als getal wanneer het concept wordt beoordeeld.",
           "aiCheckHint": "Gecontroleerd door AI wanneer het concept wordt beoordeeld."
+        }
+      },
+      "howMade": {
+        "title": "Hoe deze content is gemaakt",
+        "intro": "Van het eerste signaal tot het afgewerkte concept, zoals Ansvisor het vastlegde.",
+        "more": "+{count} meer",
+        "method": {
+          "create": "Nieuwe pagina",
+          "optimize": "Geoptimaliseerde pagina"
+        },
+        "opportunity": {
+          "heading": "De kans",
+          "name": "Kans",
+          "method": "Methode",
+          "type": "Type",
+          "types": {
+            "owned": "Eigen (op je eigen site)",
+            "earned": "Verdiend (op andere sites)"
+          },
+          "priority": "Prioriteit",
+          "impacts": {
+            "high": "Grote impact",
+            "medium": "Gemiddelde impact",
+            "low": "Kleine impact"
+          },
+          "score": "score {score}"
+        },
+        "prompts": "Prompts die het beantwoordt",
+        "fanouts": "Fan-outzoekopdrachten van AI-engines",
+        "brief": {
+          "heading": "De briefing",
+          "goal": "Doel",
+          "audience": "Doelgroep",
+          "outline": "Opzet",
+          "keywords": "Zoekwoorden"
+        },
+        "standards": {
+          "heading": "Toegepaste merkstandaarden",
+          "voice": "Toon",
+          "always": "Altijd",
+          "never": "Nooit",
+          "signatureTerms": "Eigen termen"
+        },
+        "rules": {
+          "heading": "Contentregels",
+          "met": "Voldane regels",
+          "count": "{met} van {total}",
+          "passed": "Voldaan",
+          "open": "Nog open"
+        },
+        "products": "Gebruikte catalogusproducten",
+        "sources": "Aangehaalde bronnen",
+        "quality": {
+          "heading": "Kwaliteit",
+          "score": "Kwaliteitsscore",
+          "beforeAfter": "{before} ervoor, {after} erna"
+        },
+        "dates": {
+          "heading": "Data",
+          "found": "Kans gevonden",
+          "created": "Concept gemaakt",
+          "updated": "Laatst bewerkt"
         }
       }
     },

@@ -13823,7 +13823,12 @@
         "copiedAsHtml": "Copiado como HTML: cole-o na visualização de HTML ou código do editor.",
         "copyFailed": "Não foi possível copiar. Abra a visualização de HTML e copie de lá.",
         "failed": "Não foi possível exportar a página. Tente novamente.",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "howMade": {
+          "option": "Adicionar uma última página: como este conteúdo foi feito",
+          "optionHintWord": "Uma página final separada no arquivo Word: a oportunidade, os prompts, o briefing, os padrões de marca e as regras por trás da página.",
+          "optionHintHtml": "A mesma página encerra o arquivo HTML salvo (imprime como página própria). Copiar HTML não a inclui."
+        }
       },
       "placeholders": {
         "label": "Sua contribuição é necessária",
@@ -14610,6 +14615,68 @@
           "tooMany": "Um rascunho mantém no máximo {max} regras de texto.",
           "numberCheckHint": "Verificado como número quando o rascunho é pontuado.",
           "aiCheckHint": "Verificado por IA quando o rascunho é pontuado."
+        }
+      },
+      "howMade": {
+        "title": "Como este conteúdo foi feito",
+        "intro": "Do primeiro sinal ao rascunho pronto, como o Ansvisor registrou.",
+        "more": "+{count} a mais",
+        "method": {
+          "create": "Página nova",
+          "optimize": "Página otimizada"
+        },
+        "opportunity": {
+          "heading": "A oportunidade",
+          "name": "Oportunidade",
+          "method": "Método",
+          "type": "Tipo",
+          "types": {
+            "owned": "Próprio (no seu site)",
+            "earned": "Conquistado (em outros sites)"
+          },
+          "priority": "Prioridade",
+          "impacts": {
+            "high": "Impacto alto",
+            "medium": "Impacto médio",
+            "low": "Impacto baixo"
+          },
+          "score": "pontuação {score}"
+        },
+        "prompts": "Prompts que responde",
+        "fanouts": "Consultas fan-out executadas pelos mecanismos de IA",
+        "brief": {
+          "heading": "O briefing",
+          "goal": "Objetivo",
+          "audience": "Público",
+          "outline": "Estrutura",
+          "keywords": "Palavras-chave"
+        },
+        "standards": {
+          "heading": "Padrões de marca aplicados",
+          "voice": "Tom de voz",
+          "always": "Sempre",
+          "never": "Nunca",
+          "signatureTerms": "Termos da marca"
+        },
+        "rules": {
+          "heading": "Regras de conteúdo",
+          "met": "Regras cumpridas",
+          "count": "{met} de {total}",
+          "passed": "Cumpridas",
+          "open": "Ainda em aberto"
+        },
+        "products": "Produtos do catálogo usados",
+        "sources": "Fontes citadas",
+        "quality": {
+          "heading": "Qualidade",
+          "score": "Pontuação de qualidade",
+          "beforeAfter": "{before} antes, {after} depois"
+        },
+        "dates": {
+          "heading": "Datas",
+          "found": "Oportunidade encontrada",
+          "created": "Rascunho criado",
+          "updated": "Última edição"
         }
       }
     },

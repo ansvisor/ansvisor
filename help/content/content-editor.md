@@ -140,6 +140,10 @@ When a draft optimizes a live page brought in by its URL, the passages AI answer
 
 With Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs.
 
+## How this content was made
+
+In **Export**, the checkbox **Add a last page: how this content was made**, shown for **Word** and **HTML**, ends the file with a page of its own. It tells the story of the draft: the opportunity, the prompts it answers, the fan-out queries, the brief, the brand standards applied, the content rules met, the catalog products, the sources cited, the Quality score and the dates. It tells only what Ansvisor stored for the draft and leaves out what's empty. It's on by default; untick it to leave the page out. **Copy HTML** never includes it.
+
 ## Add products from your catalog
 
 On an online shop's draft, **Products** in the toolbar adds products from your catalog: search by name, pick one to four that are in stock, and click **Insert**. One shows as a card, more as a grid, each with its picture, name and price, linked to its page. A card keeps its price: to show today's, delete the card and add the product again.

@@ -13769,7 +13769,12 @@
         "copiedAsHtml": "已复制为 HTML：请粘贴至编辑器的 HTML 或代码视图中。",
         "copyFailed": "复制失败。请打开 HTML 视图并从中复制。",
         "failed": "无法导出页面。请重试。",
-        "cancel": "取消"
+        "cancel": "取消",
+        "howMade": {
+          "option": "添加最后一页：这篇内容是如何制作的",
+          "optionHintWord": "在 Word 文件末尾单独加一页：页面背后的机会、提示词、简报、品牌标准和规则。",
+          "optionHintHtml": "同一页也会加在保存的 HTML 文件末尾（打印时单独成页）。复制 HTML 不包含该页。"
+        }
       },
       "placeholders": {
         "label": "需要您输入",
@@ -14556,6 +14561,68 @@
           "tooMany": "草稿最多只能保留 {max} 条文本规则。",
           "numberCheckHint": "对草稿评分时将作为数值进行检查。",
           "aiCheckHint": "对草稿评分时将由 AI 进行检查。"
+        }
+      },
+      "howMade": {
+        "title": "这篇内容是如何制作的",
+        "intro": "从最初的信号到完成的草稿，按 Ansvisor 的记录呈现。",
+        "more": "另有 {count} 项",
+        "method": {
+          "create": "新页面",
+          "optimize": "已优化页面"
+        },
+        "opportunity": {
+          "heading": "机会",
+          "name": "机会",
+          "method": "方式",
+          "type": "类型",
+          "types": {
+            "owned": "自有（您自己的网站）",
+            "earned": "获得（其他网站）"
+          },
+          "priority": "优先级",
+          "impacts": {
+            "high": "影响大",
+            "medium": "影响中",
+            "low": "影响小"
+          },
+          "score": "得分 {score}"
+        },
+        "prompts": "它回答的提示词",
+        "fanouts": "AI 引擎执行的扩展查询",
+        "brief": {
+          "heading": "内容简报",
+          "goal": "目标",
+          "audience": "受众",
+          "outline": "大纲",
+          "keywords": "关键词"
+        },
+        "standards": {
+          "heading": "应用的品牌标准",
+          "voice": "语气",
+          "always": "始终",
+          "never": "绝不",
+          "signatureTerms": "特色术语"
+        },
+        "rules": {
+          "heading": "内容规则",
+          "met": "已满足的规则",
+          "count": "{total} 条中的 {met} 条",
+          "passed": "已通过",
+          "open": "仍未满足"
+        },
+        "products": "使用的目录商品",
+        "sources": "引用的来源",
+        "quality": {
+          "heading": "质量",
+          "score": "质量得分",
+          "beforeAfter": "之前 {before}，之后 {after}"
+        },
+        "dates": {
+          "heading": "日期",
+          "found": "发现机会",
+          "created": "创建草稿",
+          "updated": "最近编辑"
         }
       }
     },

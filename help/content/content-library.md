@@ -59,6 +59,10 @@ Send to CMS, archiving and deleting are for admins and managers.
 - **Export CSV** and **Export Excel**: one row per draft, with its title, status, method, page type, author, dates, page address, length and text.
 - **Export Word**: one document, each draft starting on a page of its own.
 
+## How the content was made
+
+**Export Word** and **Export HTML** on a row end the file with a page of its own on how the content was made: the opportunity, prompts, brief, brand standards and rules behind it. The editor's **Export** lets you leave it out.
+
 ## Shopping path check for online shops
 
 For an online shop, the **Shopping path** column shows what the last check found for each draft with a shopping path. After each catalog sync, every such draft is read again. A draft needs attention when it links a product that is sold out, refused by Merchant Center or gone from your catalog; hover the mark to see the products. The **Shopping path** filter lists the drafts that need attention, are fine, or have none.

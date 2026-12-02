@@ -13814,7 +13814,12 @@
         "copiedAsHtml": "HTMLとしてコピーしました。エディターのHTMLまたはコードビューに貼り付けてください。",
         "copyFailed": "コピーできませんでした。HTMLビューを開き、そこからコピーしてください。",
         "failed": "ページをエクスポートできませんでした。もう一度お試しください。",
-        "cancel": "キャンセル"
+        "cancel": "キャンセル",
+        "howMade": {
+          "option": "最終ページを追加：このコンテンツの作成経緯",
+          "optionHintWord": "Word ファイルの最後に別ページとして追加します。ページの背景にある機会、プロンプト、ブリーフ、ブランド基準、ルールを載せます。",
+          "optionHintHtml": "保存する HTML ファイルの末尾にも同じページが付きます（印刷では別ページ）。HTML のコピーには含まれません。"
+        }
       },
       "placeholders": {
         "label": "入力が必要です",
@@ -14601,6 +14606,68 @@
           "tooMany": "下書きで保持できるテキストルールは最大{max}個です。",
           "numberCheckHint": "下書きのスコアリング時に数値としてチェックされます。",
           "aiCheckHint": "下書きのスコアリング時にAIによってチェックされます。"
+        }
+      },
+      "howMade": {
+        "title": "このコンテンツの作成経緯",
+        "intro": "最初のシグナルから完成した下書きまで、Ansvisor が記録した内容です。",
+        "more": "ほか {count} 件",
+        "method": {
+          "create": "新規ページ",
+          "optimize": "最適化したページ"
+        },
+        "opportunity": {
+          "heading": "機会",
+          "name": "機会",
+          "method": "方法",
+          "type": "種類",
+          "types": {
+            "owned": "自社サイト（オウンド）",
+            "earned": "他サイト（アーンド）"
+          },
+          "priority": "優先度",
+          "impacts": {
+            "high": "影響：大",
+            "medium": "影響：中",
+            "low": "影響：小"
+          },
+          "score": "スコア {score}"
+        },
+        "prompts": "回答するプロンプト",
+        "fanouts": "AI エンジンが実行したファンアウトクエリ",
+        "brief": {
+          "heading": "ブリーフ",
+          "goal": "目的",
+          "audience": "対象読者",
+          "outline": "構成",
+          "keywords": "キーワード"
+        },
+        "standards": {
+          "heading": "適用したブランド基準",
+          "voice": "トーン",
+          "always": "常に守ること",
+          "never": "してはいけないこと",
+          "signatureTerms": "固有の用語"
+        },
+        "rules": {
+          "heading": "コンテンツルール",
+          "met": "満たしたルール",
+          "count": "{total} 件中 {met} 件",
+          "passed": "クリア",
+          "open": "未対応"
+        },
+        "products": "使用したカタログ商品",
+        "sources": "引用したソース",
+        "quality": {
+          "heading": "品質",
+          "score": "品質スコア",
+          "beforeAfter": "前 {before}、後 {after}"
+        },
+        "dates": {
+          "heading": "日付",
+          "found": "機会の発見日",
+          "created": "下書きの作成日",
+          "updated": "最終編集日"
         }
       }
     },

@@ -13819,7 +13819,12 @@
         "copiedAsHtml": "Copiado como HTML: péguelo en la vista de código o HTML del editor.",
         "copyFailed": "No se pudo copiar. Abra la vista HTML y cópielo desde allí.",
         "failed": "No se pudo exportar la página. Inténtelo de nuevo.",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "howMade": {
+          "option": "Añadir una última página: cómo se hizo este contenido",
+          "optionHintWord": "Una página final aparte en el archivo de Word: la oportunidad, los prompts, el brief, los estándares de marca y las reglas detrás de la página.",
+          "optionHintHtml": "La misma página cierra el archivo HTML guardado (se imprime como página aparte). Copiar HTML no la incluye."
+        }
       },
       "placeholders": {
         "label": "Se requiere su intervención",
@@ -14606,6 +14611,68 @@
           "tooMany": "Un borrador admite {max} reglas de texto como máximo.",
           "numberCheckHint": "Se comprueba como número al puntuar el borrador.",
           "aiCheckHint": "La IA lo comprueba al puntuar el borrador."
+        }
+      },
+      "howMade": {
+        "title": "Cómo se hizo este contenido",
+        "intro": "Desde la primera señal hasta el borrador terminado, tal como lo registró Ansvisor.",
+        "more": "+{count} más",
+        "method": {
+          "create": "Página nueva",
+          "optimize": "Página optimizada"
+        },
+        "opportunity": {
+          "heading": "La oportunidad",
+          "name": "Oportunidad",
+          "method": "Método",
+          "type": "Tipo",
+          "types": {
+            "owned": "Propio (en su sitio)",
+            "earned": "Ganado (en otros sitios)"
+          },
+          "priority": "Prioridad",
+          "impacts": {
+            "high": "Impacto alto",
+            "medium": "Impacto medio",
+            "low": "Impacto bajo"
+          },
+          "score": "puntuación {score}"
+        },
+        "prompts": "Prompts que responde",
+        "fanouts": "Consultas fan-out que ejecutaron los motores de IA",
+        "brief": {
+          "heading": "El brief",
+          "goal": "Objetivo",
+          "audience": "Público",
+          "outline": "Esquema",
+          "keywords": "Palabras clave"
+        },
+        "standards": {
+          "heading": "Estándares de marca aplicados",
+          "voice": "Voz",
+          "always": "Siempre",
+          "never": "Nunca",
+          "signatureTerms": "Términos propios"
+        },
+        "rules": {
+          "heading": "Reglas de contenido",
+          "met": "Reglas cumplidas",
+          "count": "{met} de {total}",
+          "passed": "Cumplidas",
+          "open": "Aún abiertas"
+        },
+        "products": "Productos del catálogo usados",
+        "sources": "Fuentes citadas",
+        "quality": {
+          "heading": "Calidad",
+          "score": "Puntuación de calidad",
+          "beforeAfter": "{before} antes, {after} después"
+        },
+        "dates": {
+          "heading": "Fechas",
+          "found": "Oportunidad encontrada",
+          "created": "Borrador creado",
+          "updated": "Última edición"
         }
       }
     },

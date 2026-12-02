@@ -18,6 +18,10 @@ const setContentDraftStatus = vi.fn();
 const archiveContentDraft = vi.fn();
 const deleteContentDraft = vi.fn();
 const getContentDraftPages = vi.fn();
+const getDraftHowMade = vi.fn();
+vi.mock('@/lib/actions/content-how-made', () => ({
+  getDraftHowMade: (...args: unknown[]) => getDraftHowMade(...args),
+}));
 // No white label kit: downloads keep Ansvisor's names (export-name.test.ts has a kit's).
 vi.mock('@/lib/actions/white-label', () => ({
   getExportBranding: async () => ({ ok: true, branding: null }),
@@ -229,6 +233,7 @@ beforeEach(() => {
   setContentDraftStatus.mockReset().mockResolvedValue(undefined);
   archiveContentDraft.mockReset().mockResolvedValue(undefined);
   deleteContentDraft.mockReset().mockResolvedValue(undefined);
+  getDraftHowMade.mockReset().mockResolvedValue(null);
   getContentDraftPages.mockReset().mockImplementation(async (_brand: string, ids: string[]) => ({
     pages: ids.map((id) => ({
       id,
@@ -1405,6 +1410,37 @@ describe('a Library row’s menu (00233)', () => {
     const [blob, name] = saveBlob.mock.calls[0] as [Blob, string];
     expect(name).toBe('ansvisor_content_pipeline-forecasting.md');
     expect(await readText(blob)).toBe('# Pipeline forecasting\n\nTeams trust it.\n');
+  });
+
+  it('ends a row’s HTML export with the page on how it was made, and not its Markdown', async () => {
+    getContentDrafts.mockResolvedValue([row({})]);
+    getDraftHowMade.mockResolvedValue({
+      method: 'optimize',
+      opportunity: null,
+      prompts: ['best forecasting tool'],
+      fanouts: [],
+      brief: null,
+      standards: null,
+      rules: null,
+      products: [],
+      sources: [],
+      quality: null,
+      createdAt: '2026-10-18T09:00:00Z',
+      updatedAt: '2026-10-19T09:00:00Z',
+    });
+    await renderPage();
+    await pick('Pipeline forecasting', 'Export HTML');
+    await act(async () => {});
+    expect(getDraftHowMade).toHaveBeenCalledWith('d1');
+    const html = await readText(saveBlob.mock.calls[0][0] as Blob);
+    expect(html).toContain('page-break-before:always');
+    expect(html).toContain('How this content was made');
+    expect(html).toContain('best forecasting tool');
+
+    getDraftHowMade.mockClear();
+    await pick('Pipeline forecasting', 'Export Markdown');
+    await act(async () => {});
+    expect(getDraftHowMade).not.toHaveBeenCalled();
   });
 
   it("gives an optimize draft's CSV the live page's slug, for a CMS import to update it", async () => {
