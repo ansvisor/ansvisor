@@ -10,6 +10,7 @@ const {
   hasProductBlock,
   isStore,
   missingProductBlock,
+  categoryTile,
   pickCatalogProducts,
   productBlockElement,
   resolveCatalogBlock,
@@ -279,5 +280,22 @@ describe('diverse cards', () => {
         }),
       ).toEqual([]);
     }
+  });
+});
+
+describe('categoryTile', () => {
+  const cards = [{ type: 'Boots' }, { type: 'Boots' }, { type: 'Socks' }];
+  it('links the mapped page of the main product type', () => {
+    const categories = [
+      { name: 'Men > Boots', page: { url: 'https://s.example/boots', title: null } },
+      { name: 'Socks', page: null },
+    ];
+    expect(categoryTile(cards, categories)).toEqual({
+      title: 'Boots →',
+      url: 'https://s.example/boots',
+    });
+  });
+  it('is null with no mapped page', () => {
+    expect(categoryTile(cards, [{ name: 'Boots', page: null }])).toBeNull();
   });
 });

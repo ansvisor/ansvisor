@@ -95,6 +95,29 @@ describe('productBlockHtml balanced grid', () => {
   });
 });
 
+describe('productBlockHtml category tile', () => {
+  const make = (n) =>
+    Array.from({ length: n }, (_, i) => ({
+      title: `P${i + 1}`,
+      url: `https://s.example/p${i + 1}`,
+      image: null,
+      price: null,
+    }));
+  const more = { title: 'Boots →', url: 'https://s.example/boots' };
+  it('fills 5 to 6 with a link to the category page', () => {
+    const code = productBlockHtml(make(5), 8, more);
+    expect(code.match(/class="ansvisor-product"/g)).toHaveLength(6);
+    expect(code).toContain('repeat(3,1fr)');
+    expect(code).toContain('href="https://s.example/boots"');
+  });
+  it('trims 5 to 4 without a category page, and leaves 4 alone with one', () => {
+    expect(productBlockHtml(make(5), 8).match(/class="ansvisor-product"/g)).toHaveLength(4);
+    const four = productBlockHtml(make(4), 8, more);
+    expect(four.match(/class="ansvisor-product"/g)).toHaveLength(4);
+    expect(four).not.toContain('/boots');
+  });
+});
+
 describe('htmlBlockElement', () => {
   it('stores the code as the editor does: UTF-8 in base64', () => {
     const element = htmlBlockElement('<p>Bot – ü</p>');
