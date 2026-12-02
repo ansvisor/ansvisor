@@ -1606,6 +1606,7 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       ? await pickCatalogProducts({
           brand,
           brandId: draft.brand_id,
+          pageType: draft.page_type,
           title: draft.title,
           brief: draft.brief ?? opportunityRes.data?.brief ?? null,
           questions: questionSources.map((s) => s.label),

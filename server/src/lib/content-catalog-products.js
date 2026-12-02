@@ -30,7 +30,9 @@ import {
  * what the shop sells gets none. Best first, ties by title then id, so the
  * same catalog gives the same list; the products that sell (a link, a
  * variant in stock, not refused by Merchant Center, offerOf) up to
- * MAX_CATALOG_PRODUCTS. The ones a shopping path's person kept come first
+ * MAX_CATALOG_PRODUCTS, at most MAX_PER_PRODUCT_TYPE of one product type
+ * (diversify). A help, FAQ or policy page, or a topic that names no product
+ * type of the catalog, gets none. The ones a shopping path's person kept come first
  * when they are in the list.
  *
  * The writer is told them by keys (P1, P2…), never by id: it picks keys,
@@ -44,6 +46,32 @@ import {
 
 export const MAX_CATALOG_PRODUCTS = 8;
 
+/** Most cards of one product type (owner request 2026-12-02: 5 polos in every article). */
+export const MAX_PER_PRODUCT_TYPE = 2;
+
+/** Page types that answer a question or state a rule: no product cards. */
+export const NO_CARDS_PAGE_TYPES = new Set(['docs_faq', 'help_faq', 'policy', 'definition']);
+
+/**
+ * Scored products (best first) with at most `cap` of each product type,
+ * the best of every type first, then the second best of every type: by
+ * rank in the type, then by the incoming order (score), so it stays
+ * deterministic.
+ */
+export function diversify(scored, cap = MAX_PER_PRODUCT_TYPE) {
+  const seen = new Map();
+  return scored
+    .map((s, i) => {
+      const type = foldLetters(s.product.product_type ?? '').trim();
+      const rank = seen.get(type) ?? 0;
+      seen.set(type, rank + 1);
+      return { s, i, rank };
+    })
+    .filter((x) => x.rank < cap)
+    .sort((a, b) => a.rank - b.rank || a.i - b.i)
+    .map((x) => x.s);
+}
+
 /** Whether the brand is an online shop (the site type the writer's other shop logic reads). */
 export function isStore(brand) {
   return (
@@ -52,6 +80,13 @@ export function isStore(brand) {
       industry: brand?.industry,
       shoppingModeEnabled: brand?.shopping_mode_enabled,
     }) === 'ecommerce'
+  );
+}
+
+/** Whether the topic names the product type of any scored product. */
+export function namesProductType(scored, topic) {
+  return scored.some(
+    (x) => productScore(topic, { title: '', product_type: x.product.product_type }) > 0,
   );
 }
 
@@ -109,8 +144,9 @@ export async function pickCatalogProducts({
   questions = [],
   prefer = [],
   max = MAX_CATALOG_PRODUCTS,
+  pageType = null,
 }) {
-  if (!isStore(brand)) return [];
+  if (!isStore(brand) || NO_CARDS_PAGE_TYPES.has(pageType)) return [];
   try {
     const topic = topicWords({
       title,
@@ -120,10 +156,13 @@ export async function pickCatalogProducts({
     const categories = pickCategories(await categoryPages(brandId, { db }).catch(() => []), topic);
     const candidates = await candidateProducts(db, brandId, categories);
     const scored = scoreCandidates(candidates, topic, categories.length);
+    // A topic that names no product type of the catalog (a trust or
+    // how-to article) gets no cards: its products only match by chance.
+    if (!namesProductType(scored, topic)) return [];
     const wanted = new Set(prefer);
     const top = [
       ...candidates.filter((p) => wanted.has(p.id)).map((product) => ({ product })),
-      ...scored.filter((s) => !wanted.has(s.product.id)),
+      ...diversify(scored.filter((s) => !wanted.has(s.product.id))),
     ].slice(0, DETAILED_PRODUCTS);
     if (!top.length) return [];
     const detailed = await withDetails(

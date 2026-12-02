@@ -105,7 +105,7 @@ The Content Agent writes steps in order and rankings as a numbered list, never a
 
 ## Products and FAQ the agent writes
 
-When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell, found by words from the title, product type and description. It shows them as picture cards in a grid, where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, and the agent writes none about these products, because prices change. It uses only your own catalog's products. A shop page on a product topic that comes back without cards gets them added.
+When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell, found by title, type and description words. It shows them as picture cards in a grid, where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, and the agent writes none, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products. A shop page that comes back without cards gets them added.
 
 Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer.
 
