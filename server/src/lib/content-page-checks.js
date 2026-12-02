@@ -44,11 +44,28 @@ export function copiesQuestion(heading, questions = []) {
   });
 }
 
-/** The body headings of a page object that copy a prompt or fan-out: [{ index, text }]. */
+/** How many body H2s may be questions: at most a third (round down), 1 with two or more. */
+export const maxQuestionH2s = (count) => (count >= 2 ? Math.max(1, Math.floor(count / 3)) : 0);
+
+/** Positions (in `texts`, the body H2s) of the questions beyond the cap: the last ones. */
+export function excessQuestionIndexes(texts) {
+  const asked = texts
+    .map((t, i) => (/\?\s*$/.test(String(t ?? '')) ? i : -1))
+    .filter((i) => i >= 0);
+  return new Set(asked.slice(maxQuestionH2s(texts.length)));
+}
+
+/** The body headings of a page object to rewrite (a pasted prompt, or a question beyond the cap): [{ index, text }]. */
 export function copiedSectionHeadings(page, questions = []) {
-  return (page.sections ?? [])
-    .map((s, index) => ({ index, text: String(s.heading ?? '').trim() }))
-    .filter((h) => copiesQuestion(h.text, questions));
+  const all = (page.sections ?? []).map((s, index) => ({
+    index,
+    text: String(s.heading ?? '').trim(),
+  }));
+  const extra = excessQuestionIndexes(all.map((h) => h.text));
+  const found = all.filter((h) => copiesQuestion(h.text, questions) || extra.has(h.index));
+  // The title (index -1) is never a question.
+  const title = String(page.title ?? '').trim();
+  return /\?\s*$/.test(title) ? [{ index: -1, text: title }, ...found] : found;
 }
 
 /**
@@ -88,9 +105,18 @@ export function faqInHtml(html, loaded = null) {
 function copiedIn($, questions) {
   const faq = faqInHtml('', $);
   const inFaq = new Set(faq ? [faq.h2, ...faq.section] : []);
-  return $('h2, h3')
+  const body = $('h1, h2, h3')
     .toArray()
-    .filter((el) => !inFaq.has(el) && copiesQuestion($(el).text(), questions))
+    .filter((el) => !inFaq.has(el));
+  // H2 and H3 together share the cap; an H1 is never a question.
+  const subs = body.filter((el) => el.tagName !== 'h1');
+  const extra = excessQuestionIndexes(subs.map((el) => $(el).text().trim()));
+  return body
+    .filter(
+      (el) =>
+        copiesQuestion($(el).text(), questions) ||
+        (el.tagName === 'h1' ? /\?\s*$/.test($(el).text()) : extra.has(subs.indexOf(el))),
+    )
     .map((el, index) => ({ index, text: $(el).text().trim(), el }));
 }
 
@@ -110,7 +136,7 @@ export const headingsSchema = z.object({
 
 /** What asks the model to rewrite only these headings, as statements. */
 export function headingsPrompt({ headings, context = '', language = '' }) {
-  return `These headings of a web page are a search or prompt pasted in as it was. Rewrite each one as a short, natural heading (at most 70 characters) in the brand's voice, as a person would title that section: "Pique knit's standout features", or a short natural question such as "How do you spot real pique?". Keep the topic and any product or brand names exactly as they are. Never paste the original text, and no "Step N:" before it.\n\n${headings.map((h) => `${h.index}: ${h.text}`).join('\n')}\n${context ? `\nThe page, for context:\n${context}\n` : ''}\nReturn every heading by its number.\n\nWrite in ${language || "the page's language"}.`;
+  return `These headings of a web page are a search or prompt pasted in as it was, or questions where the page has too many. Rewrite each one as a short statement heading (at most 70 characters, not a question, no question mark) in the brand's voice, as a person would title that section: "Pique knit's standout features". Keep the topic and any product or brand names exactly as they are. Never paste the original text, and no "Step N:" before it.\n\n${headings.map((h) => `${h.index}: ${h.text}`).join('\n')}\n${context ? `\nThe page, for context:\n${context}\n` : ''}\nReturn every heading by its number.\n\nWrite in ${language || "the page's language"}.`;
 }
 
 /** The answer's headings that are usable: a known number, a statement, one line. */
@@ -120,7 +146,13 @@ function usable(answer, valid, questions, max = 90) {
     const text = String(item?.heading ?? '')
       .replace(/\s+/g, ' ')
       .trim();
-    if (valid.has(item?.index) && text && text.length <= max && !copiesQuestion(text, questions)) {
+    if (
+      valid.has(item?.index) &&
+      text &&
+      text.length <= max &&
+      !/\?\s*$/.test(text) &&
+      !copiesQuestion(text, questions)
+    ) {
       out.set(item.index, text);
     }
   }
@@ -134,6 +166,7 @@ export function applyPageHeadings(page, answer, questions = []) {
   if (!next.size) return page;
   return {
     ...page,
+    ...(next.has(-1) ? { title: next.get(-1) } : {}),
     sections: page.sections.map((s, i) => (next.has(i) ? { ...s, heading: next.get(i) } : s)),
   };
 }

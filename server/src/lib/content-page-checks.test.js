@@ -8,6 +8,7 @@ import {
   copiesQuestion,
   dropMetaLines,
   dropMetaLinesHtml,
+  excessQuestionIndexes,
   faqInHtml,
   withoutMetaSentences,
 } from './content-page-checks.js';
@@ -27,8 +28,8 @@ const page = {
 const asked = [RAW, 'pike nedir'];
 
 describe('headings that paste a prompt in', () => {
-  it('flags a long near-verbatim copy, also behind "Step N:", never a short natural question', () => {
-    expect(copiedSectionHeadings(page, asked).map((h) => h.index)).toEqual([0, 2]);
+  it('flags a long near-verbatim copy, also behind "Step N:", also questions beyond the cap', () => {
+    expect(copiedSectionHeadings(page, asked).map((h) => h.index)).toEqual([0, 1, 2]);
     expect(copiesQuestion('Pike örgü nasıl anlaşılır?', ['pike örgü nasıl anlaşılır?'])).toBe(
       false,
     );
@@ -49,7 +50,7 @@ describe('headings that paste a prompt in', () => {
     );
     expect(next.sections.map((s) => s.heading)).toEqual([
       'Pike örgünün öne çıkan özellikleri',
-      'Pike örgü nasıl anlaşılır?',
+      'Not flagged, not touched',
       `Adım 2: ${RAW}`,
     ]);
     expect(next.faq).toEqual(page.faq);
@@ -62,7 +63,7 @@ describe('headings that paste a prompt in', () => {
   const html = `<h1>T</h1><h2>${RAW}</h2><p>A.</p><h3>Kısa soru?</h3><p>x</p><h2>SSS</h2><h3>Q1?</h3><p>a1</p><h3>${RAW}</h3><p>a2</p>`;
 
   it('in HTML, ignores the FAQ section', () => {
-    expect(copiedHtmlHeadings(html, asked).map((h) => h.text)).toEqual([RAW]);
+    expect(copiedHtmlHeadings(html, asked).map((h) => h.text)).toEqual([RAW, 'Kısa soru?']);
     const out = applyHtmlHeadings(
       html,
       { headings: [{ index: 0, heading: 'Gerçek kumaşın işaretleri' }] },
@@ -159,5 +160,58 @@ describe('FAQ in HTML', () => {
     expect(out).toBe('<h1>T</h1><p>x</p><h2>Questions</h2><h3>A?</h3><p>B.</p>');
     const html = faqHtml(2);
     expect(await enoughFaqHtml({ html, ask: async () => null })).toBe(html);
+  });
+});
+
+describe('question heading cap', () => {
+  const mk = (heads) => ({
+    ...page,
+    sections: heads.map((heading) => ({ heading, paragraphs: ['x'], bullets: [] })),
+  });
+
+  it('asks to rewrite questions beyond a third of the body H2s', () => {
+    const p = mk([
+      'A nedir?',
+      'B nasıl seçilir?',
+      'C nelerdir?',
+      'D hangisi?',
+      'E nedir?',
+      'F nasıl?',
+    ]);
+    expect(copiedSectionHeadings(p, []).map((h) => h.index)).toEqual([2, 3, 4, 5]);
+  });
+
+  it('keeps pages within the cap and ignores the FAQ', () => {
+    const p = mk(['A nedir?', 'B farkı', 'C rehberi']);
+    expect(copiedSectionHeadings(p, [])).toEqual([]);
+    expect(p.faq[0].question).toBe('Nasıl yıkanır?');
+    expect(excessQuestionIndexes(['Tek soru?']).size).toBe(1);
+  });
+
+  it('in HTML, counts only body H2s outside the FAQ', () => {
+    const h =
+      '<h2>A nedir?</h2><p>a</p><h2>B nasıl?</h2><p>b</p><h2>SSS</h2><h3>Q1?</h3><p>a</p><h3>Q2?</h3><p>b</p>';
+    expect(copiedHtmlHeadings(h, []).map((x) => x.text)).toEqual(['B nasıl?']);
+  });
+
+  it('rejects a rewrite that is still a question', () => {
+    const p = mk(['A nedir?', 'B nasıl?']);
+    expect(applyPageHeadings(p, { headings: [{ index: 1, heading: 'Yine soru?' }] }, [])).toBe(p);
+    expect(
+      applyPageHeadings(p, { headings: [{ index: 1, heading: 'B seçimi' }] }, []).sections[1]
+        .heading,
+    ).toBe('B seçimi');
+  });
+
+  it('rewrites a question title (index -1) and counts H3s toward the cap', () => {
+    const p = { ...mk(['A farkı', 'B rehberi']), title: 'Polo neden iyidir?' };
+    expect(copiedSectionHeadings(p, [])[0]).toEqual({ index: -1, text: 'Polo neden iyidir?' });
+    expect(
+      applyPageHeadings(p, { headings: [{ index: -1, heading: 'Polo iyi bir yatırımdır' }] }, [])
+        .title,
+    ).toBe('Polo iyi bir yatırımdır');
+    const h =
+      '<h1>T?</h1><h2>A nedir?</h2><p>a</p><h3>B nasıl?</h3><p>b</p><h3>C farkı</h3><p>c</p><h3>D rehberi</h3><p>d</p>';
+    expect(copiedHtmlHeadings(h, []).map((x) => x.text)).toEqual(['T?', 'B nasıl?']);
   });
 });

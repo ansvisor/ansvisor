@@ -2287,7 +2287,7 @@ describe('page quality checks (owner request 2026-12-02)', () => {
           ...page,
           sections: [
             { heading: RAW, paragraphs: ['A.'], bullets: [] },
-            { heading: 'Pike nasıl anlaşılır?', paragraphs: ['B.'], bullets: [] },
+            { heading: 'Pike örgünün farkı', paragraphs: ['B.'], bullets: [] },
           ],
         },
         usage,
@@ -2299,12 +2299,39 @@ describe('page quality checks (owner request 2026-12-02)', () => {
     await runNew();
     expect(generateObject).toHaveBeenCalledTimes(2);
     expect(generateObject.mock.calls[1][0].prompt).toContain(`0: ${RAW}`);
-    expect(generateObject.mock.calls[1][0].prompt).not.toContain('1: Pike nasıl');
+    expect(generateObject.mock.calls[1][0].prompt).not.toContain('1: Pike örgünün');
     expect(generateObject.mock.calls[0][0].system).toContain('Never paste a prompt or fan-out in');
     const html = saved().body_html;
     expect(html).toContain('<h2>Pike örgünün öne çıkan özellikleri</h2>');
-    expect(html).toContain('<h2>Pike nasıl anlaşılır?</h2>');
+    expect(html).toContain('<h2>Pike örgünün farkı</h2>');
     expect(html).not.toContain(RAW);
+  });
+
+  it('asks the same headings-only call to turn questions beyond the cap into statements', async () => {
+    rows.prompts = [{ id: 'p1', text: 'pike nedir' }];
+    generateObject
+      .mockResolvedValueOnce({
+        object: {
+          ...page,
+          sections: [
+            { heading: 'Pike nedir?', paragraphs: ['A.'], bullets: [] },
+            { heading: 'Pike nasıl seçilir?', paragraphs: ['B.'], bullets: [] },
+            { heading: 'Pike bakımı nelerdir?', paragraphs: ['C.'], bullets: [] },
+          ],
+        },
+        usage,
+      })
+      .mockResolvedValueOnce({
+        object: { headings: [{ index: 1, heading: 'Doğru pike seçimi' }] },
+        usage,
+      });
+    await runNew();
+    expect(generateObject).toHaveBeenCalledTimes(2);
+    const prompt = generateObject.mock.calls[1][0].prompt;
+    expect(prompt).toContain('1: Pike nasıl seçilir?');
+    expect(prompt).toContain('2: Pike bakımı nelerdir?');
+    expect(prompt).not.toContain('0: Pike nedir?');
+    expect(saved().body_html).toContain('<h2>Doğru pike seçimi</h2>');
   });
 
   it('keeps the page when the headings call fails, and makes no call when none is copied', async () => {
