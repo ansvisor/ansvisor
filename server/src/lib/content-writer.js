@@ -4,7 +4,7 @@ import { z } from 'zod';
 import supabaseAdmin from '../config/supabase.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
-import { bannedPhrasesIn, readBannedPhrases } from './content-rules.js';
+import { bannedPhrasesIn, readBrandStandards } from './content-rules.js';
 import { resolveModel } from './ai-provider.js';
 import {
   STATS_RULE,
@@ -545,7 +545,7 @@ export function buildWritePrompt({
   return `Brand: ${brand?.name || 'Unknown'}
 Industry: ${brand?.industry || 'Not specified'}
 ${siteTypeLine(brand)}Description: ${brand?.description || 'N/A'}
-
+${brand?.standards ? `\n${brand.standards}\n` : ''}
 Page type: ${pageTypeFormat(draft.page_type)}
 ${tableLine(draft.page_type)}${namedLine(brand?.namedCompetitors)}Length: ${lengthLine(sources)}${now === null ? '' : ` ${lengthNow(now, sources.length, sources.lengthBand)}`}
 
@@ -706,7 +706,10 @@ export async function startDraftWriting({ draftId, brandId, input, rewrite = fal
   if (brandError) throw brandError;
   // The brand's rules (00450), read here: the prompts put them first.
   brand.rules = await readBrandRules(brandId);
-  brand.bannedPhrases = await readBannedPhrases(brandId);
+  // Its banned phrases, its plain "never" terms and its standards block (Settings › Content rules).
+  const standards = await readBrandStandards(brandId);
+  brand.bannedPhrases = standards.bannedPhrases;
+  brand.standards = standards.block;
   const modelId = contentWriteModelId();
   // Held on the budget now, for the run below: starts at once can't pass it.
   const budget = await reserveAiBudget(brand.organization_id, {

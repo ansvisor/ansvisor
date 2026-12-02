@@ -22170,6 +22170,26 @@
       "contentRules": {
         "title": "Regole dei contenuti",
         "description": "Cosa devono seguire gli agenti e la Chat quando scrivono per questo brand.",
+        "voice": {
+          "label": "Voce del marchio",
+          "placeholder": "Calda, semplice e sicura. Frasi brevi. Dare del «tu» al lettore.",
+          "hint": "Tono e stile, in poche frasi, fino a {maxVoice} caratteri. Gli agenti scrivono con questa voce."
+        },
+        "always": {
+          "label": "Sempre",
+          "placeholder": "Citare Acme Weave quando si parla di tessuti",
+          "hint": "Un'istruzione breve per riga, fino a {max}. Gli agenti le seguono in ogni brief e bozza; non vengono controllate dopo."
+        },
+        "never": {
+          "label": "Mai",
+          "placeholder": "Non nominare né linkare mai altri marchi di moda",
+          "hint": "Una per riga, fino a {max}. Una parola o un nome semplice (fino a tre parole) viene controllato come una frase vietata; un'istruzione più lunga guida solo l'agente."
+        },
+        "signatureTerms": {
+          "label": "Termini distintivi",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Uno per riga, fino a {max}. I termini e i nomi di prodotto del marchio, che gli agenti preferiscono alle parole generiche."
+        },
         "bannedPhrases": {
           "label": "Frasi vietate",
           "placeholder": "più economico\ngarantito",
@@ -22195,6 +22215,7 @@
         "error": {
           "invalid": "Controlla gli elenchi: un dominio sembra non corretto o una frase è troppo lunga.",
           "too_many": "Ciascun elenco può contenere fino a {max} elementi.",
+          "too_many_standards": "Sempre, Mai e Termini distintivi accettano fino a {maxStandards} voci ciascuno.",
           "forbidden": "Solo un Amministratore o un Gestore può modificare le regole dei contenuti.",
           "failed": "Impossibile salvare le regole dei contenuti. Riprova."
         }

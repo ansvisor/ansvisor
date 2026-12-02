@@ -22170,6 +22170,26 @@
       "contentRules": {
         "title": "Contentregels",
         "description": "Waar agents en Chat zich aan moeten houden wanneer ze voor dit merk schrijven.",
+        "voice": {
+          "label": "Merkstem",
+          "placeholder": "Warm, helder en zelfverzekerd. Korte zinnen. Spreek de lezer aan met \"je\".",
+          "hint": "Toon en stijl, in een paar zinnen, tot {maxVoice} tekens. Agents schrijven in deze stem."
+        },
+        "always": {
+          "label": "Altijd",
+          "placeholder": "Noem Acme Weave als het onderwerp stof is",
+          "hint": "Eén korte instructie per regel, tot {max}. Agents volgen ze in elke brief en elk concept; ze worden achteraf niet gecontroleerd."
+        },
+        "never": {
+          "label": "Nooit",
+          "placeholder": "Noem of link nooit andere modemerken",
+          "hint": "Eén per regel, tot {max}. Een gewoon woord of naam (tot drie woorden) wordt ook gecontroleerd als een verboden zin; een langere instructie stuurt alleen de agent."
+        },
+        "signatureTerms": {
+          "label": "Eigen termen",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Eén per regel, tot {max}. De eigen termen en productnamen van het merk, die agents verkiezen boven algemene woorden."
+        },
         "bannedPhrases": {
           "label": "Verboden zinnen",
           "placeholder": "goedkoopste\ngegarandeerd",
@@ -22195,6 +22215,7 @@
         "error": {
           "invalid": "Controleer de lijsten: een domein klopt niet, of een zin is te lang.",
           "too_many": "Elke lijst bevat maximaal {max} items.",
+          "too_many_standards": "Altijd, Nooit en Eigen termen bevatten elk tot {maxStandards} items.",
           "forbidden": "Alleen een Beheerder of een Manager kan contentregels wijzigen.",
           "failed": "Kon de contentregels niet opslaan. Probeer het opnieuw."
         }

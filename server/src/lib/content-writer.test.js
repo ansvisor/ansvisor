@@ -1683,6 +1683,21 @@ describe('the write prompt', () => {
     expect(prompt(undefined)).not.toContain('Never use these phrases');
   });
 
+  it('puts the brand’s standards in the prompt when it has some', () => {
+    const prompt = (standards) =>
+      buildWritePrompt({
+        brand: { ...brand, standards },
+        draft: draftRow(),
+        brief: 'No brief.',
+        input: { sources: { length: 3000 }, rules: [], textRules: [] },
+      });
+    expect(prompt("The brand's standards. x:\nVoice and style: Warm.")).toContain(
+      'Voice and style: Warm.',
+    );
+    expect(prompt('')).not.toContain("The brand's standards");
+    expect(prompt(undefined)).not.toContain("The brand's standards");
+  });
+
   it('names the brand’s site type once Quality’s phase 2 is live (CE-056)', () => {
     const write = (phase) => {
       vi.stubEnv('CONTENT_QUALITY_PHASE', phase);

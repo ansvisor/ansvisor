@@ -1776,7 +1776,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "sections": [
         {
           "heading": null,
@@ -1917,6 +1917,10 @@
         {
           "heading": "Content rules",
           "text": "A brand's **Content rules** card, under **General** in the brand's settings, holds what Chat and the agents must follow when they write for it. Admins and Managers change it; others read it.\n\n**Banned phrases** are words or phrases the brand never uses, one per line. A draft that has one, as a whole word or phrase in any case, isn't saved: Chat is told which, rewrites those sentences and saves again. Reports and answers aren't checked; Chat is only told the list. In the Content Editor, the **Rules** tab checks the page against them as you write, and the Content Agent's suggestions never add one.\n\n**Blocked domains** are never suggested as link sources or cited. **Allowed domains** are preferred sources. Turn on **Only cite these domains** and link and source suggestions stay on the allowed domains and the brand's own site."
+        },
+        {
+          "heading": "Brand standards",
+          "text": "**Brand voice**, **Always**, **Never** and **Signature terms** are the brand's standards, and Chat follows them in everything it writes. A plain word or name under **Never** is checked like a banned phrase. **Always** and **Brand voice** guide Chat only; nothing checks them afterward. Admins and Managers change them in the **Content rules** card."
         },
         {
           "heading": "Open a web page",
@@ -3920,7 +3924,7 @@
         "let the agent fix the page"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-02",
       "sections": [
         {
           "heading": null,
@@ -3949,6 +3953,10 @@
         {
           "heading": "Your brand's banned phrases",
           "text": "When a brand has banned phrases in the **Content rules** of its settings, the **Style** group adds **Avoid your brand's banned phrases**, on unless you turn it off for a draft. It lists the ones on the page, as whole words in any case: **Fix** asks the Content Agent to say them in other words, its suggestions never add one, its rewrites are checked for them, and **Before you publish** asks you to fix them first."
+        },
+        {
+          "heading": "Your brand's standards",
+          "text": "The **Content rules** card in a brand's settings also holds the brand's standards: **Brand voice** (tone and style), **Always** and **Never** (short instructions, one per line) and **Signature terms** (the brand's own terms and product names, which the agent prefers to generic words). The brief, the written page and the Content Agent's suggestions all follow them.\n\n**Always** and **Brand voice** guide the agent only; nothing checks them afterward. A plain word or name under **Never** (up to three words) is checked like a banned phrase. A longer instruction, such as \"Never name other brands\", guides the agent only. Admins and Managers change them; others read them."
         },
         {
           "heading": "Fix open rules",

@@ -12,7 +12,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { getContentRules, updateContentRules } from '@/lib/actions/brand-content-rules';
-import { MAX_RULE_ITEMS, type ContentRules } from '@/lib/content/content-rules';
+import {
+  MAX_RULE_ITEMS,
+  MAX_STANDARD_ITEMS,
+  MAX_STANDARD_LENGTH,
+  MAX_VOICE_LENGTH,
+  type ContentRules,
+} from '@/lib/content/content-rules';
 
 const lines = (text: string) =>
   text
@@ -35,6 +41,10 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
   const [blocked, setBlocked] = useState('');
   const [allowed, setAllowed] = useState('');
   const [only, setOnly] = useState(false);
+  const [always, setAlways] = useState('');
+  const [never, setNever] = useState('');
+  const [voice, setVoice] = useState('');
+  const [terms, setTerms] = useState('');
 
   useEffect(() => {
     let live = true;
@@ -45,6 +55,10 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
         setBlocked(rules.blockedDomains.join('\n'));
         setAllowed(rules.allowedDomains.join('\n'));
         setOnly(rules.onlyAllowedDomains);
+        setAlways(rules.always.join('\n'));
+        setNever(rules.never.join('\n'));
+        setVoice(rules.voice);
+        setTerms(rules.signatureTerms.join('\n'));
       }
       setLoaded(true);
     });
@@ -61,14 +75,29 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
         blockedDomains: lines(blocked),
         allowedDomains: lines(allowed),
         onlyAllowedDomains: only,
+        always: lines(always),
+        never: lines(never),
+        voice: voice.trim(),
+        signatureTerms: lines(terms),
       } satisfies ContentRules);
       if ('error' in res) {
-        toast.error(t(`error.${res.error}`, { max: MAX_RULE_ITEMS }));
+        toast.error(
+          t(`error.${res.error}`, {
+            max: MAX_RULE_ITEMS,
+            maxStandards: MAX_STANDARD_ITEMS,
+            maxLength: MAX_STANDARD_LENGTH,
+            maxVoice: MAX_VOICE_LENGTH,
+          }),
+        );
         return;
       }
       setPhrases(res.rules.bannedPhrases.join('\n'));
       setBlocked(res.rules.blockedDomains.join('\n'));
       setAllowed(res.rules.allowedDomains.join('\n'));
+      setAlways(res.rules.always.join('\n'));
+      setNever(res.rules.never.join('\n'));
+      setVoice(res.rules.voice);
+      setTerms(res.rules.signatureTerms.join('\n'));
       toast.success(t('saved'));
     } catch (err) {
       console.error('Failed to save the content rules:', err);
@@ -79,7 +108,7 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
   };
 
   const readOnly = !canManage || !loaded || saving;
-  const field = (id: string, value: string, set: (v: string) => void) => (
+  const field = (id: string, value: string, set: (v: string) => void, max = MAX_RULE_ITEMS) => (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{t(`${id}.label`)}</Label>
       <Textarea
@@ -87,11 +116,14 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
         rows={4}
         value={value}
         readOnly={!canManage}
+        maxLength={id === 'voice' ? MAX_VOICE_LENGTH : undefined}
         disabled={!loaded || saving}
         placeholder={t(`${id}.placeholder`)}
         onChange={(e) => set(e.target.value)}
       />
-      <p className="text-xs text-muted-foreground">{t(`${id}.hint`, { max: MAX_RULE_ITEMS })}</p>
+      <p className="text-xs text-muted-foreground">
+        {t(`${id}.hint`, { max, maxLength: MAX_STANDARD_LENGTH, maxVoice: MAX_VOICE_LENGTH })}
+      </p>
     </div>
   );
 
@@ -105,6 +137,10 @@ export function ContentRulesCard({ brandId }: { brandId: string }) {
         <CardDescription>{t('description')}</CardDescription>
       </CardHeader>
       <CardContent className="min-w-0 space-y-5">
+        {field('voice', voice, setVoice)}
+        {field('always', always, setAlways, MAX_STANDARD_ITEMS)}
+        {field('never', never, setNever, MAX_STANDARD_ITEMS)}
+        {field('signatureTerms', terms, setTerms, MAX_STANDARD_ITEMS)}
         {field('bannedPhrases', phrases, setPhrases)}
         {field('blockedDomains', blocked, setBlocked)}
         {field('allowedDomains', allowed, setAllowed)}

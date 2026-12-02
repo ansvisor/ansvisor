@@ -22118,6 +22118,26 @@
       "contentRules": {
         "title": "内容规则",
         "description": "Agent 和 Chat 在为此品牌撰写内容时必须遵循的规则。",
+        "voice": {
+          "label": "品牌语气",
+          "placeholder": "温暖、平实、自信。短句。以“您”称呼读者。",
+          "hint": "用几句话描述语气和风格，最多 {maxVoice} 个字符。智能体会用这种语气写作。"
+        },
+        "always": {
+          "label": "始终",
+          "placeholder": "主题涉及面料时提到 Acme Weave",
+          "hint": "每行一条简短指令，最多 {max} 条。智能体在每份简报和草稿中都会遵守，之后不会再检查。"
+        },
+        "never": {
+          "label": "绝不",
+          "placeholder": "绝不提及或链接其他时尚品牌",
+          "hint": "每行一条，最多 {max} 条。简单的词或名称（最多三个词）会像禁用短语一样被检查；较长的指令只用于引导智能体。"
+        },
+        "signatureTerms": {
+          "label": "品牌专有术语",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "每行一条，最多 {max} 条。品牌自己的术语和产品名，智能体会优先使用，而不是通用词。"
+        },
         "bannedPhrases": {
           "label": "禁用词语",
           "placeholder": "最便宜\n百分之百保证",
@@ -22143,6 +22163,7 @@
         "error": {
           "invalid": "请检查列表：域名格式有误，或短语过长。",
           "too_many": "每个列表最多容纳 {max} 项。",
+          "too_many_standards": "“始终”“绝不”“品牌专有术语”每项最多 {maxStandards} 条。",
           "forbidden": "只有管理员或经理才能更改内容规则。",
           "failed": "无法保存内容规则。请重试。"
         }

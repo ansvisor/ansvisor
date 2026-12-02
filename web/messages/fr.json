@@ -22174,6 +22174,26 @@
       "contentRules": {
         "title": "Règles de Contenu",
         "description": "Ce que les agents et le Chat doivent respecter lorsqu'ils rédigent pour cette marque.",
+        "voice": {
+          "label": "Voix de la marque",
+          "placeholder": "Chaleureuse, simple et assurée. Phrases courtes. S'adresser au lecteur avec « vous ».",
+          "hint": "Ton et style, en quelques phrases, jusqu'à {maxVoice} caractères. Les agents écrivent dans cette voix."
+        },
+        "always": {
+          "label": "Toujours",
+          "placeholder": "Mentionner Acme Weave quand le sujet est le tissu",
+          "hint": "Une courte consigne par ligne, jusqu'à {max}. Les agents les suivent dans chaque brief et brouillon ; elles ne sont pas vérifiées ensuite."
+        },
+        "never": {
+          "label": "Jamais",
+          "placeholder": "Ne jamais citer ni lier d'autres marques de mode",
+          "hint": "Une par ligne, jusqu'à {max}. Un mot ou un nom simple (jusqu'à trois mots) est aussi vérifié comme une expression interdite ; une consigne plus longue guide seulement l'agent."
+        },
+        "signatureTerms": {
+          "label": "Termes propres",
+          "placeholder": "Acme Weave\nA.12",
+          "hint": "Un par ligne, jusqu'à {max}. Les termes et noms de produits de la marque, que les agents préfèrent aux mots génériques."
+        },
         "bannedPhrases": {
           "label": "Expressions interdites",
           "placeholder": "le moins cher\ngaranti",
@@ -22199,6 +22219,7 @@
         "error": {
           "invalid": "Vérifiez les listes : un domaine semble incorrect ou une expression est trop longue.",
           "too_many": "Chaque liste peut contenir jusqu'à {max} éléments.",
+          "too_many_standards": "Toujours, Jamais et Termes propres acceptent chacun jusqu'à {maxStandards} éléments.",
           "forbidden": "Seul un Administrateur ou un Gestionnaire peut modifier les règles de Contenu.",
           "failed": "Impossible d'enregistrer les règles de Contenu. Réessayez."
         }
