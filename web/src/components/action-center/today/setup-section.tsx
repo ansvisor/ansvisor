@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
@@ -17,27 +17,38 @@ import {
   skipGettingStarted,
   startGettingStarted,
 } from '@/lib/actions/getting-started';
-import { hideCard } from '@/lib/actions/user-brand-state';
+import { hideCard, showCard } from '@/lib/actions/user-brand-state';
 import { isCardHidden } from '@/lib/user-brand-state';
 import type { GettingStartedStatus, GettingStartedStep } from '@/lib/getting-started/steps';
 import { Button } from '@/components/ui/button';
 import { TodaySection } from './today-parts';
 import { useTodayPart, type TodayVisit } from './use-today';
 
-/** Steps the card lists at a time; Show all steps lists the 7. */
+/** Steps the card lists at a time; Show all steps lists them all. */
 const NEXT_STEPS = 2;
 
 /** The card a person hides for themselves: user_brand_state.hidden (00529). */
 const SETUP_CARD = 'setup';
 
+/** Brings a hidden "Finish setting up" back, with how many steps are left. */
+export interface SetupReopen {
+  left: number;
+  reopen: () => void;
+}
+
 /**
  * Finish setting up on Action Center › Today: the 7 set-up
  * steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search
- * Console and Analytics), worked out from the brand's data, so the steps a
- * brand already did count. The next 2 open steps with how long each takes,
- * Show all steps and Hide; gone at 7 of 7. Hide skips Getting started for
+ * Console and Analytics, and an online store's product feed), worked out
+ * from the brand's data, so the steps a brand already did count. The next 2
+ * open steps with how long each takes, Show all steps and Hide; gone once
+ * all are done. Hide skips Getting started for
  * the brand when an admin or manager hides it, and hides the card for the
  * person otherwise (or when the brand can't be changed: read-only, demo).
+ * While it is hidden with steps left, `onReopen` gets a way to bring it
+ * back (Today's header link "Getting started · 3 steps left"): it shows the
+ * person's card again and, for an admin or manager, runs Getting started
+ * for the brand again. A brand's skip that the person can't undo offers none.
  * A brand added beside others asks its admins and managers first, as
  * Actions did ("Run Getting started for this brand?"). Every brand with
  * steps left sees it, unless Getting started was skipped before. Read
@@ -49,6 +60,7 @@ export function SetupSection({
   brandName,
   visit,
   onDone,
+  onReopen,
 }: {
   brandId: string;
   /** The steps' read, started with Today's others; null until the day is known. */
@@ -57,6 +69,8 @@ export function SetupSection({
   visit: TodayVisit;
   /** Steps done, for today_viewed. */
   onDone?: (done: number | null) => void;
+  /** While the card is hidden with steps left and the person can bring it back; else null. */
+  onReopen?: (reopen: SetupReopen | null) => void;
 }) {
   const t = useTranslations('actionCenter.today.setup');
   const tAsk = useTranslations('actionCenter.gettingStarted.secondBrand');
@@ -64,7 +78,12 @@ export function SetupSection({
   const { canManage } = useUserRole();
   const [version, setVersion] = useState(0);
   const [expanded, setExpanded] = useState(false);
-  const [hiddenNow, setHiddenNow] = useState<string | null>(null);
+  // Hidden or brought back during this visit, before the person's state is read again.
+  const [hiddenNow, setHiddenNow] = useState<{
+    brandId: string;
+    by: 'brand' | 'person';
+  } | null>(null);
+  const [shownNow, setShownNow] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useTodayPart(read, () => getGettingStarted(brandId), version);
 
@@ -75,9 +94,49 @@ export function SetupSection({
   }, [done, onDone]);
 
   const state = visit.state;
-  const hidden = hiddenNow === brandId || (state ? isCardHidden(state.hidden, SETUP_CARD) : false);
+  const hiddenHere = hiddenNow?.brandId === brandId ? hiddenNow.by : null;
+  const personHidden =
+    hiddenHere === 'person' ||
+    (shownNow !== brandId && state ? isCardHidden(state.hidden, SETUP_CARD) : false);
+  // A brand's skip undone here shows the card at once, while the steps read again.
+  const brandSkipped = hiddenHere === 'brand' || (Boolean(status?.skipped) && shownNow !== brandId);
+  const hidden = personHidden || brandSkipped;
+  const left = status ? status.total - status.done : 0;
+  // Only what the person can undo: a brand's skip is an admin's or manager's.
+  const reopenable =
+    Boolean(status) && state !== undefined && hidden && left > 0 && (!brandSkipped || canManage);
+
+  const reopen = async () => {
+    setBusy(true);
+    try {
+      if (brandSkipped) await startGettingStarted(brandId);
+      if (personHidden) {
+        const shown = await showCard(brandId, SETUP_CARD);
+        if (!shown.ok) throw new Error('not shown');
+      }
+      track('today_setup_reopened', { by: brandSkipped ? 'brand' : 'person' });
+      setHiddenNow(null);
+      setShownNow(brandId);
+      if (brandSkipped) setVersion((v) => v + 1);
+    } catch (err) {
+      toast.error(serverError(err, t('reopenFailed')));
+    } finally {
+      setBusy(false);
+    }
+  };
+  // The header's link calls the latest reopen, with this render's state.
+  const reopenRef = useRef(reopen);
+  useEffect(() => {
+    reopenRef.current = reopen;
+  });
+  useEffect(() => {
+    if (!onReopen) return;
+    onReopen(reopenable && !busy ? { left, reopen: () => void reopenRef.current() } : null);
+  }, [onReopen, reopenable, busy, left]);
+  useEffect(() => (onReopen ? () => onReopen(null) : undefined), [onReopen]);
+
   // Shown once both the steps and the person's state are read, so it never flickers away.
-  if (!status || state === undefined || hidden || status.skipped) return null;
+  if (!status || state === undefined || hidden) return null;
   if (status.done >= status.total) return null;
 
   const hide = async () => {
@@ -97,7 +156,7 @@ export function SetupSection({
         if (!kept.ok) throw new Error('not kept');
       }
       track('today_setup_hidden', { by });
-      setHiddenNow(brandId);
+      setHiddenNow({ brandId, by });
     } catch (err) {
       toast.error(serverError(err, t('hideFailed')));
     } finally {

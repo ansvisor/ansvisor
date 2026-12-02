@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Ihr Workspace ist schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern einen Tarif.",
       "payment_failed": "Ihre letzte Zahlung ist fehlgeschlagen, daher ist Ihr Workspace schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern eine Aktualisierung der Zahlungsmethode.",
-      "trial": "Ihre Marke wird noch nicht getrackt. {offer, select, both {Starten Sie eine kostenlose {days}-tägige Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} other {Starten Sie eine kostenlose {days}-tägige Testversion.}}",
+      "trial": "Ihre Marke wird noch nicht getrackt. {offer, select, both {Starten Sie eine {days}-tägige kostenlose Testversion oder kaufen Sie jetzt: Ihr erster bezahlter Monat ist so oder so 50 % günstiger.} other {Starten Sie eine kostenlose {days}-tägige Testversion.}}",
       "seePlans": "Tarife ansehen"
     },
     "dialog": {
@@ -424,7 +424,7 @@
       "readBrandFacts": "Erneutes Einlesen der Brand Facts erfordert ein kostenpflichtiges Abo",
       "renameOrganization": "Das Umbenennen der Organisation erfordert ein kostenpflichtiges Abo",
       "saveWhiteLabel": "Das Ändern des White-Labels erfordert ein kostenpflichtiges Abo",
-      "changeClientLogo": "Das Ändern des Kundenlogos erfordert ein kostenpflichtiges Abo",
+      "changeClientLogo": "Das Ändern des Markenlogos erfordert ein kostenpflichtiges Abo",
       "inviteMembers": "Das Einladen von Mitgliedern erfordert ein kostenpflichtiges Abo",
       "resendInvitations": "Das erneute Senden von Einladungen erfordert ein kostenpflichtiges Abo",
       "changeRoles": "Das Ändern von Rollen erfordert ein kostenpflichtiges Abo",
@@ -543,7 +543,12 @@
       "title": "Wählen Sie Ihre Prompts",
       "intro": "Markieren Sie die Fragen, die Sie erfassen möchten: Einige aus jedem Thema sind bereits ausgewählt. Sobald das Tracking beginnt, stellt Ansvisor diese täglich auf den KI-Plattformen. Fügen Sie unter jedem Thema eigene hinzu.",
       "count": "{picked} von {total, plural, one {# Prompt} other {# Prompts}} ausgewählt",
-      "topicCount": "{picked} von {total} ausgewählt"
+      "topicCount": "{picked} von {total} ausgewählt",
+      "selectAll": "Alle auswählen",
+      "clear": "Auswahl aufheben",
+      "selectAllRoom": "„Alle auswählen“ markiert bis zu {room, plural, one {# Prompt} other {# Prompts}} – so viel Platz ist noch in Ihrem Tarif.",
+      "selectTopic": "Alle auswählen: {topic}",
+      "clearTopic": "Auswahl aufheben: {topic}"
     },
     "competitors": {
       "continue": "Mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} fortfahren",
@@ -610,11 +615,13 @@
       "label": "Startoption",
       "trial": "{days}-tägige Testversion",
       "month": "Monatlich",
-      "year": "Jährlich",
-      "demo": "Demo <note>· keine Kreditkarte</note>"
+      "monthOffer": "{discount} Rabatt im 1. Monat",
+      "year": "Jährlich"
     },
     "dueToday": "Heute fällig",
+    "orStartNow": "Oder jetzt starten: heute {price} mit {code}",
     "freeUntil": "Kostenlos bis {date}, danach {price}/Monat",
+    "freeUntilOffer": "Kostenlos bis {date}, dann {first} für den ersten Monat ({code}), danach {price}/Monat",
     "trustLine": "<part>Sicherer Checkout mit Stripe</part> · <part>Jederzeit kündbar</part>",
     "haveCode": "Haben Sie einen Code?",
     "showDetails": "Tarifdetails anzeigen",
@@ -623,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. {offer, select, both {Starten Sie eine {days}-tägige kostenlose Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} trial {Starten Sie eine {days}-tägige kostenlose Testversion.} discount {Erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} other {Wählen Sie einen Tarif, um ihn für Ihre eigene Marke zu nutzen.}}",
-      "textFor": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. {offer, select, both {Starten Sie das Tracking für <b>{ownBrand}</b> mit einer {days}-tägigen kostenlosen Testversion oder erhalten Sie 50 % Rabatt auf Ihren ersten Monat.} trial {Starten Sie das Tracking für <b>{ownBrand}</b> mit einer {days}-tägigen kostenlosen Testversion.} discount {Erhalten Sie 50 % Rabatt auf Ihren ersten Monat beim Tracking von <b>{ownBrand}</b>.} other {Wählen Sie einen Tarif, um <b>{ownBrand}</b> zu tracken.}}",
-      "textPlanActive": "Sie erkunden <b>{brand}</b>, eine Demo-Marke mit Beispieldaten. Hier wird nichts ausgeführt und keine KI genutzt.",
+      "title": "Das sind Beispieldaten. Probieren Sie es mit Ihrer eigenen Marke aus.",
+      "titleFor": "Das sind Beispieldaten. Probieren Sie es mit <b>{ownBrand}</b> aus.",
+      "offer": "{offer, select, both {{days} Tage kostenlos · dann 50 % Rabatt auf Ihren ersten Monat} trial {{days} Tage kostenlos} discount {50 % Rabatt auf Ihren ersten Monat} other {Wählen Sie einen Tarif, um es für Ihre eigene Marke zu nutzen.}}",
+      "titlePlanActive": "Das sind Beispieldaten. Hier läuft nichts und es wird keine KI genutzt.",
+      "startTrial": "Kostenlos testen",
+      "getDiscount": "50 % Rabatt sichern",
       "switchToOwnBrand": "Zu Ihrer Marke wechseln",
       "switchToBrand": "Zu {brand} wechseln"
     },
@@ -640,12 +650,6 @@
       "failed": "Demo-Marke konnte nicht geöffnet werden. Versuchen Sie es erneut."
     },
     "onboarding": {
-      "title": "Erkunden Sie eine Beispielmarke",
-      "badge": "{demoBrand} · Beispieldaten",
-      "body": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten, nicht <b>{brand}</b>. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. {named, select, yes {{brand}} other {Ihre Marke}} bleibt gespeichert, und das Tracking beginnt, sobald Sie einen Tarif wählen. Keine Kreditkarte erforderlich.",
-      "bodyNoBrand": "Sie erkunden <b>{demoBrand}</b>, eine fiktive Marke mit Beispieldaten. Sie können jede Seite öffnen, aber dort wird nichts ausgeführt oder geändert. Wenn Sie einen Tarif wählen, richten Sie Ihre eigene Marke ein und das Tracking beginnt. Keine Kreditkarte erforderlich.",
-      "yourBrand": "Ihre Marke",
-      "cta": "Beispielmarke erkunden",
       "notReady": "Noch nicht bereit für eine Kreditkarte? <link>Zuerst eine Beispielmarke erkunden →</link>"
     },
     "seeTheDemo": "Demo ansehen",
@@ -665,7 +669,7 @@
       },
       "usual": "Beim ersten Mal dauert dies einige Sekunden.",
       "slow": "Das dauert länger als gewöhnlich.",
-      "ready": "Bereit. Prompts werden geöffnet…",
+      "ready": "Bereit. Die Demo wird geöffnet…",
       "failed": "Die Demo konnte nicht vorbereitet werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "stuck": "Die Demo ist bereit, aber ihre Seite hat sich nicht geöffnet. Öffnen Sie sie erneut oder schließen Sie dies und versuchen Sie es später.",
       "open": "Demo öffnen",
@@ -680,7 +684,10 @@
     "minutesLeft": "~{minutes} Min.",
     "hoursLeft": "{hours, plural, one {~# Stunde} other {~# Stunden}}",
     "fillsIn": "Dies wird ausgefüllt, sobald das Tracking abgeschlossen ist.",
-    "ready": "Ihre ersten Ergebnisse sind bereit"
+    "ready": "Ihre ersten Ergebnisse sind bereit",
+    "moreArriving": "Neue Antworten treffen ein",
+    "moreQueued": "Ihr Tracking beginnt, sobald es an der Reihe ist",
+    "updates": "Die Zahlen hier werden aktualisiert, sobald das Tracking abgeschlossen ist."
   },
   "managersOnly": {
     "suggestPrompts": "Bitten Sie einen Administrator oder Manager, Prompt-Vorschläge zu generieren.",
@@ -748,7 +755,17 @@
     "sourceCompetitors": "Mitbewerber",
     "sourceThirdParty": "Drittanbieter",
     "all": "Alle",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count} Std.",
+      "days": "{count} T."
+    },
+    "rangePhrase": {
+      "hours": "letzte {count, plural, one {Stunde} other {# Stunden}}",
+      "days": "letzte {count, plural, one {Tag} other {# Tage}}",
+      "selected": "gewählter Zeitraum",
+      "all": "gesamter Zeitraum"
+    }
   },
   "nav": {
     "overview": "Übersicht",
@@ -816,6 +833,12 @@
     "groupMore": "Weitere Apps",
     "pillSignIn": "Anmelden",
     "pillApiKey": "API-Schlüssel",
+    "connectedNow": "Jetzt verbunden",
+    "manage": "Verwalten",
+    "lastUsed": "Zuletzt verwendet {date}",
+    "notUsed": "Noch nicht verwendet",
+    "pillConnected": "Verbunden",
+    "alreadyConnected": "{app} ist bereits verbunden ({access}). Folgen Sie diesen Schritten nur, um es auf einem anderen Gerät oder Konto zu verbinden.",
     "claudeSub": "Web, Desktop, Mobil und Claude Code",
     "chatgptSub": "Als benutzerdefinierter Connector, sofern Ihr Plan es erlaubt",
     "otherName": "Andere MCP-Clients",
@@ -936,7 +959,8 @@
       "agentWorking": "wird gerade ausgeführt",
       "agentNeedsOk": "wartet auf Ihre Freigabe",
       "agentRunFailed": "sein letzter Durchlauf ist fehlgeschlagen"
-    }
+    },
+    "waitingForAnswers": "Gesendet · Antworten stehen aus"
   },
   "pageDots": {
     "reasons": {
@@ -1203,7 +1227,8 @@
           "prompts": "3 Min.",
           "gsc": "2 Min.",
           "ga": "2 Min.",
-          "snippet": "5 Min."
+          "snippet": "5 Min.",
+          "feed": "3 Min."
         },
         "state": {
           "new": "Zu erledigen",
@@ -1217,6 +1242,9 @@
         "hideHintBrand": "Blendet die Einrichtungsschritte für alle bei dieser Marke aus. Bereits abgeschlossene Schritte bleiben erhalten.",
         "hideHintPerson": "Blendet diese Karte für Sie aus. Bereits abgeschlossene Schritte bleiben erhalten.",
         "hideFailed": "Konnte nicht ausgeblendet werden. Versuchen Sie es erneut.",
+        "reopen": "Erste Schritte · {count, plural, one {# Schritt offen} other {# Schritte offen}}",
+        "reopenHint": "Zeigt die Einrichtungsschritte wieder an.",
+        "reopenFailed": "Konnte nicht angezeigt werden. Versuchen Sie es erneut.",
         "askFailed": "Konnte nicht gespeichert werden. Versuchen Sie es erneut."
       },
       "firstDay": {
@@ -3252,6 +3280,21 @@
             "Kopieren Sie den Code",
             "Fügen Sie ihn in den Head-Bereich Ihrer Website ein",
             "Veröffentlichen Sie die Website. Wir erkennen den ersten Besuch"
+          ]
+        },
+        "feed": {
+          "title": "Produkt-Feed hinzufügen",
+          "summary": "Eine Feed-URL, eine Datei oder Ihr Shop.",
+          "open": "Produkt-Feed hinzufügen",
+          "doneWhen": "Katalog synchronisiert",
+          "why": [
+            "KI-Antworten empfehlen Produkte. Wir verfolgen Ihre.",
+            "Shopping-Prompts entstehen aus Ihren Kategorien und Top-Produkten."
+          ],
+          "how": [
+            "Öffnen Sie den Produktkatalog",
+            "Fügen Sie eine Feed-URL hinzu, laden Sie eine Datei hoch oder verbinden Sie Ihren Shop",
+            "Wir synchronisieren ihn. Erledigt, sobald die erste Synchronisierung klappt"
           ]
         },
         "visibility": {
@@ -10145,7 +10188,7 @@
     "cancel": "Abbrechen",
     "auditsLeft": "verbleibende Audits diesen Monat",
     "siteTrust": {
-      "title": "Website-Vertrauen {score}/5",
+      "title": "Website-Vertrauen {score}/{outOf}",
       "titleLoading": "Website-Vertrauen",
       "description": "Von den Seiten Ihrer Website ausgelesen. Zählt für das Vertrauen in der Qualität des Content-Editors, nicht für dieses Audit-Ergebnis.",
       "checkAgain": "Erneut prüfen",
@@ -10158,6 +10201,7 @@
       "missingLabel": "fehlt",
       "notAnswered": "Ihre Website hat nicht geantwortet; erneute Prüfung in wenigen Minuten.",
       "notAnsweredLabel": "nicht ausgelesen",
+      "notCountedLabel": "zählt nicht",
       "open": "Öffnen",
       "openLabel": "{name} öffnen (neuer Tab)",
       "refreshFailed": "Konnte nicht erneut geprüft werden. Der obige Stand gilt weiterhin.",
@@ -10165,17 +10209,17 @@
         "about": {
           "name": "„Über uns“-Seite",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /about eine Seite hinzu, die beschreibt, wer Sie sind und was Sie tun."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, die beschreibt, wer Sie sind und was Sie tun."
         },
         "contact": {
           "name": "Kontaktseite",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /contact eine Seite hinzu, wie Sie zu erreichen sind."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, wie Sie zu erreichen sind."
         },
         "editorial": {
           "name": "Redaktionelle Richtlinien",
           "ok": "Auf Ihrer Website gefunden.",
-          "missing": "Fügen Sie unter /editorial-policy oder /how-we-review eine Seite hinzu, wie Sie Inhalte verfassen und prüfen."
+          "missing": "Fügen Sie unter {path} eine Seite hinzu, wie Sie Inhalte verfassen und prüfen."
         },
         "organizationSchema": {
           "name": "Organization-Schema auf der Startseite",
@@ -10185,8 +10229,8 @@
         "authorPages": {
           "name": "Autorenseiten",
           "ok": "{count, plural, one {Ihr Autor hat eine Seite.} other {Alle # Autoren haben eine Seite.}}",
-          "missing": "Keine Seite gefunden für: {names}. Fügen Sie für jeden eine hinzu, z. B. /authors/ihr-name.",
-          "noAuthors": "Fügen Sie Ihre Autoren unter Einstellungen › Autoren hinzu und anschließend eine Seite für jeden auf Ihrer Website."
+          "missing": "Keine Seite gefunden für: {names}. Fügen Sie für jeden eine hinzu, z. B. {path}.",
+          "noAuthors": "Für diese Marke sind keine Autoren festgelegt, daher zählt dies nicht. Wählen Sie ihren Standardautor unter <link>Einstellungen › Autoren</link>."
         }
       }
     },
@@ -11021,7 +11065,9 @@
     "compare": {
       "hint": "Änderungen vergleichen nur Prompts, die in beiden Zeiträumen getrackt wurden",
       "newExcluded": "{count, plural, one {# neuer Prompt ausgeschlossen} other {# neue Prompts ausgeschlossen}}",
-      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}"
+      "newIncluded": "{count, plural, one {enthält # neuen Prompt} other {enthält # neue Prompts}}",
+      "firstMeasurement": "Erste Messung · kein früherer Zeitraum zum Vergleich",
+      "firstMeasurementHint": "Veränderungen erscheinen, sobald ein früherer Zeitraum Antworten zum Vergleich hat."
     },
     "kpi": {
       "sectionLabel": "Wichtigste Kennzahlen",
@@ -11228,7 +11274,41 @@
       "hours": "{n} Std.",
       "days": "{n} T."
     },
+    "firstMoves": {
+      "label": "Was zuerst zu tun ist",
+      "passLine": "Sie sind #{rank} von {count} · noch <b>{gap} Pkt.</b>",
+      "topLine": "Sie sind #1 von {count} · der nächste Rivale, {competitor}, liegt {gap} Pkt. zurück",
+      "since": "{period, select, day {Seit gestern} week {Seit letzter Woche} month {Seit letztem Monat} other {Seit dem Zeitraum davor}}",
+      "title": "Zuerst erledigen",
+      "source": "{period, select, day {Aus den heutigen Antworten} other {Aus den Antworten dieses Zeitraums}}",
+      "platformTitle": "Schließen Sie Ihre Lücke bei {platform}",
+      "platformWhy": "{platform} nennt Sie bei {you} der Prompts, {bestPlatform} bei {best} · Ihr Hebel für #{rank}",
+      "platformWhyRival": "{platform} nennt {competitor} bei {them} der Prompts, Sie bei {you} · Ihr Hebel für #{rank}",
+      "buildPlan": "Meinen Plan erstellen",
+      "topicTitle": "„{topic}“ gewinnen",
+      "topicWhy": "Sie {you} · {leader} {them} · Ihre größte Themenlücke",
+      "createContent": "Inhalt erstellen",
+      "createContentHint": "Schreibt einen Inhaltsvorschlag für dieses Thema aus den Antworten auf seine getrackten Prompts und daraus einen Entwurf der Seite.",
+      "trackTopicTitle": "Die Prompts zu „{topic}“ tracken",
+      "trackPromptTitle": "„{prompt}“ tracken",
+      "untracked": "{count, plural, one {# Prompt, den Sie nicht tracken} other {# Prompts, die Sie nicht tracken}}",
+      "hide": "Vorschläge ausblenden",
+      "show": "Vorschläge anzeigen",
+      "hideFailed": "Die Vorschläge konnten nicht ausgeblendet werden. Versuchen Sie es erneut.",
+      "showFailed": "Die Vorschläge konnten nicht angezeigt werden. Versuchen Sie es erneut."
+    },
     "opportunities": {
+      "draft": {
+        "writing": "Entwurf wird geschrieben…",
+        "ready": "Entwurf fertig",
+        "stillWriting": "Entwurf wird noch geschrieben",
+        "stillWritingWhy": "Der Content Agent schreibt weiter. Öffnen Sie den Entwurf, um zuzusehen.",
+        "failed": "Der Entwurf konnte nicht geschrieben werden",
+        "failedWhy": "Öffnen Sie ihn, um den Content Agent erneut zu starten.",
+        "notStarted": "Inhaltsvorschlag erstellt, aber kein Entwurf gestartet",
+        "notOwned": "Dieser Vorschlag ist für andere Websites, daher gibt es keine eigene Seite zum Entwerfen.",
+        "openSuggestion": "Vorschlag öffnen"
+      },
       "title": "Chancen",
       "seeAll": "Alle anzeigen",
       "listLabel": "Was als Nächstes getrackt werden sollte",
@@ -12596,6 +12676,7 @@
         "heading": "Dadurch würde mehr als eine Überschrift in die Überschrift eingefügt. Lehnen Sie dies ab und fügen Sie den Text selbst unter der Überschrift ein.",
         "links": "Links",
         "basedOn": "Basiert auf",
+        "replaces": "Vorschlag · ersetzt die durchgestrichenen Wörter darunter",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13995,7 +14076,7 @@
         "needsAuthor": "Wird bewertet, sobald die Seite einen Autor hat",
         "site": {
           "label": "Website-Vertrauen",
-          "score": "Website-Vertrauen {score}/5",
+          "score": "Website-Vertrauen {score}/{outOf}",
           "missing": "Fehlt: {checks}",
           "fix": "Im Site-Audit beheben"
         },
@@ -16676,7 +16757,7 @@
       "clearAllPartial": "{count, plural, one {# Vorschlag konnte} other {# Vorschläge konnten}} nicht verworfen werden. Versuchen Sie es erneut.",
       "clearAllFailed": "Vorschläge konnten nicht verworfen werden. Versuchen Sie es erneut.",
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}.",
         "tooltipPrice": "Eine Shopping-Frage aus der Kategorie „{category}“ Ihres Katalogs mit {products, plural, one {# Produkt} other {# Produkten}}, die meisten unter {price}.",
         "tooltipProduct": "Eine Käuferfrage zu „{product}“, einem der meistverkauften Produkte Ihres Katalogs oder einem, das in KI-Shopping-Antworten am häufigsten angezeigt wird.",
@@ -16819,6 +16900,9 @@
       "generateNew": "Neue Vorschläge erzeugen",
       "emptyTitle": "Gerade keine Vorschläge",
       "emptyBody": "Klicken Sie auf Aktualisieren, um neue Prompt-Ideen passend zu Ihrer Marke und den Wettbewerbsaktivitäten zu erzeugen.",
+      "firstListTitle": "Ihre ersten Vorschläge werden geschrieben",
+      "firstListBody": "Ansvisor erstellt Ihre erste Liste aus Ihrer Marke, Ihren Mitbewerbern und Ihren Daten. Das dauert etwa eine Minute.",
+      "firstListReady": "Ihre ersten Vorschläge sind fertig",
       "generate": "Vorschläge erzeugen",
       "source": "Quelle",
       "noMatch": "Kein Vorschlag passt zu diesem Filter.",
@@ -16827,7 +16911,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Ihr Katalog",
+        "badge": "Produktkatalog",
         "tooltip": "Vorschlag aus Ihrem Produktkatalog: eine Kategorie mit vorrätigen Produkten, die bisher von keinem Ihrer Themen abgedeckt wird.",
         "evidence": "Aus der Kategorie „{category}“ Ihres Katalogs: {inStock, plural, one {# Produkt} other {# Produkte}} auf Lager und bisher von keinem Thema abgedeckt."
       },
@@ -17198,7 +17282,7 @@
         "positions": "Wo KI-Antworten Ihre Marke über den {range} durchschnittlich nennen. Niedriger ist besser.",
         "volume": "Geschätzte monatliche KI-Suchanfragen für diesen Prompt als Spanne. Grau bei geringer Konfidenz; diese werden nach den übrigen sortiert.",
         "competition": "Google Ads-Wettbewerb für die zugehörigen Keywords: Niedrig, Mittel oder Hoch.",
-        "runs": "KI-Antworten, die über den {range} erfasst wurden. Ein Durchlauf entspricht der einmaligen Beantwortung dieses Prompts durch eine KI-Plattform.",
+        "runs": "Gesammelte Antworten ({range}): eine pro KI-Plattform bei jeder Abfrage des Prompts. 5 Plattformen einmal täglich = 5 pro Tag.",
         "added": "Wann dieser Prompt hinzugefügt wurde.",
         "lastRun": "Wann dieser Prompt zuletzt überprüft wurde."
       },
@@ -17206,6 +17290,10 @@
         "label": "{code} · Verbessern",
         "title": "Tab „Verbessern“ öffnen · {code} wird weiterhin getrackt",
         "aria": "{code} · Verbessern: Tab „Verbessern“ öffnen"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# Plattform} other {# Plattformen}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# Antwort} other {# Antworten}} von {platforms, plural, one {# Plattform} other {# Plattformen}}"
       }
     },
     "locations": {
@@ -17520,15 +17608,22 @@
       "platformsAnswered": "{count, plural, one {# Plattform} other {# Plattformen}} haben geantwortet"
     },
     "bulkImport": {
-      "intro": "Tragen Sie Ihre Prompts in <b>eine Spalte</b> ein, ein Prompt pro Zeile, untereinander. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen und den Standort der Marke; legen Sie Thema und Standort anschließend jeweils über „Bearbeiten“ in „Alle Prompts“ fest.",
+      "intro": "Fügen Sie Prompts ein, einen pro Zeile, oder nutzen Sie eine Datei mit den Prompts in <b>einer Spalte</b>, einem pro Zeile. Eine erste Zeile mit dem Titel <b>Prompt</b> wird als Kopfzeile gelesen (optional). Importierte Prompts verwenden die unter „Einzeln“ ausgewählten Plattformen, das hier gewählte Thema und den Standort der Marke; ändern Sie sie später über „Bearbeiten“ in „Alle Prompts“.",
       "drop": "Eine .xlsx- oder .csv-Datei hierher ziehen oder klicken, um sie auszuwählen",
       "perRow": "Ein Prompt pro Zeile · bis zu {max} Zeilen",
       "template": "Vorlage herunterladen",
+      "topic": "Thema",
+      "noTopic": "Kein Thema",
+      "fileLabel": "Datei hochladen",
+      "pasteLabel": "Prompts einfügen",
+      "pastePlaceholder": "Ein Prompt pro Zeile",
+      "pasteHint": "Bis zu {max} Zeilen",
       "chooseFile": "Wählen Sie eine .xlsx- oder .csv-Datei aus.",
       "unreadable": "Diese Datei konnte nicht gelesen werden. Prüfen Sie, ob es sich um eine gültige .xlsx- oder .csv-Datei handelt.",
       "counts": "<b>{valid} gültig</b> · {duplicates, plural, one {# Duplikat} other {# Duplikate}} · {errors, plural, one {# Fehler} other {# Fehler}}",
       "inUse": "· {used} / {max} Prompt-Standorte belegt",
       "truncated": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen. Teilen Sie größere Dateien auf.",
+      "truncatedLines": "Nur die ersten {max} Zeilen wurden gelesen; {more} weitere wurden ausgelassen.",
       "extraColumns": "Nur die Prompt-Spalte wird gelesen; die übrigen Spalten der Datei wurden ignoriert.",
       "noneImportable": "Es können keine Prompts importiert werden. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt.",
       "someImportable": "Nur {valid} von {total} Prompts werden importiert. Ihr {plan}-Tarif umfasst bis zu {max} Prompt-Standorte, davon sind {used} bereits belegt. Die übrigen {count, plural, one {# Prompt} other {# Prompts}} (ab Zeile {row}) werden nicht importiert.",
@@ -17568,12 +17663,6 @@
       "updateFailed": "Status konnte nicht aktualisiert werden"
     },
     "detail": {
-      "presets": {
-        "24h": "24 Std.",
-        "7d": "7 T.",
-        "30d": "30 T.",
-        "90d": "90 T."
-      },
       "unknownModel": "Unbekannt",
       "sentiment": {
         "positive": "positiv",
@@ -17822,7 +17911,8 @@
       "blurbs": {
         "gsc": "Sehen Sie Anfrage- und Impressionsdaten, um Prompts mit hohem Potenzial zu finden.",
         "ga": "Verstehen Sie Nutzerintention und -verhalten, um passende Prompts zu finden.",
-        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden."
+        "dataforseo": "Entdecken Sie Keyword- und SERP-Daten, um Content-Lücken zu finden.",
+        "catalog": "Finden Sie die Kauffragen zu Ihren Kategorien und meistverkauften Produkten."
       },
       "hide": "Datenquellen ausblenden",
       "title": "Intelligentere Prompt-Vorschläge aktivieren",
@@ -17833,6 +17923,8 @@
       "enabled": "Aktiv",
       "syncing": "Verbunden · erste Synchronisierung läuft",
       "mapProperty": "Property zuordnen",
+      "catalogName": "Produktkatalog",
+      "addFeed": "Feed hinzufügen",
       "connect": "Verbinden"
     },
     "volumeChart": {
@@ -18264,6 +18356,8 @@
     "trackedCompetitors": "Beobachtete Mitbewerber",
     "selectToCompare": "Wählen Sie einen Mitbewerber aus, um einen direkten Vergleich zu sehen.",
     "windowLastDays": "{days, plural, one {Die Werte decken den letzten Tag ab.} other {Die Werte decken die letzten # Tage ab.}}",
+    "windowLatestRun": "Scores beziehen sich auf die letzten 24 Stunden: Ihren letzten Tracking-Lauf.",
+    "seeOnVisibility": "Diesen Zeitraum in Sichtbarkeit öffnen",
     "windowAllTime": "Scores beziehen sich auf den gesamten erfassten Verlauf.",
     "windowSelectedRange": "Scores spiegeln den ausgewählten Datumsbereich wider.",
     "card": {
@@ -18283,7 +18377,8 @@
       "changeTip": "Veränderung des Sichtbarkeitswerts gegenüber dem gleich langen Zeitraum davor"
     },
     "goal": {
-      "eyebrow": "Ihr nächstes Ziel",
+      "eyebrow": "Ihr nächstes Ziel · {period}",
+      "eyebrowFiltered": "Ihr nächstes Ziel · {period} · mit Ihren Filtern",
       "pass": "{competitor} überholen und auf #{rank} klettern",
       "level": "Gleichauf mit {competitor} auf #{rank}",
       "top": "Bleiben Sie auf #1",
@@ -18702,6 +18797,11 @@
       "you": "Sie",
       "via": "über {place}",
       "absent": "Sie sind nicht auf diesem Shelf",
+      "ideas": {
+        "label": "Ideen, keine Produkte",
+        "next": "Ein Ratgeber zu diesem Thema kann Ihre Produkte in diese Antwort bringen.",
+        "create": "Inhalt erstellen"
+      },
       "whyNot": {
         "yours": "Ihr Produkt, nicht hier",
         "link": "Warum nicht Sie?",
@@ -18737,11 +18837,11 @@
         "unread": "Konnte nicht gelesen werden"
       },
       "sources": {
-        "chatgpt_us": "OpenAI-Produktindex",
-        "chatgpt_europe": "Google Shopping · über Merchant Center",
-        "google-aio": "Über Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Produkte stammen aus: dem Produktindex von OpenAI",
+        "chatgpt_europe": "Produkte stammen aus: Google Shopping, über das Merchant Center",
+        "google-aio": "Produkte stammen aus: Google Merchant Center",
+        "google-aimode": "Produkte stammen aus: Google Shopping Graph",
+        "gemini-web": "Produkte stammen aus: Google Shopping Graph"
       },
       "view": "Produkte anzeigen",
       "connect": "Verbinden",
@@ -19087,6 +19187,7 @@
     "compDistinctProducts": "Eindeutige Produkte",
     "compSov": "Shopping-SOV",
     "compSummaryTitle": "Wettbewerber-Übersicht",
+    "compSummaryNote": "Gezählt aus allen in diesem Zeitraum erfassten KI-Shopping-Antworten, nicht aus Ihrem Produktfeed.",
     "competitorName": "Wettbewerber",
     "searchPrompts": "Prompts durchsuchen...",
     "drawerTimestamp": "Zeitstempel",
@@ -19159,6 +19260,35 @@
       "appearances": "{count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "brandAppearances": "{brand} • {count, plural, one {# Erscheinen} other {# Erscheinungen}}",
       "viewPrompt": "Prompt-Details anzeigen"
+    },
+    "addFeed": {
+      "title": "Produkt-Feed hinzufügen",
+      "value": "Ihre Preise, Ihr Lagerbestand und Ihre Produktseiten in KI-Antworten.",
+      "button": "Feed hinzufügen",
+      "askAdmin": "Admins und Manager können ihn unter Einstellungen › Integrationen hinzufügen."
+    },
+    "noCards": {
+      "collecting": "Antworten werden gesammelt. Shopping-Cards erscheinen hier, sobald sie eintreffen.",
+      "shelf": {
+        "title": "Ihr KI-Regal erscheint hier",
+        "description": "Ihr Anteil an den Produktplätzen in KI-Shopping-Antworten und welche Ihrer Produkte ins Regal kamen."
+      },
+      "categories": {
+        "title": "Ihre Kategorien erscheinen hier",
+        "description": "Jede Kategorie Ihres Katalogs, ihr Regalanteil und ihr stärkster Wettbewerber."
+      },
+      "products": {
+        "title": "Ihre Produkte erscheinen hier",
+        "description": "Die Produkte, die KI-Shopping-Antworten zeigten, oder die Produkte Ihres Katalogs, sobald Ihr Feed hinzugefügt ist."
+      },
+      "readiness": {
+        "title": "Ihre Bereitschafts-Checkliste erscheint hier",
+        "description": "Was KI-Shopping von Ihrem Katalog und Feed braucht und wo jede Korrektur beginnt."
+      },
+      "competitors": {
+        "title": "Die Produkte Ihrer Wettbewerber erscheinen hier",
+        "description": "Welche Produkte Ihrer Wettbewerber KI-Shopping-Antworten zeigen und wie oft."
+      }
     }
   },
   "reports": {
@@ -19577,9 +19707,27 @@
       "requests": "Anfragen"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Marken",
+      "description": "Name, Domains, Tracking, Wettbewerber und Personen jeder Marke.",
+      "breadcrumb": "Brotkrumen",
+      "columns": {
+        "brand": "Marke",
+        "domain": "Domain",
+        "market": "Markt",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Öffnen"
+      },
+      "tracking": "Wird verfolgt",
+      "paused": "Pausiert",
+      "open": "Öffnen",
+      "openLabel": "Einstellungen von {name} öffnen",
+      "planLine": "{count} von {max, plural, one {# Marke} other {# Marken}} in Ihrem Plan."
+    },
     "nav": {
       "label": "Einstellungsbereiche",
-      "back": "Einstellungen",
+      "back": "Zurück zum Workspace",
       "backLabel": "Einstellungen verlassen und zur Startseite zurückkehren",
       "billing": "Tarife & Abrechnung",
       "rolesAccess": "Team & Zugriff",
@@ -21745,6 +21893,13 @@
         "finishing": "Einrichtung wird abgeschlossen...",
         "start": "Tracking mit {count, plural, one {# Mitbewerber} other {# Mitbewerbern}} starten",
         "skip": "Überspringen & Tracking starten"
+      },
+      "feed": {
+        "title": "Ihr Produkt-Feed",
+        "value": "Preise, Lagerbestand und Ihre Produkte in KI-Shopping-Antworten – vom ersten Tag an.",
+        "hint": "Optional: ein Google-Produkt-Feed (XML) oder ein CSV-Export Ihres Shops, täglich gelesen. Sie können ihn auch später unter Einstellungen › Integrationen › Produktkatalog hinzufügen.",
+        "add": "Feed hinzufügen & Tracking starten",
+        "skip": "Überspringen & Tracking starten"
       }
     },
     "description": "Verwalten Sie alle Marken, die Sie auf KI-Plattformen beobachten.",
@@ -21809,6 +21964,61 @@
       "promptSuggestionsUsedUp": "Die Vorschläge für die Einrichtung sind für heute aufgebraucht. Fügen Sie unten jedem Thema Ihre eigenen Prompts hinzu, um fortzufahren."
     },
     "settings": {
+      "trackingTab": "Tracking",
+      "competitorsTab": "Wettbewerber",
+      "generalDescription": "Aktualisieren Sie die Grunddaten Ihrer Marke.",
+      "domainsDescription": "Verwalten Sie die für diese Marke getrackten Domains. Eine Domain muss als primär festgelegt sein.",
+      "notFound": {
+        "title": "Marke nicht gefunden",
+        "description": "Diese Marke wurde möglicherweise gelöscht.",
+        "back": "Zurück zu Marken"
+      },
+      "deleted": "Marke gelöscht.",
+      "deleting": "Die Marke wird gelöscht. Sie enthält viele Daten, daher kann das einige Minuten dauern.",
+      "pause": {
+        "title": "Tracking",
+        "paused": "Pausiert",
+        "pausedDescription": "Das Tracking ist pausiert – Verlaufsdaten bleiben erhalten und einsehbar, das tägliche Tracking ist jedoch ausgesetzt und Abrufe auf Anfrage sind gesperrt. Bis zur Fortsetzung werden keine Credits verbraucht.",
+        "activeDescription": "Pausieren Sie diese Marke, um das tägliche Tracking und alle Abrufe auf Anfrage zu stoppen. Verlaufsdaten bleiben erhalten und einsehbar; setzen Sie das Tracking jederzeit fort, es läuft dann beim nächsten Durchlauf weiter.",
+        "resume": "Tracking fortsetzen",
+        "pause": "Tracking pausieren",
+        "resumedToast": "Tracking fortgesetzt",
+        "pausedToast": "Tracking pausiert",
+        "adminsOnly": "Nur Admins können diese Einstellung ändern."
+      },
+      "competitors": {
+        "title": "Wettbewerber",
+        "description": "Fügen Sie Ihre Wettbewerber hinzu, um die KI-Sichtbarkeit zu vergleichen. Wenn Prompts laufen, erkennt das System automatisch, wie oft jeder Wettbewerber zusammen mit Ihrer Marke genannt wird.",
+        "added": "{name} hinzugefügt",
+        "removed": "Wettbewerber entfernt",
+        "deleteAria": "Wettbewerber löschen",
+        "removeTitle": "{name} entfernen?",
+        "removeDescription": "Dadurch werden der Wettbewerber und seine Vergleichsdaten entfernt. Das kann nicht rückgängig gemacht werden.",
+        "cancel": "Abbrechen",
+        "remove": "Entfernen",
+        "empty": "Noch keine Wettbewerber hinzugefügt. Fügen Sie unten Ihre Wettbewerber hinzu.",
+        "addLabel": "Wettbewerber hinzufügen",
+        "namePlaceholder": "Name des Wettbewerbers",
+        "add": "Hinzufügen"
+      },
+      "traffic": {
+        "title": "KI-Traffic-Tracking",
+        "description": "Verfolgen Sie Besuche auf Ihrer Website, die von KI-Plattformen wie ChatGPT, Perplexity, Claude und weiteren kommen.",
+        "serverUrlTitle": "Server-URL nicht konfiguriert",
+        "serverUrlBody": "Setzen Sie <c>{name}</c> in Ihrer Datei <c>{file}</c> auf die URL Ihres aeo-server (z. B. <c>{url}</c>).",
+        "code": "Tracking-Code",
+        "copyCode": "Tracking-Code kopieren",
+        "snippet": "Installationsschnipsel",
+        "snippetHint": "Fügen Sie dieses Script-Tag vor dem schließenden <c>{tag}</c>-Tag Ihrer Website ein.",
+        "copyScript": "Tracking-Script kopieren",
+        "howTitle": "So funktioniert es",
+        "how1": "Das Script erkennt Besucher von KI-Plattformen (ChatGPT, Perplexity, Claude, Gemini, Copilot usw.)",
+        "how2": "Nur Besuche über KI werden erfasst – normaler Traffic wird ignoriert",
+        "how3": "Die Daten erscheinen in Ihrem Dashboard „KI-Traffic-Analyse“",
+        "how4": "Das Script ist schlank (~1 KB) und beeinträchtigt die Seitenleistung nicht",
+        "none": "Für diese Marke ist kein Tracking-Code verfügbar.",
+        "noneHint": "Ein Tracking-Code wird beim Anlegen der Marke automatisch erzeugt."
+      },
       "facts": {
         "tab": "Markenfakten",
         "title": "Markenfakten",
@@ -21936,6 +22146,11 @@
       "siteTypeHint": "Legt die Seitentypen fest, die der Content-Editor anbietet: Feature- und Vergleichsseiten für B2B-SaaS; Produkt- und Kategorieseiten für den E-Commerce; Ziel- und Hilfeseiten für B2C; Feature-, Preis- und Hilfeseiten für eine mobile App.",
       "siteTypeGuessed": "Wird anhand der Branche und des Shopping-Modus geschätzt, bis Sie einen Typ auswählen.",
       "siteTypeDetected": "Automatisch anhand Ihrer Website erkannt. Wählen Sie einen anderen aus, falls dies nicht zutrifft.",
+      "otherNames": "Weitere Namen",
+      "otherNamesPlaceholder": "z. B. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen, die KI für Ihre Marke verwenden kann, z. B. ohne Rechtsform. Mit Kommas trennen; Antworten mit einem dieser Namen zählen als Erwähnungen.",
+      "recounting": "Gespeichert. Ihre bisherigen Antworten werden mit dem neuen Namen neu gezählt; Sichtbarkeit aktualisiert sich in wenigen Minuten.",
+      "recountFailed": "Gespeichert, aber Ihre bisherigen Antworten konnten nicht neu gezählt werden. Neue Antworten nutzen den neuen Namen.",
       "deleteWarning": "Diese Aktion kann nicht rückgängig gemacht werden. Alle Daten für diese Marke (Insights, Inhalte, Mitbewerber) werden dauerhaft gelöscht.",
       "confirmDelete": "Geben Sie zur Bestätigung den Markennamen ein:",
       "deleteConfirmPlaceholder": "Markenname",
@@ -21944,13 +22159,17 @@
       "adminsOnlyDelete": "Nur Admins können eine Marke löschen.",
       "demoCantDelete": "Die Demo-Marke kann nicht gelöscht werden; blenden Sie sie stattdessen über das Markenmenü aus.",
       "clientLogo": {
-        "title": "Kundenlogo",
-        "description": "Das Logo Ihres Kunden für das Deckblatt des Berichts dieser Marke, neben „Erstellt für {brand}“.",
-        "locked": "Kundenlogos sind im Tarif „{plan}“ mit White-Label verfügbar.",
-        "managersOnly": "Nur Admins und Manager können das Kundenlogo ändern.",
-        "saved": "Kundenlogo gespeichert.",
-        "removed": "Kundenlogo entfernt.",
-        "loadFailed": "Das Kundenlogo konnte nicht geladen werden."
+        "title": "Markenlogo",
+        "description": "Das Logo Ihrer Marke, angezeigt auf dem Deckblatt von Berichten neben „Erstellt für {brand}“.",
+        "locked": "Das Hochladen eines Markenlogos ist im Tarif „{plan}“ mit White-Label verfügbar.",
+        "managersOnly": "Nur Admins und Manager können das Markenlogo ändern.",
+        "saved": "Markenlogo gespeichert.",
+        "removed": "Markenlogo entfernt.",
+        "loadFailed": "Das Markenlogo konnte nicht geladen werden.",
+        "urlLabel": "Oder eine Logo-URL einfügen",
+        "urlInvalid": "Die URL muss mit https:// oder http:// beginnen",
+        "urlSave": "URL speichern",
+        "urlSaved": "Logo-URL gespeichert."
       },
       "contentRules": {
         "title": "Inhaltsregeln",

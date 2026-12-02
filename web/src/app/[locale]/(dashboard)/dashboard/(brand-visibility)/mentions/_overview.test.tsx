@@ -3,6 +3,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
+import { NO_READ_CACHE } from '@/components/brand-visibility/read-cache';
+import {
+  AnswersArrivingContext,
+  BrandVisibilityShellContext,
+} from '@/components/brand-visibility/shell-context';
 import { DEFAULT_MENTIONS_FILTERS } from '@/lib/mentions-filters';
 import type { MentionPlatformRow, MentionsOverview, MentionTotals } from '@/lib/mentions-overview';
 import { CompetitorTable } from './_competitor-table';
@@ -457,5 +462,38 @@ describe('MentionsOverviewTab', () => {
       await vi.advanceTimersByTimeAsync(250);
     });
     expect(container.textContent).toContain("Mention figures aren't available yet.");
+  });
+
+  it('says the answers are arriving, with how many are in, while a run brings them', async () => {
+    vi.useFakeTimers();
+    getMentionsOverview.mockResolvedValueOnce({ ...overview, current: totals({}) });
+    const noop = () => {};
+    render(
+      <BrandVisibilityShellContext.Provider
+        value={{
+          actionsSlot: undefined,
+          dateRangeSlot: undefined,
+          refreshes: 0,
+          isRunning: false,
+          arriving: true,
+          reportRunWindow: noop,
+          reportData: noop,
+          cache: NO_READ_CACHE,
+          shown: noop,
+        }}
+      >
+        <AnswersArrivingContext.Provider
+          value={{ first: true, queued: false, progress: { current: 16, total: 300 }, left: null }}
+        >
+          <MentionsOverviewTab brandId="b1" brand="Ansvisor" filters={DEFAULT_MENTIONS_FILTERS} />
+        </AnswersArrivingContext.Provider>
+      </BrandVisibilityShellContext.Provider>,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    expect(container.textContent).toBe(
+      'Your first answers are arriving (16 of 300). This fills in when tracking finishes.',
+    );
   });
 });

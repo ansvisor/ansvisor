@@ -238,7 +238,7 @@
     "banner": {
       "ended": "워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 플랜이 필요합니다.",
       "payment_failed": "최근 결제가 처리되지 않아 워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 결제 수단을 업데이트해야 합니다.",
-      "trial": "아직 브랜드가 추적되지 않고 있습니다. {offer, select, both {{days}일 무료 체험을 시작하거나 첫 달 50% 할인을 받아보세요.} other {{days}일 무료 체험을 시작해 보세요.}}",
+      "trial": "아직 브랜드가 추적되지 않고 있습니다. {offer, select, both {{days}일 무료 체험을 시작하거나 지금 구매하세요. 어느 쪽이든 첫 유료 달은 50% 할인됩니다.} other {{days}일 무료 체험을 시작해 보세요.}}",
       "seePlans": "플랜 보기"
     },
     "dialog": {
@@ -424,7 +424,7 @@
       "readBrandFacts": "브랜드 팩트를 다시 읽어오려면 요금제가 필요합니다",
       "renameOrganization": "조직 이름을 변경하려면 요금제가 필요합니다",
       "saveWhiteLabel": "화이트 라벨을 변경하려면 요금제가 필요합니다",
-      "changeClientLogo": "클라이언트 로고를 변경하려면 요금제가 필요합니다",
+      "changeClientLogo": "브랜드 로고를 변경하려면 요금제가 필요합니다",
       "inviteMembers": "멤버를 초대하려면 요금제가 필요합니다",
       "resendInvitations": "초대를 다시 보내려면 요금제가 필요합니다",
       "changeRoles": "역할을 변경하려면 요금제가 필요합니다",
@@ -543,7 +543,12 @@
       "title": "Prompt 선택",
       "intro": "추적하려는 질문을 선택하세요. 각 주제별로 일부 질문이 미리 선택되어 있습니다. 추적이 시작되면 Ansvisor가 매일 AI 플랫폼에서 해당 질문들을 실행합니다. 원하는 주제에 나만의 질문을 추가할 수도 있습니다.",
       "count": "선택됨: {total, plural, other {#개 Prompt}} 중 {picked}개",
-      "topicCount": "선택됨: {total}개 중 {picked}개"
+      "topicCount": "선택됨: {total}개 중 {picked}개",
+      "selectAll": "모두 선택",
+      "clear": "모두 해제",
+      "selectAllRoom": "'모두 선택'은 플랜에 남은 한도인 최대 {room}개의 Prompt까지 선택합니다.",
+      "selectTopic": "{topic}에서 모두 선택",
+      "clearTopic": "{topic}에서 모두 해제"
     },
     "competitors": {
       "continue": "{count, plural, other {경쟁사 #개}}로 계속하기",
@@ -610,11 +615,13 @@
       "label": "시작 방법",
       "trial": "{days}일 체험",
       "month": "월간",
-      "year": "연간",
-      "demo": "데모 <note>· 카드 불필요</note>"
+      "monthOffer": "첫 달 {discount} 할인",
+      "year": "연간"
     },
     "dueToday": "오늘 결제 금액",
+    "orStartNow": "지금 시작하기: 오늘 {price} ({code})",
     "freeUntil": "{date}까지 무료, 이후 월 {price}",
+    "freeUntilOffer": "{date}까지 무료, 이후 첫 달 {first}({code}), 그다음 월 {price}",
     "trustLine": "<part>Stripe를 통한 안전한 결제</part> · <part>언제든 취소 가능</part>",
     "haveCode": "코드가 있으신가요?",
     "showDetails": "플랜 상세 정보 표시",
@@ -623,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. {offer, select, both {{days}일 무료 체험을 시작하거나 첫 달 50% 할인을 받아보세요.} trial {{days}일 무료 체험을 시작해 보세요.} discount {첫 달 50% 할인을 받아보세요.} other {플랜을 선택하여 내 브랜드에 직접 사용해 보세요.}}",
-      "textFor": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. {offer, select, both {{days}일 무료 체험으로 <b>{ownBrand}</b> 추적을 시작하거나 첫 달 50% 할인을 받아보세요.} trial {{days}일 무료 체험으로 <b>{ownBrand}</b> 추적을 시작해 보세요.} discount {<b>{ownBrand}</b> 추적 첫 달 50% 할인을 받아보세요.} other {플랜을 선택하여 <b>{ownBrand}</b> 추적을 시작해 보세요.}}",
-      "textPlanActive": "샘플 데이터가 포함된 데모 브랜드 <b>{brand}</b>을(를) 둘러보고 계십니다. 여기서는 아무것도 실행되지 않으며 AI를 사용하지 않습니다.",
+      "title": "샘플 데이터입니다. 내 브랜드로 사용해 보세요.",
+      "titleFor": "샘플 데이터입니다. <b>{ownBrand}</b>(으)로 사용해 보세요.",
+      "offer": "{offer, select, both {{days}일 무료 · 이후 첫 달 50% 할인} trial {{days}일 무료} discount {첫 달 50% 할인} other {내 브랜드에 사용하려면 플랜을 선택하세요.}}",
+      "titlePlanActive": "샘플 데이터입니다. 여기서는 아무것도 실행되지 않으며 AI도 사용하지 않습니다.",
+      "startTrial": "무료 체험 시작",
+      "getDiscount": "50% 할인 받기",
       "switchToOwnBrand": "내 브랜드로 전환",
       "switchToBrand": "{brand}(으)로 전환"
     },
@@ -640,12 +650,6 @@
       "failed": "데모 브랜드를 열 수 없습니다. 다시 시도해 주세요."
     },
     "onboarding": {
-      "title": "샘플 브랜드 둘러보기",
-      "badge": "{demoBrand} · 샘플 데이터",
-      "body": "<b>{brand}</b> 대신 샘플 데이터가 포함된 가상의 브랜드인 <b>{demoBrand}</b>을(를) 둘러보게 됩니다. 모든 페이지를 열어볼 수 있지만, 실제로 실행되거나 변경되는 작업은 없습니다. {named, select, yes {{brand}} other {귀하의 브랜드}} 정보는 그대로 저장되며, 요금제를 선택하면 추적이 시작됩니다. 신용카드는 필요하지 않습니다.",
-      "bodyNoBrand": "샘플 데이터가 포함된 가상의 브랜드인 <b>{demoBrand}</b>을(를) 둘러보게 됩니다. 모든 페이지를 열어볼 수 있지만, 실제로 실행되거나 변경되는 작업은 없습니다. 요금제를 선택하면 본인의 브랜드를 설정하고 추적을 시작할 수 있습니다. 신용카드는 필요하지 않습니다.",
-      "yourBrand": "귀하의 브랜드",
-      "cta": "샘플 브랜드 둘러보기",
       "notReady": "카드 등록이 아직 망설여지시나요? <link>샘플 브랜드를 먼저 둘러보세요 →</link>"
     },
     "seeTheDemo": "데모 보기",
@@ -665,7 +669,7 @@
       },
       "usual": "처음에는 몇 초 정도 걸립니다.",
       "slow": "평소보다 오래 걸리고 있습니다.",
-      "ready": "준비 완료. Prompts 여는 중…",
+      "ready": "준비 완료. 데모 여는 중…",
       "failed": "데모를 준비하지 못했습니다. 연결 상태를 확인하고 다시 시도해 주세요.",
       "stuck": "데모가 준비되었지만 페이지가 열리지 않았습니다. 다시 열거나, 닫고 나중에 다시 시도하세요.",
       "open": "데모 열기",
@@ -680,7 +684,10 @@
     "minutesLeft": "약 {minutes}분",
     "hoursLeft": "{hours, plural, other {약 #시간}}",
     "fillsIn": "추적이 완료되면 채워집니다.",
-    "ready": "첫 번째 결과가 준비되었습니다"
+    "ready": "첫 번째 결과가 준비되었습니다",
+    "moreArriving": "새 답변이 도착하고 있습니다",
+    "moreQueued": "차례가 되는 대로 추적이 시작됩니다",
+    "updates": "추적이 완료되면 이곳의 수치가 업데이트됩니다."
   },
   "managersOnly": {
     "suggestPrompts": "관리자 또는 매니저에게 프롬프트 추천 생성을 요청하세요.",
@@ -748,7 +755,17 @@
     "sourceCompetitors": "경쟁사",
     "sourceThirdParty": "서드파티",
     "all": "전체",
-    "upgrade": "업그레이드"
+    "upgrade": "업그레이드",
+    "rangePreset": {
+      "hours": "{count}시간",
+      "days": "{count}일"
+    },
+    "rangePhrase": {
+      "hours": "지난 {count}시간",
+      "days": "지난 {count}일",
+      "selected": "선택한 기간",
+      "all": "전체 기간"
+    }
   },
   "nav": {
     "overview": "개요",
@@ -816,6 +833,12 @@
     "groupMore": "기타 앱",
     "pillSignIn": "로그인",
     "pillApiKey": "API 키",
+    "connectedNow": "현재 연결됨",
+    "manage": "관리",
+    "lastUsed": "최근 사용: {date}",
+    "notUsed": "아직 사용되지 않음",
+    "pillConnected": "연결됨",
+    "alreadyConnected": "{app}은(는) 이미 연결되어 있습니다({access}). 다른 기기나 계정에서 연결할 때만 이 단계를 따르세요.",
     "claudeSub": "웹, 데스크톱, 모바일 및 Claude Code",
     "chatgptSub": "사용 중인 플랜에서 지원하는 경우 맞춤 커넥터로 연결",
     "otherName": "기타 MCP 클라이언트",
@@ -936,7 +959,8 @@
       "agentWorking": "현재 실행 중",
       "agentNeedsOk": "승인을 기다리는 중",
       "agentRunFailed": "마지막 실행 실패"
-    }
+    },
+    "waitingForAnswers": "전송됨 · 답변 대기 중"
   },
   "pageDots": {
     "reasons": {
@@ -1203,7 +1227,8 @@
           "prompts": "3분",
           "gsc": "2분",
           "ga": "2분",
-          "snippet": "5분"
+          "snippet": "5분",
+          "feed": "3분"
         },
         "state": {
           "new": "할 일",
@@ -1217,6 +1242,9 @@
         "hideHintBrand": "이 브랜드의 모든 사용자에게 설정 단계를 숨깁니다. 이미 완료한 단계는 완료 상태로 유지됩니다.",
         "hideHintPerson": "본인에게만 이 카드를 숨깁니다. 이미 완료한 단계는 완료 상태로 유지됩니다.",
         "hideFailed": "숨기지 못했습니다. 다시 시도해 주세요.",
+        "reopen": "시작하기 · {count, plural, other {#단계 남음}}",
+        "reopenHint": "설정 단계를 다시 표시합니다.",
+        "reopenFailed": "표시하지 못했습니다. 다시 시도해 주세요.",
         "askFailed": "저장하지 못했습니다. 다시 시도해 주세요."
       },
       "firstDay": {
@@ -3240,6 +3268,21 @@
             "코드 복사",
             "사이트의 head 태그에 붙여넣으세요",
             "게시하기 (첫 방문이 자동으로 감지됩니다)"
+          ]
+        },
+        "feed": {
+          "title": "제품 피드 추가",
+          "summary": "피드 URL, 파일 또는 스토어.",
+          "open": "제품 피드 추가",
+          "doneWhen": "카탈로그 동기화됨",
+          "why": [
+            "AI 답변은 제품을 추천합니다. 귀하의 제품을 추적합니다.",
+            "쇼핑 프롬프트는 카테고리와 주요 제품에서 만들어집니다."
+          ],
+          "how": [
+            "제품 카탈로그 열기",
+            "피드 URL 추가, 파일 업로드 또는 스토어 연결",
+            "동기화합니다. 첫 동기화가 성공하면 완료"
           ]
         },
         "visibility": {
@@ -10116,7 +10159,7 @@
     "cancel": "취소",
     "auditsLeft": "이번 달 남은 감사 횟수",
     "siteTrust": {
-      "title": "사이트 신뢰도 {score}/5",
+      "title": "사이트 신뢰도 {score}/{outOf}",
       "titleLoading": "사이트 신뢰도",
       "description": "사이트 페이지에서 확인한 정보입니다. 이 감사 점수가 아닌 콘텐츠 에디터 품질의 신뢰도에 반영됩니다.",
       "checkAgain": "다시 확인",
@@ -10129,6 +10172,7 @@
       "missingLabel": "누락됨",
       "notAnswered": "사이트에서 응답하지 않았습니다. 몇 분 후에 다시 확인합니다.",
       "notAnsweredLabel": "확인 안 됨",
+      "notCountedLabel": "계산 제외",
       "open": "열기",
       "openLabel": "{name} 열기(새 탭)",
       "refreshFailed": "다시 확인할 수 없습니다. 위의 확인 결과가 유지됩니다.",
@@ -10136,17 +10180,17 @@
         "about": {
           "name": "회사 소개 페이지",
           "ok": "사이트에서 발견되었습니다.",
-          "missing": "/about 경로에 회사 소개 및 주요 업무를 설명하는 페이지를 추가하세요."
+          "missing": "{path} 경로에 회사 소개 및 주요 업무를 설명하는 페이지를 추가하세요."
         },
         "contact": {
           "name": "문의 페이지",
           "ok": "사이트에서 확인되었습니다.",
-          "missing": "/contact 경로에 연락처 정보를 담은 페이지를 추가하세요."
+          "missing": "{path} 경로에 연락처 정보를 담은 페이지를 추가하세요."
         },
         "editorial": {
           "name": "편집 정책",
           "ok": "사이트에서 확인되었습니다.",
-          "missing": "/editorial-policy 또는 /how-we-review 경로에 콘텐츠 작성 및 검토 방식을 설명하는 페이지를 추가하세요."
+          "missing": "{path} 경로에 콘텐츠 작성 및 검토 방식을 설명하는 페이지를 추가하세요."
         },
         "organizationSchema": {
           "name": "홈페이지 Organization 스키마",
@@ -10156,8 +10200,8 @@
         "authorPages": {
           "name": "작성자 페이지",
           "ok": "{count, plural, other {작성자 #명 모두 페이지가 있습니다.}}",
-          "missing": "다음에 대한 페이지를 찾을 수 없음: {names}. /authors/작성자이름과 같이 각각의 페이지를 추가하세요.",
-          "noAuthors": "설정 › 작성자에서 작성자를 추가한 후, 사이트에 각 작성자의 페이지를 만드세요."
+          "missing": "다음에 대한 페이지를 찾을 수 없음: {names}. {path} 같이 각각의 페이지를 추가하세요.",
+          "noAuthors": "이 브랜드에 설정된 작성자가 없어 계산에 포함되지 않습니다. <link>설정 › 작성자</link>에서 기본 작성자를 선택하세요."
         }
       }
     },
@@ -10992,7 +11036,9 @@
     "compare": {
       "hint": "두 기간 모두에서 추적된 Prompt만 비교하여 변경 사항을 표시합니다",
       "newExcluded": "{count, plural, other {새 Prompt #개 제외됨}}",
-      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}"
+      "newIncluded": "{count, plural, other {새 Prompt #개 포함}}",
+      "firstMeasurement": "첫 측정 · 비교할 이전 기간이 없습니다",
+      "firstMeasurementHint": "이전 기간에 비교할 답변이 있으면 변화가 표시됩니다."
     },
     "kpi": {
       "sectionLabel": "핵심 지표",
@@ -11199,7 +11245,41 @@
       "hours": "{n}시간",
       "days": "{n}일"
     },
+    "firstMoves": {
+      "label": "먼저 할 일",
+      "passLine": "{count}개 중 #{rank}위 · <b>{gap}점</b> 남음",
+      "topLine": "{count}개 중 #1위 · 가장 가까운 경쟁사 {competitor}, {gap}점 뒤",
+      "since": "{period, select, day {어제 대비} week {지난주 대비} month {지난달 대비} other {이전 기간 대비}}",
+      "title": "이것부터 하세요",
+      "source": "{period, select, day {오늘의 답변 기준} other {이 기간의 답변 기준}}",
+      "platformTitle": "{platform} 격차 줄이기",
+      "platformWhy": "{platform}은(는) Prompt의 {you}에서 귀사 언급, {bestPlatform}은(는) {best} · #{rank}위를 위한 레버",
+      "platformWhyRival": "{platform}은(는) Prompt의 {them}에서 {competitor}, {you}에서 귀사 언급 · #{rank}위를 위한 레버",
+      "buildPlan": "내 계획 만들기",
+      "topicTitle": "“{topic}”에서 이기기",
+      "topicWhy": "귀사 {you} · {leader} {them} · 가장 큰 주제 격차",
+      "createContent": "콘텐츠 만들기",
+      "createContentHint": "추적 중인 Prompt가 받은 답변을 바탕으로 이 주제의 콘텐츠 제안을 작성한 뒤, 페이지 초안을 작성합니다.",
+      "trackTopicTitle": "“{topic}” Prompt 추적하기",
+      "trackPromptTitle": "“{prompt}” 추적하기",
+      "untracked": "{count, plural, other {추적하지 않는 Prompt #개}}",
+      "hide": "제안 숨기기",
+      "show": "제안 보기",
+      "hideFailed": "제안을 숨기지 못했습니다. 다시 시도하세요.",
+      "showFailed": "제안을 표시하지 못했습니다. 다시 시도하세요."
+    },
     "opportunities": {
+      "draft": {
+        "writing": "초안 작성 중…",
+        "ready": "초안 준비 완료",
+        "stillWriting": "초안을 아직 작성 중입니다",
+        "stillWritingWhy": "Content Agent가 계속 작성하고 있습니다. 초안을 열어 확인하세요.",
+        "failed": "초안을 작성하지 못했습니다",
+        "failedWhy": "열어서 Content Agent를 다시 시작하세요.",
+        "notStarted": "콘텐츠 제안은 만들었지만 초안은 시작되지 않았습니다",
+        "notOwned": "이 제안은 다른 사이트용이라 초안을 작성할 내 페이지가 없습니다.",
+        "openSuggestion": "제안 열기"
+      },
       "title": "기회",
       "seeAll": "모두 보기",
       "listLabel": "다음으로 추적할 항목",
@@ -12567,6 +12647,7 @@
         "heading": "제목에 제목 이상의 내용이 포함될 수 있습니다. 거절한 후 제목 아래에 직접 텍스트를 추가하세요.",
         "links": "링크",
         "basedOn": "기준",
+        "replaces": "제안 · 아래 취소선이 그어진 문구를 대체합니다",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13966,7 +14047,7 @@
         "needsAuthor": "작성자가 지정되면 점수가 계산됩니다",
         "site": {
           "label": "사이트 신뢰도",
-          "score": "사이트 신뢰도 {score}/5",
+          "score": "사이트 신뢰도 {score}/{outOf}",
           "missing": "누락 항목: {checks}",
           "fix": "사이트 감사에서 해결하기"
         },
@@ -16647,7 +16728,7 @@
       "clearAllPartial": "{count, plural, other {#개의 추천}}을 삭제하지 못했습니다. 다시 시도해 주세요.",
       "clearAllFailed": "추천을 지울 수 없습니다. 다시 시도해 주세요.",
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}})에 관한 쇼핑 질문입니다.",
         "tooltipPrice": "카탈로그의 \"{category}\" 카테고리({products, plural, other {제품 #개}}, 대부분 {price} 이하)에 관한 쇼핑 질문입니다.",
         "tooltipProduct": "가장 많이 판매되거나 AI 쇼핑 답변에 가장 자주 노출되는 카탈로그 제품 중 하나인 \"{product}\"에 대한 구매자 질문입니다.",
@@ -16790,6 +16871,9 @@
       "generateNew": "새 추천 생성",
       "emptyTitle": "지금은 추천이 없습니다",
       "emptyBody": "새로 고침을 클릭하면 내 브랜드와 경쟁사 활동에 맞춘 새 Prompt 아이디어를 생성합니다.",
+      "firstListTitle": "첫 제안을 작성하는 중",
+      "firstListBody": "Ansvisor가 브랜드, 경쟁사, 데이터를 바탕으로 첫 목록을 만들고 있어요. 1분 정도 걸려요.",
+      "firstListReady": "첫 제안이 준비됐어요",
       "generate": "추천 생성",
       "source": "소스",
       "noMatch": "이 필터와 일치하는 추천이 없습니다.",
@@ -16798,7 +16882,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "내 카탈로그",
+        "badge": "제품 카탈로그",
         "tooltip": "제품 카탈로그 기반 추천: 아직 어떤 주제에도 포함되지 않은 재고 보유 카테고리입니다.",
         "evidence": "카탈로그의 “{category}” 카테고리 기반: 재고 {inStock, plural, other {#개}} 보유 중이며, 아직 어떤 주제에도 포함되지 않았습니다."
       },
@@ -17169,7 +17253,7 @@
         "positions": "{range} 동안 AI 답변에서 내 브랜드가 언급된 평균 순위입니다. 낮을수록 좋습니다.",
         "volume": "이 프롬프트의 월간 예상 AI 검색량 범위입니다. 신뢰도가 낮으면 회색으로 표시되며, 다른 항목 뒤에 정렬됩니다.",
         "competition": "해당 키워드의 Google Ads 경쟁도: 낮음, 보통 또는 높음.",
-        "runs": "{range} 동안 수집된 AI 답변 수입니다. 1회 실행은 하나의 AI 플랫폼이 이 프롬프트에 한 번 답변한 것을 의미합니다.",
+        "runs": "{range} 동안 수집한 답변 수: 프롬프트를 한 번 물을 때마다 AI 플랫폼마다 답변 1개. 플랫폼 5개를 하루 한 번 = 하루 5개.",
         "added": "이 프롬프트가 추가된 시점입니다.",
         "lastRun": "이 프롬프트가 마지막으로 확인된 시점입니다."
       },
@@ -17177,6 +17261,10 @@
         "label": "{code} · 개선 중",
         "title": "개선 탭 열기 · {code}은(는) 계속 추적 중입니다",
         "aria": "{code} · 개선 중: 개선 탭 열기"
+      },
+      "runsCell": {
+        "even": "플랫폼 {platforms}개 × {times}회 = {runs}",
+        "uneven": "플랫폼 {platforms}개에서 답변 {runs}개"
       }
     },
     "locations": {
@@ -17491,15 +17579,22 @@
       "platformsAnswered": "{count, plural, other {#개 플랫폼}}이 답변함"
     },
     "bulkImport": {
-      "intro": "Prompt를 <b>한 열</b>에 한 행당 하나씩 아래로 입력하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼과 브랜드의 위치를 사용하며, 각 Prompt의 주제와 위치는 나중에 모든 Prompts의 편집에서 설정할 수 있습니다.",
+      "intro": "Prompt를 한 줄에 하나씩 붙여넣거나, Prompt를 <b>한 열</b>에 행마다 하나씩 담은 파일을 사용하세요. 첫 행의 제목이 <b>Prompt</b>이면 헤더로 인식됩니다(선택 사항). 가져온 Prompts는 단일에서 선택한 플랫폼, 여기서 고른 주제, 브랜드의 위치를 사용하며, 나중에 모든 Prompts의 편집에서 변경할 수 있습니다.",
       "drop": ".xlsx 또는 .csv 파일을 끌어다 놓거나 클릭하여 찾아보세요",
       "perRow": "행당 Prompt 하나 · 최대 {max}행",
       "template": "템플릿 다운로드",
+      "topic": "주제",
+      "noTopic": "주제 없음",
+      "fileLabel": "파일 업로드",
+      "pasteLabel": "Prompt 붙여넣기",
+      "pastePlaceholder": "한 줄에 Prompt 하나",
+      "pasteHint": "최대 {max}줄",
       "chooseFile": ".xlsx 또는 .csv 파일을 선택하세요.",
       "unreadable": "파일을 읽을 수 없습니다. 올바른 .xlsx 또는 .csv 파일인지 확인하세요.",
       "counts": "<b>유효 {valid}건</b> · 중복 {duplicates, plural, other {#건}} · 오류 {errors, plural, other {#건}}",
       "inUse": "· Prompt 위치 {used} / {max} 사용 중",
       "truncated": "처음 {max}행만 읽었으며 {more}행은 제외되었습니다. 파일을 나누어 주세요.",
+      "truncatedLines": "처음 {max}줄만 읽었으며 {more}줄은 제외되었습니다.",
       "extraColumns": "Prompt 열만 읽으며 파일의 다른 열은 무시되었습니다.",
       "noneImportable": "가져올 수 있는 Prompts가 없습니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다.",
       "someImportable": "{total}개 중 {valid}개의 Prompts만 가져옵니다. {plan} 플랜은 최대 {max}개의 Prompt 위치를 추적하며 {used}개가 이미 사용 중입니다. 나머지 {count, plural, other {#개 Prompt}}({row}행부터)는 가져오지 않습니다.",
@@ -17539,12 +17634,6 @@
       "updateFailed": "상태를 업데이트하지 못했습니다"
     },
     "detail": {
-      "presets": {
-        "24h": "24시간",
-        "7d": "7일",
-        "30d": "30일",
-        "90d": "90일"
-      },
       "unknownModel": "알 수 없음",
       "sentiment": {
         "positive": "긍정",
@@ -17793,7 +17882,8 @@
       "blurbs": {
         "gsc": "검색어와 노출 데이터로 기회가 큰 Prompt를 찾아보세요.",
         "ga": "사용자 의도와 행동을 파악해 관련 Prompt를 찾아보세요.",
-        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요."
+        "dataforseo": "키워드와 SERP 데이터로 콘텐츠 공백을 찾아보세요.",
+        "catalog": "카테고리와 인기 상품에 대한 구매 질문을 찾아요."
       },
       "hide": "데이터 소스 숨기기",
       "title": "더 똑똑한 Prompt 추천 켜기",
@@ -17804,6 +17894,8 @@
       "enabled": "사용 중",
       "syncing": "연결됨 · 첫 동기화 진행 중",
       "mapProperty": "속성 매핑",
+      "catalogName": "제품 카탈로그",
+      "addFeed": "피드 추가",
       "connect": "연결"
     },
     "volumeChart": {
@@ -18235,6 +18327,8 @@
     "trackedCompetitors": "추적 중인 경쟁업체",
     "selectToCompare": "경쟁업체를 선택하여 일대일 비교를 확인하세요.",
     "windowLastDays": "{days, plural, other {점수는 최근 #일을 기준으로 합니다.}}",
+    "windowLatestRun": "점수는 최근 24시간(최근 추적 실행)을 기준으로 합니다.",
+    "seeOnVisibility": "이 기간을 가시성에서 열기",
     "windowAllTime": "점수는 추적된 전체 기간을 기준으로 합니다.",
     "windowSelectedRange": "점수는 선택한 기간을 반영합니다.",
     "card": {
@@ -18254,7 +18348,8 @@
       "changeTip": "직전 같은 길이 기간 대비 Visibility 점수 변화"
     },
     "goal": {
-      "eyebrow": "다음 목표",
+      "eyebrow": "다음 목표 · {period}",
+      "eyebrowFiltered": "다음 목표 · {period} · 필터 적용",
       "pass": "{competitor} 추월하고 #{rank} 차지하기",
       "level": "#{rank}에서 {competitor} 브랜드와 동점",
       "top": "#1 지키기",
@@ -18673,6 +18768,11 @@
       "you": "나",
       "via": "{place} 경유",
       "absent": "이 진열대에 제품이 없습니다",
+      "ideas": {
+        "label": "제품이 아닌 아이디어",
+        "next": "이 주제에 대한 가이드가 있으면 이 답변에 제품이 표시될 수 있습니다.",
+        "create": "콘텐츠 만들기"
+      },
       "whyNot": {
         "yours": "보유 중, 여기에 없음",
         "link": "왜 제외되었을까요?",
@@ -18708,11 +18808,11 @@
         "unread": "읽을 수 없음"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 제품 색인",
-        "chatgpt_europe": "Google Shopping · Merchant Center 경유",
-        "google-aio": "Merchant Center 경유",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "상품 출처: OpenAI 상품 색인",
+        "chatgpt_europe": "상품 출처: Google 쇼핑(Merchant Center 경유)",
+        "google-aio": "상품 출처: Google Merchant Center",
+        "google-aimode": "상품 출처: Google Shopping Graph",
+        "gemini-web": "상품 출처: Google Shopping Graph"
       },
       "view": "제품 보기",
       "connect": "연결",
@@ -19058,6 +19158,7 @@
     "compDistinctProducts": "개별 제품 수",
     "compSov": "쇼핑 SOV",
     "compSummaryTitle": "경쟁사 요약",
+    "compSummaryNote": "이 기간에 추적한 모든 AI 쇼핑 답변을 기준으로 집계하며, 제품 피드 기준이 아닙니다.",
     "competitorName": "경쟁사",
     "searchPrompts": "Prompts 검색...",
     "drawerTimestamp": "타임스탬프",
@@ -19130,6 +19231,35 @@
       "appearances": "{count, plural, other {#회 노출}}",
       "brandAppearances": "{brand} • {count, plural, other {#회 노출}}",
       "viewPrompt": "Prompt 상세 보기"
+    },
+    "addFeed": {
+      "title": "제품 피드 추가",
+      "value": "가격, 재고, 제품 페이지가 AI 답변에 반영됩니다.",
+      "button": "피드 추가",
+      "askAdmin": "관리자와 매니저는 설정 › 연동에서 추가할 수 있습니다."
+    },
+    "noCards": {
+      "collecting": "답변을 수집하고 있습니다. 쇼핑 카드는 도착하는 대로 여기에 표시됩니다.",
+      "shelf": {
+        "title": "AI 진열대가 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변의 제품 자리 중 내 점유율과 진열대에 오른 내 제품입니다."
+      },
+      "categories": {
+        "title": "카테고리가 여기에 표시됩니다",
+        "description": "카탈로그의 각 카테고리와 진열대 점유율, 가장 강한 경쟁사입니다."
+      },
+      "products": {
+        "title": "제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 노출된 제품이며, 피드를 추가하면 카탈로그의 제품이 표시됩니다."
+      },
+      "readiness": {
+        "title": "준비 상태 체크리스트가 여기에 표시됩니다",
+        "description": "AI 쇼핑이 카탈로그와 피드에 필요로 하는 것과 각 수정의 시작점입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 제품이 여기에 표시됩니다",
+        "description": "AI 쇼핑 답변에 경쟁사의 어떤 제품이 얼마나 자주 노출되는지 보여줍니다."
+      }
     }
   },
   "reports": {
@@ -19548,9 +19678,27 @@
       "requests": "요청"
     },
     "chatSettings": "채팅",
+    "brandsSection": {
+      "title": "브랜드",
+      "description": "각 브랜드의 이름, 도메인, 추적, 경쟁사, 사람.",
+      "breadcrumb": "탐색 경로",
+      "columns": {
+        "brand": "브랜드",
+        "domain": "도메인",
+        "market": "시장",
+        "prompts": "Prompts",
+        "status": "상태",
+        "open": "열기"
+      },
+      "tracking": "추적 중",
+      "paused": "일시 중지됨",
+      "open": "열기",
+      "openLabel": "{name} 설정 열기",
+      "planLine": "플랜의 브랜드 {max}개 중 {count}개 사용 중."
+    },
     "nav": {
       "label": "설정 섹션",
-      "back": "설정",
+      "back": "Workspace로 돌아가기",
       "backLabel": "설정을 나가 홈으로 돌아가기",
       "billing": "플랜 및 결제",
       "rolesAccess": "팀 및 액세스",
@@ -21716,6 +21864,13 @@
         "finishing": "설정 완료 중...",
         "start": "경쟁사 {count, plural, other {#개}} 추적 시작하기",
         "skip": "건너뛰고 추적 시작하기"
+      },
+      "feed": {
+        "title": "제품 피드",
+        "value": "가격, 재고, 제품이 첫날부터 AI 쇼핑 답변에 나옵니다.",
+        "hint": "선택 사항: Google 제품 피드(XML) 또는 스토어의 CSV 내보내기로, 매일 읽습니다. 나중에 설정 › 연동 › 제품 카탈로그에서 추가할 수도 있습니다.",
+        "add": "피드 추가하고 추적 시작하기",
+        "skip": "건너뛰고 추적 시작하기"
       }
     },
     "description": "AI 플랫폼 전반에서 추적하는 모든 브랜드를 관리하세요.",
@@ -21780,6 +21935,61 @@
       "promptSuggestionsUsedUp": "오늘 사용할 수 있는 설정 추천을 모두 소진했습니다. 계속하려면 아래 각 주제에 직접 Prompt를 추가하세요."
     },
     "settings": {
+      "trackingTab": "트래킹",
+      "competitorsTab": "경쟁사",
+      "generalDescription": "브랜드의 기본 정보를 업데이트하세요.",
+      "domainsDescription": "이 브랜드에서 추적하는 도메인을 관리하세요. 도메인 하나는 기본으로 설정해야 합니다.",
+      "notFound": {
+        "title": "브랜드를 찾을 수 없습니다",
+        "description": "이 브랜드가 삭제되었을 수 있습니다.",
+        "back": "브랜드로 돌아가기"
+      },
+      "deleted": "브랜드가 삭제되었습니다.",
+      "deleting": "브랜드를 삭제하는 중입니다. 데이터가 많아 몇 분 걸릴 수 있습니다.",
+      "pause": {
+        "title": "트래킹",
+        "paused": "일시중지됨",
+        "pausedDescription": "트래킹이 일시중지되었습니다. 과거 데이터는 보관되어 계속 볼 수 있지만, 일일 트래킹은 중단되고 온디맨드 실행은 차단됩니다. 재개할 때까지 크레딧이 소모되지 않습니다.",
+        "activeDescription": "이 브랜드를 일시중지하면 일일 트래킹과 모든 온디맨드 실행이 중단됩니다. 과거 데이터는 보존되어 계속 볼 수 있으며, 언제든 재개하면 다음 실행부터 트래킹이 다시 시작됩니다.",
+        "resume": "트래킹 재개",
+        "pause": "트래킹 일시중지",
+        "resumedToast": "트래킹이 재개되었습니다",
+        "pausedToast": "트래킹이 일시중지되었습니다",
+        "adminsOnly": "관리자만 이 설정을 변경할 수 있습니다."
+      },
+      "competitors": {
+        "title": "경쟁사",
+        "description": "AI 가시성을 비교하려면 경쟁사를 추가하세요. 프롬프트가 실행되면 각 경쟁사가 브랜드와 함께 얼마나 자주 언급되는지 시스템이 자동으로 감지합니다.",
+        "added": "{name}이(가) 추가되었습니다",
+        "removed": "경쟁사가 제거되었습니다",
+        "deleteAria": "경쟁사 삭제",
+        "removeTitle": "{name}을(를) 제거할까요?",
+        "removeDescription": "경쟁사와 비교 데이터가 제거됩니다. 이 작업은 되돌릴 수 없습니다.",
+        "cancel": "취소",
+        "remove": "제거",
+        "empty": "아직 추가된 경쟁사가 없습니다. 아래에서 경쟁사를 추가하세요.",
+        "addLabel": "경쟁사 추가",
+        "namePlaceholder": "경쟁사 이름",
+        "add": "추가"
+      },
+      "traffic": {
+        "title": "AI 트래픽 트래킹",
+        "description": "ChatGPT, Perplexity, Claude 등 AI 플랫폼에서 웹사이트로 들어오는 방문을 추적하세요.",
+        "serverUrlTitle": "서버 URL이 구성되지 않았습니다",
+        "serverUrlBody": "<c>{file}</c> 파일에서 <c>{name}</c>을(를) aeo-server URL(예: <c>{url}</c>)로 설정하세요.",
+        "code": "트래킹 코드",
+        "copyCode": "트래킹 코드 복사",
+        "snippet": "설치 스니펫",
+        "snippetHint": "이 스크립트 태그를 웹사이트의 닫는 <c>{tag}</c> 태그 앞에 추가하세요.",
+        "copyScript": "트래킹 스크립트 복사",
+        "howTitle": "작동 방식",
+        "how1": "스크립트는 AI 플랫폼(ChatGPT, Perplexity, Claude, Gemini, Copilot 등)에서 오는 방문자를 감지합니다",
+        "how2": "AI를 통한 방문만 추적되며 일반 트래픽은 무시됩니다",
+        "how3": "데이터는 AI 트래픽 분석 대시보드에 표시됩니다",
+        "how4": "스크립트는 가볍고(약 1KB) 페이지 성능에 영향을 주지 않습니다",
+        "none": "이 브랜드에는 사용할 수 있는 트래킹 코드가 없습니다.",
+        "noneHint": "트래킹 코드는 브랜드를 만들 때 자동으로 생성됩니다."
+      },
       "facts": {
         "tab": "브랜드 팩트",
         "title": "브랜드 팩트",
@@ -21907,6 +22117,11 @@
       "siteTypeHint": "콘텐츠 편집기에서 제공하는 페이지 유형을 설정합니다: B2B SaaS의 경우 기능 및 비교 페이지, 전자상거래의 경우 제품 및 카테고리 페이지, B2C의 경우 목적지 및 도움말 페이지, 모바일 앱의 경우 기능, 요금제 및 도움말 페이지.",
       "siteTypeGuessed": "직접 선택할 때까지 업계 및 쇼핑 모드를 기반으로 추정됩니다.",
       "siteTypeDetected": "웹사이트에서 자동으로 감지되었습니다. 잘못된 경우 다른 유형을 선택하세요.",
+      "otherNames": "다른 이름",
+      "otherNamesPlaceholder": "예: Nike Inc., Nike Store",
+      "otherNamesHint": "AI가 브랜드를 부를 때 쓸 수 있는 이름(예: 법인 표기 없이). 쉼표로 구분하세요. 이 중 하나를 쓴 답변은 언급으로 집계됩니다.",
+      "recounting": "저장했습니다. 기존 답변을 새 이름으로 다시 집계하고 있습니다. 가시성은 몇 분 안에 업데이트됩니다.",
+      "recountFailed": "저장했지만 기존 답변을 다시 집계하지 못했습니다. 새 답변에는 새 이름이 적용됩니다.",
       "deleteWarning": "이 작업은 되돌릴 수 없습니다. 이 브랜드의 모든 데이터(인사이트, 콘텐츠, 경쟁사)가 영구적으로 삭제됩니다.",
       "confirmDelete": "확인을 위해 브랜드 이름을 입력하세요:",
       "deleteConfirmPlaceholder": "브랜드 이름",
@@ -21915,13 +22130,17 @@
       "adminsOnlyDelete": "관리자만 브랜드를 삭제할 수 있습니다.",
       "demoCantDelete": "데모 브랜드는 삭제할 수 없습니다. 대신 브랜드 메뉴에서 숨겨보세요.",
       "clientLogo": {
-        "title": "고객사 로고",
-        "description": "\"Prepared for {brand}\" 옆에 표시될 이 브랜드 보고서 표지용 고객사 로고입니다.",
-        "locked": "고객사 로고는 {plan} 플랜의 화이트 라벨 기능으로 제공됩니다.",
-        "managersOnly": "관리자와 매니저만 고객사 로고를 변경할 수 있습니다.",
-        "saved": "클라이언트 로고가 저장되었습니다.",
-        "removed": "클라이언트 로고가 삭제되었습니다.",
-        "loadFailed": "클라이언트 로고를 불러올 수 없습니다."
+        "title": "브랜드 로고",
+        "description": "브랜드의 로고로, 보고서 표지에서 \"{brand} 대상\" 옆에 표시됩니다.",
+        "locked": "브랜드 로고 업로드는 {plan} 요금제의 화이트 라벨과 함께 제공됩니다.",
+        "managersOnly": "브랜드 로고는 관리자와 매니저만 변경할 수 있습니다.",
+        "saved": "브랜드 로고가 저장되었습니다.",
+        "removed": "브랜드 로고가 제거되었습니다.",
+        "loadFailed": "브랜드 로고를 불러오지 못했습니다.",
+        "urlLabel": "또는 로고 URL 붙여넣기",
+        "urlInvalid": "URL은 https:// 또는 http://로 시작해야 합니다",
+        "urlSave": "URL 저장",
+        "urlSaved": "로고 URL이 저장되었습니다."
       },
       "contentRules": {
         "title": "콘텐츠 규칙",

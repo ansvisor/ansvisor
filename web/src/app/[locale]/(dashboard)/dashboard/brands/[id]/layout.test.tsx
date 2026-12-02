@@ -7,7 +7,7 @@ import { RoleProvider, type TeamRole } from '@/components/providers/role-provide
 import BrandDetailLayout from './layout';
 
 const push = vi.fn();
-const nav = vi.hoisted(() => ({ pathname: '/dashboard/brands/b1/settings' }));
+const nav = vi.hoisted(() => ({ pathname: '/dashboard/brands/b1/topics' }));
 vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ push }),
   usePathname: () => nav.pathname,
@@ -86,7 +86,7 @@ beforeEach(() => {
   store.brands = [brand('b1', 'Acme'), brand('b2', 'Globex')];
   store.setActiveBrand.mockReset();
   push.mockReset();
-  nav.pathname = '/dashboard/brands/b1/settings';
+  nav.pathname = '/dashboard/brands/b1/topics';
 });
 
 afterEach(() => {
@@ -96,14 +96,14 @@ afterEach(() => {
 });
 
 describe('the brand header', () => {
-  it("opens another brand's settings from the arrows beside the name", async () => {
+  it("opens another brand's same page from the arrows beside the name", async () => {
     await render();
     expect(container.querySelector('h1')!.textContent).toBe('Acme');
     const items = await openSwitch();
     expect(items).toHaveLength(2);
     await act(async () => items[1].click());
     expect(store.setActiveBrand).toHaveBeenCalledWith('b2');
-    expect(push).toHaveBeenCalledWith('/dashboard/brands/b2/settings');
+    expect(push).toHaveBeenCalledWith('/dashboard/brands/b2/topics');
   });
 
   it("keeps the brand's page: prompts open the other brand's prompts", async () => {
@@ -144,8 +144,8 @@ describe('the brand tabs', () => {
     expect(prompts.getAttribute('href')).toBe('/dashboard/prompts/tracked');
     await act(async () => prompts.click());
     expect(store.setActiveBrand).toHaveBeenCalledWith('b1');
-    // Settings stays the brand's own page.
-    expect(tab('Settings').getAttribute('href')).toBe('/dashboard/brands/b1/settings');
+    // Settings opens the brand in Settings › Brands, where its settings moved.
+    expect(tab('Settings').getAttribute('href')).toBe('/dashboard/settings/brands/b1');
   });
 
   it('opens Prompts › Topics with this brand picked from the Topics tab', async () => {
@@ -157,7 +157,7 @@ describe('the brand tabs', () => {
   });
 
   it("links nowhere to the brand's old prompts page", async () => {
-    for (const path of ['settings', 'topics', 'prompts']) {
+    for (const path of ['topics', 'prompts']) {
       nav.pathname = `/dashboard/brands/b1/${path}`;
       await render();
       const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href'));
@@ -197,9 +197,6 @@ describe('the brand tabs', () => {
       [...container.querySelectorAll('nav a')]
         .filter((a) => a.querySelector('.border-primary'))
         .map((a) => a.textContent);
-    nav.pathname = '/dashboard/brands/b1/settings';
-    await render();
-    expect(marked()).toEqual(['Settings']);
     nav.pathname = '/dashboard/brands/b1/topics';
     await render();
     expect(marked()).toEqual(['Topics']);

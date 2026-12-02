@@ -155,6 +155,7 @@ describe('the sidebar on Settings', () => {
       ['/dashboard/settings/roles-access', 'Team & access'],
       ['/dashboard/settings/menu-access', 'Menu accessNew'],
       ['/dashboard/settings/billing', 'Plans & billing'],
+      ['/dashboard/settings/brands', 'BrandsNew'],
       ['/dashboard/settings/integrations', 'Integrations'],
       ['/dashboard/settings/ai-providers', 'AI Providers'],
       ['/dashboard/settings/content', 'Content'],
@@ -195,6 +196,13 @@ describe('the sidebar on Settings', () => {
     expect(selfHost).not.toContain('/dashboard/settings/ai-providers');
   });
 
+  it("marks Brands on a brand's own settings page (Settings › Brands › a brand)", async () => {
+    nav.pathname = '/dashboard/settings/brands/b1';
+    await render();
+    expect(link('brands')?.getAttribute('aria-current')).toBe('page');
+    expect(link('billing')?.getAttribute('aria-current')).toBeNull();
+  });
+
   it('marks the section shown, from the address, then as the page says', async () => {
     await render();
     expect(link('billing')?.getAttribute('aria-current')).toBe('page');
@@ -220,11 +228,11 @@ describe('the sidebar on Settings', () => {
     expect(link('account')?.getAttribute('aria-current')).toBe('page');
   });
 
-  it('heads the menu with ‹ Settings, back to the person’s home', async () => {
+  it('heads the menu with ‹ Back to Workspace, back to the person’s home', async () => {
     await render();
     const back = container.querySelector<HTMLAnchorElement>('[data-slot="settings-back"]')!;
     expect(back.getAttribute('href')).toBe('/dashboard');
-    expect(back.textContent).toBe('Settings');
+    expect(back.textContent).toBe('Back to Workspace');
     expect(back.getAttribute('aria-label')).toBe('Leave Settings and go back to your home page');
   });
 

@@ -50,6 +50,7 @@ import { getSuggestionSourceStates } from '@/lib/actions/integrations';
 import { DEMAND_SIGNALS, type PromptDemand } from '@/lib/prompt-demand';
 import { googleSourceStatus, type GoogleSourceStatus } from '@/lib/traffic-sources';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { formatRegionDisplay } from '@/lib/region';
 import { toast } from 'sonner';
 import { useUserRole } from '@/hooks/use-user-role';
@@ -128,7 +129,6 @@ function DateRangeBar({
   onCustomTo: (v: string) => void;
 }) {
   const tCommon = useTranslations('common');
-  const t = useTranslations('prompts.detail');
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div>
@@ -148,11 +148,7 @@ function DateRangeBar({
                   : 'bg-card hover:bg-muted text-foreground',
               )}
             >
-              {p === 'custom'
-                ? tCommon('custom')
-                : p === 'all'
-                  ? tCommon('all')
-                  : t(`presets.${p}`)}
+              {rangePresetShortLabel(p, tCommon)}
             </button>
           ))}
         </div>

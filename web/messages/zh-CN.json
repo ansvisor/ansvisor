@@ -238,7 +238,7 @@
     "banner": {
       "ended": "您的工作区处于只读状态。您可以浏览内容；添加、运行和使用 AI 功能需要有效方案。",
       "payment_failed": "您最近的一笔付款未成功，因此工作区处于只读状态。您可以浏览内容；更新付款方式后方可添加、运行和使用 AI 功能。",
-      "trial": "尚未跟踪您的品牌。{offer, select, both {开启 {days} 天免费试用，或享受首月半价优惠。} other {开启 {days} 天免费试用。}}",
+      "trial": "尚未跟踪您的品牌。{offer, select, both {开启 {days} 天免费试用或立即购买：无论哪种方式，首个付费月均享 5 折优惠。} other {开启 {days} 天免费试用。}}",
       "seePlans": "查看方案"
     },
     "dialog": {
@@ -424,7 +424,7 @@
       "readBrandFacts": "重新读取品牌资料需要相应方案",
       "renameOrganization": "重命名组织需要相应方案",
       "saveWhiteLabel": "更改白标设置需要相应方案",
-      "changeClientLogo": "更改客户 Logo 需要相应方案",
+      "changeClientLogo": "更改品牌 Logo 需要相应方案",
       "inviteMembers": "邀请成员需要相应方案",
       "resendInvitations": "重新发送邀请需要订阅方案",
       "changeRoles": "更改角色需要订阅方案",
@@ -543,7 +543,12 @@
       "title": "选择您的 Prompt",
       "intro": "勾选您想要跟踪的问题：每个主题下已预先勾选部分问题。跟踪启动后，Ansvisor 将每天在各大 AI 平台上提问这些问题。您也可以在任何主题下添加自定义问题。",
       "count": "已勾选 {picked} / {total, plural, other {# 个 Prompt}}",
-      "topicCount": "已勾选 {picked} / {total} 个"
+      "topicCount": "已勾选 {picked} / {total} 个",
+      "selectAll": "全选",
+      "clear": "全部取消",
+      "selectAllRoom": "“全选”最多勾选 {room} 个 Prompt，即您套餐的剩余额度。",
+      "selectTopic": "全选：{topic}",
+      "clearTopic": "全部取消：{topic}"
     },
     "competitors": {
       "continue": "包含 {count, plural, other {# 个竞争对手}}并继续",
@@ -610,11 +615,13 @@
       "label": "开始方式",
       "trial": "{days} 天试用",
       "month": "按月付费",
-      "year": "按年付费",
-      "demo": "演示 <note>· 无需绑卡</note>"
+      "monthOffer": "首月优惠 {discount}",
+      "year": "按年付费"
     },
     "dueToday": "今日应付",
+    "orStartNow": "或立即开始：今日 {price}（{code}）",
     "freeUntil": "{date} 前免费，之后 {price}/月",
+    "freeUntilOffer": "{date} 前免费，之后首月 {first}（{code}），再之后 {price}/月",
     "trustLine": "<part>通过 Stripe 安全结账</part> · <part>随时取消</part>",
     "haveCode": "有优惠码？",
     "showDetails": "显示方案详情",
@@ -623,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。{offer, select, both {开启 {days} 天免费试用，或首月享 5 折优惠。} trial {开启 {days} 天免费试用。} discount {首月享 5 折优惠。} other {选择方案以用于您自己的品牌。}}",
-      "textFor": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。{offer, select, both {开启 {days} 天免费试用以开始追踪 <b>{ownBrand}</b>，或首月享 5 折优惠。} trial {开启 {days} 天免费试用以开始追踪 <b>{ownBrand}</b>。} discount {首月追踪 <b>{ownBrand}</b> 享 5 折优惠。} other {选择方案以开始追踪 <b>{ownBrand}</b>。}}",
-      "textPlanActive": "您正在浏览 <b>{brand}</b>，这是一个包含示例数据的演示品牌。此处不会实际运行或使用 AI。",
+      "title": "这是示例数据。在您自己的品牌上试试吧。",
+      "titleFor": "这是示例数据。在 <b>{ownBrand}</b> 上试试吧。",
+      "offer": "{offer, select, both {{days} 天免费 · 之后首月 5 折} trial {{days} 天免费} discount {首月 5 折} other {选择方案以用于您自己的品牌。}}",
+      "titlePlanActive": "这是示例数据。这里不会运行任何内容，也不会使用 AI。",
+      "startTrial": "开始免费试用",
+      "getDiscount": "享 5 折优惠",
       "switchToOwnBrand": "切换至您的品牌",
       "switchToBrand": "切换至 {brand}"
     },
@@ -640,12 +650,6 @@
       "failed": "无法打开演示品牌。请重试。"
     },
     "onboarding": {
-      "title": "浏览示例品牌",
-      "badge": "{demoBrand} · 示例数据",
-      "body": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据，而非 <b>{brand}</b>。您可以查看所有页面，但此处不会实际运行或产生变更。{named, select, yes {{brand}} other {您的品牌}}已为您保存，选择方案后即可开始追踪。无需信用卡。",
-      "bodyNoBrand": "您将浏览虚拟品牌 <b>{demoBrand}</b> 及其示例数据。您可以查看所有页面，但此处不会实际运行或产生变更。选择方案后，即可设置您自己的品牌并开始追踪。无需信用卡。",
-      "yourBrand": "您的品牌",
-      "cta": "探索示例品牌",
       "notReady": "暂不绑定银行卡？<link>先探索示例品牌 →</link>"
     },
     "seeTheDemo": "查看演示",
@@ -665,7 +669,7 @@
       },
       "usual": "首次加载需要几秒钟。",
       "slow": "加载时间比平时长。",
-      "ready": "准备就绪。正在打开 Prompts…",
+      "ready": "准备就绪。正在打开演示…",
       "failed": "无法准备演示。请检查网络连接后重试。",
       "stuck": "演示已准备好，但页面没有打开。请重新打开，或关闭后稍后再试。",
       "open": "打开演示",
@@ -680,7 +684,10 @@
     "minutesLeft": "约 {minutes} 分钟",
     "hoursLeft": "{hours, plural, other {约 # 小时}}",
     "fillsIn": "跟踪完成后将显示在此处。",
-    "ready": "您的首批结果已就绪"
+    "ready": "您的首批结果已就绪",
+    "moreArriving": "新的回答正在生成中",
+    "moreQueued": "轮到时将立即开始您的跟踪",
+    "updates": "跟踪完成后，此处的数据会更新。"
   },
   "managersOnly": {
     "suggestPrompts": "请联系管理员或经理生成 Prompt 建议。",
@@ -748,7 +755,17 @@
     "sourceCompetitors": "竞品",
     "sourceThirdParty": "第三方",
     "all": "全部",
-    "upgrade": "升级"
+    "upgrade": "升级",
+    "rangePreset": {
+      "hours": "{count}小时",
+      "days": "{count}天"
+    },
+    "rangePhrase": {
+      "hours": "过去 {count} 小时",
+      "days": "过去 {count} 天",
+      "selected": "所选时间范围",
+      "all": "全部时间"
+    }
   },
   "nav": {
     "overview": "概览",
@@ -816,6 +833,12 @@
     "groupMore": "更多应用",
     "pillSignIn": "登录",
     "pillApiKey": "API 密钥",
+    "connectedNow": "当前已连接",
+    "manage": "管理",
+    "lastUsed": "上次使用于 {date}",
+    "notUsed": "尚未使用",
+    "pillConnected": "已连接",
+    "alreadyConnected": "{app} 已连接（{access}）。仅在其他设备或账户上连接时才需按以下步骤操作。",
     "claudeSub": "网页版、桌面版、移动版和 Claude Code",
     "chatgptSub": "作为自定义连接器，视您的方案而定",
     "otherName": "其他 MCP 客户端",
@@ -936,7 +959,8 @@
       "agentWorking": "当前正在运行",
       "agentNeedsOk": "正在等待您的确认",
       "agentRunFailed": "上次运行失败"
-    }
+    },
+    "waitingForAnswers": "已发送 · 等待回答"
   },
   "pageDots": {
     "reasons": {
@@ -1203,7 +1227,8 @@
           "prompts": "3 分钟",
           "gsc": "2 分钟",
           "ga": "2 分钟",
-          "snippet": "5 分钟"
+          "snippet": "5 分钟",
+          "feed": "3 分钟"
         },
         "state": {
           "new": "待办",
@@ -1217,6 +1242,9 @@
         "hideHintBrand": "为此品牌下的所有人隐藏设置步骤。已完成的步骤将保持完成状态。",
         "hideHintPerson": "为您隐藏此卡片。已完成的步骤将保持完成状态。",
         "hideFailed": "无法隐藏，请重试。",
+        "reopen": "新手入门 · {count, plural, other {还剩 # 步}}",
+        "reopenHint": "再次显示设置步骤。",
+        "reopenFailed": "无法显示，请重试。",
         "askFailed": "无法保存，请重试。"
       },
       "firstDay": {
@@ -3223,6 +3251,18 @@
             "无需 Google Analytics 即可使用。"
           ],
           "how": ["复制代码", "粘贴到网站的 head 中", "发布。我们将检测首次访问"]
+        },
+        "feed": {
+          "title": "添加商品数据源",
+          "summary": "数据源 URL、文件或您的店铺。",
+          "open": "添加商品数据源",
+          "doneWhen": "目录已同步",
+          "why": ["AI 回答会推荐商品，我们会跟踪您的商品。", "购物提示词来自您的类目和热门商品。"],
+          "how": [
+            "打开商品目录",
+            "添加数据源 URL、上传文件或连接您的店铺",
+            "我们会同步，首次同步成功即完成"
+          ]
         },
         "visibility": {
           "title": "在 Visibility 中查看您的当前状况",
@@ -10092,7 +10132,7 @@
     "cancel": "取消",
     "auditsLeft": "本月剩余审计次数",
     "siteTrust": {
-      "title": "网站信任度 {score}/5",
+      "title": "网站信任度 {score}/{outOf}",
       "titleLoading": "网站信任度",
       "description": "读取自您的网站页面。计入内容编辑器质量评估中的信任度，而非此审计得分。",
       "checkAgain": "重新检查",
@@ -10105,6 +10145,7 @@
       "missingLabel": "缺失",
       "notAnswered": "您的网站未响应；几分钟后将再次检查。",
       "notAnsweredLabel": "未读取",
+      "notCountedLabel": "不计入",
       "open": "打开",
       "openLabel": "打开 {name}（新标签页）",
       "refreshFailed": "无法再次检查。上方读取结果仍然有效。",
@@ -10112,17 +10153,17 @@
         "about": {
           "name": "“关于我们”页面",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /about 添加说明您是谁以及您所做业务的页面。"
+          "missing": "在 {path} 添加说明您是谁以及您所做业务的页面。"
         },
         "contact": {
           "name": "“联系我们”页面",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /contact 添加包含联系方式的页面。"
+          "missing": "在 {path} 添加包含联系方式的页面。"
         },
         "editorial": {
           "name": "编辑政策",
           "ok": "已在您的网站上找到。",
-          "missing": "在 /editorial-policy 或 /how-we-review 添加说明内容撰写与审核方式的页面。"
+          "missing": "在 {path} 添加说明内容撰写与审核方式的页面。"
         },
         "organizationSchema": {
           "name": "首页上的 Organization Schema",
@@ -10132,8 +10173,8 @@
         "authorPages": {
           "name": "作者页面",
           "ok": "{count, plural, other {全部 # 位作者均有专属页面。}}",
-          "missing": "未找到以下作者的页面：{names}。请为每位作者添加页面，例如 /authors/their-name。",
-          "noAuthors": "先在“设置 › 作者”中添加您的作者，然后在您的网站上为每位作者添加页面。"
+          "missing": "未找到以下作者的页面：{names}。请为每位作者添加页面，例如 {path}。",
+          "noAuthors": "此品牌尚未设置作者，因此不计入。请在<link>“设置 › 作者”</link>中选择默认作者。"
         }
       }
     },
@@ -10968,7 +11009,9 @@
     "compare": {
       "hint": "变化仅对比两个周期中均被跟踪的 Prompt",
       "newExcluded": "{count, plural, other {已排除 # 个新 Prompt}}",
-      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}"
+      "newIncluded": "{count, plural, other {包含 # 个新 Prompt}}",
+      "firstMeasurement": "首次测量 · 没有可比较的上一周期",
+      "firstMeasurementHint": "上一周期有可比较的回答后，就会显示变化。"
     },
     "kpi": {
       "sectionLabel": "关键指标",
@@ -11175,7 +11218,41 @@
       "hours": "{n}小时",
       "days": "{n}天"
     },
+    "firstMoves": {
+      "label": "先做什么",
+      "passLine": "您在 {count} 个品牌中排第 {rank} 名 · 还差 <b>{gap} 分</b>",
+      "topLine": "您在 {count} 个品牌中排第 1 名 · 最近的对手 {competitor} 落后 {gap} 分",
+      "since": "{period, select, day {较昨天} week {较上周} month {较上月} other {较上一周期}}",
+      "title": "先做这些",
+      "source": "{period, select, day {基于今天的回答} other {基于本周期的回答}}",
+      "platformTitle": "缩小在 {platform} 上的差距",
+      "platformWhy": "{platform} 在 {you} 的 Prompt 中提及您，{bestPlatform} 为 {best} · 冲上第 {rank} 名的关键抓手",
+      "platformWhyRival": "{platform} 在 {them} 的 Prompt 中提及 {competitor}，在 {you} 中提及您 · 冲上第 {rank} 名的关键抓手",
+      "buildPlan": "制定我的计划",
+      "topicTitle": "拿下“{topic}”",
+      "topicWhy": "您 {you} · {leader} {them} · 您差距最大的主题",
+      "createContent": "创建内容",
+      "createContentHint": "根据该主题已追踪 Prompt 获得的回答，撰写一条内容建议，再据此撰写页面草稿。",
+      "trackTopicTitle": "追踪“{topic}”的 Prompt",
+      "trackPromptTitle": "追踪“{prompt}”",
+      "untracked": "{count, plural, other {# 个未追踪的 Prompt}}",
+      "hide": "隐藏建议",
+      "show": "显示建议",
+      "hideFailed": "无法隐藏建议，请重试。",
+      "showFailed": "无法显示建议，请重试。"
+    },
     "opportunities": {
+      "draft": {
+        "writing": "正在撰写草稿…",
+        "ready": "草稿已就绪",
+        "stillWriting": "草稿仍在撰写中",
+        "stillWritingWhy": "Content Agent 仍在撰写。打开草稿即可查看。",
+        "failed": "无法撰写草稿",
+        "failedWhy": "打开草稿以重新启动 Content Agent。",
+        "notStarted": "已创建内容建议，但未开始撰写草稿",
+        "notOwned": "此建议针对其他网站，因此没有你的页面可供起草。",
+        "openSuggestion": "打开建议"
+      },
       "title": "机会",
       "seeAll": "查看全部",
       "listLabel": "接下来要追踪的内容",
@@ -12543,6 +12620,7 @@
         "heading": "这会导致标题中包含标题以外的内容。请拒绝此建议，并自行将文本添加到标题下方。",
         "links": "链接",
         "basedOn": "基于",
+        "replaces": "建议 · 替换下方划掉的文字",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13942,7 +14020,7 @@
         "needsAuthor": "页面设置作者后才会评分",
         "site": {
           "label": "网站信任度",
-          "score": "网站信任度 {score}/5",
+          "score": "网站信任度 {score}/{outOf}",
           "missing": "缺失项：{checks}",
           "fix": "在网站审计中修复"
         },
@@ -16623,7 +16701,7 @@
       "clearAllPartial": "有 {count, plural, other {# 条建议}}未能忽略。请重试。",
       "clearAllFailed": "无法清除建议。请重试。",
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}。",
         "tooltipPrice": "来自您目录“{category}”分类的购物问题，包含 {products, plural, other {# 件产品}}，多数价格低于 {price}。",
         "tooltipProduct": "关于“{product}”的买家问题，该产品为您目录中最畅销或在 AI 购物回答中出现最频繁的产品之一。",
@@ -16766,6 +16844,9 @@
       "generateNew": "生成新建议",
       "emptyTitle": "暂无建议",
       "emptyBody": "点击刷新，生成适合您品牌和竞争对手动态的新 Prompt 创意。",
+      "firstListTitle": "正在生成您的首批建议",
+      "firstListBody": "Ansvisor 正在根据您的品牌、竞争对手和数据生成第一份列表，大约需要一分钟。",
+      "firstListReady": "您的首批建议已准备好",
       "generate": "生成建议",
       "source": "来源",
       "noMatch": "没有符合此筛选条件的建议。",
@@ -16774,7 +16855,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "您的目录",
+        "badge": "产品目录",
         "tooltip": "根据您的产品目录推荐：包含有货产品且尚无任何主题覆盖的类别。",
         "evidence": "来自您目录的“{category}”类别：有 {inStock, plural, other {# 件产品}}在售，且尚无任何主题覆盖。"
       },
@@ -17145,7 +17226,7 @@
         "positions": "{range} 内 AI 回答提及您品牌的平均排名。越小越好。",
         "volume": "此 Prompt 的预估每月 AI 搜索量（区间范围）。置信度低时显示为灰色，排序时排在其他项之后。",
         "competition": "其关键词在 Google Ads 中的竞争程度：低、中或高。",
-        "runs": "在 {range} 内收集的 AI 回答。一次运行代表一个 AI 平台对此 Prompt 回答一次。",
+        "runs": "{range}内收集的回答：每次提问该提示词，每个 AI 平台各返回一个回答。跟踪 5 个平台、每天一次 = 每天 5 个。",
         "added": "添加此 Prompt 的时间。",
         "lastRun": "此 Prompt 上次检查的时间。"
       },
@@ -17153,6 +17234,10 @@
         "label": "{code} · 优化中",
         "title": "打开“优化”标签页 · 仍在追踪 {code}",
         "aria": "{code} · 优化中：打开“优化”标签页"
+      },
+      "runsCell": {
+        "even": "{platforms} 个平台 × {times} 次 = {runs}",
+        "uneven": "来自 {platforms} 个平台的 {runs} 个回答"
       }
     },
     "locations": {
@@ -17467,15 +17552,22 @@
       "platformsAnswered": "{count, plural, other {# 个平台}}已回答"
     },
     "bulkImport": {
-      "intro": "请将您的 Prompt 放在<b>同一列</b>中,每行一个 Prompt,自上而下排列。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个添加”中所选的平台以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”设置每个 Prompt 的主题和地区。",
+      "intro": "每行粘贴一个 Prompt,或使用将 Prompt 放在<b>同一列</b>、每行一个的文件。若第一行标题为 <b>Prompt</b>,将被视为表头(可选)。导入的 Prompt 将使用“单个”中所选的平台、此处选择的主题以及品牌所在地区;之后可在“全部 Prompts”中通过“编辑”更改。",
       "drop": "拖放 .xlsx 或 .csv 文件,或点击浏览",
       "perRow": "每行一个 Prompt · 最多 {max} 行",
       "template": "下载模板",
+      "topic": "主题",
+      "noTopic": "无主题",
+      "fileLabel": "上传文件",
+      "pasteLabel": "粘贴 Prompt",
+      "pastePlaceholder": "每行一个 Prompt",
+      "pasteHint": "最多 {max} 行",
       "chooseFile": "请选择 .xlsx 或 .csv 文件。",
       "unreadable": "无法读取此文件。请确认其为有效的 .xlsx 或 .csv 文件。",
       "counts": "<b>{valid} 条有效</b> · {duplicates, plural, other {# 条重复}} · {errors, plural, other {# 条错误}}",
       "inUse": "· 已使用 {used} / {max} 个 Prompt 地区位置",
       "truncated": "仅读取了前 {max} 行,另有 {more} 行未读取。请拆分较大的文件。",
+      "truncatedLines": "仅读取了前 {max} 行,另有 {more} 行未读取。",
       "extraColumns": "仅读取 Prompt 列,文件中的其他列已被忽略。",
       "noneImportable": "无法导入任何 Prompt。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。",
       "someImportable": "在 {total} 个 Prompt 中,仅会导入 {valid} 个。您的 {plan} 套餐最多可追踪 {max} 个 Prompt 地区位置,已使用 {used} 个。其余 {count, plural, other {# 个 Prompt}}(从第 {row} 行起)将不会被导入。",
@@ -17515,12 +17607,6 @@
       "updateFailed": "更新状态失败"
     },
     "detail": {
-      "presets": {
-        "24h": "24小时",
-        "7d": "7天",
-        "30d": "30天",
-        "90d": "90天"
-      },
       "unknownModel": "未知",
       "sentiment": {
         "positive": "正面",
@@ -17769,7 +17855,8 @@
       "blurbs": {
         "gsc": "查看查询和展示数据，找出高机会 Prompt。",
         "ga": "了解用户意图和行为，发现相关 Prompt。",
-        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。"
+        "dataforseo": "挖掘关键词和 SERP 数据，找出内容缺口。",
+        "catalog": "发现与您的品类和畅销商品相关的购物问题。"
       },
       "hide": "隐藏数据源",
       "title": "启用更智能的 Prompt 建议",
@@ -17780,6 +17867,8 @@
       "enabled": "已启用",
       "syncing": "已关联 · 首次同步进行中",
       "mapProperty": "映射资源",
+      "catalogName": "产品目录",
+      "addFeed": "添加数据源",
       "connect": "关联"
     },
     "volumeChart": {
@@ -18211,6 +18300,8 @@
     "trackedCompetitors": "追踪的竞争对手",
     "selectToCompare": "选择竞争对手以查看正面对比。",
     "windowLastDays": "{days, plural, other {分数涵盖最近 # 天。}}",
+    "windowLatestRun": "分数涵盖最近 24 小时：您最近一次追踪。",
+    "seeOnVisibility": "在可见度中打开此时间段",
     "windowAllTime": "评分涵盖所有追踪历史。",
     "windowSelectedRange": "评分反映所选日期范围。",
     "card": {
@@ -18230,7 +18321,8 @@
       "changeTip": "可见度分数相较前一个等长周期的变化"
     },
     "goal": {
-      "eyebrow": "您的下一个目标",
+      "eyebrow": "您的下一个目标 · {period}",
+      "eyebrowFiltered": "您的下一个目标 · {period} · 已应用筛选",
       "pass": "超越 {competitor}，冲上 #{rank}",
       "level": "与 {competitor} 并列 #{rank}",
       "top": "保持 #1",
@@ -18649,6 +18741,11 @@
       "you": "您",
       "via": "通过 {place}",
       "absent": "您未在此货架上展示",
+      "ideas": {
+        "label": "是创意，不是产品",
+        "next": "撰写这一主题的指南，可以让您的产品出现在这条回答中。",
+        "create": "创建内容"
+      },
       "whyNot": {
         "yours": "您的商品，未在此展示",
         "link": "为什么不是您？",
@@ -18684,11 +18781,11 @@
         "unread": "无法读取"
       },
       "sources": {
-        "chatgpt_us": "OpenAI 商品索引",
-        "chatgpt_europe": "Google Shopping · 通过 Merchant Center",
-        "google-aio": "通过 Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "商品来源：OpenAI 商品索引",
+        "chatgpt_europe": "商品来源：Google 购物（通过 Merchant Center）",
+        "google-aio": "商品来源：Google Merchant Center",
+        "google-aimode": "商品来源：Google Shopping Graph",
+        "gemini-web": "商品来源：Google Shopping Graph"
       },
       "view": "查看商品",
       "connect": "连接",
@@ -19034,6 +19131,7 @@
     "compDistinctProducts": "不同产品数",
     "compSov": "购物 SOV",
     "compSummaryTitle": "竞争对手摘要",
+    "compSummaryNote": "基于此期间跟踪的所有 AI 购物回答统计，而非您的产品 Feed。",
     "competitorName": "竞争对手",
     "searchPrompts": "搜索 Prompt...",
     "drawerTimestamp": "时间戳",
@@ -19106,6 +19204,35 @@
       "appearances": "{count, plural, other {# 次出现}}",
       "brandAppearances": "{brand} • {count, plural, other {# 次出现}}",
       "viewPrompt": "查看 Prompt 详情"
+    },
+    "addFeed": {
+      "title": "添加产品 Feed",
+      "value": "让 AI 回答中出现您的价格、库存和产品页面。",
+      "button": "添加 Feed",
+      "askAdmin": "管理员和经理可以在设置 › 集成中添加。"
+    },
+    "noCards": {
+      "collecting": "正在收集回答。购物卡片到达后会显示在这里。",
+      "shelf": {
+        "title": "您的 AI 货架将显示在这里",
+        "description": "您在 AI 购物回答商品位中的份额，以及哪些产品上了货架。"
+      },
+      "categories": {
+        "title": "您的类别将显示在这里",
+        "description": "产品目录中的每个类别、其货架份额和最强竞对。"
+      },
+      "products": {
+        "title": "您的产品将显示在这里",
+        "description": "AI 购物回答展示过的产品；添加 Feed 后，显示产品目录中的产品。"
+      },
+      "readiness": {
+        "title": "您的就绪清单将显示在这里",
+        "description": "AI 购物对产品目录和 Feed 的要求，以及每项修复从哪里开始。"
+      },
+      "competitors": {
+        "title": "竞对的产品将显示在这里",
+        "description": "AI 购物回答展示了竞对的哪些产品，以及展示频率。"
+      }
     }
   },
   "reports": {
@@ -19524,9 +19651,27 @@
       "requests": "申请"
     },
     "chatSettings": "聊天",
+    "brandsSection": {
+      "title": "品牌",
+      "description": "每个品牌的名称、域名、跟踪、竞争对手和成员。",
+      "breadcrumb": "面包屑导航",
+      "columns": {
+        "brand": "品牌",
+        "domain": "域名",
+        "market": "市场",
+        "prompts": "Prompts",
+        "status": "状态",
+        "open": "打开"
+      },
+      "tracking": "跟踪中",
+      "paused": "已暂停",
+      "open": "打开",
+      "openLabel": "打开 {name} 的设置",
+      "planLine": "已使用套餐中 {max} 个品牌里的 {count} 个。"
+    },
     "nav": {
       "label": "设置分区",
-      "back": "设置",
+      "back": "返回 Workspace",
       "backLabel": "退出设置并返回主页",
       "billing": "方案与账单",
       "rolesAccess": "团队与访问",
@@ -21692,6 +21837,13 @@
         "finishing": "正在完成设置...",
         "start": "开始追踪（包含 {count, plural, other {# 个竞争对手}}）",
         "skip": "跳过并开始追踪"
+      },
+      "feed": {
+        "title": "您的产品 Feed",
+        "value": "从第一天起，您的价格、库存和产品就会出现在 AI 购物回答中。",
+        "hint": "可选：Google 产品 Feed（XML）或商店导出的 CSV，每天读取。之后也可以在“设置 › 集成 › 产品目录”中添加。",
+        "add": "添加 Feed 并开始追踪",
+        "skip": "跳过并开始追踪"
       }
     },
     "description": "管理您在各 AI 平台上追踪的所有品牌。",
@@ -21756,6 +21908,61 @@
       "promptSuggestionsUsedUp": "今天的设置建议额度已用尽。请在下方各主题中添加您自己的 Prompt 以继续。"
     },
     "settings": {
+      "trackingTab": "追踪",
+      "competitorsTab": "竞争对手",
+      "generalDescription": "更新您品牌的基本信息。",
+      "domainsDescription": "管理为此品牌追踪的域名。必须有一个域名设为主域名。",
+      "notFound": {
+        "title": "未找到品牌",
+        "description": "此品牌可能已被删除。",
+        "back": "返回品牌"
+      },
+      "deleted": "品牌已删除。",
+      "deleting": "正在删除品牌。数据较多，可能需要几分钟。",
+      "pause": {
+        "title": "追踪",
+        "paused": "已暂停",
+        "pausedDescription": "追踪已暂停：历史数据会保留并可继续查看，但每日追踪已中止，按需运行也会被阻止。恢复之前不会消耗积分。",
+        "activeDescription": "暂停此品牌可停止每日追踪和所有按需运行。历史数据会保留并可继续查看；随时可以恢复，追踪将在下次运行时继续。",
+        "resume": "恢复追踪",
+        "pause": "暂停追踪",
+        "resumedToast": "追踪已恢复",
+        "pausedToast": "追踪已暂停",
+        "adminsOnly": "只有管理员可以更改此设置。"
+      },
+      "competitors": {
+        "title": "竞争对手",
+        "description": "添加竞争对手以比较 AI 可见度。提示词运行时，系统会自动检测每个竞争对手与您的品牌一同被提及的频率。",
+        "added": "已添加 {name}",
+        "removed": "已移除竞争对手",
+        "deleteAria": "删除竞争对手",
+        "removeTitle": "移除 {name}？",
+        "removeDescription": "这将移除该竞争对手及其对比数据。此操作无法撤销。",
+        "cancel": "取消",
+        "remove": "移除",
+        "empty": "尚未添加竞争对手。请在下方添加。",
+        "addLabel": "添加竞争对手",
+        "namePlaceholder": "竞争对手名称",
+        "add": "添加"
+      },
+      "traffic": {
+        "title": "AI 流量追踪",
+        "description": "追踪来自 ChatGPT、Perplexity、Claude 等 AI 平台的网站访问。",
+        "serverUrlTitle": "未配置服务器 URL",
+        "serverUrlBody": "在 <c>{file}</c> 文件中将 <c>{name}</c> 设置为您的 aeo-server URL（例如 <c>{url}</c>）。",
+        "code": "追踪代码",
+        "copyCode": "复制追踪代码",
+        "snippet": "安装代码片段",
+        "snippetHint": "请将此脚本标签添加到网站的结束 <c>{tag}</c> 标签之前。",
+        "copyScript": "复制追踪脚本",
+        "howTitle": "工作原理",
+        "how1": "该脚本会检测来自 AI 平台（ChatGPT、Perplexity、Claude、Gemini、Copilot 等）的访客",
+        "how2": "仅追踪由 AI 带来的访问，普通流量会被忽略",
+        "how3": "数据会显示在您的 AI 流量分析仪表板中",
+        "how4": "该脚本很轻量（约 1KB），不会影响页面性能",
+        "none": "此品牌没有可用的追踪代码。",
+        "noneHint": "追踪代码会在创建品牌时自动生成。"
+      },
       "facts": {
         "tab": "品牌事实",
         "title": "品牌事实",
@@ -21883,6 +22090,11 @@
       "siteTypeHint": "设置内容编辑器提供的页面类型：B2B SaaS 提供功能和对比页面；电子商务提供产品和分类页面；B2C 提供目的地和帮助页面；移动应用提供功能、定价和帮助页面。",
       "siteTypeGuessed": "在您选择之前，系统会根据行业和购物模式进行推测。",
       "siteTypeDetected": "已从您的网站自动检测。如果有误，请选择其他类型。",
+      "otherNames": "其他名称",
+      "otherNamesPlaceholder": "例如 Nike Inc.、Nike Store",
+      "otherNamesHint": "AI 可能用来称呼你品牌的名称，例如不带公司类型后缀。用逗号分隔；使用其中任一名称的回答都计为提及。",
+      "recounting": "已保存。正在用新名称重新统计已有回答；可见度将在几分钟内更新。",
+      "recountFailed": "已保存，但无法重新统计已有回答。新回答会使用新名称。",
       "deleteWarning": "此操作无法撤销。该品牌的所有数据（洞察、内容、竞争对手）都将被永久删除。",
       "confirmDelete": "请输入品牌名称以确认：",
       "deleteConfirmPlaceholder": "品牌名称",
@@ -21891,13 +22103,17 @@
       "adminsOnlyDelete": "只有管理员可以删除品牌。",
       "demoCantDelete": "演示品牌无法删除；您可以改为在品牌菜单中将其隐藏。",
       "clientLogo": {
-        "title": "客户 Logo",
-        "description": "用于此品牌报告封面上“Prepared for {brand}”旁边的客户 Logo。",
-        "locked": "客户 Logo 属于白标功能，可在 {plan} 方案中使用。",
-        "managersOnly": "只有管理员和经理可以更改客户 Logo。",
-        "saved": "客户 Logo 已保存。",
-        "removed": "客户 Logo 已移除。",
-        "loadFailed": "无法加载客户 Logo。"
+        "title": "品牌 Logo",
+        "description": "您品牌的 Logo，显示在报告封面的“为 {brand} 准备”旁边。",
+        "locked": "上传品牌 Logo 随白标功能提供，适用于 {plan} 方案。",
+        "managersOnly": "只有管理员和经理可以更改品牌 Logo。",
+        "saved": "品牌 Logo 已保存。",
+        "removed": "品牌 Logo 已移除。",
+        "loadFailed": "无法加载品牌 Logo。",
+        "urlLabel": "或粘贴 Logo 网址",
+        "urlInvalid": "网址必须以 https:// 或 http:// 开头",
+        "urlSave": "保存网址",
+        "urlSaved": "Logo 网址已保存。"
       },
       "contentRules": {
         "title": "内容规则",

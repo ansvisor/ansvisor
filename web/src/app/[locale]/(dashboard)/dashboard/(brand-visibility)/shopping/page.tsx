@@ -11,6 +11,13 @@ const DynamicPlatformCardRateChart = dynamic(
   },
 );
 
+// The Content Editor's Start, for a shelf of ideas' Create content: loaded
+// when it opens.
+const DynamicNewContentDialog = dynamic(
+  () => import('@/components/content/new-content-dialog').then((m) => m.NewContentDialog),
+  { ssr: false },
+);
+
 const DynamicShoppingTrendChart = dynamic(
   () => import('./shopping_charts').then((m) => m.ShoppingTrendChartView),
   {
@@ -28,6 +35,7 @@ import {
 } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
 import { useUserRole } from '@/hooks/use-user-role';
 import type {
   ShoppingDatePreset,
@@ -99,15 +107,20 @@ import { readinessChecklist } from '@/lib/shopping/readiness';
 import { formatNumber, intlLocaleOf } from '@/lib/format';
 import { googleSourceStatus } from '@/lib/traffic-sources';
 import { readUrlChoice, writeUrlParams } from '@/lib/url-state';
+import { AddFeed } from './_add-feed';
 import { CatalogNote } from './_catalog-note';
 import { ProductDataStrip, useProductSources } from './_data-strip';
 import { CategoriesTable } from './_categories-table';
 import { ProductsTable } from './_products-table';
 import { ReadinessTab } from './_readiness';
-import { ShelfFailed, ShelfKpis, ShelfRows } from './_shelf';
+import { ProductImage } from './_product-image';
+import { ShelfFailed, ShelfKpis, ShelfRows, type ShelfContentStart } from './_shelf';
+import { siteTypeOf } from '@/lib/content/page-types';
+import type { DialogPreset } from '@/components/content/new-content-dialog';
 import { ShoppingMarketSwitch, useShoppingMarket } from './_market-switch';
 import { ShoppingModeOff } from './_shopping-off';
 import { WhyDialog } from './_why-dialog';
+import { NoCardsYet } from './_no-cards-yet';
 import { MerchantSplitCard } from './merchant_split_card';
 import { OpenAiIndexCard } from './openai_index_card';
 import { ProductMatchScores } from './product_match_scores';
@@ -154,7 +167,7 @@ export default function ShoppingPage() {
   const t = useTranslations('shopping');
   const tCommon = useTranslations('common');
   const locale = useLocale();
-  const { shown } = useBrandVisibilityShell();
+  const { shown, isRunning } = useBrandVisibilityShell();
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const activeBrand = useBrandStore((s) => s.brands.find((b) => b.id === s.activeBrandId));
   const { canUse } = useFeatureGate();
@@ -163,6 +176,18 @@ export default function ShoppingPage() {
 
   const [datePreset, setDatePreset] = useState<ShoppingDatePreset>('30d');
   const [platform, setPlatform] = useState<string>('all');
+  // A shelf of ideas' question the Content Editor's Start is open on.
+  const [contentStart, setContentStart] = useState<ShelfContentStart | null>(null);
+  const contentPreset = useMemo<DialogPreset | null>(
+    () =>
+      contentStart && {
+        kind: 'prompt',
+        id: contentStart.promptId,
+        text: contentStart.promptText,
+        method: 'create',
+      },
+    [contentStart],
+  );
   const [region, setRegion] = useState<string>('all');
   const shoppingMarket = useShoppingMarket(activeBrandId, region);
 
@@ -250,6 +275,10 @@ export default function ShoppingPage() {
   // sufficient as a "do we have any data at all?" check.
   const totalCards = (charts?.ownPresenceTrend ?? []).reduce((sum, p) => sum + p.totalCards, 0);
   const isEmpty = !!overview && overview.kpis.shoppingCardRateSampleSize === 0 && totalCards === 0;
+  // No card yet: the brand's first run, while it goes on, says how far it is.
+  const firstRun = useFirstRun({ enabled: isEmpty });
+  // The catalog sources read, and none: "Add feed" where the catalog counts.
+  const catalogMissing = sources.loaded && sources.catalog !== null && !sources.catalog.length;
 
   // ── Shelf (ECOM-006) ───────────────────────────────────────────────────────
   // Readiness reads it too, for its channel cards, with every channel shown.
@@ -538,7 +567,15 @@ export default function ShoppingPage() {
         )}
 
         {isEmpty ? (
-          <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} />
+          // No shopping card in the period yet (a first run, say): what the
+          // view will show, where the answers are, and "Add feed".
+          <NoCardsYet
+            view={activeTab}
+            firstRun={firstRun}
+            collecting={isRunning}
+            catalogMissing={catalogMissing}
+            canConnect={canManage}
+          />
         ) : (
           <>
             <TabsContent value="shelf" className="space-y-6">
@@ -565,6 +602,7 @@ export default function ShoppingPage() {
                       products={
                         catalogTable && catalogTable !== 'failed' ? catalogTable.rows : undefined
                       }
+                      onCreateContent={setContentStart}
                     />
                   )}
                   <h2 className="pt-2 text-sm font-semibold">{t('shelf.trends')}</h2>
@@ -587,6 +625,7 @@ export default function ShoppingPage() {
             </TabsContent>
 
             <TabsContent value="categories" className="space-y-6">
+              {hasFullAccess && catalogMissing && <AddFeed canConnect={canManage} />}
               {hasFullAccess ? (
                 <CategoriesTable
                   brandId={activeBrandId}
@@ -615,7 +654,10 @@ export default function ShoppingPage() {
                       {t('products.failed')}
                     </p>
                   ) : (
-                    <CatalogNote sources={sources.loaded ? sources.catalog : null} />
+                    <CatalogNote
+                      sources={sources.loaded ? sources.catalog : null}
+                      canConnect={canManage}
+                    />
                   )}
                   <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold">{t('tabMyProducts')}</h2>
@@ -807,6 +849,16 @@ export default function ShoppingPage() {
           onOpenChange={(open) => {
             if (!open) setSelectedProduct(null);
           }}
+        />
+      )}
+
+      {contentPreset && activeBrandId && (
+        <DynamicNewContentDialog
+          open
+          onOpenChange={(open) => !open && setContentStart(null)}
+          brandId={activeBrandId}
+          siteType={siteTypeOf(activeBrand ?? {})}
+          preset={contentPreset}
         />
       )}
     </div>
@@ -1121,21 +1173,12 @@ function ProductTable({
                 onClick={() => onRowClick(p)}
               >
                 <TableCell>
-                  <div className="flex h-10 w-10 items-center justify-center rounded-md border bg-muted overflow-hidden">
-                    {p.image_url ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={p.image_url}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLElement).style.display = 'none';
-                        }}
-                      />
-                    ) : (
-                      <ShoppingBag className="h-5 w-5 text-muted-foreground/40" />
-                    )}
-                  </div>
+                  <ProductImage
+                    src={p.image_url}
+                    title={p.product_title}
+                    className="h-10 w-10 rounded-md border"
+                    imgClassName="p-0.5"
+                  />
                 </TableCell>
                 <TableCell className="font-medium max-w-[240px] truncate">
                   <div>
@@ -1221,6 +1264,7 @@ function CompetitorSummaryList({ t, summaries, loading }: CompetitorSummaryListP
       <h3 className="text-xs uppercase tracking-wide text-muted-foreground font-semibold">
         {t('compSummaryTitle')}
       </h3>
+      <p className="text-xs text-muted-foreground">{t('compSummaryNote')}</p>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {summaries.map((s) => (
           <Card key={s.competitor_id} className="relative overflow-hidden bg-card">

@@ -11,6 +11,12 @@ vi.mock('@/lib/actions/audits', () => ({
   getSiteTrust: (...args: unknown[]) => getSiteTrust(...args),
 }));
 
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, ...props }: { href: string } & Record<string, unknown>) => (
+    <a href={href} {...props} />
+  ),
+}));
+
 const { SiteTrustCard } = await import('./_site-trust-card');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -74,7 +80,7 @@ describe('SiteTrustCard', () => {
     expect(rows()).toEqual([
       'About page · passesFound on your site.Open',
       'Contact page · passesFound on your site.Open',
-      'Editorial policy · missingAdd a page on how you write and check content, at /editorial-policy or /how-we-review.',
+      'Editorial policy · missingAdd a page on how you write and check content, at /editorial-policy.',
       'Organization schema on the home page · passesYour home page names your organization in its JSON-LD.Open',
       'Author pages · missingNo page found for: Bob Stone. Add one for each, such as /authors/their-name.',
     ]);
@@ -109,14 +115,14 @@ describe('SiteTrustCard', () => {
     ]);
   });
 
-  it('still asks for authors first on a partial read', async () => {
+  it("says a brand without authors isn't counted, on a partial read too", async () => {
     getSiteTrust.mockResolvedValue({
       ...TRUST,
       checks: { ...TRUST.checks, authorPages: { ok: false, authors: [] } },
       complete: false,
     });
     await render(new Date('2026-10-23T12:04:00.000Z'));
-    expect(rows()[4]).toContain('Add your authors in Settings › Authors');
+    expect(rows()[4]).toContain('No authors set for this brand');
   });
 
   it('reads a partial read again once the 10 minutes are over', async () => {
@@ -158,13 +164,35 @@ describe('SiteTrustCard', () => {
     }
   });
 
-  it('asks for authors first when there are none', async () => {
+  it("doesn't count author pages for a brand with no authors, and links to where they're set", async () => {
     getSiteTrust.mockResolvedValue({
       ...TRUST,
       checks: { ...TRUST.checks, authorPages: { ok: false, authors: [] } },
     });
     await render();
-    expect(rows()[4]).toContain('Add your authors in Settings › Authors');
+    expect(container.querySelector('#site-trust')!.textContent).toContain('Site trust 3/4');
+    expect(rows()[4]).toBe(
+      "Author pages · not countedNo authors set for this brand, so this isn't counted. Pick its default author in Settings › Authors.",
+    );
+    const link = [...container.querySelectorAll('li')][4].querySelector('a')!;
+    expect(link.getAttribute('href')).toBe('/dashboard/settings/authors');
+  });
+
+  it("suggests the addresses the site's language uses", async () => {
+    getSiteTrust.mockResolvedValue({
+      ...TRUST,
+      checks: {
+        ...TRUST.checks,
+        about: { ok: false, url: null, suggest: '/hakkimizda' },
+        editorial: { ok: false, url: null, suggest: '/yayin-ilkeleri' },
+        authorPages: { ...TRUST.checks.authorPages, suggest: '/yazarlar/bob-stone' },
+      },
+      score: 2,
+    });
+    await render();
+    expect(rows()[0]).toContain('at /hakkimizda.');
+    expect(rows()[2]).toContain('at /yayin-ilkeleri.');
+    expect(rows()[4]).toContain('such as /yazarlar/bob-stone.');
   });
 
   it("says so when it can't be read", async () => {

@@ -16,33 +16,23 @@ import {
 } from '@/components/ui/dialog';
 import { LoadingDots } from '@/components/ui/loading-dots';
 import { useAiUsage } from '@/components/providers/ai-usage-provider';
-import {
-  createContentDraft,
-  importContentPage,
-  startAgentWriting,
-} from '@/lib/actions/content-drafts';
 import { percentLabel } from '@/lib/billing/ai-usage';
-import { agentWriteRequest, useRuleDescriber } from '@/lib/content/agent-write';
-import { cleanHtml } from '@/lib/content/clean-html';
-import { contentEditorPath, type ImportedAuthor } from '@/lib/content/drafts';
-import { frictionFlow } from '@/lib/friction-events';
+import { useRuleDescriber } from '@/lib/content/agent-write';
+import { contentEditorPath } from '@/lib/content/drafts';
 import { pagePath } from '@/lib/content/overlap';
 import type { SiteType } from '@/lib/content/page-types';
-import { startingRules } from '@/lib/content/rules';
+import { startWriteThis } from '@/lib/content/start-write-this';
 import { writeThisPrompts, writeThisStart } from '@/lib/content/write-this';
 import { useBrandStore } from '@/stores/use-brand-store';
 import type { ContentOpportunity } from '@/types';
-
-/** content_generate: Write this, until the Content Agent writes the page. */
-const CONTENT_GENERATE = frictionFlow('content_generate');
 
 /**
  * Write this (customer priorities item 9): an opportunity to a page to
  * review in one go. The dialog says what happens (the brief, the page from
  * it, the person's review) and what it takes of the month's AI usage; Write
  * this starts the draft as Start would, and the Content Agent builds the
- * brief and writes from it in one run (content-writer.js briefThenWrite),
- * while the editor shows it at work. An opportunity on an existing page has
+ * brief and writes from it in one run (startWriteThis), while the editor
+ * shows it at work. An opportunity on an existing page has
  * that page read first, and the agent leaves suggestions on it.
  */
 export function WriteThisDialog({
@@ -75,76 +65,32 @@ export function WriteThisDialog({
   const write = async () => {
     if (!opportunity || !start || !brandId) return;
     setStarting(true);
-    CONTENT_GENERATE.started();
-    let id: string;
-    let bodyHtml: string | undefined;
-    let pageAuthor: ImportedAuthor | null | undefined;
-    try {
-      // An existing page is read first: the agent's suggestions are on its live text.
-      if (start.page) {
-        const read = await importContentPage(brandId, start.page.url);
-        if (!('page' in read)) {
-          CONTENT_GENERATE.failed('page_unread');
-          toast.error(t('pageUnread', { page: pagePath(start.page.url) }));
-          setStarting(false);
-          return;
-        }
-        bodyHtml = cleanHtml(read.page.html, { keepImages: true }).html;
-        pageAuthor = read.page.author;
-      }
-      id = await createContentDraft(brandId, {
-        method: start.method,
-        title: start.title,
-        pageType: start.pageType,
-        typePicked: false,
-        source: { kind: 'opportunity', id: opportunity.id },
-        bodyHtml,
-        sourceUrl: start.page?.url,
-        pageAuthor,
-      });
-    } catch (err) {
-      console.error('Failed to start a draft for Write this:', err);
-      CONTENT_GENERATE.failed();
-      toast.error(serverError(err, tStart('failed')));
+    const outcome = await startWriteThis({ opportunity, siteType, language, describeRule });
+    if (outcome.kind === 'pageUnread') {
+      toast.error(t('pageUnread', { page: pagePath(outcome.url) }));
       setStarting(false);
       return;
     }
-    const openDraft = {
-      label: tStart('openDraft'),
-      onClick: () => router.push(contentEditorPath(id)),
-    };
-    let started: Awaited<ReturnType<typeof startAgentWriting>>;
-    try {
-      const request = await agentWriteRequest(
-        {
-          id,
-          brandId,
-          title: start.title,
-          pageType: start.pageType,
-          method: start.method,
-          sourceUrl: start.page?.url ?? null,
-          bodyHtml: bodyHtml ?? '',
-          rules: startingRules(start.method, bodyHtml),
-          language,
-        },
-        describeRule,
-      );
-      started = await startAgentWriting(id, brandId, { ...request, buildBrief: true });
-    } catch (err) {
-      console.error('Failed to hand Write this to the Content Agent:', err);
-      started = { error: 'failed' };
+    if (outcome.kind === 'draftFailed') {
+      toast.error(serverError(outcome.error, tStart('failed')));
+      setStarting(false);
+      return;
     }
-    if ('error' in started) {
-      CONTENT_GENERATE.failed(started.error);
+    const draftId = outcome.draftId;
+    if (outcome.kind === 'agentFailed') {
       // The draft stays in the Library, to open and start again.
       setStarting(false);
       onOpenChange(false);
-      toast.error(tStart(`agentErrors.${started.error}`), { action: openDraft });
+      toast.error(tStart(`agentErrors.${outcome.error}`), {
+        action: {
+          label: tStart('openDraft'),
+          onClick: () => router.push(contentEditorPath(draftId)),
+        },
+      });
       return;
     }
-    CONTENT_GENERATE.completed();
     // As Start's Agent: the dialog stays busy until the editor shows the agent at work.
-    router.push(contentEditorPath(id));
+    router.push(contentEditorPath(draftId));
   };
 
   return (

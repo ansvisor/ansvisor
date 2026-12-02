@@ -101,6 +101,7 @@ import { cn } from '@/lib/utils';
 import { formatNumber } from '@/lib/format';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { readKey } from '@/components/brand-visibility/read-cache';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import {
   TabHeaderActions,
@@ -904,7 +905,7 @@ function writeFiltersToUrl(f: UIFilters) {
 export default function CitationsPage() {
   const t = useTranslations('citations');
   const tBrandVisibility = useTranslations('brandVisibility');
-  const { cache, shown } = useBrandVisibilityShell();
+  const { cache, shown, arriving } = useBrandVisibilityShell();
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const tChat = useTranslations('chatPanel.suggest');
@@ -1510,6 +1511,9 @@ export default function CitationsPage() {
             </div>
           )}
           <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
+            {/* No citation in the period while a run brings answers in: the
+                zeros under it are on their way, not the brand's figures. */}
+            {arriving && totals && totals.citations === 0 && <AnswersArrivingNote />}
             {totals && (
               <CitationsSummaryLine
                 citations={totals.citations}

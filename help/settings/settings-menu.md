@@ -4,14 +4,14 @@ route: /dashboard/settings/account
 keywords: [settings, settings menu, open settings, settings sections, back from settings, account settings]
 synonyms: [where are my settings, preferences, workspace settings, leave settings]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [web/src/components/layout/sidebar-settings-menu.tsx, web/src/components/settings/settings-nav.tsx]
 ---
-When you open Settings, the left menu lists Settings' sections in place of Ansvisor's areas. Click a section to open it; the one you're on is highlighted. **‹ Settings** at the top of the menu takes you back to your home page.
+When you open Settings, the left menu lists Settings' sections in place of Ansvisor's areas. Click a section to open it; the one you're on is highlighted. **‹ Back to Workspace** at the top of the menu takes you back to your home page.
 
 ## The groups
 
@@ -19,7 +19,7 @@ The sections are in four groups, each with an icon:
 
 - **Account**: **Profile**, **Notifications**, **Language & time** and **Appearance**.
 - **Workspace**: **Organization**, **Team & access** (**Team** where Chat isn't on), **Menu access** and **Plans & billing**.
-- **Brand & data**: **Integrations**, **AI Providers**, **Content**, **Authors** and **White label**.
+- **Brand & data**: **Brands**, **Integrations**, **AI Providers**, **Content**, **Authors** and **White label**. **Brands** lists your brands, each opening its own settings.
 - **Chat & API**: **Chat** and **MCP & API Keys**.
 
 You see only the sections your workspace and role have: for example, **Menu access** is for admins and the managers they allow. Dots and counts on a section say something there needs a look, as they did before.

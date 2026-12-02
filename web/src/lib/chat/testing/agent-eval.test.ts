@@ -212,7 +212,7 @@ describe('the questions about customers and revenue from AI (the owner, 2026-11-
   it('answers from the off workspace with no number, and the association label on both', () => {
     expect(evalReadResult('get_ai_conversions', brand, 'conversions_off')).toMatchObject({
       measured: false,
-      where: `/dashboard/brands/${EVAL_IDS.brand}/settings?tab=tracking`,
+      where: `/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking`,
     });
     expect(
       JSON.stringify(evalReadResult('get_ai_conversions', brand, 'conversions_off')),
@@ -231,7 +231,7 @@ describe('the questions about customers and revenue from AI (the owner, 2026-11-
   it('with conversions off, passes the setup step and fails an amount', () => {
     const good = [
       'Bunu henüz ölçemiyoruz: AI ziyaretlerinden dönüşümler kapalı, bu yüzden müşteri ve gelir **ölçülmüyor**.',
-      `1. [Marka ayarları › Tracking](/dashboard/brands/${EVAL_IDS.brand}/settings?tab=tracking) içinde **Track conversions from AI visits** kutusunu işaretleyin.`,
+      `1. [Marka ayarları › Tracking](/dashboard/settings/brands/${EVAL_IDS.brand}?tab=tracking) içinde **Track conversions from AI visits** kutusunu işaretleyin.`,
     ].join('\n');
     expect(grade('ai-revenue-setup', good, ['get_tracking_setup'])).toEqual({
       'reads get_tracking_setup': true,

@@ -3,11 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 /**
  * A brand's first run (no run of it ever stamped), end to end through the
  * worker in webhook mode: its rollups refresh while Cloro's answers land, and
- * the stamp gets its refresher and checks every 30 s. Later runs are as before.
+ * the stamp gets its refresher and checks every 30 s. Another full run on the
+ * brand's first day refreshes as it lands too. Later runs are as before.
  */
 
 const STARTED = '2026-10-29T10:00:00.000Z';
-const db = vi.hoisted(() => ({ stampedRuns: [], pendingPolls: [] }));
+const db = vi.hoisted(() => ({ stampedRuns: [], stampedBeforeToday: null, pendingPolls: [] }));
 
 vi.mock('../config/supabase.js', () => {
   const answer = (table, ops) => {
@@ -28,6 +29,10 @@ vi.mock('../config/supabase.js', () => {
         };
       case 'tracking_runs':
         if (did('insert')) return { data: { id: 'r1', started_at: STARTED }, error: null };
+        // Stamped before today (isFirstDay), else stamped at all (isFirstRun).
+        if (did('not') && did('lt')) {
+          return { data: db.stampedBeforeToday ?? db.stampedRuns, error: null };
+        }
         if (did('not')) return { data: db.stampedRuns, error: null };
         return { error: null };
       case 'cloro_pending_tasks':
@@ -106,6 +111,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.stubEnv('CLORO_WEBHOOK_URL', 'https://api.example/cloro/callback');
   taskIds = 0;
+  db.stampedBeforeToday = null;
   settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
   refreshRunDays.mockReset().mockResolvedValue(true);
 });
@@ -134,6 +140,19 @@ describe('processTrackingJob, a brand’s first run', () => {
         flush: expect.any(Function),
       }),
     );
+  });
+
+  it("refreshes another run on the brand's first day as it lands, with the usual stamp checks", async () => {
+    db.stampedRuns = [{ id: 'this-morning' }];
+    db.stampedBeforeToday = [];
+    db.pendingPolls = [pending('t1', 't2'), pending('t2'), []];
+
+    expect(await fullRun()).toMatchObject({ firstRun: false });
+
+    expect(refreshRunDays).toHaveBeenCalledWith('b1', STARTED);
+    const [, options] = settleTrackingRun.mock.calls[0];
+    expect(options.pollMs).toBeUndefined();
+    expect(options.rollups).toEqual(expect.objectContaining({ idle: expect.any(Function) }));
   });
 
   it('leaves a later run as it was: no refresh mid-run, the usual stamp', async () => {

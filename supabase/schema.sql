@@ -70930,3 +70930,202 @@ comment on column public.site_audits.google_eligibility is
 
 notify pgrst, 'reload schema';
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00575_brand_aliases.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00575: A brand's other names
+-- ============================================================================
+-- An e-commerce brand saved as "Lacoste (Eren)" showed no mentions: answers
+-- name it "Lacoste", and a mention was counted on the saved name alone.
+-- Tracking now matches the brand by its name, that name without a note in
+-- brackets, and the other names saved here (Settings › General, "Other
+-- names"), as a competitor is matched by the names merged into it (00543).
+--
+-- aliases: at most 20 names of at most 100 characters each, as the app saves
+-- them (trimmed, each once). Admins and managers change them, as the brand's
+-- other settings (brands: admin/manager update).
+--
+-- Schema only: a column with a constant default, nothing backfilled.
+
+alter table public.brands
+  add column if not exists aliases text[] not null default '{}'
+    check (
+      cardinality(aliases) <= 20
+      and char_length(array_to_string(aliases, '')) <= 2000
+    );
+
+comment on column public.brands.aliases is
+  '00575: other names AI answers may use for the brand (at most 20, 100 characters each), matched as its name when answers are counted.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00576_mcp_rate_limit.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00576: A request limit for MCP and its REST API, per credential
+-- ============================================================================
+-- Nothing limited how often an API key or an app's sign-in connection could
+-- call /api/mcp (and the REST routes that sign in the same way). The web app
+-- runs on serverless functions, so a counter in memory would be per instance:
+-- the count lives here instead.
+--
+--   * mcp_request_counts: one row per credential and fixed window (a minute
+--     by default). credential_id is the API key's id, or `oauth:<grant id>`
+--     for an app's connection (McpAuthContext.apiKeyId).
+--   * mcp_rate_hit(): adds one request to the credential's current window and
+--     returns the count and the seconds left in the window, atomically (one
+--     insert ... on conflict). The first request of a new window deletes the
+--     credential's older windows, and at most 200 rows of any credential's
+--     windows older than an hour, so the table stays about one row per
+--     credential in use.
+--
+-- Only the service role reads or writes it (lib/mcp/rate-limit.ts): RLS on,
+-- no policies, nothing granted to anon or authenticated.
+--
+-- Schema and a function only: a new, empty table; nothing backfilled.
+
+create table if not exists public.mcp_request_counts (
+  credential_id text not null,
+  window_start timestamptz not null,
+  request_count integer not null default 0,
+  primary key (credential_id, window_start)
+);
+
+comment on table public.mcp_request_counts is
+  '00576: MCP/REST API requests per credential (API key id, or oauth:<grant id>) per fixed window, for the request limit. Service role only.';
+
+alter table public.mcp_request_counts enable row level security;
+revoke all on table public.mcp_request_counts from public, anon, authenticated;
+grant all on table public.mcp_request_counts to service_role;
+
+create or replace function public.mcp_rate_hit(
+  p_credential_id text,
+  p_window_seconds integer default 60
+)
+returns table (hit_count integer, retry_after_seconds integer)
+language plpgsql
+volatile
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_window integer := greatest(coalesce(p_window_seconds, 60), 1);
+  v_start timestamptz := to_timestamp(
+    floor(extract(epoch from now()) / v_window) * v_window
+  );
+  v_count integer;
+begin
+  insert into public.mcp_request_counts as c (credential_id, window_start, request_count)
+  values (p_credential_id, v_start, 1)
+  on conflict (credential_id, window_start)
+  do update set request_count = c.request_count + 1
+  returning c.request_count into v_count;
+
+  -- A new window: drop this credential's old ones, and a few stale rows of
+  -- credentials no longer in use, so the table never grows.
+  if v_count = 1 then
+    delete from public.mcp_request_counts
+    where credential_id = p_credential_id
+      and window_start < v_start;
+    delete from public.mcp_request_counts
+    where ctid in (
+      select ctid from public.mcp_request_counts
+      where window_start < now() - interval '1 hour'
+      limit 200
+    );
+  end if;
+
+  return query
+  select v_count,
+         greatest(
+           ceil(extract(epoch from (v_start + make_interval(secs => v_window) - now())))::integer,
+           1
+         );
+end;
+$$;
+
+comment on function public.mcp_rate_hit(text, integer) is
+  '00576: counts one MCP/REST API request for a credential in the current fixed window; returns the count and the seconds left in the window. Service role only.';
+
+revoke all on function public.mcp_rate_hit(text, integer) from public, anon, authenticated;
+grant execute on function public.mcp_rate_hit(text, integer) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00577_shopping_card_brand_matches.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00577: A brand's shopping cards matched again
+-- ============================================================================
+-- A shopping card's brand (matched_brand_id, matched_brand_role: own,
+-- competitor or other) was decided once, when the card was stored, with the
+-- brand's names, domains and competitors of that moment. A brand renamed
+-- ("Lacoste (Eren)" → "Lacoste"), given other names (00575) or another domain
+-- kept its old matches, and the Shelf said "You're not on this shelf" beside
+-- the brand's own product.
+--
+-- The API now matches a brand's stored cards again after such a change
+-- (server/src/lib/shopping-card-rematch.js), a page at a time, and writes the
+-- matches that changed through this function. Function only: nothing is
+-- backfilled here; the API and server/src/scripts/rematch-shopping-cards.js
+-- do it, chunked, per brand.
+--
+-- set_shopping_card_brand_matches(p_brand_id, p_matches): p_matches is
+-- [{"id", "matched_brand_id", "role"}]. Only the brand's own cards change, and
+-- only those whose match changed; returns how many did. A match must name the
+-- brand itself (own), one of its competitors (competitor) or nothing (other):
+-- any other entry is skipped. A card no longer the brand's own loses its
+-- catalog product (00360), which only the brand's own cards have.
+
+create or replace function public.set_shopping_card_brand_matches(p_brand_id uuid, p_matches jsonb)
+returns integer
+language sql
+security definer
+set search_path = public
+as $$
+  with m as (
+    select
+      (e->>'id')::uuid as id,
+      nullif(e->>'matched_brand_id', '')::uuid as matched_id,
+      e->>'role' as role
+    from jsonb_array_elements(coalesce(p_matches, '[]'::jsonb)) as e
+  ),
+  valid as (
+    select m.*
+    from m
+    where (m.role = 'own' and m.matched_id = p_brand_id)
+       or (m.role = 'other' and m.matched_id is null)
+       or (
+         m.role = 'competitor'
+         and exists (
+           select 1 from public.competitors k
+           where k.id = m.matched_id and k.brand_id = p_brand_id
+         )
+       )
+  ),
+  changed as (
+    update public.prompt_result_shopping_cards c
+    set matched_brand_id = v.matched_id,
+        matched_brand_role = v.role,
+        catalog_product_id = case when v.role = 'own' then c.catalog_product_id else null end,
+        catalog_match = case when v.role = 'own' then c.catalog_match else null end
+    from valid v
+    where c.id = v.id
+      and c.brand_id = p_brand_id
+      and (
+        c.matched_brand_id is distinct from v.matched_id
+        or c.matched_brand_role is distinct from v.role
+      )
+    returning 1
+  )
+  select count(*)::integer from changed;
+$$;
+
+revoke all on function public.set_shopping_card_brand_matches(uuid, jsonb) from public, anon, authenticated;
+grant execute on function public.set_shopping_card_brand_matches(uuid, jsonb) to service_role;
+
+notify pgrst, 'reload schema';
+

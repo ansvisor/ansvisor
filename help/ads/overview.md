@@ -4,8 +4,8 @@ route: /dashboard/ads
 keywords: [ads overview, buying-intent prompts, covered prompts, earn or pay bar, earned, earned + paid, paid only, neither, open prompts, google ad spend, overlap, /paid-overlap, ai-assisted signups, cost per ai-assisted signup, not analysed]
 synonyms: [ads summary, ads kpis, earned vs paid, buying prompts, cost per signup]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -29,7 +29,7 @@ A prompt whose intent isn't analysed yet is never guessed. **Not analysed**, und
 
 **Cost per AI-assisted signup** is the period's ad spend on your Google Ads and ChatGPT Ads campaigns, divided by its AI-assisted signups. It says **Not measured** until an ad account is connected and read in **Connections**. With spend in several currencies, it says **Several currencies**: amounts aren't added across currencies. With no signups yet, it shows the spend alone; with no spend in the period, **No ad spend**.
 
-Under it, you see the period's AI-assisted signups, counted from conversions from AI visits. With those off, it says **AI-assisted signups: not measured**. Admins and Managers turn them on in **Brand Settings › Tracking**.
+Under it, you see the period's AI-assisted signups, counted from conversions from AI visits. With those off, it says **AI-assisted signups: not measured**. Admins and Managers turn them on from the brand's **Tracking** tab in **Settings › Brands**.
 
 ## The earn-or-pay bar
 

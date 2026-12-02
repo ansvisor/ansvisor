@@ -10,6 +10,7 @@ import { useBrandStore } from '@/stores/use-brand-store';
 import { useMenuStateStore } from '@/stores/use-menu-state-store';
 import { useFirstRun } from '@/hooks/use-first-run';
 import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { readKey } from '@/components/brand-visibility/read-cache';
@@ -47,6 +48,8 @@ import { PLATFORM_LABELS } from '@/config/platform-labels';
 import { isSingleModel, modelFamilies, modelFamilyValue, modelLabel } from '@/lib/model-families';
 import { formatRegionDisplay } from '@/lib/region';
 import { mentionsHref } from '@/lib/mentions-filters';
+import { competitorsHref } from '@/lib/competitors/range';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import type { Topic } from '@/types';
 import { ALL_DATE_PRESETS, type DateRangePreset } from '@/components/filters/date-range-filter';
 import { TabDateRange } from '@/components/brand-visibility/tab-date-range';
@@ -77,7 +80,8 @@ import type { KpiSeriesDay } from '@/lib/insights-kpis';
 import type { PlatformChange, PlatformTableRow } from '@/lib/insights-summary';
 import { formatWindowBound } from './kpi-format';
 import { KpiRows } from './_kpi-cards';
-import { SummaryLine } from './_summary-line';
+import { FirstMovesBand, useFirstMovesHidden } from './_first-moves';
+import { sincePeriod } from '@/lib/insights-first-moves';
 import { PlatformTable } from './_platform-table';
 import { DataHealthCard } from './_data-health';
 import type { DataHealthRun } from '@/lib/data-health';
@@ -335,9 +339,9 @@ function NoDataForPeriod({ datePreset, onReset }: { datePreset: DatePreset; onRe
  * Shown in place of the Competitor Comparison section when the brand has no
  * tracked competitors yet (#507). Gives users a clear path to
  * /dashboard/competitors so the head-to-head feature is discoverable even
- * before any competitors are added.
+ * before any competitors are added. It opens on the Overview's range.
  */
-function NoCompetitorsTeaser() {
+function NoCompetitorsTeaser({ href }: { href: string }) {
   const t = useTranslations('insights.page');
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-muted-foreground/30 p-8 text-center">
@@ -347,7 +351,7 @@ function NoCompetitorsTeaser() {
         <p className="mt-0.5 max-w-xs text-xs text-muted-foreground">{t('noCompetitorsBody')}</p>
       </div>
       <Link
-        href="/dashboard/competitors"
+        href={href}
         className="inline-flex items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 hover:underline"
       >
         {t('headToHead')}
@@ -382,6 +386,7 @@ export default function InsightsPage() {
   const {
     refreshes,
     isRunning,
+    arriving,
     runAll,
     openSinglePrompt,
     reportRunWindow,
@@ -431,6 +436,10 @@ export default function InsightsPage() {
   // numbers rather than recomputing "now" on every render (VIS-001).
   const [loadedFilters, setLoadedFilters] = useState<BreakdownFilters>();
   const [isExporting, setIsExporting] = useState(false);
+  // Suggestions tracked on Opportunities since the page loaded (they leave
+  // the first moves too), and the item Review & track there asked for.
+  const [handledSuggestions, setHandledSuggestions] = useState<ReadonlySet<string>>(new Set());
+  const [reviewRequest, setReviewRequest] = useState<{ key: string; n: number } | null>(null);
   const filtersRef = useRef(filters);
   filtersRef.current = filters;
   // The single models already read as their family (modelFamilyValue): each
@@ -454,6 +463,8 @@ export default function InsightsPage() {
   // Keyed on the id, not the brand object: the store hands out a new object
   // for the same brand, and a new loadData re-runs the load effect below.
   const brandId = brand?.id;
+  // Whether the person hid "What to do first" on this brand, read with the page's data.
+  const firstMoves = useFirstMovesHidden(brandId);
   // Another brand's last run is not this one's: forget it until the read says.
   const [runWindowBrand, setRunWindowBrand] = useState(brandId);
   if (runWindowBrand !== brandId) {
@@ -930,9 +941,11 @@ export default function InsightsPage() {
     return (
       <div className="space-y-6">
         {headerActions}
-        {/* While the first run goes on, the page says its data is on the way. */}
+        {/* While the first run, or another, goes on, the page says its data is on the way. */}
         {firstRun ? (
           <FirstRunEmptyState run={firstRun} />
+        ) : arriving ? (
+          <AnswersArrivingNote />
         ) : (
           <EmptyState onRunPrompts={runAll} isRunning={isRunning} isCloud={isCloud} />
         )}
@@ -995,6 +1008,9 @@ export default function InsightsPage() {
         <div className={cn('space-y-6', isRefetching && 'opacity-60')}>
           {noResults && firstRun ? (
             <FirstRunEmptyState run={firstRun} />
+          ) : noResults && arriving ? (
+            // A run brings this period's answers in: not "no data".
+            <AnswersArrivingNote />
           ) : noResults ? (
             <NoDataForPeriod datePreset={filters.datePreset} onReset={handleResetFilters} />
           ) : (
@@ -1018,13 +1034,27 @@ export default function InsightsPage() {
                 </div>
               )}
 
-              {/* Summary line (VIS-006): the page's story in one line. */}
-              <SummaryLine
+              {/* What to do first (the owner's mockup, 1 Dec 2026): the next goal, the
+                  summary line (VIS-006) as "Since yesterday", and up to three moves, from
+                  what the page already read. Hidden, the summary line alone. */}
+              <FirstMovesBand
+                brandId={brand.id}
+                period={sincePeriod(filters.datePreset)}
+                rangeLabel={rangePresetPhrase(filters.datePreset, tCommon)}
+                filtered={Boolean(filters.topic || filters.region || filters.model)}
                 trend={rateTrend}
                 competitors={competitorData}
                 comparison={comparison}
                 platformChanges={platformChanges}
                 answers={summary?.totalResults}
+                platforms={platforms}
+                topics={topicCompetitors}
+                opportunities={opportunities ?? null}
+                handled={handledSuggestions}
+                onReview={(key) => setReviewRequest((last) => ({ key, n: (last?.n ?? 0) + 1 }))}
+                hidden={firstMoves.hidden}
+                onHide={firstMoves.hide}
+                onShow={firstMoves.show}
               />
 
               {/* KPI cards (VIS-003): four larger ones, then five smaller. */}
@@ -1100,10 +1130,22 @@ export default function InsightsPage() {
                     providerRows={competitorData.providerRows}
                     platforms={platforms}
                     answers={summary?.totalResults}
+                    competitorsHref={(competitorId) =>
+                      competitorsHref(
+                        { range: filters.datePreset, from: filters.dateFrom, to: filters.dateTo },
+                        competitorId,
+                      )
+                    }
                   />
                 </div>
               ) : (
-                <NoCompetitorsTeaser />
+                <NoCompetitorsTeaser
+                  href={competitorsHref({
+                    range: filters.datePreset,
+                    from: filters.dateFrom,
+                    to: filters.dateTo,
+                  })}
+                />
               )}
 
               {/* By AI platform (VIS-008) and Why it changed (VIS-009), side by side as in the mockup.
@@ -1166,6 +1208,10 @@ export default function InsightsPage() {
                       (current) => current && { ...current, quotaUsed: current.quotaUsed + count },
                     )
                   }
+                  onHandled={(ids) =>
+                    setHandledSuggestions((handled) => new Set([...handled, ...ids]))
+                  }
+                  openRequest={reviewRequest}
                 />
               )}
             </>

@@ -109,9 +109,11 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * Chat and Workspace, the two modes (the redesign): two icons, each named on
- * hover. Chat opens Chat Home; Workspace, the person's home among the areas.
- * On Settings neither is shown as current: Settings' menu is in their place.
+ * Workspace and Chat, the two modes (the redesign): two icons, each named on
+ * hover. Workspace comes first, as it is where Ansvisor opens unless the
+ * person picks Chat (Open Ansvisor in, DEFAULT_OPEN_IN). Workspace opens the
+ * person's home among the areas; Chat opens Chat Home. On Settings neither is
+ * shown as current: Settings' menu is in their place.
  */
 function ModeSwitch({
   current,
@@ -123,18 +125,18 @@ function ModeSwitch({
   const t = useTranslations('nav');
   const modes = [
     {
-      key: 'chat',
-      href: CHAT_AGENTIC_HREF,
-      icon: Sparkles,
-      label: t('modeChat'),
-      active: current === 'chat',
-    },
-    {
       key: 'workspace',
       href: '/dashboard',
       icon: LayoutGrid,
       label: t('modeWorkspace'),
       active: current === 'workspace',
+    },
+    {
+      key: 'chat',
+      href: CHAT_AGENTIC_HREF,
+      icon: Sparkles,
+      label: t('modeChat'),
+      active: current === 'chat',
     },
   ];
   return (
@@ -142,7 +144,9 @@ function ModeSwitch({
       role="group"
       aria-label={t('modes')}
       className={cn(
-        'flex shrink-0 items-center gap-0.5 rounded-lg bg-muted/60 p-0.5',
+        // No tray: each mode is a plain icon, the chosen one marked as the
+        // menu marks its page (owner, 2026-12-02).
+        'flex shrink-0 items-center gap-0.5',
         vertical && 'flex-col',
       )}
     >
@@ -157,8 +161,8 @@ function ModeSwitch({
             className={cn(
               'flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
               active
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+                ? 'bg-primary/10 text-primary'
+                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
           >
             <Icon className="h-4 w-4" />
@@ -396,6 +400,8 @@ export function Sidebar() {
             compact && 'justify-center px-0',
           )}
         >
+          {/* The logo alone, as the brand switcher under it names the brand
+              (owner, 2026-12-01): it still goes home, its alt names the product. */}
           <Link
             href="/dashboard"
             className={cn('flex items-center gap-2 overflow-hidden', !compact && 'min-w-0 flex-1')}
@@ -408,7 +414,6 @@ export function Sidebar() {
               className="h-6 w-6 shrink-0"
               priority
             />
-            {!compact && <span className="truncate font-semibold">{siteConfig.name}</span>}
           </Link>
           {showModes && !compact && <ModeSwitch current={mode} />}
         </div>

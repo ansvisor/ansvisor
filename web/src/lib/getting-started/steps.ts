@@ -1,6 +1,7 @@
 /**
- * Getting started: the 7 set-up steps a brand walks through, shown on
- * Action Center › Today as "Finish setting up · x of 7", and how each
+ * Getting started: the 7 set-up steps a brand walks through (8 for an
+ * online store, with its product feed), shown on Action Center › Today as
+ * "Finish setting up · x of 7", and how each
  * step's state follows from the brand's data (getting_started_facts, 00196).
  * They sit beside the generated actions and never go through the signal
  * engine or get a Priority Score. Every state is worked out from the
@@ -11,6 +12,7 @@
  * listed; Today's focus covers the first work on content.
  */
 
+import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
 import { sectionFor } from '@/lib/prompts-routes';
 
 /** Every step is a set-up step (Chat's and MCP's onboarding reads name it). */
@@ -23,7 +25,8 @@ export type GettingStartedStepKey =
   | 'prompts'
   | 'gsc'
   | 'ga'
-  | 'snippet';
+  | 'snippet'
+  | 'feed';
 
 /** The explore pages whose first visit is recorded (getting_started_page_opened). */
 export type PageOpenedStepKey = 'visibility' | 'answers' | 'mentions' | 'citations' | 'traffic';
@@ -38,6 +41,8 @@ export interface GettingStartedStepDef {
   href: string;
   /** Optional steps can be skipped; a skipped step counts as complete. */
   optional?: boolean;
+  /** Listed only for a brand that sells online (isEcommerceBrand). */
+  storesOnly?: boolean;
 }
 
 const INTEGRATIONS_HREF = '/dashboard/settings?tab=integrations';
@@ -46,12 +51,15 @@ const INTEGRATIONS_HREF = '/dashboard/settings?tab=integrations';
  * The set-up steps, in order: Today's card lists the first two still open.
  * The AI Traffic snippet comes first: AI visits, conversions and revenue
  * stay empty without it, and setup's optional "Connect your site" leaves it
- * open for whoever skipped it (lib/onboarding/connect-site.ts). Topics and
+ * open for whoever skipped it (lib/onboarding/connect-site.ts). An online
+ * store's product feed follows it (the owner's request of 2026-12-01):
+ * product visibility and shopping prompts read the catalog. Topics and
  * prompts open the Prompts page (Topics, Prompt Suggestions), where a
  * brand's prompts are managed, never the brand's own prompts page.
  */
 export const GETTING_STARTED_STEPS: readonly GettingStartedStepDef[] = [
   { key: 'snippet', stage: 'setup', href: '/dashboard/traffic' },
+  { key: 'feed', stage: 'setup', href: CATALOG_SETTINGS_PATH, storesOnly: true },
   { key: 'kpis', stage: 'setup', href: '/dashboard/action-center/kpis' },
   { key: 'competitors', stage: 'setup', href: '/dashboard/competitors' },
   { key: 'topics', stage: 'setup', href: sectionFor('topics', 'tracked').href },
@@ -115,6 +123,13 @@ export interface GettingStartedFacts {
   /** Content Editor drafts made ready or published, by method (00234). */
   draftsCreated: number;
   draftsOptimized: number;
+  /**
+   * The brand sells online: Shopping mode on or site type e-commerce
+   * (isEcommerceBrand). Read beside the facts' call (getGettingStarted).
+   */
+  sellsOnline: boolean;
+  /** A catalog source (feed URL, upload or connected store) synced without error. */
+  catalogSynced: boolean;
 }
 
 export interface GettingStartedProgress {
@@ -194,6 +209,8 @@ export function parseGettingStartedFacts(raw: unknown): GettingStartedFacts | nu
     audits: num(r.audits),
     draftsCreated: num(r.drafts_created),
     draftsOptimized: num(r.drafts_optimized),
+    sellsOnline: r.sells_online === true,
+    catalogSynced: r.catalog_synced === true,
   };
 }
 
@@ -249,14 +266,17 @@ function stepState(
       return { state: optionalState(f.ga, f.records.ga), progress: null };
     case 'snippet':
       return { state: stateOf(f.firstVisit, true), progress: null };
+    case 'feed':
+      return { state: stateOf(f.catalogSynced, true), progress: null };
   }
 }
 
 const complete = (s: GettingStartedStep) => s.state === 'done' || s.state === 'skipped';
 
-/** The brand's 7 set-up steps and where Getting started stands for it. */
+/** The brand's 7 set-up steps (8 for a store) and where Getting started stands for it. */
 export function buildGettingStarted(f: GettingStartedFacts): GettingStartedStatus {
-  const steps = GETTING_STARTED_STEPS.map((def) => ({
+  const defs = GETTING_STARTED_STEPS.filter((def) => !def.storesOnly || f.sellsOnline);
+  const steps = defs.map((def) => ({
     ...def,
     ...stepState(def.key, f),
     updatedAt: f.recordedAt[def.key] ?? null,

@@ -39,6 +39,7 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { rangePresetShortLabel } from '@/lib/date-range-labels';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
 import { rangeChipLabel, type ChatPageFilter } from '@/lib/chat/page-context';
 import { viewRows } from '@/lib/chat/page-view';
@@ -225,6 +226,7 @@ function KpisContent({ brand }: { brand: Brand }) {
   // filters, and once read the KPIs listed by key, with how many.
   const tChatRange = useTranslations('chatPanel.range');
   const tRegistry = useTranslations('actionCenter.registry');
+  const tCommon = useTranslations('common');
   const statuses = KPI_STATUSES.filter((status) => statusFilter.has(status));
   const chatFilters: ChatPageFilter[] = [
     ...(category !== 'all'
@@ -284,7 +286,7 @@ function KpisContent({ brand }: { brand: Brand }) {
                 : 'bg-card text-foreground hover:bg-muted',
             )}
           >
-            {preset}
+            {rangePresetShortLabel(preset, tCommon)}
           </button>
         ))}
       </div>

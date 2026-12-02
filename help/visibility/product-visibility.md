@@ -4,8 +4,8 @@ route: /dashboard/shopping
 keywords: [product visibility, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -25,9 +25,19 @@ A second row of tabs holds its views, as on the Mentions tab:
 
 - **Shelf**: your share of the product slots in AI answers, your products on the shelf, AI revenue and the top AI channel; where AI sends shoppers, resellers cheaper than you, and each shopping question's latest shelf, with **Why not you?** where you're missing.
 - **Categories**: each category of your catalog, its shelf share and its rival.
-- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed.
-- **Readiness**: a checklist of what AI shopping needs from your catalog and feed.
+- **Products**: your catalog's products with their shelves and readiness, or, before a catalog is connected, the products AI showed, with **Add feed**.
+- **Readiness**: a checklist of what AI shopping needs from your catalog and feed. Each platform's card says where its products come from, such as Google Merchant Center or OpenAI's product index.
 - **Competitors**: your competitors' products in AI answers.
+
+## Reading a shelf
+
+Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter.
+
+## Shelves of ideas, and what's counted
+
+Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
+
+Which brand a card is counted for follows your brand's names, other names, domains and competitors. After you change them in Settings, the stored cards are checked again within minutes. On **Competitors**, the counts come from every AI shopping answer tracked in the period, not from your product feed.
 
 ## Filters, market and sources
 
@@ -36,3 +46,9 @@ The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** 
 ## Loading
 
 The tab opens on the view in its address, the Shelf by default, and loads only that view's figures, all at once. Each other view loads when you open it. A view you opened before shows its figures at once while they're refreshed. A shelf that can't be read says so, with **Try again**, and the rest keeps working.
+
+## Before your first shopping cards
+
+Until AI answers show a shopping card for your brand, as on its first day, each view says what it will show. Under that, while the brand's first run goes on, you see how many answers are in, such as **Your first answers are arriving (16 of 300)**, and about how long is left once that can be told. While a run you started goes on, it says answers are being collected. Otherwise it explains which prompts bring shopping cards.
+
+While the brand has no product catalog, **Add feed** shows there too, and on **Products** and **Categories**: a feed brings your prices, stock and product pages into AI answers. It opens **Settings › Integrations › Product catalog**. Admins and managers can add one; others are told who can.

@@ -75,6 +75,8 @@ const OPEN_ACTIONS: Record<string, string> = {
     "the person's own Today focus: which open actions they keep in view, nothing that costs",
   'user-brand-state.ts:hideCard':
     "the person's own hidden or snoozed Today cards, nothing that costs",
+  'user-brand-state.ts:showCard':
+    "the person's own hidden Today card shown again, nothing that costs",
   'user-brand-state.ts:markPageSeen':
     "the person's own record of opening an action or an Audit tab (a page dot clears), nothing that costs",
   'menu-access.ts:setMyWorkAreas':
@@ -222,6 +224,9 @@ const OPEN_ROUTES: Record<string, string> = {
   // The API server, after a run's stamp (CRON_SECRET): fills the Visibility result cache.
   'internal/visibility-prewarm:POST':
     "warms the Visibility cache with reads after the server's run stamp; no table written",
+  // The API server, after counting a brand's answers again (CRON_SECRET): drops its cached results.
+  'internal/visibility-invalidate:POST':
+    "drops the brand's cached Visibility results after the server's recount; no table written",
 };
 
 /** What checks a route's plan before it writes. */

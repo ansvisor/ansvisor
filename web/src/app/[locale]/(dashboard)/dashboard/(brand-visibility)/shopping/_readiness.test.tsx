@@ -69,9 +69,9 @@ describe('ReadinessTab', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Market: Europe.');
     expect(text).toContain(
-      'ChatGPT ShoppingTracked, yours not shownGoogle Shopping · via Merchant Center',
+      'ChatGPT ShoppingTracked, yours not shownProducts come from: Google Shopping, via Merchant Center',
     );
-    expect(text).toContain('GeminiShowing your productsGoogle Shopping Graph');
+    expect(text).toContain('GeminiShowing your productsProducts come from: Google Shopping Graph');
     expect(text).toContain('Google AI ModeNot tracked');
     // Copilot isn't a channel while Cloro doesn't serve it (#2181).
     expect(text).not.toContain('Microsoft Copilot');

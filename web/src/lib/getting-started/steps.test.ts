@@ -37,6 +37,8 @@ const facts = (over: Partial<GettingStartedFacts> = {}): GettingStartedFacts => 
   audits: 0,
   draftsCreated: 0,
   draftsOptimized: 0,
+  sellsOnline: false,
+  catalogSynced: false,
   ...over,
 });
 
@@ -47,6 +49,7 @@ describe('the step list', () => {
   it('has the 7 set-up steps in order, the AI Traffic snippet first, with no Ready step', () => {
     expect(GETTING_STARTED_STEPS.map((s) => `${s.stage}:${s.key}`)).toEqual([
       'setup:snippet',
+      'setup:feed',
       'setup:kpis',
       'setup:competitors',
       'setup:topics',
@@ -58,6 +61,7 @@ describe('the step list', () => {
       'gsc',
       'ga',
     ]);
+    expect(GETTING_STARTED_STEPS.filter((s) => s.storesOnly).map((s) => s.key)).toEqual(['feed']);
   });
 
   it('opens topics and prompts on the Prompts page, and no step on a brand’s own pages', () => {
@@ -239,6 +243,23 @@ describe('the 7 set-up steps', () => {
     expect(status).toMatchObject({ done: 7, total: 7 });
   });
 
+  it('adds the product feed for an online store, after the snippet, done once a catalog synced', () => {
+    expect(setup(facts()).steps.map((s) => s.key)).not.toContain('feed');
+    const store = setup(facts({ sellsOnline: true }));
+    expect(store).toMatchObject({ done: 0, total: 8 });
+    expect(store.steps.map((s) => s.key).slice(0, 3)).toEqual(['snippet', 'feed', 'kpis']);
+    expect(store.steps[1]).toMatchObject({
+      state: 'new',
+      progress: null,
+      href: '/dashboard/settings/integrations?integration=product-catalog',
+    });
+    const synced = setup(facts({ sellsOnline: true, catalogSynced: true }));
+    expect(synced.steps[1].state).toBe('done');
+    expect(synced.done).toBe(1);
+    // A synced catalog on a brand that no longer sells online lists nothing.
+    expect(setup(facts({ catalogSynced: true })).total).toBe(7);
+  });
+
   it('counts a skipped optional step as complete, and leaves the rest to do', () => {
     const status = setup(facts({ competitors: 3, records: { gsc: 'skipped' } }));
     expect(status.done).toBe(2);
@@ -281,6 +302,8 @@ describe('parseGettingStartedFacts', () => {
         audits: 1,
         drafts_created: 1,
         drafts_optimized: 3,
+        sells_online: true,
+        catalog_synced: 'yes',
       }),
     ).toEqual({
       startedAt: '2026-10-20T10:00:00+00:00',
@@ -304,6 +327,9 @@ describe('parseGettingStartedFacts', () => {
       audits: 1,
       draftsCreated: 1,
       draftsOptimized: 3,
+      sellsOnline: true,
+      // Only true counts.
+      catalogSynced: false,
     });
   });
 

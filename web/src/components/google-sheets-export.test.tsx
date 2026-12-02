@@ -69,7 +69,7 @@ it('routes a disconnected brand to its own settings', async () => {
   await render();
   await act(async () => button(messages.sheets.export).click());
   expect(document.querySelector('[role="dialog"] a')?.getAttribute('href')).toBe(
-    '/dashboard/brands/brand-A/settings?tab=integrations',
+    '/dashboard/settings/brands/brand-A?tab=integrations',
   );
   expect(writeGoogleSheet).not.toHaveBeenCalled();
 });

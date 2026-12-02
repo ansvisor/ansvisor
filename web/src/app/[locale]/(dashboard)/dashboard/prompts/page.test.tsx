@@ -1053,6 +1053,73 @@ describe("Add Prompt's prompt_add flow", () => {
   });
 });
 
+describe('Add Prompt: Save & add more', () => {
+  const TEA_TOPIC = { ...COFFEE_TOPIC, id: 't2', name: 'Tea' };
+  const promptField = () => dialog()!.querySelector<HTMLInputElement>('input')!;
+  const topicSelect = () => dialog()!.querySelector<HTMLElement>('[role="combobox"]')!;
+  const typePrompt = async (text: string) => {
+    const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    await act(async () => {
+      setValue.call(promptField(), text);
+      promptField().dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  };
+  // A real click leaves the button focused; it is disabled once nothing is left to add.
+  const press = async (name: string) => {
+    const b = button(name)!;
+    b.focus();
+    await act(async () => b.click());
+  };
+
+  beforeEach(() => {
+    topicActions.getTopics.mockResolvedValue([COFFEE_TOPIC, TEA_TOPIC]);
+    actions.importPrompts.mockResolvedValue({
+      importedIdx: [0],
+      promptIds: ['p2'],
+      analysisStarted: false,
+    });
+  });
+
+  it('keeps the picked topic and puts the cursor back in the prompt field', async () => {
+    await render(false);
+    await act(async () => button('Add prompt')!.click());
+    await act(async () => topicSelect().click());
+    const tea = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+      (el) => el.textContent === 'Tea',
+    )!;
+    await act(async () => {
+      tea.dispatchEvent(new MouseEvent('mousemove', { bubbles: true }));
+    });
+    await act(async () => tea.click());
+
+    await typePrompt('Best green tea?');
+    await press('Save & add more');
+    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
+      expect.objectContaining({ text: 'Best green tea?', topic: 'Tea' }),
+    ]);
+    expect(dialog()).not.toBeNull();
+    expect(promptField().value).toBe('');
+    expect(document.activeElement).toBe(promptField());
+    expect(topicSelect().textContent).toContain('Tea');
+
+    await typePrompt('Best oolong?');
+    await press('Save & add more');
+    expect(actions.importPrompts).toHaveBeenLastCalledWith('b1', [
+      expect.objectContaining({ text: 'Best oolong?', topic: 'Tea' }),
+    ]);
+    expect(document.activeElement).toBe(promptField());
+  });
+
+  it('puts the cursor back in the prompt field after Add to list', async () => {
+    await render(false);
+    await act(async () => button('Add prompt')!.click());
+    await typePrompt('Best espresso beans?');
+    await press('Add to list');
+    expect(dialog()?.textContent).toContain('Ready to save (1)');
+    expect(document.activeElement).toBe(promptField());
+  });
+});
+
 describe('locations on a read-only workspace (PROMPT-015)', () => {
   // Tracked in the US and Germany; the second prompt only in the US, so its
   // Germany cell offers + Track.

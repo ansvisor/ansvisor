@@ -20,11 +20,22 @@ const competitorActions = vi.hoisted(() => ({
   getCompetitorTimeline: vi.fn(async () => ({ weeks: [], events: [] })),
 }));
 vi.mock('@/lib/actions/competitor', () => competitorActions);
-vi.mock('@/lib/actions/tracking', () => ({
-  getCompetitorComparison: vi.fn(async () => ({ brands: [] })),
-  getHeadToHeadComparison: vi.fn(),
-  getHeadToHeadRuns: vi.fn(),
-}));
+vi.mock('@/lib/actions/tracking', () => {
+  const getCompetitorComparison = vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => ({
+    brands: [],
+  }));
+  return {
+    getCompetitorComparison,
+    // 24h, the default, is the Overview's read: here the same comparison.
+    getInsightsSections: vi.fn(async (brandId: string, opts: unknown) => ({
+      sections: { competitors: await getCompetitorComparison(brandId, opts) },
+      failedSections: [],
+      trackingWindow: null,
+    })),
+    getHeadToHeadComparison: vi.fn(),
+    getHeadToHeadRuns: vi.fn(),
+  };
+});
 const suggestCompetitors = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/ai-brand-setup', () => ({ suggestCompetitors }));
 vi.mock('@/hooks/use-feature-gate', () => ({
@@ -87,9 +98,28 @@ vi.mock('@/stores/use-brand-store', () => ({
 vi.mock('@/components/ai-usage/ai-usage-meter', () => ({
   HeaderWithAiUsage: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
-vi.mock('@/components/filters/date-range-filter', () => ({ DateRangeFilter: () => null }));
-vi.mock('@/i18n/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
+// The range control's props, as the page last gave them.
+const dateRange = vi.hoisted(() => ({
+  props: null as null | { value: string; presets: string[] },
+}));
+vi.mock('@/components/filters/date-range-filter', () => ({
+  DateRangeFilter: (props: { value: string; presets: string[] }) => {
+    dateRange.props = props;
+    return null;
+  },
+}));
+vi.mock('@/i18n/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  Link: ({ href, children, ...props }: { href: string; children?: ReactNode }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+// The brand's first run, as useFirstRun reads it; none unless a test sets one.
+const firstRun = vi.hoisted(() => ({ run: null as unknown }));
+vi.mock('@/hooks/use-first-run', () => ({ useFirstRun: () => firstRun.run }));
 
 const { chatPage, chatPanel } = vi.hoisted(() => ({
   chatPage: vi.fn(),
@@ -388,11 +418,13 @@ describe('the prompt set under each card’s score (UX audit CP-03)', () => {
       brands: [entry('Acme', true), entry('Rival', false, 'c1')],
       providerRows: [],
     });
+    window.history.replaceState(null, '', '/?preset=30d');
     await render(false);
     const count = [...container.querySelectorAll<HTMLElement>('[title]')].find(
       (el) => el.textContent === '12/227 prompts',
     );
     expect(count?.title).toBe('227 prompts with answers in the last 30 days');
+    window.history.replaceState(null, '', '/');
   });
 });
 
@@ -447,6 +479,46 @@ describe('the grid by Visibility score, You in its place (UX audit CP-06)', () =
   });
 });
 
+describe('the brand’s first run under way', () => {
+  beforeEach(() => {
+    // The competitor's timeline chart sizes itself; jsdom has no ResizeObserver.
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    firstRun.run = null;
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('says the answers are arriving, with how many are in, not to run a tracking check', async () => {
+    firstRun.run = {
+      brandId: 'b1',
+      queued: false,
+      progress: { current: 16, total: 300 },
+      left: { minutes: 6 },
+    };
+    window.history.replaceState(null, '', '/?competitor=c1');
+    await render(false);
+    expect(container.textContent).toContain(
+      'Your first answers are arriving (16 of 300) · ~6 min. This fills in when tracking finishes.',
+    );
+    expect(container.textContent).not.toContain('Run a tracking check from Visibility');
+  });
+
+  it('says nothing of it once no first run goes on', async () => {
+    window.history.replaceState(null, '', '/?competitor=c1');
+    await render(false);
+    expect(container.textContent).not.toContain('Your first answers are arriving');
+    expect(container.textContent).toContain('Run a tracking check from Visibility');
+  });
+});
+
 describe('the head-to-head over the picker’s days (UX audit CP-02, CP-08)', () => {
   beforeEach(() => {
     // The competitor's timeline chart sizes itself; jsdom has no ResizeObserver.
@@ -465,7 +537,11 @@ describe('the head-to-head over the picker’s days (UX audit CP-02, CP-08)', ()
 
   const h2hCall = async () => {
     const tracking = await import('@/lib/actions/tracking');
-    return vi.mocked(tracking.getHeadToHeadComparison).mock.lastCall;
+    // The open competitor's read (the goal rival's has its own).
+    return vi
+      .mocked(tracking.getHeadToHeadComparison)
+      .mock.calls.filter((call) => call[1] === 'c1')
+      .at(-1);
   };
 
   it('reads the open competitor over the same days as the cards', async () => {
@@ -540,6 +616,12 @@ describe('the Prompt-by-Prompt list (UX audit CP-11, CP-12)', () => {
     await render(false);
     // The range has its own row, not the header's (CP-11).
     expect(container.querySelector('[data-slot="competitors-filters"]')).not.toBeNull();
+    // The Visibility link is as tall as the range buttons, on the row's bottom edge: centred on them, under the label.
+    const filters = container.querySelector('[data-slot="competitors-filters"]')!;
+    expect(filters.className).toContain('items-end');
+    expect(
+      filters.querySelector('[data-action="competitors.openVisibility"]')!.className,
+    ).toContain('h-8');
     expect(container.querySelector('[data-slot="prompt-list-count"]')!.textContent).toBe(
       '3 of 3 prompts',
     );
@@ -1049,6 +1131,8 @@ describe('your next goal, the Road to #1 and your own card', () => {
     competitorActions.getCompetitors.mockResolvedValue(rivals);
     vi.mocked(tracking.getCompetitorComparison).mockResolvedValue(comparison);
     vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue(h2h as never);
+    // Over 30 days: "this month".
+    window.history.replaceState(null, '', '/?preset=30d');
     vi.stubGlobal(
       'ResizeObserver',
       class {
@@ -1197,5 +1281,124 @@ describe('your next goal, the Road to #1 and your own card', () => {
     expect(slot('next-goal')).toBeNull();
     expect(slot('road-to-top')).toBeNull();
     expect(slot('you-change')).toBeNull();
+  });
+});
+
+describe('the same period, the same goal as Visibility (the owner, 2 Dec 2026)', () => {
+  const entry = (
+    name: string,
+    isOwnBrand: boolean,
+    score: number,
+    visiblePrompts: number,
+    id?: string,
+  ) => ({
+    name,
+    isOwnBrand,
+    competitorId: id,
+    avgVisibilityScore: 0,
+    visibilityRate: 0,
+    visiblePrompts,
+    promptCount: 120,
+    change: null,
+    score,
+    scoreChange: null,
+    mentionAnswers: 10,
+    citationAnswers: 1,
+    positionFactor: 0.5,
+    totalMentions: 10,
+    totalCitations: 1,
+    resultCount: 100,
+  });
+  // You are #3 of the ranked: Rival Two leads by more, but Rival Three is named in
+  // 9 prompts only, so it isn't ranked; Rival One is the one right above you.
+  const comparison = {
+    brands: [
+      entry('Example Brand', true, 24.9, 40),
+      entry('Rival One', false, 33.3, 30, 'r1'),
+      entry('Rival Two', false, 41.0, 50, 'r2'),
+      entry('Rival Three', false, 60.0, 9, 'r3'),
+      entry('Rival Four', false, 10.0, 20, 'r4'),
+    ],
+    providerRows: [],
+  };
+  const rivals = [
+    { id: 'r1', brandId: 'b1', name: 'Rival One', domain: 'one.example', type: null },
+    { id: 'r2', brandId: 'b1', name: 'Rival Two', domain: 'two.example', type: null },
+    { id: 'r3', brandId: 'b1', name: 'Rival Three', domain: 'three.example', type: null },
+    { id: 'r4', brandId: 'b1', name: 'Rival Four', domain: 'four.example', type: null },
+  ];
+  const slot = (name: string) => container.querySelector<HTMLElement>(`[data-slot="${name}"]`);
+  const visibilityLink = () =>
+    container.querySelector<HTMLAnchorElement>('[data-action="competitors.openVisibility"]')!;
+
+  beforeEach(async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    competitorActions.getCompetitors.mockResolvedValue(rivals);
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue(comparison);
+    vi.mocked(tracking.getHeadToHeadComparison).mockResolvedValue({ groups: [] } as never);
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  afterEach(async () => {
+    vi.unstubAllGlobals();
+    window.history.replaceState(null, '', '/');
+    const tracking = await import('@/lib/actions/tracking');
+    vi.mocked(tracking.getCompetitorComparison).mockResolvedValue({ brands: [], providerRows: [] });
+  });
+
+  it("offers the Overview's presets in its order, and opens on its default, the latest run", async () => {
+    const { ALL_DATE_PRESETS } = await import('@/config/date-presets');
+    const { OVERVIEW_DEFAULT_RANGE } = await import('@/lib/brand-visibility');
+    const tracking = await import('@/lib/actions/tracking');
+    await render(false);
+    expect(dateRange.props!.presets).toEqual([...ALL_DATE_PRESETS]);
+    expect(dateRange.props!.value).toBe(OVERVIEW_DEFAULT_RANGE);
+    // 24h is read as the Overview reads it: its own read, anchored to the latest run.
+    expect(tracking.getInsightsSections).toHaveBeenCalledExactlyOnceWith(
+      'b1',
+      expect.objectContaining({ anchor24h: true, samePrompts: true }),
+      ['competitors'],
+    );
+    expect(slot('next-goal')!.textContent).toContain('Your next goal · last 24 hours');
+  });
+
+  it('sets the goal the Visibility band sets from the same comparison, leaving out a brand named in under 10 prompts', async () => {
+    const { firstMoves } = await import('@/lib/insights-first-moves');
+    window.history.replaceState(null, '', '/?preset=30d');
+    await render(false);
+    const band = firstMoves({
+      brands: comparison.brands,
+      providerRows: [],
+      eligible: () => true,
+      topicMap: null,
+      opportunities: null,
+      canManage: true,
+    }).goal!;
+    expect(band).toMatchObject({ kind: 'pass', rival: { name: 'Rival One', rank: 2 } });
+    expect(slot('next-goal')!.querySelector('h2')!.textContent).toBe('Pass Rival One for #2');
+    expect(slot('next-goal')!.textContent).toContain('Your next goal · last 30 days');
+    expect(slot('next-goal')!.textContent).toContain("You're 8.4 pts away");
+  });
+
+  it('opens Visibility on the same range, a custom one with its days', async () => {
+    await render(false);
+    expect(visibilityLink().getAttribute('href')).toBe('/dashboard/insights');
+    act(() => root.unmount());
+    root = createRoot(container);
+    window.history.replaceState(null, '', '/?preset=7d');
+    await render(false);
+    expect(visibilityLink().getAttribute('href')).toBe('/dashboard/insights?range=7d');
+    act(() => root.unmount());
+    root = createRoot(container);
+    window.history.replaceState(null, '', '/?preset=custom&from=2026-11-01&to=2026-11-15');
+    await render(false);
+    expect(visibilityLink().getAttribute('href')).toBe(
+      '/dashboard/insights?range=custom&from=2026-11-01&to=2026-11-15',
+    );
   });
 });

@@ -9,7 +9,8 @@ import { looksBlocked } from './site-pages.js';
  * A brand's site trust (Content Editor Quality spec §8, CE-043): five
  * site-level checks Site Audit shows as "Site trust {n}/5", and Trust's 5
  * points on every page. Read from the brand's page list (site_pages), its
- * home page and its authors (Settings › Authors), at most once a day or when
+ * home page and its authors (Settings › Authors: the ones its pages are by and
+ * its default, never the rest of the workspace's), at most once a day or when
  * someone asks again (not more than every few minutes), and kept in
  * site_trust (00259). Only the brand's own site is read. A read a site
  * didn't answer all of (slow, unreachable, a server error, a bot wall) is
@@ -32,8 +33,59 @@ const FETCH_TIMEOUT_MS = 8_000;
 const FETCH_MAX_BYTES = 1024 * 1024;
 /** The authors whose page is looked for at the usual addresses, when the page list has none. */
 export const MAX_AUTHOR_PROBES = 3;
+/** The addresses tried for each page (and each author), at most: the site's language's first. */
+export const MAX_PROBES = 3;
 /** The usual addresses of an author's page: WordPress's, and the common plural. */
 const AUTHOR_PROBES = ['/author/', '/authors/'];
+
+/**
+ * The usual addresses in a site's language, tried before the English ones
+ * and suggested when a page is missing ("/hakkimizda" on a Turkish site).
+ * A language with no clear convention for a page keeps the English address.
+ */
+export const LOCAL_PATHS = {
+  tr: {
+    about: ['/hakkimizda', '/hakkinda'],
+    contact: ['/iletisim'],
+    editorial: ['/yayin-ilkeleri'],
+    authors: ['/yazarlar/'],
+  },
+  de: { about: ['/ueber-uns'], contact: ['/kontakt'], authors: ['/autoren/'] },
+  fr: { about: ['/a-propos'], contact: ['/contact'], authors: ['/auteurs/'] },
+  es: { about: ['/sobre-nosotros'], contact: ['/contacto'], authors: ['/autores/'] },
+  it: { about: ['/chi-siamo'], contact: ['/contatti'], authors: ['/autori/'] },
+  nl: { about: ['/over-ons'], contact: ['/contact'], authors: ['/auteurs/'] },
+  pt: { about: ['/sobre'], contact: ['/contato'], authors: ['/autores/'] },
+  pl: { about: ['/o-nas'], contact: ['/kontakt'], authors: ['/autorzy/'] },
+};
+
+/** "tr-TR", "TR", "pt_BR" → "tr", "pt"; null for none. */
+export function languageOf(value) {
+  const lang = String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .split(/[-_]/)[0];
+  return /^[a-z]{2,3}$/.test(lang) ? lang : null;
+}
+
+/** The language a page says it's in: its <html lang>. */
+export function htmlLanguage(html) {
+  return languageOf(cheerio.load(html)('html').attr('lang'));
+}
+
+/** The addresses tried for a page, or the folders for an author's, in this order: the language's first. */
+export function probePaths(kind, language) {
+  const english = kind === 'authors' ? AUTHOR_PROBES : PAGES[kind].probe;
+  const local = LOCAL_PATHS[language]?.[kind] ?? [];
+  return [...new Set([...local, ...english])].slice(0, MAX_PROBES);
+}
+
+/** The address suggested for a missing page, or the folder for an author's: the language's own, else English. */
+export function suggestedPath(kind, language) {
+  return (
+    LOCAL_PATHS[language]?.[kind]?.[0] ?? (kind === 'authors' ? '/authors/' : PAGES[kind].probe[0])
+  );
+}
 
 /** Between a title's words and the site's name: "About us · Acme". */
 export const SEPARATOR = String.raw`(?:\s*[|·•–—:-]|$)`;
@@ -42,41 +94,43 @@ export const SEPARATOR = String.raw`(?:\s*[|·•–—:-]|$)`;
  * The pages three checks look for: the last part of the address, in the
  * languages the app reads, or a title that is just that ("About us · Acme",
  * not "About our pricing"); the addresses tried on the site when the page
- * list has none, whose title or H1 must have the word.
+ * list has none, whose title or H1 must have the word. Turkish's dotted and
+ * dotless i are spelled out ("[ıi]", "[iİ]"): a regex's case rule doesn't
+ * match "HAKKIMIZDA" to "hakkımızda" or "İletişim" to "iletişim".
  */
 export const PAGES = {
   about: {
-    part: /^(?:about|about-us|company|who-we-are|our-story|hakkimizda|hakkımızda|uber-uns|ueber-uns|a-propos|sobre-nosotros|quienes-somos)$/i,
+    part: /^(?:about|about-us|company|who-we-are|our-story|hakkimizda|hakkımızda|hakkinda|hakkında|kurumsal|uber-uns|ueber-uns|a-propos|sobre-nosotros|quienes-somos|chi-siamo|over-ons|sobre|o-nas)$/i,
     title: new RegExp(
-      `^(?:about(?:\\s+us)?|who we are|hakkımızda|über uns|à propos|sobre nosotros|quiénes somos)${SEPARATOR}`,
+      `^(?:about(?:\\s+us)?|who we are|hakk[ıi]m[ıi]zda|hakk[ıi]nda|kurumsal|über uns|à propos|sobre nosotros|quiénes somos|chi siamo|over ons|sobre(?: n[óo]s)?|o nas)${SEPARATOR}`,
       'i',
     ),
     probe: ['/about', '/about-us'],
-    word: /\babout\b|hakkımızda|über uns|à propos|sobre nosotros|quiénes somos/i,
+    word: /\babout\b|hakk[ıi]m[ıi]zda|hakk[ıi]nda|kurumsal|über uns|à propos|sobre nosotros|quiénes somos|chi siamo|over ons|\bsobre\b|\bo nas\b/i,
   },
   contact: {
-    part: /^(?:contact|contact-us|contacts|iletisim|iletişim|kontakt|contacto|nous-contacter)$/i,
+    part: /^(?:contact|contact-us|contacts|iletisim|iletişim|bize-ulasin|bize-ulaşın|kontakt|contacto|nous-contacter|contatti|contato)$/i,
     title: new RegExp(
-      `^(?:contact(?:\\s+us)?|iletişim|kontakt|contacto|nous contacter)${SEPARATOR}`,
+      `^(?:contact(?:\\s+us)?|[iİ]leti[şs]im|bize ula[şs][ıi]n|kontakt|contacto|nous contacter|contatti|contato)${SEPARATOR}`,
       'i',
     ),
     probe: ['/contact', '/contact-us'],
-    word: /\bcontact|iletişim|kontakt|contacto/i,
+    word: /\bcontact|[iİ]leti[şs]im|bize ula[şs][ıi]n|kontakt|contacto|contatti|contato/i,
   },
   editorial: {
-    part: /^(?:editorial-policy|editorial-guidelines|editorial-standards|editorial-process|how-we-review|how-we-test|review-process|methodology|our-methodology|fact-checking-policy)$/i,
+    part: /^(?:editorial-policy|editorial-guidelines|editorial-standards|editorial-process|how-we-review|how-we-test|review-process|methodology|our-methodology|fact-checking-policy|yayin-ilkeleri|yayın-ilkeleri|yayin-politikasi|yayın-politikası|editoryal-politika|editoryal-ilkeler)$/i,
     title: new RegExp(
-      `^(?:(?:our )?editorial (?:policy|guidelines|standards|process)|how we (?:review|test)|(?:our )?methodology|fact[- ]checking policy)${SEPARATOR}`,
+      `^(?:(?:our )?editorial (?:policy|guidelines|standards|process)|how we (?:review|test)|(?:our )?methodology|fact[- ]checking policy|yay[ıi]n (?:[iİ]lkeleri|politikas[ıi])|editoryal (?:politika|[iİ]lkeler))${SEPARATOR}`,
       'i',
     ),
     probe: ['/editorial-policy', '/how-we-review'],
-    word: /editorial|how we (?:review|test)|methodology|fact[- ]check/i,
+    word: /editorial|how we (?:review|test)|methodology|fact[- ]check|yay[ıi]n (?:[iİ]lkeleri|politikas[ıi])|editoryal/i,
   },
 };
 
 /** The folders an author's page sits in: "/authors/ada-lovelace". */
 const AUTHOR_FOLDERS =
-  /^(?:author|authors|team|people|staff|writers|contributors|yazar|yazarlar|autor|autoren|auteur|auteurs)$/i;
+  /^(?:author|authors|team|people|staff|writers|contributors|yazar|yazarlar|autor|autoren|autores|auteur|auteurs|autori|autorzy)$/i;
 
 /** Organization and its kinds, as JSON-LD names them (the commonest local ones too). */
 const ORGANIZATION_TYPES = new Set([
@@ -234,7 +288,7 @@ export async function computeSiteTrust(
 ) {
   const { data: brand, error: brandError } = await db
     .from('brands')
-    .select('organization_id')
+    .select('organization_id, language')
     .eq('id', brandId)
     .single();
   if (brandError) throw new Error(brandError.message);
@@ -310,12 +364,14 @@ export async function computeSiteTrust(
     }
   }
   const homeHeads = homePage ? heads(homePage.html) : null;
+  // The site's language: its home page's <html lang>, else the brand's.
+  const language = (homePage && htmlLanguage(homePage.html)) || languageOf(brand.language) || 'en';
 
   // An address the site answers counts when it isn't the home page again, its
   // address or title is the page's ("/about" → "/company/about" too), and its
   // title or H1 says what it is.
   const probe = async (kind) => {
-    for (const path of domain ? PAGES[kind].probe : []) {
+    for (const path of domain ? probePaths(kind, language) : []) {
       const page = await read(`https://${domain}${path}`);
       if (!page) continue;
       const { title, h1 } = heads(page.html);
@@ -329,30 +385,33 @@ export async function computeSiteTrust(
   const found = await Promise.all(
     ['about', 'contact', 'editorial'].map(async (kind) => findPage(pages, kind) ?? probe(kind)),
   );
+  // A missing page comes with the address to add it at, in the site's language.
+  const pageCheck = (kind, url) =>
+    url ? { ok: true, url } : { ok: false, url: null, suggest: suggestedPath(kind, language) };
   const checks = {
-    about: { ok: !!found[0], url: found[0] },
-    contact: { ok: !!found[1], url: found[1] },
-    editorial: { ok: !!found[2], url: found[2] },
+    about: pageCheck('about', found[0]),
+    contact: pageCheck('contact', found[1]),
+    editorial: pageCheck('editorial', found[2]),
     organizationSchema: homeCheck ?? {
       ok: !!homePage && hasOrganization(homePage.html),
       url: home,
     },
   };
 
-  // The brand's authors: the ones its pages are by and its default; else the workspace's.
+  // The brand's authors: the ones its pages are by and its default. Never the
+  // rest of the workspace's: an agency's own people aren't its client's.
   const used = new Set([
     ...(draftsRes.data ?? []).map((d) => d.author_id),
     ...(defaultRes.data ?? []).map((d) => d.author_id),
   ]);
-  const all = authorsRes.data ?? [];
-  const brandAuthors = all.some((a) => used.has(a.id)) ? all.filter((a) => used.has(a.id)) : all;
+  const brandAuthors = (authorsRes.data ?? []).filter((a) => used.has(a.id));
   const authors = brandAuthors.map((a) => ({ name: a.name, url: authorPage(pages, a, onSite) }));
   // An author the list has no page for: their page at the usual addresses,
   // with the probes' guards (not the home page again, on the site), titled or
   // headed with their name. A few authors only, so a read stays bounded.
   const probeAuthor = async (author) => {
     const slug = nameSlug(author.name);
-    for (const folder of slug ? AUTHOR_PROBES : []) {
+    for (const folder of slug ? probePaths('authors', language) : []) {
       const page = await read(`https://${domain}${folder}${slug}`);
       if (!page) continue;
       const { title, h1 } = heads(page.html);
@@ -367,7 +426,17 @@ export async function computeSiteTrust(
       a.url = await probeAuthor(a);
     }),
   );
-  checks.authorPages = { ok: authors.length > 0 && authors.every((a) => a.url), authors };
+  // No authors for the brand: the check doesn't apply (siteTrustOutOf), so it
+  // neither passes nor fails. An author without a page: the address to add
+  // theirs at, in the site's language.
+  const firstMissing = authors.find((a) => !a.url);
+  checks.authorPages = {
+    ok: authors.length > 0 && !firstMissing,
+    authors,
+    ...(firstMissing && {
+      suggest: `${suggestedPath('authors', language)}${nameSlug(firstMissing.name) || ''}`,
+    }),
+  };
 
   return {
     checks,

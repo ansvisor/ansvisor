@@ -310,7 +310,7 @@ describe('conversions from AI visits', () => {
       period: { from: null, to: '2026-11-16T12:00:00.000Z' },
       not_measured: expect.stringContaining('Not measured'),
       next_step: expect.stringContaining('Track conversions from AI visits'),
-      where: `/dashboard/brands/${BRAND}/settings?tab=tracking`,
+      where: `/dashboard/settings/brands/${BRAND}?tab=tracking`,
     });
   });
 });
@@ -341,21 +341,21 @@ describe('the tracking setup: each missing piece with its next step', () => {
       'conversions',
       { conversionsOn: false },
       'Track conversions from AI visits',
-      `/dashboard/brands/${BRAND}/settings?tab=tracking`,
+      `/dashboard/settings/brands/${BRAND}?tab=tracking`,
     ],
     [
       'conversion_events',
       { lastConversion: { form: null, call: null, shopify: null } },
       "ansvisor('consent', 'granted')",
-      `/dashboard/brands/${BRAND}/settings?tab=tracking`,
+      `/dashboard/settings/brands/${BRAND}?tab=tracking`,
     ],
     [
       'orders',
       { lastValuedOrderAt: null },
       "type: 'order', value, currency",
-      `/dashboard/brands/${BRAND}/settings?tab=tracking`,
+      `/dashboard/settings/brands/${BRAND}?tab=tracking`,
     ],
-    ['shopify_pixel', {}, 'Customer events', `/dashboard/brands/${BRAND}/settings?tab=tracking`],
+    ['shopify_pixel', {}, 'Customer events', `/dashboard/settings/brands/${BRAND}?tab=tracking`],
     [
       'google_analytics',
       { ga: 'not_connected' as const, gaReports: null },
@@ -981,7 +981,7 @@ describe('the MCP Server’s tools of the same names', () => {
     events = [];
     gaConnected = false;
     db.rpcs.brand_ai_pipeline = () => ({ ...PIPELINE, connected: false });
-    const tracking = `${ORIGIN}/dashboard/brands/${BRAND}/settings?tab=tracking`;
+    const tracking = `${ORIGIN}/dashboard/settings/brands/${BRAND}?tab=tracking`;
     const integrations = `${ORIGIN}/dashboard/settings?tab=integrations`;
 
     expect((await callMcp('get_ai_conversions', { brand_id: BRAND })).json).toEqual({

@@ -23,6 +23,13 @@ vi.mock('@/lib/actions/prompt', () => ({ getLocationQuota: vi.fn() }));
 vi.mock('@/lib/actions/content', () => ({
   generateOpportunitiesOnDemand: vi.fn(),
   getGenerationJobStatus: vi.fn(),
+  getOpportunity: vi.fn(),
+}));
+vi.mock('@/lib/actions/content-drafts', () => ({
+  createContentDraft: vi.fn(),
+  importContentPage: vi.fn(),
+  startAgentWriting: vi.fn(),
+  getContentDraft: vi.fn(),
 }));
 // The viewer: a manager unless a test says otherwise.
 const viewer = vi.hoisted(() => ({ canManage: true }));
@@ -537,5 +544,79 @@ describe('Opportunities — a topic of more than 25 prompts', () => {
       "Tracked 10 of 30: your plan's prompt locations are full.",
       expect.anything(),
     );
+  });
+});
+
+/**
+ * The Overview's first moves: Review & track there asks the card for its
+ * item, which comes into view and, a topic, opens for review; what is
+ * tracked is handed back so it leaves the moves too.
+ */
+describe('Opportunities asked for an item by the first moves', () => {
+  const render = (
+    openRequest: { key: string; n: number } | null,
+    onHandled: (ids: string[]) => void = () => {},
+  ) =>
+    act(async () =>
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <Opportunities
+            brandId="b1"
+            suggestions={[suggestion('s1', 'Espresso', 800), suggestion('s2', 'Espresso', 400)]}
+            trackedTopicIds={[]}
+            topics={null}
+            entities={null}
+            contentUsage={null}
+            onTracked={() => {}}
+            onHandled={onHandled}
+            openRequest={openRequest}
+          />
+        </NextIntlClientProvider>,
+      ),
+    );
+  const button = (name: string) =>
+    [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === name,
+    );
+
+  // jsdom has no scrolling: a stand-in that records the call.
+  const scrolled = vi.fn();
+  const scrollIntoView = Element.prototype.scrollIntoView;
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(trackSuggestions).mockResolvedValue({ trackedIds: ['s1', 's2'], skippedIds: [] });
+    Element.prototype.scrollIntoView = scrolled;
+  });
+  afterEach(() => {
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+
+  it('brings the topic into view and opens it for review, once per request', async () => {
+    await render(null);
+    expect(button('Track 2 prompts')).toBeUndefined();
+
+    await render({ key: 't-Espresso', n: 1 });
+    expect(button('Track 2 prompts')).not.toBeUndefined();
+    expect(scrolled).toHaveBeenCalledTimes(1);
+
+    // Closed again, the same request doesn't open it again; a new one does.
+    await act(async () => button('Cancel')!.click());
+    await render({ key: 't-Espresso', n: 1 });
+    expect(button('Track 2 prompts')).toBeUndefined();
+    await render({ key: 't-Espresso', n: 2 });
+    expect(button('Track 2 prompts')).not.toBeUndefined();
+  });
+
+  it('leaves alone a request made before it was shown', async () => {
+    await render({ key: 't-Espresso', n: 3 });
+    expect(button('Track 2 prompts')).toBeUndefined();
+  });
+
+  it('hands back what it tracked', async () => {
+    const onHandled = vi.fn();
+    await render(null, onHandled);
+    await act(async () => button('Review & track')!.click());
+    await act(async () => button('Track 2 prompts')!.click());
+    expect(onHandled).toHaveBeenCalledWith(['s1', 's2']);
   });
 });

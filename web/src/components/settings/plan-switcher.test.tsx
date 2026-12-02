@@ -649,9 +649,9 @@ describe('choosing a plan once the old one has ended', () => {
     expect(cardText().Starter).toContain('$24.50first monththen $49/mo');
     expect(dueToday('Starter')).toBe('$24.50');
     expect(cardText().Starter).toContain('Secure checkout with Stripe · Cancel any time');
-    // The offer is on the cards, not by Monthly; and no demo, which is onboarding's.
+    // The offer is on the cards, its word by Monthly too; and no demo, which is onboarding's.
     expect([...container.querySelectorAll('[data-choice]')].map((b) => b.textContent)).toEqual([
-      'Monthly',
+      'Monthly50% off 1st month',
       'YearlySave 20%',
     ]);
     expect(container.textContent).not.toContain('Demo · no card');
@@ -682,10 +682,12 @@ describe('choosing a plan once the old one has ended', () => {
     expect(startButton('Starter', 'buy')).toBeNull();
     expect(startButton('Growth', 'trial')?.textContent).toBe('Start 7-day free trial');
     expect(dueToday('Growth')).toBe('$0');
-    expect(cardText().Growth).toMatch(/Free until [A-Z][a-z]{2} \d{1,2}, then \$249\/month/);
+    expect(cardText().Growth).toMatch(
+      /Free until [A-Z][a-z]{2} \d{1,2}, then \$124\.50 for your first month \(SAVE50\), then \$249\/month/,
+    );
     expect(cardText().Growth).toContain('Limited AI usage for 7 days');
 
-    // The trial comes without the offer's code.
+    // The trial carries the offer's code, for its first paid month.
     await act(async () => startButton('Growth', 'trial')!.click());
     expect(sent('/api/stripe/checkout')).toEqual({
       planId: 'growth',
@@ -693,6 +695,7 @@ describe('choosing a plan once the old one has ended', () => {
       interval: 'month',
       returnTo: 'billing',
       mode: 'trial',
+      promotionCode: 'SAVE50',
     });
   });
 

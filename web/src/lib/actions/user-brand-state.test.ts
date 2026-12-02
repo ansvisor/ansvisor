@@ -59,7 +59,8 @@ vi.mock('@/lib/supabase/server', () => ({
   },
 }));
 
-const { hideCard, markSeen, readUserBrandState, setFocus } = await import('./user-brand-state');
+const { hideCard, markSeen, readUserBrandState, setFocus, showCard } =
+  await import('./user-brand-state');
 
 let errorLog: ReturnType<typeof vi.spyOn>;
 
@@ -245,11 +246,48 @@ describe('hideCard', () => {
   });
 });
 
+describe('the Overview’s "What to do first" band', () => {
+  it('hides for good, beside the person’s other cards, and shows again', async () => {
+    db.row = { hidden: { setup: null } };
+    expect(await hideCard(BRAND, 'first-moves', null)).toEqual({ ok: true });
+    expect(db.upserts[0].row.hidden).toEqual({ setup: null, 'first-moves': null });
+    db.row = { hidden: db.upserts[0].row.hidden };
+    expect(await showCard(BRAND, 'first-moves')).toEqual({ ok: true });
+    expect(db.upserts[1].row.hidden).toEqual({ setup: null });
+  });
+
+  it('is read back as hidden', async () => {
+    db.row = { nav_seen: {}, focus: [], hidden: { 'first-moves': null } };
+    expect((await readUserBrandState(BRAND))!.hidden).toEqual({ 'first-moves': null });
+  });
+});
+
+describe('showCard', () => {
+  it('shows a hidden card again, keeping the other cards hidden and dropping expired ones', async () => {
+    db.row = { hidden: { setup: null, prompts_check: null, [`skip:${A1}`]: later(-1) } };
+    expect(await showCard(BRAND, 'setup')).toEqual({ ok: true });
+    expect(db.reads[0].columns).toBe('hidden');
+    expect(db.upserts).toEqual([
+      {
+        row: { user_id: USER, brand_id: BRAND, hidden: { prompts_check: null } },
+        options: OWN_ROW,
+      },
+    ]);
+  });
+
+  it('refuses a key or brand it does not know', async () => {
+    expect(await showCard(BRAND, 'nope')).toEqual({ ok: false, error: 'invalid' });
+    expect(await showCard('nope', 'setup')).toEqual({ ok: false, error: 'invalid' });
+    expect(db.upserts).toEqual([]);
+  });
+});
+
 describe('every write', () => {
   const writes = [
     () => markSeen(BRAND, 'today'),
     () => setFocus(BRAND, [{ id: A1 }]),
     () => hideCard(BRAND, 'setup', null),
+    () => showCard(BRAND, 'setup'),
   ];
 
   it('does nothing signed out', async () => {
@@ -274,6 +312,7 @@ describe('every write', () => {
   it('writes only the person’s own row, whatever it is given', async () => {
     for (const write of writes) await write();
     expect(db.upserts.map((u) => [u.row.user_id, u.row.brand_id, u.options])).toEqual([
+      [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],
       [USER, BRAND, OWN_ROW],

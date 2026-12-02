@@ -31,8 +31,15 @@ let profile: Record<string, unknown> | null;
 let org: Record<string, unknown>;
 let apiKey: Record<string, unknown> | null;
 let profileError: { code: string; message: string } | null;
+/** The request counts by credential (mcp_rate_hit). */
+const counts = new Map<string, number>();
 vi.mock('@/lib/supabase/admin', () => ({
   supabaseAdmin: {
+    rpc: async (_name: string, args: { p_credential_id: string }) => {
+      const hit = (counts.get(args.p_credential_id) ?? 0) + 1;
+      counts.set(args.p_credential_id, hit);
+      return { data: [{ hit_count: hit, retry_after_seconds: 12 }], error: null };
+    },
     from: (table: string) => {
       const row = table === 'api_keys' ? apiKey : table === 'profiles' ? profile : org;
       const query = {
@@ -86,6 +93,7 @@ beforeEach(() => {
   org = { plan: 'growth', subscription_status: 'active' };
   apiKey = { id: 'key-1', user_id: 'user-1', revoked_at: null };
   profileError = null;
+  counts.clear();
   grants.check.mockReset();
   grants.check.mockResolvedValue({ ok: true, grant, scopes: ['mcp:read'] });
   grants.revokeGrant.mockClear();
@@ -219,5 +227,24 @@ describe('API keys at the MCP endpoint', () => {
     expect(res.status).toBe(401);
     expect(res.headers.get('www-authenticate')).toBeNull();
     expect(await res.json()).toEqual({ error: 'Missing or malformed API key' });
+  });
+});
+
+describe('the request limit for an app signed in', () => {
+  it('counts the connection apart from the person’s API key, and refuses it over the limit', async () => {
+    vi.stubEnv('MCP_RATE_LIMIT_PER_MINUTE', '2');
+    expect(await mcp(TOKEN)).toMatchObject({ apiKeyId: 'oauth:grant-1' });
+    expect(await mcp(TOKEN)).toMatchObject({ apiKeyId: 'oauth:grant-1' });
+    const res = (await mcp(TOKEN)) as Response;
+    expect(res.status).toBe(429);
+    expect(res.headers.get('retry-after')).toBe('12');
+    expect(await res.json()).toMatchObject({
+      jsonrpc: '2.0',
+      error: { message: expect.stringContaining('Try again in 12 seconds') },
+    });
+    expect(grants.touchGrant).toHaveBeenCalledTimes(2);
+    // The same person's API key has its own count.
+    expect(await mcp('ans_key')).toMatchObject({ apiKeyId: 'key-1' });
+    expect(counts.get('key-1')).toBe(1);
   });
 });

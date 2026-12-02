@@ -12,8 +12,11 @@ const {
   computeSiteTrust,
   findPage,
   hasOrganization,
+  htmlLanguage,
   nameSlug,
+  probePaths,
   readSiteTrust,
+  suggestedPath,
 } = await import('./site-trust.js');
 
 /**
@@ -128,6 +131,41 @@ describe('authorPage', () => {
   });
 });
 
+describe('the site language', () => {
+  it("reads a page's <html lang>", () => {
+    expect(htmlLanguage('<html lang="tr-TR"><title>x</title></html>')).toBe('tr');
+    expect(htmlLanguage('<html lang="pt_BR"></html>')).toBe('pt');
+    expect(htmlLanguage('<title>x</title>')).toBeNull();
+  });
+
+  it("tries the language's addresses first, a few at most, and suggests its own", () => {
+    expect(probePaths('about', 'tr')).toEqual(['/hakkimizda', '/hakkinda', '/about']);
+    expect(probePaths('contact', 'tr')).toEqual(['/iletisim', '/contact', '/contact-us']);
+    expect(probePaths('authors', 'tr')).toEqual(['/yazarlar/', '/author/', '/authors/']);
+    expect(probePaths('about', 'en')).toEqual(['/about', '/about-us']);
+    // No convention of its own: the English addresses.
+    expect(probePaths('editorial', 'de')).toEqual(['/editorial-policy', '/how-we-review']);
+    expect(suggestedPath('about', 'tr')).toBe('/hakkimizda');
+    expect(suggestedPath('editorial', 'tr')).toBe('/yayin-ilkeleri');
+    expect(suggestedPath('about', 'de')).toBe('/ueber-uns');
+    expect(suggestedPath('editorial', 'de')).toBe('/editorial-policy');
+    expect(suggestedPath('about', 'ja')).toBe('/about');
+    expect(suggestedPath('authors', 'en')).toBe('/authors/');
+  });
+
+  it('finds the Turkish pages in the list too', () => {
+    expect(findPage([page('https://acme.com/kurumsal/hakkinda')], 'about')).toBe(
+      'https://acme.com/kurumsal/hakkinda',
+    );
+    expect(findPage([page('https://acme.com/p/3', 'Yayın İlkeleri | Acme')], 'editorial')).toBe(
+      'https://acme.com/p/3',
+    );
+    expect(findPage([page('https://acme.com/yayin-ilkeleri')], 'editorial')).toBe(
+      'https://acme.com/yayin-ilkeleri',
+    );
+  });
+});
+
 describe('computeSiteTrust', () => {
   const tables = {
     brands: { organization_id: 'o1' },
@@ -162,7 +200,8 @@ describe('computeSiteTrust', () => {
     expect(checks.about).toEqual({ ok: true, url: 'https://acme.com/about-us' });
     // The listed /contact answered 404, so the site was asked.
     expect(checks.contact).toEqual({ ok: true, url: 'https://acme.com/contact' });
-    expect(checks.editorial).toEqual({ ok: false, url: null });
+    // A missing page comes with where to add it: an English site's address.
+    expect(checks.editorial).toEqual({ ok: false, url: null, suggest: '/editorial-policy' });
     expect(checks.organizationSchema).toEqual({ ok: true, url: 'https://acme.com/' });
     // The brand's authors: the one its pages are by and its default.
     expect(checks.authorPages).toEqual({
@@ -171,6 +210,7 @@ describe('computeSiteTrust', () => {
         { name: 'Ada Lovelace', url: 'https://acme.com/authors/ada-lovelace' },
         { name: 'Bob Stone', url: null },
       ],
+      suggest: '/authors/bob-stone',
     });
     expect(score).toBe(3);
     expect(complete).toBe(true);
@@ -196,6 +236,82 @@ describe('computeSiteTrust', () => {
     expect(checks.about.ok).toBe(false);
     expect(checks.authorPages).toEqual({ ok: false, authors: [] });
     expect(score).toBe(0);
+  });
+
+  it("never takes the workspace's authors for a brand that has none", async () => {
+    // The workspace's own person (an agency's, say) on a client's site: not asked for.
+    const { db } = fakeDb({
+      ...tables,
+      content_authors: [{ id: 'a9', name: 'Agency Owner', same_as: [] }],
+      content_drafts: [],
+      content_author_defaults: [],
+    });
+    const fetcher = vi.fn(async (url) => ({ url, html: HOME }));
+    const { checks } = await computeSiteTrust('b1', { db, fetcher });
+    expect(checks.authorPages).toEqual({ ok: false, authors: [] });
+    expect(fetcher.mock.calls.some(([url]) => url.includes('agency-owner'))).toBe(false);
+  });
+
+  it("tries and suggests the addresses in the site's language", async () => {
+    const TR_HOME = `<html lang="tr-TR">${html('Acme — kahve', 'Kahve', ORG)}</html>`;
+    const { db } = fakeDb({
+      ...tables,
+      site_pages: [],
+      content_authors: [{ id: 'a1', name: 'Ayşe Işık', same_as: [] }],
+      content_drafts: [{ author_id: 'a1' }],
+      content_author_defaults: [],
+    });
+    const fetcher = vi.fn(async (url) => {
+      if (url === 'https://acme.com/') return { url, html: TR_HOME };
+      if (url === 'https://acme.com/hakkinda')
+        return { url, html: html('HAKKIMIZDA | Acme', 'Biz kimiz') };
+      if (url === 'https://acme.com/iletisim') return { url, html: html('İletişim – Acme') };
+      throw new PageFetchError('http_error', '404', { status: 404 });
+    });
+    const { checks, score } = await computeSiteTrust('b1', { db, fetcher });
+    expect(checks.about).toEqual({ ok: true, url: 'https://acme.com/hakkinda' });
+    expect(checks.contact).toEqual({ ok: true, url: 'https://acme.com/iletisim' });
+    expect(checks.editorial).toEqual({ ok: false, url: null, suggest: '/yayin-ilkeleri' });
+    expect(checks.authorPages).toEqual({
+      ok: false,
+      authors: [{ name: 'Ayşe Işık', url: null }],
+      suggest: '/yazarlar/ayse-isik',
+    });
+    expect(score).toBe(3);
+    const tried = fetcher.mock.calls.map(([url]) => url.replace('https://acme.com', ''));
+    // The Turkish addresses first, then the English ones, three a page at most.
+    expect(tried).toEqual(
+      expect.arrayContaining([
+        '/hakkimizda',
+        '/yayin-ilkeleri',
+        '/editorial-policy',
+        '/how-we-review',
+        '/yazarlar/ayse-isik',
+        '/author/ayse-isik',
+        '/authors/ayse-isik',
+      ]),
+    );
+    expect(tried).not.toContain('/about');
+    expect(tried.filter((u) => u !== '/')).toHaveLength(9);
+  });
+
+  it("takes the brand's language when the home page doesn't say", async () => {
+    const { db } = fakeDb({
+      ...tables,
+      brands: { organization_id: 'o1', language: 'tr' },
+      site_pages: [],
+      content_authors: [],
+    });
+    const fetcher = vi.fn(async (url) => {
+      if (url === 'https://acme.com/') return { url, html: HOME };
+      if (url === 'https://acme.com/yayin-ilkeleri')
+        return { url, html: html('Yayın İlkeleri · Acme', 'Yayın ilkeleri') };
+      throw new PageFetchError('http_error', '404', { status: 404 });
+    });
+    const { checks } = await computeSiteTrust('b1', { db, fetcher });
+    expect(checks.editorial).toEqual({ ok: true, url: 'https://acme.com/yayin-ilkeleri' });
+    expect(checks.about).toEqual({ ok: false, url: null, suggest: '/hakkimizda' });
+    expect(checks.contact).toEqual({ ok: false, url: null, suggest: '/iletisim' });
   });
 
   it("marks a read the site didn't answer all of", async () => {
@@ -301,7 +417,7 @@ describe('computeSiteTrust', () => {
         { id: 'a2', name: 'Bob Stone', same_as: [] },
         { id: 'a3', name: 'Cal Dee', same_as: [] },
       ],
-      content_drafts: [],
+      content_drafts: [{ author_id: 'a1' }, { author_id: 'a2' }, { author_id: 'a3' }],
       content_author_defaults: [],
     });
     const fetcher = vi.fn(async (url) => {
@@ -328,6 +444,7 @@ describe('computeSiteTrust', () => {
         { name: 'Bob Stone', url: null },
         { name: 'Cal Dee', url: 'https://acme.com/authors/cal-dee' },
       ],
+      suggest: '/authors/bob-stone',
     });
     expect(complete).toBe(true);
     // The first address that passes ends the search.
@@ -343,7 +460,7 @@ describe('computeSiteTrust', () => {
       ...tables,
       site_pages: [],
       content_authors: names.map((name, i) => ({ id: `a${i}`, name, same_as: [] })),
-      content_drafts: [],
+      content_drafts: names.map((_, i) => ({ author_id: `a${i}` })),
       content_author_defaults: [],
     });
     const fetcher = vi.fn(async (url) => {

@@ -73,8 +73,10 @@ const setBrandShoppingMode = vi.hoisted(() => vi.fn());
 const updateBrand = vi.hoisted(() => vi.fn());
 const deleteBrand = vi.hoisted(() => vi.fn());
 const setBrandActive = vi.hoisted(() => vi.fn());
+const recountBrandMentions = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/actions/brand', () => ({
   deleteBrand,
+  recountBrandMentions,
   setBrandActive,
   setBrandShoppingMode,
   updateBrand,
@@ -100,6 +102,7 @@ vi.mock('sonner', () => ({
   toast: {
     error: vi.fn(),
     success: vi.fn(),
+    warning: vi.fn(),
   },
 }));
 
@@ -111,8 +114,13 @@ vi.mock('./_brand-facts-tab', () => ({
 // The client logo is _client-logo-card.test.tsx's.
 vi.mock('./_client-logo-card', () => ({ ClientLogoCard: () => null }));
 vi.mock('./_people-tab', () => ({ PeopleTab: () => null }));
+// Its breadcrumb and switcher have their own tests.
+vi.mock('./_brand-settings-header', () => ({
+  BrandSettingsHeader: ({ brand }: { brand: Brand }) => <h1 data-slot="header">{brand.name}</h1>,
+}));
 vi.mock('./_integrations-tab', () => ({ IntegrationsTab: () => null }));
 
+import { toast } from 'sonner';
 import BrandSettingsPage from './page';
 
 afterEach(() => {
@@ -120,6 +128,9 @@ afterEach(() => {
   brand.industry = 'Technology';
   brand.siteType = undefined;
   updateBrand.mockReset();
+  recountBrandMentions.mockReset();
+  vi.mocked(toast.success).mockClear();
+  vi.mocked(toast.warning).mockClear();
   Object.assign(role, { canAdmin: true, canManage: true });
   setBrandShoppingMode.mockReset();
   document.body.replaceChildren();
@@ -231,6 +242,93 @@ describe('brand settings site type', () => {
   });
 });
 
+describe('brand settings other names (00575)', () => {
+  async function render() {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    const input = container.querySelector<HTMLInputElement>('#other-names')!;
+    const save = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'settings.saveChanges',
+    )!;
+    return { container, root, input, save };
+  }
+
+  function type(input: HTMLInputElement, value: string) {
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    setter.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  afterEach(() => {
+    brand.aliases = undefined;
+  });
+
+  it('shows the saved names, with the hint', async () => {
+    brand.aliases = ['Acme Inc.', 'Acme Store'];
+    const { container, root, input } = await render();
+    expect(input.value).toBe('Acme Inc., Acme Store');
+    expect(container.textContent).toContain('settings.otherNamesHint');
+    await act(async () => root.unmount());
+  });
+
+  it('saves the field as a list of names, each once', async () => {
+    updateBrand.mockResolvedValue({ ...brand, aliases: ['Acme Inc.', 'Acme Store'] });
+    const { root, input, save } = await render();
+    await act(async () => type(input, ' Acme Inc., acme inc., Acme Store, '));
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(
+      brand.id,
+      expect.objectContaining({ aliases: ['Acme Inc.', 'Acme Store'] }),
+    );
+    expect(input.value).toBe('Acme Inc., Acme Store');
+    await act(async () => root.unmount());
+  });
+
+  it('leaves them out of a save that did not change them, and counts nothing again', async () => {
+    brand.aliases = ['Acme Inc.'];
+    updateBrand.mockResolvedValue({ ...brand });
+    const { root, save } = await render();
+    await act(async () => save.click());
+    expect(updateBrand).toHaveBeenCalledWith(
+      brand.id,
+      expect.not.objectContaining({ aliases: expect.anything() }),
+    );
+    expect(recountBrandMentions).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalledWith('settings.saved');
+    await act(async () => root.unmount());
+  });
+
+  it('counts the stored answers again after new other names, and says so', async () => {
+    recountBrandMentions.mockResolvedValue({ started: true });
+    updateBrand.mockResolvedValue({ ...brand, aliases: ['Acme Inc.'] });
+    const { root, input, save } = await render();
+    await act(async () => type(input, 'Acme Inc.'));
+    await act(async () => save.click());
+    expect(recountBrandMentions).toHaveBeenCalledWith(brand.id);
+    expect(toast.success).toHaveBeenCalledWith('settings.recounting');
+    await act(async () => root.unmount());
+  });
+
+  it('counts them again after a rename, and says when that could not start', async () => {
+    recountBrandMentions.mockResolvedValue({ error: 'down' });
+    updateBrand.mockResolvedValue({ ...brand, name: 'Acme Store' });
+    const { container, root, save } = await render();
+    await act(async () => type(container.querySelector<HTMLInputElement>('#name')!, 'Acme Store'));
+    await act(async () => save.click());
+    expect(recountBrandMentions).toHaveBeenCalledWith(brand.id);
+    expect(toast.warning).toHaveBeenCalledWith('settings.recountFailed');
+    await act(async () => root.unmount());
+  });
+});
+
 describe('brand settings Shopping mode', () => {
   async function render() {
     const container = document.createElement('div');
@@ -325,7 +423,7 @@ describe('brand settings role gates', () => {
 
     expect(fieldset().disabled).toBe(true);
     expect(container.textContent).toContain('settings.managersOnlyEdit');
-    for (const tab of ['settings.domainsTab', 'Competitors']) {
+    for (const tab of ['settings.domainsTab', 'settings.competitorsTab']) {
       await openTab(tab);
       expect(fieldset().disabled).toBe(true);
     }
@@ -485,15 +583,15 @@ describe('brand settings on a read-only workspace', () => {
     expect(openUpgrade).toHaveBeenLastCalledWith('saveBrandSettings');
     await act(async () => (container.querySelector('#shopping-mode') as HTMLElement).click());
     expect(openUpgrade).toHaveBeenLastCalledWith('changeShoppingMode');
-    await act(async () => button('Pause tracking').click());
+    await act(async () => button('pause').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('pauseBrands');
 
-    await openTab('Competitors');
+    await openTab('settings.competitorsTab');
     await type(
-      panel().querySelector<HTMLInputElement>('input[placeholder="Competitor name"]')!,
+      panel().querySelector<HTMLInputElement>('input[placeholder="namePlaceholder"]')!,
       'Rival',
     );
-    await act(async () => button('Add').click());
+    await act(async () => button('add').click());
     expect(openUpgrade).toHaveBeenLastCalledWith('addCompetitors');
 
     await openTab('settings.dangerTab');
@@ -513,7 +611,7 @@ describe('brand settings on a read-only workspace', () => {
     openUpgrade.mockReset();
     setBrandActive.mockResolvedValue(undefined);
     const { root, button } = await render(false);
-    await act(async () => button('Pause tracking').click());
+    await act(async () => button('pause').click());
     expect(setBrandActive).toHaveBeenCalledWith(brand.id, false);
     expect(openUpgrade).not.toHaveBeenCalled();
     await act(async () => root.unmount());
@@ -549,7 +647,7 @@ describe('competitor types in brand settings', () => {
       );
     });
     const tab = [...container.querySelectorAll<HTMLElement>('[role="tab"]')].find(
-      (el) => el.textContent?.trim() === 'Competitors',
+      (el) => el.textContent?.trim() === 'settings.competitorsTab',
     )!;
     await act(async () => {
       tab.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
@@ -586,5 +684,56 @@ describe('competitor types in brand settings', () => {
     expect(panel.querySelector('fieldset')!.disabled).toBe(true);
     expect(panel.querySelector('fieldset')!.contains(setType()[0])).toBe(true);
     await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings in Settings › Brands', () => {
+  it('opens under its header, with no Topics or Prompts shortcuts', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    expect(container.querySelector('[data-slot="header"]')?.textContent).toBe('Acme');
+    const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
+    expect(hrefs.filter((h) => /\/(topics|prompts)\b/.test(h))).toEqual([]);
+    await act(async () => root.unmount());
+  });
+
+  it('takes its tabs and General card from the messages, and keeps the logo URL out of General', async () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <Suspense>
+          <BrandSettingsPage params={Promise.resolve({ id: brand.id })} />
+        </Suspense>,
+      );
+    });
+    const tabs = [...container.querySelectorAll('[role="tab"]')].map((x) => x.textContent);
+    expect(tabs).toContain('settings.trackingTab');
+    expect(tabs).toContain('settings.competitorsTab');
+    expect(container.textContent).toContain('settings.generalDescription');
+    expect(container.querySelector('#logo-url')).toBeNull();
+    await act(async () => root.unmount());
+  });
+});
+
+describe('brand settings words', () => {
+  it('has English for every string the brand settings tabs show', async () => {
+    const { default: en } = await import('../../../../../../../../messages/en.json');
+    const settings = en.brands.settings;
+    for (const key of ['trackingTab', 'competitorsTab', 'generalDescription', 'deleted']) {
+      expect(typeof settings[key as keyof typeof settings]).toBe('string');
+    }
+    expect(settings.clientLogo.title).toBe('Brand logo');
+    expect(settings.traffic.title).toBeTruthy();
+    expect(settings.competitors.add).toBe('Add');
   });
 });

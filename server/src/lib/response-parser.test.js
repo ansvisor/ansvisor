@@ -527,3 +527,66 @@ describe('mentionExcerpt', () => {
     expect(mentionExcerpt(null, brand)).toBeNull();
   });
 });
+
+describe("the brand's other names (00575)", () => {
+  const eren = { brandName: 'Lacoste (Eren)', domains: ['lacoste.com.tr'] };
+
+  it('counts the name without its note in brackets, as answers name the brand', () => {
+    const text = 'Lacoste and Tommy Hilfiger make the best polos. Lacoste is pricier.';
+    expect(countBrandMentions(text, eren)).toBe(2);
+    expect(parseResponse({ text, citations: [] }, eren).mentionCount).toBe(2);
+  });
+
+  it('counts the full name once, not once for each of its names', () => {
+    const text = 'Lacoste (Eren) sells Lacoste polos.';
+    expect(countBrandMentions(text, eren)).toBe(2);
+    expect(brandMentionRanges(text, { ...eren, domains: [] })).toEqual([
+      [0, 14],
+      [21, 28],
+    ]);
+  });
+
+  it('counts its other names as its name', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme', 'ACME Store'] };
+    const text = 'Acme is reliable. The ACME Store ships fast. Acme Holdings Inc. owns both.';
+    // "ACME Store" once (not also as "Acme"), "Acme" once, the full name once.
+    expect(countBrandMentions(text, brand)).toBe(3);
+    const parsed = parseResponse({ text, citations: [] }, brand);
+    expect(parsed.mentionCount).toBe(3);
+    expect(parsed.mentionPosition).toBe(1);
+  });
+
+  it('never matches a name inside another word', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme'] };
+    expect(countBrandMentions('Acmeville and Tacme are towns.', brand)).toBe(0);
+    expect(
+      computeMentionPosition('Acmeville and Tacme are towns.', brand).mentionPosition,
+    ).toBeNull();
+  });
+
+  it('ranks the brand by the first of its names, among the competitors', () => {
+    const brand = { brandName: 'Lacoste (Eren)', domains: [], aliases: [] };
+    const competitors = [{ id: 'c1', name: 'Tommy Hilfiger', domain: '' }];
+    const result = computeMentionPosition(
+      'Lacoste leads, then Tommy Hilfiger.',
+      brand,
+      competitors,
+    );
+    expect(result.mentionPosition).toBe(1);
+    expect(result.competitorPositions.get('c1')).toBe(2);
+  });
+
+  it('quotes an answer naming the brand by an other name', () => {
+    const brand = { brandName: 'Acme Holdings Inc.', domains: [], aliases: ['Acme'] };
+    expect(mentionExcerpt('For offices, Acme ships beans weekly.', brand)).toBe(
+      'For offices, Acme ships beans weekly.',
+    );
+  });
+
+  it('counts a brand with one name exactly as before', () => {
+    const brand = { brandName: 'Acme', domains: ['acme.com'] };
+    const text = 'Acme is great. Visit acme.com. ACME again.';
+    expect(countBrandMentions(text, brand)).toBe(4);
+    expect(countBrandMentions(text, { ...brand, aliases: [] })).toBe(4);
+  });
+});

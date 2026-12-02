@@ -425,7 +425,7 @@ function RoleMatrix({ role }: { role: TeamRole }) {
                 <TableRow key={row.key} data-capability={row.key}>
                   <TableCell className="ps-4 whitespace-normal">
                     <span className="flex items-start gap-2">
-                      <ClassBadge cls={row.class} className="mt-0.5 w-16" />
+                      <ClassBadge cls={row.class} className="mt-0.5 min-w-20" />
                       <span>
                         {t(`roles.matrix.rows.${row.key}.name`)}
                         <span className="block text-xs text-muted-foreground">

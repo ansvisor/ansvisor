@@ -1,11 +1,11 @@
 ---
 title: Use Ansvisor in AI assistants with MCP
 route: /dashboard/settings/api-keys
-keywords: [mcp, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
+keywords: [mcp, rate limit, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -21,7 +21,7 @@ Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Co
 2. Follow its steps. Each has the server address or a setup with a **Copy** button.
 3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
 
-The menu item then shows how many apps you connected. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup.
+The window then lists your connected apps first; the menu shows how many. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup.
 
 ## Hide the MCP button
 
@@ -99,6 +99,14 @@ Ansvisor never sends a page to your CMS through MCP. Instead, the assistant can 
 On Ansvisor Cloud, a workspace without an active plan is read-only. Its API keys keep working for reading, but every change is refused until an admin chooses a plan in **Settings › Billing**. Retrying doesn't help. New API keys can still be created; on a read-only workspace they only read.
 
 Apps connected by signing in stay connected, but Ansvisor answers every request, reads too, by saying the plan has ended, so the assistant can tell you why. They work again once an admin chooses a plan. A self-hosted instance is never read-only.
+
+## Too many requests
+
+Each API key, and each app you connected by signing in, may make 120 requests a minute to Ansvisor. Each one has its own count, so two keys of the same person don't share it.
+
+Over the limit, Ansvisor refuses the request before anything runs and says how long to wait, for example "Too many requests: this connection may make 120 requests a minute to Ansvisor. Try again in 42 seconds." The assistant can tell you that and try again after the wait. Nothing was changed by the refused request.
+
+A self-hosted admin can raise, lower or switch off the limit in the instance's environment variables.
 
 ## Revoke a key
 

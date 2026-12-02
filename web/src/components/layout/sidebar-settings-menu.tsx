@@ -22,7 +22,7 @@ function sectionOfPath(pathname: string): string {
 }
 
 /**
- * The top of the sidebar's Settings menu: "‹ Settings", back to the person's
+ * The top of the sidebar's Settings menu: "‹ Back to Workspace", back to the person's
  * home, in place of the areas' list (the redesign). Icons alone, the chevron.
  */
 export function SettingsBackLink({ compact }: { compact: boolean }) {

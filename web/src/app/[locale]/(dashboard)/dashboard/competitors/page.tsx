@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
-import { useRouter } from '@/i18n/navigation';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { Link, useRouter } from '@/i18n/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useFirstRun } from '@/hooks/use-first-run';
+import { FirstRunEmptyState } from '@/components/first-run/first-run-empty-state';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import {
@@ -22,6 +24,7 @@ import {
   getCompetitorComparison,
   getHeadToHeadComparison,
   getHeadToHeadRuns,
+  getInsightsSections,
   type CompetitorComparisonData,
 } from '@/lib/actions/tracking';
 import {
@@ -32,7 +35,15 @@ import {
 } from '@/lib/head-to-head';
 import { foldGrid, rankWithYou } from '@/lib/competitors/grid-rank';
 import {
-  boardOf,
+  COMPETITOR_DATE_PRESETS,
+  COMPETITORS_DEFAULT_RANGE,
+  competitorComparisonWindow,
+  latestRunWindow,
+} from '@/lib/competitors/range';
+import { sharedFilterQuery } from '@/lib/brand-visibility';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
+import { comparisonBoard } from '@/lib/insights-first-moves';
+import {
   nextGoal,
   passedRivals,
   platformLever,
@@ -114,6 +125,7 @@ import {
   Tag,
   Merge,
   MessageSquarePlus,
+  ArrowRight,
 } from 'lucide-react';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import {
@@ -1734,31 +1746,11 @@ function HeadToHeadSection({
   );
 }
 
-type CompetitorDatePreset = Exclude<DateRangePreset, '24h'>;
-
 /** The type filter's All types: no stored type starts with a space (00542). */
 const ALL_TYPES = ' all';
 
-const COMPETITOR_DATE_PRESETS: readonly CompetitorDatePreset[] = [
-  '7d',
-  '30d',
-  '90d',
-  'all',
-  'custom',
-];
-
 /** The days each fixed preset covers, as getDateRange counts them. */
 const PRESET_DAYS = { '7d': 7, '30d': 30, '90d': 90 } as const;
-
-function competitorComparisonWindow(
-  preset: CompetitorDatePreset,
-  custom: { from: string; to: string },
-) {
-  const range = getDateRange(preset, custom);
-  // Always provide a days window so competitor_aggregates_daily is used, even
-  // for all-time and partially specified custom ranges.
-  return { ...range, days: range.days ?? {} };
-}
 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
@@ -1802,12 +1794,17 @@ export default function CompetitorsPage() {
   const common = useTranslations('common');
   const { canUse, isCloud } = useFeatureGate();
   const brand = useBrandStore((s) => s.getActiveBrand());
+  // The brand's first run while it goes on: the cards' "No data" and an
+  // empty head-to-head are answers on their way, and the page says so.
+  const firstRun = useFirstRun();
 
   const [competitors, setCompetitors] = useState<Competitor[]>([]);
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
   const [loading, setLoading] = useState(true);
   const [comparisonLoading, setComparisonLoading] = useState(false);
-  const [datePreset, setDatePreset] = useState<CompetitorDatePreset>('30d');
+  // The Overview's presets and default (lib/competitors/range.ts): the same
+  // period sets the same next goal on both pages.
+  const [datePreset, setDatePreset] = useState<DateRangePreset>(COMPETITORS_DEFAULT_RANGE);
   const tMetrics = useTranslations('metrics');
   // The picker's range in words, for the counts it scopes (UX audit CP-03).
   const periodWords =
@@ -1815,7 +1812,9 @@ export default function CompetitorsPage() {
       ? tMetrics('period.all')
       : datePreset === 'custom'
         ? tMetrics('period.custom')
-        : tMetrics('period.lastDays', { days: { '7d': 7, '30d': 30, '90d': 90 }[datePreset] });
+        : tMetrics('period.lastDays', {
+            days: datePreset === '24h' ? 1 : PRESET_DAYS[datePreset],
+          });
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
   const [dateParamsReady, setDateParamsReady] = useState(false);
@@ -1857,7 +1856,7 @@ export default function CompetitorsPage() {
 
   useEffect(() => {
     setLinkedCompetitorId(readUrlParam('competitor') || null);
-    setDatePreset(readUrlChoice('preset', COMPETITOR_DATE_PRESETS, '30d'));
+    setDatePreset(readUrlChoice('preset', COMPETITOR_DATE_PRESETS, COMPETITORS_DEFAULT_RANGE));
     setDateFrom(readUrlParam('from'));
     setDateTo(readUrlParam('to'));
     setDateParamsReady(true);
@@ -1865,8 +1864,60 @@ export default function CompetitorsPage() {
 
   useEffect(() => {
     if (!dateParamsReady) return;
-    writeUrlParams({ preset: datePreset, from: dateFrom, to: dateTo }, { preset: '30d' });
+    writeUrlParams(
+      { preset: datePreset, from: dateFrom, to: dateTo },
+      { preset: COMPETITORS_DEFAULT_RANGE },
+    );
   }, [dateParamsReady, dateFrom, datePreset, dateTo]);
+
+  // The 24h preset's window as its read resolved it (the latest run's, as on
+  // the Overview), for the brand it was read for.
+  const [runWindow, setRunWindow] = useState<{
+    brandId: string;
+    window: ReturnType<typeof latestRunWindow>;
+  } | null>(null);
+  // The window the head-to-head and the goal's topics read: the ranking's.
+  // Null while it isn't known yet: a custom range without both days, or 24h
+  // before its read is back.
+  const rangeWindow = useMemo(() => {
+    if (!dateParamsReady || (datePreset === 'custom' && (!dateFrom || !dateTo))) return null;
+    if (datePreset === '24h') {
+      return runWindow && runWindow.brandId === brand?.id ? runWindow.window : null;
+    }
+    return competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo });
+  }, [brand?.id, dateFrom, dateParamsReady, datePreset, dateTo, runWindow]);
+
+  /**
+   * The ranking over the picked range, read as the Overview reads it: 24h
+   * through the Overview's own read (getInsightsSections, the latest run's
+   * window resolved on the server), every other range from the same
+   * comparison with the same window. No filters: Competitors has none.
+   */
+  const readComparison = useCallback(
+    async (brandId: string): Promise<CompetitorComparisonData> => {
+      if (datePreset !== '24h') {
+        return getCompetitorComparison(
+          brandId,
+          competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
+        );
+      }
+      const read = await getInsightsSections(
+        brandId,
+        { ...getDateRange('24h', { from: '', to: '' }), samePrompts: true, anchor24h: true },
+        ['competitors'],
+      );
+      if (!read.sections.competitors) throw new Error('The competitor comparison was not read');
+      const resolved = latestRunWindow(read.trackingWindow);
+      // The same window read again keeps its object: the head-to-head isn't read again.
+      setRunWindow((last) =>
+        last?.brandId === brandId && JSON.stringify(last.window) === JSON.stringify(resolved)
+          ? last
+          : { brandId, window: resolved },
+      );
+      return read.sections.competitors;
+    },
+    [dateFrom, datePreset, dateTo],
+  );
 
   const selectCompetitor = useCallback((id: string | null) => {
     setSelectedCompetitorId(id);
@@ -1947,10 +1998,7 @@ export default function CompetitorsPage() {
 
     setComparisonLoading(true);
     try {
-      const comparison = await getCompetitorComparison(
-        brand.id,
-        competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
-      );
+      const comparison = await readComparison(brand.id);
       if (requestId !== comparisonRequestId.current) return;
       setComparisonData(comparison.brands.length > 1 ? comparison : null);
     } catch {
@@ -1958,7 +2006,7 @@ export default function CompetitorsPage() {
     } finally {
       if (requestId === comparisonRequestId.current) setComparisonLoading(false);
     }
-  }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, t]);
+  }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, readComparison, t]);
 
   useEffect(() => {
     loadCompetitors();
@@ -1982,13 +2030,13 @@ export default function CompetitorsPage() {
   const loadH2H = useCallback(
     async (competitorId: string) => {
       const requestId = ++h2hRequestId.current;
-      if (!brand || !dateParamsReady) return;
-      // An incomplete custom range is not a query yet: the last one stays.
-      if (datePreset === 'custom' && (!dateFrom || !dateTo)) return;
+      // An incomplete custom range, or 24h before its window is known, is
+      // not a query yet: the last one stays.
+      if (!brand || !rangeWindow) return;
       setH2hLoading(true);
       setH2hData(null);
       try {
-        const { days } = competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo });
+        const { days } = rangeWindow;
         const data = await getHeadToHeadComparison(brand.id, competitorId, days);
         if (requestId === h2hRequestId.current) {
           setH2hData(data);
@@ -2003,7 +2051,7 @@ export default function CompetitorsPage() {
         if (requestId === h2hRequestId.current) setH2hLoading(false);
       }
     },
-    [brand, dateFrom, dateParamsReady, datePreset, dateTo, t],
+    [brand, rangeWindow, t],
   );
 
   useEffect(() => {
@@ -2035,10 +2083,8 @@ export default function CompetitorsPage() {
   const loadRuns = useCallback(
     (group: HeadToHeadGroup, limit: number) => {
       if (!brand || !selectedCompetitorId) return Promise.resolve([]);
-      const { dateFrom: from, dateTo: to } = competitorComparisonWindow(datePreset, {
-        from: dateFrom,
-        to: dateTo,
-      });
+      const from = rangeWindow?.dateFrom;
+      const to = rangeWindow?.dateTo;
       return getHeadToHeadRuns(
         brand.id,
         selectedCompetitorId,
@@ -2052,7 +2098,7 @@ export default function CompetitorsPage() {
         { dateFrom: from, dateTo: to },
       );
     },
-    [brand, dateFrom, datePreset, dateTo, selectedCompetitorId],
+    [brand, rangeWindow, selectedCompetitorId],
   );
 
   // Build score map from comparison data. The headline number is the AI
@@ -2080,32 +2126,10 @@ export default function CompetitorsPage() {
 
   // The next goal and the Road to #1 (the owner's mockup, 1 Dec 2026), over the
   // whole ranking: every competitor, whatever the type filter or groups show.
+  // Ranked by the function Visibility's band ranks with (comparisonBoard), from
+  // the same comparison, so the same period sets the same goal on both pages.
   const ownEntry = comparisonData?.brands.find((entry) => entry.isOwnBrand) ?? null;
-  const changeOf = new Map(
-    (comparisonData?.brands ?? []).map((entry) => [entry.name, entry.scoreChange]),
-  );
-  const board = boardOf(
-    rankWithYou(
-      competitors,
-      (comp) => scoreMap.get(comp.name) ?? null,
-      (comp) => comp.name,
-      ownStats,
-    ),
-    (comp) =>
-      comp === null
-        ? {
-            id: null,
-            name: ownEntry?.name ?? brand?.name ?? '',
-            score: ownStats?.score ?? null,
-            scoreChange: ownEntry?.scoreChange ?? null,
-          }
-        : {
-            id: comp.id,
-            name: comp.name,
-            score: scoreMap.get(comp.name)?.score ?? null,
-            scoreChange: changeOf.get(comp.name) ?? null,
-          },
-  );
+  const board = comparisonBoard(comparisonData?.brands ?? []);
   const goal = nextGoal(board);
   const road = roadToTop(board);
   const passed = passedRivals(board);
@@ -2131,10 +2155,7 @@ export default function CompetitorsPage() {
   // after the page shows, never on its first render, once per rival and
   // window, and not while a new range's ranking is on its way; the open
   // comparison's own when the rival is the one open.
-  const goalDays =
-    dateParamsReady && !(datePreset === 'custom' && (!dateFrom || !dateTo))
-      ? competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }).days
-      : null;
+  const goalDays = rangeWindow?.days ?? null;
   const goalReadKey =
     brand &&
     goalRival?.id &&
@@ -2273,10 +2294,7 @@ export default function CompetitorsPage() {
         const comparisonPromise =
           datePreset === 'custom' && (!dateFrom || !dateTo)
             ? Promise.resolve(null)
-            : getCompetitorComparison(
-                brand.id,
-                competitorComparisonWindow(datePreset, { from: dateFrom, to: dateTo }),
-              );
+            : readComparison(brand.id);
         const [currentCompetitors, comparison] = await Promise.all([
           getCompetitors(brand.id),
           comparisonPromise,
@@ -2449,7 +2467,7 @@ export default function CompetitorsPage() {
         </div>
       </HeaderWithAiUsage>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div data-slot="competitors-filters" className="flex flex-wrap items-center gap-2">
+        <div data-slot="competitors-filters" className="flex flex-wrap items-end gap-2">
           <DateRangeFilter
             value={datePreset}
             presets={COMPETITOR_DATE_PRESETS}
@@ -2460,8 +2478,27 @@ export default function CompetitorsPage() {
             onToChange={setDateTo}
           />
           {comparisonLoading && (
-            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+            <Loader2
+              className="mb-2 h-4 w-4 animate-spin text-muted-foreground"
+              aria-hidden="true"
+            />
           )}
+          {/* Visibility on this range: the range carries both ways, as between its tabs. */}
+          <Link
+            href={`/dashboard/insights${sharedFilterQuery('overview', {
+              range: datePreset,
+              from: dateFrom,
+              to: dateTo,
+              engine: '',
+              region: '',
+              topic: '',
+            })}`}
+            data-action="competitors.openVisibility"
+            className="inline-flex h-8 items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+          >
+            {t('seeOnVisibility')}
+            <ArrowRight className="h-3 w-3 rtl:-scale-x-100" aria-hidden />
+          </Link>
         </div>
         {canManage && (
           <div data-slot="competitors-actions" className="flex shrink-0 items-center gap-1">
@@ -2492,12 +2529,14 @@ export default function CompetitorsPage() {
         />
       ) : (
         <>
+          {firstRun && <FirstRunEmptyState run={firstRun} />}
           {/* Your next goal and the Road to #1, above the grid (the owner's mockup, 1 Dec 2026). */}
           {(goal || road) && (
             <div className="space-y-3">
               {goal && (
                 <NextGoalCard
                   goal={goal}
+                  period={rangePresetPhrase(datePreset, common)}
                   platform={goalPlatform}
                   topics={goalTopics}
                   onCompare={showCompetitor}
@@ -2554,7 +2593,9 @@ export default function CompetitorsPage() {
                   ? t('windowAllTime')
                   : datePreset === 'custom'
                     ? t('windowSelectedRange')
-                    : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
+                    : datePreset === '24h'
+                      ? t('windowLatestRun')
+                      : t('windowLastDays', { days: PRESET_DAYS[datePreset] })}
               </p>
               {hint && (
                 <DuplicateHint
@@ -2734,6 +2775,9 @@ export default function CompetitorsPage() {
                   competitorName={selectedCompetitor?.name ?? ''}
                   loadRuns={loadRuns}
                 />
+              ) : firstRun ? (
+                // Not "run a tracking check": the first one is under way.
+                <FirstRunEmptyState run={firstRun} />
               ) : (
                 <Card>
                   <CardContent className="flex flex-col items-center justify-center py-12 text-center">

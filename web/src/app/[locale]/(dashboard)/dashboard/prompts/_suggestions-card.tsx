@@ -401,7 +401,7 @@ export function SuggestionsCard({
   const serverError = useServerErrorText();
   // A read-only workspace (plan not active): generating, adding and
   // dismissing open the upgrade dialog instead.
-  const { guard } = useUpgradeGate();
+  const { guard, isLocked } = useUpgradeGate();
   const tActions = useTranslations('readOnly.actions');
   // Adding a prompt is for admins and managers; dismissing a suggestion is
   // open to analysts too, as the server and the table's update rule allow.
@@ -416,6 +416,10 @@ export function SuggestionsCard({
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState<ReadFailure | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // Whether the brand ever had a list; on a first visit without one the card
+  // writes the first list by itself (the owner, 2026-12-01).
+  const [everGenerated, setEverGenerated] = useState(true);
+  const firstListAsked = useRef(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   // ChatGPT Business Hub's topics (BUSINESS_HUB_ENABLED, read with the list).
@@ -462,6 +466,7 @@ export function SuggestionsCard({
     const read = await readWithOneRetry(() => getPromptSuggestions(brandId));
     if (read.ok) {
       setSuggestions(read.suggestions);
+      setEverGenerated(read.everGenerated !== false);
       setBusinessHub(read.businessHub === true);
       setLoaded(true);
     } else {
@@ -473,6 +478,8 @@ export function SuggestionsCard({
   useEffect(() => {
     setLoaded(false);
     setSuggestions([]);
+    setEverGenerated(true);
+    firstListAsked.current = false;
     setError(null);
     setLimitNote(null);
     setEditedTexts({});
@@ -516,19 +523,23 @@ export function SuggestionsCard({
     setSourceFilter('business_hub');
   };
 
-  const handleRefresh = async () => {
+  // `first`: the list a first visit writes by itself. A brand without a
+  // topic then waits quietly for one, rather than opening a dialog unasked.
+  const runRefresh = async (first: boolean) => {
     setRefreshing(true);
     try {
       const fresh = await refreshPromptSuggestions(brandId);
       if (!fresh.ok) {
-        if (fresh.failure === NO_TOPICS) topicFirst.show();
-        else failureToast(fresh.failure);
+        if (fresh.failure === NO_TOPICS) {
+          if (!first) topicFirst.show();
+        } else failureToast(fresh.failure);
         return;
       }
       setSuggestions(fresh.suggestions);
+      setEverGenerated(true);
       setLoaded(true);
       setError(null);
-      toast.success(t('refreshed'));
+      toast.success(first ? t('firstListReady') : t('refreshed'));
     } catch {
       // The request to Next itself failed: production hides why.
       failureToast('failed');
@@ -536,6 +547,18 @@ export function SuggestionsCard({
       setRefreshing(false);
     }
   };
+  const handleRefresh = () => runRefresh(false);
+
+  // A first visit with no list yet writes the first one, once, for those who
+  // may generate suggestions in a workspace that isn't read-only.
+  useEffect(() => {
+    if (!loaded || everGenerated || firstListAsked.current) return;
+    if (!canManage || isLocked || refreshing) return;
+    if (suggestions.some((s) => s.source !== 'business_hub')) return;
+    firstListAsked.current = true;
+    void runRefresh(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, everGenerated, canManage, isLocked]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -981,10 +1004,14 @@ export function SuggestionsCard({
         ) : suggestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-10 text-center">
             <Sparkles className="h-8 w-8 text-muted-foreground/40 mb-2" />
-            <p className="text-sm font-medium mb-1">{t('emptyTitle')}</p>
+            <p className="text-sm font-medium mb-1">
+              {refreshing && !everGenerated ? t('firstListTitle') : t('emptyTitle')}
+            </p>
             {canManage ? (
               <>
-                <p className="text-xs text-muted-foreground mb-3 max-w-sm">{t('emptyBody')}</p>
+                <p className="text-xs text-muted-foreground mb-3 max-w-sm">
+                  {refreshing && !everGenerated ? t('firstListBody') : t('emptyBody')}
+                </p>
                 <Button
                   onClick={guard(handleRefresh, { action: tActions('suggestPrompts') })}
                   disabled={refreshing}

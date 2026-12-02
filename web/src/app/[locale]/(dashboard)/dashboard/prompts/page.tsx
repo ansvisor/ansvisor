@@ -126,6 +126,7 @@ import { getDraftForPrompt } from '@/lib/actions/content-drafts';
 import { contentEditorPath } from '@/lib/content/drafts';
 import { siteTypeOf } from '@/lib/content/page-types';
 import { cn } from '@/lib/utils';
+import { rangePresetPhrase } from '@/lib/date-range-labels';
 import {
   compareLateness,
   opensPositionsPanel,
@@ -173,7 +174,6 @@ import {
   PROMPT_RANGE_PRESETS,
   DEFAULT_PROMPT_RANGE_PRESET,
   isPromptRangePreset,
-  promptRangeLabel,
   resolvePromptRange,
   type PromptRangePreset,
 } from '@/config/prompt-options';
@@ -528,6 +528,7 @@ function PromptFormFields({
   visibleModels,
   saving,
   autoFocus,
+  inputRef,
 }: {
   text: string;
   onTextChange: (value: string) => void;
@@ -543,12 +544,15 @@ function PromptFormFields({
   visibleModels: typeof ALL_MODELS;
   saving: boolean;
   autoFocus?: boolean;
+  /** The prompt field, for a dialog that puts the cursor back in it. */
+  inputRef?: React.Ref<HTMLInputElement>;
 }) {
   const t = useTranslations('prompts.form');
   const tSuggestions = useTranslations('prompts.suggestions');
   return (
     <>
       <Input
+        ref={inputRef}
         autoFocus={autoFocus}
         placeholder={t('placeholder')}
         value={text}
@@ -751,6 +755,16 @@ function AddPromptDialog({
   const [staged, setStaged] = useState<
     { key: string; text: string; category: string; platforms: string[]; models: string[] }[]
   >([]);
+  // Once a prompt is queued, or saved with the dialog left open, the cursor
+  // goes back to the prompt field, ready for the next one; the topic stays as
+  // picked. The button pressed is disabled by then (nothing left to add), and
+  // focus left on it fell out of the form: the topic select then took two
+  // clicks to open.
+  const textRef = useRef<HTMLInputElement>(null);
+  const [refocusText, setRefocusText] = useState(0);
+  useEffect(() => {
+    if (refocusText > 0 && !saving) textRef.current?.focus();
+  }, [refocusText, saving]);
 
   // Reset to a fresh form on every open: all allowed engines pre-selected
   // (matching the brand page's defaults) and topics fetched lazily — the
@@ -803,6 +817,7 @@ function AddPromptDialog({
     ]);
     setText('');
     setError(null);
+    setRefocusText((n) => n + 1);
   };
 
   // What a save writes: the list, plus a typed prompt not queued yet.
@@ -861,6 +876,7 @@ function AddPromptDialog({
       setStaged([]);
       setText('');
       if (closeAfter) onClose();
+      else setRefocusText((n) => n + 1);
       onAdded();
     } catch {
       PROMPT_ADD.failed();
@@ -910,6 +926,7 @@ function AddPromptDialog({
               <div className="space-y-3">
                 <PromptFormFields
                   autoFocus
+                  inputRef={textRef}
                   text={text}
                   onTextChange={(value) => {
                     setText(value);
@@ -1010,6 +1027,7 @@ function AddPromptDialog({
               <BulkImportPrompts
                 brandId={brandId}
                 existingTexts={existingTexts}
+                topics={topics}
                 defaults={{ platforms: scrapers, models }}
                 defaultRegion={defaultRegion}
                 quota={locationQuota}
@@ -1525,7 +1543,8 @@ export default function PromptsPage() {
         : resolvePromptRange(rangePreset, { from: customFrom, to: customTo }),
     [rangePreset, customFrom, customTo],
   );
-  const rangeLabel = promptRangeLabel(rangePreset);
+  // The window in words, in the viewer's language ("last 24 hours", "son 24 saat").
+  const rangeLabel = rangePresetPhrase(rangePreset, tCommon);
   // The Positions panel reads the window the table's columns were computed
   // over. An empty custom range loads the table's 30-day default, so the
   // panel follows it there too.
@@ -3451,6 +3470,15 @@ function AllPromptsTab({
     value === 'waiting' ? tWaiting('status') : tStatus(value);
   const tColumns = useTranslations('prompts.columns');
   const tTips = useTranslations('prompts.columns.tips');
+  // A Runs cell's sum: "5 platforms × 2 = 10" for one location, or "9 answers
+  // from 5 platforms" when the platforms changed in the window, an answer is
+  // missing or several locations add up.
+  const runsCellTitle = (runs: number, platforms: number, oneLocation: boolean) => {
+    if (platforms < 1) return undefined;
+    return oneLocation && runs % platforms === 0
+      ? tColumns('runsCell.even', { platforms, times: runs / platforms, runs })
+      : tColumns('runsCell.uneven', { platforms, runs });
+  };
   const now = useNow({ updateInterval: 60_000 }).getTime();
   // A read-only workspace (plan not active): the row menu's and the bulk
   // bar's actions open the upgrade dialog instead.
@@ -4981,7 +5009,19 @@ function AllPromptsTab({
                     </TableCell>
                   ),
                   runs: (
-                    <TableCell key="runs" className="text-end tabular-nums text-sm">
+                    <TableCell
+                      key="runs"
+                      className="text-end tabular-nums text-sm"
+                      title={
+                        vis
+                          ? runsCellTitle(
+                              vis.runs,
+                              p.platforms.length,
+                              Boolean(regionFilter) || p.regions.length <= 1,
+                            )
+                          : undefined
+                      }
+                    >
                       {vis ? formatNumber(vis.runs) : noAnswers('runs')}
                     </TableCell>
                   ),

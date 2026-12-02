@@ -95,4 +95,48 @@ describe('POST /api/competitors/suggest', () => {
     expect(webResearch).not.toHaveBeenCalled();
     expect(generateObject).not.toHaveBeenCalled();
   });
+
+  it("asks for the category's global leaders and the local rivals in the market", async () => {
+    generateObject.mockResolvedValue({ object: { competitors, isEcommerce: true } });
+    await suggest({ brandName: 'Lacoste', website: 'www.lacoste.com.tr', region: 'TR' });
+    const [, researchPrompt] = webResearch.mock.calls[0];
+    expect(researchPrompt).toContain('in two groups, and include both');
+    expect(researchPrompt).toContain(
+      `1. Global category leaders: 2-4 of the best-known brands worldwide in "Lacoste"'s main category`,
+    );
+    // The runtime's English name: Türkiye, or Turkey in an older one.
+    expect(researchPrompt).toMatch(/as long as they also sell in (Türkiye|Turkey)\./);
+    expect(researchPrompt).toMatch(
+      /2\. Local rivals: 3-6 companies a customer in (Türkiye|Turkey) would actually compare it with/,
+    );
+    expect(researchPrompt).toContain('List each company once');
+    // No longer told to leave global brands out.
+    expect(researchPrompt).not.toContain('over global brands outside that market');
+    const { system } = generateObject.mock.calls[0][0];
+    expect(system).toContain('Keep both the global category leaders and the local rivals');
+  });
+
+  it('returns each company once, never the brand itself', async () => {
+    generateObject.mockResolvedValue({
+      object: {
+        competitors: [
+          { name: 'Ralph Lauren', domain: 'ralphlauren.com' },
+          { name: 'U.S. Polo Assn.', domain: 'uspoloassn.com.tr' },
+          { name: 'Ralph Lauren', domain: 'ralphlauren.com.tr' },
+          { name: 'Lacoste', domain: 'lacoste.com' },
+          { name: 'US Polo Assn', domain: 'uspoloassn.com.tr' },
+        ],
+        isEcommerce: true,
+      },
+    });
+    const res = await suggest({
+      brandName: 'Lacoste',
+      website: 'www.lacoste.com.tr',
+      region: 'TR',
+    });
+    expect((await res.json()).competitors).toEqual([
+      { name: 'Ralph Lauren', domain: 'ralphlauren.com' },
+      { name: 'U.S. Polo Assn.', domain: 'uspoloassn.com.tr' },
+    ]);
+  });
 });

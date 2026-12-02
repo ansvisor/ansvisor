@@ -24,16 +24,26 @@ export function TopicAccordion({
   onRemoveTopic,
   onAddPrompt,
   onTogglePrompt,
+  onPickAll,
+  onClear,
+  canPickAll = true,
 }: {
   data: TopicPromptsData;
   defaultOpen?: boolean;
   onRemoveTopic: () => void;
   onAddPrompt: (prompt: string) => void;
   onTogglePrompt: (index: number) => void;
+  /** Select all in the header: ticks the topic's prompts, within the plan's room. */
+  onPickAll?: () => void;
+  /** Clear in the header: unticks the topic's prompts. */
+  onClear?: () => void;
+  /** False when Select all would tick nothing: all ticked, or no room left. */
+  canPickAll?: boolean;
 }) {
   const t = useTranslations('onboarding.prompts');
   const [open, setOpen] = useState(defaultOpen);
   const [newPrompt, setNewPrompt] = useState('');
+  const picked = data.prompts.filter((p) => p.picked).length;
 
   const handleAdd = () => {
     const trimmed = newPrompt.trim();
@@ -57,12 +67,33 @@ export function TopicAccordion({
           )}
           <span className="font-medium">{data.topic}</span>
           <span className="text-xs text-muted-foreground">
-            {t('topicCount', {
-              picked: data.prompts.filter((p) => p.picked).length,
-              total: data.prompts.length,
-            })}
+            {t('topicCount', { picked, total: data.prompts.length })}
           </span>
         </button>
+        {onPickAll && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2 text-xs"
+            onClick={onPickAll}
+            disabled={!canPickAll}
+            aria-label={t('selectTopic', { topic: data.topic })}
+          >
+            {t('selectAll')}
+          </Button>
+        )}
+        {onClear && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 px-2 text-xs"
+            onClick={onClear}
+            disabled={picked === 0}
+            aria-label={t('clearTopic', { topic: data.topic })}
+          >
+            {t('clear')}
+          </Button>
+        )}
         <DropdownMenu>
           <DropdownMenuTrigger className="p-1 rounded hover:bg-muted text-muted-foreground">
             <MoreHorizontal className="h-4 w-4" />

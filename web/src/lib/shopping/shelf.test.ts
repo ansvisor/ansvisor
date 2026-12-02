@@ -3,6 +3,7 @@ import type { ProductRow } from './products';
 import {
   buildShelf,
   inPriceBand,
+  isIdeasShelf,
   shelfCurrency,
   shelfStats,
   SHELF_CARDS,
@@ -315,5 +316,66 @@ describe('whyNotYou', () => {
     expect(whyNotYou(absent, [productRow('mug', { title: 'Coffee mug' })])).toBeNull();
     const on = { ...absent, ownRank: 2 };
     expect(whyNotYou(on, [productRow('ridge', { title: 'Hiking backpack' })])).toBeNull();
+  });
+
+  it('names none for a shelf of ideas, not products', () => {
+    const ideas = { ...absent, ideas: true };
+    expect(whyNotYou(ideas, [productRow('ridge', { title: 'Hiking backpack' })])).toBeNull();
+  });
+});
+
+describe('isIdeasShelf', () => {
+  // An informational question's concept cards: no brand, merchant or price.
+  const idea = (over: Partial<ShelfCardRow>) =>
+    card({
+      product_title: 'Bezayağı (Plain Weave)',
+      product_brand: null,
+      merchant_domain: null,
+      price_amount: null,
+      price_currency: null,
+      rating: null,
+      review_count: null,
+      matched_brand_role: 'other',
+      merchant_kind: null,
+      ...over,
+    });
+
+  it('is a shelf whose cards name no brand, merchant or price', () => {
+    expect(
+      isIdeasShelf([idea({}), idea({ position: 1, product_title: 'Dimi Dokuma (Twill)' })]),
+    ).toBe(true);
+    expect(isIdeasShelf([idea({ product_brand: '  ' })])).toBe(true);
+  });
+
+  it('is never a product shelf, one card with a brand, merchant or price, the brand’s own, or none', () => {
+    expect(isIdeasShelf([card({})])).toBe(false);
+    expect(isIdeasShelf([idea({}), idea({ position: 1, product_brand: 'Lacoste' })])).toBe(false);
+    expect(isIdeasShelf([idea({}), idea({ position: 1, merchant_domain: 'shop.example' })])).toBe(
+      false,
+    );
+    expect(isIdeasShelf([idea({}), idea({ position: 1, price_amount: 0 })])).toBe(false);
+    expect(isIdeasShelf([idea({ matched_brand_role: 'own' })])).toBe(false);
+    expect(isIdeasShelf([])).toBe(false);
+  });
+
+  it('marks the row from its latest shelf, and lists such rows after the product shelves', () => {
+    const rows = buildShelf(
+      [
+        idea({ prompt_id: 'pi', prompt_text: 'which weave breathes best', prompt_result_id: 'ri' }),
+        card({ prompt_id: 'pp', prompt_text: 'zzz polo shirts', prompt_result_id: 'rp' }),
+        card({
+          prompt_id: 'po',
+          prompt_text: 'aaa white sneakers',
+          prompt_result_id: 'ro',
+          matched_brand_role: 'own',
+        }),
+      ],
+      NOW,
+    );
+    expect(rows.map((row) => [row.promptId, row.ideas, row.ownRank])).toEqual([
+      ['pp', false, null],
+      ['po', false, 1],
+      ['pi', true, null],
+    ]);
   });
 });

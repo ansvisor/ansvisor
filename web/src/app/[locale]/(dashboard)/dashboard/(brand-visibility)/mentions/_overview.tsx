@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { readKey } from '@/components/brand-visibility/read-cache';
+import { AnswersArrivingNote } from '@/components/brand-visibility/answers-arriving-note';
 import { ReadError } from '@/components/brand-visibility/read-error';
 import { useBrandVisibilityShell } from '@/components/brand-visibility/shell-context';
 import { Card, CardContent } from '@/components/ui/card';
@@ -49,7 +50,7 @@ export function MentionsOverviewTab({
   filters: MentionsFilters;
 }) {
   const t = useTranslations('mentions.overview');
-  const { cache, shown } = useBrandVisibilityShell();
+  const { cache, shown, arriving } = useBrandVisibilityShell();
   const query = useMemo(() => mentionsQuery(filters), [filters]);
   const key = query ? JSON.stringify([brandId, query]) : null;
   // Kept by the filters, not the query: a range's query moves with the clock.
@@ -117,7 +118,10 @@ export function MentionsOverviewTab({
       aria-busy={stale}
       className={cn('flex flex-col gap-3 transition-opacity', stale && 'opacity-60')}
     >
-      {overview.current.answers === 0 ? (
+      {overview.current.answers === 0 && arriving ? (
+        // A run brings this period's answers in: not "no mentions".
+        <AnswersArrivingNote />
+      ) : overview.current.answers === 0 ? (
         <Message>{t('empty')}</Message>
       ) : (
         <>

@@ -71,6 +71,7 @@ function renderGoal(
         <div dir={dir}>
           <NextGoalCard
             goal={goal}
+            period="last 30 days"
             platform={platform}
             topics={topics}
             onCompare={onCompare}
@@ -91,7 +92,8 @@ describe('Your next goal', () => {
   it('names the rival to pass, the points between you, and how far along you are', () => {
     renderGoal(pass);
     const text = goalCard().textContent;
-    expect(text).toContain('Your next goal');
+    // The period it's set over, as Visibility's band names it.
+    expect(text).toContain('Your next goal · last 30 days');
     expect(container.querySelector('h2')!.textContent).toBe('Pass Peec AI for #5');
     expect(text).toContain("You're 3.4 pts away · 28.2 → 31.6");
     expect(text).toContain('#6 You · 28.2');

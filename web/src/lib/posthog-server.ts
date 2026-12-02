@@ -31,6 +31,14 @@ function captureUrl(): string | null {
 }
 
 /**
+ * A sent-again event's dedupe: PostHog keeps one event per `uuid` (with the
+ * same event, person and day), so a caller that may send the same event twice
+ * (a Stripe webhook delivered again) passes a uuid made from what it is about,
+ * and the time it happened.
+ */
+export type CaptureOptions = { uuid?: string; timestamp?: string };
+
+/**
  * Send one event. Says what became of it (lib/send-outcome.ts): accepted on
  * a 2xx; refused on a 4xx, or when nothing could be sent (no key, no id, a
  * relative host); unknown on a 5xx or a call that threw (a timeout, a network
@@ -42,6 +50,7 @@ export async function capturePostHog(
   event: string,
   distinctId: string,
   properties: Record<string, unknown> = {},
+  { uuid, timestamp }: CaptureOptions = {},
 ): Promise<SendOutcome> {
   const key = process.env.NEXT_PUBLIC_POSTHOG_KEY;
   if (!key) return notSent('no_key');
@@ -56,6 +65,8 @@ export async function capturePostHog(
         api_key: key,
         event,
         distinct_id: distinctId,
+        ...(uuid ? { uuid } : {}),
+        ...(timestamp ? { timestamp } : {}),
         // The server's address isn't the person's: no location from it.
         properties: { ...properties, $lib: 'ansvisor-web-server', $geoip_disable: true },
       }),

@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Votre espace de travail est en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent un forfait.",
       "payment_failed": "Votre dernier paiement a échoué, votre espace de travail est donc en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent la mise à jour du moyen de paiement.",
-      "trial": "Votre marque n'est pas encore suivie. {offer, select, both {Commencez un essai gratuit de {days} jours ou profitez de 50 % de réduction sur votre premier mois.} other {Commencez un essai gratuit de {days} jours.}}",
+      "trial": "Votre marque n'est pas encore suivie. {offer, select, both {Démarrez un essai gratuit de {days} jours ou achetez maintenant : dans les deux cas, votre premier mois payant est à -50 %.} other {Commencez un essai gratuit de {days} jours.}}",
       "seePlans": "Voir les forfaits"
     },
     "dialog": {
@@ -424,7 +424,7 @@
       "readBrandFacts": "L'actualisation des faits de la marque nécessite un forfait",
       "renameOrganization": "Renommer l'organisation nécessite un forfait",
       "saveWhiteLabel": "Modifier la marque blanche nécessite un forfait",
-      "changeClientLogo": "Modifier le logo du client nécessite un forfait",
+      "changeClientLogo": "Modifier le logo de la marque nécessite un forfait",
       "inviteMembers": "Inviter des membres nécessite un forfait",
       "resendInvitations": "Renvoyer les invitations nécessite un forfait",
       "changeRoles": "Modifier les rôles nécessite un forfait",
@@ -543,7 +543,12 @@
       "title": "Choisissez vos prompts",
       "intro": "Cochez les questions que vous souhaitez suivre : certaines sont déjà cochées pour chaque sujet. Dès que le suivi démarre, Ansvisor les pose quotidiennement sur les plateformes d'IA. Ajoutez les vôtres sous n'importe quel sujet.",
       "count": "{picked} sur {total, plural, one {# prompt coché} other {# prompts cochés}}",
-      "topicCount": "{picked} sur {total} cochés"
+      "topicCount": "{picked} sur {total} cochés",
+      "selectAll": "Tout cocher",
+      "clear": "Tout décocher",
+      "selectAllRoom": "« Tout cocher » coche jusqu'à {room, plural, one {# prompt} other {# prompts}}, la place restante de votre forfait.",
+      "selectTopic": "Tout cocher dans {topic}",
+      "clearTopic": "Tout décocher dans {topic}"
     },
     "competitors": {
       "continue": "Continuer avec {count, plural, one {# concurrent} other {# concurrents}}",
@@ -610,11 +615,13 @@
       "label": "Comment commencer",
       "trial": "Essai de {days} jours",
       "month": "Mensuel",
-      "year": "Annuel",
-      "demo": "Démo <note>· sans carte</note>"
+      "monthOffer": "-{discount} le 1er mois",
+      "year": "Annuel"
     },
     "dueToday": "Dû aujourd'hui",
+    "orStartNow": "Ou commencez maintenant : {price} aujourd'hui avec {code}",
     "freeUntil": "Gratuit jusqu'au {date}, puis {price}/mois",
+    "freeUntilOffer": "Gratuit jusqu'au {date}, puis {first} le premier mois ({code}), puis {price}/mois",
     "trustLine": "<part>Paiement sécurisé avec Stripe</part> · <part>Annulez à tout moment</part>",
     "haveCode": "Vous avez un code ?",
     "showDetails": "Afficher les détails du forfait",
@@ -623,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "Vous explorez <b>{brand}</b>, une marque de démonstration avec des données d'exemple. {offer, select, both {Démarrez un essai gratuit de {days} jours, ou bénéficiez de 50 % de réduction sur votre premier mois.} trial {Démarrez un essai gratuit de {days} jours.} discount {Bénéficiez de 50 % de réduction sur votre premier mois.} other {Choisissez un forfait pour l'utiliser avec votre propre marque.}}",
-      "textFor": "Vous explorez <b>{brand}</b>, une marque de démonstration avec des données d'exemple. {offer, select, both {Commencez à suivre <b>{ownBrand}</b> avec un essai gratuit de {days} jours, ou bénéficiez de 50 % de réduction sur votre premier mois.} trial {Commencez à suivre <b>{ownBrand}</b> avec un essai gratuit de {days} jours.} discount {Bénéficiez de 50 % de réduction sur votre premier mois de suivi de <b>{ownBrand}</b>.} other {Choisissez un forfait pour suivre <b>{ownBrand}</b>.}}",
-      "textPlanActive": "Vous explorez <b>{brand}</b>, une marque de démonstration avec des données d'exemple. Rien ici ne s'exécute ni n'utilise l'IA.",
+      "title": "Ce sont des données d'exemple. Essayez avec votre propre marque.",
+      "titleFor": "Ce sont des données d'exemple. Essayez avec <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} jours gratuits · puis 50 % de réduction sur votre premier mois} trial {{days} jours gratuits} discount {50 % de réduction sur votre premier mois} other {Choisissez un forfait pour l'utiliser avec votre propre marque.}}",
+      "titlePlanActive": "Ce sont des données d'exemple. Rien ne s'exécute ici et l'IA n'est pas utilisée.",
+      "startTrial": "Démarrer l'essai gratuit",
+      "getDiscount": "Obtenir 50 % de réduction",
       "switchToOwnBrand": "Passer à votre marque",
       "switchToBrand": "Passer à {brand}"
     },
@@ -640,12 +650,6 @@
       "failed": "Impossible d'ouvrir la marque de démo. Réessayez."
     },
     "onboarding": {
-      "title": "Découvrez une marque d'exemple",
-      "badge": "{demoBrand} · données d'exemple",
-      "body": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple, et non <b>{brand}</b>. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. {named, select, yes {{brand}} other {Votre marque}} reste enregistrée, et le suivi débutera dès que vous choisirez un forfait. Aucune carte requise.",
-      "bodyNoBrand": "Vous allez explorer <b>{demoBrand}</b>, une marque fictive avec des données d'exemple. Vous pouvez ouvrir chaque page, mais rien ne s'y exécute ni ne change. Lorsque vous choisirez un forfait, vous configurerez votre propre marque et son suivi débutera. Aucune carte requise.",
-      "yourBrand": "votre marque",
-      "cta": "Explorer la marque d'exemple",
       "notReady": "Pas encore prêt à renseigner une carte ? <link>Explorez d'abord une marque d'exemple →</link>"
     },
     "seeTheDemo": "Voir la démo",
@@ -665,7 +669,7 @@
       },
       "usual": "Cela prend quelques secondes la première fois.",
       "slow": "Cela prend plus de temps que d'habitude.",
-      "ready": "Prêt. Ouverture des Prompts…",
+      "ready": "Prêt. Ouverture de la démo…",
       "failed": "Impossible de préparer la démo. Vérifiez votre connexion et réessayez.",
       "stuck": "La démo est prête, mais sa page ne s'est pas ouverte. Ouvrez-la à nouveau, ou fermez et réessayez plus tard.",
       "open": "Ouvrir la démo",
@@ -680,7 +684,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# heure} other {~# heures}}",
     "fillsIn": "Ceci se remplira une fois le suivi terminé.",
-    "ready": "Vos premiers résultats sont prêts"
+    "ready": "Vos premiers résultats sont prêts",
+    "moreArriving": "De nouvelles réponses arrivent",
+    "moreQueued": "Votre suivi commencera dès que son tour viendra",
+    "updates": "Les chiffres se mettront à jour une fois le suivi terminé."
   },
   "managersOnly": {
     "suggestPrompts": "Demandez à un Administrateur ou à un Gestionnaire de générer des suggestions de Prompts.",
@@ -748,7 +755,17 @@
     "sourceCompetitors": "Concurrents",
     "sourceThirdParty": "Tiers",
     "all": "Tout",
-    "upgrade": "Mettre à niveau"
+    "upgrade": "Mettre à niveau",
+    "rangePreset": {
+      "hours": "{count} h",
+      "days": "{count} j"
+    },
+    "rangePhrase": {
+      "hours": "{count, plural, one {dernière heure} other {# dernières heures}}",
+      "days": "{count, plural, one {dernier jour} other {# derniers jours}}",
+      "selected": "période sélectionnée",
+      "all": "toute la période"
+    }
   },
   "nav": {
     "overview": "Vue d'ensemble",
@@ -816,6 +833,12 @@
     "groupMore": "Autres applications",
     "pillSignIn": "Connexion",
     "pillApiKey": "Clé API",
+    "connectedNow": "Connectées actuellement",
+    "manage": "Gérer",
+    "lastUsed": "Dernière utilisation le {date}",
+    "notUsed": "Pas encore utilisée",
+    "pillConnected": "Connectée",
+    "alreadyConnected": "{app} est déjà connectée ({access}). Suivez ces étapes uniquement pour la connecter sur un autre appareil ou compte.",
     "claudeSub": "Web, ordinateur, mobile et Claude Code",
     "chatgptSub": "Comme connecteur personnalisé, si votre forfait le permet",
     "otherName": "Autres clients MCP",
@@ -936,7 +959,8 @@
       "agentWorking": "en cours d'exécution",
       "agentNeedsOk": "en attente de votre validation",
       "agentRunFailed": "sa dernière exécution a échoué"
-    }
+    },
+    "waitingForAnswers": "Envoyé · en attente des réponses"
   },
   "pageDots": {
     "reasons": {
@@ -1203,7 +1227,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "À faire",
@@ -1217,6 +1242,9 @@
         "hideHintBrand": "Masque les étapes de configuration pour tous les membres de cette marque. Les étapes terminées restent validées.",
         "hideHintPerson": "Masque cette carte pour vous. Les étapes terminées restent validées.",
         "hideFailed": "Impossible de masquer. Veuillez réessayer.",
+        "reopen": "Premiers pas · {count, plural, one {# étape restante} other {# étapes restantes}}",
+        "reopenHint": "Affiche à nouveau les étapes de configuration.",
+        "reopenFailed": "Impossible d'afficher. Veuillez réessayer.",
         "askFailed": "Impossible d'enregistrer. Veuillez réessayer."
       },
       "firstDay": {
@@ -3252,6 +3280,21 @@
             "Copiez le code",
             "Collez-le dans la balise head de votre site",
             "Publiez. Nous détectons la première visite"
+          ]
+        },
+        "feed": {
+          "title": "Ajouter votre flux produits",
+          "summary": "Une URL de flux, un fichier ou votre boutique.",
+          "open": "Ajouter un flux produits",
+          "doneWhen": "Catalogue synchronisé",
+          "why": [
+            "Les réponses IA recommandent des produits. Nous suivons les vôtres.",
+            "Les prompts shopping viennent de vos catégories et de vos meilleurs produits."
+          ],
+          "how": [
+            "Ouvrez Catalogue produits",
+            "Ajoutez une URL de flux, importez un fichier ou connectez votre boutique",
+            "Nous le synchronisons. Terminé dès que la première synchronisation réussit"
           ]
         },
         "visibility": {
@@ -10145,7 +10188,7 @@
     "cancel": "Annuler",
     "auditsLeft": "audits restants ce mois-ci",
     "siteTrust": {
-      "title": "Confiance du site {score}/5",
+      "title": "Confiance du site {score}/{outOf}",
       "titleLoading": "Confiance du site",
       "description": "Détecté à partir des pages de votre site. Pris en compte dans la Confiance de la Qualité de l'éditeur de contenu, et non dans ce score d'audit.",
       "checkAgain": "Vérifier à nouveau",
@@ -10158,6 +10201,7 @@
       "missingLabel": "manquant",
       "notAnswered": "Votre site n'a pas répondu ; nouvelle vérification dans quelques minutes.",
       "notAnsweredLabel": "non analysé",
+      "notCountedLabel": "non compté",
       "open": "Ouvrir",
       "openLabel": "Ouvrir la page {name} (nouvel onglet)",
       "refreshFailed": "Impossible de vérifier à nouveau. L'analyse ci-dessus reste valable.",
@@ -10165,17 +10209,17 @@
         "about": {
           "name": "Page À propos",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page qui présente qui vous êtes et ce que vous faites, à l'adresse /about."
+          "missing": "Ajoutez une page qui présente qui vous êtes et ce que vous faites, à l'adresse {path}."
         },
         "contact": {
           "name": "Page de contact",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page expliquant comment vous contacter, à l'adresse /contact."
+          "missing": "Ajoutez une page expliquant comment vous contacter, à l'adresse {path}."
         },
         "editorial": {
           "name": "Ligne éditoriale",
           "ok": "Trouvée sur votre site.",
-          "missing": "Ajoutez une page expliquant comment vous rédigez et vérifiez le contenu, à l'adresse /editorial-policy ou /how-we-review."
+          "missing": "Ajoutez une page expliquant comment vous rédigez et vérifiez le contenu, à l'adresse {path}."
         },
         "organizationSchema": {
           "name": "Schéma Organization sur la page d'accueil",
@@ -10185,8 +10229,8 @@
         "authorPages": {
           "name": "Pages des auteurs",
           "ok": "{count, plural, one {Votre auteur a une page.} other {Tous les # auteurs ont une page.}}",
-          "missing": "Aucune page trouvée pour : {names}. Ajoutez-en une pour chacun, comme /authors/leur-nom.",
-          "noAuthors": "Ajoutez vos auteurs dans Paramètres › Auteurs, puis une page pour chacun sur votre site."
+          "missing": "Aucune page trouvée pour : {names}. Ajoutez-en une pour chacun, comme {path}.",
+          "noAuthors": "Aucun auteur défini pour cette marque : ce point n'est pas compté. Choisissez son auteur par défaut dans <link>Paramètres › Auteurs</link>."
         }
       }
     },
@@ -11021,7 +11065,9 @@
     "compare": {
       "hint": "Les variations comparent uniquement les Prompts suivis sur les deux périodes",
       "newExcluded": "{count, plural, one {# nouveau prompt exclu} other {# nouveaux prompts exclus}}",
-      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}"
+      "newIncluded": "{count, plural, one {inclut # nouveau prompt} other {inclut # nouveaux prompts}}",
+      "firstMeasurement": "Première mesure · aucune période précédente à comparer",
+      "firstMeasurementHint": "Les évolutions s’affichent dès qu’une période précédente a des réponses à comparer."
     },
     "kpi": {
       "sectionLabel": "Indicateurs clés",
@@ -11228,7 +11274,41 @@
       "hours": "{n} h",
       "days": "{n} j"
     },
+    "firstMoves": {
+      "label": "Par quoi commencer",
+      "passLine": "Vous êtes #{rank} sur {count} · encore <b>{gap} pts</b>",
+      "topLine": "Vous êtes #1 sur {count} · le rival le plus proche, {competitor}, est {gap} pts derrière",
+      "since": "{period, select, day {Depuis hier} week {Depuis la semaine dernière} month {Depuis le mois dernier} other {Depuis la période précédente}}",
+      "title": "À faire en premier",
+      "source": "{period, select, day {D’après les réponses du jour} other {D’après les réponses de la période}}",
+      "platformTitle": "Comblez votre écart sur {platform}",
+      "platformWhy": "{platform} vous cite dans {you} des prompts, {bestPlatform} dans {best} · votre levier pour le #{rank}",
+      "platformWhyRival": "{platform} cite {competitor} dans {them} des prompts, vous dans {you} · votre levier pour le #{rank}",
+      "buildPlan": "Créer mon plan",
+      "topicTitle": "Gagnez « {topic} »",
+      "topicWhy": "Vous {you} · {leader} {them} · votre plus gros écart par sujet",
+      "createContent": "Créer du contenu",
+      "createContentHint": "Rédige une suggestion de contenu pour ce sujet à partir des réponses obtenues par ses prompts suivis, puis un brouillon de la page.",
+      "trackTopicTitle": "Suivez les prompts « {topic} »",
+      "trackPromptTitle": "Suivez « {prompt} »",
+      "untracked": "{count, plural, one {# prompt que vous ne suivez pas} other {# prompts que vous ne suivez pas}}",
+      "hide": "Masquer les suggestions",
+      "show": "Afficher les suggestions",
+      "hideFailed": "Impossible de masquer les suggestions. Réessayez.",
+      "showFailed": "Impossible d'afficher les suggestions. Réessayez."
+    },
     "opportunities": {
+      "draft": {
+        "writing": "Rédaction d'un brouillon…",
+        "ready": "Brouillon prêt",
+        "stillWriting": "Le brouillon est toujours en cours de rédaction",
+        "stillWritingWhy": "Le Content Agent continue d'écrire. Ouvrez le brouillon pour suivre.",
+        "failed": "Le brouillon n'a pas pu être rédigé",
+        "failedWhy": "Ouvrez-le pour relancer le Content Agent.",
+        "notStarted": "Suggestion de contenu créée, mais aucun brouillon n'a été lancé",
+        "notOwned": "Cette suggestion concerne d'autres sites : vous n'avez pas de page à rédiger.",
+        "openSuggestion": "Ouvrir la suggestion"
+      },
       "title": "Opportunités",
       "seeAll": "Tout afficher",
       "listLabel": "À suivre ensuite",
@@ -12596,6 +12676,7 @@
         "heading": "Cela insérerait plus qu'un titre dans le titre. Rejetez-le et ajoutez vous-même le texte sous le titre.",
         "links": "Liens",
         "basedOn": "Basé sur",
+        "replaces": "Proposition · remplace les mots barrés ci-dessous",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13995,7 +14076,7 @@
         "needsAuthor": "Évalué dès que la page a un auteur",
         "site": {
           "label": "Confiance du site",
-          "score": "Confiance du site {score}/5",
+          "score": "Confiance du site {score}/{outOf}",
           "missing": "Manquant : {checks}",
           "fix": "Corriger dans l'Audit du site"
         },
@@ -16676,7 +16757,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion n'a pas pu être masquée.} other {# suggestions n'ont pas pu être masquées.}} Réessayez.",
       "clearAllFailed": "Impossible d'effacer les suggestions. Réessayez.",
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}.",
         "tooltipPrice": "Une question d'achat issue de la catégorie « {category} » de votre catalogue, comprenant {products, plural, one {# produit} other {# produits}}, la plupart à moins de {price}.",
         "tooltipProduct": "Une question d'acheteur sur « {product} », l'un des produits les plus vendus de votre catalogue ou les plus affichés dans les réponses d'achat de l'IA.",
@@ -16819,6 +16900,9 @@
       "generateNew": "Générer de nouvelles suggestions",
       "emptyTitle": "Aucune suggestion pour le moment",
       "emptyBody": "Cliquez sur actualiser pour générer de nouvelles idées de Prompts adaptées à votre marque et à l'activité de vos concurrents.",
+      "firstListTitle": "Rédaction de vos premières suggestions",
+      "firstListBody": "Ansvisor prépare votre première liste à partir de votre marque, de vos concurrents et de vos données. Cela prend environ une minute.",
+      "firstListReady": "Vos premières suggestions sont prêtes",
       "generate": "Générer des suggestions",
       "source": "Source",
       "noMatch": "Aucune suggestion ne correspond à ce filtre.",
@@ -16827,7 +16911,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Votre catalogue",
+        "badge": "Catalogue de produits",
         "tooltip": "Suggéré à partir de votre catalogue de produits : une catégorie avec des produits en stock qu'aucun de vos sujets ne couvre encore.",
         "evidence": "Issu de la catégorie « {category} » de votre catalogue : {inStock, plural, one {# produit} other {# produits}} en stock, et aucun sujet ne la couvre encore."
       },
@@ -17198,7 +17282,7 @@
         "positions": "Position moyenne à laquelle les réponses de l'IA nomment votre marque sur la période suivante : {range}. Plus elle est basse, mieux c'est.",
         "volume": "Nombre estimé de recherches mensuelles par IA pour ce prompt, sous forme de fourchette. En gris lorsque l'indice de confiance est faible ; ces valeurs sont triées après les autres.",
         "competition": "Concurrence Google Ads pour ses mots-clés : Faible, Moyenne ou Élevée.",
-        "runs": "Réponses de l'IA collectées sur la période suivante : {range}. Une exécution correspond à une plateforme d'IA répondant une fois à ce prompt.",
+        "runs": "Réponses collectées ({range}) : une par plateforme d’IA à chaque fois que le prompt est posé. 5 plateformes suivies une fois par jour = 5 par jour.",
         "added": "Date d'ajout de ce prompt.",
         "lastRun": "Date de la dernière vérification de ce prompt."
       },
@@ -17206,6 +17290,10 @@
         "label": "{code} · En cours d'amélioration",
         "title": "Ouvrir l'onglet Améliorer · {code} est toujours suivi",
         "aria": "{code} · En cours d'amélioration : ouvrir l'onglet Améliorer"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# plateforme} other {# plateformes}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# réponse} other {# réponses}} de {platforms, plural, one {# plateforme} other {# plateformes}}"
       }
     },
     "locations": {
@@ -17520,15 +17608,22 @@
       "platformsAnswered": "{count, plural, one {# plateforme a répondu} other {# plateformes ont répondu}}"
     },
     "bulkImport": {
-      "intro": "Placez vos Prompts dans <b>une seule colonne</b>, un Prompt par ligne, vers le bas. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique et la localisation de la marque ; définissez ensuite le sujet et la localisation de chacun avec Modifier dans Tous les Prompts.",
+      "intro": "Collez vos Prompts, un par ligne, ou utilisez un fichier qui les place dans <b>une seule colonne</b>, un par ligne. Une première ligne intitulée <b>Prompt</b> est lue comme en-tête (facultatif). Les Prompts importés utilisent les plateformes sélectionnées sous Unique, le sujet choisi ici et la localisation de la marque ; modifiez-les ensuite avec Modifier dans Tous les Prompts.",
       "drop": "Déposez un fichier .xlsx ou .csv, ou cliquez pour parcourir",
       "perRow": "Un Prompt par ligne · jusqu'à {max} lignes",
       "template": "Télécharger le modèle",
+      "topic": "Sujet",
+      "noTopic": "Aucun sujet",
+      "fileLabel": "Importer un fichier",
+      "pasteLabel": "Coller des Prompts",
+      "pastePlaceholder": "Un Prompt par ligne",
+      "pasteHint": "Jusqu'à {max} lignes",
       "chooseFile": "Choisissez un fichier .xlsx ou .csv.",
       "unreadable": "Ce fichier n'a pas pu être lu. Vérifiez qu'il s'agit d'un fichier .xlsx ou .csv valide.",
       "counts": "<b>{valid} valide(s)</b> · {duplicates, plural, one {# doublon} other {# doublons}} · {errors, plural, one {# erreur} other {# erreurs}}",
       "inUse": "· {used} / {max} localisations de Prompts utilisées",
       "truncated": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées. Divisez les fichiers plus volumineux.",
+      "truncatedLines": "Seules les {max} premières lignes ont été lues ; {more} autres ont été ignorées.",
       "extraColumns": "Seule la colonne des Prompts est lue ; les autres colonnes du fichier ont été ignorées.",
       "noneImportable": "Aucun Prompt ne peut être importé. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées.",
       "someImportable": "Seuls {valid} Prompts sur {total} seront importés. Votre offre {plan} suit jusqu'à {max} localisations de Prompts et {used} sont déjà utilisées. {count, plural, one {Le # Prompt restant (à partir de la ligne {row}) ne sera pas importé} other {Les # Prompts restants (à partir de la ligne {row}) ne seront pas importés}}.",
@@ -17568,12 +17663,6 @@
       "updateFailed": "Échec de la mise à jour du statut"
     },
     "detail": {
-      "presets": {
-        "24h": "24 h",
-        "7d": "7 j",
-        "30d": "30 j",
-        "90d": "90 j"
-      },
       "unknownModel": "Inconnu",
       "sentiment": {
         "positive": "positif",
@@ -17822,7 +17911,8 @@
       "blurbs": {
         "gsc": "Voyez les données de requêtes et d'impressions pour trouver des Prompts à fort potentiel.",
         "ga": "Comprenez l'intention et le comportement des utilisateurs pour trouver des Prompts pertinents.",
-        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu."
+        "dataforseo": "Découvrez des données de mots-clés et de SERP pour repérer les lacunes de contenu.",
+        "catalog": "Trouvez les questions d'achat sur vos catégories et vos produits les plus vendus."
       },
       "hide": "Masquer les sources de données",
       "title": "Activez des suggestions de Prompts plus fines",
@@ -17833,6 +17923,8 @@
       "enabled": "Activé",
       "syncing": "Connecté · première synchro en cours",
       "mapProperty": "Associer la propriété",
+      "catalogName": "Catalogue de produits",
+      "addFeed": "Ajouter un flux",
       "connect": "Connecter"
     },
     "volumeChart": {
@@ -18264,6 +18356,8 @@
     "trackedCompetitors": "Concurrents suivis",
     "selectToCompare": "Sélectionnez un concurrent pour afficher la comparaison directe.",
     "windowLastDays": "{days, plural, one {Les scores couvrent le dernier jour.} other {Les scores couvrent les # derniers jours.}}",
+    "windowLatestRun": "Les scores couvrent les dernières 24 heures : votre dernier suivi.",
+    "seeOnVisibility": "Ouvrir cette période dans Visibilité",
     "windowAllTime": "Les scores couvrent tout l'historique suivi.",
     "windowSelectedRange": "Les scores reflètent la période sélectionnée.",
     "card": {
@@ -18283,7 +18377,8 @@
       "changeTip": "Évolution du score de Visibilité par rapport à la période de même durée juste avant"
     },
     "goal": {
-      "eyebrow": "Votre prochain objectif",
+      "eyebrow": "Votre prochain objectif · {period}",
+      "eyebrowFiltered": "Votre prochain objectif · {period} · avec vos filtres",
       "pass": "Dépassez {competitor} et prenez la place #{rank}",
       "level": "À égalité avec {competitor} à la place #{rank}",
       "top": "Restez #1",
@@ -18702,6 +18797,11 @@
       "you": "Vous",
       "via": "via {place}",
       "absent": "Vous n'êtes pas dans cette sélection",
+      "ideas": {
+        "label": "Des idées, pas des produits",
+        "next": "Un guide sur ce sujet peut faire apparaître vos produits dans cette réponse.",
+        "create": "Créer du contenu"
+      },
       "whyNot": {
         "yours": "Les vôtres, absents d'ici",
         "link": "Pourquoi pas vous ?",
@@ -18737,11 +18837,11 @@
         "unread": "Lecture impossible"
       },
       "sources": {
-        "chatgpt_us": "Index de produits OpenAI",
-        "chatgpt_europe": "Google Shopping · via Merchant Center",
-        "google-aio": "Via Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Les produits viennent de : l'index produits d'OpenAI",
+        "chatgpt_europe": "Les produits viennent de : Google Shopping, via Merchant Center",
+        "google-aio": "Les produits viennent de : Google Merchant Center",
+        "google-aimode": "Les produits viennent de : Google Shopping Graph",
+        "gemini-web": "Les produits viennent de : Google Shopping Graph"
       },
       "view": "Voir les produits",
       "connect": "Connecter",
@@ -19087,6 +19187,7 @@
     "compDistinctProducts": "Produits distincts",
     "compSov": "Part de voix Shopping",
     "compSummaryTitle": "Résumé des concurrents",
+    "compSummaryNote": "Calculé sur toutes les réponses d'achat de l'IA suivies sur cette période, pas sur votre flux de produits.",
     "competitorName": "Concurrent",
     "searchPrompts": "Rechercher des prompts...",
     "drawerTimestamp": "Horodatage",
@@ -19159,6 +19260,35 @@
       "appearances": "{count, plural, one {# apparition} other {# apparitions}}",
       "brandAppearances": "{brand} • {count, plural, one {# apparition} other {# apparitions}}",
       "viewPrompt": "Voir les détails du Prompt"
+    },
+    "addFeed": {
+      "title": "Ajoutez votre flux de produits",
+      "value": "Vos prix, votre stock et vos pages produits dans les réponses de l'IA.",
+      "button": "Ajouter un flux",
+      "askAdmin": "Les administrateurs et gestionnaires peuvent l'ajouter dans Paramètres › Intégrations."
+    },
+    "noCards": {
+      "collecting": "Les réponses sont en cours de collecte. Les fiches produits s'affichent ici dès leur arrivée.",
+      "shelf": {
+        "title": "Votre rayon IA s'affichera ici",
+        "description": "Votre part des emplacements produits dans les réponses shopping de l'IA, et lesquels de vos produits sont en rayon."
+      },
+      "categories": {
+        "title": "Vos catégories s'afficheront ici",
+        "description": "Chaque catégorie de votre catalogue, sa part de linéaire et son principal concurrent."
+      },
+      "products": {
+        "title": "Vos produits s'afficheront ici",
+        "description": "Les produits montrés par les réponses shopping de l'IA, ou ceux de votre catalogue une fois votre flux ajouté."
+      },
+      "readiness": {
+        "title": "Votre liste de préparation s'affichera ici",
+        "description": "Ce dont le shopping IA a besoin de votre catalogue et de votre flux, et où commence chaque correction."
+      },
+      "competitors": {
+        "title": "Les produits de vos concurrents s'afficheront ici",
+        "description": "Quels produits de vos concurrents les réponses shopping de l'IA montrent, et à quelle fréquence."
+      }
     }
   },
   "reports": {
@@ -19577,9 +19707,27 @@
       "requests": "Demandes"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Marques",
+      "description": "Le nom, les domaines, le suivi, les concurrents et les personnes de chaque marque.",
+      "breadcrumb": "Fil d'Ariane",
+      "columns": {
+        "brand": "Marque",
+        "domain": "Domaine",
+        "market": "Marché",
+        "prompts": "Prompts",
+        "status": "Statut",
+        "open": "Ouvrir"
+      },
+      "tracking": "Suivie",
+      "paused": "En pause",
+      "open": "Ouvrir",
+      "openLabel": "Ouvrir les paramètres de {name}",
+      "planLine": "{count} sur {max, plural, one {# marque} other {# marques}} de votre forfait."
+    },
     "nav": {
       "label": "Sections des paramètres",
-      "back": "Paramètres",
+      "back": "Retour au Workspace",
       "backLabel": "Quitter les Paramètres et revenir à l'accueil",
       "billing": "Forfaits et facturation",
       "rolesAccess": "Équipe et accès",
@@ -21745,6 +21893,13 @@
         "finishing": "Finalisation de la configuration...",
         "start": "Commencer le suivi avec {count, plural, one {# concurrent} other {# concurrents}}",
         "skip": "Ignorer et commencer le suivi"
+      },
+      "feed": {
+        "title": "Votre flux de produits",
+        "value": "Vos prix, vos stocks et vos produits dans les réponses shopping de l'IA dès le premier jour.",
+        "hint": "Facultatif : un flux de produits Google (XML) ou un export CSV de votre boutique, lu chaque jour. Vous pourrez aussi l'ajouter plus tard dans Paramètres › Intégrations › Catalogue de produits.",
+        "add": "Ajouter le flux et commencer le suivi",
+        "skip": "Ignorer et commencer le suivi"
       }
     },
     "description": "Gérez toutes les marques que vous suivez sur les plateformes d'IA.",
@@ -21809,6 +21964,61 @@
       "promptSuggestionsUsedUp": "Les suggestions de configuration sont épuisées pour aujourd'hui. Ajoutez vos propres prompts à chaque sujet ci-dessous pour continuer."
     },
     "settings": {
+      "trackingTab": "Suivi",
+      "competitorsTab": "Concurrents",
+      "generalDescription": "Mettez à jour les informations de base de votre marque.",
+      "domainsDescription": "Gérez les domaines suivis pour cette marque. Un domaine doit être défini comme principal.",
+      "notFound": {
+        "title": "Marque introuvable",
+        "description": "Cette marque a peut-être été supprimée.",
+        "back": "Retour aux marques"
+      },
+      "deleted": "Marque supprimée.",
+      "deleting": "Suppression de la marque. Elle contient beaucoup de données, cela peut donc prendre quelques minutes.",
+      "pause": {
+        "title": "Suivi",
+        "paused": "En pause",
+        "pausedDescription": "Le suivi est en pause : les données historiques sont conservées et restent consultables, mais le suivi quotidien est suspendu et les exécutions à la demande sont bloquées. Aucun crédit n'est dépensé tant que vous ne le reprenez pas.",
+        "activeDescription": "Mettez cette marque en pause pour arrêter le suivi quotidien et toutes les exécutions à la demande. Les données historiques sont conservées et restent consultables ; reprenez quand vous voulez, le suivi repartira à la prochaine exécution.",
+        "resume": "Reprendre le suivi",
+        "pause": "Mettre le suivi en pause",
+        "resumedToast": "Suivi repris",
+        "pausedToast": "Suivi mis en pause",
+        "adminsOnly": "Seuls les administrateurs peuvent modifier ce paramètre."
+      },
+      "competitors": {
+        "title": "Concurrents",
+        "description": "Ajoutez vos concurrents pour comparer la visibilité dans l'IA. Lorsque les prompts s'exécutent, le système détecte automatiquement la fréquence à laquelle chaque concurrent est mentionné avec votre marque.",
+        "added": "{name} ajouté",
+        "removed": "Concurrent supprimé",
+        "deleteAria": "Supprimer le concurrent",
+        "removeTitle": "Supprimer {name} ?",
+        "removeDescription": "Cela supprimera le concurrent et ses données de comparaison. Cette action est irréversible.",
+        "cancel": "Annuler",
+        "remove": "Supprimer",
+        "empty": "Aucun concurrent ajouté pour l'instant. Ajoutez vos concurrents ci-dessous.",
+        "addLabel": "Ajouter un concurrent",
+        "namePlaceholder": "Nom du concurrent",
+        "add": "Ajouter"
+      },
+      "traffic": {
+        "title": "Suivi du trafic IA",
+        "description": "Suivez les visites de votre site web provenant de plateformes d'IA comme ChatGPT, Perplexity, Claude, etc.",
+        "serverUrlTitle": "URL du serveur non configurée",
+        "serverUrlBody": "Définissez <c>{name}</c> dans votre fichier <c>{file}</c> avec l'URL de votre aeo-server (p. ex. <c>{url}</c>).",
+        "code": "Code de suivi",
+        "copyCode": "Copier le code de suivi",
+        "snippet": "Extrait d'installation",
+        "snippetHint": "Ajoutez cette balise script avant la balise fermante <c>{tag}</c> de votre site web.",
+        "copyScript": "Copier le script de suivi",
+        "howTitle": "Comment ça marche",
+        "how1": "Le script détecte les visiteurs venant de plateformes d'IA (ChatGPT, Perplexity, Claude, Gemini, Copilot, etc.)",
+        "how2": "Seules les visites issues de l'IA sont suivies ; le trafic ordinaire est ignoré",
+        "how3": "Les données apparaissent dans votre tableau de bord d'analyse du trafic IA",
+        "how4": "Le script est léger (~1 Ko) et n'affecte pas les performances de la page",
+        "none": "Aucun code de suivi disponible pour cette marque.",
+        "noneHint": "Un code de suivi est généré automatiquement à la création de la marque."
+      },
       "facts": {
         "tab": "Faits sur la marque",
         "title": "Faits sur la marque",
@@ -21936,6 +22146,11 @@
       "siteTypeHint": "Définit les types de pages proposés par l'éditeur de Contenu : pages de fonctionnalités et de comparaison pour le SaaS B2B ; pages de produits et de catégories pour l'e-commerce ; pages de destination et d'aide pour le B2C ; pages de fonctionnalités, de tarifs et d'aide pour une application mobile.",
       "siteTypeGuessed": "Déduit à partir du secteur et du mode Shopping jusqu'à ce que vous en choisissiez un.",
       "siteTypeDetected": "Détecté automatiquement à partir de votre site web. Choisissez-en un autre si cela est incorrect.",
+      "otherNames": "Autres noms",
+      "otherNamesPlaceholder": "p. ex. Nike Inc., Nike Store",
+      "otherNamesHint": "Noms que l'IA peut utiliser pour votre marque, p. ex. sans forme juridique. Séparez-les par des virgules ; les réponses qui en utilisent un comptent comme mentions.",
+      "recounting": "Enregistré. Vos réponses existantes sont recomptées avec le nouveau nom ; Visibilité se met à jour dans quelques minutes.",
+      "recountFailed": "Enregistré, mais vos réponses existantes n'ont pas pu être recomptées. Les nouvelles réponses utilisent le nouveau nom.",
       "deleteWarning": "Cette action est irréversible. Toutes les données de cette marque (insights, Contenu, concurrents) seront définitivement supprimées.",
       "confirmDelete": "Saisissez le nom de la marque pour confirmer :",
       "deleteConfirmPlaceholder": "Nom de la marque",
@@ -21944,13 +22159,17 @@
       "adminsOnlyDelete": "Seuls les administrateurs peuvent supprimer une marque.",
       "demoCantDelete": "La marque de démonstration ne peut pas être supprimée ; masquez-la plutôt depuis le menu des marques.",
       "clientLogo": {
-        "title": "Logo du client",
-        "description": "Le logo de votre client pour la couverture du rapport de cette marque, à côté de « Préparé pour {brand} ».",
-        "locked": "Les logos des clients sont disponibles avec la marque blanche, sur le forfait {plan}.",
-        "managersOnly": "Seuls les administrateurs et les gestionnaires peuvent modifier le logo du client.",
-        "saved": "Logo client enregistré.",
-        "removed": "Logo client supprimé.",
-        "loadFailed": "Impossible de charger le logo client."
+        "title": "Logo de la marque",
+        "description": "Le logo de votre marque, affiché sur la couverture des rapports à côté de « Préparé pour {brand} ».",
+        "locked": "L'envoi d'un logo de marque est inclus avec la marque blanche, dans le forfait {plan}.",
+        "managersOnly": "Seuls les administrateurs et les managers peuvent modifier le logo de la marque.",
+        "saved": "Logo de la marque enregistré.",
+        "removed": "Logo de la marque supprimé.",
+        "loadFailed": "Impossible de charger le logo de la marque.",
+        "urlLabel": "Ou collez l'URL d'un logo",
+        "urlInvalid": "L'URL doit commencer par https:// ou http://",
+        "urlSave": "Enregistrer l'URL",
+        "urlSaved": "URL du logo enregistrée."
       },
       "contentRules": {
         "title": "Règles de Contenu",

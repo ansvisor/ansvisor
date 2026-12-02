@@ -7,6 +7,12 @@ import { readBrandRules } from './brand-rules-read.js';
 import { bannedPhrasesIn, readBannedPhrases } from './content-rules.js';
 import { resolveModel } from './ai-provider.js';
 import {
+  STATS_RULE,
+  competitorLine,
+  readSuggestionGuards,
+  statKnown,
+} from './content-suggestion-guards.js';
+import {
   ATTRIBUTION_RULE,
   attributableSources,
   bannedWordsOf,
@@ -272,6 +278,7 @@ ${RESEARCH_RULE}
 ${HEALTH_RULE}
 ${SOURCES_RULE}
 ${ATTRIBUTION_RULE}
+${STATS_RULE}
 - Keep the page's voice. The most useful changes first, at most ${MAX_AGENT_SUGGESTIONS}.
 - "reason" says in a few words what the change does, e.g. "answer the search 'x' (fan-out)".
 - Write in the language asked for.`;
@@ -498,6 +505,7 @@ export function buildWritePrompt({
   lockedKeys,
   linkTargets = '',
   current = null,
+  ownPage = '',
 }) {
   const { sources } = input;
   // An existing page's length now, when its Length is among the rules (as
@@ -560,7 +568,7 @@ ${list(of('cited_page').map((s) => `${s.id} ${s.label}`))}
 ${given.length ? `\nYour input, the person's own for this page:\n${given.join('\n')}\n${INPUT_RULE}\n` : ''}
 Rules (key: rule — what it asks):
 ${list(rules)}
-${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
+${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
 ${page}
 
 Write in ${current ? "the page's own language" : getLanguageName(brand?.language)}.`;
@@ -1599,6 +1607,14 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
     }),
     shoppingPath,
   );
+  // The brand's competitors, source rules and domains (content-suggestion-guards.js),
+  // by the draft's brand; and the figures a new statistic may use with no
+  // link, read before the research pass adds what it finds.
+  const guards = await readSuggestionGuards(draft.brand_id, {
+    pageType: draft.page_type,
+    brandName: brand.name,
+  });
+  const statsKnown = statKnown(known, numbered);
   await advanceRun(run, 2);
   const { object, usage } = await runCall(run, budget, CALL_TIMEOUT_MS, (abortSignal) =>
     generateObject({
@@ -1615,6 +1631,7 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
         more,
         lockedKeys,
         linkTargets: linkTargetsPrompt(targets, ruleKeys),
+        ownPage: competitorLine(guards.competitors),
       }),
       abortSignal,
     }),
@@ -1652,6 +1669,10 @@ async function writeWithRun({ draft, brand, model, modelId, input, budget, rewri
       banned: bannedWordsOf(input.rules),
       health,
       bannedPhrases: brand.bannedPhrases ?? [],
+      competitors: guards.competitors,
+      sourceRules: guards.sourceRules,
+      ownDomains: guards.ownDomains,
+      statKnown: statsKnown,
       draftId: draft.id,
     },
   );

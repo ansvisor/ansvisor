@@ -524,7 +524,7 @@ describe('the Pay card and "Do both"', () => {
       'Approve your brand facts first: ad drafts only state facts you approved.',
     );
     expect(q('ads.openBrandFacts')[0].getAttribute('href')).toBe(
-      '/dashboard/brands/b1/settings?tab=facts',
+      '/dashboard/settings/brands/b1?tab=facts',
     );
     await click(q('ads.createDrafts')[0]);
     expect(alert()).toBe("Brand facts aren't available here, so ad drafts can't be written.");

@@ -3,6 +3,8 @@
 import { useTranslations } from 'next-intl';
 import {
   DOT_STYLE,
+  isWaitingDot,
+  WAITING_STYLE,
   type DotColour,
   type DotReason,
   type DotViewer,
@@ -47,11 +49,16 @@ const DOT_WORDS = {
  * you", and for red and grey why ("Needs attention: Search Console
  * disconnected", "Working on it: an agent is running"), or the reason a page
  * gives in words (`why`: "Needs you: a task waits for approval"); after an
- * item's name where only its icon shows ("Audit, Needs attention").
+ * item's name where only its icon shows ("Audit, Needs attention"). Grey for
+ * a tracking run says "Sent · waiting for answers" (isWaitingDot).
  */
 export function useDotLabel(): (dot: DotLike, name?: string, why?: string) => string {
   const t = useTranslations('menuDots');
   return ({ colour, reason }, name, why) => {
+    if (isWaitingDot({ colour, reason })) {
+      const waiting = t('waitingForAnswers');
+      return name ? t('withDot', { label: name, dot: waiting }) : waiting;
+    }
     const words = t(DOT_WORDS[colour]);
     if (name) return t('withDot', { label: name, dot: words });
     const text = why ?? (reason ? t(`reasons.${reason}`) : null);
@@ -61,8 +68,9 @@ export function useDotLabel(): (dot: DotLike, name?: string, why?: string) => st
 
 /**
  * A menu dot: green, "New results"; yellow, "Needs you"; red with a "!",
- * "Needs attention"; grey and pulsing, "Working on it". Never colour alone:
- * it is an image named by its words, which show on hover.
+ * "Needs attention"; grey and pulsing, "Working on it", or a pulsing grey
+ * ring, "Sent · waiting for answers", while tracking runs. Never colour
+ * alone: it is an image named by its words, which show on hover.
  */
 export function MenuDot({
   dot,
@@ -86,9 +94,10 @@ export function MenuDot({
       title={label}
       data-menu-dot={dot.colour}
       data-dot-reason={dot.reason}
+      data-dot-waiting={isWaitingDot(dot) || undefined}
       className={cn(
         'inline-flex shrink-0 items-center justify-center rounded-full',
-        DOT_STYLE[dot.colour],
+        isWaitingDot(dot) ? WAITING_STYLE : DOT_STYLE[dot.colour],
         className,
       )}
     >

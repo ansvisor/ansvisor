@@ -45,3 +45,22 @@ export async function fetchConnections(): Promise<ConnectionsList | null> {
 export function canWrite(app: ConnectedAppRow): boolean {
   return app.scopes.includes('mcp:write');
 }
+
+/**
+ * Which app of the Connect AI apps window a connection is, for its list:
+ * Claude and ChatGPT by the host Ansvisor checked their code went to (anyone
+ * can call an app "Claude"; only Claude receives codes at claude.ai), editors
+ * by the name they registered with, as that only labels the row.
+ */
+export function connectAppOf(
+  app: ConnectedAppRow,
+): 'claude' | 'chatgpt' | 'cursor' | 'vscode' | 'other' {
+  if (app.recognised && app.host === 'claude.ai') return 'claude';
+  if (app.recognised && (app.host === 'chatgpt.com' || app.host === 'platform.openai.com')) {
+    return 'chatgpt';
+  }
+  const name = app.name?.toLowerCase() ?? '';
+  if (/\b(visual studio code|vs ?code)\b/.test(name)) return 'vscode';
+  if (/\bcursor\b/.test(name)) return 'cursor';
+  return 'other';
+}

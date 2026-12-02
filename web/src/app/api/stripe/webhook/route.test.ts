@@ -74,6 +74,14 @@ vi.mock('@/lib/billing/add-on-sync', () => ({ syncAddOns: sync }));
 const trialEnding = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/billing/trial-ending', () => ({ handleTrialWillEnd: trialEnding }));
 
+// The trial's first-month offer (lib/billing/trial-offer.ts): its own module, tested on its own.
+const trialOffer = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/trial-offer', () => ({ applyTrialFirstMonthOffer: trialOffer }));
+
+// The trial's and the plan's PostHog events (lib/billing/trial-events.ts): tested on their own.
+const billingEvents = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/billing/trial-events', () => ({ sendBillingEvent: billingEvents }));
+
 const { POST } = await import('./route');
 
 const deliver = (type: string, object: unknown, previous?: Record<string, unknown>) => {
@@ -111,6 +119,8 @@ beforeEach(() => {
   addOns.mockResolvedValue(false);
   sync.mockResolvedValue(undefined);
   trialEnding.mockResolvedValue('done');
+  trialOffer.mockResolvedValue('none');
+  billingEvents.mockResolvedValue(undefined);
   db.eq.mockResolvedValue({ error: null });
   brands.filters = [];
   brands.answer = { error: null };
@@ -157,6 +167,25 @@ describe('checkout.session.completed', () => {
  * The first run starts from the webhook too, as the return page may never
  * load; the API keeps it to one run per purchase.
  */
+describe('checkout.session.completed, the trial’s first-month offer', () => {
+  it('hands the new subscription over, so the offer goes on after the $0 invoice', async () => {
+    const sub = subscription('trialing');
+    stripeApi.retrieve.mockResolvedValue(sub);
+    const res = await deliver('checkout.session.completed', {
+      customer: 'cus1',
+      subscription: 'sub1',
+      created: 1,
+    });
+    expect(res.status).toBe(200);
+    expect(trialOffer).toHaveBeenCalledWith(expect.anything(), sub);
+  });
+
+  it('is never called for other events', async () => {
+    await deliver('customer.subscription.updated', subscription('trialing'));
+    expect(trialOffer).not.toHaveBeenCalled();
+  });
+});
+
 describe('checkout.session.completed, the first run', () => {
   const checkout = { customer: 'cus1', subscription: 'sub1', created: 1_800_000_000 };
 
@@ -463,5 +492,43 @@ describe('customer.subscription.trial_will_end', () => {
   it('is never called for other events', async () => {
     await deliver('customer.subscription.updated', subscription('trialing'));
     expect(trialEnding).not.toHaveBeenCalled();
+  });
+});
+
+describe('the trial’s and the plan’s PostHog events', () => {
+  it('are handed the checkout’s subscription and its organization', async () => {
+    const trial = subscription('trialing', 1_800_000_000);
+    stripeApi.retrieve.mockResolvedValue(trial);
+    const res = await deliver('checkout.session.completed', {
+      customer: 'cus1',
+      subscription: 'sub1',
+      created: 1,
+    });
+    expect(res.status).toBe(200);
+    expect(billingEvents).toHaveBeenCalledTimes(1);
+    const [event, sub, orgId] = billingEvents.mock.calls[0];
+    expect(event.type).toBe('checkout.session.completed');
+    expect(sub).toBe(trial);
+    expect(orgId).toBe('org1');
+  });
+
+  it('are handed an update with what changed, and an end, with the organization found', async () => {
+    const active = subscription('active', 1_800_000_000);
+    await deliver('customer.subscription.updated', active, { status: 'trialing' });
+    const [event, sub, orgId] = billingEvents.mock.calls[0];
+    expect(event.data.previous_attributes).toEqual({ status: 'trialing' });
+    expect(sub).toBe(active);
+    expect(orgId).toBe('org1');
+
+    const ended = subscription('canceled');
+    await deliver('customer.subscription.deleted', ended);
+    expect(billingEvents.mock.calls[1][0].type).toBe('customer.subscription.deleted');
+    expect(billingEvents.mock.calls[1][1]).toBe(ended);
+  });
+
+  it('are never asked for on an invoice or the trial reminder', async () => {
+    await deliver('invoice.payment_succeeded', { customer: 'cus1' });
+    await deliver('customer.subscription.trial_will_end', subscription('trialing'));
+    expect(billingEvents).not.toHaveBeenCalled();
   });
 });

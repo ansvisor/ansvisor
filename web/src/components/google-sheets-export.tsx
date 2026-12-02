@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Link } from '@/i18n/navigation';
+import { brandSettingsPath } from '@/lib/brand-path';
 import { spreadsheetCell } from '@/lib/csv';
 import { readSheetStatus, writeGoogleSheet } from '@/lib/integrations-client';
 
@@ -118,9 +119,7 @@ export function GoogleSheetsExport({
             <DialogDescription>{t('hint')}</DialogDescription>
           </DialogHeader>
           {!status.accountId ? (
-            <Link href={'/dashboard/brands/' + brandId + '/settings?tab=integrations'}>
-              {t('connect')}
-            </Link>
+            <Link href={brandSettingsPath(brandId, 'integrations')}>{t('connect')}</Link>
           ) : url ? (
             <a href={url} target="_blank" rel="noreferrer">
               {t('open')}

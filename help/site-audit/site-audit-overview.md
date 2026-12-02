@@ -1,11 +1,11 @@
 ---
 title: Site Audit scores, opportunities and pages
 route: /dashboard/audit
-keywords: [site score, pages audited, audit opportunities, audit issues, issues tab, overview tab, audited pages, score over time, category breakdown, critical issues, first score, current score, not audited, audit coverage, score range]
+keywords: [site trust, author pages, about page, contact page, editorial policy, site score, pages audited, audit opportunities, audit issues, issues tab, overview tab, audited pages, score over time, category breakdown, critical issues, first score, current score, not audited, audit coverage, score range]
 synonyms: [audit overview, audit history, which pages to audit, audit priority]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-01
+last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -41,7 +41,13 @@ Red and yellow are for admins and managers.
 
 **Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. The chart needs audits on at least two days.
 
-With the Content Editor's Quality on, a **Site trust** card, out of 5, reads your site's trust pages. It counts toward Quality's Trust, not the audit score.
+## Site trust
+
+With the Content Editor's Quality on, a **Site trust** card reads five things on your site: an About page, a Contact page, an editorial policy, Organization schema on the home page and a page for each author. It counts toward Quality's Trust, not the audit score.
+
+A missing page comes with the address to add it at, in your site's language: **/hakkimizda**, **/iletisim** and **/yayin-ilkeleri** on a Turkish site, **/about**, **/contact** and **/editorial-policy** on an English one.
+
+Author pages are checked for the brand's own authors: the ones its pages are by and its default author. A brand with none says **No authors set for this brand**, with a link to **Settings › Authors**, and isn't scored on it: the card is out of 4 instead of 5.
 
 ## Why a page is in Issues
 

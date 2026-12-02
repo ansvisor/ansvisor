@@ -9,6 +9,8 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
+import { applyTrialFirstMonthOffer } from '@/lib/billing/trial-offer';
+import { sendBillingEvent } from '@/lib/billing/trial-events';
 import type Stripe from 'stripe';
 
 /**
@@ -119,6 +121,11 @@ export async function POST(req: NextRequest) {
               await syncAddOns(subscriptionId);
             }
           }
+          // A trial started with the first-month offer: the code goes on now,
+          // after the trial's $0 invoice, for the first paid month.
+          await applyTrialFirstMonthOffer(stripe, subscription);
+          // PostHog: trial_started or plan_purchased, as Stripe has it. Never fails.
+          await sendBillingEvent(event, subscription, orgId || null);
         } else {
           console.log(
             '[webhook] checkout.session.completed — missing customerId or subscriptionId:',
@@ -210,6 +217,8 @@ export async function POST(req: NextRequest) {
           // Growth's add-ons (00546): an item added, changed or removed, or
           // the status they count under. Read from Stripe afresh.
           await syncAddOns(subscription.id);
+          // PostHog: trial_converted, trial_canceled or plan_purchased. Never fails.
+          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);
         }
         break;
       }
@@ -249,6 +258,8 @@ export async function POST(req: NextRequest) {
           }
           // Its add-ons ended with it (00546).
           await syncAddOns(subscription.id);
+          // PostHog: trial_canceled, for a trial that ended early. Never fails.
+          await sendBillingEvent(event, subscription, orgBefore?.id ?? null);
         }
         break;
       }

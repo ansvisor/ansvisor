@@ -251,7 +251,7 @@
     "banner": {
       "ended": "Your workspace is read-only. You can look around; adding, running and AI need a plan.",
       "payment_failed": "Your last payment didn't go through, so your workspace is read-only. You can look around; adding, running and AI need the payment method updated.",
-      "trial": "Your brand isn't tracked yet. {offer, select, both {Start a {days}-day free trial, or get 50% off your first month.} other {Start a {days}-day free trial.}}",
+      "trial": "Your brand isn't tracked yet. {offer, select, both {Start a {days}-day free trial or buy now: your first paid month is 50% off either way.} other {Start a {days}-day free trial.}}",
       "seePlans": "See plans"
     },
     "dialog": {
@@ -437,7 +437,7 @@
       "readBrandFacts": "Reading brand facts again needs a plan",
       "renameOrganization": "Renaming the organization needs a plan",
       "saveWhiteLabel": "Changing the white label needs a plan",
-      "changeClientLogo": "Changing the client logo needs a plan",
+      "changeClientLogo": "Changing the brand logo needs a plan",
       "inviteMembers": "Inviting members needs a plan",
       "resendInvitations": "Resending invitations needs a plan",
       "changeRoles": "Changing roles needs a plan",
@@ -556,7 +556,12 @@
       "title": "Choose your prompts",
       "intro": "Tick the questions you want to track: some from each topic come ticked. Once tracking starts, Ansvisor asks them on the AI platforms daily. Add your own under any topic.",
       "count": "{picked} of {total, plural, one {# prompt} other {# prompts}} ticked",
-      "topicCount": "{picked} of {total} ticked"
+      "topicCount": "{picked} of {total} ticked",
+      "selectAll": "Select all",
+      "clear": "Clear",
+      "selectAllRoom": "Select all ticks up to {room, plural, one {# prompt} other {# prompts}}, the room left on your plan.",
+      "selectTopic": "Select all prompts in {topic}",
+      "clearTopic": "Clear the prompts in {topic}"
     },
     "competitors": {
       "continue": "Continue with {count, plural, one {# competitor} other {# competitors}}",
@@ -623,11 +628,13 @@
       "label": "How to start",
       "trial": "{days}-day trial",
       "month": "Monthly",
-      "year": "Yearly",
-      "demo": "Demo <note>· no card</note>"
+      "monthOffer": "{discount} off 1st month",
+      "year": "Yearly"
     },
     "dueToday": "Due today",
+    "orStartNow": "Or start now: {price} today with {code}",
     "freeUntil": "Free until {date}, then {price}/month",
+    "freeUntilOffer": "Free until {date}, then {first} for your first month ({code}), then {price}/month",
     "trustLine": "<part>Secure checkout with Stripe</part> · <part>Cancel any time</part>",
     "haveCode": "Have a code?",
     "showDetails": "Show plan details",
@@ -636,9 +643,12 @@
   },
   "demo": {
     "band": {
-      "text": "You're exploring <b>{brand}</b>, a demo brand with sample data. {offer, select, both {Start a {days}-day free trial, or get 50% off your first month.} trial {Start a {days}-day free trial.} discount {Get 50% off your first month.} other {Pick a plan to use it for your own brand.}}",
-      "textFor": "You're exploring <b>{brand}</b>, a demo brand with sample data. {offer, select, both {Start tracking <b>{ownBrand}</b> with a {days}-day free trial, or get 50% off your first month.} trial {Start tracking <b>{ownBrand}</b> with a {days}-day free trial.} discount {Get 50% off your first month of tracking <b>{ownBrand}</b>.} other {Pick a plan to track <b>{ownBrand}</b>.}}",
-      "textPlanActive": "You're exploring <b>{brand}</b>, a demo brand with sample data. Nothing here runs or uses AI.",
+      "title": "This is sample data. Try it on your own brand.",
+      "titleFor": "This is sample data. Try it on <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} days free · then 50% off your first month} trial {{days} days free} discount {50% off your first month} other {Pick a plan to use it for your own brand.}}",
+      "titlePlanActive": "This is sample data. Nothing here runs or uses AI.",
+      "startTrial": "Start free trial",
+      "getDiscount": "Get 50% off",
       "switchToOwnBrand": "Switch to your brand",
       "switchToBrand": "Switch to {brand}"
     },
@@ -653,12 +663,6 @@
       "failed": "Couldn't open the demo brand. Try again."
     },
     "onboarding": {
-      "title": "Look around a sample brand",
-      "badge": "{demoBrand} · sample data",
-      "body": "You'll explore <b>{demoBrand}</b>, a made-up brand with sample data, not <b>{brand}</b>. You can open every page, but nothing runs or changes there. {named, select, yes {{brand}} other {Your brand}} stays saved, and tracking starts when you pick a plan. No card needed.",
-      "bodyNoBrand": "You'll explore <b>{demoBrand}</b>, a made-up brand with sample data. You can open every page, but nothing runs or changes there. When you pick a plan, you set up your own brand and its tracking starts. No card needed.",
-      "yourBrand": "your brand",
-      "cta": "Explore the sample brand",
       "notReady": "Not ready for a card? <link>Explore a sample brand first →</link>"
     },
     "seeTheDemo": "See the demo",
@@ -678,7 +682,7 @@
       },
       "usual": "This takes a few seconds the first time.",
       "slow": "This is taking longer than usual.",
-      "ready": "Ready. Opening Prompts…",
+      "ready": "Ready. Opening your demo…",
       "failed": "Couldn't prepare the demo. Check your connection and try again.",
       "stuck": "The demo is ready, but its page didn't open. Open it again, or close this and try later.",
       "open": "Open the demo",
@@ -693,7 +697,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# hour} other {~# hours}}",
     "fillsIn": "This fills in when tracking finishes.",
-    "ready": "Your first results are ready"
+    "ready": "Your first results are ready",
+    "moreArriving": "New answers are arriving",
+    "moreQueued": "Your tracking starts as soon as its turn comes",
+    "updates": "The numbers here update when tracking finishes."
   },
   "managersOnly": {
     "suggestPrompts": "Ask an admin or a manager to generate prompt suggestions.",
@@ -761,7 +768,17 @@
     "sourceCompetitors": "Competitors",
     "sourceThirdParty": "Third-Party",
     "all": "All",
-    "upgrade": "Upgrade"
+    "upgrade": "Upgrade",
+    "rangePreset": {
+      "hours": "{count}h",
+      "days": "{count}d"
+    },
+    "rangePhrase": {
+      "hours": "last {count, plural, one {hour} other {# hours}}",
+      "days": "last {count, plural, one {day} other {# days}}",
+      "selected": "selected range",
+      "all": "all time"
+    }
   },
   "nav": {
     "overview": "Overview",
@@ -889,7 +906,13 @@
     "firstQuestion3": "What should I create or update next, from my Content plan?",
     "connectAnother": "Connect another app",
     "done": "Done",
-    "connectedCount": "{count} connected"
+    "connectedCount": "{count} connected",
+    "connectedNow": "Connected now",
+    "manage": "Manage",
+    "lastUsed": "Last used {date}",
+    "notUsed": "Not used yet",
+    "pillConnected": "Connected",
+    "alreadyConnected": "{app} is already connected ({access}). Follow these steps only to connect it on another device or account."
   },
   "accountMenu": {
     "open": "Account menu",
@@ -949,7 +972,8 @@
       "agentWorking": "it is running now",
       "agentNeedsOk": "it is waiting for your OK",
       "agentRunFailed": "its last run failed"
-    }
+    },
+    "waitingForAnswers": "Sent · waiting for answers"
   },
   "pageDots": {
     "reasons": {
@@ -1216,7 +1240,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "To do",
@@ -1230,6 +1255,9 @@
         "hideHintBrand": "Hides the set-up steps for everyone on this brand. Steps you finished stay done.",
         "hideHintPerson": "Hides this card for you. Steps you finished stay done.",
         "hideFailed": "Couldn't hide it. Try again.",
+        "reopen": "Getting started · {count, plural, one {# step left} other {# steps left}}",
+        "reopenHint": "Shows the set-up steps again.",
+        "reopenFailed": "Couldn't show it. Try again.",
         "askFailed": "Couldn't save that. Try again."
       },
       "firstDay": {
@@ -3253,6 +3281,21 @@
             "Copy the code",
             "Paste it in your site’s head",
             "Publish. We detect the first visit"
+          ]
+        },
+        "feed": {
+          "title": "Add your product feed",
+          "summary": "A feed URL, a file or your store.",
+          "open": "Add product feed",
+          "doneWhen": "Catalog synced",
+          "why": [
+            "AI answers recommend products. We track yours.",
+            "Shopping prompts come from your categories and top products."
+          ],
+          "how": [
+            "Open Product catalog",
+            "Add a feed URL, upload a file or connect your store",
+            "We sync it. Done once the first sync works"
           ]
         },
         "visibility": {
@@ -9789,7 +9832,7 @@
     "cancel": "Cancel",
     "auditsLeft": "audits left this month",
     "siteTrust": {
-      "title": "Site trust {score}/5",
+      "title": "Site trust {score}/{outOf}",
       "titleLoading": "Site trust",
       "description": "Read from your site's pages. Counts toward Trust in the Content Editor's Quality, not this audit score.",
       "checkAgain": "Check again",
@@ -9802,6 +9845,7 @@
       "missingLabel": "missing",
       "notAnswered": "Your site didn't answer; checking again in a few minutes.",
       "notAnsweredLabel": "not read",
+      "notCountedLabel": "not counted",
       "open": "Open",
       "openLabel": "Open the {name} (new tab)",
       "refreshFailed": "Couldn't check again. The read above still stands.",
@@ -9809,17 +9853,17 @@
         "about": {
           "name": "About page",
           "ok": "Found on your site.",
-          "missing": "Add a page that says who you are and what you do, at /about."
+          "missing": "Add a page that says who you are and what you do, at {path}."
         },
         "contact": {
           "name": "Contact page",
           "ok": "Found on your site.",
-          "missing": "Add a page with how to reach you, at /contact."
+          "missing": "Add a page with how to reach you, at {path}."
         },
         "editorial": {
           "name": "Editorial policy",
           "ok": "Found on your site.",
-          "missing": "Add a page on how you write and check content, at /editorial-policy or /how-we-review."
+          "missing": "Add a page on how you write and check content, at {path}."
         },
         "organizationSchema": {
           "name": "Organization schema on the home page",
@@ -9829,8 +9873,8 @@
         "authorPages": {
           "name": "Author pages",
           "ok": "{count, plural, one {Your author has a page.} other {All # authors have a page.}}",
-          "missing": "No page found for: {names}. Add one for each, such as /authors/their-name.",
-          "noAuthors": "Add your authors in Settings › Authors, then a page for each on your site."
+          "missing": "No page found for: {names}. Add one for each, such as {path}.",
+          "noAuthors": "No authors set for this brand, so this isn't counted. Pick its default author in <link>Settings › Authors</link>."
         }
       }
     },
@@ -10665,7 +10709,9 @@
     "compare": {
       "hint": "Changes compare only prompts tracked in both periods",
       "newExcluded": "{count, plural, one {# new prompt excluded} other {# new prompts excluded}}",
-      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}"
+      "newIncluded": "{count, plural, one {includes # new prompt} other {includes # new prompts}}",
+      "firstMeasurement": "First measurement · no earlier period to compare",
+      "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
       "sectionLabel": "Key metrics",
@@ -10872,7 +10918,41 @@
       "hours": "{n}h",
       "days": "{n}d"
     },
+    "firstMoves": {
+      "label": "What to do first",
+      "passLine": "You're #{rank} of {count} · <b>{gap} pts</b> to go",
+      "topLine": "You're #1 of {count} · the nearest rival, {competitor}, is {gap} pts behind",
+      "since": "{period, select, day {Since yesterday} week {Since last week} month {Since last month} other {Since the period before}}",
+      "title": "Do these first",
+      "source": "{period, select, day {From today's answers} other {From this period's answers}}",
+      "platformTitle": "Close your {platform} gap",
+      "platformWhy": "{platform} names you in {you} of prompts, {bestPlatform} in {best} · your lever for #{rank}",
+      "platformWhyRival": "{platform} names {competitor} in {them} of prompts, you in {you} · your lever for #{rank}",
+      "buildPlan": "Build my plan",
+      "topicTitle": "Win “{topic}”",
+      "topicWhy": "You {you} · {leader} {them} · your biggest topic gap",
+      "createContent": "Create content",
+      "createContentHint": "Write a content suggestion for this topic from the answers its tracked prompts get, then a draft of the page from it.",
+      "trackTopicTitle": "Track the “{topic}” prompts",
+      "trackPromptTitle": "Track “{prompt}”",
+      "untracked": "{count, plural, one {# prompt you don't track} other {# prompts you don't track}}",
+      "hide": "Hide suggestions",
+      "show": "Show suggestions",
+      "hideFailed": "Couldn't hide the suggestions. Try again.",
+      "showFailed": "Couldn't show the suggestions. Try again."
+    },
     "opportunities": {
+      "draft": {
+        "writing": "Writing a draft…",
+        "ready": "Draft ready",
+        "stillWriting": "Still writing the draft",
+        "stillWritingWhy": "The Content Agent keeps writing. Open the draft to watch it.",
+        "failed": "The draft couldn't be written",
+        "failedWhy": "Open it to start the Content Agent again.",
+        "notStarted": "Content suggestion created, but no draft was started",
+        "notOwned": "This suggestion is for other sites, so there's no page of yours to draft.",
+        "openSuggestion": "Open suggestion"
+      },
       "title": "Opportunities",
       "seeAll": "See all",
       "listLabel": "What to track next",
@@ -12216,6 +12296,7 @@
         "heading": "This would put more than a heading into the heading. Reject it, and add the text below the heading yourself.",
         "links": "Links",
         "basedOn": "Based on",
+        "replaces": "Proposed · replaces the crossed-out words below",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13615,7 +13696,7 @@
         "needsAuthor": "Scored once the page has an author",
         "site": {
           "label": "Site trust",
-          "score": "Site trust {score}/5",
+          "score": "Site trust {score}/{outOf}",
           "missing": "Missing: {checks}",
           "fix": "Fix in Site Audit"
         },
@@ -16290,7 +16371,7 @@
       "clearAllPartial": "{count, plural, one {# suggestion} other {# suggestions}} couldn't be dismissed. Try again.",
       "clearAllFailed": "Couldn't clear the suggestions. Try again.",
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}.",
         "tooltipPrice": "A shopping question from your catalog's “{category}” category, with {products, plural, one {# product} other {# products}}, most under {price}.",
         "tooltipProduct": "A buyer question about “{product}”, one of the products in your catalog that sell most or that AI shopping answers show most.",
@@ -16433,6 +16514,9 @@
       "generateNew": "Generate new suggestions",
       "emptyTitle": "No suggestions right now",
       "emptyBody": "Click refresh to generate new prompt ideas tailored to your brand and competitor activity.",
+      "firstListTitle": "Writing your first suggestions",
+      "firstListBody": "Ansvisor is writing your first list from your brand, your competitors and your data. It takes about a minute.",
+      "firstListReady": "Your first suggestions are ready",
       "generate": "Generate Suggestions",
       "source": "Source",
       "noMatch": "No suggestions match this filter.",
@@ -16441,7 +16525,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Your catalog",
+        "badge": "Product catalog",
         "tooltip": "Suggested from your product catalog: a category with products in stock that none of your topics covers yet.",
         "evidence": "From your catalog's “{category}” category: {inStock, plural, one {# product} other {# products}} in stock, and no topic covers it yet."
       },
@@ -16812,9 +16896,13 @@
         "positions": "Where AI answers name your brand, on average, over the {range}. Lower is better.",
         "volume": "Estimated monthly AI searches for this prompt, as a range. Grey when the confidence is low; those sort after the rest.",
         "competition": "Google Ads competition for its keywords: Low, Medium or High.",
-        "runs": "AI answers collected over the {range}. One run is one AI platform answering this prompt once.",
+        "runs": "Answers collected in the {range}: one per AI platform each time the prompt is asked. Tracking 5 platforms once a day = 5 a day.",
         "added": "When this prompt was added.",
         "lastRun": "When this prompt was last checked."
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# answer} other {# answers}} from {platforms, plural, one {# platform} other {# platforms}}"
       },
       "improving": {
         "label": "{code} · Improving",
@@ -17134,15 +17222,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} answered"
     },
     "bulkImport": {
-      "intro": "Put your prompts in <b>one column</b>, one prompt per row, going down. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single and the brand's location; set each one's topic and location afterwards with Edit in All Prompts.",
+      "intro": "Paste prompts one per line, or use a file with them in <b>one column</b>, one per row. A first row titled <b>Prompt</b> is read as the header (optional). Imported prompts use the platforms selected under Single, the topic you pick here and the brand's location; change them later with Edit in All Prompts.",
       "drop": "Drop an .xlsx or .csv file, or click to browse",
       "perRow": "One prompt per row · up to {max} rows",
       "template": "Download template",
+      "topic": "Topic",
+      "noTopic": "No topic",
+      "fileLabel": "Upload a file",
+      "pasteLabel": "Paste prompts",
+      "pastePlaceholder": "One prompt per line",
+      "pasteHint": "Up to {max} lines",
       "chooseFile": "Choose an .xlsx or .csv file.",
       "unreadable": "This file could not be read. Check that it is a valid .xlsx or .csv file.",
       "counts": "<b>{valid} valid</b> · {duplicates, plural, one {# duplicate} other {# duplicates}} · {errors, plural, one {# error} other {# errors}}",
       "inUse": "· {used} / {max} prompt locations in use",
       "truncated": "Only the first {max} rows were read; {more} more were left out. Split larger files.",
+      "truncatedLines": "Only the first {max} lines were read; {more} more were left out.",
       "extraColumns": "Only the prompt column is read; the file's other columns were ignored.",
       "noneImportable": "No prompts can be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use.",
       "someImportable": "Only {valid} of {total} prompts will be imported. Your {plan} plan tracks up to {max} prompt locations and {used} are already in use. The remaining {count, plural, one {# prompt} other {# prompts}} (from row {row}) won't be imported.",
@@ -17182,12 +17277,6 @@
       "updateFailed": "Failed to update status"
     },
     "detail": {
-      "presets": {
-        "24h": "24h",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Unknown",
       "sentiment": {
         "positive": "positive",
@@ -17436,7 +17525,8 @@
       "blurbs": {
         "gsc": "See query and impression data to find high-opportunity prompts.",
         "ga": "Understand user intent and behaviour to uncover relevant prompts.",
-        "dataforseo": "Uncover keyword and SERP data to find content gaps."
+        "dataforseo": "Uncover keyword and SERP data to find content gaps.",
+        "catalog": "Find the buying questions shoppers ask about your categories and best-selling products."
       },
       "hide": "Hide data sources",
       "title": "Enable smarter prompt suggestions",
@@ -17447,6 +17537,8 @@
       "enabled": "Enabled",
       "syncing": "Connected · first sync in progress",
       "mapProperty": "Map property",
+      "catalogName": "Product catalog",
+      "addFeed": "Add feed",
       "connect": "Connect"
     },
     "volumeChart": {
@@ -17878,6 +17970,8 @@
     "trackedCompetitors": "Tracked Competitors",
     "selectToCompare": "Select a competitor to see head-to-head comparison.",
     "windowLastDays": "{days, plural, one {Scores cover the last day.} other {Scores cover the last # days.}}",
+    "windowLatestRun": "Scores cover the last 24 hours: your latest tracking run.",
+    "seeOnVisibility": "Open this period on Visibility",
     "windowAllTime": "Scores cover all tracked history.",
     "windowSelectedRange": "Scores reflect the selected date range.",
     "card": {
@@ -17897,7 +17991,8 @@
       "changeTip": "Change in Visibility score against the period of the same length just before"
     },
     "goal": {
-      "eyebrow": "Your next goal",
+      "eyebrow": "Your next goal · {period}",
+      "eyebrowFiltered": "Your next goal · {period} · with your filters",
       "pass": "Pass {competitor} for #{rank}",
       "level": "Level with {competitor} at #{rank}",
       "top": "Stay #1",
@@ -18316,6 +18411,11 @@
       "you": "You",
       "via": "via {place}",
       "absent": "You're not on this shelf",
+      "ideas": {
+        "label": "Ideas, not products",
+        "next": "A guide on this topic can put your products in this answer.",
+        "create": "Create content"
+      },
       "whyNot": {
         "yours": "Yours, not here",
         "link": "Why not you?",
@@ -18351,11 +18451,11 @@
         "unread": "Couldn't read"
       },
       "sources": {
-        "chatgpt_us": "OpenAI product index",
-        "chatgpt_europe": "Google Shopping · via Merchant Center",
-        "google-aio": "Via Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Products come from: OpenAI's product index",
+        "chatgpt_europe": "Products come from: Google Shopping, via Merchant Center",
+        "google-aio": "Products come from: Google Merchant Center",
+        "google-aimode": "Products come from: Google Shopping Graph",
+        "gemini-web": "Products come from: Google Shopping Graph"
       },
       "view": "View products",
       "connect": "Connect",
@@ -18701,6 +18801,7 @@
     "compDistinctProducts": "Distinct Products",
     "compSov": "Shopping SOV",
     "compSummaryTitle": "Competitor Summary",
+    "compSummaryNote": "Counted from all AI shopping answers tracked in this period, not from your product feed.",
     "competitorName": "Competitor",
     "searchPrompts": "Search prompts...",
     "drawerTimestamp": "Timestamp",
@@ -18773,6 +18874,35 @@
       "appearances": "{count, plural, one {# appearance} other {# appearances}}",
       "brandAppearances": "{brand} • {count, plural, one {# appearance} other {# appearances}}",
       "viewPrompt": "View Prompt Details"
+    },
+    "addFeed": {
+      "title": "Add your product feed",
+      "value": "Your prices, stock and product pages in AI answers.",
+      "button": "Add feed",
+      "askAdmin": "Admins and managers can add it in Settings › Integrations."
+    },
+    "noCards": {
+      "collecting": "Answers are being collected. Shopping cards show here as they arrive.",
+      "shelf": {
+        "title": "Your AI shelf will show here",
+        "description": "Your share of the product slots in AI shopping answers, and which of your products made the shelf."
+      },
+      "categories": {
+        "title": "Your categories will show here",
+        "description": "Each category of your catalog, its shelf share and its top rival."
+      },
+      "products": {
+        "title": "Your products will show here",
+        "description": "The products AI shopping answers showed, or your catalog's products once your feed is added."
+      },
+      "readiness": {
+        "title": "Your readiness checklist will show here",
+        "description": "What AI shopping needs from your catalog and feed, and where each fix starts."
+      },
+      "competitors": {
+        "title": "Your competitors' products will show here",
+        "description": "Which of your competitors' products AI shopping answers show, and how often."
+      }
     }
   },
   "reports": {
@@ -19191,9 +19321,27 @@
       "requests": "Requests"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Brands",
+      "description": "Each brand's name, domains, tracking, competitors and people.",
+      "breadcrumb": "Breadcrumb",
+      "columns": {
+        "brand": "Brand",
+        "domain": "Domain",
+        "market": "Market",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Open"
+      },
+      "tracking": "Tracking",
+      "paused": "Paused",
+      "open": "Open",
+      "openLabel": "Open {name}'s settings",
+      "planLine": "{count} of {max, plural, one {# brand} other {# brands}} on your plan."
+    },
     "nav": {
       "label": "Settings sections",
-      "back": "Settings",
+      "back": "Back to Workspace",
       "backLabel": "Leave Settings and go back to your home page",
       "billing": "Plans & billing",
       "rolesAccess": "Team & access",
@@ -21358,6 +21506,13 @@
         "finishing": "Finishing setup...",
         "start": "Start tracking with {count, plural, one {# competitor} other {# competitors}}",
         "skip": "Skip & start tracking"
+      },
+      "feed": {
+        "title": "Your product feed",
+        "value": "Prices, stock and your products in AI shopping answers from day one.",
+        "hint": "Optional: a Google product feed (XML) or your store's CSV export, read every day. You can also add it later in Settings › Integrations › Product catalog.",
+        "add": "Add feed & start tracking",
+        "skip": "Skip & start tracking"
       }
     },
     "description": "Manage all the brands you track across AI platforms.",
@@ -21422,6 +21577,61 @@
       "promptSuggestionsUsedUp": "Setup suggestions are used up for today. Add your own prompts to each topic below to continue."
     },
     "settings": {
+      "trackingTab": "Tracking",
+      "competitorsTab": "Competitors",
+      "generalDescription": "Update your brand's basic information.",
+      "domainsDescription": "Manage the domains tracked for this brand. One domain must be set as primary.",
+      "notFound": {
+        "title": "Brand not found",
+        "description": "This brand may have been deleted.",
+        "back": "Back to Brands"
+      },
+      "deleted": "Brand deleted.",
+      "deleting": "Deleting the brand. It has a lot of data, so this can take a few minutes.",
+      "pause": {
+        "title": "Tracking",
+        "paused": "Paused",
+        "pausedDescription": "Tracking is paused — historical data is kept and stays viewable, but daily tracking is suspended and on-demand runs are blocked. No credits are spent until you resume.",
+        "activeDescription": "Pause this brand to stop daily tracking and all on-demand runs. Historical data is preserved and stays viewable; resume any time to pick tracking back up on the next run.",
+        "resume": "Resume tracking",
+        "pause": "Pause tracking",
+        "resumedToast": "Tracking resumed",
+        "pausedToast": "Tracking paused",
+        "adminsOnly": "Only admins can change this setting."
+      },
+      "competitors": {
+        "title": "Competitors",
+        "description": "Add your competitors to compare AI visibility. When prompts run, the system will automatically detect how often each competitor is mentioned alongside your brand.",
+        "added": "{name} added",
+        "removed": "Competitor removed",
+        "deleteAria": "Delete competitor",
+        "removeTitle": "Remove {name}?",
+        "removeDescription": "This will remove the competitor and its comparison data. This action cannot be undone.",
+        "cancel": "Cancel",
+        "remove": "Remove",
+        "empty": "No competitors added yet. Add your competitors below.",
+        "addLabel": "Add competitor",
+        "namePlaceholder": "Competitor name",
+        "add": "Add"
+      },
+      "traffic": {
+        "title": "AI Traffic Tracking",
+        "description": "Track visits to your website that come from AI platforms like ChatGPT, Perplexity, Claude, and more.",
+        "serverUrlTitle": "Server URL not configured",
+        "serverUrlBody": "Set <c>{name}</c> in your <c>{file}</c> file to your aeo-server URL (e.g. <c>{url}</c>).",
+        "code": "Tracking code",
+        "copyCode": "Copy tracking code",
+        "snippet": "Installation snippet",
+        "snippetHint": "Add this script tag before the closing <c>{tag}</c> tag of your website.",
+        "copyScript": "Copy tracking script",
+        "howTitle": "How it works",
+        "how1": "The script detects visitors coming from AI platforms (ChatGPT, Perplexity, Claude, Gemini, Copilot, etc.)",
+        "how2": "Only AI-referred visits are tracked — regular traffic is ignored",
+        "how3": "Data appears in your AI Traffic Analytics dashboard",
+        "how4": "The script is lightweight (~1KB) and does not affect page performance",
+        "none": "No tracking code available for this brand.",
+        "noneHint": "A tracking code is automatically generated when the brand is created."
+      },
       "facts": {
         "tab": "Brand facts",
         "title": "Brand facts",
@@ -21549,6 +21759,11 @@
       "siteTypeHint": "Sets the page types the Content Editor offers: feature and comparison pages for B2B SaaS; product and category pages for e-commerce; destination and help pages for B2C; feature, pricing and help pages for a mobile app.",
       "siteTypeGuessed": "Guessed from the industry and Shopping mode until you pick one.",
       "siteTypeDetected": "Detected automatically from your website. Pick another if it's wrong.",
+      "otherNames": "Other names",
+      "otherNamesPlaceholder": "e.g. Nike Inc., Nike Store",
+      "otherNamesHint": "Names AI may use for your brand, e.g. without a legal suffix. Separate them with commas; answers using any of them count as mentions.",
+      "recounting": "Saved. Counting your existing answers again with the new name; Visibility updates in a few minutes.",
+      "recountFailed": "Saved, but your existing answers couldn't be counted again. New answers use the new name.",
       "deleteWarning": "This action cannot be undone. All data for this brand (insights, content, competitors) will be permanently deleted.",
       "confirmDelete": "Type the brand name to confirm:",
       "deleteConfirmPlaceholder": "Brand name",
@@ -21557,13 +21772,17 @@
       "adminsOnlyDelete": "Only admins can delete a brand.",
       "demoCantDelete": "The demo brand can't be deleted; hide it from the brand menu instead.",
       "clientLogo": {
-        "title": "Client logo",
-        "description": "Your client's logo for this brand's report cover, beside \"Prepared for {brand}\".",
-        "locked": "Client logos come with white label, on the {plan} plan.",
-        "managersOnly": "Only admins and managers change the client logo.",
-        "saved": "Client logo saved.",
-        "removed": "Client logo removed.",
-        "loadFailed": "Couldn't load the client logo."
+        "title": "Brand logo",
+        "description": "Your brand's logo, shown on report covers beside \"Prepared for {brand}\".",
+        "locked": "Uploading a brand logo comes with white label, on the {plan} plan.",
+        "managersOnly": "Only admins and managers change the brand logo.",
+        "saved": "Brand logo saved.",
+        "removed": "Brand logo removed.",
+        "loadFailed": "Couldn't load the brand logo.",
+        "urlLabel": "Or paste a logo URL",
+        "urlInvalid": "URL must start with https:// or http://",
+        "urlSave": "Save URL",
+        "urlSaved": "Logo URL saved."
       },
       "contentRules": {
         "title": "Content rules",

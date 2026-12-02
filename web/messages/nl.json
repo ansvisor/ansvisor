@@ -238,7 +238,7 @@
     "banner": {
       "ended": "Uw werkruimte is alleen-lezen. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen een abonnement.",
       "payment_failed": "Uw laatste betaling is niet gelukt, waardoor uw werkruimte alleen-lezen is. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen dat de betaalmethode wordt bijgewerkt.",
-      "trial": "Uw merk wordt nog niet gevolgd. {offer, select, both {Start een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} other {Start een gratis proefperiode van {days} dagen.}}",
+      "trial": "Uw merk wordt nog niet gevolgd. {offer, select, both {Start een gratis proefperiode van {days} dagen of koop nu: in beide gevallen krijgt u 50% korting op uw eerste betaalde maand.} other {Start een gratis proefperiode van {days} dagen.}}",
       "seePlans": "Abonnementen bekijken"
     },
     "dialog": {
@@ -424,7 +424,7 @@
       "readBrandFacts": "Opnieuw uitlezen van merkfeiten vereist een abonnement",
       "renameOrganization": "Naam van de organisatie wijzigen vereist een abonnement",
       "saveWhiteLabel": "White label wijzigen vereist een abonnement",
-      "changeClientLogo": "Klantlogo wijzigen vereist een abonnement",
+      "changeClientLogo": "Het merklogo wijzigen vereist een abonnement",
       "inviteMembers": "Leden uitnodigen vereist een abonnement",
       "resendInvitations": "Uitnodigingen opnieuw verzenden vereist een abonnement",
       "changeRoles": "Rollen wijzigen vereist een abonnement",
@@ -543,7 +543,12 @@
       "title": "Kies uw prompts",
       "intro": "Vink de vragen aan die u wilt volgen: per onderwerp zijn er al enkele aangevinkt. Zodra het volgen start, stelt Ansvisor ze dagelijks op de AI-platforms. Voeg gerust uw eigen vragen toe onder elk onderwerp.",
       "count": "{picked} van {total, plural, one {# prompt} other {# prompts}} aangevinkt",
-      "topicCount": "{picked} van {total} aangevinkt"
+      "topicCount": "{picked} van {total} aangevinkt",
+      "selectAll": "Alles aanvinken",
+      "clear": "Alles uitvinken",
+      "selectAllRoom": "‘Alles aanvinken’ vinkt tot {room, plural, one {# prompt} other {# prompts}} aan: zoveel ruimte heeft uw abonnement nog.",
+      "selectTopic": "Alles aanvinken in {topic}",
+      "clearTopic": "Alles uitvinken in {topic}"
     },
     "competitors": {
       "continue": "Doorgaan met {count, plural, one {# concurrent} other {# concurrenten}}",
@@ -610,11 +615,13 @@
       "label": "Hoe u wilt starten",
       "trial": "Proefperiode van {days} dagen",
       "month": "Maandelijks",
-      "year": "Jaarlijks",
-      "demo": "Demo <note>· geen betaalkaart</note>"
+      "monthOffer": "{discount} korting 1e maand",
+      "year": "Jaarlijks"
     },
     "dueToday": "Vandaag verschuldigd",
+    "orStartNow": "Of begin nu: vandaag {price} met {code}",
     "freeUntil": "Gratis tot {date}, daarna {price}/maand",
+    "freeUntilOffer": "Gratis tot {date}, daarna {first} voor de eerste maand ({code}), dan {price}/maand",
     "trustLine": "<part>Veilig afrekenen met Stripe</part> · <part>Altijd opzegbaar</part>",
     "haveCode": "Heeft u een code?",
     "showDetails": "Abonnementsdetails tonen",
@@ -623,9 +630,12 @@
   },
   "demo": {
     "band": {
-      "text": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. {offer, select, both {Start een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} trial {Start een gratis proefperiode van {days} dagen.} discount {Ontvang 50% korting op uw eerste maand.} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
-      "textFor": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. {offer, select, both {Start met het volgen van <b>{ownBrand}</b> met een gratis proefperiode van {days} dagen of ontvang 50% korting op uw eerste maand.} trial {Start met het volgen van <b>{ownBrand}</b> met een gratis proefperiode van {days} dagen.} discount {Ontvang 50% korting op uw eerste maand voor het volgen van <b>{ownBrand}</b>.} other {Kies een abonnement om <b>{ownBrand}</b> te volgen.}}",
-      "textPlanActive": "U bekijkt <b>{brand}</b>, een voorbeeldmerk met voorbeeldgegevens. Niets hier voert uit of gebruikt AI.",
+      "title": "Dit zijn voorbeeldgegevens. Probeer het met uw eigen merk.",
+      "titleFor": "Dit zijn voorbeeldgegevens. Probeer het met <b>{ownBrand}</b>.",
+      "offer": "{offer, select, both {{days} dagen gratis · daarna 50% korting op uw eerste maand} trial {{days} dagen gratis} discount {50% korting op uw eerste maand} other {Kies een abonnement om dit voor uw eigen merk te gebruiken.}}",
+      "titlePlanActive": "Dit zijn voorbeeldgegevens. Hier draait niets en wordt geen AI gebruikt.",
+      "startTrial": "Gratis proefperiode starten",
+      "getDiscount": "50% korting krijgen",
       "switchToOwnBrand": "Overschakelen naar uw merk",
       "switchToBrand": "Overschakelen naar {brand}"
     },
@@ -640,12 +650,6 @@
       "failed": "Kon het demomerk niet openen. Probeer het opnieuw."
     },
     "onboarding": {
-      "title": "Bekijk een voorbeeldmerk",
-      "badge": "{demoBrand} · voorbeeldgegevens",
-      "body": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens, niet <b>{brand}</b>. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. {named, select, yes {{brand}} other {Uw merk}} blijft opgeslagen en het volgen begint zodra u een abonnement kiest. Geen creditcard nodig.",
-      "bodyNoBrand": "U bekijkt <b>{demoBrand}</b>, een fictief merk met voorbeeldgegevens. U kunt elke pagina openen, maar er wordt niets uitgevoerd of gewijzigd. Zodra u een abonnement kiest, stelt u uw eigen merk in en begint het volgen. Geen creditcard nodig.",
-      "yourBrand": "uw merk",
-      "cta": "Het voorbeeldmerk bekijken",
       "notReady": "Nog niet klaar voor een creditcard? <link>Verken eerst een voorbeeldmerk →</link>"
     },
     "seeTheDemo": "Bekijk de demo",
@@ -665,7 +669,7 @@
       },
       "usual": "Dit duurt de eerste keer een paar seconden.",
       "slow": "Dit duurt langer dan gebruikelijk.",
-      "ready": "Gereed. Prompts openen…",
+      "ready": "Gereed. De demo wordt geopend…",
       "failed": "Kan de demo niet voorbereiden. Controleer uw verbinding en probeer het opnieuw.",
       "stuck": "De demo is klaar, maar de pagina is niet geopend. Open hem opnieuw, of sluit dit en probeer het later.",
       "open": "Demo openen",
@@ -680,7 +684,10 @@
     "minutesLeft": "~{minutes} min",
     "hoursLeft": "{hours, plural, one {~# uur} other {~# uur}}",
     "fillsIn": "Dit wordt ingevuld wanneer de tracking is voltooid.",
-    "ready": "Uw eerste resultaten zijn gereed"
+    "ready": "Uw eerste resultaten zijn gereed",
+    "moreArriving": "Nieuwe antwoorden komen binnen",
+    "moreQueued": "Uw tracking start zodra het aan de beurt is",
+    "updates": "De cijfers hier worden bijgewerkt wanneer de tracking is voltooid."
   },
   "managersOnly": {
     "suggestPrompts": "Vraag een Beheerder of een Manager om promptsuggesties te genereren.",
@@ -748,7 +755,17 @@
     "sourceCompetitors": "Concurrenten",
     "sourceThirdParty": "Externe partijen",
     "all": "Alles",
-    "upgrade": "Upgraden"
+    "upgrade": "Upgraden",
+    "rangePreset": {
+      "hours": "{count} u",
+      "days": "{count} d"
+    },
+    "rangePhrase": {
+      "hours": "afgelopen {count} uur",
+      "days": "{count, plural, one {afgelopen dag} other {afgelopen # dagen}}",
+      "selected": "geselecteerde periode",
+      "all": "hele periode"
+    }
   },
   "nav": {
     "overview": "Overzicht",
@@ -816,6 +833,12 @@
     "groupMore": "Meer apps",
     "pillSignIn": "Inloggen",
     "pillApiKey": "API-sleutel",
+    "connectedNow": "Nu verbonden",
+    "manage": "Beheren",
+    "lastUsed": "Laatst gebruikt op {date}",
+    "notUsed": "Nog niet gebruikt",
+    "pillConnected": "Verbonden",
+    "alreadyConnected": "{app} is al verbonden ({access}). Volg deze stappen alleen om het op een ander apparaat of account te verbinden.",
     "claudeSub": "Web, desktop, mobiel en Claude Code",
     "chatgptSub": "Als custom connector, als uw abonnement dat toestaat",
     "otherName": "Andere MCP-clients",
@@ -936,7 +959,8 @@
       "agentWorking": "deze is nu actief",
       "agentNeedsOk": "deze wacht op uw akkoord",
       "agentRunFailed": "de laatste run is mislukt"
-    }
+    },
+    "waitingForAnswers": "Verzonden · wachten op antwoorden"
   },
   "pageDots": {
     "reasons": {
@@ -1203,7 +1227,8 @@
           "prompts": "3 min",
           "gsc": "2 min",
           "ga": "2 min",
-          "snippet": "5 min"
+          "snippet": "5 min",
+          "feed": "3 min"
         },
         "state": {
           "new": "Te doen",
@@ -1217,6 +1242,9 @@
         "hideHintBrand": "Verbergt de installatiestappen voor iedereen binnen dit merk. Voltooide stappen blijven bewaard.",
         "hideHintPerson": "Verbergt deze kaart voor u. Voltooide stappen blijven bewaard.",
         "hideFailed": "Verbergen is mislukt. Probeer het opnieuw.",
+        "reopen": "Aan de slag · {count, plural, one {nog # stap} other {nog # stappen}}",
+        "reopenHint": "Toont de instelstappen opnieuw.",
+        "reopenFailed": "Tonen is mislukt. Probeer het opnieuw.",
         "askFailed": "Opslaan is mislukt. Probeer het opnieuw."
       },
       "firstDay": {
@@ -3248,6 +3276,21 @@
             "Kopieer de code",
             "Plak deze in de head van uw site",
             "Publiceer. Wij detecteren het eerste bezoek"
+          ]
+        },
+        "feed": {
+          "title": "Voeg uw productfeed toe",
+          "summary": "Een feed-URL, een bestand of uw winkel.",
+          "open": "Productfeed toevoegen",
+          "doneWhen": "Catalogus gesynchroniseerd",
+          "why": [
+            "AI-antwoorden raden producten aan. Wij volgen de uwe.",
+            "Shopping-prompts komen uit uw categorieën en topproducten."
+          ],
+          "how": [
+            "Open Productcatalogus",
+            "Voeg een feed-URL toe, upload een bestand of koppel uw winkel",
+            "Wij synchroniseren hem. Klaar zodra de eerste synchronisatie lukt"
           ]
         },
         "visibility": {
@@ -10141,7 +10184,7 @@
     "cancel": "Annuleren",
     "auditsLeft": "audits over deze maand",
     "siteTrust": {
-      "title": "Sitevertrouwen {score}/5",
+      "title": "Sitevertrouwen {score}/{outOf}",
       "titleLoading": "Sitevertrouwen",
       "description": "Gelezen van de pagina's van uw site. Telt mee voor Vertrouwen in de Kwaliteit van de Content Editor, niet voor deze auditscore.",
       "checkAgain": "Opnieuw controleren",
@@ -10154,6 +10197,7 @@
       "missingLabel": "ontbreekt",
       "notAnswered": "Uw site antwoordde niet; over een paar minuten wordt het opnieuw gecontroleerd.",
       "notAnsweredLabel": "niet gelezen",
+      "notCountedLabel": "telt niet mee",
       "open": "Openen",
       "openLabel": "Open de {name} (nieuw tabblad)",
       "refreshFailed": "Kon niet opnieuw controleren. De bovenstaande meting blijft van kracht.",
@@ -10161,17 +10205,17 @@
         "about": {
           "name": "Over ons-pagina",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe op /about waarin staat wie u bent en wat u doet."
+          "missing": "Voeg een pagina toe op {path} waarin staat wie u bent en wat u doet."
         },
         "contact": {
           "name": "Contactpagina",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe met contactgegevens, op /contact."
+          "missing": "Voeg een pagina toe met contactgegevens, op {path}."
         },
         "editorial": {
           "name": "Redactioneel beleid",
           "ok": "Gevonden op uw site.",
-          "missing": "Voeg een pagina toe over hoe u content schrijft en controleert, op /editorial-policy of /how-we-review."
+          "missing": "Voeg een pagina toe over hoe u content schrijft en controleert, op {path}."
         },
         "organizationSchema": {
           "name": "Organization-schema op de homepage",
@@ -10181,8 +10225,8 @@
         "authorPages": {
           "name": "Auteurspagina's",
           "ok": "{count, plural, one {Uw auteur heeft een pagina.} other {Alle # auteurs hebben een pagina.}}",
-          "missing": "Geen pagina gevonden voor: {names}. Voeg er voor elk een toe, zoals /authors/hun-naam.",
-          "noAuthors": "Voeg uw auteurs toe via Instellingen › Auteurs, en voeg vervolgens voor elk een pagina toe op uw site."
+          "missing": "Geen pagina gevonden voor: {names}. Voeg er voor elk een toe, zoals {path}.",
+          "noAuthors": "Geen auteurs ingesteld voor dit merk, dus dit telt niet mee. Kies de standaardauteur via <link>Instellingen › Auteurs</link>."
         }
       }
     },
@@ -11017,7 +11061,9 @@
     "compare": {
       "hint": "Wijzigingen vergelijken alleen prompts die in beide perioden zijn gevolgd",
       "newExcluded": "{count, plural, one {# nieuwe prompt uitgesloten} other {# nieuwe prompts uitgesloten}}",
-      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}"
+      "newIncluded": "{count, plural, one {bevat # nieuwe prompt} other {bevat # nieuwe prompts}}",
+      "firstMeasurement": "Eerste meting · geen eerdere periode om mee te vergelijken",
+      "firstMeasurementHint": "Veranderingen verschijnen zodra een eerdere periode antwoorden heeft om te vergelijken."
     },
     "kpi": {
       "sectionLabel": "Belangrijkste statistieken",
@@ -11224,7 +11270,41 @@
       "hours": "{n}u",
       "days": "{n}d"
     },
+    "firstMoves": {
+      "label": "Wat eerst te doen",
+      "passLine": "U staat #{rank} van {count} · nog <b>{gap} pt.</b> te gaan",
+      "topLine": "U staat #1 van {count} · de dichtste rivaal, {competitor}, staat {gap} pt. achter",
+      "since": "{period, select, day {Sinds gisteren} week {Sinds vorige week} month {Sinds vorige maand} other {Sinds de periode ervoor}}",
+      "title": "Doe dit eerst",
+      "source": "{period, select, day {Uit de antwoorden van vandaag} other {Uit de antwoorden van deze periode}}",
+      "platformTitle": "Dicht uw kloof op {platform}",
+      "platformWhy": "{platform} noemt u in {you} van de prompts, {bestPlatform} in {best} · uw hefboom voor #{rank}",
+      "platformWhyRival": "{platform} noemt {competitor} in {them} van de prompts, u in {you} · uw hefboom voor #{rank}",
+      "buildPlan": "Maak mijn plan",
+      "topicTitle": "Win “{topic}”",
+      "topicWhy": "U {you} · {leader} {them} · uw grootste kloof per onderwerp",
+      "createContent": "Content maken",
+      "createContentHint": "Schrijft een contentsuggestie voor dit onderwerp uit de antwoorden op de gevolgde prompts, en daarna een concept van de pagina.",
+      "trackTopicTitle": "Volg de prompts van “{topic}”",
+      "trackPromptTitle": "Volg “{prompt}”",
+      "untracked": "{count, plural, one {# prompt die u niet volgt} other {# prompts die u niet volgt}}",
+      "hide": "Suggesties verbergen",
+      "show": "Suggesties tonen",
+      "hideFailed": "De suggesties konden niet worden verborgen. Probeer het opnieuw.",
+      "showFailed": "De suggesties konden niet worden getoond. Probeer het opnieuw."
+    },
     "opportunities": {
+      "draft": {
+        "writing": "Concept wordt geschreven…",
+        "ready": "Concept klaar",
+        "stillWriting": "Concept wordt nog geschreven",
+        "stillWritingWhy": "De Content Agent schrijft verder. Open het concept om mee te kijken.",
+        "failed": "Het concept kon niet worden geschreven",
+        "failedWhy": "Open het om de Content Agent opnieuw te starten.",
+        "notStarted": "Contentsuggestie gemaakt, maar er is geen concept gestart",
+        "notOwned": "Deze suggestie is voor andere sites, dus er is geen eigen pagina om te schrijven.",
+        "openSuggestion": "Suggestie openen"
+      },
       "title": "Kansen",
       "seeAll": "Alles bekijken",
       "listLabel": "Wat u nu kunt volgen",
@@ -12592,6 +12672,7 @@
         "heading": "Dit zou meer dan een kop in de kop plaatsen. Wijs dit voorstel af en voeg de tekst zelf onder de kop toe.",
         "links": "Links",
         "basedOn": "Gebaseerd op",
+        "replaces": "Voorstel · vervangt de doorgestreepte woorden hieronder",
         "sourceKinds": {
           "prompt": "Prompt",
           "fanout": "Fan-out",
@@ -13991,7 +14072,7 @@
         "needsAuthor": "Wordt beoordeeld zodra de pagina een auteur heeft",
         "site": {
           "label": "Sitevertrouwen",
-          "score": "Sitevertrouwen {score}/5",
+          "score": "Sitevertrouwen {score}/{outOf}",
           "missing": "Ontbrekend: {checks}",
           "fix": "Oplossen in Site Audit"
         },
@@ -16672,7 +16753,7 @@
       "clearAllPartial": "{count, plural, one {# suggestie} other {# suggesties}} kon niet worden verwijderd. Probeer het opnieuw.",
       "clearAllFailed": "Kon de suggesties niet wissen. Probeer het opnieuw.",
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}.",
         "tooltipPrice": "Een winkelvraag uit de categorie “{category}” van uw catalogus, met {products, plural, one {# product} other {# producten}}, de meeste onder {price}.",
         "tooltipProduct": "Een vraag van een koper over “{product}”, een van de producten in uw catalogus die het meest verkopen of die het vaakst in AI-winkelantwoorden verschijnen.",
@@ -16815,6 +16896,9 @@
       "generateNew": "Nieuwe suggesties genereren",
       "emptyTitle": "Nu geen suggesties",
       "emptyBody": "Klik op vernieuwen om nieuwe Prompt-ideeën te genereren, afgestemd op uw merk en de activiteit van concurrenten.",
+      "firstListTitle": "Uw eerste suggesties worden geschreven",
+      "firstListBody": "Ansvisor maakt uw eerste lijst op basis van uw merk, uw concurrenten en uw gegevens. Dit duurt ongeveer een minuut.",
+      "firstListReady": "Uw eerste suggesties zijn klaar",
       "generate": "Suggesties genereren",
       "source": "Bron",
       "noMatch": "Geen suggesties komen overeen met dit filter.",
@@ -16823,7 +16907,7 @@
     },
     "topicSuggestions": {
       "catalog": {
-        "badge": "Uw catalogus",
+        "badge": "Productcatalogus",
         "tooltip": "Voorgesteld vanuit uw productcatalogus: een categorie met producten op voorraad die nog door geen van uw onderwerpen wordt gedekt.",
         "evidence": "Uit de categorie \"{category}\" van uw catalogus: {inStock, plural, one {# product} other {# producten}} op voorraad, en nog geen enkel onderwerp dekt dit."
       },
@@ -17194,7 +17278,7 @@
         "positions": "Waar AI-antwoorden uw merk gemiddeld noemen over het {range}. Lager is beter.",
         "volume": "Geschatte maandelijkse AI-zoekopdrachten voor deze prompt, als bereik. Grijs wanneer de betrouwbaarheid laag is; deze worden na de rest gesorteerd.",
         "competition": "Google Ads-concurrentie voor de bijbehorende zoekwoorden: Laag, Gemiddeld of Hoog.",
-        "runs": "Verzamelde AI-antwoorden over het {range}. Eén run is één AI-platform dat deze prompt één keer beantwoordt.",
+        "runs": "Verzamelde antwoorden ({range}): één per AI-platform telkens wanneer de prompt wordt gesteld. 5 platforms één keer per dag = 5 per dag.",
         "added": "Wanneer deze prompt is toegevoegd.",
         "lastRun": "Wanneer deze prompt voor het laatst is gecontroleerd."
       },
@@ -17202,6 +17286,10 @@
         "label": "{code} · Verbeteren",
         "title": "Open het tabblad Verbeteren · {code} wordt nog steeds gevolgd",
         "aria": "{code} · Verbeteren: open het tabblad Verbeteren"
+      },
+      "runsCell": {
+        "even": "{platforms, plural, one {# platform} other {# platforms}} × {times} = {runs}",
+        "uneven": "{runs, plural, one {# antwoord} other {# antwoorden}} van {platforms, plural, one {# platform} other {# platforms}}"
       }
     },
     "locations": {
@@ -17516,15 +17604,22 @@
       "platformsAnswered": "{count, plural, one {# platform} other {# platforms}} heeft geantwoord"
     },
     "bulkImport": {
-      "intro": "Zet uw Prompts in <b>één kolom</b>, één Prompt per rij, onder elkaar. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd en de locatie van het merk; stel het onderwerp en de locatie van elke Prompt daarna in met Bewerken in Alle Prompts.",
+      "intro": "Plak Prompts, één per regel, of gebruik een bestand met de Prompts in <b>één kolom</b>, één per rij. Een eerste rij met de titel <b>Prompt</b> wordt gelezen als koptekst (optioneel). Geïmporteerde Prompts gebruiken de platforms die onder Enkel zijn geselecteerd, het onderwerp dat u hier kiest en de locatie van het merk; wijzig ze later met Bewerken in Alle Prompts.",
       "drop": "Sleep een .xlsx- of .csv-bestand hierheen, of klik om te bladeren",
       "perRow": "Eén Prompt per rij · maximaal {max} rijen",
       "template": "Sjabloon downloaden",
+      "topic": "Onderwerp",
+      "noTopic": "Geen onderwerp",
+      "fileLabel": "Bestand uploaden",
+      "pasteLabel": "Prompts plakken",
+      "pastePlaceholder": "Eén Prompt per regel",
+      "pasteHint": "Maximaal {max} regels",
       "chooseFile": "Kies een .xlsx- of .csv-bestand.",
       "unreadable": "Dit bestand kon niet worden gelezen. Controleer of het een geldig .xlsx- of .csv-bestand is.",
       "counts": "<b>{valid} geldig</b> · {duplicates, plural, one {# duplicaat} other {# duplicaten}} · {errors, plural, one {# fout} other {# fouten}}",
       "inUse": "· {used} / {max} Prompt-locaties in gebruik",
       "truncated": "Alleen de eerste {max} rijen zijn gelezen; {more} extra zijn weggelaten. Splits grotere bestanden op.",
+      "truncatedLines": "Alleen de eerste {max} regels zijn gelezen; {more} extra zijn weggelaten.",
       "extraColumns": "Alleen de Prompt-kolom wordt gelezen; de andere kolommen van het bestand zijn genegeerd.",
       "noneImportable": "Er kunnen geen Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik.",
       "someImportable": "Slechts {valid} van {total} Prompts worden geïmporteerd. Uw {plan}-abonnement volgt maximaal {max} Prompt-locaties en er zijn er al {used} in gebruik. De resterende {count, plural, one {# Prompt} other {# Prompts}} (vanaf rij {row}) worden niet geïmporteerd.",
@@ -17564,12 +17659,6 @@
       "updateFailed": "Status bijwerken mislukt"
     },
     "detail": {
-      "presets": {
-        "24h": "24u",
-        "7d": "7d",
-        "30d": "30d",
-        "90d": "90d"
-      },
       "unknownModel": "Onbekend",
       "sentiment": {
         "positive": "positief",
@@ -17818,7 +17907,8 @@
       "blurbs": {
         "gsc": "Bekijk zoekopdracht- en vertoningsgegevens om Prompts met hoge kans te vinden.",
         "ga": "Begrijp gebruikersintentie en -gedrag om relevante Prompts te ontdekken.",
-        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden."
+        "dataforseo": "Ontdek zoekwoord- en SERP-gegevens om contentgaten te vinden.",
+        "catalog": "Vind de koopvragen over uw categorieën en best verkochte producten."
       },
       "hide": "Gegevensbronnen verbergen",
       "title": "Schakel slimmere Prompt-suggesties in",
@@ -17829,6 +17919,8 @@
       "enabled": "Ingeschakeld",
       "syncing": "Gekoppeld · eerste synchronisatie bezig",
       "mapProperty": "Property koppelen",
+      "catalogName": "Productcatalogus",
+      "addFeed": "Feed toevoegen",
       "connect": "Koppelen"
     },
     "volumeChart": {
@@ -18260,6 +18352,8 @@
     "trackedCompetitors": "Gevolgde concurrenten",
     "selectToCompare": "Selecteer een concurrent om een directe vergelijking te zien.",
     "windowLastDays": "{days, plural, one {Scores omvatten de afgelopen dag.} other {Scores omvatten de afgelopen # dagen.}}",
+    "windowLatestRun": "Scores omvatten de afgelopen 24 uur: uw laatste tracking-run.",
+    "seeOnVisibility": "Deze periode openen in Zichtbaarheid",
     "windowAllTime": "Scores hebben betrekking op de gehele gevolgde geschiedenis.",
     "windowSelectedRange": "Scores weerspiegelen het geselecteerde datumbereik.",
     "card": {
@@ -18279,7 +18373,8 @@
       "changeTip": "Verandering van de Visibility-score ten opzichte van de even lange periode ervoor"
     },
     "goal": {
-      "eyebrow": "Uw volgende doel",
+      "eyebrow": "Uw volgende doel · {period}",
+      "eyebrowFiltered": "Uw volgende doel · {period} · met uw filters",
       "pass": "Passeer {competitor} en pak #{rank}",
       "level": "Gelijk met {competitor} op #{rank}",
       "top": "Blijf #1",
@@ -18698,6 +18793,11 @@
       "you": "U",
       "via": "via {place}",
       "absent": "U staat niet op dit schap",
+      "ideas": {
+        "label": "Ideeën, geen producten",
+        "next": "Een gids over dit onderwerp kan uw producten in dit antwoord brengen.",
+        "create": "Content maken"
+      },
       "whyNot": {
         "yours": "Van u, niet hier",
         "link": "Waarom u niet?",
@@ -18733,11 +18833,11 @@
         "unread": "Kon niet worden gelezen"
       },
       "sources": {
-        "chatgpt_us": "OpenAI-productindex",
-        "chatgpt_europe": "Google Shopping · via Merchant Center",
-        "google-aio": "Via Merchant Center",
-        "google-aimode": "Google Shopping Graph",
-        "gemini-web": "Google Shopping Graph"
+        "chatgpt_us": "Producten komen uit: de productindex van OpenAI",
+        "chatgpt_europe": "Producten komen uit: Google Shopping, via Merchant Center",
+        "google-aio": "Producten komen uit: Google Merchant Center",
+        "google-aimode": "Producten komen uit: Google Shopping Graph",
+        "gemini-web": "Producten komen uit: Google Shopping Graph"
       },
       "view": "Producten bekijken",
       "connect": "Verbinden",
@@ -19083,6 +19183,7 @@
     "compDistinctProducts": "Unieke producten",
     "compSov": "Shopping-SOV",
     "compSummaryTitle": "Overzicht concurrenten",
+    "compSummaryNote": "Geteld uit alle AI-shoppingantwoorden die in deze periode zijn gevolgd, niet uit uw productfeed.",
     "competitorName": "Concurrent",
     "searchPrompts": "Prompts zoeken...",
     "drawerTimestamp": "Tijdstempel",
@@ -19155,6 +19256,35 @@
       "appearances": "{count, plural, one {# vermelding} other {# vermeldingen}}",
       "brandAppearances": "{brand} • {count, plural, one {# vermelding} other {# vermeldingen}}",
       "viewPrompt": "Promptdetails bekijken"
+    },
+    "addFeed": {
+      "title": "Voeg uw productfeed toe",
+      "value": "Uw prijzen, voorraad en productpagina's in AI-antwoorden.",
+      "button": "Feed toevoegen",
+      "askAdmin": "Beheerders en managers kunnen hem toevoegen via Instellingen › Integraties."
+    },
+    "noCards": {
+      "collecting": "Antwoorden worden verzameld. Shopping cards verschijnen hier zodra ze binnenkomen.",
+      "shelf": {
+        "title": "Uw AI-schap verschijnt hier",
+        "description": "Uw aandeel in de productplekken in AI-shoppingantwoorden en welke van uw producten in het schap kwamen."
+      },
+      "categories": {
+        "title": "Uw categorieën verschijnen hier",
+        "description": "Elke categorie van uw catalogus, het schapaandeel en de grootste concurrent."
+      },
+      "products": {
+        "title": "Uw producten verschijnen hier",
+        "description": "De producten die AI-shoppingantwoorden toonden, of de producten uit uw catalogus zodra uw feed is toegevoegd."
+      },
+      "readiness": {
+        "title": "Uw gereedheidschecklist verschijnt hier",
+        "description": "Wat AI-shopping nodig heeft van uw catalogus en feed, en waar elke oplossing begint."
+      },
+      "competitors": {
+        "title": "De producten van uw concurrenten verschijnen hier",
+        "description": "Welke producten van uw concurrenten AI-shoppingantwoorden tonen, en hoe vaak."
+      }
     }
   },
   "reports": {
@@ -19573,9 +19703,27 @@
       "requests": "Verzoeken"
     },
     "chatSettings": "Chat",
+    "brandsSection": {
+      "title": "Merken",
+      "description": "De naam, domeinen, tracking, concurrenten en personen van elk merk.",
+      "breadcrumb": "Kruimelpad",
+      "columns": {
+        "brand": "Merk",
+        "domain": "Domein",
+        "market": "Markt",
+        "prompts": "Prompts",
+        "status": "Status",
+        "open": "Openen"
+      },
+      "tracking": "Wordt gevolgd",
+      "paused": "Gepauzeerd",
+      "open": "Openen",
+      "openLabel": "Instellingen van {name} openen",
+      "planLine": "{count} van {max, plural, one {# merk} other {# merken}} in je abonnement."
+    },
     "nav": {
       "label": "Instellingensecties",
-      "back": "Instellingen",
+      "back": "Terug naar Workspace",
       "backLabel": "Instellingen verlaten en terug naar uw startpagina",
       "billing": "Abonnementen en facturering",
       "rolesAccess": "Team en toegang",
@@ -21741,6 +21889,13 @@
         "finishing": "Configuratie voltooien...",
         "start": "Start met volgen met {count, plural, one {# concurrent} other {# concurrenten}}",
         "skip": "Overslaan en starten met volgen"
+      },
+      "feed": {
+        "title": "Uw productfeed",
+        "value": "Prijzen, voorraad en uw producten in AI-shoppingantwoorden vanaf dag één.",
+        "hint": "Optioneel: een Google-productfeed (XML) of een CSV-export van uw winkel, elke dag gelezen. U kunt hem ook later toevoegen via Instellingen › Integraties › Productcatalogus.",
+        "add": "Feed toevoegen en starten met volgen",
+        "skip": "Overslaan en starten met volgen"
       }
     },
     "description": "Beheer alle merken die u volgt op verschillende AI-platformen.",
@@ -21805,6 +21960,61 @@
       "promptSuggestionsUsedUp": "De suggesties voor configuratie zijn op voor vandaag. Voeg hieronder uw eigen prompts toe aan elk onderwerp om door te gaan."
     },
     "settings": {
+      "trackingTab": "Tracking",
+      "competitorsTab": "Concurrenten",
+      "generalDescription": "Werk de basisgegevens van je merk bij.",
+      "domainsDescription": "Beheer de domeinen die voor dit merk worden gevolgd. Eén domein moet als primair zijn ingesteld.",
+      "notFound": {
+        "title": "Merk niet gevonden",
+        "description": "Dit merk is mogelijk verwijderd.",
+        "back": "Terug naar merken"
+      },
+      "deleted": "Merk verwijderd.",
+      "deleting": "Het merk wordt verwijderd. Het bevat veel data, dus dit kan een paar minuten duren.",
+      "pause": {
+        "title": "Tracking",
+        "paused": "Gepauzeerd",
+        "pausedDescription": "Tracking is gepauzeerd — historische data blijft bewaard en te bekijken, maar de dagelijkse tracking is opgeschort en runs op verzoek zijn geblokkeerd. Er worden geen credits gebruikt tot je hervat.",
+        "activeDescription": "Pauzeer dit merk om de dagelijkse tracking en alle runs op verzoek te stoppen. Historische data blijft bewaard en te bekijken; hervat wanneer je wilt, dan gaat de tracking bij de volgende run weer verder.",
+        "resume": "Tracking hervatten",
+        "pause": "Tracking pauzeren",
+        "resumedToast": "Tracking hervat",
+        "pausedToast": "Tracking gepauzeerd",
+        "adminsOnly": "Alleen beheerders kunnen deze instelling wijzigen."
+      },
+      "competitors": {
+        "title": "Concurrenten",
+        "description": "Voeg je concurrenten toe om AI-zichtbaarheid te vergelijken. Wanneer prompts draaien, detecteert het systeem automatisch hoe vaak elke concurrent samen met je merk wordt genoemd.",
+        "added": "{name} toegevoegd",
+        "removed": "Concurrent verwijderd",
+        "deleteAria": "Concurrent verwijderen",
+        "removeTitle": "{name} verwijderen?",
+        "removeDescription": "Hiermee worden de concurrent en de bijbehorende vergelijkingsdata verwijderd. Dit kan niet ongedaan worden gemaakt.",
+        "cancel": "Annuleren",
+        "remove": "Verwijderen",
+        "empty": "Nog geen concurrenten toegevoegd. Voeg hieronder je concurrenten toe.",
+        "addLabel": "Concurrent toevoegen",
+        "namePlaceholder": "Naam van de concurrent",
+        "add": "Toevoegen"
+      },
+      "traffic": {
+        "title": "AI-verkeerstracking",
+        "description": "Volg bezoeken aan je website die van AI-platforms komen, zoals ChatGPT, Perplexity, Claude en meer.",
+        "serverUrlTitle": "Server-URL niet geconfigureerd",
+        "serverUrlBody": "Stel <c>{name}</c> in je bestand <c>{file}</c> in op de URL van je aeo-server (bijv. <c>{url}</c>).",
+        "code": "Trackingcode",
+        "copyCode": "Trackingcode kopiëren",
+        "snippet": "Installatiesnippet",
+        "snippetHint": "Voeg deze scripttag toe vóór de afsluitende <c>{tag}</c>-tag van je website.",
+        "copyScript": "Trackingscript kopiëren",
+        "howTitle": "Hoe het werkt",
+        "how1": "Het script detecteert bezoekers van AI-platforms (ChatGPT, Perplexity, Claude, Gemini, Copilot, enz.)",
+        "how2": "Alleen bezoeken via AI worden gevolgd — gewoon verkeer wordt genegeerd",
+        "how3": "De data verschijnt in je dashboard voor AI-verkeersanalyse",
+        "how4": "Het script is licht (~1 KB) en heeft geen invloed op de paginaprestaties",
+        "none": "Er is geen trackingcode beschikbaar voor dit merk.",
+        "noneHint": "Een trackingcode wordt automatisch aangemaakt wanneer het merk wordt gemaakt."
+      },
       "facts": {
         "tab": "Merkfeiten",
         "title": "Merkfeiten",
@@ -21932,6 +22142,11 @@
       "siteTypeHint": "Bepaalt de paginatypen die de Content Editor aanbiedt: functie- en vergelijkingspagina's voor B2B SaaS; product- en categoriepagina's voor e-commerce; bestemmings- en hulppagina's voor B2C; functie-, prijzen- en hulppagina's voor een mobiele app.",
       "siteTypeGuessed": "Geschat op basis van de branche en Shopping-modus totdat u er een kiest.",
       "siteTypeDetected": "Automatisch gedetecteerd op basis van uw website. Kies een andere als dit niet klopt.",
+      "otherNames": "Andere namen",
+      "otherNamesPlaceholder": "bijv. Nike Inc., Nike Store",
+      "otherNamesHint": "Namen die AI voor uw merk kan gebruiken, bijv. zonder rechtsvorm. Scheid ze met komma's; antwoorden met een van deze namen tellen als vermeldingen.",
+      "recounting": "Opgeslagen. Uw bestaande antwoorden worden opnieuw geteld met de nieuwe naam; Zichtbaarheid wordt binnen een paar minuten bijgewerkt.",
+      "recountFailed": "Opgeslagen, maar uw bestaande antwoorden konden niet opnieuw worden geteld. Nieuwe antwoorden gebruiken de nieuwe naam.",
       "deleteWarning": "Deze actie kan niet ongedaan worden gemaakt. Alle gegevens voor dit merk (inzichten, content, concurrenten) worden permanent verwijderd.",
       "confirmDelete": "Typ de merknaam ter bevestiging:",
       "deleteConfirmPlaceholder": "Merknaam",
@@ -21940,13 +22155,17 @@
       "adminsOnlyDelete": "Alleen beheerders kunnen een merk verwijderen.",
       "demoCantDelete": "Het demomerk kan niet worden verwijderd; verberg het in plaats daarvan in het merkmenu.",
       "clientLogo": {
-        "title": "Klantlogo",
-        "description": "Het logo van uw klant voor de voorpagina van het rapport van dit merk, naast \"Voorbereid voor {brand}\".",
-        "locked": "Klantlogo's zijn inbegrepen bij white-label, in het {plan}-abonnement.",
-        "managersOnly": "Alleen beheerders en managers kunnen het klantlogo wijzigen.",
-        "saved": "Klantlogo opgeslagen.",
-        "removed": "Klantlogo verwijderd.",
-        "loadFailed": "Kon het klantlogo niet laden."
+        "title": "Merklogo",
+        "description": "Het logo van je merk, getoond op de omslag van rapporten naast \"Opgesteld voor {brand}\".",
+        "locked": "Een merklogo uploaden hoort bij white label, in het {plan}-abonnement.",
+        "managersOnly": "Alleen beheerders en managers kunnen het merklogo wijzigen.",
+        "saved": "Merklogo opgeslagen.",
+        "removed": "Merklogo verwijderd.",
+        "loadFailed": "Het merklogo kon niet worden geladen.",
+        "urlLabel": "Of plak een logo-URL",
+        "urlInvalid": "De URL moet beginnen met https:// of http://",
+        "urlSave": "URL opslaan",
+        "urlSaved": "Logo-URL opgeslagen."
       },
       "contentRules": {
         "title": "Contentregels",

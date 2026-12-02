@@ -13,6 +13,7 @@ import { chatgptFanoutDue, chatgptFanoutMode } from '../lib/chatgpt-fanout.js';
 import { parseResponse, countBrandMentions } from '../lib/response-parser.js';
 import supabaseAdmin from '../config/supabase.js';
 import { loadTrackedCompetitors } from '../lib/competitor-aliases.js';
+import { readBrandAliases } from '../lib/brand-aliases-read.js';
 import { hasFeature, getPlan, isCloud } from '../config/plans.js';
 import { applyPlanOverrides } from '../lib/plan-guard.js';
 import { generateContentOpportunities } from '../lib/opportunity-generator.js';
@@ -27,9 +28,11 @@ import { supportedLocations } from '../lib/cloro-countries.js';
 import { settleTrackingRun } from '../lib/run-settlement.js';
 import {
   FIRST_RUN_LATE_POLL_MS,
+  isFirstDay,
   isFirstRun,
   progressiveRollups,
 } from '../lib/first-run-rollups.js';
+import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-rollups.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
@@ -259,6 +262,7 @@ export async function pollTrackingTask({ taskId, scraperId, legacy, meta }) {
  * @param {{ brandId: string, promptId?: string, promptIds?: string[], source?: string, attempt?: number, job?: { progress: function, signal?: AbortSignal } }} opts
  */
 export async function processTrackingJob({ brandId, promptId, promptIds, source, attempt, job }) {
+  const jobStartedAt = new Date().toISOString();
   // 1. Fetch brand info with domains
   const { data: brand, error: brandErr } = await supabaseAdmin
     .from('brands')
@@ -269,14 +273,16 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     .single();
   if (brandErr || !brand) throw new Error(`Brand not found: ${brandId}`);
 
-  const { data: domains } = await supabaseAdmin
-    .from('brand_domains')
-    .select('domain')
-    .eq('brand_id', brandId);
+  const [{ data: domains }, aliases] = await Promise.all([
+    supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', brandId),
+    // Its other names (00575): an answer naming one names the brand.
+    readBrandAliases(brandId),
+  ]);
 
   const brandInfo = {
     brandName: brand.name,
     domains: (domains || []).map((d) => d.domain),
+    aliases,
   };
 
   // 2. Fetch active prompts
@@ -331,6 +337,9 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   // job's `afterPayment`, which only orders the queue: a new brand's first
   // run need not follow a payment.
   const firstRun = isFullRun && (await isFirstRun(brandId));
+  // Any full run on the brand's first day does too: with no complete day to
+  // keep, its answers show as they land (prompts added later that day).
+  const progressive = isFullRun && (firstRun || (await isFirstDay(brandId)));
   if (isFullRun) {
     // A run that died mid-flight (crash, abort) leaves an uncompleted row;
     // clear those so at most one in-progress row exists per brand.
@@ -444,7 +453,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   const firstRunRollups = progressiveRollups({
     brandId,
     startedAt: trackingRunStartedAt,
-    enabled: firstRun,
+    enabled: progressive,
   });
   // Answers landed so far, for the refresher: those this worker stored, and
   // in webhook mode the Cloro tasks answered (the callback stores those).
@@ -479,6 +488,9 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
       createdAt: inserted.created_at,
       citations: row.citations,
     });
+    // A run of some prompts stamps no run: its answers, citation rows
+    // written, are folded in within a minute, and once the batch is in (below).
+    if (!isFullRun) noteOutOfRunAnswer(brandId, inserted.created_at);
     return inserted;
   }
 
@@ -866,7 +878,12 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
             const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
             const sentimentResult =
               mentionCount > 0
-                ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+                ? await analyzeSentimentAI(
+                    aiResponse.text,
+                    brandInfo.brandName,
+                    brandInfo.domains,
+                    brandInfo.aliases,
+                  )
                 : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
             const metrics = parseResponse(
               aiResponse,
@@ -895,7 +912,7 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
               region: meta.region,
               rawCards: aiResponse.shopping_cards ?? [],
               rawInlineProducts: aiResponse.inline_products ?? [],
-              brandInfo: { brandId, brandName: brandInfo.brandName, domains: brandInfo.domains },
+              brandInfo: { brandId, ...brandInfo },
               competitors,
             });
 
@@ -961,7 +978,12 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           const mentionCount = countBrandMentions(aiResponse.text, brandInfo);
           const sentimentResult =
             mentionCount > 0
-              ? await analyzeSentimentAI(aiResponse.text, brandInfo.brandName, brandInfo.domains)
+              ? await analyzeSentimentAI(
+                  aiResponse.text,
+                  brandInfo.brandName,
+                  brandInfo.domains,
+                  brandInfo.aliases,
+                )
               : { sentiment: 'neutral', confidence: 0, reason: 'Brand not mentioned' };
           const metrics = parseResponse(
             aiResponse,
@@ -1058,6 +1080,15 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     logger.error({ err, brandId }, 'failed to check opportunity generation eligibility');
   }
 
+  // A run of some prompts only (Track now, a prompt analyzed when added)
+  // stamps no row, so no stamp refreshes its days: they are refreshed now,
+  // once its answers are in, before the job reports done
+  // (out-of-run-rollups.js). Never throws.
+  if (!isFullRun && landedSoFar() > 0) {
+    noteOutOfRunAnswer(brandId, jobStartedAt);
+    await flushOutOfRunRollups(brandId);
+  }
+
   // Stamp the ledger row — or, when Cloro is still delivering, hand back a
   // promise that stamps it once the late answers are in (lib/run-settlement).
   // `stamped` / `lateStamp` gate the Daily Pulse and signal pass (#702): a
@@ -1072,9 +1103,15 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
           startedAt: trackingRunStartedAt,
           plannedTasks: totalTasks,
         },
-        // A first run also hands over its rollup refresher: the stamp waits
-        // for it, and late answers keep the rollups moving.
-        firstRun ? { pollMs: FIRST_RUN_LATE_POLL_MS, rollups: firstRunRollups } : undefined,
+        // A first run (or one on the first day) also hands over its rollup
+        // refresher: the stamp waits for it, and late answers keep the
+        // rollups moving. A first run checks for its stamp more often.
+        progressive
+          ? {
+              ...(firstRun ? { pollMs: FIRST_RUN_LATE_POLL_MS } : {}),
+              rollups: firstRunRollups,
+            }
+          : undefined,
       )
     : { stamped: false, lateStamp: null, resultCount: null };
 

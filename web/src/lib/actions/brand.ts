@@ -14,6 +14,8 @@ import { isConversionsConsent, type ConversionsConsent } from '@/lib/conversion-
 import { assertWritable } from '@/lib/subscription-guard';
 import { countPlanBrands } from '@/lib/plan-brand-count';
 import { brandRoom, type BrandRoom } from '@/lib/brand-room';
+import { cleanBrandAliases } from '@/lib/brand-aliases';
+import { scheduleShoppingCardRematch } from '@/lib/shopping-card-rematch';
 
 function mapDomainRow(d: Record<string, unknown>): BrandDomain {
   return {
@@ -36,6 +38,7 @@ function mapBrandRow(brand: Record<string, unknown>, domains: Record<string, unk
     description: (brand.description as string | null) ?? undefined,
     region: (brand.region as string | null) ?? undefined,
     state: (brand.state as string | null) ?? undefined,
+    aliases: Array.isArray(brand.aliases) ? cleanBrandAliases(brand.aliases) : [],
     language: (brand.language as string | null) ?? undefined,
     trackingCode: (brand.tracking_code as string | null) ?? undefined,
     shoppingModeEnabled: !!brand.shopping_mode_enabled,
@@ -230,6 +233,8 @@ interface UpdateBrandInput {
   description?: string | null;
   region?: string;
   state?: string | null;
+  /** Other names AI answers may use for the brand (00575), cleaned as tracking reads them. */
+  aliases?: string[];
   language?: string;
   /** The kind of site, for the Content Editor's page types (CE-023). */
   siteType?: SiteType | null;
@@ -252,6 +257,7 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
   if ('description' in updates) payload.description = updates.description ?? null;
   if (updates.region !== undefined) payload.region = updates.region;
   if ('state' in updates) payload.state = updates.state ?? null;
+  if (updates.aliases !== undefined) payload.aliases = cleanBrandAliases(updates.aliases);
   // A region change away from US invalidates any stored state.
   if (updates.region !== undefined && updates.region !== 'US') payload.state = null;
   if (updates.language !== undefined) payload.language = updates.language;
@@ -279,6 +285,9 @@ export async function updateBrand(id: string, updates: UpdateBrandInput): Promis
   if (error || !data) throw new Error(error?.message ?? 'Failed to update brand');
 
   revalidatePath('/dashboard/brands');
+  // Saved names (Settings › General sends the name with every save): the
+  // brand's stored shopping cards are matched again with them (00577).
+  if (payload.name !== undefined || payload.aliases !== undefined) scheduleShoppingCardRematch(id);
   return mapBrandRow(
     data as Record<string, unknown>,
     (data.brand_domains as Record<string, unknown>[]) ?? [],
@@ -486,6 +495,41 @@ export async function markBrandAsEcommerce(
   }
   const { promptsUpdated } = await applyShoppingMode(supabase, brandId, true);
   return { industry, promptsUpdated, siteType };
+}
+
+/**
+ * Counts the brand's stored answers again with its names as they are now
+ * (00575): Settings › General asks for it after a save that changed the
+ * brand's name or its other names, which counted only new answers before.
+ * The API server recounts its last 90 days in the background and refreshes
+ * what the Visibility pages read (POST /api/brands/:id/recount); this returns
+ * once it has started (or queued behind one already running). Failures are
+ * returned rather than thrown, as deleteBrand's are.
+ */
+export async function recountBrandMentions(
+  brandId: string,
+): Promise<{ started: boolean } | { error: string; code?: string }> {
+  await assertWritable({ brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) return { error: 'Not authenticated' };
+
+  const res = await fetch(`${API_BASE_URL}/api/brands/${brandId}/recount`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    started?: boolean;
+    queued?: boolean;
+    error?: string;
+    code?: string;
+  };
+  if (!res.ok) {
+    return { error: body.error || 'Failed to count the answers again.', code: body.code };
+  }
+  return { started: Boolean(body.started || body.queued) };
 }
 
 /**

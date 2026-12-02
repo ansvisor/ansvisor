@@ -142,6 +142,8 @@ export const DEMO_GUARDED = [
   // and for the tracking snippet (a demo brand's site is a sample).
   guard('POST /brands/:id/detect-site-type', brandIn('path', 'id')),
   guard('POST /brands/:id/tracking-snippet/check', brandIn('path', 'id')),
+  // Counting its answers again after a rename (00575): writes its answers.
+  guard('POST /brands/:id/recount', brandIn('path', 'id')),
 
   // Product catalog (catalog.js): the demo's stores are samples, so neither
   // connecting, syncing nor removing one may reach a store.

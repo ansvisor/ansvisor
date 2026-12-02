@@ -41,6 +41,7 @@ import {
 import {
   FIRST_MONTH_CODE,
   annualSaving,
+  checkoutCode,
   choicePeriod,
   periodPrice,
   subscriptionEnded,
@@ -356,6 +357,7 @@ export function PlanSwitcher({
               choice={choice}
               onChange={setChoice}
               trialOffered={trialOffered && canAdmin}
+              monthOffer={offer}
             />
           ) : (
             <div
@@ -436,19 +438,14 @@ export function PlanSwitcher({
                     choice={choice}
                     offer={offer}
                     trialOffered={trialOffered}
+                    onPickMonth={() => setChoice('month')}
                     opening={checkout?.planId === planId ? checkout.mode : null}
                     disabled={
                       periodPrice(planId, period) == null || !organizationId || checkout != null
                     }
                     error={failed?.planId === planId ? failed.message : null}
-                    // A code goes with buying monthly only: the trial comes without an offer.
-                    onStart={(mode) =>
-                      void start(
-                        planId,
-                        mode,
-                        mode === 'buy' && choice === 'month' ? offer?.code : undefined,
-                      )
-                    }
+                    // A code goes with buying monthly; the trial takes the first-month offer only.
+                    onStart={(mode) => void start(planId, mode, checkoutCode(choice, offer))}
                   />
                 )}
               </PlanStartCard>
