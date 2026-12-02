@@ -37,17 +37,18 @@ export async function readHowMade(
   if (!draft) return null;
   const brand = Array.isArray(draft.brands) ? draft.brands[0] : draft.brands;
 
-  const opportunityRead = draft.opportunity_id
-    ? supabase
-        .from('content_opportunities')
-        .select('title, type, impact, opportunity_score, created_at')
-        .eq('id', draft.opportunity_id)
-        .eq('brand_id', draft.brand_id)
-        .maybeSingle()
-        .then(({ data }) => data)
-    : Promise.resolve(null);
+  const readOpportunity = async () => {
+    if (!draft.opportunity_id) return null;
+    const { data } = await supabase
+      .from('content_opportunities')
+      .select('title, type, impact, opportunity_score, created_at')
+      .eq('id', draft.opportunity_id)
+      .eq('brand_id', draft.brand_id)
+      .maybeSingle();
+    return data;
+  };
   const [opportunity, briefRead, sourcesRead, rulesRead] = await Promise.all([
-    opportunityRead.catch(() => null),
+    readOpportunity().catch(() => null),
     readDraftBriefWith(supabase, id).catch(() => null),
     readDraftSourcesWith(supabase, id).catch(() => null),
     brand?.organization_id
