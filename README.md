@@ -63,7 +63,7 @@ Screens from the demo workspace and our own brand.
 
 | Tracked today | Coming soon |
 | --- | --- |
-| ChatGPT · ChatGPT Shopping · Google AI Overviews · Google AI Mode · Gemini · Claude · Grok | Perplexity · Microsoft Copilot · Bing AI Mode · DeepSeek · Meta AI · Naver · ERNIE |
+| ChatGPT · ChatGPT Shopping · Google AI Overviews · Google AI Mode · Gemini · Claude · Grok · Perplexity · Microsoft Copilot · Bing AI Mode · Meta AI · Naver · ERNIE | DeepSeek |
 
 ## Why open source?
 
