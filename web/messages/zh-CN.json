@@ -3784,7 +3784,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} other {“{name}”及另外 # 个 Prompt}}",
         "competitors": "{more, plural, =0 {{name}} other {{name} 及另外 # 个竞争对手}}",
-        "topics": "{more, plural, =0 {“{name}”} other {“{name}”及另外 # 个主题}}"
+        "topics": "{more, plural, =0 {“{name}”} other {“{name}”及另外 # 个主题}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} 及另外 # 个网站}}"
       },
       "targets": {
         "prompts": "{count, plural, other {# 个 Prompt}}",

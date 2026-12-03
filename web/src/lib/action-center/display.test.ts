@@ -997,6 +997,25 @@ describe('actionTexts naming what the action is about', () => {
     ).toBe('Protect visibility across 3 prompts');
   });
 
+  it('names the cited site a source action is about, or how many', () => {
+    const payload = {
+      targetEntity: 'sources',
+      targetCount: 1,
+      targets: [{ id: 'reddit.com', label: 'reddit.com' }],
+    };
+    expect(actionTexts(item('earn_third_party_presence', payload), tx).title).toBe(
+      'Get mentioned on sites AI answers cite: reddit.com',
+    );
+    expect(
+      actionTexts(item('capture_competitor_cited_sources', { ...payload, targetCount: 3 }), tx)
+        .title,
+    ).toBe('Get mentioned where answers name your competitors: reddit.com and 2 more sites');
+    // No name to give: its count.
+    expect(
+      actionTexts(item('earn_third_party_citations', { ...payload, targets: [] }), tx).title,
+    ).toBe('Get links to your pages from sites that mention you: 1 source');
+  });
+
   it('says why a content opportunity matters instead of where it came from', () => {
     const payload = {
       title: 'Answer whether a subscription is worth it',

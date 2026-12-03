@@ -188,6 +188,44 @@ async function trackedCompetitors(ctx) {
 }
 
 /**
+ * What a source signal is about, beyond the site's name (00580): its most
+ * cited pages and the prompts whose answers cite it most, in the window.
+ * Best effort: without them the signal still names its site.
+ */
+async function attachSourcePages(ctx, candidates) {
+  if (!candidates.length) return;
+  let read;
+  let texts;
+  try {
+    [read, texts] = await Promise.all([
+      rpc('ae_source_pages', {
+        p_brand_id: ctx.brandId,
+        p_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+        p_domains: [...new Set(candidates.map((x) => x.payload.domain))],
+      }),
+      ctx.promptTexts(),
+    ]);
+  } catch (err) {
+    logger.warn({ err, brandId: ctx.brandId }, '[signals] source pages not read');
+    return;
+  }
+  for (const candidate of candidates) {
+    const entry = read?.[candidate.payload.domain];
+    if (!entry) continue;
+    candidate.payload.exampleUrls = (entry.pages ?? [])
+      .filter((page) => typeof page?.url === 'string')
+      .map((page) => ({ url: page.url, answers: Number(page.answers) || 0 }));
+    candidate.payload.examplePrompts = (entry.prompts ?? [])
+      .filter((prompt) => texts.has(prompt?.id))
+      .map((prompt) => ({
+        id: prompt.id,
+        text: texts.get(prompt.id),
+        answers: Number(prompt.answers) || 0,
+      }));
+  }
+}
+
+/**
  * Lazily-loaded, memoised reads shared between families, so the prompt
  * summary two families need is fetched once.
  */
@@ -663,7 +701,12 @@ const FAMILIES = [
         else if (role === 'commerce') held.push({ ...candidate, withdraw: true });
         else held.push({ ...candidate, overflow: true });
       }
-      return [...cap(found, (x) => x.currentValue ?? 0), ...held];
+      const capped = cap(found, (x) => x.currentValue ?? 0);
+      await attachSourcePages(
+        ctx,
+        capped.filter((x) => !x.overflow),
+      );
+      return [...capped, ...held];
     },
   },
 

@@ -496,7 +496,18 @@ function WhereValueView({ value }: { value: WhereValue }) {
         <ul className="space-y-1">
           {value.items.map((page, i) => (
             <li key={i}>
-              <span className="break-all">{page.url.replace(/^https?:\/\//, '')}</span>
+              {/^https?:\/\//i.test(page.url) ? (
+                <a
+                  href={page.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="break-all hover:underline"
+                >
+                  {page.url.replace(/^https?:\/\//, '')}
+                </a>
+              ) : (
+                <span className="break-all">{page.url}</span>
+              )}
               <span className="block text-xs text-muted-foreground">
                 {[
                   page.position !== null && t('drawer.cited.position', { position: page.position }),
