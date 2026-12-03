@@ -5,9 +5,8 @@
 -- competitor_cited_source, competitor_winning_source,
 -- authority_citation_gap, third_party_citation_gap) treated every cited site
 -- as one to "earn a place on". Many are a business's own site: a brand's
--- store (dockers.com.tr), a retailer (decathlon.com.tr) or a marketplace
--- (trendyol.com). Being named there is a commercial deal, not content or
--- SEO work, so no signal or action should ask for it.
+-- store, a retailer or a marketplace. Being named there is a commercial
+-- deal, not content or SEO work, so no signal or action should ask for it.
 --
 -- What role a site plays is read by the model once, from its address only,
 -- and kept for every workspace for 90 days (unknown: a day), as
