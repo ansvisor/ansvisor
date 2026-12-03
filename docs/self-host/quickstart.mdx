@@ -19,13 +19,15 @@ cd ansvisor
 bash scripts/quickstart.sh
 ```
 
-The first run downloads the database images and builds the app, so it takes several minutes. Then open [http://localhost:3000](http://localhost:3000) and sign in with **demo@ansvisor.local** / **demo123**.
+The first run downloads the database images and installs the app, so it takes several minutes. Then open [http://localhost:3000](http://localhost:3000) and sign in with **demo@ansvisor.local** / **demo123**.
 
 ## What it does
 
 1. Starts a local Supabase in Docker and loads every migration plus the demo data.
 2. Writes `web/.env.local` and `server/.env` for that database. Files you already have are kept; `QUICKSTART_FORCE=1` backs them up and rewrites them.
-3. Installs and builds the app, then starts the web app on port 3000 and the API server on port 8080.
+3. Installs the app and starts the web app on port 3000 and the API server on port 8080.
+
+The web app runs in development mode, which needs no build and much less memory. Each page takes a few seconds the first time you open it. To build it for production first (about 6 GB of memory), run `bash scripts/quickstart.sh --prod`.
 
 ## Stop it
 

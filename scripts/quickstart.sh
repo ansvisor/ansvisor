@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Try Ansvisor on your own computer with one command.
 #
-#   bash scripts/quickstart.sh            # set up, build and run (Ctrl-C stops it)
+#   bash scripts/quickstart.sh            # set up and run (Ctrl-C stops it)
 #   bash scripts/quickstart.sh --detach   # same, but return once it answers
+#   bash scripts/quickstart.sh --prod     # build for production first (needs ~6 GB of memory)
 #   bash scripts/quickstart.sh --stop     # stop the app and the local database
 #
 # What it does:
@@ -11,8 +12,10 @@
 #      competitors and AI traffic).
 #   2. Writes web/.env.local and server/.env for that local database, unless
 #      they already exist (QUICKSTART_FORCE=1 backs them up and rewrites them).
-#   3. Installs, builds and starts the web app (http://localhost:3000) and the
-#      API server (http://localhost:8080).
+#   3. Installs and starts the web app (http://localhost:3000) and the API
+#      server (http://localhost:8080). By default the web app runs in Next.js
+#      development mode: no build step and much less memory, but each page
+#      takes a few seconds the first time you open it. --prod builds it first.
 #
 # No AI or tracking keys are needed to look around: the demo data is already
 # there. Add keys to the two .env files later to track your own brand.
@@ -33,12 +36,23 @@ fail() {
 }
 
 stop_app() {
+  local ours=0
   for name in web server; do
     if [ -f "$STATE/$name.pid" ]; then
-      kill "$(cat "$STATE/$name.pid")" 2>/dev/null || true
+      ours=1
+      pid="$(cat "$STATE/$name.pid")"
+      pkill -TERM -P "$pid" 2>/dev/null || true
+      kill "$pid" 2>/dev/null || true
       rm -f "$STATE/$name.pid"
     fi
   done
+  # yarn starts Next.js as a child of a child: stop what still listens on the
+  # ports this script started (only when it started something).
+  if [ "$ours" = "1" ] && command -v lsof >/dev/null; then
+    for port in $WEB_PORT $API_PORT; do
+      lsof -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null | xargs kill 2>/dev/null || true
+    done
+  fi
 }
 
 if [ "${1:-}" = "--stop" ]; then
@@ -48,7 +62,14 @@ if [ "${1:-}" = "--stop" ]; then
   exit 0
 fi
 DETACH=0
-[ "${1:-}" = "--detach" ] && DETACH=1
+PROD=0
+for arg in "$@"; do
+  case "$arg" in
+    --detach) DETACH=1 ;;
+    --prod) PROD=1 ;;
+    *) fail "Unknown option: $arg (use --detach, --prod or --stop)" ;;
+  esac
+done
 
 # --- 1. Check what's needed -------------------------------------------------
 command -v docker >/dev/null || fail "Docker is required for the local database: https://docs.docker.com/get-docker/"
@@ -120,18 +141,27 @@ say "Installing the API server"
 (cd server && npm ci --no-audit --no-fund)
 say "Installing the web app"
 (cd web && yarn install --frozen-lockfile --non-interactive)
-say "Building the web app (a few minutes the first time)"
-# Next.js needs more than Node's default 2 GB heap to build the app.
-# QUICKSTART_NODE_MEMORY (MB) changes it.
-(cd web && NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=${QUICKSTART_NODE_MEMORY:-4096}" yarn build)
+export NEXT_TELEMETRY_DISABLED=1
+if [ "$PROD" = "1" ]; then
+  say "Building the web app (a few minutes)"
+  # A production build of the app needs about 6 GB of Node heap.
+  # QUICKSTART_NODE_MEMORY (MB) changes it.
+  (cd web && NODE_OPTIONS="--max-old-space-size=${QUICKSTART_NODE_MEMORY:-6144}" yarn build)
+  WEB_CMD="yarn start -p $WEB_PORT"
+else
+  WEB_CMD="yarn dev -p $WEB_PORT"
+fi
 
 say "Starting the app"
 (cd server && NODE_ENV=production exec node src/server.js) >"$STATE/server.log" 2>&1 &
 echo $! >"$STATE/server.pid"
-(cd web && NEXT_TELEMETRY_DISABLED=1 exec yarn start -p "$WEB_PORT") >"$STATE/web.log" 2>&1 &
+# shellcheck disable=SC2086 # WEB_CMD is a command line
+(cd web && NODE_OPTIONS="--max-old-space-size=${QUICKSTART_NODE_MEMORY:-4096}" exec $WEB_CMD </dev/null) >"$STATE/web.log" 2>&1 &
 echo $! >"$STATE/web.pid"
 
-for _ in $(seq 1 90); do
+# The first request compiles the sign-in page in development mode.
+say "Waiting for the web app to answer"
+for _ in $(seq 1 150); do
   if curl -fs -o /dev/null "http://localhost:$WEB_PORT/sign-in"; then
     break
   fi
