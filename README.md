@@ -1,12 +1,14 @@
 <div align="center">
 
-[![Ansvisor: the open-source alternative to Profound and Peec AI](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
+[![Ansvisor: open-source AI marketing platform for ChatGPT, Gemini, Google AI Overviews and more AI platforms](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
 
 # Ansvisor
 
-### The open-source alternative to Profound and Peec AI
+### Open-source AI marketing platform for ChatGPT, Gemini, Google AI Overviews and more AI platforms
 
-**See how ChatGPT, Gemini and Google AI talk about your brand, then fix it.**
+**Track your AI visibility → discover growth opportunities → take action → keep improving your results.**
+
+The open-source alternative to Profound and Peec AI.
 
 [![Try the Cloud](https://img.shields.io/badge/Try_the_Cloud-ansvisor.com-6366f1?style=for-the-badge)](https://app.ansvisor.com/sign-up)
 [![Docs](https://img.shields.io/badge/Docs-docs.ansvisor.com-10b981?style=for-the-badge)](https://docs.ansvisor.com)
@@ -19,7 +21,7 @@
 
 ![Ansvisor Visibility page: your AI visibility score, rank, mentions, citations and competitor leaderboard](.github/assets/readme-hero.jpg)
 
-People now ask ChatGPT and Google AI which product to buy. Ansvisor shows you whether your brand is in those answers, who beats you, which sources the AI trusts, and what to change. Agents draft the fixes. You approve what goes live.
+People now ask ChatGPT, Gemini and Google AI which product to buy. Ansvisor tracks how your brand shows up in those answers, finds where you can grow, and turns it into actions your team and agents carry out. You approve what goes live, Ansvisor measures what each action did, and every cycle makes the next one better.
 
 Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www.ansvisor.com/) and [compare the plans](https://www.ansvisor.com/pricing) to find the right one for your team.
 
