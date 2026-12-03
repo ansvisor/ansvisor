@@ -24,7 +24,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$ROOT/.quickstart"
 WEB_PORT=3000
 API_PORT=8080
-SUPABASE="npx --yes supabase@3"
+SUPABASE="npx --yes supabase@2"
 
 say() { printf '\033[1m==> %s\033[0m\n' "$*"; }
 fail() {

@@ -37,8 +37,8 @@ jobs:
       - name: The demo account signs in
         run: |
           set -euo pipefail
-          url=$(npx --yes supabase@3 status -o env | sed -n 's/^API_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
-          key=$(npx --yes supabase@3 status -o env | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
+          url=$(npx --yes supabase@2 status -o env | sed -n 's/^API_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
+          key=$(npx --yes supabase@2 status -o env | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
           curl -fsS -o /dev/null -w 'sign-in %{http_code}\n' \
             -H "apikey: $key" -H 'Content-Type: application/json' \
             -d '{"email":"demo@ansvisor.local","password":"demo123"}' \
