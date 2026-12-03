@@ -1,0 +1,52 @@
+name: Quickstart
+
+# Runs scripts/quickstart.sh on a clean machine, as a new self-hoster would,
+# and checks the demo account can sign in. Runs when the script or the demo
+# data changes, every Monday on main (to catch a migration that breaks a fresh
+# install), and by hand.
+on:
+  pull_request:
+    paths:
+      - scripts/quickstart.sh
+      - supabase/seed.sql
+      - supabase/config.toml
+      - .github/workflows/quickstart.yml
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickstart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quickstart:
+    name: quickstart — fresh install with demo data
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run the quickstart
+        run: bash scripts/quickstart.sh --detach
+      - name: The demo account signs in
+        run: |
+          set -euo pipefail
+          url=$(npx --yes supabase@3 status -o env | sed -n 's/^API_URL="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
+          key=$(npx --yes supabase@3 status -o env | sed -n 's/^ANON_KEY="\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
+          curl -fsS -o /dev/null -w 'sign-in %{http_code}\n' \
+            -H "apikey: $key" -H 'Content-Type: application/json' \
+            -d '{"email":"demo@ansvisor.local","password":"demo123"}' \
+            "$url/auth/v1/token?grant_type=password"
+      - name: The web app and API server answer
+        run: |
+          curl -fsS -o /dev/null -w 'web %{http_code}\n' http://localhost:3000/sign-in
+          curl -fsS -o /dev/null -w 'api %{http_code}\n' http://localhost:8080/
+      - name: Logs
+        if: always()
+        run: tail -n 80 .quickstart/*.log || true

@@ -1,0 +1,40 @@
+---
+title: "Try it locally"
+description: "Run Ansvisor with demo data on your own computer with one command. No API keys needed."
+---
+
+The quickstart runs the whole product on your computer with a sample brand already in it, so you can look around before you set anything up.
+
+## What you need
+
+- [Docker](https://docs.docker.com/get-docker/), running. It hosts the local database.
+- [Node.js](https://nodejs.org/) 20 or newer, and Yarn (`corepack enable` or `npm install -g yarn`).
+- About 6 GB of free disk space and 8 GB of memory.
+
+## Run it
+
+```bash
+git clone https://github.com/ansvisor/ansvisor.git
+cd ansvisor
+bash scripts/quickstart.sh
+```
+
+The first run downloads the database images and builds the app, so it takes several minutes. Then open [http://localhost:3000](http://localhost:3000) and sign in with **demo@ansvisor.local** / **demo123**.
+
+## What it does
+
+1. Starts a local Supabase in Docker and loads every migration plus the demo data.
+2. Writes `web/.env.local` and `server/.env` for that database. Files you already have are kept; `QUICKSTART_FORCE=1` backs them up and rewrites them.
+3. Installs and builds the app, then starts the web app on port 3000 and the API server on port 8080.
+
+## Stop it
+
+Press Ctrl-C to stop the app. To stop the local database too:
+
+```bash
+bash scripts/quickstart.sh --stop
+```
+
+## Track your own brand
+
+The demo needs no keys. To run tracking for your own brand, add an AI provider key and a Cloro or Anakin key to `server/.env` (see [Env variables](/self-host/env-variables)), then run the quickstart again. For a server deployment, follow [Docker Compose setup](/self-host/docker-compose).
