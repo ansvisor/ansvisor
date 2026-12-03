@@ -351,7 +351,7 @@ export function renderPage(page, { language = null, productBlock = null } = {}) 
   const parts = [h(1, page.title), ...page.intro.map(p)];
   // The brand's product cards (content-catalog-products.js): after the section
   // the writer named, else in a section of their own before the FAQ.
-  const cards = productBlock ? productBlockElement(productBlock.cards) : '';
+  const cards = productBlock ? productBlockElement(productBlock.cards, productBlock.more) : '';
   let sectionNumber = 0;
   for (const section of page.sections) {
     if (!clean(section.heading)) continue;
