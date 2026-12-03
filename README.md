@@ -13,7 +13,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/ansvisor/ansvisor?style=for-the-badge&color=f59e0b)](https://github.com/ansvisor/ansvisor/stargazers)
 [![MIT License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[Cloud](https://app.ansvisor.com/sign-up) · [Self-host](#quick-start) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Live demo](#live-demo) · [Cloud](https://app.ansvisor.com/sign-up) · [Self-host](#quick-start) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
@@ -25,6 +25,17 @@ Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www
 
 > ⭐ **Star the repo** to follow new releases. It also helps other teams find Ansvisor.
 
+## Live demo
+
+Explore a sample brand with real-looking data, no card needed:
+
+1. [Sign up for free](https://app.ansvisor.com/sign-up).
+2. On the plan step, choose **Explore the demo**.
+
+The demo workspace opens after sign-up. Anything that would run tracking or use AI shows you the plans instead.
+
+Want a quick look at your own brand first? Get a [free AI Visibility Report Card](https://www.ansvisor.com/free-ai-visibility-report).
+
 ## What you can do
 
 - **Track prompts** — Run the questions your customers ask on every AI platform, every day. See visibility, mentions, citations and your position for each one.
@@ -35,7 +46,18 @@ Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www
 - **Measure revenue** — [AI Traffic Analytics](https://www.ansvisor.com/features/ai-traffic-analytics) connects AI answers with visits, conversions and revenue on your site.
 - **Use it from Claude or ChatGPT** — The [MCP server](https://docs.ansvisor.com/guides/mcp-server) lets Claude, ChatGPT, Cursor and other clients read your data and create drafts.
 
-![Ansvisor Chat: ask questions about your AI visibility data](.github/assets/readme-chat.jpg)
+<table>
+  <tr>
+    <td width="50%"><img src=".github/assets/readme-chat.jpg" alt="Chat answers questions about your AI visibility with the data it used" /><p align="center"><b>Chat</b>: ask about your data, see the rows it read</p></td>
+    <td width="50%"><img src=".github/assets/readme-visibility.jpg" alt="Visibility overview with KPIs, trend and competitor leaderboard" /><p align="center"><b>Visibility</b>: your score, rank and gap to #1</p></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src=".github/assets/readme-agents.jpg" alt="Agent Center with ready-to-use agents and their triggers" /><p align="center"><b>Agent Center</b>: ready-made agents on a schedule or signal</p></td>
+    <td width="50%"><img src=".github/assets/readme-prompts.jpg" alt="Tracked prompts with visibility, mentions, citations and positions" /><p align="center"><b>Prompts</b>: every question, every platform, every day</p></td>
+  </tr>
+</table>
+
+Screens from the demo workspace and our own brand.
 
 ## Supported AI platforms
 
@@ -47,7 +69,14 @@ Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www
 
 You shouldn't need another black box to understand a black box. Every score in Ansvisor comes from code you can read, run and change: how prompts are asked, how mentions are counted and how visibility is scored.
 
-We build in the open with developers, marketers, SEO/AEO/GEO practitioners and agencies. Ideas, issues and pull requests are welcome. Read the [Manifesto](https://www.ansvisor.com/manifesto) or [compare Ansvisor with alternatives](https://www.ansvisor.com/compare).
+We build in the open with developers, marketers, SEO/AEO/GEO practitioners and agencies. Ideas, issues and pull requests are welcome. Learn more:
+
+- [Why teams choose Ansvisor](https://www.ansvisor.com/why-ansvisor)
+- [How Ansvisor measures AI visibility](https://www.ansvisor.com/ai-visibility-methodology): the data behind every score
+- [From signals to tasks](https://www.ansvisor.com/actionable-ai-visibility): how insights become work that gets done
+- [What AI visibility brings in](https://www.ansvisor.com/ai-visibility-results): AI traffic to revenue
+- [Cost calculator](https://www.ansvisor.com/ai-visibility-cost-calculator): what each AI answer costs you
+- [Compare Ansvisor with alternatives](https://www.ansvisor.com/compare) · [Manifesto](https://www.ansvisor.com/manifesto)
 
 ## Quick Start
 
