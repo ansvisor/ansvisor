@@ -958,12 +958,14 @@ export default function CitationsPage() {
 
   // Every cited domain arrives (the list isn't capped), so the scope is
   // applied here, and the Domains tab counts these rows rather than all of them.
-  const needle = query.trim().toLowerCase();
-  const filteredDomainRows = (data?.rows ?? []).filter(
-    (row) =>
-      inSourceScope(row.category, filters.sourceScope) &&
-      (!needle || row.domain.toLowerCase().includes(needle)),
+  // The cards and the summary line count these; the search narrows only the table.
+  const scopedDomainRows = (data?.rows ?? []).filter((row) =>
+    inSourceScope(row.category, filters.sourceScope),
   );
+  const needle = query.trim().toLowerCase();
+  const filteredDomainRows = needle
+    ? scopedDomainRows.filter((row) => row.domain.toLowerCase().includes(needle))
+    : scopedDomainRows;
 
   // The server already scoped these (#745). This is kept for the moment
   // between picking a scope and the refetch landing, when `data` still holds
@@ -1230,8 +1232,8 @@ export default function CitationsPage() {
   }, [sourceTab, activeBrandId, gapFilters, urlRead, gapsAttempt]);
 
   const totals = data?.totals;
-  // Within the selected scope, as the Domains tab and the URL count under it.
-  const domainsInScope = filteredDomainRows.length;
+  // Within the selected scope, as the URL count under it; the search doesn't change it.
+  const domainsInScope = scopedDomainRows.length;
   const kpis = useMemo(
     () => [
       {
@@ -1350,7 +1352,7 @@ export default function CitationsPage() {
     null,
   );
   // The summary strip's top source: within the source choice, as the Domains table ranks them.
-  const topInScope = filteredDomainRows.reduce<CitationDomainRow | null>(
+  const topInScope = scopedDomainRows.reduce<CitationDomainRow | null>(
     (best, row) => (!best || row.totalCitations > best.totalCitations ? row : best),
     null,
   );
@@ -1562,7 +1564,8 @@ export default function CitationsPage() {
                       {t('tabDomains')} ({filteredDomainRows.length})
                     </TabsTrigger>
                     <TabsTrigger value="urls">
-                      {t('tabUrls')} ({data?.totals.urls ?? 0})
+                      {/* All of them, or under a search the matches among those listed. */}
+                      {t('tabUrls')} ({needle ? filteredUrlRows.length : (data?.totals.urls ?? 0)})
                     </TabsTrigger>
                     <TabsTrigger value="gaps">{t('page.tabGaps')}</TabsTrigger>
                     <TabsTrigger value="types">{t('sourceTypesTitle')}</TabsTrigger>

@@ -68,7 +68,7 @@ The tab lists up to the 2,000 most-cited URLs, and its count gives the full numb
 
 ## Search domains and URLs
 
-Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains tab's count follows it, and **Export CSV** downloads only what matches. **Clear search** shows every row again.
+Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains and URLs tabs count what matches, while the summary cards and line above keep counting every source in your choice. **Export CSV** downloads only what matches. **Clear search** shows every row again.
 
 ## Export CSV
 
