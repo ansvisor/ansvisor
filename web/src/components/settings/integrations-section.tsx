@@ -246,6 +246,7 @@ const BUILT_IN: readonly BuiltInIntegration[] = [
 const STATIC_KEYS = new Set([
   'google-search-console',
   'google-analytics',
+  'google-sheets',
   'chatgpt-business-hub',
   'merchant-center',
   CATALOG_PART,
@@ -261,6 +262,7 @@ const STATIC_KEYS = new Set([
 export function IntegrationsSection() {
   const t = useTranslations('settings');
   const tCards = useTranslations('settings.integrationCards');
+  const sheets = useTranslations('sheets');
   const tCatalog = useTranslations('settings.catalog');
   const { isDemo } = useDemoBrand();
   const { isCloud } = usePlanContext();
@@ -414,6 +416,13 @@ export function IntegrationsSection() {
           name="Google Analytics"
         />
       ),
+    },
+    {
+      key: 'google-sheets',
+      name: sheets('name'),
+      category: 'workflow',
+      description: sheets('description'),
+      mark: <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />,
     },
     ...(businessHub.enabled
       ? [
@@ -866,6 +875,19 @@ export function IntegrationsSection() {
               >
                 <GaPropertyMapping />
               </IntegrationCard>
+            </Panel>
+
+            <Panel keys={['google-sheets']} showing={showing}>
+              <IntegrationCard
+                reportKey="google-sheets"
+                provider="google-sheets"
+                label={sheets('name')}
+                description={sheets('description')}
+                icon={
+                  <IntegrationMark name={sheets('name')} {...integrationLogo('google-sheets')} />
+                }
+                authConfigEnv="COMPOSIO_SHEETS_AUTH_CONFIG_ID"
+              />
             </Panel>
 
             {/* Which Google account each brand uses: changed in the brand's own settings. */}

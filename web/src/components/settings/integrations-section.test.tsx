@@ -259,6 +259,7 @@ describe('IntegrationsSection cards', () => {
     expect(tileKeys()).toEqual([
       'google-search-console',
       'google-analytics',
+      'google-sheets',
       'merchant-center',
       'product-catalog',
       'webflow',
@@ -273,7 +274,7 @@ describe('IntegrationsSection cards', () => {
     expect(tile('slack')!.textContent).toContain('Alerts & CRM');
     expect(tile('product-catalog')!.textContent).toContain('Store');
     expect(filters()).toEqual([
-      'All11',
+      'All12',
       'Connected0',
       'Built in4',
       'Data',
@@ -619,6 +620,14 @@ describe('IntegrationsSection panels, as before', () => {
     expect(panel('google-search-console')!.querySelector('[data-slot="skeleton"]')).not.toBeNull();
   });
 
+  it('shows the Sheets setup hint on a server without credentials', async () => {
+    statuses['google-sheets'] = 'not_configured';
+    await render();
+    await act(async () => tile('google-sheets')!.click());
+    expect(stateOf('google-sheets').state).toBe('not_configured');
+    expect(panel('google-sheets')!.textContent).toContain('COMPOSIO_SHEETS_AUTH_CONFIG_ID');
+  });
+
   it('reads each panel on its own: a status that hangs leaves the others ready', async () => {
     statuses['google-analytics'] = new Promise(() => {});
     await render();
@@ -777,7 +786,7 @@ describe('IntegrationsSection on the demo brand', () => {
 
   it('shows Search Console and Analytics connected with sample data, read from nowhere', async () => {
     await render(false, true);
-    for (const key of ['google-search-console', 'google-analytics']) {
+    for (const key of ['google-search-console', 'google-analytics', 'google-sheets']) {
       expect(badges(panel(key)!)).toEqual(['Connected', 'Sample data']);
       expect(stateOf(key)).toEqual({ state: 'connected', badge: 'Connected', meta: 'Sample data' });
     }
