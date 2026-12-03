@@ -1,10 +1,10 @@
 <div align="center">
 
-[![Ansvisor: open-source AI marketing platform for ChatGPT, Gemini, Google AI Overviews and more AI platforms](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
+[![Ansvisor: Open-source AI Marketing Platform to win in ChatGPT, Gemini, Google AI Overviews and more](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
 
 # Ansvisor
 
-### Open-source AI marketing platform for ChatGPT, Gemini, Google AI Overviews and more AI platforms
+### Open-source AI Marketing Platform to win in ChatGPT, Gemini, Google AI Overviews and more
 
 **Track your AI visibility → discover growth opportunities → take action → keep improving your results.**
 
