@@ -134,7 +134,9 @@ export function catalogCards(detailed, { prefer = [], max = MAX_CATALOG_PRODUCTS
 /**
  * The tile that fills a grid one card short: the brand's own mapped page
  * (categoryPages, never a model's) of the cards' most common product type,
- * or null with none.
+ * or null with none. `name` is the category's, for the writer to word the
+ * tile in the page's language ("All hiking boots"); `title` is the tile as
+ * it reads without that ("Boots →").
  */
 export function categoryTile(cards, categories) {
   const count = new Map();
@@ -148,7 +150,9 @@ export function categoryTile(cards, categories) {
     (c) =>
       c.page?.url && [c.name, leafName(c.name)].some((n) => foldLetters(n ?? '').trim() === main),
   );
-  return hit ? { title: `${leafName(hit.name) || hit.name} →`, url: hit.page.url } : null;
+  if (!hit) return null;
+  const name = leafName(hit.name) || hit.name;
+  return { title: `${name} →`, name, url: hit.page.url };
 }
 
 /**
@@ -213,6 +217,11 @@ export function catalogPrompt(products) {
     "The brand's own products that fit this page (its catalog). Show them as picture cards in catalogProducts:",
     ...products.map((p) => `- ${p.key}: ${p.title}`),
     'catalogProducts.picks: the keys (P1…) of 3 to 8 of these that this page is about, the best first; never a product that is not listed. catalogProducts.after: the number of the section (1 is the first) the cards follow, or 0 for a section of their own just before the FAQ, then catalogProducts.heading is its H2 in the page language (a short one, like "Products").',
+    ...(products[0]?.more?.name
+      ? [
+          `The cards end with a link to the brand's page of all its "${products[0].more.name}". catalogProducts.more is that link's text in the page language, a few words with no arrow, like "All hiking boots" or "Tüm yürüyüş botları".`,
+        ]
+      : []),
     'Write a product only by exactly its name. NEVER write a price, a discount or a sale for these products, in the text, a list or a table: prices change.',
   ].join('\n');
 }
@@ -223,10 +232,20 @@ export const catalogProductsSchema = z
     heading: z.string(),
     after: z.number(),
     picks: z.array(z.string()).max(MAX_CATALOG_PRODUCTS),
+    more: z.string().describe('The category link\'s text, when one is named; else "".'),
   })
   .describe(
-    'The brand\'s product cards, when a product list is given; else { "heading": "", "after": 0, "picks": [] }.',
+    'The brand\'s product cards, when a product list is given; else { "heading": "", "after": 0, "picks": [], "more": "" }.',
   );
+
+/** The writer's words for the category tile: a short line, no arrow, or null. */
+function tileText(text) {
+  const words = String(text ?? '')
+    .replace(/[→›»>]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return words && words.length <= 60 ? words : null;
+}
 
 /**
  * The block the page gets: the writer's picks, each checked against the
@@ -245,15 +264,21 @@ export function resolveCatalogBlock(chosen, products) {
     cards,
     after: Number.isFinite(after) && after > 0 ? after : 0,
     heading: String(chosen?.heading ?? '').trim(),
+    more: tileText(chosen?.more),
   };
 }
 
-/** The block as the editor stores it (an HTML block), no price on a card. */
-export function productBlockElement(cards) {
+/**
+ * The block as the editor stores it (an HTML block), no price on a card.
+ * `moreText` is the writer's words for the category tile in the page's
+ * language; without them the tile reads as the category's name.
+ */
+export function productBlockElement(cards, moreText = null) {
+  const more = cards.find((c) => c.more)?.more ?? null;
   const code = productBlockHtml(
     cards.map((c) => ({ title: c.title, url: c.url, image: c.image, price: null })),
     MAX_CATALOG_PRODUCTS,
-    cards.find((c) => c.more)?.more ?? null,
+    more && moreText ? { ...more, title: `${moreText} →` } : more,
   );
   return code ? htmlBlockElement(code) : '';
 }

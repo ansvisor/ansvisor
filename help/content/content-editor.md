@@ -4,7 +4,7 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-12-02
+updated: 2026-12-04
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -105,7 +105,7 @@ The Content Agent writes steps in order and rankings as a numbered list, never a
 
 ## Products and FAQ the agent writes
 
-When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell. It shows them as picture cards in a grid, in even rows of 2, 3, 4 or 6 (a fifth gets a link tile to your category page), where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products.
+When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell. It shows them as picture cards in a grid, in even rows of 2, 3, 4 or 6 (a fifth gets a link tile to your category page, in the page's language), where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products.
 
 Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer.
 

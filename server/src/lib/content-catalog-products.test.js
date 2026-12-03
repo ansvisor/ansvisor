@@ -292,8 +292,36 @@ describe('categoryTile', () => {
     ];
     expect(categoryTile(cards, categories)).toEqual({
       title: 'Boots →',
+      name: 'Boots',
       url: 'https://s.example/boots',
     });
+  });
+
+  const more = { title: 'Boots →', name: 'Boots', url: 'https://s.example/boots' };
+  const five = catalogCards(
+    Array.from({ length: 5 }, (_, i) => ({ product: product(`b${i}`, `Hiking boot ${i}`) })),
+  ).map((c) => ({ ...c, more }));
+  const tile = (html) =>
+    /<strong>([^<]+)<\/strong><\/a>/.exec(
+      Buffer.from(/data-html-block="([^"]+)"/.exec(html)[1], 'base64').toString('utf8'),
+    )?.[1];
+
+  it('asks the writer to word it in the page language', () => {
+    expect(catalogPrompt(five)).toContain('page of all its "Boots"');
+    expect(catalogPrompt(five)).toContain('catalogProducts.more');
+    expect(catalogPrompt(five.map(({ more: _, ...c }) => c))).not.toContain('catalogProducts.more');
+  });
+
+  it("reads as the writer's words, else as the category's name", () => {
+    const block = resolveCatalogBlock(
+      { heading: '', after: 0, picks: ['P1', 'P2'], more: ' Tüm yürüyüş botları → ' },
+      five,
+    );
+    expect(block.more).toBe('Tüm yürüyüş botları');
+    expect(tile(productBlockElement(five, block.more))).toBe('Tüm yürüyüş botları →');
+    expect(tile(productBlockElement(five))).toBe('Boots →');
+    expect(resolveCatalogBlock({ picks: ['P1'], more: '' }, five).more).toBeNull();
+    expect(resolveCatalogBlock({ picks: ['P1'], more: 'x'.repeat(61) }, five).more).toBeNull();
   });
   it('is null with no mapped page', () => {
     expect(categoryTile(cards, [{ name: 'Boots', page: null }])).toBeNull();
