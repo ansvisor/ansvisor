@@ -61,9 +61,22 @@ Screens from a sample brand.
 
 ## Supported AI platforms
 
-| Tracked today | Coming soon |
-| --- | --- |
-| [ChatGPT](https://www.ansvisor.com/features/chatgpt-visibility-tracker) · [ChatGPT Shopping](https://www.ansvisor.com/features/ai-shopping-analytics) · [Google AI Overviews](https://www.ansvisor.com/features/google-ai-overviews-rank-tracker) · [Google AI Mode](https://www.ansvisor.com/features/google-ai-mode-visibility-tracker) · [Gemini](https://www.ansvisor.com/features/gemini-visibility-tracker) · [Claude](https://www.ansvisor.com/features/claude-ai-visibility-tracker) · [Grok](https://www.ansvisor.com/features/grok-visibility-tracker) · [Perplexity](https://www.ansvisor.com/features/perplexity-visibility-tracker) · [Microsoft Copilot](https://www.ansvisor.com/features/microsoft-copilot-visibility-tracker) · [Bing AI Mode](https://www.ansvisor.com/features/bing-ai-mode-visibility-tracker) · [Meta AI](https://www.ansvisor.com/features/meta-ai-visibility-tracker) · [Naver](https://www.ansvisor.com/features/naver-ai-visibility-tracker) · [ERNIE](https://www.ansvisor.com/features/ernie-visibility-tracker) | [DeepSeek](https://www.ansvisor.com/features/deepseek-visibility-tracker) |
+Ansvisor tracks your brand's visibility, every day, across:
+
+- [**ChatGPT AI Visibility Tracker**](https://www.ansvisor.com/features/chatgpt-visibility-tracker)
+- [**ChatGPT AI Shopping Tracker**](https://www.ansvisor.com/features/ai-shopping-analytics)
+- [**Google AI Overviews Rank Tracker**](https://www.ansvisor.com/features/google-ai-overviews-rank-tracker)
+- [**Google AI Mode Rank Tracker**](https://www.ansvisor.com/features/google-ai-mode-visibility-tracker)
+- [**Gemini AI Visibility Tracker**](https://www.ansvisor.com/features/gemini-visibility-tracker)
+- [**Claude AI Visibility Tracker**](https://www.ansvisor.com/features/claude-ai-visibility-tracker)
+- [**Grok AI Visibility Tracker**](https://www.ansvisor.com/features/grok-visibility-tracker)
+- [**Perplexity AI Visibility Tracker**](https://www.ansvisor.com/features/perplexity-visibility-tracker)
+- [**Microsoft Copilot AI Visibility Tracker**](https://www.ansvisor.com/features/microsoft-copilot-visibility-tracker)
+- [**Bing AI Mode Visibility Tracker**](https://www.ansvisor.com/features/bing-ai-mode-visibility-tracker)
+- [**Meta AI Visibility Tracker**](https://www.ansvisor.com/features/meta-ai-visibility-tracker)
+- [**Naver AI Visibility Tracker**](https://www.ansvisor.com/features/naver-ai-visibility-tracker)
+- [**ERNIE AI Visibility Tracker**](https://www.ansvisor.com/features/ernie-visibility-tracker)
+- [**DeepSeek AI Visibility Tracker**](https://www.ansvisor.com/features/deepseek-visibility-tracker) (Soon)
 
 ## Why open source?
 
