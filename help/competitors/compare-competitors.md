@@ -40,7 +40,7 @@ The **Tracked Competitors** card lists every competitor with its logo (its site'
 - its AI Visibility Score from 0 to 100, the same score as on the Visibility page's leaderboard: how often answers name it, cite its site, and how early it's named. Hover it for its answers, citations and position factor.
 - the prompts it's visible in, out of the prompts with answers in the window, such as 12/40 prompts.
 
-**No data** means no answer in the window was measured for that competitor yet, such as one you've just added.
+Grey placeholders show while scores load. **No data** means no answer in the window was measured for that competitor yet.
 
 The **Date Range** under the title (Visibility's: **24h**, the latest run, by default) sets the window for these scores; the line under the list says which days they cover, such as "Scores cover the last 7 days." The card's **Export CSV** icon downloads every brand's scores, visible prompts, mentions and citations.
 
