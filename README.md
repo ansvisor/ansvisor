@@ -17,7 +17,7 @@
 
 </div>
 
-![Ansvisor Prompts page: tracked prompts with visibility, mentions, citations and positions](.github/assets/readme-prompts.jpg)
+![Ansvisor Visibility page: your AI visibility score, rank, mentions, citations and competitor leaderboard](.github/assets/readme-hero.jpg)
 
 People now ask ChatGPT and Google AI which product to buy. Ansvisor shows you whether your brand is in those answers, who beats you, which sources the AI trusts, and what to change. Agents draft the fixes. You approve what goes live.
 
@@ -48,16 +48,16 @@ Want a quick look at your own brand first? Get a [free AI Visibility Report Card
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/readme-chat.jpg" alt="Chat answers questions about your AI visibility with the data it used" /><p align="center"><b>Chat</b>: ask about your data, see the rows it read</p></td>
-    <td width="50%"><img src=".github/assets/readme-visibility.jpg" alt="Visibility overview with KPIs, trend and competitor leaderboard" /><p align="center"><b>Visibility</b>: your score, rank and gap to #1</p></td>
+    <td width="50%"><img src=".github/assets/readme-chat.jpg" alt="Chat explains why ChatGPT visibility went up, with the answers and citations behind it" /><p align="center"><b>Chat</b>: ask why a number moved, see the proof</p></td>
+    <td width="50%"><img src=".github/assets/readme-action-center.jpg" alt="Action Center Today view: what changed since yesterday and what waits for your OK" /><p align="center"><b>Action Center</b>: what changed and what to do today</p></td>
   </tr>
   <tr>
-    <td width="50%"><img src=".github/assets/readme-agents.jpg" alt="Agent Center with ready-to-use agents and their triggers" /><p align="center"><b>Agent Center</b>: ready-made agents on a schedule or signal</p></td>
-    <td width="50%"><img src=".github/assets/readme-prompts.jpg" alt="Tracked prompts with visibility, mentions, citations and positions" /><p align="center"><b>Prompts</b>: every question, every platform, every day</p></td>
+    <td width="50%"><img src=".github/assets/readme-agents.jpg" alt="Ready-to-use agents with their skills and triggers" /><p align="center"><b>Agents</b>: ready-made agents on a schedule or signal</p></td>
+    <td width="50%"><img src=".github/assets/readme-mcp.jpg" alt="Connect Claude, ChatGPT, Cursor and other AI apps through MCP" /><p align="center"><b>MCP</b>: use your data from Claude, ChatGPT or Cursor</p></td>
   </tr>
 </table>
 
-Screens from the demo workspace and our own brand.
+Screens from a sample brand.
 
 ## Supported AI platforms
 
