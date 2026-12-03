@@ -3836,7 +3836,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” e un altro Prompt} other {“{name}” e altri # Prompt}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} e un altro concorrente} other {{name} e altri # concorrenti}}",
-        "topics": "{more, plural, =0 {“{name}”} one {“{name}” e un altro argomento} other {“{name}” e altri # argomenti}}"
+        "topics": "{more, plural, =0 {“{name}”} one {“{name}” e un altro argomento} other {“{name}” e altri # argomenti}}",
+        "sources": "{more, plural, =0 {{name}} one {{name} e # altro sito} other {{name} e altri # siti}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# Prompt} other {# Prompt}}",

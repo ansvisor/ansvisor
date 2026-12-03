@@ -3829,7 +3829,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のPrompt}}",
         "competitors": "{more, plural, =0 {{name}} other {{name}ほか#社の競合}}",
-        "topics": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のトピック}}"
+        "topics": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のトピック}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} ほか # サイト}}"
       },
       "targets": {
         "prompts": "{count, plural, other {#件のPrompt}}",

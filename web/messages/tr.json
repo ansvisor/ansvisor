@@ -2003,24 +2003,24 @@
         "description": "Rakipler bu konuyu elinde tutuyor ve sizin hiçbir sayfanız bunu kapsamıyor."
       },
       "authority_citation_gap": {
-        "title": "{name} yanında nadiren yer alıyor",
-        "description": "Bu hafta {answers, plural, one {# yanıtta} other {# yanıtta}} atıfta bulunuldu; bunların yalnızca {withBrand} tanesinde adınız geçiyor."
+        "title": "AI yanıtları {name} sitesini sık kaynak gösteriyor, adınız nadiren geçiyor",
+        "description": "Bu hafta {answers, plural, one {# yanıt} other {# yanıt}} bu siteyi kaynak gösterdi; yalnızca {withBrand} tanesinde adınız geçiyor."
       },
       "third_party_citation_gap": {
-        "title": "{name} sayfalarınıza referans verebilir",
-        "description": "Bu hafta {answers, plural, one {# yanıtta} other {# yanıtta}} atıfta bulunuldu, bunların {withBrand} tanesinde adınız geçiyor."
+        "title": "Adınızın geçtiği yanıtlar {name} sitesini kaynak gösteriyor",
+        "description": "Bu hafta {answers, plural, one {# yanıt} other {# yanıt}} bu siteyi kaynak gösterdi, {withBrand} tanesinde adınız geçiyor. Bu sitedeki sayfalar sizinkilere bağlantı verirse yanıtlar doğrudan sizi kaynak gösterebilir."
       },
       "third_party_presence_gap": {
-        "title": "{name} kaynağına atıfta bulunan yanıtlarda yok",
-        "description": "Bu hafta {prompts, plural, one {# Prompt} other {# Prompt}} genelinde {answers, plural, one {# yanıtta} other {# yanıtta}} atıfta bulunuldu; bunların hiçbirinde adınız geçmiyor."
+        "title": "Yanıtlar {name} sitesini kaynak gösteriyor, adınız hiç geçmiyor",
+        "description": "Bu hafta {prompts, plural, one {# Prompt} other {# Prompt}} için {answers, plural, one {# yanıt} other {# yanıt}} bu siteyi kaynak gösterdi; hiçbirinde adınız geçmiyor."
       },
       "competitor_cited_source": {
-        "title": "{name} size değil, rakiplere atıfta bulunuyor",
-        "description": "Bu hafta {answers, plural, one {# yanıtta} other {# yanıtta}} atıfta bulunuldu. Bunların {competitorOnly} tanesinde yalnızca rakiplerin adı geçiyor; sizin ise hiçbirinde yok."
+        "title": "{name} sitesini kaynak gösteren yanıtlar sizi değil, rakiplerinizi anıyor",
+        "description": "Bu hafta {answers, plural, one {# yanıt} other {# yanıt}} bu siteyi kaynak gösterdi. {competitorOnly} tanesinde yalnızca takip ettiğiniz rakipler anılıyor; sizin adınız hiçbirinde geçmiyor."
       },
       "competitor_winning_source": {
-        "title": "Rakipler {name} kaynağını kazanıyor",
-        "description": "Bu hafta {prompts, plural, one {# Prompt} other {# Prompt}} genelinde {answers, plural, one {# yanıtta} other {# yanıtta}} atıfta bulunuldu. Bunların {competitorOnly} tanesinde yalnızca rakiplerin adı geçiyor; sizin ise hiçbirinde yok."
+        "title": "{name} sitesini kaynak gösteren yanıtlarda rakipleriniz öne çıkıyor",
+        "description": "Bu hafta {prompts, plural, one {# Prompt} other {# Prompt}} için {answers, plural, one {# yanıt} other {# yanıt}} bu siteyi kaynak gösterdi. {competitorOnly} tanesinde yalnızca takip ettiğiniz rakipler anılıyor; sizin adınız hiçbirinde geçmiyor."
       },
       "page_citation_slipping": {
         "title": "{targets} üzerinde Atıflar düşüyor",
@@ -3496,9 +3496,9 @@
         "goal": "Motorların yanıtlarına ulaşırken araştırdığı sorguları kapsayın."
       },
       "increase_authority_citations": {
-        "title": "{targets} kaynaklı Atıfları artırın",
+        "title": "AI yanıtlarının sık kaynak gösterdiği sitelerde daha çok yer alın: {targets}",
         "titleGeneric": "Otorite Atıflarını artırın",
-        "description": "Bu kaynaklara Prompt'larınızın yanıtlarında sıkça atıf yapılıyor, ancak markanızın yanında nadiren yer alıyorlar.",
+        "description": "Alanınızdaki AI yanıtları bu siteleri sık kaynak gösteriyor, ama markanızla birlikte nadiren. Her sitenin kaynak gösterilen sayfalarını açın ve markanızın aynı türden içerikte yer almasını sağlayın.",
         "goal": "AI motorlarının alanınızda hâlihazırda güvendiği kaynaklardan Atıflar kazanın."
       },
       "expand_country_visibility": {
@@ -3561,15 +3561,15 @@
         "goal": "Mevcut sayfaları Atıf alacak kadar yetkin hale getirin."
       },
       "earn_third_party_presence": {
-        "title": "{targets} genelinde marka varlığı oluşturun",
+        "title": "AI yanıtlarının kaynak gösterdiği sitelerde yer alın: {targets}",
         "titleGeneric": "Üçüncü taraf marka varlığı kazanın",
-        "description": "AI yanıtları bu kaynaklara Atıf yapıyor ve markanız bu yanıtlarda hiç görünmüyor.",
+        "description": "AI yanıtları bu siteleri kaynak gösteriyor ve sizi hiç anmıyor. Ne yapılacağı sitenin türüne bağlı: forumda ilgili başlığa yanıt yazın, kaynak gösterilen yazının yazarına ulaşın, inceleme ya da karşılaştırma sitesinde listelenin.",
         "goal": "AI motorlarının kullandığı kaynaklarda yer alın."
       },
       "earn_third_party_citations": {
-        "title": "Sayfalarınıza Atıf yapılması için {targets} kaynağını hedefleyin",
+        "title": "Sizden bahseden sitelerden sayfalarınıza bağlantı alın: {targets}",
         "titleGeneric": "Üçüncü taraf Atıflar kazanın",
-        "description": "Bu kaynaklar, yanıtlar markanızdan bahsettiğinde Atıf alıyor ve doğrudan kendi sayfalarınıza referans verebilir.",
+        "description": "Bu siteler, adınızın geçtiği yanıtlarda kaynak gösteriliyor. Sizden bahsettikleri sayfaya kendi sayfanızın bağlantısını eklemelerini isteyin; böylece yanıtlar doğrudan sizi kaynak gösterebilir.",
         "goal": "Üçüncü taraf bahsedilmelerini varlıklarınıza yönlendiren referanslara dönüştürün."
       },
       "review_paid_overlap": {
@@ -3784,9 +3784,9 @@
         "goal": "Aramadaki gücünüzü AI yanıtlarına taşıyın."
       },
       "capture_competitor_cited_sources": {
-        "title": "Rakiplere atıf yapıp size yapmayan {targets} kaynaklarını hedefleyin",
+        "title": "Yanıtların rakiplerinizi andığı kaynaklarda yer alın: {targets}",
         "titleGeneric": "Rakiplerin atıf aldığı kaynakları kazanın",
-        "description": "Bu kaynaklar, rakiplerinizin görünüp sizin görünmediğiniz yerlerde atıf alıyor.",
+        "description": "AI yanıtları bu siteleri, takip ettiğiniz rakipleri anıp sizi anmadığında kaynak gösteriyor. Kaynak gösterilen sayfaları açın; markanızın o sayfalarda ya da aynı sitedeki benzer içerikte yer almasını sağlayın.",
         "goal": "Halihazırda rakiplerinize referans veren kaynaklardan Atıflar kazanın."
       },
       "close_topic_coverage_gap": {
@@ -3814,9 +3814,9 @@
         "goal": "Trend bir açığa dönüşmeden önce harekete geçin."
       },
       "earn_competitor_source_presence": {
-        "title": "Rakiplerin kazandığı {targets} genelinde varlık oluşturun",
+        "title": "Rakiplerinizin öne çıktığı kaynaklarda yer alın: {targets}",
         "titleGeneric": "Rakiplerin kazandığı kaynaklarda varlık kazanın",
-        "description": "Rakipler bu kaynakları birden fazla Prompt genelinde kazanıyor ve siz hiç görünmüyorsunuz.",
+        "description": "Birden fazla Prompt için bu siteleri kaynak gösteren yanıtlar takip ettiğiniz rakipleri anıyor, sizi hiç anmıyor.",
         "goal": "Rakiplerin yer aldığı yerlere dahil olun."
       },
       "create_content_for_competitor_gaps": {
@@ -3828,7 +3828,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” ve # Prompt daha} other {“{name}” ve # Prompt daha}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} ve # rakip daha} other {{name} ve # rakip daha}}",
-        "topics": "{more, plural, =0 {“{name}”} one {“{name}” ve # konu daha} other {“{name}” ve # konu daha}}"
+        "topics": "{more, plural, =0 {“{name}”} one {“{name}” ve # konu daha} other {“{name}” ve # konu daha}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} ve # site daha}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# Prompt} other {# Prompt}}",

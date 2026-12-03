@@ -3840,7 +3840,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {« {name} »} one {« {name} » et # autre prompt} other {« {name} » et # autres prompts}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} et # autre concurrent} other {{name} et # autres concurrents}}",
-        "topics": "{more, plural, =0 {« {name} »} one {« {name} » et # autre sujet} other {« {name} » et # autres sujets}}"
+        "topics": "{more, plural, =0 {« {name} »} one {« {name} » et # autre sujet} other {« {name} » et # autres sujets}}",
+        "sources": "{more, plural, =0 {{name}} one {{name} et # autre site} other {{name} et # autres sites}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# prompt} other {# prompts}}",

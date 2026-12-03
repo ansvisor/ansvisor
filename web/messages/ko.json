@@ -3811,7 +3811,8 @@
       "namedTargets": {
         "prompts": "{more, plural, other {“{name}” 외 #개 Prompt}}",
         "competitors": "{more, plural, other {{name} 외 #개 경쟁업체}}",
-        "topics": "{more, plural, other {“{name}” 외 #개 주제}}"
+        "topics": "{more, plural, other {“{name}” 외 #개 주제}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} 외 사이트 #개}}"
       },
       "targets": {
         "prompts": "{count, plural, other {Prompt #개}}",

@@ -1025,6 +1025,9 @@ export async function recordSignalsForBrand(brandId, { now = new Date() } = {}) 
     if (current.status === 'dismissed') continue;
 
     const patch = {
+      // A kind's category can move (00580: a cited source is a citation
+      // finding, not a competitor one); an open signal follows it.
+      category: meta.category,
       last_detected_at: nowIso,
       previous_value: candidate.previousValue,
       current_value: candidate.currentValue,

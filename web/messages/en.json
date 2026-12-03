@@ -2003,24 +2003,24 @@
         "description": "Competitors hold this topic, and no page of yours covers it."
       },
       "authority_citation_gap": {
-        "title": "Rarely beside {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week; you are named in only {withBrand} of them."
+        "title": "AI answers often cite {name}, rarely with you",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week; only {withBrand} of them named you."
       },
       "third_party_citation_gap": {
-        "title": "{name} could reference your pages",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week, {withBrand} of them naming you."
+        "title": "Answers that name you cite {name}",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week, {withBrand} of them naming you. If its pages linked to yours, answers could cite you directly."
       },
       "third_party_presence_gap": {
-        "title": "Absent from answers citing {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} across {prompts, plural, one {# prompt} other {# prompts}} this week; none of them name you."
+        "title": "Answers cite {name} and never name you",
+        "description": "{answers, plural, one {# answer} other {# answers}} for {prompts, plural, one {# prompt} other {# prompts}} cited this site this week; none of them named you."
       },
       "competitor_cited_source": {
-        "title": "{name} cites competitors, not you",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week. Competitors alone are named in {competitorOnly} of them; you in none."
+        "title": "Answers citing {name} name your competitors, not you",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week. {competitorOnly} of them named only competitors you track; none named you."
       },
       "competitor_winning_source": {
-        "title": "Competitors win {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} across {prompts, plural, one {# prompt} other {# prompts}} this week. Competitors alone are named in {competitorOnly} of them; you in none."
+        "title": "Your competitors lead in answers citing {name}",
+        "description": "{answers, plural, one {# answer} other {# answers}} for {prompts, plural, one {# prompt} other {# prompts}} cited this site this week. {competitorOnly} of them named only competitors you track; none named you."
       },
       "page_citation_slipping": {
         "title": "Citations slipping on {targets}",
@@ -3483,9 +3483,9 @@
         "goal": "Cover the queries engines research on the way to their answers."
       },
       "increase_authority_citations": {
-        "title": "Increase citations from {targets}",
+        "title": "Appear more on sites AI answers cite widely: {targets}",
         "titleGeneric": "Increase authority citations",
-        "description": "These sources are cited widely in your prompts’ answers, and rarely alongside your brand.",
+        "description": "AI answers in your space cite these sites often, and rarely together with your brand. Open each site’s cited pages and get your brand into the same kind of content.",
         "goal": "Earn citations from the sources AI engines already trust in your space."
       },
       "expand_country_visibility": {
@@ -3548,15 +3548,15 @@
         "goal": "Make existing pages good enough to be cited."
       },
       "earn_third_party_presence": {
-        "title": "Build brand presence across {targets}",
+        "title": "Get mentioned on sites AI answers cite: {targets}",
         "titleGeneric": "Earn third-party brand presence",
-        "description": "AI answers cite these sources, and your brand never appears in those answers.",
+        "description": "AI answers cite these sites and never name you. What to do depends on the site: answer the thread on a forum, pitch the author of a cited article, get listed on a review or comparison site.",
         "goal": "Get included on the sources AI engines use."
       },
       "earn_third_party_citations": {
-        "title": "Target {targets} for citations of your pages",
+        "title": "Get links to your pages from sites that mention you: {targets}",
         "titleGeneric": "Earn third-party citations",
-        "description": "These sources are cited when answers discuss your brand, and could reference your own pages.",
+        "description": "These sites are cited when answers name you. Ask them to link the page they mention to your own, so answers can cite you directly.",
         "goal": "Turn third-party mentions into references to your assets."
       },
       "review_paid_overlap": {
@@ -3771,9 +3771,9 @@
         "goal": "Carry search strength into AI answers."
       },
       "capture_competitor_cited_sources": {
-        "title": "Target {targets} citing competitors but not you",
+        "title": "Get mentioned where answers name your competitors: {targets}",
         "titleGeneric": "Capture competitor-cited sources",
-        "description": "These sources are cited where competitors appear and you do not.",
+        "description": "AI answers cite these sites when they name competitors you track and not you. Open the cited pages and get your brand into them or into similar content on the same site.",
         "goal": "Earn citations from sources that already reference your competitors."
       },
       "close_topic_coverage_gap": {
@@ -3801,9 +3801,9 @@
         "goal": "Answer the trend before it becomes a gap."
       },
       "earn_competitor_source_presence": {
-        "title": "Build presence across {targets} competitors win",
+        "title": "Get mentioned where your competitors lead: {targets}",
         "titleGeneric": "Earn presence on competitor-winning sources",
-        "description": "Competitors win these sources across several prompts, and you never appear.",
+        "description": "Across several prompts, answers citing these sites name competitors you track and never you.",
         "goal": "Get included where competitors are."
       },
       "create_content_for_competitor_gaps": {
@@ -3815,7 +3815,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” and # more prompt} other {“{name}” and # more prompts}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} and # more competitor} other {{name} and # more competitors}}",
-        "topics": "{more, plural, =0 {“{name}”} one {“{name}” and # more topic} other {“{name}” and # more topics}}"
+        "topics": "{more, plural, =0 {“{name}”} one {“{name}” and # more topic} other {“{name}” and # more topics}}",
+        "sources": "{more, plural, =0 {{name}} one {{name} and # more site} other {{name} and # more sites}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# prompt} other {# prompts}}",

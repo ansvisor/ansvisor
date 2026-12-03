@@ -51,3 +51,7 @@ The nightly pass also watches AI Referral Traffic and raises these signals:
 Source signals name a site AI answers cite, such as a forum, a magazine or a review site, where you could be mentioned and aren't, or are mentioned less than others.
 
 They are raised only for sites you can earn a place on: publications, forums and Q&A sites, social networks, review sites and reference sites. A brand's own site or store, a retailer and a marketplace raise none, because being named there is a commercial deal, not content work. Ansvisor reads what kind of site each one is from its address. A source signal raised earlier for such a site is closed as **Dismissed**, not Resolved, and an action built only from those signals that nobody started is dismissed too.
+
+## Inside a source signal
+
+Click a source signal to see the site's pages that AI answers cite, with how many answers cite each, and the prompts whose answers cite it most. Open a page from the list to see what is said there. Actions built from source signals end with the site's name, such as "Get mentioned on sites AI answers cite: reddit.com".
