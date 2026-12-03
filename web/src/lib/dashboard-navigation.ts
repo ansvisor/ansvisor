@@ -177,6 +177,39 @@ export function shouldShowDashboardNavItem(
 }
 
 /**
+ * Whether the menu shows the two modes (Workspace and Chat) as icons at its
+ * top, and leaves Chat out of the areas' list (the redesign): with the new
+ * Chat on, and Chat on this person's menu and plan. Otherwise Chat stays an
+ * item, as before. The sidebar and the mobile menu both follow it.
+ */
+export function showsModeSwitch(
+  nav: readonly NavGroup[],
+  {
+    brandPrefs,
+    hiddenSections,
+    chatAgentic,
+    canUse,
+    ads,
+    isCloud,
+  }: {
+    brandPrefs: Record<BrandPrefKey, boolean>;
+    hiddenSections: ReadonlySet<string>;
+    chatAgentic: boolean;
+    canUse: (feature: Feature) => boolean;
+    ads: boolean;
+    isCloud: boolean;
+  },
+): boolean {
+  const chatItem = nav.flatMap((group) => group.items).find((item) => item.href === CHAT_HREF);
+  return (
+    chatAgentic &&
+    !!chatItem &&
+    shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
+    !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature))
+  );
+}
+
+/**
  * The menu's groups with the items a menu shows (shouldShowDashboardNavItem),
  * a group with none left out, title and all: the sidebar's list, and the
  * preview of a role's menu in Settings › Menu access, from the same rules.

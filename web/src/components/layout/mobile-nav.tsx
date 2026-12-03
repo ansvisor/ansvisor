@@ -9,12 +9,16 @@ import { ConnectAiAppsItem } from '@/components/connect-ai-apps/connect-ai-apps-
 import { BrandSwitcher } from '@/components/layout/brand-switcher';
 import {
   activeChildHref,
+  CHAT_AGENTIC_HREF,
+  CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
+  getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
   navItemHref,
   shouldShowDashboardNavItem,
+  showsModeSwitch,
   visibleNavChildren,
 } from '@/lib/dashboard-navigation';
 import { brandVisibilityTabOf, isEcommerceBrand } from '@/lib/brand-visibility';
@@ -28,6 +32,7 @@ import { siteConfig } from '@/config/site';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { UserProfileNavItem } from '@/components/layout/user-profile-nav-item';
 import { ThemeToggle } from '@/components/layout/theme-toggle';
@@ -36,13 +41,33 @@ import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { NEW_RESULTS_ITEM } from '@/lib/menu-dots';
 import { MenuDot, NewResultsWords, useMenuDots } from '@/components/layout/menu-dots';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { ModeSwitch } from '@/components/layout/mode-switch';
+import {
+  SettingsBackLink,
+  SidebarSettingsMenu,
+  isSettingsPath,
+} from '@/components/layout/sidebar-settings-menu';
 import { Crown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
 
+/** Settings' menu reads nothing ahead here: a touch has no hover. */
+const noPrefetch = () => ({
+  prefetch: false as const,
+  onMouseEnter: () => {},
+  onFocus: () => {},
+});
+
 export function MobileNav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  // Adjust-state-during-render: a page change (a link here, or a mode or a
+  // Settings section picked) closes the menu behind it.
+  const [openedOn, setOpenedOn] = useState(pathname);
+  if (openedOn !== pathname) {
+    setOpenedOn(pathname);
+    setOpen(false);
+  }
   const t = useTranslations('nav');
   const { canUse, requiredPlanFor, isCloud } = useFeatureGate();
   const chatAgentic = useChatAgentic();
@@ -64,6 +89,31 @@ export function MobileNav() {
   const connectAiApps = showsConnectAiApps(hiddenSections);
   // The menu's dots and the Action Center's count, as the sidebar shows them.
   const dots = useMenuDots(nav);
+  // As the sidebar has it (the redesign): the two modes as icons at the top
+  // with Chat out of the areas' list, and on Settings' addresses Settings'
+  // sections in place of the areas, with "‹ Back to Workspace" on top.
+  const showModes = showsModeSwitch(nav, {
+    brandPrefs,
+    hiddenSections,
+    chatAgentic,
+    canUse,
+    ads,
+    isCloud,
+  });
+  const onChat =
+    chatAgentic && (pathname === CHAT_AGENTIC_HREF || pathname.startsWith(`${CHAT_AGENTIC_HREF}/`));
+  const onSettings = !onChat && isSettingsPath(pathname);
+  const mode = onChat ? 'chat' : onSettings ? null : 'workspace';
+  const shownNav = nav
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(
+        (item) =>
+          !(showModes && item.href === CHAT_HREF) &&
+          shouldShowDashboardNavItem(item, brandPrefs, hiddenSections, chatAgentic, canUse, ads),
+      ),
+    }))
+    .filter((group) => group.items.length > 0);
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   // Hydration guard — see sidebar.tsx for the rationale; the two
@@ -96,7 +146,11 @@ export function MobileNav() {
             className="h-6 w-6 shrink-0"
             priority
           />
-          <span className="font-semibold">{siteConfig.name}</span>
+          {showModes ? (
+            <ModeSwitch current={mode} onNavigate={() => setOpen(false)} />
+          ) : (
+            <span className="font-semibold">{siteConfig.name}</span>
+          )}
           {/* Left of the sheet's close button, which sits at its top right. */}
           <ThemeToggle className="ms-auto me-8" />
         </div>
@@ -105,180 +159,190 @@ export function MobileNav() {
         <div className="border-b px-3 py-2">
           <BrandSwitcher onNavigate={() => setOpen(false)} />
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <nav className="space-y-0.5 p-3">
-            {/* The brand's prompts are managed on the Prompts page, which the
+        {onSettings ? (
+          // A section picked closes the menu, even one shown in place.
+          <div
+            data-slot="mobile-settings-menu"
+            className="min-h-0 flex-1 overflow-y-auto pb-3"
+            onClick={(e) => {
+              if ((e.target as Element).closest('a')) setOpen(false);
+            }}
+          >
+            <SettingsBackLink compact={false} />
+            <SidebarSettingsMenu compact={false} prefetchOnIntent={noPrefetch} />
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            <div className="p-3">
+              {/* The brand's prompts are managed on the Prompts page, which the
                 menu's own Prompts item opens, as the sidebar has it. */}
-            {/* A menu whose first group has a title (no untitled Chat group
-                first): Connect AI apps still leads it, as the sidebar has it. */}
-            {connectAiApps && nav[0]?.title ? (
-              <ConnectAiAppsItem
-                key="connect-ai-apps"
-                onOpen={() => setOpen(false)}
-                className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-              />
-            ) : null}
-            {nav.flatMap((group, groupIndex) => [
-              ...group.items.map((item) => {
-                if (
-                  !shouldShowDashboardNavItem(
-                    item,
-                    brandPrefs,
-                    hiddenSections,
-                    chatAgentic,
-                    canUse,
-                    ads,
-                  )
-                ) {
-                  return null;
-                }
-
-                const href = navItemHref(item, chatAgentic);
-                const isActive = isNavItemActive(item, pathname, href);
-                const label = getDashboardNavLabel(item.title, t);
-                // The entries this person's menu shows (menu access).
-                const children = visibleNavChildren(item, hiddenSections, childGates);
-
-                // Chat's own badge: "Set up" when the org has no provider key for
-                // it (cloud only, never with the new Chat on).
-                const effectiveBadge = dashboardNavBadge(item, { chatAgentic, chatSetUp });
-
-                const isLocked =
-                  isCloud && item.requiredFeature != null && !canUse(item.requiredFeature);
-
-                if (isLocked) {
-                  return (
-                    <span
-                      key={item.href}
-                      className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+              {shownNav.map((group, groupIndex) => (
+                <div key={group.title ?? `group-${groupIndex}`} className="mb-4">
+                  {group.title && (
+                    <div
+                      data-nav-group={group.title}
+                      className="mb-1 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground"
                     >
-                      <item.icon className="h-4 w-4 shrink-0" />
-                      <span className="flex-1">{label}</span>
-                      <Badge
-                        variant="outline"
-                        className="h-5 gap-0.5 px-1.5 text-[10px] font-normal"
-                      >
-                        <Crown className="h-2.5 w-2.5" />
-                        {requiredPlanFor(item.requiredFeature!)}
-                      </Badge>
-                    </span>
-                  );
-                }
+                      {getDashboardNavGroupLabel(group.title, t)}
+                    </div>
+                  )}
+                  {!group.title && groupIndex > 0 && <Separator className="mb-2" />}
+                  <nav className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const href = navItemHref(item, chatAgentic);
+                      const isActive = isNavItemActive(item, pathname, href);
+                      const label = getDashboardNavLabel(item.title, t);
+                      // The entries this person's menu shows (menu access).
+                      const children = visibleNavChildren(item, hiddenSections, childGates);
 
-                // An entry whose own section is hidden opens its first shown child,
-                // as the desktop menu does (Visibility with Overview off → Mentions).
-                const ownSection = menuSectionOf(item.href);
-                const linkHref =
-                  children.length > 0 && ownSection && hiddenSections.has(ownSection)
-                    ? children[0].href
-                    : href;
+                      // Chat's own badge: "Set up" when the org has no provider key for
+                      // it (cloud only, never with the new Chat on).
+                      const effectiveBadge = dashboardNavBadge(item, { chatAgentic, chatSetUp });
 
-                // Every submenu shows here: an item's own dot is for one
-                // without (AI Referral Traffic), or Visibility's, in words too.
-                const itemDot = dots.itemDot(item);
-                const words = itemDot?.colour === 'green' && item.href === NEW_RESULTS_ITEM;
-                const dot = children.length === 0 || words ? itemDot : null;
-                const link = (
-                  <Link
-                    key={item.href}
-                    href={linkHref}
-                    onClick={() => {
-                      if (dot) dots.clicked(dot, false);
-                      setOpen(false);
-                    }}
-                  >
-                    <span
-                      className={cn(
-                        'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                        isActive
-                          ? 'bg-primary/10 text-primary'
-                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                      )}
-                    >
-                      <item.icon className="h-4 w-4 shrink-0" />
-                      <span className={dot ? undefined : 'flex-1'}>{label}</span>
-                      {dot && <MenuDot dot={dot} className="me-auto" />}
-                      {words && <NewResultsWords />}
-                      {effectiveBadge && (
-                        <Badge
-                          variant="secondary"
-                          className="h-5 shrink-0 px-1.5 text-[10px] font-normal"
+                      const isLocked =
+                        isCloud && item.requiredFeature != null && !canUse(item.requiredFeature);
+
+                      if (isLocked) {
+                        return (
+                          <span
+                            key={item.href}
+                            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground/50 cursor-not-allowed"
+                          >
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            <span className="flex-1">{label}</span>
+                            <Badge
+                              variant="outline"
+                              className="h-5 gap-0.5 px-1.5 text-[10px] font-normal"
+                            >
+                              <Crown className="h-2.5 w-2.5" />
+                              {requiredPlanFor(item.requiredFeature!)}
+                            </Badge>
+                          </span>
+                        );
+                      }
+
+                      // An entry whose own section is hidden opens its first shown child,
+                      // as the desktop menu does (Visibility with Overview off → Mentions).
+                      const ownSection = menuSectionOf(item.href);
+                      const linkHref =
+                        children.length > 0 && ownSection && hiddenSections.has(ownSection)
+                          ? children[0].href
+                          : href;
+
+                      // Every submenu shows here: an item's own dot is for one
+                      // without (AI Referral Traffic), or Visibility's, in words too.
+                      const itemDot = dots.itemDot(item);
+                      const words = itemDot?.colour === 'green' && item.href === NEW_RESULTS_ITEM;
+                      const dot = children.length === 0 || words ? itemDot : null;
+                      const link = (
+                        <Link
+                          key={item.href}
+                          href={linkHref}
+                          onClick={() => {
+                            if (dot) dots.clicked(dot, false);
+                            setOpen(false);
+                          }}
                         >
-                          {effectiveBadge}
-                        </Badge>
-                      )}
-                      {item.newPill && <NewPill />}
-                    </span>
-                  </Link>
-                );
-                if (children.length === 0) return link;
-                // A submenu (the Action Center, Prompts, Brand Visibility,
-                // Content), always shown on mobile.
-                const currentChild = activeChildHref(children, pathname);
-                return (
-                  <div key={item.href}>
-                    {link}
-                    <div className="ms-7 border-s ps-2">
-                      {children.map((child) => {
-                        const tab = brandVisibilityTabOf(child.href);
-                        const childDot = dots.dotOf(child.href);
-                        const onChildClick = () => {
-                          if (childDot) dots.clicked(childDot, false);
-                          setOpen(false);
-                        };
-                        const childBody = (
                           <span
                             className={cn(
-                              'flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors',
-                              child.href === currentChild
-                                ? 'font-medium text-primary'
+                              'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
+                              isActive
+                                ? 'bg-primary/10 text-primary'
                                 : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                             )}
                           >
-                            {getDashboardNavLabel(child.title, t)}
-                            {childDot && <MenuDot dot={childDot} />}
-                            {child.badge && (
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            <span className={dot ? undefined : 'flex-1'}>{label}</span>
+                            {dot && <MenuDot dot={dot} className="me-auto" />}
+                            {words && <NewResultsWords />}
+                            {effectiveBadge && (
                               <Badge
                                 variant="secondary"
-                                className="h-4 px-1.5 text-[10px] font-normal"
+                                className="h-5 shrink-0 px-1.5 text-[10px] font-normal"
                               >
-                                {child.badge}
+                                {effectiveBadge}
                               </Badge>
                             )}
+                            {item.newPill && <NewPill />}
                           </span>
-                        );
-                        // Brand Visibility's tabs keep the date range, engine,
-                        // country and topic, as its tab bar does.
-                        return tab ? (
-                          <BrandVisibilityTabLink key={child.href} tab={tab} onClick={onChildClick}>
-                            {childBody}
-                          </BrandVisibilityTabLink>
-                        ) : (
-                          <Link
-                            key={child.href}
-                            href={childLinkHref(child, pathname)}
-                            onClick={onChildClick}
-                          >
-                            {childBody}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                );
-              }),
-              // Connect AI apps, right under Chat (the untitled first group):
-              // it opens its window, and this menu closes behind it.
-              connectAiApps && groupIndex === 0 && !group.title ? (
-                <ConnectAiAppsItem
-                  key="connect-ai-apps"
-                  onOpen={() => setOpen(false)}
-                  className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-                />
-              ) : null,
-            ])}
-          </nav>
-        </div>
+                        </Link>
+                      );
+                      if (children.length === 0) return link;
+                      // A submenu (the Action Center, Prompts, Brand Visibility,
+                      // Content), always shown on mobile.
+                      const currentChild = activeChildHref(children, pathname);
+                      return (
+                        <div key={item.href}>
+                          {link}
+                          <div className="ms-7 border-s ps-2">
+                            {children.map((child) => {
+                              const tab = brandVisibilityTabOf(child.href);
+                              const childDot = dots.dotOf(child.href);
+                              const onChildClick = () => {
+                                if (childDot) dots.clicked(childDot, false);
+                                setOpen(false);
+                              };
+                              const childBody = (
+                                <span
+                                  className={cn(
+                                    'flex items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors',
+                                    child.href === currentChild
+                                      ? 'font-medium text-primary'
+                                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+                                  )}
+                                >
+                                  {getDashboardNavLabel(child.title, t)}
+                                  {childDot && <MenuDot dot={childDot} />}
+                                  {child.badge && (
+                                    <Badge
+                                      variant="secondary"
+                                      className="h-4 px-1.5 text-[10px] font-normal"
+                                    >
+                                      {child.badge}
+                                    </Badge>
+                                  )}
+                                </span>
+                              );
+                              // Brand Visibility's tabs keep the date range, engine,
+                              // country and topic, as its tab bar does.
+                              return tab ? (
+                                <BrandVisibilityTabLink
+                                  key={child.href}
+                                  tab={tab}
+                                  onClick={onChildClick}
+                                >
+                                  {childBody}
+                                </BrandVisibilityTabLink>
+                              ) : (
+                                <Link
+                                  key={child.href}
+                                  href={childLinkHref(child, pathname)}
+                                  onClick={onChildClick}
+                                >
+                                  {childBody}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </nav>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {/* Connect AI apps under the menu, as the sidebar has it: it opens its
+            window, and this menu closes behind it. */}
+        {connectAiApps && (
+          <div className="p-2">
+            <ConnectAiAppsItem
+              onOpen={() => setOpen(false)}
+              className="px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
+            />
+          </div>
+        )}
         <div className="border-t p-2">
           <UserProfileNavItem onClick={() => setOpen(false)} />
         </div>
