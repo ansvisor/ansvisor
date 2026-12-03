@@ -7,11 +7,99 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-04
+
+### Highlights
+
+- **Chat.** Ask questions about your AI visibility data in plain language. Chat reads your prompts, citations, traffic and actions, checks every figure in its answer against the data, and shows each step live. It can add prompts, update drafts and send findings to the Action Center, always with Undo. Open it beside any page with Ctrl J, attach files, export answers to Word, PDF or Excel, and make images (#1829, #1833, #1841, #1822)
+- **Agents and Agent Center.** Save an agent that runs on a schedule, on a signal or when a brand is added. Ready-to-use agents cover content plans, fan-out gaps, prompt portfolios, shopping feeds and technical fixes. Agents ask before anything goes live unless an Admin allows it, and you can approve their cards from Chat or Slack (#1864, #1899, #1917, #2439)
+- **Action Center: Today, Signals and History.** Nightly signals turn into prioritized actions with concrete tasks: the exact page, the change to make and how it is checked. Today shows what to do now, and History measures what each finished action did at 7, 14 and 30 days against prompts it did not touch (#808, #815, #2146, #1701)
+- **Content Editor with the Content Agent, and Send to CMS.** Write or import a page, plan it in a brief, check it against rules, quality and your approved brand facts, and let the Content Agent suggest fixes you accept one by one. Send finished pages to WordPress, Webflow, Framer, Wix, HubSpot or a webhook, and publish or take them down in one click (#1258, #1303, #1437, #2001)
+- **Brand Visibility with Mentions & Sentiment.** One Visibility page with Overview, Mentions, Citations and Products tabs. Mentions shows where AI names your brand, how it frames you, and lets you correct a sentiment (#1114, #1124, #2185, #2193)
+- **AI Traffic that shows revenue.** Count AI visits from the tracking snippet and Google Analytics, follow visitors to conversions, and see AI revenue and HubSpot deals by engine and page. AI bot logs from Cloudflare, Vercel, Fastly, Netlify, a file upload or a webhook show which pages AI crawlers read (#1167, #1528, #2266, #2804)
+- **Product Visibility for online stores.** Connect a product catalog (feed URL, file, WooCommerce, BigCommerce or Merchant Center) and see each product's place on the AI shopping shelf, why AI picked another one, and how ready the store is for ChatGPT Shopping (#1489, #1636, #1638, #1643)
+- **Sign in to the MCP server from AI apps.** Claude, ChatGPT and other clients can now connect with OAuth sign-in instead of a pasted key. The MCP server gained tools for actions, content drafts, mentions, catalog and Product Visibility, with per-key rate limits (#2262, #2272, #2291, #2784)
+- **The app in 13 languages.** Pick your interface language when you sign up or in Settings. AI-written titles, reasons and recommendations, server errors and e-mails follow it too. Right-to-left layouts are supported (#2543, #2548, #2550, #2556)
+- **Demo brand and a simpler layout.** Every workspace gets a sample brand to explore the whole product at no cost. The menu is grouped into Analytics and Execution, with status dots that show broken connections and work in progress (#1734, #1738, #2335, #2340)
+
 ### Added
 
-- **Keenable as an optional web-research provider.** Adding `keenable` to `WEB_RESEARCH_PROVIDERS` lets Keenable search carry the suggestion research. It works without a key (public endpoint, rate limited per IP); `KEENABLE_API_KEY` switches it to the keyed endpoint. Opt-in, so Tavily stays the default
+- **Chat:** composer with modes, Stop and steer, `/` skills and `@` references (#1826, #1828); Files, Memory, Scheduled and Skills pages (#1856, #2017, #2018, #2005); scheduled jobs delivered to Chat, the Inbox or e-mail (#2015, #2028); "Why did it move" explanations from stored tracking rows (#1880, #1890); a skills store with GitHub and SKILL.md import and a 701-skill MIT Library (#2011, #2209); model and effort picker, with each model tested on Chat's test set before it is offered (#2031, #2038); image generation (#2103); a product tour in the side panel (#2199); answers grounded in approved Help articles (#1848)
+- **Agents:** create an agent in four steps with triggers, caps and versions (#1869, #1874); agents that start other agents (#2489); the AEO Operator, one plan card each morning (#2493); ready agents for Agency Client Reporter, Shopping Feed Advisor, Crawler & Technical Fixer and Localization (#2653, #2654, #2655, #2657); an Admin switch for agents that publish on their own, with a page-quality and brand-facts gate (#1977, #1979, #2147)
+- **Action Center:** a library of 62 signal and action definitions (#839); Priority Score on every action, weighted by measured demand and past results (#1071, #1652, #1696); signals that show what they rest on, prompt by prompt and page by page (#1060, #1063, #1064); task checks that close a task once its page passes (#1565); Getting started steps per brand (#1234); plays for store product and category pages, buying guides, canonical tags and internal links (#2225, #2230, #2227, #2222); Run agent on an action (#1895)
+- **Content Editor:** Brief, Rules, Quality, Sources and History tabs (#1293, #1294, #1301); quality scores for readability, E-E-A-T and trust, with an Authors list (#1411, #1412, #1416); brand facts read from your own site and approved in Brand settings (#1462, #1464); locked passages that AI answers quote (#1302); product cards and FAQ from the catalog (#1607, #2896); a free Site Audit estimate in the editor (#1955); AI images marked as AI-generated (#2111); export to Word, HTML, Markdown, Excel or CSV (#1348, #1453)
+- **Content planning:** opportunities built from prompt clusters, with create, optimize or expand chosen from your site's pages (#925, #930, #939); a Content Plan ranked by Priority Score (#1308, #1356); Write this, which builds the brief and the page in one run (#1954); brand content rules for banned phrases and trusted sources (#2369, #1950)
+- **Send to CMS:** webhook content packages (#1437), Webflow (#1504), WordPress (#1569), Framer (#1576), Wix (#1721) and HubSpot blog (#2271); pages marked published once they go live, then measured there (#1511, #1570); IndexNow announcements for new pages (#2194)
+- **Prompts:** Positions column and a per-platform positions panel (#1003); an Improve tab with platform-specific suggestions (#1011); bulk import and bulk actions (#1013, #1029); a Locations view and city-level tracking (#1656, #1658); measured real demand per prompt (#1650); custom tags (#2155); Topics as a tab inside Prompts (#1107); per-platform tracking slots (#2717, #2721)
+- **Mentions & Sentiment:** overview, mentions table with a response drawer, and a Perception tab of the terms AI uses about you (#1116, #1117, #1124); Copy summary and CSV export (#1125)
+- **Insights:** a one-line summary, a by-platform table, a topics-vs-competitors heat map and an Opportunities card with Track (#1038, #1039, #1044, #1046); explain each card's number and list the answers behind it (#2735, #2737); data health per platform (#2746)
+- **AI Traffic:** KPI cards for AI share, engaged visits and key events (#1164); Pages with no AI traffic or cited but not clicked (#1170); conversions by landing page and platform (#1174); a weekly AI Traffic e-mail digest (#1196); AI conversions and revenue KPIs from Google Analytics (#2749)
+- **Shopping and catalog:** a US / Europe market switch for ChatGPT Shopping (#1459); product pages with what AI says about a product (#1641, #1648); OpenAI product index status (#1485); catalog-based prompt suggestions (#1649, #2248)
+- **Site Audit:** Pages list with history, an Opportunities tab ranked by priority, and weekly auto-audits (#1133, #1136, #1139); site trust checks (#1417); checks as each AI bot to catch CDN and firewall blocks, and for text that appears only after JavaScript (#2205, #2206); Google AI Overviews and AI Mode eligibility checks (#2846)
+- **Competitors:** AI-suggested competitors (#1198); competitor types and merging duplicates (#2477, #2478); "road to #1" with your next goal (#2847)
+- **Reports:** a white label kit for reports and exports (#1924, #1925); an AI-sourced pipeline section (#2270); "What Ansvisor did for you" (#2662); turn a saved report into a PowerPoint deck (#2659)
+- **Ads (preview, off by default):** a new Ads area behind `ADS_ENABLED` that decides, per buying-intent prompt, whether to earn the answer or pay for it (#2292, #2297, #2398); ad drafts grounded in approved brand facts with a claims gate (#2416); Google Ads and ChatGPT Ads connections and a Google Ads Editor CSV export (#2676, #2674, #2424)
+- **Slack:** connect a workspace per brand, post the Daily Pulse, drop alerts and daily suggestions, and approve Chat's cards (#2259, #2263, #2267, #2439)
+- **Integrations:** HubSpot per brand (#2265); Google Merchant Center (#1583); WooCommerce and BigCommerce catalogs (#1789, #2711); ChatGPT Business Hub numbers beside Ansvisor's ChatGPT numbers (#2303, #2304); n8n community nodes (#2241)
+- **Team and settings:** brand-level access per person (#1878, #2050); menu sections by role and work area (#1704, #1706); personal time zone, language and e-mail choices (#2034, #2834, #2626); connected apps list (#2273); new notification e-mails for critical actions, finished audits and runs (#2629, #2631, #2632)
+- **Onboarding:** choose the free trial or the sample brand first, an optional "Connect your site" step, and a product feed step for stores (#2455, #2456, #2862)
+- **Free AI visibility report card:** 25 questions across four engines, sent as a three-page PDF in eight languages (#2081, #2082, #2246)
+- **Self-hosting and providers:** Anakin as an answer provider beside Cloro, chosen with `PLATFORM_PROVIDER` and `PLATFORM_PROVIDER_OVERRIDES` (#2693, #2700); Google Gemini Decisions API as an optional provider (#2366); Firecrawl as an optional Site Audit fetcher and web-research provider (#2615); Keenable and Context.dev as optional web-research providers (#2658, #2641); a SERP provider fallback chain (#2007); `SELF_HOSTED_CRON=false` for deployments with an external cron (#2351); an extension slot for hosted modules, empty in self-host (#2782)
 
-- **Firecrawl as an optional Site Audit fetcher and web-research provider.** With `FIRECRAWL_API_KEY` and `AUDIT_FETCHER=firecrawl` set, Site Audit fetches pages through Firecrawl /scrape instead of Scrape.do, and adding `firecrawl` to `WEB_RESEARCH_PROVIDERS` lets Firecrawl /search carry the suggestion research. Both are opt-in, so Scrape.do and Tavily stay the defaults
+### Changed
+
+- **Navigation:** the simplified layout is on for everyone (#2335). Brand settings moved into Settings › Brands (#2870). Visibility, Mentions, Citations and Products share one page (#2185, #2193). The app opens on Brand Visibility once a brand has answers (#2709)
+- **Platforms:** Microsoft Copilot is tracked through Bing AI Mode (#2250) and Meta AI was added (#2795). Starter tracks ChatGPT and Gemini (#2195). Tracking slots can be bought per platform (#2715). Google AI Overview and AI Mode can be asked from a US state (#1730)
+- **Plans and billing (cloud):** one monthly AI budget shared by Chat, agents and the Content Editor, with a usage meter on every page (#1435, #1430); Growth add-ons for extra tracking, brands and AI top-ups (#2498, #2499); tracking slots per platform (#2715); the free trial is now 7 days (#2725); a workspace whose plan ended stays readable but read-only (#1589, #1599)
+- **Estimates:** AI search volume uses the median of a prompt's keywords at a 45% AI adoption rate and is shown as a labelled estimate range (#1103, #1361)
+- **Content opportunities:** one open opportunity per question, new ones merged into it (#1923); a monthly opportunity quota (#1019)
+- **Content Agent:** reads with Claude Haiku 5.5 and writes with Claude Sonnet 5.5 (#1743)
+- **Insights:** compares changes on the same prompts by default and opens on the last 24 hours (#1036, #1100)
+- **Look and feel:** redesigned sign-in and sign-up pages (#995, #2281); a light and dark theme switch (#1200); the app's own date picker in every date field (#2637); platform logos drawn in one colour (#1634)
+- **Server:** the API server runs on Node 24 (#1574, #1726)
+
+### Fixed
+
+- **Tracking:** late Cloro answers no longer close a run early (#856); ChatGPT entity tags read as names (#1097); more fan-out formats are read (#1056, #1625); competitor citations counted by hostname, not substring (#2367); no Gemini answers stored from the wrong country (#2708)
+- **Large brands:** reads no longer stop at PostgREST's 1,000-row cap on prompts, positions, traffic and cited domains (#1096, #1099, #1165, #2688); large brands can be deleted (#991)
+- **Content Agent:** never invents people, quotes, health claims or facts, and leaves a marked placeholder only when a fact is missing (#1421, #2066, #2354, #1620); changes are checked against the rules and sources before they are shown (#1519, #1520); fewer failed runs (#2390)
+- **Site Audit:** an unchanged page keeps its score and is never audited twice at once (#1919, #1920); fairer alt-text, author and authority checks (#2515, #2516, #2517); nested JSON-LD is found (#1681, #2523)
+- **Action Center:** signals no longer close after a one-night dip (#853); an action's count matches its list everywhere (#1388, #1389); stale actions are marked and replaced (#1938, #2703)
+- **Chat:** answers in the question's language (#2062); reads every page of a list before saying anything is missing (#2448, #2449); attached files reach the model (#2223)
+- **Insights and Reports:** the same visibility on the card, breakdown and leaderboard (#1035); a failed section is read again by itself (#2686); low samples marked instead of shown as a % change (#1049, #1169)
+- **AI Traffic:** counts visits, not pageviews, one per session (#1159, #1161)
+- **Billing:** an AI call's cost is held before it runs (#1387); add-ons carry through plan changes (#2500)
+- **Accessibility and UI:** labels on icon-only buttons (#822); readable charts in dark mode (#2282); disabled buttons say why (#2757)
+- **Production incidents:** a `'use server'` file that exported a non-function blanked dashboard data (#2347); a one-statement backfill was split into a quick migration and a chunked backfill (#2352)
+
+### Performance
+
+- Citations, Insights, Topics, Mentions and Competitors read from daily rollups instead of scanning raw answers (#867, #992, #1257, #1325)
+- Visibility loads each tab in parallel and caches results per brand until the next run, warmed after each run (#2186, #2788, #2791)
+- The Mentions Perception tab opens in under 3 seconds at 90 days (#2429)
+- Site Audit, AI Traffic and Insights load in fewer, parallel requests (#1202, #1216, #957)
+- The first tracking run starts right after payment and fills pages as answers arrive (#1773)
+
+### Security
+
+- **Brand-level access:** the database, API server, Chat, agents, MCP and e-mails check which brands a person may see, not only their organization (#1879, #1888, #1975, #1991)
+- **Row-level security tightened:** profile roles, organization plans and billing stay server-managed, and service-role write policies are scoped to the service role (#1317, #1336, #1483, #1873)
+- **Role checks** on costly and write routes in the API server and MCP, with a test that fails an unchecked write route (#1762, #1763, #2105, #2106)
+- **Chat safety:** read data is treated as untrusted, web pages open behind SSRF guards, and messages that hold an API key are never sent (#1821, #1877, #2020)
+- CSV exports neutralise formula characters (#934); sign-in redirects stay on this site (#1219); secrets are kept out of session replays and analytics URLs (#2009)
+- AI bot log senders are checked before their body is read and unknown secrets are rate-limited (#1222); the tracking snippet stores an anonymous visitor key instead of an IP address (#1410)
+- MCP requests are rate-limited per API key and app connection (#2872); OpenRouter calls go only to providers that keep no data (#2036, #2044)
+- A security policy and `security.txt` (#2010)
+
+### Docs
+
+- The Ansvisor Help knowledge base, with articles Chat answers from (#1792, #1896)
+- Self-host guides for Chat and Agent Center settings, Composio variables and the answer provider (#2117, #2215, #2696)
+- A guide to adding an integration (#2189); updated README (#2491, #2671)
+
+### Contributors
+
+Thanks to everyone who shipped code in this release, including @imharshkumargupta, @knockknock10, @ningsiyuan1024, @mrmps, @jay23606, @hasandenizuk, @KGKallasmaa and @JuampiHernandez.
 
 ## [0.3.0] - 2026-08-24
 
