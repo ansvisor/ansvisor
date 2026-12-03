@@ -121,7 +121,9 @@ say "Installing the API server"
 say "Installing the web app"
 (cd web && yarn install --frozen-lockfile --non-interactive)
 say "Building the web app (a few minutes the first time)"
-(cd web && NEXT_TELEMETRY_DISABLED=1 yarn build)
+# Next.js needs more than Node's default 2 GB heap to build the app.
+# QUICKSTART_NODE_MEMORY (MB) changes it.
+(cd web && NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS="--max-old-space-size=${QUICKSTART_NODE_MEMORY:-4096}" yarn build)
 
 say "Starting the app"
 (cd server && NODE_ENV=production exec node src/server.js) >"$STATE/server.log" 2>&1 &
