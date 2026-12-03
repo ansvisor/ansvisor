@@ -75,6 +75,18 @@ const overview = (urls: number): CitationsOverview => ({
   availableRegions: [],
 });
 
+const urlRow = (url: string, domain: string, category: SourceCategory) => ({
+  url,
+  domain,
+  category,
+  title: url,
+  models: ['gpt-5'],
+  totalCitations: 3,
+  resultsCiting: 2,
+  usagePct: 20,
+  articleType: null,
+});
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -482,6 +494,30 @@ describe('CitationsPage: the Domains and URLs search', () => {
     );
     expect(domainsTab?.textContent).toBe('Domains (1)');
     expect(window.location.search).toContain('q=reddit');
+    // The search narrows the tables only: the cards still count every domain.
+    expect(card('Unique Domains')).toContain('5');
+  });
+
+  it('counts the matching URLs on the URLs tab while searching, all of them otherwise', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      urlRows: [
+        urlRow('https://reddit.com/r/coffee', 'reddit.com', 'forum'),
+        urlRow('https://techcrunch.com/beans', 'techcrunch.com', 'editorial'),
+      ],
+    });
+    await render('all', '&q=reddit');
+    const tab = () =>
+      [...container.querySelectorAll('[role="tab"]')].find((t) => t.textContent?.startsWith('URLs'))
+        ?.textContent;
+    expect(tab()).toBe('URLs (1)');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(tab()).toBe('URLs (31)');
   });
 
   it('says when nothing matches, and clears the search', async () => {
