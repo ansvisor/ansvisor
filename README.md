@@ -13,7 +13,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/ansvisor/ansvisor?style=for-the-badge&color=f59e0b)](https://github.com/ansvisor/ansvisor/stargazers)
 [![MIT License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[Live demo](#live-demo) · [Cloud](https://app.ansvisor.com/sign-up) · [Self-host](#quick-start) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Live demo](#live-demo) · [Cloud](https://app.ansvisor.com/sign-up) · [Run locally](#try-it-locally-in-one-command) · [Self-host](#full-setup) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
@@ -80,7 +80,21 @@ We build in the open with developers, marketers, SEO/AEO/GEO practitioners and a
 
 ## Quick Start
 
-The fastest way to try Ansvisor is [Ansvisor Cloud](https://app.ansvisor.com/sign-up). To run it yourself, follow the steps below.
+### Try it locally in one command
+
+With [Docker](https://docs.docker.com/get-docker/) running and Node.js 20+:
+
+```bash
+git clone https://github.com/ansvisor/ansvisor.git
+cd ansvisor
+bash scripts/quickstart.sh
+```
+
+It starts a local database with a sample brand, runs the app and prints the login (`demo@ansvisor.local` / `demo123`). No API keys needed. See [Try it locally](https://docs.ansvisor.com/self-host/quickstart).
+
+### Full setup
+
+The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up). To run it yourself, follow the steps below.
 
 ### Prerequisites
 
