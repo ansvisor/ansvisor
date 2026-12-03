@@ -4,7 +4,9 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Link } from '@/i18n/navigation';
 import { intlLocaleOf } from '@/lib/format';
 import { numberFormat } from '@/lib/number-format';
 import {
@@ -26,7 +28,8 @@ export type PeriodKind = 'week' | 'month' | 'other';
  * the topics where they score higher, with Build my plan (Chat's side panel,
  * the question in its box, unsent) and Compare head-to-head (as a click on
  * their card). First, it says how far behind the nearest follower is; on the
- * same score, that you're level. Scored on too few prompts, it says so and
+ * same score, that you're level. At #1, to stay there and show up in more
+ * prompts, with Discover new prompts (Prompts › Suggestions). Scored on too few prompts, it says so and
  * sets no goal. `topics` is 'loading' while the head-to-head is read after
  * the page shows, null when there's none to show. The eyebrow names the
  * period the goal is set over, as Visibility's band does.
@@ -89,12 +92,22 @@ export function NextGoalCard({
       >
         <div className="min-w-0">
           {eyebrow}
-          <h2 className="mt-1 text-xl font-bold tracking-tight">{t('top')}</h2>
+          <h2 className="mt-1 text-xl font-bold tracking-tight">{t('topMore')}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('topLine', { competitor: goal.follower.name, gap: f.number(goal.gap, 1) })}
           </p>
         </div>
-        <div className="shrink-0">{compare(goal.follower)}</div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href="/dashboard/prompts/suggestions"
+            data-action="competitors.goalDiscoverPrompts"
+            className={buttonVariants()}
+          >
+            {t('discoverPrompts')}
+            <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
+          </Link>
+          {compare(goal.follower)}
+        </div>
       </section>
     );
   }
