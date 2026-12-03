@@ -18733,6 +18733,9 @@
       "other": "기타"
     },
     "page": {
+      "searchPlaceholder": "사이트 또는 URL 검색…",
+      "searchNoMatch": "“{query}”와 일치하는 결과가 없습니다",
+      "searchClear": "검색 지우기",
       "noSources": "아직 인용 출처가 없습니다.",
       "columns": {
         "rank": "순위",

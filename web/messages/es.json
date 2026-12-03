@@ -18756,6 +18756,9 @@
       "other": "Otros"
     },
     "page": {
+      "searchPlaceholder": "Buscar sitios o URL…",
+      "searchNoMatch": "Nada coincide con «{query}»",
+      "searchClear": "Borrar búsqueda",
       "noSources": "Aún no hay fuentes de citas.",
       "columns": {
         "rank": "Posición",

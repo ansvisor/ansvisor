@@ -18743,6 +18743,9 @@
       "other": "أخرى"
     },
     "page": {
+      "searchPlaceholder": "ابحث عن مواقع أو عناوين URL…",
+      "searchNoMatch": "لا توجد نتائج مطابقة لـ “{query}”",
+      "searchClear": "مسح البحث",
       "noSources": "لا توجد مصادر استشهاد بعد.",
       "columns": {
         "rank": "الترتيب",

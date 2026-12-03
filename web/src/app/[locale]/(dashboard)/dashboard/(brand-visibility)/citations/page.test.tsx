@@ -470,3 +470,29 @@ describe('CitationsPage: the filters and the summary strip', () => {
     expect(strip()).toBeNull();
   });
 });
+
+describe('CitationsPage: the Domains and URLs search', () => {
+  it('narrows the domains to those whose address has the search, and keeps it in the address', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=reddit');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]');
+    expect(input?.value).toBe('reddit');
+    const domainsTab = [...container.querySelectorAll('[role="tab"]')].find((tab) =>
+      tab.textContent?.startsWith('Domains'),
+    );
+    expect(domainsTab?.textContent).toBe('Domains (1)');
+    expect(window.location.search).toContain('q=reddit');
+  });
+
+  it('says when nothing matches, and clears the search', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=nowhere');
+    expect(container.textContent).toContain('Nothing matches “nowhere”');
+    const clear = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Clear search',
+    );
+    await act(async () => clear!.click());
+    expect(container.textContent).not.toContain('Nothing matches');
+    expect(window.location.search).not.toContain('q=');
+  });
+});

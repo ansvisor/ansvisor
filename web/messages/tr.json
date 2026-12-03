@@ -18750,6 +18750,9 @@
       "other": "Diğer"
     },
     "page": {
+      "searchPlaceholder": "Site veya URL ara…",
+      "searchNoMatch": "“{query}” ile eşleşen sonuç yok",
+      "searchClear": "Aramayı temizle",
       "noSources": "Henüz atıf kaynağı yok.",
       "columns": {
         "rank": "Sıra",

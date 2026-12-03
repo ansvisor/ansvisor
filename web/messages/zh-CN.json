@@ -18706,6 +18706,9 @@
       "other": "其他"
     },
     "page": {
+      "searchPlaceholder": "搜索网站或网址…",
+      "searchNoMatch": "没有与“{query}”匹配的结果",
+      "searchClear": "清除搜索",
       "noSources": "暂无引用来源。",
       "columns": {
         "rank": "排名",
