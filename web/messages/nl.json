@@ -18757,6 +18757,9 @@
       "other": "Overig"
     },
     "page": {
+      "searchPlaceholder": "Zoek sites of URL's…",
+      "searchNoMatch": "Niets komt overeen met ‘{query}’",
+      "searchClear": "Zoekopdracht wissen",
       "noSources": "Nog geen bronvermeldingen.",
       "columns": {
         "rank": "Rang",

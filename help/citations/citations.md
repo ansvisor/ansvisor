@@ -4,8 +4,8 @@ route: /dashboard/citations
 keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources]
 synonyms: [which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-04
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -65,6 +65,10 @@ On a domain that isn't yours or a tracked competitor's, the **+** button (**Add 
 The **URLs** tab ranks each cited page by its citations, with **Platforms**, **Usage** and **Citations**. Click a page's title to open its own page in Ansvisor, with every answer that cited it; the small icon beside the title opens the page itself.
 
 The tab lists up to the 2,000 most-cited URLs, and its count gives the full number. Both the Domains and URLs tables show 100 rows a page.
+
+## Search domains and URLs
+
+Beside the source buttons, the search box narrows the Domains and URLs tables to the sites and pages whose address has what you type. On the URLs tab it also searches the page titles. It searches the rows listed, so on URLs the 2,000 most-cited. The Domains tab's count follows it, and **Export CSV** downloads only what matches. **Clear search** shows every row again.
 
 ## Export CSV
 

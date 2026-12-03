@@ -18750,6 +18750,9 @@
       "other": "その他"
     },
     "page": {
+      "searchPlaceholder": "サイトまたはURLを検索…",
+      "searchNoMatch": "「{query}」に一致する結果はありません",
+      "searchClear": "検索をクリア",
       "noSources": "引用元はまだありません。",
       "columns": {
         "rank": "順位",

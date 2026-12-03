@@ -18362,6 +18362,9 @@
       "other": "Other"
     },
     "page": {
+      "searchPlaceholder": "Search sites or URLs…",
+      "searchNoMatch": "Nothing matches “{query}”",
+      "searchClear": "Clear search",
       "noSources": "No citation sources yet.",
       "columns": {
         "rank": "Rank",
