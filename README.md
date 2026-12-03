@@ -13,7 +13,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/ansvisor/ansvisor?style=for-the-badge&color=f59e0b)](https://github.com/ansvisor/ansvisor/stargazers)
 [![MIT License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[Live demo](#live-demo) · [Cloud](https://app.ansvisor.com/sign-up) · [Run locally](#try-it-locally-in-one-command) · [Self-host](#full-setup) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
+[Website](https://www.ansvisor.com) · [All features](https://www.ansvisor.com/platform) · [Pricing](https://www.ansvisor.com/pricing) · [Live demo](#live-demo) · [Run locally](#try-it-locally-in-one-command) · [Self-host](#full-setup) · [Docs](https://docs.ansvisor.com) · [MCP server](https://docs.ansvisor.com/guides/mcp-server) · [Discussions](https://github.com/ansvisor/ansvisor/discussions)
 
 </div>
 
@@ -21,7 +21,7 @@
 
 People now ask ChatGPT and Google AI which product to buy. Ansvisor shows you whether your brand is in those answers, who beats you, which sources the AI trusts, and what to change. Agents draft the fixes. You approve what goes live.
 
-Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www.ansvisor.com/).
+Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www.ansvisor.com/) and [compare the plans](https://www.ansvisor.com/pricing) to find the right one for your team.
 
 > ⭐ **Star the repo** to follow new releases. It also helps other teams find Ansvisor.
 
@@ -34,17 +34,17 @@ Explore a sample brand with real-looking data, no card needed:
 
 The demo workspace opens after sign-up. Anything that would run tracking or use AI shows you the plans instead.
 
-Want a quick look at your own brand first? Get a [free AI Visibility Report Card](https://www.ansvisor.com/free-ai-visibility-report).
-
 ## What you can do
 
-- **Track prompts** — Run the questions your customers ask on every AI platform, every day. See visibility, mentions, citations and your position for each one.
-- **Beat competitors** — Compare your share of voice with competitors and find the sources that cite them but not you.
+- **[Track prompts](https://www.ansvisor.com/features/prompt-monitoring-volumes)** — Run the questions your customers ask on every AI platform, every day. See visibility, mentions, citations and your position for each one.
+- **[Beat competitors](https://www.ansvisor.com/features/competitor-tracking-benchmarking)** — Compare your share of voice with competitors and find the [sources that cite them](https://www.ansvisor.com/features/citations-monitoring) but not you.
 - **Act on it** — The [Action Center](https://www.ansvisor.com/features/ai-search-actions-kpis-action-center) turns changes into a short list of prioritized actions, and **History** measures what each finished action did.
 - **Write and fix pages** — The [Content Agent](https://www.ansvisor.com/features/agentic-content-editor) drafts and fixes pages from your prompts, fan-out queries and cited pages, checked against your brand facts.
 - **Ask Chat or run agents** — Ask questions about your data in Chat, or save an agent that runs on a schedule. Nothing changes until you approve it.
 - **Measure revenue** — [AI Traffic Analytics](https://www.ansvisor.com/features/ai-traffic-analytics) connects AI answers with visits, conversions and revenue on your site.
 - **Use it from Claude or ChatGPT** — The [MCP server](https://docs.ansvisor.com/guides/mcp-server) lets Claude, ChatGPT, Cursor and other clients read your data and create drafts.
+
+[Explore all features →](https://www.ansvisor.com/platform) · [See pricing →](https://www.ansvisor.com/pricing)
 
 <table>
   <tr>
@@ -63,7 +63,7 @@ Screens from a sample brand.
 
 | Tracked today | Coming soon |
 | --- | --- |
-| ChatGPT · ChatGPT Shopping · Google AI Overviews · Google AI Mode · Gemini · Claude · Grok · Perplexity · Microsoft Copilot · Bing AI Mode · Meta AI · Naver · ERNIE | DeepSeek |
+| [ChatGPT](https://www.ansvisor.com/features/chatgpt-visibility-tracker) · [ChatGPT Shopping](https://www.ansvisor.com/features/ai-shopping-analytics) · [Google AI Overviews](https://www.ansvisor.com/features/google-ai-overviews-rank-tracker) · [Google AI Mode](https://www.ansvisor.com/features/google-ai-mode-visibility-tracker) · [Gemini](https://www.ansvisor.com/features/gemini-visibility-tracker) · [Claude](https://www.ansvisor.com/features/claude-ai-visibility-tracker) · [Grok](https://www.ansvisor.com/features/grok-visibility-tracker) · [Perplexity](https://www.ansvisor.com/features/perplexity-visibility-tracker) · [Microsoft Copilot](https://www.ansvisor.com/features/microsoft-copilot-visibility-tracker) · [Bing AI Mode](https://www.ansvisor.com/features/bing-ai-mode-visibility-tracker) · [Meta AI](https://www.ansvisor.com/features/meta-ai-visibility-tracker) · [Naver](https://www.ansvisor.com/features/naver-ai-visibility-tracker) · [ERNIE](https://www.ansvisor.com/features/ernie-visibility-tracker) | [DeepSeek](https://www.ansvisor.com/features/deepseek-visibility-tracker) |
 
 ## Why open source?
 
@@ -94,7 +94,7 @@ It starts a local database with a sample brand, runs the app and prints the logi
 
 ### Full setup
 
-The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up). To run it yourself, follow the steps below.
+The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up): [see the plans and pricing](https://www.ansvisor.com/pricing). To run it yourself, follow the steps below.
 
 ### Prerequisites
 
