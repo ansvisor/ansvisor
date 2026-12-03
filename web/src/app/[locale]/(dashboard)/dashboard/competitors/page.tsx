@@ -87,6 +87,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -1802,6 +1803,9 @@ export default function CompetitorsPage() {
   const [comparisonData, setComparisonData] = useState<CompetitorComparisonData | null>(null);
   const [loading, setLoading] = useState(true);
   const [comparisonLoading, setComparisonLoading] = useState(false);
+  // Whether the scores were read once: until then the cards would say "No
+  // data", unranked, and jump into place when they come.
+  const [comparisonRead, setComparisonRead] = useState(false);
   // The Overview's presets and default (lib/competitors/range.ts): the same
   // period sets the same next goal on both pages.
   const [datePreset, setDatePreset] = useState<DateRangePreset>(COMPETITORS_DEFAULT_RANGE);
@@ -1993,6 +1997,7 @@ export default function CompetitorsPage() {
     // into an unbounded all-time read.
     if (datePreset === 'custom' && (!dateFrom || !dateTo)) {
       setComparisonLoading(false);
+      setComparisonRead(true);
       return;
     }
 
@@ -2004,7 +2009,10 @@ export default function CompetitorsPage() {
     } catch {
       if (requestId === comparisonRequestId.current) toast.error(t('loadError'));
     } finally {
-      if (requestId === comparisonRequestId.current) setComparisonLoading(false);
+      if (requestId === comparisonRequestId.current) {
+        setComparisonLoading(false);
+        setComparisonRead(true);
+      }
     }
   }, [brand, dateFrom, dateParamsReady, datePreset, dateTo, readComparison, t]);
 
@@ -2642,7 +2650,18 @@ export default function CompetitorsPage() {
               )}
             </CardHeader>
             <CardContent>
-              {listedCompetitors.length === 0 ? (
+              {!comparisonRead || (comparisonLoading && !comparisonData) ? (
+                // The scores on their way: a card's place for each, not "No data".
+                <div
+                  data-slot="competitor-grid-loading"
+                  aria-busy="true"
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3"
+                >
+                  {Array.from({ length: Math.min(listedCompetitors.length + 1, 9) }, (_, i) => (
+                    <Skeleton key={i} className="h-16 rounded-lg" />
+                  ))}
+                </div>
+              ) : listedCompetitors.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
                   {t('type.noneOfType')}
                 </p>
