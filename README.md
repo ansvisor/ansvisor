@@ -21,7 +21,7 @@
 
 People now ask ChatGPT and Google AI which product to buy. Ansvisor shows you whether your brand is in those answers, who beats you, which sources the AI trusts, and what to change. Agents draft the fixes. You approve what goes live.
 
-Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www.ansvisor.com/).
+Self-host it for free under the MIT license, or use [Ansvisor Cloud](https://www.ansvisor.com/) and [compare the plans](https://www.ansvisor.com/pricing) to find the right one for your team.
 
 > ⭐ **Star the repo** to follow new releases. It also helps other teams find Ansvisor.
 
@@ -94,7 +94,7 @@ It starts a local database with a sample brand, runs the app and prints the logi
 
 ### Full setup
 
-The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up). To run it yourself, follow the steps below.
+The fastest way to use Ansvisor for your own brand is [Ansvisor Cloud](https://app.ansvisor.com/sign-up): [see the plans and pricing](https://www.ansvisor.com/pricing). To run it yourself, follow the steps below.
 
 ### Prerequisites
 
