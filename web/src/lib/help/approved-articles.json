@@ -879,7 +879,7 @@
         "purchase revenue from ai"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -911,7 +911,7 @@
         },
         {
           "heading": "Send purchase revenue from Google Analytics",
-          "text": "Revenue appears once your Google Analytics property records the **purchase** event with a value and currency, usually through your shop platform's Google Analytics integration or Google Tag Manager. Check **Reports › Monetization** in Google Analytics: if it shows purchase revenue, Ansvisor reads it from the next daily sync on.\n\nWithout it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it asks Chat for these steps."
+          "text": "Revenue appears once your Google Analytics property records the **purchase** event with a value and currency, usually through your shop platform's Google Analytics integration or Google Tag Manager. Check **Reports › Monetization** in Google Analytics: if it shows purchase revenue, Ansvisor reads it from the next daily sync on.\n\nWithout it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it opens Chat with a question about these steps in its box."
         },
         {
           "heading": "Trend and platforms",

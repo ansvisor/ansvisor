@@ -4,7 +4,7 @@ route: /dashboard/traffic
 keywords: [ai referral traffic, ai traffic analytics, ai visits, chatgpt visits, referral trend, ai revenue, revenue from ai, demand from ai]
 synonyms: [traffic from ai, visitors from chatgpt, ai referrals, ai sessions, sales from ai, orders from ai, purchase revenue from ai]
 plan: all
-updated: 2026-11-30
+updated: 2026-12-04
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -73,7 +73,7 @@ AI Overviews and AI Mode visits look like Google organic and aren't included. Vi
 
 Revenue appears once your Google Analytics property records the **purchase** event with a value and currency, usually through your shop platform's Google Analytics integration or Google Tag Manager. Check **Reports › Monetization** in Google Analytics: if it shows purchase revenue, Ansvisor reads it from the next daily sync on.
 
-Without it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it asks Chat for these steps.
+Without it, the first card shows **Demand from AI**, and **Send purchase revenue from Google Analytics** under it opens Chat with a question about these steps in its box.
 
 ## Trend and platforms
 

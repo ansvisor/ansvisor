@@ -134,7 +134,12 @@ function SendPurchasesLink() {
     <button
       type="button"
       data-slot="send-purchases"
-      onClick={() => panel.fill(t('sendPurchasesQuestion'))}
+      // The question in Chat's box, and the panel open on it: filled alone, the
+      // box was out of sight and the link seemed to do nothing.
+      onClick={() => {
+        panel.fill(t('sendPurchasesQuestion'));
+        if (!panel.open) panel.toggle();
+      }}
       className="self-start text-start text-[11px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
     >
       {t('sendPurchases')}
