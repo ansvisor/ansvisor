@@ -17,7 +17,7 @@ import {
   getDashboardNavGroupLabel,
   isNavItemActive,
   navItemHref,
-  shouldShowDashboardNavItem,
+  showsModeSwitch,
   visibleNavChildren,
   visibleNavGroups,
 } from '@/lib/dashboard-navigation';
@@ -46,8 +46,8 @@ import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
-import { ChevronsLeft, ChevronsRight, Crown, LayoutGrid, Lock, Pin, Sparkles } from 'lucide-react';
-import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
+import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
@@ -106,71 +106,6 @@ function handleNavKeys(e: React.KeyboardEvent<HTMLElement>) {
   if (!next) return;
   e.preventDefault();
   next.focus();
-}
-
-/**
- * Workspace and Chat, the two modes (the redesign): two icons, each named on
- * hover. Workspace comes first, as it is where Ansvisor opens unless the
- * person picks Chat (Open Ansvisor in, DEFAULT_OPEN_IN). Workspace opens the
- * person's home among the areas; Chat opens Chat Home. On Settings neither is
- * shown as current: Settings' menu is in their place.
- */
-function ModeSwitch({
-  current,
-  vertical = false,
-}: {
-  current: 'chat' | 'workspace' | null;
-  vertical?: boolean;
-}) {
-  const t = useTranslations('nav');
-  const modes = [
-    {
-      key: 'workspace',
-      href: '/dashboard',
-      icon: LayoutGrid,
-      label: t('modeWorkspace'),
-      active: current === 'workspace',
-    },
-    {
-      key: 'chat',
-      href: CHAT_AGENTIC_HREF,
-      icon: Sparkles,
-      label: t('modeChat'),
-      active: current === 'chat',
-    },
-  ];
-  return (
-    <div
-      role="group"
-      aria-label={t('modes')}
-      className={cn(
-        // No tray: each mode is a plain icon, the chosen one marked as the
-        // menu marks its page (owner, 2026-12-02).
-        'flex shrink-0 items-center gap-0.5',
-        vertical && 'flex-col',
-      )}
-    >
-      {modes.map(({ key, href, icon: Icon, label, active }) => (
-        <HeaderIconAction key={key} label={label}>
-          <Link
-            href={href}
-            prefetch={false}
-            data-mode={key}
-            aria-label={label}
-            aria-current={active ? 'true' : undefined}
-            className={cn(
-              'flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-              active
-                ? 'bg-primary/10 text-primary'
-                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-            )}
-          >
-            <Icon className="h-4 w-4" />
-          </Link>
-        </HeaderIconAction>
-      ))}
-    </div>
-  );
 }
 
 export function Sidebar() {
@@ -251,12 +186,14 @@ export function Sidebar() {
   // Chat and the areas are two modes (the redesign): with the new Chat on, and
   // Chat on this person's menu and plan, the icons at the top switch between
   // them and Chat leaves the areas' list. Otherwise Chat stays an item, as before.
-  const chatItem = nav.flatMap((group) => group.items).find((item) => item.href === CHAT_HREF);
-  const showModes =
-    chatAgentic &&
-    !!chatItem &&
-    shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
-    !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature));
+  const showModes = showsModeSwitch(nav, {
+    brandPrefs,
+    hiddenSections,
+    chatAgentic,
+    canUse,
+    ads,
+    isCloud,
+  });
   const setChatSlot = useChatRailStore((s) => s.setSlot);
   const visibleNav = visibleNavGroups(nav, brandPrefs, hiddenSections, chatAgentic, canUse, ads)
     .map((group) => ({
