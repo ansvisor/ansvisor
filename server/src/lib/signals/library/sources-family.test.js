@@ -13,6 +13,8 @@ const db = vi.hoisted(() => ({
   rules: null,
   own: [],
   calls: [],
+  roles: {},
+  rolesAsked: null,
 }));
 
 vi.mock('../../../config/supabase.js', () => ({
@@ -37,13 +39,21 @@ vi.mock('../../../config/supabase.js', () => ({
     },
   },
 }));
+// A site's role (00579): publication unless a test says otherwise.
+vi.mock('../source-roles.js', () => ({
+  EARNABLE_ROLES: new Set(['publication', 'community', 'social', 'review', 'reference']),
+  readSiteRoles: async (input) => {
+    db.rolesAsked = input;
+    return new Map(input.sites.map((site) => [site, db.roles[site] ?? 'publication']));
+  },
+}));
 vi.mock('../../logger.js', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 
 const { LIBRARY_FAMILIES } = await import('./detect.js');
 
 const NOW = new Date('2026-11-07T05:00:00Z');
 const family = LIBRARY_FAMILIES.find((f) => f.name === 'sources');
-const run = () => family.run({ brandId: 'b1', now: NOW });
+const run = () => family.run({ brandId: 'b1', now: NOW, organizationId: async () => 'org1' });
 const cited = (domain) => ({
   domain,
   owned: false,
@@ -59,6 +69,8 @@ beforeEach(() => {
   db.own = [];
   db.competitors = [{ domain: 'https://www.Rival-Travel.example/' }, { domain: null }];
   db.merged = [];
+  db.roles = {};
+  db.rolesAsked = null;
   db.rpc.mockReset().mockResolvedValue({
     data: [
       cited('rival-travel.example'),
@@ -117,5 +129,33 @@ describe('the sources family', () => {
       columns: 'id, merged_into_id, name, domain, merged_at',
     });
     expect(found.map((f) => f.payload.domain)).toEqual(['other.example']);
+  });
+
+  it('asks the roles of the sites it would raise, on the brand’s organization', async () => {
+    await run();
+    expect(db.rolesAsked).toEqual({ orgId: 'org1', sites: ['guidebook.example'] });
+  });
+
+  it('withdraws a store’s site: being named there is a commercial deal', async () => {
+    db.roles = { 'shop.example': 'commerce' };
+    db.rpc.mockResolvedValue({
+      data: [cited('shop.example'), cited('forum.example')],
+      error: null,
+    });
+    const found = await run();
+    const shop = found.find((f) => f.payload.domain === 'shop.example');
+    expect(shop.withdraw).toBe(true);
+    expect(shop.payload.role).toBe('commerce');
+    const forum = found.find((f) => f.payload.domain === 'forum.example');
+    expect(forum.withdraw).toBeUndefined();
+    expect(forum.overflow).toBeUndefined();
+  });
+
+  it('raises nothing new for a site not known yet, and keeps what it had open', async () => {
+    db.roles = { 'mystery.example': 'unknown' };
+    db.rpc.mockResolvedValue({ data: [cited('mystery.example')], error: null });
+    const [mystery] = await run();
+    expect(mystery.overflow).toBe(true);
+    expect(mystery.withdraw).toBeUndefined();
   });
 });

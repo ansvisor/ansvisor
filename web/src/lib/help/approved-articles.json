@@ -270,7 +270,7 @@
         "findings"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -291,6 +291,10 @@
         {
           "heading": "AI traffic signals",
           "text": "The nightly pass also watches AI Referral Traffic and raises these signals:\n\n- **AI visits fell from … to … week over week**: AI visits over the last 7 whole days fell 40% or more from the 7 before, which had at least 30. It feeds **Recover AI traffic**.\n- **Broken AI links on …**: in the last 7 days, AI visitors landed on a missing page that AI answers cite, or three or more landed on another missing page. It feeds **Fix broken citation targets**.\n- **AI search bots haven't read … that AI answers cite**: needs 30 days of AI-bot data. It feeds **Fix AI crawler accessibility**.\n- **… started sending visitors**: an AI platform sent visits for the first time."
+        },
+        {
+          "heading": "Source signals",
+          "text": "Source signals name a site AI answers cite, such as a forum, a magazine or a review site, where you could be mentioned and aren't, or are mentioned less than others.\n\nThey are raised only for sites you can earn a place on: publications, forums and Q&A sites, social networks, review sites and reference sites. A brand's own site or store, a retailer and a marketplace raise none, because being named there is a commercial deal, not content work. Ansvisor reads what kind of site each one is from its address. A source signal raised earlier for such a site is closed as **Dismissed**, not Resolved, and an action built only from those signals that nobody started is dismissed too."
         }
       ]
     },
