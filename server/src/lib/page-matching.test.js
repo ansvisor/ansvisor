@@ -12,15 +12,25 @@ import {
 } from './page-matching.js';
 
 describe('tokens', () => {
-  it('keeps meaningful words, folds plain plurals and handles any script', () => {
+  it('keeps meaningful words, folds plain plurals and stems long words', () => {
     expect(tokens('The BEST AI rank trackers for 2026')).toEqual(['rank', 'tracker']);
-    expect(tokens('Yapay zekâ görünürlüğü araçları')).toEqual([
-      'yapay',
-      'zekâ',
-      'görünürlüğü',
-      'araçları',
-    ]);
     expect(tokens('class process')).toEqual(['class', 'process']);
+    expect(tokens('Pipeline forecasting')).toEqual(['pipelin', 'forecas']);
+  });
+
+  it('reads any language: accents folded, its filler words dropped, endings cut', () => {
+    expect(tokens('En iyi yapay zekâ görünürlüğü araçları nelerdir?')).toEqual([
+      'yapay',
+      'zeka',
+      'gorunur',
+      'araclar',
+    ]);
+    // A Turkish slug's ASCII and the title's letters match, and so do endings.
+    expect(tokens('ayakkabi-bakimi')).toEqual(tokens('Ayakkabı bakımı'));
+    expect(tokens('Erkek ayakkabıları')).toEqual(tokens('erkek ayakkabılar'));
+    expect(tokens('İSTANBUL')).toEqual(['istanbu']);
+    expect(tokens('Die besten Laufschuhe für Damen')).toEqual(['laufsch', 'damen']);
+    expect(tokens('Comment choisir les meilleures chaussures')).toEqual(['choisir', 'chaussu']);
   });
 });
 
@@ -53,6 +63,18 @@ describe('candidatePages', () => {
 
   it('needs two shared words, so one common word does not pull a page in', () => {
     expect(candidatePages('pricing', pages)).toEqual([]);
+  });
+
+  it('finds a Turkish page for a need worded differently', () => {
+    const turkish = [
+      {
+        url: 'https://example.com.tr/blog/erkek-ayakkabi-bakimi',
+        title: 'Erkek ayakkabı bakımı rehberi',
+      },
+      { url: 'https://example.com.tr/kadin-canta', title: 'Kadın çantaları' },
+    ];
+    const found = candidatePages('Erkek ayakkabılarının bakımı nasıl yapılır?', turkish);
+    expect(found.map((p) => p.url)).toEqual(['https://example.com.tr/blog/erkek-ayakkabi-bakimi']);
   });
 
   it('keeps at most the limit', () => {

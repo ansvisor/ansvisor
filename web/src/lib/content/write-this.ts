@@ -28,13 +28,15 @@ export interface WriteThisStart {
 export function writeThisStart(
   opportunity: Pick<ContentOpportunity, 'id' | 'title' | 'decision' | 'sourceData' | 'brief'>,
   siteType: SiteType,
+  /** A page of the brand's to expand instead of the new page (similarPages), picked in the dialog. */
+  expand: WriteThisPage | null = null,
 ): WriteThisStart {
   const suggested = opportunity.brief?.suggestedTitle?.trim();
   const title = suggested || refreshYears(opportunity.title);
   const pageType =
     opportunityPageType(opportunity.sourceData?.assets?.[0]?.type, siteType) ??
     startPageType({ title }, siteType).pageType;
-  const { page } = opportunityStart(opportunity);
+  const page = opportunityStart(opportunity).page ?? expand;
   if (!page) return { method: 'create', title, pageType, page: null };
   return {
     method: 'optimize',
@@ -42,6 +44,28 @@ export function writeThisStart(
     pageType: detectPageType({ url: page.url, title: page.title }, siteType) ?? pageType,
     page,
   };
+}
+
+export type WriteThisPage = { url: string; title: string | null };
+
+/** The most similar pages Write this offers to expand. */
+export const MAX_SIMILAR_PAGES = 3;
+
+/**
+ * The brand's pages like a new page's topic: the ones the opportunity
+ * weighed and set aside (#2394), with the model's reason, best first. Write
+ * this offers to expand one instead; the opportunity stays as it is (item
+ * 10). None for an opportunity on an existing page.
+ */
+export function similarPages(
+  opportunity: Pick<ContentOpportunity, 'id' | 'decision' | 'sourceData'>,
+): (WriteThisPage & { reason: string | null })[] {
+  if (opportunityStart(opportunity).page) return [];
+  const seen = new Set<string>();
+  return (opportunity.sourceData?.consideredPages ?? [])
+    .filter((p) => p?.url && !seen.has(p.url) && seen.add(p.url))
+    .slice(0, MAX_SIMILAR_PAGES)
+    .map((p) => ({ url: p.url, title: p.title || null, reason: p.reason ?? null }));
 }
 
 /** How many prompts the brief is built from, when the opportunity says. */

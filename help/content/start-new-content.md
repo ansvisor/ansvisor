@@ -4,7 +4,7 @@ route: /dashboard/content/library
 keywords: [new content, create page, optimize page, content agent, import page, page type, site type]
 synonyms: [write a new article, start a draft, new page, improve an existing page]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-04
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -18,7 +18,7 @@ sources: [docs/guides/content-editor.mdx]
 Pick **Create from scratch** to write a new page from:
 
 - a **Content Opportunity**;
-- a **Prompt**. Prompts where AI already names or cites you in the last 30 days aren't listed, as they need no new page;
+- a **Prompt**. Prompts where AI already names or cites you in the last 30 days come last, marked **Already in AI answers**, as they rarely need a new page;
 - a **Topic** that has tracked prompts.
 
 **Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor.

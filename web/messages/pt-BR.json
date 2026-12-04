@@ -12233,8 +12233,8 @@
           "placeholder": "Escolha um prompt monitorado",
           "search": "Pesquisar prompts",
           "empty": "Nenhum prompt monitorado.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} onde a IA já menciona ou cita você nos últimos 30 dias não {count, plural, one {está listado} other {estão listados}}: {count, plural, one {ele não precisa} other {eles não precisam}} de uma nova página.",
-          "allSeen": "A IA já menciona ou cita você em todos os prompts monitorados nos últimos 30 dias."
+          "seenMeta": "Já nas respostas de IA",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} em que a IA já cita ou menciona você nos últimos 30 dias {count, plural, one {aparece} other {aparecem}} no fim da lista."
         },
         "topic": {
           "tab": "Tópico",
@@ -14779,7 +14779,15 @@
       "usageSmall": "Usa menos de <b>1%</b> do seu {trial, select, yes {crédito de IA de teste} other {uso mensal de IA}} · {used} usado até agora",
       "cancel": "Cancelar",
       "confirm": "Escrever este",
-      "pageUnread": "Não foi possível ler {page}, portanto ainda não há alterações a sugerir. \"Enviar para o editor\" inicia a partir do título."
+      "pageUnread": "Não foi possível ler {page}, portanto ainda não há alterações a sugerir. \"Enviar para o editor\" inicia a partir do título.",
+      "similar": {
+        "title": "{count, plural, one {Seu site tem uma página parecida} other {Seu site tem # páginas parecidas}}",
+        "hint": "Amplie uma delas ou escreva a nova página mesmo assim.",
+        "label": "O que escrever",
+        "newPage": "Escrever uma nova página",
+        "newPageHint": "Como a oportunidade sugere",
+        "expand": "Ampliar {page}"
+      }
     },
     "openDraft": "Abrir rascunho",
     "sendToPlan": "Enviar para o Plano",
@@ -17482,6 +17490,7 @@
       "create": "Criar Conteúdo",
       "optimize": "Otimizar Conteúdo",
       "openDraft": "Abrir rascunho",
+      "createAnother": "Novo artigo",
       "createTitle": "Nenhuma resposta menciona ou cita você aqui",
       "createBody": "Nenhuma das {answers, plural, one {# resposta} other {# respostas}} deste período cita sua marca ou seu site. Uma página criada para este prompt oferece aos mecanismos de IA algo seu para usar.",
       "rareTitle": "Mencionado em {pct}% das respostas",

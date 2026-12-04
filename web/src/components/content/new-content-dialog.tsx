@@ -375,8 +375,15 @@ export function NewContentDialog({
     : kind === 'opportunity'
       ? options.opportunities.map((o) => opportunityItem(o, siteType))
       : kind === 'prompt'
-        ? // A prompt the brand is already named in or cited for needs no new page.
-          options.prompts.filter((p) => !p.seen).map((p) => ({ value: p.id, label: p.text }))
+        ? // A prompt the brand is already named in or cited for comes last,
+          // marked: it rarely needs a new page, but the choice is the person's.
+          [...options.prompts.filter((p) => !p.seen), ...options.prompts.filter((p) => p.seen)].map(
+            (p) => ({
+              value: p.id,
+              label: p.text,
+              ...(p.seen ? { meta: t('sources.prompt.seenMeta') } : {}),
+            }),
+          )
         : options.topics.map((topic) => ({
             value: topic.id,
             label: topic.name,
@@ -904,12 +911,7 @@ export function NewContentDialog({
                     <ComboboxContent>
                       <ComboboxInput placeholder={t(`sources.${kind}.search`)} />
                       <ComboboxList>
-                        <ComboboxEmpty>
-                          {/* "All seen" only when nothing is left to list, not on a search miss. */}
-                          {kind === 'prompt' && items.length === 0 && options?.promptsSeen
-                            ? t('sources.prompt.allSeen')
-                            : t(`sources.${kind}.empty`)}
-                        </ComboboxEmpty>
+                        <ComboboxEmpty>{t(`sources.${kind}.empty`)}</ComboboxEmpty>
                         <ComboboxCollection>
                           {(item: PickerItem) => (
                             <ComboboxItem key={item.value} value={item} title={item.label}>

@@ -113,7 +113,7 @@ Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompt
 
 Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.
 
-**Rewrite page** on a new page of an online shop keeps its product cards, or adds them before the FAQ, and brings the FAQ up to 6 questions. Kept blocks stay as they are.
+**Rewrite page** on a new page of an online shop rebuilds its product cards from today's catalog, in the same place, or adds them before the FAQ, and brings the FAQ up to 6 questions. It writes in your brand's voice and standards, even where the old page read otherwise. Other kept blocks stay as they are.
 
 ## Sources
 
@@ -142,7 +142,7 @@ When a draft optimizes a live page brought in by its URL, the passages AI answer
 
 - **History** keeps earlier versions for 90 days: the live page as imported, the page before agent changes, each Mark ready and publish, each Hand off, and the page before a restore. **Restore** makes a new version, so nothing is lost.
 - **Copy HTML** copies the whole page as HTML, HTML blocks and schema included, to paste into your CMS. An article also gets the Article schema Ansvisor adds, with its author.
-- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema.
+- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema. Word and HTML files come styled, with the page's images inside; an image that can't be downloaded stays a link.
 
 With Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs.
 

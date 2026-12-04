@@ -3667,7 +3667,7 @@
         },
         {
           "heading": "Headings and rewrites of new pages",
-          "text": "Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.\n\n**Rewrite page** on a new page of an online shop keeps its product cards, or adds them before the FAQ, and brings the FAQ up to 6 questions. Kept blocks stay as they are."
+          "text": "Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.\n\n**Rewrite page** on a new page of an online shop rebuilds its product cards from today's catalog, in the same place, or adds them before the FAQ, and brings the FAQ up to 6 questions. It writes in your brand's voice and standards, even where the old page read otherwise. Other kept blocks stay as they are."
         },
         {
           "heading": "Sources",
@@ -3683,7 +3683,7 @@
         },
         {
           "heading": "History, Copy HTML and Export",
-          "text": "- **History** keeps earlier versions for 90 days: the live page as imported, the page before agent changes, each Mark ready and publish, each Hand off, and the page before a restore. **Restore** makes a new version, so nothing is lost.\n- **Copy HTML** copies the whole page as HTML, HTML blocks and schema included, to paste into your CMS. An article also gets the Article schema Ansvisor adds, with its author.\n- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema.\n\nWith Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs."
+          "text": "- **History** keeps earlier versions for 90 days: the live page as imported, the page before agent changes, each Mark ready and publish, each Hand off, and the page before a restore. **Restore** makes a new version, so nothing is lost.\n- **Copy HTML** copies the whole page as HTML, HTML blocks and schema included, to paste into your CMS. An article also gets the Article schema Ansvisor adds, with its author.\n- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema. Word and HTML files come styled, with the page's images inside; an image that can't be downloaded stays a link.\n\nWith Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs."
         },
         {
           "heading": "How this content was made",
@@ -4063,7 +4063,7 @@
         },
         {
           "heading": "For a group of prompts",
-          "text": "An opportunity built for a group of prompts also shows:\n\n- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Older opportunities don't have it.\n- **Recommended Assets**: the main piece of work and any supporting ones. Each can go to the Action Center on its own.\n- **Opportunity Basket**: its prompts, and the searches AI engines ran for them.\n- **Why This Score**: demand counts 40%, the visibility gap 30%, the competitor gap 20% and intent 10%, measured over the last 30 days."
+          "text": "An opportunity built for a group of prompts also shows:\n\n- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Pages are found by their words in any language, accents and word endings aside. Older opportunities don't have it.\n- **Recommended Assets**: the main piece of work and any supporting ones. Each can go to the Action Center on its own.\n- **Opportunity Basket**: its prompts, and the searches AI engines ran for them.\n- **Why This Score**: demand counts 40%, the visibility gap 30%, the competitor gap 20% and intent 10%, measured over the last 30 days."
         },
         {
           "heading": "The panel's buttons",
@@ -4071,7 +4071,7 @@
         },
         {
           "heading": "Write this",
-          "text": "**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what will happen and about how much of your monthly AI usage it takes. Then:\n\n1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.\n2. It writes the page from the brief, by your rules and the page type's. For an opportunity on a page you have, it suggests changes to that page instead.\n3. The editor opens and shows the agent at work. You review the page there; when you mark it ready, **Before you publish** shows a free estimate of its Site Audit score. Nothing is published.\n\nYou can stop it from the editor. If the brief can't be built, the agent writes from what there is."
+          "text": "**Write this**, on the panel and in a row's **…** menu, takes an owned opportunity to a page to review in one go. First it says what happens and how much monthly AI usage it takes. Then:\n\n1. The Content Agent builds a brief from the opportunity's prompts, their fan-outs and the pages AI cites for them.\n2. It writes the page from the brief, by your rules and the page type's. On a page you have, it suggests changes instead.\n3. The editor opens and shows the agent at work. When you mark the page ready, **Before you publish** estimates its Site Audit score for free. Nothing is published.\n\nIf your site has pages like a new page's topic, it lists up to three, with why, and asks: **Write a new page** (the default) or **Expand** one. The opportunity stays either way.\n\nYou can stop it from the editor."
         },
         {
           "heading": "The … menu",
@@ -4265,7 +4265,7 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -4273,7 +4273,7 @@
         },
         {
           "heading": "Create a new page",
-          "text": "Pick **Create from scratch** to write a new page from:\n\n- a **Content Opportunity**;\n- a **Prompt**. Prompts where AI already names or cites you in the last 30 days aren't listed, as they need no new page;\n- a **Topic** that has tracked prompts.\n\n**Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor."
+          "text": "Pick **Create from scratch** to write a new page from:\n\n- a **Content Opportunity**;\n- a **Prompt**. Prompts where AI already names or cites you in the last 30 days come last, marked **Already in AI answers**, as they rarely need a new page;\n- a **Topic** that has tracked prompts.\n\n**Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor."
         },
         {
           "heading": "Optimize a page you have",
@@ -4944,7 +4944,7 @@
         "start a draft from a prompt"
       ],
       "plan": "all",
-      "updated": "2026-10-31",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -4956,11 +4956,11 @@
         },
         {
           "heading": "When a draft already exists",
-          "text": "If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** instead. That way you don't start a second page for the same prompt."
+          "text": "If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** first, so you carry on with it. To write a second page for the prompt anyway, click **New article** under it."
         },
         {
           "heading": "The content step in Improve",
-          "text": "**Improve position…** opens the prompt's positions panel. Its **Improve** tab starts with a content step, decided from the answers in the panel's period:\n\n- No answer mentions or cites your brand: **Create content**, to start a new page.\n- Your brand is named in under 20% of the answers, with 5 or more answers: **Optimize content**.\n- Your average position is worse than #3, over 3 or more answers that name you: **Optimize content**.\n- Anything else: no content step.\n\n**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**."
+          "text": "**Improve position…** opens the prompt's positions panel. Its **Improve** tab starts with a content step, decided from the answers in the panel's period:\n\n- No answer mentions or cites your brand: **Create content**, to start a new page.\n- Your brand is named in under 20% of the answers, with 5 or more answers: **Optimize content**.\n- Your average position is worse than #3, over 3 or more answers that name you: **Optimize content**.\n- Anything else: no content step.\n\n**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**, with **New article** (or **Optimize content**) beside it for another page."
         },
         {
           "heading": "How Improve's suggestions are written",
@@ -5381,7 +5381,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -5453,7 +5453,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
         }
       ]
     },
