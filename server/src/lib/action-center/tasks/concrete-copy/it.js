@@ -1,0 +1,230 @@
+/** Concrete tasks' words in Italian (en.js has the keys). */
+export default {
+  'quote.open': '“',
+  'quote.close': '”',
+  'list.separator': ', ',
+  'list.last': ' e ',
+  'subject.more': {
+    one: '{q} e {n} prompt correlato',
+    other: '{q} e {n} prompt correlati',
+  },
+  'engines.any': 'i motori di IA',
+  on: ' su {platforms}',
+  answers: 'Risposte dell’IA a {q}{on}',
+
+  'analyze_competitor_visibility.title':
+    'Scopri dove {competitor} viene citato prima di te per {subject}',
+  'analyze_competitor_visibility.how.open': 'Apri le risposte dell’IA a {q}{on}',
+  'analyze_competitor_visibility.how.mark': 'Segna ogni risposta che cita {competitor} e non te',
+  'analyze_competitor_visibility.how.pages': 'Annota le pagine citate accanto a {competitor}',
+  'analyze_competitor_visibility.doneWhen':
+    'Sai elencare le risposte a {q} che citano {competitor} e non te.',
+
+  'analyze_ai_responses.title': 'Leggi come {engines} rispondono a {subject}',
+  'analyze_ai_responses.how.open': 'Apri ogni risposta a {q}{on}',
+  'analyze_ai_responses.how.brands': 'Annota i brand citati da ogni risposta, in ordine',
+  'analyze_ai_responses.how.pages': 'Annota le pagine che ogni risposta cita come fonte',
+  'analyze_ai_responses.doneWhen':
+    'Sai chi cita ogni risposta a {q} e quali pagine usa come fonte.',
+
+  'analyze_competitor_content.title.rivalPage':
+    'Confronta la pagina citata di {competitor}, {rivalPage}, con la tua per {q}',
+  'analyze_competitor_content.title':
+    'Confronta ciò che {competitor} pubblica su {q} con la tua pagina',
+  'analyze_competitor_content.how.openRivalPage': 'Apri {url}',
+  'analyze_competitor_content.how.openCited':
+    'Apri le pagine che l’IA cita per {competitor} su {q}',
+  'analyze_competitor_content.how.list':
+    'Elenca ciò a cui risponde e la tua pagina no: fatti, confronti, prezzi, FAQ',
+  'analyze_competitor_content.how.keep':
+    'Tieni i tre punti che vale la pena aggiungere alla tua pagina',
+  'analyze_competitor_content.doneWhen': 'Hai tre punti che {competitor} copre e la tua pagina no.',
+
+  'analyze_citations.title': 'Elenca le pagine che l’IA cita per {subject}{cited}',
+  'analyze_citations.how.open': 'Apri le citazioni nelle risposte a {subject}',
+  'analyze_citations.how.whose':
+    'Annota quali pagine citate sono tue, di un concorrente o di terzi',
+  'analyze_citations.how.top': 'Annota cosa tratta la pagina più citata',
+  'analyze_citations.doneWhen':
+    'Sai quali pagine vengono citate, di chi sono e se la tua è tra queste.',
+
+  'identify_content_gaps.title.page': 'Scopri cosa manca a {page} per rispondere a {subject}',
+  'identify_content_gaps.title': 'Scopri cosa manca al tuo sito per rispondere a {subject}',
+  'identify_content_gaps.how.ask':
+    'Poni {q} come farebbe un acquirente e annota le domande che contiene',
+  'identify_content_gaps.how.check.page': 'Verifica a quali di queste risponde {page}',
+  'identify_content_gaps.how.check': 'Verifica a quali rispondono le tue pagine',
+  'identify_content_gaps.how.list':
+    'Elenca quelle a cui nessuna pagina del tuo sito risponde ancora',
+  'identify_content_gaps.doneWhen':
+    'Hai un breve elenco delle domande di {q} a cui il tuo sito non risponde.',
+
+  'optimize_content.pageOnly.title': 'Aggiorna {page} perché l’IA possa citarla',
+  'optimize_content.pageOnly.how.open': 'Apri {url}',
+  'optimize_content.pageOnly.how.answer':
+    'Metti in alto una risposta diretta, in due frasi, alla domanda principale della pagina',
+  'optimize_content.pageOnly.how.faq':
+    'Aggiungi brevi FAQ con le domande che gli acquirenti fanno al riguardo',
+  'optimize_content.pageOnly.how.publish': 'Pubblica la modifica',
+  'optimize_content.pageOnly.doneWhen':
+    '{page} si apre con una risposta diretta e le sue FAQ sono online.',
+  'optimize_content.title.page': 'Aggiorna {page} per rispondere a {subject}',
+  'optimize_content.title': 'Aggiorna la pagina che deve rispondere a {subject}',
+  'optimize_content.how.answer':
+    'Aggiungi una risposta diretta a {q} nel primo paragrafo della pagina',
+  'optimize_content.how.faq':
+    'Aggiungi come brevi FAQ i fatti che le pagine citate riportano e alla tua mancano',
+  'optimize_content.how.compare': 'Spiega chiaramente come ti confronti con {competitor}',
+  'optimize_content.how.publish': 'Pubblica la modifica',
+  'optimize_content.doneWhen.page':
+    '{page} risponde a {q} nel primo paragrafo e la modifica è online.',
+  'optimize_content.doneWhen':
+    'La pagina risponde a {q} nel primo paragrafo e la modifica è online.',
+
+  'refresh_content.title.subject': 'Aggiorna {page} per {subject}',
+  'refresh_content.title': 'Aggiorna {page}',
+  'refresh_content.how.open': 'Apri {url}',
+  'refresh_content.how.facts': 'Aggiorna fatti, prezzi e date non più attuali',
+  'refresh_content.how.answer': 'Aggiungi una risposta diretta a {q}',
+  'refresh_content.how.changes': 'Aggiungi ciò che è cambiato da quando è stata scritta',
+  'refresh_content.how.publish': 'Pubblicala con una nuova data di “aggiornamento”',
+  'refresh_content.doneWhen':
+    '{page} riporta i fatti di quest’anno e una nuova data di “aggiornamento”.',
+
+  'create_content_brief.title.work': 'Prepara il brief di {work}',
+  'create_content_brief.title': 'Prepara il brief di una nuova pagina che risponda a {subject}',
+  'create_content_brief.how.prompt': 'Indica per primo il prompt a cui risponde: {q}',
+  'create_content_brief.how.questions':
+    'Elenca le domande a cui deve rispondere, dalle risposte dell’IA e dalle pagine che citano',
+  'create_content_brief.how.competitor':
+    'Annota cosa trattano le pagine di {competitor}, per trattarlo meglio',
+  'create_content_brief.how.beat': 'Annota le pagine che deve superare',
+  'create_content_brief.doneWhen':
+    'Il brief indica il prompt, le domande a cui rispondere e le pagine da superare.',
+
+  'create_content_draft.title.work': 'Scrivi la bozza di {work}',
+  'create_content_draft.title': 'Scrivi la bozza di una nuova pagina che risponda a {subject}',
+  'create_content_draft.how.brief': 'Scrivi partendo dal brief',
+  'create_content_draft.how.answer': 'Rispondi a {q} nel primo paragrafo',
+  'create_content_draft.how.faq': 'Aggiungi brevi FAQ per le domande correlate',
+  'create_content_draft.doneWhen':
+    'Una bozza risponde a {q} nel primo paragrafo ed è pronta da pubblicare.',
+
+  'strengthen_entity_content.title': 'Fai dire alle tue pagine cosa offri per {subject}',
+  'strengthen_entity_content.where': 'Le tue pagine Chi siamo e di prodotto',
+  'strengthen_entity_content.how.check':
+    'Verifica come le tue pagine Chi siamo e di prodotto descrivono ciò che offri per {q}',
+  'strengthen_entity_content.how.same':
+    'Usa lo stesso nome del brand, la stessa categoria e gli stessi claim su ogni pagina',
+  'strengthen_entity_content.how.facts':
+    'Aggiungi i fatti che le risposte dell’IA ripetono sugli altri e omettono su di te',
+  'strengthen_entity_content.doneWhen':
+    'Le tue pagine Chi siamo e di prodotto dicono cosa offri per {q}, con le stesse parole.',
+
+  'add_internal_links.title': 'Collega {page} da pagine correlate',
+  'add_internal_links.how.find.subject': 'Trova due o tre tue pagine su {subject}',
+  'add_internal_links.how.find': 'Trova due o tre tue pagine sullo stesso argomento',
+  'add_internal_links.how.link':
+    'Aggiungi in ognuna un link a {page}, con parole che dicano a cosa risponde',
+  'add_internal_links.doneWhen': 'Almeno due pagine correlate rimandano a {page}.',
+
+  'publish_content.title.page': 'Pubblica l’aggiornamento di {page}',
+  'publish_content.title.work': 'Pubblica {work}',
+  'publish_content.title': 'Pubblica la pagina che risponde a {subject}',
+  'publish_content.how.publish': 'Pubblica la modifica',
+  'publish_content.how.check': 'Apri la pagina online e verifica che il nuovo testo ci sia',
+  'publish_content.doneWhen.page': '{page} mostra online il nuovo testo.',
+  'publish_content.doneWhen': 'La nuova pagina è online.',
+
+  'validate_ai_visibility.title': 'Verifica che {engines} ti citino per {subject}',
+  'validate_ai_visibility.how.open': 'Dopo le prossime esecuzioni, apri le risposte a {q}',
+  'validate_ai_visibility.how.note': 'Annota su quali piattaforme vieni citato ora',
+  'validate_ai_visibility.doneWhen':
+    'Più risposte a {q} ti citano rispetto a quando l’azione è stata aperta.',
+
+  'validate_competitive_gap.title': 'Verifica il divario con {competitor} per {subject}',
+  'validate_competitive_gap.how.open': 'Dopo le prossime esecuzioni, apri le risposte a {q}',
+  'validate_competitive_gap.how.count':
+    'Conta le risposte che citano {competitor} e quelle che citano te',
+  'validate_competitive_gap.doneWhen': 'Vieni citato in tante risposte a {q} quante {competitor}.',
+
+  'validate_platform_visibility.title.subject': 'Verifica che {platform} ti citi per {subject}',
+  'validate_platform_visibility.title': 'Verifica che {platform} ti citi di nuovo',
+  'validate_platform_visibility.where.subject': 'Risposte di {platform} a {q}',
+  'validate_platform_visibility.how.open':
+    'Dopo le prossime esecuzioni, apri le risposte di {platform}',
+  'validate_platform_visibility.how.note': 'Annota se vieni citato',
+  'validate_platform_visibility.doneWhen.subject':
+    '{platform} ti cita per {q} con la stessa frequenza di prima del calo.',
+  'validate_platform_visibility.doneWhen':
+    '{platform} ti cita con la stessa frequenza di prima del calo.',
+
+  'validate_citations.title': 'Verifica che l’IA citi {page} per {subject}',
+  'validate_citations.how.open':
+    'Dopo le prossime esecuzioni, apri le citazioni nelle risposte a {subject}',
+  'validate_citations.how.look': 'Cerca {page}',
+  'validate_citations.doneWhen': 'Almeno una risposta a {q} cita {page}.',
+
+  'validate_mentions.title': 'Verifica che le risposte a {subject} ti menzionino di nuovo',
+  'validate_mentions.how.open': 'Dopo le prossime esecuzioni, apri le risposte a {q}',
+  'validate_mentions.how.note': 'Annota se vieni citato',
+  'validate_mentions.doneWhen': 'Le risposte a {q} ti citano di nuovo.',
+
+  'measure_action_outcome.title': 'Misura il risultato per {subject}',
+  'measure_action_outcome.how.wait': 'Attendi due settimane di esecuzioni dopo la modifica',
+  'measure_action_outcome.how.compare':
+    'Confronta la tua visibilità su questi prompt con quella all’apertura dell’azione',
+  'measure_action_outcome.doneWhen':
+    'La tua visibilità su questi prompt è più alta di quando l’azione è stata aperta.',
+
+  'analyze_prompt_gap.title': 'Scopri perché manchi dalle risposte a {subject}',
+  'analyze_prompt_gap.how.open': 'Apri le risposte a {q}{on}',
+  'analyze_prompt_gap.how.note': 'Annota i brand e le pagine che citano al posto tuo',
+  'analyze_prompt_gap.doneWhen':
+    'Sai chi citano le risposte a {q} al posto tuo e quali pagine usano come fonte.',
+
+  'map_prompts_to_content.title': 'Scegli la pagina che deve rispondere a {subject}',
+  'map_prompts_to_content.how.search': 'Cerca nel tuo sito le pagine su {q}',
+  'map_prompts_to_content.how.pick':
+    'Scegli quella più vicina alla domanda, o annota che nessuna è adatta',
+  'map_prompts_to_content.doneWhen':
+    'È stata scelta una pagina per rispondere a {q}, oppure ne serve una nuova.',
+
+  'analyze_visibility_change.title': 'Scopri cosa è cambiato nelle risposte a {subject}',
+  'analyze_visibility_change.how.compare':
+    'Confronta le risposte a {q} di questa settimana con quelle della settimana scorsa',
+  'analyze_visibility_change.how.note':
+    'Annota chi è stato aggiunto o è sparito, e quali pagine sono citate ora',
+  'analyze_visibility_change.doneWhen': 'Sai dire cosa è cambiato nelle risposte a {q}, e perché.',
+
+  'analyze_mention_context.title': 'Leggi le risposte a {subject} che hanno smesso di citarti',
+  'analyze_mention_context.how.open': 'Apri le risposte a {q}{on}',
+  'analyze_mention_context.how.note':
+    'Annota chi viene citato al posto tuo e quali pagine sono usate come fonte',
+  'analyze_mention_context.doneWhen': 'Sai chi citano le risposte a {q} al posto tuo.',
+
+  'analyze_platform_gap.title.subject':
+    'Scopri perché {platform} ha smesso di citarti per {subject}',
+  'analyze_platform_gap.title': 'Scopri dove {platform} ha smesso di citarti',
+  'analyze_platform_gap.where.subject': 'Risposte di {platform} a {q}',
+  'analyze_platform_gap.how.open.subject': 'Apri le risposte di {platform} a {q}',
+  'analyze_platform_gap.how.open': 'Apri le risposte di {platform}',
+  'analyze_platform_gap.how.compare':
+    'Confrontale con quelle di un’altra piattaforma che ti cita ancora',
+  'analyze_platform_gap.how.pages': 'Annota le pagine che ognuna usa come fonte',
+  'analyze_platform_gap.doneWhen': 'Sai quali pagine {platform} usa come fonte al posto delle tue.',
+
+  'identify_target_pages.title.page': 'Conferma che {page} è la pagina vincente per {subject}',
+  'identify_target_pages.title': 'Trova la tua pagina vincente per {subject}',
+  'identify_target_pages.how.open': 'Apri le citazioni nelle risposte a {subject}',
+  'identify_target_pages.how.find':
+    'Trova quale delle tue pagine è citata, o la più vicina a esserlo',
+  'identify_target_pages.doneWhen': 'Hai l’unica pagina su cui costruire per {q}.',
+
+  'analyze_winning_pages.title':
+    'Scopri cosa hanno in comune le pagine che l’IA cita per {subject}',
+  'analyze_winning_pages.how.open': 'Apri le pagine citate nelle risposte a {subject}',
+  'analyze_winning_pages.how.note':
+    'Annota cosa condividono: una risposta diretta, un elenco, una tabella, una data',
+  'analyze_winning_pages.doneWhen': 'Hai le due o tre cose che le pagine citate hanno in comune.',
+};

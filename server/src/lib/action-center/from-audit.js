@@ -24,6 +24,7 @@ import fixLowScores from './definitions/f01-fix-low-scores.js';
 import { priorityOnCreate } from './priority-data.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 
 export const AUDIT_PAGE_ACTION_KIND = 'audit_page';
@@ -214,10 +215,14 @@ export async function sendAuditToActionCenter(brandId, { auditId, userId }) {
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: AUDIT_PAGE_ACTION_KIND, tasks: fixLowScores.tasks },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

@@ -16,6 +16,7 @@ import { createHash } from 'node:crypto';
 import supabaseAdmin from '../../config/supabase.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
 
@@ -210,10 +211,14 @@ export async function sendMentionsToActionCenter(brandId, { resultIds, excerpts 
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: MENTION_ACTION_KIND, tasks: MENTION_REVIEW_TASKS },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

@@ -500,6 +500,29 @@ describe('writeTasksForAction', () => {
     );
   });
 
+  it("asks for the tasks in the brand's language, English without one", async () => {
+    generateObject.mockResolvedValueOnce(answer([task()]));
+    await writeTasksForAction('a1', { dryRun: true });
+    const english = generateObject.mock.calls[0][0].system;
+    expect(english).toContain('- Write in English. At most 6 tasks.');
+    expect(english).not.toContain('untranslated');
+
+    db.brands[0] = { ...db.brands[0], language: 'tr' };
+    generateObject.mockResolvedValueOnce(answer([task()]));
+    await writeTasksForAction('a1', { dryRun: true });
+    const turkish = generateObject.mock.calls[1][0].system;
+    expect(turkish).toContain('- Write in Turkish.');
+    expect(turkish).not.toContain('Write in English');
+    // The evidence's own words stay as they are: the quality rule looks for them.
+    expect(turkish).toContain('exactly as the evidence gives them, untranslated');
+
+    // A language the app doesn't have: English.
+    db.brands[0] = { ...db.brands[0], language: 'sv' };
+    generateObject.mockResolvedValueOnce(answer([task()]));
+    await writeTasksForAction('a1', { dryRun: true });
+    expect(generateObject.mock.calls[2][0].system).toBe(english);
+  });
+
   it('calls no model when the signals name nothing to work on', async () => {
     db.signals[0].payload = {};
     const result = await writeTasksForAction('a1', { trigger: 'regenerate' });

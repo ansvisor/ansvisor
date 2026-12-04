@@ -19,6 +19,7 @@ import expandTopicVisibility from './definitions/g05-expand-topic-visibility.js'
 import createContentForTopics from './definitions/g16-create-content-for-topics.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
 
@@ -177,12 +178,16 @@ export async function sendTopicOpportunityToActionCenter(topic, { suggestionIds,
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   // An untracked topic's work is a new page: G16's create branch (its
   // optimize branch is a store's category page, AC plan P-7).
   const plan = planTasks(
     { id: TOPIC_OPPORTUNITY_ACTION_KIND, tasks: definition.tasks },
-    { sources, payload: { ...payload, contentExists: false } },
+    { sources, payload: { ...payload, contentExists: false }, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
