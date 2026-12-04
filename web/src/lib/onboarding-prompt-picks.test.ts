@@ -6,6 +6,7 @@ import {
   pickAll,
   pickedCount,
   promptRoom,
+  tipLimit,
   withDefaultPicks,
 } from './onboarding-prompt-picks';
 
@@ -123,5 +124,17 @@ describe('Select all and Clear', () => {
     expect(canPickMore(groups, 50, 0)).toBe(false);
     expect(canPickMore(groups, 50, 1)).toBe(true);
     expect(canPickMore(pickAll(groups, null), null)).toBe(false);
+  });
+});
+
+describe('tipLimit', () => {
+  it("gives the plan's prompt cap once it is read, so a trial's tips say its own", () => {
+    expect(tipLimit({ maxPrompts: 25, used: 0 })).toEqual({ limit: 'known', prompts: 25 });
+    expect(tipLimit({ maxPrompts: 250, used: 40 })).toEqual({ limit: 'known', prompts: 250 });
+  });
+
+  it('names no number while unread or unlimited', () => {
+    expect(tipLimit(null)).toEqual({ limit: 'none', prompts: 0 });
+    expect(tipLimit({ maxPrompts: -1, used: 3 })).toEqual({ limit: 'none', prompts: 0 });
   });
 });

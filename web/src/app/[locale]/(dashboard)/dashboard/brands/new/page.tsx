@@ -26,6 +26,7 @@ import {
   pickAll,
   pickedCount,
   promptRoom,
+  tipLimit,
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
@@ -270,7 +271,7 @@ export default function NewBrandPage() {
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
   useEffect(() => {
-    if (step === 4 && createdBrand && !promptCapacity) {
+    if ((step === 3 || step === 4) && createdBrand && !promptCapacity) {
       getPromptCapacity(createdBrand.id)
         .then(setPromptCapacity)
         .catch(() => {});
@@ -1094,7 +1095,9 @@ export default function NewBrandPage() {
                     <Check className="h-4 w-4 text-foreground shrink-0 mt-0.5" />
                     <div>
                       <p className="text-sm font-medium">{t('step3.tip1Title')}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">{t('step3.tip1Body')}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {t('step3.tip1Body', tipLimit(promptCapacity))}
+                      </p>
                     </div>
                   </div>
                   <div className="flex gap-3">

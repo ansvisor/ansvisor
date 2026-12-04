@@ -122,3 +122,15 @@ export function canPickMore(
       (topicIndex === undefined || i === topicIndex) && group.prompts.some((p) => !p.picked),
   );
 }
+
+/**
+ * The topic tips' values: the plan's prompt cap when it is known and has
+ * one, so a 25-prompt trial isn't told about 50.
+ */
+export function tipLimit(capacity: { maxPrompts: number; used: number } | null | undefined): {
+  limit: 'known' | 'none';
+  prompts: number;
+} {
+  if (!capacity || capacity.maxPrompts === -1) return { limit: 'none', prompts: 0 };
+  return { limit: 'known', prompts: capacity.maxPrompts };
+}

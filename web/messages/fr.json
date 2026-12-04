@@ -234,6 +234,33 @@
     "close": "Fermer",
     "failed": "Impossible de conserver le forfait. Réessayez depuis Paramètres › Facturation."
   },
+  "noCardTrial": {
+    "banner": "Essai gratuit · {days, plural, one {# jour restant} other {# jours restants}} · suivi de {prompts} Prompts sur {engines, select, aio {ChatGPT, Gemini et Google AI Overviews} other {ChatGPT et Gemini}}.",
+    "bannerWarn": "Votre essai gratuit se termine dans {days, plural, one {# jour} other {# jours}} ({date}). Démarrez votre forfait pour continuer le suivi.",
+    "bannerSaved": "Carte enregistrée · Starter démarre le {date}. D'ici là, l'essai suit {prompts} Prompts.",
+    "askAdmin": "Pour démarrer le forfait, demandez à un Administrateur de votre espace de travail.",
+    "startPlan": "Démarrer votre forfait",
+    "dialogTitle": "Démarrer votre forfait",
+    "dialogBody": "Le forfait démarre aujourd'hui et ses limites sont débloquées immédiatement. Vos marques, Prompts et résultats restent tels quels.",
+    "planLabel": "Forfait",
+    "planLimits": "{prompts} Prompts · {platforms} plateformes",
+    "intervalLabel": "Période de facturation",
+    "monthly": "Mensuel",
+    "yearly": "Annuel",
+    "today": "Vous payez ${amount} aujourd'hui.",
+    "todayOffer": "Vous payez ${amount} aujourd'hui : votre premier mois est à -50 % (puis ${full} par mois).",
+    "startNow": "Démarrer {plan} · ${amount} aujourd'hui",
+    "saveCard": "Enregistrer simplement une carte : Starter démarre à la fin de l'essai",
+    "working": "Un instant…",
+    "failed": "Une erreur s'est produite. Réessayez dans un instant.",
+    "paymentFailed": "Le paiement n'a pas abouti. Votre essai continue ; essayez une autre carte.",
+    "limitHow": "Votre essai gratuit suit jusqu'à {prompts} Prompts. Pour suivre celui-ci, mettez en pause un Prompt moins utile ou démarrez votre forfait dès aujourd'hui.",
+    "result": {
+      "started": "Votre forfait a démarré. Ses limites sont débloquées.",
+      "saved": "Carte enregistrée. Starter démarre à la fin de votre essai.",
+      "payment_failed": "Votre carte a été enregistrée, mais le paiement n'a pas abouti. Votre essai continue."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Votre espace de travail est en lecture seule. Vous pouvez le parcourir ; l'ajout, l'exécution et l'IA nécessitent un forfait.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Enregistrement des Prompts...",
       "tipsTitle": "Conseils pour choisir vos sujets",
       "tip1Title": "5 Prompts sont créés par sujet",
-      "tip1Body": "Vous pouvez sélectionner jusqu'à 10 sujets pour un total de 50 Prompts. Vous pourrez en ajouter d'autres à tout moment depuis le tableau de bord.",
+      "tip1Body": "Vous pouvez sélectionner jusqu'à 10 sujets, puis choisir les Prompts à suivre.{limit, select, known { Votre forfait suit jusqu'à {prompts} Prompts.} other {}} Vous pourrez en ajouter d'autres à tout moment depuis le tableau de bord.",
       "tip2Title": "Pensez comme vos clients",
       "tip2Body": "Utilisez les termes que votre audience rechercherait pour trouver des produits ou services similaires aux vôtres.",
       "tip3Title": "Soyez concis",
@@ -562,7 +589,7 @@
     "managePlan": "Gérer votre forfait",
     "start": {
       "title": "Comment souhaitez-vous commencer ?",
-      "intro": "{trial, select, yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin.} other {Choisissez un forfait et ajoutez une carte.}} Résiliez à tout moment. Configurez ensuite votre marque pour lancer son suivi.",
+      "intro": "{trial, select, nocard {L'essai gratuit de {days} jours ne nécessite aucune carte, et rien n'est débité.} yes {Avec l'essai gratuit de {days} jours, vous renseignez une carte et rien n'est débité avant la fin. Résiliez à tout moment.} other {Choisissez un forfait et ajoutez une carte. Résiliez à tout moment.}} Configurez ensuite votre marque pour lancer son suivi.",
       "workspaceName": "Mon espace de travail",
       "workspaceFailed": "Impossible de configurer votre espace de travail. Veuillez réessayer."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Carte requise pour les deux.} other {Carte requise.}}",
     "limitedOffer": "Offre limitée",
     "trialUsed": "L'essai gratuit de cet espace de travail a déjà été utilisé. Achetez maintenant pour démarrer le forfait.",
+    "noCardFree": "Gratuit pendant {days} jours, sans carte",
+    "noCardLimits": "L'essai suit {prompts} Prompts sur {engines, select, aio {ChatGPT, Gemini et Google AI Overviews} other {ChatGPT et Gemini}}. Démarrez {plan} à tout moment pour tout débloquer : {planPrompts} Prompts sur {platforms} plateformes, {planBrands, plural, one {# marque} other {# marques}}.",
+    "noCardNote": "Aucune carte requise pour l'essai gratuit.",
+    "noCardTrustLine": "<part>Aucune carte requise</part> · <part>Rien n'est débité</part>",
+    "noCardWorkEmail": "Utilisez votre adresse e-mail professionnelle pour démarrer l'essai gratuit sans carte.",
     "chooseHowToStart": "Choisissez comment commencer",
     "choosePlan": "Choisissez votre forfait",
     "choice": {
@@ -21950,7 +21982,7 @@
         "looksGood": "Tout est bon",
         "tipsTitle": "Conseils pour choisir vos sujets",
         "tip1Title": "5 prompts sont créés par sujet",
-        "tip1Body": "Vous pouvez sélectionner jusqu'à 10 sujets pour un total de 50 prompts. Vous pourrez en ajouter d'autres à tout moment depuis le tableau de bord.",
+        "tip1Body": "Vous pouvez sélectionner jusqu'à 10 sujets, puis choisir les Prompts à suivre.{limit, select, known { Votre forfait suit jusqu'à {prompts} Prompts.} other {}} Vous pourrez en ajouter d'autres à tout moment depuis le tableau de bord.",
         "tip2Title": "Pensez comme vos clients",
         "tip2Body": "Utilisez des termes que votre audience rechercherait en quête de produits ou services similaires aux vôtres.",
         "tip3Title": "Faites court",

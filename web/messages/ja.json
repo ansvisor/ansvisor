@@ -234,6 +234,33 @@
     "close": "閉じる",
     "failed": "プランを継続できませんでした。「設定」›「請求」からもう一度お試しください。"
   },
+  "noCardTrial": {
+    "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
+    "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
+    "bannerSaved": "カードを保存しました · Starterは{date}に開始します。それまではトライアルで{prompts}件のPromptを追跡します。",
+    "askAdmin": "プランを開始するには、ワークスペースの管理者にお問い合わせください。",
+    "startPlan": "プランを開始",
+    "dialogTitle": "プランを開始",
+    "dialogBody": "プランは本日開始され、上限がすぐに解放されます。ブランド、Prompt、結果はそのまま残ります。",
+    "planLabel": "プラン",
+    "planLimits": "{prompts}件のPrompt · {platforms}プラットフォーム",
+    "intervalLabel": "請求期間",
+    "monthly": "月払い",
+    "yearly": "年払い",
+    "today": "本日のお支払いは${amount}です。",
+    "todayOffer": "本日のお支払いは${amount}です。初月は50%オフ（その後は月額${full}）。",
+    "startNow": "{plan}を開始 · 本日${amount}",
+    "saveCard": "カードを保存するだけ：トライアル終了時にStarterが開始されます",
+    "working": "少々お待ちください…",
+    "failed": "問題が発生しました。しばらくしてからもう一度お試しください。",
+    "paymentFailed": "お支払いが完了しませんでした。トライアルは継続します。別のカードをお試しください。",
+    "limitHow": "無料トライアルでは最大{prompts}件のPromptを追跡できます。このPromptを追跡するには、必要性の低いPromptを一時停止するか、本日プランを開始してください。",
+    "result": {
+      "started": "プランが開始されました。上限が解放されています。",
+      "saved": "カードを保存しました。トライアル終了時にStarterが開始されます。",
+      "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはプランが必要です。",
@@ -500,7 +527,7 @@
       "savingPrompts": "Promptを保存中...",
       "tipsTitle": "トピック選びのヒント",
       "tip1Title": "1つのトピックにつき5つのPromptが作成されます",
-      "tip1Body": "最大10個のトピックを選択して、合計50個のPromptを作成できます。ダッシュボードからいつでも追加可能です。",
+      "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加可能です。",
       "tip2Title": "顧客の視点で考える",
       "tip2Body": "貴社のような商品やサービスを探す際にターゲット層が検索しそうな言葉を使用してください。",
       "tip3Title": "簡潔にまとめる",
@@ -562,7 +589,7 @@
     "managePlan": "プランを管理",
     "start": {
       "title": "どのように開始しますか？",
-      "intro": "{trial, select, yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。} other {プランを選択し、カードを登録してください。}}いつでもキャンセルできます。その後ブランドを設定すると、追跡が開始されます。",
+      "intro": "{trial, select, nocard {{days}日間の無料トライアルはカード不要で、請求は発生しません。} yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。いつでもキャンセルできます。} other {プランを選択し、カードを登録してください。いつでもキャンセルできます。}}その後ブランドを設定すると、追跡が開始されます。",
       "workspaceName": "マイワークスペース",
       "workspaceFailed": "ワークスペースを設定できませんでした。もう一度お試しください。"
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {どちらもクレジットカードが必要です。} other {クレジットカードが必要です。}}",
     "limitedOffer": "期間限定オファー",
     "trialUsed": "このワークスペースの無料トライアルは既に使用されています。プランを開始するには今すぐご購入ください。",
+    "noCardFree": "{days}日間無料、カード不要",
+    "noCardLimits": "トライアルでは{engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡します。いつでも{plan}を開始して、すべてを利用できます：{platforms}プラットフォームで{planPrompts}件のPrompt、{planBrands, plural, other {#ブランド}}。",
+    "noCardNote": "無料トライアルにカードは不要です。",
+    "noCardTrustLine": "<part>カード不要</part> · <part>請求は発生しません</part>",
+    "noCardWorkEmail": "カードなしで無料トライアルを開始するには、仕事用のメールアドレスをご使用ください。",
     "chooseHowToStart": "開始方法を選択",
     "choosePlan": "プランを選択",
     "choice": {
@@ -21939,7 +21971,7 @@
         "looksGood": "完了",
         "tipsTitle": "トピック選択のヒント",
         "tip1Title": "1トピックにつき5個のPromptが作成されます",
-        "tip1Body": "最大10個のトピックを選択でき、合計50個のPromptが作成されます。ダッシュボードからいつでも追加できます。",
+        "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加できます。",
         "tip2Title": "顧客の視点で考える",
         "tip2Body": "自社のような製品やサービスを探す際に、ターゲット層が検索する用語を使用してください。",
         "tip3Title": "簡潔に保つ",

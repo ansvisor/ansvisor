@@ -527,7 +527,7 @@
       "savingPrompts": "Saving prompts...",
       "tipsTitle": "Topic Selection Tips",
       "tip1Title": "5 prompts are created per topic",
-      "tip1Body": "You can select up to 10 topics for a total of 50 prompts. More can be added anytime from the dashboard.",
+      "tip1Body": "You can select up to 10 topics, then pick the prompts to track.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More can be added anytime from the dashboard.",
       "tip2Title": "Think like your customers",
       "tip2Body": "Use terms your audience would search for when looking for products or services like yours.",
       "tip3Title": "Keep it short",
@@ -589,7 +589,7 @@
     "managePlan": "Manage your plan",
     "start": {
       "title": "How do you want to start?",
-      "intro": "{trial, select, yes {With the {days}-day free trial, you add a card and nothing is charged until it ends.} other {Pick a plan and add a card.}} Cancel any time. Then set up your brand, and its tracking starts.",
+      "intro": "{trial, select, nocard {The {days}-day free trial needs no card, and nothing is charged.} yes {With the {days}-day free trial, you add a card and nothing is charged until it ends. Cancel any time.} other {Pick a plan and add a card. Cancel any time.}} Then set up your brand, and its tracking starts.",
       "workspaceName": "My workspace",
       "workspaceFailed": "We couldn't set up your workspace. Please try again."
     },
@@ -21583,7 +21583,7 @@
         "looksGood": "Looks good",
         "tipsTitle": "Topic Selection Tips",
         "tip1Title": "5 prompts are created per topic",
-        "tip1Body": "You can select up to 10 topics for a total of 50 prompts. More can be added anytime from the dashboard.",
+        "tip1Body": "You can select up to 10 topics, then pick the prompts to track.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More can be added anytime from the dashboard.",
         "tip2Title": "Think like your customers",
         "tip2Body": "Use terms your audience would search for when looking for products or services like yours.",
         "tip3Title": "Keep it short",

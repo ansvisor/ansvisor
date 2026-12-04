@@ -234,6 +234,33 @@
     "close": "Zamknij",
     "failed": "Nie udało się zachować planu. Spróbuj ponownie w Ustawienia › Rozliczenia."
   },
+  "noCardTrial": {
+    "banner": "Bezpłatny okres próbny · {days, plural, one {został # dzień} few {zostały # dni} many {zostało # dni} other {zostało # dnia}} · śledzenie {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}.",
+    "bannerWarn": "Twój bezpłatny okres próbny kończy się za {days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} ({date}). Uruchom swój plan, aby nadal śledzić.",
+    "bannerSaved": "Karta zapisana · Starter zaczyna się {date}. Do tego czasu okres próbny śledzi {prompts} Promptów.",
+    "askAdmin": "Aby uruchomić plan, poproś Administratora swojego obszaru roboczego.",
+    "startPlan": "Uruchom swój plan",
+    "dialogTitle": "Uruchom swój plan",
+    "dialogBody": "Plan zaczyna się dziś, a jego limity od razu się odblokowują. Twoje marki, Prompty i wyniki pozostają bez zmian.",
+    "planLabel": "Plan",
+    "planLimits": "Prompty: {prompts} · platformy: {platforms}",
+    "intervalLabel": "Okres rozliczeniowy",
+    "monthly": "Miesięcznie",
+    "yearly": "Rocznie",
+    "today": "Dziś płacisz ${amount}.",
+    "todayOffer": "Dziś płacisz ${amount}: pierwszy miesiąc jest 50% tańszy (potem ${full} miesięcznie).",
+    "startNow": "Uruchom {plan} · dziś ${amount}",
+    "saveCard": "Tylko zapisz kartę: Starter zacznie się po zakończeniu okresu próbnego",
+    "working": "Chwileczkę…",
+    "failed": "Coś poszło nie tak. Spróbuj ponownie za chwilę.",
+    "paymentFailed": "Płatność nie przeszła. Twój okres próbny trwa dalej; spróbuj innej karty.",
+    "limitHow": "Twój bezpłatny okres próbny śledzi maksymalnie {prompts} Promptów. Aby śledzić ten Prompt, wstrzymaj inny, którego potrzebujesz mniej, lub uruchom swój plan już dziś.",
+    "result": {
+      "started": "Twój plan został uruchomiony. Jego limity są odblokowane.",
+      "saved": "Karta zapisana. Starter zacznie się po zakończeniu okresu próbnego.",
+      "payment_failed": "Twoja karta została zapisana, ale płatność nie przeszła. Twój okres próbny trwa dalej."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Twój obszar roboczy jest w trybie tylko do odczytu. Możesz przeglądać dane; dodawanie, uruchamianie oraz AI wymagają planu.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Zapisywanie Prompts...",
       "tipsTitle": "Wskazówki dotyczące wyboru tematów",
       "tip1Title": "Tworzonych jest 5 Prompts na temat",
-      "tip1Body": "Możesz wybrać maksymalnie 10 tematów, co daje łącznie 50 Prompts. Więcej możesz dodać w dowolnym momencie z poziomu panelu.",
+      "tip1Body": "Możesz wybrać maksymalnie 10 tematów, a następnie Prompty do śledzenia.{limit, select, known { Twój plan śledzi maksymalnie {prompts} Promptów.} other {}} Więcej możesz dodać w dowolnym momencie z poziomu panelu.",
       "tip2Title": "Pomyśl jak Twoi klienci",
       "tip2Body": "Używaj terminów, których Twoi odbiorcy użyliby, szukając produktów lub usług takich jak Twoje.",
       "tip3Title": "Zadbaj o zwięzłość",
@@ -562,7 +589,7 @@
     "managePlan": "Zarządzaj swoim planem",
     "start": {
       "title": "Jak chcesz zacząć?",
-      "intro": "{trial, select, yes {W ramach {days}-dniowego bezpłatnego okresu próbnego dodajesz kartę i nic nie zostanie naliczone do jego zakończenia.} other {Wybierz plan i dodaj kartę.}} Możesz anulować w dowolnym momencie. Następnie skonfiguruj swoją markę, a jej śledzenie się rozpocznie.",
+      "intro": "{trial, select, nocard {{days}-dniowy bezpłatny okres próbny nie wymaga karty i nic nie zostanie naliczone.} yes {W ramach {days}-dniowego bezpłatnego okresu próbnego dodajesz kartę i nic nie zostanie naliczone do jego zakończenia. Możesz anulować w dowolnym momencie.} other {Wybierz plan i dodaj kartę. Możesz anulować w dowolnym momencie.}} Następnie skonfiguruj swoją markę, a jej śledzenie się rozpocznie.",
       "workspaceName": "Mój obszar roboczy",
       "workspaceFailed": "Nie udało się skonfigurować Twojego obszaru roboczego. Spróbuj ponownie."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Karta wymagana w obu przypadkach.} other {Karta wymagana.}}",
     "limitedOffer": "Oferta ograniczona czasowo",
     "trialUsed": "Bezpłatny okres próbny tego obszaru roboczego został wykorzystany. Kup teraz, aby aktywować plan.",
+    "noCardFree": "Za darmo przez {days} dni, bez karty",
+    "noCardLimits": "Okres próbny śledzi {prompts} Promptów w {engines, select, aio {ChatGPT, Gemini i Google AI Overviews} other {ChatGPT i Gemini}}. Uruchom {plan} w dowolnym momencie, aby odblokować wszystko: {planPrompts} Promptów na {platforms} platformach, {planBrands, plural, one {# marka} few {# marki} many {# marek} other {# marki}}.",
+    "noCardNote": "Bezpłatny okres próbny nie wymaga karty.",
+    "noCardTrustLine": "<part>Bez karty</part> · <part>Nic nie jest pobierane</part>",
+    "noCardWorkEmail": "Użyj służbowego adresu e-mail, aby rozpocząć bezpłatny okres próbny bez karty.",
     "chooseHowToStart": "Wybierz sposób rozpoczęcia",
     "choosePlan": "Wybierz swój plan",
     "choice": {
@@ -21940,7 +21972,7 @@
         "looksGood": "Wygląda w porządku",
         "tipsTitle": "Wskazówki dotyczące wyboru tematów",
         "tip1Title": "Dla każdego tematu tworzonych jest 5 Promptów",
-        "tip1Body": "Możesz wybrać maksymalnie 10 tematów, co daje łącznie 50 Promptów. Więcej możesz dodać w każdej chwili z poziomu panelu.",
+        "tip1Body": "Możesz wybrać maksymalnie 10 tematów, a następnie Prompty do śledzenia.{limit, select, known { Twój plan śledzi maksymalnie {prompts} Promptów.} other {}} Więcej możesz dodać w każdej chwili z poziomu panelu.",
         "tip2Title": "Pomyśl jak Twoi klienci",
         "tip2Body": "Używaj terminów, które Twoi odbiorcy wpisywaliby, szukając produktów lub usług takich jak Twoje.",
         "tip3Title": "Zadbaj o zwięzłość",
