@@ -31,7 +31,10 @@ export function chargeToday(planId: StartPlan, interval: StartInterval): number 
 
 /** Dollars after the messages' "$": whole dollars bare, anything else to the cent. */
 export function dollars(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(2);
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 /**

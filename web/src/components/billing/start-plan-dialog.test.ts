@@ -20,5 +20,6 @@ describe('dollars', () => {
   it('shows whole dollars bare and anything else to the cent', () => {
     expect(dollars(49)).toBe('49');
     expect(dollars(24.5)).toBe('24.50');
+    expect(dollars(2390)).toBe('2,390');
   });
 });
