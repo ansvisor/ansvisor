@@ -184,6 +184,8 @@ export const NO_CARD_TRIAL = {
   growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'] as readonly string[],
 } as const;
 
+const isTrialOrActive = (status: unknown) => status === 'trialing' || status === 'active';
+
 /**
  * The plan while a free trial runs without a card: NO_CARD_TRIAL's limits,
  * never more than the plan's own; started from Growth, it also tracks
@@ -197,7 +199,9 @@ export function applyNoCardTrial(
     no_card_trial_plan?: unknown;
   } | null,
 ): Plan {
-  if (row?.subscription_status !== 'trialing' || row.trial_without_card !== true) return plan;
+  // The flag decides, set back to false only once the plan is paid for: a
+  // trial without a card read active (a $0 invoice's event) is still one.
+  if (row?.trial_without_card !== true || !isTrialOrActive(row.subscription_status)) return plan;
   const cap = (own: number, most: number) => (own === -1 ? most : Math.min(own, most));
   return {
     ...plan,

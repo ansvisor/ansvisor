@@ -19,6 +19,11 @@ describe('applyNoCardTrial', () => {
     expect(plan.limits.maxPlatforms).toBe(3);
   });
 
+  it('keeps the trial limits when a $0 invoice left it reading active', () => {
+    const plan = applyNoCardTrial(PLANS.starter, { ...trial, subscription_status: 'active' });
+    expect(plan.limits.maxPrompts).toBe(25);
+  });
+
   it('leaves every other organization its plan', () => {
     expect(applyNoCardTrial(PLANS.starter, { subscription_status: 'active' })).toBe(PLANS.starter);
     expect(applyNoCardTrial(PLANS.growth, null)).toBe(PLANS.growth);

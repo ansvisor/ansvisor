@@ -202,7 +202,9 @@ export function applyTopUps(plan, topUps) {
  * keeps its own: its trials are a deal's, with its budget.
  */
 export function applyTrialAiBudget(plan, org) {
-  if (org?.subscription_status !== 'trialing' || org.plan === 'enterprise') return plan;
+  // A trial without a card is one while its flag is on (00582), even read active.
+  const trialing = org?.subscription_status === 'trialing' || org?.trial_without_card === true;
+  if (!trialing || org.plan === 'enterprise') return plan;
   const budget = plan.limits.improveMonthlyBudgetUsd ?? -1;
   if (budget === -1) return plan;
   return {
