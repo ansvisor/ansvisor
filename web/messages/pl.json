@@ -18869,6 +18869,7 @@
       "you": "Ty",
       "via": "przez {place}",
       "absent": "Nie ma Cię na tej półce",
+      "absentMentioned": "Wymienieni w odpowiedzi, ale nie na półce",
       "ideas": {
         "label": "Pomysły, nie produkty",
         "next": "Poradnik na ten temat może wprowadzić Twoje produkty do tej odpowiedzi.",

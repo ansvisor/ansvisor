@@ -4,8 +4,8 @@ route: /dashboard/shopping
 keywords: [product visibility, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-04
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,7 +31,7 @@ A second row of tabs holds its views, as on the Mentions tab:
 
 ## Reading a shelf
 
-Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter.
+Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter.
 
 ## Shelves of ideas, and what's counted
 
