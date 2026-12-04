@@ -212,6 +212,27 @@ const escapeHtml = (value: string) =>
 /** A value for an attribute in double quotes: its quotes escaped too. */
 const escapeAttribute = (value: string) => escapeHtml(value).replace(/"/g, '&quot;');
 
+/**
+ * The exported page's own look, so it reads as a page when opened or
+ * previewed: a readable column, headings, bordered tables, and the product
+ * cards' grid and pictures sized (their own inline styles still win).
+ */
+const HTML_STYLE = [
+  'body{margin:0 auto;max-width:760px;padding:32px 20px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937}',
+  'h1,h2,h3{color:#111827;line-height:1.25}',
+  'h1{font-size:2em;margin:0 0 .6em}',
+  'h2{font-size:1.5em;margin:1.6em 0 .5em}',
+  'h3{font-size:1.2em;margin:1.3em 0 .4em}',
+  'a{color:#2563eb}',
+  'img{max-width:100%;height:auto}',
+  'table{border-collapse:collapse;width:100%;margin:1em 0}',
+  'th,td{border:1px solid #d1d5db;padding:8px 10px;text-align:start;vertical-align:top}',
+  'th{background:#f3f4f6}',
+  'blockquote{margin:1em 0;padding-inline-start:1em;border-inline-start:3px solid #d1d5db;color:#4b5563}',
+  '.ansvisor-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:1em 0}',
+  '.ansvisor-product{display:block;text-decoration:none;color:inherit}',
+].join('');
+
 /** Export HTML: Copy HTML's page as a document of its own, titled. */
 export function draftHtmlDocument(
   title: string,
@@ -233,6 +254,8 @@ export function draftHtmlDocument(
     ...(head?.reviewer
       ? [`<meta name="reviewed-by" content="${escapeAttribute(head.reviewer)}">`]
       : []),
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<style>${HTML_STYLE}</style>`,
     '</head>',
     '<body>',
     html.trim(),
@@ -362,10 +385,16 @@ export function docxBlocks(m: Docx, blocks: DraftBlock[]): DocxChild[] {
                 : { bullet: { level: block.level } }),
             }),
           ];
-        case 'table':
+        case 'table': {
+          // Even columns across the text width, fixed: without widths Google
+          // Docs, Pages and LibreOffice collapse the columns to a sliver.
+          const columns = Math.max(1, ...block.rows.map((row) => row.cells.length));
+          const column = Math.floor(TABLE_WIDTH / columns);
           return [
             new m.Table({
-              width: { size: 100, type: m.WidthType.PERCENTAGE },
+              width: { size: column * columns, type: m.WidthType.DXA },
+              columnWidths: Array.from({ length: columns }, () => column),
+              layout: m.TableLayoutType.FIXED,
               rows: block.rows.map(
                 (row) =>
                   new m.TableRow({
@@ -373,21 +402,60 @@ export function docxBlocks(m: Docx, blocks: DraftBlock[]): DocxChild[] {
                     children: row.cells.map(
                       (cell) =>
                         new m.TableCell({
+                          width: { size: column, type: m.WidthType.DXA },
+                          margins: { top: 60, bottom: 60, left: 100, right: 100 },
+                          ...(row.header ? { shading: { fill: 'F3F4F6' } } : {}),
                           children: [
-                            new m.Paragraph({ children: children(cell, { bold: row.header }) }),
+                            new m.Paragraph({
+                              spacing: { after: 0 },
+                              children: children(cell, { bold: row.header }),
+                            }),
                           ],
                         }),
                     ),
                   }),
               ),
             }),
+            // A table's last row and the next paragraph never touch.
+            new m.Paragraph({ spacing: { after: 0 }, children: [] }),
           ];
+        }
         case 'html':
           return content(block.blocks);
       }
     });
   return content(blocks);
 }
+
+/** A table's width in twips: the text width of an A4 or Letter page with 1" margins. */
+const TABLE_WIDTH = 9000;
+
+/**
+ * The document's look: a readable body (11 pt, space after each paragraph)
+ * and bold, sized headings with room above them. Without it Word falls back
+ * to its own Normal and the library's thin coloured headings.
+ */
+const DOCX_STYLES = {
+  default: {
+    document: {
+      run: { font: 'Calibri', size: 22, color: '1F2937' },
+      paragraph: { spacing: { after: 160, line: 276 } },
+    },
+    title: { run: { font: 'Calibri', size: 40, bold: true, color: '111827' } },
+    heading1: {
+      run: { font: 'Calibri', size: 36, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 240, after: 160 } },
+    },
+    heading2: {
+      run: { font: 'Calibri', size: 28, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 320, after: 120 } },
+    },
+    heading3: {
+      run: { font: 'Calibri', size: 24, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 240, after: 80 } },
+    },
+  },
+};
 
 /**
  * A Word document of sections, each starting on a page of its own, with the
@@ -407,6 +475,7 @@ export function docxDocument(
   ];
   return new m.Document({
     title,
+    styles: DOCX_STYLES,
     ...(author ? { creator: author, lastModifiedBy: author } : {}),
     numbering: {
       config: [
