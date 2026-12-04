@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-02
+updated: 2026-12-04
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -130,7 +130,7 @@ If the draft can't start, for example when the month's AI usage is spent, the to
 
 ## Filters and date range
 
-The date range sits at the right of the tabs: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.
+The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.
 
 Under the tabs, each filter is a button showing its choice, such as **Region: All**:
 
