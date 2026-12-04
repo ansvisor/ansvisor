@@ -14752,7 +14752,15 @@
       "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨",
       "cancel": "취소",
       "confirm": "작성하기",
-      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다."
+      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다.",
+      "similar": {
+        "title": "{count, plural, other {사이트에 비슷한 페이지가 #개 있습니다}}",
+        "hint": "그중 하나를 보강하거나 새 페이지를 작성하세요.",
+        "label": "작성할 내용",
+        "newPage": "새 페이지 작성",
+        "newPageHint": "기회가 제안한 대로",
+        "expand": "{page} 보강"
+      }
     },
     "openDraft": "초안 열기",
     "sendToPlan": "Plan으로 보내기",

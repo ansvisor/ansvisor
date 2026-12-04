@@ -14777,7 +14777,15 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Annulla",
       "confirm": "Scrivi questo",
-      "pageUnread": "Impossibile leggere {page}, quindi non ci sono ancora modifiche da suggerire. \"Invia all'editor\" avvia la stesura a partire dal titolo."
+      "pageUnread": "Impossibile leggere {page}, quindi non ci sono ancora modifiche da suggerire. \"Invia all'editor\" avvia la stesura a partire dal titolo.",
+      "similar": {
+        "title": "{count, plural, one {Il tuo sito ha una pagina simile} other {Il tuo sito ha # pagine simili}}",
+        "hint": "Amplia una di esse o scrivi comunque la nuova pagina.",
+        "label": "Cosa scrivere",
+        "newPage": "Scrivi una nuova pagina",
+        "newPageHint": "Come suggerisce l'opportunità",
+        "expand": "Amplia {page}"
+      }
     },
     "openDraft": "Apri bozza",
     "sendToPlan": "Invia al Piano",

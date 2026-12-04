@@ -14781,7 +14781,15 @@
       "usageSmall": "Verbraucht weniger als <b>1%</b> Ihres {trial, select, yes {Test-KI-Guthabens} other {monatlichen KI-Guthabens}} · Bisher {used} verbraucht",
       "cancel": "Abbrechen",
       "confirm": "Dies schreiben",
-      "pageUnread": "{page} konnte nicht gelesen werden, daher können noch keine Änderungen vorgeschlagen werden. „An Editor senden“ startet anhand des Titels."
+      "pageUnread": "{page} konnte nicht gelesen werden, daher können noch keine Änderungen vorgeschlagen werden. „An Editor senden“ startet anhand des Titels.",
+      "similar": {
+        "title": "{count, plural, one {Ihre Website hat eine ähnliche Seite} other {Ihre Website hat # ähnliche Seiten}}",
+        "hint": "Erweitern Sie eine davon oder schreiben Sie trotzdem die neue Seite.",
+        "label": "Was geschrieben wird",
+        "newPage": "Neue Seite schreiben",
+        "newPageHint": "Wie die Chance vorschlägt",
+        "expand": "{page} erweitern"
+      }
     },
     "openDraft": "Entwurf öffnen",
     "sendToPlan": "An Plan senden",

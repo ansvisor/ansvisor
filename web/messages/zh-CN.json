@@ -14725,7 +14725,15 @@
       "usageSmall": "消耗不足 <b>1%</b> 的{trial, select, yes {试用 AI 额度} other {每月 AI 用量}} · 目前已用 {used}",
       "cancel": "取消",
       "confirm": "开始撰写",
-      "pageUnread": "无法读取 {page}，因此目前暂无修改建议。“发送至编辑器”将根据其标题从头开始创作。"
+      "pageUnread": "无法读取 {page}，因此目前暂无修改建议。“发送至编辑器”将根据其标题从头开始创作。",
+      "similar": {
+        "title": "{count, plural, other {您的网站已有 # 个类似页面}}",
+        "hint": "扩充其中一个，或仍然撰写新页面。",
+        "label": "要写什么",
+        "newPage": "撰写新页面",
+        "newPageHint": "按机会的建议",
+        "expand": "扩充 {page}"
+      }
     },
     "openDraft": "打开草稿",
     "sendToPlan": "发送至计划",
