@@ -19250,7 +19250,8 @@
       "europe": "Avrupa",
       "sourceLabel": "ChatGPT'nin ürün kaynağı:",
       "sourceUs": "OpenAI ürün dizini · Shopify aracılığıyla",
-      "sourceEurope": "Google Shopping · Merchant Center aracılığıyla"
+      "sourceEurope": "Google Shopping · Merchant Center aracılığıyla",
+      "outside": "ABD ve Avrupa dışında Ansvisor, ChatGPT'nin gösterdiği ürünleri takip eder; ancak bu pazarlar için bağlanacak bir ürün kaynağı henüz yok: ChatGPT ürünlerini ABD'de OpenAI'ın dizininden, Avrupa'da Google Shopping'den alır."
     },
     "noBrandTitle": "Marka seçilmedi",
     "noBrandDescription": "Alışveriş kartı analizlerini görmek için bir marka seçin veya oluşturun.",

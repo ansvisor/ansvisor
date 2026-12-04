@@ -19233,7 +19233,8 @@
       "europe": "유럽",
       "sourceLabel": "ChatGPT의 제품 소스:",
       "sourceUs": "OpenAI 제품 색인 · Shopify 연동",
-      "sourceEurope": "Google Shopping · Merchant Center 연동"
+      "sourceEurope": "Google Shopping · Merchant Center 연동",
+      "outside": "미국과 유럽 밖에서도 Ansvisor는 ChatGPT가 보여 주는 상품을 추적하지만, 이 시장에서 연결할 상품 소스는 아직 없습니다. ChatGPT는 미국에서는 OpenAI 인덱스에서, 유럽에서는 Google Shopping에서 상품을 가져옵니다."
     },
     "noBrandTitle": "선택된 브랜드 없음",
     "noBrandDescription": "쇼핑 카드 분석을 확인하려면 브랜드를 선택하거나 생성하세요.",
