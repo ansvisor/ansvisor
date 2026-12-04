@@ -270,6 +270,11 @@ export default async function DashboardLayout({ children }: { children: React.Re
   }
 
   const planId = toPlanId(org?.plan);
+  // A free trial without a card (00582): its flag decides, as a $0 invoice's
+  // event could leave it reading active.
+  const noCardTrial =
+    org?.trial_without_card === true &&
+    (subscriptionStatus === 'trialing' || subscriptionStatus === 'active');
 
   // Effective API-model allowlist for the client (null = all allowed).
   // Enterprise orgs can be switched on per customer via
@@ -358,12 +363,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
         subscriptionStatus={subscriptionStatus}
         planEndsAt={org?.cancel_at_period_end ? (org.subscription_ends_at as string | null) : null}
         trialEndsAt={
-          subscriptionStatus === 'trialing'
+          subscriptionStatus === 'trialing' || noCardTrial
             ? ((org?.subscription_ends_at as string | null) ?? null)
             : null
         }
         workspaceName={(org?.name as string | null) ?? null}
-        noCardTrial={subscriptionStatus === 'trialing' && org?.trial_without_card === true}
+        noCardTrial={noCardTrial}
         trialCardSaved={Boolean(org?.no_card_trial_card_at)}
       >
         <RoleProvider role={role}>

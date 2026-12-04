@@ -177,7 +177,7 @@ async function growthNoCardTrial(
     .eq('id', orgId)
     .maybeSingle();
   return (
-    data?.subscription_status === 'trialing' &&
+    (data?.subscription_status === 'trialing' || data?.subscription_status === 'active') &&
     data.trial_without_card === true &&
     data.no_card_trial_plan === 'growth'
   );

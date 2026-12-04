@@ -10,6 +10,12 @@ describe('reconciledUpdate', () => {
     expect(reconciledUpdate({ status: 'trialing', metadata: {} })).toBeNull();
   });
 
+  it('puts a trial read active by its $0 invoice back to trialing', () => {
+    expect(reconciledUpdate({ status: 'trialing', metadata: {} }, 'active')).toEqual({
+      subscription_status: 'trialing',
+    });
+  });
+
   it('ends a canceled one as the webhook would: read-only on Starter', () => {
     expect(reconciledUpdate({ status: 'canceled', metadata: {} })).toEqual({
       subscription_status: 'canceled',
