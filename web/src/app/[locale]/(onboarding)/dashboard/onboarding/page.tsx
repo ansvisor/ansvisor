@@ -124,6 +124,7 @@ import {
   defaultPickCount,
   pickedCount,
   promptRoom,
+  tipLimit,
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
@@ -569,7 +570,7 @@ export default function OnboardingPage() {
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
   useEffect(() => {
-    if (step === 4 && createdBrand && !promptCapacity) {
+    if ((step === 3 || step === 4) && createdBrand && !promptCapacity) {
       getPromptCapacity(createdBrand.id)
         .then(setPromptCapacity)
         .catch(() => {});
@@ -1817,7 +1818,7 @@ export default function OnboardingPage() {
                       <div>
                         <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body')}
+                          {tSetup('setup.tip1Body', tipLimit(promptCapacity))}
                         </p>
                       </div>
                     </div>
@@ -2216,7 +2217,7 @@ export default function OnboardingPage() {
                   className="mx-auto max-w-xl text-sm text-balance text-muted-foreground"
                 >
                   {tStart('intro', {
-                    trial: trialOffered ? 'yes' : 'no',
+                    trial: trialOffered ? (noCard ? 'nocard' : 'yes') : 'no',
                     days: trialDays ?? 0,
                   })}
                 </p>

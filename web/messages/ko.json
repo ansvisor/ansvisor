@@ -234,6 +234,33 @@
     "close": "닫기",
     "failed": "플랜을 유지할 수 없습니다. 설정 › 결제에서 다시 시도해 주세요."
   },
+  "noCardTrial": {
+    "banner": "무료 체험 · {days, plural, other {#일}} 남음 · {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개 추적 중",
+    "bannerWarn": "무료 체험이 {days, plural, other {#일}} 후({date})에 종료됩니다. 계속 추적하려면 플랜을 시작하세요.",
+    "bannerSaved": "카드 저장됨 · Starter는 {date}에 시작됩니다. 그때까지 체험에서 Prompt {prompts}개를 추적합니다.",
+    "askAdmin": "플랜을 시작하려면 워크스페이스 관리자에게 문의하세요.",
+    "startPlan": "플랜 시작하기",
+    "dialogTitle": "플랜 시작하기",
+    "dialogBody": "플랜은 오늘 시작되며 한도가 즉시 열립니다. 브랜드, Prompt, 결과는 그대로 유지됩니다.",
+    "planLabel": "플랜",
+    "planLimits": "Prompt {prompts}개 · 플랫폼 {platforms}개",
+    "intervalLabel": "결제 주기",
+    "monthly": "월간",
+    "yearly": "연간",
+    "today": "오늘 결제 금액: ${amount}",
+    "todayOffer": "오늘 결제 금액: ${amount}. 첫 달 50% 할인(이후 월 ${full}).",
+    "startNow": "{plan} 시작하기 · 오늘 ${amount}",
+    "saveCard": "카드만 저장: 체험이 끝나면 Starter가 시작됩니다",
+    "working": "잠시만 기다려 주세요…",
+    "failed": "문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+    "paymentFailed": "결제가 처리되지 않았습니다. 체험은 계속됩니다. 다른 카드로 시도해 주세요.",
+    "limitHow": "무료 체험에서는 Prompt를 최대 {prompts}개까지 추적합니다. 이 Prompt를 추적하려면 덜 필요한 Prompt를 일시 중지하거나 오늘 플랜을 시작하세요.",
+    "result": {
+      "started": "플랜이 시작되었습니다. 한도가 열렸습니다.",
+      "saved": "카드가 저장되었습니다. 체험이 끝나면 Starter가 시작됩니다.",
+      "payment_failed": "카드는 저장되었지만 결제가 처리되지 않았습니다. 체험은 계속됩니다."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 플랜이 필요합니다.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Prompt 저장 중...",
       "tipsTitle": "토픽 선택 팁",
       "tip1Title": "토픽당 5개의 Prompt가 생성됩니다",
-      "tip1Body": "토픽을 최대 10개까지 선택하여 총 50개의 Prompt를 만들 수 있습니다. 대시보드에서 언제든지 더 추가할 수 있습니다.",
+      "tip1Body": "토픽을 최대 10개까지 선택한 다음 추적할 Prompt를 고를 수 있습니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 대시보드에서 언제든지 더 추가할 수 있습니다.",
       "tip2Title": "고객의 관점에서 생각해 보세요",
       "tip2Body": "고객이 귀사와 같은 제품이나 서비스를 찾을 때 검색할 만한 검색어를 사용하세요.",
       "tip3Title": "간결하게 작성하세요",
@@ -562,7 +589,7 @@
     "managePlan": "플랜 관리",
     "start": {
       "title": "어떻게 시작하시겠습니까?",
-      "intro": "{trial, select, yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다.} other {플랜을 선택하고 카드를 등록하세요.}} 언제든지 취소할 수 있습니다. 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
+      "intro": "{trial, select, nocard {{days}일 무료 체험은 카드가 필요 없으며 요금이 청구되지 않습니다.} yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다. 언제든지 취소할 수 있습니다.} other {플랜을 선택하고 카드를 등록하세요. 언제든지 취소할 수 있습니다.}} 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
       "workspaceName": "내 워크스페이스",
       "workspaceFailed": "워크스페이스를 설정하지 못했습니다. 다시 시도해 주세요."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {둘 다 카드 등록이 필요합니다.} other {카드 등록이 필요합니다.}}",
     "limitedOffer": "한정 혜택",
     "trialUsed": "이 워크스페이스의 무료 체험이 이미 사용되었습니다. 플랜을 시작하려면 지금 구매하세요.",
+    "noCardFree": "{days}일 무료, 카드 불필요",
+    "noCardLimits": "체험에서는 {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개를 추적합니다. 언제든 {plan} 플랜을 시작해 모두 이용하세요: 플랫폼 {platforms}개에서 Prompt {planPrompts}개, {planBrands, plural, other {브랜드 #개}}.",
+    "noCardNote": "무료 체험에는 카드가 필요하지 않습니다.",
+    "noCardTrustLine": "<part>카드 불필요</part> · <part>요금 청구 없음</part>",
+    "noCardWorkEmail": "카드 없이 무료 체험을 시작하려면 업무용 이메일 주소를 사용하세요.",
     "chooseHowToStart": "시작 방법 선택",
     "choosePlan": "플랜 선택하기",
     "choice": {
@@ -21922,7 +21954,7 @@
         "looksGood": "좋습니다",
         "tipsTitle": "주제 선택 팁",
         "tip1Title": "주제당 5개의 Prompt가 생성됩니다",
-        "tip1Body": "최대 10개의 주제를 선택하여 총 50개의 Prompt를 만들 수 있습니다. 대시보드에서 언제든지 더 추가할 수 있습니다.",
+        "tip1Body": "토픽을 최대 10개까지 선택한 다음 추적할 Prompt를 고를 수 있습니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 대시보드에서 언제든지 더 추가할 수 있습니다.",
         "tip2Title": "고객의 관점에서 생각하세요",
         "tip2Body": "귀사와 같은 제품이나 서비스를 찾을 때 잠재 고객이 검색할 만한 용어를 사용하세요.",
         "tip3Title": "간결하게 유지하세요",

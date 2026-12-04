@@ -234,6 +234,33 @@
     "close": "关闭",
     "failed": "无法保留方案。请前往“设置 › 账单”重试。"
   },
+  "noCardTrial": {
+    "banner": "免费试用 · 剩余 {days, plural, other {# 天}} · 正在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。",
+    "bannerWarn": "您的免费试用将在 {days, plural, other {# 天}}后（{date}）结束。开始方案即可继续跟踪。",
+    "bannerSaved": "卡片已保存 · Starter 将于 {date} 开始。在此之前，试用将跟踪 {prompts} 个 Prompt。",
+    "askAdmin": "如需开始方案，请联系工作区管理员。",
+    "startPlan": "开始您的方案",
+    "dialogTitle": "开始您的方案",
+    "dialogBody": "方案今天开始，其额度立即开放。您的品牌、Prompt 和结果保持不变。",
+    "planLabel": "方案",
+    "planLimits": "{prompts} 个 Prompt · {platforms} 个平台",
+    "intervalLabel": "计费周期",
+    "monthly": "按月付费",
+    "yearly": "按年付费",
+    "today": "您今天需支付 ${amount}。",
+    "todayOffer": "您今天需支付 ${amount}：首月享 5 折优惠（之后每月 ${full}）。",
+    "startNow": "开始 {plan} · 今天支付 ${amount}",
+    "saveCard": "仅保存卡片：试用结束后开始 Starter",
+    "working": "请稍候…",
+    "failed": "出了点问题。请稍后重试。",
+    "paymentFailed": "付款未成功。您的试用将继续；请换一张卡重试。",
+    "limitHow": "您的免费试用最多跟踪 {prompts} 个 Prompt。如需跟踪此 Prompt，请暂停一个不太需要的 Prompt，或今天就开始您的方案。",
+    "result": {
+      "started": "您的方案已开始，其额度已开放。",
+      "saved": "卡片已保存。试用结束后将开始 Starter。",
+      "payment_failed": "您的卡片已保存，但付款未成功。您的试用将继续。"
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "您的工作区处于只读状态。您可以浏览内容；添加、运行和使用 AI 功能需要有效方案。",
@@ -500,7 +527,7 @@
       "savingPrompts": "正在保存 Prompt...",
       "tipsTitle": "主题选择提示",
       "tip1Title": "每个主题将创建 5 个 Prompt",
-      "tip1Body": "最多可选择 10 个主题，共计 50 个 Prompt。您可以随时在控制面板中添加更多。",
+      "tip1Body": "最多可选择 10 个主题，然后选择要跟踪的 Prompt。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}您可以随时在控制面板中添加更多。",
       "tip2Title": "像客户一样思考",
       "tip2Body": "使用受众在寻找与您类似的产品或服务时会搜索的词汇。",
       "tip3Title": "保持简短",
@@ -562,7 +589,7 @@
     "managePlan": "管理您的方案",
     "start": {
       "title": "您想如何开始？",
-      "intro": "{trial, select, yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。} other {选择方案并绑定卡片。}}随时可以取消。然后设置您的品牌，即可启动跟踪。",
+      "intro": "{trial, select, nocard {{days} 天免费试用无需绑定卡片，也不会扣费。} yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。随时可以取消。} other {选择方案并绑定卡片。随时可以取消。}}然后设置您的品牌，即可启动跟踪。",
       "workspaceName": "我的工作区",
       "workspaceFailed": "未能设置您的工作区。请重试。"
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {两者均需绑定银行卡。} other {需要绑定银行卡。}}",
     "limitedOffer": "限时优惠",
     "trialUsed": "该工作区的免费试用已用完。立即购买以开启方案。",
+    "noCardFree": "免费 {days} 天，无需绑卡",
+    "noCardLimits": "试用期间在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。随时开始 {plan} 即可解锁全部内容：在 {platforms} 个平台上跟踪 {planPrompts} 个 Prompt，{planBrands, plural, other {# 个品牌}}。",
+    "noCardNote": "免费试用无需绑定卡片。",
+    "noCardTrustLine": "<part>无需绑卡</part> · <part>不会扣费</part>",
+    "noCardWorkEmail": "使用您的工作邮箱地址，无需绑卡即可开始免费试用。",
     "chooseHowToStart": "选择开始方式",
     "choosePlan": "选择您的方案",
     "choice": {
@@ -21895,7 +21927,7 @@
         "looksGood": "看起来不错",
         "tipsTitle": "主题选择提示",
         "tip1Title": "每个主题创建 5 个 Prompt",
-        "tip1Body": "您最多可以选择 10 个主题，共计 50 个 Prompts。您可以随时从仪表板添加更多内容。",
+        "tip1Body": "最多可选择 10 个主题，然后选择要跟踪的 Prompt。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}您可以随时在控制面板中添加更多。",
         "tip2Title": "像您的客户一样思考",
         "tip2Body": "使用受众在寻找与您类似的产品或服务时会搜索的字词。",
         "tip3Title": "保持简短",

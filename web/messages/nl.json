@@ -234,6 +234,33 @@
     "close": "Sluiten",
     "failed": "Kon het abonnement niet behouden. Probeer het opnieuw via Instellingen › Facturering."
   },
+  "noCardTrial": {
+    "banner": "Gratis proefperiode · nog {days, plural, one {# dag} other {# dagen}} · {prompts} Prompts gevolgd op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}.",
+    "bannerWarn": "Uw gratis proefperiode eindigt over {days, plural, one {# dag} other {# dagen}} ({date}). Start uw abonnement om te blijven volgen.",
+    "bannerSaved": "Betaalkaart opgeslagen · Starter begint op {date}. Tot dan volgt de proefperiode {prompts} Prompts.",
+    "askAdmin": "Vraag een Beheerder van uw werkruimte om het abonnement te starten.",
+    "startPlan": "Uw abonnement starten",
+    "dialogTitle": "Uw abonnement starten",
+    "dialogBody": "Het abonnement begint vandaag en de limieten worden direct vrijgegeven. Uw merken, Prompts en resultaten blijven zoals ze zijn.",
+    "planLabel": "Abonnement",
+    "planLimits": "{prompts} Prompts · {platforms} platforms",
+    "intervalLabel": "Factureringsperiode",
+    "monthly": "Maandelijks",
+    "yearly": "Jaarlijks",
+    "today": "U betaalt vandaag ${amount}.",
+    "todayOffer": "U betaalt vandaag ${amount}: u krijgt 50% korting op uw eerste maand (daarna ${full} per maand).",
+    "startNow": "{plan} starten · vandaag ${amount}",
+    "saveCard": "Alleen een betaalkaart opslaan: Starter begint wanneer de proefperiode afloopt",
+    "working": "Een ogenblik…",
+    "failed": "Er ging iets mis. Probeer het zo opnieuw.",
+    "paymentFailed": "De betaling is niet gelukt. Uw proefperiode loopt door; probeer een andere betaalkaart.",
+    "limitHow": "Uw gratis proefperiode volgt maximaal {prompts} Prompts. Om deze te volgen, pauzeert u een Prompt die u minder nodig hebt of start u vandaag uw abonnement.",
+    "result": {
+      "started": "Uw abonnement is gestart. De limieten zijn vrijgegeven.",
+      "saved": "Betaalkaart opgeslagen. Starter begint wanneer uw proefperiode afloopt.",
+      "payment_failed": "Uw betaalkaart is opgeslagen, maar de betaling is niet gelukt. Uw proefperiode loopt door."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Uw werkruimte is alleen-lezen. U kunt rondkijken; toevoegen, uitvoeren en AI vereisen een abonnement.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Prompts opslaan...",
       "tipsTitle": "Tips voor het selecteren van onderwerpen",
       "tip1Title": "Er worden 5 prompts per onderwerp gemaakt",
-      "tip1Body": "U kunt maximaal 10 onderwerpen selecteren voor een totaal van 50 prompts. Meer kunnen op elk moment worden toegevoegd vanuit het dashboard.",
+      "tip1Body": "U kunt maximaal 10 onderwerpen selecteren en daarna de Prompts kiezen die u wilt volgen.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer kunnen op elk moment worden toegevoegd vanuit het dashboard.",
       "tip2Title": "Denk als uw klanten",
       "tip2Body": "Gebruik termen die uw doelgroep zou zoeken bij het vinden van producten of diensten zoals die van u.",
       "tip3Title": "Houd het kort",
@@ -562,7 +589,7 @@
     "managePlan": "Uw abonnement beheren",
     "start": {
       "title": "Hoe wilt u starten?",
-      "intro": "{trial, select, yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt.} other {Kies een abonnement en voeg een betaalkaart toe.}} Altijd opzegbaar. Stel vervolgens uw merk in en het volgen begint.",
+      "intro": "{trial, select, nocard {Voor de gratis proefperiode van {days} dagen is geen betaalkaart nodig en wordt er niets in rekening gebracht.} yes {Bij de gratis proefperiode van {days} dagen voegt u een betaalkaart toe en wordt er niets in rekening gebracht tot deze afloopt. Altijd opzegbaar.} other {Kies een abonnement en voeg een betaalkaart toe. Altijd opzegbaar.}} Stel vervolgens uw merk in en het volgen begint.",
       "workspaceName": "Mijn werkruimte",
       "workspaceFailed": "We konden uw werkruimte niet instellen. Probeer het opnieuw."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Betaalkaart vereist voor beide.} other {Betaalkaart vereist.}}",
     "limitedOffer": "Tijdelijk aanbod",
     "trialUsed": "De gratis proefperiode van deze werkruimte is al gebruikt. Koop nu om het abonnement te starten.",
+    "noCardFree": "{days} dagen gratis, geen betaalkaart nodig",
+    "noCardLimits": "De proefperiode volgt {prompts} Prompts op {engines, select, aio {ChatGPT, Gemini en Google AI Overviews} other {ChatGPT en Gemini}}. Start {plan} wanneer u wilt om alles vrij te geven: {planPrompts} Prompts op {platforms} platforms, {planBrands, plural, one {# merk} other {# merken}}.",
+    "noCardNote": "Geen betaalkaart nodig voor de gratis proefperiode.",
+    "noCardTrustLine": "<part>Geen betaalkaart nodig</part> · <part>Er wordt niets in rekening gebracht</part>",
+    "noCardWorkEmail": "Gebruik uw zakelijke e-mailadres om de gratis proefperiode zonder betaalkaart te starten.",
     "chooseHowToStart": "Kies hoe u wilt starten",
     "choosePlan": "Kies uw abonnement",
     "choice": {
@@ -21947,7 +21979,7 @@
         "looksGood": "Ziet er goed uit",
         "tipsTitle": "Tips voor onderwerpselectie",
         "tip1Title": "Er worden 5 prompts per onderwerp gemaakt",
-        "tip1Body": "U kunt maximaal 10 onderwerpen selecteren voor een totaal van 50 prompts. U kunt er later altijd meer toevoegen via het dashboard.",
+        "tip1Body": "U kunt maximaal 10 onderwerpen selecteren en daarna de Prompts kiezen die u wilt volgen.{limit, select, known { Uw abonnement volgt maximaal {prompts} Prompts.} other {}} Meer kunnen op elk moment worden toegevoegd vanuit het dashboard.",
         "tip2Title": "Denk zoals uw klanten",
         "tip2Body": "Gebruik termen waarop uw doelgroep zou zoeken wanneer ze op zoek zijn naar producten of diensten zoals die van u.",
         "tip3Title": "Houd het kort",

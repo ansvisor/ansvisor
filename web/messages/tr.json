@@ -234,6 +234,33 @@
     "close": "Kapat",
     "failed": "Plan korunamadı. Ayarlar › Faturalandırma bölümünden tekrar deneyin."
   },
+  "noCardTrial": {
+    "banner": "Ücretsiz deneme · {days, plural, one {# gün} other {# gün}} kaldı · {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip ediliyor.",
+    "bannerWarn": "Ücretsiz denemeniz {days, plural, one {# gün} other {# gün}} içinde ({date}) sona eriyor. Takibe devam etmek için planınızı başlatın.",
+    "bannerSaved": "Kart kaydedildi · Starter {date} tarihinde başlıyor. O zamana kadar deneme {prompts} Prompt takip eder.",
+    "askAdmin": "Planı başlatmak için çalışma alanınızın bir Admin'ine başvurun.",
+    "startPlan": "Planınızı başlatın",
+    "dialogTitle": "Planınızı başlatın",
+    "dialogBody": "Plan bugün başlar ve limitleri hemen açılır. Markalarınız, Prompt'larınız ve sonuçlarınız olduğu gibi kalır.",
+    "planLabel": "Plan",
+    "planLimits": "{prompts} Prompt · {platforms} platform",
+    "intervalLabel": "Faturalandırma dönemi",
+    "monthly": "Aylık",
+    "yearly": "Yıllık",
+    "today": "Bugün ${amount} ödersiniz.",
+    "todayOffer": "Bugün ${amount} ödersiniz: ilk ayınız %50 indirimli (sonrasında ayda ${full}).",
+    "startNow": "{plan} planını başlatın · bugün ${amount}",
+    "saveCard": "Yalnızca kart kaydedin: Starter, deneme bitince başlar",
+    "working": "Bir saniye…",
+    "failed": "Bir sorun oluştu. Biraz sonra tekrar deneyin.",
+    "paymentFailed": "Ödeme gerçekleşmedi. Denemeniz devam ediyor; başka bir kart deneyin.",
+    "limitHow": "Ücretsiz denemeniz en fazla {prompts} Prompt takip eder. Bunu takip etmek için daha az ihtiyaç duyduğunuz bir Prompt'u duraklatın ya da planınızı bugün başlatın.",
+    "result": {
+      "started": "Planınız başladı. Limitleri açıldı.",
+      "saved": "Kart kaydedildi. Starter, denemeniz bitince başlar.",
+      "payment_failed": "Kartınız kaydedildi ancak ödeme gerçekleşmedi. Denemeniz devam ediyor."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Çalışma alanınız salt okunur durumda. İçeriğe göz atabilirsiniz; ekleme, çalıştırma ve AI için bir plan gerekir.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Prompt'lar kaydediliyor...",
       "tipsTitle": "Konu Seçimi İpuçları",
       "tip1Title": "Konu başına 5 Prompt oluşturulur",
-      "tip1Body": "Toplam 50 Prompt için en fazla 10 konu seçebilirsiniz. Panodan dilediğiniz zaman daha fazlasını ekleyebilirsiniz.",
+      "tip1Body": "En fazla 10 konu seçebilir, ardından takip edilecek Prompt'ları belirleyebilirsiniz.{limit, select, known { Planınız en fazla {prompts} Prompt takip eder.} other {}} Panodan dilediğiniz zaman daha fazlasını ekleyebilirsiniz.",
       "tip2Title": "Müşterileriniz gibi düşünün",
       "tip2Body": "Hedef kitlenizin sizinkine benzer ürün veya hizmetleri ararken kullanacağı terimleri kullanın.",
       "tip3Title": "Kısa tutun",
@@ -562,7 +589,7 @@
     "managePlan": "Planınızı yönetin",
     "start": {
       "title": "Nasıl başlamak istersiniz?",
-      "intro": "{trial, select, yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz.} other {Bir plan seçin ve bir kart ekleyin.}} İstediğiniz zaman iptal edin. Ardından markanızı kurun ve takibi başlasın.",
+      "intro": "{trial, select, nocard {{days} günlük ücretsiz deneme kart gerektirmez ve hiçbir ücret alınmaz.} yes {{days} günlük ücretsiz denemede bir kart eklersiniz ve deneme süresi bitene kadar hiçbir ücret alınmaz. İstediğiniz zaman iptal edin.} other {Bir plan seçin ve bir kart ekleyin. İstediğiniz zaman iptal edin.}} Ardından markanızı kurun ve takibi başlasın.",
       "workspaceName": "Çalışma alanım",
       "workspaceFailed": "Çalışma alanınız kurulamadı. Lütfen tekrar deneyin."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Her ikisi için de kart gereklidir.} other {Kart gereklidir.}}",
     "limitedOffer": "Sınırlı teklif",
     "trialUsed": "Bu çalışma alanının ücretsiz deneme süresi kullanıldı. Planı başlatmak için şimdi satın alın.",
+    "noCardFree": "{days} gün ücretsiz, kart gerekmez",
+    "noCardLimits": "Deneme, {engines, select, aio {ChatGPT, Gemini ve Google AI Overviews} other {ChatGPT ve Gemini}} üzerinde {prompts} Prompt takip eder. Tümünün kilidini açmak için {plan} planını istediğiniz zaman başlatın: {platforms} platformda {planPrompts} Prompt, {planBrands, plural, one {# marka} other {# marka}}.",
+    "noCardNote": "Ücretsiz deneme için kart gerekmez.",
+    "noCardTrustLine": "<part>Kart gerekmez</part> · <part>Hiçbir ücret alınmaz</part>",
+    "noCardWorkEmail": "Ücretsiz denemeyi kartsız başlatmak için iş e-posta adresinizi kullanın.",
     "chooseHowToStart": "Nasıl başlayacağınızı seçin",
     "choosePlan": "Planınızı Seçin",
     "choice": {
@@ -21939,7 +21971,7 @@
         "looksGood": "İyi görünüyor",
         "tipsTitle": "Konu Seçimi İpuçları",
         "tip1Title": "Konu başına 5 Prompt oluşturulur",
-        "tip1Body": "Toplam 50 Prompt için en fazla 10 konu seçebilirsiniz. Kontrol panelinden dilediğiniz zaman daha fazlasını ekleyebilirsiniz.",
+        "tip1Body": "En fazla 10 konu seçebilir, ardından takip edilecek Prompt'ları belirleyebilirsiniz.{limit, select, known { Planınız en fazla {prompts} Prompt takip eder.} other {}} Kontrol panelinden dilediğiniz zaman daha fazlasını ekleyebilirsiniz.",
         "tip2Title": "Müşterileriniz gibi düşünün",
         "tip2Body": "Kitlenizin sizinkine benzer ürün veya hizmetleri ararken kullanacağı terimleri tercih edin.",
         "tip3Title": "Kısa tutun",

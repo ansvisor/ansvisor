@@ -234,6 +234,33 @@
     "close": "Cerrar",
     "failed": "No se pudo mantener el plan. Inténtelo de nuevo desde Configuración › Facturación."
   },
+  "noCardTrial": {
+    "banner": "Prueba gratuita · {days, plural, one {queda # día} other {quedan # días}} · monitorizando {prompts} Prompts en {engines, select, aio {ChatGPT, Gemini y Google AI Overviews} other {ChatGPT y Gemini}}.",
+    "bannerWarn": "Su prueba gratuita termina en {days, plural, one {# día} other {# días}} ({date}). Inicie su plan para seguir monitorizando.",
+    "bannerSaved": "Tarjeta guardada · Starter comienza el {date}. Hasta entonces, la prueba monitoriza {prompts} Prompts.",
+    "askAdmin": "Para iniciar el plan, pídalo a un Administrador de su espacio de trabajo.",
+    "startPlan": "Iniciar su plan",
+    "dialogTitle": "Iniciar su plan",
+    "dialogBody": "El plan comienza hoy y sus límites se desbloquean al instante. Sus marcas, Prompts y resultados se mantienen como están.",
+    "planLabel": "Plan",
+    "planLimits": "{prompts} Prompts · {platforms} plataformas",
+    "intervalLabel": "Periodo de facturación",
+    "monthly": "Mensual",
+    "yearly": "Anual",
+    "today": "Hoy paga ${amount}.",
+    "todayOffer": "Hoy paga ${amount}: su primer mes tiene un 50 % de descuento (después, ${full} al mes).",
+    "startNow": "Iniciar {plan} · ${amount} hoy",
+    "saveCard": "Solo guardar una tarjeta: Starter comienza cuando termine la prueba",
+    "working": "Un momento…",
+    "failed": "Algo salió mal. Inténtelo de nuevo en un momento.",
+    "paymentFailed": "El pago no se completó. Su prueba continúa; pruebe con otra tarjeta.",
+    "limitHow": "Su prueba gratuita monitoriza hasta {prompts} Prompts. Para monitorizar este, pause un Prompt que necesite menos o inicie su plan hoy.",
+    "result": {
+      "started": "Su plan ha comenzado. Sus límites están desbloqueados.",
+      "saved": "Tarjeta guardada. Starter comenzará cuando termine su prueba.",
+      "payment_failed": "Su tarjeta se guardó, pero el pago no se completó. Su prueba continúa."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Su espacio de trabajo es de solo lectura. Puede explorar; añadir, ejecutar y usar IA requieren un plan.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Guardando Prompts...",
       "tipsTitle": "Consejos para la selección de temas",
       "tip1Title": "Se crean 5 Prompts por tema",
-      "tip1Body": "Puede seleccionar hasta 10 temas para un total de 50 Prompts. Podrá añadir más en cualquier momento desde el panel.",
+      "tip1Body": "Puede seleccionar hasta 10 temas y luego elegir los Prompts que desea monitorizar.{limit, select, known { Su plan monitoriza hasta {prompts} Prompts.} other {}} Podrá añadir más en cualquier momento desde el panel.",
       "tip2Title": "Piense como sus clientes",
       "tip2Body": "Utilice términos que su audiencia buscaría al buscar productos o servicios como los suyos.",
       "tip3Title": "Sea breve",
@@ -562,7 +589,7 @@
     "managePlan": "Gestionar su plan",
     "start": {
       "title": "¿Cómo desea empezar?",
-      "intro": "{trial, select, yes {Con la prueba gratuita de {days} días, añade una tarjeta y no se le cobrará nada hasta que finalice.} other {Elija un plan y añada una tarjeta.}} Cancele en cualquier momento. Después configure su marca y comenzará su seguimiento.",
+      "intro": "{trial, select, nocard {La prueba gratuita de {days} días no requiere tarjeta y no se le cobra nada.} yes {Con la prueba gratuita de {days} días, añade una tarjeta y no se le cobrará nada hasta que finalice. Cancele en cualquier momento.} other {Elija un plan y añada una tarjeta. Cancele en cualquier momento.}} Después configure su marca y comenzará su seguimiento.",
       "workspaceName": "Mi espacio de trabajo",
       "workspaceFailed": "No pudimos configurar su espacio de trabajo. Inténtelo de nuevo."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Se requiere tarjeta para ambos.} other {Se requiere tarjeta.}}",
     "limitedOffer": "Oferta limitada",
     "trialUsed": "La prueba gratuita de este espacio de trabajo ya se ha utilizado. Compre ahora para iniciar el plan.",
+    "noCardFree": "Gratis durante {days} días, sin tarjeta",
+    "noCardLimits": "La prueba monitoriza {prompts} Prompts en {engines, select, aio {ChatGPT, Gemini y Google AI Overviews} other {ChatGPT y Gemini}}. Inicie {plan} cuando quiera para desbloquearlo todo: {planPrompts} Prompts en {platforms} plataformas, {planBrands, plural, one {# marca} other {# marcas}}.",
+    "noCardNote": "No se necesita tarjeta para la prueba gratuita.",
+    "noCardTrustLine": "<part>Sin tarjeta</part> · <part>No se cobra nada</part>",
+    "noCardWorkEmail": "Use su dirección de correo electrónico del trabajo para iniciar la prueba gratuita sin tarjeta.",
     "chooseHowToStart": "Elija cómo empezar",
     "choosePlan": "Elija su plan",
     "choice": {
@@ -21945,7 +21977,7 @@
         "looksGood": "Se ve bien",
         "tipsTitle": "Consejos para la selección de temas",
         "tip1Title": "Se crean 5 Prompts por tema",
-        "tip1Body": "Puede seleccionar hasta 10 temas para un total de 50 Prompts. Puede añadir más en cualquier momento desde el panel.",
+        "tip1Body": "Puede seleccionar hasta 10 temas y luego elegir los Prompts que desea monitorizar.{limit, select, known { Su plan monitoriza hasta {prompts} Prompts.} other {}} Podrá añadir más en cualquier momento desde el panel.",
         "tip2Title": "Piense como sus clientes",
         "tip2Body": "Utilice términos que su audiencia buscaría al buscar productos o servicios como los suyos.",
         "tip3Title": "Sea breve",

@@ -234,6 +234,33 @@
     "close": "Schließen",
     "failed": "Tarif konnte nicht beibehalten werden. Versuchen Sie es unter Einstellungen › Abrechnung erneut."
   },
+  "noCardTrial": {
+    "banner": "Kostenlose Testversion · noch {days, plural, one {# Tag} other {# Tage}} · {prompts} Prompts werden auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}} getrackt.",
+    "bannerWarn": "Ihre kostenlose Testversion endet in {days, plural, one {# Tag} other {# Tagen}} ({date}). Starten Sie Ihren Tarif, um weiter zu tracken.",
+    "bannerSaved": "Karte gespeichert · Starter beginnt am {date}. Bis dahin trackt die Testversion {prompts} Prompts.",
+    "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um den Tarif zu starten.",
+    "startPlan": "Tarif starten",
+    "dialogTitle": "Tarif starten",
+    "dialogBody": "Der Tarif beginnt heute und seine Limits werden sofort freigeschaltet. Ihre Marken, Prompts und Ergebnisse bleiben unverändert.",
+    "planLabel": "Tarif",
+    "planLimits": "{prompts} Prompts · {platforms} Plattformen",
+    "intervalLabel": "Abrechnungszeitraum",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "today": "Sie zahlen heute ${amount}.",
+    "todayOffer": "Sie zahlen heute ${amount}: Ihr erster Monat ist 50 % günstiger (danach ${full} pro Monat).",
+    "startNow": "{plan} starten · heute ${amount}",
+    "saveCard": "Nur Karte speichern: Starter beginnt, wenn die Testversion endet",
+    "working": "Einen Moment…",
+    "failed": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal.",
+    "paymentFailed": "Die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter; versuchen Sie es mit einer anderen Karte.",
+    "limitHow": "Ihre kostenlose Testversion trackt bis zu {prompts} Prompts. Um diesen zu tracken, pausieren Sie einen Prompt, den Sie weniger brauchen, oder starten Sie Ihren Tarif noch heute.",
+    "result": {
+      "started": "Ihr Tarif hat begonnen. Seine Limits sind freigeschaltet.",
+      "saved": "Karte gespeichert. Starter beginnt, wenn Ihre Testversion endet.",
+      "payment_failed": "Ihre Karte wurde gespeichert, aber die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Ihr Workspace ist schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern einen Tarif.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Prompts werden gespeichert...",
       "tipsTitle": "Tipps zur Themenauswahl",
       "tip1Title": "Pro Thema werden 5 Prompts erstellt",
-      "tip1Body": "Sie können bis zu 10 Themen für insgesamt 50 Prompts auswählen. Weitere können jederzeit im Dashboard hinzugefügt werden.",
+      "tip1Body": "Sie können bis zu 10 Themen auswählen und dann die Prompts zum Tracken wählen.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere können jederzeit im Dashboard hinzugefügt werden.",
       "tip2Title": "Denken Sie wie Ihre Kunden",
       "tip2Body": "Verwenden Sie Begriffe, nach denen Ihre Zielgruppe suchen würde, wenn sie Produkte oder Dienstleistungen wie Ihre sucht.",
       "tip3Title": "Halten Sie es kurz",
@@ -562,7 +589,7 @@
     "managePlan": "Ihr Paket verwalten",
     "start": {
       "title": "Wie möchten Sie starten?",
-      "intro": "{trial, select, yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet.} other {Wählen Sie ein Paket und hinterlegen Sie eine Karte.}} Jederzeit kündbar. Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
+      "intro": "{trial, select, nocard {Für die kostenlose {days}-Tage-Testversion brauchen Sie keine Karte, und es wird nichts berechnet.} yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet. Jederzeit kündbar.} other {Wählen Sie einen Tarif und hinterlegen Sie eine Karte. Jederzeit kündbar.}} Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
       "workspaceName": "Mein Workspace",
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Kreditkarte für beides erforderlich.} other {Kreditkarte erforderlich.}}",
     "limitedOffer": "Befristetes Angebot",
     "trialUsed": "Die kostenlose Testversion dieses Workspaces wurde bereits genutzt. Kaufen Sie jetzt, um den Tarif zu starten.",
+    "noCardFree": "{days} Tage kostenlos, keine Karte nötig",
+    "noCardLimits": "Die Testversion trackt {prompts} Prompts auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}}. Starten Sie {plan} jederzeit, um alles freizuschalten: {planPrompts} Prompts auf {platforms} Plattformen, {planBrands, plural, one {# Marke} other {# Marken}}.",
+    "noCardNote": "Für die kostenlose Testversion ist keine Karte nötig.",
+    "noCardTrustLine": "<part>Keine Karte nötig</part> · <part>Es wird nichts berechnet</part>",
+    "noCardWorkEmail": "Verwenden Sie Ihre geschäftliche E-Mail-Adresse, um die kostenlose Testversion ohne Karte zu starten.",
     "chooseHowToStart": "Wählen Sie, wie Sie starten möchten",
     "choosePlan": "Wählen Sie Ihren Tarif",
     "choice": {
@@ -21951,7 +21983,7 @@
         "looksGood": "Sieht gut aus",
         "tipsTitle": "Tipps zur Themenauswahl",
         "tip1Title": "Pro Thema werden 5 Prompts erstellt",
-        "tip1Body": "Sie können bis zu 10 Themen für insgesamt 50 Prompts auswählen. Weitere können Sie jederzeit über das Dashboard hinzufügen.",
+        "tip1Body": "Sie können bis zu 10 Themen auswählen und dann die Prompts zum Tracken wählen.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere können Sie jederzeit über das Dashboard hinzufügen.",
         "tip2Title": "Denken Sie wie Ihre Kunden",
         "tip2Body": "Verwenden Sie Begriffe, nach denen Ihre Zielgruppe suchen würde, wenn sie nach Produkten oder Dienstleistungen wie Ihren sucht.",
         "tip3Title": "Fassen Sie sich kurz",
