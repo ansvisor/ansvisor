@@ -1,0 +1,219 @@
+/**
+ * Concrete tasks' words in English (concrete.js): every other locale falls
+ * back to these, string by string. `{name}` is a value filled in; a value
+ * that is an object has one form per plural category (Intl.PluralRules).
+ *
+ *  - q: the prompt (or topic) quoted; subject: q and how many more prompts
+ *  - on: the platforms the answers are on (" on ChatGPT and Gemini"), or ""
+ *  - answers: the AI answers to q on those platforms
+ *  - page: a page's path; url: its full address; work: a piece's title, quoted
+ */
+export default {
+  'quote.open': '“',
+  'quote.close': '”',
+  'list.separator': ', ',
+  'list.last': ' and ',
+  'subject.more': {
+    one: '{q} and {n} related prompt',
+    other: '{q} and {n} related prompts',
+  },
+  'engines.any': 'AI engines',
+  on: ' on {platforms}',
+  answers: 'AI answers to {q}{on}',
+
+  'analyze_competitor_visibility.title':
+    'See where {competitor} is named ahead of you on {subject}',
+  'analyze_competitor_visibility.how.open': 'Open the AI answers to {q}{on}',
+  'analyze_competitor_visibility.how.mark': 'Mark each answer that names {competitor} and not you',
+  'analyze_competitor_visibility.how.pages': 'Note the pages cited next to {competitor}',
+  'analyze_competitor_visibility.doneWhen':
+    'You can list the answers to {q} that name {competitor} and not you.',
+
+  'analyze_ai_responses.title': 'Read how {engines} answer {subject}',
+  'analyze_ai_responses.how.open': 'Open each answer to {q}{on}',
+  'analyze_ai_responses.how.brands': 'Note the brands each answer names, in order',
+  'analyze_ai_responses.how.pages': 'Note the pages each answer cites',
+  'analyze_ai_responses.doneWhen':
+    'You know who each answer to {q} names and which pages it cites.',
+
+  'analyze_competitor_content.title.rivalPage':
+    'Compare {competitor}’s cited page {rivalPage} with yours on {q}',
+  'analyze_competitor_content.title': 'Compare what {competitor} publishes on {q} with your page',
+  'analyze_competitor_content.how.openRivalPage': 'Open {url}',
+  'analyze_competitor_content.how.openCited': 'Open the pages AI cites for {competitor} on {q}',
+  'analyze_competitor_content.how.list':
+    'List what it answers that your page does not: facts, comparisons, prices, FAQs',
+  'analyze_competitor_content.how.keep': 'Keep the three points worth adding to your own page',
+  'analyze_competitor_content.doneWhen':
+    'You have three points {competitor} covers that your page does not.',
+
+  'analyze_citations.title': 'List the pages AI cites for {subject}{cited}',
+  'analyze_citations.how.open': 'Open the citations on the answers to {subject}',
+  'analyze_citations.how.whose':
+    'Note which cited pages are yours, a competitor’s or a third party’s',
+  'analyze_citations.how.top': 'Note what the most cited page covers',
+  'analyze_citations.doneWhen':
+    'You know which pages are cited, whose they are, and whether yours is among them.',
+
+  'identify_content_gaps.title.page': 'Find what {page} is missing to answer {subject}',
+  'identify_content_gaps.title': 'Find what your site is missing to answer {subject}',
+  'identify_content_gaps.how.ask':
+    'Ask {q} the way a buyer would, and note the questions inside it',
+  'identify_content_gaps.how.check.page': 'Check which of them {page} answers',
+  'identify_content_gaps.how.check': 'Check which your pages answer',
+  'identify_content_gaps.how.list': 'List the ones nobody on your site answers yet',
+  'identify_content_gaps.doneWhen':
+    'You have a short list of the questions in {q} your site does not answer.',
+
+  'optimize_content.pageOnly.title': 'Update {page} so AI can quote it',
+  'optimize_content.pageOnly.how.open': 'Open {url}',
+  'optimize_content.pageOnly.how.answer':
+    'Put a direct, two-sentence answer to the page’s main question at the top',
+  'optimize_content.pageOnly.how.faq': 'Add a short FAQ with the questions buyers ask about it',
+  'optimize_content.pageOnly.how.publish': 'Publish the change',
+  'optimize_content.pageOnly.doneWhen': '{page} opens with a direct answer and its FAQ is live.',
+  'optimize_content.title.page': 'Update {page} to answer {subject}',
+  'optimize_content.title': 'Update the page that should answer {subject}',
+  'optimize_content.how.answer': 'Add a direct answer to {q} in the page’s first paragraph',
+  'optimize_content.how.faq': 'Add the facts the cited pages give and yours lacks, as a short FAQ',
+  'optimize_content.how.compare': 'Say plainly how you compare with {competitor}',
+  'optimize_content.how.publish': 'Publish the change',
+  'optimize_content.doneWhen.page':
+    '{page} answers {q} in its first paragraph, and the change is live.',
+  'optimize_content.doneWhen':
+    'The page answers {q} in its first paragraph, and the change is live.',
+
+  'refresh_content.title.subject': 'Refresh {page} for {subject}',
+  'refresh_content.title': 'Refresh {page}',
+  'refresh_content.how.open': 'Open {url}',
+  'refresh_content.how.facts': 'Update facts, prices and dates that are out of date',
+  'refresh_content.how.answer': 'Add a direct answer to {q}',
+  'refresh_content.how.changes': 'Add what changed since it was written',
+  'refresh_content.how.publish': 'Publish it with a new “updated” date',
+  'refresh_content.doneWhen': '{page} shows this year’s facts and a new “updated” date.',
+
+  'create_content_brief.title.work': 'Brief {work}',
+  'create_content_brief.title': 'Brief a new page answering {subject}',
+  'create_content_brief.how.prompt': 'Name the prompt it answers first: {q}',
+  'create_content_brief.how.questions':
+    'List the questions it must answer, from the AI answers and the pages they cite',
+  'create_content_brief.how.competitor': 'Note what {competitor}’s pages cover, to cover it better',
+  'create_content_brief.how.beat': 'Note the pages it has to beat',
+  'create_content_brief.doneWhen':
+    'The brief names the prompt, the questions to answer and the pages to beat.',
+
+  'create_content_draft.title.work': 'Draft {work}',
+  'create_content_draft.title': 'Draft a new page answering {subject}',
+  'create_content_draft.how.brief': 'Write from the brief',
+  'create_content_draft.how.answer': 'Answer {q} in the first paragraph',
+  'create_content_draft.how.faq': 'Add a short FAQ for the related questions',
+  'create_content_draft.doneWhen':
+    'A draft answers {q} in its first paragraph and is ready to publish.',
+
+  'strengthen_entity_content.title': 'Make your pages say what you offer for {subject}',
+  'strengthen_entity_content.where': 'Your About and product pages',
+  'strengthen_entity_content.how.check':
+    'Check how your About and product pages describe what you offer for {q}',
+  'strengthen_entity_content.how.same':
+    'Use the same brand name, category and claims on every page',
+  'strengthen_entity_content.how.facts':
+    'Add the facts AI answers repeat about others and leave out about you',
+  'strengthen_entity_content.doneWhen':
+    'Your About and product pages name what you offer for {q}, in the same words.',
+
+  'add_internal_links.title': 'Link to {page} from related pages',
+  'add_internal_links.how.find.subject': 'Find two or three of your pages about {subject}',
+  'add_internal_links.how.find': 'Find two or three of your pages about the same subject',
+  'add_internal_links.how.link':
+    'Add a link to {page} on each, with words that say what it answers',
+  'add_internal_links.doneWhen': 'At least two related pages link to {page}.',
+
+  'publish_content.title.page': 'Publish the update to {page}',
+  'publish_content.title.work': 'Publish {work}',
+  'publish_content.title': 'Publish the page answering {subject}',
+  'publish_content.how.publish': 'Publish the change',
+  'publish_content.how.check': 'Open the live page and check the new text is there',
+  'publish_content.doneWhen.page': '{page} shows the new text live.',
+  'publish_content.doneWhen': 'The new page is live.',
+
+  'validate_ai_visibility.title': 'Check that {engines} name you on {subject}',
+  'validate_ai_visibility.how.open': 'After the next runs, open the answers to {q}',
+  'validate_ai_visibility.how.note': 'Note on which platforms you are named now',
+  'validate_ai_visibility.doneWhen': 'More answers to {q} name you than when the action opened.',
+
+  'validate_competitive_gap.title': 'Check the gap with {competitor} on {subject}',
+  'validate_competitive_gap.how.open': 'After the next runs, open the answers to {q}',
+  'validate_competitive_gap.how.count':
+    'Count the answers that name {competitor}, and those that name you',
+  'validate_competitive_gap.doneWhen': 'You are named in as many answers to {q} as {competitor}.',
+
+  'validate_platform_visibility.title.subject': 'Check that {platform} names you on {subject}',
+  'validate_platform_visibility.title': 'Check that {platform} names you again',
+  'validate_platform_visibility.where.subject': '{platform}’s answers to {q}',
+  'validate_platform_visibility.how.open': 'After the next runs, open {platform}’s answers',
+  'validate_platform_visibility.how.note': 'Note whether you are named',
+  'validate_platform_visibility.doneWhen.subject':
+    '{platform} names you on {q} as often as before the drop.',
+  'validate_platform_visibility.doneWhen': '{platform} names you as often as before the drop.',
+
+  'validate_citations.title': 'Check that AI cites {page} for {subject}',
+  'validate_citations.how.open':
+    'After the next runs, open the citations on the answers to {subject}',
+  'validate_citations.how.look': 'Look for {page}',
+  'validate_citations.doneWhen': 'At least one answer to {q} cites {page}.',
+
+  'validate_mentions.title': 'Check that answers to {subject} mention you again',
+  'validate_mentions.how.open': 'After the next runs, open the answers to {q}',
+  'validate_mentions.how.note': 'Note whether you are named',
+  'validate_mentions.doneWhen': 'Answers to {q} name you again.',
+
+  'measure_action_outcome.title': 'Measure the result on {subject}',
+  'measure_action_outcome.how.wait': 'Wait for two weeks of runs after the change',
+  'measure_action_outcome.how.compare':
+    'Compare your visibility on these prompts with when the action opened',
+  'measure_action_outcome.doneWhen':
+    'Your visibility on these prompts is higher than when the action opened.',
+
+  'analyze_prompt_gap.title': 'See why you are missing from answers to {subject}',
+  'analyze_prompt_gap.how.open': 'Open the answers to {q}{on}',
+  'analyze_prompt_gap.how.note': 'Note the brands and pages they name instead of you',
+  'analyze_prompt_gap.doneWhen':
+    'You know who answers to {q} name instead of you, and which pages they cite.',
+
+  'map_prompts_to_content.title': 'Pick the page that should answer {subject}',
+  'map_prompts_to_content.how.search': 'Search your site for pages about {q}',
+  'map_prompts_to_content.how.pick': 'Pick the one closest to the question, or note that none fits',
+  'map_prompts_to_content.doneWhen': 'One page is chosen to answer {q}, or a new one is needed.',
+
+  'analyze_visibility_change.title': 'See what changed in answers to {subject}',
+  'analyze_visibility_change.how.compare': 'Compare this week’s answers to {q} with last week’s',
+  'analyze_visibility_change.how.note':
+    'Note who was added or dropped, and which pages are now cited',
+  'analyze_visibility_change.doneWhen': 'You can say what changed in the answers to {q}, and why.',
+
+  'analyze_mention_context.title': 'Read the answers to {subject} that stopped naming you',
+  'analyze_mention_context.how.open': 'Open the answers to {q}{on}',
+  'analyze_mention_context.how.note': 'Note who is named in your place and which pages they cite',
+  'analyze_mention_context.doneWhen': 'You know who answers to {q} name in your place.',
+
+  'analyze_platform_gap.title.subject': 'See why {platform} stopped naming you on {subject}',
+  'analyze_platform_gap.title': 'See where {platform} stopped naming you',
+  'analyze_platform_gap.where.subject': '{platform}’s answers to {q}',
+  'analyze_platform_gap.how.open.subject': 'Open {platform}’s answers to {q}',
+  'analyze_platform_gap.how.open': 'Open {platform}’s answers',
+  'analyze_platform_gap.how.compare': 'Compare them with another platform’s that still names you',
+  'analyze_platform_gap.how.pages': 'Note the pages each one cites',
+  'analyze_platform_gap.doneWhen': 'You know which pages {platform} cites instead of yours.',
+
+  'identify_target_pages.title.page': 'Confirm {page} is the page winning {subject}',
+  'identify_target_pages.title': 'Find your page that is winning {subject}',
+  'identify_target_pages.how.open': 'Open the citations on the answers to {subject}',
+  'identify_target_pages.how.find': 'Find which of your pages is cited, or closest to being cited',
+  'identify_target_pages.doneWhen': 'You have the one page to build on for {q}.',
+
+  'analyze_winning_pages.title': 'See what the pages AI cites for {subject} have in common',
+  'analyze_winning_pages.how.open': 'Open the pages cited on the answers to {subject}',
+  'analyze_winning_pages.how.note':
+    'Note what they share: a direct answer, a list, a table, a date',
+  'analyze_winning_pages.doneWhen': 'You have the two or three things the cited pages share.',
+};

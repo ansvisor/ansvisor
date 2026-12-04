@@ -134,7 +134,9 @@ async function loadAction(actionId) {
   const [brandRes, domainsRes, signalsRes, definitions, removedPrompts] = await Promise.all([
     supabaseAdmin
       .from('brands')
-      .select('id, name, description, organization_id, site_type, industry, shopping_mode_enabled')
+      .select(
+        'id, name, description, organization_id, site_type, industry, shopping_mode_enabled, language',
+      )
       .eq('id', action.brand_id)
       .single(),
     supabaseAdmin.from('brand_domains').select('domain').eq('brand_id', action.brand_id),
@@ -370,6 +372,8 @@ async function compose({
         name: brand.name,
         description: brand.description,
         domains,
+        // Its tasks are written, and stored, in the brand's language.
+        language: brand.language,
         // The kind of site, chosen, detected or guessed: tasks speak its language.
         siteType: siteTypeOf({
           siteType: brand.site_type,

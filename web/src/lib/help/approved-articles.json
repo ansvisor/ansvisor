@@ -428,7 +428,10 @@
         "attached from chat",
         "ready for review",
         "removed prompts",
-        "re-plan"
+        "re-plan",
+        "task language",
+        "tasks in english",
+        "brand language"
       ],
       "synonyms": [
         "steps",
@@ -437,7 +440,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -446,6 +449,10 @@
         {
           "heading": "What a task tells you",
           "text": "Open a task to see:\n\n- **What**, **URL** (the exact page), **Where** and **Why**;\n- **Change**: the text before and after, or the text to add;\n- **How**: one step per line;\n- **Done when** and **How we check**;\n- **Type** (Content, On-page, Technical, Outreach, PR or Product), **Effort** and **Role**.\n\nClick **Edit** to change any of them."
+        },
+        {
+          "heading": "The language tasks are written in",
+          "text": "A task's title, **Where**, **How** and **Done when** are written in your brand's language, the one picked for its target market, when the task is made. A Turkish brand gets Turkish tasks, whatever language each teammate reads the app in. Prompts, page addresses and names stay as they are. Tasks the AI writes with **Regenerate tasks** follow the same language. A language the app doesn't offer gets English.\n\nTasks made before this stay as they were written until the action's tasks are made again, by **Regenerate tasks** or when a newer action replaces it. A task you edited keeps your words."
         },
         {
           "heading": "How we check",

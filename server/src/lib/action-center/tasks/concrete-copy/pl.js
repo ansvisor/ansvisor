@@ -1,0 +1,247 @@
+/**
+ * Concrete tasks' words in Polish (en.js has the keys). A name never takes a
+ * case ending: a noun before it ("marka", "strona", "platforma") does, and
+ * the subject only follows "na", whose accusative its plural forms fit.
+ */
+export default {
+  'quote.open': '„',
+  'quote.close': '”',
+  'list.separator': ', ',
+  'list.last': ' i ',
+  'subject.more': {
+    one: '{q} i {n} powiązany Prompt',
+    few: '{q} i {n} powiązane Prompty',
+    many: '{q} i {n} powiązanych Promptów',
+    other: '{q} i {n} powiązanych Promptów',
+  },
+  'engines.any': 'silniki AI',
+  on: ' w {platforms}',
+  answers: 'Odpowiedzi AI na {q}{on}',
+
+  'analyze_competitor_visibility.title':
+    'Sprawdź, gdzie marka {competitor} pojawia się przed Tobą w odpowiedziach na {subject}',
+  'analyze_competitor_visibility.how.open': 'Otwórz odpowiedzi AI na {q}{on}',
+  'analyze_competitor_visibility.how.mark':
+    'Zaznacz każdą odpowiedź, która wymienia markę {competitor}, a nie Ciebie',
+  'analyze_competitor_visibility.how.pages': 'Zanotuj strony cytowane obok marki {competitor}',
+  'analyze_competitor_visibility.doneWhen':
+    'Potrafisz wskazać odpowiedzi na {q}, które wymieniają markę {competitor}, a nie Ciebie.',
+
+  'analyze_ai_responses.title': 'Przeczytaj, jak {engines} odpowiadają na {subject}',
+  'analyze_ai_responses.how.open': 'Otwórz każdą odpowiedź na {q}{on}',
+  'analyze_ai_responses.how.brands': 'Zanotuj marki wymieniane w każdej odpowiedzi, po kolei',
+  'analyze_ai_responses.how.pages': 'Zanotuj strony cytowane w każdej odpowiedzi',
+  'analyze_ai_responses.doneWhen':
+    'Wiesz, kogo wymienia każda odpowiedź na {q} i jakie strony cytuje.',
+
+  'analyze_competitor_content.title.rivalPage':
+    'Porównaj cytowaną stronę marki {competitor} ({rivalPage}) ze swoją w odpowiedziach na {q}',
+  'analyze_competitor_content.title':
+    'Porównaj treści marki {competitor} odpowiadające na {q} ze swoją stroną',
+  'analyze_competitor_content.how.openRivalPage': 'Otwórz {url}',
+  'analyze_competitor_content.how.openCited':
+    'Otwórz strony marki {competitor} cytowane przez AI w odpowiedziach na {q}',
+  'analyze_competitor_content.how.list':
+    'Wypisz, na co odpowiada ta strona, a Twoja nie: fakty, porównania, ceny, FAQ',
+  'analyze_competitor_content.how.keep': 'Wybierz trzy punkty, które warto dodać do własnej strony',
+  'analyze_competitor_content.doneWhen':
+    'Masz trzy punkty, które omawia marka {competitor}, a Twoja strona nie.',
+
+  'analyze_citations.title': 'Wypisz strony cytowane przez AI w odpowiedziach na {subject}{cited}',
+  'analyze_citations.how.open': 'Otwórz cytowania w odpowiedziach na {subject}',
+  'analyze_citations.how.whose':
+    'Zanotuj, które cytowane strony należą do Ciebie, do konkurenta, a które do kogoś trzeciego',
+  'analyze_citations.how.top': 'Zanotuj, co omawia najczęściej cytowana strona',
+  'analyze_citations.doneWhen':
+    'Wiesz, które strony są cytowane, do kogo należą i czy jest wśród nich Twoja.',
+
+  'identify_content_gaps.title.page':
+    'Sprawdź, czego brakuje stronie {page}, by odpowiedzieć na {subject}',
+  'identify_content_gaps.title':
+    'Sprawdź, czego brakuje Twojej witrynie, by odpowiedzieć na {subject}',
+  'identify_content_gaps.how.ask':
+    'Zadaj pytanie {q} tak, jak zrobiłby to kupujący, i zanotuj kryjące się w nim pytania',
+  'identify_content_gaps.how.check.page': 'Sprawdź, na które z nich odpowiada strona {page}',
+  'identify_content_gaps.how.check': 'Sprawdź, na które z nich odpowiadają Twoje strony',
+  'identify_content_gaps.how.list':
+    'Wypisz te, na które nie odpowiada jeszcze żadna strona w Twojej witrynie',
+  'identify_content_gaps.doneWhen':
+    'Masz krótką listę pytań z {q}, na które Twoja witryna nie odpowiada.',
+
+  'optimize_content.pageOnly.title': 'Zaktualizuj stronę {page}, by AI mogła ją cytować',
+  'optimize_content.pageOnly.how.open': 'Otwórz {url}',
+  'optimize_content.pageOnly.how.answer':
+    'Umieść na górze bezpośrednią, dwuzdaniową odpowiedź na główne pytanie strony',
+  'optimize_content.pageOnly.how.faq':
+    'Dodaj krótkie FAQ z pytaniami, które kupujący zadają w tej sprawie',
+  'optimize_content.pageOnly.how.publish': 'Opublikuj zmianę',
+  'optimize_content.pageOnly.doneWhen':
+    'Strona {page} zaczyna się od bezpośredniej odpowiedzi, a jej FAQ jest opublikowane.',
+  'optimize_content.title.page': 'Zaktualizuj stronę {page}, by odpowiadała na {subject}',
+  'optimize_content.title': 'Zaktualizuj stronę, która powinna odpowiadać na {subject}',
+  'optimize_content.how.answer': 'Dodaj w pierwszym akapicie strony bezpośrednią odpowiedź na {q}',
+  'optimize_content.how.faq':
+    'Dodaj jako krótkie FAQ fakty, które podają cytowane strony, a których brakuje Twojej',
+  'optimize_content.how.compare': 'Napisz wprost, jak wypadasz na tle marki {competitor}',
+  'optimize_content.how.publish': 'Opublikuj zmianę',
+  'optimize_content.doneWhen.page':
+    'Strona {page} odpowiada na {q} w pierwszym akapicie, a zmiana jest opublikowana.',
+  'optimize_content.doneWhen':
+    'Strona odpowiada na {q} w pierwszym akapicie, a zmiana jest opublikowana.',
+
+  'refresh_content.title.subject': 'Odśwież stronę {page} pod kątem odpowiedzi na {subject}',
+  'refresh_content.title': 'Odśwież stronę {page}',
+  'refresh_content.how.open': 'Otwórz {url}',
+  'refresh_content.how.facts': 'Zaktualizuj nieaktualne fakty, ceny i daty',
+  'refresh_content.how.answer': 'Dodaj bezpośrednią odpowiedź na {q}',
+  'refresh_content.how.changes': 'Dodaj to, co zmieniło się od czasu jej napisania',
+  'refresh_content.how.publish': 'Opublikuj ją z nową datą „zaktualizowano”',
+  'refresh_content.doneWhen':
+    'Strona {page} zawiera tegoroczne fakty i nową datę „zaktualizowano”.',
+
+  'create_content_brief.title.work': 'Przygotuj brief dla treści {work}',
+  'create_content_brief.title': 'Przygotuj brief nowej strony odpowiadającej na {subject}',
+  'create_content_brief.how.prompt': 'Najpierw wskaż Prompt, na który odpowiada: {q}',
+  'create_content_brief.how.questions':
+    'Wypisz pytania, na które musi odpowiedzieć, na podstawie odpowiedzi AI i cytowanych w nich stron',
+  'create_content_brief.how.competitor':
+    'Zanotuj, co omawiają strony marki {competitor}, by zrobić to lepiej',
+  'create_content_brief.how.beat': 'Zanotuj strony, które musi wyprzedzić',
+  'create_content_brief.doneWhen':
+    'Brief wskazuje Prompt, pytania do omówienia i strony do wyprzedzenia.',
+
+  'create_content_draft.title.work': 'Napisz wersję roboczą treści {work}',
+  'create_content_draft.title': 'Napisz wersję roboczą nowej strony odpowiadającej na {subject}',
+  'create_content_draft.how.brief': 'Pisz na podstawie briefu',
+  'create_content_draft.how.answer': 'Odpowiedz na {q} w pierwszym akapicie',
+  'create_content_draft.how.faq': 'Dodaj krótkie FAQ z powiązanymi pytaniami',
+  'create_content_draft.doneWhen':
+    'Wersja robocza odpowiada na {q} w pierwszym akapicie i jest gotowa do publikacji.',
+
+  'strengthen_entity_content.title':
+    'Niech Twoje strony jasno mówią, co oferujesz w odpowiedzi na {subject}',
+  'strengthen_entity_content.where': 'Twoje strony „O nas” i strony produktów',
+  'strengthen_entity_content.how.check':
+    'Sprawdź, jak Twoje strony „O nas” i strony produktów opisują Twoją ofertę w odpowiedzi na {q}',
+  'strengthen_entity_content.how.same':
+    'Używaj na każdej stronie tej samej nazwy marki, kategorii i deklaracji',
+  'strengthen_entity_content.how.facts':
+    'Dodaj fakty, które odpowiedzi AI powtarzają o innych, a pomijają o Tobie',
+  'strengthen_entity_content.doneWhen':
+    'Twoje strony „O nas” i strony produktów opisują Twoją ofertę w odpowiedzi na {q} tymi samymi słowami.',
+
+  'add_internal_links.title': 'Dodaj linki do strony {page} z powiązanych stron',
+  'add_internal_links.how.find.subject':
+    'Znajdź dwie lub trzy swoje strony odpowiadające na {subject}',
+  'add_internal_links.how.find': 'Znajdź dwie lub trzy swoje strony na ten sam temat',
+  'add_internal_links.how.link':
+    'Dodaj na każdej link do strony {page} ze słowami, które mówią, na co odpowiada',
+  'add_internal_links.doneWhen': 'Co najmniej dwie powiązane strony linkują do strony {page}.',
+
+  'publish_content.title.page': 'Opublikuj aktualizację strony {page}',
+  'publish_content.title.work': 'Opublikuj treść {work}',
+  'publish_content.title': 'Opublikuj stronę odpowiadającą na {subject}',
+  'publish_content.how.publish': 'Opublikuj zmianę',
+  'publish_content.how.check': 'Otwórz opublikowaną stronę i sprawdź, czy jest na niej nowy tekst',
+  'publish_content.doneWhen.page': 'Strona {page} pokazuje nowy tekst na żywo.',
+  'publish_content.doneWhen': 'Nowa strona jest opublikowana.',
+
+  'validate_ai_visibility.title':
+    'Sprawdź, czy {engines} wymieniają Cię w odpowiedziach na {subject}',
+  'validate_ai_visibility.how.open': 'Po kolejnych uruchomieniach otwórz odpowiedzi na {q}',
+  'validate_ai_visibility.how.note': 'Zanotuj, na których platformach jesteś teraz wymieniany',
+  'validate_ai_visibility.doneWhen':
+    'Więcej odpowiedzi na {q} wymienia Cię niż w chwili otwarcia działania.',
+
+  'validate_competitive_gap.title':
+    'Sprawdź dystans do marki {competitor} w odpowiedziach na {subject}',
+  'validate_competitive_gap.how.open': 'Po kolejnych uruchomieniach otwórz odpowiedzi na {q}',
+  'validate_competitive_gap.how.count':
+    'Policz odpowiedzi, które wymieniają markę {competitor}, i te, które wymieniają Ciebie',
+  'validate_competitive_gap.doneWhen':
+    'Jesteś wymieniany w tylu odpowiedziach na {q} co marka {competitor}.',
+
+  'validate_platform_visibility.title.subject':
+    'Sprawdź, czy platforma {platform} wymienia Cię w odpowiedziach na {subject}',
+  'validate_platform_visibility.title': 'Sprawdź, czy platforma {platform} znów Cię wymienia',
+  'validate_platform_visibility.where.subject': 'Odpowiedzi platformy {platform} na {q}',
+  'validate_platform_visibility.how.open':
+    'Po kolejnych uruchomieniach otwórz odpowiedzi platformy {platform}',
+  'validate_platform_visibility.how.note': 'Zanotuj, czy jesteś wymieniany',
+  'validate_platform_visibility.doneWhen.subject':
+    'Platforma {platform} wymienia Cię w odpowiedziach na {q} tak często jak przed spadkiem.',
+  'validate_platform_visibility.doneWhen':
+    'Platforma {platform} wymienia Cię tak często jak przed spadkiem.',
+
+  'validate_citations.title': 'Sprawdź, czy AI cytuje stronę {page} w odpowiedziach na {subject}',
+  'validate_citations.how.open':
+    'Po kolejnych uruchomieniach otwórz cytowania w odpowiedziach na {subject}',
+  'validate_citations.how.look': 'Poszukaj strony {page}',
+  'validate_citations.doneWhen': 'Co najmniej jedna odpowiedź na {q} cytuje stronę {page}.',
+
+  'validate_mentions.title': 'Sprawdź, czy odpowiedzi na {subject} znów Cię wymieniają',
+  'validate_mentions.how.open': 'Po kolejnych uruchomieniach otwórz odpowiedzi na {q}',
+  'validate_mentions.how.note': 'Zanotuj, czy jesteś wymieniany',
+  'validate_mentions.doneWhen': 'Odpowiedzi na {q} znów Cię wymieniają.',
+
+  'measure_action_outcome.title': 'Zmierz wynik w odpowiedziach na {subject}',
+  'measure_action_outcome.how.wait': 'Poczekaj na dwa tygodnie uruchomień po zmianie',
+  'measure_action_outcome.how.compare':
+    'Porównaj swoją widoczność w tych Promptach z widocznością w chwili otwarcia działania',
+  'measure_action_outcome.doneWhen':
+    'Twoja widoczność w tych Promptach jest wyższa niż w chwili otwarcia działania.',
+
+  'analyze_prompt_gap.title': 'Sprawdź, dlaczego nie ma Cię w odpowiedziach na {subject}',
+  'analyze_prompt_gap.how.open': 'Otwórz odpowiedzi na {q}{on}',
+  'analyze_prompt_gap.how.note': 'Zanotuj marki i strony wymieniane zamiast Ciebie',
+  'analyze_prompt_gap.doneWhen':
+    'Wiesz, kogo odpowiedzi na {q} wymieniają zamiast Ciebie i jakie strony cytują.',
+
+  'map_prompts_to_content.title': 'Wybierz stronę, która ma odpowiadać na {subject}',
+  'map_prompts_to_content.how.search': 'Wyszukaj w swojej witrynie strony odpowiadające na {q}',
+  'map_prompts_to_content.how.pick': 'Wybierz najbliższą pytaniu albo zanotuj, że żadna nie pasuje',
+  'map_prompts_to_content.doneWhen':
+    'Wybrano stronę, która odpowie na {q}, albo wiadomo, że potrzebna jest nowa.',
+
+  'analyze_visibility_change.title': 'Sprawdź, co zmieniło się w odpowiedziach na {subject}',
+  'analyze_visibility_change.how.compare':
+    'Porównaj tegotygodniowe odpowiedzi na {q} z odpowiedziami z zeszłego tygodnia',
+  'analyze_visibility_change.how.note':
+    'Zanotuj, kto doszedł lub zniknął i które strony są teraz cytowane',
+  'analyze_visibility_change.doneWhen':
+    'Potrafisz powiedzieć, co zmieniło się w odpowiedziach na {q} i dlaczego.',
+
+  'analyze_mention_context.title':
+    'Przeczytaj odpowiedzi na {subject}, które przestały Cię wymieniać',
+  'analyze_mention_context.how.open': 'Otwórz odpowiedzi na {q}{on}',
+  'analyze_mention_context.how.note':
+    'Zanotuj, kto jest wymieniany zamiast Ciebie i jakie strony są cytowane',
+  'analyze_mention_context.doneWhen': 'Wiesz, kogo odpowiedzi na {q} wymieniają zamiast Ciebie.',
+
+  'analyze_platform_gap.title.subject':
+    'Sprawdź, dlaczego platforma {platform} przestała Cię wymieniać w odpowiedziach na {subject}',
+  'analyze_platform_gap.title': 'Sprawdź, gdzie platforma {platform} przestała Cię wymieniać',
+  'analyze_platform_gap.where.subject': 'Odpowiedzi platformy {platform} na {q}',
+  'analyze_platform_gap.how.open.subject': 'Otwórz odpowiedzi platformy {platform} na {q}',
+  'analyze_platform_gap.how.open': 'Otwórz odpowiedzi platformy {platform}',
+  'analyze_platform_gap.how.compare':
+    'Porównaj je z odpowiedziami innej platformy, która nadal Cię wymienia',
+  'analyze_platform_gap.how.pages': 'Zanotuj strony cytowane przez każdą z nich',
+  'analyze_platform_gap.doneWhen':
+    'Wiesz, które strony cytuje platforma {platform} zamiast Twoich.',
+
+  'identify_target_pages.title.page':
+    'Potwierdź, że strona {page} wygrywa w odpowiedziach na {subject}',
+  'identify_target_pages.title': 'Znajdź swoją stronę, która wygrywa w odpowiedziach na {subject}',
+  'identify_target_pages.how.open': 'Otwórz cytowania w odpowiedziach na {subject}',
+  'identify_target_pages.how.find':
+    'Sprawdź, która z Twoich stron jest cytowana lub jest najbliżej cytowania',
+  'identify_target_pages.doneWhen': 'Masz jedną stronę, którą rozwijasz pod kątem {q}.',
+
+  'analyze_winning_pages.title':
+    'Sprawdź, co łączy strony cytowane przez AI w odpowiedziach na {subject}',
+  'analyze_winning_pages.how.open': 'Otwórz strony cytowane w odpowiedziach na {subject}',
+  'analyze_winning_pages.how.note':
+    'Zanotuj, co mają wspólnego: bezpośrednią odpowiedź, listę, tabelę, datę',
+  'analyze_winning_pages.doneWhen': 'Masz dwie lub trzy cechy wspólne cytowanych stron.',
+};
