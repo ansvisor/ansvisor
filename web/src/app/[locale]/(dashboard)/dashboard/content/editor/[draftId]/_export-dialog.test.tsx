@@ -423,6 +423,7 @@ describe('ExportDialog', () => {
       null,
       undefined,
       undefined,
+      {},
     );
     expect(saveBlob).toHaveBeenCalledWith(expect.any(Blob), 'ansvisor_content_pour-over.docx');
     expect(localStorage.getItem('aeo:content-export-destination')).toBe('docx');
@@ -514,6 +515,7 @@ describe('ExportDialog', () => {
       null,
       undefined,
       undefined,
+      undefined,
     );
     expect(saveBlob).toHaveBeenLastCalledWith(expect.any(Blob), 'ansvisor_content_pour-over.xlsx');
     await act(async () => destination('CSV').click());
@@ -524,6 +526,7 @@ describe('ExportDialog', () => {
       '<p>Done.</p>',
       expect.anything(),
       null,
+      undefined,
       undefined,
       undefined,
     );
@@ -568,6 +571,7 @@ describe('ExportDialog', () => {
       null,
       undefined,
       undefined,
+      {},
     );
     await act(async () => destination('HTML').click());
     await act(async () => button('Copy HTML')!.click());
@@ -590,6 +594,7 @@ describe('ExportDialog', () => {
       null,
       undefined,
       undefined,
+      {},
     );
   });
 

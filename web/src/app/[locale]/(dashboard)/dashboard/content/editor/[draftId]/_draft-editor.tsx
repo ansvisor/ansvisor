@@ -103,6 +103,7 @@ import {
 import { CITED_DAYS, MAX_PASSAGES, type CitedPassage } from '@/lib/content/cited-passages';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   type DraftExportFormat,
 } from '@/lib/content/draft-export';
@@ -3120,7 +3121,16 @@ export function DraftEditor({
     const name = title.trim() || t('untitled');
     try {
       saveBlob(
-        await draftExportBlob(format, name, html, undefined, draft.sourceUrl, await exportAuthor()),
+        await draftExportBlob(
+          format,
+          name,
+          html,
+          undefined,
+          draft.sourceUrl,
+          await exportAuthor(),
+          undefined,
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
+        ),
         draftExportFileName(name, format, await exportFileWord()),
       );
     } catch (err) {
