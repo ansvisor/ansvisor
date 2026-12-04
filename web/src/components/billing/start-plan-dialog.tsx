@@ -93,7 +93,7 @@ export function StartPlanDialog({
                 aria-checked={planId === id}
                 onClick={() => setPlanId(id)}
                 className={cn(
-                  'rounded-lg border bg-card p-3 text-left text-sm transition-colors',
+                  'rounded-lg border bg-card p-3 text-start text-sm transition-colors',
                   planId === id ? 'border-primary ring-1 ring-primary' : 'hover:bg-muted/50',
                 )}
               >
