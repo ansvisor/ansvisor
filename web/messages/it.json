@@ -402,6 +402,7 @@
       "correctSentiment": "Per correggere il sentiment è necessario un piano",
       "connectBotLogs": "Per collegare i log dei bot è necessario un piano",
       "uploadBotLogs": "Per caricare i log dei bot è necessario un piano",
+      "uploadGscGenAi": "Caricare report di Search Console richiede un piano",
       "connectIntegrations": "Per collegare un'integrazione è necessario un piano",
       "mapProperties": "Per scegliere una proprietà è necessario un piano",
       "setProductFeed": "Per modificare l'impostazione del feed prodotti è necessario un piano",
@@ -15874,6 +15875,45 @@
         "positionsTip": "Verifica in Posizioni se vieni citato per un prompt monitorato relativo a questa pagina",
         "addPrompts": "Aggiungi prompt",
         "addPromptsTip": "Nessun prompt monitorato riguarda ancora questa pagina"
+      },
+      "genAi": {
+        "title": "Le risposte IA di Google",
+        "subtitle": "AI Overviews e AI Mode, da Search Console",
+        "upload": "Carica report",
+        "uploadAgain": "Carica report più recente",
+        "uploading": "Lettura del report…",
+        "uploaded": "Salvati {days, plural, one {# giorno} other {# giorni}} e {pages, plural, one {# pagina} other {# pagine}}, {from} – {to}.",
+        "failed": "Impossibile caricare questi numeri. Ricarica la pagina per riprovare.",
+        "empty": "Scopri quanto spesso AI Overviews e AI Mode di Google mostrano le tue pagine e ti portano clic. Search Console ha questi numeri ma non li condivide automaticamente, quindi carica il suo report:",
+        "steps": {
+          "open": "In Search Console, apri Rendimento › IA generativa per il tuo sito.",
+          "export": "Fai clic su Esporta e scegli Scarica CSV.",
+          "upload": "Fai clic qui su Carica report e scegli il file zip.",
+          "askManager": "Chiedi a un admin o a un manager di caricarlo qui."
+        },
+        "stats": {
+          "clicks": "Clic",
+          "impressions": "Impressioni",
+          "ctr": "CTR"
+        },
+        "change": "{change} rispetto al periodo precedente",
+        "vsBefore": "Confrontato con lo stesso numero di giorni precedenti",
+        "noDaysInRange": "Nessun numero per questo intervallo. I tuoi caricamenti coprono {from} – {to}.",
+        "pages": {
+          "title": "Pagine principali, {from} – {to}"
+        },
+        "legend": "AI Overviews e AI Mode insieme, come li riporta Search Console. Ultimo caricamento {date}.",
+        "until": "Numeri fino al {day}.",
+        "stale": "Questo caricamento ha più di {days} giorni. Carica un report più recente per vedere gli ultimi giorni.",
+        "errors": {
+          "unreadable": "Impossibile leggere questo file. Carica lo zip o i file CSV dell'esportazione di Search Console.",
+          "not_gen_ai": "Questo è il report Rendimento principale di Search Console. Esporta invece il report IA generativa.",
+          "no_days": "Questo file non contiene giorni. Carica l'esportazione del report IA generativa.",
+          "too_large": "Questo file è troppo grande. Esporta un intervallo di date più breve.",
+          "invalid": "Impossibile leggere i numeri di questo file. Esporta di nuovo il report e caricalo.",
+          "forbidden": "Solo admin e manager possono caricare questo report.",
+          "failed": "Salvataggio del report non riuscito. Riprova."
+        }
       },
       "untracked": {
         "title": "Query di Google non monitorate",

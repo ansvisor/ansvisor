@@ -1,5 +1,6 @@
 import type * as traffic from '@/lib/actions/traffic';
 import type * as aiBots from '@/lib/actions/ai-bots';
+import type * as gscGenAi from '@/lib/actions/gsc-gen-ai';
 import { keepTrafficRead, peekTrafficRead, trafficReadGeneration } from '@/lib/traffic-read-cache';
 
 /**
@@ -24,6 +25,7 @@ export const TRAFFIC_READS = [
   'googleTotals',
   'googleTrend',
   'googlePages',
+  'googleGenAi',
   'untrackedQueries',
   'bots',
   'botConnections',
@@ -43,6 +45,7 @@ const KEPT_READS = new Set<TrafficRead>([
   'googleTotals',
   'googleTrend',
   'googlePages',
+  'googleGenAi',
   'untrackedQueries',
   'bots',
   'botConnections',
@@ -88,6 +91,7 @@ export const getTrafficAiPipeline = via<typeof traffic.getTrafficAiPipeline>('ai
 export const getTrafficGoogleTotals = via<typeof traffic.getTrafficGoogleTotals>('googleTotals');
 export const getTrafficGoogleTrend = via<typeof traffic.getTrafficGoogleTrend>('googleTrend');
 export const getTrafficGooglePages = via<typeof traffic.getTrafficGooglePages>('googlePages');
+export const getTrafficGoogleGenAi = via<typeof gscGenAi.getTrafficGoogleGenAi>('googleGenAi');
 const readUntrackedGoogleQueries =
   via<typeof traffic.getUntrackedGoogleQueries>('untrackedQueries');
 export const getTrafficBots = via<typeof traffic.getTrafficBots>('bots');

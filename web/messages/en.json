@@ -402,6 +402,7 @@
       "correctSentiment": "Correcting sentiment needs a plan",
       "connectBotLogs": "Connecting bot logs needs a plan",
       "uploadBotLogs": "Uploading bot logs needs a plan",
+      "uploadGscGenAi": "Uploading Search Console reports needs a plan",
       "connectIntegrations": "Connecting an integration needs a plan",
       "mapProperties": "Choosing a property needs a plan",
       "setProductFeed": "Changing the product feed setting needs a plan",
@@ -15485,6 +15486,45 @@
         "positionsTip": "See in Positions whether you're cited for a tracked prompt about this page",
         "addPrompts": "Add prompts",
         "addPromptsTip": "No tracked prompt is about this page yet"
+      },
+      "genAi": {
+        "title": "Google's AI answers",
+        "subtitle": "AI Overviews and AI Mode, from Search Console",
+        "upload": "Upload report",
+        "uploadAgain": "Upload newer report",
+        "uploading": "Reading the report…",
+        "uploaded": "Saved {days, plural, one {# day} other {# days}} and {pages, plural, one {# page} other {# pages}}, {from} – {to}.",
+        "failed": "Couldn't load these numbers. Reload the page to try again.",
+        "empty": "See how often Google's AI Overviews and AI Mode show your pages and send you clicks. Search Console has these numbers but doesn't share them automatically, so upload its report:",
+        "steps": {
+          "open": "In Search Console, open Performance › Generative AI for your site.",
+          "export": "Click Export and choose Download CSV.",
+          "upload": "Click Upload report here and pick the zip file.",
+          "askManager": "Ask an admin or manager to upload it here."
+        },
+        "stats": {
+          "clicks": "Clicks",
+          "impressions": "Impressions",
+          "ctr": "CTR"
+        },
+        "change": "{change} vs the period before",
+        "vsBefore": "Compared with the same number of days before",
+        "noDaysInRange": "No numbers for this range. Your uploads cover {from} – {to}.",
+        "pages": {
+          "title": "Top pages, {from} – {to}"
+        },
+        "legend": "AI Overviews and AI Mode together, as Search Console reports them. Last upload {date}.",
+        "until": "Numbers until {day}.",
+        "stale": "This upload is over {days} days old. Upload a newer report to see the latest days.",
+        "errors": {
+          "unreadable": "This file couldn't be read. Upload the zip or CSV files from Search Console's export.",
+          "not_gen_ai": "This is Search Console's main Performance report. Export the Generative AI report instead.",
+          "no_days": "This file has no days in it. Upload the export of the Generative AI report.",
+          "too_large": "This file is too large. Export a shorter date range.",
+          "invalid": "This file's numbers couldn't be read. Export the report again and upload it.",
+          "forbidden": "Only admins and managers can upload this report.",
+          "failed": "Saving the report failed. Try again."
+        }
       },
       "untracked": {
         "title": "Untracked Google queries",

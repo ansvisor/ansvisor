@@ -5873,6 +5873,105 @@ export type Database = {
           },
         ]
       }
+      gsc_gen_ai_daily: {
+        Row: {
+          brand_id: string
+          clicks: number
+          date: string
+          impressions: number
+          updated_at: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          date: string
+          impressions?: number
+          updated_at?: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          date?: string
+          impressions?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_daily_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_imports: {
+        Row: {
+          brand_id: string
+          days: number
+          imported_at: string
+          imported_by: string | null
+          pages: number
+          period_end: string
+          period_start: string
+        }
+        Insert: {
+          brand_id: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end: string
+          period_start: string
+        }
+        Update: {
+          brand_id?: string
+          days?: number
+          imported_at?: string
+          imported_by?: string | null
+          pages?: number
+          period_end?: string
+          period_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_imports_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      gsc_gen_ai_pages: {
+        Row: {
+          brand_id: string
+          clicks: number
+          impressions: number
+          page: string
+        }
+        Insert: {
+          brand_id: string
+          clicks?: number
+          impressions?: number
+          page: string
+        }
+        Update: {
+          brand_id?: string
+          clicks?: number
+          impressions?: number
+          page?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gsc_gen_ai_pages_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       gsc_page_stats: {
         Row: {
           brand_id: string
@@ -9833,6 +9932,10 @@ export type Database = {
           p_day_from: string | null
           p_day_to: string | null
         }
+        Returns: Json
+      }
+      import_gsc_gen_ai: {
+        Args: { p_brand_id: string; p_days: Json; p_pages: Json }
         Returns: Json
       }
       insights_aggregates: {
