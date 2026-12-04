@@ -31,6 +31,8 @@ export interface ShelfCardRow {
   catalog_product_id: string | null;
   prompt_id: string | null;
   prompt_text: string | null;
+  /** How often the answer the card came from names the brand (prompt_results.mention_count). */
+  mention_count?: number | null;
 }
 
 /** A product on a shelf. */
@@ -66,6 +68,11 @@ export interface ShelfRow {
    * informational question's concepts. Never one the brand is on.
    */
   ideas: boolean;
+  /**
+   * The brand isn't on its latest shelf of products, but that answer's text
+   * names it: AI knows the brand, it just put none of its products up.
+   */
+  mentioned: boolean;
   /** The shelves read in the last 7 days, and how many had one of the brand's products. */
   weekShelves: number;
   weekOwnShelves: number;
@@ -162,6 +169,8 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
         }),
       );
     const week = runs.filter((run) => now - Date.parse(run.at) <= WEEK_MS);
+    const ownRank = shelf.find((card) => card.own)?.rank ?? null;
+    const ideas = isIdeasShelf(latest.cards);
     rows.push({
       key,
       promptId: group.promptId,
@@ -169,8 +178,10 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
       platform: group.platform,
       at: latest.at,
       cards: shelf.slice(0, SHELF_CARDS),
-      ownRank: shelf.find((card) => card.own)?.rank ?? null,
-      ideas: isIdeasShelf(latest.cards),
+      ownRank,
+      ideas,
+      mentioned:
+        ownRank === null && !ideas && latest.cards.some((card) => (card.mention_count ?? 0) > 0),
       weekShelves: week.length,
       weekOwnShelves: week.filter((run) =>
         run.cards.some((card) => card.matched_brand_role === 'own'),

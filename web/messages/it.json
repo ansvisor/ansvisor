@@ -18875,6 +18875,7 @@
       "you": "Tu",
       "via": "tramite {place}",
       "absent": "Non sei presente in questa vetrina",
+      "absentMentioned": "Citato nella risposta, ma non nella vetrina",
       "ideas": {
         "label": "Idee, non prodotti",
         "next": "Una guida su questo tema può portare i tuoi prodotti in questa risposta.",

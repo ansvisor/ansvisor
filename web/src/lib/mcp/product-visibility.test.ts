@@ -113,6 +113,7 @@ const row = (over: Partial<ShelfRow>): ShelfRow => ({
   ],
   ownRank: null,
   ideas: false,
+  mentioned: false,
   weekShelves: 3,
   weekOwnShelves: 0,
   ...over,

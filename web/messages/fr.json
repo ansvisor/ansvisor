@@ -18879,6 +18879,7 @@
       "you": "Vous",
       "via": "via {place}",
       "absent": "Vous n'êtes pas dans cette sélection",
+      "absentMentioned": "Cité dans la réponse, mais absent de cette sélection",
       "ideas": {
         "label": "Des idées, pas des produits",
         "next": "Un guide sur ce sujet peut faire apparaître vos produits dans cette réponse.",

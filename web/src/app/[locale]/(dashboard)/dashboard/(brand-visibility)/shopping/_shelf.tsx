@@ -413,7 +413,7 @@ function ShelfRowCard({
             {row.ideas
               ? t('ideas.label')
               : row.ownRank === null
-                ? t('absent')
+                ? t(row.mentioned ? 'absentMentioned' : 'absent')
                 : row.weekShelves > 1
                   ? t('rankWeek', {
                       rank: row.ownRank,

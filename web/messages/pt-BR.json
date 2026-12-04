@@ -18877,6 +18877,7 @@
       "you": "Você",
       "via": "via {place}",
       "absent": "Você não está nesta vitrine",
+      "absentMentioned": "Citado na resposta, mas fora da vitrine",
       "ideas": {
         "label": "Ideias, não produtos",
         "next": "Um guia sobre este tema pode colocar seus produtos nesta resposta.",
