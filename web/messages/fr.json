@@ -14912,7 +14912,9 @@
       "allImpacts": "Tous les impacts",
       "allTypes": "Tous les types",
       "allTopics": "Tous les sujets",
-      "allSources": "Toutes les sources"
+      "allSources": "Toutes les sources",
+      "hideOnSite": "Masquer les sujets déjà sur mon site",
+      "hideOnSiteHint": "Masque les nouvelles pages dont le sujet a déjà une page similaire sur votre site. Rédiger propose toujours d’enrichir cette page."
     },
     "suggestedRange": {
       "label": "Suggéré",

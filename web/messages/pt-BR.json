@@ -14910,7 +14910,9 @@
       "allImpacts": "Todos os impactos",
       "allTypes": "Todos os tipos",
       "allTopics": "Todos os tópicos",
-      "allSources": "Todas as fontes"
+      "allSources": "Todas as fontes",
+      "hideOnSite": "Ocultar temas que meu site já tem",
+      "hideOnSiteHint": "Oculta páginas novas cujo tema já tem uma página parecida no seu site. Escrever isto continua oferecendo ampliar essa página."
     },
     "suggestedRange": {
       "label": "Sugerido",

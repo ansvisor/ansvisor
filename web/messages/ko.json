@@ -14883,7 +14883,9 @@
       "allImpacts": "모든 영향도",
       "allTypes": "모든 유형",
       "allTopics": "모든 주제",
-      "allSources": "모든 소스"
+      "allSources": "모든 소스",
+      "hideOnSite": "내 사이트에 있는 주제 숨기기",
+      "hideOnSiteHint": "사이트에 비슷한 페이지가 이미 있는 주제의 새 페이지 제안을 숨깁니다. 이 글 쓰기에서는 계속 해당 페이지 확장을 제안합니다."
     },
     "suggestedRange": {
       "label": "추천 기간",
