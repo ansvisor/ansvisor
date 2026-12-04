@@ -18482,6 +18482,7 @@
       "notYourSite": "not your site",
       "siteMissing": "your site isn't here",
       "absent": "You're not on this shelf",
+      "absentMentioned": "Named in the answer, not on the shelf",
       "ideas": {
         "label": "Ideas, not products",
         "next": "A guide on this topic can put your products in this answer.",

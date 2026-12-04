@@ -7262,7 +7262,7 @@
         },
         {
           "heading": "Reading a shelf",
-          "text": "Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter."
+          "text": "Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter."
         },
         {
           "heading": "Shelves of ideas, and what's counted",

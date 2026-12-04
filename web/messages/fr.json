@@ -18881,6 +18881,7 @@
       "notYourSite": "pas votre site",
       "siteMissing": "votre site n'y est pas",
       "absent": "Vous n'êtes pas dans cette sélection",
+      "absentMentioned": "Cité dans la réponse, mais absent de cette sélection",
       "ideas": {
         "label": "Des idées, pas des produits",
         "next": "Un guide sur ce sujet peut faire apparaître vos produits dans cette réponse.",

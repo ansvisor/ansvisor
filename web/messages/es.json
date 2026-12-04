@@ -18875,6 +18875,7 @@
       "notYourSite": "no es su sitio",
       "siteMissing": "su sitio no aparece",
       "absent": "No aparece en este escaparate",
+      "absentMentioned": "Le nombran en la respuesta, pero no está en el escaparate",
       "ideas": {
         "label": "Ideas, no productos",
         "next": "Una guía sobre este tema puede llevar sus productos a esta respuesta.",

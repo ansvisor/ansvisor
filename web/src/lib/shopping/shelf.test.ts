@@ -132,6 +132,33 @@ describe('buildShelf', () => {
     expect(byPrompt.pa.cards[0].elsewhere).toBe(false);
   });
 
+  it("marks a shelf the brand isn't on when its answer names the brand", () => {
+    const rows = buildShelf(
+      [
+        card({ prompt_id: 'pm', prompt_result_id: 'rm', mention_count: 2 }),
+        card({ prompt_id: 'pn', prompt_result_id: 'rn', mention_count: 0 }),
+        card({ prompt_id: 'pu', prompt_result_id: 'ru' }),
+        card({
+          prompt_id: 'po',
+          prompt_result_id: 'ro',
+          matched_brand_role: 'own',
+          mention_count: 3,
+        }),
+        // An older answer named it; the latest didn't.
+        card({ prompt_id: 'pl', prompt_result_id: 'rl', mention_count: 0 }),
+        card({
+          prompt_id: 'pl',
+          prompt_result_id: 'rl0',
+          created_at: '2026-10-26T08:00:00Z',
+          mention_count: 1,
+        }),
+      ],
+      NOW,
+    );
+    const mentioned = Object.fromEntries(rows.map((row) => [row.promptId, row.mentioned]));
+    expect(mentioned).toEqual({ pm: true, pn: false, pu: false, po: false, pl: false });
+  });
+
   it('shows a few products a shelf, and leaves out cards without a question', () => {
     const rows = buildShelf(
       [
@@ -404,6 +431,10 @@ describe('isIdeasShelf', () => {
       ['pp', false, null],
       ['po', false, 1],
       ['pi', true, null],
+    ]);
+    // A shelf of ideas is never "named, not on the shelf".
+    expect(buildShelf([idea({ mention_count: 2 })], NOW).map((row) => row.mentioned)).toEqual([
+      false,
     ]);
   });
 });
