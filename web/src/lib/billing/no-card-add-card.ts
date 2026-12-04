@@ -155,6 +155,17 @@ async function startNow(
   const subscription = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
   const itemId = planItemOf(subscription.items.data)?.id;
   if (!itemId) return { kind: 'none' };
+  // Ending the trial with no card on file makes Stripe cancel it, with no
+  // error (trial_settings' missing_payment_method, tried in test mode): never
+  // without one.
+  const card =
+    paymentMethod ?? idOf(subscription.default_payment_method as string | { id: string } | null);
+  const customer = card ? null : await stripe.customers.retrieve(org.stripe_customer_id);
+  const customerCard =
+    customer && !customer.deleted
+      ? idOf(customer.invoice_settings?.default_payment_method as string | { id: string } | null)
+      : null;
+  if (!card && !customerCard) return { kind: 'payment_failed' };
   const discounts = await firstMonthDiscount(interval, org.stripe_customer_id);
 
   let updated: Stripe.Subscription;
