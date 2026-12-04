@@ -79,7 +79,14 @@
     },
     {
       "group": "How-to guides",
-      "pages": ["guides/track-google-ai-overviews"]
+      "pages": [
+        "guides/llm-rank-tracking",
+        "guides/track-chatgpt",
+        "guides/track-google-ai-overviews",
+        "guides/track-google-ai-mode",
+        "guides/track-gemini",
+        "guides/track-perplexity"
+      ]
     },
     {
       "group": "Platform Guides",
