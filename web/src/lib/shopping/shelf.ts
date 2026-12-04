@@ -104,15 +104,20 @@ const soldElsewhere = (kind: string | null) => kind === 'marketplace' || kind ==
  * "You're not on this shelf" means nothing there.
  */
 export function isIdeasShelf(cards: readonly ShelfCardRow[]): boolean {
+  return cards.length > 0 && cards.every(isIdeaCard);
+}
+
+/**
+ * A card for an idea, not a product: not the brand's own, and naming no
+ * brand, merchant or price. An answer can mix them with products (a guide's
+ * types of coat beside coats for sale): a shelf of products leaves them out.
+ */
+export function isIdeaCard(card: ShelfCardRow): boolean {
   return (
-    cards.length > 0 &&
-    cards.every(
-      (card) =>
-        card.matched_brand_role !== 'own' &&
-        blank(card.product_brand) &&
-        blank(card.merchant_domain) &&
-        card.price_amount === null,
-    )
+    card.matched_brand_role !== 'own' &&
+    blank(card.product_brand) &&
+    blank(card.merchant_domain) &&
+    card.price_amount === null
   );
 }
 
@@ -158,7 +163,9 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
   for (const [key, group] of groups) {
     const runs = [...group.runs.values()];
     const latest = runs.reduce((a, b) => (b.at > a.at ? b : a));
-    const shelf = [...latest.cards]
+    const ideas = isIdeasShelf(latest.cards);
+    // A shelf of products shows its products only, ranked among themselves.
+    const shelf = (ideas ? [...latest.cards] : latest.cards.filter((card) => !isIdeaCard(card)))
       .sort((a, b) => a.position - b.position)
       .map(
         (card, i): ShelfCard => ({
@@ -181,7 +188,6 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
       );
     const week = runs.filter((run) => now - Date.parse(run.at) <= WEEK_MS);
     const ownRank = shelf.find((card) => card.own)?.rank ?? null;
-    const ideas = isIdeasShelf(latest.cards);
     rows.push({
       key,
       promptId: group.promptId,
@@ -230,7 +236,9 @@ const titleKey = (title: string | null) =>
     .replace(/\s+/g, ' ')
     .trim();
 
-export function shelfStats(cards: readonly ShelfCardRow[]): ShelfStats {
+export function shelfStats(allCards: readonly ShelfCardRow[]): ShelfStats {
+  // Ideas hold no product slot.
+  const cards = allCards.filter((card) => !isIdeaCard(card));
   const own = cards.filter((card) => card.matched_brand_role === 'own');
   const matched = new Set(
     own.flatMap((card) => (card.catalog_product_id ? [card.catalog_product_id] : [])),

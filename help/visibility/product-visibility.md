@@ -35,7 +35,7 @@ Each shelf shows a question's latest products in order, with their photos, price
 
 ## Shelves of ideas, and what's counted
 
-Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
+Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. When an answer mixes ideas with products, the shelf shows only the products, and ideas don't count as slots. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
 
 Which brand a card is counted for follows your brand's names, other names, domains and competitors. After you change them in Settings, the stored cards are checked again within minutes. On **Competitors**, the counts come from every AI shopping answer tracked in the period, not from your product feed.
 

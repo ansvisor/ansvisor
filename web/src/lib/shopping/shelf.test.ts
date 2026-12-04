@@ -413,6 +413,25 @@ describe('isIdeasShelf', () => {
     expect(isIdeasShelf([])).toBe(false);
   });
 
+  it('leaves ideas off a shelf of products, and out of its slots', () => {
+    const cards = [
+      idea({ position: 0, product_title: 'Classic trench coat' }),
+      idea({ position: 1, product_title: 'Softshell jacket' }),
+      card({ position: 2, product_title: 'Rain Shell 2' }),
+      card({ position: 3, product_title: 'Field Parka', matched_brand_role: 'own' }),
+    ];
+    const [row] = buildShelf(cards, NOW);
+    expect(row.ideas).toBe(false);
+    expect(row.cards.map((c) => [c.rank, c.title])).toEqual([
+      [1, 'Rain Shell 2'],
+      [2, 'Field Parka'],
+    ]);
+    expect(row.ownRank).toBe(2);
+    expect(shelfStats(cards)).toMatchObject({ slots: 2, ownSlots: 1 });
+    // A shelf of ideas only still shows them.
+    expect(buildShelf([idea({})], NOW)[0].cards).toHaveLength(1);
+  });
+
   it('marks the row from its latest shelf, and lists such rows after the product shelves', () => {
     const rows = buildShelf(
       [
