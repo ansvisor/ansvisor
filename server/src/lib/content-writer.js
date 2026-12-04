@@ -76,6 +76,7 @@ import {
   pickCatalogProducts,
   productBlockElement,
   resolveCatalogBlock,
+  withFreshProductBlock,
   withProductBlock,
   withoutProductPrices,
 } from './content-catalog-products.js';
@@ -610,11 +611,18 @@ ${list(of('cited_page').map((s) => `${s.id} ${s.label}`))}
 ${given.length ? `\nYour input, the person's own for this page:\n${given.join('\n')}\n${INPUT_RULE}\n` : ''}
 Rules (key: rule — what it asks):
 ${list(rules)}
-${brandRules ? `\n${brandRules}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
+${brandRules ? `\n${brandRules}\n` : ''}${current && brand?.standards ? `\n${REWRITE_VOICE}\n` : ''}${bannedLine ? `\n${bannedLine}\n` : ''}${ownPage ? `\n${ownPage}\n` : ''}${own.length ? `\nThe writer's own rules:\n${own.join('\n')}\n` : ''}${linkTargets ? `\n${linkTargets}\n` : ''}
 ${page}
 
 Write in ${current ? "the page's own language" : getLanguageName(brand?.language)}.`;
 }
+
+/**
+ * A rewrite's reminder, by the rules, that the brand's standards set the
+ * voice: the page it starts from may have another.
+ */
+const REWRITE_VOICE =
+  'Rewrite in the voice and standards the brand set above (its tone, its always and never rules, its own terms), even where the page now reads otherwise.';
 
 /**
  * The options a page weighing them must cover, as a line of the prompt, or ''
@@ -908,7 +916,13 @@ async function rewritePage({
   catalog = [],
   questions = [],
 }) {
-  const page = keepBlocks(draft.body_html, new Set(input.locked.map(passageKey)));
+  // A store's new page gets today's product cards in its old cards' place,
+  // kept from there as any block is: never yesterday's cards word for word.
+  const body =
+    draft.method === 'create' && catalog.length
+      ? withFreshProductBlock(draft.body_html, catalog)
+      : draft.body_html;
+  const page = keepBlocks(body, new Set(input.locked.map(passageKey)));
   const ruleKeys = new Set(input.rules.map((r) => r.key));
   // The Length rule's target; with Length off, the page keeps its length.
   const length = ruleKeys.has('length') ? input.sources.length : textLength(draft.body_html);
