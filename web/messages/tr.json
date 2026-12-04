@@ -10816,6 +10816,7 @@
     "password": "Şifre",
     "forgotPassword": "Şifrenizi mi unuttunuz?",
     "createAccount": "Hesap oluştur",
+    "noCardNeeded": "Başlamak için kredi kartı gerekmez",
     "loggingIn": "Giriş yapılıyor...",
     "signingUp": "Hesap oluşturuluyor...",
     "emailPlaceholder": "siz@sirket.com",

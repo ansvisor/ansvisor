@@ -6,10 +6,10 @@ import { newUserThemeScript } from '@/components/theme/new-user-theme';
 
 /**
  * What each page in the auth frame shows. Sign-up and log-in (the approved
- * mockups, 2026-11-30, after Resend's): no card, the logo, a title and the
- * link to the other page, Google and GitHub first, the form, its button
- * last; a Home link and the language button above, the agent animation
- * behind. Forgot and reset password (options D and E, 2026-11-10) keep the
+ * mockups, 2026-11-30, after Resend's): one card with the logo, a title and
+ * the link to the other page, Google and GitHub first, the form, its button
+ * last (the card, 2026-12-04); a Home link and the language button above,
+ * the agent animation behind. Forgot and reset password (options D and E, 2026-11-10) keep the
  * logo above a card, and the consent page the logo in the header, with
  * nothing behind them. On Ansvisor Cloud, sign-up, log-in and the password
  * pages start a browser with no theme yet on dark.
@@ -42,6 +42,8 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 vi.mock('@/lib/supabase/client', () => ({ createClient: vi.fn() }));
 vi.mock('@/lib/supabase/server', () => ({ createClient: vi.fn() }));
+// Sign-up asks lib/billing/no-card-trial whether the trial needs a card; its module reaches the admin client.
+vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/lib/mcp-oauth/config', () => ({ mcpOAuthEnabled: () => true }));
 vi.mock('@/lib/mcp-oauth/consent', () => ({
@@ -107,14 +109,14 @@ describe('the sign-up page', () => {
     expect(words).not.toContain('Sign in');
   });
 
-  it('has no card, headline, footnote or pitch, and keeps the animation behind', () => {
-    expect(markup).toContain('data-card="none"');
+  it('is one card, with no headline, footnote or pitch, and keeps the animation behind', () => {
+    expect(markup).toContain('data-card="column"');
     expect(markup).not.toContain('data-slot="auth-card"');
     expect(words).not.toContain('Be the answer AI gives.');
     expect(words).not.toContain('Tracks ChatGPT');
     expect(markup).not.toContain('auth-footnote');
     expect(markup).toContain('data-slot="agent-backdrop"');
-    expect(markup).toContain('data-slot="auth-fade"');
+    expect(markup).not.toContain('data-slot="auth-fade"');
     for (const line of OLD_PITCH) expect(words).not.toContain(line);
   });
 
@@ -169,8 +171,39 @@ describe('the sign-up page', () => {
   });
 });
 
+describe('the sign-up page: "No credit card needed to start"', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('shows on Ansvisor Cloud while the free trial starts without a card, after Create account', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    vi.stubEnv('NO_CARD_TRIAL', '');
+    const markup = html(await SignUpPage());
+    expect(markup).toContain('data-slot="no-card-needed"');
+    expect(
+      ascending(
+        order(markup, [
+          'Create account<',
+          'No credit card needed to start',
+          'By creating an account, you agree to our',
+        ]),
+      ),
+    ).toBe(true);
+  });
+
+  it('is left out when the trial needs a card, and on a self-hosted instance', async () => {
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
+    vi.stubEnv('NO_CARD_TRIAL', 'off');
+    expect(html(await SignUpPage())).not.toContain('No credit card needed to start');
+    vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
+    vi.stubEnv('NO_CARD_TRIAL', 'on');
+    expect(html(await SignUpPage())).not.toContain('No credit card needed to start');
+  });
+});
+
 describe('the log-in page', () => {
-  it('has one title, Log in to Ansvisor, a Sign up link under it, and no card or welcome line', async () => {
+  it('has one title, Log in to Ansvisor, a Sign up link under it, all in one card, and no welcome line', async () => {
     const markup = html(await SignInPage({ searchParams: Promise.resolve({}) }));
     const words = text(markup);
     expect(markup.match(/<h1/g)).toHaveLength(1);
@@ -179,7 +212,8 @@ describe('the log-in page', () => {
     expect(markup).toMatch(/<a href="\/sign-up" class="[^"]*">Sign up<\/a>/);
     expect(words).not.toContain('Welcome back!');
     expect(words).not.toContain('Sign in');
-    expect(markup).toContain('data-card="none"');
+    expect(markup).toContain('data-card="column"');
+    expect(words).not.toContain('No credit card needed to start');
     expect(markup).not.toContain('data-slot="auth-card"');
     expect(markup).toContain('data-slot="agent-backdrop"');
     expect(markup).toContain('data-slot="auth-home"');

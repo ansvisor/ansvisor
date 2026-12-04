@@ -10809,6 +10809,7 @@
     "password": "كلمة المرور",
     "forgotPassword": "هل نسيت كلمة المرور؟",
     "createAccount": "إنشاء حساب",
+    "noCardNeeded": "لا حاجة إلى بطاقة ائتمان للبدء",
     "loggingIn": "جارٍ تسجيل الدخول...",
     "signingUp": "جارٍ إنشاء الحساب...",
     "emailPlaceholder": "you@company.com",

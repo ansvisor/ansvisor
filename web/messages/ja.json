@@ -10817,6 +10817,7 @@
     "password": "パスワード",
     "forgotPassword": "パスワードをお忘れですか？",
     "createAccount": "アカウントを作成",
+    "noCardNeeded": "開始にクレジットカードは不要です",
     "loggingIn": "ログイン中...",
     "signingUp": "アカウント作成中...",
     "emailPlaceholder": "you@company.com",

@@ -3,15 +3,24 @@ import { SignUpForm } from '@/components/auth/sign-up-form';
 import { AuthShell, AuthTitleLink } from '@/components/auth/auth-shell';
 import { NewUserTheme } from '@/components/theme/new-user-theme';
 import { getSignUpLanguageState } from '@/lib/i18n/sign-up-language';
+import { isCloud } from '@/config/plans';
+import { noCardTrialOn } from '@/lib/billing/no-card-trial';
 
 export default async function SignUpPage() {
-  return <SignUpView languages={await getSignUpLanguageState()} />;
+  return (
+    <SignUpView
+      languages={await getSignUpLanguageState()}
+      noCardNeeded={isCloud() && noCardTrialOn()}
+    />
+  );
 }
 
 function SignUpView({
   languages,
+  noCardNeeded,
 }: {
   languages: Awaited<ReturnType<typeof getSignUpLanguageState>>;
+  noCardNeeded: boolean;
 }) {
   const t = useTranslations('auth');
 
@@ -27,7 +36,7 @@ function SignUpView({
         languages={languages}
         backdrop="agent"
       >
-        <SignUpForm />
+        <SignUpForm noCardNeeded={noCardNeeded} />
       </AuthShell>
     </>
   );

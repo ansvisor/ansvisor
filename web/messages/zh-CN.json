@@ -10772,6 +10772,7 @@
     "password": "密码",
     "forgotPassword": "忘记密码？",
     "createAccount": "创建账号",
+    "noCardNeeded": "无需信用卡即可开始",
     "loggingIn": "正在登录...",
     "signingUp": "正在创建账号...",
     "emailPlaceholder": "you@company.com",

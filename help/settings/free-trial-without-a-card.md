@@ -2,16 +2,18 @@
 title: The free trial without a card
 route: /dashboard/settings/billing
 keywords: [free trial, no card, without a card, start your plan, save a card, trial ends, trial limits]
-synonyms: [no credit card, trial without payment, add card later, unlock more prompts, end trial early]
+synonyms: [no credit card, no credit card needed to start, trial without payment, add card later, unlock more prompts, end trial early]
 plan: starter
 updated: 2026-12-04
 last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: false
-sources: [docs/faq.mdx]
+sources: [docs/faq.mdx, web/src/components/auth/sign-up-form.tsx]
 ---
 When it's offered on the plan step, the free trial can start without a card. Your workspace opens at once and your brand's tracking starts. The trial tracks fewer prompts than the plan, on ChatGPT and Gemini, for one brand. Started from Growth, it also tracks Google AI Overviews. Agents and the API aren't part of it.
+
+While the trial starts without a card, the **Sign up** page says so under **Create account**: *No credit card needed to start*.
 
 ## The band at the top
 

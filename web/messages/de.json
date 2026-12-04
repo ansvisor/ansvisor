@@ -10828,6 +10828,7 @@
     "password": "Passwort",
     "forgotPassword": "Passwort vergessen?",
     "createAccount": "Konto erstellen",
+    "noCardNeeded": "Keine Kreditkarte zum Start nötig",
     "loggingIn": "Anmeldung läuft...",
     "signingUp": "Konto wird erstellt...",
     "emailPlaceholder": "name@unternehmen.de",

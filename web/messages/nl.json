@@ -10824,6 +10824,7 @@
     "password": "Wachtwoord",
     "forgotPassword": "Wachtwoord vergeten?",
     "createAccount": "Account aanmaken",
+    "noCardNeeded": "Geen creditcard nodig om te beginnen",
     "loggingIn": "Inloggen...",
     "signingUp": "Account aanmaken...",
     "emailPlaceholder": "u@bedrijf.com",

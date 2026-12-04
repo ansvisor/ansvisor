@@ -10824,6 +10824,7 @@
     "password": "Password",
     "forgotPassword": "Password dimenticata?",
     "createAccount": "Crea account",
+    "noCardNeeded": "Nessuna carta di credito richiesta per iniziare",
     "loggingIn": "Accesso in corso...",
     "signingUp": "Creazione account in corso...",
     "emailPlaceholder": "tu@azienda.com",
