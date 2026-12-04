@@ -34,8 +34,12 @@ import {
 } from '../lib/first-run-rollups.js';
 import { flushOutOfRunRollups, noteOutOfRunAnswer } from '../lib/out-of-run-rollups.js';
 import { slottedPlatforms } from '../config/tracking-slots.js';
+import { answerKey, answeredTodayKeys } from '../lib/answered-today.js';
 import logger from '../lib/logger.js';
 import { queueFanoutIntents } from '../lib/fanout-intent-cache.js';
+
+/** The platforms the API models' answers are stored under (resolveModelPlatform). */
+const API_MODEL_PLATFORMS = new Set(['claude', 'gemini', 'chatgpt']);
 
 function resolveModelPlatform(model) {
   if (model.startsWith('claude-')) return 'claude';
@@ -423,21 +427,66 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
     logger.error({ err, brandId }, 'engine country lists unreadable; nothing skipped');
     return new Map();
   });
-  const scraperLocations = (prompt, scraperId) =>
+  // One answer a day (answered-today.js): on the cloud, what these prompts
+  // were answered on today isn't asked again, whatever started this run.
+  // Unreadable: nothing skipped, as tracking must go on.
+  let answeredToday = new Set();
+  if (isCloud()) {
+    try {
+      answeredToday = await answeredTodayKeys(
+        brandId,
+        prompts.map((p) => p.id),
+        { apiPlatforms: API_MODEL_PLATFORMS },
+      );
+    } catch (err) {
+      logger.error({ err, brandId }, "today's answers unreadable; nothing skipped");
+    }
+  }
+  const supportedScraperLocations = (prompt, scraperId) =>
     supportedLocations(locationsFor(prompt), scraperId, supportedCountries);
+  const scraperLocations = (prompt, scraperId) =>
+    supportedScraperLocations(prompt, scraperId).filter(
+      (region) =>
+        !answeredToday.has(answerKey({ promptId: prompt.id, platform: scraperId, region })),
+    );
+  const modelLocations = (prompt, modelName) =>
+    locationsForModels(locationsFor(prompt)).filter(
+      (region) =>
+        !answeredToday.has(
+          answerKey({
+            promptId: prompt.id,
+            platform: resolveModelPlatform(modelName),
+            region,
+            model: modelName,
+          }),
+        ),
+    );
 
   // 4. Count total tasks: one per prompt × engine × location that engine can
   // actually run: a city only by Google's engines, a US state by every one.
   let totalTasks = 0;
   let unsupported = 0;
+  let answeredAlready = 0;
   for (const prompt of prompts) {
     const locations = locationsFor(prompt);
-    totalTasks += allowedModelsFor(prompt).length * locationsForModels(locations).length;
+    for (const modelName of allowedModelsFor(prompt)) {
+      const runnable = modelLocations(prompt, modelName).length;
+      totalTasks += runnable;
+      answeredAlready += locationsForModels(locations).length - runnable;
+    }
     for (const scraperId of allowedPlatformsFor(prompt)) {
+      const supported = supportedScraperLocations(prompt, scraperId).length;
       const runnable = scraperLocations(prompt, scraperId).length;
       totalTasks += runnable;
-      unsupported += locationsForScraper(locations, scraperId).length - runnable;
+      unsupported += locationsForScraper(locations, scraperId).length - supported;
+      answeredAlready += supported - runnable;
     }
+  }
+  if (answeredAlready > 0) {
+    logger.info(
+      { brandId, skipped: answeredAlready },
+      'prompt × engine × location pairs answered today, not asked again',
+    );
   }
   if (unsupported > 0) {
     logger.info(
@@ -947,10 +996,9 @@ export async function processTrackingJob({ brandId, promptId, promptIds, source,
   const modelTasks = [];
   for (const prompt of prompts) {
     const modelsToRun = allowedModelsFor(prompt);
-    const locations = locationsFor(prompt);
 
     for (const modelName of modelsToRun) {
-      for (const region of locationsForModels(locations)) {
+      for (const region of modelLocations(prompt, modelName)) {
         modelTasks.push({ prompt, modelName, region });
       }
     }
