@@ -74,6 +74,16 @@
       ]
     },
     {
+      "group": "How-to guides",
+      "pages": [
+        "guides/llm-rank-tracking",
+        "guides/track-chatgpt",
+        "guides/track-google-ai-mode",
+        "guides/track-gemini",
+        "guides/track-perplexity"
+      ]
+    },
+    {
       "group": "Platform Guides",
       "pages": [
         "guides/add-your-first-brand",
