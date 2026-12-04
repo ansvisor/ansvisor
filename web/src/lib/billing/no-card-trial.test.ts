@@ -1,0 +1,173 @@
+import { describe, expect, it, vi } from 'vitest';
+import { NO_CARD_TRIAL, PLANS, applyNoCardTrial } from '@/config/plans';
+
+vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: {} }));
+vi.mock('@/lib/stripe', () => ({ stripe: {} }));
+
+import {
+  NO_CARD_METADATA_KEY,
+  isDisposableMail,
+  mailDomain,
+  noCardSubscriptionParams,
+  noCardTrialDailyCap,
+  noCardTrialOn,
+  noCardTrialRefusal,
+  utcDayStart,
+  type NoCardTrialDb,
+} from './no-card-trial';
+
+/** An organizations table that answers each count with the next of `counts`. */
+function fakeDb(counts: (number | 'error')[]) {
+  const calls: { method: string; args: unknown[] }[] = [];
+  const answer = () => {
+    const next = counts.shift();
+    return Promise.resolve(
+      next === 'error'
+        ? { count: null, error: new Error('down') }
+        : { count: next ?? 0, error: null },
+    );
+  };
+  const query = {
+    eq: (...args: unknown[]) => (calls.push({ method: 'eq', args }), answer()),
+    ilike: (...args: unknown[]) => (calls.push({ method: 'ilike', args }), answer()),
+    gte: (...args: unknown[]) => (calls.push({ method: 'gte', args }), answer()),
+  };
+  const db = { from: () => ({ select: () => query }) } as unknown as NoCardTrialDb;
+  return { db, calls };
+}
+
+describe('the switch and the daily cap', () => {
+  it('follows NO_CARD_TRIAL=on|off, else the config (off)', () => {
+    expect(noCardTrialOn({ NO_CARD_TRIAL: 'on' })).toBe(true);
+    expect(noCardTrialOn({ NO_CARD_TRIAL: 'OFF' })).toBe(false);
+    expect(noCardTrialOn({})).toBe(NO_CARD_TRIAL.enabled);
+    expect(NO_CARD_TRIAL.enabled).toBe(false);
+  });
+
+  it('takes the cap from the env when it is a whole number, else 20', () => {
+    expect(noCardTrialDailyCap({ NO_CARD_TRIAL_DAILY_CAP: '35' })).toBe(35);
+    expect(noCardTrialDailyCap({ NO_CARD_TRIAL_DAILY_CAP: 'lots' })).toBe(20);
+    expect(noCardTrialDailyCap({})).toBe(20);
+  });
+});
+
+describe('addresses', () => {
+  it('reads the domain, lowercased, and nothing from a non-address', () => {
+    expect(mailDomain(' Ada@Example.COM ')).toBe('example.com');
+    expect(mailDomain('nobody')).toBeNull();
+    expect(mailDomain('a@localhost')).toBeNull();
+  });
+
+  it('knows throwaway domains, their subdomains too', () => {
+    expect(isDisposableMail('x@mailinator.com')).toBe(true);
+    expect(isDisposableMail('x@eu.mailinator.com')).toBe(true);
+    expect(isDisposableMail('x@example.com')).toBe(false);
+  });
+});
+
+describe('noCardTrialRefusal', () => {
+  const now = new Date('2026-12-04T15:00:00Z');
+
+  it('refuses bad and throwaway addresses before reading anything', async () => {
+    const { db, calls } = fakeDb([]);
+    expect(await noCardTrialRefusal(db, null, { now, cap: 20 })).toBe('bad_email');
+    expect(await noCardTrialRefusal(db, 'x@yopmail.com', { now, cap: 20 })).toBe(
+      'disposable_email',
+    );
+    expect(calls).toEqual([]);
+  });
+
+  it('counts a company by its domain, a public mail address alone', async () => {
+    const company = fakeDb([1]);
+    expect(await noCardTrialRefusal(company.db, 'b@acme.io', { now, cap: 20 })).toBe(
+      'trial_unavailable',
+    );
+    expect(company.calls[0]).toEqual({
+      method: 'ilike',
+      args: ['no_card_trial_email', '%@acme.io'],
+    });
+
+    const gmail = fakeDb([0, 0]);
+    expect(await noCardTrialRefusal(gmail.db, 'B@gmail.com', { now, cap: 20 })).toBeNull();
+    expect(gmail.calls[0]).toEqual({ method: 'eq', args: ['no_card_trial_email', 'b@gmail.com'] });
+  });
+
+  it('sends the day past its cap to the card trial, from the UTC day start', async () => {
+    const full = fakeDb([0, 20]);
+    expect(await noCardTrialRefusal(full.db, 'b@acme.io', { now, cap: 20 })).toBe('daily_cap');
+    expect(full.calls[1]).toEqual({
+      method: 'gte',
+      args: ['no_card_trial_started_at', '2026-12-04T00:00:00.000Z'],
+    });
+    expect(await noCardTrialRefusal(fakeDb([0, 19]).db, 'b@acme.io', { now, cap: 20 })).toBeNull();
+    expect(await noCardTrialRefusal(fakeDb([0]).db, 'b@acme.io', { now, cap: 0 })).toBe(
+      'daily_cap',
+    );
+  });
+
+  it('never opens the door when a read fails', async () => {
+    expect(await noCardTrialRefusal(fakeDb(['error']).db, 'b@acme.io', { now, cap: 20 })).toBe(
+      'daily_cap',
+    );
+    expect(await noCardTrialRefusal(fakeDb([0, 'error']).db, 'b@acme.io', { now, cap: 20 })).toBe(
+      'daily_cap',
+    );
+  });
+
+  it('starts the day at UTC midnight', () => {
+    expect(utcDayStart(new Date('2026-12-04T23:59:00+03:00')).toISOString()).toBe(
+      '2026-12-04T00:00:00.000Z',
+    );
+  });
+});
+
+describe('noCardSubscriptionParams', () => {
+  it('is Starter monthly on trial, canceled at its end without a card', () => {
+    const params = noCardSubscriptionParams({
+      customerId: 'cus1',
+      priceId: 'price_starter',
+      organizationId: 'org1',
+      userId: 'u1',
+      intendedPlan: 'growth',
+    });
+    expect(params).toMatchObject({
+      customer: 'cus1',
+      items: [{ price: 'price_starter', quantity: 1 }],
+      trial_period_days: 7,
+      trial_settings: { end_behavior: { missing_payment_method: 'cancel' } },
+      metadata: { organization_id: 'org1', plan_id: 'starter', [NO_CARD_METADATA_KEY]: 'true' },
+    });
+    expect(params).not.toHaveProperty('default_payment_method');
+  });
+});
+
+describe('applyNoCardTrial', () => {
+  const trial = { subscription_status: 'trialing', trial_without_card: true };
+
+  it('caps prompts and brands and withholds agents and the API, while it runs', () => {
+    const plan = applyNoCardTrial(PLANS.starter, trial);
+    expect(plan.noCardTrial).toBe(true);
+    expect(plan.limits.maxPrompts).toBe(25);
+    expect(plan.limits.maxBrands).toBe(1);
+    expect(plan.limits.features).not.toContain('api_access');
+    expect(plan.limits.features).not.toContain('ai_agent');
+    expect(plan.limits.allowedScrapers).toEqual(['chatgpt-web', 'gemini-web']);
+  });
+
+  it('adds Google AI Overviews to a trial started from Growth', () => {
+    const plan = applyNoCardTrial(PLANS.starter, { ...trial, no_card_trial_plan: 'growth' });
+    expect(plan.limits.allowedScrapers).toEqual(['chatgpt-web', 'gemini-web', 'google-aio']);
+    expect(plan.limits.maxPlatforms).toBe(3);
+    expect(plan.limits.maxPrompts).toBe(25);
+  });
+
+  it('leaves every other workspace its plan', () => {
+    expect(applyNoCardTrial(PLANS.starter, { subscription_status: 'trialing' })).toBe(
+      PLANS.starter,
+    );
+    expect(
+      applyNoCardTrial(PLANS.growth, { subscription_status: 'active', trial_without_card: true }),
+    ).toBe(PLANS.growth);
+    expect(applyNoCardTrial(PLANS.starter, null)).toBe(PLANS.starter);
+  });
+});

@@ -7069,6 +7069,10 @@ export type Database = {
           id: string
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
+          no_card_trial_card_at: string | null
+          no_card_trial_email: string | null
+          no_card_trial_plan: string | null
+          no_card_trial_started_at: string | null
           name: string
           plan: string
           plan_overrides: Json | null
@@ -7077,6 +7081,7 @@ export type Database = {
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
           subscription_status: string
+          trial_without_card: boolean
           updated_at: string
         }
         Insert: {
@@ -7092,6 +7097,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name: string
           plan?: string
           plan_overrides?: Json | null
@@ -7100,6 +7109,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Update: {
@@ -7115,6 +7125,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name?: string
           plan?: string
           plan_overrides?: Json | null
@@ -7123,6 +7137,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Relationships: [

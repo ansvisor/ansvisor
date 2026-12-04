@@ -307,6 +307,7 @@ describe('customer.subscription.updated', () => {
       cancel_at_period_end: false,
       subscription_ends_at: '2027-01-15T08:00:00.000Z',
       plan: 'growth',
+      trial_without_card: false,
     });
     expect(db.eq).toHaveBeenCalledWith('stripe_customer_id', 'cus1');
 
@@ -316,6 +317,7 @@ describe('customer.subscription.updated', () => {
       subscription_status: 'past_due',
       cancel_at_period_end: false,
       plan: 'growth',
+      trial_without_card: false,
     });
   });
 
@@ -336,6 +338,11 @@ describe('customer.subscription.updated', () => {
       cancel_at_period_end: false,
     });
     expect(db.update.mock.calls[0][0]).toMatchObject({ cancel_at_period_end: false });
+  });
+
+  it('lifts a trial without a card once the subscription is no longer trialing (00582)', async () => {
+    await deliver('customer.subscription.updated', subscription('trialing', 1_800_000_000));
+    expect(db.update.mock.calls[0][0]).not.toHaveProperty('trial_without_card');
   });
 
   it('clears it once the subscription has ended', async () => {
@@ -360,6 +367,7 @@ describe('customer.subscription.updated', () => {
       subscription_ends_at: '2027-02-14T08:00:00.000Z',
       cancel_at_period_end: false,
       plan: 'growth',
+      trial_without_card: false,
     });
     expect(db.eq).toHaveBeenCalledWith('stripe_customer_id', 'cus1');
   });
