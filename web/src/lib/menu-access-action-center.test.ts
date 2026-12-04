@@ -85,7 +85,7 @@ describe('menus saved before', () => {
       menuSectionsFor(true, false),
     );
     expect([...hidden]).toEqual(['agents']);
-    expect(tabsShown(hidden)).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(tabsShown(hidden)).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'History']);
   });
 
   it('hide it for a person who hid it, and show it for one shown it over their role', () => {
@@ -117,7 +117,7 @@ describe('menus saved before', () => {
       menuSectionsFor(true, false),
     );
     expect(hidden.has(ALWAYS_ON_SECTION)).toBe(false);
-    expect(tabsShown(hidden)).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(tabsShown(hidden)).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'History']);
   });
 
   it('keep the work areas as they are: each still names agents', () => {

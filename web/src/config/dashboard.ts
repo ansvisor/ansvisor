@@ -218,6 +218,7 @@ export const dashboardNav: NavGroup[] = [
         href: '/dashboard/action-center',
         icon: Target,
         children: [
+          { title: 'Playbook', href: '/dashboard/action-center/playbook' },
           { title: 'Today', href: '/dashboard/action-center/today' },
           { title: 'Actions', href: '/dashboard/action-center/actions' },
           { title: 'Signals', href: '/dashboard/action-center/signals' },

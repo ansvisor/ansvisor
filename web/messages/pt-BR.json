@@ -819,6 +819,7 @@
     "settings": "Configurações",
     "analytics": "Análise",
     "execution": "Execução",
+    "playbook": "Playbook",
     "today": "Hoje",
     "actions": "Ações",
     "signals": "Sinais",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Seções da Central de ações",
+      "playbook": "Playbook",
       "review": "Requer revisão",
       "kpis": "KPIs",
       "actions": "Ações",
@@ -22722,5 +22724,389 @@
     "noFailures": "Nenhum card falhou.",
     "checks": "Verificação manual",
     "noChecks": "Nenhum card precisa de verificação: todos os cards encontraram perguntas suficientes correspondentes aos seus sites."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "Loja online",
+      "b2b": "B2B",
+      "b2c": "Serviço ao consumidor",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Configuração",
+        "about": "Igual em todo playbook: as conexões e as perguntas para medir."
+      },
+      "data": {
+        "name": "Os dados chegam",
+        "about": "As respostas da IA se acumulam por uma semana. Enquanto isso, você já pode começar pelas primeiras conquistas."
+      },
+      "win": {
+        "name": "Primeiras conquistas",
+        "about": "O primeiro trabalho de verdade para o seu objetivo. Cada passo é medido."
+      },
+      "grow": {
+        "name": "Crescer e medir",
+        "about": "Faça as conquistas durarem e meça o resultado no dia 14."
+      }
+    },
+    "owners": {
+      "manager": "Gerente",
+      "content": "Equipe de conteúdo",
+      "tech": "Equipe técnica",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Entrar nas prateleiras de compras da IA",
+        "about": "Quando as pessoas perguntam à IA o que comprar, ela mostra uma prateleira de produtos. Coloque seus produtos nela."
+      },
+      "category": {
+        "name": "Vencer as perguntas de categoria",
+        "about": "Seja a loja que a IA cita quando perguntam sobre uma categoria, e não sobre um produto."
+      },
+      "rival": {
+        "name": "Superar seu rival",
+        "about": "Feche a distância nos prompts em que um concorrente está logo à sua frente."
+      },
+      "compare": {
+        "name": "Se destacar nas comparações",
+        "about": "Seja a resposta quando pedem à IA para comparar você com outros ou citar alternativas."
+      },
+      "lists": {
+        "name": "Entrar nas listas e guias de \"melhores\"",
+        "about": "A IA monta suas respostas de \"melhores ferramentas\" a partir de listas e guias. Esteja nelas."
+      },
+      "demand": {
+        "name": "Transformar visitas da IA em demos e cadastros",
+        "about": "Leve as pessoas que a IA traz ao seu site até as suas páginas de demo e de cadastro."
+      },
+      "recommend": {
+        "name": "Ser o primeiro nas perguntas de recomendação",
+        "about": "Seja o nome que a IA cita primeiro quando perguntam quem escolher."
+      },
+      "trust": {
+        "name": "Fortalecer seus sinais de confiança",
+        "about": "Faça o que a IA diz sobre você ficar mais positivo, a partir das fontes que ela lê."
+      },
+      "consumer_rival": {
+        "name": "Superar seu rival",
+        "about": "Feche a distância nos prompts em que um concorrente está logo à sua frente."
+      },
+      "best": {
+        "name": "Entrar nas listas de \"melhor app\"",
+        "about": "Esteja nas listas que a IA lê quando pedem o melhor app para algo."
+      },
+      "features": {
+        "name": "Responder às perguntas sobre recursos com suas páginas",
+        "about": "Tenha uma página que a IA possa citar para cada recurso sobre o qual perguntam."
+      },
+      "alt": {
+        "name": "Ser a alternativa a um app rival",
+        "about": "Seja a resposta quando pedem à IA uma alternativa a um concorrente."
+      }
+    },
+    "goals": {
+      "shelf_share": "Objetivo: sua fatia das prateleiras de compras da IA",
+      "category_visibility": "Objetivo: sua visibilidade nas perguntas de categoria",
+      "prompts_won": "Objetivo: prompts que você vence contra seu rival",
+      "comparison_visibility": "Objetivo: sua visibilidade nas perguntas de comparação",
+      "lists_present": "Objetivo: as listas em que você aparece",
+      "ai_lead_rate": "Objetivo: pedidos de demo vindos de visitas da IA",
+      "recommend_rank": "Objetivo: sua posição nas perguntas de recomendação",
+      "positive_share": "Objetivo: quão positivamente a IA menciona você",
+      "feature_visibility": "Objetivo: sua visibilidade nas perguntas sobre recursos",
+      "alternative_visibility": "Objetivo: sua visibilidade nas perguntas sobre alternativas"
+    },
+    "steps": {
+      "feed": {
+        "title": "Conecte seus produtos",
+        "why": "As prateleiras, as ideias de produto e a pontuação de prontidão leem o seu catálogo."
+      },
+      "snippet": {
+        "title": "Adicione o snippet de tráfego de IA ao seu site",
+        "why": "Mede as visitas do ChatGPT, Gemini e Perplexity e o que elas geram."
+      },
+      "google": {
+        "title": "Conecte o Search Console e o Google Analytics",
+        "why": "Mostra quais páginas rendem com a busca e a IA, para ordenar suas ações pelo que elas trazem."
+      },
+      "hubspot": {
+        "title": "Conecte suas conversões",
+        "why": "Quando você vê visitantes da IA pedindo uma demo, suas ações passam a ser ordenadas pela demanda que trazem."
+      },
+      "prompts": {
+        "title": "Preencha sua cota de prompts",
+        "why": "Quanto mais perguntas de compra você monitora, mais prateleiras e oportunidades você vê."
+      },
+      "competitors": {
+        "title": "Complete seus concorrentes",
+        "why": "Seu objetivo não pode ser medido sem as marcas que a IA cita ao lado da sua."
+      },
+      "first_week": {
+        "title": "Primeira semana completa de respostas",
+        "why": "Depois de sete dias de respostas, as tendências e as comparações com concorrentes são liberadas."
+      },
+      "see_shelf": {
+        "title": "Veja seu lugar nas prateleiras",
+        "why": "Em quais prateleiras você está, quem está nas outras e por quê, em uma só página."
+      },
+      "shelf_product_pages": {
+        "title": "Refaça cinco páginas de produto para a IA",
+        "why": "Os produtos mais procurados em que você não está na prateleira: título, características, FAQ e dados do produto."
+      },
+      "shelf_feed_gaps": {
+        "title": "Feche as lacunas no seu feed de produtos",
+        "why": "Produtos sem campos como GTIN ou marca ficam fora das prateleiras de compras da IA."
+      },
+      "shelf_product_post": {
+        "title": "Publique um post com cards de produto",
+        "why": "Um post que responde a uma pergunta de compra, com cards de produto do seu catálogo."
+      },
+      "shelf_category_guide": {
+        "title": "Publique um guia de compras que cubra suas categorias",
+        "why": "Um guia que a IA pode citar e que liga suas categorias entre si."
+      },
+      "shelf_why_not": {
+        "title": "Aja sobre \"por que não você\" nas prateleiras que faltam",
+        "why": "Para cada prateleira, o que os produtos nela têm e os seus não: preço, avaliações, estoque ou nome."
+      },
+      "shelf_agent": {
+        "title": "Ative um agente para vigiar seu feed",
+        "why": "Toda semana ele lê seu feed e abre tarefas para campos que faltam e diferenças de preço."
+      },
+      "shelf_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua fatia das prateleiras, as visitas da IA e a receita, lado a lado com o ponto de partida."
+      },
+      "category_pages": {
+        "title": "Refaça três páginas de categoria para a IA",
+        "why": "Comece pelas categorias mais buscadas na IA e com estoque."
+      },
+      "category_guides": {
+        "title": "Escreva guias de compras para duas categorias que não têm um",
+        "why": "Sem um guia seu, a IA cita o de um concorrente. Cada guia leva à sua página de categoria."
+      },
+      "category_bridges": {
+        "title": "Ligue seus posts às suas páginas de categoria",
+        "why": "Posts que recebem tráfego da IA, mas não levam às páginas que vendem."
+      },
+      "category_prompts": {
+        "title": "Monitore novas perguntas a partir das suas páginas de categoria",
+        "why": "As sugestões de cada página de categoria mostram uma demanda que você ainda não mede."
+      },
+      "category_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua visibilidade nas perguntas de categoria e a receita que a IA traz para elas."
+      },
+      "rival_close": {
+        "title": "Comece pelos prompts em que você está uma posição atrás",
+        "why": "Veja por que a IA coloca seu rival na frente e a mudança necessária em cada prompt."
+      },
+      "rival_compare": {
+        "title": "Publique uma página de comparação com seu rival",
+        "why": "Quando comparam você, a IA deve ter a sua página para citar, não só a deles."
+      },
+      "rival_sources": {
+        "title": "Entre nas fontes que a IA cita para seu rival",
+        "why": "Os sites de comparações e listas que a IA cita para seu rival, mas não para você."
+      },
+      "rival_agent": {
+        "title": "Ative um agente para vigiar seu rival",
+        "why": "Um resumo semanal das páginas novas do seu rival e dos prompts que ele vence."
+      },
+      "rival_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Os prompts que você venceu e a distância que sobra."
+      },
+      "compare_pages": {
+        "title": "Escreva suas duas páginas de comparação mais procuradas",
+        "why": "As perguntas \"você ou eles\" que mais fazem à IA, respondidas no seu próprio site."
+      },
+      "compare_alternatives": {
+        "title": "Publique uma página de alternativas",
+        "why": "A IA cita as páginas de alternativas dos seus concorrentes. Tenha a sua."
+      },
+      "compare_schema": {
+        "title": "Adicione dados estruturados às suas páginas de preços e recursos",
+        "why": "Para a IA ler seus preços e recursos no seu site, e não em outros."
+      },
+      "compare_reviews": {
+        "title": "Atualize seus perfis em sites de avaliações",
+        "why": "A IA cita mais os sites de avaliações nas comparações."
+      },
+      "compare_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua visibilidade nas perguntas de comparação e as demos que a IA traz."
+      },
+      "lists_own": {
+        "title": "Escreva seu próprio guia de \"melhores ferramentas\"",
+        "why": "Um guia de comparação justo é o tipo de página que a IA mais cita."
+      },
+      "lists_outreach": {
+        "title": "Entre em contato com as listas que deixam você de fora",
+        "why": "As listas que a IA mais cita e a quem pedir para entrar nelas."
+      },
+      "lists_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "As listas em que você está e as visitas que a IA traz."
+      },
+      "demand_bridges": {
+        "title": "Ligue as páginas para onde a IA manda as pessoas à sua página de demo",
+        "why": "A maioria das visitas da IA cai em posts e documentação que não levam ao seu produto."
+      },
+      "demand_landing": {
+        "title": "Escreva uma seção de boas-vindas para visitantes da IA",
+        "why": "O topo da página para onde a IA manda as pessoas deve responder à pergunta delas e depois guiá-las adiante."
+      },
+      "demand_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Pedidos de demo vindos de visitas da IA, lado a lado com o ponto de partida."
+      },
+      "recommend_pages": {
+        "title": "Refaça suas três páginas de serviço mais procuradas",
+        "why": "Faixa de preço, como funciona, FAQ e quem faz: o que a IA procura antes de recomendar."
+      },
+      "recommend_sources": {
+        "title": "Deixe seus dados iguais nas fontes que a IA lê",
+        "why": "A IA lê seu endereço, horários e serviços também em outros sites. Faça com que coincidam."
+      },
+      "recommend_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua posição nas perguntas de recomendação."
+      },
+      "trust_mentions": {
+        "title": "Veja de onde vêm as menções negativas e responda a elas",
+        "why": "A maioria das frases negativas nas respostas da IA vem de poucas fontes."
+      },
+      "trust_about": {
+        "title": "Adicione expertise às suas páginas Sobre e Equipe",
+        "why": "A IA procura quem está por trás do serviço ao responder perguntas de confiança."
+      },
+      "trust_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Quão positivamente a IA menciona você."
+      },
+      "consumer_rival_close": {
+        "title": "Comece pelos prompts em que você está uma posição atrás",
+        "why": "Veja por que a IA coloca seu rival na frente e a mudança necessária em cada prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Os prompts que você venceu e a distância que sobra."
+      },
+      "best_posts": {
+        "title": "Escreva um post de \"melhores apps\" sobre o seu tema",
+        "why": "Uma lista justa dos melhores apps para o que o seu faz, que a IA possa citar."
+      },
+      "best_store_copy": {
+        "title": "Atualize a página de recursos do seu app com o que a IA pergunta",
+        "why": "Cite os recursos sobre os quais as pessoas perguntam à IA, com as palavras delas."
+      },
+      "best_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "As listas em que você está e as visitas que a IA traz."
+      },
+      "features_pages": {
+        "title": "Escreva uma página para cada um dos seus quatro recursos mais procurados",
+        "why": "Sem uma página sua, a IA cita as páginas de ajuda de um concorrente."
+      },
+      "features_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua visibilidade nas perguntas sobre recursos."
+      },
+      "alt_page": {
+        "title": "Publique uma página de alternativas e comparação",
+        "why": "A IA cita as próprias páginas de alternativas dos seus concorrentes. Tenha a sua."
+      },
+      "alt_measure": {
+        "title": "Meça o resultado no dia 14 e compartilhe",
+        "why": "Sua visibilidade nas perguntas sobre alternativas."
+      }
+    },
+    "actions": {
+      "assign": "Passar para um colega",
+      "connect_store": "Conectar sua loja",
+      "copy_snippet": "Obter o snippet",
+      "connect_google": "Conectar o Google",
+      "connect_hubspot": "Conectar o HubSpot",
+      "see_integrations": "Ver outras opções",
+      "add_prompts": "Adicionar os prompts sugeridos",
+      "review_first": "Revisar antes",
+      "add_competitors": "Adicionar os concorrentes sugeridos",
+      "choose": "Escolher",
+      "open_shelf": "Abrir as prateleiras",
+      "plan_report": "Planejar o relatório",
+      "open_in_editor": "Abrir no Editor",
+      "start_in_editor": "Começar no Editor",
+      "agent": "Deixar um agente fazer",
+      "agent_upgrade": "Agentes: faça upgrade do plano",
+      "list_products": "Listar os produtos",
+      "go_to_shelves": "Ir para as prateleiras",
+      "see_links": "Ver os links",
+      "open_prompts": "Abrir os prompts",
+      "see_sources": "Ver as fontes",
+      "run_audit": "Executar uma auditoria",
+      "see_lists": "Ver as listas",
+      "see_pages": "Ver as páginas",
+      "see_differences": "Ver as diferenças",
+      "open_sources": "Abrir as fontes"
+    },
+    "doneWhen": {
+      "catalog": "Marca sozinho quando o catálogo sincronizar",
+      "snippet": "Marca sozinho na primeira visita da IA",
+      "google": "Marca sozinho quando os dois estiverem conectados",
+      "hubspot": "Marca sozinho quando o HubSpot estiver conectado",
+      "prompts_quota": "Marca sozinho quando {share}% dos seus prompts estiverem em uso",
+      "competitors": "Marca sozinho com {min} concorrentes",
+      "data_days": "Marca sozinho no dia {days}",
+      "opened": "Marca sozinho quando você abrir a página",
+      "drafts": "Marca sozinho quando {min, plural, one {a página estiver pronta ou publicada} other {# páginas estiverem prontas ou publicadas}}",
+      "audit": "Marca sozinho quando uma auditoria terminar",
+      "agent_run": "Marca sozinho na primeira execução do agente",
+      "prompts_added": "Marca sozinho com {min} novos prompts",
+      "day": "Marca sozinho quando você abrir o relatório no dia {day}"
+    },
+    "progress": {
+      "prompts_quota": "{value} de {target} prompts",
+      "competitors": "{value} de {target} concorrentes",
+      "data_days": "Dia {value} de {target}",
+      "drafts": "{value} de {target} páginas prontas",
+      "prompts_added": "{value} de {target} novos prompts"
+    },
+    "page": {
+      "subtitle": "Seu roteiro de 14 dias. Cada passo é marcado sozinho a partir dos seus dados.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Dia {day} de 14",
+      "notStarted": "Ainda não começou. Inicie para contar seu trabalho a partir de hoje.",
+      "start": "Iniciar este playbook",
+      "started": "Playbook iniciado",
+      "startFailed": "Não foi possível iniciar o playbook. Tente novamente.",
+      "doneCount": "{complete} de {total} passos concluídos",
+      "next": "Próximo passo · {owner}",
+      "goToNext": "Ir para o próximo passo",
+      "allDone": "Todos os passos estão concluídos. Seu relatório do dia 14 está pronto para ser planejado.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Fase {n}",
+      "phaseDone": "Concluída",
+      "phaseCount": "{complete} de {total} concluídos",
+      "showDone": "Mostrar {count, plural, one {# passo concluído} other {# passos concluídos}}",
+      "hideDone": "Ocultar os passos concluídos",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# hora} other {# horas}}",
+      "waiting": "Aguardando dados",
+      "later": "Depois das primeiras conquistas",
+      "laterHint": "A vez dele vem depois das primeiras conquistas, mas você pode começar agora.",
+      "skipped": "Ignorado",
+      "doneLabel": "Concluído",
+      "skip": "Ignorar por enquanto",
+      "skipHint": "Conta como concluído. Você pode trazê-lo de volta.",
+      "unskip": "Trazer de volta",
+      "skipFailed": "Não foi possível alterar o passo. Tente novamente.",
+      "loadFailed": "Não foi possível ler o playbook.",
+      "retry": "Tentar novamente",
+      "noBrand": "Escolha uma marca para ver o playbook dela."
+    }
   }
 }

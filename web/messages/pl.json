@@ -819,6 +819,7 @@
     "settings": "Ustawienia",
     "analytics": "Analityka",
     "execution": "Realizacja",
+    "playbook": "Playbook",
     "today": "Dzisiaj",
     "actions": "Działania",
     "signals": "Sygnały",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Sekcje Action Center",
+      "playbook": "Playbook",
       "review": "Wymaga weryfikacji",
       "kpis": "KPI",
       "actions": "Działania",
@@ -22714,5 +22716,389 @@
     "noFailures": "Żadna karta nie zakończyła się niepowodzeniem.",
     "checks": "Sprawdź ręcznie",
     "noChecks": "Żadna karta nie wymaga sprawdzenia: każda karta znalazła wystarczająco dużo pytań pasujących do jej witryny."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "Sklep internetowy",
+      "b2b": "B2B",
+      "b2c": "Usługa dla konsumentów",
+      "app": "Aplikacja"
+    },
+    "phases": {
+      "setup": {
+        "name": "Konfiguracja",
+        "about": "Takie samo w każdym playbooku: połączenia i pytania do mierzenia."
+      },
+      "data": {
+        "name": "Napływają dane",
+        "about": "Odpowiedzi AI gromadzą się przez tydzień. W tym czasie możesz zacząć pierwsze zwycięstwa."
+      },
+      "win": {
+        "name": "Pierwsze zwycięstwa",
+        "about": "Pierwsza prawdziwa praca nad Twoim celem. Każdy krok jest mierzony."
+      },
+      "grow": {
+        "name": "Rośnij i mierz",
+        "about": "Utrwal zwycięstwa, a potem zmierz wynik w 14. dniu."
+      }
+    },
+    "owners": {
+      "manager": "Menedżer",
+      "content": "Zespół treści",
+      "tech": "Zespół techniczny",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Trafić na półki zakupowe AI",
+        "about": "Gdy ludzie pytają AI, co kupić, pokazuje ona półkę z produktami. Umieść na niej swoje produkty."
+      },
+      "category": {
+        "name": "Wygrać pytania o kategorie",
+        "about": "Bądź sklepem, który AI wymienia, gdy pytają o kategorię, a nie o jeden produkt."
+      },
+      "rival": {
+        "name": "Pokonać rywala",
+        "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
+      },
+      "compare": {
+        "name": "Wyróżnić się w porównaniach",
+        "about": "Bądź odpowiedzią, gdy ludzie proszą AI o porównanie Cię z innymi lub o wskazanie alternatyw."
+      },
+      "lists": {
+        "name": "Trafić na listy i poradniki „najlepszych”",
+        "about": "AI buduje odpowiedzi o „najlepszych narzędziach” z list i poradników. Znajdź się w nich."
+      },
+      "demand": {
+        "name": "Zamienić wizyty z AI w demo i rejestracje",
+        "about": "Kieruj osoby, które AI przyprowadza na Twoją stronę, do stron demo i rejestracji."
+      },
+      "recommend": {
+        "name": "Być pierwszym w pytaniach o rekomendacje",
+        "about": "Bądź tym, kogo AI wymienia jako pierwszego, gdy ludzie pytają, kogo wybrać."
+      },
+      "trust": {
+        "name": "Wzmocnić sygnały zaufania",
+        "about": "Spraw, by to, co AI mówi o Tobie, było bardziej pozytywne, w oparciu o źródła, które czyta."
+      },
+      "consumer_rival": {
+        "name": "Pokonać rywala",
+        "about": "Zmniejsz dystans w promptach, w których konkurent jest tuż przed Tobą."
+      },
+      "best": {
+        "name": "Trafić na listy „najlepszych aplikacji”",
+        "about": "Znajdź się na listach, które AI czyta, gdy ludzie pytają o najlepszą aplikację do czegoś."
+      },
+      "features": {
+        "name": "Odpowiadać na pytania o funkcje swoimi stronami",
+        "about": "Miej stronę, którą AI może zacytować, dla każdej funkcji, o którą pytają."
+      },
+      "alt": {
+        "name": "Być alternatywą dla aplikacji rywala",
+        "about": "Bądź odpowiedzią, gdy ludzie pytają AI o alternatywę dla konkurenta."
+      }
+    },
+    "goals": {
+      "shelf_share": "Cel: Twój udział w półkach zakupowych AI",
+      "category_visibility": "Cel: Twoja widoczność w pytaniach o kategorie",
+      "prompts_won": "Cel: prompty wygrywane z rywalem",
+      "comparison_visibility": "Cel: Twoja widoczność w pytaniach porównawczych",
+      "lists_present": "Cel: listy, na których jesteś",
+      "ai_lead_rate": "Cel: prośby o demo z wizyt z AI",
+      "recommend_rank": "Cel: Twoja pozycja w pytaniach o rekomendacje",
+      "positive_share": "Cel: jak pozytywnie AI o Tobie wspomina",
+      "feature_visibility": "Cel: Twoja widoczność w pytaniach o funkcje",
+      "alternative_visibility": "Cel: Twoja widoczność w pytaniach o alternatywy"
+    },
+    "steps": {
+      "feed": {
+        "title": "Połącz swoje produkty",
+        "why": "Półki, pomysły na produkty i wynik gotowości czytają Twój katalog."
+      },
+      "snippet": {
+        "title": "Dodaj do strony fragment kodu ruchu z AI",
+        "why": "Mierzy wizyty z ChatGPT, Gemini i Perplexity oraz to, do czego prowadzą."
+      },
+      "google": {
+        "title": "Połącz Search Console i Google Analytics",
+        "why": "Pokazuje, które strony zarabiają z wyszukiwania i AI, by Twoje działania były uszeregowane według tego, co przynoszą."
+      },
+      "hubspot": {
+        "title": "Połącz swoje konwersje",
+        "why": "Gdy zobaczysz, że odwiedzający z AI proszą o demo, Twoje działania będą uszeregowane według popytu, który przynoszą."
+      },
+      "prompts": {
+        "title": "Wypełnij limit promptów",
+        "why": "Im więcej pytań zakupowych śledzisz, tym więcej półek i okazji widzisz."
+      },
+      "competitors": {
+        "title": "Uzupełnij konkurentów",
+        "why": "Twojego celu nie da się zmierzyć bez marek, które AI wymienia obok Ciebie."
+      },
+      "first_week": {
+        "title": "Pierwszy pełny tydzień odpowiedzi",
+        "why": "Po siedmiu dniach odpowiedzi otwierają się trendy i porównania z konkurentami."
+      },
+      "see_shelf": {
+        "title": "Zobacz swoje miejsce na półkach",
+        "why": "Na jakich półkach jesteś, kto jest na pozostałych i dlaczego, na jednej stronie."
+      },
+      "shelf_product_pages": {
+        "title": "Przerób pięć stron produktów pod AI",
+        "why": "Najczęściej pytane produkty, których nie ma na półce: tytuł, cechy, FAQ i dane produktu."
+      },
+      "shelf_feed_gaps": {
+        "title": "Uzupełnij luki w feedzie produktów",
+        "why": "Produkty bez pól takich jak GTIN czy marka są pomijane na półkach zakupowych AI."
+      },
+      "shelf_product_post": {
+        "title": "Opublikuj wpis z kartami produktów",
+        "why": "Wpis odpowiadający na pytanie zakupowe, z kartami produktów z Twojego katalogu."
+      },
+      "shelf_category_guide": {
+        "title": "Opublikuj poradnik zakupowy obejmujący Twoje kategorie",
+        "why": "Poradnik, który AI może zacytować i który łączy Twoje kategorie ze sobą."
+      },
+      "shelf_why_not": {
+        "title": "Zadziałaj na podstawie „dlaczego nie Ty” dla brakujących półek",
+        "why": "Dla każdej półki: co mają produkty na niej, a Twoje nie: cenę, opinie, dostępność lub nazwę."
+      },
+      "shelf_agent": {
+        "title": "Włącz agenta, który będzie pilnował feedu",
+        "why": "Co tydzień czyta feed i otwiera zadania dotyczące brakujących pól i różnic cen."
+      },
+      "shelf_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twój udział w półkach, wizyty z AI i przychód, obok punktu wyjścia."
+      },
+      "category_pages": {
+        "title": "Przerób trzy strony kategorii pod AI",
+        "why": "Zacznij od kategorii, o które AI pytają najczęściej i które są na stanie."
+      },
+      "category_guides": {
+        "title": "Napisz poradniki zakupowe dla dwóch kategorii bez poradnika",
+        "why": "Bez Twojego poradnika AI cytuje poradnik konkurenta. Każdy poradnik prowadzi do strony swojej kategorii."
+      },
+      "category_bridges": {
+        "title": "Połącz wpisy ze stronami kategorii",
+        "why": "Wpisy, które dostają ruch z AI, ale nie prowadzą do stron, które sprzedają."
+      },
+      "category_prompts": {
+        "title": "Śledź nowe pytania ze stron kategorii",
+        "why": "Sugestie z każdej strony kategorii pokazują popyt, którego jeszcze nie mierzysz."
+      },
+      "category_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twoja widoczność w pytaniach o kategorie i przychód, który AI do nich przynosi."
+      },
+      "rival_close": {
+        "title": "Zacznij od promptów, w których jesteś o jedno miejsce z tyłu",
+        "why": "Przeczytaj, dlaczego AI stawia rywala na pierwszym miejscu, i jedną zmianę dla każdego promptu."
+      },
+      "rival_compare": {
+        "title": "Opublikuj stronę porównującą Cię z rywalem",
+        "why": "Gdy ludzie Cię porównują, AI powinna mieć do zacytowania Twoją stronę, a nie tylko ich."
+      },
+      "rival_sources": {
+        "title": "Trafiaj do źródeł, które AI cytuje dla rywala",
+        "why": "Serwisy z porównaniami i listami, które AI cytuje dla rywala, ale nie dla Ciebie."
+      },
+      "rival_agent": {
+        "title": "Włącz agenta, który będzie obserwował rywala",
+        "why": "Cotygodniowe podsumowanie nowych stron rywala i promptów, które wygrywa."
+      },
+      "rival_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Wygrane prompty i pozostały dystans."
+      },
+      "compare_pages": {
+        "title": "Napisz dwie najczęściej pytane strony porównawcze",
+        "why": "Pytania „Ty czy oni”, które ludzie najczęściej zadają AI, z odpowiedzią na Twojej stronie."
+      },
+      "compare_alternatives": {
+        "title": "Opublikuj stronę z alternatywami",
+        "why": "AI cytuje strony z alternatywami Twoich konkurentów. Miej własną."
+      },
+      "compare_schema": {
+        "title": "Dodaj dane strukturalne do stron z cenami i funkcjami",
+        "why": "Aby AI czytała Twoje ceny i funkcje z Twojej strony, a nie od innych."
+      },
+      "compare_reviews": {
+        "title": "Zaktualizuj profile w serwisach z opiniami",
+        "why": "W porównaniach AI najczęściej cytuje serwisy z opiniami."
+      },
+      "compare_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twoja widoczność w pytaniach porównawczych i demo, które przynosi AI."
+      },
+      "lists_own": {
+        "title": "Napisz własny poradnik „najlepszych narzędzi”",
+        "why": "Uczciwy poradnik porównawczy to rodzaj strony, który AI cytuje najczęściej."
+      },
+      "lists_outreach": {
+        "title": "Skontaktuj się z listami, które Cię pomijają",
+        "why": "Listy, które AI cytuje najczęściej, i do kogo napisać, by się na nich znaleźć."
+      },
+      "lists_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Listy, na których jesteś, i wizyty, które przynosi AI."
+      },
+      "demand_bridges": {
+        "title": "Połącz strony, na które AI kieruje ludzi, ze stroną demo",
+        "why": "Większość wizyt z AI trafia na wpisy i dokumentację, które nie prowadzą do Twojego produktu."
+      },
+      "demand_landing": {
+        "title": "Napisz sekcję powitalną dla odwiedzających z AI",
+        "why": "Góra strony, na którą AI kieruje ludzi, powinna odpowiadać na ich pytanie, a potem prowadzić dalej."
+      },
+      "demand_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Prośby o demo z wizyt z AI, obok punktu wyjścia."
+      },
+      "recommend_pages": {
+        "title": "Przerób trzy najczęściej pytane strony usług",
+        "why": "Przedział cen, jak to działa, FAQ i kto to robi: tego AI szuka, zanim poleci."
+      },
+      "recommend_sources": {
+        "title": "Ujednolij swoje dane w źródłach, które czyta AI",
+        "why": "AI czyta Twój adres, godziny i usługi także z innych stron. Zadbaj, by się zgadzały."
+      },
+      "recommend_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twoja pozycja w pytaniach o rekomendacje."
+      },
+      "trust_mentions": {
+        "title": "Zobacz, skąd biorą się negatywne wzmianki, i odpowiedz na nie",
+        "why": "Większość negatywnych zdań w odpowiedziach AI pochodzi z kilku źródeł."
+      },
+      "trust_about": {
+        "title": "Dodaj ekspercką wiedzę do stron „O nas” i zespołu",
+        "why": "AI szuka, kto stoi za usługą, gdy odpowiada na pytania o zaufanie."
+      },
+      "trust_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Jak pozytywnie AI o Tobie wspomina."
+      },
+      "consumer_rival_close": {
+        "title": "Zacznij od promptów, w których jesteś o jedno miejsce z tyłu",
+        "why": "Przeczytaj, dlaczego AI stawia rywala na pierwszym miejscu, i jedną zmianę dla każdego promptu."
+      },
+      "consumer_rival_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Wygrane prompty i pozostały dystans."
+      },
+      "best_posts": {
+        "title": "Napisz wpis o „najlepszych aplikacjach” w Twoim temacie",
+        "why": "Uczciwa lista najlepszych aplikacji do tego, co robi Twoja, którą AI może zacytować."
+      },
+      "best_store_copy": {
+        "title": "Zaktualizuj stronę funkcji aplikacji o to, o co pyta AI",
+        "why": "Nazwij funkcje, o które ludzie pytają AI, ich słowami."
+      },
+      "best_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Listy, na których jesteś, i wizyty, które przynosi AI."
+      },
+      "features_pages": {
+        "title": "Napisz stronę dla każdej z czterech najczęściej pytanych funkcji",
+        "why": "Bez Twojej strony AI cytuje strony pomocy konkurenta."
+      },
+      "features_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twoja widoczność w pytaniach o funkcje."
+      },
+      "alt_page": {
+        "title": "Opublikuj stronę z alternatywami i porównaniem",
+        "why": "AI cytuje własne strony z alternatywami Twoich konkurentów. Miej własną."
+      },
+      "alt_measure": {
+        "title": "Zmierz wynik w 14. dniu i udostępnij go",
+        "why": "Twoja widoczność w pytaniach o alternatywy."
+      }
+    },
+    "actions": {
+      "assign": "Przekaż koledze z zespołu",
+      "connect_store": "Połącz swój sklep",
+      "copy_snippet": "Pobierz fragment kodu",
+      "connect_google": "Połącz Google",
+      "connect_hubspot": "Połącz HubSpot",
+      "see_integrations": "Zobacz inne sposoby",
+      "add_prompts": "Dodaj sugerowane prompty",
+      "review_first": "Najpierw je przejrzyj",
+      "add_competitors": "Dodaj sugerowanych konkurentów",
+      "choose": "Wybierz",
+      "open_shelf": "Otwórz półki",
+      "plan_report": "Zaplanuj raport",
+      "open_in_editor": "Otwórz w Edytorze",
+      "start_in_editor": "Zacznij w Edytorze",
+      "agent": "Zleć to agentowi",
+      "agent_upgrade": "Agenci: ulepsz plan",
+      "list_products": "Wyświetl produkty",
+      "go_to_shelves": "Przejdź do półek",
+      "see_links": "Zobacz linki",
+      "open_prompts": "Otwórz prompty",
+      "see_sources": "Zobacz źródła",
+      "run_audit": "Uruchom audyt",
+      "see_lists": "Zobacz listy",
+      "see_pages": "Zobacz strony",
+      "see_differences": "Zobacz różnice",
+      "open_sources": "Otwórz źródła"
+    },
+    "doneWhen": {
+      "catalog": "Odznacza się samo, gdy katalog się zsynchronizuje",
+      "snippet": "Odznacza się samo przy pierwszej wizycie z AI",
+      "google": "Odznacza się samo, gdy oba będą połączone",
+      "hubspot": "Odznacza się samo, gdy HubSpot zostanie połączony",
+      "prompts_quota": "Odznacza się samo, gdy wykorzystasz {share}% promptów",
+      "competitors": "Odznacza się samo przy {min} konkurentach",
+      "data_days": "Odznacza się samo w {days}. dniu",
+      "opened": "Odznacza się samo, gdy otworzysz stronę",
+      "drafts": "Odznacza się samo, gdy {min, plural, one {strona jest gotowa lub opublikowana} few {# strony są gotowe lub opublikowane} many {# stron jest gotowych lub opublikowanych} other {# strony jest gotowych lub opublikowanych}}",
+      "audit": "Odznacza się samo, gdy audyt się zakończy",
+      "agent_run": "Odznacza się samo przy pierwszym uruchomieniu agenta",
+      "prompts_added": "Odznacza się samo przy {min} nowych promptach",
+      "day": "Odznacza się samo, gdy otworzysz raport w {day}. dniu"
+    },
+    "progress": {
+      "prompts_quota": "{value} z {target} promptów",
+      "competitors": "{value} z {target} konkurentów",
+      "data_days": "Dzień {value} z {target}",
+      "drafts": "{value} z {target} stron gotowych",
+      "prompts_added": "{value} z {target} nowych promptów"
+    },
+    "page": {
+      "subtitle": "Twoja 14-dniowa mapa drogowa. Każdy krok odznacza się sam na podstawie Twoich danych.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Dzień {day} z 14",
+      "notStarted": "Jeszcze nie rozpoczęty. Rozpocznij go, aby liczyć Twoją pracę od dziś.",
+      "start": "Rozpocznij ten playbook",
+      "started": "Playbook rozpoczęty",
+      "startFailed": "Nie udało się rozpocząć playbooka. Spróbuj ponownie.",
+      "doneCount": "Ukończono {complete} z {total} kroków",
+      "next": "Następny krok · {owner}",
+      "goToNext": "Przejdź do następnego kroku",
+      "allDone": "Wszystkie kroki są ukończone. Raport z 14. dnia jest gotowy do zaplanowania.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Etap {n}",
+      "phaseDone": "Ukończony",
+      "phaseCount": "Ukończono {complete} z {total}",
+      "showDone": "Pokaż {count, plural, one {# ukończony krok} few {# ukończone kroki} many {# ukończonych kroków} other {# ukończonego kroku}}",
+      "hideDone": "Ukryj ukończone kroki",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# godz.} few {# godz.} many {# godz.} other {# godz.}}",
+      "waiting": "Czekam na dane",
+      "later": "Po pierwszych zwycięstwach",
+      "laterHint": "Jego kolej przyjdzie po pierwszych zwycięstwach, ale możesz zacząć już teraz.",
+      "skipped": "Pominięty",
+      "doneLabel": "Ukończony",
+      "skip": "Pomiń na razie",
+      "skipHint": "Liczy się jako ukończony. Możesz go przywrócić.",
+      "unskip": "Przywróć",
+      "skipFailed": "Nie udało się zmienić kroku. Spróbuj ponownie.",
+      "loadFailed": "Nie udało się wczytać playbooka.",
+      "retry": "Spróbuj ponownie",
+      "noBrand": "Wybierz markę, aby zobaczyć jej playbook."
+    }
   }
 }

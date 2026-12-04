@@ -819,6 +819,7 @@
     "settings": "Ayarlar",
     "analytics": "Analitik",
     "execution": "Aksiyonlar",
+    "playbook": "Playbook",
     "today": "Bugün",
     "actions": "Aksiyonlar",
     "signals": "Sinyaller",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Aksiyon Merkezi bölümleri",
+      "playbook": "Playbook",
       "review": "İnceleme gerekiyor",
       "kpis": "KPI'lar",
       "actions": "Aksiyonlar",
@@ -22712,5 +22714,389 @@
     "noFailures": "Hiçbir kart başarısız olmadı.",
     "checks": "Manuel kontrol et",
     "noChecks": "Kontrol edilmesi gereken kart yok: her kart, sitesiyle eşleşen yeterli soru buldu."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "Online mağaza",
+      "b2b": "B2B",
+      "b2c": "Tüketici hizmeti",
+      "app": "Uygulama"
+    },
+    "phases": {
+      "setup": {
+        "name": "Kurulum",
+        "about": "Her playbook'ta aynı: bağlantılar ve ölçülecek sorular."
+      },
+      "data": {
+        "name": "Veriler geliyor",
+        "about": "Yapay zekâ yanıtları bir hafta boyunca birikir. Bu arada ilk kazanımlara başlayabilirsiniz."
+      },
+      "win": {
+        "name": "İlk kazanımlar",
+        "about": "Hedefiniz için ilk gerçek iş. Her adım ölçülür."
+      },
+      "grow": {
+        "name": "Büyüyün ve ölçün",
+        "about": "Kazanımları kalıcı hale getirin, sonra sonucu 14. günde ölçün."
+      }
+    },
+    "owners": {
+      "manager": "Yönetici",
+      "content": "İçerik ekibi",
+      "tech": "Teknik ekip",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Yapay zekâ alışveriş raflarına girin",
+        "about": "İnsanlar yapay zekâya ne alacaklarını sorduğunda o bir ürün rafı gösterir. Ürünlerinizi o rafa taşıyın."
+      },
+      "category": {
+        "name": "Kategori sorularını kazanın",
+        "about": "Bir ürün değil bir kategori sorulduğunda yapay zekânın adını andığı mağaza olun."
+      },
+      "rival": {
+        "name": "Rakibinizi geçin",
+        "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
+      },
+      "compare": {
+        "name": "Karşılaştırmalarda öne çıkın",
+        "about": "İnsanlar yapay zekâdan sizi başkalarıyla karşılaştırmasını ya da alternatif saymasını istediğinde yanıt siz olun."
+      },
+      "lists": {
+        "name": "\"En iyi\" listelerine ve rehberlerine girin",
+        "about": "Yapay zekâ \"en iyi araçlar\" yanıtlarını listelerden ve rehberlerden oluşturur. Onlarda yer alın."
+      },
+      "demand": {
+        "name": "Yapay zekâ ziyaretlerini demo ve kayıtlara çevirin",
+        "about": "Yapay zekânın sitenize getirdiği kişileri demo ve kayıt sayfalarınıza yönlendirin."
+      },
+      "recommend": {
+        "name": "Öneri sorularında ilk sırada olun",
+        "about": "İnsanlar kimi seçeceklerini sorduğunda yapay zekânın ilk andığı isim olun."
+      },
+      "trust": {
+        "name": "Güven sinyallerinizi güçlendirin",
+        "about": "Yapay zekânın okuduğu kaynaklardan yola çıkarak sizin hakkınızda söylediklerini daha olumlu hale getirin."
+      },
+      "consumer_rival": {
+        "name": "Rakibinizi geçin",
+        "about": "Bir rakibin sizin hemen önünde olduğu prompt'larda farkı kapatın."
+      },
+      "best": {
+        "name": "\"En iyi uygulama\" listelerine girin",
+        "about": "İnsanlar bir iş için en iyi uygulamayı sorduğunda yapay zekânın okuduğu listelerde yer alın."
+      },
+      "features": {
+        "name": "Özellik sorularını sayfalarınızla yanıtlayın",
+        "about": "Sorulan her özellik için yapay zekânın alıntılayabileceği bir sayfanız olsun."
+      },
+      "alt": {
+        "name": "Rakip bir uygulamanın alternatifi olun",
+        "about": "İnsanlar yapay zekâdan bir rakibe alternatif istediğinde yanıt siz olun."
+      }
+    },
+    "goals": {
+      "shelf_share": "Hedef: yapay zekâ alışveriş raflarındaki payınız",
+      "category_visibility": "Hedef: kategori sorularındaki görünürlüğünüz",
+      "prompts_won": "Hedef: rakibinize karşı kazandığınız prompt'lar",
+      "comparison_visibility": "Hedef: karşılaştırma sorularındaki görünürlüğünüz",
+      "lists_present": "Hedef: yer aldığınız listeler",
+      "ai_lead_rate": "Hedef: yapay zekâ ziyaretlerinden gelen demo talepleri",
+      "recommend_rank": "Hedef: öneri sorularındaki sıranız",
+      "positive_share": "Hedef: yapay zekânın sizden ne kadar olumlu söz ettiği",
+      "feature_visibility": "Hedef: özellik sorularındaki görünürlüğünüz",
+      "alternative_visibility": "Hedef: alternatif sorularındaki görünürlüğünüz"
+    },
+    "steps": {
+      "feed": {
+        "title": "Ürünlerinizi bağlayın",
+        "why": "Raflar, ürün fikirleri ve hazırlık puanı kataloğunuzu okur."
+      },
+      "snippet": {
+        "title": "Sitenize yapay zekâ trafiği kod parçasını ekleyin",
+        "why": "ChatGPT, Gemini ve Perplexity'den gelen ziyaretleri ve nelere yol açtıklarını ölçer."
+      },
+      "google": {
+        "title": "Search Console ve Google Analytics'i bağlayın",
+        "why": "Hangi sayfaların arama ve yapay zekâdan kazandırdığını gösterir; böylece aksiyonlarınız getirdiklerine göre sıralanır."
+      },
+      "hubspot": {
+        "title": "Dönüşümlerinizi bağlayın",
+        "why": "Yapay zekâ ziyaretçilerinin demo istediğini gördüğünüzde aksiyonlarınız getirdikleri talebe göre sıralanır."
+      },
+      "prompts": {
+        "title": "Prompt kotanızı doldurun",
+        "why": "Ne kadar çok satın alma sorusu takip ederseniz o kadar çok raf ve fırsat görürsünüz."
+      },
+      "competitors": {
+        "title": "Rakiplerinizi tamamlayın",
+        "why": "Yapay zekânın sizin yanınızda andığı markalar olmadan hedefiniz ölçülemez."
+      },
+      "first_week": {
+        "title": "İlk tam yanıt haftası",
+        "why": "Yedi günlük yanıttan sonra trendler ve rakiplerle karşılaştırmalar açılır."
+      },
+      "see_shelf": {
+        "title": "Raflardaki yerinizi görün",
+        "why": "Hangi raflarda olduğunuzu, diğerlerinde kimin yer aldığını ve nedenini tek sayfada görün."
+      },
+      "shelf_product_pages": {
+        "title": "Beş ürün sayfasını yapay zekâ için yeniden düzenleyin",
+        "why": "Rafta yer almadığınız en çok sorulan ürünler: başlık, özellikler, SSS ve ürün verileri."
+      },
+      "shelf_feed_gaps": {
+        "title": "Ürün feed'inizdeki boşlukları kapatın",
+        "why": "GTIN veya marka gibi alanları eksik ürünler yapay zekâ alışveriş raflarının dışında kalır."
+      },
+      "shelf_product_post": {
+        "title": "Ürün kartlı bir yazı yayımlayın",
+        "why": "Bir satın alma sorusunu yanıtlayan, kataloğunuzdan ürün kartları içeren bir yazı."
+      },
+      "shelf_category_guide": {
+        "title": "Kategorilerinizi kapsayan bir alışveriş rehberi yayımlayın",
+        "why": "Yapay zekânın alıntılayabileceği ve kategorilerinizi birbirine bağlayan bir rehber."
+      },
+      "shelf_why_not": {
+        "title": "Eksik olduğunuz raflar için \"neden siz değil\" bilgisine göre harekete geçin",
+        "why": "Her raf için, üzerindeki ürünlerde olup sizinkilerde olmayanlar: fiyat, yorumlar, stok veya ad."
+      },
+      "shelf_agent": {
+        "title": "Feed'inizi izlemesi için bir ajan açın",
+        "why": "Her hafta feed'inizi okur, eksik alanlar ve fiyat farkları için görevler açar."
+      },
+      "shelf_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Raf payınız, yapay zekâ ziyaretleri ve gelir, başlangıç noktanızla yan yana."
+      },
+      "category_pages": {
+        "title": "Üç kategori sayfasını yapay zekâ için yeniden düzenleyin",
+        "why": "Yapay zekâda en çok aranan ve stoğu olan kategorilerle başlayın."
+      },
+      "category_guides": {
+        "title": "Rehberi olmayan iki kategori için alışveriş rehberi yazın",
+        "why": "Sizin rehberiniz yoksa yapay zekâ bir rakibinkini alıntılar. Her rehber kendi kategori sayfasına bağlanır."
+      },
+      "category_bridges": {
+        "title": "Yazılarınızı kategori sayfalarınıza bağlayın",
+        "why": "Yapay zekâ trafiği alan ama satış yapan sayfalara bağlanmayan yazılar."
+      },
+      "category_prompts": {
+        "title": "Kategori sayfalarınızdan yeni soruları takip edin",
+        "why": "Her kategori sayfasındaki öneriler henüz ölçmediğiniz talebi gösterir."
+      },
+      "category_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Kategori sorularındaki görünürlüğünüz ve yapay zekânın bunlara getirdiği gelir."
+      },
+      "rival_close": {
+        "title": "Bir sıra geride olduğunuz prompt'larla başlayın",
+        "why": "Yapay zekânın neden rakibinizi öne koyduğunu ve her prompt için tek değişikliği okuyun."
+      },
+      "rival_compare": {
+        "title": "Rakibinizle bir karşılaştırma sayfası yayımlayın",
+        "why": "İnsanlar sizi karşılaştırdığında yapay zekânın alıntılayacağı sizin sayfanız da olmalı, yalnızca onlarınki değil."
+      },
+      "rival_sources": {
+        "title": "Yapay zekânın rakibiniz için alıntıladığı kaynaklarda yer alın",
+        "why": "Yapay zekânın rakibiniz için andığı ama sizin için anmadığı karşılaştırma ve liste siteleri."
+      },
+      "rival_agent": {
+        "title": "Rakibinizi izlemesi için bir ajan açın",
+        "why": "Rakibinizin yeni sayfalarının ve kazandığı prompt'ların haftalık özeti."
+      },
+      "rival_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Kazandığınız prompt'lar ve kalan fark."
+      },
+      "compare_pages": {
+        "title": "En çok sorulan iki karşılaştırma sayfanızı yazın",
+        "why": "İnsanların yapay zekâya en çok sorduğu \"siz mi onlar mı\" soruları, kendi sitenizde yanıtlanmış."
+      },
+      "compare_alternatives": {
+        "title": "Bir alternatifler sayfası yayımlayın",
+        "why": "Yapay zekâ rakiplerinizin alternatifler sayfalarını alıntılar. Sizin de kendi sayfanız olsun."
+      },
+      "compare_schema": {
+        "title": "Fiyat ve özellik sayfalarınıza yapılandırılmış veri ekleyin",
+        "why": "Yapay zekâ fiyatlarınızı ve özelliklerinizi başkalarından değil, sitenizden okusun."
+      },
+      "compare_reviews": {
+        "title": "Yorum sitelerindeki profillerinizi güncelleyin",
+        "why": "Yapay zekâ karşılaştırmalarda en çok yorum sitelerini alıntılar."
+      },
+      "compare_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Karşılaştırma sorularındaki görünürlüğünüz ve yapay zekânın getirdiği demolar."
+      },
+      "lists_own": {
+        "title": "Kendi \"en iyi araçlar\" rehberinizi yazın",
+        "why": "Adil bir karşılaştırma rehberi, yapay zekânın en sık alıntıladığı sayfa türüdür."
+      },
+      "lists_outreach": {
+        "title": "Sizi dışarıda bırakan listelerle iletişime geçin",
+        "why": "Yapay zekânın en çok alıntıladığı listeler ve yer almak için kime yazmanız gerektiği."
+      },
+      "lists_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Yer aldığınız listeler ve yapay zekânın getirdiği ziyaretler."
+      },
+      "demand_bridges": {
+        "title": "Yapay zekânın insanları yönlendirdiği sayfaları demo sayfanıza bağlayın",
+        "why": "Yapay zekâ ziyaretlerinin çoğu ürününüze çıkmayan yazılara ve dokümanlara düşer."
+      },
+      "demand_landing": {
+        "title": "Yapay zekâ ziyaretçileri için bir karşılama bölümü yazın",
+        "why": "Yapay zekânın insanları yönlendirdiği sayfanın üst kısmı sorularını yanıtlamalı, sonra onları ilerletmeli."
+      },
+      "demand_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Yapay zekâ ziyaretlerinden gelen demo talepleri, başlangıç noktanızla yan yana."
+      },
+      "recommend_pages": {
+        "title": "En çok sorulan üç hizmet sayfanızı yeniden düzenleyin",
+        "why": "Fiyat aralığı, nasıl çalıştığı, SSS ve işi kimin yaptığı: yapay zekânın önermeden önce aradıkları."
+      },
+      "recommend_sources": {
+        "title": "Bilgilerinizi yapay zekânın okuduğu kaynaklarda eşleştirin",
+        "why": "Yapay zekâ adresinizi, çalışma saatlerinizi ve hizmetlerinizi başka sitelerden de okur. Hepsi birbiriyle uyuşsun."
+      },
+      "recommend_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Öneri sorularındaki sıranız."
+      },
+      "trust_mentions": {
+        "title": "Olumsuz bahsedilmelerin nereden geldiğini görün ve yanıtlayın",
+        "why": "Yapay zekâ yanıtlarındaki olumsuz cümlelerin çoğu birkaç kaynaktan gelir."
+      },
+      "trust_about": {
+        "title": "Hakkımızda ve ekip sayfalarınıza uzmanlık ekleyin",
+        "why": "Yapay zekâ güven sorularını yanıtlarken hizmetin arkasında kimin olduğuna bakar."
+      },
+      "trust_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Yapay zekânın sizden ne kadar olumlu söz ettiği."
+      },
+      "consumer_rival_close": {
+        "title": "Bir sıra geride olduğunuz prompt'larla başlayın",
+        "why": "Yapay zekânın neden rakibinizi öne koyduğunu ve her prompt için tek değişikliği okuyun."
+      },
+      "consumer_rival_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Kazandığınız prompt'lar ve kalan fark."
+      },
+      "best_posts": {
+        "title": "Konunuz için bir \"en iyi uygulamalar\" yazısı yazın",
+        "why": "Uygulamanızın yaptığı iş için en iyi uygulamaların, yapay zekânın alıntılayabileceği adil bir listesi."
+      },
+      "best_store_copy": {
+        "title": "Uygulamanızın özellik sayfasını yapay zekânın sorduklarıyla güncelleyin",
+        "why": "İnsanların yapay zekâya sorduğu özellikleri kendi sözcükleriyle adlandırın."
+      },
+      "best_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Yer aldığınız listeler ve yapay zekânın getirdiği ziyaretler."
+      },
+      "features_pages": {
+        "title": "En çok sorulan dört özelliğinizin her biri için bir sayfa yazın",
+        "why": "Sizin sayfanız yoksa yapay zekâ bir rakibin yardım sayfalarını alıntılar."
+      },
+      "features_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Özellik sorularındaki görünürlüğünüz."
+      },
+      "alt_page": {
+        "title": "Bir alternatifler ve karşılaştırma sayfası yayımlayın",
+        "why": "Yapay zekâ rakiplerinizin kendi alternatifler sayfalarını alıntılar. Sizin de kendi sayfanız olsun."
+      },
+      "alt_measure": {
+        "title": "Sonucu 14. günde ölçün ve paylaşın",
+        "why": "Alternatif sorularındaki görünürlüğünüz."
+      }
+    },
+    "actions": {
+      "assign": "Bir ekip arkadaşına ver",
+      "connect_store": "Mağazanızı bağlayın",
+      "copy_snippet": "Kod parçasını al",
+      "connect_google": "Google'ı bağla",
+      "connect_hubspot": "HubSpot'u bağla",
+      "see_integrations": "Diğer yollara bak",
+      "add_prompts": "Önerilen prompt'ları ekle",
+      "review_first": "Önce gözden geçir",
+      "add_competitors": "Önerilen rakipleri ekle",
+      "choose": "Seç",
+      "open_shelf": "Rafları aç",
+      "plan_report": "Raporu planla",
+      "open_in_editor": "Düzenleyicide aç",
+      "start_in_editor": "Düzenleyicide başla",
+      "agent": "Bir ajan yapsın",
+      "agent_upgrade": "Ajanlar: planınızı yükseltin",
+      "list_products": "Ürünleri listele",
+      "go_to_shelves": "Raflara git",
+      "see_links": "Bağlantılara bak",
+      "open_prompts": "Prompt'ları aç",
+      "see_sources": "Kaynaklara bak",
+      "run_audit": "Denetim çalıştır",
+      "see_lists": "Listelere bak",
+      "see_pages": "Sayfalara bak",
+      "see_differences": "Farklara bak",
+      "open_sources": "Kaynakları aç"
+    },
+    "doneWhen": {
+      "catalog": "Kataloğunuz senkronize olunca kendiliğinden işaretlenir",
+      "snippet": "İlk yapay zekâ ziyaretinde kendiliğinden işaretlenir",
+      "google": "İkisi de bağlanınca kendiliğinden işaretlenir",
+      "hubspot": "HubSpot bağlanınca kendiliğinden işaretlenir",
+      "prompts_quota": "Prompt'larınızın %{share} kadarı kullanılınca kendiliğinden işaretlenir",
+      "competitors": "{min} rakibe ulaşınca kendiliğinden işaretlenir",
+      "data_days": "{days}. günde kendiliğinden işaretlenir",
+      "opened": "Sayfayı açınca kendiliğinden işaretlenir",
+      "drafts": "{min, plural, one {Sayfa hazır ya da yayında olunca} other {# sayfa hazır ya da yayında olunca}} kendiliğinden işaretlenir",
+      "audit": "Bir denetim bitince kendiliğinden işaretlenir",
+      "agent_run": "Ajanın ilk çalışmasında kendiliğinden işaretlenir",
+      "prompts_added": "{min} yeni prompt olunca kendiliğinden işaretlenir",
+      "day": "{day}. günde raporu açınca kendiliğinden işaretlenir"
+    },
+    "progress": {
+      "prompts_quota": "{value} / {target} prompt",
+      "competitors": "{value} / {target} rakip",
+      "data_days": "Gün {value} / {target}",
+      "drafts": "{value} / {target} sayfa hazır",
+      "prompts_added": "{value} / {target} yeni prompt"
+    },
+    "page": {
+      "subtitle": "14 günlük yol haritanız. Her adım verilerinizden kendiliğinden işaretlenir.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Gün {day} / 14",
+      "notStarted": "Henüz başlamadı. Çalışmanızın bugünden itibaren sayılması için başlatın.",
+      "start": "Bu playbook'u başlat",
+      "started": "Playbook başlatıldı",
+      "startFailed": "Playbook başlatılamadı. Tekrar deneyin.",
+      "doneCount": "{complete} / {total} adım tamamlandı",
+      "next": "Sonraki adım · {owner}",
+      "goToNext": "Sonraki adıma git",
+      "allDone": "Tüm adımlar tamamlandı. 14. gün raporunuz planlanmaya hazır.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Aşama {n}",
+      "phaseDone": "Tamamlandı",
+      "phaseCount": "{complete} / {total} tamamlandı",
+      "showDone": "{count, plural, one {# tamamlanan adımı} other {# tamamlanan adımı}} göster",
+      "hideDone": "Tamamlanan adımları gizle",
+      "minutes": "~{count} dk",
+      "hours": "~{count, plural, one {# saat} other {# saat}}",
+      "waiting": "Veri bekleniyor",
+      "later": "İlk kazanımlardan sonra",
+      "laterHint": "Sırası ilk kazanımlardan sonra gelir ama şimdi başlayabilirsiniz.",
+      "skipped": "Atlandı",
+      "doneLabel": "Tamamlandı",
+      "skip": "Şimdilik atla",
+      "skipHint": "Tamamlanmış sayılır. Geri getirebilirsiniz.",
+      "unskip": "Geri getir",
+      "skipFailed": "Adım değiştirilemedi. Tekrar deneyin.",
+      "loadFailed": "Playbook okunamadı.",
+      "retry": "Tekrar dene",
+      "noBrand": "Playbook'unu görmek için bir marka seçin."
+    }
   }
 }
