@@ -173,10 +173,13 @@ async function startNoCardTrial(planId: PlanId, organizationId: string): Promise
     const data = await res.json().catch(() => ({}));
     if (res.ok && typeof data.url === 'string') return { kind: 'started', url: data.url };
     if (CARD_TRIAL_CODES.has(data.code)) return { kind: 'card' };
+    // Our own failure: the trial starts with a card instead, so a sign-up
+    // never stops here.
+    if (res.status >= 500) return { kind: 'card' };
     return { kind: 'refused', code: typeof data.code === 'string' ? data.code : null };
   } catch {
-    // Offline, or no answer in time.
-    return { kind: 'refused', code: null };
+    // Offline, or no answer in time: the card trial, as above.
+    return { kind: 'card' };
   }
 }
 
