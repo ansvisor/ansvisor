@@ -113,7 +113,7 @@ Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompt
 
 Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.
 
-**Rewrite page** on a new page of an online shop keeps its product cards, or adds them before the FAQ, and brings the FAQ up to 6 questions. Kept blocks stay as they are.
+**Rewrite page** on a new page of an online shop rebuilds its product cards from today's catalog, in the same place, or adds them before the FAQ, and brings the FAQ up to 6 questions. It writes in your brand's voice and standards, even where the old page read otherwise. Other kept blocks stay as they are.
 
 ## Sources
 
