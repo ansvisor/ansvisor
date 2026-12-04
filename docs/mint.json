@@ -74,6 +74,10 @@
       ]
     },
     {
+      "group": "How-to guides",
+      "pages": ["guides/track-google-ai-overviews"]
+    },
+    {
       "group": "Platform Guides",
       "pages": [
         "guides/add-your-first-brand",
