@@ -1,5 +1,6 @@
 import supabaseAdmin from '../config/supabase.js';
 import {
+  applyNoCardTrial,
   getPlan,
   hasFeature,
   isWithinLimit,
@@ -110,7 +111,9 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
 
   const { data: org } = await supabaseAdmin
     .from('organizations')
-    .select('plan, subscription_status, plan_overrides, subscription_ends_at')
+    .select(
+      'plan, subscription_status, plan_overrides, subscription_ends_at, trial_without_card, no_card_trial_plan',
+    )
     .eq('id', orgId)
     .single();
 
@@ -127,7 +130,11 @@ async function resolveOrgPlanByOrgId(orgId, { readOnly = false } = {}) {
     );
   }
 
-  const plan = applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org);
+  // A free trial without a card tracks less until the card is added (00582).
+  const plan = applyNoCardTrial(
+    applyTrialAiBudget(applyPlanOverrides(getPlan(org.plan), org), org),
+    org,
+  );
   return applyTopUps(plan, await topUpsThisPeriod(orgId, org));
 }
 

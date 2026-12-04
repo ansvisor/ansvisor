@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/health-report",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/no-card-trials",
+      "schedule": "30 3 * * *"
     }
   ],
   "headers": [
