@@ -4265,7 +4265,7 @@
         "improve an existing page"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -4273,7 +4273,7 @@
         },
         {
           "heading": "Create a new page",
-          "text": "Pick **Create from scratch** to write a new page from:\n\n- a **Content Opportunity**;\n- a **Prompt**. Prompts where AI already names or cites you in the last 30 days aren't listed, as they need no new page;\n- a **Topic** that has tracked prompts.\n\n**Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor."
+          "text": "Pick **Create from scratch** to write a new page from:\n\n- a **Content Opportunity**;\n- a **Prompt**. Prompts where AI already names or cites you in the last 30 days come last, marked **Already in AI answers**, as they rarely need a new page;\n- a **Topic** that has tracked prompts.\n\n**Send to Editor** on an opportunity opens New content with the opportunity already picked: a new page, or the page of yours it names to optimize. Earned opportunities don't go to the editor."
         },
         {
           "heading": "Optimize a page you have",
@@ -4944,7 +4944,7 @@
         "start a draft from a prompt"
       ],
       "plan": "all",
-      "updated": "2026-10-31",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -4956,11 +4956,11 @@
         },
         {
           "heading": "When a draft already exists",
-          "text": "If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** instead. That way you don't start a second page for the same prompt."
+          "text": "If a draft that isn't published yet already covers the prompt, one started from the prompt, its topic or an opportunity, the menu shows **Open draft** first, so you carry on with it. To write a second page for the prompt anyway, click **New article** under it."
         },
         {
           "heading": "The content step in Improve",
-          "text": "**Improve position…** opens the prompt's positions panel. Its **Improve** tab starts with a content step, decided from the answers in the panel's period:\n\n- No answer mentions or cites your brand: **Create content**, to start a new page.\n- Your brand is named in under 20% of the answers, with 5 or more answers: **Optimize content**.\n- Your average position is worse than #3, over 3 or more answers that name you: **Optimize content**.\n- Anything else: no content step.\n\n**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**."
+          "text": "**Improve position…** opens the prompt's positions panel. Its **Improve** tab starts with a content step, decided from the answers in the panel's period:\n\n- No answer mentions or cites your brand: **Create content**, to start a new page.\n- Your brand is named in under 20% of the answers, with 5 or more answers: **Optimize content**.\n- Your average position is worse than #3, over 3 or more answers that name you: **Optimize content**.\n- Anything else: no content step.\n\n**Optimize content** opens Start on your page AI engines cite most for the prompt. When none is cited, Start lists your pages that answer the prompt so you can pick one. When a draft already covers the prompt, the step offers **Open draft**, with **New article** (or **Optimize content**) beside it for another page."
         },
         {
           "heading": "How Improve's suggestions are written",
@@ -5381,7 +5381,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -5453,7 +5453,7 @@
         },
         {
           "heading": "Open a prompt or act on it",
-          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
+          "text": "Click a prompt's text to open its own page, with its visibility, mentions, citations and per-platform results. For admins and managers, each row's **…** menu offers **Edit**, **Pause tracking** (or **Resume tracking**), **Improve position…**, **Suggest content** (or **Open content suggestion**), **Create content** (or **Open draft** and **New article**) and **Delete**.\n\nWhen an Improve action sent for a prompt is still being tracked, its **Work** cell shows a link with the action's code, such as **AC-12 · Improving**. It opens the prompt's positions panel on its **Improve** tab.\n\n**Export CSV** downloads the list. Estimated volumes in it are marked as estimates, with their confidence and range, so a spreadsheet doesn't read them as counts."
         }
       ]
     },

@@ -12235,8 +12235,8 @@
           "placeholder": "Choisir un prompt suivi",
           "search": "Rechercher des prompts",
           "empty": "Aucun prompt suivi.",
-          "seen": "{count, plural, one {# prompt où} other {# prompts où}} l'IA vous mentionne ou vous cite déjà au cours des 30 derniers jours {count, plural, one {n'est pas listé} other {ne sont pas listés}} : {count, plural, one {il ne nécessite} other {ils ne nécessitent}} aucune nouvelle page.",
-          "allSeen": "L'IA vous mentionne ou vous cite déjà pour chaque prompt suivi au cours des 30 derniers jours."
+          "seenMeta": "Déjà dans les réponses IA",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} où l'IA vous cite ou vous mentionne déjà sur les 30 derniers jours {count, plural, one {figure} other {figurent}} en fin de liste."
         },
         "topic": {
           "tab": "Sujet",
@@ -17484,6 +17484,7 @@
       "create": "Créer du contenu",
       "optimize": "Optimiser le contenu",
       "openDraft": "Ouvrir le brouillon",
+      "createAnother": "Nouvel article",
       "createTitle": "Aucune réponse ne vous mentionne ni ne vous cite ici",
       "createBody": "Aucune des {answers, plural, one {# réponse} other {# réponses}} sur cette période ne nomme votre marque ni ne cite votre site. Une page rédigée pour ce prompt donne aux moteurs IA du contenu à vous à exploiter.",
       "rareTitle": "Mentionné dans {pct}% des réponses",

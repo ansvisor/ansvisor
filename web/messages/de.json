@@ -12235,8 +12235,8 @@
           "placeholder": "Getrackten Prompt auswählen",
           "search": "Prompts durchsuchen",
           "empty": "Keine getrackten Prompts.",
-          "seen": "{count, plural, one {# Prompt} other {# Prompts}}, bei {count, plural, one {dem} other {denen}} KI Sie in den letzten 30 Tagen bereits nennt oder zitiert, {count, plural, one {ist} other {sind}} nicht aufgeführt: {count, plural, one {Er benötigt} other {Sie benötigen}} keine neue Seite.",
-          "allSeen": "KI nennt oder zitiert Sie in den letzten 30 Tagen bereits bei jedem getrackten Prompt."
+          "seenMeta": "Bereits in KI-Antworten",
+          "seen": "{count, plural, one {# Prompt} other {# Prompts}}, in denen KI Sie in den letzten 30 Tagen bereits nennt oder zitiert, {count, plural, one {steht} other {stehen}} am Ende der Liste."
         },
         "topic": {
           "tab": "Thema",
@@ -17484,6 +17484,7 @@
       "create": "Inhalte erstellen",
       "optimize": "Inhalte optimieren",
       "openDraft": "Entwurf öffnen",
+      "createAnother": "Neuer Artikel",
       "createTitle": "Keine Antwort enthält hier Erwähnungen oder Zitierungen von Ihnen",
       "createBody": "Keine der {answers, plural, one {# Antwort} other {# Antworten}} dieses Zeitraums nennt Ihre Marke oder zitiert Ihre Website. Eine für diesen Prompt erstellte Seite gibt KI-Engines Inhalte von Ihnen an die Hand.",
       "rareTitle": "In {pct}% der Antworten erwähnt",

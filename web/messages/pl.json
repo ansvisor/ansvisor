@@ -12225,8 +12225,8 @@
           "placeholder": "Wybierz śledzony prompt",
           "search": "Szukaj promptów",
           "empty": "Brak śledzonych promptów.",
-          "seen": "{count, plural, one {# prompt} few {# prompty} many {# promptów} other {# prompta}}, w którym sztuczna inteligencja wymienia Cię lub cytuje w ciągu ostatnich 30 dni, nie {count, plural, one {znajduje się} few {znajdują się} many {znajduje się} other {znajduje się}} na liście: nie {count, plural, one {wymaga} few {wymagają} many {wymagają} other {wymaga}} nowej strony.",
-          "allSeen": "Sztuczna inteligencja wymienia Cię lub cytuje już we wszystkich śledzonych promptach z ostatnich 30 dni."
+          "seenMeta": "Już w odpowiedziach AI",
+          "seen": "{count, plural, one {# Prompt} few {# Prompty} many {# Promptów} other {# Promptu}}, w których AI w ostatnich 30 dniach już wymienia lub cytuje Twoją markę, {count, plural, one {jest} other {są}} na końcu listy."
         },
         "topic": {
           "tab": "Temat",
@@ -17474,6 +17474,7 @@
       "create": "Utwórz treść",
       "optimize": "Optymalizuj treść",
       "openDraft": "Otwórz wersję roboczą",
+      "createAnother": "Nowy artykuł",
       "createTitle": "Żadna odpowiedź nie wspomina o Tobie ani Cię nie cytuje",
       "createBody": "Żadna z {answers, plural, one {# odpowiedzi} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}} w tym okresie nie wymienia Twojej marki ani nie cytuje Twojej witryny. Strona przygotowana pod ten Prompt da silnikom AI materiał do wykorzystania.",
       "rareTitle": "Wzmianka w {pct}% odpowiedzi",

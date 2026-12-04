@@ -12206,8 +12206,8 @@
           "placeholder": "추적 중인 Prompt 선택",
           "search": "Prompt 검색",
           "empty": "추적 중인 Prompt가 없습니다.",
-          "seen": "최근 30일 동안 AI가 이미 귀하를 언급하거나 인용한 {count, plural, other {#개의 Prompt}}는 새 페이지가 필요하지 않아 목록에서 제외되었습니다.",
-          "allSeen": "최근 30일 동안 추적된 모든 Prompt에서 AI가 이미 귀하를 언급하거나 인용하고 있습니다."
+          "seenMeta": "이미 AI 답변에 있음",
+          "seen": "지난 30일 동안 AI가 이미 귀사를 언급하거나 인용한 Prompt {count}개는 목록 맨 끝에 표시됩니다."
         },
         "topic": {
           "tab": "주제",
@@ -17455,6 +17455,7 @@
       "create": "콘텐츠 생성",
       "optimize": "콘텐츠 최적화",
       "openDraft": "초안 열기",
+      "createAnother": "새 글",
       "createTitle": "여기서 브랜드를 언급하거나 인용한 답변이 없습니다",
       "createBody": "이 기간의 {answers, plural, other {답변 #개}} 중 귀사의 브랜드를 언급하거나 사이트를 인용한 답변이 없습니다. 이 Prompt에 맞춰 페이지를 작성하면 AI 엔진이 활용할 수 있는 콘텐츠를 제공할 수 있습니다.",
       "rareTitle": "답변의 {pct}%에서 언급됨",

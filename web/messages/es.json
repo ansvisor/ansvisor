@@ -12229,8 +12229,8 @@
           "placeholder": "Elija un prompt rastreado",
           "search": "Buscar prompts",
           "empty": "No hay prompts rastreados.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} donde la IA ya le menciona o le cita en los últimos 30 días no {count, plural, one {aparece} other {aparecen}}: no {count, plural, one {necesita} other {necesitan}} una página nueva.",
-          "allSeen": "La IA ya le menciona o le cita en todos los prompts rastreados en los últimos 30 días."
+          "seenMeta": "Ya en respuestas de IA",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} en los que la IA ya le menciona o cita en los últimos 30 días {count, plural, one {aparece} other {aparecen}} al final."
         },
         "topic": {
           "tab": "Tema",
@@ -17478,6 +17478,7 @@
       "create": "Crear contenido",
       "optimize": "Optimizar contenido",
       "openDraft": "Abrir borrador",
+      "createAnother": "Nuevo artículo",
       "createTitle": "Ninguna respuesta le menciona o cita aquí",
       "createBody": "Ninguna de las {answers, plural, one {# respuesta} other {# respuestas}} de este periodo menciona su marca ni cita su sitio. Crear una página para este prompt ofrece a los motores de IA material propio que utilizar.",
       "rareTitle": "Mención en el {pct}% de las respuestas",

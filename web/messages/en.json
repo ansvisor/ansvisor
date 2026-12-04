@@ -11842,8 +11842,8 @@
           "placeholder": "Pick a tracked prompt",
           "search": "Search prompts",
           "empty": "No tracked prompts.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {isn't} other {aren't}} listed: {count, plural, one {it needs} other {they need}} no new page.",
-          "allSeen": "AI already names or cites you for every tracked prompt in the last 30 days."
+          "seenMeta": "Already in AI answers",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {is} other {are}} listed last."
         },
         "topic": {
           "tab": "Topic",
@@ -17085,6 +17085,7 @@
       "create": "Create content",
       "optimize": "Optimize content",
       "openDraft": "Open draft",
+      "createAnother": "New article",
       "createTitle": "No answer mentions or cites you here",
       "createBody": "None of this period's {answers, plural, one {# answer} other {# answers}} names your brand or cites your site. A page written for this prompt gives AI engines something of yours to use.",
       "rareTitle": "Mentioned in {pct}% of answers",
