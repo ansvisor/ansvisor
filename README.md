@@ -1,6 +1,6 @@
 <div align="center">
 
-[![Ansvisor: Open-source AI Marketing Platform for AI Search](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
+[![Ansvisor: Open-source AI Marketing Platform for AI Search. Win in AI answers on ChatGPT, Google AI Overviews, Gemini and 10 more AI platforms](.github/assets/ansvisor-readme-banner.png)](https://www.ansvisor.com)
 
 # Ansvisor
 
