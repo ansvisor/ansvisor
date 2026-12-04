@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
-import { ACTION_CENTER_TODAY } from '@/lib/action-center/tabs';
+import { actionCenterLanding } from '@/lib/playbooks/landing';
 
-// Today is where the Action Center opens. Its own address, not the home
-// (config/home.ts), so the menu's Action Center always opens it.
-export default function ActionCenterPage() {
-  redirect(ACTION_CENTER_TODAY);
+// The Action Center's own address, not the home (config/home.ts): the
+// menu's Action Center opens the brand's playbook until its first wins are
+// complete, Today after (actionCenterLanding).
+export default async function ActionCenterPage() {
+  redirect(await actionCenterLanding());
 }

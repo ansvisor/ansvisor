@@ -96,6 +96,7 @@ beforeEach(() => {
       updated_at: '2026-11-01T00:00:00Z',
     },
   ];
+  h.db.tables.prompt_volumes = [];
   h.db.tables.site_audits = [];
   h.db.tables.chat_agent_runs = [];
   vi.mocked(assertWritable).mockClear();
@@ -107,7 +108,7 @@ const stepOf = (pb: Awaited<ReturnType<typeof getPlaybook>>, key: string) =>
   pb!.phases.flatMap((p) => p.steps).find((s) => s.key === key)!;
 
 describe('getPlaybook', () => {
-  it("shows a store its type's first goal before a start, from its data", async () => {
+  it("shows a store its type's first goal before a start with no demand read, from its data", async () => {
     const pb = await getPlaybook(BRAND);
     expect([pb?.type, pb?.option.key, pb?.started]).toEqual(['ecommerce', 'shelf', false]);
     expect(stepOf(pb, 'feed').state).toBe('done');
@@ -134,6 +135,33 @@ describe('getPlaybook', () => {
     expect(pb?.started).toBe(true);
     expect(stepOf(pb, 'shelf_product_pages').progress).toEqual({ value: 1, target: 5 });
     expect(stepOf(pb, 'google').assigneeId).toBe('user-1');
+  });
+
+  it("recommends the goal its prompts' AI searches ask for most, and shows it before a start", async () => {
+    const volume = (intent: string, est: number, brand = BRAND, active = true) => ({
+      intent,
+      est_ai_volume: est,
+      prompts: { is_active: active, prompt_sets: { brand_id: brand } },
+    });
+    h.db!.tables.prompt_volumes = [
+      volume('comparison', 400),
+      volume('vs-review', 200),
+      volume('best-top', 100),
+      volume('how-to', 50),
+      volume('what-is', 50),
+      // Another brand's, and a paused prompt's, don't count.
+      volume('best-top', 9000, 'brand-2'),
+      volume('best-top', 9000, BRAND, false),
+    ];
+    const pb = await getPlaybook(BRAND);
+    expect(pb?.recommendation).toEqual({ option: 'rival', share: 600 / 800 });
+    expect([pb?.option.key, pb?.started]).toEqual(['rival', false]);
+    // Once started, the goal picked shows, the recommendation beside it.
+    h.db!.tables.brand_playbooks = [
+      { brand_id: BRAND, option: 'shelf', started_at: '2026-12-04T09:00:00Z', baseline: {} },
+    ];
+    const started = await getPlaybook(BRAND);
+    expect([started?.option.key, started?.recommendation.option]).toEqual(['shelf', 'rival']);
   });
 
   it("is null for a brand the caller can't see", async () => {

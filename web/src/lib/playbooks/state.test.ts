@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PLAYBOOKS, allPlaybookKeys, optionFor } from './definitions';
 import { SITE_TYPES } from '@/lib/content/page-types';
-import { buildPlaybook, evaluateRule, type PlaybookFacts, type PlaybookRecord } from './state';
+import {
+  buildPlaybook,
+  evaluateRule,
+  winsComplete,
+  type PlaybookFacts,
+  type PlaybookRecord,
+} from './state';
 
 const NOW = new Date('2026-12-10T12:00:00Z');
 
@@ -278,5 +284,16 @@ describe('buildPlaybook', () => {
       now: NOW,
     });
     expect(pb.phases[3].steps.map((s) => s.state)).toEqual(['open', 'open']);
+  });
+});
+
+describe('winsComplete', () => {
+  const phases = (complete: number, total: number) => [
+    { phase: 'win' as const, complete, steps: Array.from({ length: total }) },
+  ];
+  it('is true once every first-win step is done or skipped', () => {
+    expect(winsComplete({ phases: phases(4, 4) as never })).toBe(true);
+    expect(winsComplete({ phases: phases(3, 4) as never })).toBe(false);
+    expect(winsComplete({ phases: [] })).toBe(false);
   });
 });

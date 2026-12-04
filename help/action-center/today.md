@@ -15,7 +15,7 @@ sources: [docs/guides/action-center.mdx]
 
 ## The tabs
 
-The Action Center has six tabs: **Playbook**, **Today**, **Actions**, **Signals**, **Agents** and **History**. **Playbook** is your brand's 14-day road map; the Action Center still opens on Today. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **History**, next to its Past actions and Results by kind views. Admins and managers open **Needs review** from **Waiting for you** on Today.
+The Action Center has six tabs: **Playbook**, **Today**, **Actions**, **Signals**, **Agents** and **History**. **Playbook** is your brand's 14-day road map: the Action Center opens there until your first wins are done, then here. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **History**, next to its Past actions and Results by kind views. Admins and managers open **Needs review** from **Waiting for you** on Today.
 
 Beside **Agents** is how many of your agent runs wait for you.
 
