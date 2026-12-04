@@ -18878,6 +18878,8 @@
       "allChannels": "Alle Kanäle",
       "you": "Sie",
       "via": "über {place}",
+      "notYourSite": "nicht Ihre Website",
+      "siteMissing": "Ihre Website fehlt",
       "absent": "Sie sind nicht auf diesem Shelf",
       "absentMentioned": "In der Antwort genannt, nicht im Regal",
       "ideas": {

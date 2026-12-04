@@ -18479,6 +18479,8 @@
       "allChannels": "All channels",
       "you": "You",
       "via": "via {place}",
+      "notYourSite": "not your site",
+      "siteMissing": "your site isn't here",
       "absent": "You're not on this shelf",
       "absentMentioned": "Named in the answer, not on the shelf",
       "ideas": {

@@ -18849,6 +18849,8 @@
       "allChannels": "모든 채널",
       "you": "나",
       "via": "{place} 경유",
+      "notYourSite": "자사 사이트 아님",
+      "siteMissing": "자사 사이트 없음",
       "absent": "이 진열대에 제품이 없습니다",
       "absentMentioned": "답변에 이름이 나오지만 진열대에는 없습니다",
       "ideas": {
