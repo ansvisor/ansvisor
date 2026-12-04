@@ -20,6 +20,7 @@ import type { ContentAuthor } from '@/lib/content/authors';
 import {
   DRAFT_EXPORT_FORMATS,
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   draftText,
   type DraftExportFormat,
@@ -364,6 +365,9 @@ export function ExportDialog({
           null,
           await exportAuthor(),
           howMade,
+          format === 'docx' || format === 'html'
+            ? await exportImages(draftId, withLine)
+            : undefined,
         ),
         draftExportFileName(name, format, await exportFileWord()),
       );

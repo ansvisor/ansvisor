@@ -157,6 +157,10 @@ export interface GetOptions {
   request?: typeof https.request;
   lookup?: ReturnType<typeof publicOnlyLookup>;
   timeoutMs?: number;
+  /** The most bytes read before the request is cut off; 10 KB by default. */
+  maxBytes?: number;
+  accept?: string;
+  userAgent?: string;
 }
 
 /**
@@ -170,6 +174,9 @@ export function httpsGet(
     request = https.request,
     lookup = publicOnlyLookup(),
     timeoutMs = FETCH_TIMEOUT_MS,
+    maxBytes = MAX_DOCUMENT_BYTES,
+    accept = 'application/json',
+    userAgent = 'Ansvisor-OAuth/1.0',
   }: GetOptions = {},
 ): Promise<RawResponse> {
   const signal = AbortSignal.timeout(timeoutMs);
@@ -186,7 +193,7 @@ export function httpsGet(
       url,
       {
         method: 'GET',
-        headers: { accept: 'application/json', 'user-agent': 'Ansvisor-OAuth/1.0' },
+        headers: { accept, 'user-agent': userAgent },
         lookup: lookup as unknown as typeof dns.lookup,
         signal,
       },
@@ -195,8 +202,8 @@ export function httpsGet(
         let size = 0;
         res.on('data', (chunk: Buffer) => {
           size += chunk.length;
-          if (size > MAX_DOCUMENT_BYTES) {
-            fail(new SafeFetchError('too_large', 'The document is larger than 10 KB'));
+          if (size > maxBytes) {
+            fail(new SafeFetchError('too_large', `The document is larger than ${maxBytes} bytes`));
             req.destroy();
             return;
           }

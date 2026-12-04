@@ -22,6 +22,7 @@ import { getContentDraftPages, type DraftPage } from '@/lib/actions/content-draf
 import { publishableHtml } from '@/lib/content/clean-html';
 import {
   draftExportBlob,
+  exportImages,
   draftExportFileName,
   libraryCsv,
   libraryDocx,
@@ -123,16 +124,19 @@ export function useLibraryExport(brandId: string | null) {
       } = await getContentDraftPages(brandId, [draft.id]);
       if (!page) throw new Error('not_found');
       const title = titleOf(draft);
+      const html = publishableHtml(page.bodyHtml);
       saveBlob(
         await draftExportBlob(
           format,
           title,
-          publishableHtml(page.bodyHtml),
+          html,
           undefined,
           page.sourceUrl,
           await exportAuthor(),
           // Word and HTML end with the page on how it was made, as Export's dialog does.
           format === 'docx' || format === 'html' ? await howMadeFor(draft.id) : undefined,
+          // Their images too, written into the file.
+          format === 'docx' || format === 'html' ? await exportImages(draft.id, html) : undefined,
         ),
         draftExportFileName(title, format, await exportFileWord()),
       );

@@ -8,6 +8,7 @@ import {
   draftHtmlDocument,
   draftMarkdown,
   draftText,
+  exportImageUrls,
   libraryCsv,
   libraryDocx,
   libraryExportFileName,
@@ -16,8 +17,22 @@ import {
   pageCsv,
   pageSheetRow,
   pageWorkbook,
+  type ExportImages,
   type LibraryExportItem,
+  withEmbeddedImages,
 } from './draft-export';
+
+// A 1×1 PNG, as the export's image route returns one.
+const PIXEL =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const IMAGES: ExportImages = {
+  'https://shop.example/a.png': { type: 'png', data: PIXEL, width: 800, height: 800 },
+};
+const GRID =
+  '<div class="ansvisor-products">' +
+  '<a class="ansvisor-product" href="https://shop.example/a"><img src="https://shop.example/a.png" alt="Shirt A"><strong>Shirt A</strong></a>' +
+  '<a class="ansvisor-product" href="https://shop.example/b"><img src="https://shop.example/b.png" alt="Shirt B"><strong>Shirt B</strong></a>' +
+  '</div>';
 
 // The page as Copy HTML gives it: one block per line, an HTML block as its
 // code, the schema JSON-LD as its script.
@@ -132,6 +147,19 @@ describe('draftMarkdown', () => {
 });
 
 describe('draftHtmlDocument', () => {
+  it('writes the fetched images into the page as data addresses', () => {
+    const html = withEmbeddedImages(GRID, IMAGES);
+    expect(html).toContain(`src="data:image/png;base64,${PIXEL}"`);
+    expect(html).toContain('src="https://shop.example/b.png"');
+    expect(withEmbeddedImages(GRID, {})).toBe(GRID);
+  });
+
+  it('lists the https images to fetch, each once', () => {
+    expect(
+      exportImageUrls(`${GRID}<img src="https://shop.example/a.png"><img src="/local.png">`),
+    ).toEqual(['https://shop.example/a.png', 'https://shop.example/b.png']);
+  });
+
   it("wraps Copy HTML's page in a titled document", () => {
     const doc = draftHtmlDocument('Pricing <2026>', '<h1>Pricing</h1>');
     expect(doc).toContain('<!doctype html>');
@@ -139,9 +167,54 @@ describe('draftHtmlDocument', () => {
     expect(doc).toContain('<title>Pricing &lt;2026&gt;</title>');
     expect(doc).toContain('<body>\n<h1>Pricing</h1>\n</body>');
   });
+
+  it('carries its own styles, so it reads as a page when opened or previewed', () => {
+    const doc = draftHtmlDocument('Pricing', '<h1>Pricing</h1>');
+    expect(doc).toMatch(/<style>.*th,td\{border:1px solid/);
+    expect(doc).toContain('.ansvisor-products{display:grid');
+    expect(doc.indexOf('<style>')).toBeLessThan(doc.indexOf('</head>'));
+  });
 });
 
 describe('draftDocx', () => {
+  it('embeds the fetched images, product cards as a table, and keeps the link of the rest', async () => {
+    const files = unzipSync(
+      await read(
+        await draftDocx(
+          'Shirts',
+          `<h1>Shirts</h1>${GRID}`,
+          undefined,
+          undefined,
+          undefined,
+          IMAGES,
+        ),
+      ),
+    );
+    expect(Object.keys(files).some((name) => name.startsWith('word/media/'))).toBe(true);
+    const xml = strFromU8(files['word/document.xml']);
+    expect(xml).toContain('<w:drawing>');
+    // Two cards, one row of two cells; the image scaled down to the cell.
+    expect([...xml.matchAll(/<w:tc>/g)]).toHaveLength(2);
+    const width = Number(xml.match(/<wp:extent cx="(\d+)"/)?.[1]) / 9525;
+    expect(width).toBeLessThan(300);
+    expect(xml).toContain('Shirt A');
+    // Shirt B's image wasn't fetched: its text, linked, stays.
+    expect(xml).toContain('[Shirt B]');
+  });
+
+  it('styles the text and headings, and gives tables fixed, even columns', async () => {
+    const files = unzipSync(await read(await draftDocx('Pipeline forecasting', PAGE)));
+    const styles = strFromU8(files['word/styles.xml']);
+    expect(styles).toContain('w:ascii="Calibri"');
+    expect(styles).toMatch(/w:styleId="Heading2"[\s\S]*?<w:b\/>/);
+    const xml = strFromU8(files['word/document.xml']);
+    expect(xml).toContain('<w:tblLayout w:type="fixed"/>');
+    const cols = [...xml.matchAll(/<w:gridCol w:w="(\d+)"\/>/g)].map((m) => Number(m[1]));
+    expect(cols.length).toBeGreaterThan(1);
+    expect(new Set(cols).size).toBe(1);
+    expect(cols[0]).toBeGreaterThan(1000);
+  });
+
   it('writes a Word document with the headings, text, links, lists and table', async () => {
     const files = unzipSync(await read(await draftDocx('Pipeline forecasting', PAGE)));
     const xml = strFromU8(files['word/document.xml']);

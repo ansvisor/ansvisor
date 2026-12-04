@@ -12206,8 +12206,8 @@
           "placeholder": "추적 중인 Prompt 선택",
           "search": "Prompt 검색",
           "empty": "추적 중인 Prompt가 없습니다.",
-          "seen": "최근 30일 동안 AI가 이미 귀하를 언급하거나 인용한 {count, plural, other {#개의 Prompt}}는 새 페이지가 필요하지 않아 목록에서 제외되었습니다.",
-          "allSeen": "최근 30일 동안 추적된 모든 Prompt에서 AI가 이미 귀하를 언급하거나 인용하고 있습니다."
+          "seenMeta": "이미 AI 답변에 있음",
+          "seen": "지난 30일 동안 AI가 이미 귀사를 언급하거나 인용한 Prompt {count}개는 목록 맨 끝에 표시됩니다."
         },
         "topic": {
           "tab": "주제",
@@ -14752,7 +14752,15 @@
       "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨",
       "cancel": "취소",
       "confirm": "작성하기",
-      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다."
+      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다.",
+      "similar": {
+        "title": "{count, plural, other {사이트에 비슷한 페이지가 #개 있습니다}}",
+        "hint": "그중 하나를 보강하거나 새 페이지를 작성하세요.",
+        "label": "작성할 내용",
+        "newPage": "새 페이지 작성",
+        "newPageHint": "기회가 제안한 대로",
+        "expand": "{page} 보강"
+      }
     },
     "openDraft": "초안 열기",
     "sendToPlan": "Plan으로 보내기",
@@ -17455,6 +17463,7 @@
       "create": "콘텐츠 생성",
       "optimize": "콘텐츠 최적화",
       "openDraft": "초안 열기",
+      "createAnother": "새 글",
       "createTitle": "여기서 브랜드를 언급하거나 인용한 답변이 없습니다",
       "createBody": "이 기간의 {answers, plural, other {답변 #개}} 중 귀사의 브랜드를 언급하거나 사이트를 인용한 답변이 없습니다. 이 Prompt에 맞춰 페이지를 작성하면 AI 엔진이 활용할 수 있는 콘텐츠를 제공할 수 있습니다.",
       "rareTitle": "답변의 {pct}%에서 언급됨",

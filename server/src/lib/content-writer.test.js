@@ -1692,6 +1692,28 @@ describe('the write prompt', () => {
     expect(prompt(undefined)).not.toContain('Never use these phrases');
   });
 
+  it('reminds a rewrite to write in the brand’s voice, and only a rewrite with standards', () => {
+    const current = {
+      html: '<h1>[[KEEP 1]]</h1><p>Old voice.</p>',
+      legend: new Map(),
+      keptChars: 0,
+      word: 'KEEP',
+      h1Token: null,
+    };
+    const prompt = (standards, page) =>
+      buildWritePrompt({
+        brand: { ...brand, standards },
+        draft: draftRow(),
+        brief: 'No brief.',
+        input: { sources: { length: 3000 }, rules: [], textRules: [] },
+        current: page,
+      });
+    const voice = 'Rewrite in the voice and standards the brand set above';
+    expect(prompt('Tone: warm, plain.', current)).toContain(voice);
+    expect(prompt(undefined, current)).not.toContain(voice);
+    expect(prompt('Tone: warm, plain.', null)).not.toContain(voice);
+  });
+
   it('puts the brand’s standards in the prompt when it has some', () => {
     const prompt = (standards) =>
       buildWritePrompt({

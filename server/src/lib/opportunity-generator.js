@@ -75,6 +75,7 @@ import {
   consideredPages,
   markChosen,
 } from './page-matching.js';
+import { sitemapPages } from './site-pages.js';
 import { SITE_TYPE_NAMES, sitePageTypeLines, siteTypeOf } from './content-page-types.js';
 import { brandRulesSection } from './brand-rules.js';
 import { readBrandRules } from './brand-rules-read.js';
@@ -507,6 +508,8 @@ export async function generateContentOpportunities(
     ]);
   if (volumes.error) throw new Error(volumes.error.message);
   if (pagesRes.error) throw new Error(pagesRes.error.message);
+  // The sitemap's other pages too (00581), matched on their address alone.
+  const sitePages = [...(pagesRes.data || []), ...(await sitemapPages(brandId))];
   const competitorNamesList = (competitorsRes.data || []).map((c) => c.name);
   if (metricsRes.error) throw new Error(metricsRes.error.message);
 
@@ -743,7 +746,7 @@ export async function generateContentOpportunities(
         ...c.promptTexts,
         ...basket.top.map((q) => q.query),
       ].filter(Boolean);
-      const matched = candidatePages(need.join(' '), pagesRes.data || []);
+      const matched = candidatePages(need.join(' '), sitePages);
       const pages = unseenTopic ? topicPages(matched, focusTopic) : matched;
       // The page asked about leads, so the model can work on it ([P0]).
       return [
