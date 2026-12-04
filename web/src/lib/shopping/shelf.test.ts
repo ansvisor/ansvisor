@@ -104,6 +104,34 @@ describe('buildShelf', () => {
     ]);
   });
 
+  it("says when other shops sell every one of the brand's products on a shelf", () => {
+    const own = (over: Partial<ShelfCardRow>) => card({ matched_brand_role: 'own', ...over });
+    const rows = buildShelf(
+      [
+        // Only a marketplace and a reseller sell the brand's products.
+        own({ prompt_id: 'pe', prompt_result_id: 're', merchant_kind: 'marketplace' }),
+        own({ prompt_id: 'pe', prompt_result_id: 're', position: 1, merchant_kind: 'reseller' }),
+        // One of them on its own site.
+        own({ prompt_id: 'ps', prompt_result_id: 'rs', merchant_kind: 'marketplace' }),
+        own({ prompt_id: 'ps', prompt_result_id: 'rs', position: 1, merchant_kind: 'own' }),
+        // A shop not yet classified isn't taken for someone else's.
+        own({ prompt_id: 'pu', prompt_result_id: 'ru', merchant_kind: null }),
+        // Not on the shelf at all.
+        card({ prompt_id: 'pa', prompt_result_id: 'ra' }),
+      ],
+      NOW,
+    );
+    const byPrompt = Object.fromEntries(rows.map((row) => [row.promptId, row]));
+    expect(byPrompt.pe.siteMissing).toBe(true);
+    expect(byPrompt.pe.cards.map((c) => c.elsewhere)).toEqual([true, true]);
+    expect(byPrompt.ps.siteMissing).toBe(false);
+    expect(byPrompt.ps.cards.map((c) => c.elsewhere)).toEqual([true, false]);
+    expect(byPrompt.pu.siteMissing).toBe(false);
+    expect(byPrompt.pa.siteMissing).toBe(false);
+    // A competitor's card is never "elsewhere".
+    expect(byPrompt.pa.cards[0].elsewhere).toBe(false);
+  });
+
   it('shows a few products a shelf, and leaves out cards without a question', () => {
     const rows = buildShelf(
       [

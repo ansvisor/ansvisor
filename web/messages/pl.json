@@ -18868,6 +18868,8 @@
       "allChannels": "Wszystkie kanały",
       "you": "Ty",
       "via": "przez {place}",
+      "notYourSite": "nie Twoja strona",
+      "siteMissing": "brak Twojej strony",
       "absent": "Nie ma Cię na tej półce",
       "ideas": {
         "label": "Pomysły, nie produkty",

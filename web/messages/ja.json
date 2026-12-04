@@ -18867,6 +18867,8 @@
       "allChannels": "すべてのチャネル",
       "you": "あなた",
       "via": "{place} 経由",
+      "notYourSite": "自社サイトではありません",
+      "siteMissing": "自社サイトはありません",
       "absent": "このシェルフには掲載されていません",
       "ideas": {
         "label": "製品ではなくアイデア",

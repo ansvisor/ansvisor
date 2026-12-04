@@ -47,6 +47,8 @@ export interface ShelfCard {
   own: boolean;
   /** The marketplace an own product was linked through ("via Amazon"), else null. */
   via: string | null;
+  /** An own product another shop sells (a marketplace or reseller), not the brand's site. */
+  elsewhere: boolean;
   productId: string | null;
 }
 
@@ -66,6 +68,11 @@ export interface ShelfRow {
    * informational question's concepts. Never one the brand is on.
    */
   ideas: boolean;
+  /**
+   * The brand's products are on its latest shelf, but other shops sell every
+   * one of them: shoppers who pick them buy elsewhere, not on its site.
+   */
+  siteMissing: boolean;
   /** The shelves read in the last 7 days, and how many had one of the brand's products. */
   weekShelves: number;
   weekOwnShelves: number;
@@ -77,6 +84,9 @@ export const SHELF_CARDS = 6;
 const WEEK_MS = 7 * 86_400_000;
 
 const blank = (value: string | null | undefined) => !value?.trim();
+
+/** A merchant that isn't the brand's own site: a marketplace or a reseller. Unknown isn't. */
+const soldElsewhere = (kind: string | null) => kind === 'marketplace' || kind === 'reseller';
 
 /**
  * Whether a shelf holds ideas rather than products: an informational
@@ -159,6 +169,7 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
               ? card.marketplace
               : null,
           productId: card.catalog_product_id,
+          elsewhere: card.matched_brand_role === 'own' && soldElsewhere(card.merchant_kind),
         }),
       );
     const week = runs.filter((run) => now - Date.parse(run.at) <= WEEK_MS);
@@ -171,6 +182,8 @@ export function buildShelf(cards: readonly ShelfCardRow[], now: number = Date.no
       cards: shelf.slice(0, SHELF_CARDS),
       ownRank: shelf.find((card) => card.own)?.rank ?? null,
       ideas: isIdeasShelf(latest.cards),
+      siteMissing:
+        shelf.some((card) => card.own) && shelf.every((card) => !card.own || card.elsewhere),
       weekShelves: week.length,
       weekOwnShelves: week.filter((run) =>
         run.cards.some((card) => card.matched_brand_role === 'own'),

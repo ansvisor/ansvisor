@@ -18822,6 +18822,8 @@
       "allChannels": "所有渠道",
       "you": "您",
       "via": "通过 {place}",
+      "notYourSite": "不是您的网站",
+      "siteMissing": "没有您的网站",
       "absent": "您未在此货架上展示",
       "ideas": {
         "label": "是创意，不是产品",

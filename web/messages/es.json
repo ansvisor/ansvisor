@@ -18872,6 +18872,8 @@
       "allChannels": "Todos los canales",
       "you": "Usted",
       "via": "vía {place}",
+      "notYourSite": "no es su sitio",
+      "siteMissing": "su sitio no aparece",
       "absent": "No aparece en este escaparate",
       "ideas": {
         "label": "Ideas, no productos",

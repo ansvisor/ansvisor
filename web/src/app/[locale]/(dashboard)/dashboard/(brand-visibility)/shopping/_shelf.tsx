@@ -282,6 +282,11 @@ function ProductCard({ card }: { card: ShelfCard }) {
             loading="lazy"
           />
           <span className="truncate">{card.merchant}</span>
+          {card.elsewhere && (
+            <span className="shrink-0 text-amber-700 dark:text-amber-400">
+              · {t('notYourSite')}
+            </span>
+          )}
         </p>
       )}
     </li>
@@ -414,13 +419,15 @@ function ShelfRowCard({
               ? t('ideas.label')
               : row.ownRank === null
                 ? t('absent')
-                : row.weekShelves > 1
-                  ? t('rankWeek', {
-                      rank: row.ownRank,
-                      own: row.weekOwnShelves,
-                      count: row.weekShelves,
-                    })
-                  : t('rank', { rank: row.ownRank })}
+                : `${
+                    row.weekShelves > 1
+                      ? t('rankWeek', {
+                          rank: row.ownRank,
+                          own: row.weekOwnShelves,
+                          count: row.weekShelves,
+                        })
+                      : t('rank', { rank: row.ownRank })
+                  }${row.siteMissing ? ` · ${t('siteMissing')}` : ''}`}
           </span>
         </div>
         <ol className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">

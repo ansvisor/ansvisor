@@ -18874,6 +18874,8 @@
       "allChannels": "Alle kanalen",
       "you": "U",
       "via": "via {place}",
+      "notYourSite": "niet uw site",
+      "siteMissing": "uw site ontbreekt",
       "absent": "U staat niet op dit schap",
       "ideas": {
         "label": "Ideeën, geen producten",
