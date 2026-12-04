@@ -19262,7 +19262,8 @@
       "europe": "Europa",
       "sourceLabel": "ChatGPT-Produktquelle:",
       "sourceUs": "OpenAI-Produktindex · über Shopify",
-      "sourceEurope": "Google Shopping · über Merchant Center"
+      "sourceEurope": "Google Shopping · über Merchant Center",
+      "outside": "Außerhalb der USA und Europas verfolgt Ansvisor die Produkte, die ChatGPT zeigt, aber es gibt dafür noch keine Produktquelle zum Verbinden: ChatGPT bezieht seine Produkte in den USA aus dem Index von OpenAI und in Europa aus Google Shopping."
     },
     "noBrandTitle": "Keine Marke ausgewählt",
     "noBrandDescription": "Wählen Sie eine Marke aus oder erstellen Sie eine, um Shopping-Card-Analysen dafür zu sehen.",
