@@ -234,6 +234,33 @@
     "close": "Close",
     "failed": "Couldn't keep the plan. Try again from Settings › Billing."
   },
+  "noCardTrial": {
+    "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
+    "bannerWarn": "Your free trial ends in {days, plural, one {# day} other {# days}} ({date}). Start your plan to keep tracking.",
+    "bannerSaved": "Card saved · Starter starts on {date}. Until then the trial tracks {prompts} prompts.",
+    "askAdmin": "To start the plan, ask an admin of your workspace.",
+    "startPlan": "Start your plan",
+    "dialogTitle": "Start your plan",
+    "dialogBody": "The plan starts today and its limits open at once. Your brands, prompts and results stay as they are.",
+    "planLabel": "Plan",
+    "planLimits": "{prompts} prompts · {platforms} platforms",
+    "intervalLabel": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "today": "You pay ${amount} today.",
+    "todayOffer": "You pay ${amount} today: your first month is 50% off (then ${full} a month).",
+    "startNow": "Start {plan} · ${amount} today",
+    "saveCard": "Just save a card: Starter starts when the trial ends",
+    "working": "One moment…",
+    "failed": "Something went wrong. Try again in a moment.",
+    "paymentFailed": "The payment didn't go through. Your trial goes on; try another card.",
+    "limitHow": "Your free trial tracks up to {prompts} prompts. To track it, pause a prompt you need less, or start your plan today.",
+    "result": {
+      "started": "Your plan has started. Its limits are open.",
+      "saved": "Card saved. Starter starts when your trial ends.",
+      "payment_failed": "Your card was saved, but the payment didn't go through. Your trial goes on."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Your workspace is read-only. You can look around; adding, running and AI need a plan.",
@@ -610,6 +637,11 @@
     "cardNote": "{both, select, yes {Card required for both.} other {Card required.}}",
     "limitedOffer": "Limited offer",
     "trialUsed": "This workspace's free trial has been used. Buy now to start the plan.",
+    "noCardFree": "Free for {days} days, no card needed",
+    "noCardLimits": "The trial tracks {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}. Start {plan} any time to unlock all of it: {planPrompts} prompts on {platforms} platforms, {planBrands, plural, one {# brand} other {# brands}}.",
+    "noCardNote": "No card needed for the free trial.",
+    "noCardTrustLine": "<part>No card needed</part> · <part>Nothing is charged</part>",
+    "noCardWorkEmail": "Use your work e-mail address to start the free trial without a card.",
     "chooseHowToStart": "Choose how to start",
     "choosePlan": "Choose Your Plan",
     "choice": {

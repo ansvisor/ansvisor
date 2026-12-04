@@ -1,0 +1,288 @@
+import type Stripe from 'stripe';
+import { stripe, priceIdFor } from '@/lib/stripe';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { alignPromptsToPlanForOrg } from '@/lib/plan-engines';
+import { capturePostHog } from '@/lib/posthog-server';
+import { firstMonthOfferOn } from '@/config/plans';
+import { planItemOf } from './add-ons';
+import { FIRST_MONTH_CODE } from './plan-purchase';
+import { findPromotionCode } from './promo-code';
+import { NO_CARD_METADATA_KEY } from './no-card-trial';
+
+/**
+ * A card added to a free trial that started without one (00582,
+ * lib/billing/no-card-trial.ts). Two ways, as the owner set them on
+ * 2026-12-04, since more than the trial tracks is paid for:
+ *
+ * - `now`: the plan chosen starts today. The trial ends, the first period is
+ *   charged on the card (a monthly plan with the first-month offer, while
+ *   it's on), and the plan's own limits open. Nothing changes unless it's
+ *   paid.
+ * - `later`: the card is saved and the trial goes on with its smaller limits;
+ *   Starter starts on the card when the trial ends (with the first-month
+ *   offer, while it's on), instead of the trial being canceled.
+ *
+ * Stripe Checkout in setup mode takes the card (addCardSessionParams); its
+ * return page (api/stripe/add-card) and the webhook's
+ * checkout.session.completed both finish it, whichever comes first. A trial
+ * whose card is saved starts now with that card (startNoCardPlanNow), no
+ * Checkout. Server only.
+ */
+
+/** The Checkout Session's metadata marking it as a no-card trial's card. */
+export const ADD_CARD_METADATA_KEY = 'no_card_add_card';
+
+export type AddCardPlan = 'starter' | 'growth';
+export type AddCardInterval = 'month' | 'year';
+export type AddCardStart = 'now' | 'later';
+
+/** The plan that starts, how it's billed, and when. `later` is Starter, monthly. */
+export interface AddCardChoice {
+  planId: AddCardPlan;
+  interval: AddCardInterval;
+  start: AddCardStart;
+}
+
+/** A `later` card starts Starter monthly at the trial's end, whatever was asked. */
+export function normalizeChoice(choice: AddCardChoice): AddCardChoice {
+  return choice.start === 'later'
+    ? { planId: 'starter', interval: 'month', start: 'later' }
+    : choice;
+}
+
+/** The Checkout Session that takes the card: setup mode, the choice in its metadata. */
+export function addCardSessionParams({
+  customerId,
+  organizationId,
+  choice,
+  userId,
+  appUrl,
+}: {
+  customerId: string;
+  organizationId: string;
+  choice: AddCardChoice;
+  userId: string;
+  appUrl: string;
+}): NonNullable<Parameters<typeof stripe.checkout.sessions.create>[0]> {
+  const { planId, interval, start } = normalizeChoice(choice);
+  const metadata = {
+    [ADD_CARD_METADATA_KEY]: 'true',
+    organization_id: organizationId,
+    plan_id: planId,
+    interval,
+    start,
+    user_id: userId,
+  };
+  return {
+    mode: 'setup',
+    customer: customerId,
+    payment_method_types: ['card'],
+    metadata,
+    setup_intent_data: { metadata },
+    success_url: `${appUrl}/api/stripe/add-card?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${appUrl}/dashboard/settings/billing`,
+  };
+}
+
+/** How finishing the card went. */
+export type AddCardResult =
+  | { kind: 'started'; planId: AddCardPlan }
+  | { kind: 'saved' }
+  /** The card was refused for the first payment: nothing changed but the saved card. */
+  | { kind: 'payment_failed' }
+  /** Not a no-card trial's card, not complete, or already finished. */
+  | { kind: 'none' };
+
+function asPlan(value: unknown): AddCardPlan | null {
+  return value === 'starter' || value === 'growth' ? value : null;
+}
+
+function idOf(value: string | { id: string } | null | undefined): string | null {
+  if (!value) return null;
+  return typeof value === 'string' ? value : value.id;
+}
+
+/** The first-month offer's promotion code for a monthly plan, while the offer is on. */
+async function firstMonthDiscount(
+  interval: AddCardInterval,
+  customerId: string,
+): Promise<Stripe.SubscriptionUpdateParams['discounts']> {
+  if (interval !== 'month' || !firstMonthOfferOn()) return undefined;
+  const found = await findPromotionCode(stripe, FIRST_MONTH_CODE, customerId).catch(() => null);
+  return found ? [{ promotion_code: found.id }] : undefined;
+}
+
+/** A trial without a card, read for the card: null when it isn't one. */
+async function readTrial(organizationId: string) {
+  const { data: org } = await supabaseAdmin
+    .from('organizations')
+    .select(
+      'id, stripe_customer_id, stripe_subscription_id, subscription_status, trial_without_card, no_card_trial_card_at',
+    )
+    .eq('id', organizationId)
+    .single();
+  if (
+    !org?.stripe_customer_id ||
+    !org.stripe_subscription_id ||
+    org.trial_without_card !== true ||
+    org.subscription_status !== 'trialing'
+  ) {
+    return null;
+  }
+  return org as {
+    id: string;
+    stripe_customer_id: string;
+    stripe_subscription_id: string;
+    no_card_trial_card_at: string | null;
+  };
+}
+
+/**
+ * Starts the plan today on the trial's card: the trial ends and the first
+ * period is charged. Nothing else changes unless it's paid. The caller holds
+ * the trial (it's the organization's, without a card's limits lifted yet).
+ */
+async function startNow(
+  org: { id: string; stripe_customer_id: string; stripe_subscription_id: string },
+  { planId, interval }: { planId: AddCardPlan; interval: AddCardInterval },
+  paymentMethod: string | null,
+): Promise<AddCardResult> {
+  const priceId = priceIdFor(planId, interval);
+  if (!priceId) {
+    console.error('[add-card] Missing the price for', planId, interval);
+    return { kind: 'none' };
+  }
+  const subscription = await stripe.subscriptions.retrieve(org.stripe_subscription_id);
+  const itemId = planItemOf(subscription.items.data)?.id;
+  if (!itemId) return { kind: 'none' };
+  // Ending the trial with no card on file makes Stripe cancel it, with no
+  // error (trial_settings' missing_payment_method, tried in test mode): never
+  // without one.
+  const card =
+    paymentMethod ?? idOf(subscription.default_payment_method as string | { id: string } | null);
+  const customer = card ? null : await stripe.customers.retrieve(org.stripe_customer_id);
+  const customerCard =
+    customer && !customer.deleted
+      ? idOf(customer.invoice_settings?.default_payment_method as string | { id: string } | null)
+      : null;
+  if (!card && !customerCard) return { kind: 'payment_failed' };
+  const discounts = await firstMonthDiscount(interval, org.stripe_customer_id);
+
+  let updated: Stripe.Subscription;
+  try {
+    updated = await stripe.subscriptions.update(subscription.id, {
+      items: [{ id: itemId, price: priceId }],
+      trial_end: 'now',
+      proration_behavior: 'none',
+      // A declined card (or one its bank wants confirmed) is an error, and
+      // the trial carries on, as Billing's "start now" has it.
+      payment_behavior: 'error_if_incomplete',
+      ...(paymentMethod ? { default_payment_method: paymentMethod } : {}),
+      metadata: { plan_id: planId, [NO_CARD_METADATA_KEY]: '' },
+      ...(discounts ? { discounts } : {}),
+    });
+  } catch (err) {
+    console.error('[add-card] The first payment failed:', err);
+    return { kind: 'payment_failed' };
+  }
+
+  await supabaseAdmin
+    .from('organizations')
+    .update({ trial_without_card: false, plan: planId, subscription_status: updated.status })
+    .eq('id', org.id);
+  try {
+    await alignPromptsToPlanForOrg(org.id, planId);
+  } catch (err) {
+    console.error('[add-card] Plan-engine alignment threw:', err);
+  }
+  return { kind: 'started', planId };
+}
+
+/**
+ * Finishes a card added in Checkout. A `now` card starts the plan; a `later`
+ * one is saved for Starter at the trial's end. Never twice for one session.
+ */
+export async function finishAddCard(sessionId: string): Promise<AddCardResult> {
+  const session = await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ['setup_intent'],
+  });
+  const meta = session.metadata ?? {};
+  if (session.mode !== 'setup' || session.status !== 'complete') return { kind: 'none' };
+  if (meta[ADD_CARD_METADATA_KEY] !== 'true') return { kind: 'none' };
+
+  const planId = asPlan(meta.plan_id);
+  const choice = planId
+    ? normalizeChoice({
+        planId,
+        interval: meta.interval === 'year' ? 'year' : 'month',
+        start: meta.start === 'now' ? 'now' : 'later',
+      })
+    : null;
+  const customerId = idOf(session.customer as string | { id: string } | null);
+  const setupIntent = session.setup_intent as Stripe.SetupIntent | string | null;
+  const paymentMethod =
+    setupIntent && typeof setupIntent !== 'string'
+      ? idOf(setupIntent.payment_method as string | { id: string } | null)
+      : null;
+  if (!meta.organization_id || !choice || !customerId || !paymentMethod) return { kind: 'none' };
+
+  // The organization is read here, not taken from the metadata: the session's
+  // customer must be its own.
+  const org = await readTrial(meta.organization_id);
+  if (!org || org.stripe_customer_id !== customerId) return { kind: 'none' };
+
+  // Claimed by the session: the return page and the webhook may come at once.
+  const claim = supabaseAdmin
+    .from('organizations')
+    .update({ no_card_trial_card_at: new Date().toISOString() })
+    .eq('id', org.id)
+    .eq('trial_without_card', true);
+  const { data: claimed } = await (
+    org.no_card_trial_card_at === null
+      ? claim.is('no_card_trial_card_at', null)
+      : claim.eq('no_card_trial_card_at', org.no_card_trial_card_at)
+  ).select('id');
+  if (!claimed?.length) return { kind: 'none' };
+
+  // The card becomes the customer's and the subscription's: Starter starts on
+  // it when the trial ends, rather than the trial being canceled.
+  await stripe.customers.update(customerId, {
+    invoice_settings: { default_payment_method: paymentMethod },
+  });
+
+  let result: AddCardResult;
+  if (choice.start === 'now') {
+    result = await startNow(org, choice, paymentMethod);
+  } else {
+    const discounts = await firstMonthDiscount('month', customerId);
+    await stripe.subscriptions.update(org.stripe_subscription_id, {
+      default_payment_method: paymentMethod,
+      ...(discounts ? { discounts } : {}),
+    });
+    result = { kind: 'saved' };
+  }
+
+  if (meta.user_id) {
+    await capturePostHog('trial_card_added', meta.user_id, {
+      organization_id: org.id,
+      plan_id: choice.planId,
+      interval: choice.interval,
+      start: choice.start,
+      outcome: result.kind,
+    }).catch(() => {});
+  }
+  return result;
+}
+
+/**
+ * Starts the plan today on the card already saved to the trial (a `later`
+ * card): no Checkout. Null when the trial has no saved card.
+ */
+export async function startNoCardPlanNow(
+  organizationId: string,
+  choice: { planId: AddCardPlan; interval: AddCardInterval },
+): Promise<AddCardResult | null> {
+  const org = await readTrial(organizationId);
+  if (!org?.no_card_trial_card_at) return null;
+  return startNow(org, choice, null);
+}

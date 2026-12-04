@@ -54,6 +54,7 @@ import { UpgradeDialogProvider } from '@/components/providers/upgrade-dialog-pro
 import { DemoBrandProvider } from '@/components/providers/demo-brand-provider';
 import { ReadOnlyBanner } from '@/components/billing/read-only-banner';
 import { DemoBanner } from '@/components/billing/demo-banner';
+import { NoCardTrialBanner } from '@/components/billing/no-card-trial-banner';
 import { PlanEndsBanner } from '@/components/billing/plan-ends-banner';
 import { TrackingJobHandoff } from '@/components/layout/tracking-job-handoff';
 import { FirstRunReady } from '@/components/layout/first-run-ready';
@@ -151,7 +152,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
     supabase
       .from('organizations')
       .select(
-        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end',
+        'name, plan, subscription_status, plan_overrides, add_on_prompts, add_on_brands, add_on_slots, stripe_subscription_id, subscription_ends_at, cancel_at_period_end, trial_without_card, no_card_trial_card_at, no_card_trial_plan',
       )
       .eq('id', profile.organization_id)
       .single(),
@@ -288,7 +289,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
   let promptPlatformIds: string[] | null = null;
   if (isCloud() && org) {
     const plan = planFromOrgRow(org);
-    const allowed = plan.slots ? promptPlatformsAllowed(plan) : null;
+    // A Growth free trial without a card (00582) picks from its own engines too.
+    const allowed = plan.slots
+      ? promptPlatformsAllowed(plan)
+      : plan.noCardTrial && plan.limits.allowedScrapers
+        ? new Set(plan.limits.allowedScrapers)
+        : null;
     promptPlatformIds = allowed ? [...allowed] : null;
   }
 
@@ -357,6 +363,8 @@ export default async function DashboardLayout({ children }: { children: React.Re
             : null
         }
         workspaceName={(org?.name as string | null) ?? null}
+        noCardTrial={subscriptionStatus === 'trialing' && org?.trial_without_card === true}
+        trialCardSaved={Boolean(org?.no_card_trial_card_at)}
       >
         <RoleProvider role={role}>
           <ChatAgenticProvider enabled={chatOn}>
@@ -410,6 +418,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
                               </div>
                               <ReadOnlyBanner />
                               <PlanEndsBanner />
+                              <NoCardTrialBanner />
                               <DemoBanner />
                               {/* The only scroll of a page. Relative: what a page places
                                   absolutely with nothing positioned around it (a

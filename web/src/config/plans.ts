@@ -149,10 +149,73 @@ export interface Plan {
    * workspace's plan (plan-row.ts withSlots); absent: no per-platform limit.
    */
   slots?: Readonly<Record<string, number>>;
+  /**
+   * The free trial without a card (00582): set on a workspace's plan while it
+   * runs, with NO_CARD_TRIAL's smaller limits (applyNoCardTrial).
+   */
+  noCardTrial?: boolean;
 }
 
 /** GB of Files a workspace keeps in its free trial, whatever its plan (STORAGE-COSTS.md). */
 export const TRIAL_STORAGE_GB = 1;
+
+/**
+ * The free trial without a card (00582, lib/billing/no-card-trial.ts). It
+ * starts on Starter, and until a card is added it tracks less: these prompt
+ * locations and brands at most, without the features that act outside the
+ * app (agents, the API and MCP). The card added gives the chosen plan's own.
+ * Owner, 2026-12-04: 25 prompts on ChatGPT and Gemini, one brand.
+ *
+ * `enabled` turns it on for the plan step (NO_CARD_TRIAL=on|off overrides
+ * it); `dailyCap` is the most no-card trials a day starts, the others then
+ * start with a card (NO_CARD_TRIAL_DAILY_CAP overrides it). Changed by a
+ * pull request, or by the env where it's set.
+ */
+export const NO_CARD_TRIAL = {
+  enabled: true,
+  dailyCap: 20,
+  maxPrompts: 25,
+  maxBrands: 1,
+  withheldFeatures: ['ai_agent', 'api_access'] as readonly Feature[],
+  /**
+   * The engines a trial started from Growth tracks: Starter's two and Google
+   * AI Overviews, a reason to try Growth (owner, 2026-12-04).
+   */
+  growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'] as readonly string[],
+} as const;
+
+/**
+ * The plan while a free trial runs without a card: NO_CARD_TRIAL's limits,
+ * never more than the plan's own; started from Growth, it also tracks
+ * Google AI Overviews. Any other workspace keeps its plan.
+ */
+export function applyNoCardTrial(
+  plan: Plan,
+  row: {
+    subscription_status?: unknown;
+    trial_without_card?: unknown;
+    no_card_trial_plan?: unknown;
+  } | null,
+): Plan {
+  if (row?.subscription_status !== 'trialing' || row.trial_without_card !== true) return plan;
+  const cap = (own: number, most: number) => (own === -1 ? most : Math.min(own, most));
+  return {
+    ...plan,
+    noCardTrial: true,
+    limits: {
+      ...plan.limits,
+      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL.maxPrompts),
+      maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL.maxBrands),
+      features: plan.limits.features.filter((f) => !NO_CARD_TRIAL.withheldFeatures.includes(f)),
+      ...(row.no_card_trial_plan === 'growth'
+        ? {
+            allowedScrapers: NO_CARD_TRIAL.growthScrapers,
+            maxPlatforms: NO_CARD_TRIAL.growthScrapers.length,
+          }
+        : {}),
+    },
+  };
+}
 
 export const PLANS: Record<PlanId, Plan> = {
   self_hosted: {

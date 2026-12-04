@@ -915,7 +915,8 @@ describe('the plan step', () => {
       // none behind), and nothing reads one: the demo is built ahead once it exists.
       expect(inserted()).toEqual([]);
       expect(db.log).toEqual([]);
-      expect(fetchMock).not.toHaveBeenCalled();
+      // Only whether the free trial starts without a card is asked (00582).
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/stripe/trial']);
       expect(prepareDemoBrand).not.toHaveBeenCalled();
       // The plan step's event, first.
       expect(

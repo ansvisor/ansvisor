@@ -65,7 +65,7 @@ async function getOrgStripeIds() {
   const { data: org } = await supabase
     .from('organizations')
     .select(
-      'id, plan, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands',
+      'id, plan, subscription_status, stripe_customer_id, stripe_subscription_id, subscription_ends_at, add_on_prompts, add_on_brands, trial_without_card',
     )
     .eq('id', profile.organization_id)
     .single();
@@ -206,6 +206,16 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
     }
     const body = parsed.data;
+
+    // A free trial without a card (00582) picks its plan with the card
+    // (api/stripe/add-card): with none to charge, starting or changing it here
+    // would leave nothing to pay with.
+    if (org.trial_without_card === true && !body.reactivate) {
+      return NextResponse.json(
+        { error: 'Add a card to choose your plan', code: 'add_card_first' },
+        { status: 409 },
+      );
+    }
 
     const subscriptionId = org.stripe_subscription_id as string;
 
