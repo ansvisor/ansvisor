@@ -12231,8 +12231,8 @@
           "placeholder": "Kies een getrackte prompt",
           "search": "Prompts zoeken",
           "empty": "Geen getrackte prompts.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} waarin AI u de afgelopen 30 dagen al noemt of citeert, {count, plural, one {wordt} other {worden}} niet vermeld: er {count, plural, one {is} other {zijn}} geen nieuwe pagina voor nodig.",
-          "allSeen": "AI noemt of citeert u al voor elke getrackte prompt in de afgelopen 30 dagen."
+          "seenMeta": "Al in AI-antwoorden",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} waarin AI u de afgelopen 30 dagen al noemt of citeert, {count, plural, one {staat} other {staan}} onderaan."
         },
         "topic": {
           "tab": "Onderwerp",
@@ -17480,6 +17480,7 @@
       "create": "Content maken",
       "optimize": "Content optimaliseren",
       "openDraft": "Concept openen",
+      "createAnother": "Nieuw artikel",
       "createTitle": "Geen enkel antwoord vermeldt of citeert u hier",
       "createBody": "Geen van de {answers, plural, one {# antwoord} other {# antwoorden}} in deze periode noemt uw merk of citeert uw website. Een pagina die voor deze prompt is geschreven, geeft AI-engines content van u om te gebruiken.",
       "rareTitle": "Vermeld in {pct}% van de antwoorden",

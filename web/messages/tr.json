@@ -12223,8 +12223,8 @@
           "placeholder": "Takip edilen bir prompt seçin",
           "search": "Prompt'ları ara",
           "empty": "Takip edilen prompt yok.",
-          "seen": "Son 30 günde yapay zekanın sizden zaten bahsettiği veya atıf yaptığı {count, plural, one {# prompt} other {# prompt}} listelenmiyor: yeni bir sayfaya {count, plural, one {ihtiyacı yok} other {ihtiyaçları yok}}.",
-          "allSeen": "Yapay zeka son 30 günde takip edilen her prompt için sizden zaten bahsediyor veya atıf yapıyor."
+          "seenMeta": "AI yanıtlarında var",
+          "seen": "Son 30 günde AI'ın sizi andığı veya kaynak gösterdiği {count, plural, one {# prompt} other {# prompt}} listenin sonunda."
         },
         "topic": {
           "tab": "Konu",
@@ -17472,6 +17472,7 @@
       "create": "İçerik oluştur",
       "optimize": "İçeriği optimize et",
       "openDraft": "Taslağı aç",
+      "createAnother": "Yeni yazı",
       "createTitle": "Burada hiçbir yanıt sizden bahsetmiyor veya atıfta bulunmuyor",
       "createBody": "Bu döneme ait {answers, plural, one {# yanıtın} other {# yanıtın}} hiçbiri markanızı anmıyor veya sitenize atıfta bulunmuyor. Bu prompt için yazılmış bir sayfa, AI motorlarının sizden kullanabileceği bir içerik sunar.",
       "rareTitle": "Yanıtların %{pct}'sinde bahsedildi",

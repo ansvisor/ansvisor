@@ -3094,8 +3094,8 @@ function RowActionsMenu({
   // asks as it opens.
   const [openSuggestionId, setOpenSuggestionId] = useState<string | null>(null);
   const canOpenSuggestion = suggestDisabledReason !== null || noPlan;
-  // A draft already being written for the prompt opens instead of a second
-  // one; undefined while the menu asks.
+  // A draft already being written for the prompt: Open draft, with New
+  // article beside it for a second page; undefined while the menu asks.
   const [draftId, setDraftId] = useState<string | null | undefined>(undefined);
   const lookUp = (open: boolean) => {
     if (!open) return;
@@ -3165,13 +3165,19 @@ function RowActionsMenu({
           </DropdownMenuItem>
         )}
         {draftId ? (
-          <DropdownMenuItem
-            className="gap-2"
-            onClick={() => router.push(contentEditorPath(draftId))}
-          >
-            <FileText className="h-3.5 w-3.5" />
-            {t('openDraft')}
-          </DropdownMenuItem>
+          <>
+            <DropdownMenuItem
+              className="gap-2"
+              onClick={() => router.push(contentEditorPath(draftId))}
+            >
+              <FileText className="h-3.5 w-3.5" />
+              {t('openDraft')}
+            </DropdownMenuItem>
+            <DropdownMenuItem className="gap-2" onClick={onCreateContent}>
+              <FilePlus className="h-3.5 w-3.5" />
+              {t('createAnother')}
+            </DropdownMenuItem>
+          </>
         ) : (
           <DropdownMenuItem
             className="gap-2"

@@ -12179,8 +12179,8 @@
           "placeholder": "选择已跟踪的 Prompt",
           "search": "搜索 Prompt",
           "empty": "暂无已跟踪的 Prompt。",
-          "seen": "在过去 30 天内 AI 已经提及或引用过您的 {count, plural, other {# 个 Prompt}} 未列出：无需新建页面。",
-          "allSeen": "在过去 30 天内，AI 已在所有已跟踪的 Prompt 中提及或引用过您。"
+          "seenMeta": "已出现在 AI 回答中",
+          "seen": "过去 30 天 AI 已提及或引用您的 {count} 个 Prompt 列在最后。"
         },
         "topic": {
           "tab": "主题",
@@ -17428,6 +17428,7 @@
       "create": "创建内容",
       "optimize": "优化内容",
       "openDraft": "打开草稿",
+      "createAnother": "新文章",
       "createTitle": "此处尚无回答提及或引用您",
       "createBody": "本周期的 {answers, plural, other {# 条回答}}均未提及您的品牌或引用您的网站。为该 Prompt 专门编写页面，可为 AI 引擎提供引用您品牌的内容素材。",
       "rareTitle": "在 {pct}% 的回答中被提及",
