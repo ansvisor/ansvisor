@@ -14908,7 +14908,9 @@
       "allImpacts": "Tutti gli impatti",
       "allTypes": "Tutti i tipi",
       "allTopics": "Tutti gli argomenti",
-      "allSources": "Tutte le fonti"
+      "allSources": "Tutte le fonti",
+      "hideOnSite": "Nascondi i temi già presenti sul mio sito",
+      "hideOnSiteHint": "Nasconde le nuove pagine il cui tema ha già una pagina simile sul tuo sito. Scrivi questo propone comunque di ampliare quella pagina."
     },
     "suggestedRange": {
       "label": "Suggeriti",

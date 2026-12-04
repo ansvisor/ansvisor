@@ -14912,7 +14912,9 @@
       "allImpacts": "Alle Auswirkungen",
       "allTypes": "Alle Typen",
       "allTopics": "Alle Themen",
-      "allSources": "Alle Quellen"
+      "allSources": "Alle Quellen",
+      "hideOnSite": "Themen meiner Website ausblenden",
+      "hideOnSiteHint": "Blendet neue Seiten aus, deren Thema Ihre Website bereits mit einer ähnlichen Seite abdeckt. „Das schreiben“ bietet weiterhin an, diese Seite zu erweitern."
     },
     "suggestedRange": {
       "label": "Vorgeschlagen",

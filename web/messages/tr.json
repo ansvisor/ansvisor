@@ -14900,7 +14900,9 @@
       "allImpacts": "Tüm Etkiler",
       "allTypes": "Tüm Türler",
       "allTopics": "Tüm Konular",
-      "allSources": "Tüm Kaynaklar"
+      "allSources": "Tüm Kaynaklar",
+      "hideOnSite": "Sitemde olan konuları gizle",
+      "hideOnSiteHint": "Sitenizde benzer sayfası olan konulardaki yeni sayfa önerilerini gizler. Bunu yaz yine o sayfayı genişletmeyi önerir."
     },
     "suggestedRange": {
       "label": "Önerilen",

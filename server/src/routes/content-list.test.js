@@ -12,6 +12,7 @@ import express from 'express';
 
 let orders;
 let ins;
+let ors;
 let server;
 let baseUrl;
 
@@ -44,6 +45,12 @@ async function startApp() {
           if (op === 'in') {
             return (column, values) => {
               ins.push([column, values]);
+              return chain;
+            };
+          }
+          if (op === 'or') {
+            return (filter) => {
+              ors.push(filter);
               return chain;
             };
           }
@@ -87,6 +94,7 @@ const list = (query = '') => fetch(`${baseUrl}/brand/b1${query}`);
 beforeEach(async () => {
   orders = [];
   ins = [];
+  ors = [];
   await startApp();
 });
 
@@ -135,5 +143,22 @@ describe('GET /brand/:brandId open count (Content test 2026-11-19, item 10)', ()
     const res = await list('?status=done');
     expect(ins.some(([column]) => column === 'status')).toBe(false);
     await expect(res.json()).resolves.toMatchObject({ total: 7, open: 7 });
+  });
+});
+
+describe('GET /brand/:brandId hide topics my site has', () => {
+  const ON_SITE = 'source_data->consideredPages.is.null,decision.neq.create';
+
+  it('leaves out new pages the site has pages like, on the list and its open count', async () => {
+    const res = await list('?hide_on_site=1');
+
+    expect(res.status).toBe(200);
+    expect(ors).toEqual([ON_SITE, ON_SITE]);
+  });
+
+  it('lists them all when not asked', async () => {
+    await list();
+
+    expect(ors).toEqual([]);
   });
 });

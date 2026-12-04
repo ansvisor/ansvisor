@@ -14856,7 +14856,9 @@
       "allImpacts": "所有影响力",
       "allTypes": "所有类型",
       "allTopics": "所有主题",
-      "allSources": "所有来源"
+      "allSources": "所有来源",
+      "hideOnSite": "隐藏我网站已有的主题",
+      "hideOnSiteHint": "隐藏网站上已有相似页面的主题的新页面建议。“撰写此内容”仍会建议扩充该页面。"
     },
     "suggestedRange": {
       "label": "建议范围",

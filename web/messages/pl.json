@@ -14902,7 +14902,9 @@
       "allImpacts": "Wszystkie poziomy wpływu",
       "allTypes": "Wszystkie typy",
       "allTopics": "Wszystkie tematy",
-      "allSources": "Wszystkie źródła"
+      "allSources": "Wszystkie źródła",
+      "hideOnSite": "Ukryj tematy, które ma moja strona",
+      "hideOnSiteHint": "Ukrywa nowe strony, których temat ma już podobną stronę w Twojej witrynie. Napisz to nadal proponuje rozbudowę tej strony."
     },
     "suggestedRange": {
       "label": "Sugerowane",

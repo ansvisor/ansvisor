@@ -14901,7 +14901,9 @@
       "allImpacts": "すべての影響度",
       "allTypes": "すべてのタイプ",
       "allTopics": "すべてのトピック",
-      "allSources": "すべてのソース"
+      "allSources": "すべてのソース",
+      "hideOnSite": "サイトにあるトピックを非表示",
+      "hideOnSiteHint": "サイトに似たページがあるトピックの新規ページ提案を非表示にします。「これを書く」では引き続きそのページの拡充を提案します。"
     },
     "suggestedRange": {
       "label": "提案日時",

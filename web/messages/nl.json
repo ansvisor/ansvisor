@@ -14908,7 +14908,9 @@
       "allImpacts": "Alle impacts",
       "allTypes": "Alle typen",
       "allTopics": "Alle onderwerpen",
-      "allSources": "Alle bronnen"
+      "allSources": "Alle bronnen",
+      "hideOnSite": "Onderwerpen van mijn site verbergen",
+      "hideOnSiteHint": "Verbergt nieuwe pagina's waarvan je site al een vergelijkbare pagina over het onderwerp heeft. Dit schrijven biedt nog steeds aan die pagina uit te breiden."
     },
     "suggestedRange": {
       "label": "Voorgesteld",
