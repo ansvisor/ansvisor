@@ -1828,6 +1828,8 @@ async function fixWithRun({
       ...ruleWords,
       ...facts,
       shopping.prices,
+      // Its standards (Settings › Content rules): the brand's own words, its products' names too.
+      brand.standards,
       todayText(),
     ),
     shopping.names,
