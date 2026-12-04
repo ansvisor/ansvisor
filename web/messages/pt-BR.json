@@ -10826,6 +10826,7 @@
     "password": "Senha",
     "forgotPassword": "Esqueceu a senha?",
     "createAccount": "Criar conta",
+    "noCardNeeded": "Não é preciso cartão de crédito para começar",
     "loggingIn": "Entrando...",
     "signingUp": "Criando conta...",
     "emailPlaceholder": "voce@empresa.com",

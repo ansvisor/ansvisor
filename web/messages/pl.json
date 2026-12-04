@@ -10818,6 +10818,7 @@
     "password": "Hasło",
     "forgotPassword": "Nie pamiętasz hasła?",
     "createAccount": "Utwórz konto",
+    "noCardNeeded": "Nie potrzebujesz karty kredytowej, aby zacząć",
     "loggingIn": "Logowanie...",
     "signingUp": "Tworzenie konta...",
     "emailPlaceholder": "ty@twojafirma.com",

@@ -10491,6 +10491,7 @@
     "password": "Password",
     "forgotPassword": "Forgot password?",
     "createAccount": "Create account",
+    "noCardNeeded": "No credit card needed to start",
     "loggingIn": "Logging in...",
     "signingUp": "Creating account...",
     "emailPlaceholder": "you@company.com",

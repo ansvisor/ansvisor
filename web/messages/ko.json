@@ -10799,6 +10799,7 @@
     "password": "비밀번호",
     "forgotPassword": "비밀번호를 잊으셨나요?",
     "createAccount": "계정 만들기",
+    "noCardNeeded": "시작할 때 신용카드가 필요 없습니다",
     "loggingIn": "로그인 중...",
     "signingUp": "계정 생성 중...",
     "emailPlaceholder": "you@company.com",

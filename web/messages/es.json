@@ -10822,6 +10822,7 @@
     "password": "Contraseña",
     "forgotPassword": "¿Ha olvidado su contraseña?",
     "createAccount": "Crear cuenta",
+    "noCardNeeded": "No necesitas tarjeta de crédito para empezar",
     "loggingIn": "Iniciando sesión...",
     "signingUp": "Creando cuenta...",
     "emailPlaceholder": "usted@empresa.com",
