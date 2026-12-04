@@ -11842,8 +11842,8 @@
           "placeholder": "Pick a tracked prompt",
           "search": "Search prompts",
           "empty": "No tracked prompts.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {isn't} other {aren't}} listed: {count, plural, one {it needs} other {they need}} no new page.",
-          "allSeen": "AI already names or cites you for every tracked prompt in the last 30 days."
+          "seenMeta": "Already in AI answers",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {is} other {are}} listed last."
         },
         "topic": {
           "tab": "Topic",
@@ -14388,7 +14388,15 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Cancel",
       "confirm": "Write this",
-      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title."
+      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+      "similar": {
+        "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
+        "hint": "Expand one of them, or write the new page anyway.",
+        "label": "What to write",
+        "newPage": "Write a new page",
+        "newPageHint": "As the opportunity suggests",
+        "expand": "Expand {page}"
+      }
     },
     "openDraft": "Open draft",
     "sendToPlan": "Send to Plan",
@@ -17085,6 +17093,7 @@
       "create": "Create content",
       "optimize": "Optimize content",
       "openDraft": "Open draft",
+      "createAnother": "New article",
       "createTitle": "No answer mentions or cites you here",
       "createBody": "None of this period's {answers, plural, one {# answer} other {# answers}} names your brand or cites your site. A page written for this prompt gives AI engines something of yours to use.",
       "rareTitle": "Mentioned in {pct}% of answers",

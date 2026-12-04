@@ -216,6 +216,52 @@ describe('WriteThisDialog', () => {
     );
   });
 
+  it('offers to expand a similar page of the site, a new page by default', async () => {
+    importContentPage.mockResolvedValue({
+      page: { html: '<h1>Office coffee</h1><p>Old.</p>', title: 'Office coffee', author: null },
+    });
+    await render(
+      opportunity({
+        sourceData: {
+          prompts: [{ id: 'p1' }],
+          consideredPages: [
+            {
+              url: 'https://acme.example/guides/office-coffee',
+              title: 'Office coffee',
+              reason: 'Covers office coffee, not teams',
+            },
+          ],
+        } as never,
+      }),
+    );
+    const text = dialog()!.textContent;
+    expect(text).toContain('Your site has a similar page');
+    expect(text).toContain('Covers office coffee, not teams');
+    const radios = [...document.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    expect(radios.map((r) => r.getAttribute('aria-checked'))).toEqual(['true', 'false']);
+    await click(radios[1]);
+    expect(dialog()!.textContent).toContain(
+      'The Content Agent suggests changes to /guides/office-coffee from the brief',
+    );
+    await click(button('Write this'));
+    expect(importContentPage).toHaveBeenCalledWith(
+      'b1',
+      'https://acme.example/guides/office-coffee',
+    );
+    expect(createContentDraft).toHaveBeenCalledWith(
+      'b1',
+      expect.objectContaining({
+        method: 'optimize',
+        sourceUrl: 'https://acme.example/guides/office-coffee',
+      }),
+    );
+  });
+
+  it('shows no choice where the site has no similar page', async () => {
+    await render(opportunity());
+    expect(document.querySelector('[data-slot="write-this-similar"]')).toBeNull();
+  });
+
   it('starts nothing when the existing page can’t be read', async () => {
     importContentPage.mockResolvedValue({ error: 'failed' });
     await render(

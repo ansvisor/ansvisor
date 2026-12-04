@@ -15,6 +15,7 @@ const {
   productBlockElement,
   resolveCatalogBlock,
   scoreCandidates,
+  withFreshProductBlock,
   withProductBlock,
   withoutPrices,
   withoutProductPrices,
@@ -280,6 +281,31 @@ describe('diverse cards', () => {
         }),
       ).toEqual([]);
     }
+  });
+});
+
+describe('withFreshProductBlock', () => {
+  const old = catalogCards(CATALOG.slice(0, 1).map((p) => ({ product: p })));
+  const now = catalogCards(CATALOG.slice(1, 2).map((p) => ({ product: p })));
+  const code = (html) =>
+    [...html.matchAll(/data-html-block="([^"]+)"/g)]
+      .map((m) => Buffer.from(m[1], 'base64').toString('utf8'))
+      .join('');
+
+  it("puts today's cards in the old cards' place, and drops any other block", () => {
+    const page = `<h1>T</h1><p>a</p>${productBlockElement(old)}<p>b</p>${productBlockElement(old)}`;
+    const fresh = withFreshProductBlock(page, now);
+    expect(fresh.match(/data-html-block/g)).toHaveLength(1);
+    expect(code(fresh)).toContain(now[0].title);
+    expect(code(fresh)).not.toContain(old[0].title);
+    expect(fresh.indexOf('<p>a</p>')).toBeLessThan(fresh.indexOf('data-html-block'));
+    expect(fresh.indexOf('data-html-block')).toBeLessThan(fresh.indexOf('<p>b</p>'));
+  });
+
+  it('leaves a page without cards, or with no products, as it is', () => {
+    expect(withFreshProductBlock('<h1>T</h1><p>a</p>', now)).toBe('<h1>T</h1><p>a</p>');
+    const page = `<p>a</p>${productBlockElement(old)}`;
+    expect(withFreshProductBlock(page, [])).toBe(page);
   });
 });
 

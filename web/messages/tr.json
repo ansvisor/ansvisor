@@ -12223,8 +12223,8 @@
           "placeholder": "Takip edilen bir prompt seçin",
           "search": "Prompt'ları ara",
           "empty": "Takip edilen prompt yok.",
-          "seen": "Son 30 günde yapay zekanın sizden zaten bahsettiği veya atıf yaptığı {count, plural, one {# prompt} other {# prompt}} listelenmiyor: yeni bir sayfaya {count, plural, one {ihtiyacı yok} other {ihtiyaçları yok}}.",
-          "allSeen": "Yapay zeka son 30 günde takip edilen her prompt için sizden zaten bahsediyor veya atıf yapıyor."
+          "seenMeta": "AI yanıtlarında var",
+          "seen": "Son 30 günde AI'ın sizi andığı veya kaynak gösterdiği {count, plural, one {# prompt} other {# prompt}} listenin sonunda."
         },
         "topic": {
           "tab": "Konu",
@@ -14769,7 +14769,15 @@
       "usageSmall": "{trial, select, yes {Deneme AI kredinizin} other {Aylık AI kullanımınızın}} <b>%1</b>'inden azını harcar · Şimdiye kadar {used} kullanıldı",
       "cancel": "İptal",
       "confirm": "Bunu yaz",
-      "pageUnread": "{page} okunamadı, bu nedenle henüz değişiklik önerilecek bir şey yok. Editöre Gönder, süreci başlıktan başlatır."
+      "pageUnread": "{page} okunamadı, bu nedenle henüz değişiklik önerilecek bir şey yok. Editöre Gönder, süreci başlıktan başlatır.",
+      "similar": {
+        "title": "{count, plural, one {Sitenizde benzer bir sayfa var} other {Sitenizde # benzer sayfa var}}",
+        "hint": "Birini genişletin ya da yine de yeni sayfayı yazın.",
+        "label": "Ne yazılacak",
+        "newPage": "Yeni sayfa yaz",
+        "newPageHint": "Fırsatın önerdiği gibi",
+        "expand": "{page} sayfasını genişlet"
+      }
     },
     "openDraft": "Taslağı aç",
     "sendToPlan": "Plana Gönder",
@@ -17472,6 +17480,7 @@
       "create": "İçerik oluştur",
       "optimize": "İçeriği optimize et",
       "openDraft": "Taslağı aç",
+      "createAnother": "Yeni yazı",
       "createTitle": "Burada hiçbir yanıt sizden bahsetmiyor veya atıfta bulunmuyor",
       "createBody": "Bu döneme ait {answers, plural, one {# yanıtın} other {# yanıtın}} hiçbiri markanızı anmıyor veya sitenize atıfta bulunmuyor. Bu prompt için yazılmış bir sayfa, AI motorlarının sizden kullanabileceği bir içerik sunar.",
       "rareTitle": "Yanıtların %{pct}'sinde bahsedildi",

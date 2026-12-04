@@ -11,7 +11,7 @@ import type { SiteType } from '@/lib/content/page-types';
 import { startingRules } from '@/lib/content/rules';
 import { frictionFlow } from '@/lib/friction-events';
 import type { ContentOpportunity } from '@/types';
-import { writeThisStart } from './write-this';
+import { type WriteThisPage, writeThisStart } from './write-this';
 
 /** content_generate: Write this, until the Content Agent writes the page. */
 const CONTENT_GENERATE = frictionFlow('content_generate');
@@ -40,15 +40,18 @@ export async function startWriteThis({
   siteType,
   language,
   describeRule,
+  expand = null,
 }: {
   opportunity: ContentOpportunity;
   siteType: SiteType;
   /** The Language rule's default for the agent: the brand's language. */
   language: string | undefined;
   describeRule: RuleDescriber;
+  /** A similar page of the brand's to expand instead of a new page (similarPages). */
+  expand?: WriteThisPage | null;
 }): Promise<WriteThisOutcome> {
   const brandId = opportunity.brandId;
-  const start = writeThisStart(opportunity, siteType);
+  const start = writeThisStart(opportunity, siteType, expand);
   CONTENT_GENERATE.started();
   let id: string;
   let bodyHtml: string | undefined;

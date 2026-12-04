@@ -15,7 +15,7 @@ On an online store, each topic you track can be about one or more categories of 
 
 ## Where to find it
 
-Open **Settings › Integrations** and click the **Product catalog** card, under **Stores**. In its panel, **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories.
+Open **Settings › Integrations** and click the **Product catalog** card, under **Stores**. In its panel, **Topics and categories** is under **Category pages**, once your brand has topics and its catalog has categories. **Category pages** finds each category's page on your site from your page list and every address your sitemap lists, up to 5,000.
 
 ## How they're linked
 

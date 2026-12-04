@@ -76,6 +76,8 @@ const SERVER_ONLY = [
   'notification_sends',
   'prompt_improve_suggestions',
   'signal_runs',
+  // Every page address a brand's sitemap lists (00581): the page inventory's, matched on.
+  'site_sitemap_urls',
   // What was posted to a brand's Slack channel (00515, #2139): its dedupe and error codes.
   'slack_posts',
   'suggestion_relevance_usage',

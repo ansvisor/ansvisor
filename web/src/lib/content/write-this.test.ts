@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ContentOpportunity } from '@/types';
-import { writeThisPrompts, writeThisStart } from './write-this';
+import { similarPages, writeThisPrompts, writeThisStart } from './write-this';
 
 const opp = (over: Partial<ContentOpportunity> = {}) =>
   ({
@@ -73,6 +73,61 @@ describe('writeThisStart', () => {
         'b2b',
       ),
     ).toMatchObject({ title: 'Ours', pageType: 'comparison' });
+  });
+});
+
+describe('similarPages', () => {
+  const considered = [
+    {
+      url: 'https://acme.example/guides/office-coffee',
+      title: 'Office coffee',
+      reason: 'Covers teams',
+    },
+    { url: 'https://acme.example/blog/beans', title: null, reason: null },
+    { url: 'https://acme.example/guides/office-coffee', title: 'Again', reason: null },
+    { url: 'https://acme.example/a', title: 'A', reason: null },
+    { url: 'https://acme.example/b', title: 'B', reason: null },
+  ];
+
+  it('offers the pages a new page weighed, each once, at most three', () => {
+    const pages = similarPages(opp({ sourceData: { consideredPages: considered } as never }));
+    expect(pages.map((p) => p.url)).toEqual([
+      'https://acme.example/guides/office-coffee',
+      'https://acme.example/blog/beans',
+      'https://acme.example/a',
+    ]);
+    expect(pages[0]).toEqual({
+      url: 'https://acme.example/guides/office-coffee',
+      title: 'Office coffee',
+      reason: 'Covers teams',
+    });
+  });
+
+  it('offers none on an existing page, or with none weighed', () => {
+    expect(similarPages(opp())).toEqual([]);
+    expect(
+      similarPages(
+        opp({
+          decision: 'expand',
+          sourceData: {
+            consideredPages: considered,
+            targetPages: [{ url: 'https://acme.example/x', title: 'X' }],
+          } as never,
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it('starts on the picked page, to expand it, in place of the new page', () => {
+    const start = writeThisStart(opp(), 'b2b', {
+      url: 'https://acme.example/guides/office-coffee',
+      title: 'Office coffee',
+    });
+    expect(start).toMatchObject({
+      method: 'optimize',
+      title: 'Office coffee',
+      page: { url: 'https://acme.example/guides/office-coffee' },
+    });
   });
 });
 

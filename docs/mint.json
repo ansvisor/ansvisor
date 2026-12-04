@@ -9,7 +9,7 @@
   "favicon": "/favicon.svg",
   "metadata": {
     "og:title": "Ansvisor Docs",
-    "og:description": "Open-source AI Visibility & AI Search Optimization Platform — track ChatGPT, Gemini, Claude, Grok and Google AI brand mentions.",
+    "og:description": "Open-source AI Marketing Platform for AI Search. Track your AI visibility in ChatGPT, Gemini, Google AI Overviews and more, then act on it.",
     "og:image": "https://app.ansvisor.com/opengraph-image",
     "twitter:card": "summary_large_image",
     "twitter:image": "https://app.ansvisor.com/opengraph-image",
@@ -26,13 +26,17 @@
   },
   "topbarLinks": [
     {
+      "name": "Pricing",
+      "url": "https://www.ansvisor.com/pricing"
+    },
+    {
       "name": "GitHub",
       "url": "https://github.com/ansvisor/ansvisor"
     }
   ],
   "topbarCtaButton": {
     "name": "Try the Cloud",
-    "url": "https://ansvisor.com"
+    "url": "https://app.ansvisor.com/sign-up"
   },
   "anchors": [
     {
@@ -74,6 +78,17 @@
       ]
     },
     {
+      "group": "How-to guides",
+      "pages": [
+        "guides/llm-rank-tracking",
+        "guides/track-chatgpt",
+        "guides/track-google-ai-overviews",
+        "guides/track-google-ai-mode",
+        "guides/track-gemini",
+        "guides/track-perplexity"
+      ]
+    },
+    {
       "group": "Platform Guides",
       "pages": [
         "guides/add-your-first-brand",
@@ -98,7 +113,8 @@
         "guides/daily-pulse",
         "guides/menu-access",
         "guides/mcp-server",
-        "guides/looker-studio"
+        "guides/looker-studio",
+        "guides/n8n"
       ]
     },
     {

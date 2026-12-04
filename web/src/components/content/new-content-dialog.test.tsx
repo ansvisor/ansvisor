@@ -283,7 +283,7 @@ describe('New content', () => {
     expect(value?.closest('[data-slot="combobox-trigger"]')).not.toBeNull();
   });
 
-  it('lists the prompts AI doesn’t name or cite the brand for yet, and says how many are left out', async () => {
+  it('lists the prompts AI doesn’t name or cite the brand for yet first, then the rest, marked', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [
@@ -296,15 +296,17 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     expect(document.body.textContent).toContain(
-      "2 prompts where AI already names or cites you in the last 30 days aren't listed: they need no new page.",
+      '2 prompts where AI already names or cites you in the last 30 days are listed last.',
     );
     await click(button('Pick a tracked prompt'));
     expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
       'best crm for realtors',
+      'crm pricingAlready in AI answers',
+      'crm for teamsAlready in AI answers',
     ]);
   });
 
-  it('says so when AI already names or cites the brand for every prompt', async () => {
+  it('still lists the prompts when AI already names or cites the brand for every one', async () => {
     getContentStartOptions.mockResolvedValue({
       ...OPTIONS,
       prompts: [{ id: 'p2', text: 'crm pricing', seen: true }],
@@ -313,10 +315,9 @@ describe('New content', () => {
     await render();
     await click(tab('Prompt'));
     await click(button('Pick a tracked prompt'));
-    expect(document.querySelectorAll('[role="option"]')).toHaveLength(0);
-    expect(document.body.textContent).toContain(
-      'AI already names or cites you for every tracked prompt in the last 30 days.',
-    );
+    expect([...document.querySelectorAll('[role="option"]')].map((o) => o.textContent)).toEqual([
+      'crm pricingAlready in AI answers',
+    ]);
   });
 
   it('says no prompt matches on a search miss, not that every prompt is seen', async () => {

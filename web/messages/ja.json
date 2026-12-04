@@ -12224,8 +12224,8 @@
           "placeholder": "追跡中のPromptを選択",
           "search": "Promptを検索",
           "empty": "追跡中のPromptはありません。",
-          "seen": "過去30日間にAIが既にあなたに言及または引用している{count, plural, other {#件のPrompt}}は一覧に表示されません（新しいページを作成する必要はありません）。",
-          "allSeen": "追跡中のすべてのPromptにおいて、過去30日間にAIが既にあなたに言及または引用しています。"
+          "seenMeta": "AIの回答に掲載済み",
+          "seen": "過去30日間にAIがすでに自社名を挙げているか引用している{count}件のPromptは、リストの最後に表示されます。"
         },
         "topic": {
           "tab": "トピック",
@@ -14770,7 +14770,15 @@
       "usageSmall": "{trial, select, yes {お試しAIクレジット} other {月間AI使用量}}の<b>1%未満</b>を消費 · 現在まで{used}使用済み",
       "cancel": "キャンセル",
       "confirm": "これを執筆",
-      "pageUnread": "{page}を読み込めなかったため、まだ変更の提案ができません。「エディターに送信」をクリックすると、タイトルから執筆を開始します。"
+      "pageUnread": "{page}を読み込めなかったため、まだ変更の提案ができません。「エディターに送信」をクリックすると、タイトルから執筆を開始します。",
+      "similar": {
+        "title": "{count, plural, other {サイトに類似ページが # 件あります}}",
+        "hint": "いずれかを拡充するか、新しいページを作成してください。",
+        "label": "作成する内容",
+        "newPage": "新しいページを作成",
+        "newPageHint": "機会の提案どおり",
+        "expand": "{page} を拡充"
+      }
     },
     "openDraft": "下書きを開く",
     "sendToPlan": "プランに送信",
@@ -17473,6 +17481,7 @@
       "create": "コンテンツを作成",
       "optimize": "コンテンツを最適化",
       "openDraft": "下書きを開く",
+      "createAnother": "新しい記事",
       "createTitle": "ここではどの回答でも言及・引用されていません",
       "createBody": "この期間の{answers, plural, other {#件の回答}}のいずれでも、ブランド名の言及やサイトの引用がありませんでした。このPrompt向けのページを作成することで、AIエンジンが参照できる情報源を提供できます。",
       "rareTitle": "回答の{pct}%で言及",

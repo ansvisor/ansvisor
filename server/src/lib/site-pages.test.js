@@ -2,8 +2,18 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../config/supabase.js', () => ({ default: {} }));
 
-const { looksBlocked, normalizePageUrl, parseHead, parseSitemap, robotsSitemaps, selectPages } =
-  await import('./site-pages.js');
+const { fakeDb } = await import('./catalog/__fixtures__/fake-db.js');
+const {
+  MAX_SITEMAP_URLS,
+  looksBlocked,
+  normalizePageUrl,
+  parseHead,
+  parseSitemap,
+  robotsSitemaps,
+  selectPages,
+  sitemapPages,
+  sitemapRows,
+} = await import('./site-pages.js');
 
 describe('normalizePageUrl', () => {
   it('keeps pages of the site and its subdomains in one form', () => {
@@ -108,5 +118,58 @@ describe('selectPages', () => {
   it('keeps at most the limit', () => {
     const sitemap = Array.from({ length: 5 }, (_, i) => ({ loc: `https://example.com/p${i}` }));
     expect(selectPages({ sitemap, ga: [], citations: [] }, 'example.com', 2)).toHaveLength(2);
+  });
+});
+
+describe('sitemapRows', () => {
+  it('keeps each page of the site once, in canonical form, with its lastmod', () => {
+    expect(
+      sitemapRows(
+        [
+          { loc: 'https://www.example.com/shoes/', lastmod: '2026-11-02' },
+          { loc: 'https://example.com/shoes', lastmod: null },
+          { loc: 'https://example.com/cart', lastmod: null },
+          { loc: 'https://other.example/x', lastmod: null },
+          { loc: 'https://example.com/bags', lastmod: 'not a date' },
+        ],
+        'example.com',
+      ),
+    ).toEqual([
+      { url: 'https://example.com/shoes', lastmod: '2026-11-02T00:00:00.000Z' },
+      { url: 'https://example.com/bags', lastmod: null },
+    ]);
+  });
+
+  it('keeps at most 5,000', () => {
+    const many = Array.from({ length: MAX_SITEMAP_URLS + 10 }, (_, i) => ({
+      loc: `https://example.com/p/${i}`,
+      lastmod: null,
+    }));
+    expect(sitemapRows(many, 'example.com')).toHaveLength(MAX_SITEMAP_URLS);
+  });
+});
+
+describe('sitemapPages', () => {
+  it("gives the brand's sitemap pages site_pages doesn't have, unread", async () => {
+    const fake = fakeDb();
+    fake.rows('site_pages').push({ id: '1', brand_id: 'b1', url: 'https://example.com/a' });
+    fake
+      .rows('site_sitemap_urls')
+      .push(
+        { id: 's1', brand_id: 'b1', url: 'https://example.com/a', lastmod: null },
+        { id: 's2', brand_id: 'b1', url: 'https://example.com/b', lastmod: '2026-11-02T00:00:00Z' },
+        { id: 's3', brand_id: 'b2', url: 'https://other.example/c', lastmod: null },
+      );
+    expect(await sitemapPages('b1', { db: fake.db })).toEqual([
+      {
+        url: 'https://example.com/b',
+        title: null,
+        h1: null,
+        description: null,
+        lastmod: '2026-11-02T00:00:00Z',
+        ai_citations: 0,
+        ga_sessions: 0,
+      },
+    ]);
   });
 });

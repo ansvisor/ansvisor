@@ -308,6 +308,27 @@ export function missingProductBlock(html, products) {
 }
 
 /**
+ * A page's product blocks swapped for one made from today's catalog: the
+ * first block's place gets the new cards, any other block goes. A page
+ * without a block, or no products, comes back as it is. A rewrite starts
+ * from this, so it never carries yesterday's cards (sold out, renamed or
+ * gone from the catalog) word for word.
+ */
+export function withFreshProductBlock(html, products) {
+  const block = products.length ? productBlockElement(products.slice(0, 6)) : '';
+  if (!block || !hasProductBlock(html)) return html;
+  const $ = cheerio.load(String(html), null, false);
+  const old = $.root()
+    .children()
+    .toArray()
+    .filter((el) => hasProductBlock($.html(el)));
+  if (!old.length) return html;
+  $(old[0]).replaceWith(block);
+  for (const el of old.slice(1)) $(el).remove();
+  return $.html();
+}
+
+/**
  * A page without a block, given one: the best products, before the FAQ
  * (the H2 named `faqHeading`) or, with none, at the end.
  */
