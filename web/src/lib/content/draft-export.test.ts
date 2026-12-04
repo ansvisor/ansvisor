@@ -139,9 +139,29 @@ describe('draftHtmlDocument', () => {
     expect(doc).toContain('<title>Pricing &lt;2026&gt;</title>');
     expect(doc).toContain('<body>\n<h1>Pricing</h1>\n</body>');
   });
+
+  it('carries its own styles, so it reads as a page when opened or previewed', () => {
+    const doc = draftHtmlDocument('Pricing', '<h1>Pricing</h1>');
+    expect(doc).toMatch(/<style>.*th,td\{border:1px solid/);
+    expect(doc).toContain('.ansvisor-products{display:grid');
+    expect(doc.indexOf('<style>')).toBeLessThan(doc.indexOf('</head>'));
+  });
 });
 
 describe('draftDocx', () => {
+  it('styles the text and headings, and gives tables fixed, even columns', async () => {
+    const files = unzipSync(await read(await draftDocx('Pipeline forecasting', PAGE)));
+    const styles = strFromU8(files['word/styles.xml']);
+    expect(styles).toContain('w:ascii="Calibri"');
+    expect(styles).toMatch(/w:styleId="Heading2"[\s\S]*?<w:b\/>/);
+    const xml = strFromU8(files['word/document.xml']);
+    expect(xml).toContain('<w:tblLayout w:type="fixed"/>');
+    const cols = [...xml.matchAll(/<w:gridCol w:w="(\d+)"\/>/g)].map((m) => Number(m[1]));
+    expect(cols.length).toBeGreaterThan(1);
+    expect(new Set(cols).size).toBe(1);
+    expect(cols[0]).toBeGreaterThan(1000);
+  });
+
   it('writes a Word document with the headings, text, links, lists and table', async () => {
     const files = unzipSync(await read(await draftDocx('Pipeline forecasting', PAGE)));
     const xml = strFromU8(files['word/document.xml']);
