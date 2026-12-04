@@ -172,7 +172,7 @@ export const TRIAL_STORAGE_GB = 1;
  * pull request, or by the env where it's set.
  */
 export const NO_CARD_TRIAL = {
-  enabled: false,
+  enabled: true,
   dailyCap: 20,
   maxPrompts: 25,
   maxBrands: 1,

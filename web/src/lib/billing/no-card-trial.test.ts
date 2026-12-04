@@ -37,11 +37,11 @@ function fakeDb(counts: (number | 'error')[]) {
 }
 
 describe('the switch and the daily cap', () => {
-  it('follows NO_CARD_TRIAL=on|off, else the config (off)', () => {
+  it('follows NO_CARD_TRIAL=on|off, else the config (on)', () => {
     expect(noCardTrialOn({ NO_CARD_TRIAL: 'on' })).toBe(true);
     expect(noCardTrialOn({ NO_CARD_TRIAL: 'OFF' })).toBe(false);
     expect(noCardTrialOn({})).toBe(NO_CARD_TRIAL.enabled);
-    expect(NO_CARD_TRIAL.enabled).toBe(false);
+    expect(NO_CARD_TRIAL.enabled).toBe(true);
   });
 
   it('takes the cap from the env when it is a whole number, else 20', () => {
