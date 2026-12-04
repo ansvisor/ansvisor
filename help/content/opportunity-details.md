@@ -27,7 +27,7 @@ An opportunity on one of your pages (optimize, expand, refresh and the like) sho
 
 An opportunity built for a group of prompts also shows:
 
-- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Older opportunities don't have it.
+- **Your Site**: which of your pages to work on, with their AI citations and sessions over 30 days. On a create, expand or refresh, **Pages considered** opens the pages of yours that were weighed and set aside, each with a one-line reason. Pages are found by their words in any language, accents and word endings aside. Older opportunities don't have it.
 - **Recommended Assets**: the main piece of work and any supporting ones. Each can go to the Action Center on its own.
 - **Opportunity Basket**: its prompts, and the searches AI engines ran for them.
 - **Why This Score**: demand counts 40%, the visibility gap 30%, the competitor gap 20% and intent 10%, measured over the last 30 days.
