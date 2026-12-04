@@ -18866,7 +18866,10 @@
       "allChannels": "Tüm kanallar",
       "you": "Siz",
       "via": "{place} aracılığıyla",
+      "notYourSite": "sizin siteniz değil",
+      "siteMissing": "siteniz yok",
       "absent": "Bu rafta yoksunuz",
+      "absentMentioned": "Cevapta adınız geçiyor, rafta yoksunuz",
       "ideas": {
         "label": "Ürün değil, fikir rafı",
         "next": "Bu konuda bir rehber, ürünlerinizi bu yanıta taşıyabilir.",

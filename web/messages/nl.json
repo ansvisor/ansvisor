@@ -18874,7 +18874,10 @@
       "allChannels": "Alle kanalen",
       "you": "U",
       "via": "via {place}",
+      "notYourSite": "niet uw site",
+      "siteMissing": "uw site ontbreekt",
       "absent": "U staat niet op dit schap",
+      "absentMentioned": "Genoemd in het antwoord, niet op het schap",
       "ideas": {
         "label": "Ideeën, geen producten",
         "next": "Een gids over dit onderwerp kan uw producten in dit antwoord brengen.",
