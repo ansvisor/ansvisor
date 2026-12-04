@@ -357,6 +357,9 @@ describe('pageOpenedStep', () => {
     expect(pageOpenedStep('/dashboard/mentions')).toBe('mentions');
     expect(pageOpenedStep('/dashboard/citations/domains')).toBe('citations');
     expect(pageOpenedStep('/dashboard/traffic')).toBe('traffic');
+    // The playbooks' pages (lib/playbooks), not Getting started's steps.
+    expect(pageOpenedStep('/dashboard/shopping')).toBe('shopping');
+    expect(pageOpenedStep('/dashboard/competitors/compare')).toBe('competitors_page');
   });
 
   it('leaves every other page alone', () => {
