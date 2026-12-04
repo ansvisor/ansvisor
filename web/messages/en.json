@@ -14388,7 +14388,15 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Cancel",
       "confirm": "Write this",
-      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title."
+      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+      "similar": {
+        "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
+        "hint": "Expand one of them, or write the new page anyway.",
+        "label": "What to write",
+        "newPage": "Write a new page",
+        "newPageHint": "As the opportunity suggests",
+        "expand": "Expand {page}"
+      }
     },
     "openDraft": "Open draft",
     "sendToPlan": "Send to Plan",

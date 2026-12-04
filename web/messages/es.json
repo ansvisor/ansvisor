@@ -14775,7 +14775,15 @@
       "usageSmall": "Usa menos del <b>1%</b> de su {trial, select, yes {crédito de IA de prueba} other {uso mensual de IA}} · {used} usado hasta ahora",
       "cancel": "Cancelar",
       "confirm": "Escribir esto",
-      "pageUnread": "No se pudo leer {page}, por lo que aún no hay nada sobre lo que sugerir cambios. Enviar al editor lo iniciará a partir de su título."
+      "pageUnread": "No se pudo leer {page}, por lo que aún no hay nada sobre lo que sugerir cambios. Enviar al editor lo iniciará a partir de su título.",
+      "similar": {
+        "title": "{count, plural, one {Tu sitio tiene una página similar} other {Tu sitio tiene # páginas similares}}",
+        "hint": "Amplía una de ellas o escribe la nueva página de todos modos.",
+        "label": "Qué escribir",
+        "newPage": "Escribir una página nueva",
+        "newPageHint": "Como sugiere la oportunidad",
+        "expand": "Ampliar {page}"
+      }
     },
     "openDraft": "Abrir borrador",
     "sendToPlan": "Enviar al plan",

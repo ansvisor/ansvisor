@@ -14771,7 +14771,15 @@
       "usageSmall": "Zużywa poniżej <b>1%</b> {trial, select, yes {testowych środków AI} other {miesięcznego limitu AI}} · Dotychczas zużyto: {used}",
       "cancel": "Anuluj",
       "confirm": "Napisz to",
-      "pageUnread": "Nie udało się odczytać strony {page}, więc nie można jeszcze zaproponować zmian. Opcja „Wyślij do edytora” rozpocznie pracę na podstawie tytułu."
+      "pageUnread": "Nie udało się odczytać strony {page}, więc nie można jeszcze zaproponować zmian. Opcja „Wyślij do edytora” rozpocznie pracę na podstawie tytułu.",
+      "similar": {
+        "title": "{count, plural, one {Twoja witryna ma podobną stronę} few {Twoja witryna ma # podobne strony} many {Twoja witryna ma # podobnych stron} other {Twoja witryna ma # podobnej strony}}",
+        "hint": "Rozbuduj jedną z nich albo mimo to napisz nową stronę.",
+        "label": "Co napisać",
+        "newPage": "Napisz nową stronę",
+        "newPageHint": "Tak, jak sugeruje okazja",
+        "expand": "Rozbuduj {page}"
+      }
     },
     "openDraft": "Otwórz wersję roboczą",
     "sendToPlan": "Wyślij do Planu",
