@@ -21,7 +21,7 @@ The open-source alternative to Profound and Peec AI.
 
 </div>
 
-![Ansvisor Visibility page: your AI visibility score, rank, mentions, citations and competitor leaderboard](.github/assets/readme-hero.jpg)
+![Ansvisor Tracked Prompts page: each prompt's visibility, mentions, citations, position, search volume and competition across AI platforms](.github/assets/readme-hero.jpg)
 
 People now ask ChatGPT, Gemini and Google AI which product to buy. Ansvisor tracks how your brand shows up in those answers, finds where you can grow, and turns it into actions your team and agents carry out. You approve what goes live, Ansvisor measures what each action did, and every cycle makes the next one better.
 
