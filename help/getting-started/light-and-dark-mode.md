@@ -57,6 +57,10 @@ Your choice is kept in this browser, so each page opens in it. Another browser o
 
 Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Help**, **Send feedback** and **Sign out**. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.
 
+## The browser tab
+
+When something waits for you or broke, the Ansvisor tab shows how many in front of its title, such as **(1) Action Center · Ansvisor**, and a gold dot on its icon. You see it even with the tab in the background. New results and work still running don't count.
+
 ## Swiping sideways
 
 On a trackpad, a sideways swipe scrolls the table or chart under it and never takes the browser back or forward to another page, so the screen doesn't change by surprise. Use the menu or the browser's arrows to move between pages.
