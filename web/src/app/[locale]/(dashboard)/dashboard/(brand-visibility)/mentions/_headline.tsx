@@ -3,6 +3,7 @@
 import { Fragment } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { AskWhyInChat } from '@/components/brand-visibility/ask-why-in-chat';
+import { GoalCard } from '@/components/ui/goal-card';
 import { cn } from '@/lib/utils';
 import { mentionPlatformLabel, mentionsHeadline } from '@/lib/mentions-headline';
 import type { MentionsOverview } from '@/lib/mentions-overview';
@@ -100,6 +101,10 @@ export function headlineSentences(
  * says so with the window and the responses it rests on. At its end (the
  * redesign), "Ask why in Chat" opens Chat's side panel with the question and
  * the line in its box, unsent.
+ *
+ * It sits on the dark goal card (the owner's call, 5 Dec 2026), as the
+ * Visibility summary does with its suggestions hidden; gains stay green and
+ * drops red there (their dark: colours).
  */
 export function Headline({ overview, brand }: { overview: MentionsOverview; brand: string }) {
   const t = useTranslations('mentions.overview.headline');
@@ -112,9 +117,10 @@ export function Headline({ overview, brand }: { overview: MentionsOverview; bran
     .join(' ');
 
   return (
-    <section
+    <GoalCard
       aria-label={t('label')}
-      className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border border-s-[3px] border-s-foreground bg-card px-4 py-3 text-sm"
+      data-slot="mentions-headline"
+      className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 text-sm sm:px-4 sm:py-3"
     >
       <div className="min-w-0 flex-1 basis-72">
         <p>
@@ -143,6 +149,6 @@ export function Headline({ overview, brand }: { overview: MentionsOverview; bran
         </p>
       </div>
       <AskWhyInChat action="mentions.askWhy" question={t('askWhyText', { summary: text })} />
-    </section>
+    </GoalCard>
   );
 }

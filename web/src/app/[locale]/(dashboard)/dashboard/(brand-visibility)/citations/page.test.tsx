@@ -447,6 +447,13 @@ describe('CitationsPage: the filters and the summary strip', () => {
     expect(panel.toggle).toHaveBeenCalledTimes(1);
   });
 
+  it('sits on the dark goal card, as Mentions does, with no shining button', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await renderWithPanel(panelOf(false));
+    expect(strip()!.hasAttribute('data-goal-card')).toBe(true);
+    expect(strip()!.querySelectorAll('.glow-shine')).toHaveLength(0);
+  });
+
   it('leaves an open panel open', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     const panel = panelOf(true);

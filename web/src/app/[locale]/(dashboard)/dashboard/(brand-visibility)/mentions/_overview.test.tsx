@@ -155,6 +155,13 @@ describe('Headline', () => {
     );
   });
 
+  it('sits on the dark goal card, as Visibility’s summary does, with no shining button', () => {
+    render(<Headline overview={overview} brand="Ansvisor" />);
+    const card = container.querySelector('[data-slot="mentions-headline"]')!;
+    expect(card.hasAttribute('data-goal-card')).toBe(true);
+    expect(card.querySelectorAll('.glow-shine')).toHaveLength(0);
+  });
+
   it('marks a net taken over fewer than 20 mentions as a low sample, with no change', () => {
     render(
       <Headline
