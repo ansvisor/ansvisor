@@ -4714,7 +4714,7 @@
         "words AI uses for us"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -4726,7 +4726,7 @@
         },
         {
           "heading": "Brand shape and Brand × attribute",
-          "text": "**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors."
+          "text": "**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors, in warm sand tones from light (low) to deeper (high), as on **Topics vs competitors**."
         },
         {
           "heading": "Biggest gap",
