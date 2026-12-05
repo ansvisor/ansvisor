@@ -19,7 +19,7 @@ Before the playbook starts, it shows your site type's three goals. The one Ansvi
 
 ## The goal card
 
-Once started: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**. Admins and managers can **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
+Once started, the goal shows on a dark card with a gold dot, as **Your next goal** does on Visibility and Competitors: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**. Admins and managers can **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
 
 ## The four phases
 

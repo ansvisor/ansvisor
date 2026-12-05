@@ -23,6 +23,7 @@ import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import { playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookPhaseStatus } from '@/lib/playbooks/state';
 import { Button } from '@/components/ui/button';
+import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { ActionCenterHeader } from '../action-center-header';
@@ -198,7 +199,7 @@ export function PlaybookPage() {
         <PlaybookActionsContext.Provider value={actions}>
           <div className="space-y-4" data-playbook={playbook.option.key}>
             {playbook.started ? (
-              <GoalCard
+              <PlaybookGoalCard
                 playbook={playbook}
                 brandName={brandName ?? null}
                 canChange={canManage}
@@ -249,7 +250,8 @@ export function PlaybookPage() {
   );
 }
 
-function GoalCard({
+/** The chosen goal, on the shared dark goal card (as on Competitors and Visibility). */
+function PlaybookGoalCard({
   playbook,
   brandName,
   canChange,
@@ -266,16 +268,16 @@ function GoalCard({
   const { option, next, complete, total } = playbook;
   const type = t(`types.${playbook.type}`);
   return (
-    <section
+    <GoalCard
       aria-labelledby="playbook-goal-title"
-      className="grid gap-5 rounded-xl border bg-card p-5 md:grid-cols-[minmax(0,1fr)_280px]"
+      className="grid gap-5 p-5 sm:p-5 md:grid-cols-[minmax(0,1fr)_280px]"
     >
       <div className="min-w-0 space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <GoalEyebrow>
           {brandName
             ? t('page.eyebrowBrand', { type, brand: brandName })
             : t('page.eyebrow', { type })}
-        </p>
+        </GoalEyebrow>
         <h2 id="playbook-goal-title" className="text-xl font-bold tracking-tight">
           {t(`options.${option.key}.name`)}
         </h2>
@@ -361,7 +363,11 @@ function GoalCard({
                 {t(`steps.${next.key}.title`)}
               </p>
             </div>
-            <Button size="sm" onClick={() => goTo(`playbook-step-${next.key}`)}>
+            <Button
+              size="sm"
+              className={goalMainButton}
+              onClick={() => goTo(`playbook-step-${next.key}`)}
+            >
               {t('page.goToNext')}
               <ArrowRight />
             </Button>
@@ -370,7 +376,7 @@ function GoalCard({
           <p className="text-sm">{t('page.allDone')}</p>
         )}
       </div>
-    </section>
+    </GoalCard>
   );
 }
 

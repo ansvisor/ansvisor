@@ -279,6 +279,14 @@ describe('PlaybookPage', () => {
     );
   });
 
+  it('shows the goal on the shared dark goal card, Go to next step the one that shines', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const card = q('[data-goal-card]')!;
+    expect(card.querySelector('#playbook-goal-title')).not.toBeNull();
+    expect(card.querySelectorAll('.glow-shine')).toHaveLength(1);
+  });
+
   it('shows the phases and each step as the data has it', async () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
