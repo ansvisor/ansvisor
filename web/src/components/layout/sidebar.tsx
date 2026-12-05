@@ -52,6 +52,7 @@ import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
+import { NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
 /**
@@ -510,9 +511,7 @@ export function Sidebar() {
                           <span
                             className={cn(
                               'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
-                              isActive
-                                ? 'bg-primary/10 text-primary'
-                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                              isActive ? NAV_ACTIVE : cn('text-muted-foreground', NAV_HOVER),
                               compact && 'justify-center',
                               iconName && 'relative',
                             )}
