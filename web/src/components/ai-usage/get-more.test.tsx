@@ -322,13 +322,13 @@ describe('the Get more window', () => {
         (b) => b.textContent === label,
       )!;
     expect(tab('AI credits').getAttribute('aria-pressed')).toBe('true');
-    expect(tab('AI credits').className).toContain('bg-primary');
+    expect(tab('AI credits').className).toContain('bg-sidebar-accent');
     expect(tab('Storage').getAttribute('aria-pressed')).toBe('false');
     await click(tab('Storage'));
     expect(dialog()?.querySelector('h2')?.textContent).toBe('Get more storage');
     expect(cards()).toHaveLength(1);
     expect(tab('Storage').getAttribute('aria-pressed')).toBe('true');
-    expect(tab('Storage').className).toContain('text-primary-foreground');
+    expect(tab('Storage').className).toContain('bg-sidebar-accent');
     expect(tab('AI credits').getAttribute('aria-pressed')).toBe('false');
   });
 
