@@ -802,6 +802,7 @@ export async function actionCenterRows({ brandId, now, env = process.env }) {
     reviews,
     kpis: kpiRows(ctx, brandId),
     ...gettingStartedRows(ctx, brandId),
+    ...playbookRows(ctx, brandId, now),
   };
 }
 
@@ -1259,10 +1260,52 @@ function gettingStartedRows(ctx, brandId) {
   };
 }
 
+/** The goal the demo brand runs: an online store's first (web/src/lib/playbooks/definitions.ts). */
+export const DEMO_PLAYBOOK_OPTION = 'shelf';
+/** The playbook's day on the build day: past the week of data, into the first wins. */
+export const DEMO_PLAYBOOK_DAY = 10;
+/** A step of the goal the demo set aside, so the road map shows a skipped one too. */
+export const DEMO_PLAYBOOK_SKIPPED = 'shelf_why_not';
+
+/**
+ * Action Center › Playbook filled (00584): the brand started on the shelf
+ * goal nine days before the build, with the prompts it tracked then, and
+ * skipped one step. Every other step's state is worked out from the demo's
+ * own data, as for any brand; no step is given to a person (the demo's
+ * people differ per organization).
+ */
+function playbookRows(ctx, brandId, now) {
+  const startedAt = new Date(
+    now.getTime() - (DEMO_PLAYBOOK_DAY - 1) * S.DAY_MS - 2 * S.HOUR_MS,
+  ).toISOString();
+  return {
+    playbooks: [
+      {
+        brand_id: brandId,
+        option: DEMO_PLAYBOOK_OPTION,
+        started_at: startedAt,
+        started_by: null,
+        baseline: { prompts: ctx.rows.prompts.filter((p) => p.is_active !== false).length },
+      },
+    ],
+    playbookSteps: [
+      {
+        brand_id: brandId,
+        step: DEMO_PLAYBOOK_SKIPPED,
+        assignee_id: null,
+        skipped_at: new Date(Date.parse(startedAt) + 3 * S.DAY_MS).toISOString(),
+        opened_at: null,
+      },
+    ],
+  };
+}
+
 /** Its tables' key columns where a row has no `id` of its own. */
 const KEYS = {
   getting_started: 'brand_id',
   getting_started_steps: 'brand_id,step',
+  brand_playbooks: 'brand_id',
+  brand_playbook_steps: 'brand_id,step',
   action_signals: 'action_id,signal_id',
 };
 /** Its tables without a brand_id, found through their action. */
@@ -1284,7 +1327,15 @@ export const actionCenter = {
   inPlace: true,
   keys: KEYS,
   scopes: SCOPES,
-  tables: ['kpi_definitions', 'getting_started', 'getting_started_steps', 'actions', 'signals'],
+  tables: [
+    'kpi_definitions',
+    'getting_started',
+    'getting_started_steps',
+    'brand_playbooks',
+    'brand_playbook_steps',
+    'actions',
+    'signals',
+  ],
 
   /**
    * Each step's independent tables side by side, through the build's
@@ -1314,6 +1365,7 @@ export const actionCenter = {
       // A new brand's trigger has started Getting started: written over by brand.
       write('getting_started', rows.gettingStarted),
       write('getting_started_steps', rows.gettingStartedSteps),
+      write('brand_playbooks', rows.playbooks),
       write('actions', rows.actions),
     ]);
     // Signals, tasks, events and reviews point at their action; the links at
@@ -1324,7 +1376,11 @@ export const actionCenter = {
       write('action_events', rows.events),
       write('action_task_reviews', rows.reviews),
     ]);
-    await write('action_signals', rows.links);
+    await allSettledOrThrow([
+      write('action_signals', rows.links),
+      // A step's row points at nothing but the brand; after the playbook, as the page writes it.
+      write('brand_playbook_steps', rows.playbookSteps),
+    ]);
     return {
       signals: rows.signals.length,
       actions: rows.actions.length,

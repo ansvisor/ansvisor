@@ -1,7 +1,7 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started]
+keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
 updated: 2026-12-05
@@ -61,3 +61,7 @@ The next step also leads **Today**, above **Today's focus**, with **Go to the st
 ## Skipping a step
 
 Admins and managers can **Skip for now**: the step counts as complete and keeps its place; **Bring back** returns it.
+
+## In the demo brand
+
+The demo brand runs a playbook already: it's on day 10 of **Get onto AI shopping shelves**, with one step skipped. Every step's state comes from the demo's own data, as for your brands. It's sample data, so its buttons open the pages but nothing runs or changes.
