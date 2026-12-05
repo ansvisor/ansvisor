@@ -4,10 +4,12 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
+import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { intlLocaleOf } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
 import {
   NEAR_GAP,
@@ -32,7 +34,8 @@ export type PeriodKind = 'week' | 'month' | 'other';
  * prompts, with Discover new prompts (Prompts › Suggestions). Scored on too few prompts, it says so and
  * sets no goal. `topics` is 'loading' while the head-to-head is read after
  * the page shows, null when there's none to show. The eyebrow names the
- * period the goal is set over, as Visibility's band does.
+ * period the goal is set over, as Visibility's band does. It is the shared
+ * dark goal card, the same as on Visibility and in the Playbook.
  */
 export function NextGoalCard({
   goal,
@@ -53,20 +56,14 @@ export function NextGoalCard({
   const format = useFormatter();
   const panel = useChatPanel();
 
-  const frame =
-    'rounded-xl border border-green-600/25 bg-green-50/60 p-4 sm:p-5 dark:border-green-400/25 dark:bg-green-950/20';
-  const eyebrow = (
-    <p className="text-xs font-semibold tracking-wide text-green-700 dark:text-green-400">
-      {t('eyebrow', { period })}
-    </p>
-  );
+  const eyebrow = <GoalEyebrow>{t('eyebrow', { period })}</GoalEyebrow>;
 
   if (goal.kind === 'lowSample') {
     return (
-      <section data-slot="next-goal" data-goal="lowSample" className={frame}>
+      <GoalCard data-slot="next-goal" data-goal="lowSample">
         {eyebrow}
         <p className="mt-1 text-sm text-muted-foreground">{t('lowSample')}</p>
-      </section>
+      </GoalCard>
     );
   }
 
@@ -76,7 +73,6 @@ export function NextGoalCard({
         type="button"
         variant="outline"
         data-action="competitors.goalCompare"
-        className="bg-background"
         onClick={() => onCompare(row.id!)}
       >
         {t('compare')}
@@ -85,10 +81,10 @@ export function NextGoalCard({
 
   if (goal.kind === 'top') {
     return (
-      <section
+      <GoalCard
         data-slot="next-goal"
         data-goal="top"
-        className={`${frame} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="min-w-0">
           {eyebrow}
@@ -101,14 +97,14 @@ export function NextGoalCard({
           <Link
             href="/dashboard/prompts/suggestions"
             data-action="competitors.goalDiscoverPrompts"
-            className={buttonVariants()}
+            className={cn(buttonVariants(), goalMainButton)}
           >
             {t('discoverPrompts')}
             <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
           {compare(goal.follower)}
         </div>
-      </section>
+      </GoalCard>
     );
   }
 
@@ -153,10 +149,10 @@ export function NextGoalCard({
   };
 
   return (
-    <section
+    <GoalCard
       data-slot="next-goal"
       data-goal={goal.kind}
-      className={`${frame} grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6`}
+      className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
     >
       <div className="min-w-0">
         {eyebrow}
@@ -275,7 +271,7 @@ export function NextGoalCard({
             type="button"
             data-action="competitors.goalPlan"
             title={t('planTip')}
-            className="gap-1.5"
+            className={cn('gap-1.5', goalMainButton)}
             onClick={askForPlan}
           >
             {t('plan')}
@@ -284,7 +280,7 @@ export function NextGoalCard({
         )}
         {compare(rival)}
       </div>
-    </section>
+    </GoalCard>
   );
 }
 
