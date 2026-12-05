@@ -98,10 +98,11 @@
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
   /* The landing's warm light (ansvisor.com): one accent for what is yours,
-     live or next. `--gold` fills (a dot, a ring, a bar); `--gold-foreground`
+     live or next. `--gold` fills (a dot, a ring, a bar): the gold of the
+     logo's dot, the same in both themes; `--gold-foreground`
      is gold text, a shade darker on the light ground so it reads at 4.5:1;
      `--gold-glow` is the soft light behind a card's corner or a shine. */
-  --gold: #c99a45;
+  --gold: #e3b66a;
   --gold-foreground: #8a6420;
   --gold-glow: rgb(232 201 141 / 38%);
   --gold-pulse: rgb(28 26 23 / 35%);
@@ -144,7 +145,7 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --gold: #e8c98d;
+  --gold: #e3b66a;
   --gold-foreground: #e8c98d;
   --gold-glow: rgb(242 214 168 / 22%);
   --gold-pulse: rgb(232 201 141 / 45%);
