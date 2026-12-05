@@ -115,24 +115,27 @@
 }
 
 .dark {
+  /* Dark mode B (owner, 5 Dec 2026): the page and the menu share one tone and
+     the work area, a card, sits darker than both, so the eye goes to it.
+     Menus that float (popovers) stay a shade lighter. */
   /* Warm ink, like the landing's dark cards, in place of pure grey. */
-  --background: #16140f;
+  --background: #1c1a17;
   --foreground: #f4f1ea;
-  --card: #24221e;
+  --card: #13120f;
   --card-foreground: #f4f1ea;
   --popover: #24221e;
   --popover-foreground: #f4f1ea;
   --primary: #e2ddd3;
   --primary-foreground: #1c1a17;
-  --secondary: #2e2b26;
+  --secondary: #262420;
   --secondary-foreground: #f4f1ea;
-  --muted: #2e2b26;
+  --muted: #262420;
   --muted-foreground: #a8a196;
-  --accent: #3d3a33;
+  --accent: #2e2b26;
   --accent-foreground: #f4f1ea;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: rgb(244 241 234 / 10%);
-  --input: rgb(244 241 234 / 15%);
+  --border: rgb(244 241 234 / 8%);
+  --input: rgb(244 241 234 / 13%);
   --ring: #e3b66a;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
@@ -148,7 +151,7 @@
   --sidebar-foreground: #f4f1ea;
   --sidebar-primary: oklch(0.488 0.243 264.376);
   --sidebar-primary-foreground: #f4f1ea;
-  --sidebar-accent: #3d3a33;
+  --sidebar-accent: #2e2b26;
   --sidebar-accent-foreground: #f4f1ea;
   --sidebar-border: rgb(244 241 234 / 10%);
   --sidebar-ring: #e3b66a;

@@ -4663,6 +4663,10 @@
           "text": "Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu, its current item in cream; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
         },
         {
+          "heading": "Dark mode's work area",
+          "text": "In dark mode the menu and the page share one tone, and the cards you work in, such as a table or a chart, sit a shade darker, so your eye goes to them. Menus that open over the page stay a shade lighter."
+        },
+        {
           "heading": "Logos",
           "text": "Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode."
         },

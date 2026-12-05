@@ -26,6 +26,21 @@ describe('the warm corner light', () => {
   });
 });
 
+describe('dark mode B: the work area sits darker (owner, 5 Dec 2026)', () => {
+  const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
+  const dark = css.slice(css.indexOf('.dark {')).split('\n}')[0];
+
+  it('gives the page and the menu one tone, and the cards a darker one', () => {
+    expect(dark).toContain('--background: #1c1a17;');
+    expect(dark).toContain('--sidebar: #1c1a17;');
+    expect(dark).toContain('--card: #13120f;');
+  });
+
+  it('keeps menus that float a shade lighter than the page', () => {
+    expect(dark).toContain('--popover: #24221e;');
+  });
+});
+
 describe('motion’s own rules (mockup idea 17)', () => {
   const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
 
