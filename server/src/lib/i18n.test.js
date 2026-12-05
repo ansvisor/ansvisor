@@ -58,9 +58,9 @@ const {
 
 const messagesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../messages');
 const written = [];
-/** A throwaway language file next to English, removed after each test. */
+/** A throwaway language file in this test file's own copy of the folder. */
 function addLanguage(code, tree) {
-  const file = path.join(messagesDir, `${code}.json`);
+  const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, `${code}.json`);
   fs.writeFileSync(file, JSON.stringify(tree));
   written.push(file);
   forgetMessages();
