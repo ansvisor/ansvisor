@@ -29,6 +29,10 @@ Each screen has at most one main button that shines: on **Action Center › Toda
 
 Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
 
+## Menus and lists
+
+In a menu, a drop-down or a search list, the item you're on has a thin gold frame and a soft warm light from its start, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
+
 ## Number cards
 
 Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change.
