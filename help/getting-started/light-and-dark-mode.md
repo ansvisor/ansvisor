@@ -31,7 +31,7 @@ Brand and competitor logos sit on white in both modes, so a black or see-through
 
 ## Menus and lists
 
-In a menu, a drop-down or a search list, the item you're on is cream with a thin gold frame, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
+In a menu, a drop-down or a search list, the item you're on is plain cream, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
 
 ## The menu's open page
 
