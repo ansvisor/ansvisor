@@ -31,11 +31,11 @@ Brand and competitor logos sit on white in both modes, so a black or see-through
 
 ## Menus and lists
 
-In a menu, a drop-down or a search list, the item you're on has a thin gold frame and a soft warm light from its start, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
+In a menu, a drop-down or a search list, the item you're on is cream with a thin gold frame, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
 
 ## The menu's open page
 
-In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs work the same way: the tab you're on is cream, with no band behind the row.
+In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream.
 
 ## Number cards
 
@@ -67,4 +67,4 @@ On a trackpad, a sideways swipe scrolls the table or chart under it and never ta
 
 ## Tables
 
-Point at a table row and it warms with a soft light from the left. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.
+Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.

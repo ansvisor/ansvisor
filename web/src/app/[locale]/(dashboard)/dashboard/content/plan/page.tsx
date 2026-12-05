@@ -46,6 +46,7 @@ import { AiResultsStrip, PageTypeMix } from './_plan-insights';
 import { PlanTable } from './_plan-table';
 import { ShoppingOpportunities } from './_shopping-opportunities';
 import { ContentHeader } from '@/components/content/content-header';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 type PlanRead = {
   brandId: string;
@@ -354,7 +355,7 @@ export default function ContentPlanPage() {
           <div
             role="group"
             aria-label={t('period')}
-            className="inline-flex h-8 rounded-lg border bg-muted/40 p-0.5"
+            className="inline-flex h-8 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
           >
             {/* "Last" once, then the lengths: the full name stays each button's label. */}
             <span aria-hidden className="self-center px-2 text-sm text-muted-foreground">
@@ -369,9 +370,7 @@ export default function ContentPlanPage() {
                 onClick={() => changeDays(value)}
                 className={cn(
                   'rounded-md px-3 text-sm transition-colors',
-                  days === value
-                    ? 'bg-background font-medium shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
+                  days === value ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
                 )}
               >
                 {t('periodDays', { days: value })}

@@ -7,23 +7,26 @@ import { describe, expect, it } from 'vitest';
 // start, no grey fill.
 const read = (file: string) => readFileSync(join(__dirname, file), 'utf8');
 
-describe('menus, selects and search lists mark the item you are on in gold', () => {
+describe('menus, selects and search lists mark the item you are on in the menu’s cream, framed in gold', () => {
   it.each([
-    ['dropdown-menu.tsx', 'focus:', 6],
+    ['dropdown-menu.tsx', 'focus:', 4],
     ['select.tsx', 'focus:', 1],
     ['combobox.tsx', 'data-highlighted:', 1],
   ])('%s', (file, variant, count) => {
     const source = read(file);
     expect(
-      source.match(/\[linear-gradient\(90deg,var\(--gold-glow\),transparent_80%\)\]/g),
-    ).toHaveLength(count * 1);
+      source.match(new RegExp(`${variant.replace(/[[\]]/g, '\\$&')}bg-sidebar-accent\\b`, 'g'))
+        ?.length,
+    ).toBeGreaterThanOrEqual(count);
+    // Never the yellow light: it read too yellow on a row (owner, 5 Dec 2026).
+    expect(source).not.toContain('gold-glow');
     expect(source).toContain(`${variant}shadow-[inset_0_0_0_1px_rgb(201_154_69/55%)]`);
     expect(source).not.toMatch(/(focus|data-highlighted|data-open|data-popup-open):bg-accent\b/);
   });
 
   it('a destructive item keeps its red tint, not the gold', () => {
     expect(read('dropdown-menu.tsx')).toContain(
-      'not-data-[variant=destructive]:focus:bg-[linear-gradient(',
+      'not-data-[variant=destructive]:focus:bg-sidebar-accent',
     );
   });
 });
