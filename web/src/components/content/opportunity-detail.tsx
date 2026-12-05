@@ -91,22 +91,8 @@ import { toast } from 'sonner';
 import { suggestedDate } from '@/lib/suggested-date';
 import { formatNumber } from '@/lib/format';
 import { actionCode } from '@/lib/action-center/action-ref';
-
-export const IMPACT_COLORS: Record<string, string> = {
-  high: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  low: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  reviewed: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  sent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  in_progress: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  done: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
-};
+import { DotBadge } from '@/components/ui/dot-badge';
+import { IMPACT_DOT, STATUS_DOT } from './opportunity-badges';
 
 /** A search intent's label, as its key under content.detail.intents. */
 const INTENT_KEYS: Record<string, string> = {
@@ -648,12 +634,12 @@ export function OpportunityDetail({
               {primaryType}
             </Badge>
           )}
-          <Badge variant="outline" className={cn('text-xs', IMPACT_COLORS[opportunity.impact])}>
+          <DotBadge tone={IMPACT_DOT[opportunity.impact] ?? 'muted'}>
             {t(`impact.${opportunity.impact}` as 'impact.high' | 'impact.medium' | 'impact.low')}
-          </Badge>
-          <Badge variant="outline" className={cn('text-xs', STATUS_COLORS[opportunity.status])}>
+          </DotBadge>
+          <DotBadge tone={STATUS_DOT[opportunity.status] ?? 'muted'}>
             {t(`status.${opportunity.status}` as `status.${typeof opportunity.status}`)}
-          </Badge>
+          </DotBadge>
           <Badge variant="outline" className="text-xs tabular-nums">
             {t('detail.scoreBadge', { score: Math.round(opportunity.opportunityScore) })}
           </Badge>
