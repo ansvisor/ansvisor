@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { createClient } from '@/lib/supabase/client';
 import { NEXT_COOKIE, NEXT_COOKIE_MAX_AGE, safeNextPath } from '@/lib/auth-next';
 import { Button } from '@/components/ui/button';
+import { AUTH_OAUTH_BUTTON } from '@/components/auth/auth-field';
 import { Loader2 } from 'lucide-react';
 
 function GitHubIcon({ className }: { className?: string }) {
@@ -82,7 +83,7 @@ export function OAuthButtons({
           variant="outline"
           type="button"
           data-provider={id}
-          className="h-11 gap-2.5 font-semibold"
+          className={AUTH_OAUTH_BUTTON}
           disabled={loadingProvider !== null}
           onClick={() => handleOAuth(id)}
         >

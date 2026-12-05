@@ -184,4 +184,26 @@ describe('SignInForm', () => {
       false,
     );
   });
+
+  it('keeps Log in dim, but clickable, until both fields have something in them', async () => {
+    render();
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    const dim = () => button.classList.contains('opacity-30');
+    expect(dim()).toBe(true);
+    expect(button.disabled).toBe(false);
+    await fill({ email: 'cal@acme.test' });
+    expect(dim()).toBe(true);
+    await fill({ password: 'long enough' });
+    expect(dim()).toBe(false);
+  });
+
+  it('shows a gold tick and Signed in once it is in, while the page moves on', async () => {
+    render();
+    await fill({ email: 'cal@acme.test', password: 'long enough' });
+    await submit();
+    const button = container.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.dataset.state).toBe('done');
+    expect(button.textContent).toBe('Signed in');
+    expect(button.querySelector('.bg-gold')).not.toBeNull();
+  });
 });
