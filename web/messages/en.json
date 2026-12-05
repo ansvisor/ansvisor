@@ -22656,7 +22656,8 @@
       "see_lists": "See the lists",
       "see_pages": "See the pages",
       "see_differences": "See the differences",
-      "open_sources": "Open the sources"
+      "open_sources": "Open the sources",
+      "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
     },
     "doneWhen": {
       "catalog": "Ticks itself once your catalog syncs",
@@ -22738,7 +22739,15 @@
       "skipFailed": "The step couldn't be changed. Try again.",
       "loadFailed": "The playbook couldn't be read.",
       "retry": "Try again",
-      "noBrand": "Choose a brand to see its playbook."
+      "noBrand": "Choose a brand to see its playbook.",
+      "unassigned": "No one",
+      "assigneeLabel": "Who does this step",
+      "assignedTo": "Assigned to {name}",
+      "unassignDone": "No one has this step now",
+      "assignFailed": "Couldn’t assign the step. Try again.",
+      "promptsAdded": "{count, plural, one {# prompt added} other {# prompts added}}",
+      "promptsAddFailed": "Couldn’t add the prompts. Try again.",
+      "promptsNoneLeft": "These suggestions were already added or dismissed."
     }
   }
 }

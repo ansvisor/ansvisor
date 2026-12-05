@@ -11,6 +11,7 @@
 import { dbClient } from '@/lib/supabase/scoped';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
+import { canAccessBrand } from '@/lib/brand-access';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
 import { getGettingStartedFacts } from '@/lib/actions/getting-started';
@@ -322,9 +323,9 @@ async function writeStep(
 }
 
 /**
- * Give a step to a person of the brand's workspace, or take it back (null).
- * The person is checked against the brand's organization: an id from the
- * browser never reaches someone outside it.
+ * Give a step to a person who can see the brand, or take it back (null), as
+ * an action is assigned (assignAction): an id from the browser never
+ * reaches someone outside the brand's organization or without the brand.
  */
 export async function assignPlaybookStep(
   brandId: string,
@@ -336,13 +337,14 @@ export async function assignPlaybookStep(
     const supabase = await createClient();
     const brand = await readBrand(supabase, brandId);
     if (!brand) return { ok: false, failure: 'person' };
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('id')
-      .eq('id', assigneeId)
-      .eq('organization_id', brand.organizationId)
-      .maybeSingle();
-    if (error || !data) return { ok: false, failure: 'person' };
+    try {
+      if (!(await canAccessBrand(assigneeId, brandId, brand.organizationId))) {
+        return { ok: false, failure: 'person' };
+      }
+    } catch (err) {
+      console.error("[playbooks] could not read the person's access:", err);
+      return { ok: false, failure: 'failed' };
+    }
   }
   return writeStep(brandId, step, { assignee_id: assigneeId });
 }

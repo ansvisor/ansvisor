@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Clock, RotateCw } from 'lucide-react';
+import { Check, Clock, RotateCw, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonVariants } from '@/components/ui/button';
@@ -9,6 +9,12 @@ import { stepActionHref } from '@/lib/playbooks/links';
 import type { DoneRule, StepAction } from '@/lib/playbooks/definitions';
 import type { PlaybookStep } from '@/lib/playbooks/state';
 import { cn } from '@/lib/utils';
+import {
+  AddCompetitorsButton,
+  AddPromptsButton,
+  StepAssignPicker,
+  useAssigneeName,
+} from './playbook-step-actions';
 
 /** The rule's numbers its "Ticks itself …" line names. */
 function doneWhenValues(rule: DoneRule): Record<string, number> {
@@ -75,6 +81,7 @@ export function PlaybookStepRow({
         : step.state === 'skipped'
           ? t('page.skipped')
           : null;
+  const assignee = useAssigneeName(step);
   const progressKind = step.done.kind as keyof typeof PROGRESS_KINDS;
   const showProgress = step.progress && progressKind in PROGRESS_KINDS && !complete;
 
@@ -152,6 +159,12 @@ export function PlaybookStepRow({
             <span className={cn('size-1.5 rounded-full', OWNER_TONE[step.owner])} />
             {t(`owners.${step.owner}`)}
           </span>
+          {assignee && !canManage && (
+            <span className="inline-flex items-center gap-1" data-assignee>
+              <UserRound className="size-3" aria-hidden="true" />
+              {t('page.assignedTo', { name: assignee })}
+            </span>
+          )}
           {time && (
             <span className="inline-flex items-center gap-1">
               <Clock className="size-3" aria-hidden="true" />
@@ -167,7 +180,13 @@ export function PlaybookStepRow({
       {!complete && step.state !== 'waiting' ? (
         <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:max-w-[300px] sm:justify-end">
           {step.actions.map((action) => (
-            <StepButton key={action.label} action={action} agentsOn={agentsOn} onOpen={onOpen} />
+            <StepButton
+              key={action.label}
+              action={action}
+              step={step}
+              agentsOn={agentsOn}
+              onOpen={onOpen}
+            />
           ))}
           {canManage && step.owner !== 'auto' && (
             <button
@@ -206,8 +225,33 @@ const PROGRESS_KINDS = {
   prompts_added: true,
 } as const;
 
-/** A step's button: the page it opens; an agent's goes to the plans without agents on the plan. */
+/**
+ * A step's button. Assigning and adding the suggested prompts or competitors
+ * happen in place (playbook-step-actions); the rest open the page that does
+ * the work, and an agent's goes to the plans without agents on the plan.
+ */
 function StepButton({
+  action,
+  step,
+  agentsOn,
+  onOpen,
+}: {
+  action: StepAction;
+  step: PlaybookStep;
+  agentsOn: boolean;
+  onOpen: () => void;
+}) {
+  if (action.kind === 'assign') return <StepAssignPicker step={step} />;
+  const link = <StepLink action={action} agentsOn={agentsOn} onOpen={onOpen} />;
+  if (action.kind === 'add_prompts')
+    return <AddPromptsButton primary={!!action.primary} fallback={link} />;
+  if (action.kind === 'add_competitors')
+    return <AddCompetitorsButton primary={!!action.primary} fallback={link} />;
+  return link;
+}
+
+/** A button that opens the step's page. */
+function StepLink({
   action,
   agentsOn,
   onOpen,

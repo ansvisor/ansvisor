@@ -25,6 +25,9 @@ vi.mock('@/lib/supabase/server', () => ({
 }));
 vi.mock('@/lib/supabase/scoped', () => ({ dbClient: async () => h.db! }));
 vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn(async () => {}) }));
+vi.mock('@/lib/brand-access', () => ({
+  canAccessBrand: vi.fn(async (userId: string) => userId === 'user-1'),
+}));
 vi.mock('@/lib/guards/plan-guard', () => ({ getOrgPlan: async () => PLANS.growth }));
 vi.mock('@/lib/prompt-usage-summary', () => ({
   fetchPromptUsageRow: async () => h.usage,
@@ -35,6 +38,7 @@ vi.mock('@/lib/actions/getting-started', () => ({
 
 const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
 const { assertWritable } = await import('@/lib/subscription-guard');
+const { canAccessBrand } = await import('@/lib/brand-access');
 const { assignPlaybookStep, getPlaybook, markPlaybookStepOpened, skipPlaybookStep, startPlaybook } =
   await import('./playbooks');
 
@@ -206,12 +210,13 @@ describe('startPlaybook', () => {
 });
 
 describe('a step record', () => {
-  it("gives a step only to a person of the brand's workspace", async () => {
+  it('gives a step only to a person who can see the brand', async () => {
     expect(await assignPlaybookStep(BRAND, 'google', 'stranger')).toEqual({
       ok: false,
       failure: 'person',
     });
     expect(await assignPlaybookStep(BRAND, 'google', 'user-1')).toEqual({ ok: true });
+    expect(canAccessBrand).toHaveBeenLastCalledWith('user-1', BRAND, ORG);
     expect(await assignPlaybookStep(BRAND, 'google', null)).toEqual({ ok: true });
     expect(h.db!.tables.brand_playbook_steps).toEqual([
       expect.objectContaining({ brand_id: BRAND, step: 'google', assignee_id: null }),

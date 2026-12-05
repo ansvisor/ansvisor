@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -17,6 +17,7 @@ import {
   startPlaybook,
   type PlaybookView,
 } from '@/lib/actions/playbooks';
+import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
 import { playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookPhaseStatus } from '@/lib/playbooks/state';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ import { ActionCenterHeader } from '../action-center-header';
 import { ActionCenterTabs } from '../action-center-tabs';
 import { PlaybookChooser, RecommendationReason } from './playbook-chooser';
 import { PlaybookStepRow } from './playbook-step';
+import { PlaybookActionsContext, type PlaybookActionsValue } from './playbook-step-actions';
 
 type Load =
   | { status: 'loading' }
@@ -89,6 +91,36 @@ export function PlaybookPage() {
     };
   }, [brandId, version]);
 
+  // The people a step can go to, and whose name an assigned step shows.
+  const [members, setMembers] = useState<{ brandId: string; list: TeamMember[] } | null>(null);
+  useEffect(() => {
+    if (!brandId) return;
+    let cancelled = false;
+    listBrandMembers(brandId)
+      .then((list) => {
+        if (!cancelled) setMembers({ brandId, list });
+      })
+      .catch((err: unknown) => {
+        console.error('[playbook] could not read the people:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [brandId]);
+
+  const actions = useMemo<PlaybookActionsValue | null>(
+    () =>
+      brandId
+        ? {
+            brandId,
+            members: members?.brandId === brandId ? members.list : [],
+            canManage,
+            onChanged: reload,
+          }
+        : null,
+    [brandId, members, canManage, reload],
+  );
+
   const playbook = load.status === 'ready' && load.brandId === brandId ? load.playbook : null;
 
   const write = async (
@@ -141,50 +173,52 @@ export function PlaybookPage() {
       ) : !playbook ? (
         <p className="text-sm text-muted-foreground">{t('page.loadFailed')}</p>
       ) : (
-        <div className="space-y-4" data-playbook={playbook.option.key}>
-          {playbook.started ? (
-            <GoalCard
-              playbook={playbook}
-              brandName={brandName ?? null}
-              canChange={canManage}
-              busy={busy}
-              onChange={start}
-            />
-          ) : (
-            <PlaybookChooser
-              type={playbook.type}
-              brandName={brandName ?? null}
-              recommendation={playbook.recommendation}
-              canStart={canManage}
-              busy={busy}
-              onStart={start}
-            />
-          )}
-          <PhaseStrip phases={playbook.phases} />
-          {playbook.phases.map((phase, index) => (
-            <PhaseSection
-              key={phase.phase}
-              phase={phase}
-              n={index + 1}
-              canManage={canManage}
-              agentsOn={agentsOn}
-              busy={busy}
-              onSkip={(step, skipped) =>
-                void write(
-                  () => skipPlaybookStep(brandId, step, skipped),
-                  null,
-                  t('page.skipFailed'),
-                )
-              }
-              onOpen={(step) => {
-                // Only the day-14 report needs to know it was opened from its step.
-                if (!playbook.started || !canManage) return;
-                if (step.done.kind !== 'day') return;
-                void markPlaybookStepOpened(brandId, step.key).catch(() => {});
-              }}
-            />
-          ))}
-        </div>
+        <PlaybookActionsContext.Provider value={actions}>
+          <div className="space-y-4" data-playbook={playbook.option.key}>
+            {playbook.started ? (
+              <GoalCard
+                playbook={playbook}
+                brandName={brandName ?? null}
+                canChange={canManage}
+                busy={busy}
+                onChange={start}
+              />
+            ) : (
+              <PlaybookChooser
+                type={playbook.type}
+                brandName={brandName ?? null}
+                recommendation={playbook.recommendation}
+                canStart={canManage}
+                busy={busy}
+                onStart={start}
+              />
+            )}
+            <PhaseStrip phases={playbook.phases} />
+            {playbook.phases.map((phase, index) => (
+              <PhaseSection
+                key={phase.phase}
+                phase={phase}
+                n={index + 1}
+                canManage={canManage}
+                agentsOn={agentsOn}
+                busy={busy}
+                onSkip={(step, skipped) =>
+                  void write(
+                    () => skipPlaybookStep(brandId, step, skipped),
+                    null,
+                    t('page.skipFailed'),
+                  )
+                }
+                onOpen={(step) => {
+                  // Only the day-14 report needs to know it was opened from its step.
+                  if (!playbook.started || !canManage) return;
+                  if (step.done.kind !== 'day') return;
+                  void markPlaybookStepOpened(brandId, step.key).catch(() => {});
+                }}
+              />
+            ))}
+          </div>
+        </PlaybookActionsContext.Provider>
       )}
     </div>
   );
