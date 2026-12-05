@@ -807,6 +807,7 @@
     "insights": "Sichtbarkeit",
     "traffic": "KI-Referral-Traffic",
     "ads": "Anzeigen",
+    "adsEarlyAccess": "Früher Zugang",
     "prompts": "Prompts",
     "content": "Inhalte",
     "audit": "Audit",
@@ -16641,6 +16642,24 @@
           "note": "Anmeldungen und Schlüssel-Ereignisse aus KI-Antworten und Anzeigen"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Früher Zugang",
+      "title": "Gewinnen Sie die Käufer, mit denen ChatGPT schon spricht",
+      "lead": "Anzeigen in ChatGPT erreichen Menschen, während sie fragen, welches Produkt sie kaufen sollen. Ansvisor zeigt, wo Inhalte allein die Antwort gewinnen und wo eine Anzeige schneller gewinnt, damit Sie nur dort zahlen, wo es sich lohnt.",
+      "gets": {
+        "split": "Prompts mit Kaufabsicht aufgeteilt in <b>verdienen</b>, <b>zahlen</b> oder <b>beides</b>",
+        "drafts": "ChatGPT-Anzeigenentwürfe, geprüft anhand Ihrer Markenfakten",
+        "cost": "Ausgaben und Kosten pro KI-gestützter Anmeldung aus Ihrem ChatGPT-Ads-Konto"
+      },
+      "contact": "Kontakt aufnehmen",
+      "few": "Wir öffnen Anzeigen zuerst für einige Teams.",
+      "done": "Danke. Wir schreiben Ihnen, um Anzeigen gemeinsam einzurichten.",
+      "failed": "Ihre Nachricht wurde nicht gesendet. Versuchen Sie es erneut.",
+      "platforms": "Plattformen",
+      "chatgptNote": "Anzeigen in ChatGPT-Unterhaltungen",
+      "first": "Zuerst",
+      "later": "Später"
     },
     "locked": {
       "title": "Ads ist ab dem Plan {plan} enthalten",

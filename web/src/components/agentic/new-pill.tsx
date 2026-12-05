@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
  * "New" on a new area or feature (Chat agentic plan §2): an outlined grey
  * pill, shown until the person first opens it (the caller decides when).
  */
-export function NewPill({ className }: { className?: string }) {
+export function NewPill({ className, label }: { className?: string; label?: string }) {
   const t = useTranslations('agentic');
   return (
     <span
@@ -15,7 +15,7 @@ export function NewPill({ className }: { className?: string }) {
         className,
       )}
     >
-      {t('newPill')}
+      {label ?? t('newPill')}
     </span>
   );
 }

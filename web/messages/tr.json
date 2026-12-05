@@ -807,6 +807,7 @@
     "insights": "Görünürlük",
     "traffic": "AI Yönlendirme Trafiği",
     "ads": "Reklamlar",
+    "adsEarlyAccess": "Erken erişim",
     "prompts": "Prompts",
     "content": "İçerik",
     "audit": "Denetim",
@@ -16629,6 +16630,24 @@
           "note": "AI yanıtlarından ve reklamlardan gelen kayıtlar ile önemli etkinlikler"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Erken erişim",
+      "title": "ChatGPT'nin zaten konuştuğu alıcıları kazanın",
+      "lead": "ChatGPT reklamları, insanlara hangi ürünü alacaklarını sorarken ulaşır. Ansvisor, cevabı tek başına içerikle nerede kazanacağınızı ve reklamla nerede daha hızlı kazanacağınızı gösterir; böylece sadece karşılığını veren yerde ödersiniz.",
+      "gets": {
+        "split": "Satın alma niyetli promptlar <b>kazan</b>, <b>öde</b> ya da <b>ikisi</b> olarak ayrılır",
+        "drafts": "Marka bilgilerinize göre kontrol edilmiş ChatGPT reklam taslakları",
+        "cost": "ChatGPT Ads hesabınızdan harcama ve yapay zekâ destekli kayıt başına maliyet"
+      },
+      "contact": "Bize ulaşın",
+      "few": "Reklamları önce birkaç ekibe açıyoruz.",
+      "done": "Teşekkürler. Reklamları birlikte kurmak için size e-posta göndereceğiz.",
+      "failed": "Mesajınız iletilemedi. Tekrar deneyin.",
+      "platforms": "Platformlar",
+      "chatgptNote": "ChatGPT sohbetlerindeki reklamlar",
+      "first": "İlk",
+      "later": "Yakında"
     },
     "locked": {
       "title": "Ads, {plan} planından itibaren dahildir",

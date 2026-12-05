@@ -807,6 +807,7 @@
     "insights": "Widoczność",
     "traffic": "Ruch polecający z AI",
     "ads": "Reklamy",
+    "adsEarlyAccess": "Wczesny dostęp",
     "prompts": "Prompts",
     "content": "Treści",
     "audit": "Audyt",
@@ -16631,6 +16632,24 @@
           "note": "Rejestracje i kluczowe zdarzenia z odpowiedzi AI oraz reklam"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Wczesny dostęp",
+      "title": "Zdobądź kupujących, z którymi ChatGPT już rozmawia",
+      "lead": "Reklamy w ChatGPT docierają do ludzi, gdy pytają, jaki produkt kupić. Ansvisor pokazuje, gdzie sama treść zdobywa odpowiedź, a gdzie reklama zdobywa ją szybciej, więc płacisz tylko tam, gdzie to się zwraca.",
+      "gets": {
+        "split": "Prompty z intencją zakupu podzielone na <b>zdobądź</b>, <b>zapłać</b> lub <b>oba</b>",
+        "drafts": "Szkice reklam ChatGPT sprawdzone z faktami o Twojej marce",
+        "cost": "Wydatki i koszt rejestracji wspomaganej przez AI z Twojego konta ChatGPT Ads"
+      },
+      "contact": "Skontaktuj się z nami",
+      "few": "Najpierw otwieramy Reklamy dla kilku zespołów.",
+      "done": "Dziękujemy. Napiszemy do Ciebie, by razem skonfigurować Reklamy.",
+      "failed": "Wiadomość nie została wysłana. Spróbuj ponownie.",
+      "platforms": "Platformy",
+      "chatgptNote": "Reklamy w rozmowach ChatGPT",
+      "first": "Najpierw",
+      "later": "Wkrótce"
     },
     "locked": {
       "title": "Funkcja Ads jest dostępna od planu {plan}",

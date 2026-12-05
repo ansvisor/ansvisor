@@ -807,6 +807,7 @@
     "insights": "可见度",
     "traffic": "AI 引荐流量",
     "ads": "广告",
+    "adsEarlyAccess": "抢先体验",
     "prompts": "Prompts",
     "content": "内容",
     "audit": "审计",
@@ -16585,6 +16586,24 @@
           "note": "来自 AI 回答和广告的注册与关键事件"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "抢先体验",
+      "title": "赢得 ChatGPT 正在交谈的买家",
+      "lead": "ChatGPT 中的广告会在人们询问该买哪款产品时触达他们。Ansvisor 会显示哪里仅靠内容就能赢得答案、哪里用广告赢得更快，让你只在有回报的地方付费。",
+      "gets": {
+        "split": "将有购买意图的提示词分为<b>赢得</b>、<b>付费</b>或<b>两者</b>",
+        "drafts": "根据品牌事实核对过的 ChatGPT 广告草稿",
+        "cost": "来自 ChatGPT Ads 账户的花费和每个 AI 辅助注册的成本"
+      },
+      "contact": "联系我们",
+      "few": "我们会先向少数团队开放广告。",
+      "done": "谢谢。我们会发邮件与你一起设置广告。",
+      "failed": "消息未发送成功，请重试。",
+      "platforms": "平台",
+      "chatgptNote": "ChatGPT 对话中的广告",
+      "first": "首发",
+      "later": "即将推出"
     },
     "locked": {
       "title": "广告功能包含在 {plan} 计划及以上",
