@@ -19,7 +19,7 @@ On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log
 
 ## The colours
 
-Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a light cream menu; dark mode is a warm, near-black ink. Text keeps the same contrast as before. The logo at the top of the main menu has a gold centre, as on ansvisor.com.
+Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu whose selected item is light cream; dark mode is a warm, near-black ink. Text keeps the same contrast as before. The logo at the top of the main menu has a gold centre, as on ansvisor.com.
 
 When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
 

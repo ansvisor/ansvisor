@@ -92,13 +92,14 @@
   --chart-competitor-4: #ef4444;
   --chart-competitor-5: #0d9488;
   --radius: 0.625rem;
-  /* A step darker than the page, so the navigation reads as its own column;
-     the hover tone sits below it so items still highlight. */
-  --sidebar: #f2efe9;
+  /* White, like the cards, with a thin border from the page (the owner's
+     call, 5 Dec 2026: the cream column clashed with the light grey page).
+     The buttons' light cream moves to the hover and selected item. */
+  --sidebar: #ffffff;
   --sidebar-foreground: #1c1a17;
   --sidebar-primary: #1c1a17;
   --sidebar-primary-foreground: #faf8f4;
-  --sidebar-accent: #e8e4dc;
+  --sidebar-accent: #f2efe9;
   --sidebar-accent-foreground: #1c1a17;
   --sidebar-border: #e2ded6;
   --sidebar-ring: #e3b66a;
