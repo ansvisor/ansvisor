@@ -61,9 +61,25 @@ export function SnippetCode({
             code: (chunks) => <code className="text-[11px]">{chunks}</code>,
           })}
         </p>
-        <pre className="mt-2 rounded-md bg-muted/50 px-3 py-2 font-mono text-[11px] break-all whitespace-pre-wrap">
-          {snippet}
-        </pre>
+        {/* Copy sits in the code's own corner, by what it copies. */}
+        <div className="relative mt-2">
+          <pre className="rounded-lg border bg-muted/40 py-2.5 ps-3 pe-11 font-mono text-[11px] break-all whitespace-pre-wrap">
+            {snippet}
+          </pre>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute end-1 top-1 h-8 w-8"
+            onClick={handleCopy}
+            aria-label={t('copySnippet')}
+          >
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-green-500" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
+          </Button>
+        </div>
         <DeveloperMessage
           snippet={snippet}
           domain={domain}
@@ -71,19 +87,6 @@ export function SnippetCode({
           onMessageCopied={onMessageCopied}
         />
       </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 shrink-0"
-        onClick={handleCopy}
-        aria-label={t('copySnippet')}
-      >
-        {copied ? (
-          <Check className="h-3.5 w-3.5 text-green-500" />
-        ) : (
-          <Copy className="h-3.5 w-3.5" />
-        )}
-      </Button>
     </div>
   );
 }
@@ -261,11 +264,16 @@ export function SnippetBanner({
   if (!snippet) return null;
 
   return (
-    <Card className="border-blue-500/20 bg-blue-500/5">
-      <CardContent className="flex items-start gap-3 px-4 py-3">
-        <Code className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+    <Card>
+      <CardContent className="flex items-start gap-3 px-4 py-4 sm:px-5">
+        <span
+          aria-hidden
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground/70"
+        >
+          <Code className="size-4" />
+        </span>
         <div className="min-w-0 flex-1">
-          <p className="mb-0.5 text-sm font-medium">
+          <p className="mb-1 text-sm font-semibold">
             {!check
               ? t('snippetTitle')
               : check.domain

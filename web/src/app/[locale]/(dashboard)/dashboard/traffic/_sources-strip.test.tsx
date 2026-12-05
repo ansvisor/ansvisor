@@ -167,6 +167,18 @@ describe('SourcesStrip', () => {
     expect(onShowCode).toHaveBeenCalledTimes(1);
   });
 
+  it('gives each source its icon and state, with Install the one filled button', () => {
+    render({ ...NO_SNIPPET, ga: source({ connected: false }), gsc: source() });
+    const tones = [...container.querySelectorAll('[data-slot="source-icon"] [data-tone]')].map(
+      (dot) => dot.getAttribute('data-tone'),
+    );
+    expect(tones.slice(0, 3)).toEqual(['off', 'off', 'on']);
+    const filled = [...container.querySelectorAll('button')].filter((b) =>
+      b.className.includes('bg-primary'),
+    );
+    expect(filled.map((b) => b.textContent)).toEqual(['Install']);
+  });
+
   it("keeps Connect off for members who can't connect", () => {
     render(
       { ...NO_SNIPPET, ga: source({ connected: false }), gsc: source() },
