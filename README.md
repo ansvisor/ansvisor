@@ -240,6 +240,21 @@ What we're planning to build next. React with 👍 on the linked issue (or open 
 
 See an idea missing? Check the [Ideas discussions](https://github.com/ansvisor/ansvisor/discussions/categories/ideas) — upvote an existing one or open a new thread.
 
+## Compare AI search visibility tools
+
+How Ansvisor, the open-source option, compares with other AI search visibility tools: features, AI platforms and price, side by side.
+
+| Comparison | In short |
+| --- | --- |
+| [Ansvisor vs Profound (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-profound?utm_source=github&utm_medium=readme) | Open source and self-hostable, with plans from $49 a month; Profound sells custom-priced plans only. |
+| [Ansvisor vs Peec AI (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-peec-ai?utm_source=github&utm_medium=readme) | Five AI platforms included on Growth, where Peec AI charges for each extra model. |
+| [Ansvisor vs Ahrefs (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-ahrefs?utm_source=github&utm_medium=readme) | Built for daily AI answer tracking, with unlimited users on every plan. |
+| [Ansvisor vs Semrush (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-semrush?utm_source=github&utm_medium=readme) | Every prompt tracked on five AI platforms at once, with unlimited users. |
+| [Ansvisor vs Searchable (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-searchable?utm_source=github&utm_medium=readme) | Gemini, Google AI Mode and Bing AI Mode included, not paid add-ons. |
+| [Ansvisor vs Otterly AI (Why open source?)](https://www.ansvisor.com/compare/ansvisor-vs-otterly-ai?utm_source=github&utm_medium=readme) | Engines don't use up credits, and twice the prompts on the mid plan. |
+
+[See all comparisons](https://www.ansvisor.com/compare?utm_source=github&utm_medium=readme)
+
 ## Contributing
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, branch naming, commit conventions, and PR guidelines.
