@@ -16,6 +16,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { DotBadge } from '@/components/ui/dot-badge';
+import { IMPACT_DOT, STATUS_DOT } from '@/components/content/opportunity-badges';
 import { DisabledReason } from '@/components/ui/disabled-reason';
 import { Input } from '@/components/ui/input';
 import { DatePicker } from '@/components/ui/date-picker';
@@ -260,22 +262,6 @@ function clearGenerationJob() {
   } catch {}
 }
 
-const IMPACT_COLORS: Record<string, string> = {
-  high: 'border-red-500/30 bg-red-500/10 text-red-600 dark:text-red-400',
-  medium: 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400',
-  low: 'border-slate-500/30 bg-slate-500/10 text-slate-600 dark:text-slate-400',
-};
-
-const STATUS_COLORS: Record<string, string> = {
-  new: 'border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400',
-  reviewed: 'border-sky-500/30 bg-sky-500/10 text-sky-600 dark:text-sky-400',
-  sent: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-  in_progress: 'border-violet-500/30 bg-violet-500/10 text-violet-600 dark:text-violet-400',
-  done: 'border-green-500/30 bg-green-500/10 text-green-600 dark:text-green-400',
-  dismissed: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-500 dark:text-zinc-400',
-  archived: 'border-zinc-500/30 bg-zinc-500/5 text-zinc-500 dark:text-zinc-400',
-};
-
 function KpiCard({
   title,
   icon: Icon,
@@ -335,9 +321,9 @@ function SuggestedCell({
 
 /**
  * What an opportunity was built for, as a tag before its description: a
- * group of related prompts in a topic (cluster opportunities, #857) in
- * violet, or a single prompt (the older generator) in grey. Violet keeps it
- * apart from the impact and status colours on the same row.
+ * group of related prompts in a topic (cluster opportunities, #857), or a
+ * single prompt (the older generator), both as a plain grey tag so the row's
+ * badges carry its only colours.
  */
 function OpportunityScope({ opp }: { opp: ContentOpportunity }) {
   const t = useTranslations('content.scope');
@@ -357,9 +343,8 @@ function OpportunityScope({ opp }: { opp: ContentOpportunity }) {
     <span
       className={cn(
         'me-1.5 inline-flex items-center rounded px-1.5 py-px align-middle text-[11px] font-medium leading-4 ring-1 ring-inset',
-        group
-          ? 'bg-violet-50 text-violet-700 ring-violet-200 dark:bg-violet-950/40 dark:text-violet-300 dark:ring-violet-900'
-          : 'bg-muted text-foreground/80 ring-border',
+        // A plain tag in both cases: the row's colour is its badges' dots.
+        'bg-muted text-foreground/80 ring-border',
       )}
       title={group ? t('groupHint') : scope.kind === 'action' ? t('actionHint') : t('singleHint')}
     >
@@ -1978,17 +1963,14 @@ export default function ContentPage() {
                         </div>
                       </TableCell>
                       <TableCell className="text-center">
-                        <Badge
-                          variant="outline"
-                          className={cn('text-xs', IMPACT_COLORS[opp.impact])}
-                        >
+                        <DotBadge tone={IMPACT_DOT[opp.impact] ?? 'muted'}>
                           {t(
                             `impact.${opp.impact}` as
                               | 'impact.high'
                               | 'impact.medium'
                               | 'impact.low',
                           )}
-                        </Badge>
+                        </DotBadge>
                       </TableCell>
                       <TableCell className="text-center">
                         <span className="tabular-nums font-semibold text-sm">
@@ -1996,12 +1978,9 @@ export default function ContentPage() {
                         </span>
                       </TableCell>
                       <TableCell className="text-center">
-                        <Badge
-                          variant="outline"
-                          className={cn('text-xs whitespace-nowrap', STATUS_COLORS[opp.status])}
-                        >
+                        <DotBadge tone={STATUS_DOT[opp.status] ?? 'muted'}>
                           {t(`status.${opp.status}` as `status.${ContentOpportunityStatus}`)}
-                        </Badge>
+                        </DotBadge>
                       </TableCell>
                       <TableCell className="text-end pe-6">
                         <OpportunityRowMenu
