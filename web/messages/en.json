@@ -9942,6 +9942,8 @@
     },
     "scoreOverTime": "Score over time",
     "categoryBreakdown": "Category breakdown",
+    "nextGoal": "Fix {count, plural, one {# {category} issue} other {# {category} issues}} to reach {score}",
+    "seeTheFixes": "See the fixes",
     "inRange": "in range",
     "trendNeedsMore": "Run at least two audits of your homepage to see the trend.",
     "noBrand": "Select a brand first.",
