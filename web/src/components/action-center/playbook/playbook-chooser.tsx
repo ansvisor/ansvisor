@@ -64,12 +64,14 @@ export function PlaybookChooser({
         <h2 id="playbook-choose-title" className="text-xl font-bold tracking-tight">
           {brandName ? t('page.chooseTitle', { brand: brandName }) : t('page.chooseTitleNoBrand')}
         </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('page.chooseAbout')}</p>
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-xs text-muted-foreground">
+        <p className="max-w-3xl text-sm leading-relaxed text-foreground/75">
+          {t('page.chooseAbout')}
+        </p>
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-2 pt-2 text-sm text-muted-foreground">
           {PLAYBOOK_PHASES.map((phase, index) => (
             <li key={phase} className="inline-flex items-center gap-2">
               {index > 0 && <span aria-hidden="true">→</span>}
-              <span className="rounded-full border px-2 py-0.5">
+              <span className="rounded-full border bg-muted/40 px-2.5 py-1 font-medium text-foreground/80">
                 {t('page.phase', { n: index + 1, name: t(`phases.${phase}.name`) })}
               </span>
             </li>
@@ -86,8 +88,8 @@ export function PlaybookChooser({
               data-option={option.key}
               aria-labelledby={`playbook-option-${option.key}`}
               className={cn(
-                'flex flex-col gap-3 rounded-xl border bg-card p-5',
-                recommended && 'border-primary',
+                'flex flex-col gap-4 rounded-xl border bg-card p-5',
+                recommended && 'border-2 border-primary',
               )}
             >
               <p className="text-xs font-semibold text-muted-foreground">
@@ -99,21 +101,28 @@ export function PlaybookChooser({
                   t('page.alternative')
                 )}
               </p>
-              <h3 id={`playbook-option-${option.key}`} className="text-base font-semibold">
+              <h3
+                id={`playbook-option-${option.key}`}
+                className="text-lg font-semibold leading-snug tracking-tight"
+              >
                 {t(`options.${option.key}.name`)}
               </h3>
-              <p className="text-sm leading-relaxed text-muted-foreground">
+              <p className="text-sm leading-relaxed text-foreground/75">
                 {t(`options.${option.key}.about`)}
               </p>
               {recommended && (
-                <p className="text-sm" data-reason>
+                <p className="text-sm leading-relaxed text-muted-foreground" data-reason>
                   <RecommendationReason recommendation={recommendation} />
                 </p>
               )}
-              <p className="text-sm font-medium">{t(`goals.${option.goal}`)}</p>
-              <div className="space-y-1">
-                <p className="text-xs text-muted-foreground">{t('phases.win.name')}</p>
-                <ul className="list-disc space-y-0.5 ps-4 text-sm">
+              <p className="rounded-lg bg-muted/60 px-3 py-2 text-sm font-medium">
+                {t(`goals.${option.goal}`)}
+              </p>
+              <div className="space-y-2">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  {t('phases.win.name')}
+                </p>
+                <ul className="list-disc space-y-1.5 ps-4 text-sm leading-snug marker:text-muted-foreground">
                   {wins.map((step) => (
                     <li key={step.key}>{t(`steps.${step.key}.title`)}</li>
                   ))}

@@ -257,7 +257,7 @@ function GoalCard({
         <h2 id="playbook-goal-title" className="text-xl font-bold tracking-tight">
           {t(`options.${option.key}.name`)}
         </h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-relaxed text-foreground/75">
           {t(`options.${option.key}.about`)}
         </p>
         <p className="text-sm font-medium">{t(`goals.${option.goal}`)}</p>
@@ -379,11 +379,11 @@ function PhaseStrip({ phases }: { phases: PlaybookPhaseStatus[] }) {
             phase.phase === current && 'border-primary',
           )}
         >
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
             {t('page.phaseShort', { n: index + 1 })}
           </span>
-          <span className="text-sm font-semibold">{t(`phases.${phase.phase}.name`)}</span>
-          <span className="text-xs text-muted-foreground">{phaseStatus(phase, t)}</span>
+          <span className="text-[15px] font-semibold">{t(`phases.${phase.phase}.name`)}</span>
+          <span className="text-sm text-muted-foreground">{phaseStatus(phase, t)}</span>
         </button>
       ))}
     </nav>
@@ -419,18 +419,22 @@ function PhaseSection({
       id={`playbook-phase-${phase.phase}`}
       aria-labelledby={titleId}
       data-phase={phase.phase}
-      className="scroll-mt-24 space-y-1 rounded-xl border bg-card p-5"
+      className="scroll-mt-24 rounded-xl border bg-card"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 border-b px-5 py-4">
         <div className="min-w-0 space-y-1">
-          <h2 id={titleId} className="text-base font-semibold">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight">
             {t('page.phase', { n, name: t(`phases.${phase.phase}.name`) })}
           </h2>
-          <p className="text-sm text-muted-foreground">{t(`phases.${phase.phase}.about`)}</p>
+          <p className="max-w-prose text-sm text-muted-foreground">
+            {t(`phases.${phase.phase}.about`)}
+          </p>
         </div>
-        <span className="text-sm text-muted-foreground">{phaseStatus(phase, t)}</span>
+        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-muted px-2.5 text-xs font-medium tabular-nums">
+          {phaseStatus(phase, t)}
+        </span>
       </div>
-      <ul>
+      <ul className="px-5">
         {shown.map((step) => (
           <PlaybookStepRow
             key={step.key}
@@ -447,7 +451,7 @@ function PhaseSection({
         <button
           type="button"
           onClick={() => setShowDone((v) => !v)}
-          className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          className="mx-5 mb-4 text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground"
           data-show-done
         >
           {showDone ? t('page.hideDone') : t('page.showDone', { count: done.length })}
