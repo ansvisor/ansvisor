@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { GoalCard, GoalEyebrow } from '@/components/ui/goal-card';
 import { playbookFor, PLAYBOOK_PHASES } from '@/lib/playbooks/definitions';
 import type { PlaybookRecommendation } from '@/lib/playbooks/recommend';
 import type { SiteType } from '@/lib/content/page-types';
@@ -52,15 +53,12 @@ export function PlaybookChooser({
   );
   return (
     <div className="space-y-4" data-playbook-chooser>
-      <section
-        aria-labelledby="playbook-choose-title"
-        className="space-y-2 rounded-xl border bg-card p-5"
-      >
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <GoalCard aria-labelledby="playbook-choose-title" className="space-y-2 p-5 sm:p-5">
+        <GoalEyebrow className="uppercase">
           {brandName
             ? t('page.eyebrowBrand', { type: typeName, brand: brandName })
             : t('page.eyebrow', { type: typeName })}
-        </p>
+        </GoalEyebrow>
         <h2 id="playbook-choose-title" className="text-xl font-bold tracking-tight">
           {brandName ? t('page.chooseTitle', { brand: brandName }) : t('page.chooseTitleNoBrand')}
         </h2>
@@ -77,7 +75,7 @@ export function PlaybookChooser({
             </li>
           ))}
         </ol>
-      </section>
+      </GoalCard>
       <div className="grid gap-4 md:grid-cols-3">
         {options.map((option) => {
           const recommended = option.key === recommendation.option;
