@@ -51,6 +51,7 @@ import {
 import { Crown, Menu } from 'lucide-react';
 import Image from 'next/image';
 import { useTheme } from 'next-themes';
+import { NAV_ACTIVE } from './nav-item-classes';
 
 /** Settings' menu reads nothing ahead here: a touch has no hover. */
 const noPrefetch = () => ({
@@ -262,7 +263,7 @@ export function MobileNav() {
                             className={cn(
                               'flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors',
                               isActive
-                                ? 'bg-primary/10 text-primary'
+                                ? NAV_ACTIVE
                                 : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
                             )}
                           >

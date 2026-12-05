@@ -6,6 +6,7 @@ import { Link } from '@/i18n/navigation';
 import { CHAT_AGENTIC_HREF } from '@/lib/dashboard-navigation';
 import { cn } from '@/lib/utils';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { NAV_ACTIVE_FILL } from './nav-item-classes';
 
 /**
  * Workspace and Chat, the two modes (the redesign): two icons, each named on
@@ -64,7 +65,7 @@ export function ModeSwitch({
             className={cn(
               'flex h-7 w-7 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
               active
-                ? 'bg-primary/10 text-primary'
+                ? NAV_ACTIVE_FILL
                 : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
             )}
           >
