@@ -31,6 +31,7 @@ import { discountedPrice, type PromoOffer } from '@/lib/billing/promo-code';
 import { TRIAL_DAYS, trialEndDate } from '@/lib/billing/trial';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * How a plan starts, the same on the plan dialog (ChoosePlanDialog), on
@@ -339,9 +340,7 @@ export function StartChoicePicker({
       'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
       // The chosen one filled, as the site's other toggles (date range,
       // market): dark on light, light on dark.
-      selected
-        ? 'bg-primary text-primary-foreground shadow-sm'
-        : 'text-muted-foreground hover:text-foreground',
+      selected ? SEGMENT_ON : SEGMENT_OFF,
     );
 
   // In a narrow space (Billing beside the settings menu, a phone) the choices
@@ -352,7 +351,7 @@ export function StartChoicePicker({
         role="group"
         aria-label={tOffer('choice.label')}
         data-slot="start-choice"
-        className="inline-flex rounded-lg border bg-muted/40 p-0.5 @max-lg:grid @max-lg:w-full @max-lg:auto-cols-fr @max-lg:grid-flow-col"
+        className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40 @max-lg:grid @max-lg:w-full @max-lg:auto-cols-fr @max-lg:grid-flow-col"
       >
         {choices.map((value) => (
           <button
