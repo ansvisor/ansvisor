@@ -7,9 +7,10 @@ import messages from '../../../../messages/en.json';
 
 /**
  * Action Center › Playbook: the goal card, the four phases and their steps
- * as the brand's data has them; each step's buttons open the page doing the
- * work, done steps fold away, admins and managers start the playbook and
- * skip a step, and the day-14 report is marked opened from its step.
+ * as the brand's data has them; each step's buttons do the work in place
+ * (assign, add the suggested prompts or competitors) or open the page doing
+ * it, done steps fold away, admins and managers start the playbook and skip
+ * a step, and the day-14 report is marked opened from its step.
  */
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -49,15 +50,94 @@ vi.mock('@/components/providers/chat-agentic-provider', () => ({ useChatAgentic:
 vi.mock('@/components/providers/menu-access-provider', () => ({
   useHiddenMenuSections: () => new Set<string>(),
 }));
-const { toast } = vi.hoisted(() => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+const { toast } = vi.hoisted(() => ({
+  toast: { success: vi.fn(), error: vi.fn(), info: vi.fn(), warning: vi.fn() },
+}));
 vi.mock('sonner', () => ({ toast }));
 const actions = vi.hoisted(() => ({
   getPlaybook: vi.fn(),
   startPlaybook: vi.fn(async () => ({ ok: true })),
   skipPlaybookStep: vi.fn(async () => ({ ok: true })),
   markPlaybookStepOpened: vi.fn(async () => ({ ok: true })),
+  assignPlaybookStep: vi.fn(async () => ({ ok: true })),
 }));
 vi.mock('@/lib/actions/playbooks', () => actions);
+const MEMBERS = [
+  { userId: 'u1', email: 'me@example.com', fullName: null, avatarUrl: null },
+  { userId: 'u2', email: 'ada@example.com', fullName: 'Ada Park', avatarUrl: null },
+];
+vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => MEMBERS) }));
+const suggestions = vi.hoisted(() => ({
+  getPromptSuggestions: vi.fn(),
+  trackSuggestions: vi.fn(),
+}));
+vi.mock('@/lib/actions/prompt-suggestions', () => suggestions);
+const competitorActions = vi.hoisted(() => ({
+  getCompetitors: vi.fn(async () => [
+    { id: 'c1', brandId: 'b1', name: 'Rival', domain: 'rival.example', type: null },
+  ]),
+  getMergedCompetitors: vi.fn(async () => []),
+  addCompetitors: vi.fn(),
+}));
+vi.mock('@/lib/actions/competitor', () => competitorActions);
+// The Suggest dialog as a stand-in: it hands back two suggestions when open.
+vi.mock('@/components/competitors/suggest-competitors-dialog', () => ({
+  SuggestCompetitorsDialog: ({
+    open,
+    existingCompetitors,
+    onAddSelected,
+  }: {
+    open: boolean;
+    existingCompetitors: { name: string }[];
+    onAddSelected: (s: { name: string; domain: string }[]) => Promise<unknown>;
+  }) =>
+    open ? (
+      <div data-testid="suggest-dialog" data-existing={existingCompetitors.length}>
+        <button
+          type="button"
+          onClick={() =>
+            void onAddSelected([
+              { name: 'Beanly', domain: 'beanly.example' },
+              { name: 'Roastery', domain: 'roastery.example' },
+            ])
+          }
+        >
+          add selected
+        </button>
+      </div>
+    ) : null,
+}));
+// A native select in place of the Base UI one, so a pick is one change event.
+vi.mock('@/components/ui/select', () => ({
+  Select: ({
+    value,
+    onValueChange,
+    items,
+    disabled,
+  }: {
+    value: string;
+    onValueChange: (v: string) => void;
+    items: { value: string; label: string }[];
+    disabled?: boolean;
+  }) => (
+    <select
+      data-action="assign"
+      value={value}
+      disabled={disabled}
+      onChange={(e) => onValueChange(e.target.value)}
+    >
+      {items.map((i) => (
+        <option key={i.value} value={i.value}>
+          {i.label}
+        </option>
+      ))}
+    </select>
+  ),
+  SelectContent: () => null,
+  SelectItem: () => null,
+  SelectTrigger: () => null,
+  SelectValue: () => null,
+}));
 
 import { PlaybookPage } from './playbook-page';
 
@@ -111,6 +191,7 @@ beforeEach(() => {
   document.body.appendChild(container);
   root = createRoot(container);
   Element.prototype.scrollIntoView = vi.fn();
+  suggestions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [] });
 });
 
 afterEach(() => {
@@ -205,8 +286,10 @@ describe('PlaybookPage', () => {
         .querySelector('[data-action="open_in_editor"]')
         ?.getAttribute('href'),
     ).toBe('/dashboard/content/library?new=1');
-    // Giving a step to a person has no page yet.
-    expect(step('google')!.querySelector('[data-action="assign"]')).toBeNull();
+    // With no suggestion to add, the prompts step keeps its link.
+    expect(
+      step('prompts')!.querySelector('[data-action="add_prompts"]')?.getAttribute('href'),
+    ).toBe('/dashboard/prompts/suggestions');
   });
 
   it('sends an agent step to the plans when agents are off the plan', async () => {
@@ -267,6 +350,112 @@ describe('PlaybookPage', () => {
     expect(q('[data-goal-options]')).toBeNull();
     expect(container.textContent).not.toContain('Skip for now');
     expect(step('google')!.querySelector('[data-action="connect_google"]')).not.toBeNull();
+  });
+
+  it('gives a step to a person in place, then reads the playbook again', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const picker = step('google')!.querySelector<HTMLSelectElement>('[data-action="assign"]')!;
+    expect([...picker.options].map((o) => o.textContent)).toEqual([
+      'Give to a teammate',
+      'me@example.com',
+      'Ada Park',
+    ]);
+    await act(async () => {
+      picker.value = 'u2';
+      picker.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(actions.assignPlaybookStep).toHaveBeenCalledWith('b1', 'google', 'u2');
+    expect(toast.success).toHaveBeenCalledWith('Assigned to Ada Park');
+    expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
+  });
+
+  it('names the person a step is given to for the other members', async () => {
+    canManage = false;
+    actions.getPlaybook.mockResolvedValue({
+      ...playbook(record('shelf')),
+      phases: playbook(record('shelf')).phases.map((phase) => ({
+        ...phase,
+        steps: phase.steps.map((s) => (s.key === 'google' ? { ...s, assigneeId: 'u2' } : s)),
+      })),
+    });
+    await render();
+    expect(step('google')!.querySelector('[data-action="assign"]')).toBeNull();
+    expect(step('google')!.querySelector('[data-assignee]')?.textContent).toBe(
+      'Assigned to Ada Park',
+    );
+  });
+
+  it('adds every suggested prompt from the step, in batches, and ticks it from the data', async () => {
+    const ids = Array.from({ length: 30 }, (_, i) => `s${i}`);
+    suggestions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: ids.map((id) => ({ id })),
+    });
+    suggestions.trackSuggestions.mockImplementation(async (batch: string[]) => ({
+      trackedIds: batch,
+      skippedIds: [],
+    }));
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const add = step('prompts')!.querySelector('[data-action="add_prompts"]')!;
+    expect(add.textContent).toBe('Add 30 suggested prompts');
+    await click(add);
+    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(1, ids.slice(0, 25));
+    expect(suggestions.trackSuggestions).toHaveBeenNthCalledWith(2, ids.slice(25));
+    expect(toast.success).toHaveBeenCalledWith('30 prompts added');
+    expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
+    // None left: back to the link.
+    expect(step('prompts')!.querySelector('[data-action="add_prompts"]')?.tagName).toBe('A');
+  });
+
+  it('stops adding prompts where the plan says no, and says why', async () => {
+    suggestions.getPromptSuggestions.mockResolvedValue({
+      ok: true,
+      suggestions: [{ id: 's1' }, { id: 's2' }],
+    });
+    suggestions.trackSuggestions.mockResolvedValue({
+      trackedIds: [],
+      skippedIds: [],
+      error: 'Something went wrong',
+    });
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(step('prompts')!.querySelector('[data-action="add_prompts"]'));
+    expect(toast.error).toHaveBeenCalled();
+    expect(actions.getPlaybook).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds the suggested competitors picked, leaving out the ones the brand has', async () => {
+    competitorActions.addCompetitors.mockResolvedValue({
+      ok: true,
+      code: 'ok',
+      added: [{ id: 'c2' }, { id: 'c3' }],
+      skipped: [],
+    });
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(step('competitors')!.querySelector('[data-action="add_competitors"]'));
+    const dialog = q('[data-testid="suggest-dialog"]');
+    expect(dialog?.getAttribute('data-existing')).toBe('1');
+    await click(dialog!.querySelector('button'));
+    expect(competitorActions.addCompetitors).toHaveBeenCalledWith('b1', [
+      { name: 'Beanly', domain: 'beanly.example' },
+      { name: 'Roastery', domain: 'roastery.example' },
+    ]);
+    expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the links for members who can’t add or assign', async () => {
+    canManage = false;
+    suggestions.getPromptSuggestions.mockResolvedValue({ ok: true, suggestions: [{ id: 's1' }] });
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(suggestions.getPromptSuggestions).not.toHaveBeenCalled();
+    expect(step('prompts')!.querySelector('[data-action="add_prompts"]')?.tagName).toBe('A');
+    expect(step('competitors')!.querySelector('[data-action="add_competitors"]')?.tagName).toBe(
+      'A',
+    );
   });
 
   it('skips a step and says so when it can’t', async () => {
