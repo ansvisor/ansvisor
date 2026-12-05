@@ -25,6 +25,10 @@ When you click into a field or move with the Tab key, the field or button you ar
 
 Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
 
+## Logos
+
+Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
+
 ## Number cards
 
 Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change.
