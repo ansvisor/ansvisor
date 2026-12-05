@@ -4408,7 +4408,7 @@
         "plan's brands are full"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -4424,7 +4424,7 @@
         },
         {
           "heading": "Explore the sample brand",
-          "text": "Not ready to add a card? Under the plans, select **Explore a sample brand first →**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nOn the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead."
+          "text": "Not ready to add a card? Under the plans, select **Explore a sample brand first →**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.\n\nOn the sample brand, a dark band across the top, with a gold dot like ansvisor.com's, says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead."
         },
         {
           "heading": "Step 1: Brand basics",
