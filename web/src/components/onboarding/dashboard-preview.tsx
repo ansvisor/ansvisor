@@ -64,7 +64,8 @@ export function DashboardPreview({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
-  const logoSrc = mounted && resolvedTheme === 'dark' ? '/logo_dark_gold.svg' : '/logo_light_gold.svg';
+  const logoSrc =
+    mounted && resolvedTheme === 'dark' ? '/logo_dark_gold.svg' : '/logo_light_gold.svg';
 
   const name = brandName.trim();
   const shownTopics = topics.slice(0, MAX_ROWS);
