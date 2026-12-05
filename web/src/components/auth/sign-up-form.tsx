@@ -5,14 +5,15 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
+import { AUTH_FIELD, passwordStrength, type AuthSubmitState } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { siteConfig } from '@/config/site';
 import { track } from '@/lib/analytics';
 import { stripInviteParams } from '@/lib/analytics-privacy';
@@ -41,7 +42,9 @@ export function SignUpForm({
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, setState] = useState<AuthSubmitState>('idle');
+  const isLoading = state !== 'idle';
+  const strength = passwordStrength(password);
 
   useEffect(() => {
     const clean = stripInviteParams(window.location.href);
@@ -56,7 +59,7 @@ export function SignUpForm({
       return;
     }
 
-    setIsLoading(true);
+    setState('loading');
     const supabase = createClient();
 
     const { error } = await supabase.auth.signUp({
@@ -71,11 +74,12 @@ export function SignUpForm({
 
     if (error) {
       toast.error(t('errors.generic'));
-      setIsLoading(false);
+      setState('idle');
       return;
     }
 
     track('signup_completed', { source: 'email' });
+    setState('done');
 
     toast.success(t('verificationEmailSent'));
     const nextQuery = nextPath ? `&next=${encodeURIComponent(nextPath)}` : '';
@@ -99,7 +103,7 @@ export function SignUpForm({
             required
             autoComplete="name"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
@@ -121,7 +125,7 @@ export function SignUpForm({
             autoComplete="email"
             aria-describedby="email-hint"
             disabled={isLoading || Boolean(invitedEmail)}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
@@ -135,8 +139,27 @@ export function SignUpForm({
             required
             autoComplete="new-password"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
+          {/* A hint only: the 8-character rule below is the one enforced. */}
+          <div
+            role="meter"
+            aria-label={t('passwordStrength')}
+            aria-valuemin={0}
+            aria-valuemax={4}
+            aria-valuenow={strength}
+            className="flex gap-1 pt-0.5"
+          >
+            {[1, 2, 3, 4].map((bar) => (
+              <span
+                key={bar}
+                className={cn(
+                  'h-[3px] flex-1 rounded-full transition-colors duration-200',
+                  bar > strength ? 'bg-border' : strength === 4 ? 'bg-gold' : 'bg-foreground',
+                )}
+              />
+            ))}
+          </div>
           <p
             className={cn(
               'flex items-center gap-2 text-sm transition-colors',
@@ -153,19 +176,15 @@ export function SignUpForm({
           </p>
         </div>
 
-        <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t('signingUp')}
-            </>
-          ) : (
-            <>
-              {t('createAccount')}
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </Button>
+        <AuthSubmitButton
+          state={state}
+          filled={Boolean(fullName && email && password)}
+          loadingLabel={t('signingUp')}
+          doneLabel={t('accountCreated')}
+        >
+          {t('createAccount')}
+          <ArrowRight className="h-4 w-4" />
+        </AuthSubmitButton>
       </form>
 
       {noCardNeeded && (

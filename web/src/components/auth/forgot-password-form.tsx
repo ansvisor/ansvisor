@@ -4,10 +4,12 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
+import { AUTH_FIELD } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');
@@ -62,19 +64,17 @@ export function ForgotPasswordForm() {
           required
           autoComplete="email"
           disabled={isLoading}
+          className={AUTH_FIELD}
         />
       </div>
 
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading ? (
-          <>
-            <Loader2 className="me-2 h-4 w-4 animate-spin" />
-            {t('sendingResetLink')}
-          </>
-        ) : (
-          t('sendResetLink')
-        )}
-      </Button>
+      <AuthSubmitButton
+        state={isLoading ? 'loading' : 'idle'}
+        filled={Boolean(email)}
+        loadingLabel={t('sendingResetLink')}
+      >
+        {t('sendResetLink')}
+      </AuthSubmitButton>
 
       <p className="text-center text-sm text-muted-foreground">
         <Link href="/sign-in" className="underline-offset-4 hover:text-primary hover:underline">

@@ -244,7 +244,10 @@ function HomeLink({ label }: { label: string }) {
   );
 }
 
-/** The logo in a small rounded square, above the title on sign-up and log-in. */
+/**
+ * The logo in a small rounded square, above the title on sign-up and log-in.
+ * The auth pages' logos carry the logo dot's gold (#E3B66A, 2026-12-05).
+ */
 function Mark() {
   const logo = 'size-8 shrink-0';
 
@@ -254,7 +257,7 @@ function Mark() {
       className="flex size-13 items-center justify-center rounded-[14px] border bg-background"
     >
       <Image
-        src="/logo_light.svg"
+        src="/logo_light_gold.svg"
         alt=""
         width={32}
         height={32}
@@ -262,7 +265,7 @@ function Mark() {
         priority
       />
       <Image
-        src="/logo_dark.svg"
+        src="/logo_dark_gold.svg"
         alt=""
         width={32}
         height={32}
@@ -286,7 +289,7 @@ function Brand({ large = false }: { large?: boolean }) {
       className="flex items-center gap-3"
     >
       <Image
-        src="/logo_light.svg"
+        src="/logo_light_gold.svg"
         alt=""
         width={40}
         height={40}
@@ -294,7 +297,7 @@ function Brand({ large = false }: { large?: boolean }) {
         priority
       />
       <Image
-        src="/logo_dark.svg"
+        src="/logo_dark_gold.svg"
         alt=""
         width={40}
         height={40}

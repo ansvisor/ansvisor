@@ -78,8 +78,8 @@ describe('AuthShell, for a page with a card (forgot and reset password, consent)
     );
     expect(markup).toContain('data-place="header"');
     expect(markup).not.toContain('data-place="above-card"');
-    expect(count(markup, 'src="/logo_light.svg"')).toBe(1);
-    expect(count(markup, 'src="/logo_dark.svg"')).toBe(1);
+    expect(count(markup, 'src="/logo_light_gold.svg"')).toBe(1);
+    expect(count(markup, 'src="/logo_dark_gold.svg"')).toBe(1);
     expect(markup).not.toContain('data-slot="auth-title"');
     expect(markup).not.toContain('data-slot="auth-home"');
     expect(markup).toContain('max-w-[420px]');
@@ -190,8 +190,8 @@ describe('AuthShell, for sign-up and log-in (a title, in one card)', () => {
     expect(mark.getAttribute('class')).toMatch(/(^| )border( |$)/);
     // The real logo, one per theme.
     expect([...mark.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual([
-      '/logo_light.svg',
-      '/logo_dark.svg',
+      '/logo_light_gold.svg',
+      '/logo_dark_gold.svg',
     ]);
     expect(h1.tagName).toBe('H1');
     expect(h1.textContent).toBe('Create an Ansvisor account');
