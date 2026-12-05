@@ -29,7 +29,15 @@ export type GettingStartedStepKey =
   | 'feed';
 
 /** The explore pages whose first visit is recorded (getting_started_page_opened). */
-export type PageOpenedStepKey = 'visibility' | 'answers' | 'mentions' | 'citations' | 'traffic';
+export type PageOpenedStepKey =
+  | 'visibility'
+  | 'answers'
+  | 'mentions'
+  | 'citations'
+  | 'traffic'
+  // Read by the playbooks' steps (lib/playbooks), not listed here.
+  | 'shopping'
+  | 'competitors_page';
 
 /** waiting: locked until its data is ready ("Waiting for data"). */
 export type GettingStartedState = 'new' | 'done' | 'waiting' | 'skipped';
@@ -79,6 +87,8 @@ const PAGE_STEPS: readonly { path: string; step: PageOpenedStepKey }[] = [
   { path: '/dashboard/mentions', step: 'mentions' },
   { path: '/dashboard/citations', step: 'citations' },
   { path: '/dashboard/traffic', step: 'traffic' },
+  { path: '/dashboard/shopping', step: 'shopping' },
+  { path: '/dashboard/competitors', step: 'competitors_page' },
 ];
 
 /** The explore page a dashboard path opens, if any (no locale prefix). */
