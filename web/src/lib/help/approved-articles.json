@@ -4695,6 +4695,10 @@
           "text": "When something waits for you or broke, the Ansvisor tab shows how many in front of its title, such as **(1) Action Center · Ansvisor**, and a gold dot on its icon. You see it even with the tab in the background. New results and work still running don't count."
         },
         {
+          "heading": "Motion",
+          "text": "Lights and moves use the same few speeds everywhere: quick for pointing and choosing, a little slower for a panel opening, and a slow loop only for the main button's light and work in progress. If your computer is set to reduce motion, every animation stops; the colours stay."
+        },
+        {
           "heading": "Swiping sideways",
           "text": "On a trackpad, a sideways swipe scrolls the table or chart under it and never takes the browser back or forward to another page, so the screen doesn't change by surprise. Use the menu or the browser's arrows to move between pages."
         },
