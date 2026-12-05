@@ -557,15 +557,15 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/agent')).toBe(false);
   });
 
-  it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
+  it('names its tabs and the titles of its two groups from the nav namespace', () => {
     for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
     expect(getDashboardNavGroupLabel('Analytics', translateNav)).toBe('nav.analytics');
-    expect(messages.nav.analytics).toBe('Analytics');
+    expect(messages.nav.analytics).toBe('Track · Measure · Discover');
     expect(getDashboardNavGroupLabel('Execution', translateNav)).toBe('nav.execution');
-    expect(messages.nav.execution).toBe('Execution');
+    expect(messages.nav.execution).toBe('Act · Improve · Win');
     // "More" is no group any more.
     expect(getDashboardNavGroupLabel('More', translateNav)).toBe('More');
     expect('more' in messages.nav).toBe(false);

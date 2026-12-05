@@ -209,8 +209,8 @@ describe('Sidebar', () => {
         </NextIntlClientProvider>,
       );
     });
-    expect(container.textContent).toContain('Execution');
-    expect(container.textContent).not.toContain('Analytics');
+    expect(container.textContent).toContain('Act · Improve · Win');
+    expect(container.textContent).not.toContain('Track · Measure · Discover');
     expect(container.querySelector('a[href="/dashboard/mentions"]')).toBeNull();
   });
 
@@ -828,7 +828,7 @@ describe('Sidebar', () => {
       await renderSidebar();
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
       expect(title.tagName).toBe('DIV');
-      expect(title.textContent).toBe('Analytics');
+      expect(title.textContent).toBe('Track · Measure · Discover');
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();
