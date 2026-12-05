@@ -4,13 +4,7 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
-import {
-  GoalCard,
-  GoalEyebrow,
-  goalButton,
-  goalMainButton,
-  goalMuted,
-} from '@/components/ui/goal-card';
+import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
@@ -68,7 +62,7 @@ export function NextGoalCard({
     return (
       <GoalCard data-slot="next-goal" data-goal="lowSample">
         {eyebrow}
-        <p className={cn('mt-1 text-sm', goalMuted)}>{t('lowSample')}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t('lowSample')}</p>
       </GoalCard>
     );
   }
@@ -79,7 +73,6 @@ export function NextGoalCard({
         type="button"
         variant="outline"
         data-action="competitors.goalCompare"
-        className={goalButton}
         onClick={() => onCompare(row.id!)}
       >
         {t('compare')}
@@ -96,7 +89,7 @@ export function NextGoalCard({
         <div className="min-w-0">
           {eyebrow}
           <h2 className="mt-1 text-xl font-bold tracking-tight">{t('topMore')}</h2>
-          <p className={cn('mt-1 text-sm', goalMuted)}>
+          <p className="mt-1 text-sm text-muted-foreground">
             {t('topLine', { competitor: goal.follower.name, gap: f.number(goal.gap, 1) })}
           </p>
         </div>
@@ -170,7 +163,7 @@ export function NextGoalCard({
         </h2>
         {goal.kind === 'pass' ? (
           <>
-            <p className={cn('mt-1 text-sm', goalMuted)}>
+            <p className="mt-1 text-sm text-muted-foreground">
               {t('away', {
                 gap: f.number(goal.gap, 1),
                 you: f.number(you.score),
@@ -186,17 +179,15 @@ export function NextGoalCard({
                 percent: f.percent(goal.progress),
                 competitor: rival.name,
               })}
-              className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
+              className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
             >
               <div
                 data-slot="goal-progress"
-                className="h-full rounded-full bg-green-400"
+                className="h-full rounded-full bg-green-600 dark:bg-green-400"
                 style={{ width: `${goal.progress}%` }}
               />
             </div>
-            <div
-              className={cn('mt-1.5 flex justify-between gap-2 text-xs tabular-nums', goalMuted)}
-            >
+            <div className="mt-1.5 flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
               <span className="min-w-0 truncate">
                 {t('you', { rank: you.rank, score: f.number(you.score) })}
               </span>
@@ -213,7 +204,7 @@ export function NextGoalCard({
             </div>
           </>
         ) : (
-          <p className={cn('mt-1 text-sm', goalMuted)}>
+          <p className="mt-1 text-sm text-muted-foreground">
             {t('levelLine', { score: f.number(you.score), rank })}
           </p>
         )}
@@ -222,13 +213,13 @@ export function NextGoalCard({
       {showLevers && (
         <div
           data-slot="goal-levers"
-          className="min-w-0 border-t border-white/10 pt-4 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-6"
+          className="min-w-0 border-t pt-4 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-6"
         >
-          <p className={cn('text-xs', goalMuted)}>{t('fastest')}</p>
+          <p className="text-xs text-muted-foreground">{t('fastest')}</p>
           {platform && (
             <p data-slot="goal-platform" className="mt-1 text-sm" title={t('platformTip')}>
               <span className="font-semibold">{platform.platform}</span>{' '}
-              <span className={goalMuted}>
+              <span className="text-muted-foreground">
                 ·{' '}
                 {t('platform', {
                   competitor: rival.name,
@@ -241,17 +232,17 @@ export function NextGoalCard({
           {topics === 'loading' ? (
             <div data-slot="goal-topics-loading" className="mt-3 space-y-1.5" aria-busy="true">
               <span className="sr-only">{t('topicsLoading')}</span>
-              <Skeleton className="h-3 w-40 bg-white/10" />
+              <Skeleton className="h-3 w-40" />
               <div className="flex gap-1.5">
-                <Skeleton className="h-5 w-24 rounded-full bg-white/10" />
-                <Skeleton className="h-5 w-20 rounded-full bg-white/10" />
-                <Skeleton className="h-5 w-16 rounded-full bg-white/10" />
+                <Skeleton className="h-5 w-24 rounded-full" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-5 w-16 rounded-full" />
               </div>
             </div>
           ) : (
             topicList.length > 0 && (
               <>
-                <p className={cn('mt-3 text-xs', goalMuted)}>{t('topics')}</p>
+                <p className="mt-3 text-xs text-muted-foreground">{t('topics')}</p>
                 <ul data-slot="goal-topics" className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                   {topicList.map((topic) => (
                     <li
@@ -262,7 +253,7 @@ export function NextGoalCard({
                         you: f.number(topic.you),
                         them: f.number(topic.them),
                       })}
-                      className="max-w-full truncate rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5"
+                      className="max-w-full truncate rounded-full border bg-background px-2.5 py-0.5"
                     >
                       {topic.topic}
                     </li>

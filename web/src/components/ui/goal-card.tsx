@@ -4,15 +4,17 @@ import { cn } from '@/lib/utils';
 /**
  * "Your next goal", the same everywhere it shows (the owner's mockup, idea
  * 4, 5 Dec 2026): a dark ink card in both themes, with a warm light in its
- * top corner, a gold dot before the eyebrow and one shining button. Gains
- * inside it stay green; gold never colours a number.
+ * top corner, a gold dot before the eyebrow and one shining button
+ * (`goalMainButton`). The card is a dark-theme scope (`dark`), so what sits
+ * in it (text, buttons, borders, gains in green) takes the dark theme's
+ * colours with no changes of its own. Gold never colours a number.
  */
 export function GoalCard({ className, ...props }: ComponentProps<'section'>) {
   return (
     <section
       data-goal-card=""
       className={cn(
-        'glow-corner rounded-xl border border-[#33302a] bg-[#1c1a17] p-4 text-[#f4f1ea] [--gold-glow:rgb(242_214_168/22%)] sm:p-5',
+        'dark glow-corner rounded-xl border border-[#33302a] bg-[#1c1a17] p-4 text-foreground sm:p-5',
         className,
       )}
       {...props}
@@ -38,16 +40,5 @@ export function GoalEyebrow({ className, children }: { className?: string; child
   );
 }
 
-/** Quiet text on the ink card, in place of `text-muted-foreground`. */
-export const goalMuted = 'text-[#f4f1ea]/70';
-
-/** A gain on the ink card: green, a shade lighter so it reads on ink. */
-export const goalGain = 'text-green-400';
-
-/** The card's one main button: cream on ink, with the landing's band of light. */
-export const goalMainButton =
-  'glow-shine border-transparent bg-[#f4f1ea] text-[#1c1a17] hover:bg-[#f4f1ea]/90';
-
-/** The card's other buttons: an outline on ink. */
-export const goalButton =
-  'border-[#3a362f] bg-transparent text-[#f4f1ea] hover:bg-white/10 hover:text-[#f4f1ea] dark:border-[#3a362f] dark:bg-transparent dark:hover:bg-white/10';
+/** The card's one main button (the default variant, cream on ink there): the landing's band of light. */
+export const goalMainButton = 'glow-shine';
