@@ -25,6 +25,10 @@ When you click into a field or move with the Tab key, the field or button you ar
 
 Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
 
+## Logos
+
+Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
+
 ## Switch the mode
 
 The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
