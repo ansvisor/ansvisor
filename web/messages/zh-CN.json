@@ -234,6 +234,33 @@
     "close": "关闭",
     "failed": "无法保留方案。请前往“设置 › 账单”重试。"
   },
+  "noCardTrial": {
+    "banner": "免费试用 · 剩余 {days, plural, other {# 天}} · 正在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。",
+    "bannerWarn": "您的免费试用将在 {days, plural, other {# 天}}后（{date}）结束。开始方案即可继续跟踪。",
+    "bannerSaved": "卡片已保存 · Starter 将于 {date} 开始。在此之前，试用将跟踪 {prompts} 个 Prompt。",
+    "askAdmin": "如需开始方案，请联系工作区管理员。",
+    "startPlan": "开始您的方案",
+    "dialogTitle": "开始您的方案",
+    "dialogBody": "方案今天开始，其额度立即开放。您的品牌、Prompt 和结果保持不变。",
+    "planLabel": "方案",
+    "planLimits": "{prompts} 个 Prompt · {platforms} 个平台",
+    "intervalLabel": "计费周期",
+    "monthly": "按月付费",
+    "yearly": "按年付费",
+    "today": "您今天需支付 ${amount}。",
+    "todayOffer": "您今天需支付 ${amount}：首月享 5 折优惠（之后每月 ${full}）。",
+    "startNow": "开始 {plan} · 今天支付 ${amount}",
+    "saveCard": "仅保存卡片：试用结束后开始 Starter",
+    "working": "请稍候…",
+    "failed": "出了点问题。请稍后重试。",
+    "paymentFailed": "付款未成功。您的试用将继续；请换一张卡重试。",
+    "limitHow": "您的免费试用最多跟踪 {prompts} 个 Prompt。如需跟踪此 Prompt，请暂停一个不太需要的 Prompt，或今天就开始您的方案。",
+    "result": {
+      "started": "您的方案已开始，其额度已开放。",
+      "saved": "卡片已保存。试用结束后将开始 Starter。",
+      "payment_failed": "您的卡片已保存，但付款未成功。您的试用将继续。"
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "您的工作区处于只读状态。您可以浏览内容；添加、运行和使用 AI 功能需要有效方案。",
@@ -501,7 +528,7 @@
       "savingPrompts": "正在保存 Prompt...",
       "tipsTitle": "主题选择提示",
       "tip1Title": "每个主题将创建 5 个 Prompt",
-      "tip1Body": "最多可选择 10 个主题，共计 50 个 Prompt。您可以随时在控制面板中添加更多。",
+      "tip1Body": "最多可选择 10 个主题，然后选择要跟踪的 Prompt。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}您可以随时在控制面板中添加更多。",
       "tip2Title": "像客户一样思考",
       "tip2Body": "使用受众在寻找与您类似的产品或服务时会搜索的词汇。",
       "tip3Title": "保持简短",
@@ -563,7 +590,7 @@
     "managePlan": "管理您的方案",
     "start": {
       "title": "您想如何开始？",
-      "intro": "{trial, select, yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。} other {选择方案并绑定卡片。}}随时可以取消。然后设置您的品牌，即可启动跟踪。",
+      "intro": "{trial, select, nocard {{days} 天免费试用无需绑定卡片，也不会扣费。} yes {在 {days} 天免费试用期内，您需要绑定卡片，试用结束前不会扣费。随时可以取消。} other {选择方案并绑定卡片。随时可以取消。}}然后设置您的品牌，即可启动跟踪。",
       "workspaceName": "我的工作区",
       "workspaceFailed": "未能设置您的工作区。请重试。"
     },
@@ -610,6 +637,11 @@
     "cardNote": "{both, select, yes {两者均需绑定银行卡。} other {需要绑定银行卡。}}",
     "limitedOffer": "限时优惠",
     "trialUsed": "该工作区的免费试用已用完。立即购买以开启方案。",
+    "noCardFree": "免费 {days} 天，无需绑卡",
+    "noCardLimits": "试用期间在 {engines, select, aio {ChatGPT、Gemini 和 Google AI Overviews} other {ChatGPT 和 Gemini}} 上跟踪 {prompts} 个 Prompt。随时开始 {plan} 即可解锁全部内容：在 {platforms} 个平台上跟踪 {planPrompts} 个 Prompt，{planBrands, plural, other {# 个品牌}}。",
+    "noCardNote": "免费试用无需绑定卡片。",
+    "noCardTrustLine": "<part>无需绑卡</part> · <part>不会扣费</part>",
+    "noCardWorkEmail": "使用您的工作邮箱地址，无需绑卡即可开始免费试用。",
     "chooseHowToStart": "选择开始方式",
     "choosePlan": "选择您的方案",
     "choice": {
@@ -788,6 +820,7 @@
     "settings": "设置",
     "analytics": "分析",
     "execution": "执行",
+    "playbook": "Playbook",
     "today": "今天",
     "actions": "行动",
     "signals": "信号",
@@ -1062,6 +1095,7 @@
     },
     "tabs": {
       "label": "行动中心板块",
+      "playbook": "Playbook",
       "review": "待审核",
       "kpis": "KPI",
       "actions": "行动",
@@ -1104,6 +1138,15 @@
         "doneWeek": "本周已完成 {count} 项",
         "noChange": "无变化",
         "tomorrow": "明天"
+      },
+      "playbook": {
+        "title": "您的 Playbook",
+        "progress": "{goal} · 第 {day} 天 / 共 14 天 · 已完成 {complete}/{total} 步",
+        "choose": "推荐目标：{goal}",
+        "chooseAbout": "选择一个 14 天目标，即可获得一份路线图，其步骤会根据您的数据自动勾选。",
+        "who": "通常由谁完成：{owner}",
+        "goToStep": "前往该步骤",
+        "chooseGoal": "选择目标"
       },
       "focus": {
         "title": "今日重点",
@@ -4992,6 +5035,10 @@
     "readyAgents": {
       "name": "读取现成代理",
       "step": "已读取代理"
+    },
+    "playbook": {
+      "name": "读取 Playbook",
+      "step": "读取 Playbook"
     },
     "today": {
       "name": "读取今日概览",
@@ -10773,6 +10820,7 @@
     "password": "密码",
     "forgotPassword": "忘记密码？",
     "createAccount": "创建账号",
+    "noCardNeeded": "无需信用卡即可开始",
     "loggingIn": "正在登录...",
     "signingUp": "正在创建账号...",
     "emailPlaceholder": "you@company.com",
@@ -14824,7 +14872,9 @@
       "allImpacts": "所有影响力",
       "allTypes": "所有类型",
       "allTopics": "所有主题",
-      "allSources": "所有来源"
+      "allSources": "所有来源",
+      "hideOnSite": "隐藏我网站已有的主题",
+      "hideOnSiteHint": "隐藏网站上已有相似页面的主题的新页面建议。“撰写此内容”仍会建议扩充该页面。"
     },
     "suggestedRange": {
       "label": "建议范围",
@@ -19213,7 +19263,8 @@
       "europe": "欧洲",
       "sourceLabel": "ChatGPT 的产品来源：",
       "sourceUs": "OpenAI 产品索引 · 通过 Shopify",
-      "sourceEurope": "Google Shopping · 通过 Merchant Center"
+      "sourceEurope": "Google Shopping · 通过 Merchant Center",
+      "outside": "在美国和欧洲以外，Ansvisor 会追踪 ChatGPT 展示的商品，但这些市场暂时没有可连接的商品来源：ChatGPT 在美国从 OpenAI 的索引获取商品，在欧洲从 Google Shopping 获取。"
     },
     "noBrandTitle": "未选择品牌",
     "noBrandDescription": "选择或创建品牌以查看其购物卡片分析。",
@@ -21934,7 +21985,7 @@
         "looksGood": "看起来不错",
         "tipsTitle": "主题选择提示",
         "tip1Title": "每个主题创建 5 个 Prompt",
-        "tip1Body": "您最多可以选择 10 个主题，共计 50 个 Prompts。您可以随时从仪表板添加更多内容。",
+        "tip1Body": "最多可选择 10 个主题，然后选择要跟踪的 Prompt。{limit, select, known {您的方案最多跟踪 {prompts} 个 Prompt。} other {}}您可以随时在控制面板中添加更多。",
         "tip2Title": "像您的客户一样思考",
         "tip2Body": "使用受众在寻找与您类似的产品或服务时会搜索的字词。",
         "tip3Title": "保持简短",
@@ -22675,5 +22726,449 @@
     "noFailures": "没有卡片失败。",
     "checks": "人工检查",
     "noChecks": "无需检查卡片：每张卡片都找到了与其网站相匹配的足够问题。"
+  },
+  "playbooks": {
+    "results": {
+      "title": "自开始以来",
+      "about": "根据你的数据,自 Playbook 第 1 天起统计。",
+      "titleDay14": "你的前 14 天",
+      "aboutDay14": "你的 Playbook 这 14 天带来的变化,根据你的数据统计。可在报告中分享。",
+      "prompts": "已追踪的 Prompts",
+      "fromTo": "{from} → {to}",
+      "pages": "已准备好的页面",
+      "agentRuns": "Agent 运行",
+      "audits": "站点审核"
+    },
+    "types": {
+      "ecommerce": "网上商店",
+      "b2b": "B2B",
+      "b2c": "消费者服务",
+      "app": "应用"
+    },
+    "phases": {
+      "setup": {
+        "name": "设置",
+        "about": "每个 Playbook 都一样：完成连接，并设好要衡量的问题。"
+      },
+      "data": {
+        "name": "数据汇入",
+        "about": "AI 回答会累积一周。在此期间，您可以先着手第一批成果。"
+      },
+      "win": {
+        "name": "第一批成果",
+        "about": "为您的目标做的第一项实际工作。每一步都会被衡量。"
+      },
+      "grow": {
+        "name": "增长与衡量",
+        "about": "让成果持续下去，然后在第 14 天衡量结果。"
+      }
+    },
+    "owners": {
+      "manager": "经理",
+      "content": "内容团队",
+      "tech": "技术团队",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "登上 AI 购物货架",
+        "about": "当人们问 AI 该买什么时，它会展示一排商品。让您的商品出现在其中。"
+      },
+      "category": {
+        "name": "赢得品类问题",
+        "about": "当人们问的是某个品类而不是某件商品时，成为 AI 点名的那家店。"
+      },
+      "rival": {
+        "name": "超越您的对手",
+        "about": "缩小在竞争对手略微领先的 Prompts 上的差距。"
+      },
+      "compare": {
+        "name": "在对比中脱颖而出",
+        "about": "当人们让 AI 把您与其他品牌对比或列出替代选择时，成为答案。"
+      },
+      "lists": {
+        "name": "登上“最佳”榜单和指南",
+        "about": "AI 会根据榜单和指南生成“最佳工具”的回答。让自己出现在其中。"
+      },
+      "demand": {
+        "name": "把 AI 访问转化为演示申请和注册",
+        "about": "把 AI 带到您网站的人引导到演示和注册页面。"
+      },
+      "recommend": {
+        "name": "在推荐类问题中排第一",
+        "about": "当人们问该选谁时，成为 AI 第一个点名的那个。"
+      },
+      "trust": {
+        "name": "加强您的信任信号",
+        "about": "通过 AI 读取的来源，让 AI 对您的评价更加正面。"
+      },
+      "consumer_rival": {
+        "name": "超越您的对手",
+        "about": "缩小在竞争对手略微领先的 Prompts 上的差距。"
+      },
+      "best": {
+        "name": "登上“最佳应用”榜单",
+        "about": "出现在 AI 在人们询问某类用途的最佳应用时会读取的榜单中。"
+      },
+      "features": {
+        "name": "用您的页面回答功能问题",
+        "about": "为人们询问的每项功能准备一个 AI 可以引用的页面。"
+      },
+      "alt": {
+        "name": "成为竞品应用的替代选择",
+        "about": "当人们让 AI 推荐某个竞争对手的替代品时，成为答案。"
+      }
+    },
+    "goals": {
+      "shelf_share": "目标：您在 AI 购物货架中的占比",
+      "category_visibility": "目标：您在品类问题中的可见度",
+      "prompts_won": "目标：您胜过对手的 Prompts",
+      "comparison_visibility": "目标：您在对比问题中的可见度",
+      "lists_present": "目标：您上榜的榜单",
+      "ai_lead_rate": "目标：AI 访问带来的演示申请",
+      "recommend_rank": "目标：您在推荐类问题中的排名",
+      "positive_share": "目标：AI 提及您时的正面程度",
+      "feature_visibility": "目标：您在功能问题中的可见度",
+      "alternative_visibility": "目标：您在替代品问题中的可见度"
+    },
+    "steps": {
+      "topics": {
+        "title": "追踪至少 3 个主题",
+        "why": "主题按人们的提问内容对您的 Prompts 进行归类，让您看到哪里领先、哪里缺失。"
+      },
+      "kpis": {
+        "title": "设定用来衡量您的 KPI",
+        "why": "在开始工作之前先确定什么算成功，让每个结果都以此为衡量标准。"
+      },
+      "feed": {
+        "title": "连接您的商品",
+        "why": "货架、商品创意和就绪度评分都会读取您的商品目录。"
+      },
+      "snippet": {
+        "title": "在您的网站上添加 AI 流量代码片段",
+        "why": "衡量来自 ChatGPT、Gemini 和 Perplexity 的访问，以及这些访问带来的结果。"
+      },
+      "google": {
+        "title": "连接 Google Search Console 和 Google Analytics",
+        "why": "显示哪些页面通过搜索和 AI 带来收益，让您的行动按带来的价值排序。"
+      },
+      "hubspot": {
+        "title": "连接您的转化数据",
+        "why": "当您看到 AI 访客申请演示后，您的行动会按它们带来的需求排序。"
+      },
+      "prompts": {
+        "title": "用满您的 Prompts 额度",
+        "why": "您追踪的购买类问题越多，看到的货架和机会就越多。"
+      },
+      "competitors": {
+        "title": "补全您的竞争对手",
+        "why": "如果没有 AI 在您旁边点名的品牌，就无法衡量您的目标。"
+      },
+      "first_week": {
+        "title": "积累满一周的回答",
+        "why": "积累七天的回答后，趋势和与竞争对手的对比就会开放。"
+      },
+      "see_shelf": {
+        "title": "查看您在货架上的位置",
+        "why": "在一个页面中查看您位于哪些货架、其他货架上有谁以及原因。"
+      },
+      "shelf_product_pages": {
+        "title": "为 AI 改写五个商品页面",
+        "why": "被问得最多、但您不在货架上的商品：标题、特点、常见问题和商品数据。"
+      },
+      "shelf_feed_gaps": {
+        "title": "补上商品数据源中的缺口",
+        "why": "缺少 GTIN 或品牌等字段的商品，会被排除在 AI 购物货架之外。"
+      },
+      "shelf_product_post": {
+        "title": "发布一篇带商品卡片的文章",
+        "why": "一篇回答购买类问题的文章，并附上来自您商品目录的商品卡片。"
+      },
+      "shelf_category_guide": {
+        "title": "发布一份覆盖各品类的选购指南",
+        "why": "一份 AI 可以引用、并把您的各个品类相互链接起来的指南。"
+      },
+      "shelf_why_not": {
+        "title": "针对您缺席的货架处理“为什么不是您”",
+        "why": "对每个货架，找出上面的商品有而您的商品没有的东西：价格、评价、库存或名称。"
+      },
+      "shelf_agent": {
+        "title": "开启一个智能体来监控您的数据源",
+        "why": "它每周读取您的数据源，并为缺失字段和价格差距创建任务。"
+      },
+      "shelf_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您的货架占比、AI 访问和收入，与起点并排对照。"
+      },
+      "category_pages": {
+        "title": "为 AI 改写三个品类页面",
+        "why": "从 AI 搜索最多且有库存的品类开始。"
+      },
+      "category_guides": {
+        "title": "为两个没有指南的品类撰写选购指南",
+        "why": "没有您的指南，AI 就会引用竞争对手的。每份指南都链接到对应的品类页面。"
+      },
+      "category_bridges": {
+        "title": "把您的文章链接到品类页面",
+        "why": "这些文章能获得 AI 流量，却没有链接到真正促成销售的页面。"
+      },
+      "category_prompts": {
+        "title": "从您的品类页面追踪新问题",
+        "why": "每个品类页面的建议会显示您尚未衡量的需求。"
+      },
+      "category_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您在品类问题中的可见度，以及 AI 为这些问题带来的收入。"
+      },
+      "rival_close": {
+        "title": "从落后一位的 Prompts 开始",
+        "why": "了解 AI 为什么把对手排在前面，以及每个 Prompt 需要做的一处改动。"
+      },
+      "rival_compare": {
+        "title": "发布一个与您的对手对比的页面",
+        "why": "当人们拿您做对比时，AI 应该有您的页面可以引用，而不只是对方的。"
+      },
+      "rival_sources": {
+        "title": "登上 AI 为您的对手引用的来源",
+        "why": "AI 为您的对手引用、却没有为您引用的对比和榜单网站。"
+      },
+      "rival_agent": {
+        "title": "开启一个智能体来关注您的对手",
+        "why": "每周汇总对手的新页面和他们胜出的 Prompts。"
+      },
+      "rival_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您已赢下的 Prompts 以及剩余的差距。"
+      },
+      "compare_pages": {
+        "title": "撰写被问得最多的两个对比页面",
+        "why": "人们最常问 AI 的“选您还是选对方”的问题，在您自己的网站上给出回答。"
+      },
+      "compare_alternatives": {
+        "title": "发布一个替代品页面",
+        "why": "AI 会引用您竞争对手的替代品页面。也要有您自己的。"
+      },
+      "compare_schema": {
+        "title": "为您的价格和功能页面添加结构化数据",
+        "why": "让 AI 从您的网站而不是别处读取您的价格和功能。"
+      },
+      "compare_reviews": {
+        "title": "更新您在评价网站上的资料",
+        "why": "在对比中，AI 最常引用评价网站。"
+      },
+      "compare_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您在对比问题中的可见度，以及 AI 带来的演示申请。"
+      },
+      "lists_own": {
+        "title": "撰写您自己的“最佳工具”指南",
+        "why": "一份公正的对比指南，正是 AI 最常引用的页面类型。"
+      },
+      "lists_outreach": {
+        "title": "联系那些没有收录您的榜单",
+        "why": "AI 最常引用的榜单，以及该联系谁来争取上榜。"
+      },
+      "lists_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您上榜的榜单，以及 AI 带来的访问。"
+      },
+      "demand_bridges": {
+        "title": "把 AI 引流到的页面链接到您的演示页面",
+        "why": "大多数 AI 访问落在文章和文档上，而它们并不通向您的产品。"
+      },
+      "demand_landing": {
+        "title": "为 AI 访客撰写一个欢迎板块",
+        "why": "AI 引流到的页面顶部应先回答访客的问题，再引导他们继续。"
+      },
+      "demand_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "AI 访问带来的演示申请，与起点并排对照。"
+      },
+      "recommend_pages": {
+        "title": "改写被问得最多的三个服务页面",
+        "why": "价格区间、运作方式、常见问题以及由谁来做：AI 在推荐之前会查看的内容。"
+      },
+      "recommend_sources": {
+        "title": "让您的信息在 AI 读取的各个来源中保持一致",
+        "why": "AI 也会从其他网站读取您的地址、营业时间和服务。请确保它们一致。"
+      },
+      "recommend_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您在推荐类问题中的排名。"
+      },
+      "trust_mentions": {
+        "title": "查看负面提及的来源并加以回应",
+        "why": "AI 回答中的大多数负面语句来自少数几个来源。"
+      },
+      "trust_about": {
+        "title": "在“关于我们”和团队页面中加入专业背景",
+        "why": "AI 在回答信任类问题时，会查看服务背后是谁。"
+      },
+      "trust_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "AI 提及您时的正面程度。"
+      },
+      "consumer_rival_close": {
+        "title": "从落后一位的 Prompts 开始",
+        "why": "了解 AI 为什么把对手排在前面，以及每个 Prompt 需要做的一处改动。"
+      },
+      "consumer_rival_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您已赢下的 Prompts 以及剩余的差距。"
+      },
+      "best_posts": {
+        "title": "围绕您的主题撰写一篇“最佳应用”文章",
+        "why": "一份公正的、针对您的应用所做之事的最佳应用榜单，供 AI 引用。"
+      },
+      "best_store_copy": {
+        "title": "用 AI 被问到的内容更新您应用的功能页面",
+        "why": "用人们自己的说法写出他们问 AI 的那些功能。"
+      },
+      "best_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您上榜的榜单，以及 AI 带来的访问。"
+      },
+      "features_pages": {
+        "title": "为被问得最多的四项功能各写一个页面",
+        "why": "没有您的页面，AI 就会引用竞争对手的帮助页面。"
+      },
+      "features_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您在功能问题中的可见度。"
+      },
+      "alt_page": {
+        "title": "发布一个替代品与对比页面",
+        "why": "AI 会引用竞争对手自己的替代品页面。也要有您自己的。"
+      },
+      "alt_measure": {
+        "title": "在第 14 天衡量结果并分享",
+        "why": "您在替代品问题中的可见度。"
+      }
+    },
+    "actions": {
+      "track_topics": "添加主题",
+      "set_kpis": "设定您的 KPI",
+      "assign": "交给团队成员",
+      "connect_store": "连接您的商店",
+      "copy_snippet": "获取代码片段",
+      "connect_google": "连接 Google",
+      "connect_hubspot": "连接 HubSpot",
+      "see_integrations": "查看其他方式",
+      "add_prompts": "添加建议的 Prompts",
+      "review_first": "先审阅",
+      "add_prompts_count": "{count, plural, other {添加 # 个建议的 Prompts}}",
+      "add_competitors": "添加建议的竞争对手",
+      "choose": "选择",
+      "open_shelf": "打开货架",
+      "plan_report": "规划报告",
+      "open_in_editor": "在编辑器中打开",
+      "start_in_editor": "在编辑器中开始",
+      "agent": "交给智能体处理",
+      "agent_upgrade": "智能体：升级您的套餐",
+      "list_products": "列出商品",
+      "go_to_shelves": "前往货架",
+      "see_links": "查看链接",
+      "open_prompts": "打开 Prompts",
+      "see_sources": "查看来源",
+      "run_audit": "运行审计",
+      "see_lists": "查看榜单",
+      "see_pages": "查看页面",
+      "see_differences": "查看差异",
+      "open_sources": "打开来源"
+    },
+    "doneWhen": {
+      "topics": "达到 {min} 个主题时自动勾选",
+      "kpis": "保存一个 KPI 后自动勾选",
+      "catalog": "商品目录同步后自动勾选",
+      "snippet": "出现第一次 AI 访问时自动勾选",
+      "google": "两者都连接后自动勾选",
+      "hubspot": "HubSpot 连接后自动勾选",
+      "prompts_quota": "您的 Prompts 使用达到 {share}% 时自动勾选",
+      "competitors": "竞争对手达到 {min} 个时自动勾选",
+      "data_days": "第 {days} 天自动勾选",
+      "opened": "打开该页面后自动勾选",
+      "drafts": "{min, plural, other {# 个页面}}准备就绪或已发布时自动勾选",
+      "audit": "审计完成后自动勾选",
+      "agent_run": "智能体首次运行时自动勾选",
+      "prompts_added": "新增 Prompts 达到 {min} 个时自动勾选",
+      "day": "第 {day} 天打开报告时自动勾选"
+    },
+    "progress": {
+      "topics": "{value}/{target} 个主题",
+      "prompts_quota": "{value}/{target} 个 Prompts",
+      "competitors": "{value}/{target} 个竞争对手",
+      "data_days": "第 {value}/{target} 天",
+      "drafts": "{value}/{target} 个页面已就绪",
+      "prompts_added": "{value}/{target} 个新 Prompts"
+    },
+    "reasons": {
+      "shelf": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在挑选要买什么的人。",
+      "category": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在购买前先了解信息的人。",
+      "rival": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较品牌。",
+      "compare": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较工具或寻找替代品。",
+      "lists": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问最佳选择。",
+      "demand": "在您的 Prompts 背后的 AI 搜索中，有 {share}%是在了解信息的人：可以把这些访问转化为需求。",
+      "recommend": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问该选谁。",
+      "trust": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在查找评价。",
+      "consumer_rival": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较品牌。",
+      "best": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问最好的应用。",
+      "features": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在询问事物是如何运作的。",
+      "alt": "在您的 Prompts 背后的 AI 搜索中，有 {share}%在比较应用或寻找替代品。",
+      "default": "我们推荐的起点。等您的 Prompts 的搜索数据汇入后，我们会据此推荐。"
+    },
+    "page": {
+      "subtitle": "您的 14 天路线图。每一步都会根据您的数据自动勾选。",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "第 {day} 天 / 共 14 天",
+      "chooseTitle": "{brand} 的 14 天路线图",
+      "chooseTitleNoBrand": "您的 14 天路线图",
+      "chooseAbout": "前两个阶段对每个目标都相同：先设置，再收集一周的数据。之后的步骤随您的目标而定。我们会根据您的数据推荐一个。您可以随时更改，已完成的步骤会保留。",
+      "recommended": "推荐",
+      "alternative": "备选",
+      "startWith": "从这个目标开始",
+      "managersStart": "Playbook 由管理员或经理开始。下方：推荐目标的步骤，依据您的数据生成。",
+      "previewBelow": "下方：推荐目标的步骤，依据您的数据生成。您现在完成的设置步骤，会在开始后计入。",
+      "changeGoal": "更改目标",
+      "keptHint": "已完成的步骤会保留。",
+      "goalChanged": "目标已更改。已完成的步骤会保留。",
+      "changeFailed": "无法更改目标。请重试。",
+      "recommendedBecause": "我们推荐“{goal}”：",
+      "unassigned": "无人",
+      "assigneeLabel": "谁来做这一步",
+      "assignedTo": "已分配给 {name}",
+      "unassignDone": "这一步现在无人负责",
+      "assignFailed": "无法分配该步骤。请重试。",
+      "promptsAdded": "{count, plural, other {已添加 # 个 Prompts}}",
+      "promptsAddFailed": "无法添加 Prompts。请重试。",
+      "promptsNoneLeft": "这些建议已被添加或忽略。",
+      "connectAbout": "在这里连接。连接完成后，此步骤会自动完成。",
+      "started": "Playbook 已开始",
+      "startFailed": "无法开始该 Playbook。请重试。",
+      "doneCount": "已完成 {complete}/{total} 步",
+      "next": "下一步 · {owner}",
+      "goToNext": "前往下一步",
+      "allDone": "所有步骤均已完成。您的第 14 天报告可以开始规划了。",
+      "phase": "{n} · {name}",
+      "phaseShort": "阶段 {n}",
+      "phaseDone": "已完成",
+      "phaseCount": "已完成 {complete}/{total}",
+      "showDone": "显示 {count, plural, other {# 个已完成步骤}}",
+      "hideDone": "隐藏已完成步骤",
+      "minutes": "约 {count} 分钟",
+      "hours": "约 {count, plural, other {# 小时}}",
+      "waiting": "等待数据",
+      "later": "第一批成果之后",
+      "laterHint": "它排在第一批成果之后，但您现在就可以开始。",
+      "skipped": "已跳过",
+      "doneLabel": "已完成",
+      "skip": "暂时跳过",
+      "skipHint": "计为已完成。您可以随时恢复。",
+      "unskip": "恢复",
+      "skipFailed": "无法更改该步骤。请重试。",
+      "loadFailed": "无法读取该 Playbook。",
+      "retry": "重试",
+      "noBrand": "选择一个品牌即可查看其 Playbook。"
+    }
   }
 }

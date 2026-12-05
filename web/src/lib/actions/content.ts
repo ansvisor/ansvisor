@@ -168,6 +168,8 @@ export async function getOpportunities(
     /** Suggested on or after / before (ISO), CONTENT-002. */
     createdFrom?: string;
     createdTo?: string;
+    /** '1' leaves out new pages whose topic the site already has pages like (item 10). */
+    hideOnSite?: string;
     limit?: number;
     offset?: number;
     sort?: string;
@@ -199,6 +201,7 @@ export async function getOpportunities(
   if (filters?.source) params.set('source', filters.source);
   if (filters?.createdFrom) params.set('created_from', filters.createdFrom);
   if (filters?.createdTo) params.set('created_to', filters.createdTo);
+  if (filters?.hideOnSite) params.set('hide_on_site', filters.hideOnSite);
   if (filters?.limit) params.set('limit', String(filters.limit));
   if (filters?.offset) params.set('offset', String(filters.offset));
   if (filters?.sort) params.set('sort', filters.sort);

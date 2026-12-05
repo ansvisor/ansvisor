@@ -25,6 +25,7 @@ import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
+import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
 import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
@@ -46,7 +47,7 @@ import {
   useAnswersCell,
   type LoopCell,
 } from './today/today-parts';
-import { useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
+import { useTodayPart, useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
 
 /**
  * Which Today the brand gets: read-only after the plan or trial ended, its
@@ -78,6 +79,7 @@ function startFailed(): TodayStart {
     waiting: failed,
     setup: failed,
     standing: failed,
+    playbook: failed,
   };
 }
 
@@ -85,7 +87,7 @@ function startFailed(): TodayStart {
 const SUMMARY_ROW = 'grid gap-4 grid-cols-[repeat(auto-fit,minmax(min(100%,22rem),1fr))]';
 
 /**
- * Action Center › Today, the Action Center's first tab (mockup Main): the date, brand and when AI answers
+ * Action Center › Today, where the Action Center opens (mockup Main): the date, brand and when AI answers
  * last came in, with how many changes and things wait; the loop strip; a
  * summary row with Waiting for you and Where you stand side by side; then
  * Since yesterday and Today's focus across the page, with New area to
@@ -145,6 +147,10 @@ export function TodayPage() {
   }));
   // The normal day's parts, once the overview says it is one.
   const day = mode === 'normal' ? parts : null;
+  // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
+  // Finish setting up shows only when the playbook can't be read.
+  const playbookRead = useTodayPart(day?.playbook ?? null);
+  const setupInPlaybook = playbookRead.status !== 'failed';
   const standing = useTodayRead(day?.standing ?? null, () => day!.standing);
   const [firstDayVersion, setFirstDayVersion] = useState(0);
   const reloadFirstDay = useCallback(() => setFirstDayVersion((v) => v + 1), []);
@@ -298,7 +304,7 @@ export function TodayPage() {
         aside={
           mode === 'ended' ? (
             tEnded('readOnly')
-          ) : mode === 'normal' && setupReopen ? (
+          ) : mode === 'normal' && setupReopen && !setupInPlaybook ? (
             <button
               type="button"
               data-setup-reopen
@@ -342,6 +348,7 @@ export function TodayPage() {
           <EndedChatNote />
         </>
       )}
+      {brandId && day1 && <PlaybookTodayCard read={parts?.playbook ?? null} />}
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
@@ -366,6 +373,7 @@ export function TodayPage() {
             onSummary={onSince}
             onSignals={setSinceRead}
           />
+          <PlaybookTodayCard read={day?.playbook ?? null} />
           <FocusSection
             brandId={brandId}
             read={day?.focus ?? null}
@@ -374,14 +382,16 @@ export function TodayPage() {
             title={week ? tFocus('weekTitle') : undefined}
           />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
-          <SetupSection
-            brandId={brandId}
-            read={day?.setup ?? null}
-            brandName={brandName ?? null}
-            visit={visit}
-            onDone={setSetupDone}
-            onReopen={onSetupReopen}
-          />
+          {!setupInPlaybook && (
+            <SetupSection
+              brandId={brandId}
+              read={day?.setup ?? null}
+              brandName={brandName ?? null}
+              visit={visit}
+              onDone={setSetupDone}
+              onReopen={onSetupReopen}
+            />
+          )}
         </div>
       )}
     </div>

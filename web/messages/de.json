@@ -234,6 +234,33 @@
     "close": "Schließen",
     "failed": "Tarif konnte nicht beibehalten werden. Versuchen Sie es unter Einstellungen › Abrechnung erneut."
   },
+  "noCardTrial": {
+    "banner": "Kostenlose Testversion · noch {days, plural, one {# Tag} other {# Tage}} · {prompts} Prompts werden auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}} getrackt.",
+    "bannerWarn": "Ihre kostenlose Testversion endet in {days, plural, one {# Tag} other {# Tagen}} ({date}). Starten Sie Ihren Tarif, um weiter zu tracken.",
+    "bannerSaved": "Karte gespeichert · Starter beginnt am {date}. Bis dahin trackt die Testversion {prompts} Prompts.",
+    "askAdmin": "Wenden Sie sich an einen Admin Ihres Workspace, um den Tarif zu starten.",
+    "startPlan": "Tarif starten",
+    "dialogTitle": "Tarif starten",
+    "dialogBody": "Der Tarif beginnt heute und seine Limits werden sofort freigeschaltet. Ihre Marken, Prompts und Ergebnisse bleiben unverändert.",
+    "planLabel": "Tarif",
+    "planLimits": "{prompts} Prompts · {platforms} Plattformen",
+    "intervalLabel": "Abrechnungszeitraum",
+    "monthly": "Monatlich",
+    "yearly": "Jährlich",
+    "today": "Sie zahlen heute ${amount}.",
+    "todayOffer": "Sie zahlen heute ${amount}: Ihr erster Monat ist 50 % günstiger (danach ${full} pro Monat).",
+    "startNow": "{plan} starten · heute ${amount}",
+    "saveCard": "Nur Karte speichern: Starter beginnt, wenn die Testversion endet",
+    "working": "Einen Moment…",
+    "failed": "Etwas ist schiefgelaufen. Versuchen Sie es gleich noch einmal.",
+    "paymentFailed": "Die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter; versuchen Sie es mit einer anderen Karte.",
+    "limitHow": "Ihre kostenlose Testversion trackt bis zu {prompts} Prompts. Um diesen zu tracken, pausieren Sie einen Prompt, den Sie weniger brauchen, oder starten Sie Ihren Tarif noch heute.",
+    "result": {
+      "started": "Ihr Tarif hat begonnen. Seine Limits sind freigeschaltet.",
+      "saved": "Karte gespeichert. Starter beginnt, wenn Ihre Testversion endet.",
+      "payment_failed": "Ihre Karte wurde gespeichert, aber die Zahlung ist nicht durchgegangen. Ihre Testversion läuft weiter."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Ihr Workspace ist schreibgeschützt. Sie können sich umsehen; Hinzufügen, Ausführen und KI erfordern einen Tarif.",
@@ -501,7 +528,7 @@
       "savingPrompts": "Prompts werden gespeichert...",
       "tipsTitle": "Tipps zur Themenauswahl",
       "tip1Title": "Pro Thema werden 5 Prompts erstellt",
-      "tip1Body": "Sie können bis zu 10 Themen für insgesamt 50 Prompts auswählen. Weitere können jederzeit im Dashboard hinzugefügt werden.",
+      "tip1Body": "Sie können bis zu 10 Themen auswählen und dann die Prompts zum Tracken wählen.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere können jederzeit im Dashboard hinzugefügt werden.",
       "tip2Title": "Denken Sie wie Ihre Kunden",
       "tip2Body": "Verwenden Sie Begriffe, nach denen Ihre Zielgruppe suchen würde, wenn sie Produkte oder Dienstleistungen wie Ihre sucht.",
       "tip3Title": "Halten Sie es kurz",
@@ -563,7 +590,7 @@
     "managePlan": "Ihr Paket verwalten",
     "start": {
       "title": "Wie möchten Sie starten?",
-      "intro": "{trial, select, yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet.} other {Wählen Sie ein Paket und hinterlegen Sie eine Karte.}} Jederzeit kündbar. Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
+      "intro": "{trial, select, nocard {Für die kostenlose {days}-Tage-Testversion brauchen Sie keine Karte, und es wird nichts berechnet.} yes {Bei der kostenlosen {days}-Tage-Testversion hinterlegen Sie eine Karte und es wird bis zum Ablauf nichts berechnet. Jederzeit kündbar.} other {Wählen Sie einen Tarif und hinterlegen Sie eine Karte. Jederzeit kündbar.}} Richten Sie dann Ihre Marke ein und das Tracking beginnt.",
       "workspaceName": "Mein Workspace",
       "workspaceFailed": "Ihr Workspace konnte nicht eingerichtet werden. Bitte versuchen Sie es erneut."
     },
@@ -610,6 +637,11 @@
     "cardNote": "{both, select, yes {Kreditkarte für beides erforderlich.} other {Kreditkarte erforderlich.}}",
     "limitedOffer": "Befristetes Angebot",
     "trialUsed": "Die kostenlose Testversion dieses Workspaces wurde bereits genutzt. Kaufen Sie jetzt, um den Tarif zu starten.",
+    "noCardFree": "{days} Tage kostenlos, keine Karte nötig",
+    "noCardLimits": "Die Testversion trackt {prompts} Prompts auf {engines, select, aio {ChatGPT, Gemini und Google AI Overviews} other {ChatGPT und Gemini}}. Starten Sie {plan} jederzeit, um alles freizuschalten: {planPrompts} Prompts auf {platforms} Plattformen, {planBrands, plural, one {# Marke} other {# Marken}}.",
+    "noCardNote": "Für die kostenlose Testversion ist keine Karte nötig.",
+    "noCardTrustLine": "<part>Keine Karte nötig</part> · <part>Es wird nichts berechnet</part>",
+    "noCardWorkEmail": "Verwenden Sie Ihre geschäftliche E-Mail-Adresse, um die kostenlose Testversion ohne Karte zu starten.",
     "chooseHowToStart": "Wählen Sie, wie Sie starten möchten",
     "choosePlan": "Wählen Sie Ihren Tarif",
     "choice": {
@@ -788,6 +820,7 @@
     "settings": "Einstellungen",
     "analytics": "Analysen",
     "execution": "Ausführung",
+    "playbook": "Playbook",
     "today": "Heute",
     "actions": "Aktionen",
     "signals": "Signale",
@@ -1062,6 +1095,7 @@
     },
     "tabs": {
       "label": "Bereiche des Aktionszentrums",
+      "playbook": "Playbook",
       "review": "Prüfung erforderlich",
       "kpis": "KPIs",
       "actions": "Aktionen",
@@ -1104,6 +1138,15 @@
         "doneWeek": "{count} diese Woche",
         "noChange": "keine Änderung",
         "tomorrow": "Morgen"
+      },
+      "playbook": {
+        "title": "Ihr Playbook",
+        "progress": "{goal} · Tag {day} von 14 · {complete} von {total} Schritten erledigt",
+        "choose": "Empfohlenes Ziel: {goal}",
+        "chooseAbout": "Wählen Sie ein 14-Tage-Ziel und erhalten Sie einen Fahrplan, dessen Schritte sich anhand Ihrer Daten selbst abhaken.",
+        "who": "Meist erledigt von: {owner}",
+        "goToStep": "Zum Schritt",
+        "chooseGoal": "Ziel wählen"
       },
       "focus": {
         "title": "Heutiger Fokus",
@@ -5048,6 +5091,10 @@
     "readyAgents": {
       "name": "Einsatzbereite Agenten auslesen",
       "step": "Agenten ausgelesen"
+    },
+    "playbook": {
+      "name": "Playbook lesen",
+      "step": "Playbook lesen"
     },
     "today": {
       "name": "„Heute“ auslesen",
@@ -10829,6 +10876,7 @@
     "password": "Passwort",
     "forgotPassword": "Passwort vergessen?",
     "createAccount": "Konto erstellen",
+    "noCardNeeded": "Keine Kreditkarte zum Start nötig",
     "loggingIn": "Anmeldung läuft...",
     "signingUp": "Konto wird erstellt...",
     "emailPlaceholder": "name@unternehmen.de",
@@ -14880,7 +14928,9 @@
       "allImpacts": "Alle Auswirkungen",
       "allTypes": "Alle Typen",
       "allTopics": "Alle Themen",
-      "allSources": "Alle Quellen"
+      "allSources": "Alle Quellen",
+      "hideOnSite": "Themen meiner Website ausblenden",
+      "hideOnSiteHint": "Blendet neue Seiten aus, deren Thema Ihre Website bereits mit einer ähnlichen Seite abdeckt. „Das schreiben“ bietet weiterhin an, diese Seite zu erweitern."
     },
     "suggestedRange": {
       "label": "Vorgeschlagen",
@@ -19269,7 +19319,8 @@
       "europe": "Europa",
       "sourceLabel": "ChatGPT-Produktquelle:",
       "sourceUs": "OpenAI-Produktindex · über Shopify",
-      "sourceEurope": "Google Shopping · über Merchant Center"
+      "sourceEurope": "Google Shopping · über Merchant Center",
+      "outside": "Außerhalb der USA und Europas verfolgt Ansvisor die Produkte, die ChatGPT zeigt, aber es gibt dafür noch keine Produktquelle zum Verbinden: ChatGPT bezieht seine Produkte in den USA aus dem Index von OpenAI und in Europa aus Google Shopping."
     },
     "noBrandTitle": "Keine Marke ausgewählt",
     "noBrandDescription": "Wählen Sie eine Marke aus oder erstellen Sie eine, um Shopping-Card-Analysen dafür zu sehen.",
@@ -21990,7 +22041,7 @@
         "looksGood": "Sieht gut aus",
         "tipsTitle": "Tipps zur Themenauswahl",
         "tip1Title": "Pro Thema werden 5 Prompts erstellt",
-        "tip1Body": "Sie können bis zu 10 Themen für insgesamt 50 Prompts auswählen. Weitere können Sie jederzeit über das Dashboard hinzufügen.",
+        "tip1Body": "Sie können bis zu 10 Themen auswählen und dann die Prompts zum Tracken wählen.{limit, select, known { Ihr Tarif trackt bis zu {prompts} Prompts.} other {}} Weitere können Sie jederzeit über das Dashboard hinzufügen.",
         "tip2Title": "Denken Sie wie Ihre Kunden",
         "tip2Body": "Verwenden Sie Begriffe, nach denen Ihre Zielgruppe suchen würde, wenn sie nach Produkten oder Dienstleistungen wie Ihren sucht.",
         "tip3Title": "Fassen Sie sich kurz",
@@ -22731,5 +22782,449 @@
     "noFailures": "Keine Karte ist fehlgeschlagen.",
     "checks": "Manuell prüfen",
     "noChecks": "Keine Karte muss geprüft werden: Jede Karte hat genügend Fragen gefunden, die zu ihrer Website passen."
+  },
+  "playbooks": {
+    "results": {
+      "title": "Seit deinem Start",
+      "about": "Gemessen an deinen Daten seit Tag 1 deines Playbooks.",
+      "titleDay14": "Deine ersten 14 Tage",
+      "aboutDay14": "Was die 14 Tage deines Playbooks gebracht haben, gemessen an deinen Daten. Teile es über Berichte.",
+      "prompts": "Prompts verfolgt",
+      "fromTo": "{from} → {to}",
+      "pages": "Seiten fertig gemacht",
+      "agentRuns": "Agent-Läufe",
+      "audits": "Website-Audits"
+    },
+    "types": {
+      "ecommerce": "Onlineshop",
+      "b2b": "B2B",
+      "b2c": "Dienstleistung für Endkunden",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Einrichtung",
+        "about": "In jedem Playbook gleich: die Verbindungen und die Fragen zum Messen."
+      },
+      "data": {
+        "name": "Daten kommen herein",
+        "about": "KI-Antworten sammeln sich eine Woche lang an. Die ersten Erfolge können Sie schon jetzt angehen."
+      },
+      "win": {
+        "name": "Erste Erfolge",
+        "about": "Die erste echte Arbeit für Ihr Ziel. Jeder Schritt wird gemessen."
+      },
+      "grow": {
+        "name": "Wachsen und messen",
+        "about": "Machen Sie die Erfolge dauerhaft und messen Sie das Ergebnis an Tag 14."
+      }
+    },
+    "owners": {
+      "manager": "Manager",
+      "content": "Content-Team",
+      "tech": "Tech-Team",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "In die KI-Shopping-Regale kommen",
+        "about": "Wenn Menschen die KI fragen, was sie kaufen sollen, zeigt sie ein Regal mit Produkten. Bringen Sie Ihre Produkte dorthin."
+      },
+      "category": {
+        "name": "Die Kategoriefragen gewinnen",
+        "about": "Seien Sie der Shop, den die KI nennt, wenn nach einer Kategorie gefragt wird, nicht nach einem Produkt."
+      },
+      "rival": {
+        "name": "Ihren Rivalen schlagen",
+        "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
+      },
+      "compare": {
+        "name": "In Vergleichen herausstechen",
+        "about": "Seien Sie die Antwort, wenn Menschen die KI bitten, Sie mit anderen zu vergleichen oder Alternativen zu nennen."
+      },
+      "lists": {
+        "name": "In die „Beste“-Listen und Ratgeber kommen",
+        "about": "Die KI baut ihre „beste Tools“-Antworten aus Listen und Ratgebern. Seien Sie dabei."
+      },
+      "demand": {
+        "name": "KI-Besuche in Demos und Anmeldungen verwandeln",
+        "about": "Leiten Sie die Menschen, die die KI auf Ihre Website bringt, weiter zu Ihren Demo- und Anmeldeseiten."
+      },
+      "recommend": {
+        "name": "Bei Empfehlungsfragen an erster Stelle stehen",
+        "about": "Seien Sie die erste Wahl, die die KI nennt, wenn Menschen fragen, wen sie wählen sollen."
+      },
+      "trust": {
+        "name": "Ihre Vertrauenssignale stärken",
+        "about": "Sorgen Sie dafür, dass das, was die KI über Sie sagt, positiver wird, und zwar aus den Quellen, die sie liest."
+      },
+      "consumer_rival": {
+        "name": "Ihren Rivalen schlagen",
+        "about": "Schließen Sie die Lücke bei den Prompts, bei denen ein Mitbewerber knapp vor Ihnen liegt."
+      },
+      "best": {
+        "name": "In die „Beste App“-Listen kommen",
+        "about": "Seien Sie auf den Listen, die die KI liest, wenn Menschen nach der besten App für etwas fragen."
+      },
+      "features": {
+        "name": "Funktionsfragen mit Ihren Seiten beantworten",
+        "about": "Haben Sie für jede Funktion, nach der gefragt wird, eine Seite, die die KI zitieren kann."
+      },
+      "alt": {
+        "name": "Die Alternative zu einer Rival-App sein",
+        "about": "Seien Sie die Antwort, wenn Menschen die KI nach einer Alternative zu einem Mitbewerber fragen."
+      }
+    },
+    "goals": {
+      "shelf_share": "Ziel: Ihr Anteil an den KI-Shopping-Regalen",
+      "category_visibility": "Ziel: Ihre Sichtbarkeit bei Kategoriefragen",
+      "prompts_won": "Ziel: Prompts, die Sie gegen Ihren Rivalen gewinnen",
+      "comparison_visibility": "Ziel: Ihre Sichtbarkeit bei Vergleichsfragen",
+      "lists_present": "Ziel: die Listen, auf denen Sie stehen",
+      "ai_lead_rate": "Ziel: Demo-Anfragen aus KI-Besuchen",
+      "recommend_rank": "Ziel: Ihre Position bei Empfehlungsfragen",
+      "positive_share": "Ziel: wie positiv die KI Sie erwähnt",
+      "feature_visibility": "Ziel: Ihre Sichtbarkeit bei Funktionsfragen",
+      "alternative_visibility": "Ziel: Ihre Sichtbarkeit bei Alternativfragen"
+    },
+    "steps": {
+      "topics": {
+        "title": "Verfolgen Sie mindestens 3 Themen",
+        "why": "Themen gruppieren Ihre Prompts danach, wonach Menschen fragen, sodass Sie sehen, wo Sie führen und wo Sie fehlen."
+      },
+      "kpis": {
+        "title": "Legen Sie die KPIs fest, an denen Sie gemessen werden",
+        "why": "Entscheiden Sie vor Beginn der Arbeit, was als Erfolg zählt, damit jedes Ergebnis daran gemessen wird."
+      },
+      "feed": {
+        "title": "Produkte verbinden",
+        "why": "Regale, Produktideen und der Readiness-Score lesen Ihren Katalog."
+      },
+      "snippet": {
+        "title": "Das KI-Traffic-Snippet auf Ihrer Website einfügen",
+        "why": "Misst die Besuche von ChatGPT, Gemini und Perplexity und was daraus folgt."
+      },
+      "google": {
+        "title": "Search Console und Google Analytics verbinden",
+        "why": "Zeigt, welche Seiten über Suche und KI Ertrag bringen, damit Ihre Aktionen nach ihrem Nutzen gereiht werden."
+      },
+      "hubspot": {
+        "title": "Ihre Conversions verbinden",
+        "why": "Sobald Sie sehen, dass KI-Besucher eine Demo anfragen, werden Ihre Aktionen nach der Nachfrage gereiht, die sie bringen."
+      },
+      "prompts": {
+        "title": "Ihr Prompt-Kontingent füllen",
+        "why": "Je mehr Kauffragen Sie tracken, desto mehr Regale und Chancen sehen Sie."
+      },
+      "competitors": {
+        "title": "Ihre Mitbewerber vervollständigen",
+        "why": "Ohne die Marken, die die KI neben Ihnen nennt, lässt sich Ihr Ziel nicht messen."
+      },
+      "first_week": {
+        "title": "Erste volle Woche mit Antworten",
+        "why": "Nach sieben Tagen Antworten stehen Trends und Vergleiche mit Mitbewerbern zur Verfügung."
+      },
+      "see_shelf": {
+        "title": "Ihren Platz in den Regalen ansehen",
+        "why": "In welchen Regalen Sie stehen, wer in den anderen steht und warum, auf einer Seite."
+      },
+      "shelf_product_pages": {
+        "title": "Fünf Produktseiten für die KI überarbeiten",
+        "why": "Die Produkte, nach denen am meisten gefragt wird und bei denen Sie nicht im Regal stehen: Titel, Merkmale, FAQ und Produktdaten."
+      },
+      "shelf_feed_gaps": {
+        "title": "Lücken in Ihrem Produkt-Feed schließen",
+        "why": "Produkte, denen Felder wie GTIN oder Marke fehlen, fehlen in den KI-Shopping-Regalen."
+      },
+      "shelf_product_post": {
+        "title": "Einen Beitrag mit Produktkarten veröffentlichen",
+        "why": "Ein Beitrag, der eine Kauffrage beantwortet, mit Produktkarten aus Ihrem Katalog."
+      },
+      "shelf_category_guide": {
+        "title": "Einen Kaufratgeber über Ihre Kategorien veröffentlichen",
+        "why": "Ein Ratgeber, den die KI zitieren kann und der Ihre Kategorien miteinander verlinkt."
+      },
+      "shelf_why_not": {
+        "title": "„Warum nicht Sie“ für die fehlenden Regale umsetzen",
+        "why": "Für jedes Regal: was die dort gelisteten Produkte haben, das Ihre nicht haben: Preis, Bewertungen, Lagerbestand oder Name."
+      },
+      "shelf_agent": {
+        "title": "Einen Agenten einschalten, der Ihren Feed beobachtet",
+        "why": "Er liest Ihren Feed jede Woche und öffnet Aufgaben für fehlende Felder und Preislücken."
+      },
+      "shelf_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihr Regalanteil, KI-Besuche und Umsatz, neben dem Ausgangspunkt."
+      },
+      "category_pages": {
+        "title": "Drei Kategorieseiten für die KI überarbeiten",
+        "why": "Beginnen Sie mit den Kategorien, nach denen die KI am häufigsten gefragt wird und die auf Lager sind."
+      },
+      "category_guides": {
+        "title": "Kaufratgeber für zwei Kategorien ohne Ratgeber schreiben",
+        "why": "Ohne Ratgeber von Ihnen zitiert die KI den eines Mitbewerbers. Jeder Ratgeber verlinkt auf seine Kategorieseite."
+      },
+      "category_bridges": {
+        "title": "Ihre Beiträge mit Ihren Kategorieseiten verlinken",
+        "why": "Beiträge, die KI-Traffic bekommen, aber nicht auf die Seiten verlinken, die verkaufen."
+      },
+      "category_prompts": {
+        "title": "Neue Fragen aus Ihren Kategorieseiten tracken",
+        "why": "Vorschläge zu jeder Kategorieseite zeigen Nachfrage, die Sie noch nicht messen."
+      },
+      "category_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihre Sichtbarkeit bei Kategoriefragen und der Umsatz, den die KI dafür bringt."
+      },
+      "rival_close": {
+        "title": "Mit den Prompts beginnen, bei denen Sie einen Platz zurückliegen",
+        "why": "Lesen Sie, warum die KI Ihren Rivalen nennt, und die eine Änderung für jeden Prompt."
+      },
+      "rival_compare": {
+        "title": "Eine Vergleichsseite mit Ihrem Rivalen veröffentlichen",
+        "why": "Wenn Menschen Sie vergleichen, sollte die KI Ihre Seite zitieren können, nicht nur die des Rivalen."
+      },
+      "rival_sources": {
+        "title": "In die Quellen kommen, die die KI für Ihren Rivalen zitiert",
+        "why": "Die Vergleichs- und Listenseiten, die die KI für Ihren Rivalen nennt, aber nicht für Sie."
+      },
+      "rival_agent": {
+        "title": "Einen Agenten einschalten, der Ihren Rivalen beobachtet",
+        "why": "Eine wöchentliche Zusammenfassung der neuen Seiten Ihres Rivalen und der Prompts, die er gewinnt."
+      },
+      "rival_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Die Prompts, die Sie gewonnen haben, und die verbleibende Lücke."
+      },
+      "compare_pages": {
+        "title": "Ihre zwei meistgefragten Vergleichsseiten schreiben",
+        "why": "Die „Sie oder die anderen“-Fragen, die Menschen der KI am häufigsten stellen, beantwortet auf Ihrer eigenen Website."
+      },
+      "compare_alternatives": {
+        "title": "Eine Alternativen-Seite veröffentlichen",
+        "why": "Die KI zitiert die Alternativen-Seiten Ihrer Mitbewerber. Haben Sie eine eigene."
+      },
+      "compare_schema": {
+        "title": "Strukturierte Daten zu Ihren Preis- und Funktionsseiten hinzufügen",
+        "why": "Damit die KI Ihre Preise und Funktionen von Ihrer Website liest und nicht von anderen."
+      },
+      "compare_reviews": {
+        "title": "Ihre Profile auf Bewertungsseiten aktualisieren",
+        "why": "Die KI zitiert in Vergleichen am häufigsten Bewertungsseiten."
+      },
+      "compare_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihre Sichtbarkeit bei Vergleichsfragen und die Demos, die die KI bringt."
+      },
+      "lists_own": {
+        "title": "Ihren eigenen „Beste Tools“-Ratgeber schreiben",
+        "why": "Ein fairer Vergleichsratgeber ist die Art Seite, die die KI am häufigsten zitiert."
+      },
+      "lists_outreach": {
+        "title": "Die Listen anschreiben, die Sie auslassen",
+        "why": "Die Listen, die die KI am häufigsten zitiert, und wen Sie ansprechen, um dort aufgenommen zu werden."
+      },
+      "lists_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Die Listen, auf denen Sie stehen, und die Besuche, die die KI bringt."
+      },
+      "demand_bridges": {
+        "title": "Die Seiten, auf die die KI Menschen schickt, mit Ihrer Demo-Seite verlinken",
+        "why": "Die meisten KI-Besuche landen auf Beiträgen und Doku-Seiten, die nicht zu Ihrem Produkt führen."
+      },
+      "demand_landing": {
+        "title": "Einen Willkommensbereich für KI-Besucher schreiben",
+        "why": "Der Anfang der Seite, auf die die KI Menschen schickt, sollte ihre Frage beantworten und dann weiterführen."
+      },
+      "demand_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Demo-Anfragen aus KI-Besuchen, neben dem Ausgangspunkt."
+      },
+      "recommend_pages": {
+        "title": "Ihre drei meistgefragten Leistungsseiten überarbeiten",
+        "why": "Preisrahmen, Ablauf, FAQ und wer die Leistung erbringt: wonach die KI sucht, bevor sie empfiehlt."
+      },
+      "recommend_sources": {
+        "title": "Ihre Angaben in allen Quellen angleichen, die die KI liest",
+        "why": "Die KI liest Ihre Adresse, Öffnungszeiten und Leistungen auch auf anderen Websites. Sorgen Sie dafür, dass sie übereinstimmen."
+      },
+      "recommend_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihre Position bei Empfehlungsfragen."
+      },
+      "trust_mentions": {
+        "title": "Sehen, woher negative Erwähnungen kommen, und darauf antworten",
+        "why": "Die meisten negativen Sätze in KI-Antworten stammen aus wenigen Quellen."
+      },
+      "trust_about": {
+        "title": "Fachkompetenz auf Ihren Über-uns- und Team-Seiten ergänzen",
+        "why": "Die KI sucht bei Vertrauensfragen danach, wer hinter der Leistung steht."
+      },
+      "trust_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Wie positiv die KI Sie erwähnt."
+      },
+      "consumer_rival_close": {
+        "title": "Mit den Prompts beginnen, bei denen Sie einen Platz zurückliegen",
+        "why": "Lesen Sie, warum die KI Ihren Rivalen nennt, und die eine Änderung für jeden Prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Die Prompts, die Sie gewonnen haben, und die verbleibende Lücke."
+      },
+      "best_posts": {
+        "title": "Einen „Beste Apps“-Beitrag zu Ihrem Thema schreiben",
+        "why": "Eine faire Liste der besten Apps für das, was Ihre tut, die die KI zitieren kann."
+      },
+      "best_store_copy": {
+        "title": "Die Funktionsseite Ihrer App mit dem aktualisieren, wonach die KI gefragt wird",
+        "why": "Nennen Sie die Funktionen, nach denen Menschen die KI fragen, in ihren Worten."
+      },
+      "best_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Die Listen, auf denen Sie stehen, und die Besuche, die die KI bringt."
+      },
+      "features_pages": {
+        "title": "Für jede Ihrer vier meistgefragten Funktionen eine Seite schreiben",
+        "why": "Ohne eine Seite von Ihnen zitiert die KI die Hilfeseiten eines Mitbewerbers."
+      },
+      "features_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihre Sichtbarkeit bei Funktionsfragen."
+      },
+      "alt_page": {
+        "title": "Eine Alternativen- und Vergleichsseite veröffentlichen",
+        "why": "Die KI zitiert die eigenen Alternativen-Seiten Ihrer Mitbewerber. Haben Sie eine eigene."
+      },
+      "alt_measure": {
+        "title": "Das Ergebnis an Tag 14 messen und teilen",
+        "why": "Ihre Sichtbarkeit bei Alternativfragen."
+      }
+    },
+    "actions": {
+      "track_topics": "Themen hinzufügen",
+      "set_kpis": "KPIs festlegen",
+      "assign": "An ein Teammitglied übergeben",
+      "connect_store": "Shop verbinden",
+      "copy_snippet": "Snippet holen",
+      "connect_google": "Google verbinden",
+      "connect_hubspot": "HubSpot verbinden",
+      "see_integrations": "Andere Wege ansehen",
+      "add_prompts": "Vorgeschlagene Prompts hinzufügen",
+      "review_first": "Erst prüfen",
+      "add_prompts_count": "{count, plural, one {# vorgeschlagenen Prompt hinzufügen} other {# vorgeschlagene Prompts hinzufügen}}",
+      "add_competitors": "Vorgeschlagene Mitbewerber hinzufügen",
+      "choose": "Auswählen",
+      "open_shelf": "Regale öffnen",
+      "plan_report": "Bericht planen",
+      "open_in_editor": "Im Editor öffnen",
+      "start_in_editor": "Im Editor starten",
+      "agent": "Von einem Agenten erledigen lassen",
+      "agent_upgrade": "Agenten: Tarif upgraden",
+      "list_products": "Produkte auflisten",
+      "go_to_shelves": "Zu den Regalen",
+      "see_links": "Links ansehen",
+      "open_prompts": "Prompts öffnen",
+      "see_sources": "Quellen ansehen",
+      "run_audit": "Audit starten",
+      "see_lists": "Listen ansehen",
+      "see_pages": "Seiten ansehen",
+      "see_differences": "Unterschiede ansehen",
+      "open_sources": "Quellen öffnen"
+    },
+    "doneWhen": {
+      "topics": "Wird automatisch abgehakt bei {min} Themen",
+      "kpis": "Wird automatisch abgehakt, sobald ein KPI gespeichert ist",
+      "catalog": "Wird automatisch abgehakt, sobald Ihr Katalog synchronisiert ist",
+      "snippet": "Wird automatisch abgehakt beim ersten KI-Besuch",
+      "google": "Wird automatisch abgehakt, sobald beide verbunden sind",
+      "hubspot": "Wird automatisch abgehakt, sobald HubSpot verbunden ist",
+      "prompts_quota": "Wird automatisch abgehakt, sobald {share}% Ihrer Prompts genutzt werden",
+      "competitors": "Wird automatisch abgehakt bei {min} Mitbewerbern",
+      "data_days": "Wird automatisch abgehakt an Tag {days}",
+      "opened": "Wird automatisch abgehakt, sobald Sie die Seite öffnen",
+      "drafts": "Wird automatisch abgehakt, wenn {min, plural, one {die Seite fertig ist} other {# Seiten fertig sind}} oder veröffentlicht {min, plural, one {ist} other {sind}}",
+      "audit": "Wird automatisch abgehakt, sobald ein Audit abgeschlossen ist",
+      "agent_run": "Wird automatisch abgehakt beim ersten Lauf des Agenten",
+      "prompts_added": "Wird automatisch abgehakt bei {min} neuen Prompts",
+      "day": "Wird automatisch abgehakt, wenn Sie den Bericht an Tag {day} öffnen"
+    },
+    "progress": {
+      "topics": "{value} von {target} Themen",
+      "prompts_quota": "{value} von {target} Prompts",
+      "competitors": "{value} von {target} Mitbewerbern",
+      "data_days": "Tag {value} von {target}",
+      "drafts": "{value} von {target} Seiten fertig",
+      "prompts_added": "{value} von {target} neuen Prompts"
+    },
+    "reasons": {
+      "shelf": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich für einen Kauf entscheiden.",
+      "category": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich vor dem Kauf informieren.",
+      "rival": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Marken.",
+      "compare": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Tools oder fragen nach Alternativen.",
+      "lists": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach den besten Optionen.",
+      "demand": "{share} % der KI-Suchen hinter Ihren Prompts sind Menschen, die sich informieren: Besuche, die Sie in Nachfrage verwandeln können.",
+      "recommend": "{share} % der KI-Suchen hinter Ihren Prompts fragen, wen sie wählen sollen.",
+      "trust": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach Bewertungen.",
+      "consumer_rival": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Marken.",
+      "best": "{share} % der KI-Suchen hinter Ihren Prompts fragen nach den besten Apps.",
+      "features": "{share} % der KI-Suchen hinter Ihren Prompts fragen, wie etwas funktioniert.",
+      "alt": "{share} % der KI-Suchen hinter Ihren Prompts vergleichen Apps oder fragen nach Alternativen.",
+      "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
+    },
+    "page": {
+      "subtitle": "Ihr 14-Tage-Fahrplan. Jeder Schritt wird anhand Ihrer Daten automatisch abgehakt.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Tag {day} von 14",
+      "chooseTitle": "Ein 14-Tage-Fahrplan für {brand}",
+      "chooseTitleNoBrand": "Ihr 14-Tage-Fahrplan",
+      "chooseAbout": "Die ersten beiden Phasen sind für jedes Ziel gleich: Einrichtung, dann eine Woche Daten. Danach richten sich die Schritte nach Ihrem Ziel. Wir empfehlen eines anhand Ihrer Daten. Sie können es jederzeit ändern, erledigte Schritte bleiben erhalten.",
+      "recommended": "Empfohlen",
+      "alternative": "Alternative",
+      "startWith": "Mit diesem Ziel starten",
+      "managersStart": "Ein Admin oder Manager startet das Playbook. Unten: die Schritte des empfohlenen Ziels, wie Ihre Daten sie ergeben.",
+      "previewBelow": "Unten: die Schritte des empfohlenen Ziels, wie Ihre Daten sie ergeben. Einrichtungsschritte, die Sie jetzt abschließen, zählen nach dem Start mit.",
+      "changeGoal": "Ziel ändern",
+      "keptHint": "Erledigte Schritte bleiben erhalten.",
+      "goalChanged": "Ziel geändert. Erledigte Schritte bleiben erhalten.",
+      "changeFailed": "Das Ziel konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "recommendedBecause": "Wir empfehlen „{goal}“:",
+      "unassigned": "Niemand",
+      "assigneeLabel": "Wer diesen Schritt übernimmt",
+      "assignedTo": "Zugewiesen an {name}",
+      "unassignDone": "Niemand hat diesen Schritt mehr",
+      "assignFailed": "Der Schritt konnte nicht zugewiesen werden. Versuchen Sie es erneut.",
+      "promptsAdded": "{count, plural, one {# Prompt hinzugefügt} other {# Prompts hinzugefügt}}",
+      "promptsAddFailed": "Die Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
+      "promptsNoneLeft": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen.",
+      "connectAbout": "Hier verbinden. Der Schritt hakt sich selbst ab, sobald die Verbindung steht.",
+      "started": "Playbook gestartet",
+      "startFailed": "Das Playbook konnte nicht gestartet werden. Versuchen Sie es erneut.",
+      "doneCount": "{complete} von {total} Schritten erledigt",
+      "next": "Nächster Schritt · {owner}",
+      "goToNext": "Zum nächsten Schritt",
+      "allDone": "Alle Schritte sind erledigt. Ihr Bericht für Tag 14 kann geplant werden.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Phase {n}",
+      "phaseDone": "Erledigt",
+      "phaseCount": "{complete} von {total} erledigt",
+      "showDone": "{count, plural, one {# erledigten Schritt} other {# erledigte Schritte}} anzeigen",
+      "hideDone": "Erledigte Schritte ausblenden",
+      "minutes": "~{count} Min.",
+      "hours": "~{count, plural, one {# Std.} other {# Std.}}",
+      "waiting": "Warten auf Daten",
+      "later": "Nach den ersten Erfolgen",
+      "laterHint": "Er kommt nach den ersten Erfolgen an die Reihe, Sie können ihn aber jetzt starten.",
+      "skipped": "Übersprungen",
+      "doneLabel": "Erledigt",
+      "skip": "Vorerst überspringen",
+      "skipHint": "Zählt als erledigt. Sie können ihn zurückholen.",
+      "unskip": "Zurückholen",
+      "skipFailed": "Der Schritt konnte nicht geändert werden. Versuchen Sie es erneut.",
+      "loadFailed": "Das Playbook konnte nicht gelesen werden.",
+      "retry": "Erneut versuchen",
+      "noBrand": "Wählen Sie eine Marke, um ihr Playbook zu sehen."
+    }
   }
 }

@@ -167,6 +167,9 @@ vi.mock('@/lib/mcp/signal-page', async (importOriginal) =>
 vi.mock('@/lib/mcp/today-reads', async (importOriginal) =>
   tracked.all('mcp/today-reads', await importOriginal<Record<string, unknown>>()),
 );
+vi.mock('@/lib/mcp/playbook-reads', async (importOriginal) =>
+  tracked.all('mcp/playbook-reads', await importOriginal<Record<string, unknown>>()),
+);
 vi.mock('@/lib/mcp/agent-reads', async (importOriginal) =>
   tracked.all('mcp/agent-reads', await importOriginal<Record<string, unknown>>()),
 );

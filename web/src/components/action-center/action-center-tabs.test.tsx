@@ -4,7 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../messages/en.json';
 
-/** The Action Center's tabs: Today, Actions, Signals, Agents and History. */
+/** The Action Center's tabs: Playbook, Today, Actions, Signals, Agents and History. */
 
 (
   globalThis as typeof globalThis & {
@@ -95,12 +95,13 @@ function stubAgents(waiting: number, others = 0) {
 const current = () => container.querySelector('nav a[aria-current="page"]')?.textContent;
 
 describe('ActionCenterTabs', () => {
-  it('are Today, Actions, Signals, Agents and History with the new Chat on, Needs review on none', async () => {
+  it('are Playbook, Today, Actions, Signals, Agents and History with the new Chat on, Needs review on none', async () => {
     stubAgents(0);
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'Agents', 'History']);
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']);
     const hrefs = [...container.querySelectorAll('nav a')].map((a) => a.getAttribute('href'));
     expect(hrefs).toEqual([
+      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
       '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',
@@ -114,7 +115,7 @@ describe('ActionCenterTabs', () => {
   it('leave Agents out without the new Chat, and read no agent runs', async () => {
     const fetch = stubAgents(1);
     await render({ chatAgentic: false });
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'History']);
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -122,13 +123,13 @@ describe('ActionCenterTabs', () => {
     planHasAgents = false;
     stubAgents(1);
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'History']);
   });
 
   it('leave Agents out when its section is off the person’s menu (menu access), the rest stays', async () => {
     stubAgents(1);
     await render({ chatAgentic: true, hidden: ['agents', 'insights'] });
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'History']);
   });
 
   it('count the agents whose run waits on the person, and nothing beside Actions or Signals', async () => {
@@ -137,8 +138,8 @@ describe('ActionCenterTabs', () => {
     expect(fetch).toHaveBeenCalledWith('/api/chat/agents?view=mine', { cache: 'no-store' });
     // Owner's feedback (14 Nov): a number beside Actions or Signals that differed
     // from their lists read as wrong; the menu's dots say what is new or waiting.
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'Agents1', 'History']);
-    for (const key of ['actions', 'signals', 'today', 'history']) {
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents1', 'History']);
+    for (const key of ['playbook', 'actions', 'signals', 'today', 'history']) {
       expect(container.querySelector(`[data-count="${key}"]`), key).toBeNull();
     }
     // A plain number, as in the mockup: no colour of its own beside the menu's dots.
@@ -153,7 +154,7 @@ describe('ActionCenterTabs', () => {
       vi.fn(async () => ({ ok: false, json: async () => ({ ok: false }) })),
     );
     await render({ chatAgentic: true });
-    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'Agents', 'History']);
+    expect(tabs()).toEqual(['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']);
   });
 
   it('keep the count’s room from the first paint, so the row doesn’t move when it arrives', async () => {
@@ -165,9 +166,10 @@ describe('ActionCenterTabs', () => {
     expect(room.className).toMatch(/(^|\s)absolute(\s|$)/);
   });
 
-  it('mark the tab of the page shown: Today, Agents under its pages, and History on KPIs', async () => {
+  it('mark the tab of the page shown: Playbook, Today, Agents under its pages, and History on KPIs', async () => {
     stubAgents(0);
     for (const [path, tab] of [
+      ['/dashboard/action-center/playbook', 'Playbook'],
       ['/dashboard/action-center/today', 'Today'],
       ['/dashboard/agents/new', 'Agents'],
       ['/dashboard/action-center/history', 'History'],

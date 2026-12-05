@@ -1,0 +1,210 @@
+/** Concrete tasks' words in Japanese (en.js has the keys). */
+export default {
+  'quote.open': '「',
+  'quote.close': '」',
+  'list.separator': '、',
+  'list.last': 'と',
+  'subject.more': { other: '{q}と関連Prompt {n}件' },
+  'engines.any': 'AI',
+  on: '（{platforms}）',
+  answers: '{q}に対するAIの回答{on}',
+
+  'analyze_competitor_visibility.title':
+    '{subject}で{competitor}が自社より先に挙げられている回答を確認する',
+  'analyze_competitor_visibility.how.open': '{q}に対するAIの回答{on}を開く',
+  'analyze_competitor_visibility.how.mark':
+    '{competitor}が挙げられ、自社が挙げられていない回答に印を付ける',
+  'analyze_competitor_visibility.how.pages': '{competitor}と並んで引用されているページをメモする',
+  'analyze_competitor_visibility.doneWhen':
+    '{q}に対する回答のうち、{competitor}が挙げられ自社が挙げられていないものを一覧にできる。',
+
+  'analyze_ai_responses.title': '{subject}に対する{engines}の回答を読む',
+  'analyze_ai_responses.how.open': '{q}に対する各回答{on}を開く',
+  'analyze_ai_responses.how.brands': '各回答が挙げているブランドを順番どおりにメモする',
+  'analyze_ai_responses.how.pages': '各回答が引用しているページをメモする',
+  'analyze_ai_responses.doneWhen':
+    '{q}に対する各回答が誰を挙げ、どのページを引用しているかを把握している。',
+
+  'analyze_competitor_content.title.rivalPage':
+    '{q}について、{competitor}の引用されたページ{rivalPage}と自社のページを比較する',
+  'analyze_competitor_content.title':
+    '{competitor}が{q}について公開している内容と自社のページを比較する',
+  'analyze_competitor_content.how.openRivalPage': '{url}を開く',
+  'analyze_competitor_content.how.openCited':
+    '{q}でAIが{competitor}について引用しているページを開く',
+  'analyze_competitor_content.how.list':
+    'そのページが答えていて自社のページが答えていない内容を書き出す（事実、比較、価格、FAQ）',
+  'analyze_competitor_content.how.keep': '自社のページに加える価値のある3つのポイントを残す',
+  'analyze_competitor_content.doneWhen':
+    '{competitor}が扱っていて自社のページが扱っていないポイントが3つ揃っている。',
+
+  'analyze_citations.title': '{subject}でAIが引用しているページを一覧にする{cited}',
+  'analyze_citations.how.open': '{subject}に対する回答の引用元を開く',
+  'analyze_citations.how.whose':
+    '引用されたページが自社のものか、競合のものか、第三者のものかをメモする',
+  'analyze_citations.how.top': '最も多く引用されているページの内容をメモする',
+  'analyze_citations.doneWhen':
+    'どのページが引用され、誰のものか、自社のページが含まれているかを把握している。',
+
+  'identify_content_gaps.title.page': '{subject}に答えるために{page}に足りないものを見つける',
+  'identify_content_gaps.title': '{subject}に答えるためにサイトに足りないものを見つける',
+  'identify_content_gaps.how.ask': '購入者の立場で{q}を問い、その中に含まれる疑問をメモする',
+  'identify_content_gaps.how.check.page': 'そのうち{page}が答えているものを確認する',
+  'identify_content_gaps.how.check': 'そのうち自社のページが答えているものを確認する',
+  'identify_content_gaps.how.list': 'サイト内のどのページもまだ答えていないものを書き出す',
+  'identify_content_gaps.doneWhen':
+    '{q}に含まれる疑問のうち、サイトが答えていないものの短いリストがある。',
+
+  'optimize_content.pageOnly.title': 'AIが引用できるように{page}を更新する',
+  'optimize_content.pageOnly.how.open': '{url}を開く',
+  'optimize_content.pageOnly.how.answer': 'ページの主な問いに対する2文の直接的な回答を冒頭に置く',
+  'optimize_content.pageOnly.how.faq': '購入者がよく尋ねる質問で短いFAQを追加する',
+  'optimize_content.pageOnly.how.publish': '変更を公開する',
+  'optimize_content.pageOnly.doneWhen': '{page}が直接的な回答で始まり、FAQが公開されている。',
+  'optimize_content.title.page': '{subject}に答えるよう{page}を更新する',
+  'optimize_content.title': '{subject}に答えるべきページを更新する',
+  'optimize_content.how.answer': 'ページの最初の段落に{q}への直接的な回答を追加する',
+  'optimize_content.how.faq':
+    '引用されているページにあり自社のページにない事実を、短いFAQとして追加する',
+  'optimize_content.how.compare': '{competitor}と比べた自社の違いをはっきり書く',
+  'optimize_content.how.publish': '変更を公開する',
+  'optimize_content.doneWhen.page': '{page}が最初の段落で{q}に答えており、変更が公開されている。',
+  'optimize_content.doneWhen': 'ページが最初の段落で{q}に答えており、変更が公開されている。',
+
+  'refresh_content.title.subject': '{subject}に向けて{page}を刷新する',
+  'refresh_content.title': '{page}を刷新する',
+  'refresh_content.how.open': '{url}を開く',
+  'refresh_content.how.facts': '古くなった事実、価格、日付を更新する',
+  'refresh_content.how.answer': '{q}への直接的な回答を追加する',
+  'refresh_content.how.changes': '公開後に変わった点を追加する',
+  'refresh_content.how.publish': '新しい「更新日」を付けて公開する',
+  'refresh_content.doneWhen': '{page}に今年の事実と新しい「更新日」が表示されている。',
+
+  'create_content_brief.title.work': '{work}の構成案を作る',
+  'create_content_brief.title': '{subject}に答える新しいページの構成案を作る',
+  'create_content_brief.how.prompt': '最初に、答えるPromptを明記する：{q}',
+  'create_content_brief.how.questions':
+    'AIの回答と引用されているページから、答えるべき質問を書き出す',
+  'create_content_brief.how.competitor':
+    '{competitor}のページが扱っている内容をメモし、それ以上に充実させる',
+  'create_content_brief.how.beat': '上回るべきページをメモする',
+  'create_content_brief.doneWhen':
+    '構成案に、Prompt、答えるべき質問、上回るべきページが明記されている。',
+
+  'create_content_draft.title.work': '{work}の下書きを書く',
+  'create_content_draft.title': '{subject}に答える新しいページの下書きを書く',
+  'create_content_draft.how.brief': '構成案に沿って書く',
+  'create_content_draft.how.answer': '最初の段落で{q}に答える',
+  'create_content_draft.how.faq': '関連する質問について短いFAQを追加する',
+  'create_content_draft.doneWhen':
+    '下書きが最初の段落で{q}に答えており、公開できる状態になっている。',
+
+  'strengthen_entity_content.title': '{subject}で提供しているものをページで明確に伝える',
+  'strengthen_entity_content.where': '会社概要ページと製品ページ',
+  'strengthen_entity_content.how.check':
+    '会社概要ページと製品ページが、{q}で提供しているものをどう説明しているか確認する',
+  'strengthen_entity_content.how.same': 'すべてのページで同じブランド名、カテゴリー、主張を使う',
+  'strengthen_entity_content.how.facts':
+    'AIの回答が他社について繰り返し、自社については省いている事実を追加する',
+  'strengthen_entity_content.doneWhen':
+    '会社概要ページと製品ページが、{q}で提供しているものを同じ言葉で示している。',
+
+  'add_internal_links.title': '関連ページから{page}へリンクする',
+  'add_internal_links.how.find.subject': '{subject}に関する自社ページを2〜3件見つける',
+  'add_internal_links.how.find': '同じテーマの自社ページを2〜3件見つける',
+  'add_internal_links.how.link':
+    'それぞれに、何に答えるページかがわかる言葉で{page}へのリンクを追加する',
+  'add_internal_links.doneWhen': '少なくとも2つの関連ページが{page}にリンクしている。',
+
+  'publish_content.title.page': '{page}の更新を公開する',
+  'publish_content.title.work': '{work}を公開する',
+  'publish_content.title': '{subject}に答えるページを公開する',
+  'publish_content.how.publish': '変更を公開する',
+  'publish_content.how.check': '公開中のページを開き、新しいテキストがあることを確認する',
+  'publish_content.doneWhen.page': '{page}に新しいテキストが公開されている。',
+  'publish_content.doneWhen': '新しいページが公開されている。',
+
+  'validate_ai_visibility.title': '{subject}で{engines}が自社を挙げているか確認する',
+  'validate_ai_visibility.how.open': '次回以降の実行後に、{q}に対する回答を開く',
+  'validate_ai_visibility.how.note': '現在どのプラットフォームで自社が挙げられているかメモする',
+  'validate_ai_visibility.doneWhen':
+    '{q}に対して自社を挙げる回答が、アクション開始時より増えている。',
+
+  'validate_competitive_gap.title': '{subject}での{competitor}との差を確認する',
+  'validate_competitive_gap.how.open': '次回以降の実行後に、{q}に対する回答を開く',
+  'validate_competitive_gap.how.count':
+    '{competitor}を挙げている回答と、自社を挙げている回答を数える',
+  'validate_competitive_gap.doneWhen':
+    '{q}に対する回答で、自社が{competitor}と同じ数だけ挙げられている。',
+
+  'validate_platform_visibility.title.subject': '{subject}で{platform}が自社を挙げているか確認する',
+  'validate_platform_visibility.title': '{platform}が再び自社を挙げているか確認する',
+  'validate_platform_visibility.where.subject': '{q}に対する{platform}の回答',
+  'validate_platform_visibility.how.open': '次回以降の実行後に、{platform}の回答を開く',
+  'validate_platform_visibility.how.note': '自社が挙げられているかメモする',
+  'validate_platform_visibility.doneWhen.subject':
+    '{platform}が{q}で、低下前と同じ頻度で自社を挙げている。',
+  'validate_platform_visibility.doneWhen': '{platform}が低下前と同じ頻度で自社を挙げている。',
+
+  'validate_citations.title': '{subject}でAIが{page}を引用しているか確認する',
+  'validate_citations.how.open': '次回以降の実行後に、{subject}に対する回答の引用元を開く',
+  'validate_citations.how.look': '{page}を探す',
+  'validate_citations.doneWhen': '{q}に対する回答の少なくとも1つが{page}を引用している。',
+
+  'validate_mentions.title': '{subject}に対する回答で再び自社が挙げられているか確認する',
+  'validate_mentions.how.open': '次回以降の実行後に、{q}に対する回答を開く',
+  'validate_mentions.how.note': '自社が挙げられているかメモする',
+  'validate_mentions.doneWhen': '{q}に対する回答で再び自社が挙げられている。',
+
+  'measure_action_outcome.title': '{subject}での成果を測定する',
+  'measure_action_outcome.how.wait': '変更後、2週間分の実行を待つ',
+  'measure_action_outcome.how.compare': 'これらのPromptでの可視性を、アクション開始時と比較する',
+  'measure_action_outcome.doneWhen': 'これらのPromptでの可視性が、アクション開始時より高い。',
+
+  'analyze_prompt_gap.title': '{subject}に対する回答に自社が出てこない理由を確認する',
+  'analyze_prompt_gap.how.open': '{q}に対する回答{on}を開く',
+  'analyze_prompt_gap.how.note': '自社の代わりに挙げられているブランドとページをメモする',
+  'analyze_prompt_gap.doneWhen':
+    '{q}に対する回答が自社の代わりに誰を挙げ、どのページを引用しているかを把握している。',
+
+  'map_prompts_to_content.title': '{subject}に答えるページを選ぶ',
+  'map_prompts_to_content.how.search': '{q}に関するページをサイト内で探す',
+  'map_prompts_to_content.how.pick': '質問に最も近いページを選ぶか、合うページがないことをメモする',
+  'map_prompts_to_content.doneWhen':
+    '{q}に答えるページが1つ選ばれているか、新しいページが必要だとわかっている。',
+
+  'analyze_visibility_change.title': '{subject}に対する回答で何が変わったかを確認する',
+  'analyze_visibility_change.how.compare': '{q}に対する今週の回答を先週の回答と比較する',
+  'analyze_visibility_change.how.note':
+    '追加されたもの・外れたもの、現在引用されているページをメモする',
+  'analyze_visibility_change.doneWhen': '{q}に対する回答で何が、なぜ変わったかを説明できる。',
+
+  'analyze_mention_context.title': '{subject}に対する回答のうち、自社を挙げなくなったものを読む',
+  'analyze_mention_context.how.open': '{q}に対する回答{on}を開く',
+  'analyze_mention_context.how.note':
+    '自社の代わりに挙げられている相手と、引用されているページをメモする',
+  'analyze_mention_context.doneWhen':
+    '{q}に対する回答が自社の代わりに誰を挙げているかを把握している。',
+
+  'analyze_platform_gap.title.subject': '{subject}で{platform}が自社を挙げなくなった理由を確認する',
+  'analyze_platform_gap.title': '{platform}が自社を挙げなくなった箇所を確認する',
+  'analyze_platform_gap.where.subject': '{q}に対する{platform}の回答',
+  'analyze_platform_gap.how.open.subject': '{q}に対する{platform}の回答を開く',
+  'analyze_platform_gap.how.open': '{platform}の回答を開く',
+  'analyze_platform_gap.how.compare': 'まだ自社を挙げている別のプラットフォームの回答と比較する',
+  'analyze_platform_gap.how.pages': 'それぞれが引用しているページをメモする',
+  'analyze_platform_gap.doneWhen':
+    '{platform}が自社のページの代わりにどのページを引用しているかを把握している。',
+
+  'identify_target_pages.title.page': '{subject}で勝っているページが{page}であることを確認する',
+  'identify_target_pages.title': '{subject}で勝っている自社ページを見つける',
+  'identify_target_pages.how.open': '{subject}に対する回答の引用元を開く',
+  'identify_target_pages.how.find':
+    '自社ページのうち引用されているもの、または引用に最も近いものを見つける',
+  'identify_target_pages.doneWhen': '{q}に向けて強化する1ページが決まっている。',
+
+  'analyze_winning_pages.title': '{subject}でAIが引用しているページの共通点を確認する',
+  'analyze_winning_pages.how.open': '{subject}に対する回答で引用されているページを開く',
+  'analyze_winning_pages.how.note': '共通点をメモする（直接的な回答、リスト、表、日付など）',
+  'analyze_winning_pages.doneWhen': '引用されているページに共通する2〜3の要素がわかっている。',
+};

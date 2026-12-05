@@ -20,11 +20,17 @@ import { cn } from '@/lib/utils';
 
 /**
  * The sign-up form, top to bottom (the approved mockup, 2026-11-30): Google
- * and GitHub, "or", the e-mail form with Create account last, then the
- * terms. The language is picked with the page's language button
+ * and GitHub, "or", the e-mail form with Create account last, "No credit card
+ * needed to start" while the free trial starts without one (2026-12-04), then
+ * the terms. The language is picked with the page's language button
  * (AuthShell), no longer in the form.
  */
-export function SignUpForm() {
+export function SignUpForm({
+  noCardNeeded = false,
+}: {
+  /** The free trial starts without a card here (cloud, NO_CARD_TRIAL on). */
+  noCardNeeded?: boolean;
+}) {
   const t = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -161,6 +167,16 @@ export function SignUpForm() {
           )}
         </Button>
       </form>
+
+      {noCardNeeded && (
+        <p
+          data-slot="no-card-needed"
+          className="flex items-center justify-center gap-1.5 text-[13px] font-medium"
+        >
+          <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          {t('noCardNeeded')}
+        </p>
+      )}
 
       <p className="text-balance text-center text-[13px] text-muted-foreground">
         {t('termsAgreement')}{' '}

@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { PLANS, firstMonthOfferOn } from '@/config/plans';
+import { firstMonthPrice } from '@/lib/billing/plan-purchase';
 import { cn } from '@/lib/utils';
 
 /** Opens the start-plan dialog from anywhere on the page (a limit's window, say). */
@@ -25,7 +26,15 @@ type StartInterval = 'month' | 'year';
 export function chargeToday(planId: StartPlan, interval: StartInterval): number {
   const { pricing } = PLANS[planId];
   const full = interval === 'year' ? (pricing?.annual ?? 0) : (pricing?.monthly ?? 0);
-  return interval === 'month' && firstMonthOfferOn() ? Math.round(full / 2) : full;
+  return interval === 'month' && firstMonthOfferOn() ? firstMonthPrice(full) : full;
+}
+
+/** Dollars after the messages' "$": whole dollars bare, anything else to the cent. */
+export function dollars(value: number): string {
+  return value.toLocaleString('en-US', {
+    minimumFractionDigits: Number.isInteger(value) ? 0 : 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 /**
@@ -71,7 +80,7 @@ export function StartPlanDialog({
 
   const plans: StartPlan[] = ['starter', 'growth'];
   const intervals: StartInterval[] = ['month', 'year'];
-  const amount = chargeToday(planId, interval);
+  const amount = dollars(chargeToday(planId, interval));
   const planName = PLANS[planId].name;
 
   return (

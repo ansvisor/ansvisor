@@ -19,7 +19,7 @@ import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { FirstRunNote } from './first-run-note';
 
 /**
- * The Action Center's section nav: Today | Actions | Signals | Agents |
+ * The Action Center's section nav: Playbook | Today | Actions | Signals | Agents |
  * History, each a page of its own, so each is linkable and the browser's
  * back button works across them. History is the tab on
  * KPIs, one of its views; Needs review is reached from Today. Agents is

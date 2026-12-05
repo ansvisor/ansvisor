@@ -10,17 +10,18 @@ import { cn } from '@/lib/utils';
 
 /**
  * The frame every auth page shares. Sign-up and log-in (the owner's approved
- * mockups, 2026-11-30) give it a `title`: their form then sits on the page
- * with no card, under the logo in a small square, the title and a line, with
- * a Home link and the language button in the top bar, and a soft fade from
- * the page's colour behind the form. The other pages keep the earlier frame
+ * mockups, 2026-11-30) give it a `title`: the logo in a small square, the
+ * title, a line and the form, in one card on the page so it stands out over
+ * the animation (owner, 2026-12-04), with a Home link and the language button
+ * in the top bar. The other pages keep the earlier frame
  * (options D and E, 2026-11-10): a header with the switch to the other auth
  * page, and one centred column with the page's card, the logo above it or in
  * the header. On sign-up and log-in only, the agent animation runs behind the
  * page.
  *
- * The text, links and form are marked data-keep-clear: the animation draws
- * nothing there ("column" for what is in the centred column).
+ * The text, links and card are marked data-keep-clear: the animation draws
+ * nothing there ("column" for the centred column, the card on sign-up and
+ * log-in).
  */
 export function AuthShell({
   prompt,
@@ -41,7 +42,7 @@ export function AuthShell({
   /** Shown at the header's end instead of a button, e.g. who is signed in (the consent page). */
   aside?: React.ReactNode;
   /**
-   * The page's own heading, over a form with no card (sign-up, log-in): the
+   * The page's own heading, in one card with the form (sign-up, log-in): the
    * logo above it, a Home link in the header instead of the logo.
    */
   title?: string;
@@ -67,7 +68,7 @@ export function AuthShell({
 
   return (
     <div
-      data-card={bare ? 'none' : 'raised'}
+      data-card={bare ? 'column' : 'raised'}
       className="relative flex min-h-svh flex-col overflow-hidden bg-(--auth-page) [--auth-page:#f7f5f1] dark:[--auth-page:var(--background)]"
     >
       {backdrop === 'agent' && <AgentBackdrop />}
@@ -113,18 +114,12 @@ export function AuthShell({
         )}
       >
         {bare ? (
-          <div data-slot="auth-column" className="relative w-full max-w-[480px]">
-            {/* From the page's colour to clear, so the animation's lines fade out behind the form. */}
-            <div
-              aria-hidden
-              data-slot="auth-fade"
-              className="pointer-events-none absolute -inset-x-40 -inset-y-20 -z-10 bg-[radial-gradient(closest-side,var(--auth-page)_65%,transparent)]"
-            />
-            <div
-              data-slot="auth-title"
-              data-keep-clear="column"
-              className="flex flex-col items-center text-center"
-            >
+          <div
+            data-slot="auth-column"
+            data-keep-clear="column"
+            className="w-full max-w-[544px] rounded-2xl border bg-card px-5 pt-7 pb-6 shadow-[0_30px_80px_rgba(60,45,30,0.10)] sm:px-8 sm:pt-10 sm:pb-8 dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+          >
+            <div data-slot="auth-title" className="flex flex-col items-center text-center">
               <Mark />
               <h1 className="mt-4.5 text-balance font-[family-name:var(--font-jakarta)] text-[30px] font-bold leading-[1.15] tracking-[-0.02em]">
                 {title}
@@ -135,9 +130,7 @@ export function AuthShell({
                 </p>
               )}
             </div>
-            <div data-keep-clear="column" className="mt-6.5">
-              {children}
-            </div>
+            <div className="mt-6.5">{children}</div>
           </div>
         ) : (
           <>
@@ -258,7 +251,7 @@ function Mark() {
   return (
     <span
       data-slot="auth-mark"
-      className="flex size-13 items-center justify-center rounded-[14px] border bg-card"
+      className="flex size-13 items-center justify-center rounded-[14px] border bg-background"
     >
       <Image
         src="/logo_light.svg"

@@ -234,6 +234,33 @@
     "close": "閉じる",
     "failed": "プランを継続できませんでした。「設定」›「請求」からもう一度お試しください。"
   },
+  "noCardTrial": {
+    "banner": "無料トライアル · 残り{days, plural, other {#日}} · {engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡中。",
+    "bannerWarn": "無料トライアルはあと{days, plural, other {#日}}（{date}）で終了します。追跡を続けるにはプランを開始してください。",
+    "bannerSaved": "カードを保存しました · Starterは{date}に開始します。それまではトライアルで{prompts}件のPromptを追跡します。",
+    "askAdmin": "プランを開始するには、ワークスペースの管理者にお問い合わせください。",
+    "startPlan": "プランを開始",
+    "dialogTitle": "プランを開始",
+    "dialogBody": "プランは本日開始され、上限がすぐに解放されます。ブランド、Prompt、結果はそのまま残ります。",
+    "planLabel": "プラン",
+    "planLimits": "{prompts}件のPrompt · {platforms}プラットフォーム",
+    "intervalLabel": "請求期間",
+    "monthly": "月払い",
+    "yearly": "年払い",
+    "today": "本日のお支払いは${amount}です。",
+    "todayOffer": "本日のお支払いは${amount}です。初月は50%オフ（その後は月額${full}）。",
+    "startNow": "{plan}を開始 · 本日${amount}",
+    "saveCard": "カードを保存するだけ：トライアル終了時にStarterが開始されます",
+    "working": "少々お待ちください…",
+    "failed": "問題が発生しました。しばらくしてからもう一度お試しください。",
+    "paymentFailed": "お支払いが完了しませんでした。トライアルは継続します。別のカードをお試しください。",
+    "limitHow": "無料トライアルでは最大{prompts}件のPromptを追跡できます。このPromptを追跡するには、必要性の低いPromptを一時停止するか、本日プランを開始してください。",
+    "result": {
+      "started": "プランが開始されました。上限が解放されています。",
+      "saved": "カードを保存しました。トライアル終了時にStarterが開始されます。",
+      "payment_failed": "カードは保存されましたが、お支払いが完了しませんでした。トライアルは継続します。"
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "ワークスペースは読み取り専用です。閲覧は可能ですが、追加、実行、AIの利用にはプランが必要です。",
@@ -501,7 +528,7 @@
       "savingPrompts": "Promptを保存中...",
       "tipsTitle": "トピック選びのヒント",
       "tip1Title": "1つのトピックにつき5つのPromptが作成されます",
-      "tip1Body": "最大10個のトピックを選択して、合計50個のPromptを作成できます。ダッシュボードからいつでも追加可能です。",
+      "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加可能です。",
       "tip2Title": "顧客の視点で考える",
       "tip2Body": "貴社のような商品やサービスを探す際にターゲット層が検索しそうな言葉を使用してください。",
       "tip3Title": "簡潔にまとめる",
@@ -563,7 +590,7 @@
     "managePlan": "プランを管理",
     "start": {
       "title": "どのように開始しますか？",
-      "intro": "{trial, select, yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。} other {プランを選択し、カードを登録してください。}}いつでもキャンセルできます。その後ブランドを設定すると、追跡が開始されます。",
+      "intro": "{trial, select, nocard {{days}日間の無料トライアルはカード不要で、請求は発生しません。} yes {{days}日間の無料トライアルではカードを登録しますが、終了するまで請求は発生しません。いつでもキャンセルできます。} other {プランを選択し、カードを登録してください。いつでもキャンセルできます。}}その後ブランドを設定すると、追跡が開始されます。",
       "workspaceName": "マイワークスペース",
       "workspaceFailed": "ワークスペースを設定できませんでした。もう一度お試しください。"
     },
@@ -610,6 +637,11 @@
     "cardNote": "{both, select, yes {どちらもクレジットカードが必要です。} other {クレジットカードが必要です。}}",
     "limitedOffer": "期間限定オファー",
     "trialUsed": "このワークスペースの無料トライアルは既に使用されています。プランを開始するには今すぐご購入ください。",
+    "noCardFree": "{days}日間無料、カード不要",
+    "noCardLimits": "トライアルでは{engines, select, aio {ChatGPT、Gemini、Google AI Overviews} other {ChatGPTとGemini}}で{prompts}件のPromptを追跡します。いつでも{plan}を開始して、すべてを利用できます：{platforms}プラットフォームで{planPrompts}件のPrompt、{planBrands, plural, other {#ブランド}}。",
+    "noCardNote": "無料トライアルにカードは不要です。",
+    "noCardTrustLine": "<part>カード不要</part> · <part>請求は発生しません</part>",
+    "noCardWorkEmail": "カードなしで無料トライアルを開始するには、仕事用のメールアドレスをご使用ください。",
     "chooseHowToStart": "開始方法を選択",
     "choosePlan": "プランを選択",
     "choice": {
@@ -788,6 +820,7 @@
     "settings": "設定",
     "analytics": "アナリティクス",
     "execution": "実行",
+    "playbook": "Playbook",
     "today": "今日",
     "actions": "アクション",
     "signals": "シグナル",
@@ -1062,6 +1095,7 @@
     },
     "tabs": {
       "label": "アクションセンターのセクション",
+      "playbook": "Playbook",
       "review": "要確認",
       "kpis": "KPI",
       "actions": "アクション",
@@ -1104,6 +1138,15 @@
         "doneWeek": "今週 {count}件",
         "noChange": "変動なし",
         "tomorrow": "明日"
+      },
+      "playbook": {
+        "title": "あなたのPlaybook",
+        "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
+        "choose": "おすすめの目標: {goal}",
+        "chooseAbout": "14日間の目標を選ぶと、データをもとにステップが自動でチェックされるロードマップが手に入ります。",
+        "who": "通常の担当: {owner}",
+        "goToStep": "ステップへ移動",
+        "chooseGoal": "目標を選ぶ"
       },
       "focus": {
         "title": "今日のフォーカス",
@@ -5037,6 +5080,10 @@
     "readyAgents": {
       "name": "すぐに使えるエージェントを確認",
       "step": "エージェントを確認しました"
+    },
+    "playbook": {
+      "name": "Playbookを読む",
+      "step": "Playbookを読む"
     },
     "today": {
       "name": "「今日」を確認",
@@ -10818,6 +10865,7 @@
     "password": "パスワード",
     "forgotPassword": "パスワードをお忘れですか？",
     "createAccount": "アカウントを作成",
+    "noCardNeeded": "開始にクレジットカードは不要です",
     "loggingIn": "ログイン中...",
     "signingUp": "アカウント作成中...",
     "emailPlaceholder": "you@company.com",
@@ -14869,7 +14917,9 @@
       "allImpacts": "すべての影響度",
       "allTypes": "すべてのタイプ",
       "allTopics": "すべてのトピック",
-      "allSources": "すべてのソース"
+      "allSources": "すべてのソース",
+      "hideOnSite": "サイトにあるトピックを非表示",
+      "hideOnSiteHint": "サイトに似たページがあるトピックの新規ページ提案を非表示にします。「これを書く」では引き続きそのページの拡充を提案します。"
     },
     "suggestedRange": {
       "label": "提案日時",
@@ -19258,7 +19308,8 @@
       "europe": "ヨーロッパ",
       "sourceLabel": "ChatGPTの製品ソース:",
       "sourceUs": "OpenAI製品インデックス · Shopify経由",
-      "sourceEurope": "Google Shopping · Merchant Center経由"
+      "sourceEurope": "Google Shopping · Merchant Center経由",
+      "outside": "米国と欧州以外でも、Ansvisor は ChatGPT が表示する商品を追跡しますが、これらの市場で接続できる商品ソースはまだありません。ChatGPT は米国では OpenAI のインデックスから、欧州では Google Shopping から商品を取得しています。"
     },
     "noBrandTitle": "ブランドが選択されていません",
     "noBrandDescription": "ブランドを選択または作成すると、ショッピングカードの分析が表示されます。",
@@ -21979,7 +22030,7 @@
         "looksGood": "完了",
         "tipsTitle": "トピック選択のヒント",
         "tip1Title": "1トピックにつき5個のPromptが作成されます",
-        "tip1Body": "最大10個のトピックを選択でき、合計50個のPromptが作成されます。ダッシュボードからいつでも追加できます。",
+        "tip1Body": "最大10個のトピックを選択し、追跡するPromptを選べます。{limit, select, known {プランでは最大{prompts}件のPromptを追跡できます。} other {}}ダッシュボードからいつでも追加できます。",
         "tip2Title": "顧客の視点で考える",
         "tip2Body": "自社のような製品やサービスを探す際に、ターゲット層が検索する用語を使用してください。",
         "tip3Title": "簡潔に保つ",
@@ -22720,5 +22771,449 @@
     "noFailures": "失敗したカードはありません。",
     "checks": "手動確認",
     "noChecks": "確認が必要なカードはありません。すべてのカードでサイトに一致する十分な質問が見つかりました。"
+  },
+  "playbooks": {
+    "results": {
+      "title": "開始してから",
+      "about": "Playbookの1日目からのデータで測定しています。",
+      "titleDay14": "最初の14日間",
+      "aboutDay14": "Playbookの14日間で増えたものを、データから測定しました。レポートから共有できます。",
+      "prompts": "追跡中のPrompts",
+      "fromTo": "{from} → {to}",
+      "pages": "準備できたページ",
+      "agentRuns": "エージェントの実行",
+      "audits": "サイト監査"
+    },
+    "types": {
+      "ecommerce": "オンラインストア",
+      "b2b": "B2B",
+      "b2c": "消費者向けサービス",
+      "app": "アプリ"
+    },
+    "phases": {
+      "setup": {
+        "name": "セットアップ",
+        "about": "どのPlaybookでも共通です。連携と、計測のための質問を整えます。"
+      },
+      "data": {
+        "name": "データの蓄積",
+        "about": "AIの回答は1週間かけて蓄積されます。その間に、最初の成果づくりを始められます。"
+      },
+      "win": {
+        "name": "最初の成果",
+        "about": "目標に向けた最初の本格的な取り組みです。各ステップは計測されます。"
+      },
+      "grow": {
+        "name": "成長と計測",
+        "about": "成果を定着させ、14日目に結果を計測します。"
+      }
+    },
+    "owners": {
+      "manager": "マネージャー",
+      "content": "コンテンツチーム",
+      "tech": "技術チーム",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "AIのショッピング棚に載る",
+        "about": "何を買うべきかAIに尋ねると、商品の棚が表示されます。その棚に自社商品を載せましょう。"
+      },
+      "category": {
+        "name": "カテゴリの質問で勝つ",
+        "about": "1つの商品ではなくカテゴリについて尋ねられたとき、AIが挙げるストアになりましょう。"
+      },
+      "rival": {
+        "name": "ライバルに勝つ",
+        "about": "競合がわずかに先行しているPromptsの差を縮めます。"
+      },
+      "compare": {
+        "name": "比較で目立つ",
+        "about": "他社との比較や代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
+      },
+      "lists": {
+        "name": "「ベスト」リストやガイドに載る",
+        "about": "AIは「おすすめツール」の回答をリストやガイドから作ります。そこに載りましょう。"
+      },
+      "demand": {
+        "name": "AI経由の訪問をデモ申込や登録につなげる",
+        "about": "AIがサイトに連れてきた人を、デモや登録のページへ案内します。"
+      },
+      "recommend": {
+        "name": "おすすめの質問で1番目に挙がる",
+        "about": "誰を選ぶべきか尋ねられたとき、AIが最初に挙げる存在になりましょう。"
+      },
+      "trust": {
+        "name": "信頼のシグナルを強化する",
+        "about": "AIが読む情報ソースを通じて、AIがあなたについて語る内容をより好意的にします。"
+      },
+      "consumer_rival": {
+        "name": "ライバルに勝つ",
+        "about": "競合がわずかに先行しているPromptsの差を縮めます。"
+      },
+      "best": {
+        "name": "「ベストアプリ」リストに載る",
+        "about": "何かに最適なアプリを尋ねられたときにAIが読むリストに載りましょう。"
+      },
+      "features": {
+        "name": "機能の質問に自社ページで答える",
+        "about": "尋ねられる機能ごとに、AIが引用できるページを用意します。"
+      },
+      "alt": {
+        "name": "ライバルアプリの代替になる",
+        "about": "競合の代替案をAIに尋ねられたとき、答えに選ばれる存在になりましょう。"
+      }
+    },
+    "goals": {
+      "shelf_share": "目標：AIショッピング棚でのシェア",
+      "category_visibility": "目標：カテゴリの質問での可視性",
+      "prompts_won": "目標：ライバルに勝つPrompts",
+      "comparison_visibility": "目標：比較の質問での可視性",
+      "lists_present": "目標：掲載されているリスト",
+      "ai_lead_rate": "目標：AI経由の訪問からのデモ申込",
+      "recommend_rank": "目標：おすすめの質問での順位",
+      "positive_share": "目標：AIによる好意的な言及の度合い",
+      "feature_visibility": "目標：機能の質問での可視性",
+      "alternative_visibility": "目標：代替案の質問での可視性"
+    },
+    "steps": {
+      "topics": {
+        "title": "トピックを3件以上トラッキングする",
+        "why": "トピックは、人々が尋ねる内容ごとにPromptsをまとめ、優位な分野と不足している分野を可視化します。"
+      },
+      "kpis": {
+        "title": "評価の基準となるKPIを設定する",
+        "why": "作業を始める前に何を成果とみなすかを決め、すべての結果をそれに照らして測定します。"
+      },
+      "feed": {
+        "title": "商品を連携する",
+        "why": "棚、商品アイデア、準備スコアはカタログを読み取ります。"
+      },
+      "snippet": {
+        "title": "AIトラフィック用スニペットをサイトに追加する",
+        "why": "ChatGPT、Gemini、Perplexityからの訪問と、その後の成果を計測します。"
+      },
+      "google": {
+        "title": "Search ConsoleとGoogle Analyticsを連携する",
+        "why": "検索とAIで成果の出ているページが分かり、アクションが成果の大きい順に並びます。"
+      },
+      "hubspot": {
+        "title": "コンバージョンを連携する",
+        "why": "AI経由の訪問者がデモを申し込む様子が見えると、アクションがもたらす需要の順に並びます。"
+      },
+      "prompts": {
+        "title": "Promptsの上限を埋める",
+        "why": "購入に関する質問を多く追跡するほど、見える棚やチャンスが増えます。"
+      },
+      "competitors": {
+        "title": "競合を揃える",
+        "why": "AIがあなたと並べて挙げるブランドがないと、目標を計測できません。"
+      },
+      "first_week": {
+        "title": "回答が1週間たまる",
+        "why": "7日分の回答がたまると、トレンドや競合との比較が使えるようになります。"
+      },
+      "see_shelf": {
+        "title": "棚での自社の位置を確認する",
+        "why": "どの棚に載っているか、他の棚には誰がいてなぜかを、1ページで確認できます。"
+      },
+      "shelf_product_pages": {
+        "title": "商品ページ5件をAI向けに見直す",
+        "why": "棚に載っていない、最もよく尋ねられる商品が対象です。タイトル、特長、FAQ、商品データを整えます。"
+      },
+      "shelf_feed_gaps": {
+        "title": "商品フィードの不足を埋める",
+        "why": "GTINやブランドなどの項目が欠けた商品は、AIのショッピング棚から外れます。"
+      },
+      "shelf_product_post": {
+        "title": "商品カード付きの記事を公開する",
+        "why": "購入に関する質問に答え、カタログの商品カードを載せた記事です。"
+      },
+      "shelf_category_guide": {
+        "title": "カテゴリ全体をカバーする購入ガイドを公開する",
+        "why": "AIが引用でき、カテゴリ同士をつなぐガイドです。"
+      },
+      "shelf_why_not": {
+        "title": "載っていない棚について「なぜ自社ではないのか」に対応する",
+        "why": "棚ごとに、載っている商品にあって自社にないものを確認します。価格、レビュー、在庫、名称などです。"
+      },
+      "shelf_agent": {
+        "title": "フィードを見守るエージェントを有効にする",
+        "why": "毎週フィードを読み、欠けている項目や価格差についてタスクを作成します。"
+      },
+      "shelf_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "棚のシェア、AI経由の訪問、売上を、開始時点と並べて確認します。"
+      },
+      "category_pages": {
+        "title": "カテゴリページ3件をAI向けに見直す",
+        "why": "AIでの検索が最も多く、在庫のあるカテゴリから始めましょう。"
+      },
+      "category_guides": {
+        "title": "ガイドのない2つのカテゴリの購入ガイドを書く",
+        "why": "自社のガイドがないと、AIは競合のガイドを引用します。各ガイドはそのカテゴリページにリンクします。"
+      },
+      "category_bridges": {
+        "title": "記事をカテゴリページにリンクする",
+        "why": "AI経由のトラフィックはあるのに、販売ページにつながっていない記事です。"
+      },
+      "category_prompts": {
+        "title": "カテゴリページから新しい質問を追跡する",
+        "why": "各カテゴリページの提案から、まだ計測していない需要が見えてきます。"
+      },
+      "category_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "カテゴリの質問での可視性と、AIがもたらす売上です。"
+      },
+      "rival_close": {
+        "title": "1つ差で負けているPromptsから始める",
+        "why": "AIがライバルを先に挙げる理由と、Promptごとの変更点を確認します。"
+      },
+      "rival_compare": {
+        "title": "ライバルとの比較ページを公開する",
+        "why": "比較されたとき、AIが相手のページだけでなく自社のページも引用できるようにします。"
+      },
+      "rival_sources": {
+        "title": "AIがライバルについて引用する情報ソースに載る",
+        "why": "AIがライバルには挙げるのに自社には挙げない、比較サイトやリストサイトです。"
+      },
+      "rival_agent": {
+        "title": "ライバルを見守るエージェントを有効にする",
+        "why": "ライバルの新しいページと、勝っているPromptsを毎週まとめます。"
+      },
+      "rival_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "勝てたPromptsと、残っている差です。"
+      },
+      "compare_pages": {
+        "title": "よく尋ねられる比較ページを2件書く",
+        "why": "AIに最も多く寄せられる「自社か他社か」という質問に、自社サイトで答えます。"
+      },
+      "compare_alternatives": {
+        "title": "代替案ページを公開する",
+        "why": "AIは競合の代替案ページを引用します。自社のページも用意しましょう。"
+      },
+      "compare_schema": {
+        "title": "料金ページと機能ページに構造化データを追加する",
+        "why": "AIが料金や機能を他サイトではなく自社サイトから読み取れるようにします。"
+      },
+      "compare_reviews": {
+        "title": "レビューサイトのプロフィールを更新する",
+        "why": "比較では、AIはレビューサイトを最も多く引用します。"
+      },
+      "compare_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "比較の質問での可視性と、AIがもたらすデモ申込です。"
+      },
+      "lists_own": {
+        "title": "自社の「おすすめツール」ガイドを書く",
+        "why": "公平な比較ガイドは、AIが最もよく引用するタイプのページです。"
+      },
+      "lists_outreach": {
+        "title": "自社を載せていないリストに働きかける",
+        "why": "AIが最もよく引用するリストと、掲載を依頼すべき相手です。"
+      },
+      "lists_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "掲載されているリストと、AIがもたらす訪問です。"
+      },
+      "demand_bridges": {
+        "title": "AIが人を送るページをデモページにリンクする",
+        "why": "AI経由の訪問の多くは、製品につながらない記事やドキュメントに着地します。"
+      },
+      "demand_landing": {
+        "title": "AI経由の訪問者向けにウェルカムセクションを書く",
+        "why": "AIが人を送るページの冒頭で、まず質問に答え、その先へ案内します。"
+      },
+      "demand_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "AI経由の訪問からのデモ申込を、開始時点と並べて確認します。"
+      },
+      "recommend_pages": {
+        "title": "よく尋ねられるサービスページ3件を見直す",
+        "why": "価格帯、仕組み、FAQ、担当者など、AIがおすすめする前に確認する情報です。"
+      },
+      "recommend_sources": {
+        "title": "AIが読む情報ソース間で自社情報を揃える",
+        "why": "AIは住所、営業時間、サービス内容を他のサイトからも読みます。内容が一致するようにしましょう。"
+      },
+      "recommend_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "おすすめの質問での順位です。"
+      },
+      "trust_mentions": {
+        "title": "否定的な言及の出どころを確認し、対応する",
+        "why": "AIの回答に含まれる否定的な文の多くは、少数の情報ソースに由来します。"
+      },
+      "trust_about": {
+        "title": "会社概要ページとチームページに専門性を追加する",
+        "why": "AIは信頼に関する質問に答えるとき、サービスの背後にいる人を探します。"
+      },
+      "trust_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "AIによる好意的な言及の度合いです。"
+      },
+      "consumer_rival_close": {
+        "title": "1つ差で負けているPromptsから始める",
+        "why": "AIがライバルを先に挙げる理由と、Promptごとの変更点を確認します。"
+      },
+      "consumer_rival_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "勝てたPromptsと、残っている差です。"
+      },
+      "best_posts": {
+        "title": "自社のテーマで「ベストアプリ」記事を書く",
+        "why": "自社アプリと同じ用途の最適なアプリを公平にまとめた、AIが引用できるリストです。"
+      },
+      "best_store_copy": {
+        "title": "AIが尋ねる内容でアプリの機能ページを更新する",
+        "why": "AIに尋ねられる機能を、ユーザーの言葉で名前を付けて載せます。"
+      },
+      "best_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "掲載されているリストと、AIがもたらす訪問です。"
+      },
+      "features_pages": {
+        "title": "よく尋ねられる4つの機能それぞれのページを書く",
+        "why": "自社のページがないと、AIは競合のヘルプページを引用します。"
+      },
+      "features_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "機能の質問での可視性です。"
+      },
+      "alt_page": {
+        "title": "代替案と比較のページを公開する",
+        "why": "AIは競合自身の代替案ページを引用します。自社のページも用意しましょう。"
+      },
+      "alt_measure": {
+        "title": "14日目に結果を計測して共有する",
+        "why": "代替案の質問での可視性です。"
+      }
+    },
+    "actions": {
+      "track_topics": "トピックを追加",
+      "set_kpis": "KPIを設定",
+      "assign": "チームメンバーに任せる",
+      "connect_store": "ストアを連携",
+      "copy_snippet": "スニペットを取得",
+      "connect_google": "Googleを連携",
+      "connect_hubspot": "HubSpotを連携",
+      "see_integrations": "他の方法を見る",
+      "add_prompts": "提案されたPromptsを追加",
+      "review_first": "先に確認する",
+      "add_prompts_count": "{count, plural, other {提案されたPromptsを#件追加}}",
+      "add_competitors": "提案された競合を追加",
+      "choose": "選ぶ",
+      "open_shelf": "棚を開く",
+      "plan_report": "レポートを計画",
+      "open_in_editor": "エディターで開く",
+      "start_in_editor": "エディターで始める",
+      "agent": "エージェントに任せる",
+      "agent_upgrade": "エージェント：プランをアップグレード",
+      "list_products": "商品を一覧表示",
+      "go_to_shelves": "棚へ移動",
+      "see_links": "リンクを見る",
+      "open_prompts": "Promptsを開く",
+      "see_sources": "情報ソースを見る",
+      "run_audit": "監査を実行",
+      "see_lists": "リストを見る",
+      "see_pages": "ページを見る",
+      "see_differences": "違いを見る",
+      "open_sources": "情報ソースを開く"
+    },
+    "doneWhen": {
+      "topics": "トピックが{min}件になると自動でチェックされます",
+      "kpis": "KPIが保存されると自動でチェックされます",
+      "catalog": "カタログが同期されると自動でチェックされます",
+      "snippet": "最初のAI経由の訪問で自動でチェックされます",
+      "google": "両方が連携されると自動でチェックされます",
+      "hubspot": "HubSpotが連携されると自動でチェックされます",
+      "prompts_quota": "Promptsの{share}%が使用されると自動でチェックされます",
+      "competitors": "競合が{min}件になると自動でチェックされます",
+      "data_days": "{days}日目に自動でチェックされます",
+      "opened": "ページを開くと自動でチェックされます",
+      "drafts": "{min, plural, other {#ページ}}が準備完了または公開されると自動でチェックされます",
+      "audit": "監査が完了すると自動でチェックされます",
+      "agent_run": "エージェントの初回実行時に自動でチェックされます",
+      "prompts_added": "新しいPromptsが{min}件になると自動でチェックされます",
+      "day": "{day}日目にレポートを開くと自動でチェックされます"
+    },
+    "progress": {
+      "topics": "{value}/{target}件のトピック",
+      "prompts_quota": "{value}/{target}件のPrompts",
+      "competitors": "{value}/{target}件の競合",
+      "data_days": "{value}/{target}日目",
+      "drafts": "{value}/{target}ページが準備完了",
+      "prompts_added": "{value}/{target}件の新しいPrompts"
+    },
+    "reasons": {
+      "shelf": "Promptsの背後にあるAI検索の{share}%は、何を買うか選んでいる人たちです。",
+      "category": "Promptsの背後にあるAI検索の{share}%は、購入前に情報を集めている人たちです。",
+      "rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
+      "compare": "Promptsの背後にあるAI検索の{share}%は、ツールの比較や代替案を探しています。",
+      "lists": "Promptsの背後にあるAI検索の{share}%は、最良の選択肢を尋ねています。",
+      "demand": "Promptsの背後にあるAI検索の{share}%は、情報を集めている人たちです。訪問を需要につなげましょう。",
+      "recommend": "Promptsの背後にあるAI検索の{share}%は、誰を選ぶべきかを尋ねています。",
+      "trust": "Promptsの背後にあるAI検索の{share}%は、レビューを求めています。",
+      "consumer_rival": "Promptsの背後にあるAI検索の{share}%は、ブランドを比較しています。",
+      "best": "Promptsの背後にあるAI検索の{share}%は、最高のアプリを尋ねています。",
+      "features": "Promptsの背後にあるAI検索の{share}%は、仕組みを尋ねています。",
+      "alt": "Promptsの背後にあるAI検索の{share}%は、アプリの比較や代替案を探しています。",
+      "default": "まず選ぶならこちらがおすすめです。Promptsの検索データが集まったら、そのデータをもとにおすすめします。"
+    },
+    "page": {
+      "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "{day}日目 / 14日",
+      "chooseTitle": "{brand}の14日間ロードマップ",
+      "chooseTitleNoBrand": "14日間のロードマップ",
+      "chooseAbout": "最初の2つのフェーズは、どの目標でも共通です。セットアップのあと、1週間データを集めます。その後のステップは目標に沿って進みます。データをもとに1つおすすめします。いつでも変更でき、完了したステップは保持されます。",
+      "recommended": "おすすめ",
+      "alternative": "代替案",
+      "startWith": "この目標で始める",
+      "managersStart": "Playbookは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
+      "previewBelow": "以下は、データに基づくおすすめ目標のステップです。今完了したセットアップのステップは、開始後にカウントされます。",
+      "changeGoal": "目標を変更",
+      "keptHint": "完了したステップは保持されます。",
+      "goalChanged": "目標を変更しました。完了したステップは保持されます。",
+      "changeFailed": "目標を変更できませんでした。もう一度お試しください。",
+      "recommendedBecause": "「{goal}」をおすすめします：",
+      "unassigned": "担当なし",
+      "assigneeLabel": "このステップの担当者",
+      "assignedTo": "{name}さんに割り当て済み",
+      "unassignDone": "このステップの担当者はいなくなりました",
+      "assignFailed": "ステップを割り当てられませんでした。もう一度お試しください。",
+      "promptsAdded": "{count, plural, other {Promptsを#件追加しました}}",
+      "promptsAddFailed": "Promptsを追加できませんでした。もう一度お試しください。",
+      "promptsNoneLeft": "これらの提案はすでに追加または却下されています。",
+      "connectAbout": "ここで接続します。接続が完了すると、このステップは自動で完了になります。",
+      "started": "Playbookを開始しました",
+      "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
+      "doneCount": "{total}ステップ中{complete}ステップが完了",
+      "next": "次のステップ · {owner}",
+      "goToNext": "次のステップへ",
+      "allDone": "すべてのステップが完了しました。14日目のレポートを計画できます。",
+      "phase": "{n} · {name}",
+      "phaseShort": "フェーズ{n}",
+      "phaseDone": "完了",
+      "phaseCount": "{total}件中{complete}件が完了",
+      "showDone": "{count, plural, other {完了済みの#ステップ}}を表示",
+      "hideDone": "完了済みのステップを非表示",
+      "minutes": "約{count}分",
+      "hours": "約{count, plural, other {#時間}}",
+      "waiting": "データ待ち",
+      "later": "最初の成果の後",
+      "laterHint": "順番は最初の成果の後ですが、今から始めることもできます。",
+      "skipped": "スキップ済み",
+      "doneLabel": "完了",
+      "skip": "今はスキップ",
+      "skipHint": "完了として扱われます。あとで元に戻せます。",
+      "unskip": "元に戻す",
+      "skipFailed": "ステップを変更できませんでした。もう一度お試しください。",
+      "loadFailed": "Playbookを読み込めませんでした。",
+      "retry": "もう一度試す",
+      "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。"
+    }
   }
 }

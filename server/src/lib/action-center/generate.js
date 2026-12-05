@@ -64,6 +64,7 @@ import { resolve } from '../../config/action-engine.js';
 import { isEligible, loadDefinitions } from './definitions/index.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { orderByPriority, scoreCandidate } from './candidates.js';
 import { priorityColumns, promptIdsOf, scorePriority } from './priority.js';
 import { kindTrackOrNone, loadPromptDemand } from './priority-data.js';
@@ -317,6 +318,7 @@ async function openCycle({
   priority,
   now,
   dedupKey = definition.id,
+  language = null,
 }) {
   const payload = await playedPayload(
     brandId,
@@ -343,8 +345,9 @@ async function openCycle({
 
   // The plan follows from what this brand has and what this action is about
   // — not from the kind alone (#818 phase 5). Two brands with the same
-  // problem and different integrations get different lists here.
-  const plan = planTasks(definition, { sources: available, payload, signals });
+  // problem and different integrations get different lists here. Its tasks
+  // are written in the brand's language.
+  const plan = planTasks(definition, { sources: available, payload, signals, language });
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({
       action_id: inserted.id,
@@ -651,12 +654,15 @@ export async function generateActionsForBrand(brandId, { now = new Date(), sourc
 
   const replaced = new Set();
   let opened = 0;
+  // The language the new actions' tasks are written in: read once, and only
+  // when there is one to open.
+  const language = opening.length > 0 ? await brandLanguage(brandId) : null;
   for (const candidate of opening) {
     // The stale action steps aside first: its key is the new one's.
     if (candidate.replaces && !(await retireStale(candidate.replaces, nowIso))) continue;
     let actionId;
     try {
-      actionId = await openCycle({ brandId, available, now, ...candidate });
+      actionId = await openCycle({ brandId, available, now, language, ...candidate });
     } catch (err) {
       if (candidate.replaces) await restoreStale(candidate.replaces);
       throw err;

@@ -120,6 +120,7 @@ import {
   listAiVisitsFor,
 } from './ai-conversions';
 import { getTrackingSetupFor, hubspotStep } from './tracking-setup';
+import { getPlaybookFor } from './playbook-reads';
 
 /**
  * Build a fresh MCP server bound to a single authenticated request.
@@ -2653,6 +2654,18 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     async (args) => aiAnswer(await getTrackingSetupFor(auth, { brandId: args.brand_id })),
+  );
+
+  server.registerTool(
+    'get_playbook',
+    {
+      title: 'Playbook: the 14-day road map',
+      description:
+        "Action Center › Playbook: the brand's 14-day road map for one goal of its site type. started says whether a goal was picked; before that, recommended is the goal Ansvisor suggests from the brand's prompts (search_share: the share of the AI searches behind them that its kind of question has; null with too little data) and the steps are that goal's. goal (name, what it measures), day of the 14, steps_done of steps_total, next_step (title, why, who usually does it, where), and each phase's steps with their state: done, open, waiting (on data, with progress), later (after the first wins) or skipped. Steps tick themselves from the brand's data: never tell the person to mark one done. Link a step by its where (a full app address).",
+      inputSchema: { brand_id: relaxedUuid.describe('Brand UUID, from list_brands.') },
+      annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+    },
+    async (args) => aiAnswer(await getPlaybookFor(auth, { brandId: args.brand_id })),
   );
 
   server.registerTool(

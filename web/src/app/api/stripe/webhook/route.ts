@@ -292,7 +292,10 @@ export async function POST(req: NextRequest) {
         const customerId =
           typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id;
 
-        if (customerId) {
+        // A $0 invoice (a trial's first, 00582) proves no payment: it left a
+        // trial without a card reading active. Its status comes from
+        // customer.subscription.updated instead.
+        if (customerId && invoice.amount_paid !== 0) {
           await supabaseAdmin
             .from('organizations')
             .update({ subscription_status: 'active' })

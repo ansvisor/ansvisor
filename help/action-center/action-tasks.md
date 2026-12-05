@@ -1,11 +1,11 @@
 ---
 title: Action tasks and how they are checked
 route: /dashboard/action-center/actions
-keywords: [tasks, task status, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan]
+keywords: [tasks, task status, check now, regenerate tasks, done when, how we check, attached from chat, ready for review, removed prompts, re-plan, task language, tasks in english, brand language]
 synonyms: [steps, subtasks, to-do items, task checks]
 plan: all
-updated: 2026-11-20
-last_checked: 2026-11-20
+updated: 2026-12-04
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -24,6 +24,12 @@ Open a task to see:
 - **Type** (Content, On-page, Technical, Outreach, PR or Product), **Effort** and **Role**.
 
 Click **Edit** to change any of them.
+
+## The language tasks are written in
+
+A task's title, **Where**, **How** and **Done when** are written in your brand's language, the one picked for its target market, when the task is made. A Turkish brand gets Turkish tasks, whatever language each teammate reads the app in. Prompts, page addresses and names stay as they are. Tasks the AI writes with **Regenerate tasks** follow the same language. A language the app doesn't offer gets English.
+
+Tasks made before this stay as they were written until the action's tasks are made again, by **Regenerate tasks** or when a newer action replaces it. A task you edited keeps your words.
 
 ## How we check
 

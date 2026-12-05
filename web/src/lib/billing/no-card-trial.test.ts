@@ -161,13 +161,24 @@ describe('applyNoCardTrial', () => {
     expect(plan.limits.maxPrompts).toBe(25);
   });
 
+  it('keeps the trial limits when a $0 invoice left it reading active', () => {
+    const plan = applyNoCardTrial(PLANS.starter, { ...trial, subscription_status: 'active' });
+    expect(plan.limits.maxPrompts).toBe(25);
+  });
+
   it('leaves every other workspace its plan', () => {
     expect(applyNoCardTrial(PLANS.starter, { subscription_status: 'trialing' })).toBe(
       PLANS.starter,
     );
     expect(
-      applyNoCardTrial(PLANS.growth, { subscription_status: 'active', trial_without_card: true }),
+      applyNoCardTrial(PLANS.growth, { subscription_status: 'active', trial_without_card: false }),
     ).toBe(PLANS.growth);
+    expect(
+      applyNoCardTrial(PLANS.starter, {
+        subscription_status: 'canceled',
+        trial_without_card: true,
+      }),
+    ).toBe(PLANS.starter);
     expect(applyNoCardTrial(PLANS.starter, null)).toBe(PLANS.starter);
   });
 });

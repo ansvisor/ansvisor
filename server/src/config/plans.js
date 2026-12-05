@@ -255,7 +255,12 @@ export const NO_CARD_TRIAL_LIMITS = {
  * other organization keeps its plan.
  */
 export function applyNoCardTrial(plan, org) {
-  if (org?.subscription_status !== 'trialing' || org.trial_without_card !== true) return plan;
+  // The flag decides, set back to false only once the plan is paid for: a
+  // trial without a card read active (a $0 invoice's event) is still one.
+  const status = org?.subscription_status;
+  if (org?.trial_without_card !== true || (status !== 'trialing' && status !== 'active')) {
+    return plan;
+  }
   const cap = (own, most) => (own === -1 ? most : Math.min(own, most));
   return {
     ...plan,

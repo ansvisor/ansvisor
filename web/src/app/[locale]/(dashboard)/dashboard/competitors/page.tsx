@@ -19,7 +19,7 @@ import {
 import type { CompetitorTimeline } from '@/lib/competitor-timeline';
 import { CompetitorTimelineCard } from './_timeline-card';
 import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
-import { SuggestCompetitorsDialog } from './_suggest-competitors-dialog';
+import { SuggestCompetitorsDialog } from '@/components/competitors/suggest-competitors-dialog';
 import {
   getCompetitorComparison,
   getHeadToHeadComparison,

@@ -172,12 +172,14 @@ const IMPACT_VALUES = ['all', 'high', 'medium', 'low'] as const;
 const TYPE_VALUES = ['all', 'owned', 'earned'] as const;
 const SOURCE_VALUES = ['all', 'system', 'manual', 'prompt', 'action'] as const;
 const SUGGESTED_VALUES = ['all', 'month', 'last30', 'custom'] as const;
+const ON_SITE_VALUES = ['show', 'hide'] as const;
 const URL_DEFAULTS = {
   status: 'all',
   impact: 'all',
   type: 'all',
   source: 'all',
   suggested: 'all',
+  onSite: 'show',
   from: '',
   to: '',
   sort: DEFAULT_OPPORTUNITY_SORT,
@@ -508,6 +510,8 @@ export default function ContentPage() {
   const [impactFilter, setImpactFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
   const [sourceFilter, setSourceFilter] = useState<string>('all');
+  // "Hide topics my site has" (item 10): new pages the site has pages like.
+  const [hideOnSite, setHideOnSite] = useState(false);
   // When it was suggested (CONTENT-002); custom takes YYYY-MM-DD bounds.
   const [suggestedRange, setSuggestedRange] = useState<SuggestedRange>('all');
   const [customFrom, setCustomFrom] = useState('');
@@ -566,7 +570,7 @@ export default function ContentPage() {
   // pager instead of the length of whatever page happens to be loaded.
   const pager = usePagination(
     total,
-    `${statusFilter}|${impactFilter}|${typeFilter}|${sourceFilter}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
+    `${statusFilter}|${impactFilter}|${typeFilter}|${sourceFilter}|${hideOnSite}|${suggestedRange}|${customFrom}|${customTo}|${promptFilter}|${topicFilter}|${debouncedSearch}|${sortOrder}`,
   );
 
   // The list's filters and search, shared by the page load and the CSV export.
@@ -576,6 +580,7 @@ export default function ContentPage() {
     if (impactFilter !== 'all') filters.impact = impactFilter;
     if (typeFilter !== 'all') filters.type = typeFilter;
     if (sourceFilter !== 'all') filters.source = sourceFilter;
+    if (hideOnSite) filters.hideOnSite = '1';
     const bounds = suggestedBounds(suggestedRange, { from: customFrom, to: customTo });
     if (bounds.from) filters.createdFrom = bounds.from;
     if (bounds.to) filters.createdTo = bounds.to;
@@ -589,6 +594,7 @@ export default function ContentPage() {
     impactFilter,
     typeFilter,
     sourceFilter,
+    hideOnSite,
     suggestedRange,
     customFrom,
     customTo,
@@ -743,6 +749,7 @@ export default function ContentPage() {
     setImpactFilter(readUrlChoice('impact', IMPACT_VALUES, 'all'));
     setTypeFilter(readUrlChoice('type', TYPE_VALUES, 'all'));
     setSourceFilter(readUrlChoice('source', SOURCE_VALUES, 'all'));
+    setHideOnSite(readUrlChoice('onSite', ON_SITE_VALUES, 'show') === 'hide');
     setSuggestedRange(readUrlChoice('suggested', SUGGESTED_VALUES, 'all'));
     setCustomFrom(params.get('from') ?? '');
     setCustomTo(params.get('to') ?? '');
@@ -760,6 +767,7 @@ export default function ContentPage() {
         impact: impactFilter,
         type: typeFilter,
         source: sourceFilter,
+        onSite: hideOnSite ? 'hide' : 'show',
         suggested: suggestedRange,
         from: suggestedRange === 'custom' ? customFrom : '',
         to: suggestedRange === 'custom' ? customTo : '',
@@ -773,6 +781,7 @@ export default function ContentPage() {
     impactFilter,
     typeFilter,
     sourceFilter,
+    hideOnSite,
     suggestedRange,
     customFrom,
     customTo,
@@ -1264,6 +1273,7 @@ export default function ContentPage() {
     impactFilter !== 'all' ||
     typeFilter !== 'all' ||
     sourceFilter !== 'all' ||
+    hideOnSite ||
     suggestedRange !== 'all' ||
     promptFilter !== '' ||
     topicFilter !== '' ||
@@ -1274,6 +1284,7 @@ export default function ContentPage() {
     setImpactFilter('all');
     setTypeFilter('all');
     setSourceFilter('all');
+    setHideOnSite(false);
     setSuggestedRange('all');
     setCustomFrom('');
     setCustomTo('');
@@ -1705,6 +1716,16 @@ export default function ContentPage() {
                       <SelectItem value="archived">{t('status.archived')}</SelectItem>
                     </SelectContent>
                   </Select>
+                  <label
+                    className="flex h-8 items-center gap-1.5 text-xs text-muted-foreground"
+                    title={t('filters.hideOnSiteHint')}
+                  >
+                    <Checkbox
+                      checked={hideOnSite}
+                      onCheckedChange={(checked) => setHideOnSite(checked === true)}
+                    />
+                    {t('filters.hideOnSite')}
+                  </label>
                 </div>
               </div>
             </CardHeader>

@@ -345,6 +345,13 @@ describe('customer.subscription.updated', () => {
     expect(db.update.mock.calls[0][0]).not.toHaveProperty('trial_without_card');
   });
 
+  it('leaves the status to the subscription on a $0 invoice, as a trial starts with (00582)', async () => {
+    await deliver('invoice.payment_succeeded', { customer: 'cus1', amount_paid: 0 });
+    expect(db.update).not.toHaveBeenCalled();
+    await deliver('invoice.payment_succeeded', { customer: 'cus1', amount_paid: 4900 });
+    expect(db.update).toHaveBeenCalledWith({ subscription_status: 'active' });
+  });
+
   it('clears it once the subscription has ended', async () => {
     await deliver('customer.subscription.deleted', subscription('canceled'));
     expect(db.update).toHaveBeenCalledWith({
