@@ -47,7 +47,7 @@ function AppTiles({ app }: { app: ConsentApp }) {
       </span>
       <ArrowLeftRight className="h-4 w-4 text-muted-foreground" />
       <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#efe9df]">
-        <Image src="/logo_light.svg" alt="" width={34} height={34} className="h-8 w-8" />
+        <Image src="/logo_light_gold.svg" alt="" width={34} height={34} className="h-8 w-8" />
       </span>
     </div>
   );

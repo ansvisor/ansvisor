@@ -254,7 +254,7 @@ export function Sidebar() {
     menuScrolledByUser.current = true;
   };
 
-  const logoSrc = mounted && resolvedTheme === 'dark' ? '/logo_dark.svg' : '/logo_light.svg';
+  const logoSrc = mounted && resolvedTheme === 'dark' ? '/logo_dark_gold.svg' : '/logo_light_gold.svg';
 
   function handleMouseEnter() {
     if (!canPeek) return;
