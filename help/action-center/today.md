@@ -1,21 +1,21 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full]
+keywords: [today, action center, playbook tab, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-04
 last_checked: 2026-11-17
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-**Today** is the first tab of the **Action Center**: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead.
+**Today** is the **Action Center**'s home tab: what changed since your last visit, what to do today and what is waiting for you, on one page per brand. Open it from **Action Center**, first under **Execution** in the main menu. When you sign in, Ansvisor opens on **Brand Visibility › Overview** once the brand you're on has answers, and on **Prompts › Tracked Prompts** before that, so a brand you just added opens on its prompts; Today is one click away. When neither is on your menu, Ansvisor opens here instead.
 
 ## The tabs
 
-The Action Center has five tabs: **Today**, **Actions**, **Signals**, **Agents** and **History**. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **History**, next to its Past actions and Results by kind views. Admins and managers open **Needs review** from **Waiting for you** on Today.
+The Action Center has six tabs: **Playbook**, **Today**, **Actions**, **Signals**, **Agents** and **History**. **Playbook** is your brand's 14-day road map; the Action Center still opens on Today. **Agents** (formerly Agent Center) is there when Chat's agents are on for your workspace and on your menu. **KPIs** opens from **History**, next to its Past actions and Results by kind views. Admins and managers open **Needs review** from **Waiting for you** on Today.
 
 Beside **Agents** is how many of your agent runs wait for you.
 

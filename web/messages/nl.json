@@ -819,6 +819,7 @@
     "settings": "Instellingen",
     "analytics": "Analyses",
     "execution": "Uitvoering",
+    "playbook": "Playbook",
     "today": "Vandaag",
     "actions": "Acties",
     "signals": "Signalen",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Secties van Action Center",
+      "playbook": "Playbook",
       "review": "Beoordeling vereist",
       "kpis": "KPI's",
       "actions": "Acties",
@@ -22723,5 +22725,389 @@
     "noFailures": "Er zijn geen kaarten mislukt.",
     "checks": "Handmatig controleren",
     "noChecks": "Geen kaarten te controleren: voor elke kaart zijn voldoende vragen gevonden die bij de site passen."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "Webshop",
+      "b2b": "B2B",
+      "b2c": "Consumentendienst",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Instellen",
+        "about": "In elke playbook hetzelfde: de koppelingen en de vragen om te meten."
+      },
+      "data": {
+        "name": "De data komt binnen",
+        "about": "AI-antwoorden bouwen zich een week lang op. Intussen kunt u al aan de eerste winst werken."
+      },
+      "win": {
+        "name": "Eerste winst",
+        "about": "Het eerste echte werk voor uw doel. Elke stap wordt gemeten."
+      },
+      "grow": {
+        "name": "Groeien en meten",
+        "about": "Maak de winst duurzaam en meet het resultaat op dag 14."
+      }
+    },
+    "owners": {
+      "manager": "Manager",
+      "content": "Contentteam",
+      "tech": "Techteam",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "In de AI-shoppingschappen komen",
+        "about": "Als mensen AI vragen wat ze moeten kopen, toont die een schap met producten. Zorg dat uw producten daarop staan."
+      },
+      "category": {
+        "name": "De categorievragen winnen",
+        "about": "Wees de winkel die AI noemt als mensen naar een categorie vragen, niet naar één product."
+      },
+      "rival": {
+        "name": "Uw rivaal verslaan",
+        "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
+      },
+      "compare": {
+        "name": "Opvallen in vergelijkingen",
+        "about": "Wees het antwoord als mensen AI vragen u met anderen te vergelijken of alternatieven te noemen."
+      },
+      "lists": {
+        "name": "In de \"beste\"-lijsten en gidsen komen",
+        "about": "AI bouwt zijn \"beste tools\"-antwoorden op uit lijsten en gidsen. Sta erop."
+      },
+      "demand": {
+        "name": "AI-bezoeken omzetten in demo's en aanmeldingen",
+        "about": "Stuur de mensen die AI naar uw site brengt door naar uw demo- en aanmeldpagina's."
+      },
+      "recommend": {
+        "name": "De eerste zijn bij aanbevelingsvragen",
+        "about": "Wees degene die AI als eerste noemt als mensen vragen wie ze moeten kiezen."
+      },
+      "trust": {
+        "name": "Uw vertrouwenssignalen versterken",
+        "about": "Maak wat AI over u zegt positiever, vanuit de bronnen die het leest."
+      },
+      "consumer_rival": {
+        "name": "Uw rivaal verslaan",
+        "about": "Dicht de kloof bij de prompts waar een concurrent net voor u staat."
+      },
+      "best": {
+        "name": "In de \"beste app\"-lijsten komen",
+        "about": "Sta op de lijsten die AI leest als mensen naar de beste app voor iets vragen."
+      },
+      "features": {
+        "name": "Functievragen beantwoorden met uw pagina's",
+        "about": "Heb voor elke functie waar naar gevraagd wordt een pagina die AI kan citeren."
+      },
+      "alt": {
+        "name": "Het alternatief voor een rivaliserende app zijn",
+        "about": "Wees het antwoord als mensen AI om een alternatief voor een concurrent vragen."
+      }
+    },
+    "goals": {
+      "shelf_share": "Doel: uw aandeel in AI-shoppingschappen",
+      "category_visibility": "Doel: uw zichtbaarheid bij categorievragen",
+      "prompts_won": "Doel: prompts die u wint van uw rivaal",
+      "comparison_visibility": "Doel: uw zichtbaarheid bij vergelijkingsvragen",
+      "lists_present": "Doel: de lijsten waarop u staat",
+      "ai_lead_rate": "Doel: demo-aanvragen uit AI-bezoeken",
+      "recommend_rank": "Doel: uw positie bij aanbevelingsvragen",
+      "positive_share": "Doel: hoe positief AI u noemt",
+      "feature_visibility": "Doel: uw zichtbaarheid bij functievragen",
+      "alternative_visibility": "Doel: uw zichtbaarheid bij alternatiefvragen"
+    },
+    "steps": {
+      "feed": {
+        "title": "Uw producten koppelen",
+        "why": "Schappen, productideeën en de gereedheidsscore lezen uw catalogus."
+      },
+      "snippet": {
+        "title": "De AI-verkeerssnippet aan uw site toevoegen",
+        "why": "Meet de bezoeken van ChatGPT, Gemini en Perplexity en waartoe ze leiden."
+      },
+      "google": {
+        "title": "Search Console en Google Analytics koppelen",
+        "why": "Toont welke pagina's opbrengen via zoeken en AI, zodat uw acties worden gerangschikt op wat ze opleveren."
+      },
+      "hubspot": {
+        "title": "Uw conversies koppelen",
+        "why": "Zodra u ziet dat AI-bezoekers een demo aanvragen, worden uw acties gerangschikt op de vraag die ze opleveren."
+      },
+      "prompts": {
+        "title": "Uw promptquotum vullen",
+        "why": "Hoe meer koopvragen u volgt, hoe meer schappen en kansen u ziet."
+      },
+      "competitors": {
+        "title": "Uw concurrenten aanvullen",
+        "why": "Uw doel is niet te meten zonder de merken die AI naast u noemt."
+      },
+      "first_week": {
+        "title": "Eerste volledige week aan antwoorden",
+        "why": "Na zeven dagen antwoorden komen trends en vergelijkingen met concurrenten beschikbaar."
+      },
+      "see_shelf": {
+        "title": "Uw plek op de schappen bekijken",
+        "why": "Op welke schappen u staat, wie er op de andere staan en waarom, op één pagina."
+      },
+      "shelf_product_pages": {
+        "title": "Vijf productpagina's herschrijven voor AI",
+        "why": "De producten waar het meest naar gevraagd wordt en waarmee u niet op het schap staat: titel, kenmerken, FAQ en productgegevens."
+      },
+      "shelf_feed_gaps": {
+        "title": "De gaten in uw productfeed dichten",
+        "why": "Producten waarvan velden als GTIN of merk ontbreken, blijven buiten de AI-shoppingschappen."
+      },
+      "shelf_product_post": {
+        "title": "Een bericht met productkaarten publiceren",
+        "why": "Een bericht dat een koopvraag beantwoordt, met productkaarten uit uw catalogus."
+      },
+      "shelf_category_guide": {
+        "title": "Een koopgids over uw categorieën publiceren",
+        "why": "Een gids die AI kan citeren en die uw categorieën onderling koppelt."
+      },
+      "shelf_why_not": {
+        "title": "Aan de slag met \"waarom niet u\" voor de schappen die u mist",
+        "why": "Per schap: wat de producten erop hebben dat die van u niet hebben: prijs, reviews, voorraad of naam."
+      },
+      "shelf_agent": {
+        "title": "Een agent inschakelen die uw feed in de gaten houdt",
+        "why": "Elke week leest die uw feed en opent taken voor ontbrekende velden en prijsverschillen."
+      },
+      "shelf_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw schapaandeel, AI-bezoeken en omzet, naast uw startpunt."
+      },
+      "category_pages": {
+        "title": "Drie categoriepagina's herschrijven voor AI",
+        "why": "Begin met de categorieën waar het meest naar gezocht wordt in AI en die op voorraad zijn."
+      },
+      "category_guides": {
+        "title": "Koopgidsen schrijven voor twee categorieën zonder gids",
+        "why": "Zonder gids van u citeert AI die van een concurrent. Elke gids linkt naar zijn categoriepagina."
+      },
+      "category_bridges": {
+        "title": "Uw berichten koppelen aan uw categoriepagina's",
+        "why": "Berichten die AI-verkeer krijgen maar niet linken naar de pagina's die verkopen."
+      },
+      "category_prompts": {
+        "title": "Nieuwe vragen volgen vanuit uw categoriepagina's",
+        "why": "Suggesties van elke categoriepagina tonen vraag die u nog niet meet."
+      },
+      "category_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw zichtbaarheid bij categorievragen en de omzet die AI daarvoor oplevert."
+      },
+      "rival_close": {
+        "title": "Beginnen met de prompts waar u één plek achterstaat",
+        "why": "Lees waarom AI uw rivaal vooraan zet, en de ene wijziging per prompt."
+      },
+      "rival_compare": {
+        "title": "Een vergelijkingspagina met uw rivaal publiceren",
+        "why": "Als mensen u vergelijken, moet AI uw pagina kunnen citeren, niet alleen die van hen."
+      },
+      "rival_sources": {
+        "title": "Op de bronnen komen die AI voor uw rivaal citeert",
+        "why": "De vergelijkings- en lijstsites die AI voor uw rivaal noemt maar niet voor u."
+      },
+      "rival_agent": {
+        "title": "Een agent inschakelen die uw rivaal in de gaten houdt",
+        "why": "Een wekelijks overzicht van de nieuwe pagina's van uw rivaal en de prompts die hij wint."
+      },
+      "rival_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "De prompts die u hebt gewonnen en de kloof die overblijft."
+      },
+      "compare_pages": {
+        "title": "Uw twee meest gevraagde vergelijkingspagina's schrijven",
+        "why": "De \"u of zij\"-vragen die mensen AI het vaakst stellen, beantwoord op uw eigen site."
+      },
+      "compare_alternatives": {
+        "title": "Een alternatievenpagina publiceren",
+        "why": "AI citeert de alternatievenpagina's van uw concurrenten. Zorg voor uw eigen."
+      },
+      "compare_schema": {
+        "title": "Gestructureerde data toevoegen aan uw prijs- en functiepagina's",
+        "why": "Zodat AI uw prijzen en functies van uw site leest, niet van anderen."
+      },
+      "compare_reviews": {
+        "title": "Uw profielen op reviewsites bijwerken",
+        "why": "AI citeert in vergelijkingen het vaakst reviewsites."
+      },
+      "compare_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw zichtbaarheid bij vergelijkingsvragen en de demo's die AI oplevert."
+      },
+      "lists_own": {
+        "title": "Uw eigen \"beste tools\"-gids schrijven",
+        "why": "Een eerlijke vergelijkingsgids is het soort pagina dat AI het vaakst citeert."
+      },
+      "lists_outreach": {
+        "title": "De lijsten benaderen die u overslaan",
+        "why": "De lijsten die AI het vaakst citeert en wie u moet vragen om erop te komen."
+      },
+      "lists_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "De lijsten waarop u staat en de bezoeken die AI oplevert."
+      },
+      "demand_bridges": {
+        "title": "De pagina's waarheen AI mensen stuurt koppelen aan uw demopagina",
+        "why": "De meeste AI-bezoeken komen op berichten en documentatie die niet naar uw product leiden."
+      },
+      "demand_landing": {
+        "title": "Een welkomstsectie voor AI-bezoekers schrijven",
+        "why": "De bovenkant van de pagina waarheen AI mensen stuurt moet hun vraag beantwoorden en ze dan verder leiden."
+      },
+      "demand_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Demo-aanvragen uit AI-bezoeken, naast uw startpunt."
+      },
+      "recommend_pages": {
+        "title": "Uw drie meest gevraagde dienstpagina's herschrijven",
+        "why": "Prijsklasse, hoe het werkt, FAQ en wie het doet: waar AI naar zoekt voordat het aanbeveelt."
+      },
+      "recommend_sources": {
+        "title": "Uw gegevens laten kloppen in de bronnen die AI leest",
+        "why": "AI leest uw adres, openingstijden en diensten ook op andere sites. Zorg dat ze overeenkomen."
+      },
+      "recommend_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw positie bij aanbevelingsvragen."
+      },
+      "trust_mentions": {
+        "title": "Zien waar negatieve vermeldingen vandaan komen, en erop reageren",
+        "why": "De meeste negatieve zinnen in AI-antwoorden komen uit een paar bronnen."
+      },
+      "trust_about": {
+        "title": "Expertise toevoegen aan uw over-ons- en teampagina's",
+        "why": "AI zoekt naar wie er achter de dienst zit als het vertrouwensvragen beantwoordt."
+      },
+      "trust_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Hoe positief AI u noemt."
+      },
+      "consumer_rival_close": {
+        "title": "Beginnen met de prompts waar u één plek achterstaat",
+        "why": "Lees waarom AI uw rivaal vooraan zet, en de ene wijziging per prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "De prompts die u hebt gewonnen en de kloof die overblijft."
+      },
+      "best_posts": {
+        "title": "Een \"beste apps\"-bericht voor uw onderwerp schrijven",
+        "why": "Een eerlijke lijst van de beste apps voor wat de uwe doet, die AI kan citeren."
+      },
+      "best_store_copy": {
+        "title": "De functiepagina van uw app bijwerken met waar AI naar gevraagd wordt",
+        "why": "Noem de functies waar mensen AI naar vragen, in hun woorden."
+      },
+      "best_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "De lijsten waarop u staat en de bezoeken die AI oplevert."
+      },
+      "features_pages": {
+        "title": "Een pagina schrijven voor elk van uw vier meest gevraagde functies",
+        "why": "Zonder pagina van u citeert AI de helppagina's van een concurrent."
+      },
+      "features_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw zichtbaarheid bij functievragen."
+      },
+      "alt_page": {
+        "title": "Een alternatieven- en vergelijkingspagina publiceren",
+        "why": "AI citeert de eigen alternatievenpagina's van uw concurrenten. Zorg voor uw eigen."
+      },
+      "alt_measure": {
+        "title": "Het resultaat op dag 14 meten en delen",
+        "why": "Uw zichtbaarheid bij alternatiefvragen."
+      }
+    },
+    "actions": {
+      "assign": "Aan een collega geven",
+      "connect_store": "Uw winkel koppelen",
+      "copy_snippet": "De snippet ophalen",
+      "connect_google": "Google koppelen",
+      "connect_hubspot": "HubSpot koppelen",
+      "see_integrations": "Andere manieren bekijken",
+      "add_prompts": "Voorgestelde prompts toevoegen",
+      "review_first": "Eerst bekijken",
+      "add_competitors": "Voorgestelde concurrenten toevoegen",
+      "choose": "Kiezen",
+      "open_shelf": "De schappen openen",
+      "plan_report": "Het rapport plannen",
+      "open_in_editor": "Openen in Editor",
+      "start_in_editor": "Starten in Editor",
+      "agent": "Laat een agent het doen",
+      "agent_upgrade": "Agents: upgrade uw abonnement",
+      "list_products": "De producten weergeven",
+      "go_to_shelves": "Naar de schappen",
+      "see_links": "De links bekijken",
+      "open_prompts": "De prompts openen",
+      "see_sources": "De bronnen bekijken",
+      "run_audit": "Een audit uitvoeren",
+      "see_lists": "De lijsten bekijken",
+      "see_pages": "De pagina's bekijken",
+      "see_differences": "De verschillen bekijken",
+      "open_sources": "De bronnen openen"
+    },
+    "doneWhen": {
+      "catalog": "Wordt vanzelf afgevinkt zodra uw catalogus synchroniseert",
+      "snippet": "Wordt vanzelf afgevinkt bij het eerste AI-bezoek",
+      "google": "Wordt vanzelf afgevinkt zodra beide gekoppeld zijn",
+      "hubspot": "Wordt vanzelf afgevinkt zodra HubSpot gekoppeld is",
+      "prompts_quota": "Wordt vanzelf afgevinkt zodra {share}% van uw prompts in gebruik is",
+      "competitors": "Wordt vanzelf afgevinkt bij {min} concurrenten",
+      "data_days": "Wordt vanzelf afgevinkt op dag {days}",
+      "opened": "Wordt vanzelf afgevinkt zodra u de pagina opent",
+      "drafts": "Wordt vanzelf afgevinkt wanneer {min, plural, one {de pagina klaar of gepubliceerd is} other {# pagina's klaar of gepubliceerd zijn}}",
+      "audit": "Wordt vanzelf afgevinkt zodra een audit klaar is",
+      "agent_run": "Wordt vanzelf afgevinkt bij de eerste run van de agent",
+      "prompts_added": "Wordt vanzelf afgevinkt bij {min} nieuwe prompts",
+      "day": "Wordt vanzelf afgevinkt wanneer u het rapport opent op dag {day}"
+    },
+    "progress": {
+      "prompts_quota": "{value} van {target} prompts",
+      "competitors": "{value} van {target} concurrenten",
+      "data_days": "Dag {value} van {target}",
+      "drafts": "{value} van {target} pagina's klaar",
+      "prompts_added": "{value} van {target} nieuwe prompts"
+    },
+    "page": {
+      "subtitle": "Uw stappenplan van 14 dagen. Elke stap wordt vanzelf afgevinkt op basis van uw data.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Dag {day} van 14",
+      "notStarted": "Nog niet gestart. Start het om uw werk vanaf vandaag mee te tellen.",
+      "start": "Deze playbook starten",
+      "started": "Playbook gestart",
+      "startFailed": "De playbook kon niet worden gestart. Probeer het opnieuw.",
+      "doneCount": "{complete} van {total} stappen klaar",
+      "next": "Volgende stap · {owner}",
+      "goToNext": "Naar de volgende stap",
+      "allDone": "Alle stappen zijn klaar. Uw rapport voor dag 14 kan worden gepland.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Fase {n}",
+      "phaseDone": "Klaar",
+      "phaseCount": "{complete} van {total} klaar",
+      "showDone": "{count, plural, one {# voltooide stap} other {# voltooide stappen}} tonen",
+      "hideDone": "Voltooide stappen verbergen",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# uur} other {# uur}}",
+      "waiting": "Wachten op data",
+      "later": "Na de eerste winst",
+      "laterHint": "Deze komt aan de beurt na de eerste winst, maar u kunt er nu al mee beginnen.",
+      "skipped": "Overgeslagen",
+      "doneLabel": "Klaar",
+      "skip": "Nu overslaan",
+      "skipHint": "Telt als voltooid. U kunt het terugzetten.",
+      "unskip": "Terugzetten",
+      "skipFailed": "De stap kon niet worden gewijzigd. Probeer het opnieuw.",
+      "loadFailed": "De playbook kon niet worden gelezen.",
+      "retry": "Opnieuw proberen",
+      "noBrand": "Kies een merk om de playbook ervan te zien."
+    }
   }
 }

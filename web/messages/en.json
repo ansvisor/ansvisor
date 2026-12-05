@@ -819,6 +819,7 @@
     "settings": "Settings",
     "analytics": "Analytics",
     "execution": "Execution",
+    "playbook": "Playbook",
     "today": "Today",
     "actions": "Actions",
     "signals": "Signals",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Action Center sections",
+      "playbook": "Playbook",
       "review": "Needs review",
       "kpis": "KPIs",
       "actions": "Actions",
@@ -22328,5 +22330,389 @@
     "noFailures": "No card has failed.",
     "checks": "Check by hand",
     "noChecks": "No card needs checking: every card found enough questions that match its site."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "Online store",
+      "b2b": "B2B",
+      "b2c": "Consumer service",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Setup",
+        "about": "The same in every playbook: the connections and the questions to measure."
+      },
+      "data": {
+        "name": "Data comes in",
+        "about": "AI answers build up for a week. You can start the first wins meanwhile."
+      },
+      "win": {
+        "name": "First wins",
+        "about": "The first real work for your goal. Each step is measured."
+      },
+      "grow": {
+        "name": "Grow and measure",
+        "about": "Make the wins last, then measure the result on day 14."
+      }
+    },
+    "owners": {
+      "manager": "Manager",
+      "content": "Content team",
+      "tech": "Tech team",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Get onto AI shopping shelves",
+        "about": "When people ask AI what to buy, it shows a shelf of products. Get your products onto it."
+      },
+      "category": {
+        "name": "Win the category questions",
+        "about": "Be the store AI names when people ask about a category, not one product."
+      },
+      "rival": {
+        "name": "Beat your rival",
+        "about": "Close the gap on the prompts where a competitor is just ahead of you."
+      },
+      "compare": {
+        "name": "Stand out in comparisons",
+        "about": "Be the answer when people ask AI to compare you with others or to name alternatives."
+      },
+      "lists": {
+        "name": "Get onto the \"best\" lists and guides",
+        "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
+      },
+      "demand": {
+        "name": "Turn AI visits into demos and sign-ups",
+        "about": "Send the people AI brings to your site on to your demo and sign-up pages."
+      },
+      "recommend": {
+        "name": "Be first in recommendation questions",
+        "about": "Be the one AI names first when people ask who to choose."
+      },
+      "trust": {
+        "name": "Strengthen your trust signals",
+        "about": "Make what AI says about you more positive, from the sources it reads."
+      },
+      "consumer_rival": {
+        "name": "Beat your rival",
+        "about": "Close the gap on the prompts where a competitor is just ahead of you."
+      },
+      "best": {
+        "name": "Get onto the \"best app\" lists",
+        "about": "Be on the lists AI reads when people ask for the best app for something."
+      },
+      "features": {
+        "name": "Answer feature questions with your pages",
+        "about": "Have a page AI can quote for each feature people ask about."
+      },
+      "alt": {
+        "name": "Be the alternative to a rival app",
+        "about": "Be the answer when people ask AI for an alternative to a competitor."
+      }
+    },
+    "goals": {
+      "shelf_share": "Goal: your share of AI shopping shelves",
+      "category_visibility": "Goal: your visibility in category questions",
+      "prompts_won": "Goal: prompts you win against your rival",
+      "comparison_visibility": "Goal: your visibility in comparison questions",
+      "lists_present": "Goal: the lists you're on",
+      "ai_lead_rate": "Goal: demo requests from AI visits",
+      "recommend_rank": "Goal: your position in recommendation questions",
+      "positive_share": "Goal: how positively AI mentions you",
+      "feature_visibility": "Goal: your visibility in feature questions",
+      "alternative_visibility": "Goal: your visibility in alternative questions"
+    },
+    "steps": {
+      "feed": {
+        "title": "Connect your products",
+        "why": "Shelves, product ideas and the readiness score read your catalog."
+      },
+      "snippet": {
+        "title": "Add the AI traffic snippet to your site",
+        "why": "Measures the visits, and what they lead to, from ChatGPT, Gemini and Perplexity."
+      },
+      "google": {
+        "title": "Connect Search Console and Google Analytics",
+        "why": "Shows which pages earn from search and AI, so your actions are ranked by what they bring."
+      },
+      "hubspot": {
+        "title": "Connect your conversions",
+        "why": "Once you see AI visitors asking for a demo, your actions are ranked by the demand they bring."
+      },
+      "prompts": {
+        "title": "Fill your prompt quota",
+        "why": "The more buying questions you track, the more shelves and openings you see."
+      },
+      "competitors": {
+        "title": "Complete your competitors",
+        "why": "Your goal can't be measured without the brands AI names next to you."
+      },
+      "first_week": {
+        "title": "First full week of answers",
+        "why": "After seven days of answers, trends and comparisons with competitors open up."
+      },
+      "see_shelf": {
+        "title": "See your place on the shelves",
+        "why": "Which shelves you're on, who's on the others and why, on one page."
+      },
+      "shelf_product_pages": {
+        "title": "Rework five product pages for AI",
+        "why": "The products asked about most where you're not on the shelf: title, features, FAQ and product data."
+      },
+      "shelf_feed_gaps": {
+        "title": "Close the gaps in your product feed",
+        "why": "Products missing fields such as GTIN or brand are left off AI shopping shelves."
+      },
+      "shelf_product_post": {
+        "title": "Publish a post with product cards",
+        "why": "A post that answers a buying question, with product cards from your catalog."
+      },
+      "shelf_category_guide": {
+        "title": "Publish a buying guide across your categories",
+        "why": "A guide AI can quote, linking your categories to each other."
+      },
+      "shelf_why_not": {
+        "title": "Act on \"why not you\" for the shelves you're missing",
+        "why": "For each shelf, what the products on it have that yours don't: price, reviews, stock or name."
+      },
+      "shelf_agent": {
+        "title": "Turn on an agent to watch your feed",
+        "why": "Each week it reads your feed and opens tasks for missing fields and price gaps."
+      },
+      "shelf_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your shelf share, AI visits and revenue, side by side with where you started."
+      },
+      "category_pages": {
+        "title": "Rework three category pages for AI",
+        "why": "Start with the categories that get the most AI searches and have stock."
+      },
+      "category_guides": {
+        "title": "Write buying guides for two categories without one",
+        "why": "With no guide of yours, AI quotes a competitor's. Each guide links to its category page."
+      },
+      "category_bridges": {
+        "title": "Link your posts to your category pages",
+        "why": "Posts that get AI traffic but don't link to the pages that sell."
+      },
+      "category_prompts": {
+        "title": "Track new questions from your category pages",
+        "why": "Suggestions from each category page show demand you're not measuring yet."
+      },
+      "category_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in category questions and the revenue AI brings to them."
+      },
+      "rival_close": {
+        "title": "Start with the prompts where you're one place behind",
+        "why": "Read why AI puts your rival first, and the one change for each prompt."
+      },
+      "rival_compare": {
+        "title": "Publish a comparison page with your rival",
+        "why": "When people compare you, AI should have your page to quote, not only theirs."
+      },
+      "rival_sources": {
+        "title": "Get onto the sources AI quotes for your rival",
+        "why": "The comparison and list sites AI cites for your rival but not for you."
+      },
+      "rival_agent": {
+        "title": "Turn on an agent to watch your rival",
+        "why": "A weekly summary of your rival's new pages and the prompts they win."
+      },
+      "rival_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The prompts you've won and the gap that's left."
+      },
+      "compare_pages": {
+        "title": "Write your two most asked comparison pages",
+        "why": "The \"you or them\" questions people ask AI most, answered on your own site."
+      },
+      "compare_alternatives": {
+        "title": "Publish an alternatives page",
+        "why": "AI quotes your competitors' alternatives pages. Have one of your own."
+      },
+      "compare_schema": {
+        "title": "Add structured data to your pricing and feature pages",
+        "why": "So AI reads your prices and features from your site, not from others."
+      },
+      "compare_reviews": {
+        "title": "Update your profiles on review sites",
+        "why": "AI quotes review sites most in comparisons."
+      },
+      "compare_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in comparison questions and the demos AI brings."
+      },
+      "lists_own": {
+        "title": "Write your own \"best tools\" guide",
+        "why": "A fair comparison guide is the kind of page AI quotes most often."
+      },
+      "lists_outreach": {
+        "title": "Reach out to the lists that leave you out",
+        "why": "The lists AI quotes most, and who to ask to be on them."
+      },
+      "lists_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The lists you're on and the visits AI brings."
+      },
+      "demand_bridges": {
+        "title": "Link the pages AI sends people to your demo page",
+        "why": "Most AI visits land on posts and docs that don't lead to your product."
+      },
+      "demand_landing": {
+        "title": "Write a welcome section for AI visitors",
+        "why": "The top of the page AI sends people to should answer their question, then lead on."
+      },
+      "demand_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Demo requests from AI visits, side by side with where you started."
+      },
+      "recommend_pages": {
+        "title": "Rework your three most asked service pages",
+        "why": "Price range, how it works, FAQ and who does it: what AI looks for before it recommends."
+      },
+      "recommend_sources": {
+        "title": "Make your details match across the sources AI reads",
+        "why": "AI reads your address, hours and services from other sites too. Make them agree."
+      },
+      "recommend_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your position in recommendation questions."
+      },
+      "trust_mentions": {
+        "title": "See where negative mentions come from, and answer them",
+        "why": "Most negative sentences in AI answers come from a few sources."
+      },
+      "trust_about": {
+        "title": "Add expertise to your about and team pages",
+        "why": "AI looks for who's behind the service when it answers questions of trust."
+      },
+      "trust_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "How positively AI mentions you."
+      },
+      "consumer_rival_close": {
+        "title": "Start with the prompts where you're one place behind",
+        "why": "Read why AI puts your rival first, and the one change for each prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The prompts you've won and the gap that's left."
+      },
+      "best_posts": {
+        "title": "Write a \"best apps\" post for your topic",
+        "why": "A fair list of the best apps for what yours does, which AI can quote."
+      },
+      "best_store_copy": {
+        "title": "Update your app's feature page with what AI asks about",
+        "why": "Name the features people ask AI about, in their words."
+      },
+      "best_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The lists you're on and the visits AI brings."
+      },
+      "features_pages": {
+        "title": "Write a page for each of your four most asked features",
+        "why": "Without a page of yours, AI quotes a competitor's help pages."
+      },
+      "features_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in feature questions."
+      },
+      "alt_page": {
+        "title": "Publish an alternatives and comparison page",
+        "why": "AI quotes your competitors' own alternatives pages. Have one of your own."
+      },
+      "alt_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in alternative questions."
+      }
+    },
+    "actions": {
+      "assign": "Give to a teammate",
+      "connect_store": "Connect your store",
+      "copy_snippet": "Get the snippet",
+      "connect_google": "Connect Google",
+      "connect_hubspot": "Connect HubSpot",
+      "see_integrations": "See other ways",
+      "add_prompts": "Add suggested prompts",
+      "review_first": "Review them first",
+      "add_competitors": "Add suggested competitors",
+      "choose": "Choose",
+      "open_shelf": "Open the shelves",
+      "plan_report": "Plan the report",
+      "open_in_editor": "Open in the Editor",
+      "start_in_editor": "Start in the Editor",
+      "agent": "Let an agent do it",
+      "agent_upgrade": "Agents: upgrade your plan",
+      "list_products": "List the products",
+      "go_to_shelves": "Go to the shelves",
+      "see_links": "See the links",
+      "open_prompts": "Open the prompts",
+      "see_sources": "See the sources",
+      "run_audit": "Run an audit",
+      "see_lists": "See the lists",
+      "see_pages": "See the pages",
+      "see_differences": "See the differences",
+      "open_sources": "Open the sources"
+    },
+    "doneWhen": {
+      "catalog": "Ticks itself once your catalog syncs",
+      "snippet": "Ticks itself at the first AI visit",
+      "google": "Ticks itself once both are connected",
+      "hubspot": "Ticks itself once HubSpot is connected",
+      "prompts_quota": "Ticks itself once {share}% of your prompts are in use",
+      "competitors": "Ticks itself at {min} competitors",
+      "data_days": "Ticks itself on day {days}",
+      "opened": "Ticks itself once you open the page",
+      "drafts": "Ticks itself when {min, plural, one {the page is} other {# pages are}} ready or published",
+      "audit": "Ticks itself once an audit finishes",
+      "agent_run": "Ticks itself at the agent's first run",
+      "prompts_added": "Ticks itself at {min} new prompts",
+      "day": "Ticks itself when you open the report on day {day}"
+    },
+    "progress": {
+      "prompts_quota": "{value} of {target} prompts",
+      "competitors": "{value} of {target} competitors",
+      "data_days": "Day {value} of {target}",
+      "drafts": "{value} of {target} pages ready",
+      "prompts_added": "{value} of {target} new prompts"
+    },
+    "page": {
+      "subtitle": "Your 14-day road map. Each step ticks itself from your data.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Day {day} of 14",
+      "notStarted": "Not started yet. Start it to count your work from today.",
+      "start": "Start this playbook",
+      "started": "Playbook started",
+      "startFailed": "The playbook couldn't be started. Try again.",
+      "doneCount": "{complete} of {total} steps done",
+      "next": "Next step · {owner}",
+      "goToNext": "Go to the next step",
+      "allDone": "Every step is done. Your day-14 report is ready to plan.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Phase {n}",
+      "phaseDone": "Done",
+      "phaseCount": "{complete} of {total} done",
+      "showDone": "Show {count, plural, one {# completed step} other {# completed steps}}",
+      "hideDone": "Hide completed steps",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# hour} other {# hours}}",
+      "waiting": "Waiting for data",
+      "later": "After the first wins",
+      "laterHint": "Its turn comes after the first wins, but you can start it now.",
+      "skipped": "Skipped",
+      "doneLabel": "Done",
+      "skip": "Skip for now",
+      "skipHint": "Counts as complete. You can bring it back.",
+      "unskip": "Bring back",
+      "skipFailed": "The step couldn't be changed. Try again.",
+      "loadFailed": "The playbook couldn't be read.",
+      "retry": "Try again",
+      "noBrand": "Choose a brand to see its playbook."
+    }
   }
 }

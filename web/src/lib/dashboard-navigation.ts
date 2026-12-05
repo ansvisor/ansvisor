@@ -34,6 +34,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Product Visibility': 'shopping',
   Reports: 'reports',
   // The Action Center's entries.
+  Playbook: 'playbook',
   Today: 'today',
   Actions: 'actions',
   Signals: 'signals',

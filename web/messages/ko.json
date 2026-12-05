@@ -819,6 +819,7 @@
     "settings": "설정",
     "analytics": "분석",
     "execution": "실행",
+    "playbook": "플레이북",
     "today": "오늘",
     "actions": "액션",
     "signals": "시그널",
@@ -1093,6 +1094,7 @@
     },
     "tabs": {
       "label": "Action Center 섹션",
+      "playbook": "플레이북",
       "review": "검토 필요",
       "kpis": "KPI",
       "actions": "작업",
@@ -22698,5 +22700,389 @@
     "noFailures": "실패한 카드가 없습니다.",
     "checks": "직접 확인",
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
+  },
+  "playbooks": {
+    "types": {
+      "ecommerce": "온라인 스토어",
+      "b2b": "B2B",
+      "b2c": "소비자 서비스",
+      "app": "앱"
+    },
+    "phases": {
+      "setup": {
+        "name": "설정",
+        "about": "모든 플레이북에서 동일합니다. 연동과 측정할 질문을 준비합니다."
+      },
+      "data": {
+        "name": "데이터 수집",
+        "about": "AI 답변은 일주일 동안 쌓입니다. 그동안 첫 성과를 위한 작업을 시작할 수 있어요."
+      },
+      "win": {
+        "name": "첫 성과",
+        "about": "목표를 위한 첫 실제 작업입니다. 각 단계는 측정됩니다."
+      },
+      "grow": {
+        "name": "성장과 측정",
+        "about": "성과를 오래 유지하고, 14일째에 결과를 측정하세요."
+      }
+    },
+    "owners": {
+      "manager": "매니저",
+      "content": "콘텐츠 팀",
+      "tech": "기술 팀",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "AI 쇼핑 선반에 오르기",
+        "about": "사람들이 AI에게 무엇을 살지 물으면 AI는 상품 선반을 보여 줍니다. 내 상품을 그 선반에 올리세요."
+      },
+      "category": {
+        "name": "카테고리 질문에서 이기기",
+        "about": "하나의 상품이 아니라 카테고리를 물을 때 AI가 언급하는 스토어가 되세요."
+      },
+      "rival": {
+        "name": "라이벌 이기기",
+        "about": "경쟁사가 근소하게 앞서 있는 Prompts의 격차를 좁히세요."
+      },
+      "compare": {
+        "name": "비교에서 돋보이기",
+        "about": "사람들이 AI에게 다른 곳과 비교하거나 대안을 물을 때 답이 되세요."
+      },
+      "lists": {
+        "name": "\"베스트\" 목록과 가이드에 오르기",
+        "about": "AI는 \"추천 도구\" 답변을 목록과 가이드에서 만듭니다. 그 안에 이름을 올리세요."
+      },
+      "demand": {
+        "name": "AI 방문을 데모 신청과 가입으로 연결하기",
+        "about": "AI가 사이트로 데려온 사람들을 데모 및 가입 페이지로 안내하세요."
+      },
+      "recommend": {
+        "name": "추천 질문에서 1순위 되기",
+        "about": "사람들이 누구를 고를지 물을 때 AI가 가장 먼저 언급하는 이름이 되세요."
+      },
+      "trust": {
+        "name": "신뢰 신호 강화하기",
+        "about": "AI가 읽는 출처를 바탕으로, AI가 나에 대해 하는 말을 더 긍정적으로 만드세요."
+      },
+      "consumer_rival": {
+        "name": "라이벌 이기기",
+        "about": "경쟁사가 근소하게 앞서 있는 Prompts의 격차를 좁히세요."
+      },
+      "best": {
+        "name": "\"최고의 앱\" 목록에 오르기",
+        "about": "사람들이 어떤 용도에 가장 좋은 앱을 물을 때 AI가 읽는 목록에 이름을 올리세요."
+      },
+      "features": {
+        "name": "기능 질문에 내 페이지로 답하기",
+        "about": "사람들이 묻는 기능마다 AI가 인용할 수 있는 페이지를 마련하세요."
+      },
+      "alt": {
+        "name": "경쟁 앱의 대안 되기",
+        "about": "사람들이 AI에게 경쟁사의 대안을 물을 때 답이 되세요."
+      }
+    },
+    "goals": {
+      "shelf_share": "목표: AI 쇼핑 선반에서의 점유율",
+      "category_visibility": "목표: 카테고리 질문에서의 가시성",
+      "prompts_won": "목표: 라이벌을 이기는 Prompts",
+      "comparison_visibility": "목표: 비교 질문에서의 가시성",
+      "lists_present": "목표: 이름이 오른 목록",
+      "ai_lead_rate": "목표: AI 방문에서 나온 데모 신청",
+      "recommend_rank": "목표: 추천 질문에서의 순위",
+      "positive_share": "목표: AI가 나를 긍정적으로 언급하는 정도",
+      "feature_visibility": "목표: 기능 질문에서의 가시성",
+      "alternative_visibility": "목표: 대안 질문에서의 가시성"
+    },
+    "steps": {
+      "feed": {
+        "title": "상품 연동하기",
+        "why": "선반, 상품 아이디어, 준비도 점수가 카탈로그를 읽습니다."
+      },
+      "snippet": {
+        "title": "사이트에 AI 트래픽 스니펫 추가하기",
+        "why": "ChatGPT, Gemini, Perplexity에서 온 방문과 그 이후의 결과를 측정합니다."
+      },
+      "google": {
+        "title": "Search Console과 Google Analytics 연동하기",
+        "why": "검색과 AI에서 수익을 내는 페이지를 보여 주어, 액션이 가져오는 성과 순으로 정렬됩니다."
+      },
+      "hubspot": {
+        "title": "전환 데이터 연동하기",
+        "why": "AI 방문자가 데모를 신청하는 모습이 보이면, 액션이 가져오는 수요 순으로 정렬됩니다."
+      },
+      "prompts": {
+        "title": "Prompts 한도 채우기",
+        "why": "구매 관련 질문을 많이 추적할수록 더 많은 선반과 기회가 보입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 채우기",
+        "why": "AI가 나와 함께 언급하는 브랜드가 없으면 목표를 측정할 수 없습니다."
+      },
+      "first_week": {
+        "title": "첫 일주일 치 답변 모으기",
+        "why": "7일 치 답변이 쌓이면 추세와 경쟁사 비교를 볼 수 있습니다."
+      },
+      "see_shelf": {
+        "title": "선반에서 내 위치 확인하기",
+        "why": "어느 선반에 올라 있는지, 다른 선반에는 누가 있고 왜인지를 한 페이지에서 확인하세요."
+      },
+      "shelf_product_pages": {
+        "title": "상품 페이지 5개를 AI에 맞게 손보기",
+        "why": "선반에 없는 상품 중 가장 많이 묻는 상품입니다. 제목, 특징, FAQ, 상품 데이터를 정리하세요."
+      },
+      "shelf_feed_gaps": {
+        "title": "상품 피드의 빈틈 메우기",
+        "why": "GTIN이나 브랜드 같은 항목이 빠진 상품은 AI 쇼핑 선반에서 제외됩니다."
+      },
+      "shelf_product_post": {
+        "title": "상품 카드가 있는 게시물 발행하기",
+        "why": "구매 질문에 답하고, 카탈로그의 상품 카드를 담은 게시물입니다."
+      },
+      "shelf_category_guide": {
+        "title": "카테고리 전반을 다루는 구매 가이드 발행하기",
+        "why": "AI가 인용할 수 있고 카테고리끼리 서로 연결하는 가이드입니다."
+      },
+      "shelf_why_not": {
+        "title": "빠진 선반에 대해 \"왜 내가 아닌가\"에 대응하기",
+        "why": "선반마다 올라 있는 상품에는 있고 내 상품에는 없는 것을 확인하세요. 가격, 리뷰, 재고, 이름 등입니다."
+      },
+      "shelf_agent": {
+        "title": "피드를 지켜보는 에이전트 켜기",
+        "why": "매주 피드를 읽고 누락된 항목과 가격 차이에 대한 작업을 만듭니다."
+      },
+      "shelf_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "선반 점유율, AI 방문, 매출을 시작 시점과 나란히 비교합니다."
+      },
+      "category_pages": {
+        "title": "카테고리 페이지 3개를 AI에 맞게 손보기",
+        "why": "AI 검색이 가장 많고 재고가 있는 카테고리부터 시작하세요."
+      },
+      "category_guides": {
+        "title": "가이드가 없는 두 카테고리의 구매 가이드 쓰기",
+        "why": "내 가이드가 없으면 AI는 경쟁사의 가이드를 인용합니다. 각 가이드는 해당 카테고리 페이지로 연결됩니다."
+      },
+      "category_bridges": {
+        "title": "게시물을 카테고리 페이지에 연결하기",
+        "why": "AI 트래픽을 받지만 판매 페이지로 이어지지 않는 게시물입니다."
+      },
+      "category_prompts": {
+        "title": "카테고리 페이지에서 새 질문 추적하기",
+        "why": "각 카테고리 페이지의 제안에서 아직 측정하지 않은 수요가 보입니다."
+      },
+      "category_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "카테고리 질문에서의 가시성과 AI가 가져다준 매출입니다."
+      },
+      "rival_close": {
+        "title": "한 순위 뒤처진 Prompts부터 시작하기",
+        "why": "AI가 라이벌을 먼저 언급하는 이유와 Prompt별로 바꿀 한 가지를 확인하세요."
+      },
+      "rival_compare": {
+        "title": "라이벌과의 비교 페이지 발행하기",
+        "why": "사람들이 비교할 때 AI가 상대 페이지뿐 아니라 내 페이지도 인용할 수 있게 하세요."
+      },
+      "rival_sources": {
+        "title": "AI가 라이벌에게 인용하는 출처에 오르기",
+        "why": "AI가 라이벌은 언급하지만 나는 언급하지 않는 비교 및 목록 사이트입니다."
+      },
+      "rival_agent": {
+        "title": "라이벌을 지켜보는 에이전트 켜기",
+        "why": "라이벌의 새 페이지와 이기고 있는 Prompts를 매주 요약합니다."
+      },
+      "rival_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이긴 Prompts와 남은 격차입니다."
+      },
+      "compare_pages": {
+        "title": "가장 많이 묻는 비교 페이지 2개 쓰기",
+        "why": "사람들이 AI에게 가장 많이 묻는 \"우리냐 저쪽이냐\" 질문에 내 사이트에서 답하세요."
+      },
+      "compare_alternatives": {
+        "title": "대안 페이지 발행하기",
+        "why": "AI는 경쟁사의 대안 페이지를 인용합니다. 내 페이지도 마련하세요."
+      },
+      "compare_schema": {
+        "title": "가격 및 기능 페이지에 구조화 데이터 추가하기",
+        "why": "AI가 가격과 기능을 다른 곳이 아닌 내 사이트에서 읽도록 합니다."
+      },
+      "compare_reviews": {
+        "title": "리뷰 사이트의 프로필 업데이트하기",
+        "why": "비교에서 AI가 가장 많이 인용하는 곳이 리뷰 사이트입니다."
+      },
+      "compare_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "비교 질문에서의 가시성과 AI가 가져다준 데모 신청입니다."
+      },
+      "lists_own": {
+        "title": "나만의 \"추천 도구\" 가이드 쓰기",
+        "why": "공정한 비교 가이드는 AI가 가장 자주 인용하는 유형의 페이지입니다."
+      },
+      "lists_outreach": {
+        "title": "나를 빼놓은 목록에 연락하기",
+        "why": "AI가 가장 많이 인용하는 목록과, 이름을 올리려면 누구에게 요청해야 하는지입니다."
+      },
+      "lists_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이름이 오른 목록과 AI가 가져다준 방문입니다."
+      },
+      "demand_bridges": {
+        "title": "AI가 사람들을 보내는 페이지를 데모 페이지에 연결하기",
+        "why": "AI 방문의 대부분은 제품으로 이어지지 않는 게시물과 문서에 도착합니다."
+      },
+      "demand_landing": {
+        "title": "AI 방문자를 위한 환영 섹션 쓰기",
+        "why": "AI가 사람들을 보내는 페이지의 상단은 질문에 먼저 답하고 그다음 다음 단계로 안내해야 합니다."
+      },
+      "demand_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "AI 방문에서 나온 데모 신청을 시작 시점과 나란히 비교합니다."
+      },
+      "recommend_pages": {
+        "title": "가장 많이 묻는 서비스 페이지 3개 손보기",
+        "why": "가격대, 작동 방식, FAQ, 담당자 등 AI가 추천하기 전에 확인하는 정보입니다."
+      },
+      "recommend_sources": {
+        "title": "AI가 읽는 출처 전반에서 내 정보 일치시키기",
+        "why": "AI는 주소, 영업시간, 서비스를 다른 사이트에서도 읽습니다. 모두 같은 내용이 되도록 맞추세요."
+      },
+      "recommend_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "추천 질문에서의 순위입니다."
+      },
+      "trust_mentions": {
+        "title": "부정적 언급이 어디서 오는지 확인하고 대응하기",
+        "why": "AI 답변의 부정적인 문장 대부분은 몇 안 되는 출처에서 나옵니다."
+      },
+      "trust_about": {
+        "title": "소개 및 팀 페이지에 전문성 더하기",
+        "why": "AI는 신뢰에 관한 질문에 답할 때 서비스 뒤에 누가 있는지 찾아봅니다."
+      },
+      "trust_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "AI가 나를 긍정적으로 언급하는 정도입니다."
+      },
+      "consumer_rival_close": {
+        "title": "한 순위 뒤처진 Prompts부터 시작하기",
+        "why": "AI가 라이벌을 먼저 언급하는 이유와 Prompt별로 바꿀 한 가지를 확인하세요."
+      },
+      "consumer_rival_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이긴 Prompts와 남은 격차입니다."
+      },
+      "best_posts": {
+        "title": "내 주제로 \"최고의 앱\" 게시물 쓰기",
+        "why": "내 앱과 같은 용도의 최고 앱을 공정하게 정리한, AI가 인용할 수 있는 목록입니다."
+      },
+      "best_store_copy": {
+        "title": "AI가 묻는 내용으로 앱의 기능 페이지 업데이트하기",
+        "why": "사람들이 AI에게 묻는 기능을 그들의 표현으로 적으세요."
+      },
+      "best_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이름이 오른 목록과 AI가 가져다준 방문입니다."
+      },
+      "features_pages": {
+        "title": "가장 많이 묻는 기능 4개 각각의 페이지 쓰기",
+        "why": "내 페이지가 없으면 AI는 경쟁사의 도움말 페이지를 인용합니다."
+      },
+      "features_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "기능 질문에서의 가시성입니다."
+      },
+      "alt_page": {
+        "title": "대안 및 비교 페이지 발행하기",
+        "why": "AI는 경쟁사 자신의 대안 페이지를 인용합니다. 내 페이지도 마련하세요."
+      },
+      "alt_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "대안 질문에서의 가시성입니다."
+      }
+    },
+    "actions": {
+      "assign": "팀원에게 맡기기",
+      "connect_store": "스토어 연동",
+      "copy_snippet": "스니펫 받기",
+      "connect_google": "Google 연동",
+      "connect_hubspot": "HubSpot 연동",
+      "see_integrations": "다른 방법 보기",
+      "add_prompts": "추천 Prompts 추가",
+      "review_first": "먼저 검토하기",
+      "add_competitors": "추천 경쟁사 추가",
+      "choose": "선택",
+      "open_shelf": "선반 열기",
+      "plan_report": "보고서 계획하기",
+      "open_in_editor": "에디터에서 열기",
+      "start_in_editor": "에디터에서 시작",
+      "agent": "에이전트에게 맡기기",
+      "agent_upgrade": "에이전트: 플랜 업그레이드",
+      "list_products": "상품 목록 보기",
+      "go_to_shelves": "선반으로 이동",
+      "see_links": "링크 보기",
+      "open_prompts": "Prompts 열기",
+      "see_sources": "출처 보기",
+      "run_audit": "감사 실행",
+      "see_lists": "목록 보기",
+      "see_pages": "페이지 보기",
+      "see_differences": "차이점 보기",
+      "open_sources": "출처 열기"
+    },
+    "doneWhen": {
+      "catalog": "카탈로그가 동기화되면 자동으로 체크됩니다",
+      "snippet": "첫 AI 방문이 있으면 자동으로 체크됩니다",
+      "google": "둘 다 연동되면 자동으로 체크됩니다",
+      "hubspot": "HubSpot이 연동되면 자동으로 체크됩니다",
+      "prompts_quota": "Prompts의 {share}%를 사용하면 자동으로 체크됩니다",
+      "competitors": "경쟁사가 {min}곳이 되면 자동으로 체크됩니다",
+      "data_days": "{days}일째에 자동으로 체크됩니다",
+      "opened": "페이지를 열면 자동으로 체크됩니다",
+      "drafts": "{min, plural, other {#개 페이지}}가 준비되거나 발행되면 자동으로 체크됩니다",
+      "audit": "감사가 끝나면 자동으로 체크됩니다",
+      "agent_run": "에이전트가 처음 실행되면 자동으로 체크됩니다",
+      "prompts_added": "새 Prompts가 {min}개가 되면 자동으로 체크됩니다",
+      "day": "{day}일째에 보고서를 열면 자동으로 체크됩니다"
+    },
+    "progress": {
+      "prompts_quota": "Prompts {value}/{target}개",
+      "competitors": "경쟁사 {value}/{target}곳",
+      "data_days": "{value}/{target}일째",
+      "drafts": "페이지 {value}/{target}개 준비됨",
+      "prompts_added": "새 Prompts {value}/{target}개"
+    },
+    "page": {
+      "subtitle": "14일 로드맵입니다. 각 단계는 데이터를 바탕으로 자동으로 체크됩니다.",
+      "eyebrow": "플레이북 · {type}",
+      "eyebrowBrand": "플레이북 · {type} · {brand}",
+      "day": "{day}일째 / 14일",
+      "notStarted": "아직 시작하지 않았어요. 시작하면 오늘부터의 작업이 집계됩니다.",
+      "start": "이 플레이북 시작",
+      "started": "플레이북을 시작했어요",
+      "startFailed": "플레이북을 시작할 수 없었어요. 다시 시도해 주세요.",
+      "doneCount": "{total}단계 중 {complete}단계 완료",
+      "next": "다음 단계 · {owner}",
+      "goToNext": "다음 단계로 이동",
+      "allDone": "모든 단계를 완료했어요. 14일째 보고서를 계획할 수 있습니다.",
+      "phase": "{n} · {name}",
+      "phaseShort": "{n}단계",
+      "phaseDone": "완료",
+      "phaseCount": "{total}개 중 {complete}개 완료",
+      "showDone": "완료된 {count, plural, other {#개 단계}} 보기",
+      "hideDone": "완료된 단계 숨기기",
+      "minutes": "약 {count}분",
+      "hours": "약 {count, plural, other {#시간}}",
+      "waiting": "데이터 대기 중",
+      "later": "첫 성과 이후",
+      "laterHint": "순서는 첫 성과 이후지만, 지금 시작할 수도 있어요.",
+      "skipped": "건너뜀",
+      "doneLabel": "완료",
+      "skip": "지금은 건너뛰기",
+      "skipHint": "완료로 처리됩니다. 나중에 다시 되돌릴 수 있어요.",
+      "unskip": "되돌리기",
+      "skipFailed": "단계를 변경할 수 없었어요. 다시 시도해 주세요.",
+      "loadFailed": "플레이북을 불러올 수 없었어요.",
+      "retry": "다시 시도",
+      "noBrand": "브랜드를 선택하면 해당 플레이북이 표시됩니다."
+    }
   }
 }
