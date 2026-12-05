@@ -1,5 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths passes its own list.
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 
 const { campaignStatus, campaignTotals, periodRange, readCampaigns } =
@@ -144,6 +158,17 @@ describe('readCampaigns', () => {
     expect(db.calls[1].ops).toContainEqual(['lte', 'day', '2026-11-22']);
     expect(read.accounts[0]).toMatchObject({ id: 'g', platform: 'google' });
     expect(read.campaigns).toHaveLength(1);
+  });
+
+  it('leaves a Google Ads account out while Google isn’t live (ChatGPT Ads only)', async () => {
+    const db = fakeDb({ ads_accounts: { data: [GOOGLE], error: null } });
+    const read = await readCampaigns(
+      { orgId: 'o1', brandId: 'b1', period: '7d' },
+      { db, now: NOW, live: ['chatgpt'] },
+    );
+    expect(read.accounts).toEqual([]);
+    expect(read.campaigns).toEqual([]);
+    expect(db.calls).toHaveLength(1);
   });
 
   it('reads past 1,000 days in pages', async () => {

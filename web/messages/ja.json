@@ -8977,7 +8977,7 @@
       },
       "paid-opportunity": {
         "name": "有料機会",
-        "description": "毎週、コンテンツで獲得すべきか広告を出稿すべきかの購買意向Promptを提示し、競合他社がお客様のブランド名で出稿を始めたなどの変化を通知し、AIがすでに引用している箇所でGoogleに支払っている広告費を表示して、Ansvisor内で広告の下書きを作成します。"
+        "description": "毎週、コンテンツで獲得すべきか広告を出稿すべきかの購買意向Promptを提示し、競合他社がお客様のブランド名で出稿を始めたなどの変化を通知して、Ansvisor内で広告の下書きを作成します。"
       },
       "ai-ads-watch": {
         "name": "AI広告ウォッチ",
@@ -16299,6 +16299,7 @@
       "sovNote": "AIの回答内のスポンサー広告はまだ取得されていません",
       "cost": "AI支援による登録あたりのコスト",
       "costNote": "「連携」で広告アカウントを接続して読み込む必要があります",
+      "costNoteChatGpt": "「連携」でChatGPT Adsアカウントを接続して読み込む必要があります",
       "costOf": "広告費{spend} ÷ {count, plural, other {#件のAI経由の登録}}",
       "costSpend": "この期間の広告費: {spend}",
       "costNoSignups": "登録はまだありません",
@@ -16315,6 +16316,7 @@
       "paidOnly": "ペイドのみ",
       "neither": "どちらでもない",
       "paidNotMeasured": "Google Adsアカウントを連携して読み込むまで有料広告は測定されないため、バーにはオーガニック獲得とどちらでもないもののみが表示されます。",
+      "paidNotMeasuredChatGpt": "有料広告はPromptごとに測定されません。ChatGPT Adsは広告がどの質問に表示されたかを示さないため、バーにはオーガニック獲得とどちらでもないもののみが表示されます。",
       "spendOverlap": "AIがすでに引用しているPromptに対してGoogleに支払った金額: {amount}",
       "spendMatched": "すべてのトラッキング中Prompt: {amount}",
       "spendUnmatched": "トラッキング中のどのPromptにも一致しない検索語句: {amount}",
@@ -16424,6 +16426,7 @@
       "pay": {
         "title": "有料獲得 · 今すぐ成果を出す",
         "intro": "このPromptと承認済みのブランドファクトから生成された、ChatGPT、Google、Microsoft向けの広告下書きです。広告アカウントには送信されません。",
+        "introChatGpt": "このPromptと承認済みのブランドファクトから生成された、ChatGPT向けの広告下書きです。広告アカウントには送信されません。",
         "none": "このPromptの広告下書きはまだありません。",
         "create": "広告下書きを作成",
         "creating": "広告下書きを作成中…",
@@ -16502,6 +16505,7 @@
       },
       "empty": "広告アカウントがまだ連携されていません",
       "emptyNote": "Google AdsまたはChatGPT Adsを連携すると、ここにキャンペーンが読み取り専用で表示されます。",
+      "emptyNoteChatGpt": "ChatGPT Adsを連携すると、ここにキャンペーンが読み取り専用で表示されます。",
       "openConnections": "連携設定を開く",
       "failed": "キャンペーンを読み込めませんでした。しばらくしてからもう一度お試しください。",
       "firstRead": "連携後、24時間以内に最初のデータが届きます。",
@@ -16514,7 +16518,8 @@
         "click": "有効化、一時停止、予算や入札単価の変更はすべて、どのモードでも担当者によるクリックと確認が必要です。",
         "agents": "エージェントが自動で費用を消化することはありません。エージェントが提案を行い、変更を実行できるのは人のみです。",
         "cap": "管理者がチャネルごとに月次上限を設定します。過去24時間の変更を含め、上限を超える変更はブロックされます。",
-        "billing": "広告費はお客様ご自身の広告アカウントからGoogle、Microsoft、OpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。"
+        "billing": "広告費はお客様ご自身の広告アカウントからGoogle、Microsoft、OpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。",
+        "billingChatGpt": "広告費はお客様ご自身のChatGPT AdsアカウントからOpenAIに直接支払われます。Ansvisorが支払い方法の確認や変更を行うことはありません。"
       }
     },
     "connections": {

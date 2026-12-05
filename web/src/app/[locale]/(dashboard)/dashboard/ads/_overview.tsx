@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { Link } from '@/i18n/navigation';
 import { readAdsOverview, type AdsOverview as Overview } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { spendAmount, spendText } from '@/lib/ads/spend';
 import type { AdsPeriod, AdsTab } from '@/lib/ads/tabs';
 import { cn } from '@/lib/utils';
@@ -46,6 +47,10 @@ function Kpi({ label, value, children }: { label: string; value: ReactNode; chil
  * currency only. Once a Google Ads
  * account is read, the bar's paid parts and what was paid on Google for the
  * prompts (overlap first) come from its search terms.
+ *
+ * ChatGPT Ads only at launch (lib/ads/channels.ts): while Google Ads isn't
+ * live, no Paid SoV KPI (its tab is hidden), no Google spend lines, and the
+ * copy names ChatGPT Ads.
  */
 export function AdsOverview({
   period,
@@ -100,7 +105,7 @@ export function AdsOverview({
           : // Signups unread (conversions off) is Not measured; none counted is no signups yet.
             quiet(t(o.signups === null ? 'notMeasured' : 'costNoSignups'));
   const costNote = !cost
-    ? t('costNote')
+    ? t(GOOGLE_ADS_LIVE ? 'costNote' : 'costNoteChatGpt')
     : cost.perSignup
       ? t('costOf', { spend: spendText(cost.spend), count: o.signups ?? 0 })
       : noSpend
@@ -109,7 +114,12 @@ export function AdsOverview({
 
   return (
     <div data-slot="ads-overview" className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-3',
+          GOOGLE_ADS_LIVE ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
+        )}
+      >
         <Kpi label={t('prompts')} value={o.total}>
           {o.notAnalysed > 0 && (
             <Link href="/dashboard/prompts/insights" data-action="ads.openVolumes" className={LINK}>
@@ -123,17 +133,19 @@ export function AdsOverview({
         >
           {t(o.paidMeasured ? 'coveredOf' : 'coveredEarned', { covered, total: o.total })}
         </Kpi>
-        <Kpi label={t('sov')} value={notMeasured}>
-          <p>{t('sovNote')}</p>
-          <button
-            type="button"
-            data-action="ads.openSov"
-            onClick={() => onOpenTab('sov')}
-            className={LINK}
-          >
-            {t('openSov')}
-          </button>
-        </Kpi>
+        {GOOGLE_ADS_LIVE && (
+          <Kpi label={t('sov')} value={notMeasured}>
+            <p>{t('sovNote')}</p>
+            <button
+              type="button"
+              data-action="ads.openSov"
+              onClick={() => onOpenTab('sov')}
+              className={LINK}
+            >
+              {t('openSov')}
+            </button>
+          </Kpi>
+        )}
         <Kpi label={t('cost')} value={costValue}>
           <p data-slot="ads-cost-note">{costNote}</p>
           <p data-slot="ads-signups">
@@ -170,9 +182,11 @@ export function AdsOverview({
             ))}
           </ul>
           {!o.paidMeasured && (
-            <p className="text-xs text-muted-foreground">{t('paidNotMeasured')}</p>
+            <p className="text-xs text-muted-foreground">
+              {t(GOOGLE_ADS_LIVE ? 'paidNotMeasured' : 'paidNotMeasuredChatGpt')}
+            </p>
           )}
-          {o.spend && (
+          {GOOGLE_ADS_LIVE && o.spend && (
             <div data-slot="ads-spend" className="space-y-0.5 text-xs text-muted-foreground">
               <p className="text-sm font-medium text-foreground">
                 {t('spendOverlap', { amount: spendText(o.spend.overlap) })}

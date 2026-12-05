@@ -8988,7 +8988,7 @@
       },
       "paid-opportunity": {
         "name": "Opportunité payante",
-        "description": "Chaque semaine, indique les prompts d'achat à cibler avec du Contenu ou par la publicité, signale les changements (comme un concurrent enchérissant sur votre nom), affiche ce que vous payez sur Google lorsque l'IA vous cite déjà, et prépare des annonces dans Ansvisor."
+        "description": "Chaque semaine, indique les prompts d'achat à cibler avec du Contenu ou par la publicité, signale les changements (comme un concurrent enchérissant sur votre nom) et prépare des annonces dans Ansvisor."
       },
       "ai-ads-watch": {
         "name": "Veille des publicités IA",
@@ -16310,6 +16310,7 @@
       "sovNote": "Les annonces sponsorisées dans les réponses IA ne sont pas encore prises en compte",
       "cost": "Coût par inscription assistée par l'IA",
       "costNote": "Nécessite un compte publicitaire connecté et analysé dans Connexions",
+      "costNoteChatGpt": "Nécessite un compte ChatGPT Ads connecté et analysé dans Connexions",
       "costOf": "{spend} de dépenses publicitaires ÷ {count, plural, one {# inscription assistée par l'IA} other {# inscriptions assistées par l'IA}}",
       "costSpend": "{spend} de dépenses publicitaires sur cette période",
       "costNoSignups": "Aucune inscription pour l'instant",
@@ -16326,6 +16327,7 @@
       "paidOnly": "Payant uniquement",
       "neither": "Ni l'un ni l'autre",
       "paidNotMeasured": "Le trafic payant n'est pas mesuré tant qu'un compte Google Ads n'est pas connecté et analysé, la barre n'affiche donc que l'organique et aucun des deux.",
+      "paidNotMeasuredChatGpt": "Le payant n'est pas mesuré par prompt : ChatGPT Ads n'indique pas sur quelle question une annonce s'est affichée, la barre n'affiche donc que l'organique et aucun des deux.",
       "spendOverlap": "Payé sur Google pour les prompts où l'IA vous cite déjà : {amount}",
       "spendMatched": "Sur tous vos prompts suivis : {amount}",
       "spendUnmatched": "Sur les termes de recherche ne correspondant à aucun prompt suivi : {amount}",
@@ -16435,6 +16437,7 @@
       "pay": {
         "title": "Payant · gagnez maintenant",
         "intro": "Brouillons d'annonces pour ChatGPT, Google et Microsoft, générés à partir de ce prompt et des faits approuvés de votre marque. Rien n'est envoyé à un compte publicitaire.",
+        "introChatGpt": "Un brouillon d'annonce pour ChatGPT, généré à partir de ce prompt et des faits approuvés de votre marque. Rien n'est envoyé à un compte publicitaire.",
         "none": "Aucun brouillon d'annonce pour ce prompt pour l'instant.",
         "create": "Créer des brouillons d'annonces",
         "creating": "Rédaction des brouillons d'annonces…",
@@ -16513,6 +16516,7 @@
       },
       "empty": "Aucun compte publicitaire connecté pour l'instant",
       "emptyNote": "Connectez Google Ads ou ChatGPT Ads pour afficher vos campagnes ici, en lecture seule.",
+      "emptyNoteChatGpt": "Connectez ChatGPT Ads pour afficher vos campagnes ici, en lecture seule.",
       "openConnections": "Ouvrir les connexions",
       "failed": "Impossible de charger vos campagnes. Réessayez dans un instant.",
       "firstRead": "Vos premiers chiffres arrivent dans les 24 heures suivant la connexion.",
@@ -16525,7 +16529,8 @@
         "click": "Toute activation, mise en veille ou modification de budget ou d'enchère nécessite le clic et la confirmation d'une personne, quel que soit le mode.",
         "agents": "Les agents ne dépensent jamais : un agent peut suggérer une modification, mais seule une personne peut l'appliquer.",
         "cap": "Les administrateurs définissent un plafond mensuel pour chaque canal. Toute modification dépassant le plafond est bloquée, en tenant compte des modifications des dernières 24 heures.",
-        "billing": "Les dépenses publicitaires sont réglées à Google, Microsoft et OpenAI directement depuis vos propres comptes publicitaires. Ansvisor ne consulte ni ne modifie jamais vos moyens de paiement."
+        "billing": "Les dépenses publicitaires sont réglées à Google, Microsoft et OpenAI directement depuis vos propres comptes publicitaires. Ansvisor ne consulte ni ne modifie jamais vos moyens de paiement.",
+        "billingChatGpt": "Les dépenses publicitaires sont réglées à OpenAI directement depuis votre propre compte ChatGPT Ads. Ansvisor ne consulte ni ne modifie jamais vos moyens de paiement."
       }
     },
     "connections": {

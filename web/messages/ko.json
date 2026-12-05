@@ -8959,7 +8959,7 @@
       },
       "paid-opportunity": {
         "name": "유료 기회 분석",
-        "description": "매주 콘텐츠로 획득하거나 광고비를 지불할 구매 프롬프트를 안내하고, 경쟁업체의 브랜드 키워드 광고 등 변경사항을 표시하며, AI가 이미 귀하를 인용 중인 Google 광고 비용을 확인하고 Ansvisor에서 광고 초안을 작성합니다."
+        "description": "매주 콘텐츠로 획득하거나 광고비를 지불할 구매 프롬프트를 안내하고, 경쟁업체의 브랜드 키워드 광고 등 변경사항을 표시하며, Ansvisor에서 광고 초안을 작성합니다."
       },
       "ai-ads-watch": {
         "name": "AI 광고 모니터링",
@@ -16281,6 +16281,7 @@
       "sovNote": "AI 답변 내 스폰서 광고는 아직 수집되지 않습니다",
       "cost": "AI 유입 가입당 비용",
       "costNote": "연결 메뉴에서 광고 계정을 연결하고 데이터를 불러와야 합니다",
+      "costNoteChatGpt": "연결 메뉴에서 ChatGPT Ads 계정을 연결하고 데이터를 불러와야 합니다",
       "costOf": "광고 지출 {spend} ÷ {count, plural, other {AI 지원 가입 #건}}",
       "costSpend": "해당 기간 광고 지출 {spend}",
       "costNoSignups": "아직 가입자 없음",
@@ -16297,6 +16298,7 @@
       "paidOnly": "유료만",
       "neither": "해당 없음",
       "paidNotMeasured": "Google Ads 계정을 연결하여 불러올 때까지 유료 광고가 측정되지 않으므로, 그래프에는 자연 유입 및 둘 다 미해당만 표시됩니다.",
+      "paidNotMeasuredChatGpt": "유료 광고는 Prompt별로 측정되지 않습니다. ChatGPT Ads는 광고가 어떤 질문에 표시되었는지 알려 주지 않으므로, 그래프에는 자연 유입 및 둘 다 미해당만 표시됩니다.",
       "spendOverlap": "AI가 이미 귀하를 인용하는 프롬프트에 지출된 Google 광고비: {amount}",
       "spendMatched": "모든 추적 프롬프트 합계: {amount}",
       "spendUnmatched": "추적되지 않은 검색어 지출: {amount}",
@@ -16406,6 +16408,7 @@
       "pay": {
         "title": "유료 광고 · 바로 선점하기",
         "intro": "이 Prompt와 승인된 브랜드 팩트를 기반으로 ChatGPT, Google 및 Microsoft 광고 초안을 생성합니다. 광고 계정으로 직접 전송되지는 않습니다.",
+        "introChatGpt": "이 Prompt와 승인된 브랜드 팩트를 기반으로 ChatGPT 광고 초안을 생성합니다. 광고 계정으로 직접 전송되지는 않습니다.",
         "none": "이 Prompt에 대한 광고 초안이 아직 없습니다.",
         "create": "광고 초안 생성",
         "creating": "광고 초안 작성 중…",
@@ -16484,6 +16487,7 @@
       },
       "empty": "아직 연결된 광고 계정이 없습니다",
       "emptyNote": "Google Ads 또는 ChatGPT Ads를 연결하면 캠페인을 읽기 전용으로 확인할 수 있습니다.",
+      "emptyNoteChatGpt": "ChatGPT Ads를 연결하면 캠페인을 읽기 전용으로 확인할 수 있습니다.",
       "openConnections": "연결 열기",
       "failed": "캠페인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "firstRead": "연결 후 하루 이내에 첫 번째 수치가 도착합니다.",
@@ -16496,7 +16500,8 @@
         "click": "모든 모드에서 활성화, 일시 중지, 예산 또는 입찰가 변경 시 담당자의 클릭 및 확인이 필요합니다.",
         "agents": "에이전트는 절대로 비용을 지출하지 않습니다. 에이전트는 변경 사항을 제안할 뿐이며, 적용은 담당자만 할 수 있습니다.",
         "cap": "관리자가 채널별 월간 한도를 설정합니다. 지난 24시간 동안의 변경 사항을 합산하여 한도를 초과하는 변경은 차단됩니다.",
-        "billing": "광고 지출액은 귀하의 자체 광고 계정을 통해 Google, Microsoft 및 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다."
+        "billing": "광고 지출액은 귀하의 자체 광고 계정을 통해 Google, Microsoft 및 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다.",
+        "billingChatGpt": "광고 지출액은 귀하의 ChatGPT Ads 계정을 통해 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다."
       }
     },
     "connections": {

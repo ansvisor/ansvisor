@@ -7,6 +7,30 @@ import type { TeamRole } from '@/components/providers/role-provider';
 import type { AdsAdDraft, AdsOpportunity, AdsOpportunityDetail } from '@/lib/ads/api';
 import type { ChatPanelState } from '@/components/chat/panel/chat-panel-context';
 
+// Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
+// the tests of what it does; a test of the launch's view sets live.google false.
+const live = vi.hoisted(() => ({ google: true }));
+vi.mock('@/lib/ads/channels', async (original) => {
+  const actual = await original<typeof import('@/lib/ads/channels')>();
+  const channels = () => (live.google ? ['chatgpt', 'google', 'microsoft'] : ['chatgpt']);
+  return {
+    ...actual,
+    get GOOGLE_ADS_LIVE() {
+      return live.google;
+    },
+    get ADS_LIVE_CHANNELS() {
+      return channels();
+    },
+    get OFFERED_AD_CHANNELS() {
+      return channels();
+    },
+    adsChannelLive: (channel: string) => channels().includes(channel),
+  };
+});
+afterEach(() => {
+  live.google = true;
+});
+
 /**
  * An opportunity's drawer (ADS-01 §3.2, §11), opened from the table's Open:
  * the row's decision and why, the latest answer per platform as quoted plain
@@ -727,5 +751,57 @@ Facts used:
     expect(brief).not.toMatch(/^\s*(#|[-*+] |>|\|)/m);
     expect(brief).not.toMatch(/\*\*|__|`|\]\(|<\/?[a-z]/i);
     expect(toast.success).toHaveBeenCalledWith('Campaign brief copied');
+  });
+});
+
+describe('ChatGPT Ads only (lib/ads/channels.ts, owner 2026-12-05)', () => {
+  const q = (action: string) => [
+    ...(drawer()?.querySelectorAll<HTMLElement>(`[data-action="${action}"]`) ?? []),
+  ];
+  const draft = (channel: AdsAdDraft['channel']): AdsAdDraft => ({
+    id: `d-${channel}`,
+    channel,
+    headlines: [`A ${channel} headline`],
+    descriptions: ['Set up in a day.'],
+    contextHint: null,
+    gate: { limits: 'unconfirmed' },
+  });
+  beforeEach(() => {
+    live.google = false;
+  });
+
+  it('shows no Google spend, whatever the row says', async () => {
+    await remount('analyst', {
+      ...ROW,
+      wePay: false,
+      paid: null,
+    });
+    await open();
+    expect(drawer()!.querySelector('[data-slot="ads-paid"]')).toBeNull();
+    expect(drawer()!.textContent).not.toContain('Google ad');
+  });
+
+  it('offers a ChatGPT draft alone, shows no Google or Microsoft draft, and no Google Ads Editor file', async () => {
+    api.readAdsOpportunity.mockResolvedValue({
+      ...DETAIL,
+      drafts: [draft('chatgpt'), draft('google'), draft('microsoft')],
+    });
+    await remount('manager', { ...ROW, decision: 'pay' });
+    await open();
+    const pay = drawer()!.querySelector<HTMLElement>('[data-slot="ads-pay"]')!;
+    expect(
+      [...pay.querySelectorAll<HTMLElement>('[data-slot="ads-draft"]')].map(
+        (d) => d.dataset.channel,
+      ),
+    ).toEqual(['chatgpt']);
+    expect(q('ads.scrollAds')).toEqual([]);
+    expect(q('ads.exportOne')).toEqual([]);
+
+    api.readAdsOpportunity.mockResolvedValue(DETAIL);
+    await remount('manager', { ...ROW, decision: 'pay' });
+    await open();
+    expect(drawer()!.querySelector('[data-slot="ads-pay"]')?.textContent).toContain(
+      'A ChatGPT ad draft, from this prompt and your approved brand facts. Nothing is sent to an ad account.',
+    );
   });
 });

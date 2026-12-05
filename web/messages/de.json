@@ -8988,7 +8988,7 @@
       },
       "paid-opportunity": {
         "name": "Bezahlte Chancen",
-        "description": "Zeigt jede Woche, welche Kauf-Prompts durch Inhalte verdient oder bezahlt werden sollten, markiert Änderungen (z. B. wenn ein Konkurrent jetzt auf Ihren Namen bietet), zeigt Ihre Ausgaben bei Google für Bereiche, in denen die KI Sie bereits zitiert, und erstellt Anzeigenentwürfe in Ansvisor."
+        "description": "Zeigt jede Woche, welche Kauf-Prompts durch Inhalte verdient oder bezahlt werden sollten, markiert Änderungen (z. B. wenn ein Konkurrent jetzt auf Ihren Namen bietet) und erstellt Anzeigenentwürfe in Ansvisor."
       },
       "ai-ads-watch": {
         "name": "KI-Werbebeobachtung",
@@ -16310,6 +16310,7 @@
       "sovNote": "Gesponserte Anzeigen in KI-Antworten werden noch nicht erfasst",
       "cost": "Kosten pro KI-unterstützter Registrierung",
       "costNote": "Erfordert ein verknüpftes und ausgelesenes Werbekonto unter „Verbindungen“",
+      "costNoteChatGpt": "Erfordert ein verknüpftes und ausgelesenes ChatGPT Ads-Konto unter „Verbindungen“",
       "costOf": "{spend} Werbeausgaben ÷ {count, plural, one {# KI-unterstützte Registrierung} other {# KI-unterstützte Registrierungen}}",
       "costSpend": "{spend} Werbeausgaben in diesem Zeitraum",
       "costNoSignups": "Noch keine Registrierungen",
@@ -16326,6 +16327,7 @@
       "paidOnly": "Nur bezahlt",
       "neither": "Weder noch",
       "paidNotMeasured": "Bezahlte Aktivitäten werden erst erfasst, wenn ein Google Ads-Konto verknüpft und ausgelesen wurde. Daher zeigt das Diagramm nur unbezahlte und weder noch.",
+      "paidNotMeasuredChatGpt": "Bezahlte Aktivitäten werden nicht pro Prompt erfasst: ChatGPT Ads gibt nicht an, bei welcher Frage eine Anzeige erschien. Daher zeigt das Diagramm nur unbezahlte und weder noch.",
       "spendOverlap": "Bei Google bezahlt für Prompts, für die die KI Sie bereits zitiert: {amount}",
       "spendMatched": "Für alle Ihre getrackten Prompts: {amount}",
       "spendUnmatched": "Für Suchbegriffe, die mit keinem getrackten Prompt übereinstimmen: {amount}",
@@ -16435,6 +16437,7 @@
       "pay": {
         "title": "Pay · Jetzt gewinnen",
         "intro": "Anzeigenentwürfe für ChatGPT, Google und Microsoft, basierend auf diesem Prompt und Ihren bestätigten Markenfakten. Es wird nichts an ein Werbekonto gesendet.",
+        "introChatGpt": "Ein Anzeigenentwurf für ChatGPT, basierend auf diesem Prompt und Ihren bestätigten Markenfakten. Es wird nichts an ein Werbekonto gesendet.",
         "none": "Noch keine Anzeigenentwürfe für diesen Prompt vorhanden.",
         "create": "Anzeigenentwürfe erstellen",
         "creating": "Anzeigenentwürfe werden verfasst…",
@@ -16513,6 +16516,7 @@
       },
       "empty": "Noch kein Werbekonto verknüpft",
       "emptyNote": "Verbinden Sie Google Ads oder ChatGPT Ads, um Ihre Kampagnen hier schreibgeschützt zu sehen.",
+      "emptyNoteChatGpt": "Verbinden Sie ChatGPT Ads, um Ihre Kampagnen hier schreibgeschützt zu sehen.",
       "openConnections": "Verbindungen öffnen",
       "failed": "Ihre Kampagnen konnten nicht geladen werden. Versuchen Sie es gleich noch einmal.",
       "firstRead": "Ihre ersten Zahlen treffen innerhalb eines Tages nach der Verbindung ein.",
@@ -16525,7 +16529,8 @@
         "click": "Jedes Aktivieren, Pausieren sowie jede Budget- oder Gebotsänderung erfordert den Klick und die Bestätigung einer Person – in jedem Modus.",
         "agents": "Agenten geben niemals Geld aus: Ein Agent kann eine Änderung vorschlagen, durchführen kann sie nur eine Person.",
         "cap": "Administratoren legen ein monatliches Limit für jeden Kanal fest. Eine Änderung über das Limit hinaus wird blockiert, wobei die Änderungen der letzten 24 Stunden berücksichtigt werden.",
-        "billing": "Werbeausgaben werden direkt über Ihre eigenen Werbekonten an Google, Microsoft und OpenAI gezahlt. Ansvisor sieht oder ändert niemals Zahlungsmethoden."
+        "billing": "Werbeausgaben werden direkt über Ihre eigenen Werbekonten an Google, Microsoft und OpenAI gezahlt. Ansvisor sieht oder ändert niemals Zahlungsmethoden.",
+        "billingChatGpt": "Werbeausgaben werden direkt über Ihr eigenes ChatGPT Ads-Konto an OpenAI gezahlt. Ansvisor sieht oder ändert niemals Zahlungsmethoden."
       }
     },
     "connections": {

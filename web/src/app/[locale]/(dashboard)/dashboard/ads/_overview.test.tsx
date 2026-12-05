@@ -5,6 +5,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../messages/en.json';
 import type { AdsOverview as Overview } from '@/lib/ads/api';
 
+// Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
+// the tests of what it does; a test of the launch's view sets live.google false.
+const live = vi.hoisted(() => ({ google: true }));
+vi.mock('@/lib/ads/channels', async (original) => {
+  const actual = await original<typeof import('@/lib/ads/channels')>();
+  const channels = () => (live.google ? ['chatgpt', 'google', 'microsoft'] : ['chatgpt']);
+  return {
+    ...actual,
+    get GOOGLE_ADS_LIVE() {
+      return live.google;
+    },
+    get ADS_LIVE_CHANNELS() {
+      return channels();
+    },
+    get OFFERED_AD_CHANNELS() {
+      return channels();
+    },
+    adsChannelLive: (channel: string) => channels().includes(channel),
+  };
+});
+afterEach(() => {
+  live.google = true;
+});
+
 /**
  * Ads' Overview (ADS-01 §3.1, §9.2): the KPIs and the earn-or-pay bar, whose
  * parts add up to the buying-intent prompts, with "Not measured" wherever
@@ -206,6 +230,36 @@ describe('AdsOverview', () => {
     );
     await render();
     expect(container.textContent).not.toContain('included from');
+  });
+
+  describe('ChatGPT Ads only (lib/ads/channels.ts, owner 2026-12-05)', () => {
+    beforeEach(() => {
+      live.google = false;
+    });
+
+    it('has no Paid SoV card, and names ChatGPT Ads in what isn’t measured', async () => {
+      await render();
+      expect(kpis()).toHaveLength(3);
+      expect(kpis().join(' ')).not.toContain('Paid SoV');
+      expect(action('ads.openSov')).toBeNull();
+      expect(kpis()[2]).toBe(
+        'Cost per AI-assisted signupNot measuredNeeds a ChatGPT Ads account connected and read in Connections9 AI-assisted signups in this period',
+      );
+      expect(container.textContent).toContain(
+        "Paid per prompt isn't measured: ChatGPT Ads doesn't say which question an ad showed on, so the bar shows only earned and neither.",
+      );
+      expect(container.textContent).not.toContain('Google Ads');
+    });
+
+    it('never shows Google spend lines, whatever the server answers', async () => {
+      await render({
+        ...UNPAID,
+        paidMeasured: true,
+        bar: { earned: 4, earnedPaid: 3, paidOnly: 2, neither: 3 },
+        spend: { overlap: [], matched: [{ currencyCode: 'USD', amount: 1 }], unmatched: [] },
+      });
+      expect(container.querySelector('[data-slot="ads-spend"]')).toBeNull();
+    });
   });
 
   it('says so when the Overview can’t be read', async () => {

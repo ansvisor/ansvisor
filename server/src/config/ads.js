@@ -49,3 +49,36 @@ export function adsThresholds(overrides) {
   }
   return Object.freeze(merged);
 }
+
+/**
+ * The ad platforms Ads offers today (owner decision, 2026-12-05): Ads
+ * launches with ChatGPT Ads only. Google Ads, Microsoft Advertising, Meta and
+ * LinkedIn show as "Coming later", and nothing that depends on them is
+ * offered. Google Ads' code stays in place, switched off by this list: add
+ * 'google' to turn it on again (the web's lib/ads/channels.ts has the same
+ * list: change both together). While Google isn't here:
+ *
+ *   - its connect and customers routes, and the google-ads integration
+ *     provider, are not found; the daily sync skips its accounts;
+ *   - its spend isn't read: paid per prompt stays "not measured", the
+ *     Overview's and Campaigns' spend is ChatGPT Ads' only, and the paid
+ *     watch (Action Center source google_ads, signal paid_overlap) doesn't run;
+ *   - ad drafts are written and accepted for the live channels only, and the
+ *     Google Ads Editor exports are not found;
+ *   - a prompt's ad channels are the live ones only.
+ */
+export const ADS_LIVE_CHANNELS = Object.freeze(['chatgpt']);
+
+/**
+ * Whether Ads offers an ad platform now ('chatgpt', 'google', 'microsoft'…).
+ * @param {string} channel
+ * @param {readonly string[]} [live] the live channels (tests); ADS_LIVE_CHANNELS by default
+ */
+export function adsChannelLive(channel, live = ADS_LIVE_CHANNELS) {
+  return live.includes(channel);
+}
+
+/** Whether Google Ads is offered now (see ADS_LIVE_CHANNELS). */
+export function googleAdsLive(live = ADS_LIVE_CHANNELS) {
+  return adsChannelLive('google', live);
+}

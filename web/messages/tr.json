@@ -8976,7 +8976,7 @@
       },
       "paid-opportunity": {
         "name": "Ücretli Fırsat",
-        "description": "Her hafta hangi satın alma odaklı prompt'ların içerikle kazanılacağını veya ücretli olarak hedefleneceğini belirtir; adınıza reklam veren bir rakip gibi değişiklikleri işaretler, yapay zekanın size zaten atıf yaptığı yerlerde Google'a ne ödediğinizi gösterir ve Ansvisor'da reklam taslakları hazırlar."
+        "description": "Her hafta hangi satın alma odaklı prompt'ların içerikle kazanılacağını veya ücretli olarak hedefleneceğini belirtir; adınıza reklam veren bir rakip gibi değişiklikleri işaretler ve Ansvisor'da reklam taslakları hazırlar."
       },
       "ai-ads-watch": {
         "name": "AI Reklam Takibi",
@@ -16298,6 +16298,7 @@
       "sovNote": "AI yanıtlarındaki sponsorlu reklamlar henüz kaydedilmiyor",
       "cost": "AI destekli kayıt başına maliyet",
       "costNote": "Bağlantılar bölümünde bir reklam hesabının bağlanması ve okunması gerekir",
+      "costNoteChatGpt": "Bağlantılar bölümünde bir ChatGPT Ads hesabının bağlanması ve okunması gerekir",
       "costOf": "{spend} reklam harcaması ÷ {count, plural, other {# yapay zeka destekli kayıt}}",
       "costSpend": "Bu dönemde {spend} reklam harcaması",
       "costNoSignups": "Henüz kayıt yok",
@@ -16314,6 +16315,7 @@
       "paidOnly": "Yalnızca ücretli",
       "neither": "Hiçbiri",
       "paidNotMeasured": "Bir Google Ads hesabı bağlanıp okunana kadar ücretli ölçülmez; bu nedenle çubuk yalnızca organik ve hiçbiri durumlarını gösterir.",
+      "paidNotMeasuredChatGpt": "Ücretli, prompt bazında ölçülmez: ChatGPT Ads bir reklamın hangi soruda gösterildiğini söylemez; bu nedenle çubuk yalnızca organik ve hiçbiri durumlarını gösterir.",
       "spendOverlap": "Yapay zekanın size zaten atıf yaptığı prompt'lar için Google'da ödenen: {amount}",
       "spendMatched": "Takip edilen tüm prompt'larınızda: {amount}",
       "spendUnmatched": "Takip edilen hiçbir prompt ile eşleşmeyen arama terimlerinde: {amount}",
@@ -16423,6 +16425,7 @@
       "pay": {
         "title": "Öde · hemen kazan",
         "intro": "Bu prompt ve onaylanmış marka bilgilerinizden yola çıkarak ChatGPT, Google ve Microsoft için reklam taslakları. Hiçbir şey bir reklam hesabına gönderilmez.",
+        "introChatGpt": "Bu prompt ve onaylanmış marka bilgilerinizden yola çıkarak ChatGPT için bir reklam taslağı. Hiçbir şey bir reklam hesabına gönderilmez.",
         "none": "Bu prompt için henüz reklam taslağı yok.",
         "create": "Reklam taslakları oluştur",
         "creating": "Reklam taslakları yazılıyor…",
@@ -16501,6 +16504,7 @@
       },
       "empty": "Henüz bağlı bir reklam hesabı yok",
       "emptyNote": "Kampanyalarınızı burada salt okunur olarak görmek için Google Ads veya ChatGPT Ads bağlayın.",
+      "emptyNoteChatGpt": "Kampanyalarınızı burada salt okunur olarak görmek için ChatGPT Ads bağlayın.",
       "openConnections": "Bağlantıları Aç",
       "failed": "Kampanyalarınız yüklenemedi. Birazdan tekrar deneyin.",
       "firstRead": "İlk verileriniz bağlantı kurulduktan sonra bir gün içinde gelir.",
@@ -16513,7 +16517,8 @@
         "click": "Her etkinleştirme, duraklatma, bütçe veya teklif değişikliği, her modda bir kullanıcının tıklamasını ve onayını gerektirir.",
         "agents": "Yapay zeka ajanları asla harcama yapmaz: Bir yapay zeka ajanı değişiklik önerebilir, ancak bunu yalnızca bir kişi gerçekleştirebilir.",
         "cap": "Adminler her kanal için aylık bir üst sınır belirler. Son 24 saatteki değişiklikler hesaba katılarak, üst sınırı aşan değişiklikler engellenir.",
-        "billing": "Reklam harcaması kendi reklam hesaplarınızdan Google, Microsoft ve OpenAI'a ödenir. Ansvisor ödeme yöntemlerini asla görmez veya değiştirmez."
+        "billing": "Reklam harcaması kendi reklam hesaplarınızdan Google, Microsoft ve OpenAI'a ödenir. Ansvisor ödeme yöntemlerini asla görmez veya değiştirmez.",
+        "billingChatGpt": "Reklam harcaması kendi ChatGPT Ads hesabınızdan OpenAI'a ödenir. Ansvisor ödeme yöntemlerini asla görmez veya değiştirmez."
       }
     },
     "connections": {

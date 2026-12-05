@@ -1,4 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
+import { ADS_LIVE_CHANNELS, adsChannelLive } from '../../config/ads.js';
 import { ADS_PERIODS } from './standing.js';
 
 /**
@@ -9,7 +10,9 @@ import { ADS_PERIODS } from './standing.js';
  * Read only, and only the brand's accounts in the route's workspace
  * (CLAUDE.md rule 3: the tables bypass row-level security). Money stays in
  * each account's own currency: nothing is converted or added across
- * currencies.
+ * currencies. Only accounts of the platforms offered now (config/ads.js
+ * ADS_LIVE_CHANNELS, ChatGPT Ads at launch): a Google Ads account connected
+ * before isn't read, so neither its campaigns nor its spend count.
  */
 
 /** Rows one read asks for: PostgREST answers 1,000 at most. */
@@ -96,17 +99,18 @@ export function campaignTotals(days, accountsById) {
  */
 export async function readCampaigns(
   { orgId, brandId, period },
-  { db = supabaseAdmin, now = new Date() } = {},
+  { db = supabaseAdmin, now = new Date(), live = ADS_LIVE_CHANNELS } = {},
 ) {
   const range = periodRange(period, now);
-  const { data: accounts, error } = await db
+  const { data: rows, error } = await db
     .from('ads_accounts')
     .select(ACCOUNT_COLUMNS)
     .eq('organization_id', orgId)
     .eq('brand_id', brandId)
     .order('created_at', { ascending: true });
   if (error) throw new Error(`ads_accounts read: ${error.code ?? 'error'}`);
-  if (!accounts?.length) return { range, accounts: [], campaigns: [] };
+  const accounts = (rows ?? []).filter((a) => adsChannelLive(a.platform, live));
+  if (!accounts.length) return { range, accounts: [], campaigns: [] };
 
   const days = [];
   for (let from = 0; from < MAX_ROWS; from += PAGE) {

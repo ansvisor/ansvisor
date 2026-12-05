@@ -37,6 +37,7 @@ import {
   type AdsOpportunities as Page,
   type AdsOpportunity,
 } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE, adsChannelLive } from '@/lib/ads/channels';
 import type { AdsPeriod } from '@/lib/ads/tabs';
 import { viewRows, type ChatPageView } from '@/lib/chat/page-view';
 import { formatCompactNumber, formatNumber } from '@/lib/format';
@@ -143,9 +144,9 @@ function Channels({ row }: { row: AdsOpportunity }) {
       </span>
     );
   }
-  return row.adChannels.length
-    ? row.adChannels.map((c) => t(`channels.${c}`)).join(', ')
-    : t('noChannel');
+  // The channels offered now (lib/ads/channels.ts), as the server gives them.
+  const channels = row.adChannels.filter((c) => adsChannelLive(c));
+  return channels.length ? channels.map((c) => t(`channels.${c}`)).join(', ') : t('noChannel');
 }
 
 /**
@@ -330,7 +331,8 @@ export function AdsOpportunities({
           ))}
         </div>
         <span className="flex-1" />
-        {canManage && writable && (
+        {/* Its one export is for Google Ads Editor: only once Google Ads is live. */}
+        {canManage && writable && GOOGLE_ADS_LIVE && (
           <AdsExportMenu brandId={brandId} decision={filter} period={period} />
         )}
         {canAdmin && thresholds && <AdsThresholds onSaved={() => setReads((n) => n + 1)} />}

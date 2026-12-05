@@ -8623,7 +8623,7 @@
       },
       "paid-opportunity": {
         "name": "Paid Opportunity",
-        "description": "Each week, says which buying prompts to earn with content or pay for, flags what changed, like a rival now paying on your name, shows what you pay on Google where AI already cites you, and drafts ads in Ansvisor."
+        "description": "Each week, says which buying prompts to earn with content or pay for, flags what changed, like a rival now paying on your name, and drafts ads in Ansvisor."
       },
       "ai-ads-watch": {
         "name": "AI Ads Watch",
@@ -15917,6 +15917,7 @@
       "sovNote": "Sponsored ads in AI answers aren't captured yet",
       "cost": "Cost per AI-assisted signup",
       "costNote": "Needs an ad account connected and read in Connections",
+      "costNoteChatGpt": "Needs a ChatGPT Ads account connected and read in Connections",
       "costOf": "{spend} ad spend ÷ {count, plural, one {# AI-assisted signup} other {# AI-assisted signups}}",
       "costSpend": "{spend} ad spend in this period",
       "costNoSignups": "No signups yet",
@@ -15933,6 +15934,7 @@
       "paidOnly": "Paid only",
       "neither": "Neither",
       "paidNotMeasured": "Paid isn't measured until a Google Ads account is connected and read, so the bar shows only earned and neither.",
+      "paidNotMeasuredChatGpt": "Paid per prompt isn't measured: ChatGPT Ads doesn't say which question an ad showed on, so the bar shows only earned and neither.",
       "spendOverlap": "Paid on Google for prompts AI already cites you for: {amount}",
       "spendMatched": "On all your tracked prompts: {amount}",
       "spendUnmatched": "On search terms that match no tracked prompt: {amount}",
@@ -16042,6 +16044,7 @@
       "pay": {
         "title": "Pay · win it now",
         "intro": "Ad drafts for ChatGPT, Google and Microsoft, from this prompt and your approved brand facts. Nothing is sent to an ad account.",
+        "introChatGpt": "A ChatGPT ad draft, from this prompt and your approved brand facts. Nothing is sent to an ad account.",
         "none": "No ad drafts for this prompt yet.",
         "create": "Create ad drafts",
         "creating": "Writing ad drafts…",
@@ -16120,6 +16123,7 @@
       },
       "empty": "No ad account connected yet",
       "emptyNote": "Connect Google Ads or ChatGPT Ads to see your campaigns here, read-only.",
+      "emptyNoteChatGpt": "Connect ChatGPT Ads to see your campaigns here, read-only.",
       "openConnections": "Open Connections",
       "failed": "Couldn't load your campaigns. Try again in a moment.",
       "firstRead": "Your first numbers arrive within a day of connecting.",
@@ -16132,7 +16136,8 @@
         "click": "Every enable, pause, budget or bid change needs a person's click and confirmation, in every mode.",
         "agents": "Agents never spend: an agent can suggest a change, and only a person can make it.",
         "cap": "Admins set a monthly cap for each channel. A change over the cap is blocked, counting the changes of the last 24 hours.",
-        "billing": "Ad spend is paid to Google, Microsoft and OpenAI from your own ad accounts. Ansvisor never sees or changes payment methods."
+        "billing": "Ad spend is paid to Google, Microsoft and OpenAI from your own ad accounts. Ansvisor never sees or changes payment methods.",
+        "billingChatGpt": "Ad spend is paid to OpenAI from your own ChatGPT Ads account. Ansvisor never sees or changes payment methods."
       }
     },
     "connections": {

@@ -21,6 +21,7 @@ import { CONTACT_SALES_URL, PLANS } from '@/config/plans';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { Link } from '@/i18n/navigation';
 import { readAdsCampaigns, type AdsCampaign, type AdsCampaigns } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import type { AdsPeriod, AdsTab } from '@/lib/ads/tabs';
 import { useBrandStore } from '@/stores/use-brand-store';
 
@@ -217,7 +218,7 @@ export function AdsCampaigns({
     body = <TableNote title={t('failed')} />;
   } else if (!read.accounts.length) {
     body = (
-      <TableNote title={t('empty')} note={t('emptyNote')}>
+      <TableNote title={t('empty')} note={t(GOOGLE_ADS_LIVE ? 'emptyNote' : 'emptyNoteChatGpt')}>
         {connections}
       </TableNote>
     );
@@ -271,7 +272,10 @@ export function AdsCampaigns({
         <CardContent>
           <ul className="list-disc space-y-1 ps-5 text-sm">
             {SAFETY.map((rule) => (
-              <li key={rule}>{t(`safety.${rule}`)}</li>
+              // Billing names Google and Microsoft only once Google Ads is live (lib/ads/channels.ts).
+              <li key={rule}>
+                {t(`safety.${rule === 'billing' && !GOOGLE_ADS_LIVE ? 'billingChatGpt' : rule}`)}
+              </li>
             ))}
           </ul>
         </CardContent>

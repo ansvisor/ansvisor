@@ -1,6 +1,22 @@
 import express from 'express';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * /api/ads/accounts (Ads Phase 1, C1): anyone who reaches the brand lists its
  * accounts; only an Admin, on a plan that reads every opportunity and never
@@ -202,6 +218,25 @@ describe('Google Ads (Phase 1, G2)', () => {
       body: JSON.stringify(body),
     });
   const customers = () => fetch(`${baseUrl}/google/customers?brandId=${BRAND}`);
+
+  it('is not found while Google Ads isn’t live (ChatGPT Ads only), whatever the method', async () => {
+    onlyChatGpt();
+    try {
+      google.listGoogleCustomers.mockClear();
+      google.connectGoogleAccounts.mockClear();
+      for (const res of [
+        await customers(),
+        await pick({ brandId: BRAND, customerIds: ['1234567890'] }),
+      ]) {
+        expect(res.status).toBe(404);
+        expect(await res.json()).toMatchObject({ code: 'off' });
+      }
+      expect(google.listGoogleCustomers).not.toHaveBeenCalled();
+      expect(google.connectGoogleAccounts).not.toHaveBeenCalled();
+    } finally {
+      allLive();
+    }
+  });
 
   it("lists the customers the brand's sign-in reaches, for an Admin", async () => {
     google.listGoogleCustomers.mockResolvedValue({ customers: [{ id: '1234567890' }], more: 0 });
