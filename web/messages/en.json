@@ -269,6 +269,7 @@
       "seePlans": "See plans"
     },
     "dialog": {
+      "eyebrow": "One step to keep going",
       "title": {
         "ended": "Choose a plan to keep going",
         "payment_failed": "Update your payment method to keep going"
@@ -11436,6 +11437,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "Goes live",
       "title": "Mark published",
       "description": "Where is the page live? Its Live page tab measures this address, and an action it came from counts its results from there.",
       "label": "Live address",
