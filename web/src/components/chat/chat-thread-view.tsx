@@ -72,6 +72,7 @@ import type { ShortcutId } from '@/lib/chat/shortcuts';
 import { useFormAssist } from './run/form-assist';
 import { NextMoves } from './run/next-moves';
 import { OpenPageCard, type OpenPageChoice } from './run/open-page-card';
+import { OpenWorkspacePageCard } from './run/open-workspace-page-card';
 import { RememberThis } from './run/remember-this';
 import { RunAnswer } from './run/run-answer';
 import { StaffDebug } from './run/staff-debug';
@@ -407,6 +408,19 @@ export function ChatThreadView({
   const [pageSaving, setPageSaving] = useState(false);
   const ownChat = !thread || thread.mine;
   const lastPage = last?.run?.status === 'done' ? pageHrefOf(last.run.deliverables) : null;
+  // The page picked in Add workspace page, offered under an answer to a
+  // question sent with it (2026-12-05): until "Keep chatting here" for it.
+  const [keptHere, setKeptHere] = useState<string | null>(null);
+  const askedWith = turns.length > 1 ? turns[turns.length - 2].resend?.route : undefined;
+  const offerPage =
+    picked &&
+    panel?.setup.enabled &&
+    last?.run?.status === 'done' &&
+    askedWith === picked.href &&
+    keptHere !== picked.href &&
+    !lastPage
+      ? picked
+      : null;
   const askPage =
     !!lastPage && !!last?.runId && pagePref === 'ask' && ownChat && !pageAnswered.has(last.runId);
   // Answered in this browser before (a reload): read after mount, as storage is the browser's.
@@ -963,6 +977,13 @@ export function ChatThreadView({
                     onChoose={(where, remember) =>
                       void choosePage(turn.runId!, lastPage, where, remember)
                     }
+                  />
+                )}
+                {turn === last && offerPage && (
+                  <OpenWorkspacePageCard
+                    page={offerPage.label}
+                    onOpen={() => openWithChat(offerPage)}
+                    onKeep={() => setKeptHere(offerPage.href)}
                   />
                 )}
                 {turn === last && (

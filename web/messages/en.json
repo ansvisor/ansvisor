@@ -6079,7 +6079,12 @@
     "openWithChat": "Open with Chat",
     "openWithChatLabel": "Open {page} with Chat beside it",
     "placeholder": "Ask about {page}…",
-    "note": "Chat reads the page's data with your message and can work on it, as your role allows. Only pages on your menu show."
+    "note": "Chat reads the page's data with your message and can work on it, as your role allows. Only pages on your menu show.",
+    "offer": {
+      "question": "Open {page} with Chat beside it?",
+      "open": "Open {page}",
+      "keep": "Keep chatting here"
+    }
   },
   "chatRange": {
     "day": "Last 24 hours",

@@ -6412,7 +6412,12 @@
     "openWithChat": "Openen met Chat",
     "openWithChatLabel": "{page} openen met Chat ernaast",
     "placeholder": "Vraag over {page}…",
-    "note": "Chat leest de gegevens van de pagina bij je bericht en kan eraan werken, voor zover je rol dat toestaat. Alleen pagina's uit je menu worden getoond."
+    "note": "Chat leest de gegevens van de pagina bij je bericht en kan eraan werken, voor zover je rol dat toestaat. Alleen pagina's uit je menu worden getoond.",
+    "offer": {
+      "question": "{page} openen met Chat ernaast?",
+      "open": "{page} openen",
+      "keep": "Hier verder chatten"
+    }
   },
   "chatRange": {
     "day": "Afgelopen 24 uur",

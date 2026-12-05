@@ -6404,7 +6404,12 @@
     "openWithChat": "Chat ile aç",
     "openWithChatLabel": "{page} sayfasını yanında Chat ile aç",
     "placeholder": "{page} hakkında sorun…",
-    "note": "Chat, sayfanın verisini mesajınızla birlikte okur ve rolünüzün izin verdiği ölçüde üzerinde çalışabilir. Yalnızca menünüzdeki sayfalar listelenir."
+    "note": "Chat, sayfanın verisini mesajınızla birlikte okur ve rolünüzün izin verdiği ölçüde üzerinde çalışabilir. Yalnızca menünüzdeki sayfalar listelenir.",
+    "offer": {
+      "question": "{page} sayfasını yanında Chat ile açayım mı?",
+      "open": "{page} sayfasını aç",
+      "keep": "Burada sohbete devam et"
+    }
   },
   "chatRange": {
     "day": "Son 24 saat",

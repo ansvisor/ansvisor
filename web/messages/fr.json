@@ -6416,7 +6416,12 @@
     "openWithChat": "Ouvrir avec Chat",
     "openWithChatLabel": "Ouvrir {page} avec Chat à côté",
     "placeholder": "Posez une question sur {page}…",
-    "note": "Chat lit les données de la page avec votre message et peut travailler dessus, selon ce que votre rôle permet. Seules les pages de votre menu s'affichent."
+    "note": "Chat lit les données de la page avec votre message et peut travailler dessus, selon ce que votre rôle permet. Seules les pages de votre menu s'affichent.",
+    "offer": {
+      "question": "Ouvrir {page} avec Chat à côté ?",
+      "open": "Ouvrir {page}",
+      "keep": "Continuer ici"
+    }
   },
   "chatRange": {
     "day": "Dernières 24 heures",
