@@ -7134,7 +7134,7 @@
         "audit priority"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -7142,7 +7142,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit** sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",

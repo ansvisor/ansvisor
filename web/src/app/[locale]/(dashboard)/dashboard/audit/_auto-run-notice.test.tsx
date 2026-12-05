@@ -117,6 +117,13 @@ describe('AutoRunNotice, the Overview’s status strip', () => {
     expect(critical.className).toContain('dark:text-red-400');
   });
 
+  it('sits on the dark goal card, with no shining button', () => {
+    render({ run: run({ pages: 2 }) });
+    const strip = container.querySelector('[data-testid="audit-status-strip"]')!;
+    expect(strip.hasAttribute('data-goal-card')).toBe(true);
+    expect(strip.querySelectorAll('.glow-shine')).toHaveLength(0);
+  });
+
   it('keeps no critical issues plain', () => {
     render({ run: run({ pages: 2, criticalIssues: 0 }) });
     expect(line()).toContain('0 critical issues');
@@ -192,7 +199,8 @@ describe('AutoRunNotice, the Overview’s status strip', () => {
     render({ loading: true });
     const placeholder = container.querySelector('[data-testid="audit-status-strip-skeleton"]')!;
     expect(placeholder.getAttribute('aria-hidden')).toBe('true');
-    expect(placeholder.className).toContain('rounded-xl border bg-card px-4 py-2.5');
+    expect(placeholder.hasAttribute('data-goal-card')).toBe(true);
+    expect(placeholder.className).toContain('px-4 py-2.5');
     expect(line()).toBe('');
   });
 
