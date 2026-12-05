@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 let configs: { id: string; events?: string[] }[] = [];
+let limitCalls = 0;
 let filters: [string, unknown][] = [];
 let selected = '';
 vi.mock('@/lib/supabase/server', () => ({
@@ -10,7 +11,12 @@ vi.mock('@/lib/supabase/server', () => ({
       const chain = {
         select: (columns: string) => ((selected = columns), chain),
         eq: (column: string, value: unknown) => (filters.push([column, value]), chain),
-        limit: async () => ({ data: configs, error: null }),
+        limit: async () => {
+          limitCalls += 1;
+          return { data: configs, error: null };
+        },
+        then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+          Promise.resolve({ data: configs, error: null }).then(resolve, reject),
       };
       return chain;
     },
@@ -24,17 +30,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
   configs = [];
   filters = [];
+  limitCalls = 0;
 });
 
 describe('hasActiveWebhook', () => {
   it('asks only whether an active one exists, never for its secret', async () => {
-    configs = [{ id: 'w1', events: ['action_task.sent'] }];
+    configs = [
+      { id: 'zapier', events: ['daily_pulse.created'] },
+      { id: 'w1', events: ['action_task.sent'] },
+    ];
     expect(await hasActiveWebhook('b1')).toBe(true);
     expect(selected).toBe('id, events');
     expect(filters).toEqual([
       ['brand_id', 'b1'],
       ['is_active', true],
     ]);
+    expect(limitCalls).toBe(0);
     configs = [{ id: 'w1', events: ['opportunity.sent'] }];
     expect(await hasActiveWebhook('b1')).toBe(false);
     configs = [];

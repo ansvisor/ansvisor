@@ -9,12 +9,12 @@ import { API_BASE_URL } from '@/config/api';
  */
 export async function hasActiveWebhook(brandId: string): Promise<boolean> {
   const supabase = await createClient();
+  // Zapier stores one row per event subscription; inspect all active rows.
   const { data, error } = await supabase
     .from('webhook_configs')
     .select('id, events')
     .eq('brand_id', brandId)
-    .eq('is_active', true)
-    .limit(1);
+    .eq('is_active', true);
   if (error) return false;
   return (data ?? []).some((config) => config.events?.includes('action_task.sent'));
 }
