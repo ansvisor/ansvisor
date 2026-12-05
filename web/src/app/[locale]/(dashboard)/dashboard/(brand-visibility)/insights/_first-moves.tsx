@@ -30,23 +30,51 @@ import { useWriteTopicContent } from './_use-write-content';
  * Whether the person hid "What to do first" on the brand, and Hide and Show
  * to change it: their own UI state (user_brand_state.hidden, `first-moves`),
  * so it holds on every device. Read when the brand opens, with the page's
- * other reads; shown until then. A change shows at once and goes back, with
- * a toast, when it doesn't save.
+ * other reads. Until that answer, the last one known in this browser stands
+ * (kept per brand in localStorage), so a band the person hid doesn't flash
+ * open on the way back to the page. A change shows at once and goes back,
+ * with a toast, when it doesn't save.
  */
+const rememberKey = (brandId: string) => `ansvisor:first-moves-hidden:${brandId}`;
+
+/** The answer last known in this browser, or null. */
+function remembered(brandId: string | undefined): boolean | null {
+  if (!brandId || typeof window === 'undefined') return null;
+  try {
+    const value = window.localStorage.getItem(rememberKey(brandId));
+    return value === null ? null : value === '1';
+  } catch {
+    return null;
+  }
+}
+
+function remember(brandId: string, hidden: boolean) {
+  try {
+    window.localStorage.setItem(rememberKey(brandId), hidden ? '1' : '0');
+  } catch {
+    // Private mode or storage full: the server's answer still comes.
+  }
+}
+
 export function useFirstMovesHidden(brandId: string | undefined): {
   hidden: boolean;
   hide: () => void;
   show: () => void;
 } {
   const t = useTranslations('insights.firstMoves');
-  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(null);
+  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(() => {
+    const known = remembered(brandId);
+    return brandId && known !== null ? { brandId, hidden: known } : null;
+  });
   useEffect(() => {
     if (!brandId) return;
     let live = true;
     readUserBrandState(brandId)
       .then((state) => {
         if (live && state) {
-          setKept({ brandId, hidden: isCardHidden(state.hidden, FIRST_MOVES_CARD) });
+          const hidden = isCardHidden(state.hidden, FIRST_MOVES_CARD);
+          remember(brandId, hidden);
+          setKept({ brandId, hidden });
         }
       })
       .catch(() => {});
@@ -54,11 +82,13 @@ export function useFirstMovesHidden(brandId: string | undefined): {
       live = false;
     };
   }, [brandId]);
-  const hidden = kept?.brandId === brandId ? (kept?.hidden ?? false) : false;
+  const hidden =
+    kept?.brandId === brandId ? (kept?.hidden ?? false) : (remembered(brandId) ?? false);
 
   const change = async (next: boolean) => {
     if (!brandId) return;
     setKept({ brandId, hidden: next });
+    remember(brandId, next);
     let saved = false;
     try {
       const result = next
@@ -70,6 +100,7 @@ export function useFirstMovesHidden(brandId: string | undefined): {
     }
     if (!saved) {
       setKept((now) => (now?.brandId === brandId ? { brandId, hidden: !next } : now));
+      remember(brandId, !next);
       toast.error(t(next ? 'hideFailed' : 'showFailed'));
     }
   };
