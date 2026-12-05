@@ -115,6 +115,16 @@ describe('Your next goal', () => {
     );
   });
 
+  it('is the shared dark goal card, with one shining button', () => {
+    chatPanel.mockReturnValue({ available: true, open: false, fill: vi.fn(), toggle: vi.fn() });
+    renderGoal(pass);
+    expect(goalCard().hasAttribute('data-goal-card')).toBe(true);
+    expect(goalCard().querySelectorAll('.glow-shine')).toHaveLength(1);
+    expect(goalCard().querySelector('[data-action="competitors.goalPlan"]')!.className).toContain(
+      'glow-shine',
+    );
+  });
+
   it('shows the fastest way up: the platform and the topics where you trail them', () => {
     renderGoal(pass);
     expect(container.querySelector('[data-slot="goal-platform"]')!.textContent).toBe(

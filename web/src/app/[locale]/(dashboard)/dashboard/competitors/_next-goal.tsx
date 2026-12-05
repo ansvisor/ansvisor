@@ -4,10 +4,18 @@ import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { ArrowRight, ArrowUp, ChevronRight } from 'lucide-react';
 import { useChatPanel } from '@/components/chat/panel/chat-panel-context';
 import { Button } from '@/components/ui/button';
+import {
+  GoalCard,
+  GoalEyebrow,
+  goalButton,
+  goalMainButton,
+  goalMuted,
+} from '@/components/ui/goal-card';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { intlLocaleOf } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { numberFormat } from '@/lib/number-format';
 import {
   NEAR_GAP,
@@ -32,7 +40,8 @@ export type PeriodKind = 'week' | 'month' | 'other';
  * prompts, with Discover new prompts (Prompts › Suggestions). Scored on too few prompts, it says so and
  * sets no goal. `topics` is 'loading' while the head-to-head is read after
  * the page shows, null when there's none to show. The eyebrow names the
- * period the goal is set over, as Visibility's band does.
+ * period the goal is set over, as Visibility's band does. It is the shared
+ * dark goal card, the same as on Visibility and in the Playbook.
  */
 export function NextGoalCard({
   goal,
@@ -53,20 +62,14 @@ export function NextGoalCard({
   const format = useFormatter();
   const panel = useChatPanel();
 
-  const frame =
-    'rounded-xl border border-green-600/25 bg-green-50/60 p-4 sm:p-5 dark:border-green-400/25 dark:bg-green-950/20';
-  const eyebrow = (
-    <p className="text-xs font-semibold tracking-wide text-green-700 dark:text-green-400">
-      {t('eyebrow', { period })}
-    </p>
-  );
+  const eyebrow = <GoalEyebrow>{t('eyebrow', { period })}</GoalEyebrow>;
 
   if (goal.kind === 'lowSample') {
     return (
-      <section data-slot="next-goal" data-goal="lowSample" className={frame}>
+      <GoalCard data-slot="next-goal" data-goal="lowSample">
         {eyebrow}
-        <p className="mt-1 text-sm text-muted-foreground">{t('lowSample')}</p>
-      </section>
+        <p className={cn('mt-1 text-sm', goalMuted)}>{t('lowSample')}</p>
+      </GoalCard>
     );
   }
 
@@ -76,7 +79,7 @@ export function NextGoalCard({
         type="button"
         variant="outline"
         data-action="competitors.goalCompare"
-        className="bg-background"
+        className={goalButton}
         onClick={() => onCompare(row.id!)}
       >
         {t('compare')}
@@ -85,15 +88,15 @@ export function NextGoalCard({
 
   if (goal.kind === 'top') {
     return (
-      <section
+      <GoalCard
         data-slot="next-goal"
         data-goal="top"
-        className={`${frame} flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between`}
+        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="min-w-0">
           {eyebrow}
           <h2 className="mt-1 text-xl font-bold tracking-tight">{t('topMore')}</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className={cn('mt-1 text-sm', goalMuted)}>
             {t('topLine', { competitor: goal.follower.name, gap: f.number(goal.gap, 1) })}
           </p>
         </div>
@@ -101,14 +104,14 @@ export function NextGoalCard({
           <Link
             href="/dashboard/prompts/suggestions"
             data-action="competitors.goalDiscoverPrompts"
-            className={buttonVariants()}
+            className={cn(buttonVariants(), goalMainButton)}
           >
             {t('discoverPrompts')}
             <ArrowRight className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
           </Link>
           {compare(goal.follower)}
         </div>
-      </section>
+      </GoalCard>
     );
   }
 
@@ -153,10 +156,10 @@ export function NextGoalCard({
   };
 
   return (
-    <section
+    <GoalCard
       data-slot="next-goal"
       data-goal={goal.kind}
-      className={`${frame} grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6`}
+      className="grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_auto] lg:items-center lg:gap-6"
     >
       <div className="min-w-0">
         {eyebrow}
@@ -167,7 +170,7 @@ export function NextGoalCard({
         </h2>
         {goal.kind === 'pass' ? (
           <>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className={cn('mt-1 text-sm', goalMuted)}>
               {t('away', {
                 gap: f.number(goal.gap, 1),
                 you: f.number(you.score),
@@ -183,15 +186,17 @@ export function NextGoalCard({
                 percent: f.percent(goal.progress),
                 competitor: rival.name,
               })}
-              className="mt-3 h-2 overflow-hidden rounded-full bg-muted"
+              className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"
             >
               <div
                 data-slot="goal-progress"
-                className="h-full rounded-full bg-green-600 dark:bg-green-400"
+                className="h-full rounded-full bg-green-400"
                 style={{ width: `${goal.progress}%` }}
               />
             </div>
-            <div className="mt-1.5 flex justify-between gap-2 text-xs text-muted-foreground tabular-nums">
+            <div
+              className={cn('mt-1.5 flex justify-between gap-2 text-xs tabular-nums', goalMuted)}
+            >
               <span className="min-w-0 truncate">
                 {t('you', { rank: you.rank, score: f.number(you.score) })}
               </span>
@@ -208,7 +213,7 @@ export function NextGoalCard({
             </div>
           </>
         ) : (
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className={cn('mt-1 text-sm', goalMuted)}>
             {t('levelLine', { score: f.number(you.score), rank })}
           </p>
         )}
@@ -217,13 +222,13 @@ export function NextGoalCard({
       {showLevers && (
         <div
           data-slot="goal-levers"
-          className="min-w-0 border-t pt-4 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-6"
+          className="min-w-0 border-t border-white/10 pt-4 lg:border-t-0 lg:border-s lg:pt-0 lg:ps-6"
         >
-          <p className="text-xs text-muted-foreground">{t('fastest')}</p>
+          <p className={cn('text-xs', goalMuted)}>{t('fastest')}</p>
           {platform && (
             <p data-slot="goal-platform" className="mt-1 text-sm" title={t('platformTip')}>
               <span className="font-semibold">{platform.platform}</span>{' '}
-              <span className="text-muted-foreground">
+              <span className={goalMuted}>
                 ·{' '}
                 {t('platform', {
                   competitor: rival.name,
@@ -236,17 +241,17 @@ export function NextGoalCard({
           {topics === 'loading' ? (
             <div data-slot="goal-topics-loading" className="mt-3 space-y-1.5" aria-busy="true">
               <span className="sr-only">{t('topicsLoading')}</span>
-              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-3 w-40 bg-white/10" />
               <div className="flex gap-1.5">
-                <Skeleton className="h-5 w-24 rounded-full" />
-                <Skeleton className="h-5 w-20 rounded-full" />
-                <Skeleton className="h-5 w-16 rounded-full" />
+                <Skeleton className="h-5 w-24 rounded-full bg-white/10" />
+                <Skeleton className="h-5 w-20 rounded-full bg-white/10" />
+                <Skeleton className="h-5 w-16 rounded-full bg-white/10" />
               </div>
             </div>
           ) : (
             topicList.length > 0 && (
               <>
-                <p className="mt-3 text-xs text-muted-foreground">{t('topics')}</p>
+                <p className={cn('mt-3 text-xs', goalMuted)}>{t('topics')}</p>
                 <ul data-slot="goal-topics" className="mt-1.5 flex flex-wrap gap-1.5 text-xs">
                   {topicList.map((topic) => (
                     <li
@@ -257,7 +262,7 @@ export function NextGoalCard({
                         you: f.number(topic.you),
                         them: f.number(topic.them),
                       })}
-                      className="max-w-full truncate rounded-full border bg-background px-2.5 py-0.5"
+                      className="max-w-full truncate rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5"
                     >
                       {topic.topic}
                     </li>
@@ -275,7 +280,7 @@ export function NextGoalCard({
             type="button"
             data-action="competitors.goalPlan"
             title={t('planTip')}
-            className="gap-1.5"
+            className={cn('gap-1.5', goalMainButton)}
             onClick={askForPlan}
           >
             {t('plan')}
@@ -284,7 +289,7 @@ export function NextGoalCard({
         )}
         {compare(rival)}
       </div>
-    </section>
+    </GoalCard>
   );
 }
 
