@@ -35,7 +35,7 @@ In a menu, a drop-down or a search list, the item you're on is plain cream, like
 
 ## The menu's open page
 
-In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream.
+In the menu on the left, the page you're on has a plain cream background, as in Chat's menu. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream.
 
 ## Number cards
 
