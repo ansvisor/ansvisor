@@ -1,0 +1,75 @@
+import { createTranslator } from 'next-intl';
+import messages from '../../../messages/en.json';
+import type { McpAuthContext } from '@/lib/mcp-auth';
+import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
+import { ACTION_CENTER_PLAYBOOK } from '@/lib/action-center/tabs';
+import type { PlaybookStep } from '@/lib/playbooks/state';
+import { brandAllowed } from './data';
+import { asService } from './chat-facts';
+
+/** The playbook's English words (playbooks.*), as Chat and MCP answers name its goals and steps. */
+const tr = createTranslator({ locale: 'en', messages, namespace: 'playbooks' });
+const t = (key: string, values?: Record<string, string | number>) =>
+  tr(key as never, values as never) as string;
+
+/** A step as the reads list it: what it is, where it stands, who does it, and the page to do it on. */
+function stepRow(step: PlaybookStep) {
+  return {
+    key: step.key,
+    title: t(`steps.${step.key}.title`),
+    why: t(`steps.${step.key}.why`),
+    state: step.state,
+    owner: t(`owners.${step.owner}`),
+    assigned: step.assigneeId !== null,
+    ...(step.progress ? { progress: step.progress } : {}),
+    where: `${ACTION_CENTER_PLAYBOOK}#playbook-step-${step.key}`,
+  };
+}
+
+/** The playbook as Chat and MCP read it: its goal, the day of the 14, the next step and every phase's steps. */
+export function playbookRead(view: PlaybookView) {
+  const optionName = (key: string) => t(`options.${key}.name`);
+  return {
+    site_type: t(`types.${view.type}`),
+    started: view.started,
+    goal: view.started
+      ? {
+          key: view.option.key,
+          name: optionName(view.option.key),
+          measures: t(`goals.${view.option.goal}`),
+        }
+      : null,
+    recommended: {
+      key: view.recommendation.option,
+      name: optionName(view.recommendation.option),
+      // The share of the AI searches behind the brand's prompts its kind of question has; null: too little data yet.
+      search_share:
+        view.recommendation.share === null
+          ? null
+          : Math.round(view.recommendation.share * 100) / 100,
+    },
+    day: view.started ? Math.min(view.day ?? 1, 14) : null,
+    steps_done: view.complete,
+    steps_total: view.total,
+    next_step: view.started && view.next ? stepRow(view.next) : null,
+    phases: view.phases.map((phase) => ({
+      phase: t(`phases.${phase.phase}.name`),
+      done: phase.complete,
+      total: phase.steps.length,
+      steps: phase.steps.map(stepRow),
+    })),
+    where: ACTION_CENTER_PLAYBOOK,
+  };
+}
+
+/**
+ * Action Center › Playbook as the brand has it: the brand's 14-day road map
+ * for its goal (the recommended one before a goal is picked), each step's
+ * state worked out from the brand's data. Null for a brand the caller can't
+ * see; the page's own read, run with the service role once it's theirs.
+ */
+export async function getPlaybookFor(auth: McpAuthContext, params: { brandId: string }) {
+  if (!auth.organizationId || !(await brandAllowed(auth, params.brandId))) return null;
+  const view = await asService(() => getPlaybook(params.brandId));
+  return view ? playbookRead(view) : null;
+}

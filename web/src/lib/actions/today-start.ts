@@ -5,6 +5,7 @@ import { getTodayChanges, type TodayChanges } from '@/lib/actions/today-changes'
 import { getTodayFocus, type FocusCard } from '@/lib/actions/today-focus';
 import { getTodayWaiting, type TodayWaiting } from '@/lib/actions/today-waiting';
 import { getGettingStarted } from '@/lib/actions/getting-started';
+import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { readUserBrandState } from '@/lib/actions/user-brand-state';
 import type { TodayStanding } from '@/lib/action-center/focus';
 import type { GettingStartedStatus } from '@/lib/getting-started/steps';
@@ -23,6 +24,8 @@ export interface TodayStart {
   waiting: Promise<TodayWaiting | null>;
   setup: Promise<GettingStartedStatus | null>;
   standing: Promise<TodayStanding | null>;
+  /** The playbook's next step, first on Today: on the first day too. */
+  playbook: Promise<PlaybookView | null>;
 }
 
 /**
@@ -60,6 +63,7 @@ export async function getTodayStart(
     waiting: on(['normal'], () => getTodayWaiting(brandId, browserZone)),
     setup: on(['normal'], () => getGettingStarted(brandId)),
     standing: on(['normal'], () => getTodayStanding(brandId)),
+    playbook: on(['normal', 'day1'], () => getPlaybook(brandId)),
   };
   // Handled from the start: a part that fails before the response takes it
   // is still sent as failed, never an unhandled rejection.

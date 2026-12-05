@@ -93,6 +93,7 @@ vi.useFakeTimers({ toFake: ['Date'] });
 vi.setSystemTime(TUESDAY);
 
 const reads = vi.hoisted(() => ({
+  getPlaybook: vi.fn(async (): Promise<unknown> => null),
   getTodayOverview: vi.fn(),
   getTodayStanding: vi.fn(),
   getTodayFocus: vi.fn(),
@@ -139,6 +140,7 @@ vi.mock('@/lib/actions/prompt', () => ({
 vi.mock('@/lib/actions/prompt-suggestions', () => ({ acceptSuggestion: reads.acceptSuggestion }));
 const tour = { available: true, show: vi.fn(async () => {}) };
 vi.mock('@/components/chat/tour/chat-tour', () => ({ useChatTour: () => tour }));
+vi.mock('@/lib/actions/playbooks', () => ({ getPlaybook: reads.getPlaybook }));
 vi.mock('@/lib/actions/getting-started', () => ({
   getGettingStarted: reads.getGettingStarted,
   skipGettingStarted: reads.skipGettingStarted,
@@ -474,6 +476,65 @@ describe('Action Center › Today', () => {
       [...container.querySelectorAll('a')].find((a) => a.textContent === label);
     expect(link('All signals')?.getAttribute('href')).toBe('/dashboard/action-center/signals');
     expect(link('All actions')?.getAttribute('href')).toBe('/dashboard/action-center/actions');
+  });
+
+  it('puts the playbook’s next step first, linked to the step', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: true,
+      option: { key: 'shelf', goal: 'shelf_share' },
+      recommendation: { option: 'shelf', share: null },
+      day: 3,
+      complete: 4,
+      total: 14,
+      next: { key: 'google', owner: 'tech' },
+    });
+    await draw();
+    expect(titles()).toEqual([
+      'Waiting for you',
+      'Where you stand',
+      'Since yesterday',
+      'Your playbook',
+      "Today's focus",
+      'Finish setting up',
+    ]);
+    const card = container.querySelector('[data-today-part="playbook"]')!;
+    expect(card.textContent).toContain(
+      'Get onto AI shopping shelves · Day 3 of 14 · 4 of 14 steps done',
+    );
+    expect(card.textContent).toContain('Connect Search Console and Google Analytics');
+    expect(card.querySelector('a')?.getAttribute('href')).toBe(
+      '/dashboard/action-center/playbook#playbook-step-google',
+    );
+  });
+
+  it('asks for a goal before one is picked, naming the recommended one', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: false,
+      option: { key: 'rival', goal: 'comparison_visibility' },
+      recommendation: { option: 'rival', share: 0.4 },
+      day: null,
+      complete: 2,
+      total: 14,
+      next: null,
+    });
+    await draw();
+    const card = container.querySelector('[data-today-part="playbook"]')!;
+    expect(card.textContent).toContain('Recommended goal: Beat your rival');
+    expect(card.querySelector('a')?.textContent).toBe('Choose a goal');
+  });
+
+  it('leaves the playbook out once every step is done', async () => {
+    reads.getPlaybook.mockResolvedValueOnce({
+      started: true,
+      option: { key: 'rival', goal: 'comparison_visibility' },
+      recommendation: { option: 'rival', share: 0.4 },
+      day: 14,
+      complete: 14,
+      total: 14,
+      next: null,
+    });
+    await draw();
+    expect(container.querySelector('[data-today-part="playbook"]')).toBeNull();
   });
 
   it("lists the focus with why, impact, effort and steps, and opens each action's drawer", async () => {

@@ -1,10 +1,10 @@
 ---
 title: Today in the Action Center
 route: /dashboard/action-center/today
-keywords: [today, action center, playbook tab, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full]
+keywords: [today, action center, playbook tab, your playbook, next step, todays focus, since yesterday, waiting for you, finish setting up, where you stand, rank, primary rivals, visibility score, new area to track, waiting because the plan is full]
 synonyms: [start page, home page, daily summary, what to do today, my day]
 plan: all
-updated: 2026-12-04
+updated: 2026-12-05
 last_checked: 2026-11-17
 owner: Cihan
 app_version: 0.3.0
@@ -38,6 +38,10 @@ Both run across the page, under the two cards.
 
 - **Since yesterday**: up to 5 rows of the biggest changes since your last visit, marked **Up**, **Down** or **Rival**; click a row to open its action. Changes of one kind share a row ("5 rivals are mentioned far more than you · 1 action"); **Show all** lists each. Low-impact ones are in **All signals**. On a Monday it reads "Since Friday". A quiet day says so.
 - **Today's focus**: your three highest-impact actions, picked as Chat's daily suggestion picks them and shown highest impact first (Critical, High, Medium, Low), then by priority. Each card's first step names the action's own prompts, pages or rivals, the same count as its title. They stay until you finish them; **Skip for now** hides one from your focus for 7 days without changing it. A new one is marked **New**.
+
+## Your playbook
+
+Above **Today's focus**, **Your playbook** shows the next step of your 14-day playbook: what to do, why, who usually does it, the day of the 14 and how many steps are done. **Go to the step** opens it on **Playbook**. Before a goal is picked, it names the recommended goal and **Choose a goal** opens the choice. It shows on a brand's first day too, and is gone once every step is done.
 
 ## Finish setting up
 

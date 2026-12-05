@@ -1138,6 +1138,15 @@
         "noChange": "변화 없음",
         "tomorrow": "내일"
       },
+      "playbook": {
+        "title": "나의 플레이북",
+        "progress": "{goal} · {day}일째 / 14일 · {total}단계 중 {complete}단계 완료",
+        "choose": "추천 목표: {goal}",
+        "chooseAbout": "14일 목표를 고르면 데이터를 바탕으로 단계가 자동으로 체크되는 로드맵을 받을 수 있어요.",
+        "who": "보통 담당: {owner}",
+        "goToStep": "단계로 이동",
+        "chooseGoal": "목표 선택"
+      },
       "focus": {
         "title": "오늘의 집중 과제",
         "body": "영향력이 가장 큰 3가지 조치입니다. 완료하거나 건너뛸 때까지 여기에 유지됩니다.",
@@ -5052,6 +5061,10 @@
     "readyAgents": {
       "name": "사용 가능한 에이전트 읽기",
       "step": "에이전트 읽기 완료"
+    },
+    "playbook": {
+      "name": "플레이북 읽기",
+      "step": "플레이북 읽기"
     },
     "today": {
       "name": "오늘 읽기",

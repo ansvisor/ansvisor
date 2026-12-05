@@ -1138,6 +1138,15 @@
         "noChange": "değişiklik yok",
         "tomorrow": "Yarın"
       },
+      "playbook": {
+        "title": "Playbook’unuz",
+        "progress": "{goal} · Gün {day} / 14 · {total} adımdan {complete} tamamlandı",
+        "choose": "Önerilen hedef: {goal}",
+        "chooseAbout": "14 günlük bir hedef seçin; adımları verilerinizden kendiliğinden işaretlenen bir yol haritası edinin.",
+        "who": "Genellikle yapan: {owner}",
+        "goToStep": "Adıma git",
+        "chooseGoal": "Hedef seç"
+      },
       "focus": {
         "title": "Bugünün odağı",
         "body": "En yüksek etkiye sahip 3 aksiyonunuz. Siz tamamlayana veya atlayana kadar burada kalırlar.",
@@ -5069,6 +5078,10 @@
     "readyAgents": {
       "name": "Kullanıma hazır ajanları oku",
       "step": "Ajanlar okundu"
+    },
+    "playbook": {
+      "name": "Playbook’u oku",
+      "step": "Playbook’u oku"
     },
     "today": {
       "name": "Bugün'ü oku",

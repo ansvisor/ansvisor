@@ -4,7 +4,7 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-04
+updated: 2026-12-05
 last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
@@ -49,6 +49,10 @@ Most steps are done without leaving the playbook:
 - **Let an agent do it**: sets up the ready agent made for the step. On a plan without agents it asks you to upgrade.
 
 Each step's bar moves, and the step ticks itself once it's done. Assigning, adding and connecting are for admins and managers; other members get links to the same pages.
+
+## On Today and in Chat
+
+The next step also leads **Today**, above **Today's focus**, with **Go to the step**. Chat and the Ansvisor MCP server read the playbook too: ask "What's next in my playbook?" and the answer names the next step, who usually does it and links to it.
 
 ## Skipping a step
 

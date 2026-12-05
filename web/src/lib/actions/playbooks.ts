@@ -112,7 +112,7 @@ async function readPrompts(supabase: Client, brandId: string, organizationId: st
       console.error('[playbooks] could not read the prompt usage:', error);
       return null;
     }),
-    getOrgPlan(organizationId),
+    getOrgPlan(organizationId, supabase),
   ]);
   const max = plan.limits.maxPrompts;
   return {
