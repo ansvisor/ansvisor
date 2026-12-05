@@ -4555,7 +4555,7 @@ function AllPromptsTab({
             items={performanceItems}
           >
             <SelectTrigger
-              className="h-8 w-36 text-xs"
+              className="h-8 w-32 text-xs"
               aria-label={tPerformance('label')}
               title={tPerformance('title')}
             >
@@ -4569,7 +4569,8 @@ function AllPromptsTab({
               ))}
             </SelectContent>
           </Select>
-          <div className="relative w-60">
+          {/* Search gives up its width first, so Columns stays on the row. */}
+          <div className="relative min-w-28 max-w-60 flex-1">
             <Search className="absolute start-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <Input
               placeholder={tCommon('searchPrompts')}
