@@ -23092,6 +23092,7 @@
       "promptsAdded": "{count, plural, other {Prompts #개를 추가했어요}}",
       "promptsAddFailed": "Prompts를 추가하지 못했어요. 다시 시도해 주세요.",
       "promptsNoneLeft": "이 추천은 이미 추가되었거나 제외되었어요.",
+      "connectAbout": "여기에서 연결하세요. 연결이 완료되면 이 단계는 자동으로 완료됩니다.",
       "started": "플레이북을 시작했어요",
       "startFailed": "플레이북을 시작할 수 없었어요. 다시 시도해 주세요.",
       "doneCount": "{total}단계 중 {complete}단계 완료",

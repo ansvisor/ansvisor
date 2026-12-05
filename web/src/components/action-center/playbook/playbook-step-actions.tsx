@@ -14,6 +14,16 @@ import {
 } from '@/components/ui/select';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { SuggestCompetitorsDialog } from '@/components/competitors/suggest-competitors-dialog';
+import { NewContentDialog } from '@/components/content/new-content-dialog';
+import { IntegrationsTab } from '@/components/integrations/brand-google-integrations';
+import { HubspotCard } from '@/components/settings/hubspot-card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useWaitingForSpotToast } from '@/components/prompts/waiting-for-spot';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -24,11 +34,15 @@ import type { TeamMember } from '@/lib/actions/team';
 import type { SuggestedCompetitor } from '@/lib/ai-brand-setup';
 import { memberLabel } from '@/lib/action-center/display';
 import type { PlaybookStep } from '@/lib/playbooks/state';
+import type { StepAction } from '@/lib/playbooks/definitions';
+import type { SiteType } from '@/lib/content/page-types';
 import type { Competitor } from '@/types';
 
 /** What a step's own buttons work with: the brand, its people, who may change it, and a reload. */
 export interface PlaybookActionsValue {
   brandId: string;
+  /** The brand's site type: the Editor's page types are its. */
+  siteType: SiteType;
   /** The people who can see the brand (listBrandMembers): who a step can go to. */
   members: TeamMember[];
   /** Admins and managers: they assign, add prompts and add competitors. */
@@ -283,6 +297,104 @@ export function AddCompetitorsButton({
         brand={brand}
         existingCompetitors={existing}
         onAddSelected={addSelected}
+      />
+    </>
+  );
+}
+
+/**
+ * Connect Google (Search Console and Analytics) or HubSpot from the step: the
+ * brand settings' Google cards, or Settings' HubSpot card, in a window over
+ * the playbook, sign-in, property and plan included. Closing it reads the
+ * playbook again, so a connection made ticks the step. Anyone but an admin
+ * or a manager keeps the link.
+ */
+export function ConnectButton({
+  action,
+  fallback,
+}: {
+  action: Extract<StepAction, { kind: 'connect' }>;
+  fallback: React.ReactNode;
+}) {
+  const t = useTranslations('playbooks');
+  const ctx = useContext(PlaybookActionsContext);
+  const brand = useBrandStore((s) => s.brands.find((b) => b.id === ctx?.brandId));
+  const [open, setOpen] = useState(false);
+  if (!ctx?.canManage || !brand) return <>{fallback}</>;
+
+  const change = (next: boolean) => {
+    setOpen(next);
+    if (!next) ctx.onChanged();
+  };
+  return (
+    <>
+      <Button
+        variant={action.primary ? 'default' : 'outline'}
+        className="h-8"
+        onClick={() => setOpen(true)}
+        data-action={action.label}
+      >
+        {t(`actions.${action.label}`)}
+      </Button>
+      <Dialog open={open} onOpenChange={change}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>{t(`actions.${action.label}`)}</DialogTitle>
+            <DialogDescription>{t('page.connectAbout')}</DialogDescription>
+          </DialogHeader>
+          {action.provider === 'google' ? <IntegrationsTab brand={brand} /> : <HubspotCard />}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+/**
+ * Start the step's page in the Content Editor: New content opens over the
+ * playbook on the step's way in (write a new page, or optimize one) and its
+ * page type, then Open editor goes to the draft, its brief ready.
+ */
+export function EditorButton({
+  action,
+  fallback,
+  onOpen,
+}: {
+  action: Extract<StepAction, { kind: 'editor' }>;
+  fallback: React.ReactNode;
+  onOpen: () => void;
+}) {
+  const t = useTranslations('playbooks.actions');
+  const ctx = useContext(PlaybookActionsContext);
+  const [open, setOpen] = useState(false);
+  if (!ctx) return <>{fallback}</>;
+  return (
+    <>
+      <Button
+        variant={action.primary ? 'default' : 'outline'}
+        className="h-8"
+        onClick={() => {
+          onOpen();
+          setOpen(true);
+        }}
+        data-action={action.label}
+      >
+        {t(action.label)}
+      </Button>
+      <NewContentDialog
+        open={open}
+        onOpenChange={setOpen}
+        brandId={ctx.brandId}
+        siteType={ctx.siteType}
+        onSent={ctx.onChanged}
+        preset={
+          open
+            ? {
+                kind: 'start',
+                method: action.method,
+                ...(action.pageType ? { pageType: action.pageType } : {}),
+              }
+            : null
+        }
       />
     </>
   );

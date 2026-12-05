@@ -23117,6 +23117,7 @@
       "promptsAdded": "{count, plural, one {# prompt toegevoegd} other {# prompts toegevoegd}}",
       "promptsAddFailed": "De prompts konden niet worden toegevoegd. Probeer het opnieuw.",
       "promptsNoneLeft": "Deze suggesties zijn al toegevoegd of genegeerd.",
+      "connectAbout": "Koppel het hier. De stap vinkt zichzelf af zodra de koppeling er is.",
       "started": "Playbook gestart",
       "startFailed": "De playbook kon niet worden gestart. Probeer het opnieuw.",
       "doneCount": "{complete} van {total} stappen klaar",

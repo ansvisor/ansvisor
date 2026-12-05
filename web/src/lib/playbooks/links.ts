@@ -1,9 +1,9 @@
 /**
- * Where a playbook step's button goes. A link goes to its page; the other
- * kinds open the screen that does the work today (the Content Editor's new
- * page, Agents, Integrations, Prompt Suggestions, Competitors) until their
- * flows run inside the step. Giving a step to a person has no page: it
- * shows once it can be done from the step.
+ * Where a playbook step's button goes when it opens a page: a link's page;
+ * an agent's set-up, for its ready agent. The rest work in the step
+ * (playbook-step-actions) and fall back on these pages where they can't:
+ * the Content Editor's new page, Integrations, Prompt Suggestions,
+ * Competitors. Giving a step to a person has no page.
  */
 
 import { CONTENT_NEW_PATH } from '@/lib/content/drafts';
@@ -22,5 +22,6 @@ const PAGES: Record<Exclude<StepAction['kind'], 'link' | 'assign'>, string> = {
 export function stepActionHref(action: StepAction): string | null {
   if (action.kind === 'link') return action.href;
   if (action.kind === 'assign') return null;
+  if (action.kind === 'agent') return `/dashboard/agents/new?preset=${action.preset}`;
   return PAGES[action.kind];
 }

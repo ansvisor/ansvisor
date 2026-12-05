@@ -23109,6 +23109,7 @@
       "promptsAdded": "{count, plural, one {# prompt eklendi} other {# prompt eklendi}}",
       "promptsAddFailed": "Prompt’lar eklenemedi. Tekrar deneyin.",
       "promptsNoneLeft": "Bu öneriler zaten eklenmiş veya kapatılmış.",
+      "connectAbout": "Buradan bağla. Bağlantı kurulunca adım kendiliğinden tamamlanır.",
       "started": "Playbook başlatıldı",
       "startFailed": "Playbook başlatılamadı. Tekrar deneyin.",
       "doneCount": "{complete} / {total} adım tamamlandı",

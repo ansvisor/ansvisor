@@ -23111,6 +23111,7 @@
       "promptsAdded": "{count, plural, one {Dodano # prompt} few {Dodano # prompty} many {Dodano # promptów} other {Dodano # promptu}}",
       "promptsAddFailed": "Nie udało się dodać promptów. Spróbuj ponownie.",
       "promptsNoneLeft": "Te sugestie zostały już dodane lub odrzucone.",
+      "connectAbout": "Połącz tutaj. Krok odhaczy się sam, gdy połączenie będzie gotowe.",
       "started": "Playbook rozpoczęty",
       "startFailed": "Nie udało się rozpocząć playbooka. Spróbuj ponownie.",
       "doneCount": "Ukończono {complete} z {total} kroków",
