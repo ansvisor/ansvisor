@@ -110,11 +110,11 @@ describe('the two rows', () => {
     expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
   });
 
-  it('give the page’s main number, Visibility, the corner light, and no other card', () => {
+  it('mark the page’s main number, Visibility, with no corner light on any card', () => {
     render(plan(47, 50));
     const lit = [...container.querySelectorAll<HTMLElement>('[data-kpi-main]')];
     expect(lit.map(label)).toEqual(['Visibility']);
-    expect(lit[0].className).toContain('glow-corner');
+    expect(container.querySelector('.glow-corner')).toBeNull();
   });
 
   it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {

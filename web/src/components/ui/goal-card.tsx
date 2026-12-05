@@ -14,7 +14,7 @@ export function GoalCard({ className, ...props }: ComponentProps<'section'>) {
     <section
       data-goal-card=""
       className={cn(
-        'dark glow-corner rounded-xl border border-[#33302a] bg-[#1c1a17] [html.dark_&]:bg-card p-4 text-foreground sm:p-5',
+        'dark rounded-xl border border-[#33302a] bg-[#1c1a17] [html.dark_&]:bg-card p-4 text-foreground sm:p-5',
         className,
       )}
       {...props}
