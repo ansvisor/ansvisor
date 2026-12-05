@@ -92,7 +92,7 @@ export function PlaybookStepRow({
       id={`playbook-step-${step.key}`}
       data-step={step.key}
       data-state={step.state}
-      className="grid scroll-mt-24 grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-2 border-t py-4 sm:grid-cols-[28px_minmax(0,1fr)_auto]"
+      className="grid scroll-mt-24 grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-3 border-t py-5 first:border-t-0 sm:grid-cols-[28px_minmax(0,1fr)_auto] sm:gap-x-6"
     >
       <span
         aria-hidden="true"
@@ -110,10 +110,10 @@ export function PlaybookStepRow({
           <Clock className="size-3.5" />
         ) : null}
       </span>
-      <div className="min-w-0 space-y-1.5">
+      <div className="min-w-0 space-y-2">
         <h3
           className={cn(
-            'flex flex-wrap items-center gap-2 font-semibold',
+            'flex flex-wrap items-center gap-2 text-[15px] font-semibold leading-snug',
             complete && 'text-muted-foreground',
           )}
         >
@@ -127,17 +127,17 @@ export function PlaybookStepRow({
           )}
         </h3>
         {!complete && (
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-foreground/75">
             {t(`steps.${step.key}.why`)}
           </p>
         )}
         {step.state === 'later' && (
-          <p className="text-xs text-muted-foreground">{t('page.laterHint')}</p>
+          <p className="text-sm text-muted-foreground">{t('page.laterHint')}</p>
         )}
         {showProgress && step.progress && (
-          <div className="flex max-w-sm items-center gap-2.5" data-progress>
+          <div className="flex max-w-md items-center gap-3" data-progress>
             <div
-              className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+              className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={step.progress.target}
@@ -151,56 +151,74 @@ export function PlaybookStepRow({
                 style={{ width: `${(step.progress.value / step.progress.target) * 100}%` }}
               />
             </div>
-            <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+            <span className="shrink-0 text-sm font-medium tabular-nums">
               {t(`progress.${progressKind}`, step.progress)}
             </span>
           </div>
         )}
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1.5">
-            <span className={cn('size-1.5 rounded-full', OWNER_TONE[step.owner])} />
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-0.5 text-[13px] text-muted-foreground">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 font-medium text-foreground/80">
+            <span className={cn('size-2 rounded-full', OWNER_TONE[step.owner])} />
             {t(`owners.${step.owner}`)}
           </span>
           {assignee && !canManage && (
             <span className="inline-flex items-center gap-1" data-assignee>
-              <UserRound className="size-3" aria-hidden="true" />
+              <UserRound className="size-3.5" aria-hidden="true" />
               {t('page.assignedTo', { name: assignee })}
             </span>
           )}
           {time && (
             <span className="inline-flex items-center gap-1">
-              <Clock className="size-3" aria-hidden="true" />
+              <Clock className="size-3.5" aria-hidden="true" />
               {time}
             </span>
           )}
           <span className="inline-flex items-center gap-1">
-            <RotateCw className="size-3" aria-hidden="true" />
+            <RotateCw className="size-3.5" aria-hidden="true" />
             {t(`doneWhen.${step.done.kind}`, doneWhenValues(step.done))}
           </span>
         </p>
       </div>
       {!complete && step.state !== 'waiting' ? (
-        <div className="col-start-2 flex flex-wrap items-center gap-2 sm:col-start-3 sm:max-w-[300px] sm:justify-end">
-          {step.actions.map((action) => (
-            <StepButton
-              key={action.label}
-              action={action}
-              step={step}
-              agentsOn={agentsOn}
-              onOpen={onOpen}
-            />
-          ))}
-          {canManage && step.owner !== 'auto' && (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => onSkip(true)}
-              title={t('page.skipHint')}
-              className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
-            >
-              {t('page.skip')}
-            </button>
-          )}
+        <div className="col-start-2 flex flex-col gap-2.5 sm:col-start-3 sm:w-[300px] sm:items-end">
+          {/* The buttons that do the work first; giving it to a person and skipping on a quieter line under them. */}
+          <div className="flex flex-wrap gap-2 sm:justify-end">
+            {step.actions
+              .filter((action) => action.kind !== 'assign')
+              .map((action) => (
+                <StepButton
+                  key={action.label}
+                  action={action}
+                  step={step}
+                  agentsOn={agentsOn}
+                  onOpen={onOpen}
+                />
+              ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-3 sm:justify-end">
+            {step.actions
+              .filter((action) => action.kind === 'assign')
+              .map((action) => (
+                <StepButton
+                  key={action.label}
+                  action={action}
+                  step={step}
+                  agentsOn={agentsOn}
+                  onOpen={onOpen}
+                />
+              ))}
+            {canManage && step.owner !== 'auto' && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onSkip(true)}
+                title={t('page.skipHint')}
+                className="text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline disabled:opacity-50"
+              >
+                {t('page.skip')}
+              </button>
+            )}
+          </div>
         </div>
       ) : step.state === 'skipped' && canManage ? (
         <div className="col-start-2 sm:col-start-3">
@@ -208,7 +226,7 @@ export function PlaybookStepRow({
             type="button"
             disabled={busy}
             onClick={() => onSkip(false)}
-            className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"
+            className="text-sm text-muted-foreground underline underline-offset-2 hover:text-foreground disabled:opacity-50"
           >
             {t('page.unskip')}
           </button>
