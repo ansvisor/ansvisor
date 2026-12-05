@@ -18,11 +18,11 @@ describe('the light theme’s menu', () => {
   });
 });
 
-describe('the warm corner light', () => {
-  it('shows in light mode only: on a dark page it reads as a grey smudge', () => {
+describe('no corner light', () => {
+  // Owner, 5 Dec 2026: the warm light in a card's corner goes everywhere.
+  it('is gone from the styles', () => {
     const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
-    const utility = css.slice(css.indexOf('@utility glow-corner {')).split('\n}\n')[0];
-    expect(utility).toMatch(/html\.dark &::after \{\s*display: none;/);
+    expect(css).not.toContain('glow-corner');
   });
 });
 

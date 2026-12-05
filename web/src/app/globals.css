@@ -709,30 +709,6 @@
   animation: glow-pulse 2.6s ease-out infinite;
 }
 
-/* A warm light in the top corner: the active step, the chosen goal, the page's main card. */
-@utility glow-corner {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  &::after {
-    content: '';
-    position: absolute;
-    top: -70px;
-    inset-inline-end: -70px;
-    width: 200px;
-    height: 200px;
-    border-radius: 9999px;
-    background: radial-gradient(circle, var(--gold-glow), transparent 65%);
-    pointer-events: none;
-    z-index: -1;
-  }
-  /* In dark mode the light has nothing to shine on: on a dark page it reads
-     as a grey smudge, so it's light mode only (owner, 5 Dec 2026). */
-  html.dark &::after {
-    display: none;
-  }
-}
-
 @keyframes glow-shine {
   0%,
   60% {

@@ -56,7 +56,7 @@ describe('the hero button', () => {
   });
 
   it('uses utilities globals.css defines, with gold tokens in both themes', () => {
-    for (const name of ['glow-shine', 'glow-pulse', 'glow-corner']) {
+    for (const name of ['glow-shine', 'glow-pulse']) {
       expect(css).toContain(`@utility ${name} {`);
     }
     // Under the utilities, so a button's own position class wins.

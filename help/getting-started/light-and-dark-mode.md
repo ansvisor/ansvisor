@@ -39,11 +39,11 @@ In the menu on the left, the page you're on has a cream background and a thin go
 
 ## Number cards
 
-Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner in light mode; its colour doesn't change.
+Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it.
 
 ## Dialogs
 
-Every dialog has the same shape: a title, one sentence on what happens, and **Cancel** with one main button at the bottom right. A dialog for a decision that matters, such as **Mark published** or choosing a plan, also has a small gold line above its title, a soft warm light in its corner (in light mode) and a shining main button.
+Every dialog has the same shape: a title, one sentence on what happens, and **Cancel** with one main button at the bottom right. A dialog for a decision that matters, such as **Mark published** or choosing a plan, also has a small gold line above its title and a shining main button.
 
 ## Switch the mode
 

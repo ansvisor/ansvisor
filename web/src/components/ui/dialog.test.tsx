@@ -41,15 +41,10 @@ describe('dialogs share one pattern (mockup idea 13)', () => {
     expect(content.querySelector('[data-slot="dialog-glow"]')).toBeNull();
   });
 
-  it('an important decision gets the gold corner glow, kept inside the rounded corners', async () => {
+  it('an important decision has no corner light either (owner, 5 Dec 2026)', async () => {
     const content = await dialog(true);
     expect(content.dataset.important).toBe('true');
-    expect(content.className).toContain('overflow-hidden');
-    const glow = content.querySelector<HTMLElement>('[data-slot="dialog-glow"]')!;
-    expect(glow.getAttribute('aria-hidden')).toBe('true');
-    expect(glow.className).toContain('var(--gold-glow)');
-    // Behind the text, so it never covers a word or a button.
-    expect(glow.className).toContain('-z-10');
+    expect(content.querySelector('[data-slot="dialog-glow"]')).toBeNull();
   });
 
   it('the eyebrow is a gold dot and its words in the readable gold', async () => {
