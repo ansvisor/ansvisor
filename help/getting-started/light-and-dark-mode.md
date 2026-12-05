@@ -35,7 +35,7 @@ In a menu, a drop-down or a search list, the item you're on has a thin gold fram
 
 ## The menu's open page
 
-In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike.
+In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs work the same way: the tab you're on is cream, with no band behind the row.
 
 ## Number cards
 
