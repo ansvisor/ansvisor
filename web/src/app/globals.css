@@ -657,26 +657,41 @@
   }
 }
 
-/* The same band, once, when the pointer comes over it: the other dark buttons. */
-@utility glow-shine-hover {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  &::after {
+/*
+ * The same band, once, when the pointer comes over it: every other dark
+ * button. The band is a gradient slid across the button itself (no
+ * overflow:hidden), so a badge or dot hanging off a button is never clipped. In
+ * the components layer, so a button's own `absolute` or `sticky` still wins.
+ */
+@layer components {
+  .glow-shine-hover {
+    position: relative;
+  }
+  .glow-shine-hover::after {
     content: '';
     position: absolute;
-    inset-block: 0;
-    left: -45%;
-    width: 35%;
-    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 30%), transparent);
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 42%,
+        rgb(255 255 255 / 30%) 50%,
+        transparent 58%
+      )
+      no-repeat 100% 0 / 250% 100%;
     pointer-events: none;
   }
-  &:where(.dark *)::after {
-    background: linear-gradient(100deg, transparent, rgb(28 26 23 / 14%), transparent);
+  .glow-shine-hover:where(.dark *)::after {
+    background-image: linear-gradient(
+      100deg,
+      transparent 42%,
+      rgb(28 26 23 / 14%) 50%,
+      transparent 58%
+    );
   }
-  &:hover::after {
-    left: 120%;
-    transition: left 0.7s ease;
+  .glow-shine-hover:hover::after {
+    background-position: 0 0;
+    transition: background-position 0.7s ease;
   }
 }
 
@@ -733,6 +748,6 @@
   }
   .glow-shine-hover:hover::after {
     transition: none !important;
-    left: -45%;
+    background-position: 100% 0;
   }
 }

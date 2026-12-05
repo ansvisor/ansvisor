@@ -61,6 +61,7 @@ vi.mock('@/components/content/new-content-dialog', () => ({
 }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}
