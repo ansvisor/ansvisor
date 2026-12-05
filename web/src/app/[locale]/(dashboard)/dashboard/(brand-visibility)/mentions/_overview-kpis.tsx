@@ -69,6 +69,7 @@ export function OverviewKpis({ overview, brand }: { overview: MentionsOverview; 
   return (
     <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
       <MetricCard
+        main
         label={t('totalMentions')}
         tooltip={t('totalMentionsTip', { brand })}
         icon={MessageCircle}

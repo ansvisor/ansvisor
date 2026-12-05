@@ -1019,6 +1019,8 @@ describe('what to do first', () => {
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       expect(band()).toBeNull();
+      // Folded, it keeps the band's dark goal card, narrower.
+      expect(hidden()!.hasAttribute('data-goal-card')).toBe(true);
       expect(action('firstMovesShow')!.textContent).toBe('Show suggestions');
       await act(async () => action('firstMovesShow')!.click());
       expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves');

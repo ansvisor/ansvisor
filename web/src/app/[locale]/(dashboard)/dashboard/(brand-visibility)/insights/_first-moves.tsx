@@ -245,12 +245,13 @@ export function FirstMovesBand({
     return summaryLine('rounded-xl border bg-card px-3.5 py-2.5');
   }
 
-  // Hidden: the summary line as it was before the band, and Show suggestions.
+  // Hidden: the summary line as it was before the band, and Show suggestions,
+  // on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
   if (hidden) {
     return (
-      <div
+      <GoalCard
         data-slot="first-moves-hidden"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-card px-3.5 py-2.5"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5 sm:px-3.5 sm:py-2.5"
       >
         {summaryLine('min-w-0 flex-1', true)}
         <Button
@@ -267,7 +268,7 @@ export function FirstMovesBand({
         >
           {t('show')}
         </Button>
-      </div>
+      </GoalCard>
     );
   }
 

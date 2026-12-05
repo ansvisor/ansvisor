@@ -268,6 +268,13 @@ describe('PlaybookPage', () => {
     expect(q('#playbook-goal-title')).toBeNull();
   });
 
+  it('heads the goals with the road map on the dark goal card, with no button of its own', async () => {
+    await render();
+    const card = q('[data-playbook-chooser] [data-goal-card]')!;
+    expect(card.querySelector('#playbook-choose-title')).not.toBeNull();
+    expect(card.querySelectorAll('button')).toHaveLength(0);
+  });
+
   it('says when the data didn’t pick the goal yet', async () => {
     actions.getPlaybook.mockResolvedValue({
       ...playbook(),

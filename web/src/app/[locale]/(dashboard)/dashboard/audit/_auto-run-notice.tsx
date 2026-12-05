@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Calendar, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { GoalCard } from '@/components/ui/goal-card';
 import { PageDot } from '@/components/layout/page-dot';
 import type { AuditAutoStatus, AutoAuditRun } from '@/lib/actions/audits';
 import { nextAutoRun, type NextAutoRun } from '@/lib/audit-auto-runs';
@@ -47,6 +48,9 @@ function readDismissed(brandId: string): string | null {
  * a run finished since the last visit; red when it found a critical check
  * newly failing, or couldn't reach the site; yellow while auto-audit is off,
  * with Set up.
+ *
+ * It sits on the dark goal card (the owner's call, 5 Dec 2026), like Your
+ * next goal elsewhere, so the run's news reads first; red stays red there.
  */
 export function AutoRunNotice({
   brandId,
@@ -85,17 +89,17 @@ export function AutoRunNotice({
   // place, so what is under it doesn't move when it fills in.
   if (loading) {
     return (
-      <div
+      <GoalCard
         aria-hidden
         data-testid="audit-status-strip-skeleton"
-        className="flex items-center gap-3.5 rounded-xl border bg-card px-4 py-2.5"
+        className="flex items-center gap-3.5 px-4 py-2.5 sm:px-4 sm:py-2.5"
       >
         <div className="flex h-5 items-center">
           <Skeleton className="h-3.5 w-28" />
         </div>
         <Skeleton className="h-3.5 w-24" />
         <Skeleton className="h-3.5 w-36" />
-      </div>
+      </GoalCard>
     );
   }
 
@@ -185,10 +189,10 @@ export function AutoRunNotice({
   };
 
   return (
-    <div
+    <GoalCard
       role="status"
       data-testid="audit-status-strip"
-      className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 rounded-xl border bg-card py-1.5 pe-1.5 ps-4 text-[13px]"
+      className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 py-1.5 pe-1.5 ps-4 text-[13px] sm:py-1.5 sm:pe-1.5 sm:ps-4"
     >
       <Calendar className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       {/* Wraps rather than cut off the next run on a narrow screen. */}
@@ -230,6 +234,6 @@ export function AutoRunNotice({
           </Button>
         )}
       </div>
-    </div>
+    </GoalCard>
   );
 }

@@ -4665,6 +4665,10 @@
           "text": "Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode."
         },
         {
+          "heading": "Number cards",
+          "text": "Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change."
+        },
+        {
           "heading": "Switch the mode",
           "text": "The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.\n\nWhile you set up your first brand, the main menu isn't there yet: a **Light | Dark** switch sits in the top-right corner of every setup step instead, and switches at once.\n\nYour choice is kept in this browser, so each page opens in it. Another browser or device keeps its own mode. On Ansvisor Cloud, one where you never used Ansvisor starts in dark mode when you sign in there, until you switch."
         },
@@ -7134,7 +7138,7 @@
         "audit priority"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -7142,7 +7146,7 @@
         },
         {
           "heading": "Status line",
-          "text": "The status line under **Run Audit** sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
+          "text": "The status line under **Run Audit**, on a dark card with the run's news, sums up the last auto-audit: its date, its pages, its critical issues in red, and the next run with how many pages. **View issues →** opens the **Issues** tab, and **View pages** the **Pages** tab. Once you dismiss a run, the line says when the next auto-audit runs, or that it's off."
         },
         {
           "heading": "Cards",
@@ -7233,7 +7237,7 @@
         },
         {
           "heading": "What to do first",
-          "text": "Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions**, the eye icon in its corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices."
+          "text": "Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.\n\n**Do these first** lists up to three moves:\n\n1. The AI platform where that rival leads you most: **Build my plan** opens Chat with the goal, ready to send.\n2. The topic you trail its leader in most: **Create content** writes a content suggestion for it, then its draft.\n3. The first item on **Opportunities**: **Review & track** opens it there.\n\nA move without data doesn't show. **Create content** and **Review & track** are for admins and managers.\n\n**Hide suggestions** (the eye icon) leaves only the summary line, on a narrower dark card; **Show suggestions** brings it back. It stays hidden per brand, on all devices."
         },
         {
           "heading": "Your goal's period",

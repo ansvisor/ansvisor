@@ -29,6 +29,10 @@ Each screen has at most one main button that shines: on **Action Center › Toda
 
 Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
 
+## Number cards
+
+Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change.
+
 ## Switch the mode
 
 The sun or moon button sits at the bottom of the main menu, between the arrows that fold the menu and the pin that keeps it open. When the menu is folded to icons, it stays there, under the arrows. On a phone, it is at the top of the menu. The moon switches to dark mode, and the sun to light mode. **Settings › Appearance** also offers **System**, which follows your device.
