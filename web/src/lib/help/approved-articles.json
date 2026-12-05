@@ -4665,6 +4665,10 @@
           "text": "Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode."
         },
         {
+          "heading": "Menus and lists",
+          "text": "In a menu, a drop-down or a search list, the item you're on has a thin gold frame and a soft warm light from its start, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are."
+        },
+        {
           "heading": "Number cards",
           "text": "Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change."
         },
