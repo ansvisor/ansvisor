@@ -87,6 +87,7 @@ export const WRITE_TOOL_BRANDS: Record<string, BrandOf> = {
   rename_topic: brandOfRow('topics', 'topic_id'),
   add_competitors: async (args) => idIn(args, 'brand_id'),
   remove_competitor: async (args) => idIn(args, 'brand_id'),
+  add_prompts: async (args) => idIn(args, 'brand_id'),
   pause_prompts: async (args) => idIn(args, 'brand_id'),
 };
 

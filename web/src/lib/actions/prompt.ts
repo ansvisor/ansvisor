@@ -24,10 +24,7 @@ import {
   promptsThatFit,
   waitingPromptColumns,
 } from '@/lib/prompt-locations';
-import {
-  DEFAULT_PROMPT_RANGE_DAYS,
-  PROMPT_SCRAPERS,
-} from '@/config/prompt-options';
+import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
 import { isValidLocation } from '@/lib/region';
 import { createLimiter } from '@/lib/limiter';

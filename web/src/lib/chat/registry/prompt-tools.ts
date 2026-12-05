@@ -32,7 +32,7 @@ export const PROMPT_TOOLS = [
     costClass: 'C1',
     labelKey: 'trackPrompts',
     route: '/dashboard/prompts',
-    mcpTool: null,
+    mcpTool: 'add_prompts',
     specRow: '20',
     // At most 50 a run (§9), counted by prompt (run-limits.ts).
     batch: { field: 'prompts' },

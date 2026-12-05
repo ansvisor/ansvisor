@@ -6,6 +6,7 @@ import {
   type Client as CompetitorClient,
 } from '@/lib/competitors/store';
 import { pausePromptsWith, type Client as PromptClient } from '@/lib/prompt-pause';
+import { addTopicPromptsWith } from '@/lib/prompt-writes';
 import {
   addTopicWith,
   readActiveTopic,
@@ -17,9 +18,9 @@ import { requireManager } from './role-gate';
 
 /**
  * The brand's tracking setup over MCP (the owner's request of 2026-12-05):
- * add or rename a topic, add or remove competitors, pause prompts, through
- * the same functions as Chat's rows of the same names (CHAT-20 §9 rows 22,
- * 25, 30, 32). Admins and managers, as the tables' rules let them. Every id
+ * add or rename a topic, add or remove competitors, add or pause prompts,
+ * through the same functions as Chat's rows of the same names (CHAT-20 §9
+ * rows 20, 22, 25, 30, 32). Admins and managers, as the tables' rules let them. Every id
  * comes from a model: the brand (or the topic's brand) is checked against
  * the caller's organization and brand access before anything is written
  * with the service role (CLAUDE.md rule 3); one that isn't theirs answers as
@@ -88,4 +89,23 @@ export async function pausePromptsFor(
 ) {
   if (!(await allowed(auth, params.brandId))) return null;
   return answer(await pausePromptsWith(admin, params.brandId, params.promptIds));
+}
+
+/**
+ * Track new prompts in one of the brand's topics, as Chat's add_prompts does.
+ * No first run here: it needs the person's session, so they start at the
+ * brand's next scheduled run (as accept_prompt_suggestion's do).
+ */
+export async function addPromptsFor(
+  auth: McpAuthContext,
+  params: { brandId: string; topicId: string; prompts: string[] },
+) {
+  if (!(await allowed(auth, params.brandId))) return null;
+  const result = answer(
+    await addTopicPromptsWith(admin, params.brandId, params.topicId, params.prompts),
+  );
+  if ('error' in result) return result;
+  const rest: Record<string, unknown> = { ...result };
+  delete rest.analysisStarted;
+  return rest as Omit<typeof result, 'analysisStarted'>;
 }

@@ -391,6 +391,7 @@ curl "https://app.ansvisor.com/api/mcp/mentions/summary?brand_id=<brand_id>&plat
 | `list_prompts` | Tracked prompts with text, topic, platforms, models, regions, and active flag; filter by topic or active/inactive (`is_active`). With `search` (words of the prompt, in any order and case) or `ids` (up to 10) it reads those prompts instead, in every topic, active and paused, and lists what it didn't find in `not_found`; a search pages by `offset`, 50 at a time. | |
 | `add_topic` | Add a topic to the brand; a name it already has is refused. | **yes** (admin, manager) |
 | `rename_topic` | Rename one of the brand's topics. | **yes** (admin, manager) |
+| `add_prompts` | Track up to 20 new prompts in one of the brand's topics; they start at the next scheduled run. One it already tracks is skipped; past the plan's prompt locations the rest wait. | **yes** (admin, manager) |
 | `pause_prompts` | Pause up to 50 active prompts: they stop being tracked, free their prompt locations and keep their history. | **yes** (admin, manager) |
 | `list_topic_suggestions` | Pending AI-generated topic suggestions awaiting accept or dismiss. | |
 | `accept_topic_suggestion` | Accept one pending suggestion: creates a topic and marks the suggestion added. | **yes** (admin, manager) |
@@ -533,6 +534,7 @@ The writes, each with its hints and the reason for them. **Destructive** is
 | `rename_topic` | no | yes | no | Renames a topic; the same tool can rename it again. Renaming it to the same name changes nothing. |
 | `add_competitors` | no | yes | no | Adds competitors. One the brand already has is skipped, so calling it again adds nothing more. |
 | `remove_competitor` | yes | yes | no | Removes the competitor with its page events and timeline; adding it back starts afresh. Removing it again finds nothing. |
+| `add_prompts` | no | yes | no | Adds prompts to a topic. One the brand already tracks is skipped, so calling it again adds nothing more. |
 | `pause_prompts` | no | yes | no | Stops tracking the prompts and keeps their history; a person resumes them. Pausing paused prompts changes nothing. |
 
 New tools may ship between releases — see `server.ts` and the [project roadmap](https://github.com/ansvisor/ansvisor#whats-next).
