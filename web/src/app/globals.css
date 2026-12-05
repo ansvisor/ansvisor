@@ -56,9 +56,10 @@
 :root,
 .light {
   /* Warm ink text and warm borders (ansvisor.com) at the same lightness as
-     the greys they replace, so contrast holds. The page ground and the menu
-     stay the neutral greys (owner's call, 12-05): the ground a shade lighter
-     than the sidebar, so white cards stand out. `--ring` (focus) is the
+     the greys they replace, so contrast holds. The page ground stays the neutral
+     grey; the menu takes the light cream of the buttons' ground (owner's
+     call, 12-05), so it sits with the cream controls and white cards stand
+     out. `--ring` (focus) is the
      logo's gold, never blue. */
   --background: oklch(0.985 0.001 106.4);
   --foreground: #1c1a17;
@@ -93,13 +94,13 @@
   --radius: 0.625rem;
   /* A step darker than the page, so the navigation reads as its own column;
      the hover tone sits below it so items still highlight. */
-  --sidebar: oklch(0.945 0 0);
+  --sidebar: #f2efe9;
   --sidebar-foreground: #1c1a17;
   --sidebar-primary: #1c1a17;
   --sidebar-primary-foreground: #faf8f4;
-  --sidebar-accent: oklch(0.91 0 0);
+  --sidebar-accent: #e8e4dc;
   --sidebar-accent-foreground: #1c1a17;
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-border: #e2ded6;
   --sidebar-ring: #e3b66a;
   /* The landing's warm light (ansvisor.com): one accent for what is yours,
      live or next. `--gold` fills (a dot, a ring, a bar): the gold of the
