@@ -194,5 +194,10 @@ describe('the summary line', () => {
     expect(line.textContent).not.toContain('Since yesterday');
     expect(askWhy()).toBeDefined();
     expect(copy()).not.toBeNull();
+    // Two rows, never scattered: what moved, then Ask why and Copy together.
+    const actions = line.querySelector('[data-slot="since-actions"]')!;
+    expect(actions.className).toContain('basis-full');
+    expect(actions.contains(askWhy()!)).toBe(true);
+    expect(actions.contains(copy())).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,9 @@ vi.mock('@/lib/actions/user-brand-state', () => ({
 }));
 // The sections themselves have their own tests: here, which of them shows.
 vi.mock('./_kpi-cards', () => ({ KpiRows: () => <div>KPI CARDS</div> }));
-vi.mock('./_summary-line', () => ({ SummaryLine: () => <p>SUMMARY</p> }));
+vi.mock('./_summary-line', () => ({
+  SummaryLine: ({ trailing }: { trailing?: ReactNode }) => <p>SUMMARY{trailing}</p>,
+}));
 vi.mock('./_trend-card', () => ({ TrendCard: () => <div>TREND</div> }));
 // The leaderboard's props, as the page last gave them.
 const leaderboard = vi.hoisted(() => ({
