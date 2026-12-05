@@ -17,3 +17,11 @@ describe('the light theme’s menu', () => {
     expect(light).toContain('--sidebar-accent: #f2efe9;');
   });
 });
+
+describe('the warm corner light', () => {
+  it('shows in light mode only: on a dark page it reads as a grey smudge', () => {
+    const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
+    const utility = css.slice(css.indexOf('@utility glow-corner {')).split('\n}\n')[0];
+    expect(utility).toMatch(/html\.dark &::after \{\s*display: none;/);
+  });
+});

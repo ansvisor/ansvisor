@@ -257,6 +257,10 @@ describe('PlaybookPage', () => {
     const cards = [...container.querySelectorAll('[data-option]')];
     expect(cards.map((c) => c.getAttribute('data-option'))).toEqual(['rival', 'shelf', 'category']);
     expect(cards[0].textContent).toContain('Recommended');
+    // The pick has a thin gold frame, not a heavy white one; the others none.
+    expect(cards[0].className).toContain('border-gold/60');
+    expect(cards[0].className).not.toContain('border-2');
+    expect(cards[1].className).not.toContain('border-gold');
     expect(cards[0].querySelector('[data-reason]')?.textContent).toBe(
       '42% of the AI searches behind your prompts compare brands.',
     );
