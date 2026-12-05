@@ -247,7 +247,7 @@ export function TrendChart({ data }: { data: VisibilityTrendPoint[] }) {
 // ─── Visibility Rate trend (one line per brand, logo at the line's end) ──────
 
 /** Circle-clipped logo rendered on a line's last data point. */
-function LogoDot(props: {
+export function LogoDot(props: {
   cx?: number;
   cy?: number;
   index?: number;
@@ -256,6 +256,8 @@ function LogoDot(props: {
   logoUrl: string;
   entityKey: string;
   dimmed?: boolean;
+  /** Your line: its end logo is ringed in gold, with a soft pulse around it. */
+  own?: boolean;
   /**
    * The Daily view marks every day (its line breaks on days without
    * answers, so a lone day would otherwise not show): a filled dot, or a
@@ -263,7 +265,7 @@ function LogoDot(props: {
    */
   lowSampleAt?: (index: number) => boolean;
 }) {
-  const { cx, cy, index, lastIndex, color, logoUrl, entityKey, dimmed, lowSampleAt } = props;
+  const { cx, cy, index, lastIndex, color, logoUrl, entityKey, dimmed, own, lowSampleAt } = props;
   if (cx == null || cy == null) return <g />;
   if (index !== lastIndex) {
     if (!lowSampleAt || index == null) return <g />;
@@ -284,13 +286,32 @@ function LogoDot(props: {
   const r = 11;
   const clipId = `rate-trend-logo-${entityKey}`;
   return (
-    <g opacity={dimmed ? 0.25 : 1}>
+    <g opacity={dimmed ? 0.25 : 1} data-own-end={own || undefined}>
+      {own && (
+        <circle
+          cx={cx}
+          cy={cy}
+          r={r + 3}
+          fill="none"
+          stroke="var(--gold)"
+          strokeWidth={1.5}
+          className="origin-center [transform-box:fill-box] motion-safe:animate-ping"
+          aria-hidden
+        />
+      )}
       <defs>
         <clipPath id={clipId}>
           <circle cx={cx} cy={cy} r={r - 2.5} />
         </clipPath>
       </defs>
-      <circle cx={cx} cy={cy} r={r} fill="#ffffff" stroke={color} strokeWidth={2} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={r}
+        fill="#ffffff"
+        stroke={own ? 'var(--gold)' : color}
+        strokeWidth={2}
+      />
       <image
         href={logoUrl}
         x={cx - (r - 2.5)}
@@ -531,14 +552,17 @@ export function VisibilityRateTrendChart({
             })
             .map((entity) => {
               const dimmed = hoveredKey !== null && hoveredKey !== entity.key;
+              // Yours leads in ink; a competitor stays faint grey until hovered (idea 7).
+              const hovered = entity.key === hoveredKey;
+              const opacity = dimmed ? 0.15 : entity.isOwnBrand || hovered ? 1 : 0.55;
               return (
                 <Line
                   key={entity.key}
                   type="monotone"
                   dataKey={entity.key}
                   stroke={entity.color}
-                  strokeOpacity={dimmed ? 0.15 : 1}
-                  strokeWidth={entity.key === hoveredKey ? 3 : entity.isOwnBrand ? 2.5 : 1.5}
+                  strokeOpacity={opacity}
+                  strokeWidth={entity.isOwnBrand ? 2.75 : hovered ? 2.25 : 1.5}
                   isAnimationActive={false}
                   onMouseEnter={() => onHover(entity.key)}
                   onMouseLeave={() => onHover(null)}
@@ -549,6 +573,7 @@ export function VisibilityRateTrendChart({
                       logoUrl={entity.logoUrl}
                       entityKey={entity.key}
                       dimmed={dimmed}
+                      own={entity.isOwnBrand}
                       lowSampleAt={lowSampleAt}
                     />
                   }
