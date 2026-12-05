@@ -1138,6 +1138,15 @@
         "noChange": "bez zmian",
         "tomorrow": "Jutro"
       },
+      "playbook": {
+        "title": "Twój playbook",
+        "progress": "{goal} · Dzień {day} z 14 · {complete} z {total} kroków wykonanych",
+        "choose": "Polecany cel: {goal}",
+        "chooseAbout": "Wybierz 14-dniowy cel i otrzymaj mapę drogową, której kroki odznaczają się same na podstawie Twoich danych.",
+        "who": "Zwykle robi to: {owner}",
+        "goToStep": "Przejdź do kroku",
+        "chooseGoal": "Wybierz cel"
+      },
       "focus": {
         "title": "Dzisiejsze priorytety",
         "body": "Twoje 3 działania o największym wpływie. Pozostaną tutaj, dopóki ich nie ukończysz lub nie pominiesz.",
@@ -5071,6 +5080,10 @@
     "readyAgents": {
       "name": "Odczytaj gotowych agentów",
       "step": "Odczytano agentów"
+    },
+    "playbook": {
+      "name": "Odczytaj playbook",
+      "step": "Odczytaj playbook"
     },
     "today": {
       "name": "Odczytaj: Dzisiaj",

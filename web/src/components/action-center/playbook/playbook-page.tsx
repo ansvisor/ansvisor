@@ -123,6 +123,14 @@ export function PlaybookPage() {
 
   const playbook = load.status === 'ready' && load.brandId === brandId ? load.playbook : null;
 
+  // Opened at a step (Today's card, Chat): go to it once the steps are on the page.
+  const ready = playbook !== null;
+  useEffect(() => {
+    if (!ready) return;
+    const hash = window.location.hash.slice(1);
+    if (hash.startsWith('playbook-step-')) goTo(hash);
+  }, [ready]);
+
   const write = async (
     run: () => Promise<{ ok: boolean }>,
     done: string | null,

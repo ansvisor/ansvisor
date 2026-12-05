@@ -1138,6 +1138,15 @@
         "noChange": "geen wijziging",
         "tomorrow": "Morgen"
       },
+      "playbook": {
+        "title": "Uw playbook",
+        "progress": "{goal} · Dag {day} van 14 · {complete} van {total} stappen gedaan",
+        "choose": "Aanbevolen doel: {goal}",
+        "chooseAbout": "Kies een doel voor 14 dagen en krijg een stappenplan waarvan de stappen zich vanzelf afvinken op basis van uw data.",
+        "who": "Meestal gedaan door: {owner}",
+        "goToStep": "Naar de stap",
+        "chooseGoal": "Kies een doel"
+      },
       "focus": {
         "title": "Focus van vandaag",
         "body": "Uw 3 acties met de meeste impact. Ze blijven hier staan totdat u ze afrondt of overslaat.",
@@ -5077,6 +5086,10 @@
     "readyAgents": {
       "name": "Kant-en-klare agents lezen",
       "step": "Agents gelezen"
+    },
+    "playbook": {
+      "name": "Playbook lezen",
+      "step": "Playbook lezen"
     },
     "today": {
       "name": "Vandaag lezen",

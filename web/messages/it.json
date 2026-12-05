@@ -1138,6 +1138,15 @@
         "noChange": "nessuna modifica",
         "tomorrow": "Domani"
       },
+      "playbook": {
+        "title": "Il tuo playbook",
+        "progress": "{goal} · Giorno {day} di 14 · {complete} passi su {total} completati",
+        "choose": "Obiettivo consigliato: {goal}",
+        "chooseAbout": "Scegli un obiettivo di 14 giorni e ottieni una tabella di marcia i cui passi si spuntano da soli in base ai tuoi dati.",
+        "who": "Di solito lo fa: {owner}",
+        "goToStep": "Vai al passo",
+        "chooseGoal": "Scegli un obiettivo"
+      },
       "focus": {
         "title": "In evidenza oggi",
         "body": "Le tue 3 azioni a più alto impatto. Rimarranno qui fino al completamento o se decidi di ignorarle.",
@@ -5077,6 +5086,10 @@
     "readyAgents": {
       "name": "Leggi gli agenti pronti all'uso",
       "step": "Agenti letti"
+    },
+    "playbook": {
+      "name": "Leggi il playbook",
+      "step": "Leggi il playbook"
     },
     "today": {
       "name": "Leggi Oggi",

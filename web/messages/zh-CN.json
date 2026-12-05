@@ -1138,6 +1138,15 @@
         "noChange": "无变化",
         "tomorrow": "明天"
       },
+      "playbook": {
+        "title": "您的行动手册",
+        "progress": "{goal} · 第 {day} 天 / 共 14 天 · 已完成 {complete}/{total} 步",
+        "choose": "推荐目标：{goal}",
+        "chooseAbout": "选择一个 14 天目标，即可获得一份路线图，其步骤会根据您的数据自动勾选。",
+        "who": "通常由谁完成：{owner}",
+        "goToStep": "前往该步骤",
+        "chooseGoal": "选择目标"
+      },
       "focus": {
         "title": "今日重点",
         "body": "对您最具影响力的 3 项行动。它们会一直保留在此，直到您完成或跳过。",
@@ -5025,6 +5034,10 @@
     "readyAgents": {
       "name": "读取现成代理",
       "step": "已读取代理"
+    },
+    "playbook": {
+      "name": "读取行动手册",
+      "step": "读取行动手册"
     },
     "today": {
       "name": "读取今日概览",

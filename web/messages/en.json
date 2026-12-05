@@ -1138,6 +1138,15 @@
         "noChange": "no change",
         "tomorrow": "Tomorrow"
       },
+      "playbook": {
+        "title": "Your playbook",
+        "progress": "{goal} · Day {day} of 14 · {complete} of {total} steps done",
+        "choose": "Recommended goal: {goal}",
+        "chooseAbout": "Pick a 14-day goal and get a road map whose steps tick themselves from your data.",
+        "who": "Usually done by: {owner}",
+        "goToStep": "Go to the step",
+        "chooseGoal": "Choose a goal"
+      },
       "focus": {
         "title": "Today's focus",
         "body": "Your 3 highest-impact actions. They stay here until you finish or skip them.",
@@ -4790,6 +4799,10 @@
     "followUpCheck": { "name": "Set follow-up checks", "step": "Set follow-up check" },
     "modelProviders": { "name": "Choose model providers", "step": "Changed the model providers" },
     "readyAgents": { "name": "Read ready-to-use agents", "step": "Read Agents" },
+    "playbook": {
+      "name": "Read the playbook",
+      "step": "Read the playbook"
+    },
     "today": { "name": "Read Today", "step": "Read Today" },
     "myAgents": { "name": "Read your agents", "step": "Read your agents" },
     "agentRuns": { "name": "Read an agent's runs", "step": "Read agent runs" },

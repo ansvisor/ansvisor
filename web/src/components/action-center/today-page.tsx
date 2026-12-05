@@ -25,6 +25,7 @@ import { signalCode } from '@/lib/signals/signal-code';
 import { ActionCenterHeader } from './action-center-header';
 import { ActionCenterTabs } from './action-center-tabs';
 import { FirstDayView } from './today/first-day';
+import { PlaybookTodayCard } from './today/playbook-card';
 import { FocusSection } from './today/focus-section';
 import { SetupSection, type SetupReopen } from './today/setup-section';
 import { SinceSection } from './today/since-section';
@@ -78,6 +79,7 @@ function startFailed(): TodayStart {
     waiting: failed,
     setup: failed,
     standing: failed,
+    playbook: failed,
   };
 }
 
@@ -342,6 +344,7 @@ export function TodayPage() {
           <EndedChatNote />
         </>
       )}
+      {brandId && day1 && <PlaybookTodayCard read={parts?.playbook ?? null} />}
       {brandId && day1 && (
         <FirstDayView brandId={brandId} visit={visit} load={firstDay} reload={reloadFirstDay} />
       )}
@@ -366,6 +369,7 @@ export function TodayPage() {
             onSummary={onSince}
             onSignals={setSinceRead}
           />
+          <PlaybookTodayCard read={day?.playbook ?? null} />
           <FocusSection
             brandId={brandId}
             read={day?.focus ?? null}

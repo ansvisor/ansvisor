@@ -4,7 +4,7 @@ route: /dashboard/action-center/playbook
 keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-04
+updated: 2026-12-05
 last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
@@ -43,6 +43,10 @@ Admins and managers can do some steps without leaving the playbook:
 - **Add suggested competitors**: suggests competitors you don't track yet. Untick any you don't want, then add the rest.
 
 The step's bar moves, and the step ticks itself once it's done. Other members get links to the same pages.
+
+## On Today and in Chat
+
+The next step also leads **Today**, above **Today's focus**, with **Go to the step**. Chat and the Ansvisor MCP server read the playbook too: ask "What's next in my playbook?" and the answer names the next step, who usually does it and links to it.
 
 ## Skipping a step
 
