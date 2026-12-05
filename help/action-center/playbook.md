@@ -23,7 +23,7 @@ Once started: the goal, what it measures, the day of the 14, how many steps are 
 
 ## The four phases
 
-1. **Setup**: the connections and the prompts and competitors to track. The same in every playbook.
+1. **Setup**: the connections, the prompts, competitors and topics to track, and your KPIs. The same in every playbook, and the set-up steps Getting started used to list.
 2. **Data comes in**: a week of AI answers builds up. You can start the first wins meanwhile.
 3. **First wins**: the goal's first real work.
 4. **Grow and measure**: work that makes the wins last, then the day-14 report.

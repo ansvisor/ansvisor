@@ -19,6 +19,7 @@ import type { SiteType } from '@/lib/content/page-types';
 import type { PageType } from '@/lib/content/drafts';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
 import { sectionFor } from '@/lib/prompts-routes';
+import { ACTION_CENTER_KPIS } from '@/lib/action-center/tabs';
 
 export type PlaybookPhase = 'setup' | 'data' | 'win' | 'grow';
 export const PLAYBOOK_PHASES: readonly PlaybookPhase[] = ['setup', 'data', 'win', 'grow'];
@@ -42,6 +43,10 @@ export type DoneRule =
   /** Prompt locations used, as a share of the plan's (a brand's 25 where it has no limit). */
   | { kind: 'prompts_quota'; share: number }
   | { kind: 'competitors'; min: number }
+  /** A KPI saved (Getting started's rule: one set before it started counts). */
+  | { kind: 'kpis' }
+  /** Active topics tracked. */
+  | { kind: 'topics'; min: number }
   /** Days since the brand's first answer. */
   | { kind: 'data_days'; days: number }
   | { kind: 'opened'; page: PlaybookPage }
@@ -119,6 +124,8 @@ const MENTIONS = '/dashboard/mentions';
 const REPORTS = '/dashboard/reports';
 const AUDIT = '/dashboard/audit';
 const ACTIONS = '/dashboard/action-center/actions';
+const KPIS = ACTION_CENTER_KPIS;
+const TOPICS = sectionFor('topics', 'tracked').href;
 
 const assign: StepAction = { label: 'assign', kind: 'assign' };
 const link = (label: string, href: string, primary = false): StepAction => ({
@@ -181,6 +188,15 @@ const competitors = (min: number) =>
     { label: 'add_competitors', kind: 'add_competitors', primary: true },
     link('choose', COMPETITORS),
   ]);
+// Getting started's set-up steps the setup phase took over (owner 2026-12-04, decision 1).
+const KPI_STEP = step('kpis', 'setup', 'manager', 3, { kind: 'kpis' }, [
+  link('set_kpis', KPIS, true),
+  assign,
+]);
+const TOPIC_STEP = step('topics', 'setup', 'manager', 5, { kind: 'topics', min: 3 }, [
+  link('track_topics', TOPICS, true),
+  assign,
+]);
 const FIRST_WEEK = step('first_week', 'data', 'auto', 0, { kind: 'data_days', days: 7 }, []);
 const SEE_SHELF = step('see_shelf', 'data', 'manager', 3, { kind: 'opened', page: 'products' }, [
   link('open_shelf', SHELF, true),
@@ -192,7 +208,17 @@ const report = (key: string) =>
 export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
   ecommerce: {
     type: 'ecommerce',
-    shared: [FEED, SNIPPET, GOOGLE, PROMPTS, competitors(8), FIRST_WEEK, SEE_SHELF],
+    shared: [
+      FEED,
+      SNIPPET,
+      GOOGLE,
+      PROMPTS,
+      competitors(8),
+      TOPIC_STEP,
+      KPI_STEP,
+      FIRST_WEEK,
+      SEE_SHELF,
+    ],
     options: [
       {
         key: 'shelf',
@@ -309,7 +335,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2b: {
     type: 'b2b',
-    shared: [SNIPPET, GOOGLE, HUBSPOT, PROMPTS, competitors(6), FIRST_WEEK],
+    shared: [SNIPPET, GOOGLE, HUBSPOT, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'compare',
@@ -392,7 +418,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   b2c: {
     type: 'b2c',
-    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(5), FIRST_WEEK],
+    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(5), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'recommend',
@@ -450,7 +476,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
 
   app: {
     type: 'app',
-    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(6), FIRST_WEEK],
+    shared: [SNIPPET, GOOGLE, PROMPTS, competitors(6), TOPIC_STEP, KPI_STEP, FIRST_WEEK],
     options: [
       {
         key: 'best',

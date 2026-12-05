@@ -22844,6 +22844,14 @@
       "alternative_visibility": "Doel: uw zichtbaarheid bij alternatiefvragen"
     },
     "steps": {
+      "topics": {
+        "title": "Volg minimaal 3 onderwerpen",
+        "why": "Onderwerpen groeperen uw prompts op basis van waar mensen naar vragen, zodat u ziet waar u voorop loopt en waar u ontbreekt."
+      },
+      "kpis": {
+        "title": "Stel de KPI's in waarop u wordt beoordeeld",
+        "why": "Bepaal wat als succes telt voordat het werk begint, zodat elk resultaat daaraan wordt gemeten."
+      },
       "feed": {
         "title": "Uw producten koppelen",
         "why": "Schappen, productideeën en de gereedheidsscore lezen uw catalogus."
@@ -23050,6 +23058,8 @@
       }
     },
     "actions": {
+      "track_topics": "Onderwerpen toevoegen",
+      "set_kpis": "Uw KPI's instellen",
       "assign": "Aan een collega geven",
       "connect_store": "Uw winkel koppelen",
       "copy_snippet": "De snippet ophalen",
@@ -23079,6 +23089,8 @@
       "open_sources": "De bronnen openen"
     },
     "doneWhen": {
+      "topics": "Wordt vanzelf afgevinkt bij {min} onderwerpen",
+      "kpis": "Wordt vanzelf afgevinkt zodra een KPI is opgeslagen",
       "catalog": "Wordt vanzelf afgevinkt zodra uw catalogus synchroniseert",
       "snippet": "Wordt vanzelf afgevinkt bij het eerste AI-bezoek",
       "google": "Wordt vanzelf afgevinkt zodra beide gekoppeld zijn",
@@ -23094,6 +23106,7 @@
       "day": "Wordt vanzelf afgevinkt wanneer u het rapport opent op dag {day}"
     },
     "progress": {
+      "topics": "{value} van {target} onderwerpen",
       "prompts_quota": "{value} van {target} prompts",
       "competitors": "{value} van {target} concurrenten",
       "data_days": "Dag {value} van {target}",

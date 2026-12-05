@@ -495,8 +495,10 @@ describe('Action Center › Today', () => {
       'Since yesterday',
       'Your playbook',
       "Today's focus",
-      'Finish setting up',
     ]);
+    // The playbook's setup phase took Getting started's place: no Finish setting up beside it.
+    expect(container.querySelector('[data-today-part="setup"]')).toBeNull();
+    expect(container.querySelector('[data-setup-reopen]')).toBeNull();
     const card = container.querySelector('[data-today-part="playbook"]')!;
     expect(card.textContent).toContain(
       'Get onto AI shopping shelves · Day 3 of 14 · 4 of 14 steps done',

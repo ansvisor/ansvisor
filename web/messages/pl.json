@@ -22838,6 +22838,14 @@
       "alternative_visibility": "Cel: Twoja widoczność w pytaniach o alternatywy"
     },
     "steps": {
+      "topics": {
+        "title": "Śledź co najmniej 3 tematy",
+        "why": "Tematy grupują Twoje prompty według tego, o co pytają ludzie, dzięki czemu widzisz, gdzie prowadzisz, a gdzie Cię brakuje."
+      },
+      "kpis": {
+        "title": "Ustaw KPI, według których będziesz oceniany",
+        "why": "Zdecyduj, co jest sukcesem, zanim zaczniesz pracę, aby każdy wynik mierzyć względem tego celu."
+      },
       "feed": {
         "title": "Połącz swoje produkty",
         "why": "Półki, pomysły na produkty i wynik gotowości czytają Twój katalog."
@@ -23044,6 +23052,8 @@
       }
     },
     "actions": {
+      "track_topics": "Dodaj tematy",
+      "set_kpis": "Ustaw KPI",
       "assign": "Przekaż koledze z zespołu",
       "connect_store": "Połącz swój sklep",
       "copy_snippet": "Pobierz fragment kodu",
@@ -23073,6 +23083,8 @@
       "open_sources": "Otwórz źródła"
     },
     "doneWhen": {
+      "topics": "Odznacza się samo przy {min} tematach",
+      "kpis": "Odznacza się samo po zapisaniu KPI",
       "catalog": "Odznacza się samo, gdy katalog się zsynchronizuje",
       "snippet": "Odznacza się samo przy pierwszej wizycie z AI",
       "google": "Odznacza się samo, gdy oba będą połączone",
@@ -23088,6 +23100,7 @@
       "day": "Odznacza się samo, gdy otworzysz raport w {day}. dniu"
     },
     "progress": {
+      "topics": "{value} z {target} tematów",
       "prompts_quota": "{value} z {target} promptów",
       "competitors": "{value} z {target} konkurentów",
       "data_days": "Dzień {value} z {target}",

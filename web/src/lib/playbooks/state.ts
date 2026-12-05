@@ -36,6 +36,10 @@ export interface PlaybookFacts {
   /** The brand's active prompts. */
   brandPrompts: number;
   competitors: number;
+  /** A KPI is saved, as Getting started reads it. */
+  kpis: boolean;
+  /** Active topics tracked. */
+  topics: number;
   /** The brand's first answer (ISO), or null before any. */
   firstAnswerAt: string | null;
   /** When each page was first opened (ISO). */
@@ -150,6 +154,10 @@ export function evaluateRule(
           );
     case 'competitors':
       return count(facts.competitors, rule.min);
+    case 'kpis':
+      return flag(facts.kpis);
+    case 'topics':
+      return count(facts.topics, rule.min);
     case 'data_days': {
       const days = facts.firstAnswerAt
         ? Math.min(daysSince(facts.firstAnswerAt, now), rule.days)

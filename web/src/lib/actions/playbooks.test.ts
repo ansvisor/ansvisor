@@ -65,6 +65,9 @@ beforeEach(() => {
     gsc: true,
     ga: false,
     competitors: 8,
+    topicPrompts: [],
+    kpiSetupAt: null,
+    startedAt: null,
     records: { shopping: 'opened' },
     recordedAt: { shopping: '2026-12-05T10:00:00Z' },
   };

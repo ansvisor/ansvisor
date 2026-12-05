@@ -29,6 +29,8 @@ const facts: PlaybookFacts = {
   promptLocationLimit: 250,
   brandPrompts: 40,
   competitors: 4,
+  kpis: false,
+  topics: 0,
   firstAnswerAt: '2026-12-07T12:00:00Z',
   opened: {},
   drafts: [],
@@ -70,7 +72,7 @@ describe('getPlaybookFor', () => {
       recommended: { key: 'rival', name: 'Beat your rival', search_share: 0.42 },
       day: 7,
       steps_done: 2,
-      steps_total: 14,
+      steps_total: 16,
       next_step: {
         key: 'google',
         title: 'Connect Search Console and Google Analytics',

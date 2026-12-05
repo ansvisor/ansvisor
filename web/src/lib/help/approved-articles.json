@@ -558,11 +558,11 @@
         "reopen setup card"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
-          "text": "**Finish setting up** is a card on the Action Center's **Today** tab: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done."
+          "text": "These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done."
         },
         {
           "heading": "The 7 steps",
@@ -786,7 +786,7 @@
         },
         {
           "heading": "Finish setting up",
-          "text": "Under **Today's focus**, **Finish setting up** lists the next of the 7 set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console, Analytics; an online store also adds its product feed), until all are done. **Hide** hides the steps for the brand when an admin or manager hides them, and for you otherwise. While it's hidden with steps left, **Getting started · 2 steps left** at the top of Today brings it back."
+          "text": "The set-up steps (the AI traffic snippet, KPIs, competitors, topics, prompts, Search Console and Analytics, and an online store's product feed) are now the **Setup** phase of your **Playbook**, so **Your playbook** leads you through them and Today shows no separate set-up card. Only when the playbook can't be read does **Finish setting up** show under **Today's focus** instead, with the next of those steps; **Hide** hides it for the brand when an admin or manager hides it, and for you otherwise, and **Getting started · 2 steps left** at the top of Today brings it back."
         },
         {
           "heading": "Prompts waiting · plan full",

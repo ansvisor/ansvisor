@@ -21,6 +21,8 @@ const facts = (over: Partial<PlaybookFacts> = {}): PlaybookFacts => ({
   promptLocationLimit: 250,
   brandPrompts: 0,
   competitors: 0,
+  kpis: false,
+  topics: 0,
   firstAnswerAt: null,
   opened: {},
   drafts: [],
@@ -89,6 +91,18 @@ describe('the playbooks', () => {
 });
 
 describe('a step rule', () => {
+  it('reads the KPIs and topics Getting started set up', () => {
+    expect(evaluateRule({ kind: 'kpis' }, facts(), null, NOW).done).toBe(false);
+    expect(evaluateRule({ kind: 'kpis' }, facts({ kpis: true }), null, NOW).done).toBe(true);
+    expect(evaluateRule({ kind: 'topics', min: 3 }, facts({ topics: 2 }), null, NOW)).toEqual({
+      done: false,
+      progress: { value: 2, target: 3 },
+    });
+    expect(evaluateRule({ kind: 'topics', min: 3 }, facts({ topics: 4 }), null, NOW).done).toBe(
+      true,
+    );
+  });
+
   it('fills the prompt quota at 80% of the plan, or 25 prompts with no limit', () => {
     const rule = { kind: 'prompts_quota', share: 0.8 } as const;
     expect(evaluateRule(rule, facts({ promptLocationsUsed: 142 }), null, NOW)).toEqual({
@@ -177,6 +191,8 @@ describe('buildPlaybook', () => {
     firstVisit: true,
     promptLocationsUsed: 142,
     competitors: 4,
+    kpis: false,
+    topics: 0,
     firstAnswerAt: '2026-12-07T12:00:00Z',
   });
 
@@ -217,9 +233,9 @@ describe('buildPlaybook', () => {
       shelf_agent: 'later',
       shelf_measure: 'later',
     });
-    expect([pb.day, pb.complete, pb.total, pb.next?.key]).toEqual([7, 2, 14, 'google']);
+    expect([pb.day, pb.complete, pb.total, pb.next?.key]).toEqual([7, 2, 16, 'google']);
     expect(pb.phases.map((p) => [p.phase, p.complete, p.steps.length])).toEqual([
-      ['setup', 2, 5],
+      ['setup', 2, 7],
       ['data', 0, 2],
       ['win', 0, 4],
       ['grow', 0, 3],

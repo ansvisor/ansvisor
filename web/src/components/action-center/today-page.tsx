@@ -47,7 +47,7 @@ import {
   useAnswersCell,
   type LoopCell,
 } from './today/today-parts';
-import { useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
+import { useTodayPart, useTodayRead, useTodayVisit, type TodayVisitPart } from './today/use-today';
 
 /**
  * Which Today the brand gets: read-only after the plan or trial ended, its
@@ -147,6 +147,10 @@ export function TodayPage() {
   }));
   // The normal day's parts, once the overview says it is one.
   const day = mode === 'normal' ? parts : null;
+  // The playbook's setup phase took Getting started's place (owner decision 1, 2026-12-04):
+  // Finish setting up shows only when the playbook can't be read.
+  const playbookRead = useTodayPart(day?.playbook ?? null);
+  const setupInPlaybook = playbookRead.status !== 'failed';
   const standing = useTodayRead(day?.standing ?? null, () => day!.standing);
   const [firstDayVersion, setFirstDayVersion] = useState(0);
   const reloadFirstDay = useCallback(() => setFirstDayVersion((v) => v + 1), []);
@@ -300,7 +304,7 @@ export function TodayPage() {
         aside={
           mode === 'ended' ? (
             tEnded('readOnly')
-          ) : mode === 'normal' && setupReopen ? (
+          ) : mode === 'normal' && setupReopen && !setupInPlaybook ? (
             <button
               type="button"
               data-setup-reopen
@@ -378,14 +382,16 @@ export function TodayPage() {
             title={week ? tFocus('weekTitle') : undefined}
           />
           {topicCardTime(monday, focusCards) && <TopicCard brandId={brandId} />}
-          <SetupSection
-            brandId={brandId}
-            read={day?.setup ?? null}
-            brandName={brandName ?? null}
-            visit={visit}
-            onDone={setSetupDone}
-            onReopen={onSetupReopen}
-          />
+          {!setupInPlaybook && (
+            <SetupSection
+              brandId={brandId}
+              read={day?.setup ?? null}
+              brandName={brandName ?? null}
+              visit={visit}
+              onDone={setSetupDone}
+              onReopen={onSetupReopen}
+            />
+          )}
         </div>
       )}
     </div>

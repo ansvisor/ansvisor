@@ -24,6 +24,7 @@ function doneWhenValues(rule: DoneRule): Record<string, number> {
     case 'prompts_quota':
       return { share: Math.round(rule.share * 100) };
     case 'competitors':
+    case 'topics':
     case 'drafts':
     case 'prompts_added':
       return { min: rule.min };
@@ -243,6 +244,7 @@ const PROGRESS_KINDS = {
   data_days: true,
   drafts: true,
   prompts_added: true,
+  topics: true,
 } as const;
 
 /**

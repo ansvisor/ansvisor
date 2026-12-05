@@ -22848,6 +22848,14 @@
       "alternative_visibility": "Objectif : votre visibilité sur les questions d'alternatives"
     },
     "steps": {
+      "topics": {
+        "title": "Suivez au moins 3 thématiques",
+        "why": "Les thématiques regroupent vos Prompts selon ce que les gens demandent, pour voir où vous êtes en tête et où vous êtes absent."
+      },
+      "kpis": {
+        "title": "Définissez les KPI qui serviront à vous évaluer",
+        "why": "Décidez de ce qui compte comme une réussite avant de commencer, pour mesurer chaque résultat à cette aune."
+      },
       "feed": {
         "title": "Connectez vos produits",
         "why": "Les rayons, les idées de produits et le score de préparation lisent votre catalogue."
@@ -23054,6 +23062,8 @@
       }
     },
     "actions": {
+      "track_topics": "Ajouter des thématiques",
+      "set_kpis": "Définir vos KPI",
       "assign": "Confier à un collègue",
       "connect_store": "Connecter votre boutique",
       "copy_snippet": "Obtenir le snippet",
@@ -23083,6 +23093,8 @@
       "open_sources": "Ouvrir les sources"
     },
     "doneWhen": {
+      "topics": "Se coche tout seul à {min} thématiques",
+      "kpis": "Se coche tout seul dès qu'un KPI est enregistré",
       "catalog": "Se coche tout seul dès que votre catalogue est synchronisé",
       "snippet": "Se coche tout seul à la première visite de l'IA",
       "google": "Se coche tout seul dès que les deux sont connectés",
@@ -23098,6 +23110,7 @@
       "day": "Se coche tout seul quand vous ouvrez le rapport au jour {day}"
     },
     "progress": {
+      "topics": "{value} thématiques sur {target}",
       "prompts_quota": "{value} prompts sur {target}",
       "competitors": "{value} concurrents sur {target}",
       "data_days": "Jour {value} sur {target}",

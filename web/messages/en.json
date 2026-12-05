@@ -22449,6 +22449,14 @@
       "alternative_visibility": "Goal: your visibility in alternative questions"
     },
     "steps": {
+      "topics": {
+        "title": "Track at least 3 topics",
+        "why": "Topics group your prompts by what people ask about, so you see where you lead and where you're missing."
+      },
+      "kpis": {
+        "title": "Set the KPIs you'll be judged by",
+        "why": "Decide what counts as a win before the work starts, so every result is measured against it."
+      },
       "feed": {
         "title": "Connect your products",
         "why": "Shelves, product ideas and the readiness score read your catalog."
@@ -22655,6 +22663,8 @@
       }
     },
     "actions": {
+      "track_topics": "Add topics",
+      "set_kpis": "Set your KPIs",
       "assign": "Give to a teammate",
       "connect_store": "Connect your store",
       "copy_snippet": "Get the snippet",
@@ -22684,6 +22694,8 @@
       "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
     },
     "doneWhen": {
+      "topics": "Ticks itself at {min} topics",
+      "kpis": "Ticks itself once a KPI is saved",
       "catalog": "Ticks itself once your catalog syncs",
       "snippet": "Ticks itself at the first AI visit",
       "google": "Ticks itself once both are connected",
@@ -22699,6 +22711,7 @@
       "day": "Ticks itself when you open the report on day {day}"
     },
     "progress": {
+      "topics": "{value} of {target} topics",
       "prompts_quota": "{value} of {target} prompts",
       "competitors": "{value} of {target} competitors",
       "data_days": "Day {value} of {target}",

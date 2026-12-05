@@ -175,6 +175,8 @@ const facts = (over: Partial<PlaybookFacts> = {}): PlaybookFacts => ({
   promptLocationLimit: 250,
   brandPrompts: 40,
   competitors: 4,
+  kpis: false,
+  topics: 0,
   firstAnswerAt: '2026-12-07T12:00:00Z',
   opened: {},
   drafts: [],
@@ -281,7 +283,7 @@ describe('PlaybookPage', () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     expect(q('#playbook-goal-title')?.textContent).toBe('Get onto AI shopping shelves');
-    expect(container.textContent).toContain('2 of 14 steps done');
+    expect(container.textContent).toContain('2 of 16 steps done');
     expect(q('[data-playbook-next]')?.textContent).toBe(
       'Connect Search Console and Google Analytics',
     );
