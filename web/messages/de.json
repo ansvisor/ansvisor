@@ -22848,6 +22848,14 @@
       "alternative_visibility": "Ziel: Ihre Sichtbarkeit bei Alternativfragen"
     },
     "steps": {
+      "topics": {
+        "title": "Verfolgen Sie mindestens 3 Themen",
+        "why": "Themen gruppieren Ihre Prompts danach, wonach Menschen fragen, sodass Sie sehen, wo Sie führen und wo Sie fehlen."
+      },
+      "kpis": {
+        "title": "Legen Sie die KPIs fest, an denen Sie gemessen werden",
+        "why": "Entscheiden Sie vor Beginn der Arbeit, was als Erfolg zählt, damit jedes Ergebnis daran gemessen wird."
+      },
       "feed": {
         "title": "Produkte verbinden",
         "why": "Regale, Produktideen und der Readiness-Score lesen Ihren Katalog."
@@ -23054,6 +23062,8 @@
       }
     },
     "actions": {
+      "track_topics": "Themen hinzufügen",
+      "set_kpis": "KPIs festlegen",
       "assign": "An ein Teammitglied übergeben",
       "connect_store": "Shop verbinden",
       "copy_snippet": "Snippet holen",
@@ -23083,6 +23093,8 @@
       "open_sources": "Quellen öffnen"
     },
     "doneWhen": {
+      "topics": "Wird automatisch abgehakt bei {min} Themen",
+      "kpis": "Wird automatisch abgehakt, sobald ein KPI gespeichert ist",
       "catalog": "Wird automatisch abgehakt, sobald Ihr Katalog synchronisiert ist",
       "snippet": "Wird automatisch abgehakt beim ersten KI-Besuch",
       "google": "Wird automatisch abgehakt, sobald beide verbunden sind",
@@ -23098,6 +23110,7 @@
       "day": "Wird automatisch abgehakt, wenn Sie den Bericht an Tag {day} öffnen"
     },
     "progress": {
+      "topics": "{value} von {target} Themen",
       "prompts_quota": "{value} von {target} Prompts",
       "competitors": "{value} von {target} Mitbewerbern",
       "data_days": "Tag {value} von {target}",

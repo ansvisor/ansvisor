@@ -22836,6 +22836,14 @@
       "alternative_visibility": "Hedef: alternatif sorularındaki görünürlüğünüz"
     },
     "steps": {
+      "topics": {
+        "title": "En az 3 konuyu takip edin",
+        "why": "Konular, Prompt'larınızı insanların ne sorduğuna göre gruplandırır; nerede önde olduğunuzu, nerede eksik kaldığınızı görürsünüz."
+      },
+      "kpis": {
+        "title": "Başarınızı ölçecek KPI'ları belirleyin",
+        "why": "İş başlamadan önce neyin başarı sayılacağına karar verin; her sonuç buna göre ölçülsün."
+      },
       "feed": {
         "title": "Ürünlerinizi bağlayın",
         "why": "Raflar, ürün fikirleri ve hazırlık puanı kataloğunuzu okur."
@@ -23042,6 +23050,8 @@
       }
     },
     "actions": {
+      "track_topics": "Konu ekle",
+      "set_kpis": "KPI'larınızı belirleyin",
       "assign": "Bir ekip arkadaşına ver",
       "connect_store": "Mağazanızı bağlayın",
       "copy_snippet": "Kod parçasını al",
@@ -23071,6 +23081,8 @@
       "open_sources": "Kaynakları aç"
     },
     "doneWhen": {
+      "topics": "{min} konuya ulaşınca kendiliğinden işaretlenir",
+      "kpis": "Bir KPI kaydedilince kendiliğinden işaretlenir",
       "catalog": "Kataloğunuz senkronize olunca kendiliğinden işaretlenir",
       "snippet": "İlk yapay zekâ ziyaretinde kendiliğinden işaretlenir",
       "google": "İkisi de bağlanınca kendiliğinden işaretlenir",
@@ -23086,6 +23098,7 @@
       "day": "{day}. günde raporu açınca kendiliğinden işaretlenir"
     },
     "progress": {
+      "topics": "{value} / {target} konu",
       "prompts_quota": "{value} / {target} prompt",
       "competitors": "{value} / {target} rakip",
       "data_days": "Gün {value} / {target}",

@@ -22792,6 +22792,14 @@
       "alternative_visibility": "目标：您在替代品问题中的可见度"
     },
     "steps": {
+      "topics": {
+        "title": "追踪至少 3 个主题",
+        "why": "主题按人们的提问内容对您的 Prompts 进行归类，让您看到哪里领先、哪里缺失。"
+      },
+      "kpis": {
+        "title": "设定用来衡量您的 KPI",
+        "why": "在开始工作之前先确定什么算成功，让每个结果都以此为衡量标准。"
+      },
       "feed": {
         "title": "连接您的商品",
         "why": "货架、商品创意和就绪度评分都会读取您的商品目录。"
@@ -22998,6 +23006,8 @@
       }
     },
     "actions": {
+      "track_topics": "添加主题",
+      "set_kpis": "设定您的 KPI",
       "assign": "交给团队成员",
       "connect_store": "连接您的商店",
       "copy_snippet": "获取代码片段",
@@ -23027,6 +23037,8 @@
       "open_sources": "打开来源"
     },
     "doneWhen": {
+      "topics": "达到 {min} 个主题时自动勾选",
+      "kpis": "保存一个 KPI 后自动勾选",
       "catalog": "商品目录同步后自动勾选",
       "snippet": "出现第一次 AI 访问时自动勾选",
       "google": "两者都连接后自动勾选",
@@ -23042,6 +23054,7 @@
       "day": "第 {day} 天打开报告时自动勾选"
     },
     "progress": {
+      "topics": "{value}/{target} 个主题",
       "prompts_quota": "{value}/{target} 个 Prompts",
       "competitors": "{value}/{target} 个竞争对手",
       "data_days": "第 {value}/{target} 天",

@@ -18,6 +18,7 @@ import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
 import { getGettingStartedFacts } from '@/lib/actions/getting-started';
 import { capturePostHog } from '@/lib/posthog-server';
 import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
+import { kpisSet } from '@/lib/getting-started/steps';
 import { allPlaybookKeys, optionFor, type PlaybookPage } from '@/lib/playbooks/definitions';
 import {
   recommendOption,
@@ -196,6 +197,8 @@ async function readFacts(
     hubspot: !hubspot.error && (hubspot.count ?? 0) > 0,
     ...prompts,
     competitors: started.competitors,
+    kpis: kpisSet(started),
+    topics: started.topicPrompts.length,
     firstAnswerAt: ok('the first answer', firstAnswer)?.created_at ?? null,
     opened,
     ...since,

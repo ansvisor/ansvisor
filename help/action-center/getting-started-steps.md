@@ -4,14 +4,14 @@ route: /dashboard/action-center/today
 keywords: [getting started, finish setting up, setup steps, onboarding checklist, new brand, hide setup, show setup again, product feed, product catalog]
 synonyms: [first steps, setup list, where do I start, onboarding, bring back getting started, reopen setup card]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-05
+last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: true
 sources: [docs/guides/action-center.mdx]
 ---
-**Finish setting up** is a card on the Action Center's **Today** tab: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
+These steps are now the **Setup** phase of the **Playbook**, the Action Center's first tab, where each one has its button and ticks itself; Today's **Your playbook** card leads you to the next one. **Finish setting up** shows on **Today** only when the playbook can't be read. It is a card: the 7 steps that set a brand up (8 for an online store), with how many are done, such as **3 of 7**. It shows the next two steps with about how long each takes; **Show all steps** lists them all. The card goes away once every step is done.
 
 ## The 7 steps
 

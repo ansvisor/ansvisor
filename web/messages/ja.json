@@ -22837,6 +22837,14 @@
       "alternative_visibility": "目標：代替案の質問での可視性"
     },
     "steps": {
+      "topics": {
+        "title": "トピックを3件以上トラッキングする",
+        "why": "トピックは、人々が尋ねる内容ごとにPromptsをまとめ、優位な分野と不足している分野を可視化します。"
+      },
+      "kpis": {
+        "title": "評価の基準となるKPIを設定する",
+        "why": "作業を始める前に何を成果とみなすかを決め、すべての結果をそれに照らして測定します。"
+      },
       "feed": {
         "title": "商品を連携する",
         "why": "棚、商品アイデア、準備スコアはカタログを読み取ります。"
@@ -23043,6 +23051,8 @@
       }
     },
     "actions": {
+      "track_topics": "トピックを追加",
+      "set_kpis": "KPIを設定",
       "assign": "チームメンバーに任せる",
       "connect_store": "ストアを連携",
       "copy_snippet": "スニペットを取得",
@@ -23072,6 +23082,8 @@
       "open_sources": "情報ソースを開く"
     },
     "doneWhen": {
+      "topics": "トピックが{min}件になると自動でチェックされます",
+      "kpis": "KPIが保存されると自動でチェックされます",
       "catalog": "カタログが同期されると自動でチェックされます",
       "snippet": "最初のAI経由の訪問で自動でチェックされます",
       "google": "両方が連携されると自動でチェックされます",
@@ -23087,6 +23099,7 @@
       "day": "{day}日目にレポートを開くと自動でチェックされます"
     },
     "progress": {
+      "topics": "{value}/{target}件のトピック",
       "prompts_quota": "{value}/{target}件のPrompts",
       "competitors": "{value}/{target}件の競合",
       "data_days": "{value}/{target}日目",

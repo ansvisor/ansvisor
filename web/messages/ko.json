@@ -22819,6 +22819,14 @@
       "alternative_visibility": "목표: 대안 질문에서의 가시성"
     },
     "steps": {
+      "topics": {
+        "title": "주제 최소 3개 추적하기",
+        "why": "주제는 사람들이 묻는 내용별로 Prompts를 묶어, 앞서는 영역과 빠진 영역을 보여줍니다."
+      },
+      "kpis": {
+        "title": "평가 기준이 될 KPI 설정하기",
+        "why": "작업을 시작하기 전에 무엇을 성과로 볼지 정해, 모든 결과를 그 기준으로 측정합니다."
+      },
       "feed": {
         "title": "상품 연동하기",
         "why": "선반, 상품 아이디어, 준비도 점수가 카탈로그를 읽습니다."
@@ -23025,6 +23033,8 @@
       }
     },
     "actions": {
+      "track_topics": "주제 추가",
+      "set_kpis": "KPI 설정",
       "assign": "팀원에게 맡기기",
       "connect_store": "스토어 연동",
       "copy_snippet": "스니펫 받기",
@@ -23054,6 +23064,8 @@
       "open_sources": "출처 열기"
     },
     "doneWhen": {
+      "topics": "주제가 {min}개가 되면 자동으로 체크됩니다",
+      "kpis": "KPI가 저장되면 자동으로 체크됩니다",
       "catalog": "카탈로그가 동기화되면 자동으로 체크됩니다",
       "snippet": "첫 AI 방문이 있으면 자동으로 체크됩니다",
       "google": "둘 다 연동되면 자동으로 체크됩니다",
@@ -23069,6 +23081,7 @@
       "day": "{day}일째에 보고서를 열면 자동으로 체크됩니다"
     },
     "progress": {
+      "topics": "주제 {value}/{target}개",
       "prompts_quota": "Prompts {value}/{target}개",
       "competitors": "경쟁사 {value}/{target}곳",
       "data_days": "{value}/{target}일째",

@@ -237,7 +237,10 @@ const stateOf = (finished: boolean, ready: boolean): GettingStartedState =>
 const optionalState = (finished: boolean, record: GettingStartedRecord | undefined) =>
   finished ? 'done' : record === 'skipped' ? 'skipped' : 'new';
 
-function kpisSet(f: GettingStartedFacts): boolean {
+/** A KPI saved: the KPI step's rule, which the playbook's setup step reads too. */
+export function kpisSet(
+  f: Pick<GettingStartedFacts, 'records' | 'kpiSetupAt' | 'startedAt'>,
+): boolean {
   if (f.records.kpis === 'done') return true;
   // KPIs a brand had before it started count: an existing customer set them
   // up already. After the start, the ready-made set appears on a visit to
