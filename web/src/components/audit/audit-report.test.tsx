@@ -660,6 +660,15 @@ describe('a score’s band', () => {
     expect(scoreBand(0.394)).toBe('poor');
     expect(scoreBand(null)).toBeNull();
     expect(scoreColor(0.696)).toBe(scoreColor(0.704));
-    expect(barColor(0.696)).toBe('bg-green-600');
+    expect(barColor(0.696)).toBe('bg-foreground');
+  });
+
+  it('draws scores and bars in one ink tone, red only under 40', () => {
+    expect(barColor(0.95)).toBe('bg-foreground');
+    expect(barColor(0.48)).toBe('bg-foreground');
+    expect(barColor(0.22)).toBe('bg-destructive');
+    expect(scoreColor(0.46)).toBe('text-foreground');
+    expect(scoreColor(0.22)).toBe('text-destructive');
+    expect(barColor(null)).toBe('bg-muted');
   });
 });
