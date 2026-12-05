@@ -47,11 +47,13 @@ import { NewPill } from '@/components/agentic/new-pill';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { menuSectionOf, showsConnectAiApps } from '@/lib/menu-access';
 import { ICON_DOT, MenuDot, useDotLabel, useMenuDots } from '@/components/layout/menu-dots';
+import { TabSignal } from '@/components/layout/tab-signal';
 import { ChevronsLeft, ChevronsRight, Crown, Lock, Pin } from 'lucide-react';
 import { ModeSwitch } from '@/components/layout/mode-switch';
 import { CONTENT_EDITOR_PATH } from '@/lib/content/drafts';
 import { revealInMenu } from './reveal-in-menu';
 import { SettingsBackLink, SidebarSettingsMenu, isSettingsPath } from './sidebar-settings-menu';
+import { NAV_ACTIVE, NAV_HOVER } from './nav-item-classes';
 
 /** How long the pointer rests on the collapsed sidebar before it opens. */
 /**
@@ -306,6 +308,7 @@ export function Sidebar() {
 
   return (
     <>
+      <TabSignal count={dots.needsYou} />
       {/* Holds the page layout at the pinned width. The sidebar itself is
           laid over it, so a collapsed one can widen over the page. It
           changes width at once, never in steps: animating it reflowed the
@@ -510,9 +513,7 @@ export function Sidebar() {
                           <span
                             className={cn(
                               'flex items-center gap-3 rounded-md px-2 py-1.5 text-[13px] font-medium transition-colors',
-                              isActive
-                                ? 'bg-primary/10 text-primary'
-                                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+                              isActive ? NAV_ACTIVE : cn('text-muted-foreground', NAV_HOVER),
                               compact && 'justify-center',
                               iconName && 'relative',
                             )}

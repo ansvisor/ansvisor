@@ -249,25 +249,31 @@ export function FirstMovesBand({
   // on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
   if (hidden) {
     return (
-      <GoalCard
-        data-slot="first-moves-hidden"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3.5 py-2.5 sm:px-3.5 sm:py-2.5"
-      >
-        {summaryLine('min-w-0 flex-1', true)}
-        <Button
-          ref={showButton}
-          type="button"
-          variant="link"
-          size="sm"
-          data-action="visibility.firstMovesShow"
-          className="ms-auto h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            toggled.current = true;
-            onShow?.();
-          }}
-        >
-          {t('show')}
-        </Button>
+      <GoalCard data-slot="first-moves-hidden" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
+        <SummaryLine
+          full
+          trend={trend}
+          competitors={competitors}
+          comparison={comparison}
+          platformChanges={platformChanges}
+          answers={answers}
+          trailing={
+            <Button
+              ref={showButton}
+              type="button"
+              variant="link"
+              size="sm"
+              data-action="visibility.firstMovesShow"
+              className="h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                toggled.current = true;
+                onShow?.();
+              }}
+            >
+              {t('show')}
+            </Button>
+          }
+        />
       </GoalCard>
     );
   }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Copy, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -40,8 +40,15 @@ export function SummaryLine({
   since,
   full = false,
   className,
+  trailing,
   ...props
-}: SummaryInput & { since?: string; full?: boolean; className?: string }) {
+}: SummaryInput & {
+  since?: string;
+  full?: boolean;
+  className?: string;
+  /** At the end of the actions' row, after the compared range (Show suggestions). */
+  trailing?: ReactNode;
+}) {
   const t = useTranslations('insights.summary');
   const tCompare = useTranslations('insights.compare');
   const input = { ...props, locale: useLocale() };
@@ -112,27 +119,62 @@ export function SummaryLine({
           </span>
         </Fragment>
       ))}
-      <span className="flex-1" />
-      {context && (
-        <span
-          className="text-xs text-muted-foreground"
-          title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+      {full ? (
+        // On its own card the line is two rows: what moved, then what to do with
+        // it, Ask why and Copy at the start, the compared range at the end.
+        <div
+          data-slot="since-actions"
+          className="flex basis-full flex-wrap items-center gap-x-2.5 gap-y-1.5"
         >
-          {context}
-        </span>
+          <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
+          <HeaderIconAction label={t('copy')}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={copy}
+              aria-label={t('copy')}
+              className="text-muted-foreground"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+          </HeaderIconAction>
+          <span className="flex-1" />
+          {context && (
+            <span
+              className="text-xs text-muted-foreground"
+              title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+            >
+              {context}
+            </span>
+          )}
+          {trailing}
+        </div>
+      ) : (
+        <>
+          <span className="flex-1" />
+          {context && (
+            <span
+              className="text-xs text-muted-foreground"
+              title={tCompare(isFirstMeasurement(input) ? 'firstMeasurementHint' : 'hint')}
+            >
+              {context}
+            </span>
+          )}
+          <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
+          <HeaderIconAction label={t('copy')}>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={copy}
+              aria-label={t('copy')}
+              className="text-muted-foreground"
+            >
+              <Copy className="h-3.5 w-3.5" />
+            </Button>
+          </HeaderIconAction>
+          {trailing}
+        </>
       )}
-      <AskWhyInChat action="visibility.askWhy" question={t('askWhyText', { summary: text })} />
-      <HeaderIconAction label={t('copy')}>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={copy}
-          aria-label={t('copy')}
-          className="text-muted-foreground"
-        >
-          <Copy className="h-3.5 w-3.5" />
-        </Button>
-      </HeaderIconAction>
     </section>
   );
 }

@@ -33,6 +33,10 @@ Brand and competitor logos sit on white in both modes, so a black or see-through
 
 In a menu, a drop-down or a search list, the item you're on has a thin gold frame and a soft warm light from its start, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
 
+## The menu's open page
+
+In the menu on the left, the page you're on has a cream background and a thin gold line at its start. Pointing at another page gives it a lighter cream, so the two never look alike.
+
 ## Number cards
 
 Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner in light mode; its colour doesn't change.
@@ -52,6 +56,10 @@ Your choice is kept in this browser, so each page opens in it. Another browser o
 ## The account menu
 
 Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Help**, **Send feedback** and **Sign out**. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.
+
+## The browser tab
+
+When something waits for you or broke, the Ansvisor tab shows how many in front of its title, such as **(1) Action Center · Ansvisor**, and a gold dot on its icon. You see it even with the tab in the background. New results and work still running don't count.
 
 ## Motion
 
