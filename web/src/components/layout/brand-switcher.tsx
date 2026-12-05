@@ -314,7 +314,7 @@ export function BrandSwitchItems({
           name={brand.name}
           domains={brand.domains}
           className="h-5 w-5 shrink-0 rounded-md bg-zinc-50 dark:bg-zinc-100"
-          fallbackClassName="rounded-md bg-primary/10 text-primary text-xs font-semibold"
+          fallbackClassName="rounded-md bg-sidebar-accent text-foreground text-xs font-semibold dark:bg-primary/10 dark:text-primary"
         />
         <div className="flex-1 overflow-hidden">
           <p className="flex items-center gap-1.5 truncate text-sm font-medium">

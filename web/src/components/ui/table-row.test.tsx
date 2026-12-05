@@ -13,7 +13,10 @@ describe('TableRow', () => {
         </tbody>
       </table>,
     );
-    expect(html).toContain('hover:bg-[linear-gradient(90deg,var(--gold-glow),transparent_70%)]');
+    // The menu's cream, a hover lighter than the picked row; never the yellow light.
+    expect(html).toContain('hover:bg-sidebar-accent/55');
+    expect(html).toContain('data-[state=selected]:bg-sidebar-accent');
+    expect(html).not.toContain('gold-glow');
     expect(html).toContain(
       'data-[state=selected]:[&amp;&gt;*:first-child]:shadow-[inset_2px_0_0_var(--gold)]',
     );

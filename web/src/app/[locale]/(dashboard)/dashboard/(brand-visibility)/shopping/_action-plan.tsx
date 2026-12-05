@@ -12,6 +12,7 @@ import { sendShoppingActions } from '@/lib/actions/shopping';
 import type { PlannedWork } from '@/lib/shopping/action-plan';
 import { cn } from '@/lib/utils';
 import { actionCodeNo } from '@/lib/action-center/action-ref';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * "Actions to get on the shelf" (ECOM-013): the proposed work for a product
@@ -106,7 +107,7 @@ export function ActionPlan({
             <div
               role="group"
               aria-label={t('who')}
-              className="inline-flex shrink-0 rounded-full border bg-muted/40 p-0.5"
+              className="inline-flex shrink-0 rounded-full border p-0.5 bg-transparent dark:bg-muted/40"
             >
               {(['me', 'agent'] as const).map((who) => (
                 <button
@@ -118,9 +119,7 @@ export function ActionPlan({
                   onClick={() => setRows((all) => all.map((r, j) => (j === i ? { ...r, who } : r)))}
                   className={cn(
                     'rounded-full px-2.5 py-0.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                    row.who === who
-                      ? 'bg-background text-foreground shadow-sm'
-                      : 'text-muted-foreground',
+                    row.who === who ? SEGMENT_ON : SEGMENT_OFF,
                   )}
                 >
                   {t(`whos.${who}`)}

@@ -33,6 +33,7 @@ import type { AddOnKind } from '@/lib/billing/add-ons';
 import type { AddOnPackView, AddOnPurchaseState } from '@/lib/billing/add-on-view';
 import { intlLocaleOf } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /** After a payment, Billing reads once more: the webhook has usually landed by then. */
 export const AFTER_PAYMENT_READ_MS = 5_000;
@@ -191,7 +192,7 @@ function AddOnsBody({
             <div
               role="group"
               aria-label={t('tabs.label')}
-              className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+              className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
             >
               {kinds.map((kind) => (
                 <button
@@ -202,9 +203,7 @@ function AddOnsBody({
                   className={cn(
                     'rounded-md px-3 py-1 text-sm font-medium transition-colors',
                     // Picked: black in light, white in dark, as the plan tabs above (#1806).
-                    tab === kind
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
+                    tab === kind ? SEGMENT_ON : SEGMENT_OFF,
                   )}
                 >
                   {t(`tabs.${kind}`)}
