@@ -2,10 +2,10 @@
 title: Switch between light and dark mode
 route: /dashboard
 keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut]
-synonyms: [change colors, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
+synonyms: [change colors, warm colors, cream background, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-05
+last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -16,6 +16,12 @@ Ansvisor has a light and a dark mode. You can switch between them at any time, f
 ## Which mode you start in
 
 On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log in** and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode.
+
+## The colours
+
+Both modes use warm tones, like ansvisor.com. Light mode has a soft cream page with white cards; dark mode is a warm, near-black ink instead of pure grey. Text keeps the same contrast as before.
+
+When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
 
 ## Switch the mode
 
