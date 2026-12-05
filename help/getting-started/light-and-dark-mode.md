@@ -48,3 +48,7 @@ Your name at the bottom of the main menu opens the account menu. At its top are 
 ## Swiping sideways
 
 On a trackpad, a sideways swipe scrolls the table or chart under it and never takes the browser back or forward to another page, so the screen doesn't change by surprise. Use the menu or the browser's arrows to move between pages.
+
+## Tables
+
+Point at a table row and it warms with a soft light from the left. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.
