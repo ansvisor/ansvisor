@@ -94,6 +94,7 @@ import {
 import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
 import {
   addCompetitorsFor,
+  addPromptsFor,
   addTopicFor,
   pausePromptsFor,
   removeCompetitorFor,
@@ -662,6 +663,38 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
         await removeCompetitorFor(auth, {
           brandId: args.brand_id,
           competitorId: args.competitor_id,
+        }),
+        'Brand not found',
+      ),
+  );
+
+  server.registerTool(
+    'add_prompts',
+    {
+      title: 'Add prompts',
+      description: `Track up to 20 new prompts in one of the brand's topics (its id from list_topics; add_topic adds a missing one first), each as a person would ask an AI engine. They're tracked like the brand's newest prompt, at its location, and start at the brand's next scheduled run. One the brand already tracks (case and spacing aside) is skipped; skipped says why each wasn't added. When the organization's prompt locations run out, the rest are saved waiting (listed in waiting, not tracked, not started): the person makes room in Ansvisor or upgrades. Say how many were added and how many wait. ${TRACKING_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        topic_id: relaxedUuid.describe('Topic UUID, from list_topics.'),
+        prompts: z
+          .array(z.string().trim().min(1).max(500))
+          .min(1)
+          .max(20)
+          .describe('The prompts to track, in the words a person would use.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await addPromptsFor(auth, {
+          brandId: args.brand_id,
+          topicId: args.topic_id,
+          prompts: args.prompts,
         }),
         'Brand not found',
       ),

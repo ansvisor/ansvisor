@@ -98,6 +98,7 @@ const ON_DEMO: Record<string, Record<string, unknown>> = {
     competitors: [{ name: 'Rival', domain: 'rival.example' }],
   },
   remove_competitor: { brand_id: 'demo-brand', competitor_id: 'competitor-1' },
+  add_prompts: { brand_id: 'demo-brand', topic_id: 'topic-1', prompts: ['best crm'] },
   pause_prompts: { brand_id: 'demo-brand', prompt_ids: ['prompt-1'] },
 };
 

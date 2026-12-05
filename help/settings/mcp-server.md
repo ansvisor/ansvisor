@@ -64,7 +64,7 @@ Ask in plain words, for example:
 - "What is signal S-07?" or "Is example.com cited?" The assistant reads what you name directly, not from a page of a list.
 - "Which pages and AI assistants bring us customers and revenue?"
 
-The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data, such as adding a topic, competitors or a suggested prompt, pausing prompts, or writing a content draft. Assistants change data only when you ask.
+The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data: adding topics, competitors or prompts, pausing prompts, or writing a content draft. Added prompts start at the next scheduled run. Assistants change data only when you ask.
 
 ## What your plan includes
 

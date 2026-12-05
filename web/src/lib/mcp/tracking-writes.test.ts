@@ -15,6 +15,7 @@ const h = vi.hoisted(() => ({
   addCompetitors: vi.fn(),
   removeCompetitor: vi.fn(),
   pause: vi.fn(),
+  addPrompts: vi.fn(),
 }));
 vi.mock('@/lib/supabase/admin', () => ({ supabaseAdmin: { admin: true } }));
 vi.mock('./data', () => ({
@@ -30,9 +31,16 @@ vi.mock('@/lib/competitors/store', () => ({
   removeCompetitorWith: h.removeCompetitor,
 }));
 vi.mock('@/lib/prompt-pause', () => ({ pausePromptsWith: h.pause }));
+vi.mock('@/lib/prompt-writes', () => ({ addTopicPromptsWith: h.addPrompts }));
 
-const { addTopicFor, renameTopicFor, addCompetitorsFor, removeCompetitorFor, pausePromptsFor } =
-  await import('./tracking-writes');
+const {
+  addTopicFor,
+  renameTopicFor,
+  addCompetitorsFor,
+  removeCompetitorFor,
+  pausePromptsFor,
+  addPromptsFor,
+} = await import('./tracking-writes');
 const { RoleRequiredError } = await import('./role-gate');
 
 const auth = (role: string, organizationId: string | null = 'org-1') =>
@@ -49,6 +57,39 @@ beforeEach(() => {
   h.addCompetitors.mockResolvedValue({ ok: true, code: 'ok', added: [], skipped: [] });
   h.removeCompetitor.mockResolvedValue({ ok: true, removed: { id: 'c1' } });
   h.pause.mockResolvedValue({ ok: true, paused: ['p1'] });
+  h.addPrompts.mockResolvedValue({
+    ok: true,
+    code: 'ok',
+    added: [{ id: 'p2', text: 'best crm' }],
+    skipped: [],
+    analysisStarted: false,
+  });
+});
+
+describe('add_prompts over MCP', () => {
+  it('adds with the service role and no first run, without ok or analysisStarted', async () => {
+    const params = { brandId: 'brand-1', topicId: 'topic-1', prompts: ['best crm'] };
+    expect(await addPromptsFor(auth('manager'), params)).toEqual({
+      code: 'ok',
+      added: [{ id: 'p2', text: 'best crm' }],
+      skipped: [],
+    });
+    expect(h.addPrompts).toHaveBeenCalledWith(ADMIN, 'brand-1', 'topic-1', ['best crm']);
+  });
+
+  it("answers not found for a brand that isn't the caller's, and refuses a member", async () => {
+    const other = { brandId: 'brand-2', topicId: 'topic-1', prompts: ['x'] };
+    expect(await addPromptsFor(auth('admin'), other)).toBeNull();
+    const mine = { brandId: 'brand-1', topicId: 'topic-1', prompts: ['x'] };
+    await expect(addPromptsFor(auth('member'), mine)).rejects.toBeInstanceOf(RoleRequiredError);
+    expect(h.addPrompts).not.toHaveBeenCalled();
+  });
+
+  it('passes a refusal on in words', async () => {
+    h.addPrompts.mockResolvedValue({ ok: false, reason: 'not_found', message: 'No topic.' });
+    const params = { brandId: 'brand-1', topicId: 'nope', prompts: ['x'] };
+    expect(await addPromptsFor(auth('admin'), params)).toEqual({ error: 'No topic.' });
+  });
 });
 
 describe('tracking writes over MCP', () => {
