@@ -429,6 +429,7 @@
       "correctSentiment": "감정을 수정하려면 플랜이 필요합니다",
       "connectBotLogs": "봇 로그를 연결하려면 플랜이 필요합니다",
       "uploadBotLogs": "봇 로그를 업로드하려면 플랜이 필요합니다",
+      "uploadGscGenAi": "Search Console 보고서를 업로드하려면 플랜이 필요합니다",
       "connectIntegrations": "연동을 연결하려면 플랜이 필요합니다",
       "mapProperties": "속성을 선택하려면 플랜이 필요합니다",
       "setProductFeed": "제품 피드 설정을 변경하려면 플랜이 필요합니다",
@@ -15925,6 +15926,45 @@
         "positionsTip": "이 페이지 관련 추적 중인 Prompt에서 인용되었는지 순위에서 확인하기",
         "addPrompts": "Prompt 추가",
         "addPromptsTip": "아직 이 페이지 관련 추적 중인 Prompt가 없습니다"
+      },
+      "genAi": {
+        "title": "Google의 AI 답변",
+        "subtitle": "AI Overviews 및 AI Mode, Search Console 기준",
+        "upload": "보고서 업로드",
+        "uploadAgain": "최신 보고서 업로드",
+        "uploading": "보고서를 읽는 중…",
+        "uploaded": "{days, plural, other {#일}}과 {pages, plural, other {#개 페이지}}를 저장했습니다({from} – {to}).",
+        "failed": "이 수치를 불러오지 못했습니다. 페이지를 새로고침해 다시 시도하세요.",
+        "empty": "Google의 AI Overviews와 AI Mode가 내 페이지를 얼마나 자주 보여 주고 클릭을 가져오는지 확인하세요. Search Console에 이 수치가 있지만 자동으로 공유되지 않으므로 보고서를 업로드하세요:",
+        "steps": {
+          "open": "Search Console에서 사이트의 실적 › 생성형 AI를 엽니다.",
+          "export": "내보내기를 클릭하고 CSV 다운로드를 선택합니다.",
+          "upload": "여기에서 보고서 업로드를 클릭하고 zip 파일을 선택합니다.",
+          "askManager": "관리자나 매니저에게 여기에 업로드해 달라고 요청하세요."
+        },
+        "stats": {
+          "clicks": "클릭수",
+          "impressions": "노출수",
+          "ctr": "CTR"
+        },
+        "change": "이전 기간 대비 {change}",
+        "vsBefore": "직전 같은 일수와 비교",
+        "noDaysInRange": "이 기간의 수치가 없습니다. 업로드된 범위는 {from} – {to}입니다.",
+        "pages": {
+          "title": "상위 페이지, {from} – {to}"
+        },
+        "legend": "Search Console이 보고하는 대로 AI Overviews와 AI Mode를 합친 수치입니다. 마지막 업로드 {date}.",
+        "until": "{day}까지의 수치입니다.",
+        "stale": "이 업로드는 {days}일이 넘었습니다. 최근 날짜를 보려면 최신 보고서를 업로드하세요.",
+        "errors": {
+          "unreadable": "이 파일을 읽을 수 없습니다. Search Console 내보내기의 zip 또는 CSV 파일을 업로드하세요.",
+          "not_gen_ai": "이것은 Search Console의 기본 실적 보고서입니다. 대신 생성형 AI 보고서를 내보내세요.",
+          "no_days": "이 파일에는 날짜 데이터가 없습니다. 생성형 AI 보고서 내보내기를 업로드하세요.",
+          "too_large": "이 파일이 너무 큽니다. 더 짧은 기간을 내보내세요.",
+          "invalid": "이 파일의 수치를 읽을 수 없습니다. 보고서를 다시 내보내 업로드하세요.",
+          "forbidden": "관리자와 매니저만 이 보고서를 업로드할 수 있습니다.",
+          "failed": "보고서를 저장하지 못했습니다. 다시 시도하세요."
+        }
       },
       "untracked": {
         "title": "추적되지 않은 Google 검색어",

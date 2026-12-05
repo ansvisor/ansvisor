@@ -429,6 +429,7 @@
       "correctSentiment": "更正情感倾向需要相应方案",
       "connectBotLogs": "连接 Bot 日志需要相应方案",
       "uploadBotLogs": "上传 Bot 日志需要相应方案",
+      "uploadGscGenAi": "上传 Search Console 报告需要订阅套餐",
       "connectIntegrations": "连接集成需要相应方案",
       "mapProperties": "选择属性需要相应方案",
       "setProductFeed": "更改产品 Feed 设置需要相应方案",
@@ -15898,6 +15899,45 @@
         "positionsTip": "在“排名”中查看您是否在与此页面相关的已跟踪 Prompt 中被引用",
         "addPrompts": "添加 Prompt",
         "addPromptsTip": "尚无与此页面相关的已跟踪 Prompt"
+      },
+      "genAi": {
+        "title": "Google 的 AI 回答",
+        "subtitle": "AI Overviews 和 AI Mode，来自 Search Console",
+        "upload": "上传报告",
+        "uploadAgain": "上传更新的报告",
+        "uploading": "正在读取报告…",
+        "uploaded": "已保存 {days, plural, other {# 天}}和 {pages, plural, other {# 个页面}}，{from} – {to}。",
+        "failed": "无法加载这些数据。请刷新页面重试。",
+        "empty": "了解 Google 的 AI Overviews 和 AI Mode 多久展示一次你的页面、为你带来多少点击。Search Console 有这些数据，但不会自动共享，所以请上传它的报告：",
+        "steps": {
+          "open": "在 Search Console 中打开网站的“效果” › “生成式 AI”。",
+          "export": "点击“导出”，选择“下载 CSV”。",
+          "upload": "在这里点击“上传报告”，选择 zip 文件。",
+          "askManager": "请管理员或经理在这里上传。"
+        },
+        "stats": {
+          "clicks": "点击次数",
+          "impressions": "展示次数",
+          "ctr": "点击率"
+        },
+        "change": "较上一时段 {change}",
+        "vsBefore": "与之前相同天数相比",
+        "noDaysInRange": "此时间范围内没有数据。你上传的数据覆盖 {from} – {to}。",
+        "pages": {
+          "title": "热门页面，{from} – {to}"
+        },
+        "legend": "按 Search Console 的报告，AI Overviews 和 AI Mode 合计。上次上传 {date}。",
+        "until": "数据截至 {day}。",
+        "stale": "这次上传已超过 {days} 天。上传更新的报告以查看最近几天。",
+        "errors": {
+          "unreadable": "无法读取此文件。请上传 Search Console 导出的 zip 或 CSV 文件。",
+          "not_gen_ai": "这是 Search Console 的主要“效果”报告。请改为导出“生成式 AI”报告。",
+          "no_days": "此文件中没有按天的数据。请上传“生成式 AI”报告的导出文件。",
+          "too_large": "此文件太大。请导出更短的日期范围。",
+          "invalid": "无法读取此文件中的数字。请重新导出报告并上传。",
+          "forbidden": "只有管理员和经理可以上传此报告。",
+          "failed": "保存报告失败。请重试。"
+        }
       },
       "untracked": {
         "title": "未跟踪的 Google 查询",

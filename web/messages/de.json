@@ -429,6 +429,7 @@
       "correctSentiment": "Das Korrigieren des Sentiments erfordert einen Plan",
       "connectBotLogs": "Das Verbinden von Bot-Logs erfordert einen Plan",
       "uploadBotLogs": "Das Hochladen von Bot-Logs erfordert einen Plan",
+      "uploadGscGenAi": "Das Hochladen von Search-Console-Berichten erfordert einen Plan",
       "connectIntegrations": "Das Verbinden einer Integration erfordert einen Plan",
       "mapProperties": "Das Auswählen einer Property erfordert einen Plan",
       "setProductFeed": "Das Ändern der Produkt-Feed-Einstellung erfordert einen Plan",
@@ -15960,6 +15961,45 @@
         "positionsTip": "Sehen Sie unter Positionen, ob Sie für einen getrackten Prompt zu dieser Seite zitiert werden",
         "addPrompts": "Prompts hinzufügen",
         "addPromptsTip": "Bisher bezieht sich kein getrackter Prompt auf diese Seite"
+      },
+      "genAi": {
+        "title": "Googles KI-Antworten",
+        "subtitle": "AI Overviews und AI Mode, aus der Search Console",
+        "upload": "Bericht hochladen",
+        "uploadAgain": "Neueren Bericht hochladen",
+        "uploading": "Bericht wird gelesen…",
+        "uploaded": "{days, plural, one {# Tag} other {# Tage}} und {pages, plural, one {# Seite} other {# Seiten}} gespeichert, {from} – {to}.",
+        "failed": "Diese Zahlen konnten nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+        "empty": "Sehen Sie, wie oft Googles AI Overviews und AI Mode Ihre Seiten zeigen und Ihnen Klicks bringen. Die Search Console hat diese Zahlen, teilt sie aber nicht automatisch – laden Sie daher ihren Bericht hoch:",
+        "steps": {
+          "open": "Öffnen Sie in der Search Console Leistung › Generative KI für Ihre Website.",
+          "export": "Klicken Sie auf Exportieren und wählen Sie CSV herunterladen.",
+          "upload": "Klicken Sie hier auf Bericht hochladen und wählen Sie die ZIP-Datei.",
+          "askManager": "Bitten Sie einen Admin oder Manager, ihn hier hochzuladen."
+        },
+        "stats": {
+          "clicks": "Klicks",
+          "impressions": "Impressionen",
+          "ctr": "CTR"
+        },
+        "change": "{change} gegenüber dem Zeitraum davor",
+        "vsBefore": "Verglichen mit derselben Anzahl Tage davor",
+        "noDaysInRange": "Keine Zahlen für diesen Zeitraum. Ihre Uploads decken {from} – {to} ab.",
+        "pages": {
+          "title": "Top-Seiten, {from} – {to}"
+        },
+        "legend": "AI Overviews und AI Mode zusammen, wie die Search Console sie meldet. Letzter Upload {date}.",
+        "until": "Zahlen bis {day}.",
+        "stale": "Dieser Upload ist älter als {days} Tage. Laden Sie einen neueren Bericht hoch, um die letzten Tage zu sehen.",
+        "errors": {
+          "unreadable": "Diese Datei konnte nicht gelesen werden. Laden Sie die ZIP- oder CSV-Dateien aus dem Search-Console-Export hoch.",
+          "not_gen_ai": "Das ist der Haupt-Leistungsbericht der Search Console. Exportieren Sie stattdessen den Bericht Generative KI.",
+          "no_days": "Diese Datei enthält keine Tage. Laden Sie den Export des Berichts Generative KI hoch.",
+          "too_large": "Diese Datei ist zu groß. Exportieren Sie einen kürzeren Zeitraum.",
+          "invalid": "Die Zahlen dieser Datei konnten nicht gelesen werden. Exportieren Sie den Bericht erneut und laden Sie ihn hoch.",
+          "forbidden": "Nur Admins und Manager können diesen Bericht hochladen.",
+          "failed": "Der Bericht konnte nicht gespeichert werden. Versuchen Sie es erneut."
+        }
       },
       "untracked": {
         "title": "Nicht getrackte Google-Suchanfragen",

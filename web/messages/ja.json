@@ -429,6 +429,7 @@
       "correctSentiment": "センチメントを修正するにはプランが必要です",
       "connectBotLogs": "ボットログを連携するにはプランが必要です",
       "uploadBotLogs": "ボットログをアップロードするにはプランが必要です",
+      "uploadGscGenAi": "Search Console のレポートのアップロードにはプランが必要です",
       "connectIntegrations": "連携を追加するにはプランが必要です",
       "mapProperties": "プロパティを選択するにはプランが必要です",
       "setProductFeed": "商品フィードの設定を変更するにはプランが必要です",
@@ -15949,6 +15950,45 @@
         "positionsTip": "このページに関連する追跡中Promptで引用されているか「順位」で確認",
         "addPrompts": "Promptを追加",
         "addPromptsTip": "このページに関連する追跡中Promptはまだありません"
+      },
+      "genAi": {
+        "title": "Google の AI 回答",
+        "subtitle": "AI Overviews と AI Mode（Search Console より）",
+        "upload": "レポートをアップロード",
+        "uploadAgain": "新しいレポートをアップロード",
+        "uploading": "レポートを読み込んでいます…",
+        "uploaded": "{days, plural, other {# 日分}}と{pages, plural, other {# ページ}}を保存しました（{from} – {to}）。",
+        "failed": "この数値を読み込めませんでした。ページを再読み込みしてもう一度お試しください。",
+        "empty": "Google の AI Overviews と AI Mode があなたのページをどれだけ表示し、クリックをもたらしているかを確認できます。Search Console はこの数値を持っていますが自動では共有しないため、レポートをアップロードしてください：",
+        "steps": {
+          "open": "Search Console でサイトの［検索パフォーマンス］›［生成 AI］を開きます。",
+          "export": "［エクスポート］をクリックし、［CSV をダウンロード］を選びます。",
+          "upload": "ここで［レポートをアップロード］をクリックし、zip ファイルを選びます。",
+          "askManager": "管理者またはマネージャーにここでアップロードしてもらってください。"
+        },
+        "stats": {
+          "clicks": "クリック数",
+          "impressions": "表示回数",
+          "ctr": "CTR"
+        },
+        "change": "前の期間比 {change}",
+        "vsBefore": "直前の同じ日数との比較",
+        "noDaysInRange": "この期間の数値はありません。アップロード済みの範囲は {from} – {to} です。",
+        "pages": {
+          "title": "上位ページ（{from} – {to}）"
+        },
+        "legend": "Search Console の報告どおり、AI Overviews と AI Mode の合計です。最終アップロード {date}。",
+        "until": "{day} までの数値です。",
+        "stale": "このアップロードは {days} 日以上前のものです。最新の日を見るには新しいレポートをアップロードしてください。",
+        "errors": {
+          "unreadable": "このファイルを読み込めませんでした。Search Console のエクスポートの zip または CSV ファイルをアップロードしてください。",
+          "not_gen_ai": "これは Search Console のメインの検索パフォーマンス レポートです。代わりに生成 AI レポートをエクスポートしてください。",
+          "no_days": "このファイルには日別データがありません。生成 AI レポートのエクスポートをアップロードしてください。",
+          "too_large": "このファイルは大きすぎます。期間を短くしてエクスポートしてください。",
+          "invalid": "このファイルの数値を読み取れませんでした。レポートをもう一度エクスポートしてアップロードしてください。",
+          "forbidden": "このレポートをアップロードできるのは管理者とマネージャーだけです。",
+          "failed": "レポートを保存できませんでした。もう一度お試しください。"
+        }
       },
       "untracked": {
         "title": "未追跡のGoogleクエリ",

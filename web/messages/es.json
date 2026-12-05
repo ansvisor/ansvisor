@@ -429,6 +429,7 @@
       "correctSentiment": "Corregir el sentimiento requiere un plan",
       "connectBotLogs": "Conectar los registros de bots requiere un plan",
       "uploadBotLogs": "Subir registros de bots requiere un plan",
+      "uploadGscGenAi": "Subir informes de Search Console requiere un plan",
       "connectIntegrations": "Conectar una integración requiere un plan",
       "mapProperties": "Elegir una propiedad requiere un plan",
       "setProductFeed": "Cambiar la configuración del feed de productos requiere un plan",
@@ -15954,6 +15955,45 @@
         "positionsTip": "Consulte en Posiciones si se le cita para un prompt monitorizado sobre esta página",
         "addPrompts": "Añadir prompts",
         "addPromptsTip": "Aún no hay ningún prompt monitorizado sobre esta página"
+      },
+      "genAi": {
+        "title": "Las respuestas de IA de Google",
+        "subtitle": "AI Overviews y AI Mode, desde Search Console",
+        "upload": "Subir informe",
+        "uploadAgain": "Subir informe más reciente",
+        "uploading": "Leyendo el informe…",
+        "uploaded": "Se guardaron {days, plural, one {# día} other {# días}} y {pages, plural, one {# página} other {# páginas}}, {from} – {to}.",
+        "failed": "No se pudieron cargar estas cifras. Recarga la página para intentarlo de nuevo.",
+        "empty": "Mira con qué frecuencia AI Overviews y AI Mode de Google muestran tus páginas y te envían clics. Search Console tiene estas cifras pero no las comparte automáticamente, así que sube su informe:",
+        "steps": {
+          "open": "En Search Console, abre Rendimiento › IA generativa de tu sitio.",
+          "export": "Haz clic en Exportar y elige Descargar CSV.",
+          "upload": "Haz clic aquí en Subir informe y elige el archivo zip.",
+          "askManager": "Pide a un administrador o gestor que lo suba aquí."
+        },
+        "stats": {
+          "clicks": "Clics",
+          "impressions": "Impresiones",
+          "ctr": "CTR"
+        },
+        "change": "{change} frente al periodo anterior",
+        "vsBefore": "Comparado con el mismo número de días anteriores",
+        "noDaysInRange": "No hay cifras para este rango. Tus subidas cubren {from} – {to}.",
+        "pages": {
+          "title": "Páginas principales, {from} – {to}"
+        },
+        "legend": "AI Overviews y AI Mode juntos, como los informa Search Console. Última subida {date}.",
+        "until": "Cifras hasta el {day}.",
+        "stale": "Esta subida tiene más de {days} días. Sube un informe más reciente para ver los últimos días.",
+        "errors": {
+          "unreadable": "No se pudo leer este archivo. Sube el zip o los archivos CSV de la exportación de Search Console.",
+          "not_gen_ai": "Este es el informe principal de Rendimiento de Search Console. Exporta en su lugar el informe de IA generativa.",
+          "no_days": "Este archivo no tiene días. Sube la exportación del informe de IA generativa.",
+          "too_large": "Este archivo es demasiado grande. Exporta un rango de fechas más corto.",
+          "invalid": "No se pudieron leer las cifras de este archivo. Vuelve a exportar el informe y súbelo.",
+          "forbidden": "Solo los administradores y gestores pueden subir este informe.",
+          "failed": "No se pudo guardar el informe. Inténtalo de nuevo."
+        }
       },
       "untracked": {
         "title": "Consultas de Google sin monitorizar",
