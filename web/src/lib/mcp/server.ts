@@ -121,6 +121,7 @@ import {
 } from './ai-conversions';
 import { getTrackingSetupFor, hubspotStep } from './tracking-setup';
 import { getPlaybookFor } from './playbook-reads';
+import { assignPlaybookStepFor, setPlaybookGoalFor, skipPlaybookStepFor } from './playbook-writes';
 
 /**
  * Build a fresh MCP server bound to a single authenticated request.
@@ -2666,6 +2667,93 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false },
     },
     async (args) => aiAnswer(await getPlaybookFor(auth, { brandId: args.brand_id })),
+  );
+
+  // A playbook write: not found for a brand that isn't the caller's, the refusal's words, or the playbook as it is now.
+  const playbookAnswer = (result: { readonly error: string } | { ok: true } | null) => {
+    if (result === null) return notFound('Brand');
+    if ('error' in result) {
+      return { content: [{ type: 'text' as const, text: result.error }], isError: true };
+    }
+    return json(withAppLinks(result));
+  };
+  const PLAYBOOK_WRITE =
+    'Only fire on explicit user intent, never as part of an exploratory query. Needs an admin or a manager (get_me returns the role). Answers with the playbook as get_playbook reads it.';
+
+  server.registerTool(
+    'set_playbook_goal',
+    {
+      title: 'Playbook: pick or change the goal',
+      description: `Start the brand's 14-day Playbook on a goal, or change its goal, as Action Center › Playbook's goal picker does. goal is a key from get_playbook's goals (its recommended goal is a good default). Changing the goal keeps the day of the 14 and the steps already done. ${PLAYBOOK_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        goal: z.string().min(1).max(80).describe("A goal key from get_playbook's goals."),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      playbookAnswer(await setPlaybookGoalFor(auth, { brandId: args.brand_id, goal: args.goal })),
+  );
+
+  server.registerTool(
+    'assign_playbook_step',
+    {
+      title: 'Playbook: give a step to someone',
+      description: `Give one Playbook step to a person of the organization who can see the brand, or take it back (assignee_id null). step is a step key from get_playbook. ${PLAYBOOK_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        step: z.string().min(1).max(80).describe("A step key from get_playbook's phases."),
+        assignee_id: relaxedUuid
+          .nullable()
+          .describe("The person's user UUID, or null to take the step back."),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      playbookAnswer(
+        await assignPlaybookStepFor(auth, {
+          brandId: args.brand_id,
+          step: args.step,
+          assigneeId: args.assignee_id,
+        }),
+      ),
+  );
+
+  server.registerTool(
+    'skip_playbook_step',
+    {
+      title: 'Playbook: skip a step or bring it back',
+      description: `Skip one Playbook step the brand doesn't need (it then counts as done), or bring a skipped step back (skipped false). step is a step key from get_playbook. Steps tick themselves from the brand's data: skip only a step the person says doesn't apply. ${PLAYBOOK_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        step: z.string().min(1).max(80).describe("A step key from get_playbook's phases."),
+        skipped: z.boolean().describe('true skips the step; false brings it back.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      playbookAnswer(
+        await skipPlaybookStepFor(auth, {
+          brandId: args.brand_id,
+          step: args.step,
+          skipped: args.skipped,
+        }),
+      ),
   );
 
   server.registerTool(

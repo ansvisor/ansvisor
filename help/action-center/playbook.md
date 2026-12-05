@@ -58,6 +58,8 @@ Once you start a goal, a **Since you started** card under the goal card shows wh
 
 The next step also leads **Today**, above **Today's focus**, with **Go to the step**. Chat and the Ansvisor MCP server read the playbook too: ask "What's next in my playbook?" and the answer names the next step, who usually does it and links to it.
 
+Admins and managers can also change the playbook from Chat or an MCP client: pick or change the goal ("Switch my playbook to the comparison goal"), give a step to a teammate, or skip a step and bring it back. Chat asks first, unless Full auto is on. The step's rules are the same as on the page: a step goes only to someone who can see the brand. To undo a change, ask for the opposite one, or use the page.
+
 ## Skipping a step
 
 Admins and managers can **Skip for now**: the step counts as complete and keeps its place; **Bring back** returns it.

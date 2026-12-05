@@ -5068,6 +5068,9 @@
       "name": "Playbook 읽기",
       "step": "Playbook 읽기"
     },
+    "playbookGoal": { "name": "Playbook 목표 설정", "step": "Playbook 목표를 설정함" },
+    "playbookAssign": { "name": "Playbook 단계 배정", "step": "Playbook 단계를 배정함" },
+    "playbookSkip": { "name": "Playbook 단계 건너뛰기", "step": "Playbook 단계를 변경함" },
     "today": {
       "name": "오늘 읽기",
       "step": "오늘 읽기 완료"
@@ -7776,6 +7779,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook 목표를 “{goal}”(으)로 설정함",
+      "playbookAssign": "Playbook 단계 “{step}”을(를) {assigned, select, yes {배정함} other {배정 취소함}}",
+      "playbookSkip": "Playbook 단계 “{step}”을(를) {skipped, select, yes {건너뜀} other {되돌림}}",
       "saveDraft": "초안 “{title}”을(를) 저장했습니다",
       "saveDraftUndo": "초안 “{title}”을(를) 보관함으로 이동했습니다",
       "opportunityStatus": "기회 “{title}”을(를) {status, select, dismissed {숨겼습니다} other {검토 완료로 표시했습니다}}",

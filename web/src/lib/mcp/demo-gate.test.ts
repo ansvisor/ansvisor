@@ -88,6 +88,9 @@ const ON_DEMO: Record<string, Record<string, unknown>> = {
   mark_content_draft_published: { draft_id: 'draft-1', url: 'https://brewline.example/blog/' },
   approve_task_review: { review_id: 'review-1' },
   dismiss_task_review: { review_id: 'review-1' },
+  set_playbook_goal: { brand_id: 'demo-brand', goal: 'compare' },
+  assign_playbook_step: { brand_id: 'demo-brand', step: 'google', assignee_id: null },
+  skip_playbook_step: { brand_id: 'demo-brand', step: 'google', skipped: true },
 };
 
 /** The handlers the SDK calls once a call's arguments are checked. */

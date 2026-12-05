@@ -111,6 +111,17 @@ describe('getPlaybookFor', () => {
       next_step: null,
       results: null,
     });
+    // Every goal of the site type, for set_playbook_goal: the recommended one among them.
+    const goals = (read as { goals: { key: string; name: string }[] }).goals;
+    expect(goals.map((goal) => goal.key)).toContain('rival');
+    expect(goals.every((goal) => goal.name.length > 0)).toBe(true);
+  });
+
+  it('names a step or a goal for a card, and nothing for a key it lacks', async () => {
+    const { playbookWord } = await import('./playbook-reads');
+    expect(playbookWord('options', 'rival')).toEqual(expect.any(String));
+    expect(playbookWord('steps', 'google')).toEqual(expect.any(String));
+    expect(playbookWord('steps', 'nope')).toBeNull();
   });
 
   it('reads nothing for a brand the caller can’t see', async () => {

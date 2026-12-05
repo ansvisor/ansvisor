@@ -4805,6 +4805,9 @@
       "name": "Read the playbook",
       "step": "Read the playbook"
     },
+    "playbookGoal": { "name": "Set the playbook goal", "step": "Set the playbook goal" },
+    "playbookAssign": { "name": "Assign playbook steps", "step": "Assigned a playbook step" },
+    "playbookSkip": { "name": "Skip playbook steps", "step": "Changed a playbook step" },
     "today": { "name": "Read Today", "step": "Read Today" },
     "myAgents": { "name": "Read your agents", "step": "Read your agents" },
     "agentRuns": { "name": "Read an agent's runs", "step": "Read agent runs" },
@@ -7440,6 +7443,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Set the playbook goal to “{goal}”",
+      "playbookAssign": "{assigned, select, yes {Assigned} other {Took back}} the playbook step “{step}”",
+      "playbookSkip": "{skipped, select, yes {Skipped} other {Brought back}} the playbook step “{step}”",
       "saveDraft": "Saved the draft “{title}”",
       "saveDraftUndo": "Moved the draft “{title}” to the archive",
       "opportunityStatus": "{status, select, dismissed {Dismissed} other {Marked reviewed}} the opportunity “{title}”",

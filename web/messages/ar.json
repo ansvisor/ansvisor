@@ -5078,6 +5078,9 @@
       "name": "قراءة Playbook",
       "step": "قراءة Playbook"
     },
+    "playbookGoal": { "name": "تحديد هدف Playbook", "step": "تم تحديد هدف Playbook" },
+    "playbookAssign": { "name": "إسناد خطوات Playbook", "step": "تم إسناد خطوة Playbook" },
+    "playbookSkip": { "name": "تخطي خطوات Playbook", "step": "تم تغيير خطوة Playbook" },
     "today": {
       "name": "قراءة اليوم",
       "step": "تمت قراءة اليوم"
@@ -7786,6 +7789,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "تم تحديد هدف Playbook إلى «{goal}»",
+      "playbookAssign": "{assigned, select, yes {تم إسناد} other {تم سحب}} خطوة Playbook «{step}»",
+      "playbookSkip": "{skipped, select, yes {تم تخطي} other {تمت إعادة}} خطوة Playbook «{step}»",
       "saveDraft": "حُفظت المسودة \"{title}\"",
       "saveDraftUndo": "نُقلت المسودة \"{title}\" إلى الأرشيف",
       "opportunityStatus": "{status, select, dismissed {تجاهل} other {تمت المراجعة لـ}} الفرصة \"{title}\"",

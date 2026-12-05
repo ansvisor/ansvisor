@@ -5093,6 +5093,9 @@
       "name": "Playbook lezen",
       "step": "Playbook lezen"
     },
+    "playbookGoal": { "name": "Playbook-doel instellen", "step": "Playbook-doel ingesteld" },
+    "playbookAssign": { "name": "Playbook-stappen toewijzen", "step": "Playbook-stap toegewezen" },
+    "playbookSkip": { "name": "Playbook-stappen overslaan", "step": "Playbook-stap gewijzigd" },
     "today": {
       "name": "Vandaag lezen",
       "step": "Vandaag gelezen"
@@ -7801,6 +7804,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook-doel ingesteld op ‘{goal}’",
+      "playbookAssign": "Playbook-stap ‘{step}’ {assigned, select, yes {toegewezen} other {teruggenomen}}",
+      "playbookSkip": "Playbook-stap ‘{step}’ {skipped, select, yes {overgeslagen} other {teruggezet}}",
       "saveDraft": "Concept “{title}” opgeslagen",
       "saveDraftUndo": "Concept “{title}” verplaatst naar het archief",
       "opportunityStatus": "Kans “{title}” {status, select, dismissed {afgewezen} other {gemarkeerd als beoordeeld}}",
