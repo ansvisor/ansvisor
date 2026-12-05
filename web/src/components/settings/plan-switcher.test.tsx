@@ -387,15 +387,15 @@ describe('the billing period', () => {
     expect(growth.textContent).toContain('$2,390/yr');
   });
 
-  it('marks the period shown, filled dark, and only that one', async () => {
+  it('marks the period shown, in the menu’s cream, and only that one', async () => {
     await render('starter', { status: 'trialing' });
     const pressed = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')]
         .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => [b.textContent, b.classList.contains('bg-primary')]);
+        .map((b) => [b.textContent, b.classList.contains('bg-sidebar-accent')]);
     const filled = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')].filter((b) =>
-        b.classList.contains('bg-primary'),
+        b.classList.contains('bg-sidebar-accent'),
       );
 
     expect(pressed()).toEqual([['Monthly', true]]);
@@ -699,7 +699,7 @@ describe('choosing a plan once the old one has ended', () => {
     });
   });
 
-  it('marks the chosen way to start, filled dark, and only that one', async () => {
+  it('marks the chosen way to start, in the menu’s cream, and only that one', async () => {
     await render('starter', { status: 'incomplete', trialOffered: true });
     const choices = () => [...container.querySelectorAll<HTMLButtonElement>('[data-choice]')];
     const chosen = () =>
@@ -708,7 +708,7 @@ describe('choosing a plan once the old one has ended', () => {
         .map((b) => b.dataset.choice);
     const filled = () =>
       choices()
-        .filter((b) => b.classList.contains('bg-primary'))
+        .filter((b) => b.classList.contains('bg-sidebar-accent'))
         .map((b) => b.dataset.choice);
 
     // Monthly at first, where the first-month offer is; no demo, which is onboarding's.
@@ -717,7 +717,7 @@ describe('choosing a plan once the old one has ended', () => {
     expect(chosen()).toEqual(['month']);
     expect(filled()).toEqual(['month']);
     expect(container.querySelector('[data-choice="month"]')!.className).toContain(
-      'text-primary-foreground',
+      'text-foreground',
     );
 
     for (const choice of ['trial', 'year'] as const) {
