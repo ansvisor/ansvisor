@@ -126,7 +126,8 @@ export function MobileNav() {
     setMounted(true);
   }, []);
 
-  const logoSrc = mounted && resolvedTheme === 'dark' ? '/logo_dark.svg' : '/logo_light.svg';
+  const logoSrc =
+    mounted && resolvedTheme === 'dark' ? '/logo_dark_gold.svg' : '/logo_light_gold.svg';
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
