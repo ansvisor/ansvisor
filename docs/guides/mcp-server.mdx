@@ -461,6 +461,9 @@ The Shelf, Readiness and What AI says need a plan with Product Visibility (Growt
 | --- | --- | --- |
 | `list_actions` | Recommended actions for a brand with priority (0–100 score, level and reasons), status, impact, assignee, due date, and task progress. Highest priority first; `sort: "updated"` lists the most recently updated first. With `codes` (up to 10, such as `AC-12`, `AC 12` or `#12`) it reads those actions instead, in any status, each with whether the code is its code or its previous code, and lists the codes the brand doesn't have in `not_found` (codes are per brand). | |
 | `get_playbook` | The brand's 14-day playbook (Action Center › Playbook): the goal (or the recommended one before a goal is picked), the day, steps done, the next step, and each phase's steps with their state, each with a link to it. Steps tick themselves from the brand's data. | |
+| `set_playbook_goal` | Start the playbook on a goal, or change its goal, as the page's goal picker does: a key from `get_playbook`'s `goals`. A change keeps the day and the steps done. | **yes** (admin, manager) |
+| `assign_playbook_step` | Give a playbook step to a person who can see the brand, or take it back (`assignee_id: null`). | **yes** (admin, manager) |
+| `skip_playbook_step` | Skip a playbook step the brand doesn't need (it counts as done), or bring it back (`skipped: false`). | **yes** (admin, manager) |
 | `get_action` | One action in full: priority, payload, `affected` (its prompts by `id` and `text`, pages, competitors and topics, as the Affected tab lists them), triggering signals, tasks (`mode`, `permission`), event trail, and once closed `net_of_control` and `dismiss_reason`. `format: "markdown"` or `"csv"` returns it as the dashboard's **Copy Data** and **Export CSV** write it instead. | |
 | `list_signals` | Detected changes (visibility, citations, traffic), each with `where` (prompt, topic, platforms, locations, domain, competitor), `change` (labelled figures with unit and period), `evidence` (detection dates, app links) and `used_by_actions`. With `codes` (up to 10, such as `S-07`, `S 7` or `#7`) or `ids` it reads those signals instead, in every status and date, and lists the codes the brand doesn't have in `not_found` (codes are per brand). | |
 | `list_action_history` | Closed actions with measured outcomes and before/after validation results, each with `net_of_control` (its change net of the brand's prompts it didn't touch, so a market-wide swing doesn't read as its effect) and `dismiss_reason` (`not_relevant`, `already_done`, `wrong_data` or `not_now`). | |
@@ -518,6 +521,9 @@ The writes, each with its hints and the reason for them. **Destructive** is
 | `mark_content_draft_published` | no | yes | no | Records the address a page went live at. Marking it again at a new address moves it. |
 | `approve_task_review` | no | no | no | Adds the reviewed task to its action's task list. |
 | `dismiss_task_review` | yes | yes | no | A dismissed review never reaches its action and can't be brought back. |
+| `set_playbook_goal` | no | yes | no | Starts the Playbook on a goal or changes it. Setting the same goal again changes nothing, and a change keeps the day and the steps done. |
+| `assign_playbook_step` | no | yes | no | Gives a step to a person, or takes it back. The same call again changes nothing. |
+| `skip_playbook_step` | no | yes | no | Skips a step or brings it back; the same tool undoes it. |
 
 New tools may ship between releases — see `server.ts` and the [project roadmap](https://github.com/ansvisor/ansvisor#whats-next).
 

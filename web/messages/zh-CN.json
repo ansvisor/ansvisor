@@ -5041,6 +5041,9 @@
       "name": "读取 Playbook",
       "step": "读取 Playbook"
     },
+    "playbookGoal": { "name": "设置 Playbook 目标", "step": "已设置 Playbook 目标" },
+    "playbookAssign": { "name": "分配 Playbook 步骤", "step": "已分配 Playbook 步骤" },
+    "playbookSkip": { "name": "跳过 Playbook 步骤", "step": "已更改 Playbook 步骤" },
     "today": {
       "name": "读取今日概览",
       "step": "已读取今日概览"
@@ -7749,6 +7752,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "已将 Playbook 目标设为“{goal}”",
+      "playbookAssign": "已{assigned, select, yes {分配} other {收回}} Playbook 步骤“{step}”",
+      "playbookSkip": "已{skipped, select, yes {跳过} other {恢复}} Playbook 步骤“{step}”",
       "saveDraft": "已保存草稿“{title}”",
       "saveDraftUndo": "已将草稿“{title}”移至归档",
       "opportunityStatus": "已将机会“{title}”{status, select, dismissed {忽略} other {标记为已查看}}",
