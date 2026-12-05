@@ -4,7 +4,7 @@ route: /dashboard/settings/api-keys
 keywords: [mcp, rate limit, too many requests, mcp server, connect ai apps, api key, claude, chatgpt, cursor, codex, connect assistant, connected apps, sign in, action code, signal code, ai revenue, conversions]
 synonyms: [model context protocol, use ansvisor in claude, use ansvisor in chatgpt, ai assistant integration, connector, oauth, app sign-in, disconnect app]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-05
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -64,7 +64,7 @@ Ask in plain words, for example:
 - "What is signal S-07?" or "Is example.com cited?" The assistant reads what you name directly, not from a page of a list.
 - "Which pages and AI assistants bring us customers and revenue?"
 
-The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data, such as accepting a suggested prompt, writing a content draft or recording a task's progress. Assistants are told to make a change only when you ask for it.
+The assistant can read visibility, mentions, citations, prompts, AI traffic, saved reports, content, Site Audits, product visibility and the Action Center. Some requests change data, such as adding a topic, competitors or a suggested prompt, pausing prompts, or writing a content draft. Assistants change data only when you ask.
 
 ## What your plan includes
 
@@ -76,7 +76,7 @@ Changes, runs and anything that uses credits, such as accepting a suggestion, wr
 
 A key acts as the person who created it, and an app you connected by signing in acts as you. Both have that person's role and brands, read again on every request, so a change to their access counts from the next one. Reading, drafts and suggestions in the Content Editor, Site Audits, task progress and an opportunity's progress are open to every role.
 
-Adding prompts or topics, reviewing tasks, dismissing, and work that costs AI, such as content briefs and Improve actions, are for admins and managers. Dismissing a prompt suggestion is open to analysts too. Anything a role can't do is refused before it changes anything.
+Adding prompts, topics or competitors, renaming topics, removing competitors, pausing prompts, reviewing tasks, dismissing, and work that costs AI, such as content briefs and Improve actions, are for admins and managers. Dismissing a prompt suggestion is open to analysts too. Anything a role can't do is refused before it changes anything.
 
 An app you let only read is told "This connection can only read" when it tries a change. Connect it again with **Make changes you ask for** ticked.
 

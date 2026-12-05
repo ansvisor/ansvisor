@@ -32,7 +32,7 @@ export const TOPIC_TOOLS = [
     costClass: 'C0',
     labelKey: 'newTopic',
     route: '/dashboard/prompts/topics',
-    mcpTool: null,
+    mcpTool: 'add_topic',
     specRow: '25',
     inputSchema: z.object({
       brand_id: contentUuid.describe('Brand id, from list_brands.'),
@@ -54,7 +54,7 @@ export const TOPIC_TOOLS = [
     costClass: 'C0',
     labelKey: 'topicName',
     route: '/dashboard/prompts/topics',
-    mcpTool: null,
+    mcpTool: 'rename_topic',
     specRow: '25',
     inputSchema: z.object({
       topic_id: contentUuid.describe("The topic's id, from list_topics."),

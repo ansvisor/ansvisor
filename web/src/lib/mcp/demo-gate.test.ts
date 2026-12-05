@@ -91,6 +91,14 @@ const ON_DEMO: Record<string, Record<string, unknown>> = {
   set_playbook_goal: { brand_id: 'demo-brand', goal: 'compare' },
   assign_playbook_step: { brand_id: 'demo-brand', step: 'google', assignee_id: null },
   skip_playbook_step: { brand_id: 'demo-brand', step: 'google', skipped: true },
+  add_topic: { brand_id: 'demo-brand', name: 'Pricing' },
+  rename_topic: { topic_id: 'topic-1', name: 'Pricing and plans' },
+  add_competitors: {
+    brand_id: 'demo-brand',
+    competitors: [{ name: 'Rival', domain: 'rival.example' }],
+  },
+  remove_competitor: { brand_id: 'demo-brand', competitor_id: 'competitor-1' },
+  pause_prompts: { brand_id: 'demo-brand', prompt_ids: ['prompt-1'] },
 };
 
 /** The handlers the SDK calls once a call's arguments are checked. */
@@ -118,6 +126,7 @@ beforeEach(() => {
       'other-demo': { organization_id: 'org-2', is_demo: true, demo_hidden_at: null },
     },
     topic_suggestions: { 'topic-suggestion-1': { brand_id: 'demo-brand' } },
+    topics: { 'topic-1': { brand_id: 'demo-brand' } },
     prompt_suggestions: { 'prompt-suggestion-1': { brand_id: 'demo-brand' } },
     content_opportunities: { 'opportunity-1': { brand_id: 'demo-brand' } },
     action_tasks: { 'task-1': { action_id: 'action-1' } },

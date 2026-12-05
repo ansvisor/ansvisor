@@ -83,6 +83,11 @@ export const WRITE_TOOL_BRANDS: Record<string, BrandOf> = {
   set_playbook_goal: async (args) => idIn(args, 'brand_id'),
   assign_playbook_step: async (args) => idIn(args, 'brand_id'),
   skip_playbook_step: async (args) => idIn(args, 'brand_id'),
+  add_topic: async (args) => idIn(args, 'brand_id'),
+  rename_topic: brandOfRow('topics', 'topic_id'),
+  add_competitors: async (args) => idIn(args, 'brand_id'),
+  remove_competitor: async (args) => idIn(args, 'brand_id'),
+  pause_prompts: async (args) => idIn(args, 'brand_id'),
 };
 
 /**
