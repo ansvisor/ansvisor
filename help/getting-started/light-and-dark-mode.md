@@ -1,7 +1,7 @@
 ---
 title: Switch between light and dark mode
 route: /dashboard
-keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut]
+keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
 synonyms: [change colors, warm colors, cream background, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
 plan: all
 updated: 2026-12-05
@@ -32,6 +32,10 @@ Brand and competitor logos sit on white in both modes, so a black or see-through
 ## Number cards
 
 Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it. The page's main number, such as **Visibility** on Visibility or **Site score** on Audit, has a soft warm light in its card's corner; its colour doesn't change.
+
+## Dialogs
+
+Every dialog has the same shape: a title, one sentence on what happens, and **Cancel** with one main button at the bottom right. A dialog for a decision that matters, such as **Mark published** or choosing a plan, also has a small gold line above its title, a soft warm light in its corner and a shining main button.
 
 ## Switch the mode
 

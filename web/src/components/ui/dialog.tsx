@@ -40,21 +40,33 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  important = false,
   ...props
 }: DialogPrimitive.Popup.Props & {
   showCloseButton?: boolean;
+  /** An important decision (publish, upgrade): a soft gold glow in the top corner. */
+  important?: boolean;
 }) {
   return (
     <DialogPortal>
       <DialogOverlay />
       <DialogPrimitive.Popup
         data-slot="dialog-content"
+        data-important={important || undefined}
         className={cn(
           'fixed top-1/2 left-1/2 z-50 grid w-full grid-cols-[minmax(0,1fr)] max-w-[calc(100%-2rem)] sm:max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-card p-4 text-sm ring-1 ring-foreground/10 duration-100 outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
+          important && 'overflow-hidden',
           className,
         )}
         {...props}
       >
+        {important && (
+          <span
+            aria-hidden
+            data-slot="dialog-glow"
+            className="pointer-events-none absolute -end-[70px] -top-[70px] -z-10 size-[200px] rounded-full bg-[radial-gradient(circle,var(--gold-glow),transparent_65%)]"
+          />
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -101,6 +113,23 @@ function DialogFooter({
   );
 }
 
+/** A small gold line above an important dialog's title, such as "Goes live". */
+function DialogEyebrow({ className, children, ...props }: React.ComponentProps<'p'>) {
+  return (
+    <p
+      data-slot="dialog-eyebrow"
+      className={cn(
+        'flex items-center gap-1.5 text-xs font-medium text-gold-foreground',
+        className,
+      )}
+      {...props}
+    >
+      <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-gold" />
+      {children}
+    </p>
+  );
+}
+
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
@@ -129,6 +158,7 @@ export {
   DialogClose,
   DialogContent,
   DialogDescription,
+  DialogEyebrow,
   DialogFooter,
   DialogHeader,
   DialogOverlay,
