@@ -17,6 +17,11 @@ import { getGettingStartedFacts } from '@/lib/actions/getting-started';
 import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
 import { allPlaybookKeys, optionFor, type PlaybookPage } from '@/lib/playbooks/definitions';
 import {
+  recommendOption,
+  type PlaybookRecommendation,
+  type PromptDemand,
+} from '@/lib/playbooks/recommend';
+import {
   buildPlaybook,
   type PlaybookFacts,
   type PlaybookRecord,
@@ -194,19 +199,52 @@ async function readFacts(
   };
 }
 
+/** Most prompt_volumes rows read for the recommendation: a brand's active prompts in each of their locations. */
+const DEMAND_ROWS = 5000;
+
+/** The intent and AI searches of the brand's active prompts, for the recommendation. */
+async function readDemand(supabase: Client, brandId: string): Promise<PromptDemand[]> {
+  const result = await supabase
+    .from('prompt_volumes')
+    .select('intent, est_ai_volume, prompts!inner(is_active, prompt_sets!inner(brand_id))')
+    .eq('prompts.prompt_sets.brand_id', brandId)
+    .eq('prompts.is_active', true)
+    .limit(DEMAND_ROWS);
+  return (ok('the prompt demand', result) ?? []).map((row) => ({
+    intent: row.intent,
+    volume: row.est_ai_volume,
+  }));
+}
+
+/** The brand's playbook and the goal Ansvisor recommends for it. */
+export type PlaybookView = PlaybookStatus & { recommendation: PlaybookRecommendation };
+
 /**
- * The brand's playbook: the one started, or its type's first option before
- * one is (the chooser recommends from the data, lib/playbooks). Null for a
- * brand the caller can't see.
+ * The brand's playbook: the one started, or the recommended option before
+ * one is (lib/playbooks/recommend.ts, from its prompts' intents). Null for
+ * a brand the caller can't see.
  */
-export async function getPlaybook(brandId: string): Promise<PlaybookStatus | null> {
+export async function getPlaybook(brandId: string): Promise<PlaybookView | null> {
   const supabase = await dbClient();
   const brand = await readBrand(supabase, brandId);
   if (!brand) return null;
-  const { record, records } = await readRecord(supabase, brandId);
+  const [{ record, records }, demand] = await Promise.all([
+    readRecord(supabase, brandId),
+    readDemand(supabase, brandId),
+  ]);
   const facts = await readFacts(supabase, brandId, brand, record);
   if (!facts) return null;
-  return buildPlaybook({ type: brand.type, record, facts, steps: records });
+  const recommendation = recommendOption(brand.type, demand);
+  return {
+    ...buildPlaybook({
+      type: brand.type,
+      record,
+      facts,
+      steps: records,
+      shown: recommendation.option,
+    }),
+    recommendation,
+  };
 }
 
 export type PlaybookWriteResult =

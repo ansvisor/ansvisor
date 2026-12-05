@@ -245,3 +245,12 @@ export function buildPlaybook(input: {
     next,
   };
 }
+
+/**
+ * The first wins are complete: the Action Center opens on Today from then
+ * on, on the playbook until then (owner 2026-12-04).
+ */
+export function winsComplete(playbook: Pick<PlaybookStatus, 'phases'>): boolean {
+  const win = playbook.phases.find((p) => p.phase === 'win');
+  return Boolean(win) && win!.complete === win!.steps.length;
+}

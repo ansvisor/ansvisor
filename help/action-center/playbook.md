@@ -1,7 +1,7 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, road map, roadmap, 14 days, goal, setup, first wins, next step, skip a step]
+keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan]
 plan: all
 updated: 2026-12-04
@@ -11,11 +11,15 @@ app_version: 0.3.0
 approved: false
 sources: [docs/guides/action-center.mdx]
 ---
-**Playbook** is the first tab of the **Action Center**: a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand.
+**Playbook** is the first tab of the **Action Center**, and where it opens until your first wins are done (then it opens on **Today**): a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand.
+
+## Choosing a goal
+
+Before the playbook starts, it shows your site type's three goals. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
 
 ## The goal card
 
-At the top: the goal, what it measures, how many steps are done and the next step to do, with **Go to the next step**. Before the playbook starts, your site type's first goal shows; admins and managers press **Start this playbook** to count the work from today, and the card then shows the day of the 14.
+Once started: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**. Admins and managers can **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
 
 ## The four phases
 

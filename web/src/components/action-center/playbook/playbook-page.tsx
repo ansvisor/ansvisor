@@ -15,19 +15,22 @@ import {
   markPlaybookStepOpened,
   skipPlaybookStep,
   startPlaybook,
+  type PlaybookView,
 } from '@/lib/actions/playbooks';
-import type { PlaybookPhaseStatus, PlaybookStatus } from '@/lib/playbooks/state';
+import { playbookFor } from '@/lib/playbooks/definitions';
+import type { PlaybookPhaseStatus } from '@/lib/playbooks/state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { ActionCenterHeader } from '../action-center-header';
 import { ActionCenterTabs } from '../action-center-tabs';
+import { PlaybookChooser, RecommendationReason } from './playbook-chooser';
 import { PlaybookStepRow } from './playbook-step';
 
 type Load =
   | { status: 'loading' }
   | { status: 'failed' }
-  | { status: 'ready'; brandId: string; playbook: PlaybookStatus | null };
+  | { status: 'ready'; brandId: string; playbook: PlaybookView | null };
 
 /** Scroll to a step or phase and mark it for a moment. */
 function goTo(id: string) {
@@ -41,12 +44,15 @@ function goTo(id: string) {
 
 /**
  * Action Center › Playbook, the first tab (owner 2026-12-04): the brand's
- * 14-day road map for its site type's goal. The goal card (the option, its
- * goal, steps done and the next step), the four phases, then each phase's
- * steps, worked out from the brand's data (lib/playbooks/state.ts) so none
- * is ticked by hand. Before it starts, the type's first option shows and
- * Start counts the work from today. Every step's buttons open the page that
- * does the work; admins and managers skip a step or bring it back.
+ * 14-day road map for its site type's goal. Before it starts, the chooser:
+ * the type's three goals, the one its data recommends first
+ * (lib/playbooks/recommend.ts), each started from its card, with the
+ * recommended goal's steps under it. Once started, the goal card (the goal,
+ * steps done, the next step and the other goals to change to, the steps
+ * done kept), the four phases, then each phase's steps, worked out from the
+ * brand's data (lib/playbooks/state.ts) so none is ticked by hand. Every
+ * step's buttons open the page that does the work; admins and managers
+ * start, change the goal, and skip a step or bring it back.
  */
 export function PlaybookPage() {
   const t = useTranslations('playbooks');
@@ -107,13 +113,14 @@ export function PlaybookPage() {
     }
   };
 
-  const start = () =>
+  // Starting, or changing the goal of one started: the steps done stay (startPlaybook).
+  const start = (option: string) =>
     playbook &&
     brandId &&
     void write(
-      () => startPlaybook(brandId, playbook.option.key),
-      t('page.started'),
-      t('page.startFailed'),
+      () => startPlaybook(brandId, option),
+      playbook.started ? t('page.goalChanged') : t('page.started'),
+      playbook.started ? t('page.changeFailed') : t('page.startFailed'),
     );
 
   return (
@@ -135,13 +142,24 @@ export function PlaybookPage() {
         <p className="text-sm text-muted-foreground">{t('page.loadFailed')}</p>
       ) : (
         <div className="space-y-4" data-playbook={playbook.option.key}>
-          <GoalCard
-            playbook={playbook}
-            brandName={brandName ?? null}
-            canStart={canManage && !playbook.started}
-            busy={busy}
-            onStart={start}
-          />
+          {playbook.started ? (
+            <GoalCard
+              playbook={playbook}
+              brandName={brandName ?? null}
+              canChange={canManage}
+              busy={busy}
+              onChange={start}
+            />
+          ) : (
+            <PlaybookChooser
+              type={playbook.type}
+              brandName={brandName ?? null}
+              recommendation={playbook.recommendation}
+              canStart={canManage}
+              busy={busy}
+              onStart={start}
+            />
+          )}
           <PhaseStrip phases={playbook.phases} />
           {playbook.phases.map((phase, index) => (
             <PhaseSection
@@ -175,15 +193,15 @@ export function PlaybookPage() {
 function GoalCard({
   playbook,
   brandName,
-  canStart,
+  canChange,
   busy,
-  onStart,
+  onChange,
 }: {
-  playbook: PlaybookStatus;
+  playbook: PlaybookView;
   brandName: string | null;
-  canStart: boolean;
+  canChange: boolean;
   busy: boolean;
-  onStart: () => void;
+  onChange: (option: string) => void;
 }) {
   const t = useTranslations('playbooks');
   const { option, next, complete, total } = playbook;
@@ -206,17 +224,56 @@ function GoalCard({
           {t(`options.${option.key}.about`)}
         </p>
         <p className="text-sm font-medium">{t(`goals.${option.goal}`)}</p>
-        {playbook.started && playbook.day !== null ? (
+        {playbook.day !== null && (
           <p className="text-xs text-muted-foreground" data-playbook-day>
             {t('page.day', { day: Math.min(playbook.day, 14) })}
           </p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <p className="text-xs text-muted-foreground">{t('page.notStarted')}</p>
-            {canStart && (
-              <Button size="sm" disabled={busy} onClick={onStart} data-playbook-start>
-                {t('page.start')}
-              </Button>
+        )}
+        {canChange && (
+          <div className="space-y-1.5 pt-2">
+            <p className="text-xs text-muted-foreground">{t('page.changeGoal')}</p>
+            <div
+              role="group"
+              aria-label={t('page.changeGoal')}
+              className="flex flex-wrap gap-2"
+              data-goal-options
+            >
+              {playbookFor(playbook.type).options.map((o) => {
+                const current = o.key === option.key;
+                const recommended = o.key === playbook.recommendation.option;
+                return (
+                  <button
+                    key={o.key}
+                    type="button"
+                    aria-pressed={current}
+                    disabled={busy || current}
+                    onClick={() => onChange(o.key)}
+                    data-goal-option={o.key}
+                    title={recommended ? undefined : t('page.keptHint')}
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm',
+                      current
+                        ? 'border-primary bg-primary/10 font-medium'
+                        : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                    )}
+                  >
+                    {t(`options.${o.key}.name`)}
+                    {recommended && (
+                      <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                        {t('page.recommended')}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+            {option.key !== playbook.recommendation.option && (
+              <p className="text-xs text-muted-foreground" data-reason>
+                {t('page.recommendedBecause', {
+                  goal: t(`options.${playbook.recommendation.option}.name`),
+                })}{' '}
+                <RecommendationReason recommendation={playbook.recommendation} />
+              </p>
             )}
           </div>
         )}

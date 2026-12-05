@@ -79,13 +79,23 @@ const facts = (over: Partial<PlaybookFacts> = {}): PlaybookFacts => ({
   agentRuns: 0,
   ...over,
 });
-const record = (day14Ago = false): PlaybookRecord => ({
-  option: 'shelf',
+const record = (option = 'shelf', day14Ago = false): PlaybookRecord => ({
+  option,
   startedAt: day14Ago ? '2026-11-20T09:00:00Z' : '2026-12-04T09:00:00Z',
   baseline: { prompts: 40 },
 });
-const playbook = (rec: PlaybookRecord | null = null, over: Partial<PlaybookFacts> = {}) =>
-  buildPlaybook({ type: 'ecommerce', record: rec, facts: facts(over), steps: {}, now: NOW });
+const RECOMMENDED = { option: 'rival', share: 0.42 };
+const playbook = (rec: PlaybookRecord | null = null, over: Partial<PlaybookFacts> = {}) => ({
+  ...buildPlaybook({
+    type: 'ecommerce',
+    record: rec,
+    facts: facts(over),
+    steps: {},
+    shown: RECOMMENDED.option,
+    now: NOW,
+  }),
+  recommendation: RECOMMENDED,
+});
 
 let container: HTMLDivElement;
 let root: Root;
@@ -131,12 +141,41 @@ const click = async (el: Element | null) => {
 };
 
 describe('PlaybookPage', () => {
-  it('shows the goal, the phases and each step as the data has it, before a start', async () => {
+  it('offers the three goals before a start, the recommended one first with its reason', async () => {
     actions.getPlaybook.mockResolvedValue(playbook());
     await render();
     expect(actions.getPlaybook).toHaveBeenCalledWith('b1');
-    expect(q('#playbook-goal-title')?.textContent).toBe('Get onto AI shopping shelves');
+    expect(q('#playbook-choose-title')?.textContent).toBe('A 14-day road map for Brewline Coffee');
     expect(container.textContent).toContain('Playbook · Online store · Brewline Coffee');
+    const cards = [...container.querySelectorAll('[data-option]')];
+    expect(cards.map((c) => c.getAttribute('data-option'))).toEqual(['rival', 'shelf', 'category']);
+    expect(cards[0].textContent).toContain('Recommended');
+    expect(cards[0].querySelector('[data-reason]')?.textContent).toBe(
+      '42% of the AI searches behind your prompts compare brands.',
+    );
+    expect(cards[1].textContent).toContain('Alternative');
+    expect(cards[1].querySelector('[data-reason]')).toBeNull();
+    // Each card lists its goal's first wins.
+    expect(cards[1].textContent).toContain('Rework five product pages for AI');
+    // No goal card before a start.
+    expect(q('#playbook-goal-title')).toBeNull();
+  });
+
+  it('says when the data didn’t pick the goal yet', async () => {
+    actions.getPlaybook.mockResolvedValue({
+      ...playbook(),
+      recommendation: { option: 'rival', share: null },
+    });
+    await render();
+    expect(q('[data-option="rival"] [data-reason]')?.textContent).toBe(
+      "Our pick to start with. Once your prompts' search data is in, we recommend from it.",
+    );
+  });
+
+  it('shows the phases and each step as the data has it', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(q('#playbook-goal-title')?.textContent).toBe('Get onto AI shopping shelves');
     expect(container.textContent).toContain('2 of 14 steps done');
     expect(q('[data-playbook-next]')?.textContent).toBe(
       'Connect Search Console and Google Analytics',
@@ -156,7 +195,7 @@ describe('PlaybookPage', () => {
   });
 
   it('opens the page doing the work from every button, the main one first', async () => {
-    actions.getPlaybook.mockResolvedValue(playbook());
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     const google = step('google')!.querySelector('[data-action="connect_google"]')!;
     expect(google.getAttribute('href')).toBe('/dashboard/settings/integrations');
@@ -172,7 +211,7 @@ describe('PlaybookPage', () => {
 
   it('sends an agent step to the plans when agents are off the plan', async () => {
     agents = false;
-    actions.getPlaybook.mockResolvedValue(playbook());
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     const agent = step('shelf_agent')!.querySelector('[data-action="agent"]')!;
     expect(agent.getAttribute('href')).toBe('/dashboard/settings/billing');
@@ -189,27 +228,49 @@ describe('PlaybookPage', () => {
     expect(step('feed')?.getAttribute('data-state')).toBe('done');
   });
 
-  it('starts the playbook for admins and managers, then reads it again', async () => {
-    actions.getPlaybook.mockResolvedValueOnce(playbook()).mockResolvedValueOnce(playbook(record()));
+  it('starts with the goal picked, for admins and managers, then reads it again', async () => {
+    actions.getPlaybook
+      .mockResolvedValueOnce(playbook())
+      .mockResolvedValueOnce(playbook(record('category')));
     await render();
-    await click(q('[data-playbook-start]'));
-    expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'shelf');
+    await click(q('[data-start="category"]'));
+    expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'category');
     expect(toast.success).toHaveBeenCalledWith('Playbook started');
     expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
     expect(q('[data-playbook-day]')?.textContent).toBe('Day 7 of 14');
+    expect(q('#playbook-goal-title')?.textContent).toBe('Win the category questions');
   });
 
-  it('lets other members follow the steps, with no start or skip', async () => {
+  it('changes the goal of a started playbook, keeping the steps done', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const options = [...container.querySelectorAll('[data-goal-option]')];
+    expect(options.map((o) => o.getAttribute('aria-pressed'))).toEqual(['true', 'false', 'false']);
+    expect(q('[data-goal-option="rival"]')?.textContent).toContain('Recommended');
+    // Not on the recommended goal: why it's recommended.
+    expect(q('[data-goal-options] ~ [data-reason]')?.textContent).toBe(
+      'We recommend "Beat your rival": 42% of the AI searches behind your prompts compare brands.',
+    );
+    await click(q('[data-goal-option="rival"]'));
+    expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
+    expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");
+  });
+
+  it('lets other members follow the steps, with no start, goal change or skip', async () => {
     canManage = false;
     actions.getPlaybook.mockResolvedValue(playbook());
     await render();
-    expect(q('[data-playbook-start]')).toBeNull();
+    expect(q('[data-start]')).toBeNull();
+    expect(container.textContent).toContain('An admin or manager starts the playbook.');
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(q('[data-goal-options]')).toBeNull();
     expect(container.textContent).not.toContain('Skip for now');
     expect(step('google')!.querySelector('[data-action="connect_google"]')).not.toBeNull();
   });
 
   it('skips a step and says so when it can’t', async () => {
-    actions.getPlaybook.mockResolvedValue(playbook(record()));
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     actions.skipPlaybookStep.mockResolvedValueOnce({ ok: false });
     await render();
     const skip = [...step('google')!.querySelectorAll('button')].find(
@@ -221,7 +282,7 @@ describe('PlaybookPage', () => {
   });
 
   it('marks the day-14 report opened from its step, and no other step', async () => {
-    actions.getPlaybook.mockResolvedValue(playbook(record(true)));
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf', true)));
     await render();
     await click(step('google')!.querySelector('[data-action="connect_google"]'));
     expect(actions.markPlaybookStepOpened).not.toHaveBeenCalled();
@@ -235,6 +296,6 @@ describe('PlaybookPage', () => {
     await render();
     expect(q('[data-playbook="failed"]')?.textContent).toContain("The playbook couldn't be read.");
     await click(q('[data-playbook="failed"] button'));
-    expect(q('#playbook-goal-title')).not.toBeNull();
+    expect(q('#playbook-choose-title')).not.toBeNull();
   });
 });
