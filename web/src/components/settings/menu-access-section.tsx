@@ -58,6 +58,7 @@ import { MenuManagersCard, MenuPeopleCard } from '@/components/settings/menu-acc
 import { InfoTip } from '@/components/settings/info-tip';
 import { ROLE_CHECKBOX, RoleDot } from '@/components/settings/role-dot';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 const MENU_ROLES: MenuRole[] = ['manager', 'analyst', 'agency_partner'];
 
@@ -542,7 +543,7 @@ export function MenuPreview({
       <div
         role="group"
         aria-label={t('preview.as')}
-        className="flex flex-wrap gap-0.5 rounded-lg border bg-muted/40 p-0.5"
+        className="flex flex-wrap gap-0.5 rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
       >
         {MENU_ROLES.map((r) => (
           <button
@@ -552,9 +553,7 @@ export function MenuPreview({
             onClick={() => setRole(r)}
             className={cn(
               'flex-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-none',
-              role === r
-                ? 'bg-background text-foreground shadow-sm'
-                : 'text-muted-foreground hover:text-foreground',
+              role === r ? SEGMENT_ON : SEGMENT_OFF,
             )}
           >
             {tSettings(`team_role_${r}`)}

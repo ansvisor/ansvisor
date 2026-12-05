@@ -37,6 +37,8 @@ import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { auditNextGoal } from '@/lib/audit/next-goal';
+import { GoalCard } from '@/components/ui/goal-card';
 import { useRubricText, type RubricSignalField } from '@/hooks/use-rubric-text';
 import { useAiText } from '@/hooks/use-ai-text';
 import { auditRecommendationField } from '@/lib/i18n/ai-text-client';
@@ -453,6 +455,19 @@ export function AuditReport({
       ? formatMonthDay(audit.previousCreatedAt)
       : null;
 
+  // The next goal under the bars: fix up to three issues of one category, to reach a score.
+  const nextGoal = audit.partial
+    ? null
+    : auditNextGoal(audit.signals, audit.categoryScores, CATEGORY_META, audit.totalScore);
+  const seeTheFixes = (category: string) => {
+    setOnlyIssues(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`audit-category-${category}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
+
   const visibleSignals = (cat: string) =>
     audit.signals.filter(
       (s) => s.category === cat && (!onlyIssues || s.status === 'fail' || s.status === 'warn'),
@@ -574,6 +589,31 @@ export function AuditReport({
               </div>
             );
           })}
+          {nextGoal && (
+            <GoalCard
+              data-slot="audit-next-goal"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
+            >
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className="size-[7px] shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgb(227_182_106/80%)]"
+                />
+                {t('nextGoal', {
+                  count: nextGoal.count,
+                  category: rubric.category(
+                    nextGoal.category,
+                    CATEGORY_META.find((c) => c.key === nextGoal.category)?.label ??
+                      nextGoal.category,
+                  ),
+                  score: nextGoal.reach,
+                })}
+              </p>
+              <Button size="sm" onClick={() => seeTheFixes(nextGoal.category)}>
+                {t('seeTheFixes')}
+              </Button>
+            </GoalCard>
+          )}
         </CardContent>
       </Card>
 
@@ -606,7 +646,7 @@ export function AuditReport({
           const sigs = visibleSignals(cat.key);
           if (sigs.length === 0) return null;
           return (
-            <Card key={cat.key}>
+            <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
                 <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
               </CardHeader>

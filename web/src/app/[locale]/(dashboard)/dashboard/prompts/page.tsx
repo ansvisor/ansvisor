@@ -294,6 +294,7 @@ import { viewerTimeZone } from '@/lib/time-zone';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { PromptsInfo } from './_prompts-guide';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
@@ -4422,7 +4423,7 @@ function AllPromptsTab({
           <div
             role="group"
             aria-label={tLocations('view')}
-            className="inline-flex gap-0.5 rounded-full bg-muted p-0.5"
+            className="inline-flex gap-0.5 rounded-full p-0.5 bg-transparent dark:bg-muted/40"
           >
             {(['table', 'locations'] as const).map((l) => (
               <button
@@ -4435,9 +4436,7 @@ function AllPromptsTab({
                 onFocus={l === 'locations' ? prefetchLocations : undefined}
                 className={cn(
                   'h-7 rounded-full px-3 text-xs transition-colors',
-                  layout === l
-                    ? 'bg-background font-medium text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
+                  layout === l ? SEGMENT_ON + ' font-medium' : SEGMENT_OFF,
                 )}
               >
                 {tLocations(l)}

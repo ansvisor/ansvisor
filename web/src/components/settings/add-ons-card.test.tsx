@@ -190,12 +190,12 @@ describe('for an Admin', () => {
     expect(window.location.hash).toBe('#checkout');
   });
 
-  it('marks the picked tab black in light and white in dark, as the plan tabs (#1806)', async () => {
+  it('marks the picked tab in the menu’s cream, as the plan tabs', async () => {
     await render(addOns());
     const picked = () =>
       buttons()
         .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => [b.textContent, b.classList.contains('bg-primary')]);
+        .map((b) => [b.textContent, b.classList.contains('bg-sidebar-accent')]);
     expect(picked()).toEqual([['AI credits', true]]);
   });
 

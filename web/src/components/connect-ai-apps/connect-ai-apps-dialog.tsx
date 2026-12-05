@@ -41,6 +41,7 @@ import {
   type ConnectApp,
 } from '@/stores/use-connect-ai-apps-store';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * Connect AI apps (MCP), opened from the menu item under Chat: pick an app,
@@ -786,7 +787,7 @@ function AppSteps({
           <div
             role="tablist"
             aria-label="Claude"
-            className="flex gap-1 self-start rounded-lg bg-muted p-1"
+            className="flex gap-1 self-start rounded-lg p-1 bg-transparent dark:bg-muted/40"
           >
             {(['app', 'code'] as const).map((tab) => (
               <button
@@ -797,9 +798,7 @@ function AppSteps({
                 onClick={() => setClaudeTab(tab)}
                 className={cn(
                   'h-8 rounded-md px-3 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-                  claudeTab === tab
-                    ? 'bg-card text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground',
+                  claudeTab === tab ? SEGMENT_ON : SEGMENT_OFF,
                 )}
               >
                 {tab === 'app' ? t('claudeTabApp') : t('claudeTabCode')}

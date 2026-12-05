@@ -67,6 +67,7 @@ import {
   usePlanLines,
   type PlanFeature,
 } from './plan-features';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 interface SubscriptionData {
   planId: string;
@@ -363,7 +364,7 @@ export function PlanSwitcher({
             <div
               role="group"
               aria-label={t('billingPeriod')}
-              className="inline-flex rounded-lg border bg-muted/40 p-0.5"
+              className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40"
             >
               {(['month', 'year'] as const).map((value) => (
                 <button
@@ -374,9 +375,7 @@ export function PlanSwitcher({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors',
                     // Filled, as the start choice above a new plan's cards.
-                    period === value
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground',
+                    period === value ? SEGMENT_ON : SEGMENT_OFF,
                   )}
                 >
                   {value === 'month' ? t('monthly') : t('annual')}

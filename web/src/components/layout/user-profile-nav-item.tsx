@@ -241,7 +241,7 @@ export function UserProfileNavItem({
     <span className="relative shrink-0">
       {/* The initials repeat the name, so screen readers skip them. */}
       <Avatar className="h-8 w-8" aria-hidden>
-        <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+        <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-foreground dark:bg-primary/10 dark:text-primary">
           {initials}
         </AvatarFallback>
       </Avatar>
