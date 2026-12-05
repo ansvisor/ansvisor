@@ -4,7 +4,7 @@ route: /dashboard/citations
 keywords: [citations, cited sources, cited URLs, source types, domains, top sources, export citations, third-party sources]
 synonyms: [which sites AI cites, AI sources, links in AI answers, references in AI answers, cited pages, citations page]
 plan: all
-updated: 2026-12-04
+updated: 2026-12-05
 last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
@@ -26,7 +26,7 @@ The filters are kept in the page's address, so a refresh or a shared link opens 
 
 ## The summary line
 
-Under the filters, one line sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
+Under the filters, one line on a dark card, as on Mentions, sums up the tab: the citations and the tracked results they come from, the cited domains, and the source cited most, with the share of answers that cite it. The domains and the top source follow the source choice, as **Unique Domains** does. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send.
 
 ## Summary cards
 
