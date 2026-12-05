@@ -819,6 +819,8 @@
     "settings": "الإعدادات",
     "analytics": "التحليلات",
     "execution": "التنفيذ",
+    "analyticsHint": "تتبّع · قِس · اكتشف",
+    "executionHint": "نفّذ · حسّن · اربح",
     "playbook": "Playbook",
     "today": "اليوم",
     "actions": "الإجراءات",

@@ -819,6 +819,8 @@
     "settings": "Settings",
     "analytics": "Analytics",
     "execution": "Execution",
+    "analyticsHint": "Track · measure · discover",
+    "executionHint": "Act · improve · win",
     "playbook": "Playbook",
     "today": "Today",
     "actions": "Actions",

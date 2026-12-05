@@ -6345,7 +6345,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -6353,7 +6353,7 @@
         },
         {
           "heading": "One line per area",
-          "text": "The left menu has one line per area, under **Analytics** and **Execution**, and no submenus. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
+          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",

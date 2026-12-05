@@ -829,6 +829,13 @@ describe('Sidebar', () => {
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
       expect(title.tagName).toBe('DIV');
       expect(title.textContent).toBe('Analytics');
+      // Under each title, a quieter line says what the group helps a team do.
+      expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
+        'Track · measure · discover',
+      );
+      expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
+        'Act · improve · win',
+      );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();

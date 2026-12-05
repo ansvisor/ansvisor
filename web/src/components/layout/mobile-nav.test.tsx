@@ -186,6 +186,9 @@ describe('MobileNav', () => {
       expect(mode('workspace')?.getAttribute('aria-current')).toBe('true');
       expect(document.querySelector('nav a[href="/dashboard/chat"]')).toBeNull();
       expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe('Analytics');
+      expect(document.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
+        'Track · measure · discover',
+      );
     });
 
     it('marks Chat as the mode on Chat', async () => {

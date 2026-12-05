@@ -819,6 +819,8 @@
     "settings": "Instellingen",
     "analytics": "Analyses",
     "execution": "Uitvoering",
+    "analyticsHint": "Volgen · meten · ontdekken",
+    "executionHint": "Handelen · verbeteren · winnen",
     "playbook": "Playbook",
     "today": "Vandaag",
     "actions": "Acties",

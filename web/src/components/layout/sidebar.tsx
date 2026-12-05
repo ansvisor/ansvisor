@@ -14,6 +14,7 @@ import {
   CHAT_HREF,
   dashboardNavBadge,
   getDashboardNavLabel,
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   isNavItemActive,
   navItemHref,
@@ -407,9 +408,21 @@ export function Sidebar() {
                     {group.title && !compact && (
                       <div
                         data-nav-group={group.title}
-                        className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                        className={cn(
+                          'px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                          !getDashboardNavGroupHint(group.title, t) && 'mb-1',
+                        )}
                       >
                         {getDashboardNavGroupLabel(group.title, t)}
+                      </div>
+                    )}
+                    {/* What the group helps a team do, on a quieter line under the title. */}
+                    {group.title && !compact && getDashboardNavGroupHint(group.title, t) && (
+                      <div
+                        data-nav-group-hint={group.title}
+                        className="mb-1.5 px-2 text-[11px] leading-4 text-muted-foreground"
+                      >
+                        {getDashboardNavGroupHint(group.title, t)}
                       </div>
                     )}
                     {/* A group with no title has no header to set it apart, so it

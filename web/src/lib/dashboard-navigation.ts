@@ -57,6 +57,18 @@ export function getDashboardNavGroupLabel(title: string, t: Translator): string 
   return key ? t(key) : title;
 }
 
+/** The line under a group's title that says what the group helps a team do. */
+const dashboardNavGroupHintKeys: Record<string, string> = {
+  Analytics: 'analyticsHint',
+  Execution: 'executionHint',
+};
+
+/** A NavGroup.title's line under the title, or null for a group without one. */
+export function getDashboardNavGroupHint(title: string, t: Translator): string | null {
+  const key = dashboardNavGroupHintKeys[title];
+  return key ? t(key) : null;
+}
+
 /**
  * Lines that list the menu's sections name beyond dashboardNav's titles:
  * Connect AI apps (MCP), the button at the menu's foot (menu access).

@@ -819,6 +819,8 @@
     "settings": "Ayarlar",
     "analytics": "Analitik",
     "execution": "Aksiyonlar",
+    "analyticsHint": "Takip et · ölç · keşfet",
+    "executionHint": "Uygula · iyileştir · kazan",
     "playbook": "Playbook",
     "today": "Bugün",
     "actions": "Aksiyonlar",
