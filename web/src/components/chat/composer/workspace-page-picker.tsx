@@ -24,6 +24,7 @@ import { useHiddenMenuSections } from '@/components/providers/menu-access-provid
 import { useSettingsNav } from '@/components/settings/settings-nav';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { useChatRange, useChatRangeStore } from '../range/use-chat-range';
 
 /**
  * The pages this person's menu shows, as the picker lists them: the left
@@ -81,11 +82,15 @@ export function WorkspacePagePicker({
 }) {
   const t = useTranslations('chatPagePicker');
   const groups = useWorkspacePages();
+  // Shown with the date range chip before it, not ahead of it: that chip waits
+  // for the person's range, so this one does too and nothing moves (owner, 12-05).
+  useChatRange();
+  const rangeRead = useChatRangeStore((store) => store.state !== undefined);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const found = findWorkspacePages(groups, query);
   const first = found[0]?.pages[0];
-  if (groups.length === 0) return null;
+  if (!rangeRead || groups.length === 0) return null;
   const pick = (page: WorkspacePage, then: (page: WorkspacePage) => void = onPick) => {
     setOpen(false);
     setQuery('');
