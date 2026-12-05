@@ -131,7 +131,8 @@ export function PlaybookChooser({
               {canStart && (
                 <Button
                   className="mt-auto self-start"
-                  variant={recommended ? 'default' : 'outline'}
+                  // The recommended goal's button is the screen's one shining button.
+                  variant={recommended ? 'hero' : 'outline'}
                   disabled={busy}
                   onClick={() => onStart(option.key)}
                   data-start={option.key}
