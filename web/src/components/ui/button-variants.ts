@@ -8,7 +8,9 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
+        // Every other dark button: the landing's band of light crosses it once
+        // when the pointer comes over it, so it never competes with `hero`.
+        default: 'bg-primary text-primary-foreground glow-shine-hover [a]:hover:bg-primary/80',
         // The screen's one main button (the landing's light): a band of light
         // crosses it and a ring pulses out of it. One a screen, never more.
         hero: 'bg-primary text-primary-foreground glow-shine glow-pulse [a]:hover:bg-primary/80',

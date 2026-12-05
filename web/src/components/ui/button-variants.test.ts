@@ -44,19 +44,23 @@ describe('buttonVariants outside client components', () => {
 describe('the hero button', () => {
   const css = readFileSync(join(SRC, 'app/globals.css'), 'utf8');
 
-  it('shines and pulses, and the default button does neither', async () => {
+  it('shines and pulses; the default button shines only on hover', async () => {
     const { buttonVariants } = await import('./button-variants');
     const hero = buttonVariants({ variant: 'hero' });
     expect(hero).toContain('glow-shine');
     expect(hero).toContain('glow-pulse');
     expect(hero).toContain('bg-primary');
-    expect(buttonVariants()).not.toMatch(/glow-/);
+    expect(buttonVariants()).toContain('glow-shine-hover');
+    expect(buttonVariants()).not.toMatch(/glow-shine |glow-pulse/);
+    expect(buttonVariants({ variant: 'outline' })).not.toMatch(/glow-/);
   });
 
   it('uses utilities globals.css defines, with gold tokens in both themes', () => {
-    for (const name of ['glow-shine', 'glow-shine-hover', 'glow-pulse', 'glow-corner']) {
+    for (const name of ['glow-shine', 'glow-pulse', 'glow-corner']) {
       expect(css).toContain(`@utility ${name} {`);
     }
+    // Under the utilities, so a button's own position class wins.
+    expect(css).toMatch(/@layer components \{\s*\.glow-shine-hover \{/);
     expect(css.match(/--gold: #/g)).toHaveLength(2);
     expect(css.match(/--gold-foreground: #/g)).toHaveLength(2);
   });
