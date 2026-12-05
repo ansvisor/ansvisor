@@ -8,7 +8,7 @@ updated: 2026-12-05
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
-approved: false
+approved: true
 sources: [web/messages/en.json, web/src/app/[locale]/(dashboard)/dashboard/ads/_early-access.tsx, web/src/app/[locale]/(dashboard)/dashboard/ads/page.tsx, server/src/routes/ads-early-access.js, server/src/lib/ads/early-access.js]
 ---
 **Ads** is in early access. The menu shows it under **Analytics** with an **Early access** label.
