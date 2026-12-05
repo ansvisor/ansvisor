@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils';
 import {
   AddCompetitorsButton,
   AddPromptsButton,
+  ConnectButton,
+  EditorButton,
   StepAssignPicker,
   useAssigneeName,
 } from './playbook-step-actions';
@@ -226,9 +228,10 @@ const PROGRESS_KINDS = {
 } as const;
 
 /**
- * A step's button. Assigning and adding the suggested prompts or competitors
- * happen in place (playbook-step-actions); the rest open the page that does
- * the work, and an agent's goes to the plans without agents on the plan.
+ * A step's button. Assigning, adding the suggested prompts or competitors,
+ * connecting and starting the Editor happen in place (playbook-step-actions);
+ * a link opens its page, and an agent's sets up its ready agent (the plans,
+ * without agents on the plan).
  */
 function StepButton({
   action,
@@ -247,6 +250,9 @@ function StepButton({
     return <AddPromptsButton primary={!!action.primary} fallback={link} />;
   if (action.kind === 'add_competitors')
     return <AddCompetitorsButton primary={!!action.primary} fallback={link} />;
+  if (action.kind === 'connect') return <ConnectButton action={action} fallback={link} />;
+  if (action.kind === 'editor')
+    return <EditorButton action={action} fallback={link} onOpen={onOpen} />;
   return link;
 }
 

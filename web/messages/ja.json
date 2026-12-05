@@ -23123,6 +23123,7 @@
       "promptsAdded": "{count, plural, other {Promptsを#件追加しました}}",
       "promptsAddFailed": "Promptsを追加できませんでした。もう一度お試しください。",
       "promptsNoneLeft": "これらの提案はすでに追加または却下されています。",
+      "connectAbout": "ここで接続します。接続が完了すると、このステップは自動で完了になります。",
       "started": "プレイブックを開始しました",
       "startFailed": "プレイブックを開始できませんでした。もう一度お試しください。",
       "doneCount": "{total}ステップ中{complete}ステップが完了",

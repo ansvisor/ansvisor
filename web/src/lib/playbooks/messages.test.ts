@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import messages from '../../../messages/en.json';
 import { PLAYBOOKS, allPlaybookKeys } from './definitions';
 import { stepActionHref } from './links';
+import { AGENT_PRESETS } from '@/lib/chat/agents/catalog';
+import { SITE_PAGE_TYPES } from '@/lib/content/page-types';
+
+const readyPresetIds = new Set(AGENT_PRESETS.filter((p) => p.status === 'ready').map((p) => p.id));
 
 /**
  * Every playbook's words are the messages' (playbooks.*): each option, goal,
@@ -48,14 +52,16 @@ describe('the playbooks’ words', () => {
 });
 
 describe('stepActionHref', () => {
-  it('opens a link’s page, and the page doing the work for the other kinds', () => {
+  it('opens a link’s page, an agent’s set-up, and the page doing the work for the other kinds', () => {
     expect(stepActionHref({ label: 'x', kind: 'link', href: '/dashboard/shopping' })).toBe(
       '/dashboard/shopping',
     );
     expect(stepActionHref({ label: 'x', kind: 'editor', method: 'create' })).toBe(
       '/dashboard/content/library?new=1',
     );
-    expect(stepActionHref({ label: 'x', kind: 'agent' })).toBe('/dashboard/agents');
+    expect(stepActionHref({ label: 'x', kind: 'agent', preset: 'competitor-watch' })).toBe(
+      '/dashboard/agents/new?preset=competitor-watch',
+    );
     expect(stepActionHref({ label: 'x', kind: 'connect', provider: 'google' })).toBe(
       '/dashboard/settings/integrations',
     );
@@ -72,5 +78,24 @@ describe('stepActionHref', () => {
         s.key,
       ).toBe(true);
     }
+  });
+});
+
+describe('the playbooks’ step targets', () => {
+  it('set up a ready agent of the catalog from every agent button', () => {
+    for (const s of every)
+      for (const a of s.actions)
+        if (a.kind === 'agent') {
+          expect(readyPresetIds.has(a.preset), `${s.key}: ${a.preset}`).toBe(true);
+          expect(stepActionHref(a)).toBe(`/dashboard/agents/new?preset=${a.preset}`);
+        }
+  });
+
+  it('open the Editor on a page type the site type has', () => {
+    for (const pb of Object.values(PLAYBOOKS))
+      for (const s of [...pb.shared, ...pb.options.flatMap((o) => o.steps)])
+        for (const a of s.actions)
+          if (a.kind === 'editor' && a.pageType)
+            expect(SITE_PAGE_TYPES[pb.type], `${s.key}: ${a.pageType}`).toContain(a.pageType);
   });
 });

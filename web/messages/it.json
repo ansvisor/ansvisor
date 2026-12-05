@@ -23130,6 +23130,7 @@
       "promptsAdded": "{count, plural, one {# prompt aggiunto} other {# prompt aggiunti}}",
       "promptsAddFailed": "Impossibile aggiungere i prompt. Riprova.",
       "promptsNoneLeft": "Questi suggerimenti sono già stati aggiunti o ignorati.",
+      "connectAbout": "Collega qui. Il passaggio si spunta da solo appena la connessione è attiva.",
       "started": "Playbook avviato",
       "startFailed": "Non è stato possibile avviare il playbook. Riprova.",
       "doneCount": "{complete} passi su {total} completati",

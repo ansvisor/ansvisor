@@ -159,6 +159,12 @@ export type DialogPreset = (
       method: 'create' | 'optimize';
       page?: { url: string; title: string | null } | null;
     }
+  /**
+   * From a playbook step: how the page starts (write a new one, or optimize
+   * one), and the page type Start opens on when the site type has it, kept
+   * over what the title or content reads as.
+   */
+  | { kind: 'start'; method: 'create' | 'optimize'; pageType?: PageType }
 ) & {
   /** Opened to assign the work (the Plan's "Assign to…"): Start chooses Team. */
   who?: 'team';
@@ -282,9 +288,20 @@ export function NewContentDialog({
   // to optimize is picked once, when its read lands. A pick of the person's
   // own, or a retry, leaves the choice to them.
   const optimizeOnce = useRef(false);
+  // A playbook step's page type: Start opens on it, as if picked.
+  const presetType = useRef<PageType | null>(null);
   useEffect(() => {
     if (!open || !preset || presetApplied.current) return;
     if (preset.who === 'team') setWho('team');
+    if (preset.kind === 'start') {
+      presetApplied.current = true;
+      setMethod(preset.method);
+      presetType.current =
+        preset.pageType && SITE_PAGE_TYPES[siteType].includes(preset.pageType)
+          ? preset.pageType
+          : null;
+      return;
+    }
     if (preset.kind === 'page') {
       presetApplied.current = true;
       setMethod('optimize');
@@ -350,6 +367,7 @@ export function NewContentDialog({
 
   const reset = () => {
     presetApplied.current = false;
+    presetType.current = null;
     optimizeOnce.current = false;
     setMethod('create');
     setKind('opportunity');
@@ -475,13 +493,15 @@ export function NewContentDialog({
   const startFrom = (item: PickerItem, from: SourceKind, page?: OverlapPage) => {
     const title = item.pageTitle ?? item.label;
     const type = startPageType({ title }, siteType);
-    const newPageType = item.pageType
-      ? { pageType: item.pageType, detectedFrom: 'opportunity' as const, picked: false }
-      : {
-          pageType: type.pageType,
-          detectedFrom: type.detected ? ('title' as const) : null,
-          picked: false,
-        };
+    const newPageType = presetType.current
+      ? { pageType: presetType.current, detectedFrom: null, picked: true }
+      : item.pageType
+        ? { pageType: item.pageType, detectedFrom: 'opportunity' as const, picked: false }
+        : {
+            pageType: type.pageType,
+            detectedFrom: type.detected ? ('title' as const) : null,
+            picked: false,
+          };
     const next: StartChoice = {
       method: 'create',
       title,
@@ -508,11 +528,17 @@ export function NewContentDialog({
       { title: brought.title, html: brought.html, url: sourceUrl },
       siteType,
     );
-    const newPageType = {
-      pageType: type.pageType,
-      detectedFrom: type.detected ? (sourceUrl ? ('page' as const) : ('content' as const)) : null,
-      picked: false,
-    };
+    const newPageType = presetType.current
+      ? { pageType: presetType.current, detectedFrom: null, picked: true }
+      : {
+          pageType: type.pageType,
+          detectedFrom: type.detected
+            ? sourceUrl
+              ? ('page' as const)
+              : ('content' as const)
+            : null,
+          picked: false,
+        };
     setStart({
       method,
       title: brought.title,

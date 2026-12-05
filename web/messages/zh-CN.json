@@ -23078,6 +23078,7 @@
       "promptsAdded": "{count, plural, other {已添加 # 个 Prompts}}",
       "promptsAddFailed": "无法添加 Prompts。请重试。",
       "promptsNoneLeft": "这些建议已被添加或忽略。",
+      "connectAbout": "在这里连接。连接完成后，此步骤会自动完成。",
       "started": "行动手册已开始",
       "startFailed": "无法开始该行动手册。请重试。",
       "doneCount": "已完成 {complete}/{total} 步",

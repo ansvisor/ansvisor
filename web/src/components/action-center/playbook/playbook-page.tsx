@@ -91,6 +91,10 @@ export function PlaybookPage() {
     };
   }, [brandId, version]);
 
+  const playbook = load.status === 'ready' && load.brandId === brandId ? load.playbook : null;
+  // The Editor's page types are the playbook's site type's.
+  const playbookType = playbook?.type ?? 'b2b';
+
   // The people a step can go to, and whose name an assigned step shows.
   const [members, setMembers] = useState<{ brandId: string; list: TeamMember[] } | null>(null);
   useEffect(() => {
@@ -113,15 +117,14 @@ export function PlaybookPage() {
       brandId
         ? {
             brandId,
+            siteType: playbookType,
             members: members?.brandId === brandId ? members.list : [],
             canManage,
             onChanged: reload,
           }
         : null,
-    [brandId, members, canManage, reload],
+    [brandId, playbookType, members, canManage, reload],
   );
-
-  const playbook = load.status === 'ready' && load.brandId === brandId ? load.playbook : null;
 
   // Opened at a step (Today's card, Chat): go to it once the steps are on the page.
   const ready = playbook !== null;
