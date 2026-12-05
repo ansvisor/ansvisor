@@ -69,6 +69,23 @@ vi.mock('@/components/providers/ai-usage-provider', () => ({
 const toast = vi.hoisted(() => Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }));
 vi.mock('sonner', () => ({ toast }));
 
+// "Add workspace page" (2026-12-05): its list is the menu's (workspace-pages.test.ts); here, one page.
+vi.mock('./composer/workspace-page-picker', () => ({
+  WorkspacePagePicker: ({
+    onPick,
+  }: {
+    onPick: (page: { href: string; label: string }) => void;
+  }) => (
+    <button
+      type="button"
+      data-action="composer.addWorkspacePage"
+      onClick={() => onPick({ href: '/dashboard/prompts/tracked', label: 'Tracked Prompts' })}
+    >
+      Add workspace page
+    </button>
+  ),
+}));
+
 const { ChatThreadView } = await import('./chat-thread-view');
 const { PageChipContext } = await import('./page-chip');
 const { uploadChatFile } = await import('@/lib/chat/upload-client');
@@ -416,6 +433,39 @@ describe('ChatThreadView', () => {
       },
       references: [chart],
     });
+  });
+
+  it('on Chat, sends the page picked with Add workspace page as its context; × takes it out', async () => {
+    await render();
+    const add = () => container.querySelector('[data-action="composer.addWorkspacePage"]');
+    expect(add()).not.toBeNull();
+    await act(async () => (add() as HTMLButtonElement).click());
+    // The pick is a chip, the box asks about it, and the picker steps aside.
+    expect(container.querySelector('[data-slot="composer-context"]')!.textContent).toContain(
+      'Tracked Prompts',
+    );
+    expect(box().placeholder).toContain('Ask about Tracked Prompts');
+    expect(add()).toBeNull();
+    await type('Which lost visibility?');
+    await enter();
+    const sent = calls.find((c) => c.url === '/api/chat/runs')!;
+    const body = JSON.parse(String(sent.init!.body));
+    expect(body.context).toEqual({
+      route: '/dashboard/prompts/tracked',
+      chips: [{ key: 'page', label: 'Tracked Prompts' }],
+    });
+    expect(body.origin).toBeUndefined();
+    await act(async () =>
+      (container.querySelector('[data-action="composer.removeChip"]') as HTMLButtonElement).click(),
+    );
+    expect(add()).not.toBeNull();
+  });
+
+  it('offers no workspace page in the side panel, nor where a page gives its own chips', async () => {
+    await render({ variant: 'panel', onConversation: vi.fn() });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
+    await render({ variant: 'dock', chips: [{ key: 'page', label: 'Suggestion' }] });
+    expect(container.querySelector('[data-action="composer.addWorkspacePage"]')).toBeNull();
   });
 
   it("sends the page's view with its chips, read as the message goes (the owner's plan, item 8)", async () => {

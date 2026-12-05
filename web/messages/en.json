@@ -6069,6 +6069,15 @@
       "aiAnswer": "AI answer"
     }
   },
+  "chatPagePicker": {
+    "add": "Add workspace page",
+    "title": "Pick a page for Chat to read and work on",
+    "search": "Find a page…",
+    "none": "No page matches.",
+    "settings": "Settings",
+    "placeholder": "Ask about {page}…",
+    "note": "Chat reads the page's data with your message and can work on it, as your role allows. Only pages on your menu show."
+  },
   "chatRange": {
     "day": "Last 24 hours",
     "days": "Last {days} days",

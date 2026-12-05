@@ -6400,6 +6400,15 @@
       "aiAnswer": "Respuesta de IA"
     }
   },
+  "chatPagePicker": {
+    "add": "Añadir página del espacio",
+    "title": "Elige una página para que Chat la lea y trabaje en ella",
+    "search": "Buscar una página…",
+    "none": "Ninguna página coincide.",
+    "settings": "Configuración",
+    "placeholder": "Pregunta sobre {page}…",
+    "note": "Chat lee los datos de la página con tu mensaje y puede trabajar en ella, según lo permita tu rol. Solo se muestran las páginas de tu menú."
+  },
   "chatRange": {
     "day": "Últimas 24 horas",
     "days": "Últimos {days} días",

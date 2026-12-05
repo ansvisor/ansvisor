@@ -6402,6 +6402,15 @@
       "aiAnswer": "AI-antwoord"
     }
   },
+  "chatPagePicker": {
+    "add": "Werkruimtepagina toevoegen",
+    "title": "Kies een pagina die Chat leest en waaraan het werkt",
+    "search": "Pagina zoeken…",
+    "none": "Geen pagina gevonden.",
+    "settings": "Instellingen",
+    "placeholder": "Vraag over {page}…",
+    "note": "Chat leest de gegevens van de pagina bij je bericht en kan eraan werken, voor zover je rol dat toestaat. Alleen pagina's uit je menu worden getoond."
+  },
   "chatRange": {
     "day": "Afgelopen 24 uur",
     "days": "Laatste {days} dagen",

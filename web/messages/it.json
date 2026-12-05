@@ -6402,6 +6402,15 @@
       "aiAnswer": "Risposta IA"
     }
   },
+  "chatPagePicker": {
+    "add": "Aggiungi pagina dello spazio",
+    "title": "Scegli una pagina che Chat leggerà e su cui lavorerà",
+    "search": "Trova una pagina…",
+    "none": "Nessuna pagina corrisponde.",
+    "settings": "Impostazioni",
+    "placeholder": "Chiedi su {page}…",
+    "note": "Chat legge i dati della pagina con il tuo messaggio e può lavorarci, nei limiti del tuo ruolo. Sono mostrate solo le pagine del tuo menu."
+  },
   "chatRange": {
     "day": "Ultime 24 ore",
     "days": "Ultimi {days} giorni",

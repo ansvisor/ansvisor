@@ -6350,6 +6350,15 @@
       "aiAnswer": "AI 回答"
     }
   },
+  "chatPagePicker": {
+    "add": "添加工作区页面",
+    "title": "选择一个页面供 Chat 读取和处理",
+    "search": "查找页面…",
+    "none": "没有匹配的页面。",
+    "settings": "设置",
+    "placeholder": "询问关于 {page} 的问题…",
+    "note": "Chat 会随消息读取该页面的数据，并在你的角色权限范围内处理它。仅显示你菜单中的页面。"
+  },
   "chatRange": {
     "day": "过去 24 小时",
     "days": "过去 {days} 天",
