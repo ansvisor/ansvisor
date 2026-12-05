@@ -262,6 +262,7 @@ beforeEach(() => {
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
   userState.hidden = {};
+  window.localStorage.removeItem('ansvisor:first-moves-hidden:b1');
   userState.readUserBrandState.mockReset();
   userState.readUserBrandState.mockImplementation(async () => ({
     navSeen: {},
@@ -1013,6 +1014,15 @@ describe('what to do first', () => {
       expect(hidden()).toBeNull();
       expect(band()).not.toBeNull();
       expect(document.activeElement).toBe(hide());
+    });
+
+    it('opens folded on the way back, before the saved choice is read again', async () => {
+      window.localStorage.setItem('ansvisor:first-moves-hidden:b1', '1');
+      userState.readUserBrandState.mockImplementation(() => new Promise(() => {}));
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(band()).toBeNull();
+      expect(hidden()).not.toBeNull();
     });
 
     it('goes back, with a toast, when the choice does not save', async () => {
