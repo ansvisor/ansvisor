@@ -240,7 +240,6 @@ export function MetricCard({
       }
       className={cn(
         'group flex min-w-0 flex-col rounded-xl px-4',
-        main && 'glow-corner',
         compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
