@@ -16827,13 +16827,6 @@
     },
     "title": "Prompt Hacimleri",
     "showFullText": "Tam metni göster",
-    "textView": {
-      "label": "Prompt metni",
-      "full": "Tam metin",
-      "fullHint": "Her Prompt'u tam göster",
-      "compact": "Kısa",
-      "compactHint": "Her Prompt iki satırda kesilir; kalanı için üzerine gelin"
-    },
     "description": "AI platformlarındaki sorgu hacimlerini ve trendleri keşfedin.",
     "similarTopics": {
       "aiTitle": "Tahmini AI Hacmi",

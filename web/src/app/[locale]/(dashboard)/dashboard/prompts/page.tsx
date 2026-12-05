@@ -294,12 +294,6 @@ import { viewerTimeZone } from '@/lib/time-zone';
 import { exportFileName } from '@/lib/white-label/export-name';
 import { HeaderWithAiUsage } from '@/components/ai-usage/ai-usage-meter';
 import { PromptsInfo } from './_prompts-guide';
-import {
-  PROMPT_TEXT_VIEWS,
-  readPromptTextView,
-  writePromptTextView,
-  type PromptTextView,
-} from './prompt-text-view';
 
 // ─── Info Tooltip ─────────────────────────────────────────────────────────────
 
@@ -3263,13 +3257,11 @@ function PromptCellText({
   id,
   text,
   previewLabel,
-  compact,
 }: {
   handle: ClampedTextHandle;
   id: string;
   text: string;
   previewLabel: string;
-  compact: boolean;
 }) {
   const [ref, cut] = useTextCut<HTMLAnchorElement>();
   return (
@@ -3281,55 +3273,13 @@ function PromptCellText({
           <Link
             ref={ref}
             href={`/dashboard/prompts/${id}`}
-            data-prompt-text={compact ? 'compact' : 'full'}
-            className={cn(
-              'min-w-0 flex-1 wrap-break-word whitespace-normal transition-colors hover:text-primary hover:underline',
-              compact && 'line-clamp-2',
-            )}
+            data-prompt-text=""
+            className="min-w-0 flex-1 wrap-break-word whitespace-normal transition-colors hover:text-primary hover:underline"
           />
         }
       />
       {cut ? <ClampedTextPreview label={previewLabel} heading={text} /> : null}
     </>
-  );
-}
-
-/**
- * Full text | Compact, in the table's filter row: how the Prompt column
- * shows each prompt. Shared by the Table and Locations views.
- */
-function PromptTextViewSwitch({
-  value,
-  onChange,
-}: {
-  value: PromptTextView;
-  onChange: (view: PromptTextView) => void;
-}) {
-  const t = useTranslations('prompts.textView');
-  return (
-    <div
-      role="group"
-      aria-label={t('label')}
-      className="inline-flex gap-0.5 rounded-full bg-muted p-0.5"
-    >
-      {PROMPT_TEXT_VIEWS.map((view) => (
-        <button
-          key={view}
-          type="button"
-          aria-pressed={value === view}
-          title={t(`${view}Hint`)}
-          onClick={() => onChange(view)}
-          className={cn(
-            'h-7 rounded-full px-3 text-xs transition-colors',
-            value === view
-              ? 'bg-background font-medium text-foreground shadow-sm'
-              : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          {t(view)}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -3493,14 +3443,6 @@ function AllPromptsTab({
       loadLocationMatrix(activeBrandId, positionsWindow, regions).catch(() => {});
     }
   };
-  // Full text (the default) or Compact for the Prompt column, in both views,
-  // remembered per browser.
-  const [textView, setTextView] = useState<PromptTextView>(() => readPromptTextView());
-  const changeTextView = (next: PromptTextView) => {
-    setTextView(next);
-    writePromptTextView(next);
-  };
-  const compactText = textView === 'compact';
   const changeLayout = (next: 'table' | 'locations') => {
     setLayout(next);
     const params = new URLSearchParams(window.location.search);
@@ -4579,7 +4521,6 @@ function AllPromptsTab({
               className="ps-8 h-8 text-xs"
             />
           </div>
-          <PromptTextViewSwitch value={textView} onChange={changeTextView} />
           {layout === 'table' && (
             <ColumnsPanel
               brandId={activeBrandId}
@@ -4694,7 +4635,6 @@ function AllPromptsTab({
             rows={filtered}
             pageRows={pageRows}
             window={positionsWindow}
-            compactText={compactText}
             onOpenCell={(promptId, region) => openPositionsPanel(promptId, 'platforms', region)}
             onTrack={
               onEditPrompt
@@ -5053,7 +4993,6 @@ function AllPromptsTab({
                           id={p.id}
                           text={p.text}
                           previewLabel={tPrompts('showFullText')}
-                          compact={compactText}
                         />
                         <AskAboutThis
                           reference={{ type: 'prompt', id: p.id, label: p.text }}

@@ -16845,13 +16845,6 @@
     },
     "title": "Volumes des Prompts",
     "showFullText": "Afficher le texte complet",
-    "textView": {
-      "label": "Texte du Prompt",
-      "full": "Texte complet",
-      "fullHint": "Afficher chaque Prompt en entier",
-      "compact": "Compact",
-      "compactHint": "Couper chaque Prompt à deux lignes ; survolez-le pour voir la suite"
-    },
     "description": "Découvrez les volumes et tendances de requêtes sur les plateformes d'IA.",
     "similarTopics": {
       "aiTitle": "Volume IA estimé",

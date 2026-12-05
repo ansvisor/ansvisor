@@ -16817,13 +16817,6 @@
     },
     "title": "أحجام الـ Prompt",
     "showFullText": "عرض النص الكامل",
-    "textView": {
-      "label": "نص الـ Prompt",
-      "full": "النص الكامل",
-      "fullHint": "عرض كل Prompt كاملًا",
-      "compact": "مدمج",
-      "compactHint": "اقتصار كل Prompt على سطرين؛ مرّر المؤشر لرؤية الباقي"
-    },
     "description": "اكتشف أحجام الاستعلامات والاتجاهات عبر منصات الذكاء الاصطناعي.",
     "similarTopics": {
       "aiTitle": "حجم الذكاء الاصطناعي التقديري",

@@ -185,7 +185,6 @@ const jobStore = vi.hoisted(() => ({ saveTrackingJob: vi.fn(), loadTrackingJob: 
 vi.mock('@/lib/tracking-job-store', () => jobStore);
 
 const { default: PromptsPage } = await import('./page');
-const { PROMPT_TEXT_VIEW_KEY } = await import('./prompt-text-view');
 const { ChatPageSetterContext } = await import('@/components/chat/panel/chat-panel-context');
 
 (globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -2394,14 +2393,13 @@ describe('Insights while its volumes load', () => {
   });
 });
 
-describe('the Prompt column: always readable (full text or Compact)', () => {
+describe('the Prompt column: always readable, in full', () => {
   const long: Prompt = {
     ...prompt,
     text: 'What are the most effective ways to measure brand visibility in AI search answers for a small coffee roaster?',
   };
 
   beforeEach(() => {
-    window.localStorage.removeItem(PROMPT_TEXT_VIEW_KEY);
     actions.getPromptsPageData.mockResolvedValue({
       volumes: [],
       quota: null,
@@ -2411,28 +2409,16 @@ describe('the Prompt column: always readable (full text or Compact)', () => {
     });
   });
   afterEach(() => {
-    window.localStorage.removeItem(PROMPT_TEXT_VIEW_KEY);
     window.history.replaceState(null, '', window.location.pathname);
   });
 
   const promptCell = () => container.querySelector<HTMLTableCellElement>('td[data-prompt-cell]')!;
   const promptText = () => promptCell().querySelector<HTMLElement>('[data-prompt-text]')!;
-  const textSwitch = () =>
-    container.querySelector<HTMLElement>(
-      '[data-filter-row] [role="group"][aria-label="Prompt text"]',
-    )!;
-  const choice = (name: string) =>
-    [...textSwitch().querySelectorAll<HTMLButtonElement>('button')].find(
-      (b) => b.textContent === name,
-    )!;
 
-  it('shows the whole prompt by default, wrapping, with no clamp and no hover needed', async () => {
+  it('shows the whole prompt, wrapping, with no clamp and no hover needed', async () => {
     await render(false);
-    expect(choice('Full text').getAttribute('aria-pressed')).toBe('true');
-    expect(choice('Compact').getAttribute('aria-pressed')).toBe('false');
     const text = promptText();
     expect(text.textContent).toBe(long.text);
-    expect(text.dataset.promptText).toBe('full');
     expect(text.className).not.toContain('line-clamp');
     expect(text.className).not.toContain('truncate');
     expect(text.className).toContain('whitespace-normal');
@@ -2441,36 +2427,11 @@ describe('the Prompt column: always readable (full text or Compact)', () => {
     expect(text.getAttribute('href')).toBe('/dashboard/prompts/p1');
   });
 
-  it('sits in the filter row right before Columns', async () => {
+  it('has no Full text | Compact switch: the prompt always shows in full', async () => {
     await render(false);
     const row = container.querySelector('[data-filter-row]')!;
-    const children = [...row.children];
-    const at = children.indexOf(textSwitch());
-    expect(at).toBeGreaterThan(-1);
-    expect(children[at + 1]?.textContent).toContain('Columns');
-  });
-
-  it('cuts the prompt at two lines in Compact, with no second tooltip over its own, and remembers it', async () => {
-    await render(false);
-    await act(async () => choice('Compact').click());
-    expect(choice('Compact').getAttribute('aria-pressed')).toBe('true');
-    expect(promptText().className).toContain('line-clamp-2');
-    expect(promptText().dataset.promptText).toBe('compact');
-    // Its own Show full text says it in full; no title on top of it.
-    expect(promptCell().getAttribute('title')).toBeNull();
-    expect(window.localStorage.getItem(PROMPT_TEXT_VIEW_KEY)).toBe('compact');
-
-    // A new visit opens on the choice.
-    act(() => root.unmount());
-    root = createRoot(container);
-    await render(false);
-    expect(choice('Compact').getAttribute('aria-pressed')).toBe('true');
-    expect(promptText().className).toContain('line-clamp-2');
-
-    await act(async () => choice('Full text').click());
-    expect(promptText().className).not.toContain('line-clamp');
-    expect(promptCell().getAttribute('title')).toBeNull();
-    expect(window.localStorage.getItem(PROMPT_TEXT_VIEW_KEY)).toBe('full');
+    expect(row.textContent).not.toContain('Compact');
+    expect(row.textContent).not.toContain('Full text');
   });
 
   it('keeps the checkbox and the prompt pinned on the left, on the card’s background, at least 320px wide', async () => {
@@ -2504,7 +2465,7 @@ describe('the Prompt column: always readable (full text or Compact)', () => {
     );
   });
 
-  it('shows the same full or Compact prompt, pinned, in the Locations view', async () => {
+  it('shows the same full prompt, pinned, in the Locations view', async () => {
     actions.getPromptLocationMatrix.mockResolvedValue({});
     actions.getLocationQuota.mockResolvedValue({
       maxPrompts: 200,
@@ -2515,14 +2476,9 @@ describe('the Prompt column: always readable (full text or Compact)', () => {
     await render(false);
     await act(async () => button('Locations')!.click());
     await act(async () => {});
-    expect(textSwitch()).not.toBeNull();
     expect(promptText().textContent).toBe(long.text);
     expect(promptText().className).not.toContain('line-clamp');
     expect(container.querySelector('table')!.className).toContain('[&_tr>*:first-child]:sticky');
     expect(promptCell().querySelector('.min-w-\\[320px\\]')).not.toBeNull();
-
-    await act(async () => choice('Compact').click());
-    expect(promptText().className).toContain('line-clamp-2');
-    expect(promptCell().getAttribute('title')).toBe(long.text);
   });
 });

@@ -16826,13 +16826,6 @@
     },
     "title": "Wolumeny Promptów",
     "showFullText": "Pokaż pełny tekst",
-    "textView": {
-      "label": "Tekst Promptu",
-      "full": "Pełny tekst",
-      "fullHint": "Pokaż każdy Prompt w całości",
-      "compact": "Kompaktowy",
-      "compactHint": "Przytnij każdy Prompt do dwóch linii; najedź, aby zobaczyć resztę"
-    },
     "description": "Odkrywaj wolumeny zapytań i trendy na platformach AI.",
     "similarTopics": {
       "aiTitle": "Szac. wolumen AI",
