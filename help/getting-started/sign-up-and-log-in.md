@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [web/messages/en.json]
 ---
-You create an Ansvisor account on **Sign up** and come back on **Log in**. Both pages offer **Google** and **GitHub** first, then your e-mail address and a password.
+You create an Ansvisor account on **Sign up** and come back on **Log in**. Both pages offer **Google** and **GitHub** first, then your e-mail address and a password. On a wide screen, gold dots move behind the form and light up as the Ansvisor agent passes.
 
 ## Filling in the form
 
