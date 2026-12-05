@@ -1797,7 +1797,8 @@
         "chat about tracked prompts",
         "chat about settings",
         "open with chat",
-        "open page with chat"
+        "open page with chat",
+        "keep chatting here"
       ],
       "synonyms": [
         "assistant",
@@ -1874,7 +1875,7 @@
         },
         {
           "heading": "Open a page with Chat",
-          "text": "In the same list, **Open with Chat** beside a page opens that page with Chat's panel beside it. A chat you started carries on there, so you can keep asking while you look at the page. Before your first message, the panel opens as it does on that page. It shows when **Open Chat on every page** is on in Chat's settings."
+          "text": "In the same list, **Open with Chat** beside a page opens that page with Chat's panel beside it. A chat you started carries on there, so you can keep asking while you look at the page. Before your first message, the panel opens as it does on that page. It shows when **Open Chat on every page** is on in Chat's settings.\n\nAfter an answer about a page you picked, Chat also offers it: **Open** the page with this chat beside it, or **Keep chatting here** to put the offer away for that page."
         },
         {
           "heading": "Long lists",

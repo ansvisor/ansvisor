@@ -6410,7 +6410,12 @@
     "openWithChat": "Abrir con Chat",
     "openWithChatLabel": "Abrir {page} con Chat al lado",
     "placeholder": "Pregunta sobre {page}…",
-    "note": "Chat lee los datos de la página con tu mensaje y puede trabajar en ella, según lo permita tu rol. Solo se muestran las páginas de tu menú."
+    "note": "Chat lee los datos de la página con tu mensaje y puede trabajar en ella, según lo permita tu rol. Solo se muestran las páginas de tu menú.",
+    "offer": {
+      "question": "¿Abrir {page} con Chat al lado?",
+      "open": "Abrir {page}",
+      "keep": "Seguir chateando aquí"
+    }
   },
   "chatRange": {
     "day": "Últimas 24 horas",

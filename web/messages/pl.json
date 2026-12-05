@@ -6406,7 +6406,12 @@
     "openWithChat": "Otwórz z Chat",
     "openWithChatLabel": "Otwórz {page} z Chat obok",
     "placeholder": "Zapytaj o {page}…",
-    "note": "Chat odczytuje dane strony razem z Twoją wiadomością i może na niej pracować w zakresie, na jaki pozwala Twoja rola. Widoczne są tylko strony z Twojego menu."
+    "note": "Chat odczytuje dane strony razem z Twoją wiadomością i może na niej pracować w zakresie, na jaki pozwala Twoja rola. Widoczne są tylko strony z Twojego menu.",
+    "offer": {
+      "question": "Otworzyć {page} z Chat obok?",
+      "open": "Otwórz {page}",
+      "keep": "Rozmawiaj dalej tutaj"
+    }
   },
   "chatRange": {
     "day": "Ostatnie 24 godziny",

@@ -521,6 +521,39 @@ describe('ChatThreadView', () => {
       expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
     });
 
+    it('after an answer about the picked page, offers to open it; Keep chatting here puts it away', async () => {
+      await renderInPanelProvider();
+      const card = () => container.querySelector('[data-slot="open-workspace-page-card"]');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="composer.addWorkspacePage"]')!
+          .click(),
+      );
+      await type('Which lost visibility?');
+      await enter();
+      expect(card()!.textContent).toContain('Open Tracked Prompts with Chat beside it?');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.open"]')!
+          .click(),
+      );
+      expect(panel.openChat).toHaveBeenCalledWith(CHAT);
+      expect(nav.push).toHaveBeenCalledWith('/dashboard/prompts/tracked');
+      await act(async () =>
+        container
+          .querySelector<HTMLButtonElement>('[data-action="openWorkspacePage.keep"]')!
+          .click(),
+      );
+      expect(card()).toBeNull();
+    });
+
+    it('offers nothing under an answer to a question sent without a page', async () => {
+      await renderInPanelProvider();
+      await type('Why did citations drop?');
+      await enter();
+      expect(container.querySelector('[data-slot="open-workspace-page-card"]')).toBeNull();
+    });
+
     it('is not offered with the side panel off for this person', async () => {
       await renderInPanelProvider(false);
       expect(open()).toBeNull();

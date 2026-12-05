@@ -6360,7 +6360,12 @@
     "openWithChat": "与 Chat 一起打开",
     "openWithChatLabel": "打开 {page} 并在旁边显示 Chat",
     "placeholder": "询问关于 {page} 的问题…",
-    "note": "Chat 会随消息读取该页面的数据，并在你的角色权限范围内处理它。仅显示你菜单中的页面。"
+    "note": "Chat 会随消息读取该页面的数据，并在你的角色权限范围内处理它。仅显示你菜单中的页面。",
+    "offer": {
+      "question": "打开 {page} 并在旁边显示 Chat？",
+      "open": "打开 {page}",
+      "keep": "继续在这里聊天"
+    }
   },
   "chatRange": {
     "day": "过去 24 小时",
