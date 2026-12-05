@@ -71,7 +71,7 @@ Under the **Visibility** card, **Based on N answers · See answers** opens the *
 
 The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.
 
-The trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
+The trend draws your Visibility over the date range as a bold dark line, its logo ringed in gold, next to your competitors' thin grey lines, each ending in its logo. Point at a competitor, on the chart or its chip, to bring its line forward. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
 
 ## Rolling and Daily trend
 

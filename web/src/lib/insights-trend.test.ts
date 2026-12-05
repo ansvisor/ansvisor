@@ -1,9 +1,8 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   nextPins,
-  OWN_BRAND_COLOR,
+  TREND_COMPETITOR_COLOR,
+  TREND_OWN_COLOR,
   parseTrendMarkers,
   trendAxisTop,
   trendLines,
@@ -52,28 +51,18 @@ describe('trendLines', () => {
     const lines = trendLines(entities, points, ['d', 'gone', 'a']);
 
     expect(lines.map((l) => l.key)).toEqual(['you', 'd', 'a']);
-    expect(lines[0].color).toBe(OWN_BRAND_COLOR);
-    // A pin keeps its color when the range (and so the ranking) changes.
-    expect(trendLines(entities, points.slice(0, 1), ['d', 'a'])[1].color).toBe(lines[1].color);
   });
 
   it('draws the strongest four at the end of the range without pins', () => {
     expect(trendLines(entities, points, []).map((l) => l.key)).toEqual(['you', 'a', 'b', 'e', 'c']);
   });
 
-  it('colors competitors with theme tokens globals.css sets for light and dark', () => {
-    const css = readFileSync(join(__dirname, '../app/globals.css'), 'utf8');
-    const block = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split('}')[0];
+  it('draws you in ink and every competitor in the same grey, theme tokens both', () => {
     const lines = trendLines(entities, points, ['a', 'b', 'c', 'd', 'e']);
-
-    for (const { color } of lines.slice(1)) {
-      const token = /^var\((--chart-competitor-\d)\)$/.exec(color)?.[1];
-      expect(token).toBeDefined();
-      // The light theme's block reads `:root,\n.light {` (Settings › Appearance's previews).
-      expect(block('.light')).toContain(`${token}:`);
-    }
-    // The first line's navy is lost on the dark card, so dark mode sets its own.
-    expect(block('.dark')).toContain('--chart-competitor-1:');
+    expect(lines[0].color).toBe(TREND_OWN_COLOR);
+    expect(TREND_OWN_COLOR).toBe('var(--foreground)');
+    expect(new Set(lines.slice(1).map((l) => l.color))).toEqual(new Set([TREND_COMPETITOR_COLOR]));
+    expect(TREND_COMPETITOR_COLOR).toBe('var(--muted-foreground)');
   });
 });
 
