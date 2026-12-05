@@ -8995,7 +8995,7 @@
       },
       "paid-opportunity": {
         "name": "Oportunidades de pago",
-        "description": "Cada semana, indica qué prompts de compra ganar con contenido o pagar, señala los cambios, como un competidor que ahora puja por su nombre, muestra lo que paga en Google donde la IA ya le cita y redacta anuncios en Ansvisor."
+        "description": "Cada semana, indica qué prompts de compra ganar con contenido o pagar, señala los cambios, como un competidor que ahora puja por su nombre, y redacta anuncios en Ansvisor."
       },
       "ai-ads-watch": {
         "name": "Vigilancia de anuncios en IA",
@@ -16317,6 +16317,7 @@
       "sovNote": "Los anuncios patrocinados en respuestas de IA aún no se recopilan",
       "cost": "Coste por registro asistido por IA",
       "costNote": "Requiere una cuenta de anuncios conectada y leída en Conexiones",
+      "costNoteChatGpt": "Requiere una cuenta de ChatGPT Ads conectada y leída en Conexiones",
       "costOf": "{spend} de gasto publicitario ÷ {count, plural, one {# registro asistido por IA} other {# registros asistidos por IA}}",
       "costSpend": "{spend} de gasto publicitario en este periodo",
       "costNoSignups": "Sin registros todavía",
@@ -16333,6 +16334,7 @@
       "paidOnly": "Solo de pago",
       "neither": "Ninguno",
       "paidNotMeasured": "La parte de pago no se mide hasta que se conecta y lee una cuenta de Google Ads, por lo que la barra solo muestra la parte ganada y ninguna.",
+      "paidNotMeasuredChatGpt": "La parte de pago no se mide por prompt: ChatGPT Ads no indica en qué pregunta se mostró un anuncio, por lo que la barra solo muestra la parte ganada y ninguna.",
       "spendOverlap": "Pagado en Google para prompts en los que la IA ya le cita: {amount}",
       "spendMatched": "En todos sus prompts monitorizados: {amount}",
       "spendUnmatched": "En términos de búsqueda que no coinciden con ningún prompt monitorizado: {amount}",
@@ -16442,6 +16444,7 @@
       "pay": {
         "title": "Pago · gánelo ahora",
         "intro": "Borradores de anuncios para ChatGPT, Google y Microsoft, a partir de este prompt y los datos de marca aprobados. No se envía nada a ninguna cuenta publicitaria.",
+        "introChatGpt": "Un borrador de anuncio para ChatGPT, a partir de este prompt y los datos de marca aprobados. No se envía nada a ninguna cuenta publicitaria.",
         "none": "Aún no hay borradores de anuncios para este prompt.",
         "create": "Crear borradores de anuncios",
         "creating": "Escribiendo borradores de anuncios…",
@@ -16520,6 +16523,7 @@
       },
       "empty": "Aún no hay ninguna cuenta de anuncios conectada",
       "emptyNote": "Conecte Google Ads o ChatGPT Ads para ver sus campañas aquí, en modo de solo lectura.",
+      "emptyNoteChatGpt": "Conecte ChatGPT Ads para ver sus campañas aquí, en modo de solo lectura.",
       "openConnections": "Abrir Conexiones",
       "failed": "No se pudieron cargar sus campañas. Inténtelo de nuevo en unos instantes.",
       "firstRead": "Sus primeros datos llegarán en el plazo de un día tras conectar.",
@@ -16532,7 +16536,8 @@
         "click": "Cada activación, pausa o cambio de presupuesto o puja requiere el clic y la confirmación de una persona, en todos los modos.",
         "agents": "Los agentes nunca gastan: un agente puede sugerir un cambio, pero solo una persona puede realizarlo.",
         "cap": "Los Administradores establecen un límite mensual para cada canal. Cualquier cambio que supere el límite se bloquea, teniendo en cuenta los cambios de las últimas 24 horas.",
-        "billing": "El gasto publicitario se paga a Google, Microsoft y OpenAI desde sus propias cuentas publicitarias. Ansvisor nunca ve ni modifica los métodos de pago."
+        "billing": "El gasto publicitario se paga a Google, Microsoft y OpenAI desde sus propias cuentas publicitarias. Ansvisor nunca ve ni modifica los métodos de pago.",
+        "billingChatGpt": "El gasto publicitario se paga a OpenAI desde su propia cuenta de ChatGPT Ads. Ansvisor nunca ve ni modifica los métodos de pago."
       }
     },
     "connections": {

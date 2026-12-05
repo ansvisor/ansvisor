@@ -20,9 +20,11 @@ import { ADS_PERIODS, readStanding } from './standing.js';
  * - paidSov: null until sponsored units are captured.
  * - signups: the period's AI-assisted signups from the snippet's conversions
  *   (brand_ai_conversions, 00288); null with conversions off or unread.
- * - cost: the period's ad spend on every read account (Google and ChatGPT
- *   campaigns, per currency) and, in one currency with signups, the cost
- *   per AI-assisted signup; null until an ad account of the brand is read.
+ * - cost: the period's ad spend on every read account of a platform offered
+ *   now (ChatGPT Ads at launch, config/ads.js ADS_LIVE_CHANNELS; Google's
+ *   too once it is live), per currency, and, in one currency with signups,
+ *   the cost per AI-assisted signup; null until an ad account of the brand
+ *   is read. While Google isn't live, paid stays unmeasured and spend null.
  */
 export async function readOverview({ brand, orgId, period, now = new Date() }) {
   const { thresholds } = await readAdsSettings(orgId);

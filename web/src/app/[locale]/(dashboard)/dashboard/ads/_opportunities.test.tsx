@@ -6,6 +6,30 @@ import messages from '../../../../../../messages/en.json';
 import type { TeamRole } from '@/components/providers/role-provider';
 import type { AdsDecision, AdsOpportunities, AdsOpportunity } from '@/lib/ads/api';
 
+// Google Ads live, as before the ChatGPT-only launch (lib/ads/channels.ts), for
+// the tests of what it does; a test of the launch's view sets live.google false.
+const live = vi.hoisted(() => ({ google: true }));
+vi.mock('@/lib/ads/channels', async (original) => {
+  const actual = await original<typeof import('@/lib/ads/channels')>();
+  const channels = () => (live.google ? ['chatgpt', 'google', 'microsoft'] : ['chatgpt']);
+  return {
+    ...actual,
+    get GOOGLE_ADS_LIVE() {
+      return live.google;
+    },
+    get ADS_LIVE_CHANNELS() {
+      return channels();
+    },
+    get OFFERED_AD_CHANNELS() {
+      return channels();
+    },
+    adsChannelLive: (channel: string) => channels().includes(channel),
+  };
+});
+afterEach(() => {
+  live.google = true;
+});
+
 /**
  * Ads' Opportunities (ADS-01 §3.2, §9.3, §9.7): every row with a decision
  * and Open, the decision filters, Starter's rows and lock row from the
@@ -196,6 +220,19 @@ describe('AdsOpportunities', () => {
     }
     // The header stays.
     expect(container.querySelector('thead')?.textContent).toContain('Channels');
+  });
+
+  it('lists ChatGPT alone as a channel, and offers no Google Ads Editor export, while Google Ads isn’t live', async () => {
+    live.google = false;
+    await render();
+    const channels = (id: string) =>
+      rows()
+        .find((r) => r.dataset.promptId === id)!
+        .querySelector<HTMLElement>('[data-slot="ads-channels"]')!;
+    expect(channels('p1').textContent).toBe('ChatGPT');
+    expect(channels('p3').textContent).toBe('ChatGPT');
+    expect(all('ads.export')).toHaveLength(0);
+    expect(all('ads.overrideDecision')).toHaveLength(6);
   });
 
   it('says what the Google searches estimate for AI on hover', async () => {

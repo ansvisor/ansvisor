@@ -1,5 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * One opportunity's drawer (ADS-01 §3.2): the latest answer per platform
  * over the period, its fan-outs and keyword seeds, read only within the
@@ -227,6 +243,21 @@ describe("readOpportunity's ad drafts (00532)", () => {
       source: 'drawer',
       createdAt: '2026-11-11T08:00:00Z',
     });
+  });
+
+  it('gives no Google or Microsoft draft while they aren’t live (ChatGPT Ads only)', async () => {
+    db.ads_ad_drafts = [
+      draft('d1', 'google', '2026-11-13T08:00:00Z'),
+      draft('d2', 'chatgpt', '2026-11-11T08:00:00Z'),
+      draft('d3', 'microsoft', '2026-11-13T09:00:00Z'),
+    ];
+    onlyChatGpt();
+    try {
+      const got = await read('p1');
+      expect(got.drafts.map((d) => [d.id, d.channel])).toEqual([['d2', 'chatgpt']]);
+    } finally {
+      allLive();
+    }
   });
 
   it('gives the approved facts its drafts rest on, within the brand; an export reads none', async () => {

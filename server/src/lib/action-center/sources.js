@@ -11,6 +11,7 @@
  */
 
 import supabaseAdmin from '../../config/supabase.js';
+import { googleAdsLive } from '../../config/ads.js';
 import { adsEnabled } from '../ads-flag.js';
 import { brandConnection } from '../brand-integrations.js';
 
@@ -91,7 +92,8 @@ export async function resolveBrandSources(brandId) {
     // The Google sign-in the brand uses for Analytics: every brand of a
     // workspace uses its one connection until a brand picks its own (PR 15).
     brandConnection(brandId, 'google-analytics'),
-    adsEnabled()
+    // Google Ads only with Ads on and Google live (config/ads.js: ChatGPT Ads only at launch).
+    adsEnabled() && googleAdsLive()
       ? hasRow(
           supabaseAdmin
             .from('ads_accounts')

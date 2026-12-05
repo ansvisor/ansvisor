@@ -8991,7 +8991,7 @@
       },
       "paid-opportunity": {
         "name": "Betaalde kansen",
-        "description": "Geeft wekelijks aan welke koopprompts u organisch met content moet behalen of voor moet betalen, signaleert wijzigingen zoals een concurrent die nu op uw naam adverteert, toont wat u op Google betaalt waar AI u al citeert, en stelt advertenties op in Ansvisor."
+        "description": "Geeft wekelijks aan welke koopprompts u organisch met content moet behalen of voor moet betalen, signaleert wijzigingen zoals een concurrent die nu op uw naam adverteert, en stelt advertenties op in Ansvisor."
       },
       "ai-ads-watch": {
         "name": "AI Ads Watch",
@@ -16313,6 +16313,7 @@
       "sovNote": "Gesponsorde advertenties in AI-antwoorden worden nog niet geregistreerd",
       "cost": "Kosten per AI-ondersteunde aanmelding",
       "costNote": "Vereist een gekoppeld en uitgelezen advertentieaccount in Koppelingen",
+      "costNoteChatGpt": "Vereist een gekoppeld en uitgelezen ChatGPT Ads-account in Koppelingen",
       "costOf": "{spend} advertentie-uitgaven ÷ {count, plural, one {# AI-ondersteunde aanmelding} other {# AI-ondersteunde aanmeldingen}}",
       "costSpend": "{spend} advertentie-uitgaven in deze periode",
       "costNoSignups": "Nog geen aanmeldingen",
@@ -16329,6 +16330,7 @@
       "paidOnly": "Alleen betaald",
       "neither": "Geen van beide",
       "paidNotMeasured": "Betaald wordt pas gemeten zodra een Google Ads-account is gekoppeld en uitgelezen, dus de balk toont alleen organisch en geen van beide.",
+      "paidNotMeasuredChatGpt": "Betaald wordt niet per prompt gemeten: ChatGPT Ads vermeldt niet bij welke vraag een advertentie werd getoond, dus de balk toont alleen organisch en geen van beide.",
       "spendOverlap": "Betaald op Google voor prompts waar AI u al voor citeert: {amount}",
       "spendMatched": "Voor al uw gevolgde prompts: {amount}",
       "spendUnmatched": "Voor zoektermen die met geen enkele gevolgde prompt overeenkomen: {amount}",
@@ -16438,6 +16440,7 @@
       "pay": {
         "title": "Betalen · win het nu",
         "intro": "Advertentieconcepten voor ChatGPT, Google en Microsoft, op basis van deze prompt en uw goedgekeurde merkfeiten. Er wordt niets naar een advertentieaccount verzonden.",
+        "introChatGpt": "Een advertentieconcept voor ChatGPT, op basis van deze prompt en uw goedgekeurde merkfeiten. Er wordt niets naar een advertentieaccount verzonden.",
         "none": "Nog geen advertentieconcepten voor deze prompt.",
         "create": "Advertentieconcepten maken",
         "creating": "Advertentieconcepten schrijven…",
@@ -16516,6 +16519,7 @@
       },
       "empty": "Nog geen advertentieaccount gekoppeld",
       "emptyNote": "Koppel Google Ads of ChatGPT Ads om uw campagnes hier te bekijken, alleen-lezen.",
+      "emptyNoteChatGpt": "Koppel ChatGPT Ads om uw campagnes hier te bekijken, alleen-lezen.",
       "openConnections": "Verbindingen openen",
       "failed": "Kan uw campagnes niet laden. Probeer het over een ogenblik opnieuw.",
       "firstRead": "Uw eerste cijfers zijn binnen een dag na koppeling beschikbaar.",
@@ -16528,7 +16532,8 @@
         "click": "Elke activering, pauzering, budget- of bodwijziging vereist een klik en bevestiging van een persoon, in elke modus.",
         "agents": "Agents geven nooit geld uit: een agent kan een wijziging voorstellen, maar alleen een persoon kan deze doorvoeren.",
         "cap": "Beheerders stellen een maandelijks limiet in voor elk kanaal. Een wijziging boven de limiet wordt geblokkeerd, waarbij de wijzigingen van de afgelopen 24 uur worden meegeteld.",
-        "billing": "Advertentie-uitgaven worden rechtstreeks aan Google, Microsoft en OpenAI betaald via uw eigen advertentieaccounts. Ansvisor ziet of wijzigt nooit betaalmethoden."
+        "billing": "Advertentie-uitgaven worden rechtstreeks aan Google, Microsoft en OpenAI betaald via uw eigen advertentieaccounts. Ansvisor ziet of wijzigt nooit betaalmethoden.",
+        "billingChatGpt": "Advertentie-uitgaven worden rechtstreeks aan OpenAI betaald via uw eigen ChatGPT Ads-account. Ansvisor ziet of wijzigt nooit betaalmethoden."
       }
     },
     "connections": {

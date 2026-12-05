@@ -8939,7 +8939,7 @@
       },
       "paid-opportunity": {
         "name": "付费机会",
-        "description": "每周指明哪些购买意向 Prompts 适合通过内容自然获取或通过付费投放，标记变化（例如竞争对手正在针对您的品牌词投放广告），显示 AI 已引用您时您在 Google 上支付的费用，并在 Ansvisor 中起草广告。"
+        "description": "每周指明哪些购买意向 Prompts 适合通过内容自然获取或通过付费投放，标记变化（例如竞争对手正在针对您的品牌词投放广告），并在 Ansvisor 中起草广告。"
       },
       "ai-ads-watch": {
         "name": "AI 广告监测",
@@ -16261,6 +16261,7 @@
       "sovNote": "AI 回答中的赞助广告尚未捕获",
       "cost": "每次 AI 辅助注册的成本",
       "costNote": "需要在“连接”中关联并读取广告账户",
+      "costNoteChatGpt": "需要在“连接”中关联并读取 ChatGPT Ads 账户",
       "costOf": "{spend} 广告支出 ÷ {count, plural, other {# 个 AI 辅助注册}}",
       "costSpend": "在此期间广告支出为 {spend}",
       "costNoSignups": "暂无注册",
@@ -16277,6 +16278,7 @@
       "paidOnly": "仅付费",
       "neither": "两者皆无",
       "paidNotMeasured": "在关联并读取 Google Ads 账户之前无法衡量付费情况，因此进度条仅显示自然获取和两者皆无。",
+      "paidNotMeasuredChatGpt": "付费情况无法按 Prompt 衡量：ChatGPT Ads 不会说明广告显示在哪个问题上，因此进度条仅显示自然获取和两者皆无。",
       "spendOverlap": "AI 已引用您的 Prompts 在 Google 上的付费支出：{amount}",
       "spendMatched": "在所有已追踪的 Prompts 上：{amount}",
       "spendUnmatched": "在未匹配任何已追踪 Prompt 的搜索词上：{amount}",
@@ -16386,6 +16388,7 @@
       "pay": {
         "title": "付费 · 立即赢取",
         "intro": "基于此 Prompt 和您核准的品牌事实，为 ChatGPT、Google 和 Microsoft 生成广告草稿。不会向任何广告账户发送内容。",
+        "introChatGpt": "基于此 Prompt 和您核准的品牌事实，为 ChatGPT 生成广告草稿。不会向任何广告账户发送内容。",
         "none": "此 Prompt 暂无广告草稿。",
         "create": "创建广告草稿",
         "creating": "正在撰写广告草稿…",
@@ -16464,6 +16467,7 @@
       },
       "empty": "尚未关联广告账户",
       "emptyNote": "关联 Google Ads 或 ChatGPT Ads 即可在此查看广告系列（只读）。",
+      "emptyNoteChatGpt": "关联 ChatGPT Ads 即可在此查看广告系列（只读）。",
       "openConnections": "打开关联管理",
       "failed": "无法加载广告系列。请稍后重试。",
       "firstRead": "关联成功后，首批数据将在 24 小时内送达。",
@@ -16476,7 +16480,8 @@
         "click": "在任何模式下，每次启用、暂停、预算或出价更改都需要人工点击并确认。",
         "agents": "智能体绝不会自行支出：智能体仅可建议更改，且只有人工才能执行。",
         "cap": "管理员为每个渠道设置月度上限。若计入过去 24 小时的更改后超出上限，该更改将被阻止。",
-        "billing": "广告支出将通过您自己的广告账户直接支付给 Google、Microsoft 和 OpenAI。Ansvisor 绝不会查看或更改付款方式。"
+        "billing": "广告支出将通过您自己的广告账户直接支付给 Google、Microsoft 和 OpenAI。Ansvisor 绝不会查看或更改付款方式。",
+        "billingChatGpt": "广告支出将通过您自己的 ChatGPT Ads 账户直接支付给 OpenAI。Ansvisor 绝不会查看或更改付款方式。"
       }
     },
     "connections": {

@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import supabaseAdmin from '../../config/supabase.js';
+import { ADS_LIVE_CHANNELS, adsChannelLive } from '../../config/ads.js';
 import { isCloud } from '../../config/plans.js';
 import { adsEnabled } from '../ads-flag.js';
 import { logger } from '../logger.js';
@@ -211,8 +212,16 @@ export async function writeSearchTermDays(accountId, rows, { db = supabaseAdmin 
   return all.length;
 }
 
-/** The accounts to sync: active or failed, of workspaces with an active plan. */
-export async function readSyncAccounts({ db = supabaseAdmin, now = new Date() } = {}) {
+/**
+ * The accounts to sync: active or failed, of workspaces with an active plan,
+ * on a platform offered now (config/ads.js ADS_LIVE_CHANNELS: a Google Ads
+ * account is skipped while Google isn't live, and keeps its status).
+ */
+export async function readSyncAccounts({
+  db = supabaseAdmin,
+  now = new Date(),
+  live = ADS_LIVE_CHANNELS,
+} = {}) {
   let query = db
     .from('ads_accounts')
     .select(
@@ -226,9 +235,10 @@ export async function readSyncAccounts({ db = supabaseAdmin, now = new Date() } 
   const freshSince = now.getTime() - FRESH_HOURS * 3_600_000;
   return (data ?? []).filter(
     (row) =>
-      row.status !== 'active' ||
-      !row.last_synced_at ||
-      new Date(row.last_synced_at).getTime() < freshSince,
+      adsChannelLive(row.platform, live) &&
+      (row.status !== 'active' ||
+        !row.last_synced_at ||
+        new Date(row.last_synced_at).getTime() < freshSince),
   );
 }
 

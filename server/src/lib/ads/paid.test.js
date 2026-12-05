@@ -1,5 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 
 const { readPaid, sumSpend, TOP_TERMS } = await import('./paid.js');
@@ -59,6 +75,19 @@ describe('readPaid', () => {
     const paid = await readPaid(INPUT, { db });
     expect(paid).toEqual({ measured: false, byPrompt: new Map(), unmatched: [] });
     expect(db.calls.rpc).toEqual([]);
+  });
+
+  it('reads nothing, not measured, while Google Ads isn’t live (ChatGPT Ads only)', async () => {
+    const db = fakeDb();
+    const paid = await readPaid(INPUT, { db, live: ['chatgpt'] });
+    expect(paid).toEqual({ measured: false, byPrompt: new Map(), unmatched: [] });
+    expect(db.calls.rpc).toEqual([]);
+    onlyChatGpt();
+    try {
+      expect((await readPaid(INPUT, { db })).measured).toBe(false);
+    } finally {
+      allLive();
+    }
   });
 
   it('reads only the brand’s read Google accounts within the organization', async () => {

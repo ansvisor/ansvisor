@@ -1,5 +1,21 @@
 import { describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 vi.mock('../../config/supabase.js', () => ({ default: {} }));
 
 const {
@@ -131,10 +147,20 @@ describe('readSyncAccounts', () => {
     const db = fakeDb({
       ads_accounts: {
         data: [
-          { id: 'a', status: 'active', last_synced_at: '2026-11-22T05:00:00Z' },
-          { id: 'b', status: 'active', last_synced_at: '2026-11-21T05:00:00Z' },
-          { id: 'c', status: 'error', last_synced_at: '2026-11-22T05:00:00Z' },
-          { id: 'd', status: 'active', last_synced_at: null },
+          {
+            id: 'a',
+            platform: 'chatgpt',
+            status: 'active',
+            last_synced_at: '2026-11-22T05:00:00Z',
+          },
+          {
+            id: 'b',
+            platform: 'chatgpt',
+            status: 'active',
+            last_synced_at: '2026-11-21T05:00:00Z',
+          },
+          { id: 'c', platform: 'google', status: 'error', last_synced_at: '2026-11-22T05:00:00Z' },
+          { id: 'd', platform: 'chatgpt', status: 'active', last_synced_at: null },
         ],
         error: null,
       },
@@ -142,6 +168,26 @@ describe('readSyncAccounts', () => {
     const due = await readSyncAccounts({ db, now: NOW });
     expect(due.map((a) => a.id)).toEqual(['b', 'c', 'd']);
     expect(db.calls[0].ops).toContainEqual(['in', 'status', ['active', 'error']]);
+  });
+
+  it('skips Google Ads accounts while Google isn’t live (ChatGPT Ads only)', async () => {
+    const rows = [
+      { id: 'g', platform: 'google', status: 'active', last_synced_at: null },
+      { id: 'c', platform: 'chatgpt', status: 'active', last_synced_at: null },
+    ];
+    const db = fakeDb({ ads_accounts: { data: rows, error: null } });
+    const due = await readSyncAccounts({ db, now: NOW, live: ['chatgpt'] });
+    expect(due.map((a) => a.id)).toEqual(['c']);
+    onlyChatGpt();
+    try {
+      const byDefault = await readSyncAccounts({
+        db: fakeDb({ ads_accounts: { data: rows, error: null } }),
+        now: NOW,
+      });
+      expect(byDefault.map((a) => a.id)).toEqual(['c']);
+    } finally {
+      allLive();
+    }
   });
 });
 

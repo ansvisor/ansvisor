@@ -1,5 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * Ads' ad drafts (ADS-01 §3.2, §7a.2 rules 1 and 5, §9.5): one model call
  * for the three channels, from the drawer's read and the brand's approved
@@ -64,7 +80,7 @@ vi.mock('../plan-guard.js', () => ({ reserveAiBudget: (...a) => reserveAiBudget(
 const logAdsActivity = vi.fn();
 vi.mock('./activity.js', () => ({ logAdsActivity: (...a) => logAdsActivity(...a) }));
 
-const { createAdDrafts, draftRequest } = await import('./drafts.js');
+const { createAdDrafts, draftRequest, systemPrompt } = await import('./drafts.js');
 
 const BRAND = { id: 'b1', name: 'Ledgerly' };
 const fact = (id, kind, value, quote, over = {}) => ({
@@ -221,6 +237,24 @@ describe('createAdDrafts', () => {
         source: 'drawer',
       },
     });
+  });
+
+  it('writes and saves the ChatGPT draft alone while Google isn’t live (ChatGPT Ads only)', async () => {
+    onlyChatGpt();
+    try {
+      // The model adds the other channels anyway: none of them is saved.
+      const made = await make();
+      expect(made.drafts.map((d) => d.channel)).toEqual(['chatgpt']);
+      expect(made.rejected).toEqual([]);
+      expect(db.ads_ad_drafts.map((d) => d.channel)).toEqual(['chatgpt']);
+      const { system } = generateObject.mock.calls.at(-1)[0];
+      expect(system).toBe(systemPrompt(['chatgpt']));
+      expect(system).toContain('- chatgpt:');
+      expect(system).not.toMatch(/- google:|- microsoft:/);
+    } finally {
+      allLive();
+    }
+    expect(systemPrompt()).toMatch(/- chatgpt:[^\n]+\n- google:[^\n]+\n- microsoft:/);
   });
 
   it('answers facts_needed, before any model call, with no approved fact or brand facts off', async () => {

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { COMMERCIAL } from '../lib/priority-core.js';
-import { ADS_THRESHOLDS, adsThresholds } from './ads.js';
+import { AD_CHANNELS, offeredAdChannels } from './ad-limits.js';
+import {
+  ADS_LIVE_CHANNELS,
+  ADS_THRESHOLDS,
+  adsChannelLive,
+  adsThresholds,
+  googleAdsLive,
+} from './ads.js';
 
 /** Ads' earn-or-pay thresholds: product's defaults, a workspace's own over them. */
 
@@ -40,5 +47,25 @@ describe('adsThresholds', () => {
       minIntentWeight: 0,
       minPaidVolume: 0,
     });
+  });
+});
+
+/** The launch's ad platforms (owner, 2026-12-05): ChatGPT Ads only, Google switched off here. */
+describe('ADS_LIVE_CHANNELS', () => {
+  it('offers ChatGPT Ads alone: Google and Microsoft come later', () => {
+    expect(ADS_LIVE_CHANNELS).toEqual(['chatgpt']);
+    expect(Object.isFrozen(ADS_LIVE_CHANNELS)).toBe(true);
+    expect(adsChannelLive('chatgpt')).toBe(true);
+    expect(adsChannelLive('google')).toBe(false);
+    expect(adsChannelLive('microsoft')).toBe(false);
+    expect(googleAdsLive()).toBe(false);
+    expect(offeredAdChannels()).toEqual(['chatgpt']);
+  });
+
+  it('turns Google back on by adding it to the list', () => {
+    const live = ['chatgpt', 'google'];
+    expect(googleAdsLive(live)).toBe(true);
+    expect(offeredAdChannels(live)).toEqual(['chatgpt', 'google']);
+    expect(offeredAdChannels(AD_CHANNELS)).toEqual(AD_CHANNELS);
   });
 });

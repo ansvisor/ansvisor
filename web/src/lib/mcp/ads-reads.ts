@@ -5,6 +5,7 @@ import type {
   AdsOpportunityDetail,
   AdsOverview,
 } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { DEFAULT_ADS_PERIOD, type AdsPeriod } from '@/lib/ads/tabs';
 import { actorOf } from '@/lib/chat/actor/access';
 import { actingOpen, actingRefusalOf, apiAs, type ApiAnswer } from '@/lib/chat/actor/api';
@@ -141,7 +142,8 @@ const bySpend = (a: { spend: { amount: number }[] }, b: { spend: { amount: numbe
  *
  * Until a Google Ads account is read, `measured` is false and nothing is a
  * number. ChatGPT Ads spend isn't matched to prompts. Null for a brand
- * outside their scope.
+ * outside their scope. While Google Ads isn't live (lib/ads/channels.ts:
+ * ChatGPT Ads only at launch), nothing is read and nothing is a number.
  */
 export function getAdsPaidOverlapFor(
   auth: McpAuthContext,
@@ -149,6 +151,13 @@ export function getAdsPaidOverlapFor(
 ) {
   return withAds(auth, params.brandId, async (get) => {
     const period = params.period ?? DEFAULT_ADS_PERIOD;
+    if (!GOOGLE_ADS_LIVE) {
+      return {
+        period,
+        measured: false,
+        note: 'Paid overlap reads Google Ads spend, and Ansvisor offers ChatGPT Ads only for now: Google Ads comes later. Never guess spend, cost per click or savings.',
+      };
+    }
     const query = new URLSearchParams({ brandId: params.brandId, period });
     const [overview, list] = await Promise.all([
       get<AdsOverview>(`overview?${query}`),

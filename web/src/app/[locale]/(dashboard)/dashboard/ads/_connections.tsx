@@ -2,31 +2,27 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Check } from 'lucide-react';
-import { toast } from 'sonner';
-import { useUpgradeDialog } from '@/components/providers/upgrade-gate';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import {
-  AdsApiError,
-  notifyAdsPlatform,
   readAdsAccounts,
   readAdsAnalytics,
   type AdsAccount,
   type AdsAnalytics,
   type AdsLaterPlatform,
 } from '@/lib/ads/api';
+import { GOOGLE_ADS_LIVE } from '@/lib/ads/channels';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { ChatGptAdsAccounts } from './_chatgpt-ads';
 import { GoogleAdsAccounts } from './_google-ads';
 
 /** Where Google Analytics is connected and managed, as Chat's Connections opens it. */
 const INTEGRATIONS_GA = '/dashboard/settings/integrations#google-analytics';
-// Microsoft waits for its API access (owner, 2026-11-21), so it comes later too.
+// Microsoft waits for its API access (owner, 2026-11-21), so it comes later too,
+// and Google Ads while it isn't live (lib/ads/channels.ts: ChatGPT Ads only at launch).
 const LATER: AdsLaterPlatform[] = ['microsoft', 'meta', 'linkedin'];
 type PlatformId = 'chatgpt' | 'google' | AdsLaterPlatform | 'analytics';
 
@@ -42,46 +38,6 @@ function Platform({ id, children }: { id: PlatformId; children: ReactNode }) {
         <div className="mt-auto flex items-center justify-between gap-2">{children}</div>
       </CardContent>
     </Card>
-  );
-}
-
-/**
- * Notify me (`conn.notify`): the server logs it once per person and
- * platform; then, or asked again, "We'll tell you". The demo brand and a
- * read-only workspace open the plan dialog, as their other writes do.
- */
-function NotifyMe({ brandId, platform }: { brandId: string; platform: AdsLaterPlatform }) {
-  const t = useTranslations('ads.connections');
-  const upgrade = useUpgradeDialog();
-  const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
-  const ask = async () => {
-    setState('busy');
-    try {
-      const { logged } = await notifyAdsPlatform(brandId, platform);
-      setState('done');
-      if (logged) toast.success(t('notifiedToast', { name: t(`platforms.${platform}.name`) }));
-    } catch (err) {
-      setState('idle');
-      const code = err instanceof AdsApiError ? err.code : null;
-      if (code === 'demo_brand' || code === 'subscription_inactive') upgrade?.openUpgrade();
-      else toast.error(t('notifyFailed'));
-    }
-  };
-  return state === 'done' ? (
-    <span className="flex items-center gap-1 text-sm">
-      <Check aria-hidden className="size-4 text-green-600" />
-      {t('notified')}
-    </span>
-  ) : (
-    <Button
-      size="sm"
-      variant="outline"
-      data-action="conn.notify"
-      disabled={state === 'busy'}
-      onClick={() => void ask()}
-    >
-      {t('notify')}
-    </Button>
   );
 }
 
@@ -138,11 +94,12 @@ function useAdsAccounts(brandId: string | null) {
 
 /**
  * Ads' Connections (ADS-01 §3.5, mockup `#con`): ChatGPT Ads connects with
- * the customer's own Ads API key (Phase 1, C2), Google Ads through the
- * brand's Google Ads sign-in (G2); Microsoft Advertising, Meta and LinkedIn
- * later, with Notify me; Google
- * Analytics is the app's own, connected anywhere means connected here. Each
- * platform keeps its own billing: said, never shown.
+ * the customer's own Ads API key (Phase 1, C2); Google Ads through the
+ * brand's Google Ads sign-in (G2) once it is live (lib/ads/channels.ts), and
+ * until then "Coming later" with Microsoft Advertising, Meta and LinkedIn:
+ * a badge only, nothing to ask for (owner, 2026-12-05). Google Analytics is
+ * the app's own, connected anywhere means connected here. Each platform
+ * keeps its own billing: said, never shown.
  */
 export function AdsConnections() {
   const t = useTranslations('ads.connections');
@@ -158,18 +115,21 @@ export function AdsConnections() {
             <ChatGptAdsAccounts brandId={brandId} accounts={accounts} onChange={setAccounts} />
           ))}
       </Platform>
-      <Platform id="google">
-        {brandId &&
-          (accounts === undefined ? (
-            <Skeleton className="h-7 w-full" />
-          ) : (
-            <GoogleAdsAccounts brandId={brandId} accounts={accounts} onChange={setAccounts} />
-          ))}
-      </Platform>
-      {LATER.map((id) => (
+      {GOOGLE_ADS_LIVE && (
+        <Platform id="google">
+          {brandId &&
+            (accounts === undefined ? (
+              <Skeleton className="h-7 w-full" />
+            ) : (
+              <GoogleAdsAccounts brandId={brandId} accounts={accounts} onChange={setAccounts} />
+            ))}
+        </Platform>
+      )}
+      {[...(GOOGLE_ADS_LIVE ? [] : (['google'] as const)), ...LATER].map((id) => (
         <Platform key={id} id={id}>
-          <span className="text-sm text-muted-foreground">{t('later')}</span>
-          {brandId && <NotifyMe brandId={brandId} platform={id} />}
+          <Badge variant="outline" data-slot="ads-later">
+            {t('later')}
+          </Badge>
         </Platform>
       ))}
       <Platform id="analytics">{brandId && <Analytics brandId={brandId} />}</Platform>

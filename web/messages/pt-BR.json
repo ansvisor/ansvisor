@@ -8996,7 +8996,7 @@
       },
       "paid-opportunity": {
         "name": "Oportunidade paga",
-        "description": "A cada semana, indica quais prompts de compra conquistar com conteúdo ou pagar por eles, sinaliza o que mudou (como um concorrente pagando pelo seu nome), mostra o que você paga no Google onde a IA já cita você e cria rascunhos de anúncios no Ansvisor."
+        "description": "A cada semana, indica quais prompts de compra conquistar com conteúdo ou pagar por eles, sinaliza o que mudou (como um concorrente pagando pelo seu nome) e cria rascunhos de anúncios no Ansvisor."
       },
       "ai-ads-watch": {
         "name": "Monitor de anúncios de IA",
@@ -16318,6 +16318,7 @@
       "sovNote": "Anúncios patrocinados em respostas de IA ainda não são capturados",
       "cost": "Custo por cadastro auxiliado por IA",
       "costNote": "Requer uma conta de anúncios conectada e lida em Conexões",
+      "costNoteChatGpt": "Requer uma conta do ChatGPT Ads conectada e lida em Conexões",
       "costOf": "{spend} em anúncios ÷ {count, plural, one {# cadastro assistido por IA} other {# cadastros assistidos por IA}}",
       "costSpend": "{spend} em anúncios neste período",
       "costNoSignups": "Nenhum cadastro ainda",
@@ -16334,6 +16335,7 @@
       "paidOnly": "Apenas pago",
       "neither": "Nenhum dos dois",
       "paidNotMeasured": "O tráfego pago não é medido até que uma conta do Google Ads seja conectada e lida; portanto, a barra mostra apenas orgânico e nenhum dos dois.",
+      "paidNotMeasuredChatGpt": "O pago não é medido por prompt: o ChatGPT Ads não informa em qual pergunta um anúncio apareceu; portanto, a barra mostra apenas orgânico e nenhum dos dois.",
       "spendOverlap": "Pago no Google para prompts em que a IA já cita você: {amount}",
       "spendMatched": "Em todos os seus prompts monitorados: {amount}",
       "spendUnmatched": "Em termos de pesquisa que não correspondem a nenhum prompt monitorado: {amount}",
@@ -16443,6 +16445,7 @@
       "pay": {
         "title": "Pago · conquiste agora",
         "intro": "Rascunhos de anúncios para ChatGPT, Google e Microsoft, a partir deste prompt e dos fatos aprovados da sua marca. Nada é enviado para uma conta de anúncios.",
+        "introChatGpt": "Um rascunho de anúncio para o ChatGPT, a partir deste prompt e dos fatos aprovados da sua marca. Nada é enviado para uma conta de anúncios.",
         "none": "Ainda não há rascunhos de anúncios para este prompt.",
         "create": "Criar rascunhos de anúncios",
         "creating": "Escrevendo rascunhos de anúncios…",
@@ -16521,6 +16524,7 @@
       },
       "empty": "Nenhuma conta de anúncios conectada ainda",
       "emptyNote": "Conecte o Google Ads ou o ChatGPT Ads para ver suas campanhas aqui, em modo somente leitura.",
+      "emptyNoteChatGpt": "Conecte o ChatGPT Ads para ver suas campanhas aqui, em modo somente leitura.",
       "openConnections": "Abrir conexões",
       "failed": "Não foi possível carregar suas campanhas. Tente novamente em instantes.",
       "firstRead": "Seus primeiros números chegam em até um dia após a conexão.",
@@ -16533,7 +16537,8 @@
         "click": "Cada ativação, pausa, alteração de orçamento ou de lance precisa do clique e da confirmação de uma pessoa, em todos os modos.",
         "agents": "Agentes nunca gastam: um agente pode sugerir uma alteração, e apenas uma pessoa pode aplicá-la.",
         "cap": "Administradores definem um limite mensal para cada canal. Qualquer alteração acima do limite é bloqueada, considerando as alterações das últimas 24 horas.",
-        "billing": "Os gastos com anúncios são pagos ao Google, à Microsoft e à OpenAI a partir das suas próprias contas de anúncios. O Ansvisor nunca visualiza ou altera formas de pagamento."
+        "billing": "Os gastos com anúncios são pagos ao Google, à Microsoft e à OpenAI a partir das suas próprias contas de anúncios. O Ansvisor nunca visualiza ou altera formas de pagamento.",
+        "billingChatGpt": "Os gastos com anúncios são pagos à OpenAI a partir da sua própria conta do ChatGPT Ads. O Ansvisor nunca visualiza ou altera formas de pagamento."
       }
     },
     "connections": {

@@ -241,7 +241,7 @@ const ANSVISOR_SKILLS: Record<string, { title: string; description: string }> = 
   'ad-drafts': {
     title: 'Ad drafts',
     description:
-      'Writes or rewrites ad drafts for ChatGPT, Google and Microsoft from your approved brand facts, and saves those that pass the claims check.',
+      'Writes or rewrites ChatGPT ad drafts from your approved brand facts, and saves those that pass the claims check.',
   },
   'paid-overlap': {
     title: 'Paid overlap',
@@ -458,8 +458,10 @@ describe('enabledSkills', () => {
     vi.stubEnv('BUSINESS_HUB_ENABLED', 'true');
     vi.stubEnv('ADS_ENABLED', 'true');
     vi.stubEnv('CHAT_OPERATOR', 'true');
-    expect(enabledSkills('org-1')).toEqual(SKILL_LIBRARY);
-    expect(enabledSkills('org-1').map((skill) => skill.name)).toEqual([...SKILL_ORDER]);
+    // But /paid-overlap, which waits for Google Ads (ChatGPT Ads only at launch, lib/ads/channels.ts).
+    const offered = (name: string) => name !== 'paid-overlap';
+    expect(enabledSkills('org-1')).toEqual(SKILL_LIBRARY.filter((skill) => offered(skill.name)));
+    expect(enabledSkills('org-1').map((skill) => skill.name)).toEqual(SKILL_ORDER.filter(offered));
     expect(
       enabledSkills('org-1').some((skill) =>
         (SHORTCUT_IDS as readonly string[]).includes(skill.name),
@@ -479,7 +481,10 @@ describe('a skill behind a flag (flagged.ts)', () => {
     vi.stubEnv('CHAT_OPERATOR', 'true');
     const names = enabledSkills('org-1').map((skill) => skill.name);
     expect(names).not.toContain('chatgpt-profile');
-    expect(names).toEqual(SKILL_ORDER.filter((name) => name !== 'chatgpt-profile'));
+    // /paid-overlap waits for Google Ads too (ChatGPT Ads only at launch).
+    expect(names).toEqual(
+      SKILL_ORDER.filter((name) => name !== 'chatgpt-profile' && name !== 'paid-overlap'),
+    );
     vi.stubEnv('BUSINESS_HUB_ENABLED', 'true');
     expect(enabledSkills('org-1').map((skill) => skill.name)).toContain('chatgpt-profile');
   });
@@ -500,11 +505,8 @@ describe('a skill behind a flag (flagged.ts)', () => {
     expect([...ADS_SKILLS]).toEqual(['earn-or-pay', 'ad-drafts', 'paid-overlap']);
     expect(names().filter((name) => ADS_SKILLS.has(name))).toEqual([]);
     vi.stubEnv('ADS_ENABLED', 'true');
-    expect(names().filter((name) => ADS_SKILLS.has(name))).toEqual([
-      'earn-or-pay',
-      'ad-drafts',
-      'paid-overlap',
-    ]);
+    // /paid-overlap reads Google Ads spend: not while Google Ads isn't live (ChatGPT Ads only).
+    expect(names().filter((name) => ADS_SKILLS.has(name))).toEqual(['earn-or-pay', 'ad-drafts']);
   });
 
   it('leaves the AEO Operator’s skill out unless CHAT_OPERATOR is on for the workspace', () => {
@@ -551,7 +553,9 @@ describe("Ads' skills (Ads Phase 0 PR 15)", () => {
   it('save only through the claims check, state only approved facts, and never promise a phase', () => {
     expect(body('earn-or-pay')).toContain('call `create_action` once');
     expect(body('earn-or-pay')).toContain('by its title with its code');
-    expect(body('ad-drafts')).toContain('save them with `save_ad_drafts`');
+    expect(body('ad-drafts')).toContain('save it with `save_ad_drafts`');
+    // ChatGPT Ads only at launch: no Google or Microsoft draft.
+    expect(body('ad-drafts')).toContain('`save_ad_drafts` takes ChatGPT drafts only');
     // Paid overlap reads only what Ads matched: no estimate, no sum across currencies, no ad change.
     expect(body('paid-overlap')).toContain('`get_ads_paid_overlap`');
     expect(body('paid-overlap')).toContain('Never estimate savings');

@@ -1,5 +1,5 @@
 import supabaseAdmin from '../../config/supabase.js';
-import { adsThresholds } from '../../config/ads.js';
+import { ADS_LIVE_CHANNELS, adsThresholds, googleAdsLive } from '../../config/ads.js';
 import { readAdsSettings } from './opportunities.js';
 import { readStanding } from './standing.js';
 
@@ -22,7 +22,8 @@ import { readStanding } from './standing.js';
  *   are sponsored" isn't raised.
  *
  * Read by the brand and its organization: the organization is the brand's
- * own Google account's, never anything a model gave.
+ * own Google account's, never anything a model gave. Nothing while Google
+ * Ads isn't live (config/ads.js ADS_LIVE_CHANNELS).
  */
 
 export const WINDOW_DAYS = 30;
@@ -69,7 +70,11 @@ async function googleAdsOrg(brandId, db) {
  *   previousSpend: Array<{ currencyCode: string | null, amount: number }>,
  *   clicks: number, terms: string[] }>>}
  */
-export async function readPaidWatch(brandId, { now = new Date(), db = supabaseAdmin } = {}) {
+export async function readPaidWatch(
+  brandId,
+  { now = new Date(), db = supabaseAdmin, live = ADS_LIVE_CHANNELS } = {},
+) {
+  if (!googleAdsLive(live)) return [];
   const orgId = await googleAdsOrg(brandId, db);
   if (!orgId) return [];
   const { thresholds } = await readAdsSettings(orgId);
