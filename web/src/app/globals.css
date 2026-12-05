@@ -39,6 +39,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -95,6 +97,14 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+  /* The landing's warm light (ansvisor.com): one accent for what is yours,
+     live or next. `--gold` fills (a dot, a ring, a bar); `--gold-foreground`
+     is gold text, a shade darker on the light ground so it reads at 4.5:1;
+     `--gold-glow` is the soft light behind a card's corner or a shine. */
+  --gold: #c99a45;
+  --gold-foreground: #8a6420;
+  --gold-glow: rgb(232 201 141 / 38%);
+  --gold-pulse: rgb(28 26 23 / 35%);
 }
 
 .dark {
@@ -134,6 +144,10 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+  --gold: #e8c98d;
+  --gold-foreground: #e8c98d;
+  --gold-glow: rgb(242 214 168 / 22%);
+  --gold-pulse: rgb(232 201 141 / 45%);
 }
 
 @layer base {
@@ -608,5 +622,112 @@
     transition: none !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+/*
+ * The landing's light, for the product (ansvisor.com's buttons and cards):
+ * a band of light that crosses a button, a ring that pulses out of it, a
+ * warm light in a card's corner. Rules of use: one shining button a screen
+ * (Button's `hero`), gold only for what is the person's own, live or next,
+ * never on a number or a word's colour. Every motion stops with reduced
+ * motion; the colours stay.
+ */
+@utility glow-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -45%;
+    width: 35%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 30%), transparent);
+    animation: glow-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  &:where(.dark *)::after {
+    background: linear-gradient(100deg, transparent, rgb(28 26 23 / 14%), transparent);
+  }
+}
+
+/* The same band, once, when the pointer comes over it: the other dark buttons. */
+@utility glow-shine-hover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -45%;
+    width: 35%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 30%), transparent);
+    pointer-events: none;
+  }
+  &:where(.dark *)::after {
+    background: linear-gradient(100deg, transparent, rgb(28 26 23 / 14%), transparent);
+  }
+  &:hover::after {
+    left: 120%;
+    transition: left 0.7s ease;
+  }
+}
+
+/* A ring that pulses out of the screen's one main button. */
+@utility glow-pulse {
+  animation: glow-pulse 2.6s ease-out infinite;
+}
+
+/* A warm light in the top corner: the active step, the chosen goal, the page's main card. */
+@utility glow-corner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    top: -70px;
+    inset-inline-end: -70px;
+    width: 200px;
+    height: 200px;
+    border-radius: 9999px;
+    background: radial-gradient(circle, var(--gold-glow), transparent 65%);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+@keyframes glow-shine {
+  0%,
+  60% {
+    left: -45%;
+  }
+  100% {
+    left: 120%;
+  }
+}
+
+@keyframes glow-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--gold-pulse);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-shine::after,
+  .glow-pulse {
+    animation: none !important;
+  }
+  .glow-shine-hover:hover::after {
+    transition: none !important;
+    left: -45%;
   }
 }
