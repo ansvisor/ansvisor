@@ -63,6 +63,10 @@ Then five smaller cards:
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
+## Coverage and the rates
+
+**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice** and **Citation rate** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.
+
 ## The answers behind a card
 
 Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there.
