@@ -120,17 +120,19 @@ export function topicHeatmap(topics: TopicCompetitors[], columns: string[]): Hea
 }
 
 /**
- * Cell shades, light to dark: soft theme-relative tints, so they read in
- * both themes and a full table doesn't turn into dark blocks. The text keeps
- * its color on every shade. Also the Tracked Prompts Locations view's
+ * Cell shades, light to dark: warm sand tones, the cream of the light theme's
+ * menu deepening to a light tan, and in dark mode warm ink lifting to a soft
+ * brown-grey (the owner's call, 5 Dec 2026: the cool greys didn't match the
+ * warm theme; mockup idea 9). Never gold, so no number reads as gold. The text
+ * keeps its color on every shade. Also the Tracked Prompts Locations view's
  * (PROMPT-015b), by heatShade's index.
  */
 export const HEAT_SHADES = [
   'bg-muted/40 text-muted-foreground',
-  'bg-foreground/[0.06] text-foreground',
-  'bg-foreground/[0.12] text-foreground',
-  'bg-foreground/[0.2] text-foreground',
-  'bg-foreground/[0.32] text-foreground',
+  'bg-[#f4f0e8] text-foreground dark:bg-[#2c2924]',
+  'bg-[#ebe4d7] text-foreground dark:bg-[#38342d]',
+  'bg-[#ded3bf] text-foreground dark:bg-[#47423a]',
+  'bg-[#cdbfa5] text-foreground dark:bg-[#5b5449]',
 ] as const;
 
 /**

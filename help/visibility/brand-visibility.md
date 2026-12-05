@@ -107,7 +107,7 @@ Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
 ## Topics vs competitors
 
-**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded from low to high. The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
 ## Opportunities
 
