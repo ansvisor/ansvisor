@@ -811,6 +811,42 @@
       ]
     },
     {
+      "id": "ads/ads-early-access",
+      "title": "Ads early access: ChatGPT Ads first",
+      "route": "/dashboard/ads",
+      "keywords": [
+        "ads early access",
+        "early access",
+        "chatgpt ads",
+        "contact us",
+        "ads coming soon",
+        "request ads",
+        "ads waitlist"
+      ],
+      "synonyms": [
+        "ads beta",
+        "ads preview",
+        "sign up for ads",
+        "chatgpt advertising"
+      ],
+      "plan": "all",
+      "updated": "2026-12-05",
+      "sections": [
+        {
+          "heading": null,
+          "text": "**Ads** is in early access. The menu shows it under **Analytics** with an **Early access** label."
+        },
+        {
+          "heading": "What Ads brings",
+          "text": "Ads in ChatGPT reach people while they ask which product to buy. Ads shows which buying-intent prompts you can win with content, which an ad wins faster, and where to do both. It drafts ChatGPT ads checked against your brand facts. It also reads spend and cost per AI-assisted signup from your ChatGPT Ads account.\n\nChatGPT Ads comes first. Google Ads, Microsoft Advertising, Meta Ads and LinkedIn Ads are listed as **Coming later**: nothing of theirs is offered yet."
+        },
+        {
+          "heading": "Contact us",
+          "text": "Open **Ads** and click **Contact us**. The Ansvisor team gets your name, workspace, plan and brand, and e-mails you to set up Ads together. Clicking again sends nothing new.\n\nAny member can ask, on any plan. On the demo brand, it opens the plans."
+        }
+      ]
+    },
+    {
       "id": "ai-traffic/ai-bots",
       "title": "See which AI bots read your site",
       "route": "/dashboard/traffic",
