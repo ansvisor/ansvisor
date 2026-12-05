@@ -191,6 +191,11 @@ interface MetricCardProps {
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
+  /**
+   * The page's main number (the owner's mockup, idea 6): its card takes the
+   * warm light in its corner; the number keeps its colour. One a page.
+   */
+  main?: boolean;
 }
 
 /** One KPI card, as in the v2 mockup: label, value with its change, a line of context, a sparkline. */
@@ -211,12 +216,14 @@ export function MetricCard({
   formulaLabel,
   answers,
   size = 'default',
+  main = false,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
   const compact = size === 'compact';
   return (
     <Card
       data-kpi-size={compact ? 'compact' : undefined}
+      data-kpi-main={main ? '' : undefined}
       onClick={onClick}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -233,6 +240,7 @@ export function MetricCard({
       }
       className={cn(
         'group flex min-w-0 flex-col rounded-xl px-4',
+        main && 'glow-corner',
         compact ? 'gap-1 pt-2.5 pb-2' : 'gap-1.5 pt-3.5 pb-2.5',
         clickable &&
           'cursor-pointer transition-colors hover:border-foreground/30 hover:bg-accent/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
@@ -456,6 +464,7 @@ export function KpiRows({
       {/* The four main cards: one row on wide screens, two by two below. */}
       <div data-slot="kpi-row-main" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricCard
+          main
           label={t('visibility')}
           tooltip={rateTip(t('visibilityTip'), samples.visibility)}
           icon={Eye}
