@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -173,10 +172,7 @@ beforeEach(() => {
 
 describe('sendTrafficDigestForBrand', () => {
   it('sends each recipient the digest in their own language, one send per language (LOC-008)', async () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({
