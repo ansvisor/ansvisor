@@ -167,6 +167,12 @@
   html {
     @apply font-sans;
   }
+  /* A sideways swipe on a trackpad scrolls what's under it, never the
+     browser back or forward to another page (the owner, 5 Dec 2026). */
+  html,
+  body {
+    overscroll-behavior-x: none;
+  }
 }
 
 /* Chat's lists and pages (CHAT-01 agentic update): thin, quiet scrollbars —
