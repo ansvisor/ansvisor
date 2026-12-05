@@ -755,6 +755,30 @@
   }
 }
 
+/*
+ * Motion's own rules (owner's mockup, idea 17, 5 Dec 2026): every light and
+ * move uses one of three speeds, so they feel like one product.
+ *   fast   150 ms   hover, focus, selection: felt, never waited for
+ *   medium 250 ms   a panel opening, a tab switch, a notice arriving
+ *   slow   2.6–3.2 s loops, only the main button's light, a pulse and "working"
+ * With reduced motion every animation and transition stops; the colours stay.
+ */
+:root {
+  --motion-fast: 150ms;
+  --motion-medium: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glow-shine::after,
   .glow-pulse {

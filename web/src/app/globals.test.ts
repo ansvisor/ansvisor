@@ -25,3 +25,18 @@ describe('the warm corner light', () => {
     expect(utility).toMatch(/html\.dark &::after \{\s*display: none;/);
   });
 });
+
+describe('motion’s own rules (mockup idea 17)', () => {
+  const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
+
+  it('has one fast and one medium speed for every move', () => {
+    expect(css).toContain('--motion-fast: 150ms;');
+    expect(css).toContain('--motion-medium: 250ms;');
+  });
+
+  it('stops every animation and transition with reduced motion, whatever its own rules', () => {
+    expect(css).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\*,\s*\*::before,\s*\*::after \{\s*animation-duration: 0\.01ms !important;\s*animation-iteration-count: 1 !important;\s*transition-duration: 0\.01ms !important;/,
+    );
+  });
+});
