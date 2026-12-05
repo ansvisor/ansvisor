@@ -6394,6 +6394,15 @@
       "aiAnswer": "AI yanıtı"
     }
   },
+  "chatPagePicker": {
+    "add": "Çalışma alanı sayfası ekle",
+    "title": "Chat'in okuyup üzerinde çalışacağı bir sayfa seçin",
+    "search": "Sayfa bulun…",
+    "none": "Eşleşen sayfa yok.",
+    "settings": "Ayarlar",
+    "placeholder": "{page} hakkında sorun…",
+    "note": "Chat, sayfanın verisini mesajınızla birlikte okur ve rolünüzün izin verdiği ölçüde üzerinde çalışabilir. Yalnızca menünüzdeki sayfalar listelenir."
+  },
   "chatRange": {
     "day": "Son 24 saat",
     "days": "Son {days} gün",

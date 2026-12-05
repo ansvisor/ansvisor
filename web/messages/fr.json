@@ -6406,6 +6406,15 @@
       "aiAnswer": "Réponse IA"
     }
   },
+  "chatPagePicker": {
+    "add": "Ajouter une page de l'espace",
+    "title": "Choisissez une page que Chat lira et sur laquelle il travaillera",
+    "search": "Trouver une page…",
+    "none": "Aucune page ne correspond.",
+    "settings": "Paramètres",
+    "placeholder": "Posez une question sur {page}…",
+    "note": "Chat lit les données de la page avec votre message et peut travailler dessus, selon ce que votre rôle permet. Seules les pages de votre menu s'affichent."
+  },
   "chatRange": {
     "day": "Dernières 24 heures",
     "days": "Derniers {days} jours",

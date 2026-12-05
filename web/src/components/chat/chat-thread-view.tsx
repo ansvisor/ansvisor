@@ -81,6 +81,8 @@ import type { FailingKey } from '@/lib/chat/key-health';
 import { ChatKeyNotice } from './own-key-notice';
 import { ChatUsageNotice, ComposerUsageMeter, chatAtCap } from './chat-usage';
 import { SentFiles } from './sent-files';
+import { WorkspacePagePicker } from './composer/workspace-page-picker';
+import type { WorkspacePage } from '@/lib/chat/workspace-pages';
 
 interface Turn {
   key: string;
@@ -287,16 +289,31 @@ export function ChatThreadView({
   // sends "This draft", so a request comes back as suggestions there (W4-14).
   const beside = usePageChip();
   const besideChip = ownChips ? null : (beside?.chip ?? null);
-  const chips = ownChips ?? (besideChip ? [besideChip] : undefined);
+  // A page picked with "Add workspace page" (Chat's own page, the owner's
+  // request of 2026-12-05): its chip in the box, and its address as the page
+  // the message comes from, so Chat reads that page as it does beside it.
+  // Not where a page gives its own chips, nor in a teammate's shared chat.
+  const tPicker = useTranslations('chatPagePicker');
+  const [workspacePage, setWorkspacePage] = useState<WorkspacePage | null>(null);
+  const pickerOn = variant !== 'panel' && !ownChips && !besideChip && (!thread || thread.mine);
+  const picked = pickerOn ? workspacePage : null;
+  const chips =
+    ownChips ??
+    (besideChip ? [besideChip] : picked ? [{ key: 'page', label: picked.label }] : undefined);
   const onRemoveChip =
     ownRemoveChip ??
     (besideChip
       ? (key: string) => {
           if (key === DRAFT_CHIP) beside?.removeChip();
         }
-      : undefined);
+      : picked
+        ? (key: string) => {
+            if (key === 'page') setWorkspacePage(null);
+          }
+        : undefined);
   const pageRoute =
-    ownRoute ?? (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : undefined);
+    ownRoute ??
+    (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : (picked?.href ?? undefined));
   const onSuggestions = ownSuggestions ?? beside?.suggested;
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const { isLocked, openUpgrade } = useUpgradeGate();
@@ -1007,7 +1024,12 @@ export function ChatThreadView({
           ghost={asking ? recommendedLabel(asking) : ghostOf(nextMoves)}
           sharedReadOnly={!!thread && !thread.mine}
           disabled={atCap}
-          placeholder={atCap ? tLimit(usage?.trial ? 'trial' : 'paid') : placeholder}
+          placeholder={
+            atCap
+              ? tLimit(usage?.trial ? 'trial' : 'paid')
+              : (placeholder ??
+                (picked ? tPicker('placeholder', { page: picked.label }) : undefined))
+          }
           usage={<ComposerUsageMeter />}
           modelChoice={modelChoice}
           onModelChoice={(choice) => {
@@ -1020,6 +1042,11 @@ export function ChatThreadView({
           // An answer is its text only: no page chips, @ data or files go with it.
           chips={asking ? undefined : chips}
           onRemoveChip={onRemoveChip}
+          pagePicker={
+            pickerOn && !picked && !asking ? (
+              <WorkspacePagePicker onPick={setWorkspacePage} disabled={atCap} />
+            ) : undefined
+          }
           references={asking ? undefined : pageReferences}
           skills={skills}
           draft={boxDraft}

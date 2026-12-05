@@ -1789,7 +1789,13 @@
         "this prompt",
         "topic page",
         "product page",
-        "report page"
+        "report page",
+        "add workspace page",
+        "workspace page",
+        "chat with a page",
+        "pick a page",
+        "chat about tracked prompts",
+        "chat about settings"
       ],
       "synonyms": [
         "assistant",
@@ -1798,7 +1804,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -1859,6 +1865,10 @@
         {
           "heading": "Change the date range",
           "text": "Above the box, a chip shows the one Chat reads, such as **Last 30 days**. Click it to pick another; it is kept at once. **×** clears it, so Chat asks again before the next analysis. With none set, the chip reads **Add date range**. In the panel, beside a page's own date chip, it's hidden: Chat reads the page's. **Settings › General** in the chat menu has it too.\n\nOr send a short range as your message, such as \"last 7d\", \"last 24h\" or \"use 90 days by default\". Chat changes your default at once, says so, and answers your last question again over the new range.\n\nA period inside a question, such as \"How was last week?\", is used for that answer only: your default stays as it is."
+        },
+        {
+          "heading": "Chat about a workspace page",
+          "text": "Beside the date range above the box, **Add workspace page** opens the pages on your menu: Action Center, Prompts, Visibility, Content, Site Audit, Reports, Settings and the rest. Type to find one. Pick it, and a chip with its name sits above the box, and the box reads **Ask about** the page. Chat reads that page's data with your message, as it does in the panel beside the page, and can work on it as your role allows. Only pages on your own menu show. **×** on the chip takes it out."
         },
         {
           "heading": "Long lists",
