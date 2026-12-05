@@ -49,6 +49,16 @@ export function playbookRead(view: PlaybookView) {
           : Math.round(view.recommendation.share * 100) / 100,
     },
     day: view.started ? Math.min(view.day ?? 1, 14) : null,
+    // Measured since the start (null before it): prompts then and now, pages made ready, agent runs, audits.
+    results: view.results
+      ? {
+          prompts_at_start: view.results.promptsAtStart,
+          prompts_now: view.results.promptsNow,
+          pages_ready: view.results.pages,
+          agent_runs: view.results.agentRuns,
+          audits: view.results.audits,
+        }
+      : null,
     steps_done: view.complete,
     steps_total: view.total,
     next_step: view.started && view.next ? stepRow(view.next) : null,

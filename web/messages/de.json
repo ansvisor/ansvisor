@@ -22744,6 +22744,17 @@
     "noChecks": "Keine Karte muss geprüft werden: Jede Karte hat genügend Fragen gefunden, die zu ihrer Website passen."
   },
   "playbooks": {
+    "results": {
+      "title": "Seit deinem Start",
+      "about": "Gemessen an deinen Daten seit Tag 1 deines Playbooks.",
+      "titleDay14": "Deine ersten 14 Tage",
+      "aboutDay14": "Was die 14 Tage deines Playbooks gebracht haben, gemessen an deinen Daten. Teile es über Berichte.",
+      "prompts": "Prompts verfolgt",
+      "fromTo": "{from} → {to}",
+      "pages": "Seiten fertig gemacht",
+      "agentRuns": "Agent-Läufe",
+      "audits": "Website-Audits"
+    },
     "types": {
       "ecommerce": "Onlineshop",
       "b2b": "B2B",

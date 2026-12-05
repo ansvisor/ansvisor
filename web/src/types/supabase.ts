@@ -1004,6 +1004,7 @@ export type Database = {
         Row: {
           assignee_id: string | null
           brand_id: string
+          done_at: string | null
           opened_at: string | null
           skipped_at: string | null
           step: string
@@ -1012,6 +1013,7 @@ export type Database = {
         Insert: {
           assignee_id?: string | null
           brand_id: string
+          done_at?: string | null
           opened_at?: string | null
           skipped_at?: string | null
           step: string
@@ -1020,6 +1022,7 @@ export type Database = {
         Update: {
           assignee_id?: string | null
           brand_id?: string
+          done_at?: string | null
           opened_at?: string | null
           skipped_at?: string | null
           step?: string

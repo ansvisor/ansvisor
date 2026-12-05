@@ -22738,6 +22738,17 @@
     "noChecks": "Ninguna tarjeta necesita revisión: todas encontraron suficientes preguntas que coinciden con su sitio."
   },
   "playbooks": {
+    "results": {
+      "title": "Desde que empezaste",
+      "about": "Medido con tus datos desde el día 1 de tu playbook.",
+      "titleDay14": "Tus primeros 14 días",
+      "aboutDay14": "Lo que aportaron los 14 días de tu playbook, medido con tus datos. Compártelo desde Informes.",
+      "prompts": "Prompts en seguimiento",
+      "fromTo": "{from} → {to}",
+      "pages": "Páginas preparadas",
+      "agentRuns": "Ejecuciones del agente",
+      "audits": "Auditorías del sitio"
+    },
     "types": {
       "ecommerce": "Tienda online",
       "b2b": "B2B",

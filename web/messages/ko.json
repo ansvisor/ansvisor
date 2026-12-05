@@ -22715,6 +22715,17 @@
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
   },
   "playbooks": {
+    "results": {
+      "title": "시작 이후",
+      "about": "플레이북 1일차부터의 데이터로 측정했습니다.",
+      "titleDay14": "첫 14일",
+      "aboutDay14": "플레이북 14일 동안 늘어난 내용을 데이터로 측정했습니다. 보고서에서 공유하세요.",
+      "prompts": "추적 중인 Prompts",
+      "fromTo": "{from} → {to}",
+      "pages": "준비된 페이지",
+      "agentRuns": "에이전트 실행",
+      "audits": "사이트 감사"
+    },
     "types": {
       "ecommerce": "온라인 스토어",
       "b2b": "B2B",

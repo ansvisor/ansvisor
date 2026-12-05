@@ -22740,6 +22740,17 @@
     "noChecks": "Geen kaarten te controleren: voor elke kaart zijn voldoende vragen gevonden die bij de site passen."
   },
   "playbooks": {
+    "results": {
+      "title": "Sinds je start",
+      "about": "Gemeten op basis van je data vanaf dag 1 van je playbook.",
+      "titleDay14": "Je eerste 14 dagen",
+      "aboutDay14": "Wat de 14 dagen van je playbook hebben opgeleverd, gemeten op basis van je data. Deel het via Rapporten.",
+      "prompts": "Prompts gevolgd",
+      "fromTo": "{from} → {to}",
+      "pages": "Pagina's klaargemaakt",
+      "agentRuns": "Agent-runs",
+      "audits": "Site-audits"
+    },
     "types": {
       "ecommerce": "Webshop",
       "b2b": "B2B",

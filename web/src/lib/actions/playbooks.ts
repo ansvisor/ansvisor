@@ -8,6 +8,7 @@
  * row-level security decides the brand.
  */
 
+import { createHash } from 'node:crypto';
 import { dbClient } from '@/lib/supabase/scoped';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
@@ -15,6 +16,7 @@ import { canAccessBrand } from '@/lib/brand-access';
 import { getOrgPlan } from '@/lib/guards/plan-guard';
 import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
 import { getGettingStartedFacts } from '@/lib/actions/getting-started';
+import { capturePostHog } from '@/lib/posthog-server';
 import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
 import { allPlaybookKeys, optionFor, type PlaybookPage } from '@/lib/playbooks/definitions';
 import {
@@ -217,8 +219,26 @@ async function readDemand(supabase: Client, brandId: string): Promise<PromptDema
   }));
 }
 
-/** The brand's playbook and the goal Ansvisor recommends for it. */
-export type PlaybookView = PlaybookStatus & { recommendation: PlaybookRecommendation };
+/**
+ * What the brand did since the playbook started, as its data shows it: the
+ * prompts it tracks then and now, and the pages made ready, agent runs and
+ * audits since. Measured only: nothing here is an estimate.
+ */
+export interface PlaybookResults {
+  /** Its active prompts when the playbook started; null for a start before this was kept. */
+  promptsAtStart: number | null;
+  promptsNow: number;
+  pages: number;
+  agentRuns: number;
+  audits: number;
+}
+
+/** The brand's playbook, the goal Ansvisor recommends for it, and what was done since it started. */
+export type PlaybookView = PlaybookStatus & {
+  recommendation: PlaybookRecommendation;
+  /** Null before the playbook starts. */
+  results: PlaybookResults | null;
+};
 
 /**
  * The brand's playbook: the one started, or the recommended option before
@@ -245,6 +265,15 @@ export async function getPlaybook(brandId: string): Promise<PlaybookView | null>
       shown: recommendation.option,
     }),
     recommendation,
+    results: record
+      ? {
+          promptsAtStart: record.baseline.prompts ?? null,
+          promptsNow: facts.brandPrompts,
+          pages: facts.drafts.length,
+          agentRuns: facts.agentRuns,
+          audits: facts.audits,
+        }
+      : null,
   };
 }
 
@@ -300,7 +329,91 @@ export async function startPlaybook(brandId: string, option: string): Promise<Pl
     console.error('[playbooks] could not start the playbook:', error.message);
     return { ok: false, failure: 'failed' };
   }
+  // Ids and kinds only (posthog-server.ts); a dropped event never fails the start.
+  if (auth.user?.id) {
+    await capturePostHog(
+      'playbook_started',
+      auth.user.id,
+      { brand_id: brandId, site_type: brand.type, option, prompts: prompts.brandPrompts },
+      { uuid: eventUuid(`playbook_started:${brandId}`) },
+    );
+  }
   return { ok: true };
+}
+
+/**
+ * A stable event id from what the event is about (PostHog keeps one event
+ * per uuid), so two tabs sending the same step's event count once.
+ */
+function eventUuid(key: string): string {
+  const hex = createHash('sha256').update(key).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Records the steps the brand's data shows done that weren't yet (00585), and
+ * sends each one's playbook_step_done event once: the goal, the step, its
+ * phase and owner, and the playbook's day. Called by the playbook page as it
+ * opens, for admins and managers (who may write a step); a skipped step is
+ * not done. Returns how many were new.
+ */
+export async function recordPlaybookProgress(brandId: string): Promise<number> {
+  await assertWritable({ brandId });
+  const playbook = await getPlaybook(brandId);
+  if (!playbook?.started) return 0;
+  const done = playbook.phases.flatMap((phase) => phase.steps).filter((s) => s.state === 'done');
+  if (done.length === 0) return 0;
+
+  const supabase = await createClient();
+  const { data: rows, error } = await supabase
+    .from('brand_playbook_steps')
+    .select('step, done_at')
+    .eq('brand_id', brandId)
+    .in(
+      'step',
+      done.map((s) => s.key),
+    );
+  if (error) {
+    console.error('[playbooks] could not read the steps done:', error.message);
+    return 0;
+  }
+  const seen = new Set((rows ?? []).filter((r) => r.done_at).map((r) => r.step));
+  const fresh = done.filter((s) => !seen.has(s.key));
+  if (fresh.length === 0) return 0;
+
+  const now = new Date().toISOString();
+  const { error: writeError } = await supabase.from('brand_playbook_steps').upsert(
+    fresh.map((s) => ({ brand_id: brandId, step: s.key, done_at: now })),
+    { onConflict: 'brand_id,step' },
+  );
+  if (writeError) {
+    console.error('[playbooks] could not keep the steps done:', writeError.message);
+    return 0;
+  }
+
+  const { data: auth } = await supabase.auth.getUser();
+  if (auth.user?.id) {
+    const userId = auth.user.id;
+    await Promise.all(
+      fresh.map((s) =>
+        capturePostHog(
+          'playbook_step_done',
+          userId,
+          {
+            brand_id: brandId,
+            site_type: playbook.type,
+            option: playbook.option.key,
+            step: s.key,
+            phase: s.phase,
+            owner: s.owner,
+            day: playbook.day,
+          },
+          { uuid: eventUuid(`playbook_step_done:${brandId}:${s.key}`) },
+        ),
+      ),
+    );
+  }
+  return fresh.length;
 }
 
 const STEP_KEYS = new Set(allPlaybookKeys().steps);
