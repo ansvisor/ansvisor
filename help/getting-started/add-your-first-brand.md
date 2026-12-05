@@ -4,8 +4,8 @@ route: /dashboard/brands/new
 keywords: [add brand, first paid month, trial discount, product feed during setup, select all prompts, onboarding, setup wizard, first brand, brand setup, target market, free trial, plan already active, how do you want to start, sample brand, connect your site]
 synonyms: [get started, create a brand, set up my account, onboard, add another brand, set up a brand after buying, start the free trial, explore the demo, add the tracking snippet during setup, send the snippet to my developer, brand limit, plan's brands are full]
 plan: all
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-05
+last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -37,7 +37,7 @@ Stripe's checkout page for the trial shows the plan's usual price; the offer is 
 
 Not ready to add a card? Under the plans, select **Explore a sample brand first →**. It's sample data: every page opens, but nothing runs or changes. If it doesn't open after it's prepared, **Open the demo** loads it again.
 
-On the sample brand, a colour band across the top says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
+On the sample brand, a dark band across the top, with a gold dot like ansvisor.com's, says it's sample data and shows your offer, such as **7 days free · then 50% off your first month**. Its button, **Start free trial**, **Get 50% off** or **See plans**, opens the plans; picking one sets up your own brand. With a plan active, it takes you back to your own brand instead.
 
 ## Step 1: Brand basics
 
