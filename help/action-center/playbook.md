@@ -15,7 +15,7 @@ sources: [docs/guides/action-center.mdx]
 
 ## Choosing a goal
 
-Before the playbook starts, it shows your site type's three goals. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
+Before the playbook starts, a dark card with a gold dot shows the 14-day road map and its four phases, with your site type's three goals under it. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
 
 ## The goal card
 
