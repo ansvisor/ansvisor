@@ -6412,6 +6412,9 @@
     "search": "Seite suchen…",
     "none": "Keine passende Seite.",
     "settings": "Einstellungen",
+    "chatHere": "Hier chatten",
+    "openWithChat": "Mit Chat öffnen",
+    "openWithChatLabel": "{page} mit Chat daneben öffnen",
     "placeholder": "Fragen zu {page}…",
     "note": "Chat liest die Daten der Seite mit Ihrer Nachricht und kann daran arbeiten, soweit Ihre Rolle es erlaubt. Es werden nur Seiten aus Ihrem Menü angezeigt."
   },

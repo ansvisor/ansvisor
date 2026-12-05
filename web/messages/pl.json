@@ -6402,6 +6402,9 @@
     "search": "Znajdź stronę…",
     "none": "Brak pasujących stron.",
     "settings": "Ustawienia",
+    "chatHere": "Rozmawiaj tutaj",
+    "openWithChat": "Otwórz z Chat",
+    "openWithChatLabel": "Otwórz {page} z Chat obok",
     "placeholder": "Zapytaj o {page}…",
     "note": "Chat odczytuje dane strony razem z Twoją wiadomością i może na niej pracować w zakresie, na jaki pozwala Twoja rola. Widoczne są tylko strony z Twojego menu."
   },

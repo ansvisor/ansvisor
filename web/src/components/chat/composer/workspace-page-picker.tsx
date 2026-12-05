@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { Plus, Search } from 'lucide-react';
+import { ArrowUpRight, Plus, Search } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { dashboardNav } from '@/config/dashboard';
 import {
@@ -66,13 +66,17 @@ export function useWorkspacePages(): WorkspacePageGroup[] {
  * 2026-12-05, option A): a dashed chip that opens the pages on this
  * person's menu, with a search. A pick puts the page in the box as a chip,
  * and Chat reads that page's data with the message, as it does beside the
- * page. Hidden once a page is in the box: its chip's × takes it out.
+ * page. Hidden once a page is in the box: its chip's × takes it out. With
+ * `onOpen` (the side panel on for this person), each row also has "Open
+ * with Chat": the page opens, with this chat beside it in the panel.
  */
 export function WorkspacePagePicker({
   onPick,
+  onOpen,
   disabled = false,
 }: {
   onPick: (page: WorkspacePage) => void;
+  onOpen?: (page: WorkspacePage) => void;
   disabled?: boolean;
 }) {
   const t = useTranslations('chatPagePicker');
@@ -82,10 +86,10 @@ export function WorkspacePagePicker({
   const found = findWorkspacePages(groups, query);
   const first = found[0]?.pages[0];
   if (groups.length === 0) return null;
-  const pick = (page: WorkspacePage) => {
+  const pick = (page: WorkspacePage, then: (page: WorkspacePage) => void = onPick) => {
     setOpen(false);
     setQuery('');
-    onPick(page);
+    then(page);
   };
   return (
     <Popover
@@ -140,16 +144,34 @@ export function WorkspacePagePicker({
                   </div>
                 )}
                 {group.pages.map((page) => (
-                  <button
+                  <div
                     key={`${group.key}:${page.href}`}
-                    type="button"
-                    data-action="composer.pickWorkspacePage"
-                    data-href={page.href}
-                    onClick={() => pick(page)}
-                    className="flex w-full items-center rounded-md px-2 py-1.5 text-start text-[13px] hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                    className="group/page flex items-center gap-1 rounded-md hover:bg-muted focus-within:bg-muted"
                   >
-                    {page.label}
-                  </button>
+                    <button
+                      type="button"
+                      data-action="composer.pickWorkspacePage"
+                      data-href={page.href}
+                      onClick={() => pick(page)}
+                      title={t('chatHere')}
+                      className="min-w-0 flex-1 truncate px-2 py-1.5 text-start text-[13px] focus-visible:outline-none"
+                    >
+                      {page.label}
+                    </button>
+                    {onOpen && (
+                      <button
+                        type="button"
+                        data-action="composer.openWorkspacePage"
+                        data-href={page.href}
+                        onClick={() => pick(page, onOpen)}
+                        aria-label={t('openWithChatLabel', { page: page.label })}
+                        className="me-1 inline-flex shrink-0 items-center gap-0.5 rounded-[6px] border bg-background px-1.5 py-0.5 text-[11.5px] whitespace-nowrap text-muted-foreground hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none sm:opacity-0 sm:group-hover/page:opacity-100 sm:group-focus-within/page:opacity-100"
+                      >
+                        {t('openWithChat')}
+                        <ArrowUpRight className="size-3" aria-hidden />
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             ))

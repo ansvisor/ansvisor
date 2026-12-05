@@ -6406,6 +6406,9 @@
     "search": "Buscar una página…",
     "none": "Ninguna página coincide.",
     "settings": "Configuración",
+    "chatHere": "Chatear aquí",
+    "openWithChat": "Abrir con Chat",
+    "openWithChatLabel": "Abrir {page} con Chat al lado",
     "placeholder": "Pregunta sobre {page}…",
     "note": "Chat lee los datos de la página con tu mensaje y puede trabajar en ella, según lo permita tu rol. Solo se muestran las páginas de tu menú."
   },

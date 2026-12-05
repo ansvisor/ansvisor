@@ -6408,6 +6408,9 @@
     "search": "Pagina zoeken…",
     "none": "Geen pagina gevonden.",
     "settings": "Instellingen",
+    "chatHere": "Hier chatten",
+    "openWithChat": "Openen met Chat",
+    "openWithChatLabel": "{page} openen met Chat ernaast",
     "placeholder": "Vraag over {page}…",
     "note": "Chat leest de gegevens van de pagina bij je bericht en kan eraan werken, voor zover je rol dat toestaat. Alleen pagina's uit je menu worden getoond."
   },

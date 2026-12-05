@@ -6412,6 +6412,9 @@
     "search": "Trouver une page…",
     "none": "Aucune page ne correspond.",
     "settings": "Paramètres",
+    "chatHere": "Discuter ici",
+    "openWithChat": "Ouvrir avec Chat",
+    "openWithChatLabel": "Ouvrir {page} avec Chat à côté",
     "placeholder": "Posez une question sur {page}…",
     "note": "Chat lit les données de la page avec votre message et peut travailler dessus, selon ce que votre rôle permet. Seules les pages de votre menu s'affichent."
   },

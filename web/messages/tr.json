@@ -6400,6 +6400,9 @@
     "search": "Sayfa bulun…",
     "none": "Eşleşen sayfa yok.",
     "settings": "Ayarlar",
+    "chatHere": "Burada sohbet et",
+    "openWithChat": "Chat ile aç",
+    "openWithChatLabel": "{page} sayfasını yanında Chat ile aç",
     "placeholder": "{page} hakkında sorun…",
     "note": "Chat, sayfanın verisini mesajınızla birlikte okur ve rolünüzün izin verdiği ölçüde üzerinde çalışabilir. Yalnızca menünüzdeki sayfalar listelenir."
   },

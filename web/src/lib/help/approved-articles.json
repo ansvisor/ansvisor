@@ -1795,7 +1795,9 @@
         "chat with a page",
         "pick a page",
         "chat about tracked prompts",
-        "chat about settings"
+        "chat about settings",
+        "open with chat",
+        "open page with chat"
       ],
       "synonyms": [
         "assistant",
@@ -1869,6 +1871,10 @@
         {
           "heading": "Chat about a workspace page",
           "text": "Beside the date range above the box, **Add workspace page** opens the pages on your menu: Action Center, Prompts, Visibility, Content, Site Audit, Reports, Settings and the rest. Type to find one. Pick it, and a chip with its name sits above the box, and the box reads **Ask about** the page. Chat reads that page's data with your message, as it does in the panel beside the page, and can work on it as your role allows. Only pages on your own menu show. **×** on the chip takes it out."
+        },
+        {
+          "heading": "Open a page with Chat",
+          "text": "In the same list, **Open with Chat** beside a page opens that page with Chat's panel beside it. A chat you started carries on there, so you can keep asking while you look at the page. Before your first message, the panel opens as it does on that page. It shows when **Open Chat on every page** is on in Chat's settings."
         },
         {
           "heading": "Long lists",

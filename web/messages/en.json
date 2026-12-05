@@ -6075,6 +6075,9 @@
     "search": "Find a page…",
     "none": "No page matches.",
     "settings": "Settings",
+    "chatHere": "Chat here",
+    "openWithChat": "Open with Chat",
+    "openWithChatLabel": "Open {page} with Chat beside it",
     "placeholder": "Ask about {page}…",
     "note": "Chat reads the page's data with your message and can work on it, as your role allows. Only pages on your menu show."
   },

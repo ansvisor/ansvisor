@@ -6401,6 +6401,9 @@
     "search": "ページを検索…",
     "none": "一致するページはありません。",
     "settings": "設定",
+    "chatHere": "ここでチャット",
+    "openWithChat": "Chat と一緒に開く",
+    "openWithChatLabel": "{page} を Chat と並べて開く",
     "placeholder": "{page} について質問…",
     "note": "Chat はメッセージと一緒にページのデータを読み取り、ロールで許可された範囲で作業できます。メニューにあるページだけが表示されます。"
   },
