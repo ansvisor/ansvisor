@@ -4,14 +4,14 @@ route: /dashboard/ads
 keywords: [ads, advertising, paid ads, earn or pay, buying-intent prompts, sponsored ads, ads in chat, /earn-or-pay, /ad-drafts, /paid-overlap, paid overlap, paid opportunity, paid opportunity agent]
 synonyms: [ad campaigns, paid search, ppc, chatgpt ads, google ads, microsoft advertising, advertise in ai answers, pay for ai answers, weekly ads agent]
 plan: all
-updated: 2026-12-05
-last_checked: 2026-12-05
+updated: 2026-11-23
+last_checked: 2026-11-23
 owner: Cihan
 app_version: 0.3.0
 approved: false
 sources: [web/messages/en.json, web/src/app/[locale]/(dashboard)/dashboard/ads/_ads-view.tsx, web/src/config/dashboard.ts, web/src/lib/menu-access.ts, server/src/routes/ads.js, skills/earn-or-pay/SKILL.md, skills/ad-drafts/SKILL.md, skills/paid-overlap/SKILL.md, web/src/lib/chat/registry/ads-tools.ts, web/src/lib/chat/agents/presets/paid-opportunity.json]
 ---
-**Ads** shows, for each buying-intent prompt, whether to earn the AI answer with content, pay for an ad beside it, or do both. It sends the content fix to the **Action Center** and writes ad drafts from your approved brand facts. Ads sits under **Track · Measure · Discover**, after **AI Referral Traffic**, with a **New** pill. It's still in preview, so it shows only where it's turned on.
+**Ads** shows, for each buying-intent prompt, whether to earn the AI answer with content, pay for an ad beside it, or do both. It sends the content fix to the **Action Center** and writes ad drafts from your approved brand facts. Ads sits under **Analytics**, after **AI Referral Traffic**, with a **New** pill. It's still in preview, so it shows only where it's turned on.
 
 ## The five tabs
 

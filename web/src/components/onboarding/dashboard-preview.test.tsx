@@ -75,7 +75,7 @@ describe('DashboardPreview', () => {
       'Reports',
     ]);
     const titles = [...container.querySelectorAll('aside p')].map((p) => p.textContent);
-    expect(titles).toEqual(['Track · Measure · Discover', 'Act · Improve · Win']);
+    expect(titles).toEqual(['Analytics', 'Execution']);
     expect(menu()).not.toContain('Agent Center');
   });
 

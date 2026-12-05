@@ -9,6 +9,7 @@ import {
   childLinkHref,
   dashboardNavBadge,
   dashboardNavLabelKeys,
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
@@ -557,15 +558,21 @@ describe('the simplified menu', () => {
     expect(isNavItemActive(actionCenter, '/dashboard/agent')).toBe(false);
   });
 
-  it('names its tabs and the titles of its two groups from the nav namespace', () => {
+  it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
     for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
     expect(getDashboardNavGroupLabel('Analytics', translateNav)).toBe('nav.analytics');
-    expect(messages.nav.analytics).toBe('Track · Measure · Discover');
+    expect(messages.nav.analytics).toBe('Analytics');
     expect(getDashboardNavGroupLabel('Execution', translateNav)).toBe('nav.execution');
-    expect(messages.nav.execution).toBe('Act · Improve · Win');
+    expect(messages.nav.execution).toBe('Execution');
+    // The line under each title, and none for a group without one.
+    expect(getDashboardNavGroupHint('Analytics', translateNav)).toBe('nav.analyticsHint');
+    expect(messages.nav.analyticsHint).toBe('Track · measure · discover');
+    expect(getDashboardNavGroupHint('Execution', translateNav)).toBe('nav.executionHint');
+    expect(messages.nav.executionHint).toBe('Act · improve · win');
+    expect(getDashboardNavGroupHint('More', translateNav)).toBeNull();
     // "More" is no group any more.
     expect(getDashboardNavGroupLabel('More', translateNav)).toBe('More');
     expect('more' in messages.nav).toBe(false);

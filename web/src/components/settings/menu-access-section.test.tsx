@@ -121,8 +121,8 @@ describe('MenuAccessSection', () => {
     expect(box('Manager sees Content')?.getAttribute('aria-checked')).toBe('true');
     // A tab is named as on its page, with its area where it is read out.
     expect(box('Analyst sees Visibility › Products')?.getAttribute('aria-checked')).toBe('true');
-    expect(container.textContent).toContain('Act · Improve · Win');
-    expect(container.textContent).toContain('Track · Measure · Discover');
+    expect(container.textContent).toContain('Execution');
+    expect(container.textContent).toContain('Analytics');
   });
 
   // Owner (30 Nov 2026): each column's ticks take its role's colour, as its dot.
@@ -340,7 +340,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(rows()).toEqual([
       '# Chat',
       'agent',
-      '# Track · Measure · Discover',
+      '# Analytics',
       'prompts',
       'insights',
       'mentions',
@@ -348,7 +348,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
       'shopping',
       'competitors',
       'traffic',
-      '# Act · Improve · Win',
+      '# Execution',
       'action-center',
       'agents',
       'content',
@@ -400,7 +400,7 @@ describe('MenuAccessSection and the menu’s groups', () => {
     expect(rows()).not.toContain('agents');
     const all = rows();
     expect(all.indexOf('ads')).toBe(all.indexOf('traffic') + 1);
-    expect(all.indexOf('# Act · Improve · Win')).toBe(all.indexOf('ads') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('ads') + 1);
   });
 });
 
@@ -467,7 +467,7 @@ describe('MenuAccessSection: the preview', () => {
         .join(' · '),
     );
     expect(tabsOf('/dashboard/insights')).toBe('Overview · Mentions · Citations');
-    expect(preview().textContent).toContain('Track · Measure · Discover');
+    expect(preview().textContent).toContain('Analytics');
     expect(preview().textContent).toContain('MCP');
   });
 
@@ -510,8 +510,8 @@ describe('MenuAccessSection: the preview', () => {
       viewerIsAdmin: true,
     });
     await render();
-    expect(preview().textContent).not.toContain('Track · Measure · Discover');
-    expect(preview().textContent).toContain('Act · Improve · Win');
+    expect(preview().textContent).not.toContain('Analytics');
+    expect(preview().textContent).toContain('Execution');
   });
 });
 

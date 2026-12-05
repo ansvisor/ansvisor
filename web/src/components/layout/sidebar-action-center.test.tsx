@@ -143,12 +143,12 @@ describe('the menu', () => {
       '/dashboard/chat',
     );
     expect(rows()).toEqual([
-      '# Track · Measure · Discover',
+      '# Analytics',
       'Prompts',
       'Visibility',
       'Competitors',
       'AI Referral Traffic',
-      '# Act · Improve · Win',
+      '# Execution',
       'Action Center',
       'Content',
       'Audit',
@@ -166,7 +166,7 @@ describe('the menu', () => {
     await render({ ads: true });
     const all = rows();
     expect(all.indexOf('Ads')).toBe(all.indexOf('AI Referral Traffic') + 1);
-    expect(all.indexOf('# Act · Improve · Win')).toBe(all.indexOf('Ads') + 1);
+    expect(all.indexOf('# Execution')).toBe(all.indexOf('Ads') + 1);
     expect(link('/dashboard/ads')?.querySelector('[data-slot="new-pill"]')?.textContent).toBe(
       'New',
     );
@@ -180,11 +180,7 @@ describe('the menu', () => {
     expect(all[0]).toBe('Chat');
     expect(container.querySelector('[data-mode]')).toBeNull();
     const at = all.indexOf('Action Center');
-    expect(all.slice(at - 1, at + 2)).toEqual([
-      '# Act · Improve · Win',
-      'Action Center',
-      'Content',
-    ]);
+    expect(all.slice(at - 1, at + 2)).toEqual(['# Execution', 'Action Center', 'Content']);
     expect(link('/dashboard/action-center')?.dataset.navItem).toBe('link');
     expect(link('/dashboard/agents')).toBeNull();
   });

@@ -13,6 +13,7 @@ import {
   CHAT_HREF,
   childLinkHref,
   dashboardNavBadge,
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
@@ -181,9 +182,21 @@ export function MobileNav() {
                   {group.title && (
                     <div
                       data-nav-group={group.title}
-                      className="mb-1 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground"
+                      className={cn(
+                        'px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                        !getDashboardNavGroupHint(group.title, t) && 'mb-1',
+                      )}
                     >
                       {getDashboardNavGroupLabel(group.title, t)}
+                    </div>
+                  )}
+                  {/* What the group helps a team do, as the sidebar shows it. */}
+                  {group.title && getDashboardNavGroupHint(group.title, t) && (
+                    <div
+                      data-nav-group-hint={group.title}
+                      className="mb-1.5 px-3 text-[11px] leading-4 text-muted-foreground"
+                    >
+                      {getDashboardNavGroupHint(group.title, t)}
                     </div>
                   )}
                   {!group.title && groupIndex > 0 && <Separator className="mb-2" />}
