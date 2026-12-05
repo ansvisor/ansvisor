@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-04
+updated: 2026-12-05
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -28,7 +28,7 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 ## What to do first
 
-Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, as on **Competitors**. At #1 it says **Stay #1**.
+Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.
 
 **Do these first** lists up to three moves:
 
@@ -38,7 +38,7 @@ Under the filters, a band shows what to do first. **Your next goal** names the b
 
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
 
-**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices.
+**Hide suggestions**, the eye icon in its corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices.
 
 ## Your goal's period
 

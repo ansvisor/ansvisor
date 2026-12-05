@@ -975,6 +975,17 @@ describe('what to do first', () => {
     expect(container.querySelector('[data-slot="first-moves-list"]')).toBeNull();
   });
 
+  it('is the shared dark goal card, the first move’s button the one that shines', async () => {
+    chatPanel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(band()!.hasAttribute('data-goal-card')).toBe(true);
+    expect(band()!.querySelectorAll('.glow-shine')).toHaveLength(1);
+    expect(band()!.querySelector('[data-slot="first-move"] button')!.className).toContain(
+      'glow-shine',
+    );
+  });
+
   it('is the summary line alone without a goal or a move', async () => {
     actions.getInsightsData.mockResolvedValue(insights());
     await render();

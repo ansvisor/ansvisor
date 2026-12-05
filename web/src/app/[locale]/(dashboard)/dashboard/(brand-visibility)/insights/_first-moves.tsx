@@ -9,6 +9,7 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { EstimateRange } from '@/components/prompts/volume-estimate';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
+import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { useUserRole } from '@/hooks/use-user-role';
 import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
 import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
@@ -116,7 +117,8 @@ export function useFirstMovesHidden(brandId: string | undefined): {
  * goal in its box, unsent), Create content (a content suggestion for the
  * topic) and Review & track (the item opened on Opportunities, below). All
  * from what the page already read. Without a goal or a move it is the
- * summary line alone; one column below 1100 px.
+ * summary line alone; one column below 1100 px. It is the shared dark goal
+ * card, as on Competitors and in the Playbook (the owner's mockup, 5 Dec 2026).
  *
  * Hide (an icon at its top-end corner) folds the whole band, the goal too,
  * into the summary line as it was before the band, with Show suggestions at
@@ -270,9 +272,9 @@ export function FirstMovesBand({
   }
 
   const eyebrow = (
-    <p className="text-xs font-semibold uppercase tracking-wide text-green-700 dark:text-green-400">
+    <GoalEyebrow>
       {tGoal(filtered ? 'eyebrowFiltered' : 'eyebrow', { period: rangeLabel })}
-    </p>
+    </GoalEyebrow>
   );
 
   const goalBlock = (() => {
@@ -426,7 +428,8 @@ export function FirstMovesBand({
     first: boolean,
   ): { title: string; why: ReactNode; action: ReactNode } => {
     const variant = first ? 'default' : 'outline';
-    const buttonClass = cn('gap-1.5', !first && 'bg-background');
+    // The first move's button is the card's one that shines.
+    const buttonClass = cn('gap-1.5', first && goalMainButton);
     if (move.kind === 'platform') {
       const { lever, stronger } = move;
       return {
@@ -552,11 +555,11 @@ export function FirstMovesBand({
   };
 
   return (
-    <section
+    <GoalCard
       aria-label={t('label')}
       data-slot="first-moves"
       className={cn(
-        'relative grid overflow-hidden rounded-xl border border-green-600/25 bg-green-50/60 dark:border-green-400/25 dark:bg-green-950/20',
+        'grid p-0 sm:p-0',
         moves.length > 0 && 'min-[1100px]:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]',
       )}
     >
@@ -641,6 +644,6 @@ export function FirstMovesBand({
           </ol>
         </div>
       )}
-    </section>
+    </GoalCard>
   );
 }
