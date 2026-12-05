@@ -80,6 +80,11 @@ export const WRITE_TOOL_BRANDS: Record<string, BrandOf> = {
   mark_content_draft_published: brandOfRow('content_drafts', 'draft_id'),
   approve_task_review: brandOfTaskReview,
   dismiss_task_review: brandOfTaskReview,
+  add_topic: async (args) => idIn(args, 'brand_id'),
+  rename_topic: brandOfRow('topics', 'topic_id'),
+  add_competitors: async (args) => idIn(args, 'brand_id'),
+  remove_competitor: async (args) => idIn(args, 'brand_id'),
+  pause_prompts: async (args) => idIn(args, 'brand_id'),
 };
 
 /**

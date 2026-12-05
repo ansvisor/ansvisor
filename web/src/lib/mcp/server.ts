@@ -85,7 +85,20 @@ import {
   type MentionsFilterParams,
 } from './mentions';
 import { MENTION_SENTIMENTS, MENTION_SORTS } from '@/lib/mentions-list';
-import { COMPETITOR_TYPE_FILTER_WORDS, COMPETITOR_TYPE_WORDS } from '@/lib/competitor-types';
+import {
+  COMPETITOR_TYPE_FILTER_WORDS,
+  COMPETITOR_TYPE_MAX_LENGTH,
+  COMPETITOR_TYPE_WORDS,
+  DEFAULT_COMPETITOR_TYPE_NAMES,
+} from '@/lib/competitor-types';
+import { TOPIC_NAME_CHARS } from '@/lib/topic-names';
+import {
+  addCompetitorsFor,
+  addTopicFor,
+  pausePromptsFor,
+  removeCompetitorFor,
+  renameTopicFor,
+} from './tracking-writes';
 import { gateWriteTools, oauthPlanToolResult } from './subscription-gate';
 import { getAiUsageFor, getMeFor } from './account';
 import { getActionScorecardFor } from './learning';
@@ -529,6 +542,155 @@ export function createMcpServer(auth: McpAuthContext): McpServer {
         content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
       };
     },
+  );
+
+  // The tracking setup's writes (2026-12-05): not found for an id that isn't the caller's, a refusal's words, or what changed.
+  const trackingAnswer = (result: object | null, missing: string) => {
+    if (result === null) {
+      return { content: [{ type: 'text' as const, text: missing }], isError: true };
+    }
+    if ('error' in result) {
+      return {
+        content: [{ type: 'text' as const, text: String(result.error) }],
+        isError: true,
+      };
+    }
+    return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] };
+  };
+  const TRACKING_WRITE =
+    'Only fire on explicit user intent, never as part of an exploratory query. Needs an admin or a manager (get_me returns the role).';
+  const topicName = z.string().trim().min(1).max(TOPIC_NAME_CHARS);
+
+  server.registerTool(
+    'add_topic',
+    {
+      title: 'Add a topic',
+      description: `Add a topic to the brand, so prompts can be tracked in it, as the Topics tab does. A name the brand already has (case and spacing aside) is refused. ${TRACKING_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        name: topicName.describe("The topic's name, as the person would say it."),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await addTopicFor(auth, { brandId: args.brand_id, name: args.name }),
+        'Brand not found',
+      ),
+  );
+
+  server.registerTool(
+    'rename_topic',
+    {
+      title: 'Rename a topic',
+      description: `Rename one of the brand's active topics (its id from list_topics). A name another of its topics has is refused, as is its own name. ${TRACKING_WRITE}`,
+      inputSchema: {
+        topic_id: relaxedUuid.describe('Topic UUID, from list_topics.'),
+        name: topicName.describe('Its new name.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await renameTopicFor(auth, { topicId: args.topic_id, name: args.name }),
+        'Topic not found',
+      ),
+  );
+
+  server.registerTool(
+    'add_competitors',
+    {
+      title: 'Add competitors',
+      description: `Add up to 5 competitors to the brand, each with its name and website domain ("example.com"), and its type when the person said what kind it is: one of ${DEFAULT_COMPETITOR_TYPE_NAMES} or one of the brand's own (from list_competitors), else none. One the brand already has (the same domain, else name) is skipped, and so is one merged into another of its competitors: answers naming it already count for that one. skipped says why each wasn't added. ${TRACKING_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        competitors: z
+          .array(
+            z.object({
+              name: z.string().trim().min(1).max(100),
+              domain: z.string().trim().max(253).default(''),
+              type: z.string().trim().max(COMPETITOR_TYPE_MAX_LENGTH).optional(),
+            }),
+          )
+          .min(1)
+          .max(5)
+          .describe('The competitors to add: name, domain and optional type.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await addCompetitorsFor(auth, { brandId: args.brand_id, competitors: args.competitors }),
+        'Brand not found',
+      ),
+  );
+
+  server.registerTool(
+    'remove_competitor',
+    {
+      title: 'Remove a competitor',
+      description: `Remove one of the brand's competitors (its id from list_competitors): Ansvisor stops comparing the brand with it, and its page events and timeline go with it. Can't be undone here: adding it back starts it afresh. Only when the person asked for it to go. ${TRACKING_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        competitor_id: relaxedUuid.describe('Competitor UUID, from list_competitors.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: true,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await removeCompetitorFor(auth, {
+          brandId: args.brand_id,
+          competitorId: args.competitor_id,
+        }),
+        'Brand not found',
+      ),
+  );
+
+  server.registerTool(
+    'pause_prompts',
+    {
+      title: 'Pause prompts',
+      description: `Pause up to 50 of the brand's active prompts (ids from list_prompts): they stop being tracked, free their prompt locations and keep their history. Pausing isn't metered; a person resumes them in Ansvisor. paused lists the ones paused. ${TRACKING_WRITE}`,
+      inputSchema: {
+        brand_id: relaxedUuid.describe('Brand UUID, from list_brands.'),
+        prompt_ids: z
+          .array(relaxedUuid)
+          .min(1)
+          .max(50)
+          .describe('Prompt UUIDs, from list_prompts.'),
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    async (args) =>
+      trackingAnswer(
+        await pausePromptsFor(auth, { brandId: args.brand_id, promptIds: args.prompt_ids }),
+        'Brand not found',
+      ),
   );
 
   server.registerTool(

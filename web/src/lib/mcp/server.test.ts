@@ -86,6 +86,7 @@ describe('the MCP server', () => {
       'dismiss_task_review',
       'dismiss_topic_suggestion',
       'generate_content_brief',
+      'remove_competitor',
     ]);
   });
 

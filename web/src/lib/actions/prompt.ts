@@ -58,6 +58,7 @@ import {
 } from '@/lib/prompt-position-summary';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
+import { brandSetIds, pausePromptsWith, type PauseBrandPromptsResult } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
 import { captureForSessionUser } from '@/lib/posthog-server';
 import {
@@ -1483,16 +1484,6 @@ export type AddTopicPromptsResult =
       message: string;
     };
 
-/** The ids of a brand's prompt sets: a prompt names its set, the set its brand. */
-async function brandSetIds(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-): Promise<string[]> {
-  const { data, error } = await supabase.from('prompt_sets').select('id').eq('brand_id', brandId);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => row.id as string);
-}
-
 /**
  * Add prompts to one of a brand's topics: Chat's add_prompts (CHAT-20 §9
  * row 20). Admins and Managers, checked here (isManager). The topic comes
@@ -1640,9 +1631,7 @@ async function addPromptsToTopic(
   };
 }
 
-export type PauseBrandPromptsResult =
-  | { ok: true; paused: string[] }
-  | { ok: false; reason: 'forbidden_role' | 'not_found' | 'failed'; message: string };
+export type { PauseBrandPromptsResult } from '@/lib/prompt-pause';
 
 /**
  * Pause some of a brand's prompts: Chat's pause_prompts (CHAT-20 §9 row 22,
@@ -1674,28 +1663,7 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
       message: 'Only an admin or a manager can pause prompts.',
     };
   }
-  const sets = await brandSetIds(supabase, brandId);
-  if (sets.length === 0) {
-    return { ok: false, reason: 'not_found', message: "None of these prompts is this brand's." };
-  }
-  const { data, error } = await supabase
-    .from('prompts')
-    .update({ is_active: false })
-    .in('prompt_set_id', sets)
-    .in('id', ids)
-    .eq('is_active', true)
-    .select('id');
-  if (error) return { ok: false, reason: 'failed', message: error.message };
-  const paused = (data ?? []).map((row) => row.id as string);
-  if (paused.length === 0) {
-    return {
-      ok: false,
-      reason: 'not_found',
-      message: "None of these prompts is one of this brand's active prompts.",
-    };
-  }
-  revalidatePath('/dashboard/prompts');
-  return { ok: true, paused };
+  return pausePromptsWith(supabase, brandId, ids);
 }
 
 export async function deletePrompt(id: string): Promise<void> {
