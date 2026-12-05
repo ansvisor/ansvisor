@@ -373,7 +373,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       >
         <RoleProvider role={role}>
           <ChatAgenticProvider enabled={chatOn}>
-            <AdsProvider enabled={adsOn}>
+            <AdsProvider enabled={adsOn} earlyAccess={isCloud()}>
               <DemoBrandProvider
                 demoBrand={
                   demoBrand ? { id: demoBrand.id, hidden: Boolean(demoBrand.demoHiddenAt) } : null

@@ -807,6 +807,7 @@
     "insights": "Visibilità",
     "traffic": "Traffico di riferimento IA",
     "ads": "Annunci",
+    "adsEarlyAccess": "Accesso anticipato",
     "prompts": "Prompts",
     "content": "Contenuti",
     "audit": "Audit",
@@ -16652,6 +16653,24 @@
           "note": "Registrazioni ed eventi chiave da risposte IA e annunci"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Accesso anticipato",
+      "title": "Conquista gli acquirenti con cui ChatGPT sta già parlando",
+      "lead": "Gli annunci in ChatGPT raggiungono le persone mentre chiedono quale prodotto acquistare. Ansvisor mostra dove i contenuti da soli conquistano la risposta e dove un annuncio la conquista più in fretta, così paghi solo dove rende.",
+      "gets": {
+        "split": "Prompt con intento d'acquisto divisi in <b>conquistare</b>, <b>pagare</b> o <b>entrambi</b>",
+        "drafts": "Bozze di annunci ChatGPT verificate con i fatti del tuo brand",
+        "cost": "Spesa e costo per iscrizione assistita dall'IA dal tuo account ChatGPT Ads"
+      },
+      "contact": "Contattaci",
+      "few": "Apriamo gli Annunci prima a pochi team.",
+      "done": "Grazie. Ti scriveremo per configurare gli Annunci insieme.",
+      "failed": "Il messaggio non è stato inviato. Riprova.",
+      "platforms": "Piattaforme",
+      "chatgptNote": "Annunci nelle conversazioni di ChatGPT",
+      "first": "Per primo",
+      "later": "In arrivo"
     },
     "locked": {
       "title": "Ads è incluso a partire dal piano {plan}",

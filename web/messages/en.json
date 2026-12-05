@@ -807,6 +807,7 @@
     "insights": "Visibility",
     "traffic": "AI Referral Traffic",
     "ads": "Ads",
+    "adsEarlyAccess": "Early access",
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
@@ -16248,6 +16249,24 @@
           "note": "Signups and key events from AI answers and ads"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Early access",
+      "title": "Win the buyers ChatGPT is already talking to",
+      "lead": "Ads in ChatGPT reach people while they ask which product to buy. Ansvisor shows where content alone wins the answer and where an ad wins it faster, so you pay only where it pays back.",
+      "gets": {
+        "split": "Buying-intent prompts split into <b>earn</b>, <b>pay</b> or <b>both</b>",
+        "drafts": "ChatGPT ad drafts checked against your brand facts",
+        "cost": "Spend and cost per AI-assisted signup from your ChatGPT Ads account"
+      },
+      "contact": "Contact us",
+      "few": "We're opening Ads to a few teams first.",
+      "done": "Thanks. We'll e-mail you to set up Ads together.",
+      "failed": "Your message didn't go through. Try again.",
+      "platforms": "Platforms",
+      "chatgptNote": "Ads in ChatGPT conversations",
+      "first": "First",
+      "later": "Coming later"
     },
     "locked": {
       "title": "Ads is included from the {plan} plan",

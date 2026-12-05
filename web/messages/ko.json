@@ -807,6 +807,7 @@
     "insights": "가시성",
     "traffic": "AI 추천 트래픽",
     "ads": "광고",
+    "adsEarlyAccess": "얼리 액세스",
     "prompts": "Prompts",
     "content": "콘텐츠",
     "audit": "감사",
@@ -16618,6 +16619,24 @@
           "note": "AI 답변 및 광고를 통한 가입 및 주요 이벤트"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "얼리 액세스",
+      "title": "ChatGPT가 이미 대화 중인 구매자를 잡으세요",
+      "lead": "ChatGPT 광고는 사람들이 어떤 제품을 살지 묻는 순간에 도달합니다. Ansvisor는 콘텐츠만으로 답변을 얻는 곳과 광고가 더 빨리 얻는 곳을 보여 주므로, 효과가 있는 곳에만 비용을 씁니다.",
+      "gets": {
+        "split": "구매 의도 프롬프트를 <b>획득</b>, <b>광고</b>, <b>둘 다</b>로 구분",
+        "drafts": "브랜드 정보로 확인한 ChatGPT 광고 초안",
+        "cost": "ChatGPT Ads 계정의 지출과 AI 기여 가입당 비용"
+      },
+      "contact": "문의하기",
+      "few": "광고는 먼저 일부 팀에 공개합니다.",
+      "done": "감사합니다. 광고를 함께 설정하기 위해 이메일을 드리겠습니다.",
+      "failed": "메시지를 보내지 못했습니다. 다시 시도하세요.",
+      "platforms": "플랫폼",
+      "chatgptNote": "ChatGPT 대화 속 광고",
+      "first": "먼저",
+      "later": "곧 제공"
     },
     "locked": {
       "title": "Ads 기능은 {plan} 플랜부터 포함됩니다",

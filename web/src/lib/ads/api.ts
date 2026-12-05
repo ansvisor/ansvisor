@@ -352,6 +352,14 @@ export function notifyAdsPlatform(brandId: string, platform: AdsLaterPlatform) {
   });
 }
 
+/**
+ * Contact us on the cloud's Ads page while Ads is off (early access): logged
+ * once per person and e-mailed to the team; asked again, `logged` is false.
+ */
+export function requestAdsEarlyAccess(brandId: string) {
+  return call<{ logged: boolean }>('early-access', { method: 'POST', body: { brandId } });
+}
+
 /** Google Analytics as Chat's Connections has it. */
 export interface AdsAnalytics {
   status: 'connected' | 'failing' | 'not_connected';

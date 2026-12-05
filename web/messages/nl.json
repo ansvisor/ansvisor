@@ -807,6 +807,7 @@
     "insights": "Zichtbaarheid",
     "traffic": "Verwijzend AI-verkeer",
     "ads": "Advertenties",
+    "adsEarlyAccess": "Vroege toegang",
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
@@ -16643,6 +16644,24 @@
           "note": "Aanmeldingen en belangrijke gebeurtenissen uit AI-antwoorden en advertenties"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Vroege toegang",
+      "title": "Win de kopers met wie ChatGPT al praat",
+      "lead": "Advertenties in ChatGPT bereiken mensen terwijl ze vragen welk product ze moeten kopen. Ansvisor laat zien waar content alleen het antwoord wint en waar een advertentie het sneller wint, zodat je alleen betaalt waar het loont.",
+      "gets": {
+        "split": "Prompts met koopintentie verdeeld in <b>verdienen</b>, <b>betalen</b> of <b>allebei</b>",
+        "drafts": "ChatGPT-advertentieconcepten gecontroleerd met je merkfeiten",
+        "cost": "Uitgaven en kosten per AI-ondersteunde aanmelding uit je ChatGPT Ads-account"
+      },
+      "contact": "Neem contact op",
+      "few": "We openen Advertenties eerst voor een paar teams.",
+      "done": "Bedankt. We mailen je om Advertenties samen in te richten.",
+      "failed": "Je bericht is niet verstuurd. Probeer het opnieuw.",
+      "platforms": "Platforms",
+      "chatgptNote": "Advertenties in ChatGPT-gesprekken",
+      "first": "Eerst",
+      "later": "Binnenkort"
     },
     "locked": {
       "title": "Ads is inbegrepen vanaf het {plan}-abonnement",

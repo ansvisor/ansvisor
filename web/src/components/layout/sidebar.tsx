@@ -26,7 +26,7 @@ import { brandVisibilityTabOf, isEcommerceBrand } from '@/lib/brand-visibility';
 import { BrandVisibilityTabLink } from '@/components/brand-visibility/tabs';
 import { carriedParams, PROMPTS_BASE } from '@/lib/prompts-routes';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
-import { useAdsEnabled } from '@/components/providers/ads-provider';
+import { useAdsEarlyAccess, useAdsOnMenu } from '@/components/providers/ads-provider';
 import { useSidebarStore } from '@/stores/use-sidebar-store';
 import { useChatRailStore } from '@/stores/use-chat-rail-store';
 import { useBrandStore } from '@/stores/use-brand-store';
@@ -181,9 +181,11 @@ export function Sidebar() {
   const brandPrefs = { ecommerce: isEcommerceBrand(activeBrand) };
   const childGates = { brandPrefs, canUse, chatAgentic };
   // The items the viewer sees, and the groups that keep one: a group whose
-  // sections are all off their menu goes, title and all. Ads only with Ads on.
+  // sections are all off their menu goes, title and all. Ads only with Ads on,
+  // or in early access (the cloud with Ads off): then marked so.
   const hiddenSections = useHiddenMenuSections();
-  const ads = useAdsEnabled();
+  const ads = useAdsOnMenu();
+  const adsEarlyAccess = useAdsEarlyAccess();
   // Chat and the areas are two modes (the redesign): with the new Chat on, and
   // Chat on this person's menu and plan, the icons at the top switch between
   // them and Chat leaves the areas' list. Otherwise Chat stays an item, as before.
@@ -533,7 +535,16 @@ export function Sidebar() {
                                     {effectiveBadge}
                                   </Badge>
                                 )}
-                                {item.newPill && <NewPill className="ms-auto" />}
+                                {item.newPill && (
+                                  <NewPill
+                                    className="ms-auto"
+                                    label={
+                                      adsEarlyAccess && item.requiresAds
+                                        ? t('adsEarlyAccess')
+                                        : undefined
+                                    }
+                                  />
+                                )}
                               </>
                             )}
                           </span>

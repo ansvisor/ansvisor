@@ -104,6 +104,8 @@ export const DEMO_GUARDED = [
   ),
   // Notify me on a later ad platform: logged, and the demo's log stays empty.
   guard('POST /ads/connections/notify', brandIn('body')),
+  // Ads' early access, Contact us while Ads is off (routes/ads-early-access.js).
+  guard('POST /ads/early-access', brandIn('body')),
   // A brand's ad accounts (Phase 1): a demo brand reads no real ad account.
   guard('POST /ads/accounts/chatgpt', brandIn('body')),
   guard('POST /ads/accounts/google', brandIn('body')),

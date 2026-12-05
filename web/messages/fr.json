@@ -807,6 +807,7 @@
     "insights": "Visibilité",
     "traffic": "Trafic référent IA",
     "ads": "Annonces",
+    "adsEarlyAccess": "Accès anticipé",
     "prompts": "Prompts",
     "content": "Contenu",
     "audit": "Audit",
@@ -16656,6 +16657,24 @@
           "note": "Inscriptions et événements clés issus des réponses de l'IA et des annonces"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Accès anticipé",
+      "title": "Gagnez les acheteurs à qui ChatGPT parle déjà",
+      "lead": "Les publicités dans ChatGPT touchent les gens pendant qu'ils demandent quel produit acheter. Ansvisor montre où le contenu seul gagne la réponse et où une publicité la gagne plus vite, pour ne payer que là où c'est rentable.",
+      "gets": {
+        "split": "Prompts à intention d'achat répartis en <b>gagner</b>, <b>payer</b> ou <b>les deux</b>",
+        "drafts": "Brouillons de publicités ChatGPT vérifiés avec les faits de votre marque",
+        "cost": "Dépenses et coût par inscription assistée par l'IA depuis votre compte ChatGPT Ads"
+      },
+      "contact": "Nous contacter",
+      "few": "Nous ouvrons d'abord les Publicités à quelques équipes.",
+      "done": "Merci. Nous vous écrirons pour configurer les Publicités ensemble.",
+      "failed": "Votre message n'est pas parti. Réessayez.",
+      "platforms": "Plateformes",
+      "chatgptNote": "Publicités dans les conversations ChatGPT",
+      "first": "En premier",
+      "later": "Bientôt"
     },
     "locked": {
       "title": "Ads est inclus à partir du forfait {plan}",

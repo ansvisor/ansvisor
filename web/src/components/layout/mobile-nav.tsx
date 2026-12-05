@@ -25,7 +25,7 @@ import {
 import { brandVisibilityTabOf, isEcommerceBrand } from '@/lib/brand-visibility';
 import { BrandVisibilityTabLink } from '@/components/brand-visibility/tabs';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
-import { useAdsEnabled } from '@/components/providers/ads-provider';
+import { useAdsEarlyAccess, useAdsOnMenu } from '@/components/providers/ads-provider';
 import { NewPill } from '@/components/agentic/new-pill';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useAgentKeyStatus } from '@/hooks/use-agent-key-status';
@@ -72,8 +72,9 @@ export function MobileNav() {
   const t = useTranslations('nav');
   const { canUse, requiredPlanFor, isCloud } = useFeatureGate();
   const chatAgentic = useChatAgentic();
-  // Ads only with Ads on (ADS_ENABLED), as the sidebar has it.
-  const ads = useAdsEnabled();
+  // Ads with Ads on (ADS_ENABLED) or in early access, as the sidebar has it.
+  const ads = useAdsOnMenu();
+  const adsEarlyAccess = useAdsEarlyAccess();
   // The menu, with any active extension's items (none in the public build).
   const nav = useExtensionNav(dashboardNav);
   // Probe once per session — shares the module-level cache with sidebar.tsx
@@ -276,7 +277,15 @@ export function MobileNav() {
                                 {effectiveBadge}
                               </Badge>
                             )}
-                            {item.newPill && <NewPill />}
+                            {item.newPill && (
+                              <NewPill
+                                label={
+                                  adsEarlyAccess && item.requiresAds
+                                    ? t('adsEarlyAccess')
+                                    : undefined
+                                }
+                              />
+                            )}
                           </span>
                         </Link>
                       );

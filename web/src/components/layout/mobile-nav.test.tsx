@@ -120,7 +120,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function open(hidden: string[], chatOn = false, isDemo = false, adsOn = false) {
+async function open(
+  hidden: string[],
+  chatOn = false,
+  isDemo = false,
+  adsOn = false,
+  earlyAccess = false,
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -129,7 +135,7 @@ async function open(hidden: string[], chatOn = false, isDemo = false, adsOn = fa
         >
           <MenuAccessProvider hidden={hidden} canManageMenus={false}>
             <ChatAgenticProvider enabled={chatOn}>
-              <AdsProvider enabled={adsOn}>
+              <AdsProvider enabled={adsOn} earlyAccess={earlyAccess}>
                 <MobileNav />
               </AdsProvider>
             </ChatAgenticProvider>
@@ -271,6 +277,12 @@ describe('MobileNav', () => {
     const ads = link('/dashboard/ads');
     expect(ads?.textContent).toBe('AdsNew');
     expect(ads?.querySelector('[data-slot="new-pill"]')).not.toBeNull();
+  });
+
+  it('lists Ads marked Early access with Ads off on the cloud', async () => {
+    await open([], false, false, false, true);
+    const ads = link('/dashboard/ads');
+    expect(ads?.textContent).toBe('AdsEarly access');
   });
 
   it('leaves Ads off when the viewer’s menu hides it', async () => {

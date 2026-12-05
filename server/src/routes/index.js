@@ -30,6 +30,7 @@ import chatOutboundRoutes from './chat-outbound.js';
 import slackRoutes from './slack.js';
 import adsRoutes from './ads.js';
 import adsAccountsRoutes from './ads-accounts.js';
+import adsEarlyAccessRoutes from './ads-early-access.js';
 
 const router = Router();
 
@@ -66,6 +67,8 @@ router.use('/slack', slackRoutes);
 // Ads (ADS-01), in development: not found unless the server's ADS_ENABLED is on.
 // A brand's ad accounts (Ads Phase 1), hidden with Ads (ADS_ENABLED) like /ads.
 router.use('/ads/accounts', adsAccountsRoutes);
+// Contact us on the cloud's Ads page, only while Ads is off: before /ads, which is then not found.
+router.use('/ads/early-access', adsEarlyAccessRoutes);
 router.use('/ads', adsRoutes);
 
 router.get('/health', (req, res) => {
