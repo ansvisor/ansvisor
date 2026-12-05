@@ -819,7 +819,7 @@
     "settings": "설정",
     "analytics": "분석",
     "execution": "실행",
-    "playbook": "플레이북",
+    "playbook": "Playbook",
     "today": "오늘",
     "actions": "액션",
     "signals": "시그널",
@@ -1094,7 +1094,7 @@
     },
     "tabs": {
       "label": "Action Center 섹션",
-      "playbook": "플레이북",
+      "playbook": "Playbook",
       "review": "검토 필요",
       "kpis": "KPI",
       "actions": "작업",
@@ -1139,7 +1139,7 @@
         "tomorrow": "내일"
       },
       "playbook": {
-        "title": "나의 플레이북",
+        "title": "나의 Playbook",
         "progress": "{goal} · {day}일째 / 14일 · {total}단계 중 {complete}단계 완료",
         "choose": "추천 목표: {goal}",
         "chooseAbout": "14일 목표를 고르면 데이터를 바탕으로 단계가 자동으로 체크되는 로드맵을 받을 수 있어요.",
@@ -5063,8 +5063,8 @@
       "step": "에이전트 읽기 완료"
     },
     "playbook": {
-      "name": "플레이북 읽기",
-      "step": "플레이북 읽기"
+      "name": "Playbook 읽기",
+      "step": "Playbook 읽기"
     },
     "today": {
       "name": "오늘 읽기",
@@ -22717,9 +22717,9 @@
   "playbooks": {
     "results": {
       "title": "시작 이후",
-      "about": "플레이북 1일차부터의 데이터로 측정했습니다.",
+      "about": "Playbook 1일차부터의 데이터로 측정했습니다.",
       "titleDay14": "첫 14일",
-      "aboutDay14": "플레이북 14일 동안 늘어난 내용을 데이터로 측정했습니다. 보고서에서 공유하세요.",
+      "aboutDay14": "Playbook 14일 동안 늘어난 내용을 데이터로 측정했습니다. 보고서에서 공유하세요.",
       "prompts": "추적 중인 Prompts",
       "fromTo": "{from} → {to}",
       "pages": "준비된 페이지",
@@ -22735,7 +22735,7 @@
     "phases": {
       "setup": {
         "name": "설정",
-        "about": "모든 플레이북에서 동일합니다. 연동과 측정할 질문을 준비합니다."
+        "about": "모든 Playbook에서 동일합니다. 연동과 측정할 질문을 준비합니다."
       },
       "data": {
         "name": "데이터 수집",
@@ -23092,8 +23092,8 @@
     },
     "page": {
       "subtitle": "14일 로드맵입니다. 각 단계는 데이터를 바탕으로 자동으로 체크됩니다.",
-      "eyebrow": "플레이북 · {type}",
-      "eyebrowBrand": "플레이북 · {type} · {brand}",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "{day}일째 / 14일",
       "chooseTitle": "{brand}의 14일 로드맵",
       "chooseTitleNoBrand": "나의 14일 로드맵",
@@ -23101,7 +23101,7 @@
       "recommended": "추천",
       "alternative": "대안",
       "startWith": "이 목표로 시작",
-      "managersStart": "플레이북은 관리자 또는 매니저가 시작합니다. 아래는 데이터에 따른 추천 목표의 단계입니다.",
+      "managersStart": "Playbook은 관리자 또는 매니저가 시작합니다. 아래는 데이터에 따른 추천 목표의 단계입니다.",
       "previewBelow": "아래는 데이터에 따른 추천 목표의 단계입니다. 지금 끝낸 설정 단계는 시작하면 집계됩니다.",
       "changeGoal": "목표 변경",
       "keptHint": "완료한 단계는 유지됩니다.",
@@ -23117,8 +23117,8 @@
       "promptsAddFailed": "Prompts를 추가하지 못했어요. 다시 시도해 주세요.",
       "promptsNoneLeft": "이 추천은 이미 추가되었거나 제외되었어요.",
       "connectAbout": "여기에서 연결하세요. 연결이 완료되면 이 단계는 자동으로 완료됩니다.",
-      "started": "플레이북을 시작했어요",
-      "startFailed": "플레이북을 시작할 수 없었어요. 다시 시도해 주세요.",
+      "started": "Playbook을 시작했어요",
+      "startFailed": "Playbook을 시작할 수 없었어요. 다시 시도해 주세요.",
       "doneCount": "{total}단계 중 {complete}단계 완료",
       "next": "다음 단계 · {owner}",
       "goToNext": "다음 단계로 이동",
@@ -23140,9 +23140,9 @@
       "skipHint": "완료로 처리됩니다. 나중에 다시 되돌릴 수 있어요.",
       "unskip": "되돌리기",
       "skipFailed": "단계를 변경할 수 없었어요. 다시 시도해 주세요.",
-      "loadFailed": "플레이북을 불러올 수 없었어요.",
+      "loadFailed": "Playbook을 불러올 수 없었어요.",
       "retry": "다시 시도",
-      "noBrand": "브랜드를 선택하면 해당 플레이북이 표시됩니다."
+      "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다."
     }
   }
 }

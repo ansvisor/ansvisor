@@ -819,7 +819,7 @@
     "settings": "設定",
     "analytics": "アナリティクス",
     "execution": "実行",
-    "playbook": "プレイブック",
+    "playbook": "Playbook",
     "today": "今日",
     "actions": "アクション",
     "signals": "シグナル",
@@ -1094,7 +1094,7 @@
     },
     "tabs": {
       "label": "アクションセンターのセクション",
-      "playbook": "プレイブック",
+      "playbook": "Playbook",
       "review": "要確認",
       "kpis": "KPI",
       "actions": "アクション",
@@ -1139,7 +1139,7 @@
         "tomorrow": "明日"
       },
       "playbook": {
-        "title": "あなたのプレイブック",
+        "title": "あなたのPlaybook",
         "progress": "{goal} · {day}日目 / 14日 · {total}ステップ中{complete}ステップ完了",
         "choose": "おすすめの目標: {goal}",
         "chooseAbout": "14日間の目標を選ぶと、データをもとにステップが自動でチェックされるロードマップが手に入ります。",
@@ -5081,8 +5081,8 @@
       "step": "エージェントを確認しました"
     },
     "playbook": {
-      "name": "プレイブックを読む",
-      "step": "プレイブックを読む"
+      "name": "Playbookを読む",
+      "step": "Playbookを読む"
     },
     "today": {
       "name": "「今日」を確認",
@@ -22735,9 +22735,9 @@
   "playbooks": {
     "results": {
       "title": "開始してから",
-      "about": "プレイブックの1日目からのデータで測定しています。",
+      "about": "Playbookの1日目からのデータで測定しています。",
       "titleDay14": "最初の14日間",
-      "aboutDay14": "プレイブックの14日間で増えたものを、データから測定しました。レポートから共有できます。",
+      "aboutDay14": "Playbookの14日間で増えたものを、データから測定しました。レポートから共有できます。",
       "prompts": "追跡中のPrompts",
       "fromTo": "{from} → {to}",
       "pages": "準備できたページ",
@@ -22753,7 +22753,7 @@
     "phases": {
       "setup": {
         "name": "セットアップ",
-        "about": "どのプレイブックでも共通です。連携と、計測のための質問を整えます。"
+        "about": "どのPlaybookでも共通です。連携と、計測のための質問を整えます。"
       },
       "data": {
         "name": "データの蓄積",
@@ -23110,8 +23110,8 @@
     },
     "page": {
       "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
-      "eyebrow": "プレイブック · {type}",
-      "eyebrowBrand": "プレイブック · {type} · {brand}",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
       "day": "{day}日目 / 14日",
       "chooseTitle": "{brand}の14日間ロードマップ",
       "chooseTitleNoBrand": "14日間のロードマップ",
@@ -23119,7 +23119,7 @@
       "recommended": "おすすめ",
       "alternative": "代替案",
       "startWith": "この目標で始める",
-      "managersStart": "プレイブックは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
+      "managersStart": "Playbookは管理者またはマネージャーが開始します。以下は、データに基づくおすすめ目標のステップです。",
       "previewBelow": "以下は、データに基づくおすすめ目標のステップです。今完了したセットアップのステップは、開始後にカウントされます。",
       "changeGoal": "目標を変更",
       "keptHint": "完了したステップは保持されます。",
@@ -23135,8 +23135,8 @@
       "promptsAddFailed": "Promptsを追加できませんでした。もう一度お試しください。",
       "promptsNoneLeft": "これらの提案はすでに追加または却下されています。",
       "connectAbout": "ここで接続します。接続が完了すると、このステップは自動で完了になります。",
-      "started": "プレイブックを開始しました",
-      "startFailed": "プレイブックを開始できませんでした。もう一度お試しください。",
+      "started": "Playbookを開始しました",
+      "startFailed": "Playbookを開始できませんでした。もう一度お試しください。",
       "doneCount": "{total}ステップ中{complete}ステップが完了",
       "next": "次のステップ · {owner}",
       "goToNext": "次のステップへ",
@@ -23158,9 +23158,9 @@
       "skipHint": "完了として扱われます。あとで元に戻せます。",
       "unskip": "元に戻す",
       "skipFailed": "ステップを変更できませんでした。もう一度お試しください。",
-      "loadFailed": "プレイブックを読み込めませんでした。",
+      "loadFailed": "Playbookを読み込めませんでした。",
       "retry": "もう一度試す",
-      "noBrand": "ブランドを選ぶと、そのプレイブックが表示されます。"
+      "noBrand": "ブランドを選ぶと、そのPlaybookが表示されます。"
     }
   }
 }
