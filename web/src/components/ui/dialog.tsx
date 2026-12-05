@@ -64,7 +64,7 @@ function DialogContent({
           <span
             aria-hidden
             data-slot="dialog-glow"
-            className="pointer-events-none absolute -end-[70px] -top-[70px] -z-10 size-[200px] rounded-full bg-[radial-gradient(circle,var(--gold-glow),transparent_65%)]"
+            className="pointer-events-none absolute -end-[70px] -top-[70px] -z-10 size-[200px] rounded-full [html.dark_&]:hidden bg-[radial-gradient(circle,var(--gold-glow),transparent_65%)]"
           />
         )}
         {children}

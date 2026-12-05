@@ -726,6 +726,11 @@
     pointer-events: none;
     z-index: -1;
   }
+  /* In dark mode the light has nothing to shine on: on a dark page it reads
+     as a grey smudge, so it's light mode only (owner, 5 Dec 2026). */
+  html.dark &::after {
+    display: none;
+  }
 }
 
 @keyframes glow-shine {

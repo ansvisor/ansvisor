@@ -87,12 +87,14 @@ export function PlaybookChooser({
               aria-labelledby={`playbook-option-${option.key}`}
               className={cn(
                 'flex flex-col gap-4 rounded-xl border bg-card p-5',
-                recommended && 'border-2 border-primary',
+                // The pick has the thin gold frame of the item you're on, not a heavy one.
+                recommended && 'border-gold/60 ring-1 ring-gold/40',
               )}
             >
               <p className="text-xs font-semibold text-muted-foreground">
                 {recommended ? (
-                  <span className="inline-flex h-5 items-center rounded-full bg-primary px-2 text-primary-foreground">
+                  <span className="inline-flex h-5 items-center gap-1.5 rounded-full bg-gold/15 px-2 text-gold-foreground">
+                    <span aria-hidden className="size-1.5 rounded-full bg-gold" />
                     {t('page.recommended')}
                   </span>
                 ) : (
