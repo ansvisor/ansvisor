@@ -22734,6 +22734,17 @@
     "noChecks": "Żadna karta nie wymaga sprawdzenia: każda karta znalazła wystarczająco dużo pytań pasujących do jej witryny."
   },
   "playbooks": {
+    "results": {
+      "title": "Od startu",
+      "about": "Mierzone na podstawie Twoich danych od 1. dnia playbooka.",
+      "titleDay14": "Twoje pierwsze 14 dni",
+      "aboutDay14": "Co dodało 14 dni Twojego playbooka, zmierzone na podstawie Twoich danych. Udostępnij to w Raportach.",
+      "prompts": "Śledzone Prompts",
+      "fromTo": "{from} → {to}",
+      "pages": "Strony gotowe do publikacji",
+      "agentRuns": "Uruchomienia agenta",
+      "audits": "Audyty witryny"
+    },
     "types": {
       "ecommerce": "Sklep internetowy",
       "b2b": "B2B",

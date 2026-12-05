@@ -22688,6 +22688,17 @@
     "noChecks": "无需检查卡片：每张卡片都找到了与其网站相匹配的足够问题。"
   },
   "playbooks": {
+    "results": {
+      "title": "自开始以来",
+      "about": "根据你的数据,自 Playbook 第 1 天起统计。",
+      "titleDay14": "你的前 14 天",
+      "aboutDay14": "你的 Playbook 这 14 天带来的变化,根据你的数据统计。可在报告中分享。",
+      "prompts": "已追踪的 Prompts",
+      "fromTo": "{from} → {to}",
+      "pages": "已准备好的页面",
+      "agentRuns": "Agent 运行",
+      "audits": "站点审核"
+    },
     "types": {
       "ecommerce": "网上商店",
       "b2b": "B2B",

@@ -35,12 +35,20 @@ vi.mock('@/lib/prompt-usage-summary', () => ({
 vi.mock('@/lib/actions/getting-started', () => ({
   getGettingStartedFacts: async () => h.facts,
 }));
+vi.mock('@/lib/posthog-server', () => ({ capturePostHog: vi.fn(async () => ({})) }));
 
 const { createFakeSupabase } = await import('@/lib/chat/testing/fake-supabase');
 const { assertWritable } = await import('@/lib/subscription-guard');
 const { canAccessBrand } = await import('@/lib/brand-access');
-const { assignPlaybookStep, getPlaybook, markPlaybookStepOpened, skipPlaybookStep, startPlaybook } =
-  await import('./playbooks');
+const { capturePostHog } = await import('@/lib/posthog-server');
+const {
+  assignPlaybookStep,
+  getPlaybook,
+  markPlaybookStepOpened,
+  recordPlaybookProgress,
+  skipPlaybookStep,
+  startPlaybook,
+} = await import('./playbooks');
 
 const BRAND = 'brand-1';
 const ORG = 'org-1';
@@ -104,6 +112,7 @@ beforeEach(() => {
   h.db.tables.site_audits = [];
   h.db.tables.chat_agent_runs = [];
   vi.mocked(assertWritable).mockClear();
+  vi.mocked(capturePostHog).mockClear();
   errorLog = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => errorLog.mockRestore());
@@ -139,6 +148,18 @@ describe('getPlaybook', () => {
     expect(pb?.started).toBe(true);
     expect(stepOf(pb, 'shelf_product_pages').progress).toEqual({ value: 1, target: 5 });
     expect(stepOf(pb, 'google').assigneeId).toBe('user-1');
+    // What was done since the start, measured: prompts then and now, the drafts made ready since.
+    expect(pb?.results).toEqual({
+      promptsAtStart: 30,
+      promptsNow: 40,
+      pages: 1,
+      agentRuns: 0,
+      audits: 0,
+    });
+  });
+
+  it('has no results before a start', async () => {
+    expect((await getPlaybook(BRAND))?.results).toBeNull();
   });
 
   it("recommends the goal its prompts' AI searches ask for most, and shows it before a start", async () => {
@@ -206,6 +227,72 @@ describe('startPlaybook', () => {
   it('refuses an option of another type', async () => {
     expect(await startPlaybook(BRAND, 'compare')).toEqual({ ok: false, failure: 'option' });
     expect(h.db!.tables.brand_playbooks).toEqual([]);
+  });
+});
+
+describe('the playbook events', () => {
+  it('sends playbook_started once, on the first start only', async () => {
+    await startPlaybook(BRAND, 'shelf');
+    await startPlaybook(BRAND, 'rival');
+    expect(capturePostHog).toHaveBeenCalledTimes(1);
+    expect(capturePostHog).toHaveBeenCalledWith(
+      'playbook_started',
+      'user-1',
+      { brand_id: BRAND, site_type: 'ecommerce', option: 'shelf', prompts: 40 },
+      {
+        uuid: expect.stringMatching(
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-8[0-9a-f]{3}-[0-9a-f]{12}$/,
+        ),
+      },
+    );
+  });
+
+  it('records each step done once and sends its playbook_step_done', async () => {
+    h.db!.tables.brand_playbooks = [
+      { brand_id: BRAND, option: 'shelf', started_at: '2026-12-04T09:00:00Z', baseline: {} },
+    ];
+    h.db!.tables.brand_playbook_steps = [
+      { brand_id: BRAND, step: 'feed', assignee_id: 'user-1', skipped_at: null, opened_at: null },
+    ];
+    const done = (await getPlaybook(BRAND))!.phases
+      .flatMap((p) => p.steps)
+      .filter((st) => st.state === 'done')
+      .map((st) => st.key);
+    expect(done).toEqual(expect.arrayContaining(['feed', 'see_shelf']));
+    const first = await recordPlaybookProgress(BRAND);
+    expect(assertWritable).toHaveBeenCalledWith({ brandId: BRAND });
+    expect(first).toBe(done.length);
+    const steps = Object.fromEntries(
+      h.db!.tables.brand_playbook_steps.map((r) => [r.step as string, r]),
+    );
+    // Given to a person before: the record keeps its person.
+    expect(steps.feed).toMatchObject({ assignee_id: 'user-1', done_at: expect.any(String) });
+    for (const key of done) expect(steps[key], key).toMatchObject({ done_at: expect.any(String) });
+    expect(
+      vi.mocked(capturePostHog).mock.calls.map((c) => [c[0], (c[2] as { step: string }).step]),
+    ).toEqual(done.map((key) => ['playbook_step_done', key]));
+    expect(capturePostHog).toHaveBeenCalledWith(
+      'playbook_step_done',
+      'user-1',
+      expect.objectContaining({
+        step: 'feed',
+        option: 'shelf',
+        phase: 'setup',
+        owner: 'tech',
+        site_type: 'ecommerce',
+      }),
+      { uuid: expect.any(String) },
+    );
+    // A second visit has nothing new.
+    vi.mocked(capturePostHog).mockClear();
+    expect(await recordPlaybookProgress(BRAND)).toBe(0);
+    expect(capturePostHog).not.toHaveBeenCalled();
+  });
+
+  it('records nothing before a start', async () => {
+    expect(await recordPlaybookProgress(BRAND)).toBe(0);
+    expect(h.db!.tables.brand_playbook_steps).toEqual([]);
+    expect(capturePostHog).not.toHaveBeenCalled();
   });
 });
 

@@ -13,8 +13,10 @@ import { AGENTS_SECTION } from '@/lib/action-center/tabs';
 import {
   getPlaybook,
   markPlaybookStepOpened,
+  recordPlaybookProgress,
   skipPlaybookStep,
   startPlaybook,
+  type PlaybookResults,
   type PlaybookView,
 } from '@/lib/actions/playbooks';
 import { listBrandMembers, type TeamMember } from '@/lib/actions/team';
@@ -126,6 +128,15 @@ export function PlaybookPage() {
     [brandId, playbookType, members, canManage, reload],
   );
 
+  // The steps the data shows done since the last visit are recorded once (00585), for their events.
+  const started = playbook?.started === true;
+  const doneCount = playbook?.complete ?? 0;
+  useEffect(() => {
+    if (!brandId || !started || !canManage) return;
+    // A read-only workspace or the demo brand is refused; nothing on the page depends on it.
+    recordPlaybookProgress(brandId).catch(() => {});
+  }, [brandId, started, canManage, doneCount]);
+
   // Opened at a step (Today's card, Chat): go to it once the steps are on the page.
   const ready = playbook !== null;
   useEffect(() => {
@@ -203,6 +214,9 @@ export function PlaybookPage() {
                 busy={busy}
                 onStart={start}
               />
+            )}
+            {playbook.started && playbook.results && (
+              <ResultsCard results={playbook.results} day={playbook.day} />
             )}
             <PhaseStrip phases={playbook.phases} />
             {playbook.phases.map((phase, index) => (
@@ -356,6 +370,52 @@ function GoalCard({
           <p className="text-sm">{t('page.allDone')}</p>
         )}
       </div>
+    </section>
+  );
+}
+
+/**
+ * What the brand did since the playbook started, measured from its data:
+ * the prompts it tracks (from what it tracked then), the pages made ready,
+ * agent runs and audits. From day 14 it is the day-14 result the goal's
+ * last step asks to share.
+ */
+function ResultsCard({ results, day }: { results: PlaybookResults; day: number | null }) {
+  const t = useTranslations('playbooks.results');
+  const final = (day ?? 0) >= 14;
+  const stats: { key: string; label: string; value: string }[] = [
+    {
+      key: 'prompts',
+      label: t('prompts'),
+      value:
+        results.promptsAtStart !== null && results.promptsAtStart !== results.promptsNow
+          ? t('fromTo', { from: results.promptsAtStart, to: results.promptsNow })
+          : String(results.promptsNow),
+    },
+    { key: 'pages', label: t('pages'), value: String(results.pages) },
+    { key: 'agentRuns', label: t('agentRuns'), value: String(results.agentRuns) },
+    { key: 'audits', label: t('audits'), value: String(results.audits) },
+  ];
+  return (
+    <section
+      aria-labelledby="playbook-results-title"
+      className="space-y-3 rounded-xl border bg-card p-5"
+      data-playbook-results={final ? 'day14' : 'so-far'}
+    >
+      <div className="space-y-1">
+        <h2 id="playbook-results-title" className="text-lg font-semibold tracking-tight">
+          {final ? t('titleDay14') : t('title')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{final ? t('aboutDay14') : t('about')}</p>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {stats.map((stat) => (
+          <div key={stat.key} className="rounded-lg bg-muted/50 px-4 py-3" data-result={stat.key}>
+            <dt className="text-sm text-muted-foreground">{stat.label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums">{stat.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

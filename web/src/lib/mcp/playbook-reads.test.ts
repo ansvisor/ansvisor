@@ -47,6 +47,9 @@ const view = (started: boolean) => ({
     now: new Date('2026-12-10T12:00:00Z'),
   }),
   recommendation: { option: 'rival', share: 0.4237 },
+  results: started
+    ? { promptsAtStart: 40, promptsNow: 120, pages: 2, agentRuns: 1, audits: 0 }
+    : null,
 });
 
 beforeEach(() => {
@@ -77,6 +80,13 @@ describe('getPlaybookFor', () => {
       },
       where: '/dashboard/action-center/playbook',
     });
+    expect(read!.results).toEqual({
+      prompts_at_start: 40,
+      prompts_now: 120,
+      pages_ready: 2,
+      agent_runs: 1,
+      audits: 0,
+    });
     expect(read!.phases.map((p) => p.phase)).toEqual([
       'Setup',
       'Data comes in',
@@ -92,7 +102,13 @@ describe('getPlaybookFor', () => {
   it('reads the recommended goal before one is picked, with no next step', async () => {
     h.getPlaybook.mockResolvedValue(view(false));
     const read = await getPlaybookFor(AUTH, { brandId: 'b1' });
-    expect(read).toMatchObject({ started: false, goal: null, day: null, next_step: null });
+    expect(read).toMatchObject({
+      started: false,
+      goal: null,
+      day: null,
+      next_step: null,
+      results: null,
+    });
   });
 
   it('reads nothing for a brand the caller can’t see', async () => {

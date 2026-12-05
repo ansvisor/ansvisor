@@ -22744,6 +22744,17 @@
     "noChecks": "Aucune carte n'a besoin d'être vérifiée : chaque carte a trouvé suffisamment de questions correspondant à son site."
   },
   "playbooks": {
+    "results": {
+      "title": "Depuis votre début",
+      "about": "Mesuré à partir de vos données depuis le jour 1 de votre playbook.",
+      "titleDay14": "Vos 14 premiers jours",
+      "aboutDay14": "Ce que les 14 jours de votre playbook ont apporté, mesuré à partir de vos données. Partagez-le depuis Rapports.",
+      "prompts": "Prompts suivis",
+      "fromTo": "{from} → {to}",
+      "pages": "Pages prêtes",
+      "agentRuns": "Exécutions d'agent",
+      "audits": "Audits du site"
+    },
     "types": {
       "ecommerce": "Boutique en ligne",
       "b2b": "B2B",

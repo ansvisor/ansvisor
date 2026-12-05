@@ -1,11 +1,11 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent]
+keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
 updated: 2026-12-05
-last_checked: 2026-12-04
+last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: false
@@ -49,6 +49,10 @@ Most steps are done without leaving the playbook:
 - **Let an agent do it**: sets up the ready agent made for the step. On a plan without agents it asks you to upgrade.
 
 Each step's bar moves, and the step ticks itself once it's done. Assigning, adding and connecting are for admins and managers; other members get links to the same pages.
+
+## What you've done since you started
+
+Once you start a goal, a **Since you started** card under the goal card shows what your data measured since day 1: the prompts you track (from how many you tracked then), the pages made ready in the Editor, your agents' runs and your site audits. From day 14 it becomes **Your first 14 days**: the result the goal's last step asks you to share, from **Reports**. Nothing in it is an estimate.
 
 ## On Today and in Chat
 

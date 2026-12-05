@@ -22732,6 +22732,17 @@
     "noChecks": "Kontrol edilmesi gereken kart yok: her kart, sitesiyle eşleşen yeterli soru buldu."
   },
   "playbooks": {
+    "results": {
+      "title": "Başladığından beri",
+      "about": "Playbook'unun 1. gününden beri verilerinle ölçüldü.",
+      "titleDay14": "İlk 14 günün",
+      "aboutDay14": "Playbook'unun 14 gününün kazandırdıkları, verilerinle ölçüldü. Raporlar'dan paylaşabilirsin.",
+      "prompts": "Takip edilen Prompt'lar",
+      "fromTo": "{from} → {to}",
+      "pages": "Hazır hale getirilen sayfalar",
+      "agentRuns": "Agent çalıştırmaları",
+      "audits": "Site denetimleri"
+    },
     "types": {
       "ecommerce": "Online mağaza",
       "b2b": "B2B",

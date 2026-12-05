@@ -22740,6 +22740,17 @@
     "noChecks": "Nessuna scheda richiede un controllo: ogni scheda ha trovato abbastanza domande corrispondenti al relativo sito."
   },
   "playbooks": {
+    "results": {
+      "title": "Da quando hai iniziato",
+      "about": "Misurato sui tuoi dati dal giorno 1 del tuo playbook.",
+      "titleDay14": "I tuoi primi 14 giorni",
+      "aboutDay14": "Cosa hanno aggiunto i 14 giorni del tuo playbook, misurato sui tuoi dati. Condividilo da Report.",
+      "prompts": "Prompts monitorati",
+      "fromTo": "{from} → {to}",
+      "pages": "Pagine rese pronte",
+      "agentRuns": "Esecuzioni dell'agente",
+      "audits": "Audit del sito"
+    },
     "types": {
       "ecommerce": "Negozio online",
       "b2b": "B2B",

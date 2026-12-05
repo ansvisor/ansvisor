@@ -22742,6 +22742,17 @@
     "noChecks": "Nenhum card precisa de verificação: todos os cards encontraram perguntas suficientes correspondentes aos seus sites."
   },
   "playbooks": {
+    "results": {
+      "title": "Desde que você começou",
+      "about": "Medido com seus dados desde o dia 1 do seu playbook.",
+      "titleDay14": "Seus primeiros 14 dias",
+      "aboutDay14": "O que os 14 dias do seu playbook acrescentaram, medido com seus dados. Compartilhe em Relatórios.",
+      "prompts": "Prompts monitorados",
+      "fromTo": "{from} → {to}",
+      "pages": "Páginas preparadas",
+      "agentRuns": "Execuções do agente",
+      "audits": "Auditorias do site"
+    },
     "types": {
       "ecommerce": "Loja online",
       "b2b": "B2B",

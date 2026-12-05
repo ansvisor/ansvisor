@@ -22345,6 +22345,17 @@
     "noChecks": "No card needs checking: every card found enough questions that match its site."
   },
   "playbooks": {
+    "results": {
+      "title": "Since you started",
+      "about": "Measured from your data since day 1 of your playbook.",
+      "titleDay14": "Your first 14 days",
+      "aboutDay14": "What your playbook's 14 days added, measured from your data. Share it from Reports.",
+      "prompts": "Prompts tracked",
+      "fromTo": "{from} → {to}",
+      "pages": "Pages made ready",
+      "agentRuns": "Agent runs",
+      "audits": "Site audits"
+    },
     "types": {
       "ecommerce": "Online store",
       "b2b": "B2B",

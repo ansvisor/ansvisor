@@ -60,6 +60,7 @@ const actions = vi.hoisted(() => ({
   skipPlaybookStep: vi.fn(async () => ({ ok: true })),
   markPlaybookStepOpened: vi.fn(async () => ({ ok: true })),
   assignPlaybookStep: vi.fn(async () => ({ ok: true })),
+  recordPlaybookProgress: vi.fn(async () => 0),
 }));
 vi.mock('@/lib/actions/playbooks', () => actions);
 const MEMBERS = [
@@ -197,6 +198,7 @@ const playbook = (rec: PlaybookRecord | null = null, over: Partial<PlaybookFacts
     now: NOW,
   }),
   recommendation: RECOMMENDED,
+  results: rec ? { promptsAtStart: 40, promptsNow: 142, pages: 3, agentRuns: 1, audits: 0 } : null,
 });
 
 let container: HTMLDivElement;
@@ -545,5 +547,45 @@ describe('PlaybookPage', () => {
     expect(q('[data-playbook="failed"]')?.textContent).toContain("The playbook couldn't be read.");
     await click(q('[data-playbook="failed"] button'));
     expect(q('#playbook-choose-title')).not.toBeNull();
+  });
+
+  it('shows what was done since the start, as the day-14 result from day 14', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    const card = q('[data-playbook-results]');
+    expect(card?.getAttribute('data-playbook-results')).toBe('so-far');
+    expect(q('#playbook-results-title')?.textContent).toBe('Since you started');
+    expect(q('[data-result="prompts"] dd')?.textContent).toBe('40 → 142');
+    expect(q('[data-result="pages"] dd')?.textContent).toBe('3');
+    expect(q('[data-result="agentRuns"] dd')?.textContent).toBe('1');
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf', true)));
+    await render();
+    expect(q('#playbook-results-title')?.textContent).toBe('Your first 14 days');
+  });
+
+  it('has no results before a goal is picked', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook());
+    await render();
+    expect(q('[data-playbook-results]')).toBeNull();
+  });
+
+  it('records the steps done for admins and managers once started', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(actions.recordPlaybookProgress).toHaveBeenCalledWith('b1');
+  });
+
+  it('records nothing for members, or before a start', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook());
+    await render();
+    expect(actions.recordPlaybookProgress).not.toHaveBeenCalled();
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    canManage = false;
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(actions.recordPlaybookProgress).not.toHaveBeenCalled();
   });
 });
