@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: true
 sources: [docs/guides/ai-traffic-analytics.mdx]
 ---
-The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, and each one's state. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source.
+The **Data sources** strip at the top of **AI Traffic Analytics**' **Overview** tab shows the four sources the page reads, each with its icon and a dot for its state: green when it sends data, amber while it syncs, an empty ring when it isn't connected. A section whose source isn't connected stays on its tab with a **Needs …** tag and a **Connect …** button for that source. Only admins and managers can connect a source.
 
 ## What each source adds
 
