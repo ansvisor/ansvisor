@@ -22744,7 +22744,8 @@
       "assignFailed": "Couldn’t assign the step. Try again.",
       "promptsAdded": "{count, plural, one {# prompt added} other {# prompts added}}",
       "promptsAddFailed": "Couldn’t add the prompts. Try again.",
-      "promptsNoneLeft": "These suggestions were already added or dismissed."
+      "promptsNoneLeft": "These suggestions were already added or dismissed.",
+      "connectAbout": "Connect here. The step ticks itself once the connection is in."
     }
   }
 }

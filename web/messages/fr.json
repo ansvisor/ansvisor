@@ -23118,6 +23118,7 @@
       "promptsAdded": "{count, plural, one {# prompt ajouté} other {# prompts ajoutés}}",
       "promptsAddFailed": "Impossible d’ajouter les prompts. Réessayez.",
       "promptsNoneLeft": "Ces suggestions ont déjà été ajoutées ou ignorées.",
+      "connectAbout": "Connectez ici. L’étape se coche toute seule une fois la connexion faite.",
       "started": "Playbook lancé",
       "startFailed": "Le playbook n'a pas pu être lancé. Réessayez.",
       "doneCount": "{complete} étapes sur {total} terminées",

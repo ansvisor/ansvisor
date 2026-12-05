@@ -23099,6 +23099,7 @@
       "promptsAdded": "{count, plural, zero {لم تتم إضافة أي Prompt} one {تمت إضافة Prompt واحد} two {تمت إضافة Promptين} few {تمت إضافة # Prompts} many {تمت إضافة # Prompt} other {تمت إضافة # Prompt}}",
       "promptsAddFailed": "تعذّرت إضافة الـ Prompts. حاول مرة أخرى.",
       "promptsNoneLeft": "تمت إضافة هذه الاقتراحات أو تجاهلها من قبل.",
+      "connectAbout": "اربط من هنا. تكتمل الخطوة تلقائيًا بمجرد اكتمال الربط.",
       "started": "بدأ دليل العمل",
       "startFailed": "تعذّر بدء دليل العمل. حاول مرة أخرى.",
       "doneCount": "اكتملت {complete} من {total} خطوات",

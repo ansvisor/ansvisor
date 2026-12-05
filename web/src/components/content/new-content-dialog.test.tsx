@@ -468,6 +468,41 @@ describe('New content', () => {
     expect(button('Pick a content opportunity')).toBeDefined();
   });
 
+  describe('opened from a playbook step', () => {
+    it('starts on the step’s page type, kept over the title’s', async () => {
+      await render('b2b', { kind: 'start', method: 'create', pageType: 'alternatives' });
+      await click(button('Pick a content opportunity'));
+      const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.textContent === 'Northwind vs HubSpot',
+      );
+      await click(option);
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Alternatives page');
+      await click(button('Open editor'));
+      expect(createContentDraft).toHaveBeenCalledWith(
+        'b1',
+        expect.objectContaining({ method: 'create', pageType: 'alternatives', typePicked: true }),
+      );
+    });
+
+    it('opens on Optimize content, and leaves a type the site type hasn’t to the content', async () => {
+      await render('ecommerce', { kind: 'start', method: 'optimize', pageType: 'pricing' });
+      expect(radio('Optimize content').getAttribute('aria-checked')).toBe('true');
+      await click(tab('Paste text'));
+      const box = document.querySelector('textarea')!;
+      const paste = new Event('paste', { bubbles: true, cancelable: true });
+      Object.defineProperty(paste, 'clipboardData', {
+        value: {
+          getData: (type: string) =>
+            type === 'text/html' ? '<h2>Returns policy</h2><p>30 days.</p>' : '',
+        },
+      });
+      await act(async () => box.dispatchEvent(paste));
+      await click(button('Continue'));
+      expect(checkedType()).toBe('Policy');
+    });
+  });
+
   describe('opened from Tracked Prompts', () => {
     const prompt = { kind: 'prompt' as const, id: 'p1', text: 'best crm for realtors' };
 

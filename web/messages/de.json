@@ -23118,6 +23118,7 @@
       "promptsAdded": "{count, plural, one {# Prompt hinzugefügt} other {# Prompts hinzugefügt}}",
       "promptsAddFailed": "Die Prompts konnten nicht hinzugefügt werden. Versuchen Sie es erneut.",
       "promptsNoneLeft": "Diese Vorschläge wurden bereits hinzugefügt oder verworfen.",
+      "connectAbout": "Hier verbinden. Der Schritt hakt sich selbst ab, sobald die Verbindung steht.",
       "started": "Playbook gestartet",
       "startFailed": "Das Playbook konnte nicht gestartet werden. Versuchen Sie es erneut.",
       "doneCount": "{complete} von {total} Schritten erledigt",

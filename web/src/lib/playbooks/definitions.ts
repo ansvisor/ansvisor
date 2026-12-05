@@ -16,6 +16,7 @@
  */
 
 import type { SiteType } from '@/lib/content/page-types';
+import type { PageType } from '@/lib/content/drafts';
 import { CATALOG_SETTINGS_PATH } from '@/lib/content/feed-match';
 import { sectionFor } from '@/lib/prompts-routes';
 
@@ -59,8 +60,9 @@ export type DoneRule =
  */
 export type StepAction = { label: string; primary?: boolean } & (
   | { kind: 'link'; href: string }
-  | { kind: 'editor'; method: 'create' | 'optimize'; pageType?: string }
-  | { kind: 'agent' }
+  | { kind: 'editor'; method: 'create' | 'optimize'; pageType?: PageType }
+  /** The ready agent the step sets up (Agent Center › Ready to use). */
+  | { kind: 'agent'; preset: string }
   | { kind: 'connect'; provider: 'google' | 'hubspot' }
   | { kind: 'add_prompts' }
   | { kind: 'add_competitors' }
@@ -125,14 +127,24 @@ const link = (label: string, href: string, primary = false): StepAction => ({
   href,
   ...(primary ? { primary } : {}),
 });
-const editor = (method: 'create' | 'optimize', pageType?: string, primary = true): StepAction => ({
+const editor = (
+  method: 'create' | 'optimize',
+  pageType?: PageType,
+  primary = true,
+): StepAction => ({
   label: method === 'optimize' ? 'open_in_editor' : 'start_in_editor',
   kind: 'editor',
   method,
   ...(pageType ? { pageType } : {}),
   ...(primary ? { primary } : {}),
 });
-const agent: StepAction = { label: 'agent', kind: 'agent' };
+/** Let an agent do it: the ready agent `preset` (lib/chat/agents/catalog.json), set up for the brand. */
+const agent = (preset: string, primary = false): StepAction => ({
+  label: 'agent',
+  kind: 'agent',
+  preset,
+  ...(primary ? { primary } : {}),
+});
 
 // ---- Shared steps ----
 const step = (
@@ -192,7 +204,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             120,
             { kind: 'drafts', method: 'optimize', min: 5, pageTypes: ['product_page'] },
-            [editor('optimize', 'product_page'), agent, assign],
+            [editor('optimize', 'product_page'), agent('product-answer-pages'), assign],
           ),
           step('shelf_feed_gaps', 'win', 'tech', 60, { kind: 'opened', page: 'products' }, [
             link('list_products', READINESS, true),
@@ -204,7 +216,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             60,
             { kind: 'drafts', method: 'create', min: 1, pageTypes: ['blog_post', 'guide'] },
-            [editor('create', 'blog_post'), agent],
+            [editor('create', 'blog_post'), agent('product-answer-pages')],
           ),
           step(
             'shelf_category_guide',
@@ -223,7 +235,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             [link('go_to_shelves', SHELF, true)],
           ),
           step('shelf_agent', 'grow', 'manager', 2, { kind: 'agent_run' }, [
-            { ...agent, primary: true },
+            agent('shopping-feed-advisor', true),
           ]),
           report('shelf_measure'),
         ],
@@ -243,7 +255,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
               min: 3,
               pageTypes: ['category_page', 'collection_page'],
             },
-            [editor('optimize', 'category_page'), agent],
+            [editor('optimize', 'category_page'), agent('aeo-operator')],
           ),
           step(
             'category_guides',
@@ -273,7 +285,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
         steps: [
           step('rival_close', 'win', 'content', 60, { kind: 'opened', page: 'competitors' }, [
             link('open_prompts', COMPETITORS, true),
-            agent,
+            agent('competitor-watch'),
           ]),
           step(
             'rival_compare',
@@ -287,7 +299,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             link('see_sources', CITATIONS, true),
           ]),
           step('rival_agent', 'grow', 'manager', 2, { kind: 'agent_run' }, [
-            { ...agent, primary: true },
+            agent('competitor-watch', true),
           ]),
           report('rival_measure'),
         ],
@@ -309,7 +321,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             120,
             { kind: 'drafts', method: 'create', min: 2, pageTypes: ['comparison'] },
-            [editor('create', 'comparison'), agent],
+            [editor('create', 'comparison'), agent('alternatives-comparison-pages')],
           ),
           step(
             'compare_alternatives',
@@ -339,7 +351,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             120,
             { kind: 'drafts', method: 'create', min: 1, pageTypes: ['best_of', 'guide'] },
-            [editor('create', 'best_of'), agent],
+            [editor('create', 'best_of'), agent('content-plan-builder')],
           ),
           step('lists_outreach', 'win', 'manager', 60, { kind: 'opened', page: 'citations' }, [
             link('see_lists', CITATIONS, true),
@@ -392,7 +404,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             120,
             { kind: 'drafts', method: 'optimize', min: 3 },
-            [editor('optimize'), agent],
+            [editor('optimize'), agent('aeo-operator')],
           ),
           step('recommend_sources', 'win', 'manager', 60, { kind: 'opened', page: 'citations' }, [
             link('see_differences', CITATIONS, true),
@@ -450,7 +462,7 @@ export const PLAYBOOKS: Record<SiteType, PlaybookDef> = {
             'content',
             120,
             { kind: 'drafts', method: 'create', min: 1, pageTypes: ['best_of'] },
-            [editor('create', 'best_of'), agent],
+            [editor('create', 'best_of'), agent('content-plan-builder')],
           ),
           step(
             'best_store_copy',

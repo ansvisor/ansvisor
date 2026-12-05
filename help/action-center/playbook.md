@@ -1,7 +1,7 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors]
+keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
 updated: 2026-12-04
@@ -32,17 +32,23 @@ Click a phase to jump to it. Done steps fold away under **Show completed steps**
 
 ## Each step
 
-A step says what to do and why, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes and when it ticks itself, with a bar when it counts something, such as prompts or pages ready. Most of its buttons open the page that does the work: the Content Editor, Integrations, Agents or the page named. **Grow and measure** steps say **After the first wins** but can be started any time. A step that needs agents asks you to upgrade on a plan without them.
+A step says what to do and why, who usually does it (**Manager**, **Content team** or **Tech team**), about how long it takes and when it ticks itself, with a bar when it counts something, such as prompts or pages ready. Its buttons start the work. **Grow and measure** steps say **After the first wins** but can be started any time.
 
 ## Doing the work in the step
 
-Admins and managers can do some steps without leaving the playbook:
+Most steps are done without leaving the playbook:
 
 - **Give to a teammate**: pick a person who can see the brand. Everyone then sees **Assigned to** with their name on the step.
 - **Add N suggested prompts**: tracks all your open prompt suggestions at once. If your plan's prompts are full, the rest wait for a spot, as on **Prompt Suggestions**. With no suggestions left, the button opens Prompt Suggestions.
 - **Add suggested competitors**: suggests competitors you don't track yet. Untick any you don't want, then add the rest.
 
-The step's bar moves, and the step ticks itself once it's done. Other members get links to the same pages.
+## Connecting, writing and agents
+
+- **Connect Google** or **Connect HubSpot**: the same cards as in Settings open over the playbook, with sign-in and property.
+- **Start in the Editor** or **Open in the Editor**: New content opens ready to write a new page or optimize one, on the step's page type.
+- **Let an agent do it**: sets up the ready agent made for the step. On a plan without agents it asks you to upgrade.
+
+Each step's bar moves, and the step ticks itself once it's done. Assigning, adding and connecting are for admins and managers; other members get links to the same pages.
 
 ## Skipping a step
 

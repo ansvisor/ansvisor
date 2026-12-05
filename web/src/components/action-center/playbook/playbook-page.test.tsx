@@ -107,6 +107,28 @@ vi.mock('@/components/competitors/suggest-competitors-dialog', () => ({
       </div>
     ) : null,
 }));
+vi.mock('@/components/integrations/brand-google-integrations', () => ({
+  IntegrationsTab: ({ brand }: { brand: { id: string } }) => (
+    <div data-testid="google-cards" data-brand={brand.id} />
+  ),
+}));
+vi.mock('@/components/settings/hubspot-card', () => ({
+  HubspotCard: () => <div data-testid="hubspot-card" />,
+}));
+vi.mock('@/components/content/new-content-dialog', () => ({
+  NewContentDialog: ({
+    open,
+    siteType,
+    preset,
+  }: {
+    open: boolean;
+    siteType: string;
+    preset: unknown;
+  }) =>
+    open ? (
+      <div data-testid="new-content" data-site={siteType} data-preset={JSON.stringify(preset)} />
+    ) : null,
+}));
 // A native select in place of the Base UI one, so a pick is one change event.
 vi.mock('@/components/ui/select', () => ({
   Select: ({
@@ -279,17 +301,54 @@ describe('PlaybookPage', () => {
     actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
     await render();
     const google = step('google')!.querySelector('[data-action="connect_google"]')!;
-    expect(google.getAttribute('href')).toBe('/dashboard/settings/integrations');
     expect(google.className).toContain('bg-primary');
+    // An agent sets up the step's ready agent.
     expect(
-      step('shelf_product_pages')!
-        .querySelector('[data-action="open_in_editor"]')
-        ?.getAttribute('href'),
-    ).toBe('/dashboard/content/library?new=1');
+      step('shelf_product_pages')!.querySelector('[data-action="agent"]')?.getAttribute('href'),
+    ).toBe('/dashboard/agents/new?preset=product-answer-pages');
+    expect(
+      step('shelf_feed_gaps')!.querySelector('[data-action="list_products"]')?.getAttribute('href'),
+    ).toBe('/dashboard/shopping?tab=readiness');
     // With no suggestion to add, the prompts step keeps its link.
     expect(
       step('prompts')!.querySelector('[data-action="add_prompts"]')?.getAttribute('href'),
     ).toBe('/dashboard/prompts/suggestions');
+  });
+
+  it('connects Google and HubSpot in a window over the playbook, then reads it again', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(step('google')!.querySelector('[data-action="connect_google"]'));
+    expect(document.querySelector('[data-testid="google-cards"]')?.getAttribute('data-brand')).toBe(
+      'b1',
+    );
+    await act(async () => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(document.querySelector('[data-testid="google-cards"]')).toBeNull();
+    expect(actions.getPlaybook).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens New content on the step’s way in and page type', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(step('shelf_product_pages')!.querySelector('[data-action="open_in_editor"]'));
+    const dialog = q('[data-testid="new-content"]');
+    expect(dialog?.getAttribute('data-site')).toBe('ecommerce');
+    expect(JSON.parse(dialog!.getAttribute('data-preset')!)).toEqual({
+      kind: 'start',
+      method: 'optimize',
+      pageType: 'product_page',
+    });
+  });
+
+  it('keeps the connect links for members who can’t connect', async () => {
+    canManage = false;
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    expect(
+      step('google')!.querySelector('[data-action="connect_google"]')?.getAttribute('href'),
+    ).toBe('/dashboard/settings/integrations');
   });
 
   it('sends an agent step to the plans when agents are off the plan', async () => {
