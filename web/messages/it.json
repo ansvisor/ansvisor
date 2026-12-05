@@ -5093,6 +5093,18 @@
       "name": "Leggi il playbook",
       "step": "Leggi il playbook"
     },
+    "playbookGoal": {
+      "name": "Impostare l’obiettivo del Playbook",
+      "step": "Obiettivo del Playbook impostato"
+    },
+    "playbookAssign": {
+      "name": "Assegnare passaggi del Playbook",
+      "step": "Passaggio del Playbook assegnato"
+    },
+    "playbookSkip": {
+      "name": "Saltare passaggi del Playbook",
+      "step": "Passaggio del Playbook modificato"
+    },
     "today": {
       "name": "Leggi Oggi",
       "step": "Letto Oggi"
@@ -7801,6 +7813,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Obiettivo del Playbook impostato su «{goal}»",
+      "playbookAssign": "{assigned, select, yes {Assegnato} other {Ritirato}} il passaggio del Playbook «{step}»",
+      "playbookSkip": "{skipped, select, yes {Saltato} other {Ripristinato}} il passaggio del Playbook «{step}»",
       "saveDraft": "Bozza “{title}” salvata",
       "saveDraftUndo": "Bozza “{title}” spostata nell'archivio",
       "opportunityStatus": "{status, select, dismissed {Ignorata} other {Contrassegnata come esaminata}} l'opportunità “{title}”",

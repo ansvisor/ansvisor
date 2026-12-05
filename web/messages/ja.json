@@ -5086,6 +5086,15 @@
       "name": "Playbookを読む",
       "step": "Playbookを読む"
     },
+    "playbookGoal": { "name": "Playbook の目標を設定", "step": "Playbook の目標を設定しました" },
+    "playbookAssign": {
+      "name": "Playbook のステップを割り当て",
+      "step": "Playbook のステップを割り当てました"
+    },
+    "playbookSkip": {
+      "name": "Playbook のステップをスキップ",
+      "step": "Playbook のステップを変更しました"
+    },
     "today": {
       "name": "「今日」を確認",
       "step": "「今日」を確認しました"
@@ -7794,6 +7803,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook の目標を「{goal}」に設定しました",
+      "playbookAssign": "Playbook のステップ「{step}」を{assigned, select, yes {割り当てました} other {割り当て解除しました}}",
+      "playbookSkip": "Playbook のステップ「{step}」を{skipped, select, yes {スキップしました} other {元に戻しました}}",
       "saveDraft": "下書き「{title}」を保存しました",
       "saveDraftUndo": "下書き「{title}」をアーカイブに移動しました",
       "opportunityStatus": "機会「{title}」を{status, select, dismissed {却下} other {確認済みとしてマーク}}しました",

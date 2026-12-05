@@ -30,6 +30,7 @@ import { NAVIGATION_READS } from './navigation';
 import { WHATS_NEW_READS } from './whats-new';
 import { READY_AGENT_READS } from './ready-agents';
 import { TODAY_READS } from './today-tools';
+import { PLAYBOOK_WRITES } from './playbook-tools';
 
 /**
  * Every tool Chat may call (CHAT-20 §9). One without a row here isn't
@@ -58,6 +59,7 @@ export const CHAT_TOOLS: readonly ChatTool[] = [
   ...TOPIC_TOOLS,
   ...COMPETITOR_TOOLS,
   ...ACTION_CENTER_TOOLS,
+  ...PLAYBOOK_WRITES,
   ...CONTENT_TOOLS,
   ...REPORT_TOOLS,
   ...PRESENTATION_TOOLS,

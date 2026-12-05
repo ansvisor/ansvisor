@@ -5095,6 +5095,12 @@
       "name": "Ler o playbook",
       "step": "Ler o playbook"
     },
+    "playbookGoal": { "name": "Definir a meta do Playbook", "step": "Meta do Playbook definida" },
+    "playbookAssign": {
+      "name": "Atribuir etapas do Playbook",
+      "step": "Etapa do Playbook atribuída"
+    },
+    "playbookSkip": { "name": "Pular etapas do Playbook", "step": "Etapa do Playbook alterada" },
     "today": {
       "name": "Ler Hoje",
       "step": "Leu Hoje"
@@ -7803,6 +7809,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Meta do Playbook definida como “{goal}”",
+      "playbookAssign": "{assigned, select, yes {Atribuiu} other {Retirou}} a etapa do Playbook “{step}”",
+      "playbookSkip": "{skipped, select, yes {Pulou} other {Trouxe de volta}} a etapa do Playbook “{step}”",
       "saveDraft": "Rascunho “{title}” salvo",
       "saveDraftUndo": "Rascunho “{title}” movido para o arquivo",
       "opportunityStatus": "{status, select, dismissed {Descartou} other {Marcou como revisada}} a oportunidade “{title}”",

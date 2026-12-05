@@ -8,18 +8,23 @@
  * row-level security decides the brand.
  */
 
-import { createHash } from 'node:crypto';
 import { dbClient } from '@/lib/supabase/scoped';
 import { createClient } from '@/lib/supabase/server';
 import { assertWritable } from '@/lib/subscription-guard';
-import { canAccessBrand } from '@/lib/brand-access';
-import { getOrgPlan } from '@/lib/guards/plan-guard';
-import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
 import { getGettingStartedFacts } from '@/lib/actions/getting-started';
 import { capturePostHog } from '@/lib/posthog-server';
-import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
 import { kpisSet } from '@/lib/getting-started/steps';
-import { allPlaybookKeys, optionFor, type PlaybookPage } from '@/lib/playbooks/definitions';
+import type { PlaybookPage } from '@/lib/playbooks/definitions';
+import {
+  assignPlaybookStepWith,
+  eventUuid,
+  readBrand,
+  readPrompts,
+  startPlaybookWith,
+  writePlaybookStep,
+  type BrandRow,
+  type PlaybookWriteResult,
+} from '@/lib/playbooks/store';
 import {
   recommendOption,
   type PlaybookRecommendation,
@@ -42,29 +47,6 @@ const PAGE_RECORDS: Record<PlaybookPage, string> = {
   citations: 'citations',
   mentions: 'mentions',
 };
-
-interface BrandRow {
-  organizationId: string;
-  type: SiteType;
-}
-
-async function readBrand(supabase: Client, brandId: string): Promise<BrandRow | null> {
-  const { data, error } = await supabase
-    .from('brands')
-    .select('organization_id, site_type, industry, shopping_mode_enabled')
-    .eq('id', brandId)
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) return null;
-  return {
-    organizationId: data.organization_id,
-    type: siteTypeOf({
-      siteType: data.site_type,
-      industry: data.industry,
-      shoppingModeEnabled: data.shopping_mode_enabled === true,
-    }),
-  };
-}
 
 /** A read that may fail without failing the playbook: logged, and taken as nothing. */
 function ok<T>(
@@ -106,23 +88,6 @@ async function readRecord(supabase: Client, brandId: string) {
     records[s.step] = { assigneeId: s.assignee_id, skippedAt: s.skipped_at, openedAt: s.opened_at };
   }
   return { record, records };
-}
-
-/** The brand's prompts in use: the account's locations against the plan's, and its own active ones. */
-async function readPrompts(supabase: Client, brandId: string, organizationId: string) {
-  const [row, plan] = await Promise.all([
-    fetchPromptUsageRow(supabase, brandId).catch((error: unknown) => {
-      console.error('[playbooks] could not read the prompt usage:', error);
-      return null;
-    }),
-    getOrgPlan(organizationId, supabase),
-  ]);
-  const max = plan.limits.maxPrompts;
-  return {
-    promptLocationsUsed: row?.account_locations ?? 0,
-    promptLocationLimit: max === -1 ? null : max,
-    brandPrompts: row?.brand_active ?? 0,
-  };
 }
 
 /** What happened since the playbook started: drafts made ready, audits run, agents finished. */
@@ -280,10 +245,6 @@ export async function getPlaybook(brandId: string): Promise<PlaybookView | null>
   };
 }
 
-export type PlaybookWriteResult =
-  | { ok: true }
-  | { ok: false; failure: 'option' | 'step' | 'person' | 'failed' };
-
 /**
  * Start the brand's playbook with an option of its type, or switch to
  * another. The first start keeps when it was and the prompts tracked then
@@ -293,64 +254,8 @@ export type PlaybookWriteResult =
 export async function startPlaybook(brandId: string, option: string): Promise<PlaybookWriteResult> {
   await assertWritable({ brandId });
   const supabase = await createClient();
-  const brand = await readBrand(supabase, brandId);
-  if (!brand || !optionFor(brand.type, option)) return { ok: false, failure: 'option' };
-
-  const { data: existing, error: readError } = await supabase
-    .from('brand_playbooks')
-    .select('brand_id')
-    .eq('brand_id', brandId)
-    .maybeSingle();
-  if (readError) {
-    console.error('[playbooks] could not read the playbook:', readError.message);
-    return { ok: false, failure: 'failed' };
-  }
-
-  if (existing) {
-    const { error } = await supabase
-      .from('brand_playbooks')
-      .update({ option })
-      .eq('brand_id', brandId);
-    if (error) {
-      console.error('[playbooks] could not switch the playbook:', error.message);
-      return { ok: false, failure: 'failed' };
-    }
-    return { ok: true };
-  }
-
-  const [{ data: auth }, prompts] = await Promise.all([
-    supabase.auth.getUser(),
-    readPrompts(supabase, brandId, brand.organizationId),
-  ]);
-  const { error } = await supabase.from('brand_playbooks').insert({
-    brand_id: brandId,
-    option,
-    started_by: auth.user?.id ?? null,
-    baseline: { prompts: prompts.brandPrompts },
-  });
-  if (error) {
-    console.error('[playbooks] could not start the playbook:', error.message);
-    return { ok: false, failure: 'failed' };
-  }
-  // Ids and kinds only (posthog-server.ts); a dropped event never fails the start.
-  if (auth.user?.id) {
-    await capturePostHog(
-      'playbook_started',
-      auth.user.id,
-      { brand_id: brandId, site_type: brand.type, option, prompts: prompts.brandPrompts },
-      { uuid: eventUuid(`playbook_started:${brandId}`) },
-    );
-  }
-  return { ok: true };
-}
-
-/**
- * A stable event id from what the event is about (PostHog keeps one event
- * per uuid), so two tabs sending the same step's event count once.
- */
-function eventUuid(key: string): string {
-  const hex = createHash('sha256').update(key).digest('hex');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+  const { data: auth } = await supabase.auth.getUser();
+  return startPlaybookWith(supabase, brandId, option, auth.user?.id ?? null);
 }
 
 /**
@@ -419,25 +324,6 @@ export async function recordPlaybookProgress(brandId: string): Promise<number> {
   return fresh.length;
 }
 
-const STEP_KEYS = new Set(allPlaybookKeys().steps);
-
-async function writeStep(
-  brandId: string,
-  step: string,
-  values: { assignee_id?: string | null; skipped_at?: string | null; opened_at?: string },
-): Promise<PlaybookWriteResult> {
-  if (!STEP_KEYS.has(step)) return { ok: false, failure: 'step' };
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from('brand_playbook_steps')
-    .upsert({ brand_id: brandId, step, ...values }, { onConflict: 'brand_id,step' });
-  if (error) {
-    console.error('[playbooks] could not keep a step:', error.message);
-    return { ok: false, failure: 'failed' };
-  }
-  return { ok: true };
-}
-
 /**
  * Give a step to a person who can see the brand, or take it back (null), as
  * an action is assigned (assignAction): an id from the browser never
@@ -449,20 +335,7 @@ export async function assignPlaybookStep(
   assigneeId: string | null,
 ): Promise<PlaybookWriteResult> {
   await assertWritable({ brandId });
-  if (assigneeId) {
-    const supabase = await createClient();
-    const brand = await readBrand(supabase, brandId);
-    if (!brand) return { ok: false, failure: 'person' };
-    try {
-      if (!(await canAccessBrand(assigneeId, brandId, brand.organizationId))) {
-        return { ok: false, failure: 'person' };
-      }
-    } catch (err) {
-      console.error("[playbooks] could not read the person's access:", err);
-      return { ok: false, failure: 'failed' };
-    }
-  }
-  return writeStep(brandId, step, { assignee_id: assigneeId });
+  return assignPlaybookStepWith(await createClient(), brandId, step, assigneeId);
 }
 
 /** Skip a step (it counts as complete), or bring it back. */
@@ -472,7 +345,9 @@ export async function skipPlaybookStep(
   skipped: boolean,
 ): Promise<PlaybookWriteResult> {
   await assertWritable({ brandId });
-  return writeStep(brandId, step, { skipped_at: skipped ? new Date().toISOString() : null });
+  return writePlaybookStep(await createClient(), brandId, step, {
+    skipped_at: skipped ? new Date().toISOString() : null,
+  });
 }
 
 /** A step's page opened from its button: the day-14 report is read when it's opened then. */
@@ -481,5 +356,7 @@ export async function markPlaybookStepOpened(
   step: string,
 ): Promise<PlaybookWriteResult> {
   await assertWritable({ brandId });
-  return writeStep(brandId, step, { opened_at: new Date().toISOString() });
+  return writePlaybookStep(await createClient(), brandId, step, {
+    opened_at: new Date().toISOString(),
+  });
 }

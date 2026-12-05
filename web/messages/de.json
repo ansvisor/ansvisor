@@ -5097,6 +5097,15 @@
       "name": "Playbook lesen",
       "step": "Playbook lesen"
     },
+    "playbookGoal": { "name": "Playbook-Ziel festlegen", "step": "Playbook-Ziel festgelegt" },
+    "playbookAssign": {
+      "name": "Playbook-Schritte zuweisen",
+      "step": "Playbook-Schritt zugewiesen"
+    },
+    "playbookSkip": {
+      "name": "Playbook-Schritte überspringen",
+      "step": "Playbook-Schritt geändert"
+    },
     "today": {
       "name": "„Heute“ auslesen",
       "step": "„Heute“ ausgelesen"
@@ -7805,6 +7814,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook-Ziel auf „{goal}“ gesetzt",
+      "playbookAssign": "Playbook-Schritt „{step}“ {assigned, select, yes {zugewiesen} other {zurückgenommen}}",
+      "playbookSkip": "Playbook-Schritt „{step}“ {skipped, select, yes {übersprungen} other {zurückgeholt}}",
       "saveDraft": "Entwurf „{title}“ gespeichert",
       "saveDraftUndo": "Entwurf „{title}“ ins Archiv verschoben",
       "opportunityStatus": "{status, select, dismissed {Chance „{title}“ verworfen} other {Chance „{title}“ als geprüft markiert}}",

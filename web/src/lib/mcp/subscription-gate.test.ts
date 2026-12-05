@@ -95,6 +95,7 @@ describe('the MCP tools on a read-only workspace', () => {
       'add_content_source',
       'add_topic',
       'approve_task_review',
+      'assign_playbook_step',
       'create_content_draft',
       'create_improve_action',
       'dismiss_prompt_suggestion',
@@ -108,6 +109,8 @@ describe('the MCP tools on a read-only workspace', () => {
       'rename_topic',
       'run_site_audit',
       'set_content_draft_ready',
+      'set_playbook_goal',
+      'skip_playbook_step',
       'suggest_content_changes',
       'update_opportunity_status',
       'update_task_status',
@@ -130,7 +133,7 @@ describe('the MCP tools on a read-only workspace', () => {
       }
     )._registeredTools;
     const gated = Object.keys(registered).filter((name) => !isReadTool(name));
-    expect(gated).toHaveLength(22);
+    expect(gated).toHaveLength(25);
     for (const name of gated) {
       const result = (await registered[name].handler({}, {})) as {
         isError?: boolean;
@@ -250,7 +253,7 @@ describe('the MCP tools per plan (DECISIONS S, 2026-10-30)', () => {
     plan = 'starter';
     status = 'active';
     const { tools } = await (await connect()).listTools();
-    expect(tools.filter((tool) => !isReadTool(tool.name))).toHaveLength(22);
+    expect(tools.filter((tool) => !isReadTool(tool.name))).toHaveLength(25);
   });
 
   it('says whether a write may go through, and never gates self-hosted', async () => {

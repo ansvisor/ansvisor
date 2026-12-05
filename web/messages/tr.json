@@ -5085,6 +5085,9 @@
       "name": "Playbook’u oku",
       "step": "Playbook’u oku"
     },
+    "playbookGoal": { "name": "Playbook hedefini belirle", "step": "Playbook hedefini belirledi" },
+    "playbookAssign": { "name": "Playbook adımlarını ata", "step": "Playbook adımını atadı" },
+    "playbookSkip": { "name": "Playbook adımlarını atla", "step": "Playbook adımını değiştirdi" },
     "today": {
       "name": "Bugün'ü oku",
       "step": "Bugün okundu"
@@ -7793,6 +7796,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook hedefini “{goal}” olarak belirledi",
+      "playbookAssign": "“{step}” Playbook adımını {assigned, select, yes {atadı} other {geri aldı}}",
+      "playbookSkip": "“{step}” Playbook adımını {skipped, select, yes {atladı} other {geri getirdi}}",
       "saveDraft": "“{title}” taslağı kaydedildi",
       "saveDraftUndo": "“{title}” taslağı arşive taşındı",
       "opportunityStatus": "“{title}” fırsatı {status, select, dismissed {yoksayıldı} other {incelendi olarak işaretlendi}}",

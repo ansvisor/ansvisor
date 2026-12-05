@@ -3,6 +3,7 @@ import messages from '../../../messages/en.json';
 import type { McpAuthContext } from '@/lib/mcp-auth';
 import { getPlaybook, type PlaybookView } from '@/lib/actions/playbooks';
 import { ACTION_CENTER_PLAYBOOK } from '@/lib/action-center/tabs';
+import { playbookFor } from '@/lib/playbooks/definitions';
 import type { PlaybookStep } from '@/lib/playbooks/state';
 import { brandAllowed } from './data';
 import { asService } from './chat-facts';
@@ -11,6 +12,14 @@ import { asService } from './chat-facts';
 const tr = createTranslator({ locale: 'en', messages, namespace: 'playbooks' });
 const t = (key: string, values?: Record<string, string | number>) =>
   tr(key as never, values as never) as string;
+
+/** A step's or a goal's English name, for a write's card; null for a key the playbooks don't have. */
+export function playbookWord(kind: 'steps' | 'options', key: string): string | null {
+  const group = (messages.playbooks as Record<string, Record<string, unknown>>)[kind];
+  return Object.hasOwn(group, key)
+    ? t(`${kind}.${key}.${kind === 'steps' ? 'title' : 'name'}`)
+    : null;
+}
 
 /** A step as the reads list it: what it is, where it stands, who does it, and the page to do it on. */
 function stepRow(step: PlaybookStep) {
@@ -48,6 +57,12 @@ export function playbookRead(view: PlaybookView) {
           ? null
           : Math.round(view.recommendation.share * 100) / 100,
     },
+    // Every goal the brand's site type has: set_playbook_goal takes one of these keys.
+    goals: playbookFor(view.type).options.map((o) => ({
+      key: o.key,
+      name: optionName(o.key),
+      measures: t(`goals.${o.goal}`),
+    })),
     day: view.started ? Math.min(view.day ?? 1, 14) : null,
     // Measured since the start (null before it): prompts then and now, pages made ready, agent runs, audits.
     results: view.results

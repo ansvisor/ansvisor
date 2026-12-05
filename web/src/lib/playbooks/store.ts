@@ -1,0 +1,178 @@
+import { createHash } from 'node:crypto';
+import type { dbClient } from '@/lib/supabase/scoped';
+import { canAccessBrand } from '@/lib/brand-access';
+import { getOrgPlan } from '@/lib/guards/plan-guard';
+import { fetchPromptUsageRow } from '@/lib/prompt-usage-summary';
+import { capturePostHog } from '@/lib/posthog-server';
+import { siteTypeOf, type SiteType } from '@/lib/content/page-types';
+import { allPlaybookKeys, optionFor } from '@/lib/playbooks/definitions';
+
+/**
+ * What a playbook keeps that only a person says (00584): the goal picked, a
+ * step given to someone, skipped or opened. Written with the client it is
+ * given: the person's own (row-level security decides, lib/actions/playbooks)
+ * or the service role once the caller's role and brand are checked (MCP and
+ * Chat, lib/mcp/playbook-writes). Plain server module, so nothing here is a
+ * Server Action of its own.
+ */
+
+export type Client = Awaited<ReturnType<typeof dbClient>>;
+
+export type PlaybookWriteResult =
+  | { ok: true }
+  | { ok: false; failure: 'option' | 'step' | 'person' | 'failed' };
+
+export interface BrandRow {
+  organizationId: string;
+  type: SiteType;
+}
+
+export async function readBrand(supabase: Client, brandId: string): Promise<BrandRow | null> {
+  const { data, error } = await supabase
+    .from('brands')
+    .select('organization_id, site_type, industry, shopping_mode_enabled')
+    .eq('id', brandId)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!data) return null;
+  return {
+    organizationId: data.organization_id,
+    type: siteTypeOf({
+      siteType: data.site_type,
+      industry: data.industry,
+      shoppingModeEnabled: data.shopping_mode_enabled === true,
+    }),
+  };
+}
+
+/** The brand's prompts in use: the account's locations against the plan's, and its own active ones. */
+export async function readPrompts(supabase: Client, brandId: string, organizationId: string) {
+  const [row, plan] = await Promise.all([
+    fetchPromptUsageRow(supabase, brandId).catch((error: unknown) => {
+      console.error('[playbooks] could not read the prompt usage:', error);
+      return null;
+    }),
+    getOrgPlan(organizationId, supabase),
+  ]);
+  const max = plan.limits.maxPrompts;
+  return {
+    promptLocationsUsed: row?.account_locations ?? 0,
+    promptLocationLimit: max === -1 ? null : max,
+    brandPrompts: row?.brand_active ?? 0,
+  };
+}
+
+/**
+ * A stable event id from what the event is about (PostHog keeps one event
+ * per uuid), so two tabs sending the same step's event count once.
+ */
+export function eventUuid(key: string): string {
+  const hex = createHash('sha256').update(key).digest('hex');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-8${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Start the brand's playbook with an option of its type, or switch to
+ * another. The first start keeps when it was and the prompts tracked then
+ * (the goal's steps read against them); a switch changes the goal only, so
+ * the 14 days and the steps done stay. `userId`: who started it.
+ */
+export async function startPlaybookWith(
+  supabase: Client,
+  brandId: string,
+  option: string,
+  userId: string | null,
+): Promise<PlaybookWriteResult> {
+  const brand = await readBrand(supabase, brandId);
+  if (!brand || !optionFor(brand.type, option)) return { ok: false, failure: 'option' };
+
+  const { data: existing, error: readError } = await supabase
+    .from('brand_playbooks')
+    .select('brand_id')
+    .eq('brand_id', brandId)
+    .maybeSingle();
+  if (readError) {
+    console.error('[playbooks] could not read the playbook:', readError.message);
+    return { ok: false, failure: 'failed' };
+  }
+
+  if (existing) {
+    const { error } = await supabase
+      .from('brand_playbooks')
+      .update({ option })
+      .eq('brand_id', brandId);
+    if (error) {
+      console.error('[playbooks] could not switch the playbook:', error.message);
+      return { ok: false, failure: 'failed' };
+    }
+    return { ok: true };
+  }
+
+  const prompts = await readPrompts(supabase, brandId, brand.organizationId);
+  const { error } = await supabase.from('brand_playbooks').insert({
+    brand_id: brandId,
+    option,
+    started_by: userId,
+    baseline: { prompts: prompts.brandPrompts },
+  });
+  if (error) {
+    console.error('[playbooks] could not start the playbook:', error.message);
+    return { ok: false, failure: 'failed' };
+  }
+  // Ids and kinds only (posthog-server.ts); a dropped event never fails the start.
+  if (userId) {
+    await capturePostHog(
+      'playbook_started',
+      userId,
+      { brand_id: brandId, site_type: brand.type, option, prompts: prompts.brandPrompts },
+      { uuid: eventUuid(`playbook_started:${brandId}`) },
+    );
+  }
+  return { ok: true };
+}
+
+const STEP_KEYS = new Set(allPlaybookKeys().steps);
+
+/** Keeps what a person said about one step: a step that isn't a playbook's is refused. */
+export async function writePlaybookStep(
+  supabase: Client,
+  brandId: string,
+  step: string,
+  values: { assignee_id?: string | null; skipped_at?: string | null; opened_at?: string },
+): Promise<PlaybookWriteResult> {
+  if (!STEP_KEYS.has(step)) return { ok: false, failure: 'step' };
+  const { error } = await supabase
+    .from('brand_playbook_steps')
+    .upsert({ brand_id: brandId, step, ...values }, { onConflict: 'brand_id,step' });
+  if (error) {
+    console.error('[playbooks] could not keep a step:', error.message);
+    return { ok: false, failure: 'failed' };
+  }
+  return { ok: true };
+}
+
+/**
+ * Give a step to a person who can see the brand, or take it back (null), as
+ * an action is assigned (assignAction): an id from the browser or a model
+ * never reaches someone outside the brand's organization or without the brand.
+ */
+export async function assignPlaybookStepWith(
+  supabase: Client,
+  brandId: string,
+  step: string,
+  assigneeId: string | null,
+): Promise<PlaybookWriteResult> {
+  if (assigneeId) {
+    const brand = await readBrand(supabase, brandId);
+    if (!brand) return { ok: false, failure: 'person' };
+    try {
+      if (!(await canAccessBrand(assigneeId, brandId, brand.organizationId))) {
+        return { ok: false, failure: 'person' };
+      }
+    } catch (err) {
+      console.error("[playbooks] could not read the person's access:", err);
+      return { ok: false, failure: 'failed' };
+    }
+  }
+  return writePlaybookStep(supabase, brandId, step, { assignee_id: assigneeId });
+}

@@ -5087,6 +5087,9 @@
       "name": "Odczytaj playbook",
       "step": "Odczytaj playbook"
     },
+    "playbookGoal": { "name": "Ustaw cel Playbook", "step": "Ustawiono cel Playbook" },
+    "playbookAssign": { "name": "Przypisuj kroki Playbook", "step": "Przypisano krok Playbook" },
+    "playbookSkip": { "name": "Pomijaj kroki Playbook", "step": "Zmieniono krok Playbook" },
     "today": {
       "name": "Odczytaj: Dzisiaj",
       "step": "Odczytano: Dzisiaj"
@@ -7795,6 +7798,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Ustawiono cel Playbook na „{goal}”",
+      "playbookAssign": "{assigned, select, yes {Przypisano} other {Cofnięto przypisanie}} krok Playbook „{step}”",
+      "playbookSkip": "{skipped, select, yes {Pominięto} other {Przywrócono}} krok Playbook „{step}”",
       "saveDraft": "Zapisano wersję roboczą „{title}”",
       "saveDraftUndo": "Przeniesiono wersję roboczą „{title}” do archiwum",
       "opportunityStatus": "{status, select, dismissed {Odrzucono} other {Oznaczono jako przejrzaną}} szansę „{title}”",
