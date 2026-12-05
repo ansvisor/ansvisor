@@ -141,11 +141,6 @@ export const PENDING = {
 
   prompt_demand:
     "demo follow-up (PR 7): each demo prompt's demand level (PROMPT-014, 00370); the nightly read never runs for a demo brand",
-
-  brand_playbooks:
-    'playbooks (PR 6): the demo brand started on a goal of its type (00584), so Action Center › Playbook shows a filled road map',
-  brand_playbook_steps:
-    'playbooks (PR 6): the demo playbook’s steps given to a person or skipped (00584), with the started playbook',
 };
 
 const name = (raw) =>

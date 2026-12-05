@@ -46,8 +46,9 @@ import { demoWriter } from './write.js';
  *    gap and a product sent this week, a result in last week, the weekly Business Hub
  *    reminder (with BUSINESS_HUB_ENABLED).
  * 11: Chat's read steps say their period and platforms, never how many rows they read.
+ * 12: Action Center › Playbook filled: the brand on day 10 of the shelf goal (00584).
  */
-export const DEMO_VERSION = 11;
+export const DEMO_VERSION = 12;
 
 /**
  * Data older than this is rebuilt, so the demo's latest run stays recent. A
