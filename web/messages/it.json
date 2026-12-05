@@ -16841,13 +16841,6 @@
     },
     "title": "Volumi dei Prompt",
     "showFullText": "Mostra testo completo",
-    "textView": {
-      "label": "Testo del Prompt",
-      "full": "Testo completo",
-      "fullHint": "Mostra ogni Prompt per intero",
-      "compact": "Compatto",
-      "compactHint": "Taglia ogni Prompt a due righe; passaci sopra per vedere il resto"
-    },
     "description": "Scopri i volumi di ricerca e le tendenze sulle piattaforme di IA.",
     "similarTopics": {
       "aiTitle": "Vol. IA stimato",

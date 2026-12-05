@@ -16842,13 +16842,6 @@
     },
     "title": "Prompt-Volumen",
     "showFullText": "Vollständigen Text anzeigen",
-    "textView": {
-      "label": "Prompt-Text",
-      "full": "Volltext",
-      "fullHint": "Jeden Prompt vollständig zeigen",
-      "compact": "Kompakt",
-      "compactHint": "Jeden Prompt nach zwei Zeilen kürzen; den Rest sehen Sie beim Darüberfahren"
-    },
     "description": "Entdecken Sie Suchvolumen und Trends auf verschiedenen KI-Plattformen.",
     "similarTopics": {
       "aiTitle": "Geschätztes KI-Volumen",

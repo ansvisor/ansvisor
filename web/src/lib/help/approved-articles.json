@@ -5427,7 +5427,6 @@
         "positions panel",
         "claude api",
         "full text",
-        "compact",
         "read the whole prompt",
         "what is a prompt",
         "how to find the best prompts",
@@ -5464,7 +5463,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-04",
+      "updated": "2026-12-05",
       "sections": [
         {
           "heading": null,
@@ -5504,7 +5503,7 @@
         },
         {
           "heading": "Read each prompt in full",
-          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\n**Full text** | **Compact**, beside **Columns**, picks how prompts show: **Full text**, the default, shows them whole; **Compact** cuts each at two lines for a shorter table. Hover a cut prompt to read it all, or use its **Show full text** button. Your choice is kept in this browser, and the **Locations** view follows it too."
+          "text": "The **Prompt** column shows each prompt's whole text, on as many lines as it needs, so you can read it without hovering. It is the table's widest column, and it stays in view on the left, with its checkbox, while you scroll the other columns sideways.\n\nPrompts show in full, wrapping onto as many lines as they need, in the table and in the **Locations** view."
         },
         {
           "heading": "Choose your columns",

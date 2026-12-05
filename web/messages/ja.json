@@ -16831,13 +16831,6 @@
     },
     "title": "Promptの検索ボリューム",
     "showFullText": "全文を表示",
-    "textView": {
-      "label": "Promptテキスト",
-      "full": "全文",
-      "fullHint": "各Promptを全文表示",
-      "compact": "コンパクト",
-      "compactHint": "各Promptを2行で切り詰め、ホバーで残りを表示"
-    },
     "description": "AIプラットフォーム全体のクエリボリュームとトレンドを把握できます。",
     "similarTopics": {
       "aiTitle": "推定AIボリューム",

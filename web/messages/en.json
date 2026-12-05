@@ -16440,13 +16440,6 @@
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
-    "textView": {
-      "label": "Prompt text",
-      "full": "Full text",
-      "fullHint": "Show each prompt in full",
-      "compact": "Compact",
-      "compactHint": "Cut each prompt at two lines; hover it for the rest"
-    },
     "description": "Discover query volumes and trends across AI platforms.",
     "similarTopics": {
       "aiTitle": "Est. AI Volume",

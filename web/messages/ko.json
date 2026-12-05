@@ -16807,13 +16807,6 @@
     },
     "title": "Prompt 검색량",
     "showFullText": "전체 텍스트 보기",
-    "textView": {
-      "label": "Prompt 텍스트",
-      "full": "전체 텍스트",
-      "fullHint": "각 Prompt를 전체 표시",
-      "compact": "컴팩트",
-      "compactHint": "각 Prompt를 두 줄로 자르고, 마우스를 올리면 나머지를 표시"
-    },
     "description": "AI 플랫폼 전반의 쿼리 검색량과 트렌드를 확인해 보세요.",
     "similarTopics": {
       "aiTitle": "예상 AI 검색량",

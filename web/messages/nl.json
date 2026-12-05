@@ -16832,13 +16832,6 @@
     },
     "title": "Prompt-volumes",
     "showFullText": "Volledige tekst tonen",
-    "textView": {
-      "label": "Prompttekst",
-      "full": "Volledige tekst",
-      "fullHint": "Toon elke Prompt volledig",
-      "compact": "Compact",
-      "compactHint": "Kap elke Prompt af na twee regels; wijs aan voor de rest"
-    },
     "description": "Ontdek zoekvolumes en trends op AI-platforms.",
     "similarTopics": {
       "aiTitle": "Geschat AI-volume",

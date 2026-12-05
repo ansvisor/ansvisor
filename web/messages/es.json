@@ -16836,13 +16836,6 @@
     },
     "title": "Volúmenes de Prompts",
     "showFullText": "Mostrar texto completo",
-    "textView": {
-      "label": "Texto del Prompt",
-      "full": "Texto completo",
-      "fullHint": "Mostrar cada Prompt completo",
-      "compact": "Compacto",
-      "compactHint": "Cortar cada Prompt en dos líneas; pase el cursor para ver el resto"
-    },
     "description": "Descubra volúmenes de consultas y tendencias en plataformas de IA.",
     "similarTopics": {
       "aiTitle": "Vol. de IA est.",

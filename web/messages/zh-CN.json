@@ -16780,13 +16780,6 @@
     },
     "title": "Prompt 搜索量",
     "showFullText": "显示全文",
-    "textView": {
-      "label": "Prompt 文本",
-      "full": "完整文本",
-      "fullHint": "完整显示每个 Prompt",
-      "compact": "紧凑",
-      "compactHint": "每个 Prompt 最多显示两行；悬停查看其余部分"
-    },
     "description": "探索各大 AI 平台的查询量与趋势。",
     "similarTopics": {
       "aiTitle": "预估 AI 搜索量",
