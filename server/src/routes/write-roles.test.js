@@ -71,6 +71,8 @@ const OPEN = {
   'POST /api/demo': 'Opens the demo brand, for any member.',
   // Ads: asking to hear when a later ad platform is ready is anyone's (ADS-01 §3.5).
   'POST /api/ads/connections/notify': 'Notify me: logged once per person; nothing runs or costs.',
+  'POST /api/ads/early-access':
+    'Contact us for Ads early access: logged once per person and e-mailed to the team; nothing runs or costs.',
 };
 
 const read = (file) => readFileSync(new URL(file, import.meta.url), 'utf8');
