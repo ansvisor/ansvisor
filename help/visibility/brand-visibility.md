@@ -59,7 +59,7 @@ Nine cards follow, most with their change **vs previous period** and a small dai
 Then five smaller cards:
 
 - **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
-- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.
+- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**. Coverage says it in words, such as **You appear in 15 of 60 prompts**. The three rates show their change in points, such as **+5 pts**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
 

@@ -401,6 +401,10 @@ export function KpiRows({
   const first = isFirstMeasurement({ comparison });
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
+  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
+  // that could be read as five prompts.
+  const points = (delta: Change | null): Change | null =>
+    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -595,7 +599,7 @@ export function KpiRows({
           tooltip={t('coverageTip')}
           icon={Target}
           value={pct(coverage?.value ?? null)}
-          delta={changeOf(upIsGood(coverage?.change ?? null, { locale }))}
+          delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
           // Coverage counts prompts, and its line already gives them.
           sub={
             coverage
@@ -616,7 +620,7 @@ export function KpiRows({
           value={pct(sov ? sov.overallSov : null)}
           delta={rateDelta(
             samples.shareOfVoice,
-            upIsGood(sov?.overallSovChange ?? null, { locale }),
+            points(upIsGood(sov?.overallSovChange ?? null, { locale })),
           )}
           sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
           spark={daily('shareOfVoice')}
@@ -639,7 +643,10 @@ export function KpiRows({
           tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
           icon={Link2}
           value={pct(summary.citationRate)}
-          delta={rateDelta(samples.citationRate, upIsGood(summary.citationRateChange, { locale }))}
+          delta={rateDelta(
+            samples.citationRate,
+            points(upIsGood(summary.citationRateChange, { locale })),
+          )}
           sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
           spark={daily('citationRate')}
           {...formulaFor('citationRate', t('citationRate'))}
