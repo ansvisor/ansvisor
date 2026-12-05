@@ -79,6 +79,8 @@ export function ChatPanelProvider({
     setOpen(true);
   }, []);
 
+  const show = useCallback(() => setOpen(true), []);
+
   const close = useCallback(() => {
     setOpen(false);
     setCloses((n) => n + 1);
@@ -130,8 +132,24 @@ export function ChatPanelProvider({
       ask,
       fill,
       openChat,
+      show,
     }),
-    [setup, available, open, size, toggle, close, closes, resize, page, draft, ask, fill, openChat],
+    [
+      setup,
+      available,
+      open,
+      size,
+      toggle,
+      close,
+      closes,
+      resize,
+      page,
+      draft,
+      ask,
+      fill,
+      openChat,
+      show,
+    ],
   );
   return (
     <ChatPageSetterContext.Provider value={setPage}>

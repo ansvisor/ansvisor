@@ -82,6 +82,7 @@ import { ChatKeyNotice } from './own-key-notice';
 import { ChatUsageNotice, ComposerUsageMeter, chatAtCap } from './chat-usage';
 import { SentFiles } from './sent-files';
 import { WorkspacePagePicker } from './composer/workspace-page-picker';
+import { useChatPanel } from './panel/chat-panel-context';
 import type { WorkspacePage } from '@/lib/chat/workspace-pages';
 
 interface Turn {
@@ -388,6 +389,18 @@ export function ChatThreadView({
   // the choice, and a saved Open here or Content Editor opens it as its run
   // ends here.
   const router = useRouter();
+  // "Open with Chat" from Add workspace page (2026-12-05): the page opens with
+  // the side panel, on this chat once it has one, else as the panel opens there.
+  const panel = useChatPanel();
+  const openWithChat = useCallback(
+    (page: WorkspacePage) => {
+      if (!panel) return;
+      if (conversationId) panel.openChat(conversationId);
+      else panel.show();
+      router.push(page.href);
+    },
+    [panel, conversationId, router],
+  );
   const tPage = useTranslations('chatRun.openPage');
   const [pagePref, setPagePref] = useState<PageOpen>(pageOpen);
   const [pageAnswered, setPageAnswered] = useState<ReadonlySet<string>>(() => new Set());
@@ -1044,7 +1057,11 @@ export function ChatThreadView({
           onRemoveChip={onRemoveChip}
           pagePicker={
             pickerOn && !picked && !asking ? (
-              <WorkspacePagePicker onPick={setWorkspacePage} disabled={atCap} />
+              <WorkspacePagePicker
+                onPick={setWorkspacePage}
+                onOpen={panel?.setup.enabled ? openWithChat : undefined}
+                disabled={atCap}
+              />
             ) : undefined
           }
           references={asking ? undefined : pageReferences}

@@ -6383,6 +6383,9 @@
     "search": "페이지 찾기…",
     "none": "일치하는 페이지가 없습니다.",
     "settings": "설정",
+    "chatHere": "여기서 채팅",
+    "openWithChat": "Chat과 함께 열기",
+    "openWithChatLabel": "{page}을(를) Chat과 함께 열기",
     "placeholder": "{page}에 대해 질문…",
     "note": "Chat은 메시지와 함께 페이지 데이터를 읽고, 역할이 허용하는 범위에서 작업할 수 있습니다. 내 메뉴에 있는 페이지만 표시됩니다."
   },

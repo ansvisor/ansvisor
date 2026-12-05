@@ -6408,6 +6408,9 @@
     "search": "Trova una pagina…",
     "none": "Nessuna pagina corrisponde.",
     "settings": "Impostazioni",
+    "chatHere": "Chatta qui",
+    "openWithChat": "Apri con Chat",
+    "openWithChatLabel": "Apri {page} con Chat accanto",
     "placeholder": "Chiedi su {page}…",
     "note": "Chat legge i dati della pagina con il tuo messaggio e può lavorarci, nei limiti del tuo ruolo. Sono mostrate solo le pagine del tuo menu."
   },
