@@ -78,18 +78,24 @@ function byBand<T>(
   return band === null ? none : classes[band];
 }
 
+/*
+ * Scores and their bars in one tone, ink (the owner's mockup, idea 8, 5 Dec
+ * 2026): only a Poor score, under 40, turns red, so the warning stands out
+ * instead of three colours all as loud. The band's name (Good, Needs work)
+ * still says where it stands.
+ */
 export function scoreColor(score: number | null): string {
   return byBand(score, 'text-muted-foreground', {
-    good: 'text-green-600',
-    needsWork: 'text-amber-500',
+    good: 'text-foreground',
+    needsWork: 'text-foreground',
     poor: 'text-destructive',
   });
 }
 
 export function barColor(score: number | null): string {
   return byBand(score, 'bg-muted', {
-    good: 'bg-green-600',
-    needsWork: 'bg-amber-500',
+    good: 'bg-foreground',
+    needsWork: 'bg-foreground',
     poor: 'bg-destructive',
   });
 }
@@ -119,8 +125,8 @@ export function ScoreGauge({
   const circ = 2 * Math.PI * radius;
   const dash = (p / 100) * circ;
   const stroke = byBand(score, 'stroke-muted-foreground', {
-    good: 'stroke-green-600',
-    needsWork: 'stroke-amber-500',
+    good: 'stroke-foreground',
+    needsWork: 'stroke-foreground',
     poor: 'stroke-destructive',
   });
   return (

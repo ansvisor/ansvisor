@@ -39,7 +39,7 @@ Red and yellow are for admins and managers.
 
 ## Score over time
 
-**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. The chart needs audits on at least two days.
+**Score over time** charts your site score, the average of each page's latest audit on your primary domain, one point a day, over 7d, 30d, 90d or All, picked at the right of the tabs. Its latest point is the site score on the first card, and **Category breakdown** beside it scores the same pages in each of the five categories, out of 100. Scores and their bars are dark, and turn red only under 40, so a weak spot stands out. The chart needs audits on at least two days.
 
 ## Site trust
 
