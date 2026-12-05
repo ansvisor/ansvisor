@@ -14858,7 +14858,9 @@
       "allImpacts": "所有影响力",
       "allTypes": "所有类型",
       "allTopics": "所有主题",
-      "allSources": "所有来源"
+      "allSources": "所有来源",
+      "hideOnSite": "隐藏我网站已有的主题",
+      "hideOnSiteHint": "隐藏网站上已有相似页面的主题的新页面建议。“撰写此内容”仍会建议扩充该页面。"
     },
     "suggestedRange": {
       "label": "建议范围",
@@ -19208,7 +19210,8 @@
       "europe": "欧洲",
       "sourceLabel": "ChatGPT 的产品来源：",
       "sourceUs": "OpenAI 产品索引 · 通过 Shopify",
-      "sourceEurope": "Google Shopping · 通过 Merchant Center"
+      "sourceEurope": "Google Shopping · 通过 Merchant Center",
+      "outside": "在美国和欧洲以外，Ansvisor 会追踪 ChatGPT 展示的商品，但这些市场暂时没有可连接的商品来源：ChatGPT 在美国从 OpenAI 的索引获取商品，在欧洲从 Google Shopping 获取。"
     },
     "noBrandTitle": "未选择品牌",
     "noBrandDescription": "选择或创建品牌以查看其购物卡片分析。",

@@ -14,6 +14,7 @@ import { computeAiVisibilityScore } from '../../config/visibility-score.js';
 import { targetKeys } from '../target-ids.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { brandNoOf } from './action-code.js';
 import { priorityOnCreate } from './priority-data.js';
 
@@ -207,10 +208,14 @@ export async function sendTopicGapToActionCenter(
     throw new Error(error.message);
   }
 
-  const sources = await resolveBrandSources(brandId);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(brandId),
+    brandLanguage(brandId),
+  ]);
   const plan = planTasks(
     { id: TOPIC_GAP_ACTION_KIND, tasks: TOPIC_GAP_TASKS },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

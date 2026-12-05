@@ -14885,7 +14885,9 @@
       "allImpacts": "모든 영향도",
       "allTypes": "모든 유형",
       "allTopics": "모든 주제",
-      "allSources": "모든 소스"
+      "allSources": "모든 소스",
+      "hideOnSite": "내 사이트에 있는 주제 숨기기",
+      "hideOnSiteHint": "사이트에 비슷한 페이지가 이미 있는 주제의 새 페이지 제안을 숨깁니다. 이 글 쓰기에서는 계속 해당 페이지 확장을 제안합니다."
     },
     "suggestedRange": {
       "label": "추천 기간",
@@ -19235,7 +19237,8 @@
       "europe": "유럽",
       "sourceLabel": "ChatGPT의 제품 소스:",
       "sourceUs": "OpenAI 제품 색인 · Shopify 연동",
-      "sourceEurope": "Google Shopping · Merchant Center 연동"
+      "sourceEurope": "Google Shopping · Merchant Center 연동",
+      "outside": "미국과 유럽 밖에서도 Ansvisor는 ChatGPT가 보여 주는 상품을 추적하지만, 이 시장에서 연결할 상품 소스는 아직 없습니다. ChatGPT는 미국에서는 OpenAI 인덱스에서, 유럽에서는 Google Shopping에서 상품을 가져옵니다."
     },
     "noBrandTitle": "선택된 브랜드 없음",
     "noBrandDescription": "쇼핑 카드 분석을 확인하려면 브랜드를 선택하거나 생성하세요.",

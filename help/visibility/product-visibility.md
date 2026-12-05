@@ -41,7 +41,7 @@ Which brand a card is counted for follows your brand's names, other names, domai
 
 ## Filters, market and sources
 
-The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does.
+The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. For a brand elsewhere, such as Türkiye, a line says there's no product source to connect yet. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does.
 
 ## Loading
 

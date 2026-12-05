@@ -9,12 +9,16 @@
  * competitor and platform they name. Templated text only: no model call. A
  * task with nothing concrete to name gets null, and keeps its message.
  *
- * English, as a written task's title and details are stored: they are the
- * action's own words, which a person may then edit.
+ * Written in the brand's language (tasks/language.js), as a written task's
+ * title and details are stored: they are the action's own words, which a
+ * person may then edit. The words are concrete-copy/, English the fallback
+ * for any a locale lacks.
  */
 
 import { buildEvidence, platformLabel } from '../task-writer/evidence.js';
 import { onePage } from './templates.js';
+import { taskLocale } from './language.js';
+import { COPY } from './concrete-copy/index.js';
 
 const str = (value) => (typeof value === 'string' ? value.trim() : '');
 const list = (value) => (Array.isArray(value) ? value : []);
@@ -30,8 +34,9 @@ const unique = (values) => {
 
 /** A prompt as a title quotes it: its first 80 characters. */
 const MAX_PROMPT = 80;
-export const quote = (text) =>
-  `“${text.length > MAX_PROMPT ? `${text.slice(0, MAX_PROMPT - 1).trimEnd()}…` : text}”`;
+const clip = (text) =>
+  text.length > MAX_PROMPT ? `${text.slice(0, MAX_PROMPT - 1).trimEnd()}…` : text;
+export const quote = (text) => `“${clip(text)}”`;
 
 /** "/subscriptions" for a page's full URL; the host for its home page. */
 export function pageName(url) {
@@ -42,10 +47,6 @@ export function pageName(url) {
     return str(url);
   }
 }
-
-/** "ChatGPT and Gemini", "ChatGPT, Gemini and Perplexity". */
-const and = (items) =>
-  items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 
 const targetLabel = (target) =>
   typeof target === 'string' ? str(target) : str(target?.label) || str(target?.text);
@@ -105,368 +106,328 @@ export function actionFacts(payload = {}, signals = []) {
   };
 }
 
+/**
+ * A locale's words (concrete-copy/): `t(key, values)` fills a template's
+ * `{name}`s, English for a key the locale lacks; `quote` and `and` as the
+ * language writes them.
+ */
+function wordsFor(locale) {
+  const words = COPY[locale] ?? COPY.en;
+  const plurals = new Intl.PluralRules(locale);
+  const t = (key, values = {}) => {
+    let template = words[key] ?? COPY.en[key];
+    if (template && typeof template === 'object') {
+      const forms = words[key] && typeof words[key] === 'object' ? words[key] : COPY.en[key];
+      template = forms[plurals.select(values.n)] ?? forms.other;
+    }
+    return template.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+  };
+  const quoteIn = (text) => `${t('quote.open')}${clip(text)}${t('quote.close')}`;
+  /** "ChatGPT and Gemini", "ChatGPT, Gemini and Perplexity". */
+  const and = (items) =>
+    items.length <= 1
+      ? (items[0] ?? '')
+      : `${items.slice(0, -1).join(t('list.separator'))}${t('list.last')}${items.at(-1)}`;
+  return { t, quote: quoteIn, and };
+}
+
 /** What a task is about: the first prompt (and how many more), else the topic. */
-function subjectOf(f) {
+function subjectOf(f, words) {
   if (f.prompt) {
-    const more = f.more ? ` and ${f.more} related prompt${f.more === 1 ? '' : 's'}` : '';
-    return `${quote(f.prompt)}${more}`;
+    const q = words.quote(f.prompt);
+    return f.more ? words.t('subject.more', { q, n: f.more }) : q;
   }
-  return f.topic ? quote(f.topic) : null;
+  return f.topic ? words.quote(f.topic) : null;
 }
 
 /**
- * Each library task's title and spec, given the facts and their subject.
- * Null when there is nothing concrete to name: the task keeps its message.
+ * Each library task's title and spec, given the facts, their subject and
+ * `ctx`: `t(key)` the task's words with the facts filled in (q the prompt or
+ * topic quoted, page, url, competitor, platform, engines, on), `answers`
+ * where the AI answers are. Null when there is nothing concrete to name: the
+ * task keeps its message.
  */
 const BUILDERS = {
   analyze_competitor_visibility: (f, s, ctx) => {
     if (!f.competitor || !s) return null;
+    const { t } = ctx;
     return {
-      title: `See where ${f.competitor} is named ahead of you on ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `Open the AI answers to ${quote(f.prompt ?? f.topic)}${ctx.on}`,
-        `Mark each answer that names ${f.competitor} and not you`,
-        `Note the pages cited next to ${f.competitor}`,
-      ],
-      doneWhen: `You can list the answers to ${quote(f.prompt ?? f.topic)} that name ${f.competitor} and not you.`,
+      how: [t('how.open'), t('how.mark'), t('how.pages')],
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_ai_responses: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `Read how ${ctx.engines} answer ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `Open each answer to ${quote(f.prompt)}${ctx.on}`,
-        'Note the brands each answer names, in order',
-        'Note the pages each answer cites',
-      ],
-      doneWhen: `You know who each answer to ${quote(f.prompt)} names and which pages it cites.`,
+      how: [t('how.open'), t('how.brands'), t('how.pages')],
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_competitor_content: (f, s, ctx) => {
     if (!f.competitor || !s) return null;
-    const on = quote(f.prompt ?? f.topic);
+    const { t } = ctx;
     return {
-      title: f.rivalPage
-        ? `Compare ${f.competitor}’s cited page ${pageName(f.rivalPage)} with yours on ${on}`
-        : `Compare what ${f.competitor} publishes on ${on} with your page`,
+      title: f.rivalPage ? t('title.rivalPage', { rivalPage: pageName(f.rivalPage) }) : t('title'),
       where: f.rivalPage ?? ctx.answers,
       how: [
-        f.rivalPage
-          ? `Open ${f.rivalPage}`
-          : `Open the pages AI cites for ${f.competitor} on ${quote(f.prompt ?? f.topic)}`,
-        'List what it answers that your page does not: facts, comparisons, prices, FAQs',
-        'Keep the three points worth adding to your own page',
+        f.rivalPage ? t('how.openRivalPage', { url: f.rivalPage }) : t('how.openCited'),
+        t('how.list'),
+        t('how.keep'),
       ],
-      doneWhen: `You have three points ${f.competitor} covers that your page does not.`,
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_citations: (f, s, ctx) => {
     if (!s) return null;
-    const cited = f.domains.length ? ` (${and(f.domains)})` : '';
+    const { t } = ctx;
+    const cited = f.domains.length ? ` (${ctx.and(f.domains)})` : '';
     return {
-      title: `List the pages AI cites for ${s}${cited}`,
+      title: t('title', { cited }),
       where: ctx.answers ?? s,
-      how: [
-        `Open the citations on the answers to ${s}`,
-        'Note which cited pages are yours, a competitor’s or a third party’s',
-        'Note what the most cited page covers',
-      ],
-      doneWhen: 'You know which pages are cited, whose they are, and whether yours is among them.',
+      how: [t('how.open'), t('how.whose'), t('how.top')],
+      doneWhen: t('doneWhen'),
     };
   },
-  identify_content_gaps: (f, s) => {
+  identify_content_gaps: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: f.page
-        ? `Find what ${pageName(f.page)} is missing to answer ${s}`
-        : `Find what your site is missing to answer ${s}`,
+      title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
-      how: [
-        `Ask ${quote(f.prompt ?? f.topic)} the way a buyer would, and note the questions inside it`,
-        f.page
-          ? `Check which of them ${pageName(f.page)} answers`
-          : 'Check which your pages answer',
-        'List the ones nobody on your site answers yet',
-      ],
-      doneWhen: `You have a short list of the questions in ${quote(f.prompt ?? f.topic)} your site does not answer.`,
+      how: [t('how.ask'), f.page ? t('how.check.page') : t('how.check'), t('how.list')],
+      doneWhen: t('doneWhen'),
     };
   },
-  optimize_content: (f, s) => {
+  optimize_content: (f, s, ctx) => {
     if (!s && !f.page) return null;
-    const page = f.page ? pageName(f.page) : null;
+    const { t } = ctx;
     if (!s) {
       return {
-        title: `Update ${page} so AI can quote it`,
+        title: t('pageOnly.title'),
         where: f.page,
         how: [
-          `Open ${f.page}`,
-          'Put a direct, two-sentence answer to the page’s main question at the top',
-          'Add a short FAQ with the questions buyers ask about it',
-          'Publish the change',
+          t('pageOnly.how.open'),
+          t('pageOnly.how.answer'),
+          t('pageOnly.how.faq'),
+          t('pageOnly.how.publish'),
         ],
-        doneWhen: `${page} opens with a direct answer and its FAQ is live.`,
+        doneWhen: t('pageOnly.doneWhen'),
       };
     }
-    const vs = f.competitor ? [`Say plainly how you compare with ${f.competitor}`] : [];
+    const vs = f.competitor ? [t('how.compare')] : [];
     return {
-      title: page ? `Update ${page} to answer ${s}` : `Update the page that should answer ${s}`,
+      title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
-      how: [
-        `Add a direct answer to ${quote(f.prompt ?? f.topic)} in the page’s first paragraph`,
-        'Add the facts the cited pages give and yours lacks, as a short FAQ',
-        ...vs,
-        'Publish the change',
-      ],
-      doneWhen: `${page ?? 'The page'} answers ${quote(f.prompt ?? f.topic)} in its first paragraph, and the change is live.`,
+      how: [t('how.answer'), t('how.faq'), ...vs, t('how.publish')],
+      doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
     };
   },
-  refresh_content: (f, s) => {
+  refresh_content: (f, s, ctx) => {
     if (!f.page) return null;
-    const page = pageName(f.page);
+    const { t } = ctx;
     return {
-      title: s ? `Refresh ${page} for ${s}` : `Refresh ${page}`,
+      title: s ? t('title.subject') : t('title'),
       where: f.page,
       how: [
-        `Open ${f.page}`,
-        'Update facts, prices and dates that are out of date',
-        s
-          ? `Add a direct answer to ${quote(f.prompt ?? f.topic)}`
-          : 'Add what changed since it was written',
-        'Publish it with a new “updated” date',
+        t('how.open'),
+        t('how.facts'),
+        s ? t('how.answer') : t('how.changes'),
+        t('how.publish'),
       ],
-      doneWhen: `${page} shows this year’s facts and a new “updated” date.`,
+      doneWhen: t('doneWhen'),
     };
   },
-  create_content_brief: (f, s) => {
+  create_content_brief: (f, s, ctx) => {
     if (!s && !f.work) return null;
-    const about = f.work ? quote(f.work) : `a new page answering ${s}`;
+    const { t } = ctx;
+    const q = ctx.quote(f.prompt ?? f.topic ?? f.work);
     return {
-      title: `Brief ${about}`,
+      title: f.work ? t('title.work') : t('title'),
       where: s ?? f.work,
       how: [
-        `Name the prompt it answers first: ${quote(f.prompt ?? f.topic ?? f.work)}`,
-        'List the questions it must answer, from the AI answers and the pages they cite',
-        f.competitor
-          ? `Note what ${f.competitor}’s pages cover, to cover it better`
-          : 'Note the pages it has to beat',
+        t('how.prompt', { q }),
+        t('how.questions'),
+        f.competitor ? t('how.competitor') : t('how.beat'),
       ],
-      doneWhen: 'The brief names the prompt, the questions to answer and the pages to beat.',
+      doneWhen: t('doneWhen'),
     };
   },
-  create_content_draft: (f, s) => {
+  create_content_draft: (f, s, ctx) => {
     if (!s && !f.work) return null;
+    const { t } = ctx;
+    const q = ctx.quote(f.prompt ?? f.topic ?? f.work);
     return {
-      title: f.work ? `Draft ${quote(f.work)}` : `Draft a new page answering ${s}`,
+      title: f.work ? t('title.work') : t('title'),
       where: s ?? f.work,
-      how: [
-        'Write from the brief',
-        `Answer ${quote(f.prompt ?? f.topic ?? f.work)} in the first paragraph`,
-        'Add a short FAQ for the related questions',
-      ],
-      doneWhen: `A draft answers ${quote(f.prompt ?? f.topic ?? f.work)} in its first paragraph and is ready to publish.`,
+      how: [t('how.brief'), t('how.answer', { q }), t('how.faq')],
+      doneWhen: t('doneWhen', { q }),
     };
   },
-  strengthen_entity_content: (f, s) => {
+  strengthen_entity_content: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: `Make your pages say what you offer for ${s}`,
-      where: f.page ?? 'Your About and product pages',
-      how: [
-        `Check how your About and product pages describe what you offer for ${quote(f.prompt ?? f.topic)}`,
-        'Use the same brand name, category and claims on every page',
-        'Add the facts AI answers repeat about others and leave out about you',
-      ],
-      doneWhen: `Your About and product pages name what you offer for ${quote(f.prompt ?? f.topic)}, in the same words.`,
+      title: t('title'),
+      where: f.page ?? t('where'),
+      how: [t('how.check'), t('how.same'), t('how.facts')],
+      doneWhen: t('doneWhen'),
     };
   },
-  add_internal_links: (f, s) => {
+  add_internal_links: (f, s, ctx) => {
     if (!f.page) return null;
-    const page = pageName(f.page);
+    const { t } = ctx;
     return {
-      title: `Link to ${page} from related pages`,
+      title: t('title'),
       where: f.page,
-      how: [
-        `Find two or three of your pages about ${s ?? 'the same subject'}`,
-        `Add a link to ${page} on each, with words that say what it answers`,
-      ],
-      doneWhen: `At least two related pages link to ${page}.`,
+      how: [s ? t('how.find.subject') : t('how.find'), t('how.link')],
+      doneWhen: t('doneWhen'),
     };
   },
-  publish_content: (f, s) => {
-    const page = f.page ? pageName(f.page) : null;
-    if (!page && !f.work && !s) return null;
+  publish_content: (f, s, ctx) => {
+    if (!f.page && !f.work && !s) return null;
+    const { t } = ctx;
     return {
-      title: page
-        ? `Publish the update to ${page}`
-        : `Publish ${f.work ? quote(f.work) : `the page answering ${s}`}`,
+      title: f.page ? t('title.page') : f.work ? t('title.work') : t('title'),
       where: f.page ?? s ?? f.work,
-      how: ['Publish the change', 'Open the live page and check the new text is there'],
-      doneWhen: page ? `${page} shows the new text live.` : 'The new page is live.',
+      how: [t('how.publish'), t('how.check')],
+      doneWhen: f.page ? t('doneWhen.page') : t('doneWhen'),
     };
   },
   validate_ai_visibility: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `Check that ${ctx.engines} name you on ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `After the next runs, open the answers to ${quote(f.prompt)}`,
-        'Note on which platforms you are named now',
-      ],
-      doneWhen: `More answers to ${quote(f.prompt)} name you than when the action opened.`,
+      how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
   validate_competitive_gap: (f, s, ctx) => {
     if (!f.competitor || !s) return null;
+    const { t } = ctx;
     return {
-      title: `Check the gap with ${f.competitor} on ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `After the next runs, open the answers to ${quote(f.prompt ?? f.topic)}`,
-        `Count the answers that name ${f.competitor}, and those that name you`,
-      ],
-      doneWhen: `You are named in as many answers to ${quote(f.prompt ?? f.topic)} as ${f.competitor}.`,
+      how: [t('how.open'), t('how.count')],
+      doneWhen: t('doneWhen'),
     };
   },
-  validate_platform_visibility: (f, s) => {
+  validate_platform_visibility: (f, s, ctx) => {
     const platform = f.platforms[0];
     if (!platform) return null;
+    const { t } = ctx;
     return {
-      title: s
-        ? `Check that ${platform} names you on ${s}`
-        : `Check that ${platform} names you again`,
-      where: s ? `${platform}’s answers to ${quote(f.prompt ?? f.topic)}` : platform,
-      how: [`After the next runs, open ${platform}’s answers`, 'Note whether you are named'],
-      doneWhen: s
-        ? `${platform} names you on ${quote(f.prompt ?? f.topic)} as often as before the drop.`
-        : `${platform} names you as often as before the drop.`,
+      title: s ? t('title.subject') : t('title'),
+      where: s ? t('where.subject') : platform,
+      how: [t('how.open'), t('how.note')],
+      doneWhen: s ? t('doneWhen.subject') : t('doneWhen'),
     };
   },
   validate_citations: (f, s, ctx) => {
     if (!f.page || !s) return null;
-    const page = pageName(f.page);
+    const { t } = ctx;
     return {
-      title: `Check that AI cites ${page} for ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [`After the next runs, open the citations on the answers to ${s}`, `Look for ${page}`],
-      doneWhen: `At least one answer to ${quote(f.prompt ?? f.topic)} cites ${page}.`,
+      how: [t('how.open'), t('how.look')],
+      doneWhen: t('doneWhen'),
     };
   },
   validate_mentions: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `Check that answers to ${s} mention you again`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `After the next runs, open the answers to ${quote(f.prompt)}`,
-        'Note whether you are named',
-      ],
-      doneWhen: `Answers to ${quote(f.prompt)} name you again.`,
+      how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
-  measure_action_outcome: (f, s) => {
+  measure_action_outcome: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: `Measure the result on ${s}`,
+      title: t('title'),
       where: s,
-      how: [
-        'Wait for two weeks of runs after the change',
-        'Compare your visibility on these prompts with when the action opened',
-      ],
-      doneWhen: 'Your visibility on these prompts is higher than when the action opened.',
+      how: [t('how.wait'), t('how.compare')],
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_prompt_gap: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `See why you are missing from answers to ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `Open the answers to ${quote(f.prompt)}${ctx.on}`,
-        'Note the brands and pages they name instead of you',
-      ],
-      doneWhen: `You know who answers to ${quote(f.prompt)} name instead of you, and which pages they cite.`,
+      how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
-  map_prompts_to_content: (f, s) => {
+  map_prompts_to_content: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: `Pick the page that should answer ${s}`,
+      title: t('title'),
       where: f.page ?? s,
-      how: [
-        `Search your site for pages about ${quote(f.prompt ?? f.topic)}`,
-        'Pick the one closest to the question, or note that none fits',
-      ],
-      doneWhen: `One page is chosen to answer ${quote(f.prompt ?? f.topic)}, or a new one is needed.`,
+      how: [t('how.search'), t('how.pick')],
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_visibility_change: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `See what changed in answers to ${s}`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `Compare this week’s answers to ${quote(f.prompt)} with last week’s`,
-        'Note who was added or dropped, and which pages are now cited',
-      ],
-      doneWhen: `You can say what changed in the answers to ${quote(f.prompt)}, and why.`,
+      how: [t('how.compare'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
   analyze_mention_context: (f, s, ctx) => {
     if (!f.prompt) return null;
+    const { t } = ctx;
     return {
-      title: `Read the answers to ${s} that stopped naming you`,
+      title: t('title'),
       where: ctx.answers,
-      how: [
-        `Open the answers to ${quote(f.prompt)}${ctx.on}`,
-        'Note who is named in your place and which pages they cite',
-      ],
-      doneWhen: `You know who answers to ${quote(f.prompt)} name in your place.`,
+      how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
-  analyze_platform_gap: (f, s) => {
+  analyze_platform_gap: (f, s, ctx) => {
     const platform = f.platforms[0];
     if (!platform) return null;
+    const { t } = ctx;
     return {
-      title: s
-        ? `See why ${platform} stopped naming you on ${s}`
-        : `See where ${platform} stopped naming you`,
-      where: s ? `${platform}’s answers to ${quote(f.prompt ?? f.topic)}` : platform,
-      how: [
-        `Open ${platform}’s answers${s ? ` to ${quote(f.prompt ?? f.topic)}` : ''}`,
-        'Compare them with another platform’s that still names you',
-        'Note the pages each one cites',
-      ],
-      doneWhen: `You know which pages ${platform} cites instead of yours.`,
+      title: s ? t('title.subject') : t('title'),
+      where: s ? t('where.subject') : platform,
+      how: [s ? t('how.open.subject') : t('how.open'), t('how.compare'), t('how.pages')],
+      doneWhen: t('doneWhen'),
     };
   },
-  identify_target_pages: (f, s) => {
+  identify_target_pages: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: f.page
-        ? `Confirm ${pageName(f.page)} is the page winning ${s}`
-        : `Find your page that is winning ${s}`,
+      title: f.page ? t('title.page') : t('title'),
       where: f.page ?? s,
-      how: [
-        `Open the citations on the answers to ${s}`,
-        'Find which of your pages is cited, or closest to being cited',
-      ],
-      doneWhen: `You have the one page to build on for ${quote(f.prompt ?? f.topic)}.`,
+      how: [t('how.open'), t('how.find')],
+      doneWhen: t('doneWhen'),
     };
   },
-  analyze_winning_pages: (f, s) => {
+  analyze_winning_pages: (f, s, ctx) => {
     if (!s) return null;
+    const { t } = ctx;
     return {
-      title: `See what the pages AI cites for ${s} have in common`,
+      title: t('title'),
       where: s,
-      how: [
-        `Open the pages cited on the answers to ${s}`,
-        'Note what they share: a direct answer, a list, a table, a date',
-      ],
-      doneWhen: 'You have the two or three things the cited pages share.',
+      how: [t('how.open'), t('how.note')],
+      doneWhen: t('doneWhen'),
     };
   },
 };
@@ -476,18 +437,33 @@ export const CONCRETE_TASKS = Object.freeze(Object.keys(BUILDERS));
 
 /**
  * One library task, concrete: `{ title, where, how, doneWhen }`, or null
- * when the action names nothing it can be about.
+ * when the action names nothing it can be about. Written in `language`, the
+ * brand's (`brands.language`); English for none or one the app lacks.
  */
-export function concreteTask(taskKey, facts) {
+export function concreteTask(taskKey, facts, language = 'en') {
   const build = BUILDERS[taskKey];
   if (!build || !facts) return null;
-  const subject = subjectOf(facts);
+  const words = wordsFor(taskLocale(language));
+  const subject = subjectOf(facts, words);
+  const platforms = facts.platforms.slice(0, 2);
+  const on = platforms.length ? words.t('on', { platforms: words.and(platforms) }) : '';
+  const q = facts.prompt || facts.topic ? words.quote(facts.prompt ?? facts.topic) : null;
+  const values = {
+    subject,
+    q,
+    on,
+    engines: platforms.length ? words.and(platforms) : words.t('engines.any'),
+    competitor: facts.competitor,
+    platform: facts.platforms[0],
+    page: facts.page ? pageName(facts.page) : null,
+    url: facts.page,
+    work: facts.work ? words.quote(facts.work) : null,
+  };
   const ctx = {
-    engines: facts.platforms.length ? and(facts.platforms.slice(0, 2)) : 'AI engines',
-    on: facts.platforms.length ? ` on ${and(facts.platforms.slice(0, 2))}` : '',
-    answers: facts.prompt
-      ? `AI answers to ${quote(facts.prompt)}${facts.platforms.length ? ` on ${and(facts.platforms.slice(0, 2))}` : ''}`
-      : null,
+    t: (key, more = {}) => words.t(`${taskKey}.${key}`, { ...values, ...more }),
+    quote: words.quote,
+    and: words.and,
+    answers: facts.prompt ? words.t('answers', { q: words.quote(facts.prompt), on }) : null,
   };
   const task = build(facts, subject, ctx);
   if (!task?.title) return null;

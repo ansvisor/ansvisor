@@ -835,3 +835,28 @@ describe('the header', () => {
     }
   });
 });
+
+describe('Content Opportunities hide topics my site has (item 10)', () => {
+  const lastFilters = () => content.getOpportunities.mock.lastCall?.[1] as Record<string, unknown>;
+  const box = () =>
+    Array.from(container.querySelectorAll('label')).find((l) =>
+      l.textContent?.includes('Hide topics my site has'),
+    )!;
+
+  it('lists them all until ticked, then asks without them and keeps it in the URL', async () => {
+    await render(false);
+    expect(lastFilters().hideOnSite).toBeUndefined();
+
+    await act(async () => {
+      box().querySelector('button')!.click();
+    });
+    expect(lastFilters().hideOnSite).toBe('1');
+    expect(new URL(window.location.href).searchParams.get('onSite')).toBe('hide');
+  });
+
+  it('reads it from the URL', async () => {
+    window.history.replaceState(null, '', '/dashboard/content?onSite=hide');
+    await render(false);
+    expect(lastFilters().hideOnSite).toBe('1');
+  });
+});

@@ -14908,7 +14908,9 @@
       "allImpacts": "Todos los impactos",
       "allTypes": "Todos los tipos",
       "allTopics": "Todos los temas",
-      "allSources": "Todas las fuentes"
+      "allSources": "Todas las fuentes",
+      "hideOnSite": "Ocultar temas que mi sitio ya tiene",
+      "hideOnSiteHint": "Oculta las páginas nuevas cuyo tema ya tiene una página similar en tu sitio. Escribir esto sigue ofreciendo ampliar esa página."
     },
     "suggestedRange": {
       "label": "Sugerido",
@@ -19258,7 +19260,8 @@
       "europe": "Europa",
       "sourceLabel": "Fuente de productos de ChatGPT:",
       "sourceUs": "Índice de productos de OpenAI · a través de Shopify",
-      "sourceEurope": "Google Shopping · a través de Merchant Center"
+      "sourceEurope": "Google Shopping · a través de Merchant Center",
+      "outside": "Fuera de EE. UU. y Europa, Ansvisor sigue los productos que muestra ChatGPT, pero aún no hay una fuente de productos que conectar para ellos: ChatGPT toma sus productos del índice de OpenAI en EE. UU. y de Google Shopping en Europa."
     },
     "noBrandTitle": "Ninguna marca seleccionada",
     "noBrandDescription": "Seleccione o cree una marca para ver sus analíticas de fichas de compra.",

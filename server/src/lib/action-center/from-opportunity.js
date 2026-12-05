@@ -14,6 +14,7 @@ import { targetKeys } from '../target-ids.js';
 import supabaseAdmin from '../../config/supabase.js';
 import { resolveBrandSources } from './sources.js';
 import { planTasks } from './tasks/plan.js';
+import { brandLanguage } from './brand-language.js';
 import { priorityOnCreate } from './priority-data.js';
 
 export const OPPORTUNITY_ACTION_KIND = 'content_opportunity';
@@ -225,10 +226,14 @@ export async function sendToActionCenter(
     .single();
   if (error) throw new Error(error.message);
 
-  const sources = await resolveBrandSources(opportunity.brand_id);
+  // Its tasks are written in the brand's language.
+  const [sources, language] = await Promise.all([
+    resolveBrandSources(opportunity.brand_id),
+    brandLanguage(opportunity.brand_id),
+  ]);
   const plan = planTasks(
     { id: OPPORTUNITY_ACTION_KIND, tasks: combinedTasks(chosen) },
-    { sources, payload },
+    { sources, payload, language },
   );
   const { error: tasksErr } = await supabaseAdmin.from('action_tasks').insert(
     plan.map((item) => ({

@@ -14910,7 +14910,9 @@
       "allImpacts": "Alle impacts",
       "allTypes": "Alle typen",
       "allTopics": "Alle onderwerpen",
-      "allSources": "Alle bronnen"
+      "allSources": "Alle bronnen",
+      "hideOnSite": "Onderwerpen van mijn site verbergen",
+      "hideOnSiteHint": "Verbergt nieuwe pagina's waarvan je site al een vergelijkbare pagina over het onderwerp heeft. Dit schrijven biedt nog steeds aan die pagina uit te breiden."
     },
     "suggestedRange": {
       "label": "Voorgesteld",
@@ -19260,7 +19262,8 @@
       "europe": "Europa",
       "sourceLabel": "Productbron van ChatGPT:",
       "sourceUs": "OpenAI-productindex · via Shopify",
-      "sourceEurope": "Google Shopping · via Merchant Center"
+      "sourceEurope": "Google Shopping · via Merchant Center",
+      "outside": "Buiten de VS en Europa volgt Ansvisor de producten die ChatGPT toont, maar er is nog geen productbron om voor die markten te koppelen: ChatGPT haalt zijn producten in de VS uit de index van OpenAI en in Europa uit Google Shopping."
     },
     "noBrandTitle": "Geen merk geselecteerd",
     "noBrandDescription": "Selecteer of maak een merk aan om shopping card-statistieken te bekijken.",

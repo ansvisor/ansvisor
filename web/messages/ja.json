@@ -14903,7 +14903,9 @@
       "allImpacts": "すべての影響度",
       "allTypes": "すべてのタイプ",
       "allTopics": "すべてのトピック",
-      "allSources": "すべてのソース"
+      "allSources": "すべてのソース",
+      "hideOnSite": "サイトにあるトピックを非表示",
+      "hideOnSiteHint": "サイトに似たページがあるトピックの新規ページ提案を非表示にします。「これを書く」では引き続きそのページの拡充を提案します。"
     },
     "suggestedRange": {
       "label": "提案日時",
@@ -19253,7 +19255,8 @@
       "europe": "ヨーロッパ",
       "sourceLabel": "ChatGPTの製品ソース:",
       "sourceUs": "OpenAI製品インデックス · Shopify経由",
-      "sourceEurope": "Google Shopping · Merchant Center経由"
+      "sourceEurope": "Google Shopping · Merchant Center経由",
+      "outside": "米国と欧州以外でも、Ansvisor は ChatGPT が表示する商品を追跡しますが、これらの市場で接続できる商品ソースはまだありません。ChatGPT は米国では OpenAI のインデックスから、欧州では Google Shopping から商品を取得しています。"
     },
     "noBrandTitle": "ブランドが選択されていません",
     "noBrandDescription": "ブランドを選択または作成すると、ショッピングカードの分析が表示されます。",

@@ -428,7 +428,10 @@
         "attached from chat",
         "ready for review",
         "removed prompts",
-        "re-plan"
+        "re-plan",
+        "task language",
+        "tasks in english",
+        "brand language"
       ],
       "synonyms": [
         "steps",
@@ -437,7 +440,7 @@
         "task checks"
       ],
       "plan": "all",
-      "updated": "2026-11-20",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -446,6 +449,10 @@
         {
           "heading": "What a task tells you",
           "text": "Open a task to see:\n\n- **What**, **URL** (the exact page), **Where** and **Why**;\n- **Change**: the text before and after, or the text to add;\n- **How**: one step per line;\n- **Done when** and **How we check**;\n- **Type** (Content, On-page, Technical, Outreach, PR or Product), **Effort** and **Role**.\n\nClick **Edit** to change any of them."
+        },
+        {
+          "heading": "The language tasks are written in",
+          "text": "A task's title, **Where**, **How** and **Done when** are written in your brand's language, the one picked for its target market, when the task is made. A Turkish brand gets Turkish tasks, whatever language each teammate reads the app in. Prompts, page addresses and names stay as they are. Tasks the AI writes with **Regenerate tasks** follow the same language. A language the app doesn't offer gets English.\n\nTasks made before this stay as they were written until the action's tasks are made again, by **Regenerate tasks** or when a newer action replaces it. A task you edited keeps your words."
         },
         {
           "heading": "How we check",
@@ -3788,7 +3795,7 @@
         "content suggestions"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -3812,7 +3819,7 @@
         },
         {
           "heading": "Filter, sort and export",
-          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
+          "text": "- Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.\n- **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.\n- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.\n- Archived opportunities stay hidden unless you filter to them.\n- Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.\n- **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see."
         },
         {
           "heading": "Quick actions on a row",
@@ -5411,6 +5418,10 @@
         {
           "heading": "Track new prompts now",
           "text": "A prompt gets its first answers with the next tracking run. When some active prompts have no answers yet, a line under the filters says how many, with **Track now**: admins and managers click it to have the AI engines asked now. To track only some, tick their rows and click **Track now** in the bar that appears; it counts only the selected prompts without answers.\n\nThe line then says **Tracking N prompts now**, and **See answers** opens **Visibility**, which counts the answers as they arrive, such as **New answers are arriving (3 of 40)**. They arrive over the next minutes, and every Visibility tab, in any date range, counts them within a minute. A pulsing grey ring in the menu means **Sent · waiting for answers**. Your plan sets how many runs you can start a day, and the wait between them; the message says so when you reach either."
+        },
+        {
+          "heading": "Once a day",
+          "text": "Each prompt is asked once a day on each platform and location. A run started later the same day leaves out what was already answered that day (UTC), so tracking a prompt twice never doubles its answers."
         },
         {
           "heading": "Rows without figures",
@@ -7135,7 +7146,7 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-02",
+      "updated": "2026-12-04",
       "sections": [
         {
           "heading": null,
@@ -7211,7 +7222,7 @@
         },
         {
           "heading": "Filters and date range",
-          "text": "The date range sits at the right of the tabs: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.\n\nUnder the tabs, each filter is a button showing its choice, such as **Region: All**:\n\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
+          "text": "The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.\n\nUnder the tabs, each filter is a button showing its choice, such as **Region: All**:\n\n- **Topic**: one topic, shown when the brand has topics.\n- **Region**: one region your prompts run in.\n- **AI Model**: one AI platform; versions of the same engine count as one.\n\nThe filters apply to everything on the tab except **Opportunities**, which lists your stored suggestions, and **Data health**, which leaves out the AI model. They're kept in the page's address, so a link you share opens with the same filters, and the date range, AI model, region and topic carry over to the other tabs."
         },
         {
           "heading": "A weekly review",
@@ -7271,7 +7282,7 @@
         },
         {
           "heading": "Filters, market and sources",
-          "text": "The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
+          "text": "The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. For a brand elsewhere, such as Türkiye, a line says there's no product source to connect yet. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does."
         },
         {
           "heading": "Loading",
