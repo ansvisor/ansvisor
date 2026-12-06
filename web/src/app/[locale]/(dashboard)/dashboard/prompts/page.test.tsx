@@ -2461,7 +2461,7 @@ describe('the Prompt column: always readable, in full', () => {
     await act(async () => promptCell().querySelector<HTMLElement>('[role="checkbox"]')!.click());
     expect(row.getAttribute('data-state')).toBe('selected');
     expect(container.querySelector('table')!.className).toContain(
-      '[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted',
+      'dark:[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted',
     );
   });
 

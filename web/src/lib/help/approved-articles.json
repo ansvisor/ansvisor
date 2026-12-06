@@ -4648,7 +4648,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -4708,7 +4708,7 @@
         },
         {
           "heading": "Tables",
-          "text": "Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked."
+          "text": "Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a gold edge on its left, so you see what is picked; in light mode the row also turns a faint warm white.\n\nIn a row of choices, such as **Rolling | Daily** or **Table | Locations**, the one you picked is white with a thin gold ring in light mode. Dark mode is unchanged."
         }
       ]
     },
