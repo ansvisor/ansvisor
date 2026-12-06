@@ -318,6 +318,10 @@ export const DEMO_OPEN = [
     "Site Audit's estimate of a draft: its page checks are free and write nothing; its AI checks, which spend, refuse the demo brand in the route itself, so its sample drafts still get an estimate.",
   ),
   open(
+    'DELETE /account/workspace',
+    "The person's own workspace and account, deleted when they are its only person (account.js). Names no brand; the demo brand goes with the rest.",
+  ),
+  open(
     'POST /billing/cancel-feedback',
     "The organization's own: why its plan is cancelled. Names no brand.",
   ),

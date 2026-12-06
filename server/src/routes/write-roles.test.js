@@ -21,6 +21,9 @@ import { describe, expect, it } from 'vitest';
 
 /** Open to every member of the brand's workspace, each with its reason. */
 const OPEN = {
+  // Delete account (account.js): the person's own account, any role, only
+  // when they are the workspace's only person.
+  'DELETE /api/account/workspace': "Deletes the person's own workspace and account.",
   // Action Center: working on actions and tasks is daily work (actions RLS).
   'POST /api/action-center/signals/:id/rescore': 'Scores a signal again, no model.',
   'POST /api/action-center/tasks/:id/check': 'Check now on a task.',
