@@ -222,6 +222,28 @@ export function Sidebar() {
 
   useEffect(() => () => clearTimeout(peekTimer.current), []);
 
+  // Whether the last key or click was Tab: only tabbing into a collapsed
+  // sidebar opens it. A panel that closes (Action Center's action drawer)
+  // hands the focus back to the menu link that opened its page, and that
+  // opened the menu over the list the person was still reading.
+  const tabbed = useRef(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      tabbed.current = e.key === 'Tab';
+    };
+    const onPointer = () => {
+      tabbed.current = false;
+    };
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onPointer, true);
+    document.addEventListener('mousedown', onPointer, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+      document.removeEventListener('pointerdown', onPointer, true);
+      document.removeEventListener('mousedown', onPointer, true);
+    };
+  }, []);
+
   // An open peek closes on Escape and on a click outside the sidebar.
   useEffect(() => {
     if (!peeking) return;
@@ -323,8 +345,9 @@ export function Sidebar() {
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         // Keyboard users open a collapsed sidebar by tabbing into it, as
-        // pointer users do by hovering.
-        onFocus={() => canPeek && setPeeking(true)}
+        // pointer users do by hovering; focus handed back by a closing panel
+        // opens nothing.
+        onFocus={() => canPeek && tabbed.current && setPeeking(true)}
         onBlur={(e) => {
           if (!asideRef.current?.contains(e.relatedTarget as Node | null)) setPeeking(false);
         }}

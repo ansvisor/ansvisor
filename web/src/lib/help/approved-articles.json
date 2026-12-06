@@ -1843,7 +1843,7 @@
         "ask ansvisor"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -2107,7 +2107,7 @@
         },
         {
           "heading": "Chat and Workspace",
-          "text": "Two icons at the top of the main menu switch between **Workspace** (left) and **Chat** (right); point at one to see its name. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. **Chat** shows the chat menu and opens Chat Home. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it, and closes when you move away, press Esc or click outside it.\n\nOn a phone or a narrow window, the menu button at the top left opens the same menu, with the two icons at its top."
+          "text": "Two icons at the top of the main menu switch between **Workspace** (left) and **Chat** (right); point at one to see its name. **Workspace** shows Ansvisor's areas, such as **Prompts**, **Visibility** and the **Action Center**, and opens your usual first page. **Chat** shows the chat menu and opens Chat Home. In Chat, a folded menu stays narrow when you point at it, so it never covers the chat.\n\nOn other pages, a narrow main menu opens over the page when you rest the pointer on it or press Tab to reach it, and closes when you move away, press Esc or click outside it. Closing a side panel, such as an action's details, leaves it closed.\n\nOn a phone or a narrow window, the menu button at the top left opens the same menu, with the two icons at its top."
         },
         {
           "heading": "Manage a chat",
