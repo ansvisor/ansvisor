@@ -75,4 +75,6 @@ On a trackpad, a sideways swipe scrolls the table or chart under it and never ta
 
 ## Tables
 
-Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.
+Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a gold edge on its left, so you see what is picked; in light mode the row also turns a faint warm white.
+
+In a row of choices, such as **Rolling | Daily** or **Table | Locations**, the one you picked is white with a thin gold ring in light mode. Dark mode is unchanged.

@@ -392,10 +392,10 @@ describe('the billing period', () => {
     const pressed = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')]
         .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => [b.textContent, b.classList.contains('bg-sidebar-accent')]);
+        .map((b) => [b.textContent, b.classList.contains('bg-card')]);
     const filled = () =>
       [...container.querySelectorAll<HTMLButtonElement>('[role="group"] button')].filter((b) =>
-        b.classList.contains('bg-sidebar-accent'),
+        b.classList.contains('bg-card'),
       );
 
     expect(pressed()).toEqual([['Monthly', true]]);
@@ -708,7 +708,7 @@ describe('choosing a plan once the old one has ended', () => {
         .map((b) => b.dataset.choice);
     const filled = () =>
       choices()
-        .filter((b) => b.classList.contains('bg-sidebar-accent'))
+        .filter((b) => b.classList.contains('bg-card'))
         .map((b) => b.dataset.choice);
 
     // Monthly at first, where the first-month offer is; no demo, which is onboarding's.
