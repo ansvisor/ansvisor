@@ -18399,7 +18399,7 @@
         "description": "Com que frequência a IA cita cada marca e com que frequência nas mesmas respostas que você.",
         "tableLabel": "Menções da sua marca e de concorrentes",
         "brand": "Marca",
-        "mentions": "Respostas",
+        "mentions": "Respostas de IA",
         "rate": "Taxa",
         "alsoNamesYou": "Também cita você",
         "alsoNamesYouTip": "Das respostas que citam este concorrente, quantas citam {brand} também e qual porcentagem das menções dele isso representa.",

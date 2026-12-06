@@ -18388,7 +18388,7 @@
         "description": "Jak często AI wymienia poszczególne marki i jak często w tych samych odpowiedziach co Twoją.",
         "tableLabel": "Wzmianki o Twojej marce i konkurentach",
         "brand": "Marka",
-        "mentions": "Odpowiedzi",
+        "mentions": "Odpowiedzi AI",
         "rate": "Wskaźnik",
         "alsoNamesYou": "Wymienia też Ciebie",
         "alsoNamesYouTip": "Spośród odpowiedzi wymieniających tego konkurenta: ile wymienia również markę {brand} i jaki to odsetek jej wzmianek.",

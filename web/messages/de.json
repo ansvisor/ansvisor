@@ -18404,7 +18404,7 @@
         "description": "Wie oft die KI jede Marke nennt und wie oft in denselben Antworten wie Ihre.",
         "tableLabel": "Erwähnungen Ihrer Marke und Mitbewerber",
         "brand": "Marke",
-        "mentions": "Antworten",
+        "mentions": "KI-Antworten",
         "rate": "Rate",
         "alsoNamesYou": "Nennt auch Sie",
         "alsoNamesYouTip": "Wie viele der Antworten, die diesen Mitbewerber nennen, auch {brand} nennen, und welcher Anteil seiner Erwähnungen das ist.",

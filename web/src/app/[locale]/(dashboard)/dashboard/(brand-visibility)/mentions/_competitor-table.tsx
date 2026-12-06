@@ -64,8 +64,9 @@ export function CompetitorTable({
               </td>
               <td className="px-2 py-2.5 text-end tabular-nums">{f.number(cur.mentions)}</td>
               <td className="px-2 py-2.5 text-end tabular-nums">{pct(ownRate)}</td>
-              {/* A question about competitors: left empty for you, not "—". */}
-              <td className="py-2.5 ps-2" />
+              {/* A question about competitors: a quiet "—" for you, so the cell
+                  doesn't read as data still loading. */}
+              <td className="py-2.5 ps-2 text-end text-muted-foreground">—</td>
             </tr>
             {competitors.map((c) => (
               <tr key={c.competitorId} className="border-b last:border-b-0">

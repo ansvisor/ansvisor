@@ -18407,7 +18407,7 @@
         "description": "Fréquence à laquelle l'IA cite chaque marque, et fréquence à laquelle elle le fait dans les mêmes réponses que vous.",
         "tableLabel": "Mentions de votre marque et de vos concurrents",
         "brand": "Marque",
-        "mentions": "Réponses",
+        "mentions": "Réponses de l'IA",
         "rate": "Taux",
         "alsoNamesYou": "Vous cite également",
         "alsoNamesYouTip": "Parmi les réponses citant ce concurrent, combien citent également {brand}, et quelle part de ses mentions cela représente.",

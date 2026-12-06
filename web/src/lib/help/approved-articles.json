@@ -4820,7 +4820,7 @@
         "brand not counted"
       ],
       "plan": "all",
-      "updated": "2026-12-01",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -4828,7 +4828,7 @@
         },
         {
           "heading": "Total mentions and mentions",
-          "text": "**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts responses the same way."
+          "text": "**Total mentions** counts every time an answer names your brand, by its name, one of its other names or one of its domains: an answer that names you three times counts three. The platform table's Mentions column and the exported file count the same way. A mention in the **Mentions** table is different: it is an answer that names you at least once, so an answer naming you twice is still one mention. **Competitor framing** counts AI answers the same way."
         },
         {
           "heading": "Your brand's other names",
@@ -4871,7 +4871,7 @@
         "answers view"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -4887,7 +4887,7 @@
         },
         {
           "heading": "Summary view",
-          "text": "The **Summary** opens with a summary line on a dark card, as on Visibility: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too."
+          "text": "The **Summary** opens with a summary line on a dark card, as on Visibility: net sentiment and its change, the platform behind most of that change, and the competitors AI usually names next to you. At its end, **Ask why in Chat** opens Chat beside the page with that question and the line in its box, ready to send. Four cards follow: **Total mentions**, **Mention rate**, **Prompts with mentions**, and **Net sentiment** with its positive, neutral and negative split. **Mentions & sentiment over time** draws one point per day; the 24h view has no trend. **By AI platform** compares the platforms and notes when two platforms' net sentiment is 40 or more points apart. **Competitor framing** shows how often AI names each competitor and, under **Also names you**, how many of those answers name you too; your own row shows a dash there."
         },
         {
           "heading": "Changes from the previous period",

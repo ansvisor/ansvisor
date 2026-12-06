@@ -18389,7 +18389,7 @@
         "description": "Yapay zekanın her bir markadan ne sıklıkla ve sizinle aynı yanıtlarda ne sıklıkla bahsettiği.",
         "tableLabel": "Markanızdan ve rakiplerden bahsedilmeler",
         "brand": "Marka",
-        "mentions": "Yanıtlarda",
+        "mentions": "AI yanıtları",
         "rate": "Oran",
         "alsoNamesYou": "Sizden de bahsediyor",
         "alsoNamesYouTip": "Bu rakipten bahseden yanıtların kaç tanesinde {brand} markasından da bahsedildiği ve bunun toplam bahsedilmeler içindeki payı.",
