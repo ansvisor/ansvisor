@@ -17,8 +17,8 @@ Ansvisor has an MCP (Model Context Protocol) server, so AI assistants such as Cl
 
 Click **MCP** at the foot of the left menu (under **Chat** on a phone). The **Connect AI apps** window opens over the page you're on:
 
-1. Pick your app: **Claude** or **ChatGPT** (they sign in, no key), **Cursor** or **VS Code** (they use an API key), or **Other MCP clients**.
-2. Follow its steps. Each has the server address or a setup with a **Copy** button.
+1. Pick your app: **Claude**, **ChatGPT** or **VS Code** (they sign in; VS Code installs in one click), **Cursor** (it uses an API key), or **Other MCP clients**.
+2. Follow its steps, with a **Copy** button for the address or setup.
 3. After you click **Allow**, the window says your app is connected and suggests a first question. For a key, **Create an API key** takes you to **Settings › MCP & API Keys**.
 
 The window then lists your connected apps first; the menu shows how many. **Connect an app** in **Settings › MCP & API Keys** opens the same window. When apps can't sign in (in the trial, after the plan ends, or self-hosted without app sign-in), the window says why and shows the key setup.

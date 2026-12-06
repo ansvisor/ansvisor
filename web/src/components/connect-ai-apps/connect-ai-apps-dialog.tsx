@@ -25,7 +25,9 @@ import { getMcpEndpoint } from '@/lib/mcp/endpoint';
 import {
   claudeCodeSignInCommand,
   cursorKeySnippet,
+  vscodeInstallLink,
   vscodeKeySnippet,
+  vscodeSignInSnippet,
 } from '@/lib/mcp/connect-snippets';
 import { formatDate } from '@/lib/format';
 import {
@@ -46,8 +48,9 @@ import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 /**
  * Connect AI apps (MCP), opened from the menu item under Chat: pick an app,
  * then its steps. Claude and ChatGPT sign in to Ansvisor (MCP over OAuth,
- * #2141); Cursor and VS Code use an API key for now, as Ansvisor refuses
- * their sign-in's app:// return address (lib/mcp-oauth/redirect-uris.ts);
+ * #2141), and so does VS Code, installed in one click (its sign-in returns to
+ * a loopback address); Cursor uses an API key, as Ansvisor refuses its
+ * sign-in's app:// return address (lib/mcp-oauth/redirect-uris.ts);
  * any other client gets the address or a key. With app sign-in off
  * (MCP_OAUTH_ENABLED=false: the connections list answers 404), every app is
  * shown its key setup. No brand logos: generic icons and plain names.
@@ -95,7 +98,9 @@ interface SignInState {
 
 /** The apps that connect by signing in, whose steps wait for the connection. */
 function signsIn(view: View, signIn: boolean) {
-  return signIn && (view === 'claude' || view === 'chatgpt' || view === 'other');
+  return (
+    signIn && (view === 'claude' || view === 'chatgpt' || view === 'vscode' || view === 'other')
+  );
 }
 
 function signInOf(list: ConnectionsList | null): SignInState {
@@ -610,7 +615,7 @@ function AppPicker({
         t('groupEditors'),
         <>
           {kindRow('cursor', 'Cursor', null, t('pillApiKey'))}
-          {kindRow('vscode', 'VS Code', null, t('pillApiKey'))}
+          {kindRow('vscode', 'VS Code', null, signIn ? t('pillOneClick') : t('pillApiKey'), signIn)}
         </>,
       )}
       {group(t('groupMore'), kindRow('other', t('otherName'), t('otherSub'), null))}
@@ -754,6 +759,8 @@ function AppSteps({
             ? 'VS Code'
             : t('otherName');
   const [claudeTab, setClaudeTab] = useState<'app' | 'code'>('app');
+  // VS Code signs in; "Use an API key instead" shows its key setup.
+  const [vscodeKey, setVscodeKey] = useState(false);
 
   return (
     <>
@@ -858,7 +865,49 @@ function AppSteps({
         </>
       )}
 
-      {(app === 'cursor' || app === 'vscode') && (
+      {app === 'vscode' && signIn && !vscodeKey && (
+        <>
+          <ol className="flex flex-col gap-4">
+            <Step n={1}>
+              <span>{t('vscodeInstallStep')}</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={vscodeInstallLink(endpoint)}
+                  className={cn(buttonVariants({ size: 'lg' }), GREEN_BUTTON)}
+                >
+                  {t('vscodeInstall')}
+                </a>
+                <a
+                  href={vscodeInstallLink(endpoint, true)}
+                  className="text-sm font-medium text-emerald-700 underline-offset-4 hover:underline dark:text-emerald-400"
+                >
+                  {t('vscodeInstallInsiders')}
+                </a>
+              </div>
+              <details className="text-sm">
+                <summary className="cursor-pointer font-medium">{t('byHand')}</summary>
+                <div className="flex flex-col gap-2 pt-2">
+                  <Note>{t.rich('vscodeByHand', { b: bold })}</Note>
+                  <CodeBlock code={vscodeSignInSnippet(endpoint)} />
+                </div>
+              </details>
+            </Step>
+            <Step n={2}>
+              <span>{t.rich('vscodeSignInStep', { b: bold })}</span>
+              <Note>{t.rich('vscodeAgentNote', { b: bold })}</Note>
+            </Step>
+          </ol>
+          <button
+            type="button"
+            onClick={() => setVscodeKey(true)}
+            className="self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+          >
+            {t('useKeyInstead')}
+          </button>
+        </>
+      )}
+
+      {(app === 'cursor' || (app === 'vscode' && (!signIn || vscodeKey))) && (
         <>
           <p className="text-muted-foreground">{t('keyIntro', { app: name })}</p>
           <ol className="flex flex-col gap-4">
@@ -918,7 +967,7 @@ function AppSteps({
         </>
       )}
 
-      {waiting}
+      {!(app === 'vscode' && vscodeKey) && waiting}
       <Footer onClose={onClose} />
     </>
   );

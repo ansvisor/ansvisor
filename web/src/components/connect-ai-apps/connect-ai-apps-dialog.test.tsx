@@ -239,6 +239,31 @@ describe('ConnectAiAppsDialog', () => {
     });
   });
 
+  it('installs VS Code in one click and waits for its sign-in, a key one click away', async () => {
+    await openWith(200);
+    expect(app('vscode')!.textContent).toContain('One-click install');
+    await act(async () => app('vscode')!.click());
+    const install = [...page().querySelectorAll('a')].find(
+      (a) => a.textContent === 'Install in VS Code',
+    );
+    expect(install?.getAttribute('href')).toMatch(/^vscode:mcp\/install\?/);
+    expect(text()).toContain('Waiting for you to allow access in Ansvisor…');
+    const keyInstead = [...page().querySelectorAll('button')].find(
+      (b) => b.textContent === 'Use an API key instead',
+    );
+    await act(async () => keyInstead!.click());
+    expect(text()).toContain('VS Code connects with an API key');
+    expect(page().querySelector('pre')?.textContent).toContain('${input:ansvisor-token}');
+    expect(text()).not.toContain('Waiting for you');
+  });
+
+  it('gives VS Code its key setup in the free trial', async () => {
+    await openWith(200, { connections: [], access: 'trial', isAdmin: false });
+    await act(async () => app('vscode')!.click());
+    expect(text()).toContain('VS Code connects with an API key');
+    expect(text()).not.toContain('Install in VS Code');
+  });
+
   it('lists the apps already connected first, and marks their rows', async () => {
     await openWith(200, {
       connections: [{ ...claudeApp, last_used_at: null }],
