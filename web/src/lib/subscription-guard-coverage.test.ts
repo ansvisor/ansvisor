@@ -42,6 +42,8 @@ const OPEN_ACTIONS: Record<string, string> = {
   'organization.ts:updateAccountName': "the person's own profile",
   'organization.ts:updateAccountTimeZone':
     "the person's own profile: the time zone their own times are read in, nothing that costs",
+  'kpi-pins.ts:saveKpiPins':
+    "the person's own profile: the metric cards they keep in Visibility's row (00586), nothing that costs",
   'ui-language.ts:setUiLanguage':
     "the person's own profile: the language of their own screens (00549), nothing that costs",
   'translation-suggestions-review.ts:reviewTranslationSuggestion':

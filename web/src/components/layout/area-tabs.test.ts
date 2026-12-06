@@ -6,9 +6,13 @@ import { AREA_TABS, areaTabClass } from './area-tabs';
 const read = (file: string) => readFileSync(path.join(__dirname, '..', '..', file), 'utf8');
 
 describe('the area tab style', () => {
-  it('has no frame or underline, and fills the tab shown softly', () => {
+  it('has no frame; the tab shown is a white card with the gold under it in light mode', () => {
     expect(AREA_TABS).not.toMatch(/border/);
-    expect(areaTabClass(true)).toMatch(/\bbg-muted\b/);
+    expect(areaTabClass(true)).toMatch(/(^|\s)bg-card(\s|$)/);
+    expect(areaTabClass(true)).toContain('inset_0_-2px_0_var(--gold)');
+    // Dark mode keeps its soft fill and no shadow.
+    expect(areaTabClass(true)).toMatch(/\bdark:bg-muted\b/);
+    expect(areaTabClass(true)).toContain('dark:shadow-none');
     expect(areaTabClass(true)).toMatch(/\btext-foreground\b/);
     expect(areaTabClass(true)).not.toMatch(/border-b/);
     expect(areaTabClass(false)).toMatch(/\btext-muted-foreground\b/);

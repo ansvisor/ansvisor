@@ -194,10 +194,13 @@ describe('the summary line', () => {
     expect(line.textContent).not.toContain('Since yesterday');
     expect(askWhy()).toBeDefined();
     expect(copy()).not.toBeNull();
-    // Two rows, never scattered: what moved, then Ask why and Copy together.
+    // As Mentions' headline: what moved over the range and Copy, and Ask why
+    // on the right, after both rows (owner, 6 Dec 2026).
+    const text = line.querySelector('[data-slot="since-text"]')!;
     const actions = line.querySelector('[data-slot="since-actions"]')!;
-    expect(actions.className).toContain('basis-full');
-    expect(actions.contains(askWhy()!)).toBe(true);
+    expect(text.contains(actions)).toBe(true);
     expect(actions.contains(copy())).toBe(true);
+    expect(actions.contains(askWhy()!)).toBe(false);
+    expect(line.lastElementChild!.contains(askWhy()!)).toBe(true);
   });
 });

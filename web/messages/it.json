@@ -11150,6 +11150,15 @@
       "firstMeasurementHint": "Le variazioni compaiono quando un periodo precedente ha risposte da confrontare."
     },
     "kpi": {
+      "showAll": "Mostra tutte le {count} metriche",
+      "showLess": "Mostra meno",
+      "pinHint": "Fissa fino a {max} metriche per tenerle nella riga in alto, nell’ordine in cui le fissi. Fissarne un’altra sposta giù la più vecchia.",
+      "pinLabel": "Fissa {metric} nella riga in alto",
+      "unpinLabel": "Sblocca {metric}",
+      "pinned": "{metric} fissata",
+      "unpinned": "{metric} sbloccata",
+      "pinnedReplaced": "{metric} fissata · {replaced} spostata giù",
+      "pinKeepOne": "Lascia almeno una metrica nella riga in alto",
       "sectionLabel": "Metriche chiave",
       "noData": "Nessun dato",
       "viewBreakdown": "{metric}: visualizza dettaglio",
