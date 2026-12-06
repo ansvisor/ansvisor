@@ -1,10 +1,10 @@
 ---
 title: Visibility and its Overview tab
 route: /dashboard/insights
-keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
+keywords: [brand visibility, pin metrics, pinned cards, show all metrics, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-06
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -50,18 +50,19 @@ Under your goal, one line says what moved **Since yesterday**, or since the week
 
 ## The key metric cards
 
-Nine cards follow, most with their change **vs previous period** and a small daily line. Four larger cards come first:
+Nine cards, most with their change **vs previous period** and a small daily line:
 
 - **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.
 - **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.
 - **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.
-
-Then five smaller cards:
-
 - **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.
 - **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
+
+## Pin the cards you watch
+
+One row shows five cards: at first Visibility, Mentions, Citations, Coverage and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand.
 
 ## Coverage and the rates
 
