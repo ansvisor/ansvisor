@@ -1,10 +1,10 @@
 ---
 title: Playbook in the Action Center
 route: /dashboard/action-center/playbook
-keywords: [playbook, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
+keywords: [playbook, see all goals, back to the goals, switch goal, preview a goal, road map, roadmap, 14 days, goal, change goal, recommended goal, setup, first wins, next step, skip a step, assign a step, add suggested prompts, add competitors, connect google, connect hubspot, content editor, agent, results, day 14, since you started, demo brand]
 synonyms: [plan, step by step plan, where to start, what to do first, getting started plan, give to a teammate]
 plan: all
-updated: 2026-12-05
+updated: 2026-12-06
 last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
@@ -15,11 +15,15 @@ sources: [docs/guides/action-center.mdx]
 
 ## Choosing a goal
 
-Before the playbook starts, a dark card with a gold dot shows the 14-day road map and its four phases, with your site type's three goals under it. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
+Before the playbook starts, a dark card with a gold dot shows the 14-day road map and its four phases, with your site type's three goals under it. The one Ansvisor recommends comes first, with why: the share of the AI searches behind your prompts that ask its kind of question, such as people comparing brands or choosing what to buy. With too little search data yet, it says the pick is a starting point. Each card lists its first wins, and **See this goal's steps** lists all of its own steps, phase by phase, without starting anything. Admins and managers press **Start with this goal** on the card they want; the recommended goal's steps show below until then.
 
 ## The goal card
 
 Once started, the goal shows on a dark card with a gold dot, as **Your next goal** does on Visibility and Competitors: the goal, what it measures, the day of the 14, how many steps are done and the next step to do, with **Go to the next step**. Admins and managers can **Change goal** any time; the steps you've done are kept, and the 14 days don't restart.
+
+## Looking at the goals again
+
+**See all goals** on the goal card opens the three goals side by side again, as before the start, to compare them. The goal you're on says **In progress**: **Continue this goal** or **Back to my playbook** returns to it. Admins and managers can press **Switch to this goal** on another card; the steps you've done are kept. Other members can look, but only an admin or manager switches.
 
 ## The four phases
 

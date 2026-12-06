@@ -23229,6 +23229,14 @@
       "default": "La nostra scelta da cui iniziare. Quando arriveranno i dati di ricerca dei tuoi prompt, consiglieremo in base a quelli."
     },
     "page": {
+      "seeAllGoals": "Vedi tutti gli obiettivi",
+      "backToPlaybook": "Torna al mio playbook",
+      "inProgress": "In corso",
+      "seeSteps": "Vedi i passaggi di questo obiettivo",
+      "hideSteps": "Nascondi i passaggi",
+      "continueGoal": "Continua con questo obiettivo",
+      "switchToGoal": "Passa a questo obiettivo",
+      "managersChange": "Un admin o un manager può cambiare obiettivo. I passaggi fatti restano.",
       "subtitle": "La tua tabella di marcia di 14 giorni. Ogni passo si spunta da solo in base ai tuoi dati.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

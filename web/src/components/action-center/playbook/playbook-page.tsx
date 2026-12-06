@@ -73,6 +73,10 @@ export function PlaybookPage() {
   const [load, setLoad] = useState<Load>({ status: 'loading' });
   const [version, setVersion] = useState(0);
   const [busy, setBusy] = useState(false);
+  // The three goals again, from a started playbook ("See all goals"): to
+  // look, or to switch. Closed on another brand.
+  const [browsingFor, setBrowsingFor] = useState<string | null>(null);
+  const browsing = browsingFor !== null && browsingFor === brandId;
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
   useEffect(() => {
@@ -169,14 +173,15 @@ export function PlaybookPage() {
   };
 
   // Starting, or changing the goal of one started: the steps done stay (startPlaybook).
-  const start = (option: string) =>
-    playbook &&
-    brandId &&
+  const start = (option: string) => {
+    if (!playbook || !brandId) return;
+    setBrowsingFor(null);
     void write(
       () => startPlaybook(brandId, option),
       playbook.started ? t('page.goalChanged') : t('page.started'),
       playbook.started ? t('page.changeFailed') : t('page.startFailed'),
     );
+  };
 
   return (
     <div className="space-y-6">
@@ -198,13 +203,25 @@ export function PlaybookPage() {
       ) : (
         <PlaybookActionsContext.Provider value={actions}>
           <div className="space-y-4" data-playbook={playbook.option.key}>
-            {playbook.started ? (
+            {playbook.started && browsing ? (
+              <PlaybookChooser
+                type={playbook.type}
+                brandName={brandName ?? null}
+                recommendation={playbook.recommendation}
+                canStart={canManage}
+                busy={busy}
+                onStart={start}
+                current={playbook.option.key}
+                onBack={() => setBrowsingFor(null)}
+              />
+            ) : playbook.started ? (
               <PlaybookGoalCard
                 playbook={playbook}
                 brandName={brandName ?? null}
                 canChange={canManage}
                 busy={busy}
                 onChange={start}
+                onSeeAll={() => setBrowsingFor(brandId)}
               />
             ) : (
               <PlaybookChooser
@@ -216,33 +233,34 @@ export function PlaybookPage() {
                 onStart={start}
               />
             )}
-            {playbook.started && playbook.results && (
+            {!browsing && playbook.started && playbook.results && (
               <ResultsCard results={playbook.results} day={playbook.day} />
             )}
-            <PhaseStrip phases={playbook.phases} />
-            {playbook.phases.map((phase, index) => (
-              <PhaseSection
-                key={phase.phase}
-                phase={phase}
-                n={index + 1}
-                canManage={canManage}
-                agentsOn={agentsOn}
-                busy={busy}
-                onSkip={(step, skipped) =>
-                  void write(
-                    () => skipPlaybookStep(brandId, step, skipped),
-                    null,
-                    t('page.skipFailed'),
-                  )
-                }
-                onOpen={(step) => {
-                  // Only the day-14 report needs to know it was opened from its step.
-                  if (!playbook.started || !canManage) return;
-                  if (step.done.kind !== 'day') return;
-                  void markPlaybookStepOpened(brandId, step.key).catch(() => {});
-                }}
-              />
-            ))}
+            {!browsing && <PhaseStrip phases={playbook.phases} />}
+            {!browsing &&
+              playbook.phases.map((phase, index) => (
+                <PhaseSection
+                  key={phase.phase}
+                  phase={phase}
+                  n={index + 1}
+                  canManage={canManage}
+                  agentsOn={agentsOn}
+                  busy={busy}
+                  onSkip={(step, skipped) =>
+                    void write(
+                      () => skipPlaybookStep(brandId, step, skipped),
+                      null,
+                      t('page.skipFailed'),
+                    )
+                  }
+                  onOpen={(step) => {
+                    // Only the day-14 report needs to know it was opened from its step.
+                    if (!playbook.started || !canManage) return;
+                    if (step.done.kind !== 'day') return;
+                    void markPlaybookStepOpened(brandId, step.key).catch(() => {});
+                  }}
+                />
+              ))}
           </div>
         </PlaybookActionsContext.Provider>
       )}
@@ -257,12 +275,15 @@ function PlaybookGoalCard({
   canChange,
   busy,
   onChange,
+  onSeeAll,
 }: {
   playbook: PlaybookView;
   brandName: string | null;
   canChange: boolean;
   busy: boolean;
   onChange: (option: string) => void;
+  /** The three goals side by side again, to look or switch. */
+  onSeeAll: () => void;
 }) {
   const t = useTranslations('playbooks');
   const { option, next, complete, total } = playbook;
@@ -290,6 +311,15 @@ function PlaybookGoalCard({
             {t('page.day', { day: Math.min(playbook.day, 14) })}
           </p>
         )}
+        <button
+          type="button"
+          onClick={onSeeAll}
+          data-see-all-goals
+          className="inline-flex items-center gap-1 text-sm font-medium text-foreground/80 underline-offset-2 hover:text-foreground hover:underline"
+        >
+          {t('page.seeAllGoals')}
+          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </button>
         {canChange && (
           <div className="space-y-1.5 pt-2">
             <p className="text-xs text-muted-foreground">{t('page.changeGoal')}</p>

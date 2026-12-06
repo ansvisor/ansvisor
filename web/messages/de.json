@@ -23230,6 +23230,14 @@
       "default": "Unsere Empfehlung für den Start. Sobald die Suchdaten Ihrer Prompts vorliegen, empfehlen wir auf deren Basis."
     },
     "page": {
+      "seeAllGoals": "Alle Ziele ansehen",
+      "backToPlaybook": "Zurück zu meinem Playbook",
+      "inProgress": "Läuft",
+      "seeSteps": "Schritte dieses Ziels ansehen",
+      "hideSteps": "Schritte ausblenden",
+      "continueGoal": "Mit diesem Ziel weitermachen",
+      "switchToGoal": "Zu diesem Ziel wechseln",
+      "managersChange": "Ein Admin oder Manager kann das Ziel wechseln. Erledigte Schritte bleiben erhalten.",
       "subtitle": "Ihr 14-Tage-Fahrplan. Jeder Schritt wird anhand Ihrer Daten automatisch abgehakt.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

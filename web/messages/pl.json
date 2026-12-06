@@ -23214,6 +23214,14 @@
       "default": "Nasz wybór na start. Gdy pojawią się dane wyszukiwań dla Twoich promptów, będziemy polecać na ich podstawie."
     },
     "page": {
+      "seeAllGoals": "Zobacz wszystkie cele",
+      "backToPlaybook": "Wróć do mojego playbooka",
+      "inProgress": "W toku",
+      "seeSteps": "Zobacz kroki tego celu",
+      "hideSteps": "Ukryj kroki",
+      "continueGoal": "Kontynuuj ten cel",
+      "switchToGoal": "Przejdź na ten cel",
+      "managersChange": "Cel może zmienić admin lub manager. Wykonane kroki zostają.",
       "subtitle": "Twoja 14-dniowa mapa drogowa. Każdy krok odznacza się sam na podstawie Twoich danych.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

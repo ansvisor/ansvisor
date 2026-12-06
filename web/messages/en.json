@@ -22833,6 +22833,14 @@
       "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
     },
     "page": {
+      "seeAllGoals": "See all goals",
+      "backToPlaybook": "Back to my playbook",
+      "inProgress": "In progress",
+      "seeSteps": "See this goal’s steps",
+      "hideSteps": "Hide the steps",
+      "continueGoal": "Continue this goal",
+      "switchToGoal": "Switch to this goal",
+      "managersChange": "An admin or manager can switch the goal. The steps done are kept.",
       "subtitle": "Your 14-day road map. Each step ticks itself from your data.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

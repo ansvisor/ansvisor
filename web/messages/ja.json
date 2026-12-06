@@ -23219,6 +23219,14 @@
       "default": "まず選ぶならこちらがおすすめです。Promptsの検索データが集まったら、そのデータをもとにおすすめします。"
     },
     "page": {
+      "seeAllGoals": "すべての目標を見る",
+      "backToPlaybook": "自分のプレイブックに戻る",
+      "inProgress": "進行中",
+      "seeSteps": "この目標のステップを見る",
+      "hideSteps": "ステップを隠す",
+      "continueGoal": "この目標を続ける",
+      "switchToGoal": "この目標に切り替える",
+      "managersChange": "目標は管理者またはマネージャーが切り替えられます。完了したステップは保持されます。",
       "subtitle": "14日間のロードマップです。各ステップはデータをもとに自動でチェックされます。",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

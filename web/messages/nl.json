@@ -23220,6 +23220,14 @@
       "default": "Onze keuze om mee te beginnen. Zodra de zoekdata van uw prompts binnen is, adviseren we op basis daarvan."
     },
     "page": {
+      "seeAllGoals": "Alle doelen bekijken",
+      "backToPlaybook": "Terug naar mijn playbook",
+      "inProgress": "Bezig",
+      "seeSteps": "Stappen van dit doel bekijken",
+      "hideSteps": "Stappen verbergen",
+      "continueGoal": "Doorgaan met dit doel",
+      "switchToGoal": "Overstappen naar dit doel",
+      "managersChange": "Een admin of manager kan het doel wijzigen. Gedane stappen blijven behouden.",
       "subtitle": "Uw stappenplan van 14 dagen. Elke stap wordt vanzelf afgevinkt op basis van uw data.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
