@@ -11265,7 +11265,7 @@
       "headToHead": "直接対決",
       "lowSample": "{count, plural, other {サンプル数少 · 回答数 #件}}",
       "you": "自社",
-      "coverageSov": "カバレッジ {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · カバレッジ {coverage} · SoV {sov}",
       "scoreDetail": "{mentions}件の回答で言及 · {citations}件で引用 · 掲載順位係数 {factor}",
       "more": "他{count}件",
       "moreLabel": "{count, plural, other {他#件のブランドを表示}}",

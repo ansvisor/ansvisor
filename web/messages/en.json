@@ -10908,7 +10908,7 @@
       "headToHead": "Head-to-Head",
       "lowSample": "{count, plural, one {Low sample · # answer} other {Low sample · # answers}}",
       "you": "You",
-      "coverageSov": "Coverage {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} prompts · Coverage {coverage} · SoV {sov}",
       "scoreDetail": "Mentioned in {mentions} answers · cited in {citations} · position factor {factor}",
       "more": "{count} more",
       "moreLabel": "Show {count, plural, one {# more brand} other {# more brands}}",

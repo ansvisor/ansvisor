@@ -11270,7 +11270,7 @@
       "headToHead": "Cara a cara",
       "lowSample": "{count, plural, one {Muestra baja · # respuesta} other {Muestra baja · # respuestas}}",
       "you": "Usted",
-      "coverageSov": "Cobertura {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · Cobertura {coverage} · SoV {sov}",
       "scoreDetail": "Mención en {mentions} respuestas · cita en {citations} · factor de posición {factor}",
       "more": "{count} más",
       "moreLabel": "Mostrar {count, plural, one {# marca más} other {# marcas más}}",

@@ -11276,7 +11276,7 @@
       "headToHead": "Direkter Vergleich",
       "lowSample": "{count, plural, one {Geringe Stichprobengröße · # Antwort} other {Geringe Stichprobengröße · # Antworten}}",
       "you": "Sie",
-      "coverageSov": "Abdeckung {coverage} · SoV {sov}",
+      "coverageSov": "{visible}/{prompts} Prompts · Abdeckung {coverage} · SoV {sov}",
       "scoreDetail": "Erwähnt in {mentions} Antworten · zitiert in {citations} · Positionsfaktor {factor}",
       "more": "{count} weitere",
       "moreLabel": "{count, plural, one {# weitere Marke anzeigen} other {# weitere Marken anzeigen}}",

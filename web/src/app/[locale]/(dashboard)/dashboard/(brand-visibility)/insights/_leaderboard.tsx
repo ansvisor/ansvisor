@@ -24,7 +24,8 @@ import { arrowChange, TONE_TEXT } from './kpi-format';
  * The leaderboard (VIS-004), as in the v2 mockup: ranks 1 and 2, the brands
  * around yours and "Show all"; each brand's score, change, Coverage and share
  * of voice; and under your row, the gap to the brand ahead and the platform
- * where it leads you most.
+ * where it leads you most. Each brand's line counts the prompts it shows up
+ * in, mentioned or cited, out of the prompts with answers (20/200 prompts).
  */
 export function Leaderboard({
   brands,
@@ -146,6 +147,8 @@ export function Leaderboard({
                     </span>
                     <span className="block truncate text-xs tabular-nums text-muted-foreground">
                       {t('coverageSov', {
+                        visible: f.number(entry.visiblePrompts),
+                        prompts: f.number(entry.promptCount),
                         coverage: percent(coverage(entry.visiblePrompts, entry.promptCount)),
                         sov: percent(shares[line.index]),
                       })}
