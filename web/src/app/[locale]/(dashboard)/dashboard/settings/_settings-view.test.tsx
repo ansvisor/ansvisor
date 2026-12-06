@@ -57,6 +57,10 @@ vi.mock('@/components/providers/chat-agentic-provider', () => ({
   useChatAgentic: () => chatAgentic,
 }));
 vi.mock('@/lib/actions/organization', () => ({ updateAccountName: vi.fn() }));
+vi.mock('@/lib/actions/account', () => ({
+  getAccountDeletionKind: async () => 'alone',
+  deleteMyAccount: vi.fn(),
+}));
 let pendingRequests = 0;
 vi.mock('@/lib/actions/chat-access-requests', () => ({
   countPendingAccessRequests: async () => ({ ok: true, count: pendingRequests }),

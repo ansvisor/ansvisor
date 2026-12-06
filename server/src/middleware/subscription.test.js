@@ -243,7 +243,25 @@ describe('requireActiveSubscription', () => {
       expect(next, `${method} ${path}`).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(402);
     }
-    expect(DATA_REMOVAL).toHaveLength(1);
+    expect(DATA_REMOVAL).toHaveLength(2);
+  });
+
+  it('lets an organization off a plan delete its workspace and account, and nothing near it', async () => {
+    org = ended;
+    for (const path of ['/account/workspace', '/account/workspace/']) {
+      const { res, next } = await run({ method: 'DELETE', path });
+      expect(next, path).toHaveBeenCalledOnce();
+      expect(res.status).not.toHaveBeenCalled();
+    }
+    for (const [method, path] of [
+      ['POST', '/account/workspace'],
+      ['DELETE', '/account'],
+      ['DELETE', '/account/workspace/brands'],
+    ]) {
+      const { res, next } = await run({ method, path });
+      expect(next, `${method} ${path}`).not.toHaveBeenCalled();
+      expect(res.status).toHaveBeenCalledWith(402);
+    }
   });
 
   it('lets an organization off a plan, or never on one, open and hide the demo brand', async () => {

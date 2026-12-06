@@ -22,6 +22,7 @@ import { OrganizationSection } from '@/components/settings/organization-section'
 import { WhiteLabelSection } from '@/components/settings/white-label-section';
 import { MenuAccessSection } from '@/components/settings/menu-access-section';
 import { WorkAreasCard } from '@/components/settings/work-areas-card';
+import { DeleteAccountCard } from '@/components/settings/delete-account-card';
 import { LanguageTimeSection } from '@/components/settings/language-time-section';
 import { AppearanceSection } from '@/components/settings/appearance-section';
 import { BrandsSection, type BrandsSectionData } from '@/components/settings/brands-section';
@@ -349,6 +350,9 @@ export function SettingsView({
               <WorkAreasCard />
             </div>
           )}
+
+          {/* Delete account, last on the page (owner decisions, 2026-12-07). */}
+          {active === 'account' && email && <DeleteAccountCard email={email} />}
 
           {/* The person's time zone and screens' language, each saved as it is picked. */}
           {active === 'language' && <LanguageTimeSection />}
