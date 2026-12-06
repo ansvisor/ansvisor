@@ -68,19 +68,19 @@ function kpiCell(label, value, change, signedIn, { changeText = null, note = nul
   const changeHtml =
     change === null
       ? ''
-      : `<div style="font-size:12px;color:${roundedChange >= 0 ? '#059669' : '#dc2626'};">${escapeHtml(roundedChange >= 0 ? '▲' : '▼')} ${escapeHtml(changeText ? changeText(signedIn(roundedChange)) : signedIn(roundedChange))}</div>`;
+      : `<div style="font-size:12px;color:${roundedChange >= 0 ? '#067647' : '#B42318'};">${escapeHtml(roundedChange >= 0 ? '▲' : '▼')} ${escapeHtml(changeText ? changeText(signedIn(roundedChange)) : signedIn(roundedChange))}</div>`;
   const noteHtml = note
-    ? `<div style="font-size:11px;color:#6b7280;">${escapeHtml(note)}</div>`
+    ? `<div style="font-size:11px;color:#6E685E;">${escapeHtml(note)}</div>`
     : '';
-  return `<td style="padding:12px 16px;border:1px solid #e5e7eb;border-radius:8px;text-align:center;">
-    <div style="font-size:12px;color:#6b7280;text-transform:uppercase;letter-spacing:0.04em;">${escapeHtml(label)}</div>
-    <div style="font-size:22px;font-weight:600;color:#111827;">${escapeHtml(value)}</div>
+  return `<td style="padding:12px 16px;border:1px solid #EBE6DE;border-radius:8px;text-align:center;">
+    <div style="font-size:12px;color:#6E685E;text-transform:uppercase;letter-spacing:0.04em;">${escapeHtml(label)}</div>
+    <div style="font-size:22px;font-weight:600;color:#1C1A17;">${escapeHtml(value)}</div>
     ${changeHtml}${noteHtml}
   </td>`;
 }
 
 function listItem(text) {
-  return `<li style="margin:0 0 8px 0;color:#374151;font-size:14px;line-height:1.5;">${text}</li>`;
+  return `<li style="margin:0 0 8px 0;color:#464442;font-size:14px;line-height:1.5;">${text}</li>`;
 }
 
 const strong = (text) => `<strong>${escapeHtml(text)}</strong>`;
@@ -88,7 +88,7 @@ const strong = (text) => `<strong>${escapeHtml(text)}</strong>`;
 function highlightLine(h, t, { format, signedIn }) {
   switch (h.type) {
     case 'first_citation': {
-      const link = `<a href="${escapeHtml(h.url)}" style="color:#2563eb;">${escapeHtml(h.label || h.url)}</a>`;
+      const link = `<a href="${escapeHtml(h.url)}" style="color:#1C1A17;">${escapeHtml(h.label || h.url)}</a>`;
       return listItem(
         h.promptText
           ? t('pulse.highlight.firstCitationPrompt', { link, prompt: escapeHtml(h.promptText) })
@@ -189,14 +189,14 @@ export function renderPulseEmail({
     .join('');
 
   const degradedNote = degradedPlatforms.length
-    ? `<p style="font-size:12px;color:#92400e;background:#fef3c7;border-radius:6px;padding:8px 12px;">
+    ? `<p style="font-size:12px;color:#B54708;background:#FFFAEB;border-radius:6px;padding:8px 12px;">
         ${escapeHtml(t('pulse.degraded', { platforms: degradedPlatforms.map(platformLabel).join(', '), count: degradedPlatforms.length }))}
       </p>`
     : '';
 
   const html = `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;">
-  <h1 style="font-size:18px;color:#111827;margin:0 0 4px 0;">${t('pulse.heading', { title, brand: escapeHtml(brandName) })}</h1>
-  <p style="font-size:13px;color:#6b7280;margin:0 0 20px 0;">${t('pulse.intro', { window: windowLabel })}</p>
+  <h1 style="font-size:18px;color:#1C1A17;margin:0 0 4px 0;">${t('pulse.heading', { title, brand: escapeHtml(brandName) })}</h1>
+  <p style="font-size:13px;color:#6E685E;margin:0 0 20px 0;">${t('pulse.intro', { window: windowLabel })}</p>
 
   <table role="presentation" cellspacing="8" style="border-collapse:separate;width:100%;margin-bottom:8px;">
     <tr>
@@ -219,25 +219,25 @@ export function renderPulseEmail({
 
   ${
     highlightItems
-      ? `<h2 style="font-size:14px;color:#059669;margin:20px 0 8px 0;">${t('pulse.highlights')}</h2>
+      ? `<h2 style="font-size:14px;color:#067647;margin:20px 0 8px 0;">${t('pulse.highlights')}</h2>
          <ul style="margin:0;padding-left:20px;">${highlightItems}</ul>`
       : ''
   }
 
   ${
     warningItems
-      ? `<h2 style="font-size:14px;color:#dc2626;margin:20px 0 8px 0;">${t('pulse.warnings')}</h2>
+      ? `<h2 style="font-size:14px;color:#B42318;margin:20px 0 8px 0;">${t('pulse.warnings')}</h2>
          <ul style="margin:0;padding-left:20px;">${warningItems}</ul>`
       : ''
   }
 
   <div style="margin:28px 0;">
-    <a href="${escapeHtml(tagAppLink(insightsUrl))}" style="background:#111827;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${t('pulse.button')}</a>
+    <a href="${escapeHtml(tagAppLink(insightsUrl))}" style="background:#1C1A17;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-size:14px;display:inline-block;">${t('pulse.button')}</a>
   </div>
 
-  <p style="font-size:12px;color:#9ca3af;border-top:1px solid #e5e7eb;padding-top:16px;">
+  <p style="font-size:12px;color:#6E685E;border-top:1px solid #EBE6DE;padding-top:16px;">
     ${t('pulse.footer', { brand: escapeHtml(brandName) })}
-    <a href="${escapeHtml(tagAppLink(settingsUrl))}" style="color:#6b7280;">${t('pulse.manage')}</a>
+    <a href="${escapeHtml(tagAppLink(settingsUrl))}" style="color:#6E685E;">${t('pulse.manage')}</a>
   </p>
 </div>`;
 
