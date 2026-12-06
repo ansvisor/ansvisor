@@ -26,7 +26,7 @@ function SignUpView({
 
   return (
     <>
-      {/* Before the page: a new person starts on the dark theme, for a while (config/theme.ts). */}
+      {/* Before the page: a new person starts on the light theme (config/theme.ts). */}
       <NewUserTheme />
       <AuthShell
         title={t('signUpTitle')}

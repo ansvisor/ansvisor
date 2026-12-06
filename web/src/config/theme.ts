@@ -1,12 +1,11 @@
 /**
- * The theme a browser with no theme yet starts on, on Ansvisor Cloud: dark,
- * for a while (owner decision 2026-11-10). NewUserTheme gives it on the
- * sign-up, sign-in and password pages and in onboarding, the pages a new
- * person sees first. A browser with a theme keeps it. Someone who already
- * uses Ansvisor keeps light: see EXISTING_USER_THEME. Set to null to stop:
- * people who already started on dark keep it until they switch.
+ * The theme a browser with no theme yet starts on, on Ansvisor Cloud: light
+ * (owner decision 2026-12-06; dark from 2026-11-10 until then). NewUserTheme
+ * gives it on the sign-up, sign-in and password pages and in onboarding, the
+ * pages a new person sees first. A browser with a theme keeps it. Set to null
+ * to stop: the ThemeProvider's default (light) then applies.
  */
-export const NEW_USER_THEME: 'dark' | 'light' | null = 'dark';
+export const NEW_USER_THEME: 'dark' | 'light' | null = 'light';
 
 /**
  * The theme KeepCurrentTheme saves, on Ansvisor Cloud, in a browser with no
@@ -27,3 +26,15 @@ export const EXISTING_USER_THEME: 'light' | null = 'light';
 
 /** Where next-themes keeps a browser's theme (its default storage key). */
 export const THEME_STORAGE_KEY = 'theme';
+
+/**
+ * Every browser on Ansvisor Cloud is switched to light once (owner decision
+ * 2026-12-06: light reads better, and not everyone is used to dark). LightOnce
+ * does it the first time a browser opens any page after this shipped, and
+ * marks the browser so it never happens again: a theme picked afterwards
+ * stays. Change the id to switch everyone once more; null stops it.
+ */
+export const LIGHT_ONCE_ID: string | null = '2026-12-06';
+
+/** Where LightOnce marks a browser it already switched. */
+export const LIGHT_ONCE_STORAGE_KEY = 'theme-light-once';

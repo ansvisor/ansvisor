@@ -12,7 +12,7 @@ import { newUserThemeScript } from '@/components/theme/new-user-theme';
  * the agent animation behind. Forgot and reset password (options D and E, 2026-11-10) keep the
  * logo above a card, and the consent page the logo in the header, with
  * nothing behind them. On Ansvisor Cloud, sign-up, log-in and the password
- * pages start a browser with no theme yet on dark.
+ * pages start a browser with no theme yet on light (NEW_USER_THEME).
  */
 
 vi.mock('next/image', () => ({
@@ -312,8 +312,8 @@ describe('the other pages in the auth frame', () => {
   });
 });
 
-describe('a browser with no theme yet starts on dark (config/theme.ts)', () => {
-  const script = `<script>${newUserThemeScript('dark', 'theme')}</script>`;
+describe('a browser with no theme yet starts on light (config/theme.ts)', () => {
+  const script = `<script>${newUserThemeScript('light', 'theme')}</script>`;
   const pages = [
     ['sign-up', async () => html(await SignUpPage())],
     ['log-in', async () => html(await SignInPage({ searchParams: Promise.resolve({}) }))],

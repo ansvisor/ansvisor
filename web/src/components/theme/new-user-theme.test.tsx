@@ -4,9 +4,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
- * A new person starts on the dark theme (owner decision 2026-11-10); a
- * browser that already has a theme keeps it, so no one who uses Ansvisor
- * today changes.
+ * A browser with no theme starts on NEW_USER_THEME: light since 2026-12-06
+ * (dark from 2026-11-10). The script and the effect are tested with dark,
+ * where a change shows against the light default; a browser that already
+ * has a theme keeps it.
  */
 
 const theme = vi.hoisted(() => ({ setTheme: vi.fn() }));
@@ -60,16 +61,16 @@ describe('the script, before the page paints', () => {
   });
 
   it('is what the page carries on Ansvisor Cloud, and nothing self-hosted', () => {
-    expect(renderToStaticMarkup(<NewUserTheme />)).toContain(newUserThemeScript('dark', 'theme'));
+    expect(renderToStaticMarkup(<NewUserTheme />)).toContain(newUserThemeScript('light', 'theme'));
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'false');
     expect(renderToStaticMarkup(<NewUserTheme />)).toBe('');
   });
 });
 
 describe('a page reached in the app', () => {
-  it('switches a browser with no theme to dark', () => {
+  it('switches a browser with no theme to light', () => {
     act(() => root.render(<NewUserTheme />));
-    expect(theme.setTheme).toHaveBeenCalledWith('dark');
+    expect(theme.setTheme).toHaveBeenCalledWith('light');
   });
 
   it('keeps a theme the browser already has', () => {
