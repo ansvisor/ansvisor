@@ -58,7 +58,7 @@ export function ChatFindingContext({
       <div>
         <p className="text-xs font-medium text-muted-foreground">{t('source')}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
-          <span>{t('sourceValue')}</span>
+          <span>{payload.source === 'manual' ? t('sourceManual') : t('sourceValue')}</span>
           {chatHref && (
             <Link
               href={chatHref}

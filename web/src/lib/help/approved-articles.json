@@ -37,6 +37,10 @@
         "closed this week",
         "refreshed this week",
         "deleted actions",
+        "new action",
+        "add an action",
+        "manual action",
+        "added by hand",
         "missing actions",
         "start here",
         "open actions",
@@ -58,7 +62,7 @@
         "oldest first"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -103,6 +107,10 @@
         {
           "heading": "Status, dismiss and delete",
           "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day."
+        },
+        {
+          "heading": "Add an action yourself",
+          "text": "Admins and managers can add work of their own with **New action**, at the right of the tabs. Only the title is needed. You can also add why, a category, a priority, tasks, an assignee and a due date.\n\nThe priority you pick sets its Priority Score: Low 30, Medium 60, High 80, Critical 92. The score stays the same every night, since a hand-made action has no signals to score.\n\nUnder **About**, add the prompts or pages it's about. Ansvisor then reads where they stand now and measures the result once the action is done. Without them, it is a to-do you track here.\n\nThe action shows **Added by hand** in the list, and History says who added it."
         },
         {
           "heading": "Stale actions",

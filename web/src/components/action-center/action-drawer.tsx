@@ -1093,7 +1093,9 @@ export function ActionDrawer({
                               : action.kind === 'shopping_links'
                                 ? t('drawer.noSignalsShoppingLinks')
                                 : action.kind === 'chat_finding'
-                                  ? t('drawer.noSignalsChat')
+                                  ? action.payload?.source === 'manual'
+                                    ? t('drawer.noSignalsManual')
+                                    : t('drawer.noSignalsChat')
                                   : action.kind === 'business_hub_setup'
                                     ? t('drawer.noSignalsBusinessHub')
                                     : action.kind === 'business_hub_numbers'

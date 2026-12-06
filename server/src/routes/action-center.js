@@ -30,6 +30,7 @@ import {
   sendChatAction,
 } from '../lib/action-center/from-chat.js';
 import { runTaskCheck } from '../lib/action-center/task-checks.js';
+import { createManualAction, manualActionSchema } from '../lib/action-center/from-manual.js';
 import { readToday } from '../lib/action-center/today.js';
 import { taskCheckLimiter } from '../middleware/rate-limiter.js';
 
@@ -231,6 +232,37 @@ router.delete('/actions/:id', async (req, res) => {
     return res.status(error.status || 500).json({
       error: error.status ? error.message : 'Failed to delete the action.',
       code: error.status ? error.code : undefined,
+    });
+  }
+});
+
+/**
+ * POST /api/action-center/actions
+ * Body: { brandId, title, why?, category, priority, tasks?, promptIds?, pages?,
+ *   assigneeId?, dueDate?, idempotencyKey }
+ *
+ * New action from the Actions list (from-manual.js): admins and managers, as
+ * Delete is. The same idempotency key again returns what it made.
+ */
+router.post('/actions', async (req, res) => {
+  const parsed = manualActionSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    return res
+      .status(400)
+      .json({ error: 'Invalid request', details: parsed.error.message, code: 'invalid' });
+  }
+  try {
+    const { brandId, ...opts } = parsed.data;
+    await assertBrandAccess(brandId, req.user.id);
+    await assertRole(req.user.id, MANAGER_ROLES, 'Only admins and managers can add actions.');
+    const result = await createManualAction(brandId, { ...opts, userId: req.user.id });
+    return res.status(result.created ? 201 : 200).json(result);
+  } catch (error) {
+    const status = error.status || 500;
+    if (status >= 500) req.log.error({ err: error }, 'manual action error');
+    return res.status(status).json({
+      error: status >= 500 ? 'Failed to add the action.' : error.message,
+      ...(error.code ? { code: error.code } : {}),
     });
   }
 });

@@ -62,7 +62,7 @@ export const MAX_CHAT_ENTITIES = 20;
 export const BASELINE_DAYS = 14;
 /** Prompts whose state per platform the baseline keeps. */
 const BASELINE_PLATFORM_PROMPTS = 5;
-const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
+export const KPI_KEYS = ['ai_visibility', 'citations', 'mentions'];
 const ACTIVE = ['new', 'in_progress', 'on_hold'];
 const DAY_MS = 86_400_000;
 /** New actions a brand gets a day; every one counts, sent or raised (generate.js). */
@@ -284,7 +284,7 @@ export function coverage(keys, action, dedupKey) {
 }
 
 /** The brand's own hosts: its domains without scheme or www. */
-async function brandHosts(brandId) {
+export async function brandHosts(brandId) {
   const { data, error } = await supabaseAdmin
     .from('brand_domains')
     .select('domain, is_primary, created_at')
@@ -386,7 +386,7 @@ export async function findCoveringActions(brandId, entities, { category } = {}) 
 // ─── Creating ───────────────────────────────────────────────────────────────
 
 /** The brand's prompts among the ids: their texts, in the ids' order. */
-async function brandPrompts(brandId, promptIds) {
+export async function brandPrompts(brandId, promptIds) {
   if (!promptIds.length) return [];
   const { data: sets, error: setsError } = await supabaseAdmin
     .from('prompt_sets')
@@ -428,7 +428,7 @@ export function baselineWindow(now, days = BASELINE_DAYS) {
  * per named platform, as read now. A read that fails leaves its part null:
  * the action is never refused for its baseline.
  */
-async function readBaseline(brandId, { promptIds, pages, platforms }, now) {
+export async function readBaseline(brandId, { promptIds, pages, platforms }, now) {
   const window = baselineWindow(now);
   let metrics = null;
   try {

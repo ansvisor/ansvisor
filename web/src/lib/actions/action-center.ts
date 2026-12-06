@@ -473,6 +473,51 @@ export async function deleteAction(actionId: string): Promise<void> {
   }
 }
 
+/** What the New action form sends (server from-manual.js). */
+export type NewActionInput = {
+  brandId: string;
+  title: string;
+  why?: string;
+  category: ActionCategory;
+  priority: 'low' | 'medium' | 'high' | 'critical';
+  tasks: string[];
+  promptIds: string[];
+  pages: string[];
+  assigneeId: string | null;
+  dueDate: string | null;
+  /** One per form opening: a retried send finds the action it made. */
+  idempotencyKey: string;
+};
+
+/**
+ * New action from the Actions list (owner's mockup, 7 Dec 2026): admins and
+ * managers add work of their own, shaped as Chat's findings with source
+ * `manual`, at the level they picked. Returns its number.
+ */
+export async function createAction(
+  input: NewActionInput,
+): Promise<{ actionId: string; actionNo: number }> {
+  await assertWritable({ brandId: input.brandId });
+  const supabase = await createClient();
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
+
+  const res = await fetch(`${API_BASE_URL}/api/action-center/actions`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(input),
+    cache: 'no-store',
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Server error: ${res.status}`);
+  return { actionId: body.actionId, actionNo: body.actionNo };
+}
+
 /**
  * Assign an action, or clear its assignee. The assignee must be someone who
  * can see the brand (BRAND-ACCESS §3.1): a teammate it wasn't shared with,

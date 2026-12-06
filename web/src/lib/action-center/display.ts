@@ -512,6 +512,11 @@ const PERSON_SENT_KINDS: string[] = [
   'business_hub_numbers',
 ];
 
+/** An action a person added from the Actions list's New action (server from-manual.js). */
+export function isManualAction(action: { kind: string; payload?: Record<string, unknown> | null }) {
+  return action.kind === 'chat_finding' && action.payload?.source === 'manual';
+}
+
 /** Compact evidence chips under the title: signal count plus the kind's own
  *  count (pages, prompts, competitors). */
 export function actionContextTags(action: ActionItem, t: Translator): string[] {
@@ -525,6 +530,8 @@ export function actionContextTags(action: ActionItem, t: Translator): string[] {
     : action.signalCount === 0 && OPEN_ACTION_STATUSES.includes(action.status)
       ? [t('tags.signalResolved')]
       : [t('tags.signals', { count: action.signalCount })];
+  // Added from the Actions list's New action, in the person's own words.
+  if (isManualAction(action)) tags.push(t('tags.manual'));
   const count = num(action.payload ?? {}, 'targetCount');
   const entity = str(action.payload ?? {}, 'targetEntity');
   if (count > 0 && entity) tags.push(t(`tags.${entity}`, { count }));

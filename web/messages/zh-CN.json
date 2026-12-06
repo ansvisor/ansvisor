@@ -480,7 +480,8 @@
       "requestIntegrations": "请求集成需要订阅方案",
       "changeChatSettings": "更改 Chat 设置需要订阅方案",
       "changeTags": "更改标签需要订阅方案",
-      "removeTags": "移除标签需要订阅方案"
+      "removeTags": "移除标签需要订阅方案",
+      "addActions": "添加操作需要订阅方案"
     },
     "plans": {
       "perMonthBilledYearly": "每月 {price}，按年计费",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, other {# 个主题}}",
         "platforms": "{count, plural, other {# 个平台}}",
         "regions": "{count, plural, other {# 个地区}}",
-        "competitors": "{count, plural, other {# 个竞品}}"
+        "competitors": "{count, plural, other {# 个竞品}}",
+        "manual": "手动添加"
       },
       "removed": {
         "note": "（自创建此行动以来已移除 {items} 项）",
@@ -2739,7 +2741,7 @@
         "setNewDate": "设置新日期",
         "statusLabel": "状态",
         "events": {
-          "created": "{source, select, chat {操作创建自聊天} ads {操作创建自广告} other {操作已创建}}",
+          "created": "{source, select, chat {操作创建自聊天} ads {操作创建自广告} manual {手动添加了操作} other {操作已创建}}",
           "evidence_attached": "已从聊天中添加发现：“{finding}”",
           "evidence_withdrawn": "已撤销从聊天中添加的发现：“{finding}”",
           "file_attached": "已从聊天附加到 {task}{title}：“{file}”",
@@ -3021,7 +3023,8 @@
           "prompts": "{count, plural, other {# 个 Prompt}}",
           "pages": "{count, plural, other {# 个页面}}",
           "competitors": "{count, plural, other {# 个竞品}}",
-          "platforms": "平台"
+          "platforms": "平台",
+          "sourceManual": "手动添加"
         },
         "topicOpportunity": {
           "source": "来源",
@@ -3138,7 +3141,8 @@
           "rangeAll": "全部时间",
           "pages": "发送时的页面",
           "figures": "{citations, plural, other {# 次引用}} · {sessions, plural, other {# 次会话}} · {aiVisits, plural, other {# 次 AI 访问}}"
-        }
+        },
+        "noSignalsManual": "此操作为手动添加，因此没有检测信号。其依据是你在概览标签页中填写的内容，以及之后添加到历史记录中的内容。"
       },
       "runAgent": {
         "button": "运行智能体",
@@ -3209,6 +3213,35 @@
         "also": "此处也建议执行",
         "alsoLine": "{name} · 占 AI 搜索量的 {share, number, percent}",
         "alsoGuideLine": "{name}（配合 {page}）：您目前尚无引导买家前往“{category}”类目的页面。建议将其链接至该页面及该类目的畅销商品。"
+      },
+      "newAction": {
+        "button": "新建操作",
+        "title": "新建操作",
+        "description": "你想在这里跟踪的工作，与 Ansvisor 发现的操作放在一起。",
+        "titleLabel": "标题",
+        "titlePlaceholder": "例如：发布价格对比页面",
+        "why": "原因",
+        "optional": "可选",
+        "whyPlaceholder": "用一句话说明用途",
+        "category": "类别",
+        "priority": "优先级",
+        "tasks": "任务",
+        "taskPlaceholder": "输入任务后按 Enter",
+        "addTask": "添加",
+        "remove": "移除 {label}",
+        "about": "关于",
+        "aboutHint": "关联的提示词或页面可让 Ansvisor 在完成后衡量结果。",
+        "promptsSearch": "搜索你的提示词…",
+        "noPrompts": "没有匹配的提示词。",
+        "pagePlaceholder": "输入页面 URL 或路径后按 Enter",
+        "assignee": "负责人",
+        "unassigned": "未分配",
+        "dueDate": "截止日期",
+        "cancel": "取消",
+        "create": "创建操作",
+        "created": "已添加 AC-{number}",
+        "failed": "无法添加操作，请重试。",
+        "manualNote": "显示为“手动添加”"
       }
     },
     "gettingStarted": {

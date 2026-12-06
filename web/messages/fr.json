@@ -480,7 +480,8 @@
       "requestIntegrations": "Demander une intégration nécessite un forfait",
       "changeChatSettings": "La modification des paramètres du Chat nécessite un forfait",
       "changeTags": "La modification des tags nécessite un forfait",
-      "removeTags": "La suppression des tags nécessite un forfait"
+      "removeTags": "La suppression des tags nécessite un forfait",
+      "addActions": "Ajouter des actions nécessite un forfait"
     },
     "plans": {
       "perMonthBilledYearly": "{price} par mois, facturé annuellement",
@@ -2330,7 +2331,8 @@
         "topics": "{count, plural, one {# sujet} other {# sujets}}",
         "platforms": "{count, plural, one {# plateforme} other {# plateformes}}",
         "regions": "{count, plural, one {# région} other {# régions}}",
-        "competitors": "{count, plural, one {# concurrent} other {# concurrents}}"
+        "competitors": "{count, plural, one {# concurrent} other {# concurrents}}",
+        "manual": "Ajoutée à la main"
       },
       "removed": {
         "note": "({items} supprimés depuis la création de cette action)",
@@ -2739,7 +2741,7 @@
         "setNewDate": "Définir une nouvelle date",
         "statusLabel": "Statut",
         "events": {
-          "created": "{source, select, chat {Action créée depuis le Chat} ads {Action créée depuis Ads} other {Action créée}}",
+          "created": "{source, select, chat {Action créée depuis le Chat} ads {Action créée depuis Ads} manual {Action ajoutée à la main} other {Action créée}}",
           "evidence_attached": "Constat ajouté depuis le Chat : « {finding} »",
           "evidence_withdrawn": "Constat issu du Chat retiré avec Annuler : « {finding} »",
           "file_attached": "Ajouté en pièce jointe depuis le Chat à {task}{title} : « {file} »",
@@ -3021,7 +3023,8 @@
           "prompts": "{count, plural, one {# prompt} other {# prompts}}",
           "pages": "{count, plural, one {# page} other {# pages}}",
           "competitors": "{count, plural, one {# concurrent} other {# concurrents}}",
-          "platforms": "Plateformes"
+          "platforms": "Plateformes",
+          "sourceManual": "Ajoutée à la main"
         },
         "topicOpportunity": {
           "source": "Source",
@@ -3138,7 +3141,8 @@
           "rangeAll": "Depuis le début",
           "pages": "Pages lors de l'envoi",
           "figures": "{citations, plural, one {# citation} other {# citations}} · {sessions, plural, one {# session} other {# sessions}} · {aiVisits, plural, one {# visite IA} other {# visites IA}}"
-        }
+        },
+        "noSignalsManual": "Cette action a été ajoutée à la main : elle n'a donc pas de signaux de détection. Ses preuves sont ce que vous avez écrit dans l'onglet Vue d'ensemble, et tout ce qui est ajouté ensuite dans l'Historique."
       },
       "runAgent": {
         "button": "Exécuter l'agent",
@@ -3209,6 +3213,35 @@
         "also": "Également utile à faire ici",
         "alsoLine": "{name} · {share, number, percent} des recherches IA",
         "alsoGuideLine": "{name} à côté de {page} : aucune de vos pages ne guide encore les acheteurs vers votre catégorie {category}. Liez-la à cette page et aux meilleures ventes de la catégorie."
+      },
+      "newAction": {
+        "button": "Nouvelle action",
+        "title": "Nouvelle action",
+        "description": "Un travail à suivre ici, à côté des actions trouvées par Ansvisor.",
+        "titleLabel": "Titre",
+        "titlePlaceholder": "ex. Publier la page de comparaison des prix",
+        "why": "Pourquoi",
+        "optional": "facultatif",
+        "whyPlaceholder": "À quoi elle sert, en une phrase",
+        "category": "Catégorie",
+        "priority": "Priorité",
+        "tasks": "Tâches",
+        "taskPlaceholder": "Saisissez une tâche et appuyez sur Entrée",
+        "addTask": "Ajouter",
+        "remove": "Retirer {label}",
+        "about": "Sujet",
+        "aboutHint": "Les prompts ou pages concernés permettent à Ansvisor de mesurer le résultat une fois terminé.",
+        "promptsSearch": "Rechercher dans vos prompts…",
+        "noPrompts": "Aucun prompt ne correspond.",
+        "pagePlaceholder": "Saisissez l'URL ou le chemin d'une page et appuyez sur Entrée",
+        "assignee": "Responsable",
+        "unassigned": "Non attribuée",
+        "dueDate": "Échéance",
+        "cancel": "Annuler",
+        "create": "Créer l'action",
+        "created": "AC-{number} ajoutée",
+        "failed": "Impossible d'ajouter l'action. Réessayez.",
+        "manualNote": "Affichée comme « Ajoutée à la main »"
       }
     },
     "gettingStarted": {

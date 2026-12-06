@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { AlertCircle, Download, ListChecks, Loader2, Search, X } from 'lucide-react';
+import { AlertCircle, Download, ListChecks, Loader2, Plus, Search, X } from 'lucide-react';
 import { useBrandStore } from '@/stores/use-brand-store';
 import { useAuthStore } from '@/stores/use-auth-store';
 import { useChatPageContext } from '@/components/chat/panel/chat-panel-context';
@@ -79,6 +79,8 @@ import {
 } from '@/components/action-center/actions-summary';
 import { ActionCenterHeader } from '@/components/action-center/action-center-header';
 import { HeaderIconAction } from '@/components/layout/header-icon-action';
+import { NewActionSheet } from '@/components/action-center/new-action-sheet';
+import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -211,6 +213,11 @@ function ActionsContent({ brand }: { brand: Brand }) {
   const [search, setSearch] = useState('');
   const [isExporting, setIsExporting] = useState(false);
   const { canManage } = useUserRole();
+  // New action (admins and managers): its side panel, and the upgrade dialog
+  // instead on a read-only workspace.
+  const [adding, setAdding] = useState(false);
+  const { guard } = useUpgradeGate();
+  const tReadOnly = useTranslations('readOnly.actions');
   // Rows with a menu change in flight.
   const [busyIds, setBusyIds] = useState<Set<string>>(() => new Set());
   // False once this brand's view is gone, so an export still reading doesn't
@@ -598,12 +605,45 @@ function ActionsContent({ brand }: { brand: Brand }) {
   };
 
   // Header and tabs above every state of the page; `actions` at the tabs' right.
+  // ＋ New action, after the tab's other actions, on every state of the list.
+  const newActionButton = canManage ? (
+    <Button
+      type="button"
+      size="sm"
+      className="ms-1 gap-1.5"
+      data-action="actions.newAction"
+      onClick={guard(() => setAdding(true), { action: tReadOnly('addActions') })}
+    >
+      <Plus className="h-4 w-4" />
+      {t('newAction.button')}
+    </Button>
+  ) : null;
   const frame = (body: React.ReactNode, actions?: React.ReactNode) => (
     <div className="space-y-6">
       <ActionsHeader />
-      <ActionCenterTabs actions={actions} />
+      <ActionCenterTabs
+        actions={
+          actions || newActionButton ? (
+            <>
+              {actions}
+              {newActionButton}
+            </>
+          ) : undefined
+        }
+      />
       {body}
       {startNow.confirm}
+      {canManage && (
+        <NewActionSheet
+          open={adding}
+          onOpenChange={setAdding}
+          brandId={brand.id}
+          members={members}
+          onCreated={({ actionId }) => {
+            void load().then(() => selectAction(actionId));
+          }}
+        />
+      )}
     </div>
   );
 
