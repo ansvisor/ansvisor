@@ -23176,6 +23176,14 @@
       "default": "Nossa escolha para começar. Quando os dados de busca dos seus prompts chegarem, recomendaremos com base neles."
     },
     "page": {
+      "seeAllGoals": "Ver todas as metas",
+      "backToPlaybook": "Voltar ao meu playbook",
+      "inProgress": "Em andamento",
+      "seeSteps": "Ver as etapas desta meta",
+      "hideSteps": "Ocultar as etapas",
+      "continueGoal": "Continuar com esta meta",
+      "switchToGoal": "Mudar para esta meta",
+      "managersChange": "Um admin ou gerente pode mudar a meta. As etapas feitas são mantidas.",
       "subtitle": "Seu roteiro de 14 dias. Cada passo é marcado sozinho a partir dos seus dados.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

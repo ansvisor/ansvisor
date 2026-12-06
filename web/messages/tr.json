@@ -23166,6 +23166,14 @@
       "default": "Başlamak için seçimimiz. Prompt’larınızın arama verisi geldikten sonra öneriyi buna göre yaparız."
     },
     "page": {
+      "seeAllGoals": "Tüm hedefleri gör",
+      "backToPlaybook": "Playbook’uma dön",
+      "inProgress": "Devam ediyor",
+      "seeSteps": "Bu hedefin adımlarını gör",
+      "hideSteps": "Adımları gizle",
+      "continueGoal": "Bu hedefle devam et",
+      "switchToGoal": "Bu hedefe geç",
+      "managersChange": "Hedefi bir Admin veya Yönetici değiştirebilir. Tamamlanan adımlar korunur.",
       "subtitle": "14 günlük yol haritanız. Her adım verilerinizden kendiliğinden işaretlenir.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

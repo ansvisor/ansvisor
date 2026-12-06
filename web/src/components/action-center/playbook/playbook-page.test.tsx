@@ -421,6 +421,56 @@ describe('PlaybookPage', () => {
     expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");
   });
 
+  it('lists any goal’s steps, phase by phase, without starting it (owner, 6 Dec 2026)', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook());
+    await render();
+    expect(q('[data-option-steps]')).toBeNull();
+    const see = q('[data-see-steps="shelf"]')!;
+    expect(see.textContent).toBe('See this goal’s steps');
+    await click(see);
+    const list = q('[data-option-steps="shelf"]')!;
+    expect(list.textContent).toContain('3 · First wins');
+    expect(list.textContent).toContain('Rework five product pages for AI');
+    expect(see.getAttribute('aria-expanded')).toBe('true');
+    expect(actions.startPlaybook).not.toHaveBeenCalled();
+    await click(see);
+    expect(q('[data-option-steps]')).toBeNull();
+  });
+
+  it('opens the three goals again from a started playbook, then back or to another', async () => {
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(q('[data-see-all-goals]'));
+    expect(q('[data-playbook-chooser="browse"]')).not.toBeNull();
+    expect(q('#playbook-goal-title')).toBeNull();
+    expect(q('[data-playbook-phases]')).toBeNull();
+    // The goal in progress says so and leads back; the others switch, the steps done kept.
+    expect(q('[data-option="shelf"] [data-in-progress]')?.textContent).toBe('In progress');
+    expect(q('[data-start="shelf"]')).toBeNull();
+    expect(q('[data-start="rival"]')?.textContent).toBe('Switch to this goal');
+    expect(container.textContent).toContain("The steps you've done are kept.");
+    await click(q('[data-back="shelf"]'));
+    expect(q('#playbook-goal-title')).not.toBeNull();
+    expect(q('[data-playbook-phases]')).not.toBeNull();
+    await click(q('[data-see-all-goals]'));
+    await click(q('[data-playbook-back]'));
+    expect(q('#playbook-goal-title')).not.toBeNull();
+    await click(q('[data-see-all-goals]'));
+    await click(q('[data-start="rival"]'));
+    expect(actions.startPlaybook).toHaveBeenCalledWith('b1', 'rival');
+    expect(toast.success).toHaveBeenCalledWith("Goal changed. The steps you've done are kept.");
+  });
+
+  it('lets other members look at the goals again, with no switch', async () => {
+    canManage = false;
+    actions.getPlaybook.mockResolvedValue(playbook(record('shelf')));
+    await render();
+    await click(q('[data-see-all-goals]'));
+    expect(q('[data-start]')).toBeNull();
+    expect(q('[data-back="shelf"]')).not.toBeNull();
+    expect(container.textContent).toContain('An admin or manager can switch the goal.');
+  });
+
   it('lets other members follow the steps, with no start, goal change or skip', async () => {
     canManage = false;
     actions.getPlaybook.mockResolvedValue(playbook());

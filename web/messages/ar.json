@@ -23156,6 +23156,14 @@
       "default": "اختيارنا للبدء. عندما تصل بيانات بحث Prompts الخاصة بك، سنوصي بناءً عليها."
     },
     "page": {
+      "seeAllGoals": "عرض كل الأهداف",
+      "backToPlaybook": "العودة إلى الـ playbook الخاص بي",
+      "inProgress": "قيد التنفيذ",
+      "seeSteps": "عرض خطوات هذا الهدف",
+      "hideSteps": "إخفاء الخطوات",
+      "continueGoal": "متابعة هذا الهدف",
+      "switchToGoal": "التبديل إلى هذا الهدف",
+      "managersChange": "يمكن للمسؤول أو المدير تغيير الهدف. تبقى الخطوات المنجزة محفوظة.",
       "subtitle": "خارطة طريقك لمدة 14 يومًا. تُعلَّم كل خطوة تلقائيًا من بياناتك.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

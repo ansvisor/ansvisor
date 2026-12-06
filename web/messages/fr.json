@@ -23184,6 +23184,14 @@
       "default": "Notre choix pour commencer. Une fois les données de recherche de vos prompts arrivées, nous recommanderons à partir d’elles."
     },
     "page": {
+      "seeAllGoals": "Voir tous les objectifs",
+      "backToPlaybook": "Retour à mon playbook",
+      "inProgress": "En cours",
+      "seeSteps": "Voir les étapes de cet objectif",
+      "hideSteps": "Masquer les étapes",
+      "continueGoal": "Continuer cet objectif",
+      "switchToGoal": "Passer à cet objectif",
+      "managersChange": "Un administrateur ou un gestionnaire peut changer d’objectif. Les étapes faites sont conservées.",
       "subtitle": "Votre feuille de route de 14 jours. Chaque étape se coche toute seule à partir de vos données.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

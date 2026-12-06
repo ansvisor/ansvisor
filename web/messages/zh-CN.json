@@ -23119,6 +23119,14 @@
       "default": "我们推荐的起点。等您的 Prompts 的搜索数据汇入后，我们会据此推荐。"
     },
     "page": {
+      "seeAllGoals": "查看所有目标",
+      "backToPlaybook": "返回我的 Playbook",
+      "inProgress": "进行中",
+      "seeSteps": "查看这个目标的步骤",
+      "hideSteps": "隐藏步骤",
+      "continueGoal": "继续这个目标",
+      "switchToGoal": "切换到这个目标",
+      "managersChange": "管理员或经理可以切换目标，已完成的步骤会保留。",
       "subtitle": "您的 14 天路线图。每一步都会根据您的数据自动勾选。",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",

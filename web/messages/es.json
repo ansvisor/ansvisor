@@ -23175,6 +23175,14 @@
       "default": "Nuestra elección para empezar. Cuando lleguen los datos de búsqueda de sus prompts, recomendaremos a partir de ellos."
     },
     "page": {
+      "seeAllGoals": "Ver todos los objetivos",
+      "backToPlaybook": "Volver a mi playbook",
+      "inProgress": "En curso",
+      "seeSteps": "Ver los pasos de este objetivo",
+      "hideSteps": "Ocultar los pasos",
+      "continueGoal": "Seguir con este objetivo",
+      "switchToGoal": "Cambiar a este objetivo",
+      "managersChange": "Un administrador o manager puede cambiar el objetivo. Los pasos hechos se conservan.",
       "subtitle": "Su hoja de ruta de 14 días. Cada paso se marca solo a partir de sus datos.",
       "eyebrow": "Playbook · {type}",
       "eyebrowBrand": "Playbook · {type} · {brand}",
