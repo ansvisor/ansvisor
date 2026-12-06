@@ -7128,6 +7128,7 @@
         "updated": "수정일"
       },
       "select": "채팅 선택",
+      "selectAll": "표시된 채팅 모두 선택",
       "selectFirst": "채팅을 선택하여 함께 변경하세요",
       "archiveSelected": "선택 항목 보관",
       "deleteSelected": "선택 항목 삭제",

@@ -8,8 +8,8 @@ import type { ChatListItem } from '@/lib/chat/conversations';
 /**
  * All chats (mockup #s-allchats; CHAT-23 `allChats.*`): Active and Archived
  * with their counts, the filters with Running and Needs you counted, the
- * person's own chats selectable for Archive selected (Unarchive selected
- * under Archived) with one toast, "No chats match." with Clear filters, and
+ * person's own chats selectable one by one or all shown at once for Archive
+ * selected (Unarchive selected under Archived) with one toast, "No chats match." with Clear filters, and
  * a row that opens its chat.
  */
 
@@ -208,6 +208,29 @@ describe('ChatAllChats', () => {
     await act(async () => unarchive.click());
     await act(async () => new Promise((resolve) => setTimeout(resolve, 0)));
     expect(toasts.calls[1]).toBe('1 unarchived · back in Chats');
+  });
+
+  it('ticks all your chats shown from the header box, and clears them on a second click', async () => {
+    await render(<ChatAllChats ownInitials="JP" />);
+    const all = action('allChats.selectAll')[0] as HTMLInputElement;
+    const boxes = () => [...action('allChats.select')] as HTMLInputElement[];
+    // One of yours ticked: the header box shows a dash, not a tick.
+    await act(async () => boxes()[0].click());
+    expect(all.checked).toBe(false);
+    expect(all.indeterminate).toBe(true);
+    // Your three chats, never the teammate's.
+    await act(async () => all.click());
+    expect(boxes().map((box) => box.checked)).toEqual([true, true, true]);
+    expect(all.checked).toBe(true);
+    expect(all.indeterminate).toBe(false);
+    await act(async () => all.click());
+    expect(boxes().map((box) => box.checked)).toEqual([false, false, false]);
+
+    // Under a filter it ticks only the chats shown.
+    await act(async () => action('allChats.filter')[1].click());
+    await act(async () => (action('allChats.selectAll')[0] as HTMLInputElement).click());
+    await act(async () => action('allChats.filter')[0].click());
+    expect(boxes().map((box) => box.checked)).toEqual([false, true, false]);
   });
 
   it('opens the Archived tab from its address, and a row opens its chat', async () => {

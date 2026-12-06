@@ -7147,6 +7147,7 @@
         "updated": "Zaktualizowano"
       },
       "select": "Wybierz czat",
+      "selectAll": "Wybierz wszystkie widoczne czaty",
       "selectFirst": "Wybierz czaty, aby zmienić je jednocześnie",
       "archiveSelected": "Zarchiwizuj zaznaczone",
       "deleteSelected": "Usuń zaznaczone",

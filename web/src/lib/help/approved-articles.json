@@ -1561,7 +1561,7 @@
         "remove old chats"
       ],
       "plan": "all",
-      "updated": "2026-11-21",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -1581,7 +1581,7 @@
         },
         {
           "heading": "Archive and unarchive",
-          "text": "**Archive** in a chat's **⋯** menu takes it off the chat menu; the message that appears says where it went. To archive several at once, tick your chats in **All chats** and click **Archive selected**.\n\nArchived chats are under **Archived** in **All chats**, or **Archived** at the bottom of the chat menu. Tick them and click **Unarchive selected** to put them back in your chat menu. You can still open an archived chat to read it."
+          "text": "**Archive** in a chat's **⋯** menu takes it off the chat menu; the message that appears says where it went. To archive several at once, tick your chats in **All chats** and click **Archive selected**. The box at the top of the list ticks all your chats shown, after any filter or search; click it again to clear them.\n\nArchived chats are under **Archived** in **All chats**, or **Archived** at the bottom of the chat menu. Tick them and click **Unarchive selected** to put them back in your chat menu. You can still open an archived chat to read it."
         },
         {
           "heading": "Clear old chats",

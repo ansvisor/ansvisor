@@ -7166,6 +7166,7 @@
         "updated": "Mis à jour"
       },
       "select": "Sélectionner la discussion",
+      "selectAll": "Sélectionner toutes les discussions affichées",
       "selectFirst": "Sélectionnez des discussions pour les modifier ensemble",
       "archiveSelected": "Archiver la sélection",
       "deleteSelected": "Supprimer la sélection",

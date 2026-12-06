@@ -22,8 +22,9 @@ import { useChatSearch } from './chat-search';
  * All chats (CHAT-01 agentic update; CHAT-23 `allChats.*`; mockup
  * #s-allchats): every chat the person sees, under Active and Archived, with
  * a search over titles and results, the filters All · Running · Needs you ·
- * Done · Mine · Team, and Archive selected (Unarchive selected under
- * Archived) for the person's own chats. A row opens its chat.
+ * Done · Mine · Team, a header box that ticks all own chats shown, and
+ * Archive selected (Unarchive selected under Archived) for the person's own
+ * chats. A row opens its chat.
  */
 
 export type AllChatsTab = 'active' | 'archived';
@@ -168,6 +169,21 @@ export function ChatAllChats({
       // The address only remembers the tab; the page works without it.
     }
   };
+
+  // The header box ticks every chat of the person's own among the rows shown
+  // (after the filter and search), or clears them all once all are ticked.
+  const ownShown = rows.filter((chat) => chat.mine);
+  const tickedShown = ownShown.filter((chat) => selected.has(chat.id)).length;
+  const allShownTicked = ownShown.length > 0 && tickedShown === ownShown.length;
+  const toggleAllShown = () =>
+    setSelected((was) => {
+      const next = new Set(was);
+      for (const chat of ownShown) {
+        if (allShownTicked) next.delete(chat.id);
+        else next.add(chat.id);
+      }
+      return next;
+    });
 
   const toggle = (id: string) =>
     setSelected((was) => {
@@ -322,7 +338,21 @@ export function ChatAllChats({
             'bg-muted/50 py-2.5 text-[11px] tracking-[.3px] text-muted-foreground uppercase max-[900px]:hidden',
           )}
         >
-          <span />
+          <span>
+            {!loading && lists.status === 'ready' && ownShown.length > 0 && (
+              <input
+                type="checkbox"
+                data-action="allChats.selectAll"
+                aria-label={t('selectAll')}
+                checked={allShownTicked}
+                ref={(box) => {
+                  if (box) box.indeterminate = tickedShown > 0 && !allShownTicked;
+                }}
+                onChange={toggleAllShown}
+                className="size-3.5 accent-foreground"
+              />
+            )}
+          </span>
           <span>{t('columns.chat')}</span>
           <span>{t('columns.skill')}</span>
           <span>{t('columns.owner')}</span>

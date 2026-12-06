@@ -7101,6 +7101,7 @@
         "updated": "更新时间"
       },
       "select": "选择聊天",
+      "selectAll": "选择所有显示的聊天",
       "selectFirst": "选择聊天以进行批量操作",
       "archiveSelected": "归档所选项目",
       "deleteSelected": "删除所选项目",

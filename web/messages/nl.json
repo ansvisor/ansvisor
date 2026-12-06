@@ -7153,6 +7153,7 @@
         "updated": "Bijgewerkt"
       },
       "select": "Selecteer chat",
+      "selectAll": "Selecteer alle getoonde chats",
       "selectFirst": "Selecteer chats om ze samen te bewerken",
       "archiveSelected": "Selectie archiveren",
       "deleteSelected": "Geselecteerde verwijderen",
