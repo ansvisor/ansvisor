@@ -7331,6 +7331,7 @@ export type Database = {
           created_at: string
           full_name: string | null
           id: string
+          kpi_pins: string[] | null
           menu_hidden: string[]
           menu_shown: string[]
           onboarding_completed: boolean | null
@@ -7349,6 +7350,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null
@@ -7367,6 +7369,7 @@ export type Database = {
           created_at?: string
           full_name?: string | null
           id?: string
+          kpi_pins?: string[] | null
           menu_hidden?: string[]
           menu_shown?: string[]
           onboarding_completed?: boolean | null

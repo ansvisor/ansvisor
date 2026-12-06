@@ -7,6 +7,17 @@ import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/acti
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
+// The person's pinned cards (00586): none saved, so the defaults; what's saved is kept here.
+const pinStore = vi.hoisted(() => ({ saved: null as string[] | null, kept: [] as string[][] }));
+vi.mock('@/lib/actions/kpi-pins', () => ({
+  readKpiPins: vi.fn(async () => pinStore.saved),
+  saveKpiPins: vi.fn(async (pins: string[]) => {
+    pinStore.kept.push(pins);
+    return { ok: true };
+  }),
+}));
+vi.mock('sonner', () => ({ toast: vi.fn() }));
+
 (
   globalThis as typeof globalThis & {
     IS_REACT_ACT_ENVIRONMENT: boolean;
@@ -48,6 +59,8 @@ function render(
     comparison?: PromptComparison | null;
     coverage?: CoverageKpi | null;
   } = {},
+  /** Open "Show all", so every card is on the page (the default here). */
+  showAll = true,
 ) {
   act(() => {
     root.render(
@@ -68,6 +81,9 @@ function render(
       </NextIntlClientProvider>,
     );
   });
+  if (showAll) {
+    act(() => container.querySelector<HTMLButtonElement>('[data-slot="kpi-show-all"]')!.click());
+  }
 }
 
 const plan = (quotaUsed: number, quotaLimit: number): TrackedPromptsKpi => ({
@@ -78,6 +94,9 @@ const plan = (quotaUsed: number, quotaLimit: number): TrackedPromptsKpi => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  pinStore.saved = null;
+  pinStore.kept = [];
+  localStorage.clear();
   container = document.createElement('div');
   document.body.appendChild(container);
   root = createRoot(container);
@@ -94,18 +113,32 @@ describe('the two rows', () => {
   ];
   const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
 
-  it('put four larger cards first and five smaller below, as in the mockup', () => {
+  it('show five pinned cards in one row and the rest only under Show all (owner, 6 Dec 2026)', () => {
+    render(plan(47, 50), {}, {}, false);
+    expect(cards('kpi-row-main').map(label)).toEqual([
+      'Visibility',
+      'Coverage',
+      'Mentions',
+      'Citations',
+      'Net sentiment',
+    ]);
+    expect(cards('kpi-row-more')).toEqual([]);
+    expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe(
+      'Show all 9 metrics',
+    );
+  });
+
+  it('list the other four, smaller, under Show all', () => {
     render(plan(47, 50));
     const main = cards('kpi-row-main');
     const more = cards('kpi-row-more');
-    expect(main.map(label)).toEqual(['Visibility', 'Mentions', 'Citations', 'Net sentiment']);
     expect(more.map(label)).toEqual([
       'Tracked prompts',
-      'Coverage',
       'Share of voice',
       'Avg. position',
       'Citation rate',
     ]);
+    expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
     expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
     expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
   });
@@ -243,10 +276,10 @@ describe('"How is this calculated?" on the cards', () => {
     );
     expect(labels).toEqual([
       'Visibility: how is this calculated?',
+      'Coverage: how is this calculated?',
       'Mentions: how is this calculated?',
       'Citations: how is this calculated?',
       'Net sentiment: how is this calculated?',
-      'Coverage: how is this calculated?',
       'Share of voice: how is this calculated?',
       'Avg. position: how is this calculated?',
       'Citation rate: how is this calculated?',
@@ -335,11 +368,56 @@ describe('the Coverage card', () => {
         coverage: { visiblePrompts: 15, activePrompts: 60, value: 25, change: 5 },
       },
     );
-    const card = [
-      ...container.querySelectorAll<HTMLElement>('[data-slot="kpi-row-more"] > [data-slot="card"]'),
-    ].find((c) => c.querySelector('span[title]')?.getAttribute('title') === 'Coverage')!;
+    const card = [...container.querySelectorAll<HTMLElement>('[data-slot="card"]')].find(
+      (c) => c.querySelector('span[title]')?.getAttribute('title') === 'Coverage',
+    )!;
     expect(card.textContent).toContain('You appear in 15 of 60 prompts');
     // Percentage points, never a bare "+5" that reads as five prompts.
     expect(card.textContent).toContain('+5 pts');
+  });
+});
+
+describe('pinning the cards', () => {
+  const rowLabels = () =>
+    [
+      ...container.querySelectorAll<HTMLElement>(
+        '[data-slot="kpi-row-main"] > [data-slot="card"] span[title]',
+      ),
+    ]
+      .filter((el) => el.parentElement?.parentElement?.getAttribute('data-slot') === 'card')
+      .map((el) => el.getAttribute('title'));
+  const pin = (label: string) =>
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!.click());
+
+  it('puts a pinned card at the row’s end and moves the oldest down, kept on the person', () => {
+    render(plan(47, 50));
+    pin('Pin Citation rate to the top row');
+    expect(rowLabels()).toEqual([
+      'Coverage',
+      'Mentions',
+      'Citations',
+      'Net sentiment',
+      'Citation rate',
+    ]);
+    expect(pinStore.kept).toEqual([
+      ['coverage', 'mentions', 'citations', 'netSentiment', 'citationRate'],
+    ]);
+    expect(JSON.parse(localStorage.getItem('ansvisor.insights.kpiPins')!)).toEqual(
+      pinStore.kept[0],
+    );
+  });
+
+  it('moves an unpinned card down without opening its page', () => {
+    render(plan(47, 50));
+    pin('Unpin Visibility');
+    expect(rowLabels()).toEqual(['Coverage', 'Mentions', 'Citations', 'Net sentiment']);
+    expect(onBreakdown).not.toHaveBeenCalled();
+  });
+
+  it('shows the row the person saved', async () => {
+    pinStore.saved = ['coverage', 'avgPosition'];
+    render(plan(47, 50), {}, {}, false);
+    await act(async () => {});
+    expect(rowLabels()).toEqual(['Coverage', 'Avg. position']);
   });
 });

@@ -11135,6 +11135,15 @@
       "firstMeasurementHint": "Zmiany pojawią się, gdy wcześniejszy okres będzie miał odpowiedzi do porównania."
     },
     "kpi": {
+      "showAll": "Pokaż wszystkie wskaźniki ({count})",
+      "showLess": "Pokaż mniej",
+      "pinHint": "Przypnij do {max} wskaźników, aby trzymać je w górnym rzędzie w kolejności przypinania. Przypięcie kolejnego przesuwa najstarszy w dół.",
+      "pinLabel": "Przypnij {metric} w górnym rzędzie",
+      "unpinLabel": "Odepnij {metric}",
+      "pinned": "Przypięto: {metric}",
+      "unpinned": "Odpięto: {metric}",
+      "pinnedReplaced": "Przypięto: {metric} · {replaced} przeniesiono w dół",
+      "pinKeepOne": "W górnym rzędzie musi zostać co najmniej jeden wskaźnik",
       "sectionLabel": "Kluczowe wskaźniki",
       "noData": "Brak danych",
       "viewBreakdown": "{metric}: zobacz szczegółowy podział",

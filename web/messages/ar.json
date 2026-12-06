@@ -11126,6 +11126,15 @@
       "firstMeasurementHint": "تظهر التغييرات عندما تتوفر في فترة سابقة إجابات للمقارنة."
     },
     "kpi": {
+      "showAll": "عرض كل المقاييس ({count})",
+      "showLess": "عرض أقل",
+      "pinHint": "ثبّت حتى {max} مقاييس لإبقائها في الصف العلوي بترتيب تثبيتها. تثبيت مقياس آخر ينقل الأقدم إلى الأسفل.",
+      "pinLabel": "تثبيت {metric} في الصف العلوي",
+      "unpinLabel": "إلغاء تثبيت {metric}",
+      "pinned": "تم تثبيت {metric}",
+      "unpinned": "تم إلغاء تثبيت {metric}",
+      "pinnedReplaced": "تم تثبيت {metric} · نُقل {replaced} إلى الأسفل",
+      "pinKeepOne": "أبقِ مقياسًا واحدًا على الأقل في الصف العلوي",
       "sectionLabel": "المقاييس الرئيسية",
       "noData": "لا توجد بيانات",
       "viewBreakdown": "{metric}: عرض التفاصيل",

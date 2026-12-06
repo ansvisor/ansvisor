@@ -10782,6 +10782,15 @@
       "firstMeasurementHint": "Changes show once an earlier period has answers to compare."
     },
     "kpi": {
+      "showAll": "Show all {count} metrics",
+      "showLess": "Show less",
+      "pinHint": "Pin up to {max} metrics to keep them in the top row, in the order you pin them. Pinning one more moves the oldest down.",
+      "pinLabel": "Pin {metric} to the top row",
+      "unpinLabel": "Unpin {metric}",
+      "pinned": "{metric} pinned",
+      "unpinned": "{metric} unpinned",
+      "pinnedReplaced": "{metric} pinned · {replaced} moved down",
+      "pinKeepOne": "Keep at least one metric in the top row",
       "sectionLabel": "Key metrics",
       "noData": "No data",
       "viewBreakdown": "{metric}: view breakdown",
