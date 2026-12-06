@@ -52,7 +52,7 @@ The demo workspace opens after sign-up. Anything that would run tracking or use 
 
 <table>
   <tr>
-    <td width="50%"><img src=".github/assets/readme-chat.jpg" alt="Chat explains why ChatGPT visibility went up, with the answers and citations behind it" /><p align="center"><b>Chat</b>: ask why a number moved, see the proof</p></td>
+    <td width="50%"><img src=".github/assets/readme-chat.jpg" alt="Chat answers how visible a brand is this week, platform by platform, with the data behind it" /><p align="center"><b>Chat</b>: ask why a number moved, see the proof</p></td>
     <td width="50%"><img src=".github/assets/readme-action-center.jpg" alt="Action Center Today view: what changed since yesterday and what waits for your OK" /><p align="center"><b>Action Center</b>: what changed and what to do today</p></td>
   </tr>
   <tr>
