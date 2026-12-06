@@ -2364,6 +2364,23 @@
         "deleted": "行动已删除",
         "startNow": "在内容编辑器中开始"
       },
+      "bulk": {
+        "selectAll": "选择显示的全部操作",
+        "selectRow": "选择 {title}",
+        "selected": "已选择 {count} 项",
+        "dismiss": "忽略",
+        "delete": "删除",
+        "clear": "清除",
+        "cancel": "取消",
+        "deleteTitle": "删除 {count} 个操作？",
+        "deleteConfirm": "它们将从所有人的 Action Center 中移除，明天也不会自动恢复。",
+        "dismissInstead": "想保留在列表中？改为忽略：它们会留在「已忽略」下。",
+        "more": "以及另外 {count} 个",
+        "deleteButton": "删除 {count} 个操作",
+        "deleted": "已删除 {count} 个操作",
+        "dismissed": "已忽略 {count} 个操作",
+        "someFailed": "{done} 个已更改 · {failed} 个无法更改"
+      },
       "empty": {
         "title": "暂无行动",
         "description": "行动会在每日追踪运行后根据您的信号自动生成。一旦出现有价值的工作，就会显示在此处——重质不重量。"
@@ -18096,6 +18113,11 @@
     },
     "workFilter": {
       "all": "全部工作"
+    },
+    "suggestButton": {
+      "label": "推荐提示词",
+      "ready": "{count} 个可用",
+      "title": "查看人们就你的主题向 AI 提出、而你尚未追踪的提示词"
     },
     "table": {
       "deleted": "{count, plural, =1 {Prompt 已删除} other {已删除 {count} 个 Prompt}}",

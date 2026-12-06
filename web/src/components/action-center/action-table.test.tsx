@@ -422,3 +422,37 @@ describe('ActionTable New mark', () => {
     expect(container.querySelector('[data-new-mark]')).toBeNull();
   });
 });
+
+describe('ActionTable boxes', () => {
+  const second = { ...action, id: 'a2', actionNo: 8 };
+  const boxes = () => [
+    ...container.querySelectorAll<HTMLElement>('[data-action="actions.select"]'),
+  ];
+  const all = () => container.querySelector<HTMLElement>('[data-action="actions.selectAll"]')!;
+
+  it('has no boxes without the ticked set', () => {
+    render();
+    expect(boxes()).toHaveLength(0);
+    expect(container.querySelector('[data-action="actions.selectAll"]')).toBeNull();
+  });
+
+  it('ticks a row without opening it, and the header box ticks or clears every row shown', async () => {
+    const onCheckedChange = vi.fn();
+    render({ actions: [action, second], checkedIds: new Set(['a2']), onCheckedChange });
+    expect(boxes().map((b) => b.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    // One of two ticked: a dash, not a tick.
+    expect(all().getAttribute('aria-checked')).toBe('mixed');
+    expect(container.querySelectorAll('tbody tr')[1].getAttribute('data-state')).toBe('selected');
+
+    await act(async () => boxes()[0].click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1'], true);
+    expect(onSelect).not.toHaveBeenCalled();
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], true);
+
+    render({ actions: [action, second], checkedIds: new Set(['a1', 'a2']), onCheckedChange });
+    expect(all().getAttribute('aria-checked')).toBe('true');
+    await act(async () => all().click());
+    expect(onCheckedChange).toHaveBeenLastCalledWith(['a1', 'a2'], false);
+  });
+});

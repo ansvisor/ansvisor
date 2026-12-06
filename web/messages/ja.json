@@ -2364,6 +2364,23 @@
         "deleted": "アクションを削除しました",
         "startNow": "コンテンツエディターで開始"
       },
+      "bulk": {
+        "selectAll": "表示中のアクションをすべて選択",
+        "selectRow": "{title} を選択",
+        "selected": "{count} 件選択中",
+        "dismiss": "却下",
+        "delete": "削除",
+        "clear": "選択解除",
+        "cancel": "キャンセル",
+        "deleteTitle": "{count} 件のアクションを削除しますか？",
+        "deleteConfirm": "全員の Action Center から消え、明日自動で戻ることはありません。",
+        "dismissInstead": "リストに残しますか？代わりに却下すると「却下済み」に残ります。",
+        "more": "ほか {count} 件",
+        "deleteButton": "{count} 件のアクションを削除",
+        "deleted": "{count} 件のアクションを削除しました",
+        "dismissed": "{count} 件のアクションを却下しました",
+        "someFailed": "{done} 件変更 · {failed} 件は変更できませんでした"
+      },
       "empty": {
         "title": "アクションはまだありません",
         "description": "アクションは毎日の追跡実行後、シグナルから生成されます。対応すべき重要なタスクが発生すると、ここに表示されます（量より質を重視）。"
@@ -18147,6 +18164,11 @@
     },
     "workFilter": {
       "all": "すべての作業"
+    },
+    "suggestButton": {
+      "label": "プロンプトを提案",
+      "ready": "{count} 件あり",
+      "title": "あなたのトピックについて人々が AI に尋ねている、まだ追跡していないプロンプトを見る"
     },
     "table": {
       "deleted": "{count, plural, =1 {Promptを削除しました} other {{count}件のPromptを削除しました}}",

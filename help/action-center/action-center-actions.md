@@ -1,7 +1,7 @@
 ---
 title: Work with Action Center actions
 route: /dashboard/action-center/actions
-keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
+keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, delete several actions, bulk delete, select all actions, new action, add an action, manual action, added by hand, missing actions, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
 updated: 2026-12-07
@@ -87,6 +87,8 @@ An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **
 Dismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.
 
 **Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.
+
+Admins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**.
 
 ## Add an action yourself
 

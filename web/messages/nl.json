@@ -2364,6 +2364,23 @@
         "deleted": "Actie verwijderd",
         "startNow": "Starten in Content Editor"
       },
+      "bulk": {
+        "selectAll": "Alle getoonde acties selecteren",
+        "selectRow": "{title} selecteren",
+        "selected": "{count} geselecteerd",
+        "dismiss": "Negeren",
+        "delete": "Verwijderen",
+        "clear": "Wissen",
+        "cancel": "Annuleren",
+        "deleteTitle": "{count, plural, one {# actie verwijderen?} other {# acties verwijderen?}}",
+        "deleteConfirm": "Ze verdwijnen voor iedereen uit het Action Center en komen morgen niet vanzelf terug.",
+        "dismissInstead": "Wil je ze in de lijst houden? Negeer ze dan: ze blijven onder Genegeerd.",
+        "more": "en nog {count}",
+        "deleteButton": "{count, plural, one {# actie verwijderen} other {# acties verwijderen}}",
+        "deleted": "{count, plural, one {# actie verwijderd} other {# acties verwijderd}}",
+        "dismissed": "{count, plural, one {# actie genegeerd} other {# acties genegeerd}}",
+        "someFailed": "{done} gewijzigd · {failed} niet gewijzigd"
+      },
       "empty": {
         "title": "Nog geen acties",
         "description": "Acties worden gegenereerd op basis van uw signalen na dagelijkse trackingruns. Wanneer er zinvol werk naar voren komt, verschijnt het hier — kwaliteit boven kwantiteit."
@@ -18148,6 +18165,11 @@
     },
     "workFilter": {
       "all": "Al het werk"
+    },
+    "suggestButton": {
+      "label": "Prompts voorstellen",
+      "ready": "{count} klaar",
+      "title": "Bekijk prompts die mensen AI stellen over je onderwerpen en die je nog niet volgt"
     },
     "table": {
       "deleted": "{count, plural, =1 {Prompt verwijderd} other {{count} Prompts verwijderd}}",

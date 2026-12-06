@@ -2364,6 +2364,23 @@
         "deleted": "تم حذف الإجراء",
         "startNow": "البدء في محرر المحتوى"
       },
+      "bulk": {
+        "selectAll": "تحديد كل الإجراءات المعروضة",
+        "selectRow": "تحديد {title}",
+        "selected": "تم تحديد {count}",
+        "dismiss": "تجاهل",
+        "delete": "حذف",
+        "clear": "مسح",
+        "cancel": "إلغاء",
+        "deleteTitle": "{count, plural, one {حذف إجراء واحد؟} other {حذف # إجراءات؟}}",
+        "deleteConfirm": "ستختفي من Action Center للجميع ولن تعود تلقائيًا غدًا.",
+        "dismissInstead": "هل تريد إبقاءها في القائمة؟ تجاهلها بدلًا من ذلك: ستبقى ضمن المتجاهلة.",
+        "more": "و{count} أخرى",
+        "deleteButton": "{count, plural, one {حذف إجراء واحد} other {حذف # إجراءات}}",
+        "deleted": "{count, plural, one {تم حذف إجراء واحد} other {تم حذف # إجراءات}}",
+        "dismissed": "{count, plural, one {تم تجاهل إجراء واحد} other {تم تجاهل # إجراءات}}",
+        "someFailed": "تم تغيير {done} · تعذّر تغيير {failed}"
+      },
       "empty": {
         "title": "لا توجد إجراءات بعد",
         "description": "يتم إنشاء الإجراءات من مؤشراتك بعد عمليات التتبع اليومية. عندما تظهر مهام ذات أهمية، ستُعرض هنا — الجودة أولاً."
@@ -18133,6 +18150,11 @@
     },
     "workFilter": {
       "all": "كل العمل"
+    },
+    "suggestButton": {
+      "label": "اقتراح مطالبات",
+      "ready": "{count} جاهزة",
+      "title": "اطّلع على المطالبات التي يسألها الناس للذكاء الاصطناعي عن مواضيعك ولا تتابعها بعد"
     },
     "table": {
       "deleted": "{count, plural, =1 {تم حذف Prompt} two {تم حذف Promptين} few {تم حذف {count} Prompts} many {تم حذف {count} Prompt} other {تم حذف {count} Prompt}}",

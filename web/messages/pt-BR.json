@@ -2364,6 +2364,23 @@
         "deleted": "Ação excluída",
         "startNow": "Iniciar no Editor de Conteúdo"
       },
+      "bulk": {
+        "selectAll": "Selecionar todas as ações exibidas",
+        "selectRow": "Selecionar {title}",
+        "selected": "{count} selecionadas",
+        "dismiss": "Descartar",
+        "delete": "Excluir",
+        "clear": "Limpar",
+        "cancel": "Cancelar",
+        "deleteTitle": "{count, plural, one {Excluir # ação?} other {Excluir # ações?}}",
+        "deleteConfirm": "Elas saem do Action Center para todos e não voltarão sozinhas amanhã.",
+        "dismissInstead": "Quer mantê-las na lista? Descarte-as em vez disso: elas ficam em Descartadas.",
+        "more": "e mais {count}",
+        "deleteButton": "{count, plural, one {Excluir # ação} other {Excluir # ações}}",
+        "deleted": "{count, plural, one {# ação excluída} other {# ações excluídas}}",
+        "dismissed": "{count, plural, one {# ação descartada} other {# ações descartadas}}",
+        "someFailed": "{done} alteradas · {failed} não puderam ser alteradas"
+      },
       "empty": {
         "title": "Nenhuma ação ainda",
         "description": "As ações são geradas a partir dos seus sinais após as execuções diárias de monitoramento. Quando houver tarefas relevantes, elas aparecerão aqui — qualidade acima de quantidade."
@@ -18153,6 +18170,11 @@
     },
     "workFilter": {
       "all": "Todo o trabalho"
+    },
+    "suggestButton": {
+      "label": "Sugerir prompts",
+      "ready": "{count} prontos",
+      "title": "Veja prompts que as pessoas fazem à IA sobre seus temas e que você ainda não acompanha"
     },
     "table": {
       "deleted": "{count, plural, =1 {Prompt excluído} other {{count} Prompts excluídos}}",

@@ -2364,6 +2364,23 @@
         "deleted": "Aktion gelöscht",
         "startNow": "Im Inhalte-Editor starten"
       },
+      "bulk": {
+        "selectAll": "Alle angezeigten Aktionen auswählen",
+        "selectRow": "{title} auswählen",
+        "selected": "{count} ausgewählt",
+        "dismiss": "Verwerfen",
+        "delete": "Löschen",
+        "clear": "Auswahl aufheben",
+        "cancel": "Abbrechen",
+        "deleteTitle": "{count, plural, one {# Aktion löschen?} other {# Aktionen löschen?}}",
+        "deleteConfirm": "Sie verschwinden für alle aus dem Action Center und kommen morgen nicht von selbst zurück.",
+        "dismissInstead": "Sollen sie in der Liste bleiben? Verwerfen Sie sie stattdessen: Sie bleiben unter Verworfen.",
+        "more": "und {count} weitere",
+        "deleteButton": "{count, plural, one {# Aktion löschen} other {# Aktionen löschen}}",
+        "deleted": "{count, plural, one {# Aktion gelöscht} other {# Aktionen gelöscht}}",
+        "dismissed": "{count, plural, one {# Aktion verworfen} other {# Aktionen verworfen}}",
+        "someFailed": "{done} geändert · {failed} nicht geändert"
+      },
       "empty": {
         "title": "Noch keine Aktionen",
         "description": "Aktionen werden nach den täglichen Tracking-Durchläufen aus Ihren Signalen generiert. Sobald relevante Aufgaben anfallen, erscheinen sie hier – Qualität vor Quantität."
@@ -18158,6 +18175,11 @@
     },
     "workFilter": {
       "all": "Alle Arbeit"
+    },
+    "suggestButton": {
+      "label": "Prompts vorschlagen",
+      "ready": "{count} bereit",
+      "title": "Prompts ansehen, die Menschen KI zu Ihren Themen stellen und die Sie noch nicht verfolgen"
     },
     "table": {
       "deleted": "{count, plural, =1 {Prompt gelöscht} other {{count} Prompts gelöscht}}",

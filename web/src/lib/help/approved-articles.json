@@ -37,6 +37,9 @@
         "closed this week",
         "refreshed this week",
         "deleted actions",
+        "delete several actions",
+        "bulk delete",
+        "select all actions",
         "new action",
         "add an action",
         "manual action",
@@ -106,7 +109,7 @@
         },
         {
           "heading": "Status, dismiss and delete",
-          "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day."
+          "text": "An action's status is **New**, **In Progress**, **On Hold**, **Completed** or **Dismissed**. The row menu sets In Progress, Completed or Dismiss without opening the action.\n\nDismissing asks why: it doesn't matter to us, it's already done, the data behind it is wrong, or not now. You can also dismiss without saying why. History shows the reason.\n\n**Delete**, for admins and managers only, removes an action for everyone, and it won't come back on its own the next day.\n\nAdmins and managers can also work on several at once: tick the box at the start of each row, or the box in the header to tick every action shown (filters and search count). A bar at the bottom says how many are ticked and offers **Dismiss**, which asks why once for all of them, **Delete**, which asks once and names them, and **Clear**."
         },
         {
           "heading": "Add an action yourself",
@@ -5469,6 +5472,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "suggest prompts",
+        "get prompt suggestions",
+        "prompt ideas",
         "runs column",
         "what runs means",
         "prompts tabs",
@@ -5512,7 +5518,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -5557,6 +5563,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Get prompt suggestions",
+          "text": "**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or generate **New suggestions**."
         },
         {
           "heading": "What the Runs column counts",
