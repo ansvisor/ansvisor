@@ -11168,6 +11168,7 @@
       "howCalculated": "{metric}: Wie wird das berechnet?",
       "openPrompts": "Getrackte Prompts: Prompts öffnen",
       "openCitations": "Zitierungen: Zitierungen öffnen",
+      "openCitationShare": "Zitieranteil: Zitate öffnen",
       "openMentions": "Erwähnungen: Erwähnungen öffnen",
       "openSentiment": "Netto-Sentiment: Erwähnungen öffnen",
       "visibility": "Sichtbarkeit",
@@ -11193,10 +11194,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Basierend auf # Antwort} other {Basierend auf # Antworten}} in diesem Zeitraum.",
         "named": "{count, plural, one {Basierend auf # Antwort, die Sie nennt} other {Basierend auf # Antworten, die Sie nennen}} in diesem Zeitraum.",
-        "placed": "{count, plural, one {Basierend auf # Antwort, die Sie platziert} other {Basierend auf # Antworten, die Sie platzieren}} in diesem Zeitraum."
+        "placed": "{count, plural, one {Basierend auf # Antwort, die Sie platziert} other {Basierend auf # Antworten, die Sie platzieren}} in diesem Zeitraum.",
+        "links": "{count, plural, one {Basiert auf # zitierten Link} other {Basiert auf # zitierten Links}} in diesem Zeitraum."
       },
       "lowSample": "{count, plural, one {Geringe Stichprobe · # Antwort} other {Geringe Stichprobe · # Antworten}}",
       "lowSampleShort": "Geringe Stichprobe",
+      "lowSampleLinks": "{count, plural, one {Kleine Stichprobe · # Link} other {Kleine Stichprobe · # Links}}",
       "coverage": "Abdeckung",
       "coverageTip": "Anteil beantworteter Prompts, in denen Sie mindestens einmal vorkommen.",
       "coverageSub": "{visible} von {active} Prompts",
@@ -11209,6 +11212,12 @@
       "citationRate": "Zitierungsrate",
       "citationRateTip": "Anteil der Antworten, die Ihre Domain zitieren.",
       "citationRateSub": "der Antworten zitieren Sie",
+      "firstPlace": "Zuerst genannt",
+      "firstPlaceTip": "Wie oft Antworten, die Sie nennen, Sie vor jeder anderen Marke nennen.",
+      "firstPlaceSub": "der Antworten nennen Sie zuerst",
+      "citationShare": "Zitieranteil",
+      "citationShareTip": "Ihr Anteil an allen Links, die KI-Antworten zitieren.",
+      "citationShareSub": "der zitierten Links gehören Ihnen",
       "basedOnAnswers": "{count, plural, one {Basierend auf # Antwort} other {Basierend auf # Antworten}}",
       "answersNameYou": "{count, plural, one {# Antwort nennt Sie} other {# Antworten nennen Sie}}",
       "seeAnswers": "Antworten ansehen",
@@ -11619,6 +11628,16 @@
         "title": "Zitierungsrate",
         "body": "Der Anteil der KI-Antworten, die Ihre Website als Quelle verlinken.",
         "formula": "Zitierungsrate = Antworten, die Ihre Domain zitieren ÷ alle Antworten × 100"
+      },
+      "firstPlace": {
+        "title": "Zuerst genannt",
+        "body": "Von den KI-Antworten, die Sie nennen, der Anteil, in dem Sie als erste Marke genannt werden.",
+        "formula": "Zuerst genannt = Antworten, die Sie zuerst nennen ÷ Antworten mit Ihrer Position × 100"
+      },
+      "citationShare": {
+        "title": "Zitieranteil",
+        "body": "Von allen Links, die KI-Antworten zitieren, der Anteil, der auf Ihre Website verweist. Die Zitierrate zählt Antworten, dieser Wert zählt Links und zeigt so, wie viele der Quellen Ihnen gehören.",
+        "formula": "Zitieranteil = Links auf Ihre Domain ÷ alle zitierten Links × 100"
       },
       "shareOfVoice": {
         "title": "Share of Voice",

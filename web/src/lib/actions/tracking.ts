@@ -63,7 +63,9 @@ import {
   type PlatformTableRow,
 } from '@/lib/insights-summary';
 import {
+  citationShare,
   coverage as coverageRate,
+  firstPlaceRate,
   kpiRates,
   parseKpiSeries,
   rateChange,
@@ -243,6 +245,17 @@ export interface InsightsSummary {
    */
   mentioningResults: number;
   positionedResults: number;
+  /**
+   * Named first and Citation share (00587), in %; changes in points. Null
+   * without answers to measure and while the rollups behind the window are
+   * not backfilled.
+   */
+  firstPlace: number | null;
+  firstPlaceChange: number | null;
+  citationShare: number | null;
+  citationShareChange: number | null;
+  /** Every link the window's answers cite: Citation share's sample. */
+  citationLinks: number;
 }
 
 /**
@@ -273,6 +286,10 @@ interface InsightsAggregates {
   sum_position?: number | null;
   position_count?: number;
   kpi_complete?: boolean;
+  /** 00587: Named first and Citation share; rank_complete is false before the backfill. */
+  first_place_answers?: number;
+  citation_links?: number;
+  rank_complete?: boolean;
   total_results: number;
   sum_visibility: number;
   total_mentions: number;
@@ -2233,6 +2250,11 @@ export async function getInsightsSummary(
       avgPositionChange: null,
       mentioningResults: 0,
       positionedResults: 0,
+      firstPlace: null,
+      firstPlaceChange: null,
+      citationShare: null,
+      citationShareChange: null,
+      citationLinks: 0,
     };
   }
 
@@ -2268,7 +2290,10 @@ export async function getInsightsSummary(
   let citationRateChange: number | null = null;
   let netSentimentChange: number | null = null;
   let avgPositionChange: number | null = null;
+  let firstPlaceChange: number | null = null;
+  let citationShareChange: number | null = null;
   const curRates = aggregateRates(cur);
+  const curRanks = aggregateRanks(cur);
 
   {
     // Surface RPC failures rather than silently emit null deltas — masking
@@ -2300,6 +2325,10 @@ export async function getInsightsSummary(
       citationRateChange = rateChange(deltaCur.citationRate, deltaPrev.citationRate);
       netSentimentChange = rateChange(deltaCur.netSentiment, deltaPrev.netSentiment);
       avgPositionChange = rateChange(deltaCur.avgPosition, deltaPrev.avgPosition);
+      const ranksCur = aggregateRanks(curWin);
+      const ranksPrev = aggregateRanks(prevWin);
+      firstPlaceChange = rateChange(ranksCur.firstPlace, ranksPrev.firstPlace);
+      citationShareChange = rateChange(ranksCur.citationShare, ranksPrev.citationShare);
     }
   }
 
@@ -2326,6 +2355,11 @@ export async function getInsightsSummary(
     avgPositionChange,
     mentioningResults: namedAnswers(cur),
     positionedResults: Number(cur.position_count ?? 0),
+    firstPlace: curRanks.firstPlace,
+    firstPlaceChange,
+    citationShare: curRanks.citationShare,
+    citationShareChange,
+    citationLinks: Number(cur.citation_links ?? 0),
   };
 }
 
@@ -2371,6 +2405,22 @@ function aggregateRates(a: InsightsAggregates): KpiRates {
 }
 
 /**
+ * Named first and Citation share from one insights_aggregates window (00587).
+ * Null until the rollups behind the window are backfilled (rank_complete),
+ * and from a payload without the 00587 fields (migration not run).
+ */
+function aggregateRanks(a: InsightsAggregates): {
+  firstPlace: number | null;
+  citationShare: number | null;
+} {
+  if (a.rank_complete !== true) return { firstPlace: null, citationShare: null };
+  return {
+    firstPlace: firstPlaceRate(Number(a.first_place_answers ?? 0), Number(a.position_count ?? 0)),
+    citationShare: citationShare(Number(a.total_citations ?? 0), Number(a.citation_links ?? 0)),
+  };
+}
+
+/**
  * All time has no earlier period of the same length (VIS-001), so the cards
  * show no change. getInsightsSummary and getShareOfVoiceData keep comparing
  * the trailing 7 days there for their other callers (the topic page).
@@ -2389,6 +2439,8 @@ function withoutChanges(
       citationRateChange: null,
       netSentimentChange: null,
       avgPositionChange: null,
+      firstPlaceChange: null,
+      citationShareChange: null,
     },
     sov: { ...sov, overallSovChange: null },
   };

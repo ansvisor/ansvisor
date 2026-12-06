@@ -1,11 +1,11 @@
 ---
 title: What visibility, position, mentions and citations mean
 route: /dashboard/insights
-keywords: [visibility score, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance]
-synonyms: [metrics explained, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice]
+keywords: [visibility score, position, mentions, citations, coverage, share of voice, citation rate, net sentiment, performance, named first, citation share, win rate]
+synonyms: [metrics explained, what is visibility, ranking in AI answers, why is my score zero, what is coverage, what is share of voice, how often am I named first, share of cited links]
 plan: all
-updated: 2026-11-06
-last_checked: 2026-11-06
+updated: 2026-12-06
+last_checked: 2026-12-06
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -42,9 +42,11 @@ The key metric cards on the **Visibility** page also show:
 - **Share of voice**: your mentions out of all mentions of tracked brands.
 - **Avg. position**: where you're named in the answers that name you. Lower is better.
 - **Citation rate**: the share of answers that cite your domain.
+- **Named first**: of the answers that name you, the share that name you before any other brand.
+- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.
 - **Net sentiment**: the positive minus the negative share of the answers that name you.
 
-A rate based on fewer than 20 answers says **Low sample** and shows no change.
+A rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change.
 
 ## Position and Performance
 

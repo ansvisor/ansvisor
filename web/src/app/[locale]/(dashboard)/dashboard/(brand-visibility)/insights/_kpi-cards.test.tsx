@@ -42,6 +42,11 @@ const summary = (over: Partial<InsightsSummary> = {}) =>
     avgPositionChange: null,
     citationRate: null,
     citationRateChange: null,
+    firstPlace: null,
+    firstPlaceChange: null,
+    citationShare: null,
+    citationShareChange: null,
+    citationLinks: 0,
     ...over,
   }) as unknown as InsightsSummary;
 
@@ -124,11 +129,11 @@ describe('the two rows', () => {
     ]);
     expect(cards('kpi-row-more')).toEqual([]);
     expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe(
-      'Show all 9 metrics',
+      'Show all 11 metrics',
     );
   });
 
-  it('list the other four, smaller, under Show all', () => {
+  it('list the other six, smaller, under Show all', () => {
     render(plan(47, 50));
     const main = cards('kpi-row-main');
     const more = cards('kpi-row-more');
@@ -137,6 +142,8 @@ describe('the two rows', () => {
       'Share of voice',
       'Avg. position',
       'Citation rate',
+      'Named first',
+      'Citation share',
     ]);
     expect(container.querySelector('[data-slot="kpi-show-all"]')!.textContent).toBe('Show less');
     expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
@@ -283,6 +290,8 @@ describe('"How is this calculated?" on the cards', () => {
       'Share of voice: how is this calculated?',
       'Avg. position: how is this calculated?',
       'Citation rate: how is this calculated?',
+      'Named first: how is this calculated?',
+      'Citation share: how is this calculated?',
     ]);
   });
 
@@ -419,5 +428,42 @@ describe('pinning the cards', () => {
     render(plan(47, 50), {}, {}, false);
     await act(async () => {});
     expect(rowLabels()).toEqual(['Coverage', 'Avg. position']);
+  });
+});
+
+describe('the Named first and Citation share cards', () => {
+  const more = () => [
+    ...container.querySelectorAll<HTMLElement>('[data-slot="kpi-row-more"] > [data-slot="card"]'),
+  ];
+  const label = (card: HTMLElement) => card.querySelector('span[title]')?.getAttribute('title');
+
+  it('shows Named first and Citation share with their own samples (00587)', () => {
+    render(plan(47, 50), {
+      firstPlace: 42.5,
+      firstPlaceChange: 3.2,
+      citationShare: 12.5,
+      citationShareChange: -1,
+      citationLinks: 8,
+    });
+    const card = (name: string) => more().find((c) => label(c) === name)!;
+    const first = card('Named first');
+    expect(first.textContent).toContain('42.5%');
+    expect(first.textContent).toContain('3.2 pts');
+    expect(first.textContent).toContain('of answers name you first');
+    // Eight links is a low sample: the line says links, and no change is shown.
+    const share = card('Citation share');
+    expect(share.textContent).toContain('12.5%');
+    expect(share.textContent).toContain('Low sample · 8 links');
+    expect(share.textContent).not.toContain('pts');
+    act(() => share.click());
+    expect(onNavigate).toHaveBeenLastCalledWith('/dashboard/citations');
+  });
+
+  it('shows No data on both before the rollups are backfilled', () => {
+    render(plan(47, 50));
+    for (const name of ['Named first', 'Citation share']) {
+      const c = more().find((x) => label(x) === name)!;
+      expect(c.textContent).toContain('No data');
+    }
   });
 });

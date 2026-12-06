@@ -7233,6 +7233,9 @@
         "brand visibility",
         "prompts with a mention or citation",
         "pin metrics",
+        "named first",
+        "citation share",
+        "win rate",
         "pinned cards",
         "show all metrics",
         "waiting for answers",
@@ -7296,15 +7299,15 @@
         },
         {
           "heading": "The key metric cards",
-          "text": "Nine cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position** and **Citation rate**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "Nine cards, most with their change **vs previous period** and a small daily line:\n\n- **Visibility**: your score from 0 to 100, and your rank among the tracked brands, or, before you track competitors, how many prompts you appeared in. Click it to open the **Visibility Breakdown** panel.\n- **Mentions** and **Citations**: how often answers named your brand and cited your pages. They open the **Mentions** and **Citations** tabs.\n- **Net sentiment**: the positive minus the negative share of the answers that name you. It opens the **Mentions** tab.\n- **Tracked prompts**: the prompts answered in the period. On plans with a limit, a bar shows how many prompt locations your workspace uses. Click it to open Prompts.\n- **Coverage**, **Share of voice**, **Avg. position**, **Citation rate**, **Named first** and **Citation share**.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
         },
         {
           "heading": "Pin the cards you watch",
-          "text": "One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 9 metrics** opens the other four below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
+          "text": "One row shows five cards: at first Visibility, Coverage (in how many of your prompts you appear), Mentions, Citations and Net sentiment. **Show all 11 metrics** opens the other six below it. Point at a card and click its pin to add it to the row's end, or to take it out. The row holds up to five pins; pinning one more moves the oldest down, and one card always stays. While open, each pinned card shows its place, 1 to 5. Your pins are kept on your account, so they follow you to every device and brand."
         },
         {
           "heading": "Coverage and the rates",
-          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice** and **Citation rate** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts."
+          "text": "**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice**, **Citation rate**, **Named first** and **Citation share** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts."
         },
         {
           "heading": "The answers behind a card",
@@ -7437,7 +7440,10 @@
         "share of voice",
         "citation rate",
         "net sentiment",
-        "performance"
+        "performance",
+        "named first",
+        "citation share",
+        "win rate"
       ],
       "synonyms": [
         "metrics explained",
@@ -7445,10 +7451,12 @@
         "ranking in AI answers",
         "why is my score zero",
         "what is coverage",
-        "what is share of voice"
+        "what is share of voice",
+        "how often am I named first",
+        "share of cited links"
       ],
       "plan": "all",
-      "updated": "2026-11-06",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -7468,7 +7476,7 @@
         },
         {
           "heading": "Coverage, share of voice and the other rates",
-          "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers says **Low sample** and shows no change."
+          "text": "The key metric cards on the **Visibility** page also show:\n\n- **Coverage**: the share of answered prompts where you appear at least once.\n- **Share of voice**: your mentions out of all mentions of tracked brands.\n- **Avg. position**: where you're named in the answers that name you. Lower is better.\n- **Citation rate**: the share of answers that cite your domain.\n- **Named first**: of the answers that name you, the share that name you before any other brand.\n- **Citation share**: of every link the answers cite, the share that points to your site. Citation rate counts answers; this counts links.\n- **Net sentiment**: the positive minus the negative share of the answers that name you.\n\nA rate based on fewer than 20 answers, or for Citation share 20 links, says **Low sample** and shows no change."
         },
         {
           "heading": "Position and Performance",

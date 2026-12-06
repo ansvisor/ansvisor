@@ -81,22 +81,33 @@ export function arrowChange(change: number | null, locale = 'en'): Change | null
 /** A rate card's sample: how many answers its rate is taken over, and which ones. */
 export interface RateSample {
   count: number;
-  /** 'all' answers, those that 'named' the brand, or those that 'placed' it. */
-  of: 'all' | 'named' | 'placed';
+  /**
+   * 'all' answers, those that 'named' the brand, those that 'placed' it, or
+   * the 'links' every answer cites (Citation share).
+   */
+  of: 'all' | 'named' | 'placed' | 'links';
 }
 
 /**
  * Each rate card's sample (VIS-005: "Every rate comes with its sample size;
  * under 20 is Low sample"). Net sentiment is a share of the answers that name
  * the brand and Avg. position an average over those that place it, so they
- * can rest on far fewer answers than the period has.
+ * can rest on far fewer answers than the period has. Named first shares Avg.
+ * position's sample; Citation share is a share of cited links.
  */
 export function rateSamples(s: {
   totalResults: number;
   mentioningResults: number;
   positionedResults: number;
+  citationLinks?: number;
 }): Record<
-  'visibility' | 'shareOfVoice' | 'citationRate' | 'netSentiment' | 'avgPosition',
+  | 'visibility'
+  | 'shareOfVoice'
+  | 'citationRate'
+  | 'netSentiment'
+  | 'avgPosition'
+  | 'firstPlace'
+  | 'citationShare',
   RateSample
 > {
   const all: RateSample = { count: s.totalResults, of: 'all' };
@@ -106,6 +117,8 @@ export function rateSamples(s: {
     citationRate: all,
     netSentiment: { count: s.mentioningResults, of: 'named' },
     avgPosition: { count: s.positionedResults, of: 'placed' },
+    firstPlace: { count: s.positionedResults, of: 'placed' },
+    citationShare: { count: s.citationLinks ?? 0, of: 'links' },
   };
 }
 

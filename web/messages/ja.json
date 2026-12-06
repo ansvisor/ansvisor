@@ -11157,6 +11157,7 @@
       "howCalculated": "{metric}: どのように計算されていますか?",
       "openPrompts": "追跡中のPrompt: Promptsを開く",
       "openCitations": "引用: 引用を開く",
+      "openCitationShare": "引用シェア: 引用を開く",
       "openMentions": "言及: 言及を開く",
       "openSentiment": "ネットセンチメント: 言及を開く",
       "visibility": "可視性",
@@ -11182,10 +11183,12 @@
       "sampleTip": {
         "all": "{count, plural, other {この期間の#件の回答に基づきます。}}",
         "named": "この期間中にあなたについて言及した{count, plural, other {#件の回答}}に基づいています。",
-        "placed": "この期間中にあなたを順位付けした{count, plural, other {#件の回答}}に基づいています。"
+        "placed": "この期間中にあなたを順位付けした{count, plural, other {#件の回答}}に基づいています。",
+        "links": "この期間の{count, plural, other {#件の引用リンク}}に基づきます。"
       },
       "lowSample": "{count, plural, other {サンプル数少 · #件の回答}}",
       "lowSampleShort": "サンプル数少",
+      "lowSampleLinks": "{count, plural, other {サンプル不足 · #件のリンク}}",
       "coverage": "カバレッジ",
       "coverageTip": "あなたが1回以上表示された、回答済みPromptの割合。",
       "coverageSub": "{visible} / {active}件のPrompt",
@@ -11198,6 +11201,12 @@
       "citationRate": "引用率",
       "citationRateTip": "あなたのドメインを引用している回答の割合。",
       "citationRateSub": "の回答で引用",
+      "firstPlace": "最初に言及",
+      "firstPlaceTip": "あなたに言及する回答が、他のどのブランドより先にあなたを挙げる頻度。",
+      "firstPlaceSub": "の回答で最初に言及",
+      "citationShare": "引用シェア",
+      "citationShareTip": "AI の回答が引用するすべてのリンクに占めるあなたの割合。",
+      "citationShareSub": "の引用リンクがあなたのもの",
       "basedOnAnswers": "{count, plural, other {#件の回答に基づく}}",
       "answersNameYou": "{count, plural, other {#件の回答があなたに言及}}",
       "seeAnswers": "回答を見る",
@@ -11608,6 +11617,16 @@
         "title": "引用率",
         "body": "御社のウェブサイトを情報源としてリンクしたAI回答の割合です。",
         "formula": "引用率 = 自社ドメインを引用した回答数 ÷ 全回答数 × 100"
+      },
+      "firstPlace": {
+        "title": "最初に言及",
+        "body": "あなたに言及する AI の回答のうち、あなたが最初に挙げられたブランドである割合。",
+        "formula": "最初に言及 = 最初にあなたを挙げた回答 ÷ あなたの順位がある回答 × 100"
+      },
+      "citationShare": {
+        "title": "引用シェア",
+        "body": "AI の回答が引用するすべてのリンクのうち、あなたのウェブサイトを指す割合。引用率は回答を数えますが、こちらはリンクを数えるため、情報源のどれだけがあなたのものかがわかります。",
+        "formula": "引用シェア = あなたのドメインへのリンク ÷ 引用されたすべてのリンク × 100"
       },
       "shareOfVoice": {
         "title": "シェアオブボイス",

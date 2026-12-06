@@ -19,6 +19,8 @@ import {
   Sigma,
   Smile,
   Target,
+  Trophy,
+  Globe,
   type LucideIcon,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -445,7 +447,9 @@ export function KpiRows({
   const rateTip = (tip: string, s: RateSample) =>
     `${tip} ${t(`sampleTip.${s.of}`, { count: s.count })}`;
   const rateSub = (s: RateSample, sub: React.ReactNode, hasValue = true) =>
-    hasValue && low(s) ? t('lowSample', { count: s.count }) : sub;
+    hasValue && low(s)
+      ? t(s.of === 'links' ? 'lowSampleLinks' : 'lowSample', { count: s.count })
+      : sub;
   // A brand's first measurement has no earlier period: no card shows a
   // change, and Tracked prompts no "+N" new prompts (every prompt is new).
   const first = isFirstMeasurement({ comparison });
@@ -479,6 +483,8 @@ export function KpiRows({
     sentiment: samples.netSentiment,
     position: samples.avgPosition,
     citationRate: samples.citationRate,
+    firstPlace: samples.firstPlace,
+    citationShare: samples.citationShare,
     shareOfVoice: samples.shareOfVoice,
   };
 
@@ -569,7 +575,7 @@ export function KpiRows({
     onToggle: () => togglePin(key),
   });
 
-  // The nine cards, by key; the row and "Show all" place them.
+  // The eleven cards, by key; the row and "Show all" place them.
   const CARDS: Record<
     KpiKey,
     (extra: Pick<MetricCardProps, 'pin' | 'size'>) => React.ReactElement
@@ -770,6 +776,41 @@ export function KpiRows({
         sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
         spark={daily('citationRate')}
         {...formulaFor('citationRate', t('citationRate'))}
+        {...extra}
+      />
+    ),
+    firstPlace: (extra) => (
+      <MetricCard
+        label={t('firstPlace')}
+        tooltip={rateTip(t('firstPlaceTip'), samples.firstPlace)}
+        icon={Trophy}
+        value={pct(summary.firstPlace)}
+        delta={rateDelta(
+          samples.firstPlace,
+          points(upIsGood(summary.firstPlaceChange, { locale })),
+        )}
+        sub={rateSub(samples.firstPlace, t('firstPlaceSub'), summary.firstPlace !== null)}
+        spark={daily('firstPlace')}
+        {...formulaFor('firstPlace', t('firstPlace'))}
+        {...extra}
+      />
+    ),
+    citationShare: (extra) => (
+      <MetricCard
+        label={t('citationShare')}
+        tooltip={rateTip(t('citationShareTip'), samples.citationShare)}
+        icon={Globe}
+        value={pct(summary.citationShare)}
+        delta={rateDelta(
+          samples.citationShare,
+          points(upIsGood(summary.citationShareChange, { locale })),
+        )}
+        sub={rateSub(samples.citationShare, t('citationShareSub'), summary.citationShare !== null)}
+        spark={daily('citationShare')}
+        // Who else the answers cite: Citations on every domain.
+        onClick={() => onNavigate('/dashboard/citations')}
+        clickLabel={t('openCitationShare')}
+        {...formulaFor('citationShare', t('citationShare'))}
         {...extra}
       />
     ),
