@@ -25,6 +25,8 @@ export type FormulaSection =
   | 'sentiment'
   | 'position'
   | 'citationRate'
+  | 'firstPlace'
+  | 'citationShare'
   | 'shareOfVoice'
   | 'coverage'
   | 'changes';
@@ -189,6 +191,16 @@ export function FormulaDialog({
             <Section {...at('citationRate')} title={t('citationRate.title')}>
               <p>{t('citationRate.body')}</p>
               <Formula>{t('citationRate.formula')}</Formula>
+            </Section>
+
+            <Section {...at('firstPlace')} title={t('firstPlace.title')}>
+              <p>{t('firstPlace.body')}</p>
+              <Formula>{t('firstPlace.formula')}</Formula>
+            </Section>
+
+            <Section {...at('citationShare')} title={t('citationShare.title')}>
+              <p>{t('citationShare.body')}</p>
+              <Formula>{t('citationShare.formula')}</Formula>
             </Section>
 
             <Section {...at('shareOfVoice')} title={t('shareOfVoice.title')}>

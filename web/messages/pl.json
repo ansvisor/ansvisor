@@ -11152,6 +11152,7 @@
       "howCalculated": "{metric}: jak to jest liczone?",
       "openPrompts": "Śledzone Prompty: otwórz Prompty",
       "openCitations": "Cytowania: otwórz Cytowania",
+      "openCitationShare": "Udział w cytowaniach: otwórz Cytowania",
       "openMentions": "Wzmianki: otwórz Wzmianki",
       "openSentiment": "Sentyment netto: otwórz Wzmianki",
       "visibility": "Widoczność",
@@ -11177,10 +11178,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Na podstawie # odpowiedzi} few {Na podstawie # odpowiedzi} many {Na podstawie # odpowiedzi} other {Na podstawie # odpowiedzi}} w tym okresie.",
         "named": "{count, plural, one {Na podstawie # odpowiedzi, która Cię wymienia} few {Na podstawie # odpowiedzi, które Cię wymieniają} many {Na podstawie # odpowiedzi, które Cię wymieniają} other {Na podstawie # odpowiedzi, które Cię wymieniają}} w tym okresie.",
-        "placed": "{count, plural, one {Na podstawie # odpowiedzi, która uwzględnia Twoją pozycję} few {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} many {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} other {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję}} w tym okresie."
+        "placed": "{count, plural, one {Na podstawie # odpowiedzi, która uwzględnia Twoją pozycję} few {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} many {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję} other {Na podstawie # odpowiedzi, które uwzględniają Twoją pozycję}} w tym okresie.",
+        "links": "{count, plural, one {Na podstawie # cytowanego linku} few {Na podstawie # cytowanych linków} many {Na podstawie # cytowanych linków} other {Na podstawie # cytowanych linków}} w tym okresie."
       },
       "lowSample": "{count, plural, one {Mała próba · # odpowiedź} few {Mała próba · # odpowiedzi} many {Mała próba · # odpowiedzi} other {Mała próba · # odpowiedzi}}",
       "lowSampleShort": "Mała próba",
+      "lowSampleLinks": "{count, plural, one {Mała próba · # link} few {Mała próba · # linki} many {Mała próba · # linków} other {Mała próba · # linków}}",
       "coverage": "Pokrycie",
       "coverageTip": "Odsetek promptów z odpowiedzią, w których pojawiasz się co najmniej raz.",
       "coverageSub": "{visible} z {active} promptów",
@@ -11193,6 +11196,12 @@
       "citationRate": "Wskaźnik cytowań",
       "citationRateTip": "Odsetek odpowiedzi, które cytują Twoją domenę.",
       "citationRateSub": "odpowiedzi cytuje Ciebie",
+      "firstPlace": "Wymieniony pierwszy",
+      "firstPlaceTip": "Jak często odpowiedzi, które Cię wymieniają, robią to przed każdą inną marką.",
+      "firstPlaceSub": "odpowiedzi wymienia Cię pierwszego",
+      "citationShare": "Udział w cytowaniach",
+      "citationShareTip": "Twój udział we wszystkich linkach cytowanych przez odpowiedzi AI.",
+      "citationShareSub": "cytowanych linków należy do Ciebie",
       "basedOnAnswers": "{count, plural, one {Na podstawie # odpowiedzi} few {Na podstawie # odpowiedzi} many {Na podstawie # odpowiedzi} other {Na podstawie # odpowiedzi}}",
       "answersNameYou": "{count, plural, one {# odpowiedź wymienia Cię} few {# odpowiedzi wymieniają Cię} many {# odpowiedzi wymienia Cię} other {# odpowiedzi wymienia Cię}}",
       "seeAnswers": "Zobacz odpowiedzi",
@@ -11603,6 +11612,16 @@
         "title": "Wskaźnik cytowań",
         "body": "Odsetek odpowiedzi AI, które linkują do Twojej strony jako źródła.",
         "formula": "Wskaźnik cytowań = odpowiedzi cytujące Twoją domenę ÷ wszystkie odpowiedzi × 100"
+      },
+      "firstPlace": {
+        "title": "Wymieniony pierwszy",
+        "body": "Spośród odpowiedzi AI, które Cię wymieniają, odsetek tych, w których jesteś pierwszą wymienioną marką.",
+        "formula": "Wymieniony pierwszy = odpowiedzi wymieniające Cię pierwszego ÷ odpowiedzi z Twoją pozycją × 100"
+      },
+      "citationShare": {
+        "title": "Udział w cytowaniach",
+        "body": "Spośród wszystkich linków cytowanych przez odpowiedzi AI, odsetek prowadzących do Twojej witryny. Wskaźnik cytowań liczy odpowiedzi; ten liczy linki, więc pokazuje, jaka część źródeł należy do Ciebie.",
+        "formula": "Udział w cytowaniach = linki do Twojej domeny ÷ wszystkie cytowane linki × 100"
       },
       "shareOfVoice": {
         "title": "Share of Voice",

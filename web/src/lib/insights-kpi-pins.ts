@@ -17,6 +17,8 @@ export const KPI_KEYS = [
   'shareOfVoice',
   'avgPosition',
   'citationRate',
+  'firstPlace',
+  'citationShare',
 ] as const;
 
 export type KpiKey = (typeof KPI_KEYS)[number];

@@ -11106,6 +11106,7 @@
       "howCalculated": "{metric}：这是如何计算的？",
       "openPrompts": "已跟踪 Prompt：打开 Prompts",
       "openCitations": "引用：打开引用",
+      "openCitationShare": "引用份额：打开引用",
       "openMentions": "提及：打开提及",
       "openSentiment": "净情感倾向：打开提及",
       "visibility": "可见度",
@@ -11131,10 +11132,12 @@
       "sampleTip": {
         "all": "{count, plural, other {基于本周期的 # 条回答。}}",
         "named": "{count, plural, other {基于本周期提及您的 # 条回答。}}",
-        "placed": "{count, plural, other {基于本周期包含您排名的 # 条回答。}}"
+        "placed": "{count, plural, other {基于本周期包含您排名的 # 条回答。}}",
+        "links": "基于本期间的{count, plural, other {# 个引用链接}}。"
       },
       "lowSample": "{count, plural, other {样本量较小 · # 条回答}}",
       "lowSampleShort": "样本量较小",
+      "lowSampleLinks": "{count, plural, other {样本较少 · # 个链接}}",
       "coverage": "覆盖率",
       "coverageTip": "您至少出现过一次的已回答 Prompt 占比。",
       "coverageSub": "{visible}/{active} 个 Prompt",
@@ -11147,6 +11150,12 @@
       "citationRate": "引用率",
       "citationRateTip": "引用您域名的回答占比。",
       "citationRateSub": "的回答引用了您",
+      "firstPlace": "首先提及",
+      "firstPlaceTip": "提及您的回答中，先于其他任何品牌提及您的频率。",
+      "firstPlaceSub": "的回答首先提及您",
+      "citationShare": "引用份额",
+      "citationShareTip": "您在 AI 回答引用的所有链接中所占的份额。",
+      "citationShareSub": "的引用链接属于您",
       "basedOnAnswers": "{count, plural, other {基于 # 条回答}}",
       "answersNameYou": "{count, plural, other {# 条回答提到了您}}",
       "seeAnswers": "查看回答",
@@ -11557,6 +11566,16 @@
         "title": "引用率",
         "body": "将您的网站作为来源链接的 AI 回答所占比例。",
         "formula": "引用率 = 引用您域名的回答数 ÷ 全部回答数 × 100"
+      },
+      "firstPlace": {
+        "title": "首先提及",
+        "body": "在提及您的 AI 回答中，您是第一个被提及品牌的比例。",
+        "formula": "首先提及 = 首先提及您的回答 ÷ 给出您排名的回答 × 100"
+      },
+      "citationShare": {
+        "title": "引用份额",
+        "body": "在 AI 回答引用的所有链接中，指向您网站的比例。引用率统计的是回答，而此指标统计的是链接，因此能显示来源中有多少属于您。",
+        "formula": "引用份额 = 指向您域名的链接 ÷ 所有引用链接 × 100"
       },
       "shareOfVoice": {
         "title": "声量份额",

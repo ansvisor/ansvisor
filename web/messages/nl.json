@@ -11158,6 +11158,7 @@
       "howCalculated": "{metric}: hoe wordt dit berekend?",
       "openPrompts": "Gevolgde prompts: Prompts openen",
       "openCitations": "Citaties: Citaties openen",
+      "openCitationShare": "Bronaandeel: Citaties openen",
       "openMentions": "Vermeldingen: Vermeldingen openen",
       "openSentiment": "Netto sentiment: Vermeldingen openen",
       "visibility": "Zichtbaarheid",
@@ -11183,10 +11184,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Gebaseerd op # antwoord} other {Gebaseerd op # antwoorden}} in deze periode.",
         "named": "{count, plural, one {Gebaseerd op # antwoord waarin u wordt genoemd} other {Gebaseerd op # antwoorden waarin u wordt genoemd}} in deze periode.",
-        "placed": "{count, plural, one {Gebaseerd op # antwoord dat u plaatst} other {Gebaseerd op # antwoorden dat u plaatst}} in deze periode."
+        "placed": "{count, plural, one {Gebaseerd op # antwoord dat u plaatst} other {Gebaseerd op # antwoorden dat u plaatst}} in deze periode.",
+        "links": "{count, plural, one {Gebaseerd op # geciteerde link} other {Gebaseerd op # geciteerde links}} in deze periode."
       },
       "lowSample": "{count, plural, one {Kleine steekproef · # antwoord} other {Kleine steekproef · # antwoorden}}",
       "lowSampleShort": "Kleine steekproef",
+      "lowSampleLinks": "{count, plural, one {Kleine steekproef · # link} other {Kleine steekproef · # links}}",
       "coverage": "Dekking",
       "coverageTip": "Aandeel van beantwoorde prompts waarin u minstens één keer voorkomt.",
       "coverageSub": "{visible} van {active} prompts",
@@ -11199,6 +11202,12 @@
       "citationRate": "Citeerpercentage",
       "citationRateTip": "Aandeel van antwoorden die uw domein citeren.",
       "citationRateSub": "van de antwoorden citeert u",
+      "firstPlace": "Als eerste genoemd",
+      "firstPlaceTip": "Hoe vaak antwoorden die u noemen u vóór elk ander merk noemen.",
+      "firstPlaceSub": "van de antwoorden noemt u eerst",
+      "citationShare": "Bronaandeel",
+      "citationShareTip": "Uw aandeel in alle links die AI-antwoorden citeren.",
+      "citationShareSub": "van de geciteerde links is van u",
       "basedOnAnswers": "{count, plural, one {Gebaseerd op # antwoord} other {Gebaseerd op # antwoorden}}",
       "answersNameYou": "{count, plural, one {# antwoord noemt je} other {# antwoorden noemen je}}",
       "seeAnswers": "Antwoorden bekijken",
@@ -11609,6 +11618,16 @@
         "title": "Citatiepercentage",
         "body": "Het aandeel AI-antwoorden dat naar uw website linkt als bron.",
         "formula": "Citatiepercentage = antwoorden die uw domein citeren ÷ alle antwoorden × 100"
+      },
+      "firstPlace": {
+        "title": "Als eerste genoemd",
+        "body": "Van de AI-antwoorden die u noemen, het aandeel waarin u het eerste genoemde merk bent.",
+        "formula": "Als eerste genoemd = antwoorden die u eerst noemen ÷ antwoorden die u een positie geven × 100"
+      },
+      "citationShare": {
+        "title": "Bronaandeel",
+        "body": "Van alle links die AI-antwoorden citeren, het aandeel dat naar uw website verwijst. Het citatiepercentage telt antwoorden; dit telt links, en laat dus zien hoeveel van de bronnen van u zijn.",
+        "formula": "Bronaandeel = links naar uw domein ÷ alle geciteerde links × 100"
       },
       "shareOfVoice": {
         "title": "Share of Voice",

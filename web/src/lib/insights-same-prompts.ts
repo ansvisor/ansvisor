@@ -1,6 +1,13 @@
 import { computeAiVisibilityScore } from '@/lib/visibility-score';
 import { percentageChange } from '@/lib/metrics';
-import { coverage, kpiRates, rateChange, shareOfVoice } from '@/lib/insights-kpis';
+import {
+  citationShare,
+  coverage,
+  firstPlaceRate,
+  kpiRates,
+  rateChange,
+  shareOfVoice,
+} from '@/lib/insights-kpis';
 
 /**
  * Insights "Compare: Same prompts" (VIS-002). Adding prompts used to inflate
@@ -32,6 +39,9 @@ export interface SamePromptTotals {
   negative_count: number;
   sum_position: number | null;
   position_count: number;
+  /** 00587: Named first and Citation share's components on the shared prompts. */
+  first_place_answers: number;
+  citation_links: number;
   /** Shared prompts where the brand appeared (named or cited). */
   visible_prompts: number;
   /** Every competitor's mentions, for share of voice. */
@@ -46,6 +56,8 @@ export interface SamePromptComparison {
   newPrompts: number;
   /** Prompts answered only in the previous window. */
   droppedPrompts: number;
+  /** False while the rollups predate 00587: Named first and Citation share have no change. */
+  rankComplete: boolean;
   cur: SamePromptTotals;
   prev: SamePromptTotals;
 }
@@ -76,6 +88,8 @@ function parseTotals(raw: unknown): SamePromptTotals {
     negative_count: num(t.negative_count),
     sum_position: numOrNull(t.sum_position),
     position_count: num(t.position_count),
+    first_place_answers: num(t.first_place_answers),
+    citation_links: num(t.citation_links),
     visible_prompts: num(t.visible_prompts),
     competitor_mentions: num(t.competitor_mentions),
     by_competitor: ((t.by_competitor as Record<string, unknown>[] | undefined) ?? []).map((c) => ({
@@ -100,6 +114,7 @@ export function parseSamePromptComparison(raw: unknown): SamePromptComparison | 
     samePrompts: num(r.same_prompts),
     newPrompts: num(r.new_prompts),
     droppedPrompts: num(r.dropped_prompts),
+    rankComplete: r.rank_complete === true,
     cur: parseTotals(r.cur),
     prev: parseTotals(r.prev),
   };
@@ -150,6 +165,8 @@ export interface SamePromptChanges {
   netSentimentChange: number | null;
   avgPositionChange: number | null;
   citationRateChange: number | null;
+  firstPlaceChange: number | null;
+  citationShareChange: number | null;
   coverageChange: number | null;
   shareOfVoiceChange: number | null;
 }
@@ -192,6 +209,18 @@ export function samePromptChanges(same: SamePromptComparison): SamePromptChanges
     netSentimentChange: rateChange(ratesCur.netSentiment, ratesPrev.netSentiment),
     avgPositionChange: rateChange(ratesCur.avgPosition, ratesPrev.avgPosition),
     citationRateChange: rateChange(ratesCur.citationRate, ratesPrev.citationRate),
+    firstPlaceChange: same.rankComplete
+      ? rateChange(
+          firstPlaceRate(cur.first_place_answers, cur.position_count),
+          firstPlaceRate(prev.first_place_answers, prev.position_count),
+        )
+      : null,
+    citationShareChange: same.rankComplete
+      ? rateChange(
+          citationShare(cur.total_citations, cur.citation_links),
+          citationShare(prev.total_citations, prev.citation_links),
+        )
+      : null,
     coverageChange: rateChange(
       coverage(cur.visible_prompts, same.samePrompts),
       coverage(prev.visible_prompts, same.samePrompts),
@@ -213,6 +242,8 @@ export interface ComparedInsights {
     netSentimentChange: number | null;
     avgPositionChange: number | null;
     citationRateChange: number | null;
+    firstPlaceChange: number | null;
+    citationShareChange: number | null;
   };
   sov: { overallSovChange: number | null };
   coverage: { change: number | null } | null;
@@ -259,6 +290,8 @@ export function withPromptComparison<T extends ComparedInsights>(
             netSentimentChange: changes.netSentimentChange,
             avgPositionChange: changes.avgPositionChange,
             citationRateChange: changes.citationRateChange,
+            firstPlaceChange: changes.firstPlaceChange,
+            citationShareChange: changes.citationShareChange,
           }
         : summary,
     sov: { ...sov, overallSovChange: changes.shareOfVoiceChange },

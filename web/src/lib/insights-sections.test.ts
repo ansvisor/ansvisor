@@ -22,6 +22,8 @@ function totals(over: Partial<SamePromptTotals> = {}): SamePromptTotals {
     negative_count: 5,
     sum_position: 80,
     position_count: 40,
+    first_place_answers: 10,
+    citation_links: 200,
     visible_prompts: 30,
     competitor_mentions: 60,
     by_competitor: [],
@@ -33,6 +35,7 @@ const same: SamePromptComparison = {
   samePrompts: 50,
   newPrompts: 3,
   droppedPrompts: 1,
+  rankComplete: true,
   cur: totals(),
   prev: totals({ total_mentions: 40, mention_answers: 30, competitor_mentions: 80 }),
 };

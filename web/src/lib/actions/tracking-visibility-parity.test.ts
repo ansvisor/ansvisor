@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * VIS-001: the Visibility card, the "View breakdown" panel and the
@@ -343,6 +343,50 @@ describe('Same prompts parity (VIS-002)', () => {
       p_cur_to: '2026-10-14',
       p_prev_from: '2026-08-16',
       p_prev_to: '2026-09-14',
+    });
+  });
+});
+
+describe('Named first and Citation share (00587)', () => {
+  const rank = (firstPlace: number, placed: number, citations: number, links: number) => ({
+    rank_complete: true,
+    first_place_answers: firstPlace,
+    position_count: placed,
+    total_citations: citations,
+    citation_links: links,
+  });
+  beforeEach(() => {
+    calls = [];
+    SAME = null;
+  });
+  afterEach(() => {
+    for (const key of Object.keys(rank(0, 0, 0, 0)))
+      delete (SUMMARY_CUR as Record<string, unknown>)[key];
+    SUMMARY_PREV = summaryPayload(1600, 500);
+  });
+
+  it('come with their change against the previous period', async () => {
+    Object.assign(SUMMARY_CUR, rank(90, 300, 180, 1200));
+    SUMMARY_PREV = { ...summaryPayload(1600, 500), ...rank(60, 300, 100, 1000) };
+    const card = await getInsightsSummary('b1', thirtyDays);
+    // 90/300 = 30% vs 20%; 180/1200 = 15% vs 10%.
+    expect(card).toMatchObject({
+      firstPlace: 30,
+      firstPlaceChange: 10,
+      citationShare: 15,
+      citationShareChange: 5,
+      citationLinks: 1200,
+    });
+  });
+
+  it('have no value while the rollups predate 00587', async () => {
+    Object.assign(SUMMARY_CUR, { ...rank(90, 300, 180, 1200), rank_complete: false });
+    const card = await getInsightsSummary('b1', thirtyDays);
+    expect(card).toMatchObject({
+      firstPlace: null,
+      firstPlaceChange: null,
+      citationShare: null,
+      citationShareChange: null,
     });
   });
 });

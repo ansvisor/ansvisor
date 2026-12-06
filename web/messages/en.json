@@ -10799,6 +10799,7 @@
       "howCalculated": "{metric}: how is this calculated?",
       "openPrompts": "Tracked prompts: open Prompts",
       "openCitations": "Citations: open Citations",
+      "openCitationShare": "Citation share: open Citations",
       "openMentions": "Mentions: open Mentions",
       "openSentiment": "Net sentiment: open Mentions",
       "visibility": "Visibility",
@@ -10824,10 +10825,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Based on # answer} other {Based on # answers}} in this period.",
         "named": "{count, plural, one {Based on # answer that names you} other {Based on # answers that name you}} in this period.",
-        "placed": "{count, plural, one {Based on # answer that places you} other {Based on # answers that place you}} in this period."
+        "placed": "{count, plural, one {Based on # answer that places you} other {Based on # answers that place you}} in this period.",
+        "links": "{count, plural, one {Based on # cited link} other {Based on # cited links}} in this period."
       },
       "lowSample": "{count, plural, one {Low sample · # answer} other {Low sample · # answers}}",
       "lowSampleShort": "Low sample",
+      "lowSampleLinks": "{count, plural, one {Low sample · # link} other {Low sample · # links}}",
       "coverage": "Coverage",
       "coverageTip": "Share of answered prompts where you appear at least once.",
       "coverageSub": "You appear in {visible} of {active} prompts",
@@ -10841,6 +10844,12 @@
       "citationRate": "Citation rate",
       "citationRateTip": "Share of answers that cite your domain.",
       "citationRateSub": "of answers cite you",
+      "firstPlace": "Named first",
+      "firstPlaceTip": "How often answers that name you name you before any other brand.",
+      "firstPlaceSub": "of answers name you first",
+      "citationShare": "Citation share",
+      "citationShareTip": "Your share of every link AI answers cite.",
+      "citationShareSub": "of cited links are yours",
       "basedOnAnswers": "{count, plural, one {Based on # answer} other {Based on # answers}}",
       "answersNameYou": "{count, plural, one {# answer names you} other {# answers name you}}",
       "seeAnswers": "See answers",
@@ -11251,6 +11260,16 @@
         "title": "Citation rate",
         "body": "The share of AI answers that link to your website as a source.",
         "formula": "Citation rate = answers citing your domain ÷ all answers × 100"
+      },
+      "firstPlace": {
+        "title": "Named first",
+        "body": "Of the AI answers that name you, the share where you are the first brand named.",
+        "formula": "Named first = answers naming you first ÷ answers that place you × 100"
+      },
+      "citationShare": {
+        "title": "Citation share",
+        "body": "Of every link AI answers cite, the share that points to your website. Citation rate counts answers; this counts links, so it shows how much of the sources are yours.",
+        "formula": "Citation share = links to your domain ÷ all cited links × 100"
       },
       "shareOfVoice": {
         "title": "Share of Voice",

@@ -9,8 +9,8 @@ import {
 } from './insights-kpi-pins';
 
 describe('the pinned metric cards', () => {
-  it('start with five of the nine cards', () => {
-    expect(KPI_KEYS).toHaveLength(9);
+  it('start with five of the eleven cards', () => {
+    expect(KPI_KEYS).toHaveLength(11);
     expect(DEFAULT_KPI_PINS).toHaveLength(MAX_KPI_PINS);
   });
 
@@ -59,6 +59,8 @@ describe('the pinned metric cards', () => {
       'shareOfVoice',
       'avgPosition',
       'citationRate',
+      'firstPlace',
+      'citationShare',
     ]);
   });
 });

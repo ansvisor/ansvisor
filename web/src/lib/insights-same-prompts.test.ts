@@ -20,6 +20,8 @@ const totals = (over: Partial<SamePromptTotals> = {}): SamePromptTotals => ({
   negative_count: 10,
   sum_position: 200,
   position_count: 100,
+  first_place_answers: 30,
+  citation_links: 600,
   visible_prompts: 150,
   competitor_mentions: 450,
   by_competitor: [],
@@ -30,6 +32,7 @@ const same = (over: Partial<SamePromptComparison> = {}): SamePromptComparison =>
   samePrompts: 200,
   newPrompts: 509,
   droppedPrompts: 3,
+  rankComplete: true,
   cur: totals({ mention_answers: 120, total_mentions: 180 }),
   prev: totals(),
   ...over,
@@ -46,7 +49,13 @@ describe('parseSamePromptComparison', () => {
       prev: { answers: 8 },
     });
 
-    expect(parsed).toMatchObject({ samePrompts: 200, newPrompts: 509, droppedPrompts: 0 });
+    expect(parsed).toMatchObject({
+      samePrompts: 200,
+      newPrompts: 509,
+      droppedPrompts: 0,
+      // No rank_complete: rollups from before 00587.
+      rankComplete: false,
+    });
     expect(parsed!.cur).toMatchObject({ answers: 10, mention_answers: 0, position_factor: null });
     expect(parsed!.cur.by_competitor[0]).toMatchObject({ competitor_id: 'c1', mention_answers: 0 });
   });
@@ -128,6 +137,24 @@ describe('samePromptChanges', () => {
     expect(changes.shareOfVoiceChange).toBe(5);
   });
 
+  it('measures Named first and Citation share on the shared prompts (00587)', () => {
+    const rows = {
+      cur: totals({ first_place_answers: 45, position_count: 100, total_citations: 90 }),
+      prev: totals(),
+    };
+    const changes = samePromptChanges(same(rows));
+    // Named first: 45% vs 30%.
+    expect(changes.firstPlaceChange).toBe(15);
+    // Citation share: 90/600 = 15% vs 60/600 = 10%.
+    expect(changes.citationShareChange).toBe(5);
+
+    // Rollups not yet rewritten: no change, while the other cards keep theirs.
+    const stale = samePromptChanges(same({ ...rows, rankComplete: false }));
+    expect(stale.firstPlaceChange).toBeNull();
+    expect(stale.citationShareChange).toBeNull();
+    expect(stale.citationRateChange).not.toBeNull();
+  });
+
   it('has no percentage changes without answers in both windows', () => {
     const changes = samePromptChanges(
       same({ samePrompts: 0, cur: totals({ answers: 0 }), prev: totals({ answers: 0 }) }),
@@ -149,6 +176,8 @@ describe('withPromptComparison', () => {
       netSentimentChange: 9,
       avgPositionChange: -0.5,
       citationRateChange: 3,
+      firstPlaceChange: 6,
+      citationShareChange: 2,
     },
     sov: { overallSov: 4.6, overallSovChange: 2.2 },
     coverage: { visiblePrompts: 456, activePrompts: 709, value: 64.3, change: 8 },
@@ -182,6 +211,8 @@ describe('withPromptComparison', () => {
     expect(out.summary.netSentimentChange).toBe(changes.netSentimentChange);
     expect(out.summary.avgPositionChange).toBe(changes.avgPositionChange);
     expect(out.summary.citationRateChange).toBe(changes.citationRateChange);
+    expect(out.summary.firstPlaceChange).toBe(changes.firstPlaceChange);
+    expect(out.summary.citationShareChange).toBe(changes.citationShareChange);
     expect(out.sov).toEqual({ overallSov: 4.6, overallSovChange: changes.shareOfVoiceChange });
     expect(out.coverage).toMatchObject({ value: 64.3, change: changes.coverageChange });
     expect(out.untouched).toBe('kept');

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { coverage, kpiRates, parseKpiSeries, rateChange, shareOfVoice } from './insights-kpis';
+import {
+  citationShare,
+  coverage,
+  firstPlaceRate,
+  kpiRates,
+  parseKpiSeries,
+  rateChange,
+  shareOfVoice,
+} from './insights-kpis';
 import { wholeNet } from './mentions-headline';
 
 describe('kpiRates', () => {
@@ -122,8 +130,29 @@ describe('parseKpiSeries', () => {
         shareOfVoice: 25,
         avgPosition: 1.5,
         citationRate: 40,
+        // Rows from before 00587: no rank_complete, so neither new card.
+        firstPlace: null,
+        citationShare: null,
       },
     ]);
+  });
+
+  it('adds Named first and Citation share once the rollups have them (00587)', () => {
+    const day = {
+      day: '2026-10-13',
+      answers: 10,
+      total_citations: 5,
+      position_count: 6,
+      first_place_answers: 2,
+      citation_links: 40,
+    };
+    expect(parseKpiSeries({ complete: true, rank_complete: true, days: [day] })?.[0]).toMatchObject(
+      { firstPlace: 33.3, citationShare: 12.5 },
+    );
+    // The other cards don't wait for the 00587 backfill.
+    expect(
+      parseKpiSeries({ complete: true, rank_complete: false, days: [day] })?.[0],
+    ).toMatchObject({ firstPlace: null, citationShare: null, citations: 5 });
   });
 
   it("takes each day's net sentiment over the answers naming the brand (00191)", () => {
@@ -143,5 +172,18 @@ describe('parseKpiSeries', () => {
   it('draws nothing before the rollups are backfilled', () => {
     expect(parseKpiSeries({ complete: false, days: [] })).toBeNull();
     expect(parseKpiSeries(null)).toBeNull();
+  });
+});
+
+describe('Named first and Citation share (00587)', () => {
+  it('are shares in %, one decimal', () => {
+    expect(firstPlaceRate(1, 3)).toBe(33.3);
+    expect(citationShare(3, 8)).toBe(37.5);
+  });
+
+  it('have no value without anything to measure', () => {
+    expect(firstPlaceRate(0, 0)).toBeNull();
+    expect(citationShare(0, 0)).toBeNull();
+    expect(citationShare(0, 12)).toBe(0);
   });
 });

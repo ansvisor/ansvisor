@@ -11153,6 +11153,7 @@
       "howCalculated": "{metric}: bu nasıl hesaplanıyor?",
       "openPrompts": "Takip edilen promptlar: Prompts sayfasını aç",
       "openCitations": "Atıflar: Atıflar sayfasını aç",
+      "openCitationShare": "Kaynak payı: Atıflar sayfasını aç",
       "openMentions": "Bahsedilmeler: Bahsedilmeler'i aç",
       "openSentiment": "Net duygu: Bahsedilmeler'i aç",
       "visibility": "Görünürlük",
@@ -11178,10 +11179,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Bu dönemdeki # yanıta dayalıdır.} other {Bu dönemdeki # yanıta dayalıdır.}}",
         "named": "{count, plural, one {Bu dönemde adınızı geçiren # yanıta dayalıdır.} other {Bu dönemde adınızı geçiren # yanıta dayalıdır.}}",
-        "placed": "{count, plural, one {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.} other {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.}}"
+        "placed": "{count, plural, one {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.} other {Bu dönemde size sıralamada yer veren # yanıta dayalıdır.}}",
+        "links": "Bu dönemde {count, plural, one {# kaynak bağlantısına} other {# kaynak bağlantısına}} dayanır."
       },
       "lowSample": "{count, plural, one {Düşük örneklem · # yanıt} other {Düşük örneklem · # yanıt}}",
       "lowSampleShort": "Düşük örneklem",
+      "lowSampleLinks": "{count, plural, one {Düşük örneklem · # bağlantı} other {Düşük örneklem · # bağlantı}}",
       "coverage": "Kapsama",
       "coverageTip": "En az bir kez yer aldığınız yanıtlanmış prompt'ların oranı.",
       "coverageSub": "{active} prompt arasından {visible} tanesi",
@@ -11194,6 +11197,12 @@
       "citationRate": "Atıf oranı",
       "citationRateTip": "Alan adınıza atıfta bulunan yanıtların oranı.",
       "citationRateSub": "yanıt size atıfta bulundu",
+      "firstPlace": "İlk sırada",
+      "firstPlaceTip": "Adınızı geçiren yanıtların sizi başka markalardan önce ne sıklıkla andığı.",
+      "firstPlaceSub": "yanıt sizi ilk sırada andı",
+      "citationShare": "Kaynak payı",
+      "citationShareTip": "AI yanıtlarının verdiği tüm bağlantılar içindeki payınız.",
+      "citationShareSub": "kaynak bağlantısı sizin",
       "basedOnAnswers": "{count, plural, one {# yanıta dayalı} other {# yanıta dayalı}}",
       "answersNameYou": "{count, plural, one {# yanıt adınızı geçiriyor} other {# yanıt adınızı geçiriyor}}",
       "seeAnswers": "Yanıtları gör",
@@ -11604,6 +11613,16 @@
         "title": "Atıf oranı",
         "body": "Web sitenize kaynak olarak bağlantı veren AI yanıtlarının payı.",
         "formula": "Atıf oranı = alan adınıza atıf yapan yanıtlar ÷ tüm yanıtlar × 100"
+      },
+      "firstPlace": {
+        "title": "İlk sırada",
+        "body": "Adınızı geçiren AI yanıtları içinde, anılan ilk markanın siz olduğu yanıtların payı.",
+        "formula": "İlk sırada = sizi ilk sırada anan yanıtlar ÷ size sıra veren yanıtlar × 100"
+      },
+      "citationShare": {
+        "title": "Kaynak payı",
+        "body": "AI yanıtlarının verdiği tüm bağlantılar içinde web sitenize gidenlerin payı. Atıf oranı yanıtları sayar; bu ise bağlantıları sayar, yani kaynakların ne kadarının sizin olduğunu gösterir.",
+        "formula": "Kaynak payı = alan adınıza giden bağlantılar ÷ tüm kaynak bağlantıları × 100"
       },
       "shareOfVoice": {
         "title": "Share of Voice",

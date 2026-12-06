@@ -11171,6 +11171,7 @@
       "howCalculated": "{metric} : comment est-ce calculé ?",
       "openPrompts": "Prompts suivis : ouvrir Prompts",
       "openCitations": "Citations : ouvrir Citations",
+      "openCitationShare": "Part des sources : ouvrir Citations",
       "openMentions": "Mentions : ouvrir Mentions",
       "openSentiment": "Sentiment net : ouvrir Mentions",
       "visibility": "Visibilité",
@@ -11196,10 +11197,12 @@
       "sampleTip": {
         "all": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}} sur cette période.",
         "named": "{count, plural, one {Basé sur # réponse qui vous mentionne} other {Basé sur # réponses qui vous mentionnent}} sur cette période.",
-        "placed": "{count, plural, one {Basé sur # réponse qui vous classe} other {Basé sur # réponses qui vous classent}} sur cette période."
+        "placed": "{count, plural, one {Basé sur # réponse qui vous classe} other {Basé sur # réponses qui vous classent}} sur cette période.",
+        "links": "{count, plural, one {Basé sur # lien cité} other {Basé sur # liens cités}} sur cette période."
       },
       "lowSample": "{count, plural, one {Échantillon faible · # réponse} other {Échantillon faible · # réponses}}",
       "lowSampleShort": "Échantillon faible",
+      "lowSampleLinks": "{count, plural, one {Échantillon faible · # lien} other {Échantillon faible · # liens}}",
       "coverage": "Couverture",
       "coverageTip": "Part des prompts répondus où vous apparaissez au moins une fois.",
       "coverageSub": "{visible} sur {active} prompts",
@@ -11212,6 +11215,12 @@
       "citationRate": "Taux de citation",
       "citationRateTip": "Part des réponses qui citent votre domaine.",
       "citationRateSub": "des réponses vous citent",
+      "firstPlace": "Cité en premier",
+      "firstPlaceTip": "À quelle fréquence les réponses qui vous citent vous nomment avant toute autre marque.",
+      "firstPlaceSub": "des réponses vous nomment en premier",
+      "citationShare": "Part des sources",
+      "citationShareTip": "Votre part de tous les liens cités par les réponses de l’IA.",
+      "citationShareSub": "des liens cités sont les vôtres",
       "basedOnAnswers": "{count, plural, one {Basé sur # réponse} other {Basé sur # réponses}}",
       "answersNameYou": "{count, plural, one {# réponse vous mentionne} other {# réponses vous mentionnent}}",
       "seeAnswers": "Voir les réponses",
@@ -11622,6 +11631,16 @@
         "title": "Taux de citation",
         "body": "La part des réponses IA qui renvoient vers votre site web comme source.",
         "formula": "Taux de citation = réponses citant votre domaine ÷ toutes les réponses × 100"
+      },
+      "firstPlace": {
+        "title": "Cité en premier",
+        "body": "Parmi les réponses de l’IA qui vous nomment, la part où vous êtes la première marque nommée.",
+        "formula": "Cité en premier = réponses vous nommant en premier ÷ réponses vous donnant une position × 100"
+      },
+      "citationShare": {
+        "title": "Part des sources",
+        "body": "Parmi tous les liens cités par les réponses de l’IA, la part qui pointe vers votre site. Le taux de citation compte les réponses ; celui-ci compte les liens et montre donc quelle part des sources vous appartient.",
+        "formula": "Part des sources = liens vers votre domaine ÷ tous les liens cités × 100"
       },
       "shareOfVoice": {
         "title": "Part de voix",
