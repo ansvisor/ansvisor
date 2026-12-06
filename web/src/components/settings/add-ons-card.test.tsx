@@ -195,7 +195,7 @@ describe('for an Admin', () => {
     const picked = () =>
       buttons()
         .filter((b) => b.getAttribute('aria-pressed') === 'true')
-        .map((b) => [b.textContent, b.classList.contains('bg-sidebar-accent')]);
+        .map((b) => [b.textContent, b.classList.contains('bg-card')]);
     expect(picked()).toEqual([['AI credits', true]]);
   });
 

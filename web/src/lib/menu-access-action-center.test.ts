@@ -34,11 +34,11 @@ describe('the menu’s sections', () => {
   it('are the menu’s sections, none renamed, in its order', () => {
     expect(MENU_SECTIONS).toEqual([
       'agent',
-      'prompts',
       'insights',
       'mentions',
       'citations',
       'shopping',
+      'prompts',
       'competitors',
       'traffic',
       'ads',

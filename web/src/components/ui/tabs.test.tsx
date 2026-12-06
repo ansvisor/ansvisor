@@ -38,21 +38,26 @@ function tabs(variant: 'default' | 'sub' | 'area') {
 
 describe('tabs speak the menu’s language (owner, 5 Dec 2026)', () => {
   it.each(['default', 'sub'] as const)(
-    '%s: no cream band behind them in light mode, the picked tab is the cream',
+    '%s: no band behind them in light mode, the picked tab a white chip with a soft edge',
     (variant) => {
       const { list, trigger } = tabs(variant);
       expect(list.className).toContain('bg-transparent');
       expect(list.className).toContain('dark:bg-muted');
-      expect(trigger.className).toContain('data-active:bg-sidebar-accent');
-      // A hover is a lighter cream than the picked tab.
-      expect(trigger.className).toContain('hover:bg-sidebar-accent/55');
+      // It shows on the stone page and on a white card (owner, 6 Dec 2026).
+      expect(trigger.className).toContain('data-active:bg-card');
+      expect(trigger.className).toContain('data-active:shadow-[0_0_0_1px_rgb(28_26_23/8%)');
+      expect(trigger.className).toContain('dark:data-active:bg-input/30');
+      // A hover is a lighter white than the picked tab.
+      expect(trigger.className).toContain('hover:bg-card/60');
     },
   );
 
-  it('area: the page’s tabs pick in the same cream', () => {
+  it('area: the page’s tab is a white card with the gold under it, in light mode only (owner, 6 Dec 2026)', () => {
     const { trigger } = tabs('area');
+    expect(trigger.className).toContain('group-data-[variant=area]/tabs-list:data-active:bg-card');
+    expect(trigger.className).toContain('inset_0_-2px_0_var(--gold)');
     expect(trigger.className).toContain(
-      'group-data-[variant=area]/tabs-list:data-active:bg-sidebar-accent',
+      'dark:group-data-[variant=area]/tabs-list:data-active:shadow-none',
     );
   });
 });

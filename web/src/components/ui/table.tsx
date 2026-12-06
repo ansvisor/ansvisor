@@ -31,7 +31,7 @@ export function stickyTableClasses({
       stickyHeader &&
         '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-10 [&_thead_th]:bg-card [&_thead_th]:shadow-[inset_0_-1px_0_var(--border)] data-[scrolled-y]:[&_thead_th]:shadow-[inset_0_-1px_0_var(--border),0_2px_4px_-2px_rgb(0_0_0/0.12)]',
       stickyFirstColumn &&
-        '[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:z-[5] [&_tr>*:first-child]:bg-card [&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] [&_tbody_tr[data-state=selected]>*:first-child]:bg-muted data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
+        '[&_tr>*:first-child]:sticky [&_tr>*:first-child]:start-0 [&_tr>*:first-child]:z-[5] [&_tr>*:first-child]:bg-card [&_tbody_tr:hover>*:first-child]:bg-[color-mix(in_oklab,var(--muted)_50%,var(--card))] [&_tbody_tr[data-state=selected]>*:first-child]:bg-[color-mix(in_oklab,var(--gold)_8%,var(--card))] dark:[&_tbody_tr[data-state=selected]>*:first-child]:bg-muted data-[scrolled-x]:[&_tbody_tr>*:first-child]:shadow-[inset_-1px_0_0_var(--border)]',
       stickyHeader && stickyFirstColumn && '[&_thead_th:first-child]:z-20',
     ),
   };
@@ -93,16 +93,17 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
 
 /**
  * A row warms from the left when pointed at, instead of a flat grey, and a
- * selected row (`data-state="selected"`) gets a thin gold edge on its first
- * cell, so the table stays calm and what's picked shows (the owner's mockup,
- * idea 12, 5 Dec 2026).
+ * selected row (`data-state="selected"`) gets a gold edge on its first cell,
+ * so the table stays calm and what's picked shows (the owner's mockup, idea
+ * 12, 5 Dec 2026). In light mode the selected row is a faint warm white and
+ * its edge 3px (owner, 6 Dec 2026); dark mode keeps its fill and 2px edge.
  */
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b transition-colors hover:bg-sidebar-accent/55 data-[state=selected]:bg-sidebar-accent data-[state=selected]:[&>*:first-child]:shadow-[inset_2px_0_0_var(--gold)]',
+        'border-b transition-colors hover:bg-sidebar-accent/55 data-[state=selected]:bg-[color-mix(in_oklab,var(--gold)_8%,var(--card))] data-[state=selected]:[&>*:first-child]:shadow-[inset_3px_0_0_var(--gold)] dark:data-[state=selected]:bg-sidebar-accent dark:data-[state=selected]:[&>*:first-child]:shadow-[inset_2px_0_0_var(--gold)]',
         className,
       )}
       {...props}
