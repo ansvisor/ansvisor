@@ -10,11 +10,14 @@ describe('globals.css', () => {
 });
 
 describe('the light theme’s menu', () => {
-  it('is white like the cards, with the buttons’ light cream on its selected item', () => {
+  it('is the site’s stone, a step deeper than the stone page, with the light cream on a hover (owner, 6 Dec 2026)', () => {
     const css = readFileSync(join(__dirname, 'globals.css'), 'utf8');
     const light = css.slice(css.indexOf('.light {')).split('}')[0];
-    expect(light).toContain('--sidebar: #ffffff;');
+    expect(light).toContain('--background: #f0eeea;');
+    expect(light).toContain('--sidebar: #e9e4dc;');
+    expect(light).toContain('--sidebar-border: #ddd8d1;');
     expect(light).toContain('--sidebar-accent: #f2efe9;');
+    expect(light).toContain('--card: oklch(1 0 0);');
   });
 });
 
