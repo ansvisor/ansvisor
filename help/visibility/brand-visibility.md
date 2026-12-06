@@ -38,7 +38,7 @@ Under the filters, a dark card with a gold dot shows what to do first. **Your ne
 
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
 
-**Hide suggestions** (the eye icon) leaves only the summary line, on a narrower dark card; **Show suggestions** brings it back. It stays hidden per brand, on all devices.
+**Hide suggestions** (the eye icon) leaves the summary line, **Ask why in Chat** on its right; **Show suggestions** undoes it. It stays hidden per brand, on all devices.
 
 ## Your goal's period
 
