@@ -133,8 +133,8 @@ describe('the Ads item', () => {
 
   it('closes Analytics, right after AI Referral Traffic, before Execution', () => {
     expect(analytics.map((item) => item.title)).toEqual([
-      'Prompts',
       'Visibility',
+      'Prompts',
       'Competitors',
       'AI Referral Traffic',
       'Ads',
@@ -274,14 +274,15 @@ describe('the Visibility group', () => {
 
 // Off the menu since #506 (only Brand Visibility's Leaderboard and Getting
 // started opened it), back on it under Brand Visibility, then under Reports;
-// back in Analytics, right after Visibility (the owner's mockup, 2026-11-17).
+// back in Analytics, right after Visibility (the owner's mockup, 2026-11-17),
+// then after Prompts once Visibility led Analytics (owner, 2026-12-06).
 describe('the Competitors item', () => {
   const analytics = dashboardNav.find((group) => group.title === 'Analytics')!.items;
   const execution = dashboardNav.find((group) => group.title === 'Execution')!.items;
   const index = (title: string) => analytics.findIndex((item) => item.title === title);
 
-  it('sits right after Visibility in Analytics, gated by competitor tracking, with no badge', () => {
-    expect(index('Competitors')).toBe(index('Visibility') + 1);
+  it('sits right after Prompts in Analytics, gated by competitor tracking, with no badge', () => {
+    expect(index('Competitors')).toBe(index('Prompts') + 1);
     expect(execution.map((item) => item.title)).not.toContain('Competitors');
     const item = analytics[index('Competitors')];
     expect(item).toMatchObject({
@@ -292,8 +293,9 @@ describe('the Competitors item', () => {
     expect(item.children).toBeUndefined();
   });
 
-  it('puts Prompts first, right above Visibility', () => {
-    expect(index('Visibility')).toBe(index('Prompts') + 1);
+  it('puts Visibility first, right above Prompts (owner, 2026-12-06)', () => {
+    expect(index('Visibility')).toBe(0);
+    expect(index('Prompts')).toBe(index('Visibility') + 1);
   });
 
   it('reads Competitors from the nav namespace', () => {
@@ -449,8 +451,8 @@ describe('the simplified menu', () => {
     expect(dashboardNav.map((group) => group.items.map((item) => item.href))).toEqual([
       ['/dashboard/agent'],
       [
-        '/dashboard/prompts',
         '/dashboard/insights',
+        '/dashboard/prompts',
         '/dashboard/competitors',
         '/dashboard/traffic',
         '/dashboard/ads',

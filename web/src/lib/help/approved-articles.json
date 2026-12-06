@@ -3266,11 +3266,11 @@
         "set type"
       ],
       "plan": "all",
-      "updated": "2026-11-30",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
+          "text": "Competitors are the brands Ansvisor compares with yours in AI answers to your tracked prompts. You add and remove them on the **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, and each one then appears in **Tracked Competitors** for a head-to-head comparison."
         },
         {
           "heading": "Open the Competitors page",
@@ -3340,11 +3340,11 @@
         "beat competitors"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Visibility**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
+          "text": "The **Competitors** page, under **Analytics** in the sidebar, right after **Prompts**, compares the AI visibility of the competitors you track with yours, across your tracked prompts and AI platforms. You can also open it with **Head-to-Head** on the **Leaderboard** card of **Visibility**, or by clicking a competitor's name there. **Tracked Competitors** lists them with their visibility; select one to see it head-to-head with your brand."
         },
         {
           "heading": "Your next goal",
@@ -6430,7 +6430,7 @@
         "hide the mcp button"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -6438,7 +6438,7 @@
         },
         {
           "heading": "One line per area",
-          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Prompts**, **Visibility**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
+          "text": "The left menu has one line per area, under **Analytics** (track, measure and discover) and **Execution** (act, improve and win), and no submenus. A short line under each title says so. Click **Visibility**, **Prompts**, **Action Center** or **Content** to open its first page; its other pages are the tabs at the top of the page, such as **Mentions** and **Citations** under **Visibility**, or **Plan** and **Library** under **Content**. A tab off someone's menu is off their tabs too."
         },
         {
           "heading": "Choose what each role sees",
@@ -7258,11 +7258,11 @@
         "visibility dashboard"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
-          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility comes right after Prompts in the **Analytics** group of the menu."
+          "text": "**Visibility** is the main analytics page for a brand (it used to be called Brand Visibility, and before that Answer Engine Insights). It has three tabs, **Overview**, **Mentions** and **Citations**, and a fourth, **Products** (Product Visibility), for brands that sell online. The Overview, described here, is your daily view of how AI answers treat your brand across your tracked prompts, and where to act next. Each time you come back, Ansvisor opens on **Prompts › Tracked Prompts**; Visibility is first in the **Analytics** group of the menu, with Prompts right after it."
         },
         {
           "heading": "The tabs and how to reach them",

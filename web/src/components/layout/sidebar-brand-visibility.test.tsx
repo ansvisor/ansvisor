@@ -100,11 +100,11 @@ afterEach(() => {
 });
 
 describe('the Visibility item', () => {
-  it('is one link under ANALYTICS, after Prompts, to Overview', async () => {
+  it('is the first link under ANALYTICS, before Prompts, to Overview', async () => {
     await render('/dashboard/action-center');
     expect(visibility()?.getAttribute('href')).toBe('/dashboard/insights');
     expect(visibility()?.textContent).toBe('Visibility');
-    expect(hrefs().indexOf('/dashboard/insights')).toBe(hrefs().indexOf('/dashboard/prompts') + 1);
+    expect(hrefs().indexOf('/dashboard/prompts')).toBe(hrefs().indexOf('/dashboard/insights') + 1);
   });
 
   it('has no entries for Mentions or Citations: they are tabs on its page', async () => {
