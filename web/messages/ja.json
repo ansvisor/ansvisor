@@ -1097,6 +1097,7 @@
       "skip": "理由を指定せずに却下"
     },
     "tabs": {
+      "playbookDone": "すべてのステップが完了",
       "label": "アクションセンターのセクション",
       "playbook": "Playbook",
       "review": "要確認",

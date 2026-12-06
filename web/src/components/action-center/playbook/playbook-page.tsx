@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { useBrandStore } from '@/stores/use-brand-store';
+import { rememberPlaybookDone } from '@/lib/playbooks/done-tab';
 import { useUserRole } from '@/hooks/use-user-role';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
@@ -132,6 +133,12 @@ export function PlaybookPage() {
         : null,
     [brandId, playbookType, members, canManage, reload],
   );
+
+  // Every step done: the tab steps aside to the row's end (lib/playbooks/done-tab.ts).
+  const allDone = playbook ? playbook.started && !playbook.next : null;
+  useEffect(() => {
+    if (brandId && allDone !== null) rememberPlaybookDone(brandId, allDone);
+  }, [brandId, allDone]);
 
   // The steps the data shows done since the last visit are recorded once (00585), for their events.
   const started = playbook?.started === true;

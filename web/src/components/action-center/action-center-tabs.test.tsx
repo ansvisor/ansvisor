@@ -26,8 +26,14 @@ vi.mock('@/hooks/use-feature-gate', () => ({
   useFeatureGate: () => ({ canUse: (feature: string) => feature !== 'ai_agent' || planHasAgents }),
 }));
 vi.mock('./first-run-note', () => ({ FirstRunNote: () => null }));
+vi.mock('@/stores/use-brand-store', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/stores/use-brand-store')>();
+  real.useBrandStore.setState({ activeBrandId: 'b1' });
+  return real;
+});
 
 import { ActionCenterTabs } from './action-center-tabs';
+import { rememberPlaybookDone } from '@/lib/playbooks/done-tab';
 import { ChatAgenticProvider } from '@/components/providers/chat-agentic-provider';
 import { MenuAccessProvider } from '@/components/providers/menu-access-provider';
 
@@ -42,6 +48,7 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => root.unmount());
+  localStorage.clear();
   container.remove();
   vi.clearAllMocks();
   vi.unstubAllGlobals();
@@ -197,5 +204,22 @@ describe('ActionCenterTabs', () => {
     await render();
     expect(container.querySelector('[data-slot="action-center-tabs-row"]')).toBeNull();
     expect(container.querySelector('nav')).not.toBeNull();
+  });
+
+  it('move a finished playbook to the row’s end with a tick (owner, 6 Dec 2026)', async () => {
+    await render();
+    expect(tabs()[0]).toBe('Playbook');
+    expect(container.querySelector('[data-playbook-done]')).toBeNull();
+    await act(async () => rememberPlaybookDone('b1', true));
+    expect(tabs()).toEqual(['Today', 'Actions', 'Signals', 'History', 'Playbook']);
+    expect(container.querySelector('[data-playbook-done]')?.getAttribute('aria-label')).toBe(
+      'Every step is done',
+    );
+    // Another brand's playbook is its own.
+    await act(async () => {
+      rememberPlaybookDone('b1', false);
+      rememberPlaybookDone('b2', true);
+    });
+    expect(tabs()[0]).toBe('Playbook');
   });
 });

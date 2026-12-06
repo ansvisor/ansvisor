@@ -11,7 +11,7 @@ app_version: 0.3.0
 approved: false
 sources: [docs/guides/action-center.mdx]
 ---
-**Playbook** is the first tab of the **Action Center**, and where it opens until your first wins are done (then it opens on **Today**): a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand.
+**Playbook** is the first tab of the **Action Center**, and where it opens until your first wins are done (then it opens on **Today**): a 14-day road map for your brand, built for your kind of site (online store, B2B, consumer service or app) and one goal, such as **Get onto AI shopping shelves** or **Stand out in comparisons**. Every step ticks itself from your data, so you never mark one done by hand. Once every step is done, the **Playbook** tab moves to the end of the Action Center's tabs with a tick, out of the way but still there for your steps and the day-14 report.
 
 ## Choosing a goal
 

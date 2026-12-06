@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Check } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { TabDot, useTabDots } from '@/components/layout/tab-dots';
 import { AREA_TABS, areaTabClass } from '@/components/layout/area-tabs';
@@ -16,6 +17,8 @@ import type { AgentListItem } from '@/lib/chat/agents';
 import { useChatAgentic } from '@/components/providers/chat-agentic-provider';
 import { useHiddenMenuSections } from '@/components/providers/menu-access-provider';
 import { useFeatureGate } from '@/hooks/use-feature-gate';
+import { useBrandStore } from '@/stores/use-brand-store';
+import { orderTabs, usePlaybookDone } from '@/lib/playbooks/done-tab';
 import { FirstRunNote } from './first-run-note';
 
 /**
@@ -31,7 +34,8 @@ import { FirstRunNote } from './first-run-note';
  * shows them: best-effort, read on each page change, a failed read showing
  * nothing. A plain number, as in the mockup: the menu's green and yellow
  * dots keep their colours to themselves. The first run's note sits under
- * it while a new brand's first analysis goes on.
+ * it while a new brand's first analysis goes on. A playbook with every step
+ * done moves to the row's end with a tick (lib/playbooks/done-tab.ts).
  *
  * `actions` sit at the row's right (the redesign's header): the page's date
  * range, its secondary actions as icons named on hover, and at most one word
@@ -68,8 +72,13 @@ export function ActionCenterTabs({ actions }: { actions?: ReactNode } = {}) {
   const counts: Partial<Record<ActionCenterTabKey, number>> = {
     agents: agentsOn ? agentsWaiting : 0,
   };
+  const brandId = useBrandStore((s) => s.activeBrandId);
+  const playbookDone = usePlaybookDone(brandId);
   const current = actionCenterTabOf(pathname);
-  const tabs = ACTION_CENTER_TABS.filter((tab) => tab.key !== 'agents' || agentsOn);
+  const tabs = orderTabs(
+    ACTION_CENTER_TABS.filter((tab) => tab.key !== 'agents' || agentsOn),
+    playbookDone,
+  );
 
   const nav = (
     <nav className={AREA_TABS} aria-label={t('label')}>
@@ -85,6 +94,13 @@ export function ActionCenterTabs({ actions }: { actions?: ReactNode } = {}) {
             className={areaTabClass(isActive)}
           >
             {t(tab.key)}
+            {tab.key === 'playbook' && playbookDone && (
+              <Check
+                data-playbook-done
+                aria-label={t('playbookDone')}
+                className="ms-1 h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400"
+              />
+            )}
             <TabDot dot={dots.dotOf(tab.href)} />
             {/* The count sits in the gap after its tab, taking no width: every
                   tab keeps the same gap (UX audit GL-03), and the row doesn't
