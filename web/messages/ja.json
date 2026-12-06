@@ -3887,7 +3887,9 @@
         "prompts": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のPrompt}}",
         "competitors": "{more, plural, =0 {{name}} other {{name}ほか#社の競合}}",
         "topics": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のトピック}}",
-        "sources": "{more, plural, =0 {{name}} other {{name} ほか # サイト}}"
+        "sources": "{more, plural, =0 {{name}} other {{name} ほか # サイト}}",
+        "regions": "{more, plural, =0 {{name}} other {{name}ほか#地域}}",
+        "queries": "{more, plural, =0 {「{name}」} other {「{name}」ほか#件のクエリ}}"
       },
       "targets": {
         "prompts": "{count, plural, other {#件のPrompt}}",

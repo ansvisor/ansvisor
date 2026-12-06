@@ -3886,7 +3886,9 @@
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” ve # Prompt daha} other {“{name}” ve # Prompt daha}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} ve # rakip daha} other {{name} ve # rakip daha}}",
         "topics": "{more, plural, =0 {“{name}”} one {“{name}” ve # konu daha} other {“{name}” ve # konu daha}}",
-        "sources": "{more, plural, =0 {{name}} other {{name} ve # site daha}}"
+        "sources": "{more, plural, =0 {{name}} other {{name} ve # site daha}}",
+        "regions": "{more, plural, =0 {{name}} one {{name} ve # bölge daha} other {{name} ve # bölge daha}}",
+        "queries": "{more, plural, =0 {“{name}”} one {“{name}” ve # sorgu daha} other {“{name}” ve # sorgu daha}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# Prompt} other {# Prompt}}",

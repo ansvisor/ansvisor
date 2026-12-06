@@ -12,6 +12,7 @@ import {
   humanizeKind,
   labelInitials,
   pickedAssignee,
+  singleTargetName,
   taskText,
 } from './display';
 import { ACTION_KINDS } from './registry';
@@ -490,6 +491,28 @@ describe('taskText', () => {
 
     expect(text).toContain('gemini-web');
     expect(text).toContain('chatgpt-web');
+  });
+
+  it("says an action's only target by name in its tasks", () => {
+    const task = {
+      taskKey: 'analyze_country_gap',
+      title: null,
+      titleParams: { count: 1, entity: 'regions' },
+    };
+    const payload = {
+      targetEntity: 'regions',
+      targetCount: 1,
+      targets: [{ id: 'United Kingdom', label: 'United Kingdom' }],
+    };
+    expect(taskText(task, t, singleTargetName(payload))).toBe(
+      'Compare visibility across United Kingdom',
+    );
+    // Without a name, the count (this file's plain translator reads it "1 regions").
+    expect(taskText(task, t)).toMatch(/^Compare visibility across 1 region/);
+    // More than one: counted.
+    expect(singleTargetName({ ...payload, targetCount: 2 })).toBe('');
+    expect(singleTargetName({ ...payload, removedKeys: ['United Kingdom'] })).toBe('');
+    expect(singleTargetName(null)).toBe('');
   });
 
   it('falls back to the plain message when nothing was resolvable', () => {
@@ -977,6 +1000,37 @@ describe('actionTexts naming what the action is about', () => {
         tx,
       ).title,
     ).toBe('Close the gap with Northbound Roasters, starting with “best coffee subscription”');
+  });
+
+  it('names the region and the first fan-out query, not "1 region" or "5 queries"', () => {
+    expect(
+      actionTexts(
+        item('expand_country_visibility', {
+          targetEntity: 'regions',
+          targetCount: 1,
+          targets: [{ id: 'United Kingdom', label: 'United Kingdom' }],
+          region: 'United Kingdom',
+        }),
+        tx,
+      ).title,
+    ).toBe('Expand AI visibility in United Kingdom');
+    expect(
+      actionTexts(
+        item('capture_fanout_opportunities', {
+          targetEntity: 'queries',
+          targetCount: 5,
+          targets: [{ id: 'crm for agencies', label: 'crm for agencies', prompts: 2 }],
+        }),
+        tx,
+      ).title,
+    ).toBe('Capture fan-out opportunities across “crm for agencies” and 4 more queries');
+    // No name to give (an older action): the count, as before.
+    expect(
+      actionTexts(
+        item('expand_country_visibility', { targetEntity: 'regions', targetCount: 1 }),
+        tx,
+      ).title,
+    ).toBe('Expand AI visibility in 1 region');
   });
 
   it('names the first prompt and how many more', () => {

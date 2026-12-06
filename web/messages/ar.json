@@ -3879,7 +3879,9 @@
         "prompts": "{more, plural, =0 {“{name}”} zero {“{name}”} one {“{name}” وPrompt إضافي واحد} two {“{name}” و# Prompts إضافيان} few {“{name}” و# Prompts إضافية} many {“{name}” و# Prompts إضافي} other {“{name}” و# Prompts إضافي}}",
         "competitors": "{more, plural, =0 {{name}} zero {{name}} one {{name} ومنافس إضافي واحد} two {{name} ومنافسان إضافيان} few {{name} و# منافسين إضافيين} many {{name} و# منافسًا إضافيًا} other {{name} و# منافس إضافي}}",
         "topics": "{more, plural, =0 {“{name}”} zero {“{name}”} one {“{name}” وموضوع إضافي واحد} two {“{name}” وموضوعان إضافيان} few {“{name}” و# مواضيع إضافية} many {“{name}” و# موضوعًا إضافيًا} other {“{name}” و# موضوع إضافي}}",
-        "sources": "{more, plural, =0 {{name}} other {{name} و# مواقع أخرى}}"
+        "sources": "{more, plural, =0 {{name}} other {{name} و# مواقع أخرى}}",
+        "regions": "{more, plural, =0 {{name}} zero {{name}} one {{name} ومنطقة إضافية واحدة} two {{name} ومنطقتان إضافيتان} few {{name} و# مناطق إضافية} many {{name} و# منطقة إضافية} other {{name} و# منطقة إضافية}}",
+        "queries": "{more, plural, =0 {“{name}”} zero {“{name}”} one {“{name}” واستعلام إضافي واحد} two {“{name}” واستعلامان إضافيان} few {“{name}” و# استعلامات إضافية} many {“{name}” و# استعلامًا إضافيًا} other {“{name}” و# استعلام إضافي}}"
       },
       "targets": {
         "prompts": "{count, plural, zero {ولا Prompt} one {Prompt واحد} two {اثنان Prompts} few {# Prompts} many {# Prompts} other {# Prompts}}",

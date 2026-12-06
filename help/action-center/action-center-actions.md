@@ -4,7 +4,7 @@ route: /dashboard/action-center/actions
 keywords: [actions, today, todays focus, agent work, i approve first, agent starts on its own, action status, assign action, dismiss action, export actions, top actions, run agent, run with chat, runs on this action, agent run status, stale actions, still relevant, replaced actions, no new actions, confidence, sort actions, recently updated, action number, find action by number, action code, previously, translated, your language, new since your last visit, closed this week, refreshed this week, deleted actions, missing actions, start here, open actions, at risk, opportunities]
 synonyms: [recommendations, work items, to-dos, action list, let an agent do this, agent on an action, what should I do today, what to do first, who starts agent work, order actions, newest first, oldest first]
 plan: all
-updated: 2026-11-30
+updated: 2026-12-07
 last_checked: 2026-11-30
 owner: Cihan
 app_version: 0.3.0
@@ -103,6 +103,8 @@ If a stale action's kind still finds something, the nightly run replaces it: it 
 ## The top of an action
 
 Click a row to open the action. Its top line shows the priority and the action's code, and **⋯** beside them holds **Run agent**, **Copy Data** and the exports. Under the title, small boxes count what it affects (prompts, pages, platforms and so on), and you set **Status**, **Assignee** and **Due date**.
+
+A title names what the action is about when it can: the region ("Expand AI visibility in United Kingdom"), the competitor, or the first prompt or fan-out query and how many more. With a single region or query, its tasks name it too.
 
 ## Inside an action
 

@@ -57,7 +57,7 @@ export function actionKindName(kind: string, t: Translator): string {
 const MAX_NAME = 80;
 
 /** Entities a title can name by their first target (en.json actionTexts.namedTargets). */
-const NAMEABLE = new Set(['prompts', 'competitors', 'topics', 'sources']);
+const NAMEABLE = new Set(['prompts', 'competitors', 'topics', 'sources', 'regions', 'queries']);
 
 /**
  * The action's targets by name: its first, and how many more (“best decaf
@@ -97,7 +97,29 @@ const NAMED_TITLES: Record<string, string> = {
   earn_third_party_citations: 'title',
   capture_competitor_cited_sources: 'title',
   earn_competitor_source_presence: 'title',
+  // A region by its name, "…in United Kingdom"; fan-out queries by the first.
+  expand_country_visibility: 'title',
+  capture_fanout_opportunities: 'title',
+  capture_competitor_fanouts: 'title',
 };
+
+/**
+ * The name of an action's only target, for its tasks: "Compare visibility
+ * across United Kingdom" rather than "across 1 region". Empty when it has
+ * more than one, or its one can't be named (see namedTargets).
+ */
+export function singleTargetName(payload: Record<string, unknown> | null | undefined): string {
+  const p = payload ?? {};
+  if (num(p, 'targetCount') !== 1 || !NAMEABLE.has(str(p, 'targetEntity'))) return '';
+  if (!Array.isArray(p.targets)) return '';
+  const first = p.targets[0] as unknown;
+  const target =
+    first && typeof first === 'object' ? (first as Record<string, unknown>) : { label: first };
+  const name = (str(target, 'label') || str(target, 'text')).trim();
+  const key = String(target.id ?? name);
+  if (!name || (Array.isArray(p.removedKeys) && p.removedKeys.includes(key))) return '';
+  return name.length > MAX_NAME ? `${name.slice(0, MAX_NAME - 1).trimEnd()}…` : name;
+}
 
 /**
  * A content opportunity's why, from what it was sent with: the page it
@@ -600,6 +622,8 @@ export function taskText(
     titleParams?: Record<string, string | number>;
   },
   t: Translator,
+  /** The action's only target by name (singleTargetName), said in place of "1 region". */
+  targetName = '',
 ): string {
   const title = task.title?.trim();
   if (title) return title;
@@ -612,7 +636,10 @@ export function taskText(
   // language; the original tasks name their own fields.
   const params = { ...(task.titleParams ?? {}) };
   if (params.count && params.entity) {
-    params.targets = t(`targets.${params.entity}`, { count: Number(params.count) });
+    params.targets =
+      Number(params.count) === 1 && targetName
+        ? targetName
+        : t(`targets.${params.entity}`, { count: Number(params.count) });
   }
   return Object.keys(params).length > 0 ? t(`${task.taskKey}_target`, params) : t(task.taskKey);
 }
