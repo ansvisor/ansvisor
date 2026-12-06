@@ -234,6 +234,33 @@
     "close": "닫기",
     "failed": "플랜을 유지할 수 없습니다. 설정 › 결제에서 다시 시도해 주세요."
   },
+  "noCardTrial": {
+    "banner": "무료 체험 · {days, plural, other {#일}} 남음 · {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개 추적 중",
+    "bannerWarn": "무료 체험이 {days, plural, other {#일}} 후({date})에 종료됩니다. 계속 추적하려면 플랜을 시작하세요.",
+    "bannerSaved": "카드 저장됨 · Starter는 {date}에 시작됩니다. 그때까지 체험에서 Prompt {prompts}개를 추적합니다.",
+    "askAdmin": "플랜을 시작하려면 워크스페이스 관리자에게 문의하세요.",
+    "startPlan": "플랜 시작하기",
+    "dialogTitle": "플랜 시작하기",
+    "dialogBody": "플랜은 오늘 시작되며 한도가 즉시 열립니다. 브랜드, Prompt, 결과는 그대로 유지됩니다.",
+    "planLabel": "플랜",
+    "planLimits": "Prompt {prompts}개 · 플랫폼 {platforms}개",
+    "intervalLabel": "결제 주기",
+    "monthly": "월간",
+    "yearly": "연간",
+    "today": "오늘 결제 금액: ${amount}",
+    "todayOffer": "오늘 결제 금액: ${amount}. 첫 달 50% 할인(이후 월 ${full}).",
+    "startNow": "{plan} 시작하기 · 오늘 ${amount}",
+    "saveCard": "카드만 저장: 체험이 끝나면 Starter가 시작됩니다",
+    "working": "잠시만 기다려 주세요…",
+    "failed": "문제가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+    "paymentFailed": "결제가 처리되지 않았습니다. 체험은 계속됩니다. 다른 카드로 시도해 주세요.",
+    "limitHow": "무료 체험에서는 Prompt를 최대 {prompts}개까지 추적합니다. 이 Prompt를 추적하려면 덜 필요한 Prompt를 일시 중지하거나 오늘 플랜을 시작하세요.",
+    "result": {
+      "started": "플랜이 시작되었습니다. 한도가 열렸습니다.",
+      "saved": "카드가 저장되었습니다. 체험이 끝나면 Starter가 시작됩니다.",
+      "payment_failed": "카드는 저장되었지만 결제가 처리되지 않았습니다. 체험은 계속됩니다."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "워크스페이스가 읽기 전용 상태입니다. 둘러볼 수는 있지만 추가, 실행 및 AI 기능을 사용하려면 플랜이 필요합니다.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Prompt 저장 중...",
       "tipsTitle": "토픽 선택 팁",
       "tip1Title": "토픽당 5개의 Prompt가 생성됩니다",
-      "tip1Body": "토픽을 최대 10개까지 선택하여 총 50개의 Prompt를 만들 수 있습니다. 대시보드에서 언제든지 더 추가할 수 있습니다.",
+      "tip1Body": "토픽을 최대 10개까지 선택한 다음 추적할 Prompt를 고를 수 있습니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 대시보드에서 언제든지 더 추가할 수 있습니다.",
       "tip2Title": "고객의 관점에서 생각해 보세요",
       "tip2Body": "고객이 귀사와 같은 제품이나 서비스를 찾을 때 검색할 만한 검색어를 사용하세요.",
       "tip3Title": "간결하게 작성하세요",
@@ -562,7 +589,7 @@
     "managePlan": "플랜 관리",
     "start": {
       "title": "어떻게 시작하시겠습니까?",
-      "intro": "{trial, select, yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다.} other {플랜을 선택하고 카드를 등록하세요.}} 언제든지 취소할 수 있습니다. 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
+      "intro": "{trial, select, nocard {{days}일 무료 체험은 카드가 필요 없으며 요금이 청구되지 않습니다.} yes {{days}일 무료 체험의 경우 카드를 등록해도 체험이 종료될 때까지 요금이 청구되지 않습니다. 언제든지 취소할 수 있습니다.} other {플랜을 선택하고 카드를 등록하세요. 언제든지 취소할 수 있습니다.}} 그런 다음 브랜드를 설정하면 추적이 시작됩니다.",
       "workspaceName": "내 워크스페이스",
       "workspaceFailed": "워크스페이스를 설정하지 못했습니다. 다시 시도해 주세요."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {둘 다 카드 등록이 필요합니다.} other {카드 등록이 필요합니다.}}",
     "limitedOffer": "한정 혜택",
     "trialUsed": "이 워크스페이스의 무료 체험이 이미 사용되었습니다. 플랜을 시작하려면 지금 구매하세요.",
+    "noCardFree": "{days}일 무료, 카드 불필요",
+    "noCardLimits": "체험에서는 {engines, select, aio {ChatGPT, Gemini, Google AI Overviews} other {ChatGPT 및 Gemini}}에서 Prompt {prompts}개를 추적합니다. 언제든 {plan} 플랜을 시작해 모두 이용하세요: 플랫폼 {platforms}개에서 Prompt {planPrompts}개, {planBrands, plural, other {브랜드 #개}}.",
+    "noCardNote": "무료 체험에는 카드가 필요하지 않습니다.",
+    "noCardTrustLine": "<part>카드 불필요</part> · <part>요금 청구 없음</part>",
+    "noCardWorkEmail": "카드 없이 무료 체험을 시작하려면 업무용 이메일 주소를 사용하세요.",
     "chooseHowToStart": "시작 방법 선택",
     "choosePlan": "플랜 선택하기",
     "choice": {
@@ -775,6 +807,7 @@
     "insights": "가시성",
     "traffic": "AI 추천 트래픽",
     "ads": "광고",
+    "adsEarlyAccess": "얼리 액세스",
     "prompts": "Prompts",
     "content": "콘텐츠",
     "audit": "감사",
@@ -787,6 +820,9 @@
     "settings": "설정",
     "analytics": "분석",
     "execution": "실행",
+    "analyticsHint": "추적 · 측정 · 발견",
+    "executionHint": "실행 · 개선 · 성과",
+    "playbook": "Playbook",
     "today": "오늘",
     "actions": "액션",
     "signals": "시그널",
@@ -1061,6 +1097,7 @@
     },
     "tabs": {
       "label": "Action Center 섹션",
+      "playbook": "Playbook",
       "review": "검토 필요",
       "kpis": "KPI",
       "actions": "작업",
@@ -1103,6 +1140,15 @@
         "doneWeek": "이번 주 {count}개",
         "noChange": "변화 없음",
         "tomorrow": "내일"
+      },
+      "playbook": {
+        "title": "나의 Playbook",
+        "progress": "{goal} · {day}일째 / 14일 · {total}단계 중 {complete}단계 완료",
+        "choose": "추천 목표: {goal}",
+        "chooseAbout": "14일 목표를 고르면 데이터를 바탕으로 단계가 자동으로 체크되는 로드맵을 받을 수 있어요.",
+        "who": "보통 담당: {owner}",
+        "goToStep": "단계로 이동",
+        "chooseGoal": "목표 선택"
       },
       "focus": {
         "title": "오늘의 집중 과제",
@@ -3811,7 +3857,8 @@
       "namedTargets": {
         "prompts": "{more, plural, other {“{name}” 외 #개 Prompt}}",
         "competitors": "{more, plural, other {{name} 외 #개 경쟁업체}}",
-        "topics": "{more, plural, other {“{name}” 외 #개 주제}}"
+        "topics": "{more, plural, other {“{name}” 외 #개 주제}}",
+        "sources": "{more, plural, =0 {{name}} other {{name} 외 사이트 #개}}"
       },
       "targets": {
         "prompts": "{count, plural, other {Prompt #개}}",
@@ -5018,6 +5065,13 @@
       "name": "사용 가능한 에이전트 읽기",
       "step": "에이전트 읽기 완료"
     },
+    "playbook": {
+      "name": "Playbook 읽기",
+      "step": "Playbook 읽기"
+    },
+    "playbookGoal": { "name": "Playbook 목표 설정", "step": "Playbook 목표를 설정함" },
+    "playbookAssign": { "name": "Playbook 단계 배정", "step": "Playbook 단계를 배정함" },
+    "playbookSkip": { "name": "Playbook 단계 건너뛰기", "step": "Playbook 단계를 변경함" },
     "today": {
       "name": "오늘 읽기",
       "step": "오늘 읽기 완료"
@@ -6327,6 +6381,23 @@
       "prompt": "Prompt",
       "siteAuditReport": "사이트 감사 보고서",
       "aiAnswer": "AI 답변"
+    }
+  },
+  "chatPagePicker": {
+    "add": "워크스페이스 페이지 추가",
+    "title": "Chat이 읽고 작업할 페이지를 선택하세요",
+    "search": "페이지 찾기…",
+    "none": "일치하는 페이지가 없습니다.",
+    "settings": "설정",
+    "chatHere": "여기서 채팅",
+    "openWithChat": "Chat과 함께 열기",
+    "openWithChatLabel": "{page}을(를) Chat과 함께 열기",
+    "placeholder": "{page}에 대해 질문…",
+    "note": "Chat은 메시지와 함께 페이지 데이터를 읽고, 역할이 허용하는 범위에서 작업할 수 있습니다. 내 메뉴에 있는 페이지만 표시됩니다.",
+    "offer": {
+      "question": "{page}을(를) Chat과 함께 열까요?",
+      "open": "{page} 열기",
+      "keep": "여기서 계속 채팅"
     }
   },
   "chatRange": {
@@ -7709,6 +7780,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Playbook 목표를 “{goal}”(으)로 설정함",
+      "playbookAssign": "Playbook 단계 “{step}”을(를) {assigned, select, yes {배정함} other {배정 취소함}}",
+      "playbookSkip": "Playbook 단계 “{step}”을(를) {skipped, select, yes {건너뜀} other {되돌림}}",
       "saveDraft": "초안 “{title}”을(를) 저장했습니다",
       "saveDraftUndo": "초안 “{title}”을(를) 보관함으로 이동했습니다",
       "opportunityStatus": "기회 “{title}”을(를) {status, select, dismissed {숨겼습니다} other {검토 완료로 표시했습니다}}",
@@ -8892,7 +8966,7 @@
       },
       "paid-opportunity": {
         "name": "유료 기회 분석",
-        "description": "매주 콘텐츠로 획득하거나 광고비를 지불할 구매 프롬프트를 안내하고, 경쟁업체의 브랜드 키워드 광고 등 변경사항을 표시하며, AI가 이미 귀하를 인용 중인 Google 광고 비용을 확인하고 Ansvisor에서 광고 초안을 작성합니다."
+        "description": "매주 콘텐츠로 획득하거나 광고비를 지불할 구매 프롬프트를 안내하고, 경쟁업체의 브랜드 키워드 광고 등 변경사항을 표시하며, Ansvisor에서 광고 초안을 작성합니다."
       },
       "ai-ads-watch": {
         "name": "AI 광고 모니터링",
@@ -10798,6 +10872,7 @@
     "password": "비밀번호",
     "forgotPassword": "비밀번호를 잊으셨나요?",
     "createAccount": "계정 만들기",
+    "noCardNeeded": "시작할 때 신용카드가 필요 없습니다",
     "loggingIn": "로그인 중...",
     "signingUp": "계정 생성 중...",
     "emailPlaceholder": "you@company.com",
@@ -12205,8 +12280,8 @@
           "placeholder": "추적 중인 Prompt 선택",
           "search": "Prompt 검색",
           "empty": "추적 중인 Prompt가 없습니다.",
-          "seen": "최근 30일 동안 AI가 이미 귀하를 언급하거나 인용한 {count, plural, other {#개의 Prompt}}는 새 페이지가 필요하지 않아 목록에서 제외되었습니다.",
-          "allSeen": "최근 30일 동안 추적된 모든 Prompt에서 AI가 이미 귀하를 언급하거나 인용하고 있습니다."
+          "seenMeta": "이미 AI 답변에 있음",
+          "seen": "지난 30일 동안 AI가 이미 귀사를 언급하거나 인용한 Prompt {count}개는 목록 맨 끝에 표시됩니다."
         },
         "topic": {
           "tab": "주제",
@@ -14751,7 +14826,15 @@
       "usageSmall": "{trial, select, yes {체험판 AI 크레딧} other {월간 AI 사용량}}의 <b>1% 미만</b> 소진 · 현재까지 {used} 사용됨",
       "cancel": "취소",
       "confirm": "작성하기",
-      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다."
+      "pageUnread": "{page}을(를) 읽을 수 없어 아직 제안할 변경 사항이 없습니다. 에디터로 보내면 제목부터 새로 작성을 시작합니다.",
+      "similar": {
+        "title": "{count, plural, other {사이트에 비슷한 페이지가 #개 있습니다}}",
+        "hint": "그중 하나를 보강하거나 새 페이지를 작성하세요.",
+        "label": "작성할 내용",
+        "newPage": "새 페이지 작성",
+        "newPageHint": "기회가 제안한 대로",
+        "expand": "{page} 보강"
+      }
     },
     "openDraft": "초안 열기",
     "sendToPlan": "Plan으로 보내기",
@@ -14841,7 +14924,9 @@
       "allImpacts": "모든 영향도",
       "allTypes": "모든 유형",
       "allTopics": "모든 주제",
-      "allSources": "모든 소스"
+      "allSources": "모든 소스",
+      "hideOnSite": "내 사이트에 있는 주제 숨기기",
+      "hideOnSiteHint": "사이트에 비슷한 페이지가 이미 있는 주제의 새 페이지 제안을 숨깁니다. 이 글 쓰기에서는 계속 해당 페이지 확장을 제안합니다."
     },
     "suggestedRange": {
       "label": "추천 기간",
@@ -16203,6 +16288,7 @@
       "sovNote": "AI 답변 내 스폰서 광고는 아직 수집되지 않습니다",
       "cost": "AI 유입 가입당 비용",
       "costNote": "연결 메뉴에서 광고 계정을 연결하고 데이터를 불러와야 합니다",
+      "costNoteChatGpt": "연결 메뉴에서 ChatGPT Ads 계정을 연결하고 데이터를 불러와야 합니다",
       "costOf": "광고 지출 {spend} ÷ {count, plural, other {AI 지원 가입 #건}}",
       "costSpend": "해당 기간 광고 지출 {spend}",
       "costNoSignups": "아직 가입자 없음",
@@ -16219,6 +16305,7 @@
       "paidOnly": "유료만",
       "neither": "해당 없음",
       "paidNotMeasured": "Google Ads 계정을 연결하여 불러올 때까지 유료 광고가 측정되지 않으므로, 그래프에는 자연 유입 및 둘 다 미해당만 표시됩니다.",
+      "paidNotMeasuredChatGpt": "유료 광고는 Prompt별로 측정되지 않습니다. ChatGPT Ads는 광고가 어떤 질문에 표시되었는지 알려 주지 않으므로, 그래프에는 자연 유입 및 둘 다 미해당만 표시됩니다.",
       "spendOverlap": "AI가 이미 귀하를 인용하는 프롬프트에 지출된 Google 광고비: {amount}",
       "spendMatched": "모든 추적 프롬프트 합계: {amount}",
       "spendUnmatched": "추적되지 않은 검색어 지출: {amount}",
@@ -16328,6 +16415,7 @@
       "pay": {
         "title": "유료 광고 · 바로 선점하기",
         "intro": "이 Prompt와 승인된 브랜드 팩트를 기반으로 ChatGPT, Google 및 Microsoft 광고 초안을 생성합니다. 광고 계정으로 직접 전송되지는 않습니다.",
+        "introChatGpt": "이 Prompt와 승인된 브랜드 팩트를 기반으로 ChatGPT 광고 초안을 생성합니다. 광고 계정으로 직접 전송되지는 않습니다.",
         "none": "이 Prompt에 대한 광고 초안이 아직 없습니다.",
         "create": "광고 초안 생성",
         "creating": "광고 초안 작성 중…",
@@ -16406,6 +16494,7 @@
       },
       "empty": "아직 연결된 광고 계정이 없습니다",
       "emptyNote": "Google Ads 또는 ChatGPT Ads를 연결하면 캠페인을 읽기 전용으로 확인할 수 있습니다.",
+      "emptyNoteChatGpt": "ChatGPT Ads를 연결하면 캠페인을 읽기 전용으로 확인할 수 있습니다.",
       "openConnections": "연결 열기",
       "failed": "캠페인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
       "firstRead": "연결 후 하루 이내에 첫 번째 수치가 도착합니다.",
@@ -16418,7 +16507,8 @@
         "click": "모든 모드에서 활성화, 일시 중지, 예산 또는 입찰가 변경 시 담당자의 클릭 및 확인이 필요합니다.",
         "agents": "에이전트는 절대로 비용을 지출하지 않습니다. 에이전트는 변경 사항을 제안할 뿐이며, 적용은 담당자만 할 수 있습니다.",
         "cap": "관리자가 채널별 월간 한도를 설정합니다. 지난 24시간 동안의 변경 사항을 합산하여 한도를 초과하는 변경은 차단됩니다.",
-        "billing": "광고 지출액은 귀하의 자체 광고 계정을 통해 Google, Microsoft 및 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다."
+        "billing": "광고 지출액은 귀하의 자체 광고 계정을 통해 Google, Microsoft 및 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다.",
+        "billingChatGpt": "광고 지출액은 귀하의 ChatGPT Ads 계정을 통해 OpenAI에 직접 지불됩니다. Ansvisor는 결제 수단을 조회하거나 변경하지 않습니다."
       }
     },
     "connections": {
@@ -16534,6 +16624,24 @@
           "note": "AI 답변 및 광고를 통한 가입 및 주요 이벤트"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "얼리 액세스",
+      "title": "ChatGPT가 이미 대화 중인 구매자를 잡으세요",
+      "lead": "ChatGPT 광고는 사람들이 어떤 제품을 살지 묻는 순간에 도달합니다. Ansvisor는 콘텐츠만으로 답변을 얻는 곳과 광고가 더 빨리 얻는 곳을 보여 주므로, 효과가 있는 곳에만 비용을 씁니다.",
+      "gets": {
+        "split": "구매 의도 프롬프트를 <b>획득</b>, <b>광고</b>, <b>둘 다</b>로 구분",
+        "drafts": "브랜드 정보로 확인한 ChatGPT 광고 초안",
+        "cost": "ChatGPT Ads 계정의 지출과 AI 기여 가입당 비용"
+      },
+      "contact": "문의하기",
+      "few": "광고는 먼저 일부 팀에 공개합니다.",
+      "done": "감사합니다. 광고를 함께 설정하기 위해 이메일을 드리겠습니다.",
+      "failed": "메시지를 보내지 못했습니다. 다시 시도하세요.",
+      "platforms": "플랫폼",
+      "chatgptNote": "ChatGPT 대화 속 광고",
+      "first": "먼저",
+      "later": "곧 제공"
     },
     "locked": {
       "title": "Ads 기능은 {plan} 플랜부터 포함됩니다",
@@ -16699,13 +16807,6 @@
     },
     "title": "Prompt 검색량",
     "showFullText": "전체 텍스트 보기",
-    "textView": {
-      "label": "Prompt 텍스트",
-      "full": "전체 텍스트",
-      "fullHint": "각 Prompt를 전체 표시",
-      "compact": "컴팩트",
-      "compactHint": "각 Prompt를 두 줄로 자르고, 마우스를 올리면 나머지를 표시"
-    },
     "description": "AI 플랫폼 전반의 쿼리 검색량과 트렌드를 확인해 보세요.",
     "similarTopics": {
       "aiTitle": "예상 AI 검색량",
@@ -17454,6 +17555,7 @@
       "create": "콘텐츠 생성",
       "optimize": "콘텐츠 최적화",
       "openDraft": "초안 열기",
+      "createAnother": "새 글",
       "createTitle": "여기서 브랜드를 언급하거나 인용한 답변이 없습니다",
       "createBody": "이 기간의 {answers, plural, other {답변 #개}} 중 귀사의 브랜드를 언급하거나 사이트를 인용한 답변이 없습니다. 이 Prompt에 맞춰 페이지를 작성하면 AI 엔진이 활용할 수 있는 콘텐츠를 제공할 수 있습니다.",
       "rareTitle": "답변의 {pct}%에서 언급됨",
@@ -18420,6 +18522,7 @@
       "pass": "{competitor} 추월하고 #{rank} 차지하기",
       "level": "#{rank}에서 {competitor} 브랜드와 동점",
       "top": "#1 지키기",
+      "topMore": "#1을 지키고 더 많은 Prompt에 노출되세요",
       "away": "{gap}점만 더 · {you} → {them}",
       "levelLine": "두 브랜드 모두 {score}점 — 한발 앞서 #{rank} 단독 자리를 차지하세요",
       "topLine": "가장 가까운 추격자: {competitor}, {gap}점 차이로 뒤따르는 중",
@@ -18437,6 +18540,7 @@
       "plan": "추월 계획 만들기",
       "planTip": "이 목표를 입력창에 넣은 채로 Chat을 엽니다. 바로 보낼 수 있어요",
       "compare": "일대일 비교",
+      "discoverPrompts": "새 Prompt 찾아보기",
       "planIntro": "{kind, select, level {경쟁업체 페이지에서 우리는 {competitor} 브랜드와 #{rank} 동점입니다. 두 브랜드 모두 Visibility 점수가 {you}점입니다.} other {경쟁업체 페이지에서 {competitor}의 Visibility 점수는 {them}점으로 #{rank}입니다. 우리는 {you}점으로 {gap}점 뒤처져 있습니다.}}",
       "planPlatform": "{platform}에서 답변은 우리 Prompt의 {them}에서 {competitor}, {you}에서 우리를 언급합니다.",
       "planTopics": "{count, plural, other {다음 주제에서 상대 점수가 더 높습니다: {topics}.}}",
@@ -18732,6 +18836,9 @@
       "other": "기타"
     },
     "page": {
+      "searchPlaceholder": "사이트 또는 URL 검색…",
+      "searchNoMatch": "“{query}”와 일치하는 결과가 없습니다",
+      "searchClear": "검색 지우기",
       "noSources": "아직 인용 출처가 없습니다.",
       "columns": {
         "rank": "순위",
@@ -18834,7 +18941,10 @@
       "allChannels": "모든 채널",
       "you": "나",
       "via": "{place} 경유",
+      "notYourSite": "자사 사이트 아님",
+      "siteMissing": "자사 사이트 없음",
       "absent": "이 진열대에 제품이 없습니다",
+      "absentMentioned": "답변에 이름이 나오지만 진열대에는 없습니다",
       "ideas": {
         "label": "제품이 아닌 아이디어",
         "next": "이 주제에 대한 가이드가 있으면 이 답변에 제품이 표시될 수 있습니다.",
@@ -19182,7 +19292,8 @@
       "europe": "유럽",
       "sourceLabel": "ChatGPT의 제품 소스:",
       "sourceUs": "OpenAI 제품 색인 · Shopify 연동",
-      "sourceEurope": "Google Shopping · Merchant Center 연동"
+      "sourceEurope": "Google Shopping · Merchant Center 연동",
+      "outside": "미국과 유럽 밖에서도 Ansvisor는 ChatGPT가 보여 주는 상품을 추적하지만, 이 시장에서 연결할 상품 소스는 아직 없습니다. ChatGPT는 미국에서는 OpenAI 인덱스에서, 유럽에서는 Google Shopping에서 상품을 가져옵니다."
     },
     "noBrandTitle": "선택된 브랜드 없음",
     "noBrandDescription": "쇼핑 카드 분석을 확인하려면 브랜드를 선택하거나 생성하세요.",
@@ -21903,7 +22014,7 @@
         "looksGood": "좋습니다",
         "tipsTitle": "주제 선택 팁",
         "tip1Title": "주제당 5개의 Prompt가 생성됩니다",
-        "tip1Body": "최대 10개의 주제를 선택하여 총 50개의 Prompt를 만들 수 있습니다. 대시보드에서 언제든지 더 추가할 수 있습니다.",
+        "tip1Body": "토픽을 최대 10개까지 선택한 다음 추적할 Prompt를 고를 수 있습니다.{limit, select, known { 플랜에서 Prompt를 최대 {prompts}개까지 추적합니다.} other {}} 대시보드에서 언제든지 더 추가할 수 있습니다.",
         "tip2Title": "고객의 관점에서 생각하세요",
         "tip2Body": "귀사와 같은 제품이나 서비스를 찾을 때 잠재 고객이 검색할 만한 용어를 사용하세요.",
         "tip3Title": "간결하게 유지하세요",
@@ -22644,5 +22755,449 @@
     "noFailures": "실패한 카드가 없습니다.",
     "checks": "직접 확인",
     "noChecks": "확인이 필요한 카드가 없습니다. 모든 카드가 사이트에 맞는 충분한 질문을 찾았습니다."
+  },
+  "playbooks": {
+    "results": {
+      "title": "시작 이후",
+      "about": "Playbook 1일차부터의 데이터로 측정했습니다.",
+      "titleDay14": "첫 14일",
+      "aboutDay14": "Playbook 14일 동안 늘어난 내용을 데이터로 측정했습니다. 보고서에서 공유하세요.",
+      "prompts": "추적 중인 Prompts",
+      "fromTo": "{from} → {to}",
+      "pages": "준비된 페이지",
+      "agentRuns": "에이전트 실행",
+      "audits": "사이트 감사"
+    },
+    "types": {
+      "ecommerce": "온라인 스토어",
+      "b2b": "B2B",
+      "b2c": "소비자 서비스",
+      "app": "앱"
+    },
+    "phases": {
+      "setup": {
+        "name": "설정",
+        "about": "모든 Playbook에서 동일합니다. 연동과 측정할 질문을 준비합니다."
+      },
+      "data": {
+        "name": "데이터 수집",
+        "about": "AI 답변은 일주일 동안 쌓입니다. 그동안 첫 성과를 위한 작업을 시작할 수 있어요."
+      },
+      "win": {
+        "name": "첫 성과",
+        "about": "목표를 위한 첫 실제 작업입니다. 각 단계는 측정됩니다."
+      },
+      "grow": {
+        "name": "성장과 측정",
+        "about": "성과를 오래 유지하고, 14일째에 결과를 측정하세요."
+      }
+    },
+    "owners": {
+      "manager": "매니저",
+      "content": "콘텐츠 팀",
+      "tech": "기술 팀",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "AI 쇼핑 선반에 오르기",
+        "about": "사람들이 AI에게 무엇을 살지 물으면 AI는 상품 선반을 보여 줍니다. 내 상품을 그 선반에 올리세요."
+      },
+      "category": {
+        "name": "카테고리 질문에서 이기기",
+        "about": "하나의 상품이 아니라 카테고리를 물을 때 AI가 언급하는 스토어가 되세요."
+      },
+      "rival": {
+        "name": "라이벌 이기기",
+        "about": "경쟁사가 근소하게 앞서 있는 Prompts의 격차를 좁히세요."
+      },
+      "compare": {
+        "name": "비교에서 돋보이기",
+        "about": "사람들이 AI에게 다른 곳과 비교하거나 대안을 물을 때 답이 되세요."
+      },
+      "lists": {
+        "name": "\"베스트\" 목록과 가이드에 오르기",
+        "about": "AI는 \"추천 도구\" 답변을 목록과 가이드에서 만듭니다. 그 안에 이름을 올리세요."
+      },
+      "demand": {
+        "name": "AI 방문을 데모 신청과 가입으로 연결하기",
+        "about": "AI가 사이트로 데려온 사람들을 데모 및 가입 페이지로 안내하세요."
+      },
+      "recommend": {
+        "name": "추천 질문에서 1순위 되기",
+        "about": "사람들이 누구를 고를지 물을 때 AI가 가장 먼저 언급하는 이름이 되세요."
+      },
+      "trust": {
+        "name": "신뢰 신호 강화하기",
+        "about": "AI가 읽는 출처를 바탕으로, AI가 나에 대해 하는 말을 더 긍정적으로 만드세요."
+      },
+      "consumer_rival": {
+        "name": "라이벌 이기기",
+        "about": "경쟁사가 근소하게 앞서 있는 Prompts의 격차를 좁히세요."
+      },
+      "best": {
+        "name": "\"최고의 앱\" 목록에 오르기",
+        "about": "사람들이 어떤 용도에 가장 좋은 앱을 물을 때 AI가 읽는 목록에 이름을 올리세요."
+      },
+      "features": {
+        "name": "기능 질문에 내 페이지로 답하기",
+        "about": "사람들이 묻는 기능마다 AI가 인용할 수 있는 페이지를 마련하세요."
+      },
+      "alt": {
+        "name": "경쟁 앱의 대안 되기",
+        "about": "사람들이 AI에게 경쟁사의 대안을 물을 때 답이 되세요."
+      }
+    },
+    "goals": {
+      "shelf_share": "목표: AI 쇼핑 선반에서의 점유율",
+      "category_visibility": "목표: 카테고리 질문에서의 가시성",
+      "prompts_won": "목표: 라이벌을 이기는 Prompts",
+      "comparison_visibility": "목표: 비교 질문에서의 가시성",
+      "lists_present": "목표: 이름이 오른 목록",
+      "ai_lead_rate": "목표: AI 방문에서 나온 데모 신청",
+      "recommend_rank": "목표: 추천 질문에서의 순위",
+      "positive_share": "목표: AI가 나를 긍정적으로 언급하는 정도",
+      "feature_visibility": "목표: 기능 질문에서의 가시성",
+      "alternative_visibility": "목표: 대안 질문에서의 가시성"
+    },
+    "steps": {
+      "topics": {
+        "title": "주제 최소 3개 추적하기",
+        "why": "주제는 사람들이 묻는 내용별로 Prompts를 묶어, 앞서는 영역과 빠진 영역을 보여줍니다."
+      },
+      "kpis": {
+        "title": "평가 기준이 될 KPI 설정하기",
+        "why": "작업을 시작하기 전에 무엇을 성과로 볼지 정해, 모든 결과를 그 기준으로 측정합니다."
+      },
+      "feed": {
+        "title": "상품 연동하기",
+        "why": "선반, 상품 아이디어, 준비도 점수가 카탈로그를 읽습니다."
+      },
+      "snippet": {
+        "title": "사이트에 AI 트래픽 스니펫 추가하기",
+        "why": "ChatGPT, Gemini, Perplexity에서 온 방문과 그 이후의 결과를 측정합니다."
+      },
+      "google": {
+        "title": "Search Console과 Google Analytics 연동하기",
+        "why": "검색과 AI에서 수익을 내는 페이지를 보여 주어, 액션이 가져오는 성과 순으로 정렬됩니다."
+      },
+      "hubspot": {
+        "title": "전환 데이터 연동하기",
+        "why": "AI 방문자가 데모를 신청하는 모습이 보이면, 액션이 가져오는 수요 순으로 정렬됩니다."
+      },
+      "prompts": {
+        "title": "Prompts 한도 채우기",
+        "why": "구매 관련 질문을 많이 추적할수록 더 많은 선반과 기회가 보입니다."
+      },
+      "competitors": {
+        "title": "경쟁사 채우기",
+        "why": "AI가 나와 함께 언급하는 브랜드가 없으면 목표를 측정할 수 없습니다."
+      },
+      "first_week": {
+        "title": "첫 일주일 치 답변 모으기",
+        "why": "7일 치 답변이 쌓이면 추세와 경쟁사 비교를 볼 수 있습니다."
+      },
+      "see_shelf": {
+        "title": "선반에서 내 위치 확인하기",
+        "why": "어느 선반에 올라 있는지, 다른 선반에는 누가 있고 왜인지를 한 페이지에서 확인하세요."
+      },
+      "shelf_product_pages": {
+        "title": "상품 페이지 5개를 AI에 맞게 손보기",
+        "why": "선반에 없는 상품 중 가장 많이 묻는 상품입니다. 제목, 특징, FAQ, 상품 데이터를 정리하세요."
+      },
+      "shelf_feed_gaps": {
+        "title": "상품 피드의 빈틈 메우기",
+        "why": "GTIN이나 브랜드 같은 항목이 빠진 상품은 AI 쇼핑 선반에서 제외됩니다."
+      },
+      "shelf_product_post": {
+        "title": "상품 카드가 있는 게시물 발행하기",
+        "why": "구매 질문에 답하고, 카탈로그의 상품 카드를 담은 게시물입니다."
+      },
+      "shelf_category_guide": {
+        "title": "카테고리 전반을 다루는 구매 가이드 발행하기",
+        "why": "AI가 인용할 수 있고 카테고리끼리 서로 연결하는 가이드입니다."
+      },
+      "shelf_why_not": {
+        "title": "빠진 선반에 대해 \"왜 내가 아닌가\"에 대응하기",
+        "why": "선반마다 올라 있는 상품에는 있고 내 상품에는 없는 것을 확인하세요. 가격, 리뷰, 재고, 이름 등입니다."
+      },
+      "shelf_agent": {
+        "title": "피드를 지켜보는 에이전트 켜기",
+        "why": "매주 피드를 읽고 누락된 항목과 가격 차이에 대한 작업을 만듭니다."
+      },
+      "shelf_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "선반 점유율, AI 방문, 매출을 시작 시점과 나란히 비교합니다."
+      },
+      "category_pages": {
+        "title": "카테고리 페이지 3개를 AI에 맞게 손보기",
+        "why": "AI 검색이 가장 많고 재고가 있는 카테고리부터 시작하세요."
+      },
+      "category_guides": {
+        "title": "가이드가 없는 두 카테고리의 구매 가이드 쓰기",
+        "why": "내 가이드가 없으면 AI는 경쟁사의 가이드를 인용합니다. 각 가이드는 해당 카테고리 페이지로 연결됩니다."
+      },
+      "category_bridges": {
+        "title": "게시물을 카테고리 페이지에 연결하기",
+        "why": "AI 트래픽을 받지만 판매 페이지로 이어지지 않는 게시물입니다."
+      },
+      "category_prompts": {
+        "title": "카테고리 페이지에서 새 질문 추적하기",
+        "why": "각 카테고리 페이지의 제안에서 아직 측정하지 않은 수요가 보입니다."
+      },
+      "category_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "카테고리 질문에서의 가시성과 AI가 가져다준 매출입니다."
+      },
+      "rival_close": {
+        "title": "한 순위 뒤처진 Prompts부터 시작하기",
+        "why": "AI가 라이벌을 먼저 언급하는 이유와 Prompt별로 바꿀 한 가지를 확인하세요."
+      },
+      "rival_compare": {
+        "title": "라이벌과의 비교 페이지 발행하기",
+        "why": "사람들이 비교할 때 AI가 상대 페이지뿐 아니라 내 페이지도 인용할 수 있게 하세요."
+      },
+      "rival_sources": {
+        "title": "AI가 라이벌에게 인용하는 출처에 오르기",
+        "why": "AI가 라이벌은 언급하지만 나는 언급하지 않는 비교 및 목록 사이트입니다."
+      },
+      "rival_agent": {
+        "title": "라이벌을 지켜보는 에이전트 켜기",
+        "why": "라이벌의 새 페이지와 이기고 있는 Prompts를 매주 요약합니다."
+      },
+      "rival_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이긴 Prompts와 남은 격차입니다."
+      },
+      "compare_pages": {
+        "title": "가장 많이 묻는 비교 페이지 2개 쓰기",
+        "why": "사람들이 AI에게 가장 많이 묻는 \"우리냐 저쪽이냐\" 질문에 내 사이트에서 답하세요."
+      },
+      "compare_alternatives": {
+        "title": "대안 페이지 발행하기",
+        "why": "AI는 경쟁사의 대안 페이지를 인용합니다. 내 페이지도 마련하세요."
+      },
+      "compare_schema": {
+        "title": "가격 및 기능 페이지에 구조화 데이터 추가하기",
+        "why": "AI가 가격과 기능을 다른 곳이 아닌 내 사이트에서 읽도록 합니다."
+      },
+      "compare_reviews": {
+        "title": "리뷰 사이트의 프로필 업데이트하기",
+        "why": "비교에서 AI가 가장 많이 인용하는 곳이 리뷰 사이트입니다."
+      },
+      "compare_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "비교 질문에서의 가시성과 AI가 가져다준 데모 신청입니다."
+      },
+      "lists_own": {
+        "title": "나만의 \"추천 도구\" 가이드 쓰기",
+        "why": "공정한 비교 가이드는 AI가 가장 자주 인용하는 유형의 페이지입니다."
+      },
+      "lists_outreach": {
+        "title": "나를 빼놓은 목록에 연락하기",
+        "why": "AI가 가장 많이 인용하는 목록과, 이름을 올리려면 누구에게 요청해야 하는지입니다."
+      },
+      "lists_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이름이 오른 목록과 AI가 가져다준 방문입니다."
+      },
+      "demand_bridges": {
+        "title": "AI가 사람들을 보내는 페이지를 데모 페이지에 연결하기",
+        "why": "AI 방문의 대부분은 제품으로 이어지지 않는 게시물과 문서에 도착합니다."
+      },
+      "demand_landing": {
+        "title": "AI 방문자를 위한 환영 섹션 쓰기",
+        "why": "AI가 사람들을 보내는 페이지의 상단은 질문에 먼저 답하고 그다음 다음 단계로 안내해야 합니다."
+      },
+      "demand_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "AI 방문에서 나온 데모 신청을 시작 시점과 나란히 비교합니다."
+      },
+      "recommend_pages": {
+        "title": "가장 많이 묻는 서비스 페이지 3개 손보기",
+        "why": "가격대, 작동 방식, FAQ, 담당자 등 AI가 추천하기 전에 확인하는 정보입니다."
+      },
+      "recommend_sources": {
+        "title": "AI가 읽는 출처 전반에서 내 정보 일치시키기",
+        "why": "AI는 주소, 영업시간, 서비스를 다른 사이트에서도 읽습니다. 모두 같은 내용이 되도록 맞추세요."
+      },
+      "recommend_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "추천 질문에서의 순위입니다."
+      },
+      "trust_mentions": {
+        "title": "부정적 언급이 어디서 오는지 확인하고 대응하기",
+        "why": "AI 답변의 부정적인 문장 대부분은 몇 안 되는 출처에서 나옵니다."
+      },
+      "trust_about": {
+        "title": "소개 및 팀 페이지에 전문성 더하기",
+        "why": "AI는 신뢰에 관한 질문에 답할 때 서비스 뒤에 누가 있는지 찾아봅니다."
+      },
+      "trust_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "AI가 나를 긍정적으로 언급하는 정도입니다."
+      },
+      "consumer_rival_close": {
+        "title": "한 순위 뒤처진 Prompts부터 시작하기",
+        "why": "AI가 라이벌을 먼저 언급하는 이유와 Prompt별로 바꿀 한 가지를 확인하세요."
+      },
+      "consumer_rival_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이긴 Prompts와 남은 격차입니다."
+      },
+      "best_posts": {
+        "title": "내 주제로 \"최고의 앱\" 게시물 쓰기",
+        "why": "내 앱과 같은 용도의 최고 앱을 공정하게 정리한, AI가 인용할 수 있는 목록입니다."
+      },
+      "best_store_copy": {
+        "title": "AI가 묻는 내용으로 앱의 기능 페이지 업데이트하기",
+        "why": "사람들이 AI에게 묻는 기능을 그들의 표현으로 적으세요."
+      },
+      "best_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "이름이 오른 목록과 AI가 가져다준 방문입니다."
+      },
+      "features_pages": {
+        "title": "가장 많이 묻는 기능 4개 각각의 페이지 쓰기",
+        "why": "내 페이지가 없으면 AI는 경쟁사의 도움말 페이지를 인용합니다."
+      },
+      "features_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "기능 질문에서의 가시성입니다."
+      },
+      "alt_page": {
+        "title": "대안 및 비교 페이지 발행하기",
+        "why": "AI는 경쟁사 자신의 대안 페이지를 인용합니다. 내 페이지도 마련하세요."
+      },
+      "alt_measure": {
+        "title": "14일째에 결과를 측정하고 공유하기",
+        "why": "대안 질문에서의 가시성입니다."
+      }
+    },
+    "actions": {
+      "track_topics": "주제 추가",
+      "set_kpis": "KPI 설정",
+      "assign": "팀원에게 맡기기",
+      "connect_store": "스토어 연동",
+      "copy_snippet": "스니펫 받기",
+      "connect_google": "Google 연동",
+      "connect_hubspot": "HubSpot 연동",
+      "see_integrations": "다른 방법 보기",
+      "add_prompts": "추천 Prompts 추가",
+      "review_first": "먼저 검토하기",
+      "add_prompts_count": "{count, plural, other {추천 Prompts #개 추가}}",
+      "add_competitors": "추천 경쟁사 추가",
+      "choose": "선택",
+      "open_shelf": "선반 열기",
+      "plan_report": "보고서 계획하기",
+      "open_in_editor": "에디터에서 열기",
+      "start_in_editor": "에디터에서 시작",
+      "agent": "에이전트에게 맡기기",
+      "agent_upgrade": "에이전트: 플랜 업그레이드",
+      "list_products": "상품 목록 보기",
+      "go_to_shelves": "선반으로 이동",
+      "see_links": "링크 보기",
+      "open_prompts": "Prompts 열기",
+      "see_sources": "출처 보기",
+      "run_audit": "감사 실행",
+      "see_lists": "목록 보기",
+      "see_pages": "페이지 보기",
+      "see_differences": "차이점 보기",
+      "open_sources": "출처 열기"
+    },
+    "doneWhen": {
+      "topics": "주제가 {min}개가 되면 자동으로 체크됩니다",
+      "kpis": "KPI가 저장되면 자동으로 체크됩니다",
+      "catalog": "카탈로그가 동기화되면 자동으로 체크됩니다",
+      "snippet": "첫 AI 방문이 있으면 자동으로 체크됩니다",
+      "google": "둘 다 연동되면 자동으로 체크됩니다",
+      "hubspot": "HubSpot이 연동되면 자동으로 체크됩니다",
+      "prompts_quota": "Prompts의 {share}%를 사용하면 자동으로 체크됩니다",
+      "competitors": "경쟁사가 {min}곳이 되면 자동으로 체크됩니다",
+      "data_days": "{days}일째에 자동으로 체크됩니다",
+      "opened": "페이지를 열면 자동으로 체크됩니다",
+      "drafts": "{min, plural, other {#개 페이지}}가 준비되거나 발행되면 자동으로 체크됩니다",
+      "audit": "감사가 끝나면 자동으로 체크됩니다",
+      "agent_run": "에이전트가 처음 실행되면 자동으로 체크됩니다",
+      "prompts_added": "새 Prompts가 {min}개가 되면 자동으로 체크됩니다",
+      "day": "{day}일째에 보고서를 열면 자동으로 체크됩니다"
+    },
+    "progress": {
+      "topics": "주제 {value}/{target}개",
+      "prompts_quota": "Prompts {value}/{target}개",
+      "competitors": "경쟁사 {value}/{target}곳",
+      "data_days": "{value}/{target}일째",
+      "drafts": "페이지 {value}/{target}개 준비됨",
+      "prompts_added": "새 Prompts {value}/{target}개"
+    },
+    "reasons": {
+      "shelf": "Prompts 뒤에 있는 AI 검색의 {share}%는 무엇을 살지 고르는 사람들입니다.",
+      "category": "Prompts 뒤에 있는 AI 검색의 {share}%는 구매 전에 알아보는 사람들입니다.",
+      "rival": "Prompts 뒤에 있는 AI 검색의 {share}%는 브랜드를 비교합니다.",
+      "compare": "Prompts 뒤에 있는 AI 검색의 {share}%는 도구를 비교하거나 대안을 찾습니다.",
+      "lists": "Prompts 뒤에 있는 AI 검색의 {share}%는 최고의 옵션을 묻습니다.",
+      "demand": "Prompts 뒤에 있는 AI 검색의 {share}%는 알아보는 사람들입니다. 방문을 수요로 바꿀 수 있습니다.",
+      "recommend": "Prompts 뒤에 있는 AI 검색의 {share}%는 누구를 고를지 묻습니다.",
+      "trust": "Prompts 뒤에 있는 AI 검색의 {share}%는 리뷰를 찾습니다.",
+      "consumer_rival": "Prompts 뒤에 있는 AI 검색의 {share}%는 브랜드를 비교합니다.",
+      "best": "Prompts 뒤에 있는 AI 검색의 {share}%는 최고의 앱을 묻습니다.",
+      "features": "Prompts 뒤에 있는 AI 검색의 {share}%는 어떻게 작동하는지 묻습니다.",
+      "alt": "Prompts 뒤에 있는 AI 검색의 {share}%는 앱을 비교하거나 대안을 찾습니다.",
+      "default": "시작하기 좋은 추천입니다. Prompts의 검색 데이터가 모이면 그 데이터를 바탕으로 추천해 드립니다."
+    },
+    "page": {
+      "subtitle": "14일 로드맵입니다. 각 단계는 데이터를 바탕으로 자동으로 체크됩니다.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "{day}일째 / 14일",
+      "chooseTitle": "{brand}의 14일 로드맵",
+      "chooseTitleNoBrand": "나의 14일 로드맵",
+      "chooseAbout": "처음 두 단계는 어떤 목표든 같습니다. 설정을 하고, 일주일간 데이터를 모읍니다. 그 뒤의 단계는 목표를 따릅니다. 데이터를 바탕으로 하나를 추천해 드려요. 언제든 바꿀 수 있고, 완료한 단계는 유지됩니다.",
+      "recommended": "추천",
+      "alternative": "대안",
+      "startWith": "이 목표로 시작",
+      "managersStart": "Playbook은 관리자 또는 매니저가 시작합니다. 아래는 데이터에 따른 추천 목표의 단계입니다.",
+      "previewBelow": "아래는 데이터에 따른 추천 목표의 단계입니다. 지금 끝낸 설정 단계는 시작하면 집계됩니다.",
+      "changeGoal": "목표 변경",
+      "keptHint": "완료한 단계는 유지됩니다.",
+      "goalChanged": "목표를 변경했어요. 완료한 단계는 유지됩니다.",
+      "changeFailed": "목표를 변경하지 못했어요. 다시 시도해 주세요.",
+      "recommendedBecause": "“{goal}” 목표를 추천합니다:",
+      "unassigned": "담당자 없음",
+      "assigneeLabel": "이 단계를 맡을 사람",
+      "assignedTo": "{name}님에게 지정됨",
+      "unassignDone": "이제 이 단계의 담당자가 없습니다",
+      "assignFailed": "단계를 지정하지 못했어요. 다시 시도해 주세요.",
+      "promptsAdded": "{count, plural, other {Prompts #개를 추가했어요}}",
+      "promptsAddFailed": "Prompts를 추가하지 못했어요. 다시 시도해 주세요.",
+      "promptsNoneLeft": "이 추천은 이미 추가되었거나 제외되었어요.",
+      "connectAbout": "여기에서 연결하세요. 연결이 완료되면 이 단계는 자동으로 완료됩니다.",
+      "started": "Playbook을 시작했어요",
+      "startFailed": "Playbook을 시작할 수 없었어요. 다시 시도해 주세요.",
+      "doneCount": "{total}단계 중 {complete}단계 완료",
+      "next": "다음 단계 · {owner}",
+      "goToNext": "다음 단계로 이동",
+      "allDone": "모든 단계를 완료했어요. 14일째 보고서를 계획할 수 있습니다.",
+      "phase": "{n} · {name}",
+      "phaseShort": "{n}단계",
+      "phaseDone": "완료",
+      "phaseCount": "{total}개 중 {complete}개 완료",
+      "showDone": "완료된 {count, plural, other {#개 단계}} 보기",
+      "hideDone": "완료된 단계 숨기기",
+      "minutes": "약 {count}분",
+      "hours": "약 {count, plural, other {#시간}}",
+      "waiting": "데이터 대기 중",
+      "later": "첫 성과 이후",
+      "laterHint": "순서는 첫 성과 이후지만, 지금 시작할 수도 있어요.",
+      "skipped": "건너뜀",
+      "doneLabel": "완료",
+      "skip": "지금은 건너뛰기",
+      "skipHint": "완료로 처리됩니다. 나중에 다시 되돌릴 수 있어요.",
+      "unskip": "되돌리기",
+      "skipFailed": "단계를 변경할 수 없었어요. 다시 시도해 주세요.",
+      "loadFailed": "Playbook을 불러올 수 없었어요.",
+      "retry": "다시 시도",
+      "noBrand": "브랜드를 선택하면 해당 Playbook이 표시됩니다."
+    }
   }
 }

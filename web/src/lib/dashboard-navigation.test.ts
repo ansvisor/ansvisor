@@ -9,6 +9,7 @@ import {
   childLinkHref,
   dashboardNavBadge,
   dashboardNavLabelKeys,
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
   isNavItemActive,
@@ -458,10 +459,11 @@ describe('the simplified menu', () => {
     ]);
   });
 
-  it('opens the Action Center on Today, Actions, Signals, Agents and History', () => {
+  it('opens the Action Center on Playbook, Today, Actions, Signals, Agents and History', () => {
     expect(actionCenter).toMatchObject({ title: 'Action Center', icon: Target });
     expect(actionCenter.requiredFeature).toBeUndefined();
     expect(tabs.map((tab) => [tab.title, tab.href])).toEqual([
+      ['Playbook', '/dashboard/action-center/playbook'],
       ['Today', '/dashboard/action-center/today'],
       ['Actions', '/dashboard/action-center/actions'],
       ['Signals', '/dashboard/action-center/signals'],
@@ -469,7 +471,7 @@ describe('the simplified menu', () => {
       ['History', '/dashboard/action-center/history'],
     ]);
     // Agent Center, moved in at its own address, gated as it was.
-    expect(tabs[3]).toEqual({
+    expect(tabs[4]).toEqual({
       title: 'Agents',
       href: '/dashboard/agents',
       icon: Bot,
@@ -499,20 +501,29 @@ describe('the simplified menu', () => {
         chatAgentic: gates.chatAgentic,
       }).map((child) => child.title);
     expect(shown({ chatAgentic: true })).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
       'Agents',
       'History',
     ]);
-    expect(shown({ chatAgentic: false })).toEqual(['Today', 'Actions', 'Signals', 'History']);
+    expect(shown({ chatAgentic: false })).toEqual([
+      'Playbook',
+      'Today',
+      'Actions',
+      'Signals',
+      'History',
+    ]);
     expect(shown({ chatAgentic: true, agents: false })).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
       'History',
     ]);
     expect(shown({ chatAgentic: true }, ['agents'])).toEqual([
+      'Playbook',
       'Today',
       'Actions',
       'Signals',
@@ -548,7 +559,7 @@ describe('the simplified menu', () => {
   });
 
   it('names its tabs, ANALYTICS and EXECUTION from the nav namespace', () => {
-    for (const title of ['Today', 'Actions', 'Signals', 'Agents', 'History']) {
+    for (const title of ['Playbook', 'Today', 'Actions', 'Signals', 'Agents', 'History']) {
       const key = dashboardNavLabelKeys[title];
       expect(messages.nav[key as keyof typeof messages.nav]).toBe(title);
     }
@@ -556,6 +567,12 @@ describe('the simplified menu', () => {
     expect(messages.nav.analytics).toBe('Analytics');
     expect(getDashboardNavGroupLabel('Execution', translateNav)).toBe('nav.execution');
     expect(messages.nav.execution).toBe('Execution');
+    // The line under each title, and none for a group without one.
+    expect(getDashboardNavGroupHint('Analytics', translateNav)).toBe('nav.analyticsHint');
+    expect(messages.nav.analyticsHint).toBe('Track · measure · discover');
+    expect(getDashboardNavGroupHint('Execution', translateNav)).toBe('nav.executionHint');
+    expect(messages.nav.executionHint).toBe('Act · improve · win');
+    expect(getDashboardNavGroupHint('More', translateNav)).toBeNull();
     // "More" is no group any more.
     expect(getDashboardNavGroupLabel('More', translateNav)).toBe('More');
     expect('more' in messages.nav).toBe(false);

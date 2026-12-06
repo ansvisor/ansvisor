@@ -118,7 +118,9 @@ vi.mock('./_people-tab', () => ({ PeopleTab: () => null }));
 vi.mock('./_brand-settings-header', () => ({
   BrandSettingsHeader: ({ brand }: { brand: Brand }) => <h1 data-slot="header">{brand.name}</h1>,
 }));
-vi.mock('./_integrations-tab', () => ({ IntegrationsTab: () => null }));
+vi.mock('@/components/integrations/brand-google-integrations', () => ({
+  IntegrationsTab: () => null,
+}));
 
 import { toast } from 'sonner';
 import BrandSettingsPage from './page';

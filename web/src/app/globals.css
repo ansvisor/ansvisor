@@ -39,6 +39,8 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -53,25 +55,30 @@
    Appearance's theme previews show both themes in either. */
 :root,
 .light {
-  /* Page ground a shade lighter than the sidebar, so white cards stand out. */
+  /* Warm ink text and warm borders (ansvisor.com) at the same lightness as
+     the greys they replace, so contrast holds. The page ground stays the neutral
+     grey; the menu takes the light cream of the buttons' ground (owner's
+     call, 12-05), so it sits with the cream controls and white cards stand
+     out. `--ring` (focus) is the
+     logo's gold, never blue. */
   --background: oklch(0.985 0.001 106.4);
-  --foreground: oklch(0.145 0 0);
+  --foreground: #1c1a17;
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: #1c1a17;
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --popover-foreground: #1c1a17;
+  --primary: #1c1a17;
+  --primary-foreground: #faf8f4;
+  --secondary: #f2efe9;
+  --secondary-foreground: #1c1a17;
+  --muted: #f2efe9;
+  --muted-foreground: #6e685e;
+  --accent: #f2efe9;
+  --accent-foreground: #1c1a17;
   --destructive: oklch(0.58 0.22 27);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: #e2ded6;
+  --input: #e2ded6;
+  --ring: #e3b66a;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -85,37 +92,51 @@
   --chart-competitor-4: #ef4444;
   --chart-competitor-5: #0d9488;
   --radius: 0.625rem;
-  /* A step darker than the page, so the navigation reads as its own column;
-     the hover tone sits below it so items still highlight. */
-  --sidebar: oklch(0.945 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.91 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* White, like the cards, with a thin border from the page (the owner's
+     call, 5 Dec 2026: the cream column clashed with the light grey page).
+     The buttons' light cream moves to the hover and selected item. */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1c1a17;
+  --sidebar-primary: #1c1a17;
+  --sidebar-primary-foreground: #faf8f4;
+  --sidebar-accent: #f2efe9;
+  --sidebar-accent-foreground: #1c1a17;
+  --sidebar-border: #e2ded6;
+  --sidebar-ring: #e3b66a;
+  /* The landing's warm light (ansvisor.com): one accent for what is yours,
+     live or next. `--gold` fills (a dot, a ring, a bar): the gold of the
+     logo's dot, the same in both themes; `--gold-foreground`
+     is gold text, a shade darker on the light ground so it reads at 4.5:1;
+     `--gold-glow` is the soft light behind a card's corner or a shine. */
+  --gold: #e3b66a;
+  --gold-foreground: #8a6420;
+  --gold-glow: rgb(232 201 141 / 38%);
+  --gold-pulse: rgb(28 26 23 / 35%);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.371 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  /* Dark mode B (owner, 5 Dec 2026): the page and the menu share one tone and
+     the work area, a card, sits darker than both, so the eye goes to it.
+     Menus that float (popovers) stay a shade lighter. */
+  /* Warm ink, like the landing's dark cards, in place of pure grey. */
+  --background: #1c1a17;
+  --foreground: #f4f1ea;
+  --card: #13120f;
+  --card-foreground: #f4f1ea;
+  --popover: #24221e;
+  --popover-foreground: #f4f1ea;
+  --primary: #e2ddd3;
+  --primary-foreground: #1c1a17;
+  --secondary: #262420;
+  --secondary-foreground: #f4f1ea;
+  --muted: #262420;
+  --muted-foreground: #a8a196;
+  --accent: #2e2b26;
+  --accent-foreground: #f4f1ea;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --border: rgb(244 241 234 / 8%);
+  --input: rgb(244 241 234 / 13%);
+  --ring: #e3b66a;
   --chart-1: oklch(0.809 0.105 251.813);
   --chart-2: oklch(0.623 0.214 259.815);
   --chart-3: oklch(0.546 0.245 262.881);
@@ -126,14 +147,18 @@
      Every competitor line reads at 3:1 or more on the card. */
   --chart-competitor-1: #93c5fd;
   --chart-competitor-3: #fb923c;
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar: #1c1a17;
+  --sidebar-foreground: #f4f1ea;
   --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.371 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --sidebar-primary-foreground: #f4f1ea;
+  --sidebar-accent: #2e2b26;
+  --sidebar-accent-foreground: #f4f1ea;
+  --sidebar-border: rgb(244 241 234 / 10%);
+  --sidebar-ring: #e3b66a;
+  --gold: #e3b66a;
+  --gold-foreground: #e8c98d;
+  --gold-glow: rgb(242 214 168 / 22%);
+  --gold-pulse: rgb(232 201 141 / 45%);
 }
 
 @layer base {
@@ -145,6 +170,12 @@
   }
   html {
     @apply font-sans;
+  }
+  /* A sideways swipe on a trackpad scrolls what's under it, never the
+     browser back or forward to another page (the owner, 5 Dec 2026). */
+  html,
+  body {
+    overscroll-behavior-x: none;
   }
 }
 
@@ -608,5 +639,132 @@
     transition: none !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
+  }
+}
+
+/*
+ * The landing's light, for the product (ansvisor.com's buttons and cards):
+ * a band of light that crosses a button, a ring that pulses out of it, a
+ * warm light in a card's corner. Rules of use: one shining button a screen
+ * (Button's `hero`), gold only for what is the person's own, live or next,
+ * never on a number or a word's colour. Every motion stops with reduced
+ * motion; the colours stay.
+ */
+@utility glow-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: -45%;
+    width: 35%;
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 30%), transparent);
+    animation: glow-shine 3.2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  &:where(.dark *)::after {
+    background: linear-gradient(100deg, transparent, rgb(28 26 23 / 14%), transparent);
+  }
+}
+
+/*
+ * The same band, once, when the pointer comes over it: every other dark
+ * button. The band is a gradient slid across the button itself (no
+ * overflow:hidden), so a badge or dot hanging off a button is never clipped. In
+ * the components layer, so a button's own `absolute` or `sticky` still wins.
+ */
+@layer components {
+  .glow-shine-hover {
+    position: relative;
+  }
+  .glow-shine-hover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(
+        100deg,
+        transparent 42%,
+        rgb(255 255 255 / 30%) 50%,
+        transparent 58%
+      )
+      no-repeat 100% 0 / 250% 100%;
+    pointer-events: none;
+  }
+  .glow-shine-hover:where(.dark *)::after {
+    background-image: linear-gradient(
+      100deg,
+      transparent 42%,
+      rgb(28 26 23 / 14%) 50%,
+      transparent 58%
+    );
+  }
+  .glow-shine-hover:hover::after {
+    background-position: 0 0;
+    transition: background-position 0.7s ease;
+  }
+}
+
+/* A ring that pulses out of the screen's one main button. */
+@utility glow-pulse {
+  animation: glow-pulse 2.6s ease-out infinite;
+}
+
+@keyframes glow-shine {
+  0%,
+  60% {
+    left: -45%;
+  }
+  100% {
+    left: 120%;
+  }
+}
+
+@keyframes glow-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--gold-pulse);
+  }
+  70% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/*
+ * Motion's own rules (owner's mockup, idea 17, 5 Dec 2026): every light and
+ * move uses one of three speeds, so they feel like one product.
+ *   fast   150 ms   hover, focus, selection: felt, never waited for
+ *   medium 250 ms   a panel opening, a tab switch, a notice arriving
+ *   slow   2.6–3.2 s loops, only the main button's light, a pulse and "working"
+ * With reduced motion every animation and transition stops; the colours stay.
+ */
+:root {
+  --motion-fast: 150ms;
+  --motion-medium: 250ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-shine::after,
+  .glow-pulse {
+    animation: none !important;
+  }
+  .glow-shine-hover:hover::after {
+    transition: none !important;
+    background-position: 100% 0;
   }
 }

@@ -34,6 +34,7 @@ export const dashboardNavLabelKeys: Record<string, string> = {
   'Product Visibility': 'shopping',
   Reports: 'reports',
   // The Action Center's entries.
+  Playbook: 'playbook',
   Today: 'today',
   Actions: 'actions',
   Signals: 'signals',
@@ -54,6 +55,18 @@ export const dashboardNavGroupKeys: Record<string, string> = {
 export function getDashboardNavGroupLabel(title: string, t: Translator): string {
   const key = dashboardNavGroupKeys[title];
   return key ? t(key) : title;
+}
+
+/** The line under a group's title that says what the group helps a team do. */
+const dashboardNavGroupHintKeys: Record<string, string> = {
+  Analytics: 'analyticsHint',
+  Execution: 'executionHint',
+};
+
+/** A NavGroup.title's line under the title, or null for a group without one. */
+export function getDashboardNavGroupHint(title: string, t: Translator): string | null {
+  const key = dashboardNavGroupHintKeys[title];
+  return key ? t(key) : null;
 }
 
 /**
@@ -174,6 +187,39 @@ export function shouldShowDashboardNavItem(
     if (section && hiddenSections.has(section)) return false;
   }
   return !item.requiresBrandPref || brandPrefs[item.requiresBrandPref];
+}
+
+/**
+ * Whether the menu shows the two modes (Workspace and Chat) as icons at its
+ * top, and leaves Chat out of the areas' list (the redesign): with the new
+ * Chat on, and Chat on this person's menu and plan. Otherwise Chat stays an
+ * item, as before. The sidebar and the mobile menu both follow it.
+ */
+export function showsModeSwitch(
+  nav: readonly NavGroup[],
+  {
+    brandPrefs,
+    hiddenSections,
+    chatAgentic,
+    canUse,
+    ads,
+    isCloud,
+  }: {
+    brandPrefs: Record<BrandPrefKey, boolean>;
+    hiddenSections: ReadonlySet<string>;
+    chatAgentic: boolean;
+    canUse: (feature: Feature) => boolean;
+    ads: boolean;
+    isCloud: boolean;
+  },
+): boolean {
+  const chatItem = nav.flatMap((group) => group.items).find((item) => item.href === CHAT_HREF);
+  return (
+    chatAgentic &&
+    !!chatItem &&
+    shouldShowDashboardNavItem(chatItem, brandPrefs, hiddenSections, chatAgentic, canUse, ads) &&
+    !(isCloud && chatItem.requiredFeature != null && !canUse(chatItem.requiredFeature))
+  );
 }
 
 /**

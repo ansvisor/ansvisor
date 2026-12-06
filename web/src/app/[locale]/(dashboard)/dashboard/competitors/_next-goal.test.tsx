@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -21,6 +21,14 @@ const { chatPanel } = vi.hoisted(() => ({
 vi.mock('@/components/chat/panel/chat-panel-context', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   useChatPanel: chatPanel,
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ href, children, ...rest }: { href: string; children: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 const { NextGoalCard, RoadToTop } = await import('./_next-goal');
@@ -107,6 +115,16 @@ describe('Your next goal', () => {
     );
   });
 
+  it('is the shared dark goal card, with one shining button', () => {
+    chatPanel.mockReturnValue({ available: true, open: false, fill: vi.fn(), toggle: vi.fn() });
+    renderGoal(pass);
+    expect(goalCard().hasAttribute('data-goal-card')).toBe(true);
+    expect(goalCard().querySelectorAll('.glow-shine')).toHaveLength(1);
+    expect(goalCard().querySelector('[data-action="competitors.goalPlan"]')!.className).toContain(
+      'glow-shine',
+    );
+  });
+
   it('shows the fastest way up: the platform and the topics where you trail them', () => {
     renderGoal(pass);
     expect(container.querySelector('[data-slot="goal-platform"]')!.textContent).toBe(
@@ -171,15 +189,20 @@ describe('Your next goal', () => {
     expect(onCompare).toHaveBeenCalledExactlyOnceWith('c5');
   });
 
-  it('at #1 says to stay there, and how far behind the nearest follower is', () => {
+  it('at #1 says to stay there and show up in more prompts, and how far behind the nearest follower is', () => {
     const onCompare = renderGoal({
       kind: 'top',
       you: row(null, 'Acme', 1, 50),
       follower: row('c1', 'Profound', 2, 44.1),
       gap: 5.9,
     });
-    expect(container.querySelector('h2')!.textContent).toBe('Stay #1');
+    expect(container.querySelector('h2')!.textContent).toBe('Stay #1 and show up in more prompts');
     expect(goalCard().textContent).toContain('Your nearest follower, Profound, is 5.9 pts behind');
+    const discover = container.querySelector<HTMLAnchorElement>(
+      '[data-action="competitors.goalDiscoverPrompts"]',
+    )!;
+    expect(discover.textContent).toBe('Discover new prompts');
+    expect(discover.getAttribute('href')).toBe('/dashboard/prompts/suggestions');
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
     expect(button('goalPlan')).toBeNull();
     act(() => button('goalCompare')!.click());

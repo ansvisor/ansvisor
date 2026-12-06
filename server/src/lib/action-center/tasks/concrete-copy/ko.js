@@ -1,0 +1,228 @@
+/**
+ * Concrete tasks' words in Korean (en.js has the keys). A filled-in value is
+ * never followed by a particle that depends on its last sound (을/를, 이/가):
+ * a noun after it ("브랜드가", "페이지를") or 에/의 carries the grammar.
+ */
+export default {
+  'quote.open': '“',
+  'quote.close': '”',
+  'list.separator': ', ',
+  'list.last': ' 및 ',
+  'subject.more': { other: '{q} 외 관련 Prompt {n}개' },
+  'engines.any': 'AI',
+  on: ' ({platforms})',
+  answers: '{q}에 대한 AI 답변{on}',
+
+  'analyze_competitor_visibility.title':
+    '{subject}에서 {competitor} 브랜드가 우리보다 먼저 언급되는 답변 확인하기',
+  'analyze_competitor_visibility.how.open': '{q}에 대한 AI 답변{on}을 여세요',
+  'analyze_competitor_visibility.how.mark':
+    '{competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변에 표시하세요',
+  'analyze_competitor_visibility.how.pages':
+    '{competitor} 브랜드와 함께 인용된 페이지를 기록하세요',
+  'analyze_competitor_visibility.doneWhen':
+    '{q}에 대한 답변 중 {competitor} 브랜드만 언급하고 우리 브랜드는 언급하지 않는 답변을 나열할 수 있습니다.',
+
+  'analyze_ai_responses.title': '{subject}에 대한 {engines} 답변 읽기',
+  'analyze_ai_responses.how.open': '{q}에 대한 각 답변{on}을 여세요',
+  'analyze_ai_responses.how.brands': '각 답변이 언급하는 브랜드를 순서대로 기록하세요',
+  'analyze_ai_responses.how.pages': '각 답변이 인용하는 페이지를 기록하세요',
+  'analyze_ai_responses.doneWhen':
+    '{q}에 대한 각 답변이 누구를 언급하고 어떤 페이지를 인용하는지 알고 있습니다.',
+
+  'analyze_competitor_content.title.rivalPage':
+    '{q}에 대해 인용된 {competitor} 브랜드의 페이지({rivalPage})와 우리 페이지 비교하기',
+  'analyze_competitor_content.title':
+    '{q}에 대해 {competitor} 브랜드가 게시한 내용과 우리 페이지 비교하기',
+  'analyze_competitor_content.how.openRivalPage': '{url} 페이지를 여세요',
+  'analyze_competitor_content.how.openCited':
+    '{q}에 대해 AI가 인용한 {competitor} 브랜드의 페이지를 여세요',
+  'analyze_competitor_content.how.list':
+    '그 페이지는 답하지만 우리 페이지는 답하지 않는 내용을 나열하세요: 사실, 비교, 가격, FAQ',
+  'analyze_competitor_content.how.keep': '우리 페이지에 추가할 가치가 있는 세 가지를 남기세요',
+  'analyze_competitor_content.doneWhen':
+    '{competitor} 브랜드는 다루지만 우리 페이지는 다루지 않는 세 가지가 정리되어 있습니다.',
+
+  'analyze_citations.title': '{subject}에 대해 AI가 인용하는 페이지 나열하기{cited}',
+  'analyze_citations.how.open': '{subject}에 대한 답변의 인용을 여세요',
+  'analyze_citations.how.whose':
+    '인용된 페이지가 우리 것인지, 경쟁사 것인지, 제3자 것인지 기록하세요',
+  'analyze_citations.how.top': '가장 많이 인용된 페이지가 다루는 내용을 기록하세요',
+  'analyze_citations.doneWhen':
+    '어떤 페이지가 인용되는지, 누구의 페이지인지, 우리 페이지가 포함되는지 알고 있습니다.',
+
+  'identify_content_gaps.title.page': '{subject}에 답하기 위해 {page} 페이지에 부족한 점 찾기',
+  'identify_content_gaps.title': '{subject}에 답하기 위해 사이트에 부족한 점 찾기',
+  'identify_content_gaps.how.ask': '구매자처럼 {q}에 대해 질문하고 그 안에 담긴 질문을 기록하세요',
+  'identify_content_gaps.how.check.page': '그중 {page} 페이지가 답하는 질문을 확인하세요',
+  'identify_content_gaps.how.check': '그중 우리 페이지가 답하는 질문을 확인하세요',
+  'identify_content_gaps.how.list': '사이트의 어떤 페이지도 아직 답하지 않는 질문을 나열하세요',
+  'identify_content_gaps.doneWhen':
+    '{q}에 담긴 질문 중 사이트가 답하지 않는 질문의 짧은 목록이 있습니다.',
+
+  'optimize_content.pageOnly.title': 'AI가 인용할 수 있도록 {page} 페이지 업데이트하기',
+  'optimize_content.pageOnly.how.open': '{url} 페이지를 여세요',
+  'optimize_content.pageOnly.how.answer':
+    '페이지의 핵심 질문에 대한 두 문장짜리 직접적인 답변을 맨 위에 넣으세요',
+  'optimize_content.pageOnly.how.faq': '구매자가 자주 묻는 질문으로 짧은 FAQ를 추가하세요',
+  'optimize_content.pageOnly.how.publish': '변경 사항을 게시하세요',
+  'optimize_content.pageOnly.doneWhen':
+    '{page} 페이지가 직접적인 답변으로 시작하고 FAQ가 게시되어 있습니다.',
+  'optimize_content.title.page': '{subject}에 답하도록 {page} 페이지 업데이트하기',
+  'optimize_content.title': '{subject}에 답해야 할 페이지 업데이트하기',
+  'optimize_content.how.answer': '페이지 첫 단락에 {q}에 대한 직접적인 답변을 추가하세요',
+  'optimize_content.how.faq':
+    '인용된 페이지에는 있고 우리 페이지에는 없는 사실을 짧은 FAQ로 추가하세요',
+  'optimize_content.how.compare': '{competitor} 브랜드와 비교한 차이를 분명히 밝히세요',
+  'optimize_content.how.publish': '변경 사항을 게시하세요',
+  'optimize_content.doneWhen.page':
+    '{page} 페이지가 첫 단락에서 {q}에 답하고 있으며 변경 사항이 게시되어 있습니다.',
+  'optimize_content.doneWhen':
+    '페이지가 첫 단락에서 {q}에 답하고 있으며 변경 사항이 게시되어 있습니다.',
+
+  'refresh_content.title.subject': '{subject}에 맞춰 {page} 페이지 새로 고치기',
+  'refresh_content.title': '{page} 페이지 새로 고치기',
+  'refresh_content.how.open': '{url} 페이지를 여세요',
+  'refresh_content.how.facts': '오래된 사실, 가격, 날짜를 업데이트하세요',
+  'refresh_content.how.answer': '{q}에 대한 직접적인 답변을 추가하세요',
+  'refresh_content.how.changes': '작성 이후 바뀐 내용을 추가하세요',
+  'refresh_content.how.publish': '새 “업데이트” 날짜와 함께 게시하세요',
+  'refresh_content.doneWhen':
+    '{page} 페이지에 올해의 사실과 새 “업데이트” 날짜가 표시되어 있습니다.',
+
+  'create_content_brief.title.work': '{work} 브리프 작성하기',
+  'create_content_brief.title': '{subject}에 답하는 새 페이지의 브리프 작성하기',
+  'create_content_brief.how.prompt': '먼저 이 페이지가 답할 Prompt를 적으세요: {q}',
+  'create_content_brief.how.questions':
+    'AI 답변과 답변이 인용한 페이지를 바탕으로 답해야 할 질문을 나열하세요',
+  'create_content_brief.how.competitor':
+    '더 잘 다루기 위해 {competitor} 브랜드의 페이지가 다루는 내용을 기록하세요',
+  'create_content_brief.how.beat': '앞서야 할 페이지를 기록하세요',
+  'create_content_brief.doneWhen':
+    '브리프에 Prompt, 답할 질문, 앞서야 할 페이지가 명시되어 있습니다.',
+
+  'create_content_draft.title.work': '{work} 초안 작성하기',
+  'create_content_draft.title': '{subject}에 답하는 새 페이지의 초안 작성하기',
+  'create_content_draft.how.brief': '브리프를 바탕으로 작성하세요',
+  'create_content_draft.how.answer': '첫 단락에서 {q}에 답하세요',
+  'create_content_draft.how.faq': '관련 질문에 대한 짧은 FAQ를 추가하세요',
+  'create_content_draft.doneWhen':
+    '초안이 첫 단락에서 {q}에 답하고 있으며 게시할 준비가 되어 있습니다.',
+
+  'strengthen_entity_content.title': '{subject}에 대해 제공하는 것을 페이지에 분명히 밝히기',
+  'strengthen_entity_content.where': '회사 소개 및 제품 페이지',
+  'strengthen_entity_content.how.check':
+    '회사 소개 및 제품 페이지가 {q}에 대해 제공하는 것을 어떻게 설명하는지 확인하세요',
+  'strengthen_entity_content.how.same':
+    '모든 페이지에서 같은 브랜드 이름, 카테고리, 주장을 사용하세요',
+  'strengthen_entity_content.how.facts':
+    'AI 답변이 다른 브랜드에 대해서는 반복하지만 우리에 대해서는 빠뜨리는 사실을 추가하세요',
+  'strengthen_entity_content.doneWhen':
+    '회사 소개 및 제품 페이지가 {q}에 대해 제공하는 것을 같은 표현으로 밝히고 있습니다.',
+
+  'add_internal_links.title': '관련 페이지에서 {page} 페이지로 링크하기',
+  'add_internal_links.how.find.subject': '{subject}에 관한 우리 페이지 두세 개를 찾으세요',
+  'add_internal_links.how.find': '같은 주제를 다루는 우리 페이지 두세 개를 찾으세요',
+  'add_internal_links.how.link':
+    '각 페이지에 {page} 페이지가 무엇에 답하는지 알려 주는 문구로 링크를 추가하세요',
+  'add_internal_links.doneWhen': '관련 페이지 두 개 이상이 {page} 페이지로 링크하고 있습니다.',
+
+  'publish_content.title.page': '{page} 페이지의 업데이트 게시하기',
+  'publish_content.title.work': '{work} 게시하기',
+  'publish_content.title': '{subject}에 답하는 페이지 게시하기',
+  'publish_content.how.publish': '변경 사항을 게시하세요',
+  'publish_content.how.check': '게시된 페이지를 열고 새 텍스트가 있는지 확인하세요',
+  'publish_content.doneWhen.page': '{page} 페이지에 새 텍스트가 게시되어 있습니다.',
+  'publish_content.doneWhen': '새 페이지가 게시되어 있습니다.',
+
+  'validate_ai_visibility.title': '{subject}에 대한 {engines} 답변에서 우리 브랜드 언급 확인하기',
+  'validate_ai_visibility.how.open': '다음 실행 후 {q}에 대한 답변을 여세요',
+  'validate_ai_visibility.how.note': '현재 어떤 플랫폼에서 우리 브랜드가 언급되는지 기록하세요',
+  'validate_ai_visibility.doneWhen':
+    '{q}에 대한 답변 중 우리 브랜드를 언급하는 답변이 액션을 시작했을 때보다 많습니다.',
+
+  'validate_competitive_gap.title': '{subject}에서 {competitor} 브랜드와의 격차 확인하기',
+  'validate_competitive_gap.how.open': '다음 실행 후 {q}에 대한 답변을 여세요',
+  'validate_competitive_gap.how.count':
+    '{competitor} 브랜드를 언급하는 답변과 우리 브랜드를 언급하는 답변을 세어 보세요',
+  'validate_competitive_gap.doneWhen':
+    '{q}에 대한 답변에서 우리 브랜드가 {competitor} 브랜드만큼 언급됩니다.',
+
+  'validate_platform_visibility.title.subject':
+    '{subject}에 대한 {platform} 답변에서 우리 브랜드 언급 확인하기',
+  'validate_platform_visibility.title':
+    '{platform} 답변에서 우리 브랜드가 다시 언급되는지 확인하기',
+  'validate_platform_visibility.where.subject': '{q}에 대한 {platform} 답변',
+  'validate_platform_visibility.how.open': '다음 실행 후 {platform} 답변을 여세요',
+  'validate_platform_visibility.how.note': '우리 브랜드가 언급되는지 기록하세요',
+  'validate_platform_visibility.doneWhen.subject':
+    '{q}에 대한 {platform} 답변이 하락 전만큼 자주 우리 브랜드를 언급합니다.',
+  'validate_platform_visibility.doneWhen':
+    '{platform} 답변이 하락 전만큼 자주 우리 브랜드를 언급합니다.',
+
+  'validate_citations.title': '{subject}에 대해 AI가 {page} 페이지를 인용하는지 확인하기',
+  'validate_citations.how.open': '다음 실행 후 {subject}에 대한 답변의 인용을 여세요',
+  'validate_citations.how.look': '{page} 페이지를 찾아보세요',
+  'validate_citations.doneWhen': '{q}에 대한 답변 중 하나 이상이 {page} 페이지를 인용합니다.',
+
+  'validate_mentions.title': '{subject}에 대한 답변에서 우리 브랜드가 다시 언급되는지 확인하기',
+  'validate_mentions.how.open': '다음 실행 후 {q}에 대한 답변을 여세요',
+  'validate_mentions.how.note': '우리 브랜드가 언급되는지 기록하세요',
+  'validate_mentions.doneWhen': '{q}에 대한 답변이 다시 우리 브랜드를 언급합니다.',
+
+  'measure_action_outcome.title': '{subject}에 대한 결과 측정하기',
+  'measure_action_outcome.how.wait': '변경 후 2주 동안의 실행을 기다리세요',
+  'measure_action_outcome.how.compare': '이 Prompt에서의 가시성을 액션을 시작했을 때와 비교하세요',
+  'measure_action_outcome.doneWhen': '이 Prompt에서의 가시성이 액션을 시작했을 때보다 높습니다.',
+
+  'analyze_prompt_gap.title': '{subject}에 대한 답변에서 우리 브랜드가 빠진 이유 확인하기',
+  'analyze_prompt_gap.how.open': '{q}에 대한 답변{on}을 여세요',
+  'analyze_prompt_gap.how.note': '우리 대신 언급된 브랜드와 페이지를 기록하세요',
+  'analyze_prompt_gap.doneWhen':
+    '{q}에 대한 답변이 우리 대신 누구를 언급하고 어떤 페이지를 인용하는지 알고 있습니다.',
+
+  'map_prompts_to_content.title': '{subject}에 답할 페이지 고르기',
+  'map_prompts_to_content.how.search': '사이트에서 {q}에 관한 페이지를 찾으세요',
+  'map_prompts_to_content.how.pick':
+    '질문에 가장 가까운 페이지를 고르거나, 맞는 페이지가 없다고 기록하세요',
+  'map_prompts_to_content.doneWhen':
+    '{q}에 답할 페이지가 하나 정해졌거나, 새 페이지가 필요하다는 것이 확인되었습니다.',
+
+  'analyze_visibility_change.title': '{subject}에 대한 답변에서 달라진 점 확인하기',
+  'analyze_visibility_change.how.compare': '{q}에 대한 이번 주 답변을 지난주 답변과 비교하세요',
+  'analyze_visibility_change.how.note':
+    '새로 추가되거나 빠진 대상과 지금 인용되는 페이지를 기록하세요',
+  'analyze_visibility_change.doneWhen':
+    '{q}에 대한 답변에서 무엇이 왜 달라졌는지 설명할 수 있습니다.',
+
+  'analyze_mention_context.title':
+    '{subject}에 대한 답변 중 더 이상 우리를 언급하지 않는 답변 읽기',
+  'analyze_mention_context.how.open': '{q}에 대한 답변{on}을 여세요',
+  'analyze_mention_context.how.note': '우리 대신 언급된 대상과 인용된 페이지를 기록하세요',
+  'analyze_mention_context.doneWhen':
+    '{q}에 대한 답변이 우리 대신 누구를 언급하는지 알고 있습니다.',
+
+  'analyze_platform_gap.title.subject':
+    '{subject}에 대한 {platform} 답변에서 더 이상 우리가 언급되지 않는 이유 확인하기',
+  'analyze_platform_gap.title': '{platform} 답변에서 우리가 언급되지 않게 된 곳 확인하기',
+  'analyze_platform_gap.where.subject': '{q}에 대한 {platform} 답변',
+  'analyze_platform_gap.how.open.subject': '{q}에 대한 {platform} 답변을 여세요',
+  'analyze_platform_gap.how.open': '{platform} 답변을 여세요',
+  'analyze_platform_gap.how.compare': '아직 우리를 언급하는 다른 플랫폼의 답변과 비교하세요',
+  'analyze_platform_gap.how.pages': '각 플랫폼이 인용하는 페이지를 기록하세요',
+  'analyze_platform_gap.doneWhen':
+    '{platform} 답변이 우리 페이지 대신 어떤 페이지를 인용하는지 알고 있습니다.',
+
+  'identify_target_pages.title.page':
+    '{subject}에서 앞서고 있는 페이지가 {page} 페이지인지 확인하기',
+  'identify_target_pages.title': '{subject}에서 앞서고 있는 우리 페이지 찾기',
+  'identify_target_pages.how.open': '{subject}에 대한 답변의 인용을 여세요',
+  'identify_target_pages.how.find':
+    '우리 페이지 중 인용되었거나 인용에 가장 가까운 페이지를 찾으세요',
+  'identify_target_pages.doneWhen': '{q}에 대해 집중적으로 키울 페이지 하나가 정해져 있습니다.',
+
+  'analyze_winning_pages.title': '{subject}에 대해 AI가 인용하는 페이지의 공통점 확인하기',
+  'analyze_winning_pages.how.open': '{subject}에 대한 답변에서 인용된 페이지를 여세요',
+  'analyze_winning_pages.how.note': '공통점을 기록하세요: 직접적인 답변, 목록, 표, 날짜',
+  'analyze_winning_pages.doneWhen': '인용된 페이지의 공통점 두세 가지가 정리되어 있습니다.',
+};

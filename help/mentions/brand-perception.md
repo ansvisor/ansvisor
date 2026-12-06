@@ -4,7 +4,7 @@ route: /dashboard/mentions
 keywords: [perception, brand attributes, brand shape, biggest gap, associated words]
 synonyms: [how AI describes my brand, brand themes, what AI says about us, words AI uses for us]
 plan: all
-updated: 2026-11-06
+updated: 2026-12-05
 last_checked: 2026-11-06
 owner: Cihan
 app_version: 0.3.0
@@ -19,7 +19,7 @@ The first card lists the words and phrases that appear next to your brand, ranke
 
 ## Brand shape and Brand × attribute
 
-**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors.
+**Brand shape: you vs top competitors** is a radar chart of your brand and your three most-mentioned competitors, on the attributes that tell them apart. It needs at least three attributes and at least one competitor named in the period. **Brand × attribute** shows the same attributes as a heat map: each attribute's share of the responses naming each brand, for you and up to four competitors, in warm sand tones from light (low) to deeper (high), as on **Topics vs competitors**.
 
 ## Biggest gap
 

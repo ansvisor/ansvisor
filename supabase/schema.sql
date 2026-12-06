@@ -71142,3 +71142,426 @@ alter table public.brands
   add constraint brands_content_rules_size
   check (content_rules is null or pg_column_size(content_rules) <= 65536) not valid;
 
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00579_source_site_roles.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00579: Source signals only for sites a brand can earn a place on
+-- ============================================================================
+-- The citation-source signals (third_party_presence_gap,
+-- competitor_cited_source, competitor_winning_source,
+-- authority_citation_gap, third_party_citation_gap) treated every cited site
+-- as one to "earn a place on". Many are a business's own site: a brand's
+-- store, a retailer or a marketplace. Being named there is a commercial
+-- deal, not content or SEO work, so no signal or action should ask for it.
+--
+-- What role a site plays is read by the model once, from its address only,
+-- and kept for every workspace for 90 days (unknown: a day), as
+-- content_source_classes (00264) keeps a site's kind for the editor: what
+-- a public website is isn't any workspace's own data. Server-only.
+
+create table if not exists public.source_site_roles (
+  -- A site as the citations name it: lower case, without "www.", a public
+  -- DNS name only (as content_source_classes.host).
+  host text primary key
+    check (
+      char_length(host) between 1 and 253
+      and host ~ '^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,61}[a-z0-9]$'
+      and host !~ '^www\.'
+    ),
+  -- commerce: a business's own site that sells (a brand's site or store, a
+  -- retailer, a marketplace); publication: news, magazines, blogs; community:
+  -- forums and Q&A; social: social networks and video; review: review and
+  -- comparison sites; reference: encyclopedias, directories, institutions;
+  -- unknown: the model doesn't know the site (asked again after a day).
+  role text not null
+    check (role in ('commerce', 'publication', 'community', 'social', 'review', 'reference', 'unknown')),
+  model text check (model is null or char_length(model) <= 100),
+  classified_at timestamptz not null default now()
+);
+
+alter table public.source_site_roles enable row level security;
+revoke all on table public.source_site_roles from anon, authenticated;
+grant all on table public.source_site_roles to service_role;
+
+comment on table public.source_site_roles is
+  'Source signals (00579): the role a cited site plays (commerce, publication, community, social, review, reference; unknown when the model doesn''t know it), read by the model from the address alone. Commerce and unknown sites raise no source signal. Kept 90 days (unknown, a day), shared by every workspace; server-only.';
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00580_ae_source_pages.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00580: The pages and prompts behind a source signal
+-- ============================================================================
+-- A source signal named only a site ("reddit.com"), never which of its pages
+-- AI answers cite or for which prompts, so nobody could act on it. For the
+-- few sites a night raises, this reads each one's most cited pages and the
+-- prompts whose answers cite it most, in the brand's window.
+--
+-- Reads from the domain index (citation_urls.domain is stored without
+-- "www." and lower case) and the (url_id, brand_id) index on citations: a
+-- handful of sites' URLs, not the brand's whole window.
+
+create or replace function public.ae_source_pages(
+  p_brand_id uuid,
+  p_from timestamptz,
+  p_domains text[]
+)
+returns jsonb
+language sql stable
+as $$
+  with u as materialized (
+    select id, url, domain
+    from public.citation_urls
+    where domain = any (p_domains)
+  ),
+  hit as materialized (
+    select distinct u.domain, u.url, prc.prompt_result_id as rid
+    from u
+    join public.prompt_result_citations prc
+      on prc.url_id = u.id and prc.brand_id = p_brand_id and prc.created_at >= p_from
+  ),
+  pages as (
+    select domain, url, count(*) as answers,
+           row_number() over (partition by domain order by count(*) desc, url) as rank
+    from hit
+    group by domain, url
+  ),
+  prompts as (
+    select hit.domain, r.prompt_id, count(distinct hit.rid) as answers,
+           row_number() over (
+             partition by hit.domain order by count(distinct hit.rid) desc, r.prompt_id
+           ) as rank
+    from hit
+    join public.prompt_results r on r.id = hit.rid
+    where r.prompt_id is not null
+    group by hit.domain, r.prompt_id
+  )
+  select coalesce(jsonb_object_agg(d.domain, jsonb_build_object(
+    'pages', coalesce((
+      select jsonb_agg(jsonb_build_object('url', p.url, 'answers', p.answers) order by p.rank)
+      from pages p where p.domain = d.domain and p.rank <= 5
+    ), '[]'::jsonb),
+    'prompts', coalesce((
+      select jsonb_agg(jsonb_build_object('id', q.prompt_id, 'answers', q.answers) order by q.rank)
+      from prompts q where q.domain = d.domain and q.rank <= 5
+    ), '[]'::jsonb)
+  )), '{}'::jsonb)
+  from (select distinct domain from hit) d
+$$;
+
+revoke all on function public.ae_source_pages(uuid, timestamptz, text[]) from public, anon, authenticated;
+grant execute on function public.ae_source_pages(uuid, timestamptz, text[]) to service_role;
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00581_site_sitemap_urls.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00581: Every page a brand's sitemap lists
+-- ============================================================================
+-- site_pages (00104) keeps 500 pages a brand, read for their title and
+-- headings, and many screens count on that list. A shop's sitemap lists
+-- thousands, so "your site has a similar page" and the catalog's category
+-- pages missed most of them. This keeps the sitemap's addresses alone, up to
+-- 5,000 a brand, written when the page inventory refreshes; nothing is read
+-- from the pages themselves.
+--
+-- A new, empty table: it applies in seconds. Server only.
+
+create table public.site_sitemap_urls (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  -- In site_pages' canonical form (site-pages.js normalizePageUrl).
+  url text not null,
+  -- From the sitemap, when it gives one.
+  lastmod timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (brand_id, url)
+);
+
+comment on table public.site_sitemap_urls is
+  'Page inventory (00581): every page address a brand''s sitemap lists, up to 5,000, written with site_pages. Server only.';
+
+alter table public.site_sitemap_urls enable row level security;
+
+revoke all on table public.site_sitemap_urls from public, anon, authenticated;
+grant all on table public.site_sitemap_urls to service_role;
+-- No grant and no policy for a session (anon, authenticated): it reads no row.
+
+notify pgrst, 'reload schema';
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00582_no_card_trial.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00582: The free trial without a card
+-- ============================================================================
+-- A free trial can start without a card (web/src/lib/billing/no-card-trial.ts):
+-- Stripe keeps the subscription trialing and cancels it at the trial's end
+-- unless a card is added. Until then the workspace tracks less than the plan
+-- (config/plans no-card limits). Five columns on organizations:
+--   - trial_without_card: true while the trial runs with no card; the card
+--     added sets it back to false, and the plan's own limits apply;
+--   - no_card_trial_started_at: when such a trial started, kept for good, so
+--     a workspace gets one, and a day's starts can be counted;
+--   - no_card_trial_email: who started it (lowercased), kept for good, so the
+--     same address, or a company's domain, doesn't get a second one;
+--   - no_card_trial_card_at: when a card was saved to it. The trial keeps its
+--     smaller limits (more is paid for, owner 2026-12-04) and Starter starts
+--     on the saved card when the trial ends;
+--   - no_card_trial_plan: the plan clicked to start it, starter or growth. A
+--     Growth trial also tracks Google AI Overviews (owner, 2026-12-04).
+--
+-- Columns with a constant default or none, on a small table: applies in
+-- seconds. Server only: a session can't set them (their own guard, as
+-- 00546's columns).
+
+alter table public.organizations
+  add column if not exists trial_without_card boolean not null default false,
+  add column if not exists no_card_trial_started_at timestamptz,
+  add column if not exists no_card_trial_email text,
+  add column if not exists no_card_trial_card_at timestamptz,
+  add column if not exists no_card_trial_plan text
+    check (no_card_trial_plan is null or no_card_trial_plan in ('starter', 'growth'));
+
+comment on column public.organizations.trial_without_card is
+  'Free trial without a card (00582): true while the trial runs with no card (smaller limits), false once a card is added or for any other workspace. Written by the billing routes and the Stripe webhook; server only.';
+comment on column public.organizations.no_card_trial_started_at is
+  'Free trial without a card (00582): when it started; kept after the trial, so a workspace has one, and the day''s starts are counted. Server only.';
+
+comment on column public.organizations.no_card_trial_email is
+  'Free trial without a card (00582): the address that started it, lowercased; kept after the trial, so the address or its company domain gets one. Server only.';
+
+comment on column public.organizations.no_card_trial_card_at is
+  'Free trial without a card (00582): when a card was saved to it; the trial keeps its smaller limits and Starter starts on the card at its end. Server only.';
+
+comment on column public.organizations.no_card_trial_plan is
+  'Free trial without a card (00582): the plan clicked to start it (starter or growth); a Growth trial also tracks Google AI Overviews. Server only.';
+
+create or replace function public.guard_organization_no_card_trial_columns()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if (select rolbypassrls from pg_catalog.pg_roles where rolname = current_user) then
+    return new;
+  end if;
+
+  if (tg_op = 'INSERT' and (new.trial_without_card is distinct from false
+                            or new.no_card_trial_started_at is not null
+                            or new.no_card_trial_email is not null
+                            or new.no_card_trial_card_at is not null
+                            or new.no_card_trial_plan is not null))
+     or (tg_op = 'UPDATE' and (new.trial_without_card is distinct from old.trial_without_card
+                               or new.no_card_trial_started_at is distinct from old.no_card_trial_started_at
+                               or new.no_card_trial_email is distinct from old.no_card_trial_email
+                               or new.no_card_trial_card_at is distinct from old.no_card_trial_card_at
+                               or new.no_card_trial_plan is distinct from old.no_card_trial_plan))
+  then
+    raise exception 'organization column is managed server-side and cannot be set from the client'
+      using errcode = '42501';
+  end if;
+
+  return new;
+end;
+$$;
+
+drop trigger if exists organizations_guard_no_card_trial_columns on public.organizations;
+
+create trigger organizations_guard_no_card_trial_columns
+  before insert or update on public.organizations
+  for each row
+  execute function public.guard_organization_no_card_trial_columns();
+
+-- The day's no-card trials are counted by when they started.
+create index if not exists organizations_no_card_trial_started_at_idx
+  on public.organizations (no_card_trial_started_at)
+  where no_card_trial_started_at is not null;
+
+-- One no-card trial an address, or a company's domain.
+create index if not exists organizations_no_card_trial_email_idx
+  on public.organizations (no_card_trial_email)
+  where no_card_trial_email is not null;
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00584_brand_playbooks.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- ============================================================================
+-- 00584: Playbooks (Action Center's first tab)
+-- ============================================================================
+-- A brand runs one playbook: a goal picked from three for its site type
+-- (web/src/lib/playbooks/definitions.ts), walked through in four phases. Its
+-- steps tick themselves from the brand's data, as Getting started's do
+-- (00196), so only what the data can't show is kept here:
+--   - brand_playbooks: the goal picked, when, by whom, and what was measured
+--     when it started (the prompts tracked, the goal's value), so a step
+--     like "track 30 new prompts" and the goal's change read against it;
+--   - brand_playbook_steps: a step given to a person, skipped, or its page
+--     opened from it (the day-14 report: the data can't show it's been read).
+-- Option and step keys are the web's: not enums, so a new one takes no
+-- migration. Switching the goal keeps the steps done (they're the data's).
+--
+-- Two new empty tables: applies in seconds. Members read; admins and
+-- managers write, as Getting started (00197). The demo brand's sample data
+-- keeps none (00381).
+
+create table if not exists public.brand_playbooks (
+  brand_id uuid primary key references public.brands(id) on delete cascade,
+  option text not null check (option ~ '^[a-z_]{1,40}$'),
+  started_at timestamptz not null default now(),
+  started_by uuid references public.profiles(id) on delete set null,
+  -- What was measured when the playbook started: { prompts, goal }.
+  baseline jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now()
+);
+
+comment on table public.brand_playbooks is
+  'Playbooks (Action Center): the goal a brand runs (an option of its site type''s playbook, web/src/lib/playbooks), since when, and what was measured then.';
+
+create table if not exists public.brand_playbook_steps (
+  brand_id uuid not null references public.brands(id) on delete cascade,
+  step text not null check (step ~ '^[a-z_]{1,40}$'),
+  assignee_id uuid references public.profiles(id) on delete set null,
+  skipped_at timestamptz,
+  opened_at timestamptz,
+  updated_at timestamptz not null default now(),
+  primary key (brand_id, step)
+);
+
+comment on table public.brand_playbook_steps is
+  'Playbooks (Action Center): a step given to a person, skipped, or opened from the playbook. Done is never stored: the brand''s data shows it.';
+
+create or replace trigger brand_playbooks_updated_at
+  before update on public.brand_playbooks
+  for each row execute function public.handle_updated_at();
+
+create or replace trigger brand_playbook_steps_updated_at
+  before update on public.brand_playbook_steps
+  for each row execute function public.handle_updated_at();
+
+alter table public.brand_playbooks enable row level security;
+alter table public.brand_playbook_steps enable row level security;
+
+create policy "brand_playbooks: member select"
+  on public.brand_playbooks
+  for select
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create policy "brand_playbooks: admin/manager insert"
+  on public.brand_playbooks
+  for insert
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbooks: admin/manager update"
+  on public.brand_playbooks
+  for update
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  )
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbook_steps: member select"
+  on public.brand_playbook_steps
+  for select
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+    )
+  );
+
+create policy "brand_playbook_steps: admin/manager insert"
+  on public.brand_playbook_steps
+  for insert
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create policy "brand_playbook_steps: admin/manager update"
+  on public.brand_playbook_steps
+  for update
+  using (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  )
+  with check (
+    brand_id in (
+      select b.id
+      from public.brands b
+      join public.profiles p on p.organization_id = b.organization_id
+      where p.id = auth.uid()
+        and p.role = any (array['admin'::public.user_role, 'manager'::public.user_role])
+    )
+  );
+
+create or replace trigger brand_playbooks_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_playbooks
+  for each row execute function public.refuse_demo_brand_writes();
+
+create or replace trigger brand_playbook_steps_refuse_demo_brand_writes
+  before insert or update or delete on public.brand_playbook_steps
+  for each row execute function public.refuse_demo_brand_writes();
+
+-- ─────────────────────────────────────────────────────────────────────────
+-- migrations/00585_playbook_step_done.sql
+-- ─────────────────────────────────────────────────────────────────────────
+-- Playbooks (Action Center): when a step was first seen done.
+--
+-- A step's done state is still worked out from the brand's data on every
+-- read (00584). done_at only records the first time the playbook page found
+-- it done, so the step's playbook_step_done event is sent once
+-- (web/src/lib/actions/playbooks.ts recordPlaybookProgress). Nullable, no
+-- backfill: steps already done are recorded on the next visit.
+
+alter table public.brand_playbook_steps
+  add column if not exists done_at timestamptz;
+
+comment on column public.brand_playbook_steps.done_at is
+  'When the playbook page first found the step done (its data shows it): the step''s playbook_step_done event is sent once. Done itself is never stored.';
+

@@ -75,6 +75,18 @@ const overview = (urls: number): CitationsOverview => ({
   availableRegions: [],
 });
 
+const urlRow = (url: string, domain: string, category: SourceCategory) => ({
+  url,
+  domain,
+  category,
+  title: url,
+  models: ['gpt-5'],
+  totalCitations: 3,
+  resultsCiting: 2,
+  usagePct: 20,
+  articleType: null,
+});
+
 let container: HTMLDivElement;
 let root: Root;
 
@@ -435,6 +447,13 @@ describe('CitationsPage: the filters and the summary strip', () => {
     expect(panel.toggle).toHaveBeenCalledTimes(1);
   });
 
+  it('sits on the dark goal card, as Mentions does, with no shining button', async () => {
+    getCitationsOverview.mockResolvedValue(overview(31));
+    await renderWithPanel(panelOf(false));
+    expect(strip()!.hasAttribute('data-goal-card')).toBe(true);
+    expect(strip()!.querySelectorAll('.glow-shine')).toHaveLength(0);
+  });
+
   it('leaves an open panel open', async () => {
     getCitationsOverview.mockResolvedValue(overview(31));
     const panel = panelOf(true);
@@ -468,5 +487,55 @@ describe('CitationsPage: the filters and the summary strip', () => {
     });
     await render('all');
     expect(strip()).toBeNull();
+  });
+});
+
+describe('CitationsPage: the Domains and URLs search', () => {
+  it('narrows the domains to those whose address has the search, and keeps it in the address', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=reddit');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]');
+    expect(input?.value).toBe('reddit');
+    const domainsTab = [...container.querySelectorAll('[role="tab"]')].find((tab) =>
+      tab.textContent?.startsWith('Domains'),
+    );
+    expect(domainsTab?.textContent).toBe('Domains (1)');
+    expect(window.location.search).toContain('q=reddit');
+    // The search narrows the tables only: the cards still count every domain.
+    expect(card('Unique Domains')).toContain('5');
+  });
+
+  it('counts the matching URLs on the URLs tab while searching, all of them otherwise', async () => {
+    getCitationsOverview.mockResolvedValue({
+      ...overview(31),
+      urlRows: [
+        urlRow('https://reddit.com/r/coffee', 'reddit.com', 'forum'),
+        urlRow('https://techcrunch.com/beans', 'techcrunch.com', 'editorial'),
+      ],
+    });
+    await render('all', '&q=reddit');
+    const tab = () =>
+      [...container.querySelectorAll('[role="tab"]')].find((t) => t.textContent?.startsWith('URLs'))
+        ?.textContent;
+    expect(tab()).toBe('URLs (1)');
+    const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    await act(async () => {
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      set.call(input, '');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(tab()).toBe('URLs (31)');
+  });
+
+  it('says when nothing matches, and clears the search', async () => {
+    getCitationsOverview.mockResolvedValue(overview(0));
+    await render('all', '&q=nowhere');
+    expect(container.textContent).toContain('Nothing matches “nowhere”');
+    const clear = [...container.querySelectorAll('button')].find(
+      (b) => b.textContent === 'Clear search',
+    );
+    await act(async () => clear!.click());
+    expect(container.textContent).not.toContain('Nothing matches');
+    expect(window.location.search).not.toContain('q=');
   });
 });

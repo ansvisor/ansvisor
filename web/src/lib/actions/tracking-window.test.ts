@@ -13,6 +13,20 @@ interface Run {
 }
 
 let runs: Run[] = [];
+/** The brand's newest answer's time, or none. */
+let newestAnswer: string | null = null;
+
+function promptResults() {
+  const b = {
+    select: () => b,
+    eq: () => b,
+    order: () => b,
+    limit: () => b,
+    then: (resolve: (r: unknown) => void) =>
+      resolve({ data: newestAnswer ? [{ created_at: newestAnswer }] : [], error: null }),
+  };
+  return b;
+}
 
 function trackingRuns() {
   const filters: { eq: Record<string, unknown>; notNull?: string; isNull?: string } = { eq: {} };
@@ -60,7 +74,9 @@ function trackingRuns() {
 }
 
 vi.mock('@/lib/supabase/server', () => ({
-  createClient: async () => ({ from: () => trackingRuns() }),
+  createClient: async () => ({
+    from: (table: string) => (table === 'prompt_results' ? promptResults() : trackingRuns()),
+  }),
 }));
 vi.mock('@/lib/actions/topic', () => ({ getTopicById: vi.fn() }));
 
@@ -69,6 +85,7 @@ const { getTrackingWindow } = await import('./tracking');
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-10-15T13:00:00.000Z'));
+  newestAnswer = null;
 });
 
 afterEach(() => {
@@ -106,5 +123,48 @@ describe('getTrackingWindow run times', () => {
     runs = [{ source: 'manual', started_at: '2026-10-15T12:55:00.000Z', completed_at: null }];
 
     expect(await getTrackingWindow('b1')).toMatchObject({ lastRunAt: null, nextRunAt: null });
+  });
+});
+
+describe('getTrackingWindow and answers outside a run', () => {
+  const yesterdaysRun: Run = {
+    source: 'cron',
+    started_at: '2026-10-14T02:00:00.000Z',
+    completed_at: '2026-10-14T02:50:00.000Z',
+  };
+
+  it("reaches a Track now's answers after the last run, so 24h shows them", async () => {
+    runs = [yesterdaysRun];
+    newestAnswer = '2026-10-15T09:30:00.000Z';
+
+    expect(await getTrackingWindow('b1')).toMatchObject({
+      runDays: { dayFrom: '2026-10-14', dayTo: '2026-10-15' },
+      anchored: { dateFrom: '2026-10-13T02:50:00.000Z', dateTo: '2026-10-15T09:30:00.000Z' },
+      // The run itself is unchanged: last run, next run.
+      lastRunAt: '2026-10-14T02:50:00.000Z',
+    });
+  });
+
+  it('stays on the last completed run while a full run streams in', async () => {
+    runs = [
+      yesterdaysRun,
+      { source: 'cron', started_at: '2026-10-15T12:30:00.000Z', completed_at: null },
+    ];
+    newestAnswer = '2026-10-15T12:45:00.000Z';
+
+    expect(await getTrackingWindow('b1')).toMatchObject({
+      runDays: { dayFrom: '2026-10-14', dayTo: '2026-10-14' },
+      anchored: { dateTo: '2026-10-14T02:50:00.000Z' },
+    });
+  });
+
+  it('is the run as it was when nothing came after it', async () => {
+    runs = [yesterdaysRun];
+    newestAnswer = '2026-10-14T02:49:00.000Z';
+
+    expect(await getTrackingWindow('b1')).toMatchObject({
+      runDays: { dayFrom: '2026-10-14', dayTo: '2026-10-14' },
+      anchored: { dateTo: '2026-10-14T02:50:00.000Z' },
+    });
   });
 });

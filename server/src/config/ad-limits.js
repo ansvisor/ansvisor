@@ -1,3 +1,5 @@
+import { ADS_LIVE_CHANNELS, adsChannelLive } from './ads.js';
+
 /**
  * Each Ads channel's character limits for a draft's fields (ADS-01 §3.2;
  * owner decision 5, 2026-11-11), in one place, read by the claims gate
@@ -33,3 +35,12 @@ export const AD_LIMITS = Object.freeze({
 
 /** The channels drafts are written for, in the order the Pay card shows them (ADS-01 §10 A3). */
 export const AD_CHANNELS = Object.freeze(['chatgpt', 'google', 'microsoft']);
+
+/**
+ * The channels drafts are offered and accepted for now: AD_CHANNELS' live
+ * ones (config/ads.js ADS_LIVE_CHANNELS), ChatGPT only at launch.
+ * @param {readonly string[]} [live] the live channels (tests)
+ */
+export function offeredAdChannels(live = ADS_LIVE_CHANNELS) {
+  return Object.freeze(AD_CHANNELS.filter((channel) => adsChannelLive(channel, live)));
+}

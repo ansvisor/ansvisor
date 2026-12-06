@@ -124,6 +124,7 @@ import {
   defaultPickCount,
   pickedCount,
   promptRoom,
+  tipLimit,
   withDefaultPicks,
   type TopicPromptPicks,
 } from '@/lib/onboarding-prompt-picks';
@@ -350,6 +351,8 @@ export default function OnboardingPage() {
   // Trial length when the plan step is reached; null once the organization has
   // had a subscription, which then only buys now (Checkout refuses its trial).
   const [trialDays, setTrialDays] = useState<number | null>(TRIAL_DAYS);
+  // Whether that trial starts without a card (api/stripe/trial's `noCard`).
+  const [noCard, setNoCard] = useState(false);
   // How the plan starts, as on the plan dialog: one choice above the cards,
   // the first-month offer shown from the first frame (the person setting up
   // the workspace is its admin), its code checked once the step is reached.
@@ -376,19 +379,25 @@ export default function OnboardingPage() {
       toast.error(tPlans('promo.invalid', { code: code.toUpperCase() }));
     },
     // Its trial is used after all: buying now is the way.
-    onTrialUsed: () => setTrialDays(null),
+    onTrialUsed: () => {
+      setTrialDays(null);
+      setNoCard(false);
+    },
+    noCard,
   });
 
-  // Asked once the organization exists: the trial is its first subscription's.
-  // A new person on the first screen, with none yet, may have it.
+  // Asked again once the organization exists: the trial is its first
+  // subscription's. A new person on the first screen, with none yet, may have
+  // it; asked then too, for whether it starts without a card.
   useEffect(() => {
-    if (step !== PLAN_STEP || !organizationId) return;
+    if (step !== PLAN_STEP) return;
     let cancelled = false;
     fetch('/api/stripe/trial')
       .then((res) => (res.ok ? res.json() : null))
-      .then((body: { trialAvailable: boolean; trialDays: number } | null) => {
+      .then((body: { trialAvailable: boolean; trialDays: number; noCard?: boolean } | null) => {
         if (cancelled || !body) return;
         setTrialDays(body.trialAvailable ? body.trialDays : null);
+        setNoCard(Boolean(body.trialAvailable && body.noCard));
       })
       // Keeps the default copy; checkout itself decides whether there is a trial.
       .catch(() => {});
@@ -561,7 +570,7 @@ export default function OnboardingPage() {
   // Know the plan's prompt cap while reviewing, so the step can warn and
   // disable Continue instead of failing the save afterwards.
   useEffect(() => {
-    if (step === 4 && createdBrand && !promptCapacity) {
+    if ((step === 3 || step === 4) && createdBrand && !promptCapacity) {
       getPromptCapacity(createdBrand.id)
         .then(setPromptCapacity)
         .catch(() => {});
@@ -1809,7 +1818,7 @@ export default function OnboardingPage() {
                       <div>
                         <p className="text-sm font-medium">{tSetup('setup.tip1Title')}</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
-                          {tSetup('setup.tip1Body')}
+                          {tSetup('setup.tip1Body', tipLimit(promptCapacity))}
                         </p>
                       </div>
                     </div>
@@ -2208,7 +2217,7 @@ export default function OnboardingPage() {
                   className="mx-auto max-w-xl text-sm text-balance text-muted-foreground"
                 >
                   {tStart('intro', {
-                    trial: trialOffered ? 'yes' : 'no',
+                    trial: trialOffered ? (noCard ? 'nocard' : 'yes') : 'no',
                     days: trialDays ?? 0,
                   })}
                 </p>
@@ -2285,6 +2294,7 @@ export default function OnboardingPage() {
                   }
                   error={failed?.planId === planId ? failed.message : null}
                   onStart={(mode) => handleCheckout(planId, mode)}
+                  noCard={noCard}
                 />
               </PlanStartCard>
             ))}
@@ -2292,7 +2302,9 @@ export default function OnboardingPage() {
 
           <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span data-slot="card-note">
-              {tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}
+              {noCard && choice === 'trial'
+                ? tOffer('noCardNote')
+                : tOffer('cardNote', { both: trialOffered ? 'yes' : 'no' })}
             </span>
             <PlanDetailsToggle
               open={planDetails}
@@ -2300,12 +2312,15 @@ export default function OnboardingPage() {
             />
           </div>
 
-          {/* Not ready for a card: the demo, straight from one line. */}
-          <ExploreDemoLine
-            className="mt-5"
-            opening={exploreDemo.opening || preparing === 'demo'}
-            onExplore={() => void handleExploreDemo()}
-          />
+          {/* Not ready for a card: the demo, straight from one line. The trial
+              needs no card when it starts without one (owner, 2026-12-04). */}
+          {!noCard && (
+            <ExploreDemoLine
+              className="mt-5"
+              opening={exploreDemo.opening || preparing === 'demo'}
+              onExplore={() => void handleExploreDemo()}
+            />
+          )}
           <DemoSetupDialog {...exploreDemo.setupDialog} />
         </div>
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ACTION_CENTER_PLAYBOOK,
   ACTION_CENTER_REVIEW,
   ACTION_CENTER_TABS,
   ACTION_CENTER_TODAY,
@@ -7,18 +8,20 @@ import {
   agentsWaitingOn,
 } from './tabs';
 
-/** The Action Center's tabs: Today, Actions, Signals, Agents and History, KPIs a History view. */
+/** The Action Center's tabs: Playbook, Today, Actions, Signals, Agents and History, KPIs a History view. */
 
 describe('the Action Center tabs', () => {
-  it('are Today, Actions, Signals, Agents and History, Agents at Agent Center’s address', () => {
+  it('are Playbook, Today, Actions, Signals, Agents and History, Agents at Agent Center’s address', () => {
     expect(ACTION_CENTER_TABS.map((tab) => tab.key)).toEqual([
+      'playbook',
       'today',
       'actions',
       'signals',
       'agents',
       'history',
     ]);
-    expect(ACTION_CENTER_TABS[0].href).toBe(ACTION_CENTER_TODAY);
+    expect(ACTION_CENTER_TABS[0].href).toBe(ACTION_CENTER_PLAYBOOK);
+    expect(ACTION_CENTER_TABS[1].href).toBe(ACTION_CENTER_TODAY);
     expect(ACTION_CENTER_TABS.find((tab) => tab.key === 'agents')?.href).toBe('/dashboard/agents');
     expect(ACTION_CENTER_REVIEW).toBe('/dashboard/action-center/review');
   });
@@ -26,6 +29,7 @@ describe('the Action Center tabs', () => {
 
 describe('actionCenterTabOf', () => {
   it('names the tab a page is under, the pages under it included', () => {
+    expect(actionCenterTabOf('/dashboard/action-center/playbook')).toBe('playbook');
     expect(actionCenterTabOf('/dashboard/action-center/today')).toBe('today');
     expect(actionCenterTabOf('/dashboard/action-center/actions')).toBe('actions');
     expect(actionCenterTabOf('/dashboard/action-center/actions/AC-12')).toBe('actions');

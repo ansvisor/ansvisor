@@ -191,6 +191,11 @@ interface MetricCardProps {
   answers?: { text: string; action: string; label: string; onSee: () => void } | null;
   /** Compact: a smaller card under the main ones, with less padding and a smaller value. */
   size?: 'default' | 'compact';
+  /**
+   * The page's main number (the owner's mockup, idea 6): its card takes the
+   * warm light in its corner; the number keeps its colour. One a page.
+   */
+  main?: boolean;
 }
 
 /** One KPI card, as in the v2 mockup: label, value with its change, a line of context, a sparkline. */
@@ -211,12 +216,14 @@ export function MetricCard({
   formulaLabel,
   answers,
   size = 'default',
+  main = false,
 }: MetricCardProps) {
   const clickable = typeof onClick === 'function';
   const compact = size === 'compact';
   return (
     <Card
       data-kpi-size={compact ? 'compact' : undefined}
+      data-kpi-main={main ? '' : undefined}
       onClick={onClick}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
@@ -393,6 +400,10 @@ export function KpiRows({
   const first = isFirstMeasurement({ comparison });
   const changeOf = (delta: Change | null) => (first ? null : delta);
   const rateDelta = (s: RateSample, delta: Change | null) => (low(s) ? null : changeOf(delta));
+  // A rate's change is in percentage points: "+5 pts", never a bare "+5"
+  // that could be read as five prompts.
+  const points = (delta: Change | null): Change | null =>
+    delta && { ...delta, text: t('pointsChange', { value: delta.text }) };
 
   // "How is this calculated?" on each card with a Formulas section: the
   // dialog opens on that section, with the card's sample size when it has one.
@@ -456,6 +467,7 @@ export function KpiRows({
       {/* The four main cards: one row on wide screens, two by two below. */}
       <div data-slot="kpi-row-main" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <MetricCard
+          main
           label={t('visibility')}
           tooltip={rateTip(t('visibilityTip'), samples.visibility)}
           icon={Eye}
@@ -586,7 +598,7 @@ export function KpiRows({
           tooltip={t('coverageTip')}
           icon={Target}
           value={pct(coverage?.value ?? null)}
-          delta={changeOf(upIsGood(coverage?.change ?? null, { locale }))}
+          delta={changeOf(points(upIsGood(coverage?.change ?? null, { locale })))}
           // Coverage counts prompts, and its line already gives them.
           sub={
             coverage
@@ -607,7 +619,7 @@ export function KpiRows({
           value={pct(sov ? sov.overallSov : null)}
           delta={rateDelta(
             samples.shareOfVoice,
-            upIsGood(sov?.overallSovChange ?? null, { locale }),
+            points(upIsGood(sov?.overallSovChange ?? null, { locale })),
           )}
           sub={rateSub(samples.shareOfVoice, t('shareOfVoiceSub'), !!sov)}
           spark={daily('shareOfVoice')}
@@ -630,7 +642,10 @@ export function KpiRows({
           tooltip={rateTip(t('citationRateTip'), samples.citationRate)}
           icon={Link2}
           value={pct(summary.citationRate)}
-          delta={rateDelta(samples.citationRate, upIsGood(summary.citationRateChange, { locale }))}
+          delta={rateDelta(
+            samples.citationRate,
+            points(upIsGood(summary.citationRateChange, { locale })),
+          )}
           sub={rateSub(samples.citationRate, t('citationRateSub'), summary.citationRate !== null)}
           spark={daily('citationRate')}
           {...formulaFor('citationRate', t('citationRate'))}

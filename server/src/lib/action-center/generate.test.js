@@ -1024,6 +1024,26 @@ describe('the task plan the action is created with', () => {
       .rows.find((row) => row.task_key === 'analyze_platform_gap');
     expect(compare.title_params).toEqual({ count: 1, entity: 'platforms' });
   });
+
+  it("writes a task's title and spec in the brand's language", async () => {
+    const platformGap = signal({
+      kind: 'platform_gap',
+      impact: 'medium',
+      payload: { platform: 'gemini-web', bestPlatform: 'chatgpt-web' },
+    });
+    const titleOf = (writes) =>
+      writes.inserted
+        .find((w) => w.table === 'action_tasks')
+        .rows.find((row) => row.task_key === 'analyze_platform_gap').title;
+
+    const turkish = mockDb({ signals: [platformGap], brand: { language: 'tr' } });
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(titleOf(turkish)).toBe('Gemini yanıtlarının nerede adınızı anmayı bıraktığını görün');
+
+    const english = mockDb({ signals: [platformGap] });
+    await generateActionsForBrand(BRAND, { now: NOW, sources: ALL_SOURCES });
+    expect(titleOf(english)).toBe('See where Gemini stopped naming you');
+  });
 });
 
 /**

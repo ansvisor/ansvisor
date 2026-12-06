@@ -4,8 +4,8 @@ route: /dashboard/content
 keywords: [content opportunities, opportunity score, impact, visibility gap, content ideas, export csv, filter opportunities, bulk actions]
 synonyms: [content optimization, content gaps, what to write, content suggestions]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-05
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -27,7 +27,7 @@ With **All Statuses**, the cards above the list count done and dismissed opportu
 - when it was **Suggested**, with a dot on the rows suggested since your last visit;
 - its **Type**: **Owned** or **Earned**, and, where it applies, what to do with your page: Create, Optimize, Expand, Refresh, Consolidate or Defend;
 - its **Impact**, **High**, **Medium** or **Low**, which Ansvisor rates when it writes the opportunity, and its **Score**, from 0 to 100;
-- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived.
+- its **Status**: New, Reviewed, Sent to Workflow, In Progress, Done, Dismissed or Archived. A gold dot marks New; red, High.
 
 Above the list, cards count the **Total Opportunities** and the **High Impact** ones, and give the **Avg. Score**. On plans with monthly limits, **This billing period** shows how many new opportunities and content briefs are left, and when they reset.
 
@@ -39,6 +39,7 @@ Ansvisor writes each opportunity's title and reason in English. When your interf
 
 - Search the opportunities, and narrow the list by topic, prompt, type, impact, **Source** and status. The sources are **System**, suggested automatically; **Manual**, made with **New opportunities**; **Prompt**, suggested from a prompt; and **Action**, sent from an Action Center task.
 - **Suggested** picks a period, all time, this month, the last 30 days or your own dates, and the order: highest score, newest or oldest.
+- **Hide topics my site has** leaves out new pages on a topic your site already has a similar page for.
 - Archived opportunities stay hidden unless you filter to them.
 - Most filters and the order stay in the page's address, so a link opens the same view; the topic and the search don't.
 - **Export CSV**, the download icon at the right of Content's tabs, downloads every opportunity that matches the filters and the search, not only the page you see.

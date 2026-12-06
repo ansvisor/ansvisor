@@ -37,6 +37,8 @@ import { ScoreRangeMark, useScoreRangeTip } from './score-range';
 import { ScoreFormula } from './score-formula';
 import { formatMonthDay } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { auditNextGoal } from '@/lib/audit/next-goal';
+import { GoalCard } from '@/components/ui/goal-card';
 import { useRubricText, type RubricSignalField } from '@/hooks/use-rubric-text';
 import { useAiText } from '@/hooks/use-ai-text';
 import { auditRecommendationField } from '@/lib/i18n/ai-text-client';
@@ -78,18 +80,24 @@ function byBand<T>(
   return band === null ? none : classes[band];
 }
 
+/*
+ * Scores and their bars in one tone, ink (the owner's mockup, idea 8, 5 Dec
+ * 2026): only a Poor score, under 40, turns red, so the warning stands out
+ * instead of three colours all as loud. The band's name (Good, Needs work)
+ * still says where it stands.
+ */
 export function scoreColor(score: number | null): string {
   return byBand(score, 'text-muted-foreground', {
-    good: 'text-green-600',
-    needsWork: 'text-amber-500',
+    good: 'text-foreground',
+    needsWork: 'text-foreground',
     poor: 'text-destructive',
   });
 }
 
 export function barColor(score: number | null): string {
   return byBand(score, 'bg-muted', {
-    good: 'bg-green-600',
-    needsWork: 'bg-amber-500',
+    good: 'bg-foreground',
+    needsWork: 'bg-foreground',
     poor: 'bg-destructive',
   });
 }
@@ -119,8 +127,8 @@ export function ScoreGauge({
   const circ = 2 * Math.PI * radius;
   const dash = (p / 100) * circ;
   const stroke = byBand(score, 'stroke-muted-foreground', {
-    good: 'stroke-green-600',
-    needsWork: 'stroke-amber-500',
+    good: 'stroke-foreground',
+    needsWork: 'stroke-foreground',
     poor: 'stroke-destructive',
   });
   return (
@@ -447,6 +455,19 @@ export function AuditReport({
       ? formatMonthDay(audit.previousCreatedAt)
       : null;
 
+  // The next goal under the bars: fix up to three issues of one category, to reach a score.
+  const nextGoal = audit.partial
+    ? null
+    : auditNextGoal(audit.signals, audit.categoryScores, CATEGORY_META, audit.totalScore);
+  const seeTheFixes = (category: string) => {
+    setOnlyIssues(true);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`audit-category-${category}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+    );
+  };
+
   const visibleSignals = (cat: string) =>
     audit.signals.filter(
       (s) => s.category === cat && (!onlyIssues || s.status === 'fail' || s.status === 'warn'),
@@ -568,6 +589,31 @@ export function AuditReport({
               </div>
             );
           })}
+          {nextGoal && (
+            <GoalCard
+              data-slot="audit-next-goal"
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-4 sm:py-3"
+            >
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className="size-[7px] shrink-0 rounded-full bg-gold shadow-[0_0_10px_rgb(227_182_106/80%)]"
+                />
+                {t('nextGoal', {
+                  count: nextGoal.count,
+                  category: rubric.category(
+                    nextGoal.category,
+                    CATEGORY_META.find((c) => c.key === nextGoal.category)?.label ??
+                      nextGoal.category,
+                  ),
+                  score: nextGoal.reach,
+                })}
+              </p>
+              <Button size="sm" onClick={() => seeTheFixes(nextGoal.category)}>
+                {t('seeTheFixes')}
+              </Button>
+            </GoalCard>
+          )}
         </CardContent>
       </Card>
 
@@ -600,7 +646,7 @@ export function AuditReport({
           const sigs = visibleSignals(cat.key);
           if (sigs.length === 0) return null;
           return (
-            <Card key={cat.key}>
+            <Card key={cat.key} id={`audit-category-${cat.key}`} className="scroll-mt-4">
               <CardHeader>
                 <CardTitle className="text-base">{rubric.category(cat.key, cat.label)}</CardTitle>
               </CardHeader>

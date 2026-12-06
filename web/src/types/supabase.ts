@@ -1000,6 +1000,93 @@ export type Database = {
           },
         ]
       }
+      brand_playbook_steps: {
+        Row: {
+          assignee_id: string | null
+          brand_id: string
+          done_at: string | null
+          opened_at: string | null
+          skipped_at: string | null
+          step: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          brand_id: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          brand_id?: string
+          done_at?: string | null
+          opened_at?: string | null
+          skipped_at?: string | null
+          step?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbook_steps_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbook_steps_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      brand_playbooks: {
+        Row: {
+          baseline: Json
+          brand_id: string
+          option: string
+          started_at: string
+          started_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          baseline?: Json
+          brand_id: string
+          option: string
+          started_at?: string
+          started_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          baseline?: Json
+          brand_id?: string
+          option?: string
+          started_at?: string
+          started_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_playbooks_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: true
+            referencedRelation: "brands"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "brand_playbooks_started_by_fkey"
+            columns: ["started_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       brands: {
         Row: {
           aliases: string[]
@@ -7069,6 +7156,10 @@ export type Database = {
           id: string
           legacy_key_grandfathered: boolean
           legacy_key_until: string | null
+          no_card_trial_card_at: string | null
+          no_card_trial_email: string | null
+          no_card_trial_plan: string | null
+          no_card_trial_started_at: string | null
           name: string
           plan: string
           plan_overrides: Json | null
@@ -7077,6 +7168,7 @@ export type Database = {
           stripe_subscription_id: string | null
           subscription_ends_at: string | null
           subscription_status: string
+          trial_without_card: boolean
           updated_at: string
         }
         Insert: {
@@ -7092,6 +7184,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name: string
           plan?: string
           plan_overrides?: Json | null
@@ -7100,6 +7196,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Update: {
@@ -7115,6 +7212,10 @@ export type Database = {
           id?: string
           legacy_key_grandfathered?: boolean
           legacy_key_until?: string | null
+          no_card_trial_card_at?: string | null
+          no_card_trial_email?: string | null
+          no_card_trial_plan?: string | null
+          no_card_trial_started_at?: string | null
           name?: string
           plan?: string
           plan_overrides?: Json | null
@@ -7123,6 +7224,7 @@ export type Database = {
           stripe_subscription_id?: string | null
           subscription_ends_at?: string | null
           subscription_status?: string
+          trial_without_card?: boolean
           updated_at?: string
         }
         Relationships: [

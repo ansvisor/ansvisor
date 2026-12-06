@@ -234,6 +234,33 @@
     "close": "Chiudi",
     "failed": "Impossibile mantenere il piano. Riprova da Impostazioni › Fatturazione."
   },
+  "noCardTrial": {
+    "banner": "Prova gratuita · {days, plural, one {# giorno rimanente} other {# giorni rimanenti}} · monitoraggio di {prompts} Prompt su {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}.",
+    "bannerWarn": "La tua prova gratuita termina tra {days, plural, one {# giorno} other {# giorni}} ({date}). Avvia il tuo piano per continuare il monitoraggio.",
+    "bannerSaved": "Carta salvata · Starter inizia il {date}. Fino ad allora la prova monitora {prompts} Prompt.",
+    "askAdmin": "Per avviare il piano, chiedi a un Amministratore del tuo spazio di lavoro.",
+    "startPlan": "Avvia il tuo piano",
+    "dialogTitle": "Avvia il tuo piano",
+    "dialogBody": "Il piano inizia oggi e i suoi limiti si sbloccano subito. I tuoi brand, Prompt e risultati restano invariati.",
+    "planLabel": "Piano",
+    "planLimits": "{prompts} Prompt · {platforms} piattaforme",
+    "intervalLabel": "Periodo di fatturazione",
+    "monthly": "Mensile",
+    "yearly": "Annuale",
+    "today": "Oggi paghi ${amount}.",
+    "todayOffer": "Oggi paghi ${amount}: il primo mese è scontato del 50% (poi ${full} al mese).",
+    "startNow": "Avvia {plan} · ${amount} oggi",
+    "saveCard": "Salva solo una carta: Starter inizia al termine della prova",
+    "working": "Un momento…",
+    "failed": "Qualcosa è andato storto. Riprova tra un momento.",
+    "paymentFailed": "Il pagamento non è andato a buon fine. La tua prova continua; prova con un'altra carta.",
+    "limitHow": "La tua prova gratuita monitora fino a {prompts} Prompt. Per monitorare questo, metti in pausa un Prompt che ti serve meno o avvia il tuo piano oggi.",
+    "result": {
+      "started": "Il tuo piano è iniziato. I suoi limiti sono sbloccati.",
+      "saved": "Carta salvata. Starter inizia al termine della tua prova.",
+      "payment_failed": "La tua carta è stata salvata, ma il pagamento non è andato a buon fine. La tua prova continua."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Il tuo spazio di lavoro è in sola lettura. Puoi esplorare; l'aggiunta, l'esecuzione e l'IA richiedono un piano.",
@@ -500,7 +527,7 @@
       "savingPrompts": "Salvataggio dei Prompt in corso...",
       "tipsTitle": "Suggerimenti per la selezione degli argomenti",
       "tip1Title": "Vengono creati 5 Prompt per argomento",
-      "tip1Body": "Puoi selezionare fino a 10 argomenti per un totale di 50 Prompt. Puoi aggiungerne altri in qualsiasi momento dalla dashboard.",
+      "tip1Body": "Puoi selezionare fino a 10 argomenti, poi scegliere i Prompt da monitorare.{limit, select, known { Il tuo piano monitora fino a {prompts} Prompt.} other {}} Puoi aggiungerne altri in qualsiasi momento dalla dashboard.",
       "tip2Title": "Pensa come i tuoi clienti",
       "tip2Body": "Usa i termini che il tuo pubblico cercherebbe quando cerca prodotti o servizi come i tuoi.",
       "tip3Title": "Sii conciso",
@@ -562,7 +589,7 @@
     "managePlan": "Gestisci il tuo piano",
     "start": {
       "title": "Come vuoi iniziare?",
-      "intro": "{trial, select, yes {Con la prova gratuita di {days} giorni, inserisci una carta e non ti verrà addebitato nulla fino al termine.} other {Scegli un piano e inserisci una carta.}} Annulla in qualsiasi momento. Poi configura il tuo brand e il relativo monitoraggio avrà inizio.",
+      "intro": "{trial, select, nocard {La prova gratuita di {days} giorni non richiede alcuna carta e non ti viene addebitato nulla.} yes {Con la prova gratuita di {days} giorni, inserisci una carta e non ti verrà addebitato nulla fino al termine. Annulla in qualsiasi momento.} other {Scegli un piano e inserisci una carta. Annulla in qualsiasi momento.}} Poi configura il tuo brand e il relativo monitoraggio avrà inizio.",
       "workspaceName": "Il mio spazio di lavoro",
       "workspaceFailed": "Impossibile configurare il tuo spazio di lavoro. Riprova."
     },
@@ -609,6 +636,11 @@
     "cardNote": "{both, select, yes {Carta richiesta per entrambi.} other {Carta richiesta.}}",
     "limitedOffer": "Offerta limitata",
     "trialUsed": "La prova gratuita di questo spazio di lavoro è già stata utilizzata. Acquista ora per attivare il piano.",
+    "noCardFree": "Gratis per {days} giorni, senza carta",
+    "noCardLimits": "La prova monitora {prompts} Prompt su {engines, select, aio {ChatGPT, Gemini e Google AI Overviews} other {ChatGPT e Gemini}}. Avvia {plan} quando vuoi per sbloccare tutto: {planPrompts} Prompt su {platforms} piattaforme, {planBrands, plural, one {# brand} other {# brand}}.",
+    "noCardNote": "Nessuna carta richiesta per la prova gratuita.",
+    "noCardTrustLine": "<part>Nessuna carta richiesta</part> · <part>Nessun addebito</part>",
+    "noCardWorkEmail": "Usa il tuo indirizzo e-mail di lavoro per avviare la prova gratuita senza carta.",
     "chooseHowToStart": "Scegli come iniziare",
     "choosePlan": "Scegli il tuo piano",
     "choice": {
@@ -775,6 +807,7 @@
     "insights": "Visibilità",
     "traffic": "Traffico di riferimento IA",
     "ads": "Annunci",
+    "adsEarlyAccess": "Accesso anticipato",
     "prompts": "Prompts",
     "content": "Contenuti",
     "audit": "Audit",
@@ -787,6 +820,9 @@
     "settings": "Impostazioni",
     "analytics": "Dati analitici",
     "execution": "Esecuzione",
+    "analyticsHint": "Monitora · misura · scopri",
+    "executionHint": "Agisci · migliora · vinci",
+    "playbook": "Playbook",
     "today": "Oggi",
     "actions": "Azioni",
     "signals": "Segnali",
@@ -1061,6 +1097,7 @@
     },
     "tabs": {
       "label": "Sezioni del Centro azioni",
+      "playbook": "Playbook",
       "review": "Da verificare",
       "kpis": "KPI",
       "actions": "Azioni",
@@ -1103,6 +1140,15 @@
         "doneWeek": "{count} questa settimana",
         "noChange": "nessuna modifica",
         "tomorrow": "Domani"
+      },
+      "playbook": {
+        "title": "Il tuo playbook",
+        "progress": "{goal} · Giorno {day} di 14 · {complete} passi su {total} completati",
+        "choose": "Obiettivo consigliato: {goal}",
+        "chooseAbout": "Scegli un obiettivo di 14 giorni e ottieni una tabella di marcia i cui passi si spuntano da soli in base ai tuoi dati.",
+        "who": "Di solito lo fa: {owner}",
+        "goToStep": "Vai al passo",
+        "chooseGoal": "Scegli un obiettivo"
       },
       "focus": {
         "title": "In evidenza oggi",
@@ -3836,7 +3882,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” e un altro Prompt} other {“{name}” e altri # Prompt}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} e un altro concorrente} other {{name} e altri # concorrenti}}",
-        "topics": "{more, plural, =0 {“{name}”} one {“{name}” e un altro argomento} other {“{name}” e altri # argomenti}}"
+        "topics": "{more, plural, =0 {“{name}”} one {“{name}” e un altro argomento} other {“{name}” e altri # argomenti}}",
+        "sources": "{more, plural, =0 {{name}} one {{name} e # altro sito} other {{name} e altri # siti}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# Prompt} other {# Prompt}}",
@@ -5042,6 +5089,22 @@
     "readyAgents": {
       "name": "Leggi gli agenti pronti all'uso",
       "step": "Agenti letti"
+    },
+    "playbook": {
+      "name": "Leggi il playbook",
+      "step": "Leggi il playbook"
+    },
+    "playbookGoal": {
+      "name": "Impostare l’obiettivo del Playbook",
+      "step": "Obiettivo del Playbook impostato"
+    },
+    "playbookAssign": {
+      "name": "Assegnare passaggi del Playbook",
+      "step": "Passaggio del Playbook assegnato"
+    },
+    "playbookSkip": {
+      "name": "Saltare passaggi del Playbook",
+      "step": "Passaggio del Playbook modificato"
     },
     "today": {
       "name": "Leggi Oggi",
@@ -6352,6 +6415,23 @@
       "prompt": "Prompt",
       "siteAuditReport": "Report Site Audit",
       "aiAnswer": "Risposta IA"
+    }
+  },
+  "chatPagePicker": {
+    "add": "Aggiungi pagina dello spazio",
+    "title": "Scegli una pagina che Chat leggerà e su cui lavorerà",
+    "search": "Trova una pagina…",
+    "none": "Nessuna pagina corrisponde.",
+    "settings": "Impostazioni",
+    "chatHere": "Chatta qui",
+    "openWithChat": "Apri con Chat",
+    "openWithChatLabel": "Apri {page} con Chat accanto",
+    "placeholder": "Chiedi su {page}…",
+    "note": "Chat legge i dati della pagina con il tuo messaggio e può lavorarci, nei limiti del tuo ruolo. Sono mostrate solo le pagine del tuo menu.",
+    "offer": {
+      "question": "Aprire {page} con Chat accanto?",
+      "open": "Apri {page}",
+      "keep": "Continua a chattare qui"
     }
   },
   "chatRange": {
@@ -7734,6 +7814,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Obiettivo del Playbook impostato su «{goal}»",
+      "playbookAssign": "{assigned, select, yes {Assegnato} other {Ritirato}} il passaggio del Playbook «{step}»",
+      "playbookSkip": "{skipped, select, yes {Saltato} other {Ripristinato}} il passaggio del Playbook «{step}»",
       "saveDraft": "Bozza “{title}” salvata",
       "saveDraftUndo": "Bozza “{title}” spostata nell'archivio",
       "opportunityStatus": "{status, select, dismissed {Ignorata} other {Contrassegnata come esaminata}} l'opportunità “{title}”",
@@ -8917,7 +9000,7 @@
       },
       "paid-opportunity": {
         "name": "Opportunità a pagamento",
-        "description": "Ogni settimana indica quali prompt di acquisto acquisire con i Contenuti o pagare, segnala i cambiamenti (come un concorrente che fa offerte sul tuo nome), mostra quanto spendi su Google dove l'IA ti cita già e crea bozze di annunci in Ansvisor."
+        "description": "Ogni settimana indica quali prompt di acquisto acquisire con i Contenuti o pagare, segnala i cambiamenti (come un concorrente che fa offerte sul tuo nome) e crea bozze di annunci in Ansvisor."
       },
       "ai-ads-watch": {
         "name": "Monitoraggio annunci IA",
@@ -10823,6 +10906,7 @@
     "password": "Password",
     "forgotPassword": "Password dimenticata?",
     "createAccount": "Crea account",
+    "noCardNeeded": "Nessuna carta di credito richiesta per iniziare",
     "loggingIn": "Accesso in corso...",
     "signingUp": "Creazione account in corso...",
     "emailPlaceholder": "tu@azienda.com",
@@ -12230,8 +12314,8 @@
           "placeholder": "Scegli un prompt monitorato",
           "search": "Cerca prompt",
           "empty": "Nessun prompt monitorato.",
-          "seen": "{count, plural, one {# prompt} other {# prompt}} in cui l'IA ti menziona o ti cita già negli ultimi 30 giorni non {count, plural, one {è elencato} other {sono elencati}}: non {count, plural, one {richiede} other {richiedono}} una nuova pagina.",
-          "allSeen": "Negli ultimi 30 giorni l'IA ti menziona o ti cita già per ogni prompt monitorato."
+          "seenMeta": "Già nelle risposte AI",
+          "seen": "{count, plural, one {# Prompt} other {# Prompt}} in cui l'AI ti cita o ti nomina già negli ultimi 30 giorni {count, plural, one {è} other {sono}} in fondo all'elenco."
         },
         "topic": {
           "tab": "Argomento",
@@ -14776,7 +14860,15 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Annulla",
       "confirm": "Scrivi questo",
-      "pageUnread": "Impossibile leggere {page}, quindi non ci sono ancora modifiche da suggerire. \"Invia all'editor\" avvia la stesura a partire dal titolo."
+      "pageUnread": "Impossibile leggere {page}, quindi non ci sono ancora modifiche da suggerire. \"Invia all'editor\" avvia la stesura a partire dal titolo.",
+      "similar": {
+        "title": "{count, plural, one {Il tuo sito ha una pagina simile} other {Il tuo sito ha # pagine simili}}",
+        "hint": "Amplia una di esse o scrivi comunque la nuova pagina.",
+        "label": "Cosa scrivere",
+        "newPage": "Scrivi una nuova pagina",
+        "newPageHint": "Come suggerisce l'opportunità",
+        "expand": "Amplia {page}"
+      }
     },
     "openDraft": "Apri bozza",
     "sendToPlan": "Invia al Piano",
@@ -14866,7 +14958,9 @@
       "allImpacts": "Tutti gli impatti",
       "allTypes": "Tutti i tipi",
       "allTopics": "Tutti gli argomenti",
-      "allSources": "Tutte le fonti"
+      "allSources": "Tutte le fonti",
+      "hideOnSite": "Nascondi i temi già presenti sul mio sito",
+      "hideOnSiteHint": "Nasconde le nuove pagine il cui tema ha già una pagina simile sul tuo sito. Scrivi questo propone comunque di ampliare quella pagina."
     },
     "suggestedRange": {
       "label": "Suggeriti",
@@ -16228,6 +16322,7 @@
       "sovNote": "Gli annunci sponsorizzati nelle risposte IA non sono ancora rilevati",
       "cost": "Costo per iscrizione assistita da IA",
       "costNote": "Richiede un account pubblicitario connesso e letto in Connessioni",
+      "costNoteChatGpt": "Richiede un account ChatGPT Ads connesso e letto in Connessioni",
       "costOf": "{spend} spesa pubblicitaria ÷ {count, plural, one {# registrazione assistita da IA} other {# registrazioni assistite da IA}}",
       "costSpend": "{spend} spesa pubblicitaria in questo periodo",
       "costNoSignups": "Ancora nessuna registrazione",
@@ -16244,6 +16339,7 @@
       "paidOnly": "Solo a pagamento",
       "neither": "Nessuno dei due",
       "paidNotMeasured": "La copertura a pagamento non viene misurata finché non viene connesso e letto un account Google Ads; la barra mostra quindi solo la copertura organica e nessuna delle due.",
+      "paidNotMeasuredChatGpt": "La copertura a pagamento non viene misurata per prompt: ChatGPT Ads non indica su quale domanda è apparso un annuncio; la barra mostra quindi solo la copertura organica e nessuna delle due.",
       "spendOverlap": "Spesa su Google per prompt per cui l'IA ti cita già: {amount}",
       "spendMatched": "Su tutti i tuoi prompt monitorati: {amount}",
       "spendUnmatched": "Su termini di ricerca che non corrispondono ad alcun prompt monitorato: {amount}",
@@ -16353,6 +16449,7 @@
       "pay": {
         "title": "A pagamento · ottienilo subito",
         "intro": "Bozze di annunci per ChatGPT, Google e Microsoft, generate da questo prompt e dai fatti approvati sul tuo brand. Non viene inviato nulla all'account pubblicitario.",
+        "introChatGpt": "Una bozza di annuncio per ChatGPT, generata da questo prompt e dai fatti approvati sul tuo brand. Non viene inviato nulla all'account pubblicitario.",
         "none": "Nessuna bozza di annuncio ancora disponibile per questo prompt.",
         "create": "Crea bozze di annunci",
         "creating": "Scrittura delle bozze di annunci in corso…",
@@ -16431,6 +16528,7 @@
       },
       "empty": "Nessun account pubblicitario ancora connesso",
       "emptyNote": "Collega Google Ads o ChatGPT Ads per visualizzare qui le tue campagne, in sola lettura.",
+      "emptyNoteChatGpt": "Collega ChatGPT Ads per visualizzare qui le tue campagne, in sola lettura.",
       "openConnections": "Apri connessioni",
       "failed": "Impossibile caricare le campagne. Riprova tra poco.",
       "firstRead": "I primi dati arriveranno entro un giorno dal collegamento.",
@@ -16443,7 +16541,8 @@
         "click": "Ogni attivazione, sospensione, modifica di budget o offerta richiede il clic e la conferma di una persona, in qualsiasi modalità.",
         "agents": "Gli agenti non spendono mai: un agente può suggerire una modifica, ma solo una persona può applicarla.",
         "cap": "Gli amministratori impostano un limite mensile per ogni canale. Le modifiche oltre la soglia massima vengono bloccate, considerando le modifiche delle ultime 24 ore.",
-        "billing": "La spesa pubblicitaria viene pagata a Google, Microsoft e OpenAI direttamente dai tuoi account pubblicitari. Ansvisor non visualizza né modifica mai i metodi di pagamento."
+        "billing": "La spesa pubblicitaria viene pagata a Google, Microsoft e OpenAI direttamente dai tuoi account pubblicitari. Ansvisor non visualizza né modifica mai i metodi di pagamento.",
+        "billingChatGpt": "La spesa pubblicitaria viene pagata a OpenAI direttamente dal tuo account ChatGPT Ads. Ansvisor non visualizza né modifica mai i metodi di pagamento."
       }
     },
     "connections": {
@@ -16559,6 +16658,24 @@
           "note": "Registrazioni ed eventi chiave da risposte IA e annunci"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Accesso anticipato",
+      "title": "Conquista gli acquirenti con cui ChatGPT sta già parlando",
+      "lead": "Gli annunci in ChatGPT raggiungono le persone mentre chiedono quale prodotto acquistare. Ansvisor mostra dove i contenuti da soli conquistano la risposta e dove un annuncio la conquista più in fretta, così paghi solo dove rende.",
+      "gets": {
+        "split": "Prompt con intento d'acquisto divisi in <b>conquistare</b>, <b>pagare</b> o <b>entrambi</b>",
+        "drafts": "Bozze di annunci ChatGPT verificate con i fatti del tuo brand",
+        "cost": "Spesa e costo per iscrizione assistita dall'IA dal tuo account ChatGPT Ads"
+      },
+      "contact": "Contattaci",
+      "few": "Apriamo gli Annunci prima a pochi team.",
+      "done": "Grazie. Ti scriveremo per configurare gli Annunci insieme.",
+      "failed": "Il messaggio non è stato inviato. Riprova.",
+      "platforms": "Piattaforme",
+      "chatgptNote": "Annunci nelle conversazioni di ChatGPT",
+      "first": "Per primo",
+      "later": "In arrivo"
     },
     "locked": {
       "title": "Ads è incluso a partire dal piano {plan}",
@@ -16724,13 +16841,6 @@
     },
     "title": "Volumi dei Prompt",
     "showFullText": "Mostra testo completo",
-    "textView": {
-      "label": "Testo del Prompt",
-      "full": "Testo completo",
-      "fullHint": "Mostra ogni Prompt per intero",
-      "compact": "Compatto",
-      "compactHint": "Taglia ogni Prompt a due righe; passaci sopra per vedere il resto"
-    },
     "description": "Scopri i volumi di ricerca e le tendenze sulle piattaforme di IA.",
     "similarTopics": {
       "aiTitle": "Vol. IA stimato",
@@ -17479,6 +17589,7 @@
       "create": "Crea contenuto",
       "optimize": "Ottimizza contenuto",
       "openDraft": "Apri bozza",
+      "createAnother": "Nuovo articolo",
       "createTitle": "Nessuna risposta ti menziona o ti cita qui",
       "createBody": "Nessuna delle {answers, plural, one {# risposta} other {# risposte}} di questo periodo cita il tuo brand o il tuo sito. Una pagina scritta per questo prompt offre ai motori IA contenuti tuoi da utilizzare.",
       "rareTitle": "Menzione nel {pct}% delle risposte",
@@ -18445,6 +18556,7 @@
       "pass": "Supera {competitor} e conquista il #{rank}",
       "level": "Alla pari con {competitor} al #{rank}",
       "top": "Resta al #1",
+      "topMore": "Resta al #1 e compari in più Prompt",
       "away": "Ti mancano {gap} pt · {you} → {them}",
       "levelLine": "Siete entrambi a {score}: passa in vantaggio per tenerti il #{rank} da solo",
       "topLine": "Il tuo inseguitore più vicino, {competitor}, è {gap} pt dietro",
@@ -18462,6 +18574,7 @@
       "plan": "Crea il mio piano per superarli",
       "planTip": "Apre Chat con questo obiettivo nella casella, pronto da inviare",
       "compare": "Confronto diretto",
+      "discoverPrompts": "Scopri nuovi Prompt",
       "planIntro": "{kind, select, level {Nella pagina Concorrenti siamo alla pari con {competitor} al #{rank}: entrambi con un punteggio di Visibilità di {you}.} other {Nella pagina Concorrenti {competitor} è al #{rank} con un punteggio di Visibilità di {them}; noi siamo a {you}, {gap} pt dietro.}}",
       "planPlatform": "Su {platform} le risposte citano {competitor} nel {them} dei nostri Prompt e noi nel {you}.",
       "planTopics": "{count, plural, one {Ottengono un punteggio più alto del nostro sul tema {topics}.} other {Ottengono un punteggio più alto del nostro sui temi {topics}.}}",
@@ -18757,6 +18870,9 @@
       "other": "Altro"
     },
     "page": {
+      "searchPlaceholder": "Cerca siti o URL…",
+      "searchNoMatch": "Nessun risultato per “{query}”",
+      "searchClear": "Cancella ricerca",
       "noSources": "Nessuna fonte di citazione al momento.",
       "columns": {
         "rank": "Posizione",
@@ -18859,7 +18975,10 @@
       "allChannels": "Tutti i canali",
       "you": "Tu",
       "via": "tramite {place}",
+      "notYourSite": "non è il tuo sito",
+      "siteMissing": "il tuo sito non c'è",
       "absent": "Non sei presente in questa vetrina",
+      "absentMentioned": "Citato nella risposta, ma non nella vetrina",
       "ideas": {
         "label": "Idee, non prodotti",
         "next": "Una guida su questo tema può portare i tuoi prodotti in questa risposta.",
@@ -19207,7 +19326,8 @@
       "europe": "Europa",
       "sourceLabel": "Fonte dei prodotti di ChatGPT:",
       "sourceUs": "Indice dei prodotti OpenAI · tramite Shopify",
-      "sourceEurope": "Google Shopping · tramite Merchant Center"
+      "sourceEurope": "Google Shopping · tramite Merchant Center",
+      "outside": "Fuori da Stati Uniti ed Europa, Ansvisor monitora i prodotti che ChatGPT mostra, ma non c’è ancora una fonte di prodotti da collegare: ChatGPT prende i suoi prodotti dall’indice di OpenAI negli Stati Uniti e da Google Shopping in Europa."
     },
     "noBrandTitle": "Nessun brand selezionato",
     "noBrandDescription": "Seleziona o crea un brand per visualizzare le analisi delle schede di shopping.",
@@ -21928,7 +22048,7 @@
         "looksGood": "Sembra a posto",
         "tipsTitle": "Suggerimenti per la selezione degli argomenti",
         "tip1Title": "Vengono creati 5 prompt per argomento",
-        "tip1Body": "Puoi selezionare fino a 10 argomenti per un totale di 50 prompt. Puoi aggiungerne altri in qualsiasi momento dalla dashboard.",
+        "tip1Body": "Puoi selezionare fino a 10 argomenti, poi scegliere i Prompt da monitorare.{limit, select, known { Il tuo piano monitora fino a {prompts} Prompt.} other {}} Puoi aggiungerne altri in qualsiasi momento dalla dashboard.",
         "tip2Title": "Pensa come i tuoi clienti",
         "tip2Body": "Usa termini che il tuo pubblico cercherebbe quando cerca prodotti o servizi simili ai tuoi.",
         "tip3Title": "Sii sintetico",
@@ -22669,5 +22789,449 @@
     "noFailures": "Nessuna scheda non riuscita.",
     "checks": "Controlla manualmente",
     "noChecks": "Nessuna scheda richiede un controllo: ogni scheda ha trovato abbastanza domande corrispondenti al relativo sito."
+  },
+  "playbooks": {
+    "results": {
+      "title": "Da quando hai iniziato",
+      "about": "Misurato sui tuoi dati dal giorno 1 del tuo playbook.",
+      "titleDay14": "I tuoi primi 14 giorni",
+      "aboutDay14": "Cosa hanno aggiunto i 14 giorni del tuo playbook, misurato sui tuoi dati. Condividilo da Report.",
+      "prompts": "Prompts monitorati",
+      "fromTo": "{from} → {to}",
+      "pages": "Pagine rese pronte",
+      "agentRuns": "Esecuzioni dell'agente",
+      "audits": "Audit del sito"
+    },
+    "types": {
+      "ecommerce": "Negozio online",
+      "b2b": "B2B",
+      "b2c": "Servizio al consumatore",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Configurazione",
+        "about": "Uguale in ogni playbook: le connessioni e le domande da misurare."
+      },
+      "data": {
+        "name": "Arrivano i dati",
+        "about": "Le risposte dell'IA si accumulano per una settimana. Nel frattempo puoi iniziare dai primi successi."
+      },
+      "win": {
+        "name": "Primi successi",
+        "about": "Il primo lavoro vero per il tuo obiettivo. Ogni passo viene misurato."
+      },
+      "grow": {
+        "name": "Crescere e misurare",
+        "about": "Rendi duraturi i successi, poi misura il risultato al giorno 14."
+      }
+    },
+    "owners": {
+      "manager": "Gestore",
+      "content": "Team contenuti",
+      "tech": "Team tecnico",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Entrare negli scaffali shopping dell'IA",
+        "about": "Quando le persone chiedono all'IA cosa comprare, mostra uno scaffale di prodotti. Porta i tuoi prodotti lì."
+      },
+      "category": {
+        "name": "Vincere le domande sulle categorie",
+        "about": "Sii il negozio che l'IA nomina quando si chiede di una categoria, non di un singolo prodotto."
+      },
+      "rival": {
+        "name": "Battere il tuo rivale",
+        "about": "Colma il divario sui prompt in cui un concorrente è appena davanti a te."
+      },
+      "compare": {
+        "name": "Distinguerti nei confronti",
+        "about": "Sii la risposta quando le persone chiedono all'IA di confrontarti con altri o di indicare alternative."
+      },
+      "lists": {
+        "name": "Entrare nelle liste e nelle guide dei «migliori»",
+        "about": "L'IA costruisce le risposte sui «migliori strumenti» a partire da liste e guide. Falle includerti."
+      },
+      "demand": {
+        "name": "Trasformare le visite dell'IA in demo e iscrizioni",
+        "about": "Porta le persone che l'IA manda sul tuo sito verso le pagine di demo e iscrizione."
+      },
+      "recommend": {
+        "name": "Essere il primo nelle domande di raccomandazione",
+        "about": "Sii il nome che l'IA fa per primo quando le persone chiedono chi scegliere."
+      },
+      "trust": {
+        "name": "Rafforzare i tuoi segnali di fiducia",
+        "about": "Rendi più positivo ciò che l'IA dice di te, a partire dalle fonti che legge."
+      },
+      "consumer_rival": {
+        "name": "Battere il tuo rivale",
+        "about": "Colma il divario sui prompt in cui un concorrente è appena davanti a te."
+      },
+      "best": {
+        "name": "Entrare nelle liste delle «migliori app»",
+        "about": "Compari nelle liste che l'IA legge quando le persone cercano la migliore app per qualcosa."
+      },
+      "features": {
+        "name": "Rispondere alle domande sulle funzioni con le tue pagine",
+        "about": "Avere una pagina che l'IA può citare per ogni funzione richiesta."
+      },
+      "alt": {
+        "name": "Essere l'alternativa a un'app rivale",
+        "about": "Sii la risposta quando le persone chiedono all'IA un'alternativa a un concorrente."
+      }
+    },
+    "goals": {
+      "shelf_share": "Obiettivo: la tua quota degli scaffali shopping dell'IA",
+      "category_visibility": "Obiettivo: la tua visibilità nelle domande sulle categorie",
+      "prompts_won": "Obiettivo: prompt che vinci contro il tuo rivale",
+      "comparison_visibility": "Obiettivo: la tua visibilità nelle domande di confronto",
+      "lists_present": "Obiettivo: le liste in cui compari",
+      "ai_lead_rate": "Obiettivo: richieste di demo dalle visite dell'IA",
+      "recommend_rank": "Obiettivo: la tua posizione nelle domande di raccomandazione",
+      "positive_share": "Obiettivo: quanto positivamente l'IA ti menziona",
+      "feature_visibility": "Obiettivo: la tua visibilità nelle domande sulle funzioni",
+      "alternative_visibility": "Obiettivo: la tua visibilità nelle domande sulle alternative"
+    },
+    "steps": {
+      "topics": {
+        "title": "Monitora almeno 3 argomenti",
+        "why": "Gli argomenti raggruppano i tuoi prompt in base a ciò che le persone chiedono, così vedi dove sei in testa e dove manchi."
+      },
+      "kpis": {
+        "title": "Imposta i KPI con cui sarai valutato",
+        "why": "Decidi cosa conta come successo prima di iniziare il lavoro, così ogni risultato viene misurato in base a quello."
+      },
+      "feed": {
+        "title": "Collega i tuoi prodotti",
+        "why": "Scaffali, idee di prodotto e punteggio di prontezza leggono il tuo catalogo."
+      },
+      "snippet": {
+        "title": "Aggiungi lo snippet del traffico IA al tuo sito",
+        "why": "Misura le visite da ChatGPT, Gemini e Perplexity e ciò a cui portano."
+      },
+      "google": {
+        "title": "Collega Search Console e Google Analytics",
+        "why": "Mostra quali pagine rendono da ricerca e IA, così le tue azioni sono ordinate per ciò che portano."
+      },
+      "hubspot": {
+        "title": "Collega le tue conversioni",
+        "why": "Quando vedi i visitatori dell'IA chiedere una demo, le tue azioni sono ordinate per la domanda che portano."
+      },
+      "prompts": {
+        "title": "Riempi la tua quota di prompt",
+        "why": "Più domande d'acquisto monitori, più scaffali e opportunità vedi."
+      },
+      "competitors": {
+        "title": "Completa i tuoi concorrenti",
+        "why": "Il tuo obiettivo non si può misurare senza i brand che l'IA nomina accanto a te."
+      },
+      "first_week": {
+        "title": "Prima settimana completa di risposte",
+        "why": "Dopo sette giorni di risposte si aprono i trend e i confronti con i concorrenti."
+      },
+      "see_shelf": {
+        "title": "Guarda il tuo posto sugli scaffali",
+        "why": "Su quali scaffali sei, chi c'è sugli altri e perché, in una sola pagina."
+      },
+      "shelf_product_pages": {
+        "title": "Rielabora cinque pagine prodotto per l'IA",
+        "why": "I prodotti più richiesti per cui non sei sullo scaffale: titolo, caratteristiche, FAQ e dati prodotto."
+      },
+      "shelf_feed_gaps": {
+        "title": "Colma le lacune nel tuo feed prodotti",
+        "why": "I prodotti privi di campi come GTIN o marca restano fuori dagli scaffali shopping dell'IA."
+      },
+      "shelf_product_post": {
+        "title": "Pubblica un articolo con schede prodotto",
+        "why": "Un articolo che risponde a una domanda d'acquisto, con schede prodotto dal tuo catalogo."
+      },
+      "shelf_category_guide": {
+        "title": "Pubblica una guida all'acquisto sulle tue categorie",
+        "why": "Una guida che l'IA può citare e che collega le tue categorie tra loro."
+      },
+      "shelf_why_not": {
+        "title": "Agisci su «perché non tu» per gli scaffali che ti mancano",
+        "why": "Per ogni scaffale, cosa hanno i prodotti presenti che i tuoi non hanno: prezzo, recensioni, disponibilità o nome."
+      },
+      "shelf_agent": {
+        "title": "Attiva un agente che controlli il tuo feed",
+        "why": "Ogni settimana legge il feed e apre attività per i campi mancanti e le differenze di prezzo."
+      },
+      "shelf_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua quota di scaffali, le visite dell'IA e il fatturato, accanto al punto di partenza."
+      },
+      "category_pages": {
+        "title": "Rielabora tre pagine di categoria per l'IA",
+        "why": "Parti dalle categorie con più ricerche sull'IA e con merce disponibile."
+      },
+      "category_guides": {
+        "title": "Scrivi guide all'acquisto per due categorie che non ne hanno",
+        "why": "Senza una tua guida, l'IA cita quella di un concorrente. Ogni guida rimanda alla sua pagina di categoria."
+      },
+      "category_bridges": {
+        "title": "Collega i tuoi articoli alle pagine di categoria",
+        "why": "Articoli che ricevono traffico dall'IA ma non rimandano alle pagine che vendono."
+      },
+      "category_prompts": {
+        "title": "Monitora nuove domande dalle tue pagine di categoria",
+        "why": "I suggerimenti di ogni pagina di categoria mostrano una domanda che non stai ancora misurando."
+      },
+      "category_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua visibilità nelle domande sulle categorie e il fatturato che l'IA porta."
+      },
+      "rival_close": {
+        "title": "Parti dai prompt in cui sei un posto indietro",
+        "why": "Leggi perché l'IA mette prima il tuo rivale e la modifica da fare per ogni prompt."
+      },
+      "rival_compare": {
+        "title": "Pubblica una pagina di confronto con il tuo rivale",
+        "why": "Quando ti confrontano, l'IA deve avere la tua pagina da citare, non solo la loro."
+      },
+      "rival_sources": {
+        "title": "Entra nelle fonti che l'IA cita per il tuo rivale",
+        "why": "I siti di confronti e liste che l'IA cita per il tuo rivale ma non per te."
+      },
+      "rival_agent": {
+        "title": "Attiva un agente che osservi il tuo rivale",
+        "why": "Un riepilogo settimanale delle nuove pagine del rivale e dei prompt che vince."
+      },
+      "rival_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "I prompt che hai vinto e il divario che resta."
+      },
+      "compare_pages": {
+        "title": "Scrivi le tue due pagine di confronto più richieste",
+        "why": "Le domande «tu o loro» che le persone pongono più spesso all'IA, con la risposta sul tuo sito."
+      },
+      "compare_alternatives": {
+        "title": "Pubblica una pagina delle alternative",
+        "why": "L'IA cita le pagine delle alternative dei tuoi concorrenti. Abbi la tua."
+      },
+      "compare_schema": {
+        "title": "Aggiungi dati strutturati alle pagine di prezzi e funzioni",
+        "why": "Così l'IA legge prezzi e funzioni dal tuo sito e non da altri."
+      },
+      "compare_reviews": {
+        "title": "Aggiorna i tuoi profili sui siti di recensioni",
+        "why": "L'IA cita soprattutto i siti di recensioni nei confronti."
+      },
+      "compare_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua visibilità nelle domande di confronto e le demo che l'IA porta."
+      },
+      "lists_own": {
+        "title": "Scrivi la tua guida ai «migliori strumenti»",
+        "why": "Una guida di confronto equa è il tipo di pagina che l'IA cita più spesso."
+      },
+      "lists_outreach": {
+        "title": "Contatta le liste che ti escludono",
+        "why": "Le liste che l'IA cita di più e a chi chiedere di esservi inclusi."
+      },
+      "lists_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "Le liste in cui compari e le visite che l'IA porta."
+      },
+      "demand_bridges": {
+        "title": "Collega le pagine a cui l'IA manda le persone alla tua pagina demo",
+        "why": "La maggior parte delle visite dell'IA arriva su articoli e documentazione che non portano al tuo prodotto."
+      },
+      "demand_landing": {
+        "title": "Scrivi una sezione di benvenuto per i visitatori dell'IA",
+        "why": "L'inizio della pagina a cui l'IA manda le persone deve rispondere alla loro domanda e poi guidarle oltre."
+      },
+      "demand_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "Le richieste di demo dalle visite dell'IA, accanto al punto di partenza."
+      },
+      "recommend_pages": {
+        "title": "Rielabora le tue tre pagine di servizio più richieste",
+        "why": "Fascia di prezzo, come funziona, FAQ e chi lo fa: ciò che l'IA cerca prima di raccomandare."
+      },
+      "recommend_sources": {
+        "title": "Fai coincidere i tuoi dati nelle fonti che l'IA legge",
+        "why": "L'IA legge indirizzo, orari e servizi anche su altri siti. Fai in modo che coincidano."
+      },
+      "recommend_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua posizione nelle domande di raccomandazione."
+      },
+      "trust_mentions": {
+        "title": "Scopri da dove vengono le menzioni negative e rispondi",
+        "why": "La maggior parte delle frasi negative nelle risposte dell'IA viene da poche fonti."
+      },
+      "trust_about": {
+        "title": "Aggiungi competenza alle pagine Chi siamo e Team",
+        "why": "L'IA cerca chi c'è dietro il servizio quando risponde a domande di fiducia."
+      },
+      "trust_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "Quanto positivamente l'IA ti menziona."
+      },
+      "consumer_rival_close": {
+        "title": "Parti dai prompt in cui sei un posto indietro",
+        "why": "Leggi perché l'IA mette prima il tuo rivale e la modifica da fare per ogni prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "I prompt che hai vinto e il divario che resta."
+      },
+      "best_posts": {
+        "title": "Scrivi un articolo sulle «migliori app» per il tuo argomento",
+        "why": "Una lista equa delle migliori app per ciò che fa la tua, che l'IA può citare."
+      },
+      "best_store_copy": {
+        "title": "Aggiorna la pagina delle funzioni della tua app con ciò che l'IA chiede",
+        "why": "Nomina le funzioni di cui le persone chiedono all'IA, con le loro parole."
+      },
+      "best_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "Le liste in cui compari e le visite che l'IA porta."
+      },
+      "features_pages": {
+        "title": "Scrivi una pagina per ciascuna delle tue quattro funzioni più richieste",
+        "why": "Senza una tua pagina, l'IA cita le pagine di assistenza di un concorrente."
+      },
+      "features_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua visibilità nelle domande sulle funzioni."
+      },
+      "alt_page": {
+        "title": "Pubblica una pagina di alternative e confronto",
+        "why": "L'IA cita le pagine delle alternative dei tuoi concorrenti. Abbi la tua."
+      },
+      "alt_measure": {
+        "title": "Misura il risultato al giorno 14 e condividilo",
+        "why": "La tua visibilità nelle domande sulle alternative."
+      }
+    },
+    "actions": {
+      "track_topics": "Aggiungi argomenti",
+      "set_kpis": "Imposta i tuoi KPI",
+      "assign": "Assegna a un collega",
+      "connect_store": "Collega il tuo negozio",
+      "copy_snippet": "Ottieni lo snippet",
+      "connect_google": "Collega Google",
+      "connect_hubspot": "Collega HubSpot",
+      "see_integrations": "Vedi altre opzioni",
+      "add_prompts": "Aggiungi i prompt suggeriti",
+      "review_first": "Controllali prima",
+      "add_prompts_count": "{count, plural, one {Aggiungi # prompt suggerito} other {Aggiungi # prompt suggeriti}}",
+      "add_competitors": "Aggiungi i concorrenti suggeriti",
+      "choose": "Scegli",
+      "open_shelf": "Apri gli scaffali",
+      "plan_report": "Pianifica il report",
+      "open_in_editor": "Apri nell'editor",
+      "start_in_editor": "Inizia nell'editor",
+      "agent": "Lascia fare a un agente",
+      "agent_upgrade": "Agenti: passa a un piano superiore",
+      "list_products": "Elenca i prodotti",
+      "go_to_shelves": "Vai agli scaffali",
+      "see_links": "Vedi i link",
+      "open_prompts": "Apri i prompt",
+      "see_sources": "Vedi le fonti",
+      "run_audit": "Avvia un audit",
+      "see_lists": "Vedi le liste",
+      "see_pages": "Vedi le pagine",
+      "see_differences": "Vedi le differenze",
+      "open_sources": "Apri le fonti"
+    },
+    "doneWhen": {
+      "topics": "Si spunta da solo a {min} argomenti",
+      "kpis": "Si spunta da solo quando un KPI è salvato",
+      "catalog": "Si spunta da solo quando il catalogo si sincronizza",
+      "snippet": "Si spunta da solo alla prima visita dell'IA",
+      "google": "Si spunta da solo quando entrambi sono collegati",
+      "hubspot": "Si spunta da solo quando HubSpot è collegato",
+      "prompts_quota": "Si spunta da solo quando il {share}% dei tuoi prompt è in uso",
+      "competitors": "Si spunta da solo a {min} concorrenti",
+      "data_days": "Si spunta da solo al giorno {days}",
+      "opened": "Si spunta da solo quando apri la pagina",
+      "drafts": "Si spunta da solo quando {min, plural, one {la pagina è pronta o pubblicata} other {# pagine sono pronte o pubblicate}}",
+      "audit": "Si spunta da solo quando un audit termina",
+      "agent_run": "Si spunta da solo alla prima esecuzione dell'agente",
+      "prompts_added": "Si spunta da solo a {min} nuovi prompt",
+      "day": "Si spunta da solo quando apri il report al giorno {day}"
+    },
+    "progress": {
+      "topics": "{value} di {target} argomenti",
+      "prompts_quota": "{value} di {target} prompt",
+      "competitors": "{value} di {target} concorrenti",
+      "data_days": "Giorno {value} di {target}",
+      "drafts": "{value} di {target} pagine pronte",
+      "prompts_added": "{value} di {target} nuovi prompt"
+    },
+    "reasons": {
+      "shelf": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che scelgono cosa comprare.",
+      "category": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che si informano prima di comprare.",
+      "rival": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta i marchi.",
+      "compare": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta strumenti o chiede alternative.",
+      "lists": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede le opzioni migliori.",
+      "demand": "Il {share}% delle ricerche IA dietro i tuoi prompt è fatto di persone che si informano: visite da trasformare in domanda.",
+      "recommend": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede chi scegliere.",
+      "trust": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede recensioni.",
+      "consumer_rival": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta i marchi.",
+      "best": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede le app migliori.",
+      "features": "Il {share}% delle ricerche IA dietro i tuoi prompt chiede come funzionano le cose.",
+      "alt": "Il {share}% delle ricerche IA dietro i tuoi prompt confronta app o chiede alternative.",
+      "default": "La nostra scelta da cui iniziare. Quando arriveranno i dati di ricerca dei tuoi prompt, consiglieremo in base a quelli."
+    },
+    "page": {
+      "subtitle": "La tua tabella di marcia di 14 giorni. Ogni passo si spunta da solo in base ai tuoi dati.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Giorno {day} di 14",
+      "chooseTitle": "Una tabella di marcia di 14 giorni per {brand}",
+      "chooseTitleNoBrand": "La tua tabella di marcia di 14 giorni",
+      "chooseAbout": "Le prime due fasi sono uguali per ogni obiettivo: la configurazione, poi una settimana di dati. Dopo, i passi seguono il tuo obiettivo. Ne consigliamo uno in base ai tuoi dati. Puoi cambiarlo quando vuoi e i passi già fatti vengono conservati.",
+      "recommended": "Consigliato",
+      "alternative": "Alternativa",
+      "startWith": "Inizia con questo obiettivo",
+      "managersStart": "Un amministratore o gestore avvia il playbook. Sotto: i passi dell’obiettivo consigliato, secondo i tuoi dati.",
+      "previewBelow": "Sotto: i passi dell’obiettivo consigliato, secondo i tuoi dati. I passi di configurazione che completi ora contano una volta avviato.",
+      "changeGoal": "Cambia obiettivo",
+      "keptHint": "I passi già fatti vengono conservati.",
+      "goalChanged": "Obiettivo cambiato. I passi già fatti vengono conservati.",
+      "changeFailed": "Non è stato possibile cambiare l’obiettivo. Riprova.",
+      "recommendedBecause": "Consigliamo «{goal}»:",
+      "unassigned": "Nessuno",
+      "assigneeLabel": "Chi si occupa di questo passo",
+      "assignedTo": "Assegnato a {name}",
+      "unassignDone": "Ora nessuno ha questo passo",
+      "assignFailed": "Impossibile assegnare il passo. Riprova.",
+      "promptsAdded": "{count, plural, one {# prompt aggiunto} other {# prompt aggiunti}}",
+      "promptsAddFailed": "Impossibile aggiungere i prompt. Riprova.",
+      "promptsNoneLeft": "Questi suggerimenti sono già stati aggiunti o ignorati.",
+      "connectAbout": "Collega qui. Il passaggio si spunta da solo appena la connessione è attiva.",
+      "started": "Playbook avviato",
+      "startFailed": "Non è stato possibile avviare il playbook. Riprova.",
+      "doneCount": "{complete} passi su {total} completati",
+      "next": "Prossimo passo · {owner}",
+      "goToNext": "Vai al prossimo passo",
+      "allDone": "Tutti i passi sono completati. Il report del giorno 14 è pronto da pianificare.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Fase {n}",
+      "phaseDone": "Completata",
+      "phaseCount": "{complete} su {total} completati",
+      "showDone": "Mostra {count, plural, one {# passo completato} other {# passi completati}}",
+      "hideDone": "Nascondi i passi completati",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# ora} other {# ore}}",
+      "waiting": "In attesa di dati",
+      "later": "Dopo i primi successi",
+      "laterHint": "Il suo turno viene dopo i primi successi, ma puoi iniziarlo ora.",
+      "skipped": "Saltato",
+      "doneLabel": "Completato",
+      "skip": "Salta per ora",
+      "skipHint": "Conta come completato. Puoi rimetterlo.",
+      "unskip": "Rimetti",
+      "skipFailed": "Non è stato possibile modificare il passo. Riprova.",
+      "loadFailed": "Non è stato possibile leggere il playbook.",
+      "retry": "Riprova",
+      "noBrand": "Scegli un brand per vedere il suo playbook."
+    }
   }
 }

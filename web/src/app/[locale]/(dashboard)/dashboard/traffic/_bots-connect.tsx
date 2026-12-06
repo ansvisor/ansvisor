@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useServerErrorText } from '@/hooks/use-server-error';
 import { toast } from 'sonner';
-import { Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
+import { Bot, Check, Copy, Loader2, TriangleAlert, Upload } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { buttonVariants } from '@/components/ui/button-variants';
@@ -573,6 +573,7 @@ export function BotsSource({
   if (!info) {
     return (
       <SourceCard
+        icon={Bot}
         tone="off"
         title={title}
         line={current?.failed ? t('botsFailed') : t('botsLoading')}
@@ -595,9 +596,10 @@ export function BotsSource({
   return (
     <>
       {current?.failed ? (
-        <SourceCard tone="off" title={title} line={t('botsFailed')} />
+        <SourceCard tone="off" icon={Bot} title={title} line={t('botsFailed')} />
       ) : state === 'locked' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsLocked')}
@@ -612,6 +614,7 @@ export function BotsSource({
         />
       ) : state === 'off' ? (
         <SourceCard
+          icon={Bot}
           tone="off"
           title={title}
           line={t('botsNotConnected')}
@@ -620,6 +623,7 @@ export function BotsSource({
             <span title={canConnect ? undefined : t('connectNotAllowed')}>
               <Button
                 size="sm"
+                variant="outline"
                 className="h-7 text-xs"
                 disabled={!canConnect}
                 onClick={() => setOpen(true)}
@@ -631,6 +635,7 @@ export function BotsSource({
         />
       ) : (
         <SourceCard
+          icon={Bot}
           tone={state === 'on' ? 'on' : 'sync'}
           title={title}
           line={

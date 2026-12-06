@@ -234,6 +234,33 @@
     "close": "Close",
     "failed": "Couldn't keep the plan. Try again from Settings › Billing."
   },
+  "noCardTrial": {
+    "banner": "Free trial · {days, plural, one {# day} other {# days}} left · tracking {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}.",
+    "bannerWarn": "Your free trial ends in {days, plural, one {# day} other {# days}} ({date}). Start your plan to keep tracking.",
+    "bannerSaved": "Card saved · Starter starts on {date}. Until then the trial tracks {prompts} prompts.",
+    "askAdmin": "To start the plan, ask an admin of your workspace.",
+    "startPlan": "Start your plan",
+    "dialogTitle": "Start your plan",
+    "dialogBody": "The plan starts today and its limits open at once. Your brands, prompts and results stay as they are.",
+    "planLabel": "Plan",
+    "planLimits": "{prompts} prompts · {platforms} platforms",
+    "intervalLabel": "Billing period",
+    "monthly": "Monthly",
+    "yearly": "Yearly",
+    "today": "You pay ${amount} today.",
+    "todayOffer": "You pay ${amount} today: your first month is 50% off (then ${full} a month).",
+    "startNow": "Start {plan} · ${amount} today",
+    "saveCard": "Just save a card: Starter starts when the trial ends",
+    "working": "One moment…",
+    "failed": "Something went wrong. Try again in a moment.",
+    "paymentFailed": "The payment didn't go through. Your trial goes on; try another card.",
+    "limitHow": "Your free trial tracks up to {prompts} prompts. To track it, pause a prompt you need less, or start your plan today.",
+    "result": {
+      "started": "Your plan has started. Its limits are open.",
+      "saved": "Card saved. Starter starts when your trial ends.",
+      "payment_failed": "Your card was saved, but the payment didn't go through. Your trial goes on."
+    }
+  },
   "readOnly": {
     "banner": {
       "ended": "Your workspace is read-only. You can look around; adding, running and AI need a plan.",
@@ -242,6 +269,7 @@
       "seePlans": "See plans"
     },
     "dialog": {
+      "eyebrow": "One step to keep going",
       "title": {
         "ended": "Choose a plan to keep going",
         "payment_failed": "Update your payment method to keep going"
@@ -500,7 +528,7 @@
       "savingPrompts": "Saving prompts...",
       "tipsTitle": "Topic Selection Tips",
       "tip1Title": "5 prompts are created per topic",
-      "tip1Body": "You can select up to 10 topics for a total of 50 prompts. More can be added anytime from the dashboard.",
+      "tip1Body": "You can select up to 10 topics, then pick the prompts to track.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More can be added anytime from the dashboard.",
       "tip2Title": "Think like your customers",
       "tip2Body": "Use terms your audience would search for when looking for products or services like yours.",
       "tip3Title": "Keep it short",
@@ -562,7 +590,7 @@
     "managePlan": "Manage your plan",
     "start": {
       "title": "How do you want to start?",
-      "intro": "{trial, select, yes {With the {days}-day free trial, you add a card and nothing is charged until it ends.} other {Pick a plan and add a card.}} Cancel any time. Then set up your brand, and its tracking starts.",
+      "intro": "{trial, select, nocard {The {days}-day free trial needs no card, and nothing is charged.} yes {With the {days}-day free trial, you add a card and nothing is charged until it ends. Cancel any time.} other {Pick a plan and add a card. Cancel any time.}} Then set up your brand, and its tracking starts.",
       "workspaceName": "My workspace",
       "workspaceFailed": "We couldn't set up your workspace. Please try again."
     },
@@ -609,6 +637,11 @@
     "cardNote": "{both, select, yes {Card required for both.} other {Card required.}}",
     "limitedOffer": "Limited offer",
     "trialUsed": "This workspace's free trial has been used. Buy now to start the plan.",
+    "noCardFree": "Free for {days} days, no card needed",
+    "noCardLimits": "The trial tracks {prompts} prompts on {engines, select, aio {ChatGPT, Gemini and Google AI Overviews} other {ChatGPT and Gemini}}. Start {plan} any time to unlock all of it: {planPrompts} prompts on {platforms} platforms, {planBrands, plural, one {# brand} other {# brands}}.",
+    "noCardNote": "No card needed for the free trial.",
+    "noCardTrustLine": "<part>No card needed</part> · <part>Nothing is charged</part>",
+    "noCardWorkEmail": "Use your work e-mail address to start the free trial without a card.",
     "chooseHowToStart": "Choose how to start",
     "choosePlan": "Choose Your Plan",
     "choice": {
@@ -775,6 +808,7 @@
     "insights": "Visibility",
     "traffic": "AI Referral Traffic",
     "ads": "Ads",
+    "adsEarlyAccess": "Early access",
     "prompts": "Prompts",
     "content": "Content",
     "audit": "Audit",
@@ -787,6 +821,9 @@
     "settings": "Settings",
     "analytics": "Analytics",
     "execution": "Execution",
+    "analyticsHint": "Track · measure · discover",
+    "executionHint": "Act · improve · win",
+    "playbook": "Playbook",
     "today": "Today",
     "actions": "Actions",
     "signals": "Signals",
@@ -1061,6 +1098,7 @@
     },
     "tabs": {
       "label": "Action Center sections",
+      "playbook": "Playbook",
       "review": "Needs review",
       "kpis": "KPIs",
       "actions": "Actions",
@@ -1103,6 +1141,15 @@
         "doneWeek": "{count} this week",
         "noChange": "no change",
         "tomorrow": "Tomorrow"
+      },
+      "playbook": {
+        "title": "Your playbook",
+        "progress": "{goal} · Day {day} of 14 · {complete} of {total} steps done",
+        "choose": "Recommended goal: {goal}",
+        "chooseAbout": "Pick a 14-day goal and get a road map whose steps tick themselves from your data.",
+        "who": "Usually done by: {owner}",
+        "goToStep": "Go to the step",
+        "chooseGoal": "Choose a goal"
       },
       "focus": {
         "title": "Today's focus",
@@ -2003,24 +2050,24 @@
         "description": "Competitors hold this topic, and no page of yours covers it."
       },
       "authority_citation_gap": {
-        "title": "Rarely beside {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week; you are named in only {withBrand} of them."
+        "title": "AI answers often cite {name}, rarely with you",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week; only {withBrand} of them named you."
       },
       "third_party_citation_gap": {
-        "title": "{name} could reference your pages",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week, {withBrand} of them naming you."
+        "title": "Answers that name you cite {name}",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week, {withBrand} of them naming you. If its pages linked to yours, answers could cite you directly."
       },
       "third_party_presence_gap": {
-        "title": "Absent from answers citing {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} across {prompts, plural, one {# prompt} other {# prompts}} this week; none of them name you."
+        "title": "Answers cite {name} and never name you",
+        "description": "{answers, plural, one {# answer} other {# answers}} for {prompts, plural, one {# prompt} other {# prompts}} cited this site this week; none of them named you."
       },
       "competitor_cited_source": {
-        "title": "{name} cites competitors, not you",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} this week. Competitors alone are named in {competitorOnly} of them; you in none."
+        "title": "Answers citing {name} name your competitors, not you",
+        "description": "{answers, plural, one {# answer} other {# answers}} cited this site this week. {competitorOnly} of them named only competitors you track; none named you."
       },
       "competitor_winning_source": {
-        "title": "Competitors win {name}",
-        "description": "Cited in {answers, plural, one {# answer} other {# answers}} across {prompts, plural, one {# prompt} other {# prompts}} this week. Competitors alone are named in {competitorOnly} of them; you in none."
+        "title": "Your competitors lead in answers citing {name}",
+        "description": "{answers, plural, one {# answer} other {# answers}} for {prompts, plural, one {# prompt} other {# prompts}} cited this site this week. {competitorOnly} of them named only competitors you track; none named you."
       },
       "page_citation_slipping": {
         "title": "Citations slipping on {targets}",
@@ -3483,9 +3530,9 @@
         "goal": "Cover the queries engines research on the way to their answers."
       },
       "increase_authority_citations": {
-        "title": "Increase citations from {targets}",
+        "title": "Appear more on sites AI answers cite widely: {targets}",
         "titleGeneric": "Increase authority citations",
-        "description": "These sources are cited widely in your prompts’ answers, and rarely alongside your brand.",
+        "description": "AI answers in your space cite these sites often, and rarely together with your brand. Open each site’s cited pages and get your brand into the same kind of content.",
         "goal": "Earn citations from the sources AI engines already trust in your space."
       },
       "expand_country_visibility": {
@@ -3548,15 +3595,15 @@
         "goal": "Make existing pages good enough to be cited."
       },
       "earn_third_party_presence": {
-        "title": "Build brand presence across {targets}",
+        "title": "Get mentioned on sites AI answers cite: {targets}",
         "titleGeneric": "Earn third-party brand presence",
-        "description": "AI answers cite these sources, and your brand never appears in those answers.",
+        "description": "AI answers cite these sites and never name you. What to do depends on the site: answer the thread on a forum, pitch the author of a cited article, get listed on a review or comparison site.",
         "goal": "Get included on the sources AI engines use."
       },
       "earn_third_party_citations": {
-        "title": "Target {targets} for citations of your pages",
+        "title": "Get links to your pages from sites that mention you: {targets}",
         "titleGeneric": "Earn third-party citations",
-        "description": "These sources are cited when answers discuss your brand, and could reference your own pages.",
+        "description": "These sites are cited when answers name you. Ask them to link the page they mention to your own, so answers can cite you directly.",
         "goal": "Turn third-party mentions into references to your assets."
       },
       "review_paid_overlap": {
@@ -3771,9 +3818,9 @@
         "goal": "Carry search strength into AI answers."
       },
       "capture_competitor_cited_sources": {
-        "title": "Target {targets} citing competitors but not you",
+        "title": "Get mentioned where answers name your competitors: {targets}",
         "titleGeneric": "Capture competitor-cited sources",
-        "description": "These sources are cited where competitors appear and you do not.",
+        "description": "AI answers cite these sites when they name competitors you track and not you. Open the cited pages and get your brand into them or into similar content on the same site.",
         "goal": "Earn citations from sources that already reference your competitors."
       },
       "close_topic_coverage_gap": {
@@ -3801,9 +3848,9 @@
         "goal": "Answer the trend before it becomes a gap."
       },
       "earn_competitor_source_presence": {
-        "title": "Build presence across {targets} competitors win",
+        "title": "Get mentioned where your competitors lead: {targets}",
         "titleGeneric": "Earn presence on competitor-winning sources",
-        "description": "Competitors win these sources across several prompts, and you never appear.",
+        "description": "Across several prompts, answers citing these sites name competitors you track and never you.",
         "goal": "Get included where competitors are."
       },
       "create_content_for_competitor_gaps": {
@@ -3815,7 +3862,8 @@
       "namedTargets": {
         "prompts": "{more, plural, =0 {“{name}”} one {“{name}” and # more prompt} other {“{name}” and # more prompts}}",
         "competitors": "{more, plural, =0 {{name}} one {{name} and # more competitor} other {{name} and # more competitors}}",
-        "topics": "{more, plural, =0 {“{name}”} one {“{name}” and # more topic} other {“{name}” and # more topics}}"
+        "topics": "{more, plural, =0 {“{name}”} one {“{name}” and # more topic} other {“{name}” and # more topics}}",
+        "sources": "{more, plural, =0 {{name}} one {{name} and # more site} other {{name} and # more sites}}"
       },
       "targets": {
         "prompts": "{count, plural, one {# prompt} other {# prompts}}",
@@ -4755,6 +4803,13 @@
     "followUpCheck": { "name": "Set follow-up checks", "step": "Set follow-up check" },
     "modelProviders": { "name": "Choose model providers", "step": "Changed the model providers" },
     "readyAgents": { "name": "Read ready-to-use agents", "step": "Read Agents" },
+    "playbook": {
+      "name": "Read the playbook",
+      "step": "Read the playbook"
+    },
+    "playbookGoal": { "name": "Set the playbook goal", "step": "Set the playbook goal" },
+    "playbookAssign": { "name": "Assign playbook steps", "step": "Assigned a playbook step" },
+    "playbookSkip": { "name": "Skip playbook steps", "step": "Changed a playbook step" },
     "today": { "name": "Read Today", "step": "Read Today" },
     "myAgents": { "name": "Read your agents", "step": "Read your agents" },
     "agentRuns": { "name": "Read an agent's runs", "step": "Read agent runs" },
@@ -6019,6 +6074,23 @@
       "prompt": "Prompt",
       "siteAuditReport": "Site Audit report",
       "aiAnswer": "AI answer"
+    }
+  },
+  "chatPagePicker": {
+    "add": "Add workspace page",
+    "title": "Pick a page for Chat to read and work on",
+    "search": "Find a page…",
+    "none": "No page matches.",
+    "settings": "Settings",
+    "chatHere": "Chat here",
+    "openWithChat": "Open with Chat",
+    "openWithChatLabel": "Open {page} with Chat beside it",
+    "placeholder": "Ask about {page}…",
+    "note": "Chat reads the page's data with your message and can work on it, as your role allows. Only pages on your menu show.",
+    "offer": {
+      "question": "Open {page} with Chat beside it?",
+      "open": "Open {page}",
+      "keep": "Keep chatting here"
     }
   },
   "chatRange": {
@@ -7373,6 +7445,9 @@
   },
   "chatActivity": {
     "summary": {
+      "playbookGoal": "Set the playbook goal to “{goal}”",
+      "playbookAssign": "{assigned, select, yes {Assigned} other {Took back}} the playbook step “{step}”",
+      "playbookSkip": "{skipped, select, yes {Skipped} other {Brought back}} the playbook step “{step}”",
       "saveDraft": "Saved the draft “{title}”",
       "saveDraftUndo": "Moved the draft “{title}” to the archive",
       "opportunityStatus": "{status, select, dismissed {Dismissed} other {Marked reviewed}} the opportunity “{title}”",
@@ -8556,7 +8631,7 @@
       },
       "paid-opportunity": {
         "name": "Paid Opportunity",
-        "description": "Each week, says which buying prompts to earn with content or pay for, flags what changed, like a rival now paying on your name, shows what you pay on Google where AI already cites you, and drafts ads in Ansvisor."
+        "description": "Each week, says which buying prompts to earn with content or pay for, flags what changed, like a rival now paying on your name, and drafts ads in Ansvisor."
       },
       "ai-ads-watch": {
         "name": "AI Ads Watch",
@@ -9867,6 +9942,8 @@
     },
     "scoreOverTime": "Score over time",
     "categoryBreakdown": "Category breakdown",
+    "nextGoal": "Fix {count, plural, one {# {category} issue} other {# {category} issues}} to reach {score}",
+    "seeTheFixes": "See the fixes",
     "inRange": "in range",
     "trendNeedsMore": "Run at least two audits of your homepage to see the trend.",
     "noBrand": "Select a brand first.",
@@ -10458,8 +10535,12 @@
     "password": "Password",
     "forgotPassword": "Forgot password?",
     "createAccount": "Create account",
+    "noCardNeeded": "No credit card needed to start",
     "loggingIn": "Logging in...",
     "signingUp": "Creating account...",
+    "signedIn": "Signed in",
+    "accountCreated": "Account created",
+    "passwordStrength": "Password strength",
     "emailPlaceholder": "you@company.com",
     "passwordPlaceholder": "••••••••",
     "showPassword": "Show password",
@@ -10738,7 +10819,8 @@
       "lowSampleShort": "Low sample",
       "coverage": "Coverage",
       "coverageTip": "Share of answered prompts where you appear at least once.",
-      "coverageSub": "{visible} of {active} prompts",
+      "coverageSub": "You appear in {visible} of {active} prompts",
+      "pointsChange": "{value} pts",
       "shareOfVoice": "Share of voice",
       "shareOfVoiceTip": "Your mentions divided by mentions of all tracked brands.",
       "shareOfVoiceSub": "of brand mentions",
@@ -11358,6 +11440,7 @@
   },
   "contentEditor": {
     "publish": {
+      "eyebrow": "Goes live",
       "title": "Mark published",
       "description": "Where is the page live? Its Live page tab measures this address, and an action it came from counts its results from there.",
       "label": "Live address",
@@ -11841,8 +11924,8 @@
           "placeholder": "Pick a tracked prompt",
           "search": "Search prompts",
           "empty": "No tracked prompts.",
-          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {isn't} other {aren't}} listed: {count, plural, one {it needs} other {they need}} no new page.",
-          "allSeen": "AI already names or cites you for every tracked prompt in the last 30 days."
+          "seenMeta": "Already in AI answers",
+          "seen": "{count, plural, one {# prompt} other {# prompts}} where AI already names or cites you in the last 30 days {count, plural, one {is} other {are}} listed last."
         },
         "topic": {
           "tab": "Topic",
@@ -14387,7 +14470,15 @@
       "usageSmall": "Uses under <b>1%</b> of your {trial, select, yes {trial AI credit} other {monthly AI usage}} · {used} used so far",
       "cancel": "Cancel",
       "confirm": "Write this",
-      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title."
+      "pageUnread": "{page} couldn't be read, so there's nothing to suggest changes to yet. Send to Editor starts it from its title.",
+      "similar": {
+        "title": "{count, plural, one {Your site has a similar page} other {Your site has # similar pages}}",
+        "hint": "Expand one of them, or write the new page anyway.",
+        "label": "What to write",
+        "newPage": "Write a new page",
+        "newPageHint": "As the opportunity suggests",
+        "expand": "Expand {page}"
+      }
     },
     "openDraft": "Open draft",
     "sendToPlan": "Send to Plan",
@@ -14477,7 +14568,9 @@
       "allImpacts": "All Impacts",
       "allTypes": "All Types",
       "allTopics": "All Topics",
-      "allSources": "All Sources"
+      "allSources": "All Sources",
+      "hideOnSite": "Hide topics my site has",
+      "hideOnSiteHint": "Leaves out new pages whose topic your site already has a similar page for. Write this still offers to expand that page."
     },
     "suggestedRange": {
       "label": "Suggested",
@@ -15839,6 +15932,7 @@
       "sovNote": "Sponsored ads in AI answers aren't captured yet",
       "cost": "Cost per AI-assisted signup",
       "costNote": "Needs an ad account connected and read in Connections",
+      "costNoteChatGpt": "Needs a ChatGPT Ads account connected and read in Connections",
       "costOf": "{spend} ad spend ÷ {count, plural, one {# AI-assisted signup} other {# AI-assisted signups}}",
       "costSpend": "{spend} ad spend in this period",
       "costNoSignups": "No signups yet",
@@ -15855,6 +15949,7 @@
       "paidOnly": "Paid only",
       "neither": "Neither",
       "paidNotMeasured": "Paid isn't measured until a Google Ads account is connected and read, so the bar shows only earned and neither.",
+      "paidNotMeasuredChatGpt": "Paid per prompt isn't measured: ChatGPT Ads doesn't say which question an ad showed on, so the bar shows only earned and neither.",
       "spendOverlap": "Paid on Google for prompts AI already cites you for: {amount}",
       "spendMatched": "On all your tracked prompts: {amount}",
       "spendUnmatched": "On search terms that match no tracked prompt: {amount}",
@@ -15964,6 +16059,7 @@
       "pay": {
         "title": "Pay · win it now",
         "intro": "Ad drafts for ChatGPT, Google and Microsoft, from this prompt and your approved brand facts. Nothing is sent to an ad account.",
+        "introChatGpt": "A ChatGPT ad draft, from this prompt and your approved brand facts. Nothing is sent to an ad account.",
         "none": "No ad drafts for this prompt yet.",
         "create": "Create ad drafts",
         "creating": "Writing ad drafts…",
@@ -16042,6 +16138,7 @@
       },
       "empty": "No ad account connected yet",
       "emptyNote": "Connect Google Ads or ChatGPT Ads to see your campaigns here, read-only.",
+      "emptyNoteChatGpt": "Connect ChatGPT Ads to see your campaigns here, read-only.",
       "openConnections": "Open Connections",
       "failed": "Couldn't load your campaigns. Try again in a moment.",
       "firstRead": "Your first numbers arrive within a day of connecting.",
@@ -16054,7 +16151,8 @@
         "click": "Every enable, pause, budget or bid change needs a person's click and confirmation, in every mode.",
         "agents": "Agents never spend: an agent can suggest a change, and only a person can make it.",
         "cap": "Admins set a monthly cap for each channel. A change over the cap is blocked, counting the changes of the last 24 hours.",
-        "billing": "Ad spend is paid to Google, Microsoft and OpenAI from your own ad accounts. Ansvisor never sees or changes payment methods."
+        "billing": "Ad spend is paid to Google, Microsoft and OpenAI from your own ad accounts. Ansvisor never sees or changes payment methods.",
+        "billingChatGpt": "Ad spend is paid to OpenAI from your own ChatGPT Ads account. Ansvisor never sees or changes payment methods."
       }
     },
     "connections": {
@@ -16164,6 +16262,24 @@
           "note": "Signups and key events from AI answers and ads"
         }
       }
+    },
+    "earlyAccess": {
+      "badge": "Early access",
+      "title": "Win the buyers ChatGPT is already talking to",
+      "lead": "Ads in ChatGPT reach people while they ask which product to buy. Ansvisor shows where content alone wins the answer and where an ad wins it faster, so you pay only where it pays back.",
+      "gets": {
+        "split": "Buying-intent prompts split into <b>earn</b>, <b>pay</b> or <b>both</b>",
+        "drafts": "ChatGPT ad drafts checked against your brand facts",
+        "cost": "Spend and cost per AI-assisted signup from your ChatGPT Ads account"
+      },
+      "contact": "Contact us",
+      "few": "We're opening Ads to a few teams first.",
+      "done": "Thanks. We'll e-mail you to set up Ads together.",
+      "failed": "Your message didn't go through. Try again.",
+      "platforms": "Platforms",
+      "chatgptNote": "Ads in ChatGPT conversations",
+      "first": "First",
+      "later": "Coming later"
     },
     "locked": {
       "title": "Ads is included from the {plan} plan",
@@ -16329,13 +16445,6 @@
     },
     "title": "Prompt Volumes",
     "showFullText": "Show full text",
-    "textView": {
-      "label": "Prompt text",
-      "full": "Full text",
-      "fullHint": "Show each prompt in full",
-      "compact": "Compact",
-      "compactHint": "Cut each prompt at two lines; hover it for the rest"
-    },
     "description": "Discover query volumes and trends across AI platforms.",
     "similarTopics": {
       "aiTitle": "Est. AI Volume",
@@ -17084,6 +17193,7 @@
       "create": "Create content",
       "optimize": "Optimize content",
       "openDraft": "Open draft",
+      "createAnother": "New article",
       "createTitle": "No answer mentions or cites you here",
       "createBody": "None of this period's {answers, plural, one {# answer} other {# answers}} names your brand or cites your site. A page written for this prompt gives AI engines something of yours to use.",
       "rareTitle": "Mentioned in {pct}% of answers",
@@ -18050,6 +18160,7 @@
       "pass": "Pass {competitor} for #{rank}",
       "level": "Level with {competitor} at #{rank}",
       "top": "Stay #1",
+      "topMore": "Stay #1 and show up in more prompts",
       "away": "You're {gap} pts away · {you} → {them}",
       "levelLine": "You're both on {score} — pull ahead to hold #{rank} on your own",
       "topLine": "Your nearest follower, {competitor}, is {gap} pts behind",
@@ -18067,6 +18178,7 @@
       "plan": "Build my plan to pass them",
       "planTip": "Opens Chat with this goal in the box, ready to send",
       "compare": "Compare head-to-head",
+      "discoverPrompts": "Discover new prompts",
       "planIntro": "{kind, select, level {On Competitors we're level with {competitor} at #{rank}: both on a Visibility score of {you}.} other {On Competitors {competitor} is #{rank} with a Visibility score of {them}; we're on {you}, {gap} pts behind.}}",
       "planPlatform": "On {platform}, answers name {competitor} in {them} of our prompts and us in {you}.",
       "planTopics": "{count, plural, one {They score higher than us on the topic {topics}.} other {They score higher than us on the topics {topics}.}}",
@@ -18362,6 +18474,9 @@
       "other": "Other"
     },
     "page": {
+      "searchPlaceholder": "Search sites or URLs…",
+      "searchNoMatch": "Nothing matches “{query}”",
+      "searchClear": "Clear search",
       "noSources": "No citation sources yet.",
       "columns": {
         "rank": "Rank",
@@ -18464,7 +18579,10 @@
       "allChannels": "All channels",
       "you": "You",
       "via": "via {place}",
+      "notYourSite": "not your site",
+      "siteMissing": "your site isn't here",
       "absent": "You're not on this shelf",
+      "absentMentioned": "Named in the answer, not on the shelf",
       "ideas": {
         "label": "Ideas, not products",
         "next": "A guide on this topic can put your products in this answer.",
@@ -18812,7 +18930,8 @@
       "europe": "Europe",
       "sourceLabel": "ChatGPT's product source:",
       "sourceUs": "OpenAI product index · via Shopify",
-      "sourceEurope": "Google Shopping · via Merchant Center"
+      "sourceEurope": "Google Shopping · via Merchant Center",
+      "outside": "Outside the US and Europe, Ansvisor tracks the products ChatGPT shows, but there is no product source to connect for them yet: ChatGPT takes its products from OpenAI’s index in the US and from Google Shopping in Europe."
     },
     "noBrandTitle": "No brand selected",
     "noBrandDescription": "Select or create a brand to see shopping card analytics for it.",
@@ -21533,7 +21652,7 @@
         "looksGood": "Looks good",
         "tipsTitle": "Topic Selection Tips",
         "tip1Title": "5 prompts are created per topic",
-        "tip1Body": "You can select up to 10 topics for a total of 50 prompts. More can be added anytime from the dashboard.",
+        "tip1Body": "You can select up to 10 topics, then pick the prompts to track.{limit, select, known { Your plan tracks up to {prompts} prompts.} other {}} More can be added anytime from the dashboard.",
         "tip2Title": "Think like your customers",
         "tip2Body": "Use terms your audience would search for when looking for products or services like yours.",
         "tip3Title": "Keep it short",
@@ -22274,5 +22393,449 @@
     "noFailures": "No card has failed.",
     "checks": "Check by hand",
     "noChecks": "No card needs checking: every card found enough questions that match its site."
+  },
+  "playbooks": {
+    "results": {
+      "title": "Since you started",
+      "about": "Measured from your data since day 1 of your playbook.",
+      "titleDay14": "Your first 14 days",
+      "aboutDay14": "What your playbook's 14 days added, measured from your data. Share it from Reports.",
+      "prompts": "Prompts tracked",
+      "fromTo": "{from} → {to}",
+      "pages": "Pages made ready",
+      "agentRuns": "Agent runs",
+      "audits": "Site audits"
+    },
+    "types": {
+      "ecommerce": "Online store",
+      "b2b": "B2B",
+      "b2c": "Consumer service",
+      "app": "App"
+    },
+    "phases": {
+      "setup": {
+        "name": "Setup",
+        "about": "The same in every playbook: the connections and the questions to measure."
+      },
+      "data": {
+        "name": "Data comes in",
+        "about": "AI answers build up for a week. You can start the first wins meanwhile."
+      },
+      "win": {
+        "name": "First wins",
+        "about": "The first real work for your goal. Each step is measured."
+      },
+      "grow": {
+        "name": "Grow and measure",
+        "about": "Make the wins last, then measure the result on day 14."
+      }
+    },
+    "owners": {
+      "manager": "Manager",
+      "content": "Content team",
+      "tech": "Tech team",
+      "auto": "Ansvisor"
+    },
+    "options": {
+      "shelf": {
+        "name": "Get onto AI shopping shelves",
+        "about": "When people ask AI what to buy, it shows a shelf of products. Get your products onto it."
+      },
+      "category": {
+        "name": "Win the category questions",
+        "about": "Be the store AI names when people ask about a category, not one product."
+      },
+      "rival": {
+        "name": "Beat your rival",
+        "about": "Close the gap on the prompts where a competitor is just ahead of you."
+      },
+      "compare": {
+        "name": "Stand out in comparisons",
+        "about": "Be the answer when people ask AI to compare you with others or to name alternatives."
+      },
+      "lists": {
+        "name": "Get onto the \"best\" lists and guides",
+        "about": "AI builds its \"best tools\" answers from lists and guides. Be on them."
+      },
+      "demand": {
+        "name": "Turn AI visits into demos and sign-ups",
+        "about": "Send the people AI brings to your site on to your demo and sign-up pages."
+      },
+      "recommend": {
+        "name": "Be first in recommendation questions",
+        "about": "Be the one AI names first when people ask who to choose."
+      },
+      "trust": {
+        "name": "Strengthen your trust signals",
+        "about": "Make what AI says about you more positive, from the sources it reads."
+      },
+      "consumer_rival": {
+        "name": "Beat your rival",
+        "about": "Close the gap on the prompts where a competitor is just ahead of you."
+      },
+      "best": {
+        "name": "Get onto the \"best app\" lists",
+        "about": "Be on the lists AI reads when people ask for the best app for something."
+      },
+      "features": {
+        "name": "Answer feature questions with your pages",
+        "about": "Have a page AI can quote for each feature people ask about."
+      },
+      "alt": {
+        "name": "Be the alternative to a rival app",
+        "about": "Be the answer when people ask AI for an alternative to a competitor."
+      }
+    },
+    "goals": {
+      "shelf_share": "Goal: your share of AI shopping shelves",
+      "category_visibility": "Goal: your visibility in category questions",
+      "prompts_won": "Goal: prompts you win against your rival",
+      "comparison_visibility": "Goal: your visibility in comparison questions",
+      "lists_present": "Goal: the lists you're on",
+      "ai_lead_rate": "Goal: demo requests from AI visits",
+      "recommend_rank": "Goal: your position in recommendation questions",
+      "positive_share": "Goal: how positively AI mentions you",
+      "feature_visibility": "Goal: your visibility in feature questions",
+      "alternative_visibility": "Goal: your visibility in alternative questions"
+    },
+    "steps": {
+      "topics": {
+        "title": "Track at least 3 topics",
+        "why": "Topics group your prompts by what people ask about, so you see where you lead and where you're missing."
+      },
+      "kpis": {
+        "title": "Set the KPIs you'll be judged by",
+        "why": "Decide what counts as a win before the work starts, so every result is measured against it."
+      },
+      "feed": {
+        "title": "Connect your products",
+        "why": "Shelves, product ideas and the readiness score read your catalog."
+      },
+      "snippet": {
+        "title": "Add the AI traffic snippet to your site",
+        "why": "Measures the visits, and what they lead to, from ChatGPT, Gemini and Perplexity."
+      },
+      "google": {
+        "title": "Connect Search Console and Google Analytics",
+        "why": "Shows which pages earn from search and AI, so your actions are ranked by what they bring."
+      },
+      "hubspot": {
+        "title": "Connect your conversions",
+        "why": "Once you see AI visitors asking for a demo, your actions are ranked by the demand they bring."
+      },
+      "prompts": {
+        "title": "Fill your prompt quota",
+        "why": "The more buying questions you track, the more shelves and openings you see."
+      },
+      "competitors": {
+        "title": "Complete your competitors",
+        "why": "Your goal can't be measured without the brands AI names next to you."
+      },
+      "first_week": {
+        "title": "First full week of answers",
+        "why": "After seven days of answers, trends and comparisons with competitors open up."
+      },
+      "see_shelf": {
+        "title": "See your place on the shelves",
+        "why": "Which shelves you're on, who's on the others and why, on one page."
+      },
+      "shelf_product_pages": {
+        "title": "Rework five product pages for AI",
+        "why": "The products asked about most where you're not on the shelf: title, features, FAQ and product data."
+      },
+      "shelf_feed_gaps": {
+        "title": "Close the gaps in your product feed",
+        "why": "Products missing fields such as GTIN or brand are left off AI shopping shelves."
+      },
+      "shelf_product_post": {
+        "title": "Publish a post with product cards",
+        "why": "A post that answers a buying question, with product cards from your catalog."
+      },
+      "shelf_category_guide": {
+        "title": "Publish a buying guide across your categories",
+        "why": "A guide AI can quote, linking your categories to each other."
+      },
+      "shelf_why_not": {
+        "title": "Act on \"why not you\" for the shelves you're missing",
+        "why": "For each shelf, what the products on it have that yours don't: price, reviews, stock or name."
+      },
+      "shelf_agent": {
+        "title": "Turn on an agent to watch your feed",
+        "why": "Each week it reads your feed and opens tasks for missing fields and price gaps."
+      },
+      "shelf_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your shelf share, AI visits and revenue, side by side with where you started."
+      },
+      "category_pages": {
+        "title": "Rework three category pages for AI",
+        "why": "Start with the categories that get the most AI searches and have stock."
+      },
+      "category_guides": {
+        "title": "Write buying guides for two categories without one",
+        "why": "With no guide of yours, AI quotes a competitor's. Each guide links to its category page."
+      },
+      "category_bridges": {
+        "title": "Link your posts to your category pages",
+        "why": "Posts that get AI traffic but don't link to the pages that sell."
+      },
+      "category_prompts": {
+        "title": "Track new questions from your category pages",
+        "why": "Suggestions from each category page show demand you're not measuring yet."
+      },
+      "category_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in category questions and the revenue AI brings to them."
+      },
+      "rival_close": {
+        "title": "Start with the prompts where you're one place behind",
+        "why": "Read why AI puts your rival first, and the one change for each prompt."
+      },
+      "rival_compare": {
+        "title": "Publish a comparison page with your rival",
+        "why": "When people compare you, AI should have your page to quote, not only theirs."
+      },
+      "rival_sources": {
+        "title": "Get onto the sources AI quotes for your rival",
+        "why": "The comparison and list sites AI cites for your rival but not for you."
+      },
+      "rival_agent": {
+        "title": "Turn on an agent to watch your rival",
+        "why": "A weekly summary of your rival's new pages and the prompts they win."
+      },
+      "rival_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The prompts you've won and the gap that's left."
+      },
+      "compare_pages": {
+        "title": "Write your two most asked comparison pages",
+        "why": "The \"you or them\" questions people ask AI most, answered on your own site."
+      },
+      "compare_alternatives": {
+        "title": "Publish an alternatives page",
+        "why": "AI quotes your competitors' alternatives pages. Have one of your own."
+      },
+      "compare_schema": {
+        "title": "Add structured data to your pricing and feature pages",
+        "why": "So AI reads your prices and features from your site, not from others."
+      },
+      "compare_reviews": {
+        "title": "Update your profiles on review sites",
+        "why": "AI quotes review sites most in comparisons."
+      },
+      "compare_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in comparison questions and the demos AI brings."
+      },
+      "lists_own": {
+        "title": "Write your own \"best tools\" guide",
+        "why": "A fair comparison guide is the kind of page AI quotes most often."
+      },
+      "lists_outreach": {
+        "title": "Reach out to the lists that leave you out",
+        "why": "The lists AI quotes most, and who to ask to be on them."
+      },
+      "lists_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The lists you're on and the visits AI brings."
+      },
+      "demand_bridges": {
+        "title": "Link the pages AI sends people to your demo page",
+        "why": "Most AI visits land on posts and docs that don't lead to your product."
+      },
+      "demand_landing": {
+        "title": "Write a welcome section for AI visitors",
+        "why": "The top of the page AI sends people to should answer their question, then lead on."
+      },
+      "demand_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Demo requests from AI visits, side by side with where you started."
+      },
+      "recommend_pages": {
+        "title": "Rework your three most asked service pages",
+        "why": "Price range, how it works, FAQ and who does it: what AI looks for before it recommends."
+      },
+      "recommend_sources": {
+        "title": "Make your details match across the sources AI reads",
+        "why": "AI reads your address, hours and services from other sites too. Make them agree."
+      },
+      "recommend_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your position in recommendation questions."
+      },
+      "trust_mentions": {
+        "title": "See where negative mentions come from, and answer them",
+        "why": "Most negative sentences in AI answers come from a few sources."
+      },
+      "trust_about": {
+        "title": "Add expertise to your about and team pages",
+        "why": "AI looks for who's behind the service when it answers questions of trust."
+      },
+      "trust_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "How positively AI mentions you."
+      },
+      "consumer_rival_close": {
+        "title": "Start with the prompts where you're one place behind",
+        "why": "Read why AI puts your rival first, and the one change for each prompt."
+      },
+      "consumer_rival_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The prompts you've won and the gap that's left."
+      },
+      "best_posts": {
+        "title": "Write a \"best apps\" post for your topic",
+        "why": "A fair list of the best apps for what yours does, which AI can quote."
+      },
+      "best_store_copy": {
+        "title": "Update your app's feature page with what AI asks about",
+        "why": "Name the features people ask AI about, in their words."
+      },
+      "best_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "The lists you're on and the visits AI brings."
+      },
+      "features_pages": {
+        "title": "Write a page for each of your four most asked features",
+        "why": "Without a page of yours, AI quotes a competitor's help pages."
+      },
+      "features_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in feature questions."
+      },
+      "alt_page": {
+        "title": "Publish an alternatives and comparison page",
+        "why": "AI quotes your competitors' own alternatives pages. Have one of your own."
+      },
+      "alt_measure": {
+        "title": "Measure the result on day 14 and share it",
+        "why": "Your visibility in alternative questions."
+      }
+    },
+    "actions": {
+      "track_topics": "Add topics",
+      "set_kpis": "Set your KPIs",
+      "assign": "Give to a teammate",
+      "connect_store": "Connect your store",
+      "copy_snippet": "Get the snippet",
+      "connect_google": "Connect Google",
+      "connect_hubspot": "Connect HubSpot",
+      "see_integrations": "See other ways",
+      "add_prompts": "Add suggested prompts",
+      "review_first": "Review them first",
+      "add_competitors": "Add suggested competitors",
+      "choose": "Choose",
+      "open_shelf": "Open the shelves",
+      "plan_report": "Plan the report",
+      "open_in_editor": "Open in the Editor",
+      "start_in_editor": "Start in the Editor",
+      "agent": "Let an agent do it",
+      "agent_upgrade": "Agents: upgrade your plan",
+      "list_products": "List the products",
+      "go_to_shelves": "Go to the shelves",
+      "see_links": "See the links",
+      "open_prompts": "Open the prompts",
+      "see_sources": "See the sources",
+      "run_audit": "Run an audit",
+      "see_lists": "See the lists",
+      "see_pages": "See the pages",
+      "see_differences": "See the differences",
+      "open_sources": "Open the sources",
+      "add_prompts_count": "{count, plural, one {Add # suggested prompt} other {Add # suggested prompts}}"
+    },
+    "doneWhen": {
+      "topics": "Ticks itself at {min} topics",
+      "kpis": "Ticks itself once a KPI is saved",
+      "catalog": "Ticks itself once your catalog syncs",
+      "snippet": "Ticks itself at the first AI visit",
+      "google": "Ticks itself once both are connected",
+      "hubspot": "Ticks itself once HubSpot is connected",
+      "prompts_quota": "Ticks itself once {share}% of your prompts are in use",
+      "competitors": "Ticks itself at {min} competitors",
+      "data_days": "Ticks itself on day {days}",
+      "opened": "Ticks itself once you open the page",
+      "drafts": "Ticks itself when {min, plural, one {the page is} other {# pages are}} ready or published",
+      "audit": "Ticks itself once an audit finishes",
+      "agent_run": "Ticks itself at the agent's first run",
+      "prompts_added": "Ticks itself at {min} new prompts",
+      "day": "Ticks itself when you open the report on day {day}"
+    },
+    "progress": {
+      "topics": "{value} of {target} topics",
+      "prompts_quota": "{value} of {target} prompts",
+      "competitors": "{value} of {target} competitors",
+      "data_days": "Day {value} of {target}",
+      "drafts": "{value} of {target} pages ready",
+      "prompts_added": "{value} of {target} new prompts"
+    },
+    "reasons": {
+      "shelf": "{share}% of the AI searches behind your prompts are people choosing what to buy.",
+      "category": "{share}% of the AI searches behind your prompts are people learning before they buy.",
+      "rival": "{share}% of the AI searches behind your prompts compare brands.",
+      "compare": "{share}% of the AI searches behind your prompts compare tools or ask for alternatives.",
+      "lists": "{share}% of the AI searches behind your prompts ask for the best options.",
+      "demand": "{share}% of the AI searches behind your prompts are people learning: visits to turn into demand.",
+      "recommend": "{share}% of the AI searches behind your prompts ask who to choose.",
+      "trust": "{share}% of the AI searches behind your prompts ask for reviews.",
+      "consumer_rival": "{share}% of the AI searches behind your prompts compare brands.",
+      "best": "{share}% of the AI searches behind your prompts ask for the best apps.",
+      "features": "{share}% of the AI searches behind your prompts ask how things work.",
+      "alt": "{share}% of the AI searches behind your prompts compare apps or ask for alternatives.",
+      "default": "Our pick to start with. Once your prompts' search data is in, we recommend from it."
+    },
+    "page": {
+      "subtitle": "Your 14-day road map. Each step ticks itself from your data.",
+      "eyebrow": "Playbook · {type}",
+      "eyebrowBrand": "Playbook · {type} · {brand}",
+      "day": "Day {day} of 14",
+      "chooseTitle": "A 14-day road map for {brand}",
+      "chooseTitleNoBrand": "Your 14-day road map",
+      "chooseAbout": "The first two phases are the same for every goal: setup, then a week of data. After that, the steps follow your goal. We recommend one from your data. You can change it any time, and the steps you've done are kept.",
+      "recommended": "Recommended",
+      "alternative": "Alternative",
+      "startWith": "Start with this goal",
+      "managersStart": "An admin or manager starts the playbook. Below: the steps of the recommended goal, as your data has them.",
+      "previewBelow": "Below: the steps of the recommended goal, as your data has them. Setup steps you finish now count once you start.",
+      "changeGoal": "Change goal",
+      "keptHint": "The steps you've done are kept.",
+      "goalChanged": "Goal changed. The steps you've done are kept.",
+      "changeFailed": "The goal couldn't be changed. Try again.",
+      "recommendedBecause": "We recommend \"{goal}\":",
+      "started": "Playbook started",
+      "startFailed": "The playbook couldn't be started. Try again.",
+      "doneCount": "{complete} of {total} steps done",
+      "next": "Next step · {owner}",
+      "goToNext": "Go to the next step",
+      "allDone": "Every step is done. Your day-14 report is ready to plan.",
+      "phase": "{n} · {name}",
+      "phaseShort": "Phase {n}",
+      "phaseDone": "Done",
+      "phaseCount": "{complete} of {total} done",
+      "showDone": "Show {count, plural, one {# completed step} other {# completed steps}}",
+      "hideDone": "Hide completed steps",
+      "minutes": "~{count} min",
+      "hours": "~{count, plural, one {# hour} other {# hours}}",
+      "waiting": "Waiting for data",
+      "later": "After the first wins",
+      "laterHint": "Its turn comes after the first wins, but you can start it now.",
+      "skipped": "Skipped",
+      "doneLabel": "Done",
+      "skip": "Skip for now",
+      "skipHint": "Counts as complete. You can bring it back.",
+      "unskip": "Bring back",
+      "skipFailed": "The step couldn't be changed. Try again.",
+      "loadFailed": "The playbook couldn't be read.",
+      "retry": "Try again",
+      "noBrand": "Choose a brand to see its playbook.",
+      "unassigned": "No one",
+      "assigneeLabel": "Who does this step",
+      "assignedTo": "Assigned to {name}",
+      "unassignDone": "No one has this step now",
+      "assignFailed": "Couldn’t assign the step. Try again.",
+      "promptsAdded": "{count, plural, one {# prompt added} other {# prompts added}}",
+      "promptsAddFailed": "Couldn’t add the prompts. Try again.",
+      "promptsNoneLeft": "These suggestions were already added or dismissed.",
+      "connectAbout": "Connect here. The step ticks itself once the connection is in."
+    }
   }
 }

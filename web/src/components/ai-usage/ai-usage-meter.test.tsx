@@ -21,6 +21,7 @@ vi.mock('@/config/plans', async (importOriginal) => ({
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => env.pathname }));
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   useRouter: () => ({ refresh: () => {} }),
   Link: ({
     href,

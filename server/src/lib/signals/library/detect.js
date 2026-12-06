@@ -37,6 +37,7 @@ import { ownDomainMatcher } from '../../response-parser.js';
 import { mergedCompetitorDomains } from '../../competitor-aliases.js';
 import { readSourceRules, sourceAllowed } from '../../content-rules.js';
 import { readPaidWatch } from '../../ads/paid-watch.js';
+import { EARNABLE_ROLES, readSiteRoles } from '../source-roles.js';
 
 const { library: t } = resolve();
 const DAY_MS = 86_400_000;
@@ -187,6 +188,44 @@ async function trackedCompetitors(ctx) {
 }
 
 /**
+ * What a source signal is about, beyond the site's name (00580): its most
+ * cited pages and the prompts whose answers cite it most, in the window.
+ * Best effort: without them the signal still names its site.
+ */
+async function attachSourcePages(ctx, candidates) {
+  if (!candidates.length) return;
+  let read;
+  let texts;
+  try {
+    [read, texts] = await Promise.all([
+      rpc('ae_source_pages', {
+        p_brand_id: ctx.brandId,
+        p_from: new Date(ctx.now.getTime() - t.windowDays * DAY_MS).toISOString(),
+        p_domains: [...new Set(candidates.map((x) => x.payload.domain))],
+      }),
+      ctx.promptTexts(),
+    ]);
+  } catch (err) {
+    logger.warn({ err, brandId: ctx.brandId }, '[signals] source pages not read');
+    return;
+  }
+  for (const candidate of candidates) {
+    const entry = read?.[candidate.payload.domain];
+    if (!entry) continue;
+    candidate.payload.exampleUrls = (entry.pages ?? [])
+      .filter((page) => typeof page?.url === 'string')
+      .map((page) => ({ url: page.url, answers: Number(page.answers) || 0 }));
+    candidate.payload.examplePrompts = (entry.prompts ?? [])
+      .filter((prompt) => texts.has(prompt?.id))
+      .map((prompt) => ({
+        id: prompt.id,
+        text: texts.get(prompt.id),
+        answers: Number(prompt.answers) || 0,
+      }));
+  }
+}
+
+/**
  * Lazily-loaded, memoised reads shared between families, so the prompt
  * summary two families need is fetched once.
  */
@@ -211,6 +250,16 @@ function context(brandId, now, sources) {
     week,
     prompts: () => once('prompts', () => rpc('ae_prompt_stats', week)),
     dimensions: () => once('dimensions', () => rpc('ae_dimension_stats', week)),
+    organizationId: () =>
+      once('organizationId', async () => {
+        const { data, error } = await supabaseAdmin
+          .from('brands')
+          .select('organization_id')
+          .eq('id', brandId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        return data?.organization_id ?? null;
+      }),
     // The brand's tracked competitors: one deleted, or merged into another
     // (00543), is out of the table, and its past rollup rows raise nothing.
     liveCompetitorIds: () =>
@@ -614,28 +663,50 @@ const FAMILIES = [
           ).map((row) => row.domain)
         : [];
       const permitted = sourceAllowed(rules, own);
-      const found = [];
+      const classified = [];
       for (const d of domains) {
         if (isCompetitor(d.domain) || !permitted(d.domain)) continue;
         const kind = c.classifySource(d, t);
-        if (!kind) continue;
-        found.push(
-          single(
-            kind,
-            d.domain,
-            'sources',
-            { id: d.domain, label: d.domain },
-            AI,
-            {
-              current: d.results,
-              previous: d.with_brand,
-              change: d.competitor_only,
-            },
-            { domain: d.domain, prompts: d.prompts, results: d.results },
-          ),
-        );
+        if (kind) classified.push({ d, kind });
       }
-      return cap(found, (x) => x.currentValue ?? 0);
+      // Only a site the brand can earn a place on raises one: a store, a
+      // retailer or a marketplace is a commercial deal, not content work
+      // (00579). One it had raised before is withdrawn, not resolved: nothing
+      // was solved. A site not read yet, or one the model doesn't know,
+      // raises nothing new and keeps what it had open.
+      const roles = classified.length
+        ? await readSiteRoles({
+            orgId: await ctx.organizationId(),
+            sites: classified.map(({ d }) => d.domain),
+          })
+        : new Map();
+      const found = [];
+      const held = [];
+      for (const { d, kind } of classified) {
+        const role = roles.get(d.domain) ?? 'unknown';
+        const candidate = single(
+          kind,
+          d.domain,
+          'sources',
+          { id: d.domain, label: d.domain },
+          AI,
+          {
+            current: d.results,
+            previous: d.with_brand,
+            change: d.competitor_only,
+          },
+          { domain: d.domain, prompts: d.prompts, results: d.results, role },
+        );
+        if (EARNABLE_ROLES.has(role)) found.push(candidate);
+        else if (role === 'commerce') held.push({ ...candidate, withdraw: true });
+        else held.push({ ...candidate, overflow: true });
+      }
+      const capped = cap(found, (x) => x.currentValue ?? 0);
+      await attachSourcePages(
+        ctx,
+        capped.filter((x) => !x.overflow),
+      );
+      return [...capped, ...held];
     },
   },
 
@@ -1200,22 +1271,28 @@ export class DataNotWhole extends Error {}
  * Run every family the brand has the data for.
  *
  * `overflow` holds findings still detected but past their kind's cap. They
- * are not written as new signals; they keep open ones open.
+ * are not written as new signals; they keep open ones open. `withdrawn`
+ * holds findings that should never have been raised (a store's site, for
+ * the source signals): their open signals are withdrawn.
  *
- * @returns {Promise<{ candidates: object[], overflow: object[], unreadKinds: Set<string> }>}
+ * @returns {Promise<{ candidates: object[], overflow: object[], withdrawn: object[], unreadKinds: Set<string> }>}
  */
 export async function libraryCandidates(brandId, { now = new Date(), sources } = {}) {
   const available = sources ?? (await resolveBrandSources(brandId));
   const ctx = context(brandId, now, available);
   const candidates = [];
   const overflow = [];
+  const withdrawn = [];
   const unreadKinds = new Set();
 
   for (const family of FAMILIES) {
     if (!family.requires.every((s) => available.has(s))) continue;
     try {
       for (const found of await family.run(ctx)) {
-        if (found.overflow) {
+        if (found.withdraw) {
+          const { withdraw: _, ...candidate } = found;
+          withdrawn.push(candidate);
+        } else if (found.overflow) {
           const { overflow: _, ...candidate } = found;
           overflow.push(candidate);
         } else {
@@ -1235,7 +1312,7 @@ export async function libraryCandidates(brandId, { now = new Date(), sources } =
       }
     }
   }
-  return { candidates, overflow, unreadKinds };
+  return { candidates, overflow, withdrawn, unreadKinds };
 }
 
 export { FAMILIES as LIBRARY_FAMILIES };

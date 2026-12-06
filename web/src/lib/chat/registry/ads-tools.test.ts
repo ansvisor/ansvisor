@@ -29,6 +29,14 @@ vi.mock('@/lib/subscription-guard', () => ({ assertWritable: vi.fn() }));
 vi.mock('@/lib/session-role', () => ({ isManager: () => isManager() }));
 const fetchMock = vi.fn();
 vi.stubGlobal('fetch', fetchMock);
+// ChatGPT Ads only, as at launch (lib/ads/channels.ts); the paid overlap's tests turn Google on.
+const live = vi.hoisted(() => ({ google: false }));
+vi.mock('@/lib/ads/channels', async (original) => ({
+  ...(await original<typeof import('@/lib/ads/channels')>()),
+  get GOOGLE_ADS_LIVE() {
+    return live.google;
+  },
+}));
 
 const { ADS_READS, ADS_WRITES } = await import('./ads-tools');
 const { getAdsOpportunitiesFor, getAdsPaidOverlapFor } = await import('@/lib/mcp/ads-reads');
@@ -54,7 +62,10 @@ beforeEach(() => {
   data.brandAllowed.mockReset().mockResolvedValue(true);
   isManager.mockReset().mockResolvedValue(true);
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  live.google = false;
+});
 
 describe("Ads' rows", () => {
   it('are a read and a write inside Ansvisor, never an EXECUTE, offered only with Ads on', async () => {
@@ -64,12 +75,24 @@ describe("Ads' rows", () => {
       ['get_ads_paid_overlap', 'read', null, null],
       ['save_ad_drafts', 'write', null, { feature: 'ads_read' }],
     ]);
+    live.google = true;
     for (const t of rows) {
       vi.stubEnv('ADS_ENABLED', '');
       expect(await t.offerIn!({ agentRunId: null }), t.name).toBe(false);
       vi.stubEnv('ADS_ENABLED', 'true');
       expect(await t.offerIn!({ agentRunId: null }), t.name).toBe(true);
     }
+  });
+
+  it('offers no paid overlap (Google spend) while Google Ads isn’t live, Ads on or not', async () => {
+    const offered = async () =>
+      Promise.all(
+        [...ADS_READS, ...ADS_WRITES].map(async (t) =>
+          (await t.offerIn!({ agentRunId: null })) ? t.name : null,
+        ),
+      ).then((names) => names.filter(Boolean));
+    vi.stubEnv('ADS_ENABLED', 'true');
+    expect(await offered()).toEqual(['get_ads_opportunities', 'save_ad_drafts']);
   });
 });
 
@@ -154,6 +177,19 @@ describe('get_ads_paid_overlap', () => {
     paidMeasured: spend !== null,
     bar: { earned: 1, earnedPaid: 2, paidOnly: 1, neither: 0 },
     spend,
+  });
+
+  beforeEach(() => {
+    live.google = true;
+  });
+
+  it('reads nothing and says Google Ads comes later while it isn’t live', async () => {
+    live.google = false;
+    const read = await getAdsPaidOverlapFor(auth, { brandId: BRAND });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(read).toMatchObject({ period: '30d', measured: false });
+    expect(read).toHaveProperty('note', expect.stringContaining('ChatGPT Ads only'));
+    expect(read).not.toHaveProperty('spend');
   });
 
   it('says spend is not measured, with no number, until a Google account is read', async () => {
@@ -334,7 +370,17 @@ describe('save_ad_drafts', () => {
     const chatgpt = { channel: 'chatgpt', headlines: ['A', 'B'], descriptions: ['C'] };
     const input = { brand_id: BRAND, prompt_id: BRAND, drafts: [chatgpt] };
     expect(tool.inputSchema.safeParse(input).success).toBe(false);
-    const google = { ...chatgpt, channel: 'google' };
-    expect(tool.inputSchema.safeParse({ ...input, drafts: [google] }).success).toBe(true);
+    const one = { ...chatgpt, headlines: ['A'] };
+    expect(tool.inputSchema.safeParse({ ...input, drafts: [one] }).success).toBe(true);
+  });
+
+  it('takes ChatGPT drafts only while Google Ads isn’t live: no Google or Microsoft draft', () => {
+    const tool = ADS_WRITES[0];
+    const input = { brand_id: BRAND, prompt_id: BRAND };
+    for (const channel of ['google', 'microsoft']) {
+      const drafts = [{ channel, headlines: ['A'], descriptions: ['B'] }];
+      expect(tool.inputSchema.safeParse({ ...input, drafts }).success, channel).toBe(false);
+    }
+    expect(tool.description).toContain('(chatgpt only)');
   });
 });

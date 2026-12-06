@@ -51,6 +51,7 @@ vi.mock('@/lib/actions/team', () => ({ listBrandMembers: vi.fn(async () => []) }
 vi.mock('@/lib/actions/action-center', () => ({ assignAction: vi.fn() }));
 const push = vi.fn();
 vi.mock('@/i18n/navigation', () => ({
+  usePathname: () => '/dashboard/content',
   Link: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...props}>
       {children}

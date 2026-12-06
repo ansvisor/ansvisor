@@ -5,14 +5,15 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
+import { AUTH_FIELD, passwordStrength, type AuthSubmitState } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { siteConfig } from '@/config/site';
 import { track } from '@/lib/analytics';
 import { stripInviteParams } from '@/lib/analytics-privacy';
@@ -20,11 +21,17 @@ import { cn } from '@/lib/utils';
 
 /**
  * The sign-up form, top to bottom (the approved mockup, 2026-11-30): Google
- * and GitHub, "or", the e-mail form with Create account last, then the
- * terms. The language is picked with the page's language button
+ * and GitHub, "or", the e-mail form with Create account last, "No credit card
+ * needed to start" while the free trial starts without one (2026-12-04), then
+ * the terms. The language is picked with the page's language button
  * (AuthShell), no longer in the form.
  */
-export function SignUpForm() {
+export function SignUpForm({
+  noCardNeeded = false,
+}: {
+  /** The free trial starts without a card here (cloud, NO_CARD_TRIAL on). */
+  noCardNeeded?: boolean;
+}) {
   const t = useTranslations('auth');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -35,7 +42,9 @@ export function SignUpForm() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState(invitedEmail);
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, setState] = useState<AuthSubmitState>('idle');
+  const isLoading = state !== 'idle';
+  const strength = passwordStrength(password);
 
   useEffect(() => {
     const clean = stripInviteParams(window.location.href);
@@ -50,7 +59,7 @@ export function SignUpForm() {
       return;
     }
 
-    setIsLoading(true);
+    setState('loading');
     const supabase = createClient();
 
     const { error } = await supabase.auth.signUp({
@@ -65,11 +74,12 @@ export function SignUpForm() {
 
     if (error) {
       toast.error(t('errors.generic'));
-      setIsLoading(false);
+      setState('idle');
       return;
     }
 
     track('signup_completed', { source: 'email' });
+    setState('done');
 
     toast.success(t('verificationEmailSent'));
     const nextQuery = nextPath ? `&next=${encodeURIComponent(nextPath)}` : '';
@@ -93,7 +103,7 @@ export function SignUpForm() {
             required
             autoComplete="name"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
@@ -115,7 +125,7 @@ export function SignUpForm() {
             autoComplete="email"
             aria-describedby="email-hint"
             disabled={isLoading || Boolean(invitedEmail)}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
@@ -129,8 +139,27 @@ export function SignUpForm() {
             required
             autoComplete="new-password"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
+          {/* A hint only: the 8-character rule below is the one enforced. */}
+          <div
+            role="meter"
+            aria-label={t('passwordStrength')}
+            aria-valuemin={0}
+            aria-valuemax={4}
+            aria-valuenow={strength}
+            className="flex gap-1 pt-0.5"
+          >
+            {[1, 2, 3, 4].map((bar) => (
+              <span
+                key={bar}
+                className={cn(
+                  'h-[3px] flex-1 rounded-full transition-colors duration-200',
+                  bar > strength ? 'bg-border' : strength === 4 ? 'bg-gold' : 'bg-foreground',
+                )}
+              />
+            ))}
+          </div>
           <p
             className={cn(
               'flex items-center gap-2 text-sm transition-colors',
@@ -147,20 +176,26 @@ export function SignUpForm() {
           </p>
         </div>
 
-        <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t('signingUp')}
-            </>
-          ) : (
-            <>
-              {t('createAccount')}
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </Button>
+        <AuthSubmitButton
+          state={state}
+          filled={Boolean(fullName && email && password)}
+          loadingLabel={t('signingUp')}
+          doneLabel={t('accountCreated')}
+        >
+          {t('createAccount')}
+          <ArrowRight className="h-4 w-4" />
+        </AuthSubmitButton>
       </form>
+
+      {noCardNeeded && (
+        <p
+          data-slot="no-card-needed"
+          className="flex items-center justify-center gap-1.5 text-[13px] font-medium"
+        >
+          <Check className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden />
+          {t('noCardNeeded')}
+        </p>
+      )}
 
       <p className="text-balance text-center text-[13px] text-muted-foreground">
         {t('termsAgreement')}{' '}

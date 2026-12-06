@@ -566,7 +566,7 @@ describe('Sidebar', () => {
   // Ads (ADS-01), in development: only with ADS_ENABLED on, as the layout
   // hands it down; there, an item like the others, with an outlined New pill.
   describe('Ads', () => {
-    const render = (adsOn: boolean | null, hidden: string[] = []) =>
+    const render = (adsOn: boolean | null, hidden: string[] = [], earlyAccess = false) =>
       act(async () => {
         const sidebar = (
           <MenuAccessProvider hidden={hidden} canManageMenus={false}>
@@ -575,7 +575,13 @@ describe('Sidebar', () => {
         );
         root.render(
           <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-            {adsOn === null ? sidebar : <AdsProvider enabled={adsOn}>{sidebar}</AdsProvider>}
+            {adsOn === null ? (
+              sidebar
+            ) : (
+              <AdsProvider enabled={adsOn} earlyAccess={earlyAccess}>
+                {sidebar}
+              </AdsProvider>
+            )}
           </NextIntlClientProvider>,
         );
       });
@@ -601,6 +607,21 @@ describe('Sidebar', () => {
         a.getAttribute('href'),
       );
       expect(items.indexOf('/dashboard/ads')).toBe(items.indexOf('/dashboard/mentions') + 1);
+    });
+
+    it('stays on the menu with Ads off on the cloud, marked Early access (owner, 2026-12-05)', async () => {
+      await render(false, [], true);
+      const ads = link('/dashboard/ads');
+      expect(ads?.textContent).toBe('AdsEarly access');
+      expect(ads?.querySelector('[data-slot="new-pill"]')?.textContent).toBe('Early access');
+      // Hidden by the viewer's menu, it goes as with Ads on.
+      await render(false, ['ads'], true);
+      expect(link('/dashboard/ads')).toBeNull();
+    });
+
+    it('says New, not Early access, once Ads is on', async () => {
+      await render(true, [], true);
+      expect(link('/dashboard/ads')?.textContent).toBe('AdsNew');
     });
 
     it('is the current page on its page', async () => {
@@ -829,6 +850,13 @@ describe('Sidebar', () => {
       const title = container.querySelector('[data-nav-group="Analytics"]')!;
       expect(title.tagName).toBe('DIV');
       expect(title.textContent).toBe('Analytics');
+      // Under each title, a quieter line says what the group helps a team do.
+      expect(container.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
+        'Track · measure · discover',
+      );
+      expect(container.querySelector('[data-nav-group-hint="Execution"]')?.textContent).toBe(
+        'Act · improve · win',
+      );
       // No chevron, nothing to press.
       expect(title.querySelector('svg')).toBeNull();
       expect(container.querySelector('button[data-nav-group]')).toBeNull();

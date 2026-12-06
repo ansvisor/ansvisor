@@ -827,6 +827,22 @@ describe('the header’s buttons (the redesign’s header)', () => {
 });
 
 describe('the competitor card’s name and score', () => {
+  it('holds each card’s place while the scores load, and says "No data" only once they came back empty', async () => {
+    const tracking = await import('@/lib/actions/tracking');
+    let answer!: (value: unknown) => void;
+    vi.mocked(tracking.getCompetitorComparison).mockImplementationOnce(
+      () => new Promise((resolve) => (answer = resolve)) as never,
+    );
+    await render(false);
+    expect(container.querySelector('[data-slot="competitor-grid-loading"]')).not.toBeNull();
+    expect(container.querySelector('[data-slot="card-score"]')).toBeNull();
+    expect(container.textContent).not.toContain('No data');
+
+    await act(async () => answer({ brands: [], providerRows: [] }));
+    expect(container.querySelector('[data-slot="competitor-grid-loading"]')).toBeNull();
+    expect(container.querySelector('[data-slot="card-score"]')!.textContent).toBe('No data');
+  });
+
   it('end a long name and domain in an ellipsis, with the full text on hover, and never shrink the score', async () => {
     const tracking = await import('@/lib/actions/tracking');
     const name = 'An Extraordinarily Long Competitor Name That Never Ends';

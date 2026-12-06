@@ -75,6 +75,8 @@ const openUpgrade = vi.fn();
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // The topics step reads the plan's room too, for its tips.
+  promptActions.getPromptCapacity.mockResolvedValue({ maxPrompts: 50, used: 0 });
   brandActions.createBrand.mockResolvedValue({
     brand: { id: 'b1', name: 'Acme', domains: [{ domain: 'acme.com', isPrimary: true }] },
   });

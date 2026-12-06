@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { forgetMessages } from '../i18n.js';
@@ -288,10 +287,7 @@ describe('the Pulse in the reader’s language (LOC-008)', () => {
   });
 
   it('writes the words and numbers in German, English where German has no text', () => {
-    const file = path.resolve(
-      path.dirname(fileURLToPath(import.meta.url)),
-      '../../../messages/de.json',
-    );
+    const file = path.join(process.env.ANSVISOR_TEST_MESSAGES_DIR, 'de.json');
     fs.writeFileSync(
       file,
       JSON.stringify({

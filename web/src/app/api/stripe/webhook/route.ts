@@ -9,6 +9,7 @@ import { hideDemoBrandAfterPurchase } from '@/lib/demo/hide-after-purchase';
 import { handleAddOnEvent } from '@/lib/billing/add-on-webhook';
 import { syncAddOns } from '@/lib/billing/add-on-sync';
 import { handleTrialWillEnd } from '@/lib/billing/trial-ending';
+import { ADD_CARD_METADATA_KEY, finishAddCard } from '@/lib/billing/no-card-add-card';
 import { applyTrialFirstMonthOffer } from '@/lib/billing/trial-offer';
 import { sendBillingEvent } from '@/lib/billing/trial-events';
 import type Stripe from 'stripe';
@@ -56,6 +57,14 @@ export async function POST(req: NextRequest) {
     switch (event.type) {
       case 'checkout.session.completed': {
         const session = event.data.object as Stripe.Checkout.Session;
+        // A card added to a free trial that started without one (setup mode):
+        // it becomes the trial's, if the return page hasn't made it so yet.
+        if (session.mode === 'setup') {
+          if (session.metadata?.[ADD_CARD_METADATA_KEY] === 'true') {
+            await finishAddCard(session.id);
+          }
+          break;
+        }
         const customerId =
           typeof session.customer === 'string' ? session.customer : session.customer?.id;
         const subscriptionId =
@@ -152,6 +161,9 @@ export async function POST(req: NextRequest) {
           // Skipped when Stripe gives no period end, rather than cleared.
           const endsAt = periodEndIso(subscription);
           if (endsAt) updates.subscription_ends_at = endsAt;
+          // A free trial without a card (00582) keeps its smaller limits only
+          // while it trials: paid on a saved card at its end, they lift.
+          if (subscription.status !== 'trialing') updates.trial_without_card = false;
 
           // Update plan if metadata has plan_id
           const newPlanId = subscription.metadata.plan_id;
@@ -280,7 +292,10 @@ export async function POST(req: NextRequest) {
         const customerId =
           typeof invoice.customer === 'string' ? invoice.customer : invoice.customer?.id;
 
-        if (customerId) {
+        // A $0 invoice (a trial's first, 00582) proves no payment: it left a
+        // trial without a card reading active. Its status comes from
+        // customer.subscription.updated instead.
+        if (customerId && invoice.amount_paid !== 0) {
           await supabaseAdmin
             .from('organizations')
             .update({ subscription_status: 'active' })

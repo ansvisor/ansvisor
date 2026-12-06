@@ -1,0 +1,181 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+/**
+ * One answer a day (answered-today.js): on the cloud, a run asks only the
+ * prompt × engine × location pairs not answered yet today, whatever started
+ * it, so a second run the same day costs nothing it already paid for.
+ */
+
+const db = vi.hoisted(() => ({ rpc: [], answeredAt: null }));
+
+vi.mock('../config/supabase.js', () => {
+  const answer = (table, ops) => {
+    const did = (op) => ops.includes(op);
+    switch (table) {
+      case 'brands':
+        return {
+          data: { id: 'b1', name: 'Acme', organization_id: 'o1', shopping_mode_enabled: false },
+        };
+      case 'brand_domains':
+        return { data: [{ domain: 'acme.example' }] };
+      case 'prompt_sets':
+        return { data: [{ id: 's1' }] };
+      case 'prompts':
+        return {
+          data: [
+            { id: 'p1', text: 'best x', platforms: ['chatgpt-web'] },
+            { id: 'p2', text: 'cheap x', platforms: ['chatgpt-web'] },
+          ],
+          error: null,
+        };
+      case 'tracking_runs':
+        if (did('insert')) return { data: { id: 'r1', started_at: db.answeredAt }, error: null };
+        if (did('not')) return { data: [{ id: 'yesterday' }], error: null };
+        return { error: null };
+      case 'organizations':
+        return { data: { plan: 'growth', plan_overrides: null, add_on_slots: {} }, error: null };
+      case 'prompt_results':
+        return { data: { id: 'result-1', created_at: db.answeredAt }, error: null };
+      default:
+        return { data: null, error: null };
+    }
+  };
+  return {
+    default: {
+      rpc: async (fn, args) => {
+        db.rpc.push([fn, args.p_day_from ?? null, args.p_day_to ?? null]);
+        return { error: null };
+      },
+      from: (table) => {
+        const ops = [];
+        const chain = new Proxy(
+          {},
+          {
+            get: (_target, prop) => {
+              if (prop === 'then')
+                return (resolve, reject) =>
+                  Promise.resolve(answer(table, ops)).then(resolve, reject);
+              if (prop === 'single' || prop === 'maybeSingle')
+                return async () => answer(table, ops);
+              return () => {
+                ops.push(prop);
+                return chain;
+              };
+            },
+          },
+        );
+        return chain;
+      },
+    },
+  };
+});
+
+let taskIds = 0;
+vi.mock('../lib/cloro-scraper.js', () => ({
+  UNAVAILABLE_PLATFORMS: ['grok-web', 'copilot-web', 'perplexity-web'],
+  submitPromptTask: vi.fn(async ({ scraperId, legacy = false }) => ({
+    taskId: `t${++taskIds}`,
+    scraperId,
+    legacy,
+  })),
+  isLegacyChatgptTask: vi.fn(() => false),
+  pollScraperResult: vi.fn(async () => ({
+    text: 'Acme makes the best x.',
+    citations: [{ url: 'https://acme.example/x', title: 'x' }],
+    model: 'gpt',
+    shopping_cards: [],
+    inline_products: [],
+    search_queries: [],
+  })),
+}));
+vi.mock('../lib/cloro-countries.js', () => ({
+  loadSupportedCountries: async () => new Map(),
+  supportedLocations: (locations) => locations,
+}));
+const settleTrackingRun = vi.hoisted(() => vi.fn());
+vi.mock('../lib/run-settlement.js', () => ({ settleTrackingRun }));
+vi.mock('../lib/ai-tracker.js', () => ({
+  runPrompt: vi.fn(),
+  analyzeSentimentAI: vi.fn(async () => ({ sentiment: 'positive', confidence: 1 })),
+}));
+vi.mock('../lib/cloro-result-handler.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  persistShoppingCards: vi.fn(async () => 0),
+}));
+vi.mock('../lib/opportunity-generator.js', () => ({ generateContentOpportunities: vi.fn() }));
+vi.mock('../lib/prompt-clusters.js', () => ({ refreshPromptClusters: vi.fn() }));
+vi.mock('../lib/site-pages.js', () => ({ refreshSitePages: vi.fn() }));
+vi.mock('../lib/target-url-stats.js', () => ({ updateTargetUrlStats: vi.fn() }));
+vi.mock('../lib/citation-rows.js', () => ({ persistCitationRows: vi.fn() }));
+
+const cloud = vi.hoisted(() => ({ on: true }));
+vi.mock('../config/plans.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  isCloud: () => cloud.on,
+}));
+const answeredToday = vi.hoisted(() => ({ keys: new Set(), fail: false }));
+vi.mock('../lib/answered-today.js', async (importOriginal) => ({
+  ...(await importOriginal()),
+  answeredTodayKeys: vi.fn(async () => {
+    if (answeredToday.fail) throw new Error('timeout');
+    return answeredToday.keys;
+  }),
+}));
+
+const { processTrackingJob } = await import('./tracking-worker.js');
+const { submitPromptTask } = await import('../lib/cloro-scraper.js');
+const { answerKey } = await import('../lib/answered-today.js');
+const { resetOutOfRunRollups } = await import('../lib/out-of-run-rollups.js');
+
+beforeEach(() => {
+  vi.stubEnv('CLORO_WEBHOOK_URL', '');
+  taskIds = 0;
+  db.rpc = [];
+  db.answeredAt = new Date().toISOString();
+  cloud.on = true;
+  answeredToday.keys = new Set();
+  answeredToday.fail = false;
+  vi.mocked(submitPromptTask).mockClear();
+  resetOutOfRunRollups();
+  settleTrackingRun.mockReset().mockResolvedValue({ stamped: true, lateStamp: null });
+});
+
+afterEach(() => {
+  resetOutOfRunRollups();
+  vi.unstubAllEnvs();
+});
+
+const asked = () => vi.mocked(submitPromptTask).mock.calls.map(([t]) => t.promptId);
+const run = (opts) =>
+  processTrackingJob({ brandId: 'b1', source: 'manual', job: { progress() {} }, ...opts });
+
+describe('one answer a day', () => {
+  it('asks only the prompts not answered today on a run of the whole brand', async () => {
+    answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
+    await run({});
+    expect(asked()).toEqual(['p2']);
+  });
+
+  it('asks nothing when every prompt was answered today', async () => {
+    answeredToday.keys = new Set([
+      answerKey({ promptId: 'p1', platform: 'chatgpt-web' }),
+      answerKey({ promptId: 'p2', platform: 'chatgpt-web' }),
+    ]);
+    const result = await run({ promptIds: ['p1', 'p2'] });
+    expect(asked()).toEqual([]);
+    expect(result.resultCount ?? 0).toBe(0);
+  });
+
+  it('asks everything when today’s answers can’t be read, as tracking must go on', async () => {
+    answeredToday.fail = true;
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+
+  it('skips nothing when self-hosted, where the provider bill is the install’s own', async () => {
+    cloud.on = false;
+    answeredToday.keys = new Set([answerKey({ promptId: 'p1', platform: 'chatgpt-web' })]);
+    await run({});
+    expect(asked().sort()).toEqual(['p1', 'p2']);
+  });
+});

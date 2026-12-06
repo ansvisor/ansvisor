@@ -155,15 +155,19 @@ const OPEN_ROUTES: Record<string, string> = {
     'an app redeems a code or refreshes its tokens; the MCP calls check the plan (oauthMcpAccess)',
   'oauth/revoke:POST': 'an app ends its own connection: takes back access',
   'settings/ai-providers:DELETE': 'removing a key takes back access',
+  'stripe/add-card:POST': 'billing: starting the plan from a trial without a card',
   'stripe/checkout:POST': 'billing: choosing a plan',
   'stripe/portal:POST': 'billing: the payment method',
   'stripe/promo-code:POST': 'billing: checking a promo code',
   'stripe/subscription:PATCH': 'billing: changing the plan',
   'stripe/subscription:DELETE': 'billing: canceling the plan',
+  'stripe/trial:POST': 'billing: starting the free trial without a card',
   'stripe/webhook:POST': "Stripe's own calls",
   'traffic/read:POST': 'reads only',
   'visibility/read:POST': 'reads only',
   'prompts/read:POST': 'reads only (Tracked Prompts: the table and its volumes)',
+  'content/drafts/[id]/export-images:POST':
+    "reads only: a draft's public images for its export, nothing stored or charged",
   // Settings › Connected apps (MCP over OAuth, #2141): Disconnect ends one of
   // the person's own connections.
   'oauth/connections/[id]:DELETE': 'disconnecting an app takes back access',

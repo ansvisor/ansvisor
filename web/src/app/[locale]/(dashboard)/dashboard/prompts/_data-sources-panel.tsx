@@ -274,8 +274,11 @@ export function DataSourcesPanel({
   return (
     // Owner (30 Nov 2026): tighter and tidier. The pitch is at most two lines
     // and the privacy line one, in every language; the close button has its
-    // own gutter instead of sitting on the last card's corner.
-    <div className="relative rounded-lg border bg-muted/20 p-4 pe-12">
+    // own gutter instead of sitting on the last card's corner. Its layout
+    // follows its own width, not the window's (owner, 5 Dec 2026): with Chat's
+    // panel open the page is narrower, and the window-wide columns squeezed
+    // the cards to a word a line.
+    <div className="@container relative rounded-lg border bg-muted/20 p-4 pe-12">
       <button
         type="button"
         onClick={dismiss}
@@ -285,7 +288,7 @@ export function DataSourcesPanel({
         <X className="size-4" />
       </button>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,24rem)_1fr]">
+      <div className="grid gap-4 @4xl:grid-cols-[minmax(0,24rem)_1fr]">
         <div className="flex min-w-0 flex-col gap-2.5">
           <div className="flex items-center gap-3">
             <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10">
@@ -303,9 +306,8 @@ export function DataSourcesPanel({
           </p>
         </div>
 
-        <div
-          className={`grid gap-3 sm:grid-cols-2 ${visible.length > 3 ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}
-        >
+        {/* As many cards a row as fit at a readable width; the rest wrap. */}
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(14rem,1fr))] gap-3">
           {visible.map((source) => (
             <div key={source.key} className="flex flex-col gap-2 rounded-lg border bg-card p-3">
               <div className="flex items-center gap-2">

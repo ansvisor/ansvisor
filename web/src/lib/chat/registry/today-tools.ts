@@ -4,6 +4,7 @@ import { AGENT_LIST_VIEWS } from '@/lib/chat/agent-rules';
 import { AGENT_RUN_STATUSES, listAgentRunsFor, listMyAgentsFor } from '@/lib/mcp/agent-reads';
 import { contentUuid } from '@/lib/mcp/content-schemas';
 import { getSignalsSummaryFor, getTodayFor } from '@/lib/mcp/today-reads';
+import { getPlaybookFor } from '@/lib/mcp/playbook-reads';
 import { FIXTURE_IDS, defineTool } from './define-tool';
 import { PAGED, pageInput } from './list-paging';
 
@@ -37,6 +38,24 @@ export const TODAY_READS = [
     inputSchema: z.object({ brand_id: brandId }),
     run: (ctx, input) =>
       getTodayFor(ctx, { brandId: input.brand_id, timezone: ctx.timezone ?? null }),
+    fixture: { input: { brand_id: FIXTURE_IDS.brand } },
+  }),
+  defineTool({
+    name: 'get_playbook',
+    class: 'read',
+    area: 'action_center',
+    description:
+      "Action Center › Playbook: the brand's 14-day road map for one goal of its site type, as the page shows it. started says whether a goal was picked; before that, recommended is the goal Ansvisor suggests from the brand's prompts (search_share: the share of the AI searches behind them that its kind of question has; null with too little data) and the steps are that goal's. goal (name, what it measures), day of the 14, steps_done of steps_total, next_step (what to do next: title, why, who usually does it, where), and each phase's steps with their state: done, open, waiting (on data, with progress), later (after the first wins) or skipped. Steps tick themselves from the brand's data: never tell the person to mark one done. “What should I do next” asked about the playbook means next_step. Link a step by its where.",
+    minRole: 'analyst',
+    planGate: null,
+    brandOf: { input: 'brand_id' },
+    costClass: 'C1',
+    labelKey: 'playbook',
+    route: '/dashboard/action-center/playbook',
+    mcpTool: 'get_playbook',
+    specRow: 'Playbooks PR 5',
+    inputSchema: z.object({ brand_id: brandId }),
+    run: (ctx, input) => getPlaybookFor(ctx, { brandId: input.brand_id }),
     fixture: { input: { brand_id: FIXTURE_IDS.brand } },
   }),
   defineTool({

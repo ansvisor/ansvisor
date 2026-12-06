@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { HEAT_SHADES, heatShade } from '@/lib/insights-topics';
 import { numberFormat } from '@/lib/number-format';
 import {
   attributeShares,
@@ -110,6 +111,10 @@ export function HeatmapCard({
   const t = useTranslations('mentions.perception.heatmap');
   const f = numberFormat(useLocale());
   const rows = attributeShares(perception);
+  // The same warm sand steps as Topics vs competitors, spread over the shares shown.
+  const shown = rows.flatMap((r) => r.shares).filter((v): v is number => !!v && v > 0);
+  const lo = shown.length ? Math.min(...shown) : 0;
+  const hi = shown.length ? Math.max(...shown) : 0;
 
   return (
     <Card className={className}>
@@ -141,16 +146,11 @@ export function HeatmapCard({
                   {row.shares.map((share, i) => (
                     <td
                       key={perception.entities[i].entity}
-                      className="px-2 py-1.5 text-center text-xs tabular-nums"
-                      // The share as a neutral tint (the brand has no colour on this
-                      // page, only ink), readable on both themes.
-                      style={
-                        share
-                          ? {
-                              backgroundColor: `rgba(120, 113, 108, ${Math.min(0.45, share / 150)})`,
-                            }
-                          : undefined
-                      }
+                      data-shade={heatShade(share ?? 0, lo, hi)}
+                      className={cn(
+                        'px-2 py-1.5 text-center text-xs tabular-nums',
+                        HEAT_SHADES[heatShade(share ?? 0, lo, hi)],
+                      )}
                     >
                       {share === null ? '—' : f.percent(share, 0)}
                     </td>

@@ -1,11 +1,11 @@
 ---
 title: Switch between light and dark mode
 route: /dashboard
-keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut]
-synonyms: [change colors, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
+keywords: [dark mode, light mode, theme, night mode, appearance, account menu, sign out, settings shortcut, dialog, pop-up]
+synonyms: [change colors, warm colors, cream background, focus ring, gold outline, dark theme, light theme, make it darker, brighter screen, why is it dark now, log out, where is settings, menu under my name]
 plan: all
-updated: 2026-11-30
-last_checked: 2026-11-30
+updated: 2026-12-05
+last_checked: 2026-12-05
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -16,6 +16,38 @@ Ansvisor has a light and a dark mode. You can switch between them at any time, f
 ## Which mode you start in
 
 On Ansvisor Cloud, new people start in dark mode for now. The **Sign up**, **Log in** and password reset pages give it to a browser where no mode has been picked yet, and the browser then keeps it, as if you had picked it. People who already use Ansvisor keep the mode they have: if you never picked one, each browser where you open Ansvisor signed in keeps light mode. A mode you picked with the sun or moon button is never changed. Self-hosted installs start in light mode.
+
+## The colours
+
+Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu, its current item in cream; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.
+
+When you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.
+
+Each screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves.
+
+## Dark mode's work area
+
+In dark mode the menu and the page share one tone, and the cards you work in, such as a table or a chart, sit a shade darker, so your eye goes to them. Menus that open over the page stay a shade lighter.
+
+## Logos
+
+Brand and competitor logos sit on white in both modes, so a black or see-through logo still shows in dark mode.
+
+## Menus and lists
+
+In a menu, a drop-down or a search list, the item you're on is plain cream, like the page that's open in the sidebar. Moving with the arrow keys, you always see where you are.
+
+## The menu's open page
+
+In the menu on the left, the page you're on has a plain cream background, as in Chat's menu. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream.
+
+## Number cards
+
+Number cards look the same on every page: a small capital label, the number in black (white in dark mode) and its change in green or red under it.
+
+## Dialogs
+
+Every dialog has the same shape: a title, one sentence on what happens, and **Cancel** with one main button at the bottom right. A dialog for a decision that matters, such as **Mark published** or choosing a plan, also has a small gold line above its title and a shining main button.
 
 ## Switch the mode
 
@@ -28,3 +60,19 @@ Your choice is kept in this browser, so each page opens in it. Another browser o
 ## The account menu
 
 Your name at the bottom of the main menu opens the account menu. At its top are your e-mail, your workspace and its plan, such as **Brewline · Growth**. Below are shortcuts into **Settings**: **Your account**, **Members & invites**, **Integrations**, **API & MCP** and, on Ansvisor Cloud, **Plans & billing**. Then come **What's new** (with Chat on), **Help**, **Send feedback** and **Sign out**. The gear beside your name opens **Settings** as before, and so does ⌘, on a Mac or Ctrl+, elsewhere. When the menu is folded to icons, your avatar opens the same menu. Enter or Space opens it, the arrow keys move through it and Esc closes it. Admins and managers see dots on its items: see **Dots in the menu**.
+
+## The browser tab
+
+When something waits for you or broke, the Ansvisor tab shows how many in front of its title, such as **(1) Action Center · Ansvisor**, and a gold dot on its icon. You see it even with the tab in the background. New results and work still running don't count.
+
+## Motion
+
+Lights and moves use the same few speeds everywhere: quick for pointing and choosing, a little slower for a panel opening, and a slow loop only for the main button's light and work in progress. If your computer is set to reduce motion, every animation stops; the colours stay.
+
+## Swiping sideways
+
+On a trackpad, a sideways swipe scrolls the table or chart under it and never takes the browser back or forward to another page, so the screen doesn't change by surprise. Use the menu or the browser's arrows to move between pages.
+
+## Tables
+
+Point at a table row and it turns a light cream, like a page you point at in the menu. A row you have ticked keeps a thin gold edge on its left, so you see what is picked.

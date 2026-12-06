@@ -91,12 +91,18 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
   );
 }
 
+/**
+ * A row warms from the left when pointed at, instead of a flat grey, and a
+ * selected row (`data-state="selected"`) gets a thin gold edge on its first
+ * cell, so the table stays calm and what's picked shows (the owner's mockup,
+ * idea 12, 5 Dec 2026).
+ */
 function TableRow({ className, ...props }: React.ComponentProps<'tr'>) {
   return (
     <tr
       data-slot="table-row"
       className={cn(
-        'border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted',
+        'border-b transition-colors hover:bg-sidebar-accent/55 data-[state=selected]:bg-sidebar-accent data-[state=selected]:[&>*:first-child]:shadow-[inset_2px_0_0_var(--gold)]',
         className,
       )}
       {...props}

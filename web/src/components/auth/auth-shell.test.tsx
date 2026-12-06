@@ -5,8 +5,9 @@ import messages from '../../../messages/en.json';
 
 /**
  * The auth pages' frame. Sign-up and log-in (the approved mockups,
- * 2026-11-30) give it a title: no card, the logo in a square above the title,
- * a Home link and the language button in the top bar, a fade behind the form.
+ * 2026-11-30) give it a title: the logo in a square above the title and the
+ * form, in one card (2026-12-04), a Home link and the language button in the
+ * top bar.
  * The other pages keep options D and E (2026-11-10): one centred column with
  * a card, the logo above it or in the header. The old product pitch is gone.
  */
@@ -77,8 +78,8 @@ describe('AuthShell, for a page with a card (forgot and reset password, consent)
     );
     expect(markup).toContain('data-place="header"');
     expect(markup).not.toContain('data-place="above-card"');
-    expect(count(markup, 'src="/logo_light.svg"')).toBe(1);
-    expect(count(markup, 'src="/logo_dark.svg"')).toBe(1);
+    expect(count(markup, 'src="/logo_light_gold.svg"')).toBe(1);
+    expect(count(markup, 'src="/logo_dark_gold.svg"')).toBe(1);
     expect(markup).not.toContain('data-slot="auth-title"');
     expect(markup).not.toContain('data-slot="auth-home"');
     expect(markup).toContain('max-w-[420px]');
@@ -149,7 +150,7 @@ describe('AuthShell, for a page with a card (forgot and reset password, consent)
   });
 });
 
-describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
+describe('AuthShell, for sign-up and log-in (a title, in one card)', () => {
   const page = (languages?: { options: ('en' | 'tr' | 'de')[]; selected: 'en' | 'tr' | 'de' }) =>
     dom(
       <AuthShell
@@ -184,12 +185,13 @@ describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
     const [mark, h1, line] = [...title.children];
     expect(mark.getAttribute('data-slot')).toBe('auth-mark');
     expect(mark.getAttribute('class')).toContain('size-13');
-    expect(mark.getAttribute('class')).toContain('bg-card');
+    // The page's colour, set apart from the card around it.
+    expect(mark.getAttribute('class')).toContain('bg-background');
     expect(mark.getAttribute('class')).toMatch(/(^| )border( |$)/);
     // The real logo, one per theme.
     expect([...mark.querySelectorAll('img')].map((img) => img.getAttribute('src'))).toEqual([
-      '/logo_light.svg',
-      '/logo_dark.svg',
+      '/logo_light_gold.svg',
+      '/logo_dark_gold.svg',
     ]);
     expect(h1.tagName).toBe('H1');
     expect(h1.textContent).toBe('Create an Ansvisor account');
@@ -202,26 +204,25 @@ describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
     expect(host.querySelectorAll('h1')).toHaveLength(1);
   });
 
-  it('puts the form straight on the page, 480px wide, with no card and a fade behind it', () => {
+  it('puts the title and the form in one card on the page, 480px inside, with no fade', () => {
     const host = page();
     const shell = host.querySelector('[data-card]')!;
-    expect(shell.getAttribute('data-card')).toBe('none');
+    expect(shell.getAttribute('data-card')).toBe('column');
+    // The other pages' card isn't used: the column itself is the card.
     expect(host.querySelector('[data-slot="auth-card"]')).toBeNull();
     const column = host.querySelector('[data-slot="auth-column"]')!;
-    expect(column.getAttribute('class')).toContain('max-w-[480px]');
-    expect(column.getAttribute('class')).toContain('w-full');
+    const cls = column.getAttribute('class')!;
+    for (const part of ['w-full', 'max-w-[544px]', 'sm:px-8', 'rounded-2xl', 'bg-card'])
+      expect(cls).toContain(part);
+    expect(cls).toMatch(/(^| )border( |$)/);
+    expect(cls).toContain('shadow-[0_30px_80px_rgba(60,45,30,0.10)]');
+    expect(cls).toContain('dark:shadow-[0_30px_80px_rgba(0,0,0,0.6)]');
     // The title, then the form.
     expect(column.querySelector('[data-slot="auth-title"] ~ div [data-testid="form"]')).not.toBe(
       null,
     );
-    // The fade: from the page's own colour, set for each theme, to clear, under the form.
-    const fade = column.querySelector('[data-slot="auth-fade"]')!;
-    expect(fade.getAttribute('aria-hidden')).toBe('true');
-    expect(fade.getAttribute('class')).toContain(
-      'bg-[radial-gradient(closest-side,var(--auth-page)_65%,transparent)]',
-    );
-    expect(fade.getAttribute('class')).toContain('-z-10');
-    expect(fade.getAttribute('class')).toContain('pointer-events-none');
+    // The card hides the animation behind it, so there's no fade any more.
+    expect(host.querySelector('[data-slot="auth-fade"]')).toBeNull();
     expect(shell.getAttribute('class')).toContain('[--auth-page:#f7f5f1]');
     expect(shell.getAttribute('class')).toContain('dark:[--auth-page:var(--background)]');
     expect(shell.getAttribute('class')).toContain('bg-(--auth-page)');
@@ -250,7 +251,7 @@ describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
     expect(host.querySelector('header')!.lastElementChild!.contains(button)).toBe(true);
   });
 
-  it('marks the Home link, the language button, the title and the form to keep clear', () => {
+  it('marks the Home link, the language button and the card to keep clear', () => {
     const host = page({ options: ['en', 'tr'], selected: 'en' });
     const marked = (value: string) =>
       [...host.querySelectorAll(`[data-keep-clear="${value}"]`)].map((el) =>
@@ -261,7 +262,11 @@ describe('AuthShell, for sign-up and log-in (a title, no card)', () => {
       'English',
       `© ${new Date().getFullYear()} Ansvisor. Open so`,
     ]);
-    expect(marked('column')).toEqual(['Create an Ansvisor accou', 'the form']);
+    // The whole card, its padding included, as one.
+    expect(marked('column')).toEqual(['Create an Ansvisor accou']);
+    expect(host.querySelector('[data-keep-clear="column"]')!.getAttribute('data-slot')).toBe(
+      'auth-column',
+    );
   });
 
   it('has no headline, footnote or pitch', () => {

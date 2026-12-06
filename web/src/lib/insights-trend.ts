@@ -14,16 +14,13 @@ const MAX_MARKERS = 3;
 
 export const OWN_BRAND_COLOR = '#22c55e';
 /**
- * Competitor colors in line order: pin order, or rank without pins. Theme
- * tokens (globals.css), so dark mode gets shades that read on its card.
+ * The Visibility trend's colours (the owner's mockup, idea 7, 5 Dec 2026):
+ * your line in ink, the theme's text colour, so it leads at a glance; every
+ * competitor in the same muted grey, told apart by its logo at the line's
+ * end and coming forward when hovered. Theme tokens, so both themes read.
  */
-const COMPETITOR_PALETTE = [
-  'var(--chart-competitor-1)',
-  'var(--chart-competitor-2)',
-  'var(--chart-competitor-3)',
-  'var(--chart-competitor-4)',
-  'var(--chart-competitor-5)',
-];
+export const TREND_OWN_COLOR = 'var(--foreground)';
+export const TREND_COMPETITOR_COLOR = 'var(--muted-foreground)';
 
 interface Entity {
   key: string;
@@ -65,8 +62,8 @@ export function trendLines<E extends Entity>(
           .slice(0, AUTO_COMPETITORS);
 
   return [
-    ...own.map((e) => ({ ...e, color: OWN_BRAND_COLOR })),
-    ...shown.map((e, i) => ({ ...e, color: COMPETITOR_PALETTE[i % COMPETITOR_PALETTE.length] })),
+    ...own.map((e) => ({ ...e, color: TREND_OWN_COLOR })),
+    ...shown.map((e) => ({ ...e, color: TREND_COMPETITOR_COLOR })),
   ];
 }
 

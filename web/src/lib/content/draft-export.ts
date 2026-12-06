@@ -52,7 +52,20 @@ export interface DraftRun {
   link?: string;
   /** A line break (a <br>), with no text. */
   break?: boolean;
+  /** An image's address: Word shows the image when the export fetched it, else the run's text. */
+  image?: string;
 }
+
+/** An image fetched for an export (lib/content/export-images.ts): its bytes as base64. */
+export interface ExportImage {
+  type: 'jpg' | 'png' | 'gif';
+  data: string;
+  width: number;
+  height: number;
+}
+
+/** The images fetched for an export, by address. */
+export type ExportImages = Record<string, ExportImage>;
 
 export type DraftBlock =
   | { kind: 'heading'; level: 1 | 2 | 3; runs: DraftRun[] }
@@ -61,8 +74,17 @@ export type DraftBlock =
   /** One list item; `list` tells a numbered list's items from the next list's. */
   | { kind: 'item'; ordered: boolean; level: number; list: number; n: number; runs: DraftRun[] }
   | { kind: 'table'; rows: { header: boolean; cells: DraftRun[][] }[] }
-  /** Anything else, as an HTML block holds it: its HTML, and the blocks inside it. */
-  | { kind: 'html'; html: string; blocks: DraftBlock[] };
+  /**
+   * Anything else, as an HTML block holds it: its HTML, and the blocks inside
+   * it. A product grid's cards are a table too, each card's image over its
+   * name: Word writes them so.
+   */
+  | {
+      kind: 'html';
+      html: string;
+      blocks: DraftBlock[];
+      cards?: Extract<DraftBlock, { kind: 'table' }>;
+    };
 
 const childrenOf = (el: Element) => Array.from(el.childNodes);
 
@@ -70,7 +92,15 @@ const HEADINGS: Record<string, 1 | 2 | 3> = { h1: 1, h2: 2, h3: 3, h4: 3, h5: 3,
 const SKIPPED = new Set(['script', 'style', 'template', 'noscript']);
 
 function sameFormat(a: DraftRun, b: DraftRun) {
-  return !a.break && !b.break && a.bold === b.bold && a.italics === b.italics && a.link === b.link;
+  return (
+    !a.break &&
+    !b.break &&
+    !a.image &&
+    !b.image &&
+    a.bold === b.bold &&
+    a.italics === b.italics &&
+    a.link === b.link
+  );
 }
 
 /** The runs in some nodes: whitespace collapsed as a browser shows it, trimmed at the ends. */
@@ -96,7 +126,7 @@ function inlineRuns(nodes: Node[]): DraftRun[] {
     if (tag === 'img') {
       const src = safeLinkHref(el.getAttribute('src') ?? '');
       const alt = el.getAttribute('alt')?.trim() || 'Image';
-      runs.push({ text: `[${alt}]`, ...format, ...(src ? { link: src } : {}) });
+      runs.push({ text: `[${alt}]`, ...format, ...(src ? { link: src, image: src } : {}) });
       return;
     }
     const next = { ...format };
@@ -150,6 +180,34 @@ function tableRows(table: Element): Extract<DraftBlock, { kind: 'table' }>['rows
     });
 }
 
+/**
+ * A product grid's cards (shopping-blocks.js productBlockHtml) as a table:
+ * two or three to a row, as the grid shows them, each card's image on a line
+ * of its own above its name and price.
+ */
+function productCards(grid: Element): Extract<DraftBlock, { kind: 'table' }> | undefined {
+  const cards = Array.from(grid.children).filter((el) => el.tagName.toLowerCase() === 'a');
+  if (!cards.length) return undefined;
+  const columns = cards.length === 1 ? 1 : cards.length % 3 === 0 ? 3 : 2;
+  const cells = cards.map((card) =>
+    inlineRuns([card]).flatMap((run, i, all) =>
+      run.image && i < all.length - 1 && !all[i + 1].break
+        ? [run, { text: '', break: true }]
+        : [run],
+    ),
+  );
+  const rows: Extract<DraftBlock, { kind: 'table' }>['rows'] = [];
+  for (let i = 0; i < cells.length; i += columns) {
+    const row = cells.slice(i, i + columns);
+    while (row.length < columns) row.push([]);
+    rows.push({ header: false, cells: row });
+  }
+  return { kind: 'table', rows };
+}
+
+const isProductGrid = (el: Element) =>
+  (el.getAttribute('class') ?? '').split(/\s+/).includes('ansvisor-products');
+
 function blocksIn(parent: Element, counter: { lists: number }): DraftBlock[] {
   const blocks: DraftBlock[] = [];
   for (const node of Array.from(parent.childNodes)) {
@@ -180,7 +238,14 @@ function blocksIn(parent: Element, counter: { lists: number }): DraftBlock[] {
     } else if (tag === 'img') {
       blocks.push({ kind: 'paragraph', runs: inlineRuns([el]) });
     } else {
-      blocks.push({ kind: 'html', html: el.outerHTML, blocks: blocksIn(el, counter) });
+      const grid = isProductGrid(el) ? el : el.querySelector('.ansvisor-products');
+      const cards = grid && grid.closest('table') === null ? productCards(grid) : undefined;
+      blocks.push({
+        kind: 'html',
+        html: el.outerHTML,
+        blocks: blocksIn(el, counter),
+        ...(cards && (grid === el || el.children.length === 1) ? { cards } : {}),
+      });
     }
   }
   return blocks;
@@ -212,6 +277,27 @@ const escapeHtml = (value: string) =>
 /** A value for an attribute in double quotes: its quotes escaped too. */
 const escapeAttribute = (value: string) => escapeHtml(value).replace(/"/g, '&quot;');
 
+/**
+ * The exported page's own look, so it reads as a page when opened or
+ * previewed: a readable column, headings, bordered tables, and the product
+ * cards' grid and pictures sized (their own inline styles still win).
+ */
+const HTML_STYLE = [
+  'body{margin:0 auto;max-width:760px;padding:32px 20px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1f2937}',
+  'h1,h2,h3{color:#111827;line-height:1.25}',
+  'h1{font-size:2em;margin:0 0 .6em}',
+  'h2{font-size:1.5em;margin:1.6em 0 .5em}',
+  'h3{font-size:1.2em;margin:1.3em 0 .4em}',
+  'a{color:#2563eb}',
+  'img{max-width:100%;height:auto}',
+  'table{border-collapse:collapse;width:100%;margin:1em 0}',
+  'th,td{border:1px solid #d1d5db;padding:8px 10px;text-align:start;vertical-align:top}',
+  'th{background:#f3f4f6}',
+  'blockquote{margin:1em 0;padding-inline-start:1em;border-inline-start:3px solid #d1d5db;color:#4b5563}',
+  '.ansvisor-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:1em 0}',
+  '.ansvisor-product{display:block;text-decoration:none;color:inherit}',
+].join('');
+
 /** Export HTML: Copy HTML's page as a document of its own, titled. */
 export function draftHtmlDocument(
   title: string,
@@ -233,6 +319,8 @@ export function draftHtmlDocument(
     ...(head?.reviewer
       ? [`<meta name="reviewed-by" content="${escapeAttribute(head.reviewer)}">`]
       : []),
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    `<style>${HTML_STYLE}</style>`,
     '</head>',
     '<body>',
     html.trim(),
@@ -320,16 +408,39 @@ type DocxChild = InstanceType<Docx['Paragraph']> | InstanceType<Docx['Table']>;
  * as on the page. Chat's answer export (lib/chat/export-file.ts) writes its
  * Word file with it too.
  */
-export function docxBlocks(m: Docx, blocks: DraftBlock[]): DocxChild[] {
+export function docxBlocks(
+  m: Docx,
+  blocks: DraftBlock[],
+  /** The images fetched for the file: each shows in place of its run's text. */
+  images: ExportImages = {},
+): DocxChild[] {
   const HEADING = {
     1: m.HeadingLevel.HEADING_1,
     2: m.HeadingLevel.HEADING_2,
     3: m.HeadingLevel.HEADING_3,
   } as const;
 
-  const children = (runs: DraftRun[], extra: { bold?: boolean; italics?: boolean } = {}) =>
+  const children = (
+    runs: DraftRun[],
+    extra: { bold?: boolean; italics?: boolean } = {},
+    /** The widest an image may be here, in pixels: the text width, or a table cell's. */
+    maxWidth = MAX_IMAGE_WIDTH,
+  ) =>
     runs.map((run) => {
       if (run.break) return new m.TextRun({ text: '', break: 1 });
+      const image = run.image ? images[run.image] : undefined;
+      if (image) {
+        const scale = Math.min(1, maxWidth / image.width);
+        return new m.ImageRun({
+          type: image.type,
+          data: base64Bytes(image.data),
+          transformation: {
+            width: Math.max(1, Math.round(image.width * scale)),
+            height: Math.max(1, Math.round(image.height * scale)),
+          },
+          altText: { name: run.text, description: run.text, title: run.text },
+        });
+      }
       const textRun = new m.TextRun({
         text: run.text,
         bold: run.bold || extra.bold,
@@ -362,10 +473,16 @@ export function docxBlocks(m: Docx, blocks: DraftBlock[]): DocxChild[] {
                 : { bullet: { level: block.level } }),
             }),
           ];
-        case 'table':
+        case 'table': {
+          // Even columns across the text width, fixed: without widths Google
+          // Docs, Pages and LibreOffice collapse the columns to a sliver.
+          const columns = Math.max(1, ...block.rows.map((row) => row.cells.length));
+          const column = Math.floor(TABLE_WIDTH / columns);
           return [
             new m.Table({
-              width: { size: 100, type: m.WidthType.PERCENTAGE },
+              width: { size: column * columns, type: m.WidthType.DXA },
+              columnWidths: Array.from({ length: columns }, () => column),
+              layout: m.TableLayoutType.FIXED,
               rows: block.rows.map(
                 (row) =>
                   new m.TableRow({
@@ -373,21 +490,133 @@ export function docxBlocks(m: Docx, blocks: DraftBlock[]): DocxChild[] {
                     children: row.cells.map(
                       (cell) =>
                         new m.TableCell({
+                          width: { size: column, type: m.WidthType.DXA },
+                          margins: { top: 60, bottom: 60, left: 100, right: 100 },
+                          ...(row.header ? { shading: { fill: 'F3F4F6' } } : {}),
                           children: [
-                            new m.Paragraph({ children: children(cell, { bold: row.header }) }),
+                            new m.Paragraph({
+                              spacing: { after: 0 },
+                              children: children(
+                                cell,
+                                { bold: row.header },
+                                // Twips to pixels (15 a pixel), less the cell's margins.
+                                Math.floor((column - 200) / 15),
+                              ),
+                            }),
                           ],
                         }),
                     ),
                   }),
               ),
             }),
+            // A table's last row and the next paragraph never touch.
+            new m.Paragraph({ spacing: { after: 0 }, children: [] }),
           ];
+        }
         case 'html':
-          return content(block.blocks);
+          return content(block.cards ? [block.cards] : block.blocks);
       }
     });
   return content(blocks);
 }
+
+/** The widest an image is in Word, in pixels: about the text width of the page. */
+const MAX_IMAGE_WIDTH = 560;
+
+function base64Bytes(data: string): Uint8Array {
+  const binary = atob(data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+/**
+ * The page with each image fetched for the export written into it as a
+ * data: address, so the HTML file shows it wherever it is opened.
+ */
+export function withEmbeddedImages(html: string, images: ExportImages = {}): string {
+  if (!Object.keys(images).length) return html;
+  const doc = parseHtml(html);
+  let changed = false;
+  doc.querySelectorAll('img').forEach((img) => {
+    const src = safeLinkHref(img.getAttribute('src') ?? '');
+    const image = src ? images[src] : undefined;
+    if (!image) return;
+    img.setAttribute('src', `data:${IMAGE_MIME[image.type]};base64,${image.data}`);
+    img.removeAttribute('srcset');
+    changed = true;
+  });
+  return changed ? doc.body.innerHTML : html;
+}
+
+const IMAGE_MIME = { jpg: 'image/jpeg', png: 'image/png', gif: 'image/gif' } as const;
+
+/** The addresses of a page's images an export may fetch: https, each once, the first 12. */
+export function exportImageUrls(html: string): string[] {
+  const urls = new Set<string>();
+  parseHtml(html)
+    .querySelectorAll('img')
+    .forEach((img) => {
+      const src = safeLinkHref(img.getAttribute('src') ?? '');
+      if (src?.startsWith('https://')) urls.add(src);
+    });
+  return [...urls].slice(0, 12);
+}
+
+/**
+ * The page's images for its Word or HTML file, fetched by the server (a
+ * store's images rarely load here for a file): none when the draft isn't
+ * saved, or when they can't be fetched; the file then keeps their links.
+ */
+export async function exportImages(
+  draftId: string | null | undefined,
+  html: string,
+): Promise<ExportImages> {
+  const urls = exportImageUrls(html);
+  if (!draftId || !urls.length) return {};
+  try {
+    const res = await fetch(`/api/content/drafts/${encodeURIComponent(draftId)}/export-images`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ urls }),
+    });
+    if (!res.ok) return {};
+    const body = (await res.json()) as { images?: ExportImages };
+    return body.images ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** A table's width in twips: the text width of an A4 or Letter page with 1" margins. */
+const TABLE_WIDTH = 9000;
+
+/**
+ * The document's look: a readable body (11 pt, space after each paragraph)
+ * and bold, sized headings with room above them. Without it Word falls back
+ * to its own Normal and the library's thin coloured headings.
+ */
+const DOCX_STYLES = {
+  default: {
+    document: {
+      run: { font: 'Calibri', size: 22, color: '1F2937' },
+      paragraph: { spacing: { after: 160, line: 276 } },
+    },
+    title: { run: { font: 'Calibri', size: 40, bold: true, color: '111827' } },
+    heading1: {
+      run: { font: 'Calibri', size: 36, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 240, after: 160 } },
+    },
+    heading2: {
+      run: { font: 'Calibri', size: 28, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 320, after: 120 } },
+    },
+    heading3: {
+      run: { font: 'Calibri', size: 24, bold: true, color: '111827' },
+      paragraph: { spacing: { before: 240, after: 80 } },
+    },
+  },
+};
 
 /**
  * A Word document of sections, each starting on a page of its own, with the
@@ -407,6 +636,7 @@ export function docxDocument(
   ];
   return new m.Document({
     title,
+    styles: DOCX_STYLES,
     ...(author ? { creator: author, lastModifiedBy: author } : {}),
     numbering: {
       config: [
@@ -445,6 +675,7 @@ export async function draftDocx(
   fields?: ExportFields,
   author?: string,
   howMade?: DraftBlock[],
+  images: ExportImages = {},
 ): Promise<Blob> {
   // Loaded on the click: the library is only needed to write the file.
   const m = await import('docx');
@@ -464,7 +695,7 @@ export async function draftDocx(
     : [];
   const sections = [
     ...(table.length ? [docxBlocks(m, table)] : []),
-    docxBlocks(m, blocks),
+    docxBlocks(m, blocks, images),
     // Each section starts on a new page.
     ...(howMade?.length ? [docxBlocks(m, howMade)] : []),
   ];
@@ -487,8 +718,10 @@ export async function draftExportBlob(
   sourceUrl: string | null = null,
   author?: string,
   howMade?: DraftBlock[],
+  /** The page's images, fetched for Word and HTML (exportImages): each written into the file. */
+  images?: ExportImages,
 ): Promise<Blob> {
-  if (format === 'docx') return draftDocx(title, html, fields, author, howMade);
+  if (format === 'docx') return draftDocx(title, html, fields, author, howMade, images);
   if (format === 'csv') {
     // The mark tells Excel the file is UTF-8, as the Library's CSV does.
     return new Blob([BYTE_ORDER_MARK, pageCsv(title, html, fields, sourceUrl)], {
@@ -501,7 +734,7 @@ export async function draftExportBlob(
     return writeXlsxFile(pageWorkbook(title, html, fields, sourceUrl)).toBlob();
   }
   return format === 'html'
-    ? new Blob([draftHtmlDocument(title, html, fields, howMade)], {
+    ? new Blob([draftHtmlDocument(title, withEmbeddedImages(html, images), fields, howMade)], {
         type: 'text/html;charset=utf-8',
       })
     : new Blob([draftMarkdown(title, html, fields)], { type: 'text/markdown;charset=utf-8' });

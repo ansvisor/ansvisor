@@ -1,9 +1,15 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const from = vi.fn();
 vi.mock('../../config/supabase.js', () => ({ default: { from: (...a) => from(...a) } }));
 const brandConnection = vi.hoisted(() => vi.fn());
 vi.mock('../brand-integrations.js', () => ({ brandConnection }));
+// The launch's ChatGPT-only list (config/ads.js), which a test turns Google on in.
+const LIVE = vi.hoisted(() => ['chatgpt']);
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return { ...actual, googleAdsLive: (live = LIVE) => actual.googleAdsLive(live) };
+});
 
 import { SOURCES, resolveBrandSources } from './sources.js';
 
@@ -21,12 +27,18 @@ function mockDb(tables) {
       in: () => builder,
       gte: () => builder,
       limit: () => builder,
+      not: () => builder,
       then: (resolve, reject) =>
         Promise.resolve({ data: tables[table] ?? [], error: null }).then(resolve, reject),
     };
     return builder;
   });
 }
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  LIVE.splice(0, LIVE.length, 'chatgpt');
+});
 
 beforeEach(() => {
   from.mockReset();
@@ -85,6 +97,18 @@ describe('resolveBrandSources', () => {
     expect((await resolveBrandSources(BRAND)).has('analytics')).toBe(false);
     brandConnection.mockResolvedValue(null);
     expect((await resolveBrandSources(BRAND)).has('analytics')).toBe(false);
+  });
+
+  /** The paid watch's source: a read Google Ads account, with Ads on and Google live. */
+  it('reports Google Ads only while Google Ads is live (ChatGPT Ads only at launch)', async () => {
+    vi.stubEnv('ADS_ENABLED', 'true');
+    mockDb({ ads_accounts: [{ id: 'g' }] });
+    expect((await resolveBrandSources(BRAND)).has('google_ads')).toBe(false);
+    expect(from).not.toHaveBeenCalledWith('ads_accounts');
+    LIVE.push('google');
+    expect((await resolveBrandSources(BRAND)).has('google_ads')).toBe(true);
+    vi.stubEnv('ADS_ENABLED', '');
+    expect((await resolveBrandSources(BRAND)).has('google_ads')).toBe(false);
   });
 
   it('only ever reports sources the registry knows', async () => {

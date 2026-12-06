@@ -9,6 +9,7 @@ import { HeaderIconAction } from '@/components/layout/header-icon-action';
 import { EstimateRange } from '@/components/prompts/volume-estimate';
 import { useUpgradeGate } from '@/components/providers/upgrade-gate';
 import { Button } from '@/components/ui/button';
+import { GoalCard, GoalEyebrow, goalMainButton } from '@/components/ui/goal-card';
 import { useUserRole } from '@/hooks/use-user-role';
 import type { CompetitorComparisonData, VisibilityRateTrendData } from '@/lib/actions/tracking';
 import { hideCard, readUserBrandState, showCard } from '@/lib/actions/user-brand-state';
@@ -30,23 +31,51 @@ import { useWriteTopicContent } from './_use-write-content';
  * Whether the person hid "What to do first" on the brand, and Hide and Show
  * to change it: their own UI state (user_brand_state.hidden, `first-moves`),
  * so it holds on every device. Read when the brand opens, with the page's
- * other reads; shown until then. A change shows at once and goes back, with
- * a toast, when it doesn't save.
+ * other reads. Until that answer, the last one known in this browser stands
+ * (kept per brand in localStorage), so a band the person hid doesn't flash
+ * open on the way back to the page. A change shows at once and goes back,
+ * with a toast, when it doesn't save.
  */
+const rememberKey = (brandId: string) => `ansvisor:first-moves-hidden:${brandId}`;
+
+/** The answer last known in this browser, or null. */
+function remembered(brandId: string | undefined): boolean | null {
+  if (!brandId || typeof window === 'undefined') return null;
+  try {
+    const value = window.localStorage.getItem(rememberKey(brandId));
+    return value === null ? null : value === '1';
+  } catch {
+    return null;
+  }
+}
+
+function remember(brandId: string, hidden: boolean) {
+  try {
+    window.localStorage.setItem(rememberKey(brandId), hidden ? '1' : '0');
+  } catch {
+    // Private mode or storage full: the server's answer still comes.
+  }
+}
+
 export function useFirstMovesHidden(brandId: string | undefined): {
   hidden: boolean;
   hide: () => void;
   show: () => void;
 } {
   const t = useTranslations('insights.firstMoves');
-  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(null);
+  const [kept, setKept] = useState<{ brandId: string; hidden: boolean } | null>(() => {
+    const known = remembered(brandId);
+    return brandId && known !== null ? { brandId, hidden: known } : null;
+  });
   useEffect(() => {
     if (!brandId) return;
     let live = true;
     readUserBrandState(brandId)
       .then((state) => {
         if (live && state) {
-          setKept({ brandId, hidden: isCardHidden(state.hidden, FIRST_MOVES_CARD) });
+          const hidden = isCardHidden(state.hidden, FIRST_MOVES_CARD);
+          remember(brandId, hidden);
+          setKept({ brandId, hidden });
         }
       })
       .catch(() => {});
@@ -54,11 +83,13 @@ export function useFirstMovesHidden(brandId: string | undefined): {
       live = false;
     };
   }, [brandId]);
-  const hidden = kept?.brandId === brandId ? (kept?.hidden ?? false) : false;
+  const hidden =
+    kept?.brandId === brandId ? (kept?.hidden ?? false) : (remembered(brandId) ?? false);
 
   const change = async (next: boolean) => {
     if (!brandId) return;
     setKept({ brandId, hidden: next });
+    remember(brandId, next);
     let saved = false;
     try {
       const result = next
@@ -70,6 +101,7 @@ export function useFirstMovesHidden(brandId: string | undefined): {
     }
     if (!saved) {
       setKept((now) => (now?.brandId === brandId ? { brandId, hidden: !next } : now));
+      remember(brandId, !next);
       toast.error(t(next ? 'hideFailed' : 'showFailed'));
     }
   };
@@ -85,7 +117,8 @@ export function useFirstMovesHidden(brandId: string | undefined): {
  * goal in its box, unsent), Create content (a content suggestion for the
  * topic) and Review & track (the item opened on Opportunities, below). All
  * from what the page already read. Without a goal or a move it is the
- * summary line alone; one column below 1100 px.
+ * summary line alone; one column below 1100 px. It is the shared dark goal
+ * card, as on Competitors and in the Playbook (the owner's mockup, 5 Dec 2026).
  *
  * Hide (an icon at its top-end corner) folds the whole band, the goal too,
  * into the summary line as it was before the band, with Show suggestions at
@@ -212,36 +245,43 @@ export function FirstMovesBand({
     return summaryLine('rounded-xl border bg-card px-3.5 py-2.5');
   }
 
-  // Hidden: the summary line as it was before the band, and Show suggestions.
+  // Hidden: the summary line as it was before the band, and Show suggestions,
+  // on the same dark goal card as the band, only narrower (the owner, 5 Dec 2026).
   if (hidden) {
     return (
-      <div
-        data-slot="first-moves-hidden"
-        className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border bg-card px-3.5 py-2.5"
-      >
-        {summaryLine('min-w-0 flex-1', true)}
-        <Button
-          ref={showButton}
-          type="button"
-          variant="link"
-          size="sm"
-          data-action="visibility.firstMovesShow"
-          className="ms-auto h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
-          onClick={() => {
-            toggled.current = true;
-            onShow?.();
-          }}
-        >
-          {t('show')}
-        </Button>
-      </div>
+      <GoalCard data-slot="first-moves-hidden" className="px-3.5 py-2.5 sm:px-3.5 sm:py-2.5">
+        <SummaryLine
+          full
+          trend={trend}
+          competitors={competitors}
+          comparison={comparison}
+          platformChanges={platformChanges}
+          answers={answers}
+          trailing={
+            <Button
+              ref={showButton}
+              type="button"
+              variant="link"
+              size="sm"
+              data-action="visibility.firstMovesShow"
+              className="h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
+              onClick={() => {
+                toggled.current = true;
+                onShow?.();
+              }}
+            >
+              {t('show')}
+            </Button>
+          }
+        />
+      </GoalCard>
     );
   }
 
   const eyebrow = (
-    <p className="text-xs font-semibold uppercase tracking-wide text-green-700 dark:text-green-400">
+    <GoalEyebrow>
       {tGoal(filtered ? 'eyebrowFiltered' : 'eyebrow', { period: rangeLabel })}
-    </p>
+    </GoalEyebrow>
   );
 
   const goalBlock = (() => {
@@ -395,7 +435,8 @@ export function FirstMovesBand({
     first: boolean,
   ): { title: string; why: ReactNode; action: ReactNode } => {
     const variant = first ? 'default' : 'outline';
-    const buttonClass = cn('gap-1.5', !first && 'bg-background');
+    // The first move's button is the card's one that shines.
+    const buttonClass = cn('gap-1.5', first && goalMainButton);
     if (move.kind === 'platform') {
       const { lever, stronger } = move;
       return {
@@ -521,11 +562,11 @@ export function FirstMovesBand({
   };
 
   return (
-    <section
+    <GoalCard
       aria-label={t('label')}
       data-slot="first-moves"
       className={cn(
-        'relative grid overflow-hidden rounded-xl border border-green-600/25 bg-green-50/60 dark:border-green-400/25 dark:bg-green-950/20',
+        'grid p-0 sm:p-0',
         moves.length > 0 && 'min-[1100px]:grid-cols-[minmax(0,22.5rem)_minmax(0,1fr)]',
       )}
     >
@@ -610,6 +651,6 @@ export function FirstMovesBand({
           </ol>
         </div>
       )}
-    </section>
+    </GoalCard>
   );
 }

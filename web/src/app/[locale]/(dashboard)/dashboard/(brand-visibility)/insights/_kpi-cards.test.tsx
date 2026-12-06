@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import messages from '../../../../../../../messages/en.json';
-import type { InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
+import type { CoverageKpi, InsightsSummary, TrackedPromptsKpi } from '@/lib/actions/tracking';
 import type { PromptComparison } from '@/lib/insights-same-prompts';
 import { InfoTip, KpiRows } from './_kpi-cards';
 
@@ -46,6 +46,7 @@ function render(
     mentionsHref?: string;
     trendPending?: boolean;
     comparison?: PromptComparison | null;
+    coverage?: CoverageKpi | null;
   } = {},
 ) {
   act(() => {
@@ -107,6 +108,13 @@ describe('the two rows', () => {
     ]);
     expect(main.every((card) => !card.hasAttribute('data-kpi-size'))).toBe(true);
     expect(more.every((card) => card.getAttribute('data-kpi-size') === 'compact')).toBe(true);
+  });
+
+  it('mark the page’s main number, Visibility, with no corner light on any card', () => {
+    render(plan(47, 50));
+    const lit = [...container.querySelectorAll<HTMLElement>('[data-kpi-main]')];
+    expect(lit.map(label)).toEqual(['Visibility']);
+    expect(container.querySelector('.glow-corner')).toBeNull();
   });
 
   it('keep the plan bar and the Prompts link on the smaller Tracked prompts card', () => {
@@ -315,5 +323,23 @@ describe('InfoTip', () => {
     // 224px wide, 8px from either edge.
     expect(tooltipCentreFor(window.innerWidth - 20)).toBe(window.innerWidth - 120);
     expect(tooltipCentreFor(2)).toBe(120);
+  });
+});
+
+describe('the Coverage card', () => {
+  it('says in words where you appear, and its change in points', () => {
+    render(
+      plan(47, 50),
+      {},
+      {
+        coverage: { visiblePrompts: 15, activePrompts: 60, value: 25, change: 5 },
+      },
+    );
+    const card = [
+      ...container.querySelectorAll<HTMLElement>('[data-slot="kpi-row-more"] > [data-slot="card"]'),
+    ].find((c) => c.querySelector('span[title]')?.getAttribute('title') === 'Coverage')!;
+    expect(card.textContent).toContain('You appear in 15 of 60 prompts');
+    // Percentage points, never a bare "+5" that reads as five prompts.
+    expect(card.textContent).toContain('+5 pts');
   });
 });

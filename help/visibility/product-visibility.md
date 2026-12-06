@@ -4,8 +4,8 @@ route: /dashboard/shopping
 keywords: [product visibility, ai shelf, shopping, products tab, shelf share, readiness, categories, shopping cards, chatgpt shopping]
 synonyms: [which of my products AI recommends, AI shopping results, products in AI answers, shopping visibility, product shelf, online store visibility]
 plan: growth
-updated: 2026-12-01
-last_checked: 2026-12-01
+updated: 2026-12-04
+last_checked: 2026-12-04
 owner: Cihan
 app_version: 0.3.0
 approved: true
@@ -31,17 +31,17 @@ A second row of tabs holds its views, as on the Mentions tab:
 
 ## Reading a shelf
 
-Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. A photo that can't load shows a bag and the product's first letter.
+Each shelf shows a question's latest products in order, with their photos, prices and shops. Your products are ringed and marked **You**. When a marketplace or reseller sells one, its shop says **not your site**; when shops other than yours sell all of them, the shelf adds **your site isn't here**: shoppers who pick them buy elsewhere. A shelf without yours says **You're not on this shelf**, with **Why not you?** when your catalog has a product the question asks for. When the answer names your brand but shows none of your products, it says **Named in the answer, not on the shelf**: AI knows you, so your product pages are what to work on. A photo that can't load shows a bag and the product's first letter.
 
 ## Shelves of ideas, and what's counted
 
-Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
+Some questions are informational, such as which fabric weave breathes best: AI then shows ideas, cards with no brand, shop or price. Such a shelf says **Ideas, not products** and comes last. When an answer mixes ideas with products, the shelf shows only the products, and ideas don't count as slots. **Create content** opens the Content Editor on that question: a guide on the topic can bring your products into the answer.
 
 Which brand a card is counted for follows your brand's names, other names, domains and competitors. After you change them in Settings, the stored cards are checked again within minutes. On **Competitors**, the counts come from every AI shopping answer tracked in the period, not from your product feed.
 
 ## Filters, market and sources
 
-The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does.
+The date range sits at the right of Visibility's tabs: **7d**, **30d**, **90d** or **All**. Under the views, **Platform** and **Region**. All three are shared by every view. The **ChatGPT Shopping market** switch picks the US or Europe, where ChatGPT's products come from different sources. For a brand elsewhere, such as Türkiye, a line says there's no product source to connect yet. The **Data sources** strip shows your product catalog, Google Analytics and Search Console, with **Connect** where one is missing. The question-mark icon at the right of Visibility's tabs, **Why Ansvisor Product Visibility?**, explains what the tab does.
 
 ## Loading
 

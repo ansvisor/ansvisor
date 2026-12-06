@@ -24,21 +24,16 @@ import {
   promptsThatFit,
   waitingPromptColumns,
 } from '@/lib/prompt-locations';
-import {
-  ALL_MODELS,
-  ALL_SCRAPERS,
-  DEFAULT_PROMPT_RANGE_DAYS,
-  PROMPT_SCRAPERS,
-} from '@/config/prompt-options';
+import { DEFAULT_PROMPT_RANGE_DAYS, PROMPT_SCRAPERS } from '@/config/prompt-options';
 import { PROMPT_DELETE_BATCH } from '@/lib/prompt-bulk-actions';
-import { isValidLocation, locationCode } from '@/lib/region';
+import { isValidLocation } from '@/lib/region';
 import { createLimiter } from '@/lib/limiter';
 import {
   MATRIX_READS_AT_ONCE,
   MATRIX_REGIONS,
   type PromptLocationCell,
 } from '@/lib/prompt-location-matrix';
-import type { Plan, PlanId } from '@/config/plans';
+import type { PlanId } from '@/config/plans';
 import { getPromptVolumes, type VolumeQuota } from '@/lib/actions/volumes';
 import { getPromptTableViews, type PromptTableViews } from '@/lib/actions/prompt-table-views';
 import { readBrandImprovingActions } from '@/lib/improving-actions';
@@ -58,59 +53,24 @@ import {
 } from '@/lib/prompt-position-summary';
 import { assertWritable } from '@/lib/subscription-guard';
 import { isManager } from '@/lib/session-role';
+import { pausePromptsWith, type PauseBrandPromptsResult } from '@/lib/prompt-pause';
 import { NO_TOPICS, NO_TOPICS_MESSAGE, brandHasTopics } from '@/lib/topics-required';
+import {
+  addTopicPromptsWith,
+  filterByPlan,
+  getBrandContext,
+  importPromptRowsWith,
+  settleOrgSlots,
+  stripShoppingWhenDisabled,
+  type AddTopicPromptsResult,
+  type ImportPromptRow,
+} from '@/lib/prompt-writes';
 import { captureForSessionUser } from '@/lib/posthog-server';
 import {
   sourceDataRefused,
   validPromptSourceData,
   type PromptSourceData,
 } from '@/lib/prompt-suggestion-source';
-
-/** A prompt's text as two are compared: case and spacing aside (the natural key, CHAT-20 §11c). */
-const textKey = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ');
-
-function filterByPlan(plan: Plan, platforms: string[], models: string[]) {
-  // On a plan with tracking slots, a platform with none is left out (00564).
-  const allowedScrapers = promptPlatformsAllowed(plan) ?? new Set(ALL_SCRAPERS.map((s) => s.id));
-  const allowedModels = plan.limits.allowedModels
-    ? new Set(plan.limits.allowedModels)
-    : new Set(ALL_MODELS.map((m) => m.id));
-  return {
-    platforms: platforms.filter((p) => allowedScrapers.has(p)),
-    models: models.filter((m) => allowedModels.has(m)),
-  };
-}
-
-/**
- * After a change that adds tracking (a new or resumed prompt, more locations),
- * the platforms past their tracking slots wait, newest first (00564). Logged,
- * never thrown: the change itself is saved.
- */
-async function settleOrgSlots(orgId: string, plan?: Plan): Promise<void> {
-  try {
-    // Loaded here: it opens the service-role client, which a page that only
-    // reads prompts never needs.
-    const { settleSlots } = await import('@/lib/prompt-capacity');
-    await settleSlots(orgId, (plan ?? (await getOrgPlan(orgId))).slots);
-  } catch (err) {
-    console.error('[slots] Settling tracking slots failed:', err);
-  }
-}
-
-/**
- * Shopping tracking is opt-in per brand (#155). Every prompt write must pass
- * through this: with the pref OFF, `chatgpt-shopping` is stripped no matter
- * where it came from — the pickers offer the full engine list, and inherited
- * defaults (fan-out Track copies the latest prompt's platforms) would
- * otherwise keep leaking paid shopping scrapes onto brands that can't even
- * see the data.
- */
-function stripShoppingWhenDisabled(
-  platforms: string[],
-  shoppingEnabled: boolean | null | undefined,
-): string[] {
-  return shoppingEnabled ? platforms : platforms.filter((p) => p !== 'chatgpt-shopping');
-}
 
 // ─── Row Mappers ──────────────────────────────────────────────────────────────
 
@@ -149,32 +109,6 @@ function mapPromptSetRow(
     prompts: prompts.map(mapPromptRow),
     createdAt: set.created_at as string,
     updatedAt: set.updated_at as string,
-  };
-}
-
-/**
- * `region` is the location new prompts start at — the brand's country, or
- * its state when one is set (#691). The brand's state is a DEFAULT here, not
- * a tracking-time override: the worker targets each prompt's own locations,
- * so a brand-wide setting that silently won over them would leave two
- * sources of truth for the same question.
- */
-async function getBrandContext(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-): Promise<{ organizationId: string; region: string }> {
-  const { data } = await supabase
-    .from('brands')
-    .select('organization_id, region, state')
-    .eq('id', brandId)
-    .single();
-
-  if (!data?.organization_id) throw new Error('Brand not found');
-  const country = (data.region as string | null) ?? 'US';
-  const candidate = locationCode(country, data.state as string | null);
-  return {
-    organizationId: data.organization_id as string,
-    region: isValidLocation(candidate) ? candidate : country,
   };
 }
 
@@ -1288,20 +1222,7 @@ export async function setPromptActive(
   return { prompt: mapPromptRow(data as Record<string, unknown>) };
 }
 
-export interface ImportPromptRow {
-  /** Index in the preview's importable list, echoed back for the imported ones. */
-  idx: number;
-  text: string;
-  topic: string | null;
-  /**
-   * The topic by its id, when the caller has it (Chat, Generate by topic): never
-   * matched or made by name. Only one of this brand's topics; any other id counts as none.
-   */
-  topicId?: string;
-  platforms: string[];
-  models: string[];
-  regions: string[];
-}
+export type { ImportPromptRow } from '@/lib/prompt-writes';
 
 export type ImportPromptsResult =
   | {
@@ -1343,155 +1264,23 @@ export async function importPrompts(
       values: { max: 1000 },
     };
   }
-  const supabase = await createClient();
-  // Prompts are grouped under topics: a brand without one adds a topic first,
-  // even when the file names topics of its own.
-  if (!(await brandHasTopics(supabase, brandId))) {
-    return { error: NO_TOPICS_MESSAGE, code: NO_TOPICS };
-  }
-
-  let promptSetId: string;
-  {
-    const { data: ps, error } = await supabase
-      .from('prompt_sets')
-      .select('id')
-      .eq('brand_id', brandId)
-      .order('created_at', { ascending: true })
-      .limit(1)
-      .maybeSingle();
-    if (error) return { error: error.message };
-    if (ps?.id) promptSetId = ps.id as string;
-    else {
-      const { data: created, error: setErr } = await supabase
-        .from('prompt_sets')
-        .insert({ brand_id: brandId, name: 'Prompts' })
-        .select('id')
-        .single();
-      if (setErr || !created) return { error: setErr?.message ?? 'Failed to create a prompt set.' };
-      promptSetId = created.id as string;
-    }
-  }
-
-  const { organizationId: orgId } = await getBrandContext(supabase, brandId);
-  const [plan, { data: brandRow }, { data: existing }, { data: topicRows }] = await Promise.all([
-    getOrgPlan(orgId),
-    supabase.from('brands').select('shopping_mode_enabled').eq('id', brandId).single(),
-    supabase
-      .from('prompts')
-      .select('text, prompt_sets!inner(brand_id)')
-      .eq('prompt_sets.brand_id', brandId),
-    supabase.from('topics').select('id, name').eq('brand_id', brandId),
-  ]);
-  const shopping = !!brandRow?.shopping_mode_enabled;
-  const keyOf = textKey;
-  const seen = new Set((existing ?? []).map((p) => keyOf(p.text as string)));
-  const topicIds = new Map((topicRows ?? []).map((t) => [keyOf(t.name as string), t.id as string]));
-  // A topic by its id only when it is one of this brand's, under its name now
-  // (renamed since the caller read it). Any other id counts as none: the row
-  // goes by its name, as one without an id does.
-  const topicNames = new Map((topicRows ?? []).map((t) => [t.id as string, t.name as string]));
-
-  const clean = rows.flatMap((r) => {
-    const text = r.text.trim().replace(/\s+/g, ' ');
-    if (!text || text.length > 500) return [];
-    if (seen.has(keyOf(text))) return [];
-    seen.add(keyOf(text));
-    const regions = [...new Set(r.regions.map((c) => c.trim().toUpperCase()))].filter(
-      isValidLocation,
-    );
-    if (regions.length === 0) return [];
-    const filtered = filterByPlan(plan, r.platforms, r.models);
-    const platforms = shopping
-      ? Array.from(new Set([...filtered.platforms, 'chatgpt-shopping']))
-      : stripShoppingWhenDisabled(filtered.platforms, false);
-    if (platforms.length === 0 && filtered.models.length === 0) return [];
-    const topicId = r.topicId && topicNames.has(r.topicId) ? r.topicId : undefined;
-    const topic = topicId ? topicNames.get(topicId)! : r.topic;
-    return [{ ...r, text, regions, platforms, models: filtered.models, topic, topicId }];
-  });
-
-  // New topics, once each, alongside the brand's existing ones.
-  const newTopics = [
-    ...new Map(
-      clean
-        .filter((r) => r.topic && !r.topicId && !topicIds.has(keyOf(r.topic)))
-        .map((r) => [keyOf(r.topic!), r.topic!.trim().slice(0, 60)]),
-    ).values(),
-  ];
-  if (newTopics.length) {
-    const { data: created, error } = await supabase
-      .from('topics')
-      .insert(newTopics.map((name) => ({ brand_id: brandId, name, is_active: true })))
-      .select('id, name');
-    if (error) return { error: error.message };
-    for (const t of created ?? []) topicIds.set(keyOf(t.name as string), t.id as string);
-  }
-
-  const { data: inserted, error } = await supabase.rpc('import_prompts', {
-    p_prompt_set_id: promptSetId,
-    p_organization_id: orgId,
-    p_max_locations: plan.limits.maxPrompts,
-    p_over_limit: 'wait',
-    p_rows: clean.map((r) => ({
-      idx: r.idx,
-      text: r.text,
-      category: r.topic?.trim() ?? '',
-      topic_id: r.topicId ?? (r.topic ? (topicIds.get(keyOf(r.topic)) ?? '') : ''),
-      platforms: r.platforms,
-      models: r.models,
-      regions: r.regions,
-    })),
-  });
-  if (error) return { error: error.message };
-
-  const imported = (inserted ?? []) as { idx: number; id: string; waiting?: boolean | null }[];
-  const promptIds = imported.map((r) => r.id);
+  const result = await importPromptRowsWith(await createClient(), brandId, rows);
+  if ('error' in result) return result;
+  const imported = result.imported;
   // Only the tracked ones get a first run: a waiting prompt isn't tracked.
   const tracked = imported.filter((r) => !r.waiting).map((r) => r.id);
-  // Platforms past their tracking slots wait before the first run.
-  await settleOrgSlots(orgId);
   const { started } = await analyzeNewPrompts(brandId, tracked);
   revalidatePath('/dashboard/prompts');
   const waitingIdx = imported.filter((r) => r.waiting).map((r) => r.idx);
   return {
     importedIdx: imported.map((r) => r.idx),
-    promptIds,
+    promptIds: imported.map((r) => r.id),
     ...(waitingIdx.length > 0 && { waitingIdx }),
     analysisStarted: started,
   };
 }
 
-export type AddTopicPromptsResult =
-  | {
-      ok: true;
-      /** partial: some weren't added (CHAT-20 §11a), each with why. */
-      code: 'ok' | 'partial';
-      /** Tracked from now on. */
-      added: { id: string; text: string }[];
-      /**
-       * Saved waiting for a spot, not tracked: the plan's prompt locations
-       * ran out. The person picks which to track once a spot is free (Tracked Prompts).
-       * Absent when none waits.
-       */
-      waiting?: { id: string; text: string }[];
-      skipped: { text: string; reason: 'duplicate' | 'plan_limit' | 'invalid' }[];
-      analysisStarted: boolean;
-    }
-  | {
-      ok: false;
-      reason: 'forbidden_role' | 'not_found' | 'duplicate' | 'quota_exceeded' | 'failed';
-      message: string;
-    };
-
-/** The ids of a brand's prompt sets: a prompt names its set, the set its brand. */
-async function brandSetIds(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  brandId: string,
-): Promise<string[]> {
-  const { data, error } = await supabase.from('prompt_sets').select('id').eq('brand_id', brandId);
-  if (error) throw new Error(error.message);
-  return (data ?? []).map((row) => row.id as string);
-}
+export type { AddTopicPromptsResult } from '@/lib/prompt-writes';
 
 /**
  * Add prompts to one of a brand's topics: Chat's add_prompts (CHAT-20 §9
@@ -1499,8 +1288,9 @@ async function brandSetIds(
  * first: one of the brand's active topics, by its id (a new one is
  * add_topic's). Each prompt is tracked as the brand's newest active prompt
  * is (its platforms and models, else ChatGPT) at the brand's location,
- * through importPrompts: the same checks, the same locked write that stops
- * at the plan's locations, and the first run. A text the brand already
+ * through addTopicPromptsWith (lib/prompt-writes): the same checks and the
+ * same locked write that stops at the plan's locations as importPrompts; the
+ * first run is started here, with the person's session. A text the brand already
  * tracks is skipped (the natural key, §11c). Errors come back as values (#427).
  */
 export async function addTopicPrompts(
@@ -1530,119 +1320,15 @@ async function addPromptsToTopic(
       message: 'Only an admin or a manager can add prompts.',
     };
   }
-  const { data: topic, error: topicError } = await supabase
-    .from('topics')
-    .select('id, name')
-    .eq('id', topicId)
-    .eq('brand_id', brandId)
-    .eq('is_active', true)
-    .maybeSingle();
-  if (topicError) return { ok: false, reason: 'failed', message: topicError.message };
-  if (!topic) {
-    return {
-      ok: false,
-      reason: 'not_found',
-      message: "That topic isn't one of this brand's topics. Add the topic first.",
-    };
-  }
-
-  const sets = await brandSetIds(supabase, brandId);
-  const [existingRead, latestRead] = sets.length
-    ? await Promise.all([
-        supabase.from('prompts').select('text').in('prompt_set_id', sets),
-        supabase
-          .from('prompts')
-          .select('platforms, models')
-          .in('prompt_set_id', sets)
-          .eq('is_active', true)
-          .order('created_at', { ascending: false })
-          .limit(1)
-          .maybeSingle(),
-      ])
-    : [
-        { data: [], error: null },
-        { data: null, error: null },
-      ];
-  const readError = existingRead.error ?? latestRead.error;
-  if (readError) return { ok: false, reason: 'failed', message: readError.message };
-
-  const { organizationId, region } = await getBrandContext(supabase, brandId);
-  const latest = latestRead.data as { platforms?: unknown; models?: unknown } | null;
-  const platforms =
-    Array.isArray(latest?.platforms) && latest.platforms.length > 0
-      ? (latest.platforms as string[])
-      : ['chatgpt-web'];
-  const models = Array.isArray(latest?.models) ? (latest.models as string[]) : [];
-  const tracked = new Set(
-    ((existingRead.data ?? []) as { text: string }[]).map((p) => textKey(p.text)),
-  );
-  const rows: ImportPromptRow[] = [];
-  const skipped: Extract<AddTopicPromptsResult, { ok: true }>['skipped'] = [];
-  for (const raw of texts) {
-    const text = raw.trim().replace(/\s+/g, ' ');
-    if (!text || text.length > 500) skipped.push({ text: raw, reason: 'invalid' });
-    else if (tracked.has(textKey(text))) skipped.push({ text, reason: 'duplicate' });
-    else {
-      tracked.add(textKey(text));
-      rows.push({
-        idx: rows.length,
-        text,
-        // The topic by its id: a brand may have another, paused or not, of the same name.
-        topic: topic.name as string,
-        topicId: topic.id as string,
-        platforms,
-        models,
-        regions: [region],
-      });
-    }
-  }
-  if (rows.length === 0) {
-    return skipped.every((s) => s.reason === 'duplicate')
-      ? { ok: false, reason: 'duplicate', message: 'The brand already tracks these prompts.' }
-      : { ok: false, reason: 'failed', message: 'There was no prompt text to add.' };
-  }
-
-  const result = await importPrompts(brandId, rows);
-  if ('error' in result) return { ok: false, reason: 'failed', message: result.error };
-  const waitingIdx = new Set(result.waitingIdx ?? []);
-  const saved = result.importedIdx.map((idx, i) => ({
-    idx,
-    id: result.promptIds[i],
-    text: rows[idx].text,
-  }));
-  const added = saved.filter((p) => !waitingIdx.has(p.idx)).map(({ id, text }) => ({ id, text }));
-  const waiting = saved.filter((p) => waitingIdx.has(p.idx)).map(({ id, text }) => ({ id, text }));
-  const savedIdx = new Set(result.importedIdx);
-  // What the locked write left out: the plan's locations ran out.
-  for (const row of rows) {
-    if (!savedIdx.has(row.idx)) skipped.push({ text: row.text, reason: 'plan_limit' });
-  }
-  if (added.length === 0 && waiting.length === 0) {
-    const [plan, usage] = await Promise.all([
-      getOrgPlan(organizationId),
-      getOrgLocationUsage(supabase, organizationId),
-    ]);
-    return {
-      ok: false,
-      reason: 'quota_exceeded',
-      message:
-        locationLimitMessage(plan, usage.total, 1) ??
-        "Your plan's prompt locations are used up, so no prompt was added.",
-    };
-  }
-  return {
-    ok: true,
-    code: skipped.length > 0 ? 'partial' : 'ok',
-    added,
-    ...(waiting.length > 0 && { waiting }),
-    skipped,
-    analysisStarted: result.analysisStarted,
-  };
+  const result = await addTopicPromptsWith(supabase, brandId, topicId, texts, async (ids) => {
+    const { started } = await analyzeNewPrompts(brandId, ids);
+    return started;
+  });
+  if (result.ok) revalidatePath('/dashboard/prompts');
+  return result;
 }
 
-export type PauseBrandPromptsResult =
-  | { ok: true; paused: string[] }
-  | { ok: false; reason: 'forbidden_role' | 'not_found' | 'failed'; message: string };
+export type { PauseBrandPromptsResult } from '@/lib/prompt-pause';
 
 /**
  * Pause some of a brand's prompts: Chat's pause_prompts (CHAT-20 §9 row 22,
@@ -1674,28 +1360,7 @@ async function pauseSomePrompts(brandId: string, ids: string[]): Promise<PauseBr
       message: 'Only an admin or a manager can pause prompts.',
     };
   }
-  const sets = await brandSetIds(supabase, brandId);
-  if (sets.length === 0) {
-    return { ok: false, reason: 'not_found', message: "None of these prompts is this brand's." };
-  }
-  const { data, error } = await supabase
-    .from('prompts')
-    .update({ is_active: false })
-    .in('prompt_set_id', sets)
-    .in('id', ids)
-    .eq('is_active', true)
-    .select('id');
-  if (error) return { ok: false, reason: 'failed', message: error.message };
-  const paused = (data ?? []).map((row) => row.id as string);
-  if (paused.length === 0) {
-    return {
-      ok: false,
-      reason: 'not_found',
-      message: "None of these prompts is one of this brand's active prompts.",
-    };
-  }
-  revalidatePath('/dashboard/prompts');
-  return { ok: true, paused };
+  return pausePromptsWith(supabase, brandId, ids);
 }
 
 export async function deletePrompt(id: string): Promise<void> {

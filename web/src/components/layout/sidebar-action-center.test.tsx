@@ -355,8 +355,9 @@ describe('the mobile menu', () => {
     expect(positions.every((p) => p > -1)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     expect(
-      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 6),
+      hrefs.slice(at('/dashboard/action-center') + 1, at('/dashboard/action-center') + 7),
     ).toEqual([
+      '/dashboard/action-center/playbook',
       '/dashboard/action-center/today',
       '/dashboard/action-center/actions',
       '/dashboard/action-center/signals',

@@ -4,7 +4,7 @@ route: /dashboard/content/editor
 keywords: [content editor, draft, placeholders, your input needed, side panel, instructions, sources, live page, rebuild brief, mark ready, mark published, history, export, site audit estimate, health claims, supplements, chat in the editor, chat tab, continued from your chat, from your chat, this draft, ctrl j, accepted suggestions, rejected suggestions, read your choices in the editor]
 synonyms: [write an article, edit a draft, page editor, finish a page]
 plan: all
-updated: 2026-12-02
+updated: 2026-12-04
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -49,9 +49,9 @@ In a narrow editor, such as beside the side panel on a small screen, the numbere
 
 ## Facts and your input
 
-The Content Agent looks up the facts a page needs, such as a price, a plan's limits or a statistic, and links each to the page it came from, never a forum or a social post. A fact no trusted page has is left out of its sentence.
+The Content Agent looks up the facts a page needs, such as a price or a statistic, and links each to its page, never a forum or a social post. A fact no trusted page has is left out.
 
-A fact it couldn't look up stays in square brackets for you, as do up to three only your brand has, such as your customer count. Each is tinted amber; **Your input needed** in the toolbar counts them and jumps to the next one, selected so you can type over it.
+A fact it couldn't look up stays in square brackets for you, as do up to three only your brand has, such as your customer count. Each is tinted amber; **Your input needed** in the toolbar counts them and jumps to the next one, selected so you can type over it. A model's code, such as TX-400, is a name, not a fact.
 
 Ones in alt text, structured data or HTML count too. **Send to CMS** waits until none is left. With Quality on, **Export** offers **Fill now** or **Export without them**, which drops those sentences. One in the title or a heading has to be filled.
 
@@ -105,7 +105,7 @@ The Content Agent writes steps in order and rankings as a numbered list, never a
 
 ## Products and FAQ the agent writes
 
-When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell. It shows them as picture cards in a grid, in even rows of 2, 3, 4 or 6 (a fifth gets a link tile to your category page), where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products.
+When your brand is an online shop with a product catalog, the agent picks the catalog products that match the page's topic: up to 8 that sell. It shows them as picture cards in a grid, in even rows of 2, 3, 4 or 6 (a fifth gets a link tile to your category page, in the page's language), where they fit or in a **Products** section before the FAQ. The whole card links to the product page. Cards show no price, because prices change. At most 2 share a product type; help, FAQ and policy pages get none. It uses only your own catalog's products.
 
 Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompts, AI searches and product questions. When it comes back with fewer than 6, the agent adds questions once, unless a page rule asks for fewer.
 
@@ -113,7 +113,7 @@ Every new page ends with a FAQ of 6 to 8 questions, drawn from the page's prompt
 
 Section headings are short and natural, in your brand's voice. A heading that pastes a long prompt in as it was gets rewritten in one quick extra step. The agent never tells readers to check the brand's sources or verify elsewhere: such sentences are dropped, and a fact it doesn't have is left out.
 
-**Rewrite page** on a new page of an online shop keeps its product cards, or adds them before the FAQ, and brings the FAQ up to 6 questions. Kept blocks stay as they are.
+**Rewrite page** on a new page of an online shop rebuilds its product cards from today's catalog, in the same place, or adds them before the FAQ, and brings the FAQ up to 6 questions. It writes in your brand's voice and standards, even where the old page read otherwise. Other kept blocks stay as they are.
 
 ## Sources
 
@@ -142,7 +142,7 @@ When a draft optimizes a live page brought in by its URL, the passages AI answer
 
 - **History** keeps earlier versions for 90 days: the live page as imported, the page before agent changes, each Mark ready and publish, each Hand off, and the page before a restore. **Restore** makes a new version, so nothing is lost.
 - **Copy HTML** copies the whole page as HTML, HTML blocks and schema included, to paste into your CMS. An article also gets the Article schema Ansvisor adds, with its author.
-- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema.
+- **Export** downloads the page as **Word**, **Excel**, **CSV**, **HTML** or **Markdown**. Excel and CSV hold the page as one row, for a CMS's import. Only the HTML file carries the schema. Word and HTML files come styled, with the page's images inside; an image that can't be downloaded stays a link.
 
 With Quality on, **Export** opens a dialog instead: the same files, and under **Platforms** a copy of the page to paste into Webflow, WordPress, Shopify or Google Docs.
 

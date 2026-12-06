@@ -234,6 +234,54 @@ export const PLANS = {
  */
 export const TRIAL_AI_BUDGET_USD = 2;
 
+/**
+ * The free trial without a card (00582; the web's config/plans.ts
+ * NO_CARD_TRIAL holds the same numbers): until a card is added it tracks
+ * these prompt locations and brands at most, without the features that act
+ * outside the app (agents, the API and MCP). Owner, 2026-12-04.
+ */
+export const NO_CARD_TRIAL_LIMITS = {
+  maxPrompts: 25,
+  maxBrands: 1,
+  withheldFeatures: ['ai_agent', 'api_access'],
+  /** A trial started from Growth also tracks Google AI Overviews. */
+  growthScrapers: ['chatgpt-web', 'gemini-web', 'google-aio'],
+};
+
+/**
+ * The plan while a free trial runs without a card (organizations
+ * .trial_without_card, 00582): NO_CARD_TRIAL_LIMITS, never more than the
+ * plan's own; started from Growth, it also tracks Google AI Overviews. Any
+ * other organization keeps its plan.
+ */
+export function applyNoCardTrial(plan, org) {
+  // The flag decides, set back to false only once the plan is paid for: a
+  // trial without a card read active (a $0 invoice's event) is still one.
+  const status = org?.subscription_status;
+  if (org?.trial_without_card !== true || (status !== 'trialing' && status !== 'active')) {
+    return plan;
+  }
+  const cap = (own, most) => (own === -1 ? most : Math.min(own, most));
+  return {
+    ...plan,
+    noCardTrial: true,
+    limits: {
+      ...plan.limits,
+      maxPrompts: cap(plan.limits.maxPrompts, NO_CARD_TRIAL_LIMITS.maxPrompts),
+      maxBrands: cap(plan.limits.maxBrands, NO_CARD_TRIAL_LIMITS.maxBrands),
+      features: plan.limits.features.filter(
+        (f) => !NO_CARD_TRIAL_LIMITS.withheldFeatures.includes(f),
+      ),
+      ...(org.no_card_trial_plan === 'growth'
+        ? {
+            allowedScrapers: NO_CARD_TRIAL_LIMITS.growthScrapers,
+            maxPlatforms: NO_CARD_TRIAL_LIMITS.growthScrapers.length,
+          }
+        : {}),
+    },
+  };
+}
+
 export function isCloud() {
   return process.env.IS_CLOUD === 'true';
 }

@@ -320,6 +320,8 @@ instructions, and to call a write only when the user asked for that change.
 | --- | --- | --- |
 | `list_brands` | List the brands the authenticated user can access (id, name, slug, industry, region). Call first to resolve a `brand_id`. | |
 | `list_competitors` | Configured competitors for a brand (id, name, domain); this is not a performance ranking. | |
+| `add_competitors` | Add up to 5 competitors (name, domain, optional type); one the brand already has, or one merged into another, is skipped with why. | **yes** (admin, manager) |
+| `remove_competitor` | Remove one competitor, with its page events and timeline. | **yes** (admin, manager) |
 
 ### Your account
 
@@ -387,6 +389,10 @@ curl "https://app.ansvisor.com/api/mcp/mentions/summary?brand_id=<brand_id>&plat
 | --- | --- | --- |
 | `list_topics` | Topics on a brand with prompt counts — for coverage audits before drilling into prompts. | |
 | `list_prompts` | Tracked prompts with text, topic, platforms, models, regions, and active flag; filter by topic or active/inactive (`is_active`). With `search` (words of the prompt, in any order and case) or `ids` (up to 10) it reads those prompts instead, in every topic, active and paused, and lists what it didn't find in `not_found`; a search pages by `offset`, 50 at a time. | |
+| `add_topic` | Add a topic to the brand; a name it already has is refused. | **yes** (admin, manager) |
+| `rename_topic` | Rename one of the brand's topics. | **yes** (admin, manager) |
+| `add_prompts` | Track up to 20 new prompts in one of the brand's topics; they start at the next scheduled run. One it already tracks is skipped; past the plan's prompt locations the rest wait. | **yes** (admin, manager) |
+| `pause_prompts` | Pause up to 50 active prompts: they stop being tracked, free their prompt locations and keep their history. | **yes** (admin, manager) |
 | `list_topic_suggestions` | Pending AI-generated topic suggestions awaiting accept or dismiss. | |
 | `accept_topic_suggestion` | Accept one pending suggestion: creates a topic and marks the suggestion added. | **yes** (admin, manager) |
 | `dismiss_topic_suggestion` | Dismiss one pending suggestion so it does not reappear in future batches. | **yes** (admin, manager) |
@@ -460,6 +466,10 @@ The Shelf, Readiness and What AI says need a plan with Product Visibility (Growt
 | Tool | What it does | Writes |
 | --- | --- | --- |
 | `list_actions` | Recommended actions for a brand with priority (0–100 score, level and reasons), status, impact, assignee, due date, and task progress. Highest priority first; `sort: "updated"` lists the most recently updated first. With `codes` (up to 10, such as `AC-12`, `AC 12` or `#12`) it reads those actions instead, in any status, each with whether the code is its code or its previous code, and lists the codes the brand doesn't have in `not_found` (codes are per brand). | |
+| `get_playbook` | The brand's 14-day playbook (Action Center › Playbook): the goal (or the recommended one before a goal is picked), the day, steps done, the next step, and each phase's steps with their state, each with a link to it. Steps tick themselves from the brand's data. | |
+| `set_playbook_goal` | Start the playbook on a goal, or change its goal, as the page's goal picker does: a key from `get_playbook`'s `goals`. A change keeps the day and the steps done. | **yes** (admin, manager) |
+| `assign_playbook_step` | Give a playbook step to a person who can see the brand, or take it back (`assignee_id: null`). | **yes** (admin, manager) |
+| `skip_playbook_step` | Skip a playbook step the brand doesn't need (it counts as done), or bring it back (`skipped: false`). | **yes** (admin, manager) |
 | `get_action` | One action in full: priority, payload, `affected` (its prompts by `id` and `text`, pages, competitors and topics, as the Affected tab lists them), triggering signals, tasks (`mode`, `permission`), event trail, and once closed `net_of_control` and `dismiss_reason`. `format: "markdown"` or `"csv"` returns it as the dashboard's **Copy Data** and **Export CSV** write it instead. | |
 | `list_signals` | Detected changes (visibility, citations, traffic), each with `where` (prompt, topic, platforms, locations, domain, competitor), `change` (labelled figures with unit and period), `evidence` (detection dates, app links) and `used_by_actions`. With `codes` (up to 10, such as `S-07`, `S 7` or `#7`) or `ids` it reads those signals instead, in every status and date, and lists the codes the brand doesn't have in `not_found` (codes are per brand). | |
 | `list_action_history` | Closed actions with measured outcomes and before/after validation results, each with `net_of_control` (its change net of the brand's prompts it didn't touch, so a market-wide swing doesn't read as its effect) and `dismiss_reason` (`not_relevant`, `already_done`, `wrong_data` or `not_now`). | |
@@ -517,6 +527,15 @@ The writes, each with its hints and the reason for them. **Destructive** is
 | `mark_content_draft_published` | no | yes | no | Records the address a page went live at. Marking it again at a new address moves it. |
 | `approve_task_review` | no | no | no | Adds the reviewed task to its action's task list. |
 | `dismiss_task_review` | yes | yes | no | A dismissed review never reaches its action and can't be brought back. |
+| `set_playbook_goal` | no | yes | no | Starts the Playbook on a goal or changes it. Setting the same goal again changes nothing, and a change keeps the day and the steps done. |
+| `assign_playbook_step` | no | yes | no | Gives a step to a person, or takes it back. The same call again changes nothing. |
+| `skip_playbook_step` | no | yes | no | Skips a step or brings it back; the same tool undoes it. |
+| `add_topic` | no | yes | no | Adds one topic. A name the brand already has is refused, so no second topic is made. |
+| `rename_topic` | no | yes | no | Renames a topic; the same tool can rename it again. Renaming it to the same name changes nothing. |
+| `add_competitors` | no | yes | no | Adds competitors. One the brand already has is skipped, so calling it again adds nothing more. |
+| `remove_competitor` | yes | yes | no | Removes the competitor with its page events and timeline; adding it back starts afresh. Removing it again finds nothing. |
+| `add_prompts` | no | yes | no | Adds prompts to a topic. One the brand already tracks is skipped, so calling it again adds nothing more. |
+| `pause_prompts` | no | yes | no | Stops tracking the prompts and keeps their history; a person resumes them. Pausing paused prompts changes nothing. |
 
 New tools may ship between releases — see `server.ts` and the [project roadmap](https://github.com/ansvisor/ansvisor#whats-next).
 

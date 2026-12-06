@@ -4,7 +4,7 @@ route: /dashboard/insights
 keywords: [brand visibility, waiting for answers, answers arriving, overview tab, what to do first, next goal, do these first, hide suggestions, show suggestions, mentions tab, citations tab, product visibility tab, answer engine insights, visibility score, key metrics, leaderboard, by AI platform, data health, missing answers, topics vs competitors, opportunities, filters, run all, run every prompt]
 synonyms: [visibility page, AI visibility report, analytics hub, insights page, dashboard overview, visibility dashboard]
 plan: all
-updated: 2026-12-02
+updated: 2026-12-05
 last_checked: 2026-12-02
 owner: Cihan
 app_version: 0.3.0
@@ -28,7 +28,7 @@ A self-hosted instance also has **Test Single Prompt** and **Run All**, for admi
 
 ## What to do first
 
-Under the filters, a band shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, with a progress bar, as on **Competitors**. At #1 it says **Stay #1**.
+Under the filters, a dark card with a gold dot shows what to do first. **Your next goal** names the brand right above you and the points to pass it, such as **Pass Acme for #5**, as on **Competitors**. At #1 it says **Stay #1**.
 
 **Do these first** lists up to three moves:
 
@@ -38,7 +38,7 @@ Under the filters, a band shows what to do first. **Your next goal** names the b
 
 A move without data doesn't show. **Create content** and **Review & track** are for admins and managers.
 
-**Hide suggestions**, the eye icon at the band's corner, leaves only the summary line; **Show suggestions** at its end brings it back. It stays hidden per brand, on all devices.
+**Hide suggestions** (the eye icon) leaves only the summary line, on a narrower dark card; **Show suggestions** brings it back. It stays hidden per brand, on all devices.
 
 ## Your goal's period
 
@@ -63,6 +63,10 @@ Then five smaller cards:
 
 A rate based on fewer than 20 answers says **Low sample** and shows no change.
 
+## Coverage and the rates
+
+**Coverage** says in words where you appear, such as **You appear in 15 of 60 prompts**. Coverage, **Share of voice** and **Citation rate** show their change in percentage points, such as **+5 pts**, so it isn't read as a number of prompts.
+
 ## The answers behind a card
 
 Under the **Visibility** card, **Based on N answers · See answers** opens the **Visibility Breakdown** panel on its **Answers** tab: the answers the score is read from, for the same range and filters. Under **Mentions**, **N answers name you · See answers** lists the answers that name your brand. Open any of them in full from there.
@@ -71,7 +75,7 @@ Under the **Visibility** card, **Based on N answers · See answers** opens the *
 
 The trend and the Leaderboard are shown once you track competitors; until then, a card links you to adding them.
 
-The trend draws your Visibility over the date range next to your competitors' lines. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
+The trend draws your Visibility over the date range as a bold dark line, its logo ringed in gold, next to your competitors' thin grey lines, each ending in its logo. Point at a competitor, on the chart or its chip, to bring its line forward. Admins and managers can **Pin** up to 5 competitors to keep on the chart; with 5 pinned, ticking another replaces the oldest pick. Without pins, the strongest four are shown. Outside the 24-hour view, the chart also marks the days prompts were added and your Action Center goal for AI visibility, if one is set.
 
 ## Rolling and Daily trend
 
@@ -107,7 +111,7 @@ Click a row, or **Full breakdown**, to open the **Visibility Breakdown** panel.
 
 ## Topics vs competitors
 
-**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded from low to high. The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
+**Topics vs competitors** has one row per topic, with your score and the score of each competitor on the trend, shaded in warm sand tones from light (low) to deeper (high). The last column shows the gap to the topic's leader, or **Lead** when you lead. Click a topic to open its page.
 
 ## Opportunities
 
@@ -130,7 +134,7 @@ If the draft can't start, for example when the month's AI usage is spent, the to
 
 ## Filters and date range
 
-The date range sits at the right of the tabs: **24h** (the default, the latest completed run), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.
+The date range sits at the right of the tabs: **24h** (default: latest run + **Track now**), **7d**, **30d**, **90d**, **All** or **Custom**. With **Custom**, **From** and **To** appear under the tabs and open a calendar in your language: pick a day with the mouse, or the arrow keys and Enter.
 
 Under the tabs, each filter is a button showing its choice, such as **Region: All**:
 

@@ -72,6 +72,7 @@ import type { ShortcutId } from '@/lib/chat/shortcuts';
 import { useFormAssist } from './run/form-assist';
 import { NextMoves } from './run/next-moves';
 import { OpenPageCard, type OpenPageChoice } from './run/open-page-card';
+import { OpenWorkspacePageCard } from './run/open-workspace-page-card';
 import { RememberThis } from './run/remember-this';
 import { RunAnswer } from './run/run-answer';
 import { StaffDebug } from './run/staff-debug';
@@ -81,6 +82,9 @@ import type { FailingKey } from '@/lib/chat/key-health';
 import { ChatKeyNotice } from './own-key-notice';
 import { ChatUsageNotice, ComposerUsageMeter, chatAtCap } from './chat-usage';
 import { SentFiles } from './sent-files';
+import { WorkspacePagePicker } from './composer/workspace-page-picker';
+import { useChatPanel } from './panel/chat-panel-context';
+import type { WorkspacePage } from '@/lib/chat/workspace-pages';
 
 interface Turn {
   key: string;
@@ -287,16 +291,31 @@ export function ChatThreadView({
   // sends "This draft", so a request comes back as suggestions there (W4-14).
   const beside = usePageChip();
   const besideChip = ownChips ? null : (beside?.chip ?? null);
-  const chips = ownChips ?? (besideChip ? [besideChip] : undefined);
+  // A page picked with "Add workspace page" (Chat's own page, the owner's
+  // request of 2026-12-05): its chip in the box, and its address as the page
+  // the message comes from, so Chat reads that page as it does beside it.
+  // Not where a page gives its own chips, nor in a teammate's shared chat.
+  const tPicker = useTranslations('chatPagePicker');
+  const [workspacePage, setWorkspacePage] = useState<WorkspacePage | null>(null);
+  const pickerOn = variant !== 'panel' && !ownChips && !besideChip && (!thread || thread.mine);
+  const picked = pickerOn ? workspacePage : null;
+  const chips =
+    ownChips ??
+    (besideChip ? [besideChip] : picked ? [{ key: 'page', label: picked.label }] : undefined);
   const onRemoveChip =
     ownRemoveChip ??
     (besideChip
       ? (key: string) => {
           if (key === DRAFT_CHIP) beside?.removeChip();
         }
-      : undefined);
+      : picked
+        ? (key: string) => {
+            if (key === 'page') setWorkspacePage(null);
+          }
+        : undefined);
   const pageRoute =
-    ownRoute ?? (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : undefined);
+    ownRoute ??
+    (besideChip ? `${CONTENT_EDITOR_PATH}/${besideChip.value}` : (picked?.href ?? undefined));
   const onSuggestions = ownSuggestions ?? beside?.suggested;
   const activeBrandId = useBrandStore((s) => s.activeBrandId);
   const { isLocked, openUpgrade } = useUpgradeGate();
@@ -371,12 +390,37 @@ export function ChatThreadView({
   // the choice, and a saved Open here or Content Editor opens it as its run
   // ends here.
   const router = useRouter();
+  // "Open with Chat" from Add workspace page (2026-12-05): the page opens with
+  // the side panel, on this chat once it has one, else as the panel opens there.
+  const panel = useChatPanel();
+  const openWithChat = useCallback(
+    (page: WorkspacePage) => {
+      if (!panel) return;
+      if (conversationId) panel.openChat(conversationId);
+      else panel.show();
+      router.push(page.href);
+    },
+    [panel, conversationId, router],
+  );
   const tPage = useTranslations('chatRun.openPage');
   const [pagePref, setPagePref] = useState<PageOpen>(pageOpen);
   const [pageAnswered, setPageAnswered] = useState<ReadonlySet<string>>(() => new Set());
   const [pageSaving, setPageSaving] = useState(false);
   const ownChat = !thread || thread.mine;
   const lastPage = last?.run?.status === 'done' ? pageHrefOf(last.run.deliverables) : null;
+  // The page picked in Add workspace page, offered under an answer to a
+  // question sent with it (2026-12-05): until "Keep chatting here" for it.
+  const [keptHere, setKeptHere] = useState<string | null>(null);
+  const askedWith = turns.length > 1 ? turns[turns.length - 2].resend?.route : undefined;
+  const offerPage =
+    picked &&
+    panel?.setup.enabled &&
+    last?.run?.status === 'done' &&
+    askedWith === picked.href &&
+    keptHere !== picked.href &&
+    !lastPage
+      ? picked
+      : null;
   const askPage =
     !!lastPage && !!last?.runId && pagePref === 'ask' && ownChat && !pageAnswered.has(last.runId);
   // Answered in this browser before (a reload): read after mount, as storage is the browser's.
@@ -935,6 +979,13 @@ export function ChatThreadView({
                     }
                   />
                 )}
+                {turn === last && offerPage && (
+                  <OpenWorkspacePageCard
+                    page={offerPage.label}
+                    onOpen={() => openWithChat(offerPage)}
+                    onKeep={() => setKeptHere(offerPage.href)}
+                  />
+                )}
                 {turn === last && (
                   <RememberThis
                     text={remember}
@@ -1007,7 +1058,12 @@ export function ChatThreadView({
           ghost={asking ? recommendedLabel(asking) : ghostOf(nextMoves)}
           sharedReadOnly={!!thread && !thread.mine}
           disabled={atCap}
-          placeholder={atCap ? tLimit(usage?.trial ? 'trial' : 'paid') : placeholder}
+          placeholder={
+            atCap
+              ? tLimit(usage?.trial ? 'trial' : 'paid')
+              : (placeholder ??
+                (picked ? tPicker('placeholder', { page: picked.label }) : undefined))
+          }
           usage={<ComposerUsageMeter />}
           modelChoice={modelChoice}
           onModelChoice={(choice) => {
@@ -1020,6 +1076,15 @@ export function ChatThreadView({
           // An answer is its text only: no page chips, @ data or files go with it.
           chips={asking ? undefined : chips}
           onRemoveChip={onRemoveChip}
+          pagePicker={
+            pickerOn && !picked && !asking ? (
+              <WorkspacePagePicker
+                onPick={setWorkspacePage}
+                onOpen={panel?.setup.enabled ? openWithChat : undefined}
+                disabled={atCap}
+              />
+            ) : undefined
+          }
           references={asking ? undefined : pageReferences}
           skills={skills}
           draft={boxDraft}

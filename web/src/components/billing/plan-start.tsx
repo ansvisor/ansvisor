@@ -9,6 +9,7 @@ import { usePlanFeatures } from '@/components/settings/plan-features';
 import { ExpandableMark } from '@/components/settings/plan-feature-mark';
 import {
   FIRST_MONTH_OFFER,
+  NO_CARD_TRIAL,
   PLANS,
   SUBSCRIBABLE_PLANS,
   firstMonthOfferOn,
@@ -30,6 +31,7 @@ import { discountedPrice, type PromoOffer } from '@/lib/billing/promo-code';
 import { TRIAL_DAYS, trialEndDate } from '@/lib/billing/trial';
 import { formatMonthDay, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { SEGMENT_ON, SEGMENT_OFF } from '@/components/ui/segmented';
 
 /**
  * How a plan starts, the same on the plan dialog (ChoosePlanDialog), on
@@ -147,6 +149,41 @@ export function useStartChoice(trialOffered: boolean, initial: StartChoice = 'mo
 /** How long Checkout may take to open before the button gives up and says so. */
 const CHECKOUT_TIMEOUT_MS = 30_000;
 
+/** How starting the trial without a card went (api/stripe/trial). */
+type NoCardOutcome =
+  | { kind: 'started'; url: string }
+  /** The trial takes a card today: Checkout opens instead. */
+  | { kind: 'card' }
+  | { kind: 'refused'; code: string | null };
+
+/** The codes with which the no-card route sends the trial to Checkout. */
+const CARD_TRIAL_CODES = new Set(['no_card_off', 'daily_cap']);
+
+/** Starts the free trial without a card, for `planId` (the plan clicked). */
+async function startNoCardTrial(planId: PlanId, organizationId: string): Promise<NoCardOutcome> {
+  try {
+    const res = await fetch('/api/stripe/trial', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ planId, organizationId }),
+      signal:
+        typeof AbortSignal.timeout === 'function'
+          ? AbortSignal.timeout(CHECKOUT_TIMEOUT_MS)
+          : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && typeof data.url === 'string') return { kind: 'started', url: data.url };
+    if (CARD_TRIAL_CODES.has(data.code)) return { kind: 'card' };
+    // Our own failure: the trial starts with a card instead, so a sign-up
+    // never stops here.
+    if (res.status >= 500) return { kind: 'card' };
+    return { kind: 'refused', code: typeof data.code === 'string' ? data.code : null };
+  } catch {
+    // Offline, or no answer in time: the card trial, as above.
+    return { kind: 'card' };
+  }
+}
+
 /**
  * Opens Stripe Checkout for a new subscription: a plan, in `period`, bought
  * now (with `promotionCode`, if any) or as the free trial. A canceled
@@ -165,12 +202,19 @@ export function useStartCheckout({
   returnTo = 'billing',
   onCodeRefused,
   onTrialUsed,
+  noCard = false,
 }: {
   organizationId: string | null;
   period: BillingInterval;
   returnTo?: 'billing' | null;
   onCodeRefused?: (code: string) => void;
   onTrialUsed?: () => void;
+  /**
+   * The free trial starts without a card (api/stripe/trial): no Checkout,
+   * unless the route says the trial takes a card today (off, or the day's
+   * no-card trials started), when Checkout opens as before.
+   */
+  noCard?: boolean;
 }) {
   const tSettings = useTranslations('settings');
   const tOffer = useTranslations('planOffer');
@@ -190,6 +234,29 @@ export function useStartCheckout({
     // route named (a trial used, a subscription there already), or that it
     // couldn't open at all (Stripe down or not set up, no answer in time).
     let message = tSettings('checkoutFailed');
+    if (mode === 'trial' && noCard) {
+      const outcome = await startNoCardTrial(planId, forOrganization);
+      if (outcome.kind === 'started') {
+        window.location.href = outcome.url;
+        // No reset: the page is leaving for the workspace.
+        return;
+      }
+      if (outcome.kind === 'refused') {
+        if (outcome.code === 'trial_unavailable') onTrialUsed?.();
+        setFailed({
+          planId,
+          message:
+            outcome.code === 'trial_unavailable'
+              ? tOffer('trialUsed')
+              : outcome.code === 'bad_email' || outcome.code === 'disposable_email'
+                ? tOffer('noCardWorkEmail')
+                : message,
+        });
+        setCheckout(null);
+        return;
+      }
+      // 'card': the trial takes a card today, through Checkout below.
+    }
     try {
       const res = await fetch('/api/stripe/checkout', {
         method: 'POST',
@@ -273,9 +340,7 @@ export function StartChoicePicker({
       'inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1 text-sm font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
       // The chosen one filled, as the site's other toggles (date range,
       // market): dark on light, light on dark.
-      selected
-        ? 'bg-primary text-primary-foreground shadow-sm'
-        : 'text-muted-foreground hover:text-foreground',
+      selected ? SEGMENT_ON : SEGMENT_OFF,
     );
 
   // In a narrow space (Billing beside the settings menu, a phone) the choices
@@ -286,7 +351,7 @@ export function StartChoicePicker({
         role="group"
         aria-label={tOffer('choice.label')}
         data-slot="start-choice"
-        className="inline-flex rounded-lg border bg-muted/40 p-0.5 @max-lg:grid @max-lg:w-full @max-lg:auto-cols-fr @max-lg:grid-flow-col"
+        className="inline-flex rounded-lg border p-0.5 bg-transparent dark:bg-muted/40 @max-lg:grid @max-lg:w-full @max-lg:auto-cols-fr @max-lg:grid-flow-col"
       >
         {choices.map((value) => (
           <button
@@ -424,6 +489,7 @@ export function PlanStart({
   error = null,
   onStart,
   onPickMonth,
+  noCard = false,
 }: {
   planId: PlanId;
   choice: StartChoice;
@@ -442,6 +508,11 @@ export function PlanStart({
   /** Why this plan's Checkout didn't open, the last time it was tried. */
   error?: string | null;
   onStart: (mode: CheckoutMode) => void;
+  /**
+   * The free trial starts without a card (lib/billing/no-card-trial.ts): its
+   * terms say so, and what it tracks until a card is added.
+   */
+  noCard?: boolean;
 }) {
   const tSettings = useTranslations('settings');
   const tPlans = useTranslations('readOnly.plans');
@@ -466,7 +537,22 @@ export function PlanStart({
             {due != null ? money(due) : '—'}
           </span>
         </p>
-        {choice === 'trial' ? (
+        {choice === 'trial' && noCard ? (
+          <p data-slot="start-terms" className="mt-0.5">
+            {tOffer('noCardFree', { days: TRIAL_DAYS })}
+            <span className="block">
+              {tOffer('noCardLimits', {
+                prompts: NO_CARD_TRIAL.maxPrompts,
+                // Started from Growth, the trial also tracks Google AI Overviews.
+                engines: plan.id === 'growth' ? 'aio' : 'base',
+                plan: plan.name,
+                planPrompts: formatNumber(plan.limits.maxPrompts),
+                platforms: plan.limits.maxPlatforms,
+                planBrands: plan.limits.maxBrands,
+              })}
+            </span>
+          </p>
+        ) : choice === 'trial' ? (
           <p data-slot="start-terms" className="mt-0.5">
             {trialDeal && monthly != null
               ? tOffer('freeUntilOffer', {
@@ -535,7 +621,7 @@ export function PlanStart({
         <p data-slot="trust-line" className="text-center text-xs text-muted-foreground">
           <Lock className="-mt-0.5 me-1 inline size-3" aria-hidden />
           {/* It breaks between its two parts, never inside one. */}
-          {tOffer.rich('trustLine', {
+          {tOffer.rich(choice === 'trial' && noCard ? 'noCardTrustLine' : 'trustLine', {
             part: (chunks) => <span className="whitespace-nowrap">{chunks}</span>,
           })}
         </p>

@@ -481,10 +481,15 @@ describe('topic suggestions', () => {
 describe('the plan step', () => {
   // The trial check, the first-month code's check, and Checkout's answer.
   const trialAvailable = { value: true };
+  const noCard = { value: false };
   const promo = { status: 200 };
   const answer = async (url: string) =>
     url === '/api/stripe/trial'
-      ? Response.json({ trialAvailable: trialAvailable.value, trialDays: 7 })
+      ? Response.json({
+          trialAvailable: trialAvailable.value,
+          trialDays: 7,
+          noCard: noCard.value,
+        })
       : url === '/api/stripe/promo-code'
         ? Response.json(
             promo.status === 200
@@ -524,6 +529,7 @@ describe('the plan step', () => {
   beforeEach(() => {
     vi.stubEnv('NEXT_PUBLIC_IS_CLOUD', 'true');
     trialAvailable.value = true;
+    noCard.value = false;
     promo.status = 200;
     fetchMock.mockClear();
     fetchMock.mockImplementation(answer);
@@ -915,7 +921,8 @@ describe('the plan step', () => {
       // none behind), and nothing reads one: the demo is built ahead once it exists.
       expect(inserted()).toEqual([]);
       expect(db.log).toEqual([]);
-      expect(fetchMock).not.toHaveBeenCalled();
+      // Only whether the free trial starts without a card is asked (00582).
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/stripe/trial']);
       expect(prepareDemoBrand).not.toHaveBeenCalled();
       // The plan step's event, first.
       expect(
@@ -928,6 +935,14 @@ describe('the plan step', () => {
       await render();
       expect(text()).toContain('How do you want to start?');
       expect(db.log).toEqual([]);
+    });
+
+    it('says the free trial needs no card when it starts without one', async () => {
+      noCard.value = true;
+      await render();
+      expect(container.querySelector('[data-slot="start-intro"]')?.textContent).toBe(
+        'The 7-day free trial needs no card, and nothing is charged. Then set up your brand, and its tracking starts.',
+      );
     });
 
     it('makes one organization when asked twice at once', async () => {

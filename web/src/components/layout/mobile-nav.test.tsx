@@ -8,8 +8,14 @@ vi.mock('next/image', () => ({
   default: ({ alt }: { alt: string }) => <span data-image={alt} />,
 }));
 vi.mock('next-themes', () => ({ useTheme: () => ({ resolvedTheme: 'light' }) }));
+// Settings' dots, for the Settings menu on Settings' addresses: none here.
+vi.mock('@/lib/actions/settings-state', () => ({ getSettingsState: async () => null }));
+vi.mock('@/lib/actions/menu-access', () => ({}));
+vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams() }));
+const route = vi.hoisted(() => ({ pathname: '/dashboard/action-center' }));
 vi.mock('@/i18n/navigation', () => ({
-  usePathname: () => '/dashboard/action-center',
+  usePathname: () => route.pathname,
+  useRouter: () => ({ push: () => {}, replace: () => {}, prefetch: () => {} }),
   Link: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
     <a href={href} {...rest}>
       {children}
@@ -99,6 +105,7 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  route.pathname = '/dashboard/action-center';
   gate.isCloud = false;
   agentKey.status = 'configured';
   useAgentKeyStatus.mockClear();
@@ -113,7 +120,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-async function open(hidden: string[], chatOn = false, isDemo = false, adsOn = false) {
+async function open(
+  hidden: string[],
+  chatOn = false,
+  isDemo = false,
+  adsOn = false,
+  earlyAccess = false,
+) {
   await act(async () => {
     root.render(
       <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
@@ -122,7 +135,7 @@ async function open(hidden: string[], chatOn = false, isDemo = false, adsOn = fa
         >
           <MenuAccessProvider hidden={hidden} canManageMenus={false}>
             <ChatAgenticProvider enabled={chatOn}>
-              <AdsProvider enabled={adsOn}>
+              <AdsProvider enabled={adsOn} earlyAccess={earlyAccess}>
                 <MobileNav />
               </AdsProvider>
             </ChatAgenticProvider>
@@ -162,10 +175,83 @@ describe('MobileNav', () => {
     expect(link('/dashboard/mentions')).not.toBeNull();
   });
 
-  it('lists Agent Center under Chat with the new Chat on', async () => {
+  it('lists Agent Center with the new Chat on', async () => {
     await open([], true);
-    expect(link('/dashboard/chat')).not.toBeNull();
     expect(link('/dashboard/agents')?.textContent).toBe('Agent Center');
+  });
+
+  // The two modes, as the sidebar has them (the redesign): Workspace and Chat
+  // as icons at the top, Chat out of the areas' list.
+  describe('with the new Chat on', () => {
+    const mode = (key: string) => document.querySelector<HTMLAnchorElement>(`[data-mode="${key}"]`);
+
+    it('shows Workspace and Chat at the top, and leaves Chat out of the list', async () => {
+      await open([], true);
+      expect(mode('workspace')?.getAttribute('href')).toBe('/dashboard');
+      expect(mode('chat')?.getAttribute('href')).toBe('/dashboard/chat');
+      expect(mode('workspace')?.getAttribute('aria-current')).toBe('true');
+      expect(document.querySelector('nav a[href="/dashboard/chat"]')).toBeNull();
+      expect(document.querySelector('[data-nav-group="Analytics"]')?.textContent).toBe('Analytics');
+      expect(document.querySelector('[data-nav-group-hint="Analytics"]')?.textContent).toBe(
+        'Track · measure · discover',
+      );
+    });
+
+    it('marks Chat as the mode on Chat', async () => {
+      route.pathname = '/dashboard/chat';
+      await open([], true);
+      expect(mode('chat')?.getAttribute('aria-current')).toBe('true');
+      expect(mode('workspace')?.getAttribute('aria-current')).toBeNull();
+    });
+
+    it('keeps Chat in the list, with no modes, when the viewer’s menu hides it', async () => {
+      await open(['agent'], true);
+      expect(mode('chat')).toBeNull();
+      expect(link('/dashboard/action-center')).not.toBeNull();
+    });
+  });
+
+  it('shows no modes with the new Chat off, and Chat in the list', async () => {
+    await open([]);
+    expect(document.querySelector('[data-mode]')).toBeNull();
+    expect(document.querySelector('nav a[href="/dashboard/agent"]')).not.toBeNull();
+  });
+
+  it('lists Settings’ sections on Settings, with Back to Workspace on top', async () => {
+    route.pathname = '/dashboard/settings/account';
+    await open([], true);
+    const menu = document.querySelector('[data-slot="mobile-settings-menu"]')!;
+    expect(menu.querySelector('[data-slot="settings-back"]')?.textContent).toBe(
+      'Back to Workspace',
+    );
+    expect(link('/dashboard/action-center')).toBeNull();
+    expect(
+      document.querySelector('[data-mode="workspace"]')?.getAttribute('aria-current'),
+    ).toBeNull();
+  });
+
+  it('closes when the page changes', async () => {
+    await open([]);
+    expect(link('/dashboard/prompts')).not.toBeNull();
+    route.pathname = '/dashboard/prompts';
+    await act(async () => {
+      root.render(
+        <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+          <DemoBrandContext.Provider
+            value={{ isDemo: false, demoBrand: null, offer: 'trial', neverSubscribed: true }}
+          >
+            <MenuAccessProvider hidden={[]} canManageMenus={false}>
+              <ChatAgenticProvider enabled={false}>
+                <AdsProvider enabled={false}>
+                  <MobileNav />
+                </AdsProvider>
+              </ChatAgenticProvider>
+            </MenuAccessProvider>
+          </DemoBrandContext.Provider>
+        </NextIntlClientProvider>,
+      );
+    });
+    expect(link('/dashboard/prompts')).toBeNull();
   });
 
   it('leaves Agent Center off with the new Chat off', async () => {
@@ -193,6 +279,12 @@ describe('MobileNav', () => {
     expect(ads?.querySelector('[data-slot="new-pill"]')).not.toBeNull();
   });
 
+  it('lists Ads marked Early access with Ads off on the cloud', async () => {
+    await open([], false, false, false, true);
+    const ads = link('/dashboard/ads');
+    expect(ads?.textContent).toBe('AdsEarly access');
+  });
+
   it('leaves Ads off when the viewer’s menu hides it', async () => {
     await open(['ads'], false, false, true);
     expect(link('/dashboard/ads')).toBeNull();
@@ -211,7 +303,9 @@ describe('MobileNav', () => {
     gate.isCloud = true;
     agentKey.status = 'missing';
     await open([], true);
-    expect(link('/dashboard/chat')?.textContent).toBe('Chat');
+    // Chat is the mode's icon there, named Chat, with no badge.
+    expect(link('/dashboard/chat')?.getAttribute('aria-label')).toBe('Chat');
+    expect(document.body.textContent).not.toContain('Set up');
     expect(useAgentKeyStatus).not.toHaveBeenCalledWith(true);
   });
 
@@ -221,54 +315,32 @@ describe('MobileNav', () => {
     [true, '/dashboard/chat'],
   ])('gives the demo brand the Chat item any brand has (new Chat %s)', async (chatOn, href) => {
     await open([], chatOn, true);
-    expect(link(href)?.textContent).toBe('Chat');
+    const chat = link(href);
+    expect(chatOn ? chat?.getAttribute('aria-label') : chat?.textContent).toBe('Chat');
     expect(document.body.textContent).not.toContain('Soon');
   });
 
-  // Connect AI apps (MCP): right under Chat, and still at the top of a menu
-  // whose first group has a title, as the sidebar has it (review of #2784).
+  // Connect AI apps (MCP): under the menu, as the sidebar has it.
   describe('Connect AI apps', () => {
-    const items = () => [
-      ...document.querySelectorAll<HTMLElement>('nav a, nav [data-action="connect-ai-apps.open"]'),
-    ];
     const connect = () => document.querySelector('[data-action="connect-ai-apps.open"]');
 
-    it('comes right after Chat', async () => {
+    it('sits under the menu, once', async () => {
       await open([]);
-      const order = items();
-      const chat = order.findIndex((el) => el.getAttribute('href') === '/dashboard/agent');
-      expect(order[chat + 1]).toBe(connect());
+      expect(document.querySelectorAll('[data-action="connect-ai-apps.open"]')).toHaveLength(1);
+      expect(connect()?.closest('nav')).toBeNull();
     });
 
     it('stays when Chat is off the menu', async () => {
       await open(['agent']);
       expect(link('/dashboard/agent')).toBeNull();
-      expect(items()[0]).toBe(connect());
-    });
-
-    it('leads a menu whose first group has a title', async () => {
-      const untitled = navConfig.dashboardNav.splice(0, 1);
-      try {
-        await open([]);
-        expect(document.querySelectorAll('[data-action="connect-ai-apps.open"]')).toHaveLength(1);
-        expect(items()[0]).toBe(connect());
-      } finally {
-        navConfig.dashboardNav.unshift(...untitled);
-      }
+      expect(connect()).not.toBeNull();
     });
 
     // Menu access can take the button off a menu; the rest of the menu stays.
-    it('is off a menu that leaves its section out, in either place', async () => {
+    it('is off a menu that leaves its section out', async () => {
       await open(['connect-ai-apps']);
       expect(connect()).toBeNull();
       expect(link('/dashboard/agent')).not.toBeNull();
-      const untitled = navConfig.dashboardNav.splice(0, 1);
-      try {
-        await open(['connect-ai-apps']);
-        expect(connect()).toBeNull();
-      } finally {
-        navConfig.dashboardNav.unshift(...untitled);
-      }
     });
   });
 });

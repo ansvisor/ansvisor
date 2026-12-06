@@ -4,7 +4,7 @@ route: /dashboard/settings/account
 keywords: [settings, settings menu, open settings, settings sections, back from settings, account settings]
 synonyms: [where are my settings, preferences, workspace settings, leave settings]
 plan: all
-updated: 2026-12-01
+updated: 2026-12-04
 last_checked: 2026-12-01
 owner: Cihan
 app_version: 0.3.0
@@ -26,7 +26,7 @@ You see only the sections your workspace and role have: for example, **Menu acce
 
 ## On a phone
 
-On a narrow screen the left menu is hidden, so Settings lists its sections at the top of the page, in the same groups. Tap one to open it.
+On a narrow screen the left menu is hidden, so Settings lists its sections at the top of the page, in the same groups. Tap one to open it. The menu button at the top left lists them too, under **Back to Workspace**.
 
 ## Collapsed menu
 

@@ -74,7 +74,7 @@ import { ContentRulesCard } from './_content-rules-card';
 import { ConversionsCard } from './_conversions-card';
 import { ClientLogoCard } from './_client-logo-card';
 import { PeopleTab } from './_people-tab';
-import { IntegrationsTab } from './_integrations-tab';
+import { IntegrationsTab } from '@/components/integrations/brand-google-integrations';
 import { BrandSettingsHeader } from './_brand-settings-header';
 import { BRANDS_SETTINGS_PATH } from '@/lib/brand-path';
 import { trackingSnippetTag } from '@/lib/conversion-tracking';

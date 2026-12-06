@@ -5,14 +5,15 @@ import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter, Link } from '@/i18n/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
-import { ArrowRight, Loader2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { OAuthButtons } from '@/components/auth/oauth-buttons';
 import { OrDivider } from '@/components/auth/or-divider';
+import { AUTH_FIELD, type AuthSubmitState } from '@/components/auth/auth-field';
+import { AuthSubmitButton } from '@/components/auth/auth-submit-button';
 import { track } from '@/lib/analytics';
 import { signInNextPath } from '@/lib/auth-next';
 
@@ -29,11 +30,12 @@ export function SignInForm() {
   const nextPath = signInNextPath(searchParams.get('next'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [state, setState] = useState<AuthSubmitState>('idle');
+  const isLoading = state !== 'idle';
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setIsLoading(true);
+    setState('loading');
 
     const supabase = createClient();
 
@@ -51,13 +53,14 @@ export function SignInForm() {
       } else {
         toast.error(t('errors.generic'));
       }
-      setIsLoading(false);
+      setState('idle');
       return;
     }
 
     // identify() runs centrally in AuthProvider on the SIGNED_IN auth event,
     // so the form just needs to capture the funnel event.
     track('signin_completed', { source: 'email' });
+    setState('done');
 
     router.push(nextPath);
     router.refresh();
@@ -80,7 +83,7 @@ export function SignInForm() {
             required
             autoComplete="email"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
@@ -102,23 +105,19 @@ export function SignInForm() {
             required
             autoComplete="current-password"
             disabled={isLoading}
-            className="h-11"
+            className={AUTH_FIELD}
           />
         </div>
 
-        <Button type="submit" className="h-11 w-full text-base" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="me-2 h-4 w-4 animate-spin" />
-              {t('loggingIn')}
-            </>
-          ) : (
-            <>
-              {t('logIn')}
-              <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </Button>
+        <AuthSubmitButton
+          state={state}
+          filled={Boolean(email && password)}
+          loadingLabel={t('loggingIn')}
+          doneLabel={t('signedIn')}
+        >
+          {t('logIn')}
+          <ArrowRight className="h-4 w-4" />
+        </AuthSubmitButton>
       </form>
     </div>
   );

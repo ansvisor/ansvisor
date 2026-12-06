@@ -1,5 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+// Google Ads (and Microsoft) live, as before the ChatGPT-only launch
+// (config/ads.js ADS_LIVE_CHANNELS), for the tests of what they do; a test
+// of the launch's switched-off paths sets LIVE to ['chatgpt'] (onlyChatGpt).
+const LIVE = vi.hoisted(() => ['chatgpt', 'google', 'microsoft']);
+const onlyChatGpt = () => LIVE.splice(1);
+const allLive = () => LIVE.splice(0, LIVE.length, 'chatgpt', 'google', 'microsoft');
+vi.mock('../../config/ads.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    ADS_LIVE_CHANNELS: LIVE,
+    adsChannelLive: (channel, live = LIVE) => actual.adsChannelLive(channel, live),
+    googleAdsLive: (live = LIVE) => actual.googleAdsLive(live),
+  };
+});
+
 /**
  * Paid watch (Ads Phase 1 P4): Google spend rising on prompts AI already
  * picks the brand for, read by the brand's own Google account's
@@ -53,6 +69,19 @@ describe('spendRising', () => {
 });
 
 describe('readPaidWatch', () => {
+  it('raises nothing, and reads nothing, while Google Ads isn’t live (ChatGPT Ads only)', async () => {
+    const db = fakeDb([{ organization_id: 'o1' }]);
+    expect(await readPaidWatch('b1', { db, live: ['chatgpt'] })).toEqual([]);
+    onlyChatGpt();
+    try {
+      expect(await readPaidWatch('b1', { db })).toEqual([]);
+    } finally {
+      allLive();
+    }
+    expect(db.calls).toEqual([]);
+    expect(readStanding).not.toHaveBeenCalled();
+  });
+
   it('raises nothing without a read Google account of the brand', async () => {
     const db = fakeDb([]);
     expect(await readPaidWatch('b1', { db })).toEqual([]);

@@ -5,6 +5,9 @@ vi.mock('../../config/supabase.js', () => ({ default: {} }));
 const {
   ACTION_PLAN,
   actionCenter,
+  DEMO_PLAYBOOK_DAY,
+  DEMO_PLAYBOOK_OPTION,
+  DEMO_PLAYBOOK_SKIPPED,
   actionCenterRows,
   LONE_SIGNALS,
   PAGE_STEPS,
@@ -169,6 +172,33 @@ describe('actionCenterRows', () => {
     for (const step of PAGE_STEPS) expect(states[step], step).toBe('opened');
     for (const s of rows.gettingStartedSteps) expect(s.step).toMatch(/^[a-z_]{1,40}$/);
   });
+
+  it('runs the playbook on day 10 of the shelf goal, with one step skipped', () => {
+    expect(rows.playbooks).toEqual([
+      expect.objectContaining({
+        brand_id: BRAND_ID,
+        option: DEMO_PLAYBOOK_OPTION,
+        started_by: null,
+      }),
+    ]);
+    const [playbook] = rows.playbooks;
+    // Day 1 is the day it started (web lib/playbooks/state.ts).
+    expect(Math.floor((NOW.getTime() - Date.parse(playbook.started_at)) / DAY) + 1).toBe(
+      DEMO_PLAYBOOK_DAY,
+    );
+    expect(playbook.baseline.prompts).toBeGreaterThan(0);
+    expect(rows.playbookSteps).toEqual([
+      expect.objectContaining({
+        brand_id: BRAND_ID,
+        step: DEMO_PLAYBOOK_SKIPPED,
+        assignee_id: null,
+        opened_at: null,
+      }),
+    ]);
+    const skipped = Date.parse(rows.playbookSteps[0].skipped_at);
+    expect(skipped).toBeGreaterThan(Date.parse(playbook.started_at));
+    expect(skipped).toBeLessThan(NOW.getTime());
+  });
 });
 
 describe('actionCenter.build', () => {
@@ -205,6 +235,8 @@ describe('actionCenter.build', () => {
       actions: 'id',
       getting_started: 'brand_id',
       getting_started_steps: 'brand_id,step',
+      brand_playbooks: 'brand_id',
+      brand_playbook_steps: 'brand_id,step',
       action_signals: 'action_id,signal_id',
     });
   });

@@ -1,0 +1,237 @@
+/** Concrete tasks' words in German (en.js has the keys). */
+export default {
+  'quote.open': '„',
+  'quote.close': '“',
+  'list.separator': ', ',
+  'list.last': ' und ',
+  'subject.more': {
+    one: '{q} und {n} verwandter Prompt',
+    other: '{q} und {n} verwandte Prompts',
+  },
+  'engines.any': 'KI-Engines',
+  on: ' in {platforms}',
+  answers: 'KI-Antworten auf {q}{on}',
+
+  'analyze_competitor_visibility.title':
+    'Prüfen, wo {competitor} für {subject} vor Ihnen genannt wird',
+  'analyze_competitor_visibility.how.open': 'Die KI-Antworten auf {q}{on} öffnen',
+  'analyze_competitor_visibility.how.mark':
+    'Jede Antwort markieren, die {competitor} nennt und Sie nicht',
+  'analyze_competitor_visibility.how.pages':
+    'Die Seiten notieren, die neben {competitor} zitiert werden',
+  'analyze_competitor_visibility.doneWhen':
+    'Sie können die Antworten auf {q} auflisten, die {competitor} nennen und Sie nicht.',
+
+  'analyze_ai_responses.title': 'Lesen, wie {engines} auf {subject} antworten',
+  'analyze_ai_responses.how.open': 'Jede Antwort auf {q}{on} öffnen',
+  'analyze_ai_responses.how.brands':
+    'Die Marken notieren, die jede Antwort nennt, in ihrer Reihenfolge',
+  'analyze_ai_responses.how.pages': 'Die Seiten notieren, die jede Antwort zitiert',
+  'analyze_ai_responses.doneWhen':
+    'Sie wissen, wen jede Antwort auf {q} nennt und welche Seiten sie zitiert.',
+
+  'analyze_competitor_content.title.rivalPage':
+    'Die zitierte Seite {rivalPage} von {competitor} für {q} mit Ihrer vergleichen',
+  'analyze_competitor_content.title':
+    'Vergleichen, was {competitor} zu {q} veröffentlicht, mit Ihrer Seite',
+  'analyze_competitor_content.how.openRivalPage': '{url} öffnen',
+  'analyze_competitor_content.how.openCited':
+    'Die Seiten öffnen, die KI für {competitor} bei {q} zitiert',
+  'analyze_competitor_content.how.list':
+    'Auflisten, was sie beantwortet und Ihre Seite nicht: Fakten, Vergleiche, Preise, FAQs',
+  'analyze_competitor_content.how.keep':
+    'Die drei Punkte festhalten, die es wert sind, auf Ihre eigene Seite zu kommen',
+  'analyze_competitor_content.doneWhen':
+    'Sie haben drei Punkte, die {competitor} abdeckt und Ihre Seite nicht.',
+
+  'analyze_citations.title': 'Die Seiten auflisten, die KI für {subject} zitiert{cited}',
+  'analyze_citations.how.open': 'Die Zitierungen in den Antworten für {subject} öffnen',
+  'analyze_citations.how.whose':
+    'Notieren, welche zitierten Seiten Ihnen, einem Mitbewerber oder Dritten gehören',
+  'analyze_citations.how.top': 'Notieren, was die am häufigsten zitierte Seite abdeckt',
+  'analyze_citations.doneWhen':
+    'Sie wissen, welche Seiten zitiert werden, wem sie gehören und ob Ihre dabei ist.',
+
+  'identify_content_gaps.title.page': 'Herausfinden, was {page} fehlt, um {subject} zu beantworten',
+  'identify_content_gaps.title':
+    'Herausfinden, was Ihrer Website fehlt, um {subject} zu beantworten',
+  'identify_content_gaps.how.ask':
+    '{q} so stellen, wie es ein Käufer tun würde, und die Fragen darin notieren',
+  'identify_content_gaps.how.check.page': 'Prüfen, welche davon {page} beantwortet',
+  'identify_content_gaps.how.check': 'Prüfen, welche davon Ihre Seiten beantworten',
+  'identify_content_gaps.how.list': 'Die auflisten, die noch keine Seite Ihrer Website beantwortet',
+  'identify_content_gaps.doneWhen':
+    'Sie haben eine kurze Liste der Fragen in {q}, die Ihre Website nicht beantwortet.',
+
+  'optimize_content.pageOnly.title': '{page} aktualisieren, damit KI die Seite zitieren kann',
+  'optimize_content.pageOnly.how.open': '{url} öffnen',
+  'optimize_content.pageOnly.how.answer':
+    'Oben eine direkte Antwort in zwei Sätzen auf die Hauptfrage der Seite einfügen',
+  'optimize_content.pageOnly.how.faq':
+    'Eine kurze FAQ mit den Fragen hinzufügen, die Käufer dazu stellen',
+  'optimize_content.pageOnly.how.publish': 'Die Änderung veröffentlichen',
+  'optimize_content.pageOnly.doneWhen':
+    '{page} beginnt mit einer direkten Antwort, und die FAQ ist live.',
+  'optimize_content.title.page': '{page} aktualisieren, um {subject} zu beantworten',
+  'optimize_content.title': 'Die Seite aktualisieren, die {subject} beantworten soll',
+  'optimize_content.how.answer': 'Im ersten Absatz der Seite eine direkte Antwort auf {q} geben',
+  'optimize_content.how.faq':
+    'Die Fakten, die zitierte Seiten nennen und Ihrer fehlen, als kurze FAQ ergänzen',
+  'optimize_content.how.compare': 'Klar sagen, wie Sie im Vergleich zu {competitor} abschneiden',
+  'optimize_content.how.publish': 'Die Änderung veröffentlichen',
+  'optimize_content.doneWhen.page':
+    '{page} beantwortet {q} im ersten Absatz, und die Änderung ist live.',
+  'optimize_content.doneWhen':
+    'Die Seite beantwortet {q} im ersten Absatz, und die Änderung ist live.',
+
+  'refresh_content.title.subject': '{page} für {subject} auffrischen',
+  'refresh_content.title': '{page} auffrischen',
+  'refresh_content.how.open': '{url} öffnen',
+  'refresh_content.how.facts': 'Veraltete Fakten, Preise und Daten aktualisieren',
+  'refresh_content.how.answer': 'Eine direkte Antwort auf {q} ergänzen',
+  'refresh_content.how.changes': 'Ergänzen, was sich seit dem Verfassen geändert hat',
+  'refresh_content.how.publish': 'Mit einem neuen „Aktualisiert“-Datum veröffentlichen',
+  'refresh_content.doneWhen':
+    '{page} zeigt die Fakten dieses Jahres und ein neues „Aktualisiert“-Datum.',
+
+  'create_content_brief.title.work': 'Briefing für {work} erstellen',
+  'create_content_brief.title': 'Briefing für eine neue Seite erstellen, die {subject} beantwortet',
+  'create_content_brief.how.prompt': 'Zuerst den Prompt nennen, den sie beantwortet: {q}',
+  'create_content_brief.how.questions':
+    'Die Fragen auflisten, die sie beantworten muss, aus den KI-Antworten und den Seiten, die sie zitieren',
+  'create_content_brief.how.competitor':
+    'Notieren, was die Seiten von {competitor} abdecken, um es besser abzudecken',
+  'create_content_brief.how.beat': 'Die Seiten notieren, die sie übertreffen muss',
+  'create_content_brief.doneWhen':
+    'Das Briefing nennt den Prompt, die zu beantwortenden Fragen und die zu übertreffenden Seiten.',
+
+  'create_content_draft.title.work': 'Entwurf für {work} schreiben',
+  'create_content_draft.title': 'Entwurf einer neuen Seite schreiben, die {subject} beantwortet',
+  'create_content_draft.how.brief': 'Auf Grundlage des Briefings schreiben',
+  'create_content_draft.how.answer': '{q} im ersten Absatz beantworten',
+  'create_content_draft.how.faq': 'Eine kurze FAQ zu den verwandten Fragen hinzufügen',
+  'create_content_draft.doneWhen':
+    'Ein Entwurf beantwortet {q} im ersten Absatz und ist bereit zur Veröffentlichung.',
+
+  'strengthen_entity_content.title': 'Auf Ihren Seiten klar sagen, was Sie für {subject} anbieten',
+  'strengthen_entity_content.where': 'Ihre Über-uns- und Produktseiten',
+  'strengthen_entity_content.how.check':
+    'Prüfen, wie Ihre Über-uns- und Produktseiten beschreiben, was Sie für {q} anbieten',
+  'strengthen_entity_content.how.same':
+    'Auf jeder Seite denselben Markennamen, dieselbe Kategorie und dieselben Aussagen verwenden',
+  'strengthen_entity_content.how.facts':
+    'Die Fakten ergänzen, die KI-Antworten über andere wiederholen und über Sie weglassen',
+  'strengthen_entity_content.doneWhen':
+    'Ihre Über-uns- und Produktseiten nennen mit denselben Worten, was Sie für {q} anbieten.',
+
+  'add_internal_links.title': 'Von verwandten Seiten auf {page} verlinken',
+  'add_internal_links.how.find.subject': 'Zwei oder drei Ihrer Seiten über {subject} finden',
+  'add_internal_links.how.find': 'Zwei oder drei Ihrer Seiten zum selben Thema finden',
+  'add_internal_links.how.link':
+    'Auf jeder einen Link zu {page} einfügen, mit Worten, die sagen, was sie beantwortet',
+  'add_internal_links.doneWhen': 'Mindestens zwei verwandte Seiten verlinken auf {page}.',
+
+  'publish_content.title.page': 'Die Aktualisierung von {page} veröffentlichen',
+  'publish_content.title.work': '{work} veröffentlichen',
+  'publish_content.title': 'Die Seite veröffentlichen, die {subject} beantwortet',
+  'publish_content.how.publish': 'Die Änderung veröffentlichen',
+  'publish_content.how.check': 'Die Live-Seite öffnen und prüfen, ob der neue Text da ist',
+  'publish_content.doneWhen.page': '{page} zeigt den neuen Text live.',
+  'publish_content.doneWhen': 'Die neue Seite ist live.',
+
+  'validate_ai_visibility.title': 'Prüfen, ob {engines} Sie für {subject} nennen',
+  'validate_ai_visibility.how.open': 'Nach den nächsten Durchläufen die Antworten auf {q} öffnen',
+  'validate_ai_visibility.how.note': 'Notieren, auf welchen Plattformen Sie jetzt genannt werden',
+  'validate_ai_visibility.doneWhen':
+    'Mehr Antworten auf {q} nennen Sie als beim Öffnen der Aktion.',
+
+  'validate_competitive_gap.title': 'Den Abstand zu {competitor} für {subject} prüfen',
+  'validate_competitive_gap.how.open': 'Nach den nächsten Durchläufen die Antworten auf {q} öffnen',
+  'validate_competitive_gap.how.count':
+    'Die Antworten zählen, die {competitor} nennen, und die, die Sie nennen',
+  'validate_competitive_gap.doneWhen':
+    'Sie werden in ebenso vielen Antworten auf {q} genannt wie {competitor}.',
+
+  'validate_platform_visibility.title.subject': 'Prüfen, ob {platform} Sie für {subject} nennt',
+  'validate_platform_visibility.title': 'Prüfen, ob {platform} Sie wieder nennt',
+  'validate_platform_visibility.where.subject': 'Antworten von {platform} auf {q}',
+  'validate_platform_visibility.how.open':
+    'Nach den nächsten Durchläufen die Antworten von {platform} öffnen',
+  'validate_platform_visibility.how.note': 'Notieren, ob Sie genannt werden',
+  'validate_platform_visibility.doneWhen.subject':
+    '{platform} nennt Sie für {q} so oft wie vor dem Rückgang.',
+  'validate_platform_visibility.doneWhen': '{platform} nennt Sie so oft wie vor dem Rückgang.',
+
+  'validate_citations.title': 'Prüfen, ob KI {page} für {subject} zitiert',
+  'validate_citations.how.open':
+    'Nach den nächsten Durchläufen die Zitierungen in den Antworten für {subject} öffnen',
+  'validate_citations.how.look': 'Nach {page} suchen',
+  'validate_citations.doneWhen': 'Mindestens eine Antwort auf {q} zitiert {page}.',
+
+  'validate_mentions.title': 'Prüfen, ob Antworten für {subject} Sie wieder erwähnen',
+  'validate_mentions.how.open': 'Nach den nächsten Durchläufen die Antworten auf {q} öffnen',
+  'validate_mentions.how.note': 'Notieren, ob Sie genannt werden',
+  'validate_mentions.doneWhen': 'Antworten auf {q} nennen Sie wieder.',
+
+  'measure_action_outcome.title': 'Das Ergebnis für {subject} messen',
+  'measure_action_outcome.how.wait': 'Zwei Wochen Durchläufe nach der Änderung abwarten',
+  'measure_action_outcome.how.compare':
+    'Ihre Sichtbarkeit bei diesen Prompts mit dem Stand beim Öffnen der Aktion vergleichen',
+  'measure_action_outcome.doneWhen':
+    'Ihre Sichtbarkeit bei diesen Prompts ist höher als beim Öffnen der Aktion.',
+
+  'analyze_prompt_gap.title': 'Herausfinden, warum Sie in Antworten für {subject} fehlen',
+  'analyze_prompt_gap.how.open': 'Die Antworten auf {q}{on} öffnen',
+  'analyze_prompt_gap.how.note': 'Die Marken und Seiten notieren, die statt Ihnen genannt werden',
+  'analyze_prompt_gap.doneWhen':
+    'Sie wissen, wen Antworten auf {q} statt Ihnen nennen und welche Seiten sie zitieren.',
+
+  'map_prompts_to_content.title': 'Die Seite wählen, die {subject} beantworten soll',
+  'map_prompts_to_content.how.search': 'Ihre Website nach Seiten über {q} durchsuchen',
+  'map_prompts_to_content.how.pick':
+    'Die Seite wählen, die der Frage am nächsten kommt, oder notieren, dass keine passt',
+  'map_prompts_to_content.doneWhen':
+    'Eine Seite ist gewählt, um {q} zu beantworten, oder eine neue wird gebraucht.',
+
+  'analyze_visibility_change.title': 'Sehen, was sich in den Antworten für {subject} geändert hat',
+  'analyze_visibility_change.how.compare':
+    'Die Antworten auf {q} dieser Woche mit denen der letzten Woche vergleichen',
+  'analyze_visibility_change.how.note':
+    'Notieren, wer hinzugekommen oder weggefallen ist und welche Seiten jetzt zitiert werden',
+  'analyze_visibility_change.doneWhen':
+    'Sie können sagen, was sich in den Antworten auf {q} geändert hat und warum.',
+
+  'analyze_mention_context.title': 'Die Antworten für {subject} lesen, die Sie nicht mehr nennen',
+  'analyze_mention_context.how.open': 'Die Antworten auf {q}{on} öffnen',
+  'analyze_mention_context.how.note':
+    'Notieren, wer an Ihrer Stelle genannt wird und welche Seiten zitiert werden',
+  'analyze_mention_context.doneWhen': 'Sie wissen, wen Antworten auf {q} an Ihrer Stelle nennen.',
+
+  'analyze_platform_gap.title.subject':
+    'Herausfinden, warum {platform} Sie für {subject} nicht mehr nennt',
+  'analyze_platform_gap.title': 'Herausfinden, wo {platform} Sie nicht mehr nennt',
+  'analyze_platform_gap.where.subject': 'Antworten von {platform} auf {q}',
+  'analyze_platform_gap.how.open.subject': 'Die Antworten von {platform} auf {q} öffnen',
+  'analyze_platform_gap.how.open': 'Die Antworten von {platform} öffnen',
+  'analyze_platform_gap.how.compare':
+    'Sie mit denen einer anderen Plattform vergleichen, die Sie noch nennt',
+  'analyze_platform_gap.how.pages': 'Die Seiten notieren, die jede zitiert',
+  'analyze_platform_gap.doneWhen': 'Sie wissen, welche Seiten {platform} statt Ihrer zitiert.',
+
+  'identify_target_pages.title.page':
+    'Bestätigen, dass {page} die Seite ist, die für {subject} gewinnt',
+  'identify_target_pages.title': 'Ihre Seite finden, die für {subject} gewinnt',
+  'identify_target_pages.how.open': 'Die Zitierungen in den Antworten für {subject} öffnen',
+  'identify_target_pages.how.find':
+    'Herausfinden, welche Ihrer Seiten zitiert wird oder einer Zitierung am nächsten ist',
+  'identify_target_pages.doneWhen': 'Sie haben die eine Seite, auf der Sie für {q} aufbauen.',
+
+  'analyze_winning_pages.title':
+    'Sehen, was die Seiten gemeinsam haben, die KI für {subject} zitiert',
+  'analyze_winning_pages.how.open':
+    'Die Seiten öffnen, die in den Antworten für {subject} zitiert werden',
+  'analyze_winning_pages.how.note':
+    'Notieren, was sie gemeinsam haben: eine direkte Antwort, eine Liste, eine Tabelle, ein Datum',
+  'analyze_winning_pages.doneWhen':
+    'Sie haben die zwei oder drei Dinge, die die zitierten Seiten gemeinsam haben.',
+};

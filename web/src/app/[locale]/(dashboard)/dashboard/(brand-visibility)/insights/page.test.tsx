@@ -1,4 +1,4 @@
-import { act } from 'react';
+import { act, type ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -89,7 +89,9 @@ vi.mock('@/lib/actions/user-brand-state', () => ({
 }));
 // The sections themselves have their own tests: here, which of them shows.
 vi.mock('./_kpi-cards', () => ({ KpiRows: () => <div>KPI CARDS</div> }));
-vi.mock('./_summary-line', () => ({ SummaryLine: () => <p>SUMMARY</p> }));
+vi.mock('./_summary-line', () => ({
+  SummaryLine: ({ trailing }: { trailing?: ReactNode }) => <p>SUMMARY{trailing}</p>,
+}));
 vi.mock('./_trend-card', () => ({ TrendCard: () => <div>TREND</div> }));
 // The leaderboard's props, as the page last gave them.
 const leaderboard = vi.hoisted(() => ({
@@ -262,6 +264,7 @@ beforeEach(() => {
   actions.getBrandFilterOptions.mockClear();
   actions.getInsightsOpportunities.mockClear();
   userState.hidden = {};
+  window.localStorage.removeItem('ansvisor:first-moves-hidden:b1');
   userState.readUserBrandState.mockReset();
   userState.readUserBrandState.mockImplementation(async () => ({
     navSeen: {},
@@ -974,6 +977,17 @@ describe('what to do first', () => {
     expect(container.querySelector('[data-slot="first-moves-list"]')).toBeNull();
   });
 
+  it('is the shared dark goal card, the first move’s button the one that shines', async () => {
+    chatPanel.current = { available: true, open: false, fill: vi.fn(), toggle: vi.fn() };
+    actions.getInsightsData.mockResolvedValue(withFirstMoves());
+    await render();
+    expect(band()!.hasAttribute('data-goal-card')).toBe(true);
+    expect(band()!.querySelectorAll('.glow-shine')).toHaveLength(1);
+    expect(band()!.querySelector('[data-slot="first-move"] button')!.className).toContain(
+      'glow-shine',
+    );
+  });
+
   it('is the summary line alone without a goal or a move', async () => {
     actions.getInsightsData.mockResolvedValue(insights());
     await render();
@@ -1007,12 +1021,23 @@ describe('what to do first', () => {
       actions.getInsightsData.mockResolvedValue(withFirstMoves());
       await render();
       expect(band()).toBeNull();
+      // Folded, it keeps the band's dark goal card, narrower.
+      expect(hidden()!.hasAttribute('data-goal-card')).toBe(true);
       expect(action('firstMovesShow')!.textContent).toBe('Show suggestions');
       await act(async () => action('firstMovesShow')!.click());
       expect(userState.showCard).toHaveBeenCalledWith('b1', 'first-moves');
       expect(hidden()).toBeNull();
       expect(band()).not.toBeNull();
       expect(document.activeElement).toBe(hide());
+    });
+
+    it('opens folded on the way back, before the saved choice is read again', async () => {
+      window.localStorage.setItem('ansvisor:first-moves-hidden:b1', '1');
+      userState.readUserBrandState.mockImplementation(() => new Promise(() => {}));
+      actions.getInsightsData.mockResolvedValue(withFirstMoves());
+      await render();
+      expect(band()).toBeNull();
+      expect(hidden()).not.toBeNull();
     });
 
     it('goes back, with a toast, when the choice does not save', async () => {

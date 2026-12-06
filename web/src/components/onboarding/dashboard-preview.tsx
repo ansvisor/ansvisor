@@ -8,6 +8,7 @@ import { ChevronsUpDown } from 'lucide-react';
 import { dashboardNav } from '@/config/dashboard';
 import { siteConfig } from '@/config/site';
 import {
+  getDashboardNavGroupHint,
   getDashboardNavGroupLabel,
   getDashboardNavLabel,
   shouldShowDashboardNavItem,
@@ -63,7 +64,8 @@ export function DashboardPreview({
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMounted(true);
   }, []);
-  const logoSrc = mounted && resolvedTheme === 'dark' ? '/logo_dark.svg' : '/logo_light.svg';
+  const logoSrc =
+    mounted && resolvedTheme === 'dark' ? '/logo_dark_gold.svg' : '/logo_light_gold.svg';
 
   const name = brandName.trim();
   const shownTopics = topics.slice(0, MAX_ROWS);
@@ -93,9 +95,19 @@ export function DashboardPreview({
           {dashboardNav.map((group, i) => (
             <div key={i} className="mb-4">
               {group.title && (
-                <p className="mb-1 px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <p
+                  className={cn(
+                    'px-2 text-xs font-medium uppercase tracking-wider text-muted-foreground',
+                    !getDashboardNavGroupHint(group.title, t) && 'mb-1',
+                  )}
+                >
                   {getDashboardNavGroupLabel(group.title, t)}
                 </p>
+              )}
+              {group.title && getDashboardNavGroupHint(group.title, t) && (
+                <div className="mb-1.5 px-2 text-[11px] leading-4 text-muted-foreground">
+                  {getDashboardNavGroupHint(group.title, t)}
+                </div>
               )}
               {!group.title && i > 0 && <div className="mb-2 h-px bg-border" />}
               <div className="space-y-0.5">
