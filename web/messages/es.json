@@ -2362,6 +2362,23 @@
         "deleted": "Acción eliminada",
         "startNow": "Empezar en el editor de Contenido"
       },
+      "bulk": {
+        "selectAll": "Seleccionar todas las acciones mostradas",
+        "selectRow": "Seleccionar {title}",
+        "selected": "{count} seleccionadas",
+        "dismiss": "Descartar",
+        "delete": "Eliminar",
+        "clear": "Borrar selección",
+        "cancel": "Cancelar",
+        "deleteTitle": "{count, plural, one {¿Eliminar # acción?} other {¿Eliminar # acciones?}}",
+        "deleteConfirm": "Salen del Action Center para todos y no volverán solas mañana.",
+        "dismissInstead": "¿Quieres mantenerlas en la lista? Descártalas en su lugar: quedan en Descartadas.",
+        "more": "y {count} más",
+        "deleteButton": "{count, plural, one {Eliminar # acción} other {Eliminar # acciones}}",
+        "deleted": "{count, plural, one {# acción eliminada} other {# acciones eliminadas}}",
+        "dismissed": "{count, plural, one {# acción descartada} other {# acciones descartadas}}",
+        "someFailed": "{done} cambiadas · {failed} no se pudieron cambiar"
+      },
       "empty": {
         "title": "Aún no hay acciones",
         "description": "Las acciones se generan a partir de sus señales tras las ejecuciones de seguimiento diario. Cuando surja trabajo relevante, aparecerá aquí: prima la calidad sobre la cantidad."

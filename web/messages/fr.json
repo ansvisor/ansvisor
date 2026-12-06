@@ -2362,6 +2362,23 @@
         "deleted": "Action supprimée",
         "startNow": "Commencer dans l'éditeur de Contenu"
       },
+      "bulk": {
+        "selectAll": "Sélectionner toutes les actions affichées",
+        "selectRow": "Sélectionner {title}",
+        "selected": "{count} sélectionnée(s)",
+        "dismiss": "Ignorer",
+        "delete": "Supprimer",
+        "clear": "Effacer",
+        "cancel": "Annuler",
+        "deleteTitle": "{count, plural, one {Supprimer # action ?} other {Supprimer # actions ?}}",
+        "deleteConfirm": "Elles quittent l'Action Center pour tout le monde et ne reviendront pas d'elles-mêmes demain.",
+        "dismissInstead": "Vous voulez les garder dans la liste ? Ignorez-les plutôt : elles restent sous Ignorées.",
+        "more": "et {count} de plus",
+        "deleteButton": "{count, plural, one {Supprimer # action} other {Supprimer # actions}}",
+        "deleted": "{count, plural, one {# action supprimée} other {# actions supprimées}}",
+        "dismissed": "{count, plural, one {# action ignorée} other {# actions ignorées}}",
+        "someFailed": "{done} modifiée(s) · {failed} non modifiée(s)"
+      },
       "empty": {
         "title": "Aucune action pour le moment",
         "description": "Les actions sont générées à partir de vos signaux après les suivis quotidiens. Dès qu'un travail pertinent sera identifié, il apparaîtra ici — la qualité prime sur la quantité."

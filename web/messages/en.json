@@ -2363,6 +2363,23 @@
         "deleted": "Action deleted",
         "startNow": "Start in Content Editor"
       },
+      "bulk": {
+        "selectAll": "Select all actions shown",
+        "selectRow": "Select {title}",
+        "selected": "{count} selected",
+        "dismiss": "Dismiss",
+        "delete": "Delete",
+        "clear": "Clear",
+        "cancel": "Cancel",
+        "deleteTitle": "{count, plural, one {Delete # action?} other {Delete # actions?}}",
+        "deleteConfirm": "They leave the Action Center for everyone and won't come back on their own tomorrow.",
+        "dismissInstead": "Want to keep them in the list? Dismiss them instead: they stay under Dismissed.",
+        "more": "and {count} more",
+        "deleteButton": "{count, plural, one {Delete # action} other {Delete # actions}}",
+        "deleted": "{count, plural, one {# action deleted} other {# actions deleted}}",
+        "dismissed": "{count, plural, one {# action dismissed} other {# actions dismissed}}",
+        "someFailed": "{done} changed · {failed} couldn't be changed"
+      },
       "empty": {
         "title": "No actions yet",
         "description": "Actions are generated from your signals after daily tracking runs. When meaningful work emerges, it will appear here — quality over quantity."

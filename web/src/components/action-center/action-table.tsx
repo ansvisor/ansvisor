@@ -37,6 +37,7 @@ import { actionDots, localDay, pickDot } from '@/lib/page-dots';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogClose,
@@ -460,8 +461,14 @@ export function ActionTable({
   sort,
   onSortChange,
   newIds,
+  checkedIds,
+  onCheckedChange,
 }: {
   actions: ActionItem[];
+  /** With onCheckedChange, each row gets a box and the header one ticks all rows shown. */
+  checkedIds?: Set<string>;
+  /** Ticks (on) or clears the actions with these ids. */
+  onCheckedChange?: (ids: string[], on: boolean) => void;
   /** Actions created since the person's last visit: their rows say New. */
   newIds?: Set<string>;
   onSelect: (action: ActionItem) => void;
@@ -493,12 +500,24 @@ export function ActionTable({
   const locale = intlLocaleOf(useLocale());
   const viewer = useDotViewer();
   const today = localDay(new Date());
+  const ids = actions.map((action) => action.id);
+  const ticked = checkedIds ? ids.filter((id) => checkedIds.has(id)).length : 0;
 
   return (
     <div className="overflow-x-auto rounded-lg border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
+            {checkedIds && onCheckedChange && (
+              <TableHead className="w-10 pe-0">
+                <Checkbox
+                  aria-label={t('bulk.selectAll')}
+                  data-action="actions.selectAll"
+                  checked={ticked === 0 ? false : ticked === ids.length ? true : 'indeterminate'}
+                  onCheckedChange={(checked) => onCheckedChange(ids, checked === true)}
+                />
+              </TableHead>
+            )}
             <TableHead className="text-xs">{t('table.action')}</TableHead>
             <SortHead
               column="priority"
@@ -527,7 +546,23 @@ export function ActionTable({
             const texts = actionTexts(shownAction(action), tTexts);
             const tags = actionContextTags(action, t);
             return (
-              <TableRow key={action.id} className="cursor-pointer" onClick={() => onSelect(action)}>
+              <TableRow
+                key={action.id}
+                className="cursor-pointer"
+                data-state={checkedIds?.has(action.id) ? 'selected' : undefined}
+                onClick={() => onSelect(action)}
+              >
+                {checkedIds && onCheckedChange && (
+                  // Ticking a box doesn't open the drawer.
+                  <TableCell className="w-10 pe-0" onClick={(e) => e.stopPropagation()}>
+                    <Checkbox
+                      aria-label={t('bulk.selectRow', { title: texts.title })}
+                      data-action="actions.select"
+                      checked={checkedIds.has(action.id)}
+                      onCheckedChange={(checked) => onCheckedChange([action.id], checked === true)}
+                    />
+                  </TableCell>
+                )}
                 <TableCell className="max-w-[380px]">
                   <div className="flex items-start gap-3">
                     <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border bg-muted/40">

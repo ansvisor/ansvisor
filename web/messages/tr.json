@@ -2362,6 +2362,23 @@
         "deleted": "Aksiyon silindi",
         "startNow": "İçerik Düzenleyici'de Başlat"
       },
+      "bulk": {
+        "selectAll": "Görünen tüm aksiyonları seç",
+        "selectRow": "{title} aksiyonunu seç",
+        "selected": "{count} seçildi",
+        "dismiss": "Kapat",
+        "delete": "Sil",
+        "clear": "Temizle",
+        "cancel": "Vazgeç",
+        "deleteTitle": "{count, plural, one {# aksiyon silinsin mi?} other {# aksiyon silinsin mi?}}",
+        "deleteConfirm": "Herkes için Action Center'dan kalkarlar ve yarın kendiliğinden geri gelmezler.",
+        "dismissInstead": "Listede kalsınlar mı? Bunun yerine kapatın: Dismissed altında dururlar.",
+        "more": "ve {count} tane daha",
+        "deleteButton": "{count, plural, one {# aksiyonu sil} other {# aksiyonu sil}}",
+        "deleted": "{count, plural, one {# aksiyon silindi} other {# aksiyon silindi}}",
+        "dismissed": "{count, plural, one {# aksiyon kapatıldı} other {# aksiyon kapatıldı}}",
+        "someFailed": "{done} değişti · {failed} değiştirilemedi"
+      },
       "empty": {
         "title": "Henüz aksiyon yok",
         "description": "Aksiyonlar, günlük takip çalışmalarının ardından sinyallerinizden oluşturulur. Anlamlı bir iş çıktığında burada görünür — nicelikten ziyade nitelik."
