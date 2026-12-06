@@ -56,12 +56,10 @@
 :root,
 .light {
   /* Warm ink text and warm borders (ansvisor.com) at the same lightness as
-     the greys they replace, so contrast holds. The page ground stays the neutral
-     grey; the menu takes the light cream of the buttons' ground (owner's
-     call, 12-05), so it sits with the cream controls and white cards stand
-     out. `--ring` (focus) is the
-     logo's gold, never blue. */
-  --background: oklch(0.985 0.001 106.4);
+     the greys they replace, so contrast holds. The page ground is the site's
+     warm stone (ansvisor.com's body, owner's call 12-06), so white cards
+     stand out. `--ring` (focus) is the logo's gold, never blue. */
+  --background: #f0eeea;
   --foreground: #1c1a17;
   --card: oklch(1 0 0);
   --card-foreground: #1c1a17;
@@ -92,16 +90,16 @@
   --chart-competitor-4: #ef4444;
   --chart-competitor-5: #0d9488;
   --radius: 0.625rem;
-  /* White, like the cards, with a thin border from the page (the owner's
-     call, 5 Dec 2026: the cream column clashed with the light grey page).
-     The buttons' light cream moves to the hover and selected item. */
-  --sidebar: #ffffff;
+  /* The stone of the site's "Improve Your AI Visibility" panel, a step
+     deeper than the page (owner's call, 6 Dec 2026). A hover is the light
+     cream; the page you're on is a white card lifted off it (NAV_ACTIVE). */
+  --sidebar: #e9e4dc;
   --sidebar-foreground: #1c1a17;
   --sidebar-primary: #1c1a17;
   --sidebar-primary-foreground: #faf8f4;
   --sidebar-accent: #f2efe9;
   --sidebar-accent-foreground: #1c1a17;
-  --sidebar-border: #e2ded6;
+  --sidebar-border: #ddd8d1;
   --sidebar-ring: #e3b66a;
   /* The landing's warm light (ansvisor.com): one accent for what is yours,
      live or next. `--gold` fills (a dot, a ring, a bar): the gold of the

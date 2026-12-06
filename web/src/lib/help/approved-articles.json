@@ -4636,6 +4636,8 @@
         "change colors",
         "warm colors",
         "cream background",
+        "stone background",
+        "beige menu",
         "focus ring",
         "gold outline",
         "dark theme",
@@ -4648,7 +4650,7 @@
         "menu under my name"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "sections": [
         {
           "heading": null,
@@ -4660,7 +4662,7 @@
         },
         {
           "heading": "The colours",
-          "text": "Both modes use warm tones, like ansvisor.com. Light mode keeps its light grey page, with a white menu, its current item in cream; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
+          "text": "Both modes use warm tones, like ansvisor.com. Light mode has a warm stone page and a menu a shade deeper, with white cards on top; dark mode is a warm, near-black ink. The logo at the top of the main menu has a gold centre, as on ansvisor.com.\n\nWhen you click into a field or move with the Tab key, the field or button you are on gets a thin gold outline instead of blue, so you always see where you are.\n\nEach screen has at most one main button that shines: on **Action Center › Today** it is **Ask Chat**, and on **Playbook** the button of the recommended goal. A band of light crosses it now and then and a soft ring pulses around it. Other dark buttons light up once when you point at them. If your device is set to reduce motion, nothing moves."
         },
         {
           "heading": "Dark mode's work area",
@@ -4676,7 +4678,7 @@
         },
         {
           "heading": "The menu's open page",
-          "text": "In the menu on the left, the page you're on has a plain cream background, as in Chat's menu. Pointing at another page gives it a lighter cream, so the two never look alike. Tabs, rows of choices and filter chips work the same way: the one you're on is cream, with no band behind the row. Your initials and a brand without a logo sit on the same cream."
+          "text": "In light mode, the page you're on in the menu on the left is a white card lifted off the menu, with its name in bold and its icon in gold, as in Chat's menu. Pointing at another page gives it a light cream, so the two never look alike. A page's tabs work the same way: the tab you're on is white, with a thin gold line under it. Rows of choices and filter chips show the one you're on in cream, with no band behind the row. Dark mode is unchanged. Your initials and a brand without a logo sit on the same cream."
         },
         {
           "heading": "Number cards",
