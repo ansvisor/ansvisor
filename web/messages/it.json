@@ -18125,6 +18125,11 @@
     "workFilter": {
       "all": "Tutto il lavoro"
     },
+    "suggestButton": {
+      "label": "Suggerisci prompt",
+      "ready": "{count} pronti",
+      "title": "Vedi i prompt che le persone fanno all'IA sui tuoi temi e che non monitori ancora"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt eliminato} other {{count} Prompt eliminati}}",
       "bulkDone": "{action, select, resume {Monitoraggio ripreso per {count, plural, one {{count} Prompt} other {{count} Prompt}}} other {Monitoraggio in pausa per {count, plural, one {{count} Prompt} other {{count} Prompt}}}}",

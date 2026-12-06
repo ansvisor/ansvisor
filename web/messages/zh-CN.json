@@ -18064,6 +18064,11 @@
     "workFilter": {
       "all": "全部工作"
     },
+    "suggestButton": {
+      "label": "推荐提示词",
+      "ready": "{count} 个可用",
+      "title": "查看人们就你的主题向 AI 提出、而你尚未追踪的提示词"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt 已删除} other {已删除 {count} 个 Prompt}}",
       "bulkDone": "{action, select, resume {已恢复追踪 {count, plural, other {{count} 个 Prompt}}} other {已暂停追踪 {count, plural, other {{count} 个 Prompt}}}}",

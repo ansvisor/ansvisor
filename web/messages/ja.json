@@ -18115,6 +18115,11 @@
     "workFilter": {
       "all": "すべての作業"
     },
+    "suggestButton": {
+      "label": "プロンプトを提案",
+      "ready": "{count} 件あり",
+      "title": "あなたのトピックについて人々が AI に尋ねている、まだ追跡していないプロンプトを見る"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Promptを削除しました} other {{count}件のPromptを削除しました}}",
       "bulkDone": "{action, select, resume {{count, plural, other {{count}件のPrompt}}の追跡を再開しました} other {{count, plural, other {{count}件のPrompt}}の追跡を一時停止しました}}",

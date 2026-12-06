@@ -18101,6 +18101,11 @@
     "workFilter": {
       "all": "كل العمل"
     },
+    "suggestButton": {
+      "label": "اقتراح مطالبات",
+      "ready": "{count} جاهزة",
+      "title": "اطّلع على المطالبات التي يسألها الناس للذكاء الاصطناعي عن مواضيعك ولا تتابعها بعد"
+    },
     "table": {
       "deleted": "{count, plural, =1 {تم حذف Prompt} two {تم حذف Promptين} few {تم حذف {count} Prompts} many {تم حذف {count} Prompt} other {تم حذف {count} Prompt}}",
       "bulkDone": "{action, select, resume {تم استئناف التتبع لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}} other {تم إيقاف التتبع مؤقتًا لـ {count, plural, one {Prompt واحد} two {Promptين} few {{count} Prompts} many {{count} Prompt} other {{count} Prompt}}}}",

@@ -5461,6 +5461,9 @@
       "route": "/dashboard/prompts/tracked",
       "keywords": [
         "tracked prompts",
+        "suggest prompts",
+        "get prompt suggestions",
+        "prompt ideas",
         "runs column",
         "what runs means",
         "prompts tabs",
@@ -5504,7 +5507,7 @@
         "tracked queries"
       ],
       "plan": "all",
-      "updated": "2026-12-05",
+      "updated": "2026-12-07",
       "sections": [
         {
           "heading": null,
@@ -5549,6 +5552,10 @@
         {
           "heading": "Choose your columns",
           "text": "**Columns**, at the end of the filter row, picks the table's columns: tick one to show or hide it, and drag it, or use its arrows, to move it. **Prompt** always shows. The **Added** column shows when each prompt was added; click it to sort by it. The **Volume** column shows each prompt's estimated AI search volume. The **Work** column, with its filter, shows your content work on each prompt: **To do**, **In progress**, **Done** or no status.\n\nYour columns are saved for you on this brand. Admins and managers can tick **Share with everyone on** the brand to make theirs the brand's view; everyone can still change their own, or go back with **Reset to the brand's view**."
+        },
+        {
+          "heading": "Get prompt suggestions",
+          "text": "**Suggest prompts**, right of **Columns** in the filter row, opens the **Suggestions** tab: prompts people ask AI about your topics that you don't track yet. When suggestions are waiting, the button says how many are ready. There you can add them, dismiss them or generate **New suggestions**."
         },
         {
           "heading": "What the Runs column counts",

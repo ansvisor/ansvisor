@@ -1591,6 +1591,34 @@ describe('the tabs, in one row', () => {
     ]);
   });
 
+  it('offers Suggest prompts by Columns with how many are ready, and it opens Suggestions', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) =>
+        url.startsWith('/api/prompts/counts?brandId=b1')
+          ? { ok: true, json: async () => ({ suggestions: 99, topics: 2 }) }
+          : { ok: false, json: async () => ({}) },
+      ),
+    );
+    await render(false);
+    const suggest = container.querySelector<HTMLButtonElement>(
+      '[data-action="prompts.suggestPrompts"]',
+    )!;
+    expect(suggest.textContent).toBe('Suggest prompts99 ready');
+    // In the filter row, after Columns.
+    expect(suggest.previousElementSibling?.textContent).toContain('Columns');
+    await act(async () => suggest.click());
+    expect(window.location.pathname).toBe('/dashboard/prompts/suggestions');
+    expect(container.querySelector('[data-testid="suggestions-tab"]')).not.toBeNull();
+  });
+
+  it('says only Suggest prompts while none are ready', async () => {
+    await render(false);
+    expect(container.querySelector('[data-action="prompts.suggestPrompts"]')?.textContent).toBe(
+      'Suggest prompts',
+    );
+  });
+
   it('follows the Topics tab’s own count once it has read its topics', async () => {
     nav.pathname = '/dashboard/prompts/topics';
     await render(false);

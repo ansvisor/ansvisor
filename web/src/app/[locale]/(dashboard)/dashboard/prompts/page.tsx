@@ -120,6 +120,7 @@ import {
   FileText,
   RotateCw,
   MessageSquareText,
+  Sparkles,
 } from 'lucide-react';
 import { NewContentDialog, type DialogPreset } from '@/components/content/new-content-dialog';
 import { getDraftForPrompt } from '@/lib/actions/content-drafts';
@@ -2416,6 +2417,8 @@ export default function PromptsPage() {
               )}
               {firstRun && allPrompts.length > 0 && <FirstRunEmptyState run={firstRun} />}
               <AllPromptsTab
+                suggestionCount={listCounts.suggestions}
+                onSuggestPrompts={() => showSection('all', 'suggestions')}
                 slots={usage?.slots}
                 locationQuota={locationQuota}
                 loading={loading}
@@ -3314,7 +3317,13 @@ function AllPromptsTab({
   onChatView,
   slots,
   locationQuota = null,
+  suggestionCount = null,
+  onSuggestPrompts,
 }: {
+  /** Suggestions waiting on the Suggestions tab, for the Suggest prompts button; null until read. */
+  suggestionCount?: number | null;
+  /** Opens the Suggestions tab: the Suggest prompts button by Columns, always in sight. */
+  onSuggestPrompts?: () => void;
   loading: boolean;
   /** The last read failed: say so and offer to read again, never "No prompts yet". */
   failed: boolean;
@@ -4529,6 +4538,25 @@ function AllPromptsTab({
               onViewsChange={onTableViewsChange}
               locations={trackedLocations}
             />
+          )}
+          {onSuggestPrompts && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              data-action="prompts.suggestPrompts"
+              title={tPrompts('suggestButton.title')}
+              onClick={onSuggestPrompts}
+              className="h-8 gap-1.5 border-gold text-xs shadow-[0_0_0_1px_var(--gold)] hover:bg-[color-mix(in_oklab,var(--gold)_10%,var(--card))]"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              {tPrompts('suggestButton.label')}
+              {suggestionCount ? (
+                <span className="rounded-full bg-[color-mix(in_oklab,var(--gold)_22%,var(--card))] px-1.5 py-px text-[11px] font-semibold tabular-nums">
+                  {tPrompts('suggestButton.ready', { count: suggestionCount })}
+                </span>
+              ) : null}
+            </Button>
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">

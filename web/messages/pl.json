@@ -18110,6 +18110,11 @@
     "workFilter": {
       "all": "Wszystkie prace"
     },
+    "suggestButton": {
+      "label": "Zaproponuj prompty",
+      "ready": "Gotowe: {count}",
+      "title": "Zobacz prompty, które ludzie zadają AI o Twoich tematach, a których jeszcze nie śledzisz"
+    },
     "table": {
       "deleted": "{count, plural, =1 {Prompt usunięty} few {Usunięto {count} Prompty} many {Usunięto {count} Promptów} other {Usunięto {count} Promptu}}",
       "bulkDone": "{action, select, resume {Wznowiono śledzenie: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}} other {Wstrzymano śledzenie: {count, plural, one {{count} Prompt} few {{count} Prompty} many {{count} Promptów} other {{count} Promptu}}}}",
