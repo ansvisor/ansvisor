@@ -49,10 +49,12 @@ describe('tabs speak the menu’s language (owner, 5 Dec 2026)', () => {
     },
   );
 
-  it('area: the page’s tabs pick in the same cream', () => {
+  it('area: the page’s tab is a white card with the gold under it, in light mode only (owner, 6 Dec 2026)', () => {
     const { trigger } = tabs('area');
+    expect(trigger.className).toContain('group-data-[variant=area]/tabs-list:data-active:bg-card');
+    expect(trigger.className).toContain('inset_0_-2px_0_var(--gold)');
     expect(trigger.className).toContain(
-      'group-data-[variant=area]/tabs-list:data-active:bg-sidebar-accent',
+      'dark:group-data-[variant=area]/tabs-list:data-active:shadow-none',
     );
   });
 });
